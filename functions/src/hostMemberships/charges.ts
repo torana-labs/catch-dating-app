@@ -60,7 +60,7 @@ export async function recordMembershipCharge(params: {
         !program) return null;
     const binding = bindingOf(membership.payment ?? program.payment);
     const termsInput = {db, tx, organizerId, purpose: "hostMembership" as const,
-      moneyFlow: binding.moneyFlow, nowMillis};
+      moneyFlow: binding.moneyFlow, currency: membership.currency, nowMillis};
     // A platformSplit fee needs terms, so a missing record retries; a
     // hostCollected charge is never lost and is reviewed by the statement.
     const commercialTerms = binding.moneyFlow === "platformSplit" ?

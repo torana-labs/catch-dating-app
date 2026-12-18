@@ -108,14 +108,14 @@ test("Host shell requires the aligned headers and the system app shell", () => {
   const production = JSON.parse(fs.readFileSync(new URL(
     "./root_screen_composition_contracts.json", import.meta.url), "utf8"));
   const shell = production.shells.find((entry) =>
-    entry.path === "lib/routing/shell/host_shell_screen.dart");
+    entry.path === "apps/host/lib/routing/shell/host_shell_screen.dart");
   const root = fixtureRoot({ownerSource: ""});
   const manifestPath = path.join(root, "tool/design/root_screen_composition_contracts.json");
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
   manifest.shells = [shell];
   fs.writeFileSync(manifestPath, JSON.stringify(manifest));
   const source = fs.readFileSync(new URL(
-    "../../lib/routing/shell/host_shell_screen.dart", import.meta.url), "utf8");
+    "../../apps/host/lib/routing/shell/host_shell_screen.dart", import.meta.url), "utf8");
   write(root, shell.path, source);
   assert.deepEqual(checkRootScreenCompositionContracts({root}).findings, []);
   for (const marker of ["return CatchWorkspaceHeaderLayout(", "child: CatchAppShell("]) {
@@ -128,15 +128,22 @@ test("Host shell requires the aligned headers and the system app shell", () => {
 for (const symbol of ["CatchNavigationViewport", "CatchWorkspacePane", "HostTaskWorkspace"]) {
   test(`rejects ${symbol} in Host feature code`, () => {
     const root = fixtureRoot({ownerSource: ""});
-    write(root, "lib/hosts/presentation/example.dart", `${symbol}(child: Text('Bypass'));`);
+    write(root, "apps/host/lib/people/example.dart", `${symbol}(child: Text('Bypass'));`);
     assert.ok(checkRootScreenCompositionContracts({root}).findings.some((finding) =>
       finding.code === "host-workspace-bypass"));
   });
 }
 
+test("the Host router and workspace owners under routing/ may assemble panes", () => {
+  const root = fixtureRoot({ownerSource: ""});
+  write(root, "apps/host/lib/routing/host_workspace_owner.dart", "CatchWorkspacePane(child: Text('Owner'));");
+  assert.ok(!checkRootScreenCompositionContracts({root}).findings.some((finding) =>
+    finding.code === "host-workspace-bypass"));
+});
+
 test("accepts the directory contract and rejects a removed required owner", () => {
   const root = fixtureRoot({ownerSource: ""});
-  const file = "lib/hosts/presentation/example.dart";
+  const file = "apps/host/lib/people/example.dart";
   write(root, file, "HostNavigationWorkspace(spec: HostDirectoryWorkspace(index: list, selection: null, detailBuilder: detail, unselected: empty));");
   const manifestPath = path.join(root, "tool/design/root_screen_composition_contracts.json");
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
@@ -149,7 +156,7 @@ test("accepts the directory contract and rejects a removed required owner", () =
 
 test("app-package screens cannot bring back legacy root symbols or raw state slivers", () => {
   const root = fixtureRoot({
-    ownerSource: "return CatchRootScreenScaffold(child: Text('Home'));",
+    ownerSource: "return CatchScreen(body: Text('Home'));",
   });
   write(root, "apps/host/lib/today/today_screen.dart", `
     Widget build() => CatchTabbedScreenScaffold(

@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:catch_dating_app/contexts/events/events.dart';
-import 'package:catch_dating_app/contexts/formats/formats.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_dating_app/contexts/organizers/organizers.dart';
+import 'package:catch_formats/formats.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 
 /// Editable practice configuration. Source objects are immutable; changing this

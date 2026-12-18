@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "group": "host-b-guest-b",
+  "sequence": 1797426380669,
+  "entries": [
+    {
+      "path": "lib/events/presentation/calendar/",
+      "moveTo": "apps/consumer/lib/calendar/"
+    },
+    {
+      "path": "lib/dashboard/presentation/",
+      "moveTo": "apps/consumer/lib/home/"
+    },
+    {
+      "path": "lib/dashboard/",
+      "moveTo": "apps/consumer/lib/home/"
+    }
+  ],
+  "moves": {
+    "integration_test/app_shell_dashboard_flows_test.dart": "apps/consumer/integration_test/home/app_shell_dashboard_flows_test.dart",
+    "integration_test/app_shell_smoke_test.dart": "apps/consumer/integration_test/home/app_shell_smoke_test.dart",
+    "lib/dashboard/dashboard.dart": "apps/consumer/lib/home/dashboard.dart",
+    "lib/dashboard/presentation/activity_controller.dart": "apps/consumer/lib/home/activity_controller.dart",
+    "lib/dashboard/presentation/activity_controller.g.dart": "apps/consumer/lib/home/activity_controller.g.dart",
+    "lib/dashboard/presentation/activity_screen.dart": "apps/consumer/lib/home/activity_screen.dart",
+    "lib/dashboard/presentation/dashboard_event_focus_controller.dart": "apps/consumer/lib/home/dashboard_event_focus_controller.dart",
+    "lib/dashboard/presentation/dashboard_full_view_model.dart": "apps/consumer/lib/home/dashboard_full_view_model.dart",
+    "lib/dashboard/presentation/dashboard_full_view_model.g.dart": "apps/consumer/lib/home/dashboard_full_view_model.g.dart",
+    "lib/dashboard/presentation/dashboard_home_body.dart": "apps/consumer/lib/home/dashboard_home_body.dart",
+    "lib/dashboard/presentation/dashboard_screen.dart": "apps/consumer/lib/home/dashboard_screen.dart",
+    "lib/dashboard/presentation/notification_route_util.dart": "apps/consumer/lib/home/notification_route_util.dart",
+    "lib/dashboard/presentation/notifications_list_state.dart": "apps/consumer/lib/home/notifications_list_state.dart",
+    "lib/dashboard/presentation/notifications_list_view_model.dart": "apps/consumer/lib/home/notifications_list_view_model.dart",
+    "lib/dashboard/presentation/safety_appeal_controller.dart": "apps/consumer/lib/home/safety_appeal_controller.dart",
+    "lib/dashboard/presentation/safety_appeal_controller.g.dart": "apps/consumer/lib/home/safety_appeal_controller.g.dart",
+    "lib/dashboard/presentation/widgets/activity_section.dart": "apps/consumer/lib/home/widgets/activity_section.dart",
+    "lib/dashboard/presentation/your_plans_body.dart": "apps/consumer/lib/home/your_plans_body.dart",
+    "lib/dashboard/presentation/your_plans_controller.dart": "apps/consumer/lib/home/your_plans_controller.dart",
+    "lib/dashboard/presentation/your_plans_controller.g.dart": "apps/consumer/lib/home/your_plans_controller.g.dart",
+    "lib/dashboard/presentation/your_plans_screen.dart": "apps/consumer/lib/home/your_plans_screen.dart",
+    "lib/dashboard/presentation/your_plans_state.dart": "apps/consumer/lib/home/your_plans_state.dart",
+    "lib/events/presentation/calendar/calendar_screen.dart": "apps/consumer/lib/calendar/calendar_screen.dart",
+    "test/dashboard/activity_mark_read_after_close_test.dart": "apps/consumer/test/home/activity_mark_read_after_close_test.dart",
+    "test/dashboard/activity_safety_notices_test.dart": "apps/consumer/test/home/activity_safety_notices_test.dart",
+    "test/dashboard/cross_paths_notification_route_test.dart": "apps/consumer/test/home/cross_paths_notification_route_test.dart",
+    "test/dashboard/dashboard_full_home_shell_tests.dart": "apps/consumer/test/home/dashboard_full_home_shell_tests.dart",
+    "test/dashboard/dashboard_full_view_model_test.dart": "apps/consumer/test/home/dashboard_full_view_model_test.dart",
+    "test/dashboard/dashboard_home_body_test.dart": "apps/consumer/test/home/dashboard_home_body_test.dart",
+    "test/dashboard/dashboard_home_catch_windows_test.dart": "apps/consumer/test/home/dashboard_home_catch_windows_test.dart",
+    "test/dashboard/dashboard_screen_test.dart": "apps/consumer/test/home/dashboard_screen_test.dart",
+    "test/dashboard/notifications_list_view_model_test.dart": "apps/consumer/test/home/notifications_list_view_model_test.dart",
+    "test/dashboard/your_plans_test.dart": "apps/consumer/test/home/your_plans_test.dart",
+    "test/routing/top_level_back_navigation_test.dart": "apps/consumer/test/calendar/top_level_back_navigation_test.dart"
+  },
+  "folders": {
+    "lib/dashboard/presentation/": "apps/consumer/lib/home/",
+    "lib/dashboard/presentation/widgets/": "apps/consumer/lib/home/widgets/",
+    "lib/events/presentation/calendar/": "apps/consumer/lib/calendar/",
+    "test/dashboard/": "apps/consumer/test/home/"
+  }
+}

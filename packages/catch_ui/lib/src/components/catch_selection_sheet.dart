@@ -3,7 +3,7 @@ import 'package:catch_ui/src/components/catch_menu_row.dart';
 import 'package:catch_ui/src/components/catch_selection_menu_item.dart';
 import 'package:catch_ui/src/components/catch_sheet.dart';
 import 'package:catch_ui/src/foundations/catch_transitions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Phone-friendly selection surface with mutually-exclusive row semantics.
 class CatchSelectionSheet<T> extends StatelessWidget {

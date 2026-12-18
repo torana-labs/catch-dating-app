@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/account/account.dart';
+import 'package:catch_account/account.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer_authority.dart';

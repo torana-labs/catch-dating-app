@@ -1,24 +1,24 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/payments/data/host_membership_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_consumer_app/settings/settings_account_state.dart';
+import 'package:catch_consumer_app/settings/settings_screen.dart';
 import 'package:catch_dating_app/contexts/profiles/data/public_profiles_lookup.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
-import 'package:catch_dating_app/contexts/safety/data/safety_repository.dart';
 import 'package:catch_dating_app/pages/account/auth_session_controller.dart';
 import 'package:catch_dating_app/pages/account/settings_controller.dart';
-import 'package:catch_dating_app/safety/presentation/settings_account_state.dart';
-import 'package:catch_dating_app/safety/presentation/settings_screen.dart';
+import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
+import 'package:catch_safety/data/safety_repository.dart';
 import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../host_memberships/fixtures.dart';

@@ -42,7 +42,8 @@ test("earlier renders of the same inputs package on Linux without Flutter or the
 test("golden mutation fails publication even when canonical capture checks pass", t => {
   const f = fixture(t);
   const flutter = fs.readFileSync(path.join(path.dirname(f.calls), "bin/flutter"), "utf8");
-  f.executable("flutter", flutter.split("\n").slice(1).join("\n") + "\nif (!process.argv.includes('--version')) require('node:fs').writeFileSync('test/goldens/baseline.png','mutated');");
+  const golden = JSON.stringify(path.join(f.root, "test/goldens/baseline.png"));
+  f.executable("flutter", flutter.split("\n").slice(1).join("\n") + `\nif (!process.argv.includes('--version')) require('node:fs').writeFileSync(${golden},'mutated');`);
   assert.throws(() => exportHostedCaptures(f.options), /changed source or goldens/);
   assert.ok(!fs.existsSync(f.options.outputDir));
 });

@@ -5,10 +5,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('explanatory production choices route through optionCards', () {
-    final dartFiles = repoDirectory('lib')
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((file) => file.path.endsWith('.dart'));
+    // Host screens live in the Host app package since the cycle wave.
+    final dartFiles = [
+      for (final root in const ['lib', 'apps/host/lib'])
+        ...repoDirectory(root)
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((file) => file.path.endsWith('.dart')),
+    ];
     final productionSource = dartFiles
         .map((file) => file.readAsStringSync())
         .join('\n');
@@ -28,7 +32,7 @@ void main() {
     }
 
     final structureEditor = repoFile(
-      'lib/event_success/presentation/event_success_structure_config_editor.dart',
+      'apps/host/lib/live/assistance/event_success_structure_config_editor.dart',
     ).readAsStringSync();
     expect(
       structureEditor,
@@ -44,7 +48,7 @@ void main() {
     );
 
     final questionnaireEditor = repoFile(
-      'lib/event_success/presentation/event_success_questionnaire_config_editor.dart',
+      'apps/host/lib/live/assistance/event_success_questionnaire_config_editor.dart',
     ).readAsStringSync();
     expect(
       questionnaireEditor,

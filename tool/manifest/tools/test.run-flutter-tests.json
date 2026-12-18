@@ -1,0 +1,23 @@
+{
+  "id": "test:run-flutter-tests",
+  "category": "test",
+  "path": "tool/test/run_flutter_tests.mjs",
+  "command": "node tool/test/run_flutter_tests.mjs",
+  "surface": "local-writes-scratch",
+  "status": "active",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node",
+      "flutter",
+      "flutter-pub"
+    ]
+  },
+  "description": "Runs Flutter test files named by repository path, each from the package that holds it; workflows read the paths from a table under tool/ci so a screen move rewrites them there.",
+  "checks": [
+    "node --check tool/test/run_flutter_tests.mjs",
+    "node --test tool/test/run_flutter_tests.test.mjs"
+  ],
+  "role": "operator",
+  "runbook": "TESTS.md"
+}

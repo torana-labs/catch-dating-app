@@ -1,12 +1,11 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/actions/event_booking_controller.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_viewer_state_provider.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
-import 'package:catch_dating_app/contexts/payments/data/organizer_event_checkout.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/pages/event/event_action_keys.dart';
 import 'package:catch_dating_app/pages/event/event_book_sheet.dart';
@@ -18,6 +17,7 @@ import 'package:catch_dating_app/pages/memberships/host_membership_plan_sheet.da
 import 'package:catch_dating_app/pages/memberships/host_membership_upsell_banner.dart';
 import 'package:catch_kernel/organizer_supply_capabilities.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_payments/data/organizer_event_checkout.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/external_links.dart';
@@ -28,10 +28,10 @@ import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// What a booking dock shows: its action and the lines around it. A screen
 /// puts it in the [CatchDock] of its dock slot.
@@ -343,7 +343,7 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
       unawaited(
         EventBookingController.bookMutation.run(ref, (tx) async {
           // Paid seats in an organizer-collected event go to the organizer's
-          // own Razorpay account; free seats keep the native booking path.
+          // own provider account; free seats keep the native booking path.
           if (priceInPaise > 0 && usesOrganizerCheckout(event)) {
             final checkout = tx.get(
               organizerEventCheckoutControllerProvider.notifier,
@@ -354,19 +354,24 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
             );
             if (!session.admitted) {
               if (!navigator.mounted) return;
-              // Catch's payment page uses the server quote, not a local price.
-              final deadlineMillis = session.payment.refundDeadlineMillis;
-              final method = await showCatchBottomSheet<OrganizerPaymentMethod>(
-                context: navigator.context,
-                builder: (_) => OrganizerPaymentMethodSheet(
-                  amountPaise: session.payment.amountPaise,
-                  currency: session.payment.currency,
-                  refundDeadline: deadlineMillis == null
-                      ? null
-                      : DateTime.fromMillisecondsSinceEpoch(deadlineMillis),
-                ),
-              );
-              if (method == null) return;
+              // Razorpay opens on the method picked on Catch's payment page,
+              // which shows the server quote, not a local price. A provider's
+              // hosted page offers its own methods, so it opens directly.
+              OrganizerPaymentMethod? method;
+              if (session.payment.nextAction is RazorpayCheckoutAction) {
+                final deadlineMillis = session.payment.refundDeadlineMillis;
+                method = await showCatchBottomSheet<OrganizerPaymentMethod>(
+                  context: navigator.context,
+                  builder: (_) => OrganizerPaymentMethodSheet(
+                    amountPaise: session.payment.amountPaise,
+                    currency: session.payment.currency,
+                    refundDeadline: deadlineMillis == null
+                        ? null
+                        : DateTime.fromMillisecondsSinceEpoch(deadlineMillis),
+                  ),
+                );
+                if (method == null) return;
+              }
               final paid = await checkout.pay(
                 event: event,
                 user: userProfile,

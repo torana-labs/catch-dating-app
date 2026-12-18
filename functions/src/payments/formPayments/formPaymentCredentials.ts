@@ -5,8 +5,8 @@ import type {OrganizerPaymentConnectionDocument as Connection} from
 import {requireDoc} from "../../shared/validation";
 import type {RazorpayCredentialVault, RazorpayCredentialBinding,
   RazorpayStoredCredential} from "./razorpayCredentialVault";
-import {FormPaymentProviderError, type RazorpayFormProvider} from
-  "./razorpayFormProvider";
+import type {RazorpayFormProvider} from "./razorpayFormProvider";
+import {PaymentProviderError} from "../providerPort";
 
 interface CredentialDeps {
   db: FirebaseFirestore.Firestore;
@@ -128,9 +128,9 @@ export class FormPaymentCredentials {
             value.refreshLeaseUntil?.toMillis() !== leaseUntil.toMillis()) {
           return;
         }
-        const notSent = error instanceof FormPaymentProviderError &&
+        const notSent = error instanceof PaymentProviderError &&
           error.disposition === "requestNotSent";
-        const rejected = error instanceof FormPaymentProviderError &&
+        const rejected = error instanceof PaymentProviderError &&
           error.disposition === "rejected";
         tx.update(ref, {refreshLeaseUntil: null,
           status: notSent || value.status === "disconnected" ?

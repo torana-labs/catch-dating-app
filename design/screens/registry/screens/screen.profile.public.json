@@ -7,9 +7,9 @@
   },
   "topBar": {
     "role": "compact",
-    "expression": "CatchLegacyTopBar",
-    "owner": "CatchLegacyTopBar",
-    "reason": "The source owns canonical compact route chrome."
+    "expression": "CatchTopBar",
+    "owner": "PublicProfileScreen",
+    "reason": "A tool top bar: back, the person's name, Report as the text action and Block as an icon action."
   },
   "statePolicy": {
     "requiredStates": [
@@ -34,18 +34,18 @@
     }
   ],
   "source": {
-    "file": "lib/public_profile/presentation/public_profile_screen.dart",
+    "file": "apps/consumer/lib/public_profile/public_profile_screen.dart",
     "symbol": "PublicProfileScreen"
   },
   "stateController": {
     "primary": "PublicProfileScreenState + watchPublicProfileProvider + PublicProfileController",
     "files": [
       {
-        "file": "lib/public_profile/presentation/public_profile_screen.dart",
+        "file": "apps/consumer/lib/public_profile/public_profile_screen.dart",
         "symbol": "PublicProfileScreen"
       },
       {
-        "file": "lib/public_profile/presentation/public_profile_screen_state.dart",
+        "file": "apps/consumer/lib/public_profile/public_profile_screen_state.dart",
         "symbol": "PublicProfileScreenState"
       },
       {
@@ -53,11 +53,11 @@
         "symbol": "watchPublicProfile"
       },
       {
-        "file": "lib/public_profile/presentation/public_profile_controller.dart",
+        "file": "apps/consumer/lib/public_profile/public_profile_controller.dart",
         "symbol": "PublicProfileController"
       },
       {
-        "file": "lib/swipes/shared/profile_surface/profile_surface.dart",
+        "file": "apps/consumer/lib/catches/shared/profile_surface/profile_surface.dart",
         "symbol": "ProfileSurface"
       },
       {
@@ -67,11 +67,11 @@
     ],
     "mutationOwners": [
       {
-        "file": "lib/public_profile/presentation/public_profile_controller.dart",
+        "file": "apps/consumer/lib/public_profile/public_profile_controller.dart",
         "symbol": "PublicProfileController"
       },
       {
-        "file": "lib/contexts/safety/data/safety_repository.dart",
+        "file": "packages/catch_safety/lib/data/safety_repository.dart",
         "symbol": "SafetyRepository"
       }
     ],
@@ -82,7 +82,7 @@
       "id": "repo.public-profile-captures",
       "kind": "repo",
       "status": "available",
-      "path": "test/ui_captures/catalog/screen_capture_catalog.dart",
+      "path": "apps/consumer/test/ui_captures/catalog/screen_capture_catalog.dart",
       "notes": "Public-profile captures now include loaded member, loading, initial fallback, error/offline/unavailable, own-profile, pending overlay, report sheet, block confirmation, text-scale, reduced-motion, and paired light/dark variants."
     },
     {
@@ -182,7 +182,7 @@
       "id": "loading_without_initial_profile",
       "kind": "loading",
       "status": "captured",
-      "source": "watchPublicProfileProvider loading with no initialProfile renders ProfileSurfaceSkeleton under CatchLegacyTopBar.",
+      "source": "watchPublicProfileProvider loading with no initialProfile renders ProfileSurfaceSkeleton under its CatchTopBar.",
       "previewIds": [
         "PublicProfileScreen/Route states"
       ],
@@ -210,7 +210,7 @@
       "status": "captured",
       "source": "watchPublicProfileProvider AsyncError renders CatchLocalizedErrorState with AppErrorContext.profile and retry invalidation.",
       "tests": [
-        "test/public_profile/public_profile_screen_test.dart"
+        "apps/consumer/test/public_profile/public_profile_screen_test.dart"
       ],
       "previewIds": [
         "PublicProfileScreen/Route states"
@@ -226,7 +226,7 @@
       "status": "captured",
       "source": "AsyncData(null) renders CatchEmptyState with Profile unavailable copy.",
       "tests": [
-        "test/public_profile/public_profile_screen_test.dart"
+        "apps/consumer/test/public_profile/public_profile_screen_test.dart"
       ],
       "previewIds": [
         "PublicProfileScreen/Route states"
@@ -245,8 +245,8 @@
         "public_profile_member"
       ],
       "tests": [
-        "test/public_profile/public_profile_screen_test.dart",
-        "test/swipes/profile_card_widget_test.dart"
+        "apps/consumer/test/public_profile/public_profile_screen_test.dart",
+        "apps/consumer/test/catches/profile_card_widget_test.dart"
       ],
       "nextAction": "Advisory comparison is within threshold after refreshing the stale reference from the current Profile · other handoff, using a poppable route capture, adding the claude-phone-390x812 capture device, and extending the hero-media mask: 13.40% mismatch / 17.15 meanDelta, maxDelta 240, masked 221520.",
       "previewIds": [
@@ -259,7 +259,7 @@
       "status": "captured",
       "source": "Viewer profile is passed to ProfileSurface unless viewing own profile, enabling compatibility/shared-context rendering without exposing exact location. The public_profile_member fixture also passes shared-event context so the surface can render event-aware profile insight labels.",
       "tests": [
-        "test/swipes/profile_card_content_test.dart",
+        "apps/consumer/test/catches/shared/profile_surface/profile_card_content_test.dart",
         "test/user_profile/user_profile_domain_test.dart"
       ],
       "previewIds": [
@@ -277,7 +277,7 @@
       "status": "captured",
       "source": "Profile overflow Report action opens a CatchSheet with shared CatchSettingsRow reason choices.",
       "tests": [
-        "test/public_profile/public_profile_screen_test.dart"
+        "apps/consumer/test/public_profile/public_profile_screen_test.dart"
       ],
       "previewIds": [
         "PublicProfileScreen/Safety action states"
@@ -306,8 +306,8 @@
       "status": "captured",
       "source": "PublicProfileController.reportUser delegates to SafetyRepository.reportUser; PublicProfileScreenState exposes report pending, and PublicProfileScreen shows shared success/error snackbar feedback through mutation listeners.",
       "tests": [
-        "test/public_profile/public_profile_controller_test.dart",
-        "test/public_profile/public_profile_screen_test.dart"
+        "apps/consumer/test/public_profile/public_profile_controller_test.dart",
+        "apps/consumer/test/public_profile/public_profile_screen_test.dart"
       ],
       "nextAction": "Report selected-reason, pending, success snackbar, and failure snackbar proof is closed; continue only visual parity or additional product-policy variants.",
       "previewIds": [
@@ -323,9 +323,9 @@
       "id": "block_mutation",
       "kind": "mutation",
       "status": "captured",
-      "source": "PublicProfileController.blockUser delegates to SafetyRepository.blockUser; PublicProfileScreen overlays loading while pending, shows shared Catch snackbar success feedback, and pops on success.",
+      "source": "PublicProfileController.blockUser delegates to SafetyRepository.blockUser; PublicProfileScreen disables Report and Block while pending, shows shared Catch snackbar success feedback, and pops on success.",
       "tests": [
-        "test/public_profile/public_profile_controller_test.dart"
+        "apps/consumer/test/public_profile/public_profile_controller_test.dart"
       ],
       "previewIds": [
         "PublicProfileScreen/Route states",
@@ -334,7 +334,7 @@
       "captureIds": [
         "public_profile_block_pending"
       ],
-      "nextAction": "Pending overlay is captured; add interaction-driven success pop and failure snackbar proof."
+      "nextAction": "The pending state is captured; add interaction-driven success pop and failure snackbar proof."
     },
     {
       "id": "offline",
@@ -408,7 +408,7 @@
           "PublicProfileScreenState"
         ],
         "flutter": {
-          "file": "lib/public_profile/presentation/public_profile_screen_state.dart",
+          "file": "apps/consumer/lib/public_profile/public_profile_screen_state.dart",
           "symbol": "PublicProfileScreenState"
         },
         "currentOwner": "PublicProfileScreen",
@@ -440,7 +440,7 @@
           "ProfileActionsMenu"
         ],
         "flutter": {
-          "file": "lib/public_profile/presentation/public_profile_screen.dart",
+          "file": "apps/consumer/lib/public_profile/public_profile_screen.dart",
           "symbol": "PublicProfileScreen"
         },
         "currentOwner": "PublicProfileScreen",
@@ -472,7 +472,7 @@
           "PublicProfileBody"
         ],
         "flutter": {
-          "file": "lib/swipes/shared/profile_surface/profile_surface.dart",
+          "file": "apps/consumer/lib/catches/shared/profile_surface/profile_surface.dart",
           "symbol": "ProfileSurface"
         },
         "currentOwner": "PublicProfileScreen",
@@ -503,7 +503,7 @@
           "BlockDialog"
         ],
         "flutter": {
-          "file": "lib/public_profile/presentation/public_profile_screen.dart",
+          "file": "apps/consumer/lib/public_profile/public_profile_screen.dart",
           "symbol": "PublicProfileReportSheet"
         },
         "currentOwner": "PublicProfileScreen",
@@ -534,7 +534,7 @@
           "MutationLoadingOverlay"
         ],
         "flutter": {
-          "file": "lib/public_profile/presentation/public_profile_screen.dart",
+          "file": "apps/consumer/lib/public_profile/public_profile_screen.dart",
           "symbol": "PublicProfileBody"
         },
         "currentOwner": "PublicProfileScreen",
@@ -563,7 +563,7 @@
           "ProfileErrorState"
         ],
         "flutter": {
-          "file": "lib/public_profile/presentation/public_profile_screen.dart",
+          "file": "apps/consumer/lib/public_profile/public_profile_screen.dart",
           "symbol": "PublicProfileScreen"
         },
         "currentOwner": "PublicProfileScreen",

@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/account/data/authenticated_session.dart';
+import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/cache/cache_policy.dart';
 import 'package:catch_platform/cache/cache_tags.dart';

@@ -1,5 +1,6 @@
-// A Phase 4 screen move relocates legacy widgets unchanged; the new-widget
-// gate treats the widgets a recorded move carried as moved legacy UI, not new UI.
+// A Phase 4 screen move or Phase 6 context promotion relocates legacy widgets
+// unchanged; the new-widget gate treats the widgets a recorded move carried as
+// moved legacy UI, not new UI.
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import fs from "node:fs";
@@ -10,7 +11,7 @@ import {fileURLToPath} from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
-test("widgets a recorded screen move carried leave the gate; an unrecorded move does not", (t) => {
+test("widgets a recorded screen move or context promotion carried leave the gate; an unrecorded move does not", (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "catch-new-widget-screen-move-"));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   for (const file of [
@@ -22,6 +23,7 @@ test("widgets a recorded screen move carried leave the gate; an unrecorded move 
     "tool/design/lib/new_widget_inventory_declarations.mjs",
     "tool/design/lib/owned_composition_renderers.mjs",
     "tool/design/lib/production_widget_roots.mjs",
+    "tool/lib/catch_source_roots.mjs",
     "tool/design/lib/widgetbook_use_cases.mjs",
   ]) {
     fs.mkdirSync(path.dirname(path.join(root, file)), {recursive: true});
@@ -74,6 +76,28 @@ test("widgets a recorded screen move carried leave the gate; an unrecorded move 
   assert.equal(report.summary.screenMovedWidgetReturningHelpers, 1);
   assert.deepEqual(report.screenMovedWidgets.map(({name, from}) => [name, from]),
     [["RoomMap", legacy], ["_Legend", legacy]].sort());
+
+  // A context promotion record carries the same way.
+  fs.rmSync(path.join(root, "tool/architecture/screen_moves"), {recursive: true});
+  const promoted = "packages/catch_rooms/lib/parts/room_map.dart";
+  fs.rmSync(path.join(root, moved));
+  write(promoted, source);
+  write("tool/architecture/context_map.json", JSON.stringify({
+    roots: {contexts: "lib/contexts/"}, contexts: [{id: "rooms", package: "catch_rooms"}],
+  }));
+  write("tool/architecture/context_promotions/rooms.json", JSON.stringify({
+    context: "rooms", package: "catch_rooms", moves: {[legacy]: promoted},
+  }));
+  const viaPromotion = run();
+  assert.equal(viaPromotion.status, 0, viaPromotion.stdout + viaPromotion.stderr);
+  assert.equal(JSON.parse(viaPromotion.stdout).summary.screenMovedWidgetClasses, 2);
+  fs.rmSync(path.join(root, "tool/architecture/context_promotions"), {recursive: true});
+  fs.rmSync(path.join(root, "tool/architecture/context_map.json"));
+  fs.rmSync(path.join(root, "packages"), {recursive: true});
+  write(moved, source);
+  write("tool/architecture/screen_moves/page-live-room.json", JSON.stringify({
+    version: 1, group: "page-live-room", sequence: 1, entries: [], moves: {[legacy]: moved}, folders: {},
+  }));
 
   // A widget added beside the moved ones is still new.
   write(moved, `${source}class _Badge extends StatelessWidget {}\n`);

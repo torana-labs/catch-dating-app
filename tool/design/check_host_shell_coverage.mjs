@@ -9,7 +9,7 @@ import {readCaptureCoverage} from "./lib/screen_registries.mjs";
 const manifestPath = fromRepo(
   "design/source_packs/host-v2/host-coverage-manifest.json",
 );
-const shellPath = fromRepo("lib/routing/shell/host_shell_navigation.dart");
+const shellPath = fromRepo("apps/host/lib/routing/shell/host_shell_navigation.dart");
 const isCliEntrypoint =
   process.argv[1] &&
   path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

@@ -9,100 +9,123 @@ import 'package:image/image.dart' as image;
 import 'package:xml/xml.dart';
 
 void main() {
-  test('Host native launch background matches Flutter in each appearance', () {
+  test('Host native launch is night ink in both appearances', () {
+    final night = AppTheme.dark.extension<CatchTokens>()!.ground.toARGB32();
+    void expectNight(String path) {
+      final pixel = image
+          .decodePng(repoFile(path).readAsBytesSync())!
+          .getPixel(0, 0);
+      expect(pixel.a, 255, reason: path);
+      expect(pixel.r, (night >> 16) & 255, reason: path);
+      expect(pixel.g, (night >> 8) & 255, reason: path);
+      expect(pixel.b, night & 255, reason: path);
+    }
+
     const directory =
         'apps/host/ios/Runner/Assets.xcassets/LaunchBackground.imageset';
     final contents =
         jsonDecode(repoFile('$directory/Contents.json').readAsStringSync())
             as Map<String, dynamic>;
     for (final item in contents['images'] as List<dynamic>) {
-      final entry = item as Map<String, dynamic>;
-      final dark =
-          (entry['appearances'] as List<dynamic>?)?.any(
-            (dynamic appearance) =>
-                (appearance as Map<String, dynamic>)['value'] == 'dark',
-          ) ??
-          false;
-      final color = (dark ? AppTheme.dark : AppTheme.light)
-          .extension<CatchTokens>()!
-          .ground;
-      final bitmap = image.decodePng(
-        repoFile('$directory/${entry['filename']}').readAsBytesSync(),
-      )!;
-      final pixel = bitmap.getPixel(0, 0);
-      expect(pixel.a, 255);
-      expect(pixel.r, (color.toARGB32() >> 16) & 255);
-      expect(pixel.g, (color.toARGB32() >> 8) & 255);
-      expect(pixel.b, color.toARGB32() & 255);
+      expectNight('$directory/${(item as Map<String, dynamic>)['filename']}');
+    }
+    for (final drawable in const [
+      'drawable',
+      'drawable-v21',
+      'drawable-night',
+      'drawable-night-v21',
+    ]) {
+      expectNight(
+        'apps/host/android/app/src/main/res/$drawable/background.png',
+      );
+    }
+    final hex =
+        '#${(night & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
+    for (final values in const ['values-v31', 'values-night-v31']) {
+      expect(
+        repoFile(
+          'apps/host/android/app/src/main/res/$values/styles.xml',
+        ).readAsStringSync(),
+        contains(
+          '<item name="android:windowSplashScreenBackground">$hex</item>',
+        ),
+        reason: values,
+      );
     }
   });
 
-  test('Host native launch matches the shared safe-area reading lane', () {
+  test('Host native launch image is the night launch mark', () {
+    final mark = image.decodePng(
+      repoFile('assets/branding/catch_host_launch_mark.png').readAsBytesSync(),
+    )!;
+    expect(mark.width, 1152);
+    expect(mark.height, 1152);
+    final bounds = _alphaBounds(mark);
+    // The lockup is centred on the square, as the boot screen centres it on
+    // the screen.
+    expect(
+      (bounds.minX + bounds.maxX) / 2,
+      closeTo(mark.width / 2, mark.width * 0.01),
+    );
+    expect(
+      (bounds.minY + bounds.maxY) / 2,
+      closeTo(mark.height / 2, mark.height * 0.01),
+    );
     final document = XmlDocument.parse(
       repoFile(
         'apps/host/ios/Runner/Base.lproj/LaunchScreen.storyboard',
       ).readAsStringSync(),
     );
-    final constraints = {
-      for (final element in document.findAllElements('constraint'))
-        element.getAttribute('id'): element,
-    };
-    expect(
-      double.parse(constraints['7Hs-Wd']!.getAttribute('constant')!),
-      CatchStartupTokens.hostStartupLogoExtent,
-    );
-    expect(
-      double.parse(constraints['8Hs-Ht']!.getAttribute('constant')!),
-      CatchStartupTokens.hostStartupLogoExtent,
-    );
-    expect(
-      double.parse(constraints['6Hs-Tp']!.getAttribute('constant')!),
-      CatchStartupTokens.hostStartupLogoTopInset,
-    );
-    expect(constraints['6Hs-Tp']!.getAttribute('secondItem'), '6Tk-OE-BBY');
-    expect(
-      double.parse(constraints['5Hs-Lmin']!.getAttribute('constant')!),
-      CatchStartupTokens.hostStartupLogoLeadingInset,
-    );
-    expect(
-      constraints['5Hs-Lmin']!.getAttribute('relation'),
-      'greaterThanOrEqual',
-    );
-    expect(constraints['5Hs-Lmin']!.getAttribute('secondItem'), '6Tk-OE-BBY');
-    expect(constraints['5Hs-Ledge']!.getAttribute('priority'), '749');
-    expect(constraints['5Hs-Cx']!.getAttribute('priority'), '750');
-    expect(constraints['5Hs-Cx']!.getAttribute('secondItem'), '6Tk-OE-BBY');
-    expect(
-      double.parse(constraints['5Hs-Cx']!.getAttribute('constant')!),
-      CatchStartupTokens.hostStartupLogoLeadingInset +
-          CatchStartupTokens.hostStartupLogoExtent / 2 -
-          CatchLayout.maxContentWidth / 2,
-    );
+    final launchImage = document
+        .findAllElements('image')
+        .firstWhere((element) => element.getAttribute('name') == 'LaunchImage');
+    expect(launchImage.getAttribute('width'), '288');
   });
 
-  test(
-    'Host wordmarks use the locked Archivo axes and singular product name',
-    () {
-      final generator = repoFile(
-        'tool/branding/generate_catch_icon.swift',
-      ).readAsStringSync();
+  test('Every surface draws the one generated wordmark outline', () {
+    final record =
+        jsonDecode(
+              repoFile(
+                'tool/branding/wordmark.generated.json',
+              ).readAsStringSync(),
+            )
+            as Map<String, dynamic>;
+    final brand =
+        jsonDecode(repoFile('packages/brand/brand.json').readAsStringSync())
+            as Map<String, dynamic>;
+    final outlines = record['outlines'] as Map<String, dynamic>;
+    final wordmark = outlines['wordmark'] as Map<String, dynamic>;
 
-      expect(generator, contains('private let archivoWidth: CGFloat = 78'));
-      expect(generator, contains('private let archivoWeight: CGFloat = 600'));
-      expect(
-        generator,
-        contains(
-          'private func hostFont(size: CGFloat) -> NSFont {\n'
-          '  consumerWordmarkFont(size: size)\n'
-          '}',
-        ),
-      );
-      expect(generator, contains('private let hostSubBrand = "Host"'));
-      expect(generator, contains('string: hostSubBrand'));
-      expect(generator, isNot(contains('hostSubBrand = "Hosts"')));
-      expect(generator, isNot(contains('NSFont.systemFont')));
-    },
-  );
+    expect(record['weight'], 800);
+    expect(record['widths'], [78.0, 85.8, 93.7, 101.5, 109.3, 117.2, 125.0]);
+    expect(wordmark['text'], (brand['name'] as String).toLowerCase());
+    expect(
+      '${(outlines['stackTop'] as Map<String, dynamic>)['text']}'
+      '${(outlines['stackBottom'] as Map<String, dynamic>)['text']}',
+      wordmark['text'],
+    );
+    expect((outlines['productLine'] as Map<String, dynamic>)['text'], 'host');
+
+    // Flutter and React carry the same outline the icons are drawn from.
+    final path = wordmark['path'] as String;
+    final dart = repoFile(
+      'packages/catch_ui/lib/src/brand/catch_wordmark_outline.dart',
+    ).readAsStringSync();
+    final dartPath = RegExp(
+      r"'([^']*)'",
+    ).allMatches(dart).map((match) => match[1]).join();
+    expect(dartPath, path);
+    final react = repoFile(
+      'packages/web-ui/src/components/catchWordmarkOutline.ts',
+    ).readAsStringSync();
+    expect(react, contains(jsonEncode(path)));
+
+    final generator = repoFile(
+      'tool/branding/generate_catch_icon.swift',
+    ).readAsStringSync();
+    expect(generator, contains('tool/branding/wordmark.generated.json'));
+    expect(generator, isNot(contains('NSFont.systemFont')));
+  });
 
   test('Host splash masters remain transparent and unclipped', () {
     for (final path in const [
@@ -156,7 +179,7 @@ void main() {
       _expectPngSize(
         'apps/host/ios/Runner/Assets.xcassets/'
         'LaunchImage.imageset/LaunchImage@3x.png',
-        768,
+        864,
       );
       _expectPngSize(
         'apps/host/android/app/src/hostProd/res/'
@@ -166,10 +189,50 @@ void main() {
       _expectPngSize(
         'apps/host/android/app/src/main/res/'
         'drawable-xxxhdpi/android12splash.png',
-        1024,
+        1152,
       );
     },
   );
+
+  test('Home-screen icons are shrunk with smooth letter edges', () {
+    // A cubic or nearest-neighbour shrink of the 1024 master samples a few
+    // pixels and leaves the edges stair-stepped; an area average keeps them
+    // smooth. Each home-screen icon must match an area-averaged master.
+    const sets = {
+      'apps/consumer/ios/Runner/Assets.xcassets/AppIcon.appiconset':
+          'Icon-App-',
+      'apps/host/ios/Runner/Assets.xcassets/AppIcon-host-prod.appiconset':
+          'Icon-App-host-prod-',
+      'apps/host/ios/Runner/Assets.xcassets/AppIcon.appiconset': 'Icon-App-',
+    };
+    for (final MapEntry(key: directory, value: prefix) in sets.entries) {
+      final master = image.decodePng(
+        repoFile('$directory/${prefix}1024x1024@1x.png').readAsBytesSync(),
+      )!;
+      final iconPath = '$directory/${prefix}60x60@3x.png';
+      final icon = image.decodePng(repoFile(iconPath).readAsBytesSync())!;
+      final averaged = image.copyResize(
+        master,
+        width: icon.width,
+        height: icon.height,
+        interpolation: image.Interpolation.average,
+      );
+      var difference = 0.0;
+      for (final pixel in icon) {
+        final expected = averaged.getPixel(pixel.x, pixel.y);
+        difference +=
+            ((pixel.r - expected.r).abs() +
+                (pixel.g - expected.g).abs() +
+                (pixel.b - expected.b).abs()) /
+            3;
+      }
+      expect(
+        difference / (icon.width * icon.height),
+        lessThan(1.5),
+        reason: '$iconPath is not an area-averaged shrink of its master',
+      );
+    }
+  });
 }
 
 ({int minX, int minY, int maxX, int maxY}) _alphaBounds(image.Image source) {

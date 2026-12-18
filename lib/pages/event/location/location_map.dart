@@ -4,8 +4,8 @@ import 'package:catch_dating_app/pages/event/location/google_maps_coordinate_ada
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
-import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gmaps;
+import 'package:material_ui/material_ui.dart';
 
 enum LocationMapType { normal, none }
 

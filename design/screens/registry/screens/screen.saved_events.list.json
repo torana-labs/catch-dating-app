@@ -33,18 +33,18 @@
     }
   ],
   "source": {
-    "file": "lib/events/presentation/saved_events_screen.dart",
+    "file": "apps/consumer/lib/calendar/saved_events_screen.dart",
     "symbol": "SavedEventsScreen"
   },
   "stateController": {
     "primary": "SavedEventsScreen + uidProvider + watchSavedEventCardsProvider + SavedEventsListState + organizerNameLookupProvider",
     "files": [
       {
-        "file": "lib/events/presentation/saved_events_screen.dart",
+        "file": "apps/consumer/lib/calendar/saved_events_screen.dart",
         "symbol": "SavedEventsScreen"
       },
       {
-        "file": "lib/events/presentation/saved_events_state.dart",
+        "file": "apps/consumer/lib/calendar/saved_events_state.dart",
         "symbol": "SavedEventsListState"
       },
       {
@@ -56,7 +56,7 @@
         "symbol": "OrganizerNameLookupQuery"
       },
       {
-        "file": "lib/events/presentation/saved_events_body.dart",
+        "file": "apps/consumer/lib/calendar/saved_events_body.dart",
         "symbol": "SavedEventsBody"
       }
     ],
@@ -73,7 +73,7 @@
       "id": "repo.saved-events-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/events/saved_events_screen_test.dart",
+      "path": "apps/consumer/test/calendar/saved_events_screen_test.dart",
       "notes": "Saved events tests cover empty, ordering, and detail navigation."
     },
     {
@@ -162,7 +162,7 @@
         "saved_events_loading"
       ],
       "tests": [
-        "test/events/saved_events_screen_test.dart"
+        "apps/consumer/test/calendar/saved_events_screen_test.dart"
       ],
       "nextAction": "Compare loading skeleton hierarchy against a future Saved Events reference if design adds one."
     },
@@ -191,7 +191,7 @@
         "saved_events_empty"
       ],
       "tests": [
-        "test/events/saved_events_screen_test.dart"
+        "apps/consumer/test/calendar/saved_events_screen_test.dart"
       ],
       "nextAction": "Compare empty copy against a future Saved Events reference if design adds one."
     },
@@ -209,7 +209,7 @@
         "saved_events_light_dark"
       ],
       "tests": [
-        "test/events/saved_events_screen_test.dart"
+        "apps/consumer/test/calendar/saved_events_screen_test.dart"
       ],
       "nextAction": "Compare row hierarchy and section header against exported design references."
     },
@@ -236,7 +236,7 @@
         "SavedEventsScreen/Saved states"
       ],
       "tests": [
-        "test/events/saved_events_screen_test.dart"
+        "apps/consumer/test/calendar/saved_events_screen_test.dart"
       ],
       "nextAction": "Keep route test coverage while future passes add reference-specific visual variants."
     },
@@ -280,7 +280,7 @@
           "RbAppSaved"
         ],
         "flutter": {
-          "file": "lib/events/presentation/saved_events_screen.dart",
+          "file": "apps/consumer/lib/calendar/saved_events_screen.dart",
           "symbol": "SavedEventsScreen"
         },
         "currentOwner": "SavedEventsScreen + SavedEventsListState",
@@ -306,7 +306,7 @@
           "RbAppSaved"
         ],
         "flutter": {
-          "file": "lib/events/presentation/saved_events_body.dart",
+          "file": "apps/consumer/lib/calendar/saved_events_body.dart",
           "symbol": "SavedEventsBody"
         },
         "currentOwner": "SavedEventsBody",

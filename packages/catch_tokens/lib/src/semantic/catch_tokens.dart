@@ -1,6 +1,6 @@
 import 'package:catch_tokens/generated/catch_design_tokens.g.dart';
 import 'package:catch_tokens/src/semantic/catch_opacity.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Design tokens for Catch: the system v15 colour roles (blueprint D22), day
 /// and night, with the older role names kept as aliases until P7 deletes them.

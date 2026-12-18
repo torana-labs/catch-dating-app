@@ -2,62 +2,63 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:widgetbook_workspace/primitives/contracts/shell_preview.dart';
 
 import '../../support/contract_preview.dart';
 import '../../support/geometry_preview.dart';
 
 @widgetbook.UseCase(
   name: 'Geometry matrix',
-  type: CatchLegacyTopBar,
+  type: CatchTopBar,
   path: '[Geometry system]',
 )
 Widget topBarGeometryMatrix(BuildContext context) {
   return widgetbookGeometryPage(
     context,
     title: 'Top bars',
-    contractIds: const ['catch.top_bar.legacy'],
+    contractIds: const ['catch.top_bar'],
     principles: const [
-      'The primitive owns safe area, height, gutter, leading, and action lanes.',
-      'Compact route and large editorial modes retain one alignment system.',
-      'Search morphs inside the existing bar instead of replacing its row.',
+      'The bar owns safe area, height, gutter, back, and action lanes.',
+      'Compact tool and tab-home tops retain one alignment system.',
+      'Wide windows draw every variant as one 56 px row.',
     ],
     children: [
       _topBarSpecimen(
         context,
-        label: 'Compact route',
-        child: CatchLegacyTopBar.route(
+        label: 'Compact tool',
+        child: const CatchTopBar(
+          variant: CatchTopBarVariant.tool,
           title: 'Event details',
-          navigation: const CatchTopBarNavigation(
-            mode: CatchTopBarNavigationMode.back,
-            onPressed: widgetbookNoop,
-          ),
+          back: CatchTopBarBack(onPressed: widgetbookNoop),
         ),
       ),
       _topBarSpecimen(
         context,
-        label: 'Large editorial',
-        child: const CatchLegacyTopBar.route(
+        label: 'Tab home',
+        child: const CatchTopBar(
+          variant: CatchTopBarVariant.tabHome,
+          kicker: 'Review requests',
           title: 'Upcoming events',
-          subtitle: 'Review requests and keep the room balanced.',
         ),
       ),
       _topBarSpecimen(
         context,
         label: 'Identity and overflow',
-        child: CatchLegacyTopBar.identity(
-          identitySemanticLabel: "View Taylor from Sunday Social's profile",
-          identityName: 'Taylor from Sunday Social',
-          identityPhotoUrl: null,
-          onIdentityTap: widgetbookNoop,
-          tone: CatchTopBarTone.surface,
-          emphasis: CatchTopBarEmphasis.divided,
+        child: CatchTopBar(
+          variant: CatchTopBarVariant.tabHome,
+          title: 'Chats',
+          identity: const CatchTopBarIdentity(
+            name: 'Taylor from Sunday Social',
+            label: "View Taylor from Sunday Social's profile",
+            onTap: widgetbookNoop,
+          ),
           actions: [
             CatchActionMenu<String>(
               tooltip: 'Conversation actions',
               onSelected: widgetbookIgnoreString,
-              items: [
+              items: const [
                 CatchActionMenuItem(value: 'share', label: 'Share card'),
                 CatchActionMenuItem(
                   value: 'block',
@@ -71,10 +72,13 @@ Widget topBarGeometryMatrix(BuildContext context) {
       ),
       _topBarSpecimen(
         context,
-        label: 'Expanding search',
+        label: 'Expanded search',
         description:
-            'Use the search action to inspect the in-place width morph and title fade.',
-        child: CatchLegacyTopBar.route(
+            'On an expanded window the search field starts the actions.',
+        width: WidgetbookShellLayout.desktop,
+        sizeClass: CatchWindowSize.expanded,
+        child: CatchTopBar(
+          variant: CatchTopBarVariant.tabHome,
           title: 'Explore',
           search: CatchTopBarSearch(
             copy: catchSearchFieldCopy(context.l10n),
@@ -92,18 +96,18 @@ Widget topBarGeometryMatrix(BuildContext context) {
 Widget _topBarSpecimen(
   BuildContext context, {
   required String label,
-  required PreferredSizeWidget child,
+  required Widget child,
   String? description,
+  double width = widgetbookGeometryPhoneWidth,
+  CatchWindowSize sizeClass = CatchWindowSize.compact,
 }) {
   return widgetbookGeometrySpecimen(
     context,
     label: label,
     description: description,
-    child: CatchLegacySurface(
-      tone: CatchSurfaceTone.raised,
-      borderRole: CatchBorderRole.separator,
-      clipBehavior: Clip.antiAlias,
-      width: widgetbookGeometryPhoneWidth,
+    child: WidgetbookShellWindow(
+      width: width,
+      sizeClass: sizeClass,
       child: child,
     ),
   );

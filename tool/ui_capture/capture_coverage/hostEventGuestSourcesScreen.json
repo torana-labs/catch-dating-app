@@ -1,0 +1,6 @@
+{
+  "routeId": "hostEventGuestSourcesScreen",
+  "status": "planned",
+  "priority": "P2",
+  "reason": "Named continuation reuses existing feature content; its widget tests cover it. Add a deterministic route capture once a fixture for it joins the canonical capture manifest."
+}

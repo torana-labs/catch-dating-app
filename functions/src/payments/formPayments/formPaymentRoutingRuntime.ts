@@ -1,3 +1,4 @@
+import {selectionServesRouteMarket} from "../../platform/paymentRoutes";
 import {GUEST_PAYMENTS} from "../../payments/guestPayments";
 import {watchConnectionAuthorization} from
   "./razorpayAuthorizationRevocation";
@@ -14,6 +15,7 @@ import {prepareRazorpayCollectionRouting, loadRazorpayPlatformProfile,
 import {FormPaymentProcessor, type FormPaymentAuthority} from
   "./formPaymentProcessor";
 import {RazorpayRouteProvider} from "./razorpayRouteProvider";
+import {PAYMENT_ROUTE_RULES} from "../../platform/paymentRoutes";
 import {RazorpayRouteFormAuthority, readReadyRouteAccount} from
   "./razorpayRouteFormAuthority";
 
@@ -60,7 +62,7 @@ async function executionForSnapshot(db: FirebaseFirestore.Firestore,
   paymentId: string, snapshot: PaymentRoutingSnapshot, deps: RoutingDeps):
   Promise<FormPaymentExecution> {
   assertPaymentRouteSnapshot(snapshot, {organizerId: snapshot.organizerId,
-    purpose: "formFee", currency: "INR"});
+    purpose: "formFee", currency: snapshot.selection.currency});
   if (snapshot.selection.route === "razorpayOAuth") {
     const runtime = await deps.oauth(snapshot.configurationVersion);
     if (runtime.mode !== snapshot.selection.mode) unavailable();
@@ -79,6 +81,7 @@ async function executionForSnapshot(db: FirebaseFirestore.Firestore,
       destinationAccountId: snapshot.destinationAccountId!,
       transferAmountMinor: snapshot.transferAmountMinor!,
       settlementHold: snapshot.settlementHold!,
+      currency: snapshot.selection.currency,
     }});
   return {authority, processor: new FormPaymentProcessor({db, provider,
     authority, boundPaymentId: paymentId, expectedRouting: snapshot})};
@@ -111,14 +114,16 @@ export async function formPaymentCollectionSetup(input: {
   try {
     selected = await readPaymentRoute({...input, purpose: "formFee",
       legacySelection: {route: "razorpayOAuth", mode: "test",
-        currency: "INR", merchantCountry: "IN"}});
+        ...PAYMENT_ROUTE_RULES.razorpayOAuth.domestic!}});
   } catch {
     return {route: "disabled", mode: null, ready: false};
   }
   if (selected.policySource === "legacy") return null;
   const {route, mode, currency, merchantCountry} = selected.selection;
   const result = {route, mode, ready: false};
-  if (currency !== "INR" || merchantCountry !== "IN") return result;
+  if (!selectionServesRouteMarket({route, currency, merchantCountry})) {
+    return result;
+  }
   try {
     if (route === "razorpayRoute") {
       const profile = await deps.platform(deps.platformVersion());

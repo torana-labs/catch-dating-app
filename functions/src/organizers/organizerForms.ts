@@ -1,3 +1,5 @@
+import {RAZORPAY_MARKET, selectionServesRouteMarket} from
+  "../platform/paymentRoutes";
 import {readPaymentRoute} from "../payments/paymentRouting";
 import {readReadyRouteAccount} from
   "../payments/formPayments/razorpayRouteFormAuthority";
@@ -584,9 +586,9 @@ export async function publishOrganizerFormHandler(
       const {selection} = await readPaymentRoute({db, tx,
         organizerId: data.organizerId, purpose: "formFee",
         legacySelection: connection ? {route: "razorpayOAuth",
-          mode: connection.mode, currency: "INR", merchantCountry: "IN"} :
+          mode: connection.mode, ...RAZORPAY_MARKET} :
           undefined});
-      if (selection.currency !== "INR" || selection.merchantCountry !== "IN") {
+      if (!selectionServesRouteMarket(selection)) {
         throw new HttpsError("failed-precondition",
           "Unsupported fee currency.");
       }

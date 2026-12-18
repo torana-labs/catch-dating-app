@@ -9,7 +9,7 @@
     "role": "none",
     "expression": "none",
     "owner": "standalone route",
-    "reason": "Host has no app top bar; the app's phone and code steps draw a tool top bar with a back button inside CatchScreen."
+    "reason": "Both apps sign in without a top bar: the wordmark row at the top of the body carries the one quiet way out (Look around first, or the guest app's link in Host)."
   },
   "statePolicy": {
     "requiredStates": [
@@ -28,18 +28,35 @@
       "id": "authScreen",
       "path": "/auth",
       "role": "primary"
+    },
+    {
+      "id": "startScreen",
+      "path": "/start",
+      "role": "alias"
     }
   ],
   "source": {
-    "file": "lib/auth/presentation/auth_screen.dart",
+    "file": "apps/consumer/lib/auth/auth_screen.dart",
     "symbol": "AuthScreen"
   },
   "stateController": {
-    "primary": "AuthScreen + AuthController + sendOtpMutation + verifyOtpMutation",
+    "primary": "SignInScreen + AuthController + sendOtpMutation + verifyOtpMutation",
     "files": [
       {
-        "file": "lib/auth/presentation/auth_screen.dart",
+        "file": "apps/consumer/lib/auth/auth_screen.dart",
         "symbol": "AuthScreen"
+      },
+      {
+        "file": "apps/host/lib/onboarding/sign_in_screen.dart",
+        "symbol": "HostSignInScreen"
+      },
+      {
+        "file": "lib/pages/sign_in/sign_in_screen.dart",
+        "symbol": "SignInScreen"
+      },
+      {
+        "file": "lib/pages/sign_in/sign_in_body.dart",
+        "symbol": "SignInBody"
       },
       {
         "file": "lib/pages/sign_in/auth_controller.dart",
@@ -60,22 +77,6 @@
       {
         "file": "lib/pages/sign_in/auth_presentation_state.dart",
         "symbol": "AuthOtpEntryViewState"
-      },
-      {
-        "file": "lib/auth/presentation/host_auth_card.dart",
-        "symbol": "HostAuthCard"
-      },
-      {
-        "file": "lib/auth/presentation/phone_step.dart",
-        "symbol": "PhoneStep"
-      },
-      {
-        "file": "lib/auth/presentation/otp_step.dart",
-        "symbol": "OtpStep"
-      },
-      {
-        "file": "lib/auth/presentation/auth_step_screen.dart",
-        "symbol": "AuthStepScreen"
       }
     ],
     "mutationOwners": [
@@ -84,19 +85,19 @@
         "symbol": "AuthController"
       },
       {
-        "file": "lib/contexts/account/data/auth_repository.dart",
+        "file": "packages/catch_account/lib/data/auth_repository.dart",
         "symbol": "AuthRepository"
       }
     ],
-    "notes": "AuthScreen remains the state shell over AuthController.step. The app renders PhoneStep and OtpStep on AuthStepScreen: CatchScreen with a back top bar, a title and supporting line, the step's content, and a docked primary action; its phone control (AuthPhoneNumberField) draws focus and error on the whole flag, dial code and number. Host uses the user-selected plain Quiet Stage: the existing larger horizontal mark shares a safe-area reading lane with native launch and Flutter startup, and a top-aligned inset HostAuthCard switches between phone entry and inline OTP. One scroll owner reveals focused controls on short screens or with a keyboard. PhoneStep owns local phone editing, country picker UI, validation, and send feedback; OtpStep owns OTP text, cooldown, verify/resend feedback, and edit-number navigation. AuthPhoneEntryViewState and AuthOtpEntryViewState expose fixtureable phone, masked-number, OTP, cooldown, mutation, resend, verify, and edit-number display policy."
+    "notes": "AuthScreen (guest app) and HostSignInScreen (Host app) are thin routes over SignInScreen, which watches AuthController.step and draws SignInBody on one CatchScreen with no top bar. The wordmark row heads the body with the role's quiet way out; the number sits under a visible label with one helper line; the terms line and a full-width Send code sit low, above the keyboard. Once a code is sent the same screen turns the field into a grey row with Change, opens CatchCodeInput (the sixth digit verifies) and counts down to Send again. SignInScreen owns local phone and code text, the resend countdown and validation on the keyboard's done key; AuthPhoneEntryViewState and AuthOtpEntryViewState expose fixtureable country, loading, masked-number, cooldown, resend and edit-number display policy."
   },
   "designRefs": [
     {
       "id": "repo.auth-screen-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/auth/presentation/auth_screen_test.dart",
-      "notes": "Auth screen tests cover Consumer standalone composition, Host shared native/startup/auth logo geometry, inset card placement on phone/tablet, short-screen keyboard and large-text control visibility, inline OTP transition, phone validation, send/verify mutations, resend, and edit-number behavior."
+      "path": "apps/consumer/test/auth/auth_screen_test.dart",
+      "notes": "Guest route tests cover the one-screen composition, Look around first (back, or Explore when sign-in came first), large-text control visibility, phone validation on the keyboard's done key, send/verify mutations, resend and Change. Shared body tests in test/pages/sign_in/sign_in_body_test.dart cover both roles' header and the 393/720/1180 layout; Host route tests live in apps/host/test/hosts/onboarding/sign_in_screen_test.dart."
     },
     {
       "id": "repo.auth-input-tests",
@@ -109,7 +110,7 @@
       "id": "auth-handoff",
       "kind": "external",
       "status": "needs_export",
-      "notes": "The historical auth phone-entry and OTP references are exported, masked, and manifest-registered, but they predate the product-approved Host Option 1 direction. The user selected the plain Quiet Stage revision: existing larger horizontal mark, continuous token background and inset card with inline OTP. Genuine canonical widget captures cover the selected phone/OTP and mutation/accessibility states; registering final source references and physical native-to-Flutter transition acceptance remain outstanding.",
+      "notes": "The historical auth phone-entry and OTP references are exported, masked and manifest-registered, but they predate the shared one-screen sign-in; they stay advisory until approved references are exported.",
       "path": "/Users/suvratgarg/Downloads/Catch Design System (2)/templates/catch-onboarding/OnboardingV2.dc.html"
     },
     {
@@ -136,74 +137,59 @@
   ],
   "captures": [
     {
+      "id": "host_onboarding_sign_in",
+      "status": "captured",
+      "notes": "Host app phone entry with a number typed: the wordmark's host line and the guest app's link on the header row."
+    },
+    {
+      "id": "host_onboarding_code",
+      "status": "captured",
+      "notes": "Host app code state counting down to Send again."
+    },
+    {
       "id": "auth_app_phone_entry",
       "status": "captured",
-      "notes": "App empty phone entry on AuthStepScreen."
+      "notes": "Guest app empty phone entry: wordmark row with Look around first, label, field, helper, terms and Send code."
     },
     {
       "id": "auth_app_phone_valid",
       "status": "captured",
-      "notes": "App valid phone entry with Send code enabled."
+      "notes": "Guest app valid phone entry with Send code enabled."
     },
     {
       "id": "auth_app_phone_validation_error",
       "status": "captured",
-      "notes": "App phone validation error on the whole phone control."
+      "notes": "Guest app phone validation error on the whole phone control, raised by the keyboard's done key."
     },
     {
       "id": "auth_app_send_code_pending",
       "status": "captured",
-      "notes": "App send-code pending with phone controls frozen."
+      "notes": "Guest app send-code pending with phone controls frozen."
     },
     {
       "id": "auth_app_otp_partial",
       "status": "captured",
-      "notes": "App code step with three digits entered."
+      "notes": "Guest app code state with three digits entered."
     },
     {
       "id": "auth_app_resend_ready",
       "status": "captured",
-      "notes": "App code step with Resend code available."
+      "notes": "Guest app code state with Send again available."
     },
     {
       "id": "auth_app_verify_code_error",
       "status": "captured",
-      "notes": "App code step verify failure."
+      "notes": "Guest app code state verify failure."
     },
     {
       "id": "auth_app_phone_text_scale_2",
       "status": "captured",
-      "notes": "App phone entry at text scale 2.0 with the phone control reflowed."
-    },
-    {
-      "id": "auth_phone_entry",
-      "status": "captured",
-      "notes": "Host empty phone-entry capture with the existing larger startup mark and an inset auth card on a plain continuous token background."
-    },
-    {
-      "id": "auth_phone_valid",
-      "status": "captured",
-      "notes": "Host valid phone-entry capture with enabled rectangular Send code action."
+      "notes": "Guest app phone entry at text scale 2.0 with the header and phone control reflowed."
     },
     {
       "id": "auth_otp_entry",
       "status": "captured",
-      "notes": "Host inline OTP entry capture with seeded verification id and resend cooldown."
-    },
-    {
-      "id": "auth_otp_partial",
-      "status": "captured",
-      "notes": "Host inline OTP capture with three entered digits and active fourth cell."
-    },
-    {
-      "id": "auth_resend_ready",
-      "status": "captured",
-      "notes": "Host inline OTP capture with the full-width Resend code action enabled."
-    },
-    {
-      "id": "auth_phone_validation_error",
-      "status": "captured",
-      "notes": "Phone-entry validation-error capture driven through the test harness before Firebase submission."
+      "notes": "App OTP entry capture with seeded verification id and resend cooldown."
     },
     {
       "id": "auth_country_picker_open",
@@ -216,11 +202,6 @@
       "notes": "Phone-entry capture with a non-default +61 country code."
     },
     {
-      "id": "auth_send_code_pending",
-      "status": "captured",
-      "notes": "Phone-entry send-code pending mutation capture."
-    },
-    {
       "id": "auth_send_code_error",
       "status": "captured",
       "notes": "Phone-entry send-code failure banner capture."
@@ -231,11 +212,6 @@
       "notes": "OTP verify pending mutation capture."
     },
     {
-      "id": "auth_verify_code_error",
-      "status": "captured",
-      "notes": "OTP verify failure banner capture."
-    },
-    {
       "id": "auth_resend_pending",
       "status": "captured",
       "notes": "OTP resend pending mutation capture."
@@ -244,11 +220,6 @@
       "id": "auth_resend_error",
       "status": "captured",
       "notes": "OTP resend failure banner capture."
-    },
-    {
-      "id": "auth_phone_text_scale_2",
-      "status": "captured",
-      "notes": "Phone-entry text scale 2.0 capture."
     },
     {
       "id": "auth_otp_text_scale_2",
@@ -266,29 +237,29 @@
       "id": "phone_entry",
       "kind": "populated",
       "status": "captured",
-      "source": "While AuthController.step is AuthStep.phone, Consumer renders the standalone PhoneStep and Host renders the shared StartupBrandHeader plus an inset HostAuthCard with one unified country/phone control and Send code action. At large text scales the country selector and phone input reflow vertically within that same control.",
+      "source": "While AuthController.step is AuthStep.phone, SignInScreen draws SignInBody's number form: the wordmark row with the role's quiet way out, the labelled country/phone control with one helper line, and the terms line over a full-width Send code, low on the screen. At large text the header and the phone control stack vertically.",
       "previewIds": [
         "AuthScreen/Screen states",
-        "PhoneStep/Phone entry states"
+        "SignInBody/The number, before a code is sent"
       ],
       "captureIds": [
-        "auth_phone_entry",
-        "auth_phone_valid",
-        "auth_phone_text_scale_2",
         "auth_app_phone_entry",
         "auth_app_phone_valid",
-        "auth_app_phone_text_scale_2"
+        "auth_app_phone_text_scale_2",
+        "host_onboarding_sign_in"
       ],
       "tests": [
-        "test/auth/presentation/auth_screen_test.dart"
+        "apps/consumer/test/auth/auth_screen_test.dart",
+        "apps/host/test/hosts/onboarding/sign_in_screen_test.dart",
+        "test/pages/sign_in/sign_in_body_test.dart"
       ],
-      "nextAction": "Host empty, valid, pending, error, country-picker, alternate-market, text-scale, and light/dark states have deterministic captures. Export the approved persistent-mark/bottom-card Host reference before replacing the historical manifest comparison or enabling strict pixel comparison."
+      "nextAction": "Empty, valid, pending, error, country-picker, alternate-market, text-scale and light/dark app states have deterministic captures. Export an approved app phone-entry reference before replacing the historical manifest comparison."
     },
     {
       "id": "country_selector",
       "kind": "populated",
       "status": "captured",
-      "source": "PhoneStep renders a country-code selector bound to AuthController.countryCode and resets sendOtpMutation on change.",
+      "source": "SignInBody's phone control embeds PhoneCountryCodePicker bound to AuthController.countryCode, which resets sendOtpMutation on change.",
       "previewIds": [
         "AuthScreen/Screen states",
         "PhoneCountryCodePicker/Country code selector states"
@@ -298,7 +269,7 @@
         "auth_country_code_australia"
       ],
       "tests": [
-        "test/auth/presentation/auth_screen_test.dart"
+        "apps/consumer/test/auth/auth_screen_test.dart"
       ],
       "nextAction": "Deterministic captures cover the picker dialog and a non-default +61 market; add country-specific references only if design exports them."
     },
@@ -306,18 +277,17 @@
       "id": "validation_error",
       "kind": "error",
       "status": "captured",
-      "source": "AuthInput validators drive phone/OTP validation copy before send or verify mutations run.",
+      "source": "Send code stays off until AuthInput finds the number plausible; the keyboard's done key on an unusable number shows the validation copy under the field.",
       "previewIds": [
         "AuthScreen/Screen states",
-        "PhoneStep/Phone entry states"
+        "SignInBody/The number, before a code is sent"
       ],
       "captureIds": [
-        "auth_phone_validation_error",
         "auth_app_phone_validation_error"
       ],
       "tests": [
         "test/pages/sign_in/auth_input_test.dart",
-        "test/auth/presentation/auth_screen_test.dart"
+        "apps/consumer/test/auth/auth_screen_test.dart"
       ],
       "nextAction": "Phone validation-error UI is captured; add incomplete-OTP validation capture only if product treats it as visually distinct."
     },
@@ -325,18 +295,17 @@
       "id": "send_code_mutation",
       "kind": "mutation",
       "status": "captured",
-      "source": "AuthController.sendOtpMutation drives the Send code loading state and CatchBanner.error failure surface.",
+      "source": "AuthController.sendOtpMutation drives the Send code loading state and the inline danger notice under the field.",
       "previewIds": [
         "AuthScreen/Screen states",
-        "PhoneStep/Phone entry states"
+        "SignInBody/The number, before a code is sent"
       ],
       "captureIds": [
-        "auth_send_code_pending",
         "auth_send_code_error",
         "auth_app_send_code_pending"
       ],
       "tests": [
-        "test/auth/presentation/auth_screen_test.dart"
+        "apps/consumer/test/auth/auth_screen_test.dart"
       ],
       "nextAction": "Compare send-code pending/error states against future mutation references if design exports them."
     },
@@ -344,43 +313,43 @@
       "id": "otp_entry",
       "kind": "populated",
       "status": "captured",
-      "source": "After codeSent, Host AuthScreen keeps the same route and startup-aligned mark while OtpStep reveals masked-number confirmation, a separate Edit number button, CatchCodeInput, auto-verification status, and a full-width resend cooldown/action inside the same HostAuthCard. The app shows 'Enter the 6-digit code', 'Sent to …' with Change number, CatchCodeInput, a quiet resend countdown and a docked Verify action on AuthStepScreen.",
+      "source": "After codeSent, the same screen shows the number on a grey row with Change, CatchCodeInput with auto-verification on the sixth digit, and one status line counting down to Send again.",
       "previewIds": [
         "AuthScreen/Screen states",
-        "OtpStep/OTP entry states"
+        "SignInBody/The code, once it is on its way"
       ],
       "captureIds": [
         "auth_otp_entry",
-        "auth_otp_partial",
-        "auth_resend_ready",
         "auth_otp_text_scale_2",
         "auth_otp_reduced_motion",
         "auth_app_otp_partial",
-        "auth_app_resend_ready"
+        "auth_app_resend_ready",
+        "host_onboarding_code"
       ],
       "tests": [
-        "test/auth/presentation/auth_screen_test.dart"
+        "apps/consumer/test/auth/auth_screen_test.dart",
+        "apps/host/test/hosts/onboarding/sign_in_screen_test.dart",
+        "test/pages/sign_in/sign_in_body_test.dart"
       ],
-      "nextAction": "Host empty, partial, resend-ready, verify pending/error, resend pending/error, text-scale, reduced-motion, and light/dark variants are deterministic. Export the approved inline Host OTP reference before strict pixel comparison."
+      "nextAction": "OTP entry, partial, resend-ready, verify pending/error, resend pending/error, text-scale and reduced-motion app states are deterministic. Export an approved app OTP reference before strict pixel comparison."
     },
     {
       "id": "verify_otp_mutation",
       "kind": "mutation",
       "status": "captured",
-      "source": "AuthController.verifyOtpMutation drives Verify loading/error behavior, while sendOtpMutation also covers resend failures on the OTP page.",
+      "source": "AuthController.verifyOtpMutation drives the Signing in… status and inline verify errors, while sendOtpMutation also covers resend failures in the code state.",
       "previewIds": [
         "AuthScreen/Screen states",
-        "OtpStep/OTP entry states"
+        "SignInBody/The code, once it is on its way"
       ],
       "captureIds": [
         "auth_verify_code_pending",
-        "auth_verify_code_error",
         "auth_resend_pending",
         "auth_resend_error",
         "auth_app_verify_code_error"
       ],
       "tests": [
-        "test/auth/presentation/auth_screen_test.dart"
+        "apps/consumer/test/auth/auth_screen_test.dart"
       ],
       "nextAction": "Add expired-verification capture if product treats it as visually distinct."
     },
@@ -393,7 +362,6 @@
         "AuthScreen/Screen states"
       ],
       "captureIds": [
-        "auth_phone_text_scale_2",
         "auth_otp_text_scale_2",
         "auth_app_phone_text_scale_2"
       ],
@@ -414,8 +382,8 @@
     }
   ],
   "composition": {
-    "currentLayout": "AuthScreen watches AuthController.step and projects one of two presentation adapters. The app composes AuthStepScreen (CatchScreen) for its phone and code steps. HostAuthScaffold owns a startup-identical StartupBrandHeader and one scrollable brand/card column; AnimatedSwitcher replaces the top-aligned inset HostAuthCard content between PhoneStep and inline OtpStep. The step widgets retain text controllers, validation, timers, mutation calls, and branded feedback, while provider-free view states own derived labels, masking, loading, cooldown, and action enablement.",
-    "targetLayout": "Implemented: keep AuthController as the shared mutation owner, local text/timer lifecycle in the step widgets, and role-specific composition in AuthScreen. Preserve the Host startup/auth logo anchor and one-card inline transition while routing reusable display policy through AuthPhoneEntryViewState and AuthOtpEntryViewState.",
+    "currentLayout": "AuthScreen and HostSignInScreen route to SignInScreen, which draws SignInBody on one CatchScreen with no top bar: the wordmark row, the number or its code, and the terms with Send code pinned low.",
+    "targetLayout": "Implemented: keep AuthController as the shared mutation owner and local text/timer lifecycle in SignInScreen, routing reusable display policy through AuthPhoneEntryViewState and AuthOtpEntryViewState.",
     "sections": [
       {
         "id": "section.auth.route_adapter",
@@ -429,7 +397,7 @@
           "file": "lib/pages/sign_in/auth_presentation_state.dart",
           "symbol": "AuthPhoneEntryViewState"
         },
-        "currentOwner": "AuthScreen + AuthController + AuthPhoneEntryViewState + AuthOtpEntryViewState",
+        "currentOwner": "SignInScreen + AuthController + AuthPhoneEntryViewState + AuthOtpEntryViewState",
         "targetOwner": "Auth display adapters backed by AuthController and mutation state",
         "dependencies": [
           "catch.surface",
@@ -441,7 +409,7 @@
           "send_code_mutation",
           "verify_otp_mutation"
         ],
-        "migration": "HostAuthScaffold now keeps the real Host mark pixel-stable from Flutter startup through phone and OTP states, while only the lower content enters and switches; Consumer retains the standalone adapter. AuthController remains the mutation owner."
+        "migration": "AuthScreen (guest app) and HostSignInScreen (Host app) are thin routes over SignInScreen, which switches the body between the number and its code on AuthController.step. AuthController remains the mutation owner."
       },
       {
         "id": "section.auth.phone_entry",
@@ -452,11 +420,11 @@
           "PhoneEntryStep"
         ],
         "flutter": {
-          "file": "lib/auth/presentation/phone_step.dart",
-          "symbol": "PhoneStep"
+          "file": "lib/pages/sign_in/sign_in_body.dart",
+          "symbol": "SignInBody"
         },
-        "currentOwner": "PhoneStep",
-        "targetOwner": "PhoneStep over AuthPhoneEntryViewState",
+        "currentOwner": "SignInBody",
+        "targetOwner": "SignInBody over AuthPhoneEntryViewState",
         "dependencies": [
           "catch.field",
           "catch.button",
@@ -469,7 +437,7 @@
           "send_code_mutation",
           "text_scale_2"
         ],
-        "migration": "PhoneStep now derives country and send loading display state through AuthPhoneEntryViewState. Its Host adapter uses one outlined HostAuthCard, unified flag/dial-code/phone field, and rectangular Send code action; validation and mutation error mapping remain local because they depend on Form and BuildContext."
+        "migration": "SignInScreen derives country and send loading through AuthPhoneEntryViewState and hands SignInBody plain values; validation and mutation error mapping stay in SignInScreen because they depend on BuildContext."
       },
       {
         "id": "section.auth.otp_entry",
@@ -480,11 +448,11 @@
           "OtpEntryStep"
         ],
         "flutter": {
-          "file": "lib/auth/presentation/otp_step.dart",
-          "symbol": "OtpStep"
+          "file": "lib/pages/sign_in/sign_in_body.dart",
+          "symbol": "SignInBody"
         },
-        "currentOwner": "OtpStep",
-        "targetOwner": "OtpStep over AuthOtpEntryViewState",
+        "currentOwner": "SignInBody",
+        "targetOwner": "SignInBody over AuthOtpEntryViewState",
         "dependencies": [
           "catch.field",
           "catch.button"
@@ -495,7 +463,7 @@
           "verify_otp_mutation",
           "text_scale_2"
         ],
-        "migration": "OtpStep now derives masked phone copy, cooldown label, resend label, verify/resend/edit-number enablement, and verify loading through AuthOtpEntryViewState while keeping timer and text-controller lifecycle local. Its Host adapter reveals these states inline in the same card and auto-verifies a complete code."
+        "migration": "SignInScreen derives the displayed number, cooldown, resend and edit-number enablement through AuthOtpEntryViewState while keeping timer and text-controller lifecycle local; SignInBody draws the grey number row, the code boxes and the one status line."
       },
       {
         "id": "section.auth.error_feedback",
@@ -506,10 +474,10 @@
           "AuthErrorFeedback"
         ],
         "flutter": {
-          "file": "lib/auth/presentation/phone_step.dart",
-          "symbol": "PhoneStep"
+          "file": "lib/pages/sign_in/sign_in_body.dart",
+          "symbol": "SignInBody"
         },
-        "currentOwner": "PhoneStep + OtpStep",
+        "currentOwner": "SignInBody",
         "targetOwner": "shared auth feedback section",
         "dependencies": [
           "catch.surface"
@@ -519,7 +487,7 @@
           "send_code_mutation",
           "verify_otp_mutation"
         ],
-        "migration": "Keep CatchBanner.error surfaces, but expose stable error fixtures for phone, OTP verify, and resend failures."
+        "migration": "Errors show inline as danger notices under the field or the code boxes; keep stable error fixtures for phone, OTP verify, and resend failures."
       }
     ]
   },
@@ -527,7 +495,7 @@
     {
       "id": "DS-AUTH-001",
       "status": "blocked",
-      "nextAction": "Blocked only on canonical reference refresh. The user-selected plain Quiet Stage is implemented with the existing larger horizontal mark in a shared native/startup/auth reading lane, an inset card, unified phone control with large-text reflow, inline OTP, separate Edit number and Resend code buttons, auto-verification, and genuine deterministic pending/error/accessibility/light/dark captures. Historical manifest references predate this role-specific direction; export and register the approved Host references before strict pixel comparison."
+      "nextAction": "Blocked only on canonical reference refresh: the manifest references predate the shared one-screen sign-in. Export and register approved references before strict pixel comparison."
     },
     {
       "id": "DS-AUTH-002",

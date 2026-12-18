@@ -4,7 +4,7 @@
       "routes": [
         "hostInboxScreen"
       ],
-      "file": "lib/hosts/people/messages_screen.dart",
+      "file": "apps/host/lib/people/messages_screen.dart",
       "symbol": "_HostMessagesScreenState",
       "family": "root",
       "expression": "CatchScreen",
@@ -15,7 +15,7 @@
       "routes": [
         "hostInboxScreen"
       ],
-      "file": "lib/hosts/people/sends/sends_screen.dart",
+      "file": "apps/host/lib/people/sends/sends_screen.dart",
       "symbol": "_HostSendsScreenState",
       "family": "root",
       "expression": "CatchScreen",
@@ -26,7 +26,7 @@
       "routes": [
         "hostOrganizerMessagingScreen"
       ],
-      "file": "lib/hosts/organizer/messaging_screen.dart",
+      "file": "apps/host/lib/organizer/messaging_screen.dart",
       "symbol": "_OrganizerMessagingScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
@@ -34,5 +34,5 @@
       "topEdge": "safe-area"
     }
   ],
-  "reason": "Host Inbox is Messages (with the open conversation) and Sends, each a CatchScreen at the inbox root; setup remains a pushed route."
+  "reason": "The inbox route keeps a conversation on a phone and Sends, each a CatchScreen; a plain inbox link redirects to the People screen's Messages view, and setup remains a pushed route."
 }

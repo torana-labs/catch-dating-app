@@ -3,7 +3,7 @@ import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
 import 'package:catch_ui/src/components/catch_contract_field_policy.dart';
 import 'package:catch_ui/src/components/catch_slider_input.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Edits an ordered numeric interval through two independently movable ends.
 ///

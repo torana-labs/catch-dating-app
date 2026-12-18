@@ -1,7 +1,7 @@
 import {strict as assert} from "node:assert";
 import {test} from "node:test";
 import {moneyFlowForRoute} from "../commercialTerms/terms";
-import {isPaymentRoute, PAYMENT_ROUTE_RULES} from "./paymentRoutes";
+import {isPaymentRoute, PAYMENT_ROUTE_RULES} from "../platform/paymentRoutes";
 
 test("every route has one money flow, read through the shared table", () => {
   assert.deepEqual(Object.fromEntries(Object.keys(PAYMENT_ROUTE_RULES)

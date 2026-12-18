@@ -1,71 +1,40 @@
 import {verifyPaymentSignatureWithSecret} from "../razorpay";
-
-export interface FormPaymentOrder {
-  id: string;
-  amount: number;
-  currency: "INR";
-  receipt: string;
-  status: "created" | "attempted" | "paid";
-}
-
-export interface FormProviderPayment {
-  id: string;
-  orderId: string | null;
-  amount: number;
-  currency: string;
-  status: "created" | "authorized" | "captured" | "refunded" | "failed";
-  captured: boolean;
-  amountRefunded: number;
-  /** Razorpay's fee including tax, and the tax within it; null until known. */
-  fee?: number | null;
-  tax?: number | null;
-}
-
-export interface FormProviderRefund {
-  id: string;
-  paymentId: string;
-  amount: number;
-  status: "pending" | "processed" | "failed";
-}
-
-export class FormPaymentProviderError extends Error {
-  constructor(
-    message: string,
-    readonly disposition: "requestNotSent" | "rejected" | "outcomeUnknown",
-    readonly httpStatus: number | null = null,
-  ) {
-    super(message);
-    this.name = "FormPaymentProviderError";
-  }
-}
+import {type CheckoutProvider, isCurrencyCode, PaymentProviderError,
+  PROVIDER_CAPABILITIES,
+  type ProviderCheckout, type ProviderPayment, type ProviderRefund} from
+  "../providerPort";
 
 /** Payment transport has no dependency on partner onboarding configuration. */
-export class RazorpayPaymentProvider {
+export class RazorpayPaymentProvider implements CheckoutProvider {
+  readonly capabilities = PROVIDER_CAPABILITIES.razorpay;
+
   constructor(
     private readonly authority: {authorization: (token: string) => string;
       signatureSecret: string},
     private readonly fetchImpl: typeof fetch = fetch,
   ) {}
 
-  async createOrder(accessToken: string, input: {
-    amount: number; receipt: string;
-  }): Promise<FormPaymentOrder> {
+  async createCheckout(accessToken: string, input: {
+    amount: number; currency: string; receipt: string;
+  }): Promise<ProviderCheckout> {
     assertAmount(input.amount);
+    if (!isCurrencyCode(input.currency)) invalidInput();
     if (!/^[A-Za-z0-9_-]{1,40}$/u.test(input.receipt)) invalidInput();
     const body = await this.api(accessToken, "/v1/orders", "POST", {
-      amount: input.amount, currency: "INR", receipt: input.receipt,
+      amount: input.amount, currency: input.currency, receipt: input.receipt,
       partial_payment: false,
       ...this.orderFields(input.amount),
     });
     const order = parseOrder(body);
-    if (order.amount !== input.amount || order.receipt !== input.receipt) {
+    if (order.amount !== input.amount || order.receipt !== input.receipt ||
+        order.currency !== input.currency) {
       invalidResponse();
     }
     return order;
   }
 
-  async fetchOrder(accessToken: string, orderId: string):
-    Promise<FormPaymentOrder> {
+  async fetchCheckout(accessToken: string, orderId: string):
+    Promise<ProviderCheckout> {
     providerId(orderId, "order_");
     const order = parseOrder(await this.api(accessToken,
       `/v1/orders/${orderId}`, "GET"));
@@ -74,8 +43,8 @@ export class RazorpayPaymentProvider {
   }
 
   /** Read-only recovery after order creation had an uncertain outcome. */
-  async findOrderByReceipt(accessToken: string, receipt: string):
-    Promise<FormPaymentOrder | null> {
+  async findCheckoutByReceipt(accessToken: string, receipt: string):
+    Promise<ProviderCheckout | null> {
     if (!/^[A-Za-z0-9_-]{1,40}$/u.test(receipt)) invalidInput();
     const query = new URLSearchParams({receipt, count: "2"});
     const body = await this.api(accessToken, `/v1/orders?${query}`, "GET");
@@ -93,8 +62,8 @@ export class RazorpayPaymentProvider {
     return order;
   }
 
-  async fetchOrderPayments(accessToken: string, orderId: string):
-    Promise<FormProviderPayment[]> {
+  async listCheckoutPayments(accessToken: string, orderId: string):
+    Promise<ProviderPayment[]> {
     providerId(orderId, "order_");
     const body = await this.api(accessToken,
       `/v1/orders/${orderId}/payments`, "GET");
@@ -113,7 +82,7 @@ export class RazorpayPaymentProvider {
   }
 
   async fetchPayment(accessToken: string, paymentId: string):
-    Promise<FormProviderPayment> {
+    Promise<ProviderPayment> {
     providerId(paymentId, "pay_");
     const payment = parsePayment(await this.api(accessToken,
       `/v1/payments/${paymentId}`, "GET"));
@@ -122,14 +91,16 @@ export class RazorpayPaymentProvider {
   }
 
   async capturePayment(accessToken: string, paymentId: string,
-    amount: number): Promise<FormProviderPayment> {
+    amount: number, currency: string): Promise<ProviderPayment> {
     providerId(paymentId, "pay_");
     assertAmount(amount);
+    if (!isCurrencyCode(currency)) invalidInput();
     const payment = parsePayment(await this.api(accessToken,
       `/v1/payments/${paymentId}/capture`, "POST", {
-        amount, currency: "INR",
+        amount, currency,
       }));
-    if (payment.id !== paymentId || payment.amount !== amount) {
+    if (payment.id !== paymentId || payment.amount !== amount ||
+        payment.currency !== currency) {
       invalidResponse();
     }
     return payment;
@@ -138,7 +109,7 @@ export class RazorpayPaymentProvider {
   /** Reuses the persisted key and amount after uncertain outcomes. */
   async refundPayment(accessToken: string, input: {
     paymentId: string; amount: number; idempotencyKey: string;
-  }): Promise<FormProviderRefund> {
+  }): Promise<ProviderRefund> {
     assertToken(accessToken);
     providerId(input.paymentId, "pay_");
     assertAmount(input.amount);
@@ -159,7 +130,7 @@ export class RazorpayPaymentProvider {
   }
 
   async fetchRefund(accessToken: string, refundId: string):
-    Promise<FormProviderRefund> {
+    Promise<ProviderRefund> {
     providerId(refundId, "rfnd_");
     const refund = parseRefund(await this.api(accessToken,
       `/v1/refunds/${refundId}`, "GET"));
@@ -167,7 +138,7 @@ export class RazorpayPaymentProvider {
     return refund;
   }
 
-  verifyCheckout(input: {
+  verifyReturn(input: {
     serverOrderId: string; paymentId: string; signature: string;
   }): boolean {
     assertToken(this.authority.signatureSecret);
@@ -208,13 +179,13 @@ export class RazorpayPaymentProvider {
         redirect: "error", signal: AbortSignal.timeout(15_000),
       });
     } catch {
-      throw new FormPaymentProviderError(
+      throw new PaymentProviderError(
         "Razorpay request outcome is unknown.", "outcomeUnknown");
     }
     // Never include provider error bodies (which may echo credentials or PII).
     if (!response.ok) {
       await response.body?.cancel().catch(() => undefined);
-      throw new FormPaymentProviderError("Razorpay request failed.",
+      throw new PaymentProviderError("Razorpay request failed.",
         response.status >= 500 ? "outcomeUnknown" : "rejected",
         response.status);
     }
@@ -247,29 +218,30 @@ export class RazorpayPaymentProvider {
 }
 
 /** A signature or an authorized payment alone never completes a submission. */
-export function isCapturedFormPayment(payment: FormProviderPayment,
-  expected: {orderId: string; amount: number}): boolean {
+export function isCapturedProviderPayment(payment: ProviderPayment,
+  expected: {orderId: string; amount: number; currency: string}): boolean {
   return payment.orderId === expected.orderId &&
-    payment.amount === expected.amount && payment.currency === "INR" &&
+    payment.amount === expected.amount &&
+    payment.currency === expected.currency &&
     payment.status === "captured" && payment.captured &&
     payment.amountRefunded === 0;
 }
 
-function parseOrder(body: Record<string, unknown>): FormPaymentOrder {
-  if (body.entity !== "order" || body.currency !== "INR" ||
+function parseOrder(body: Record<string, unknown>): ProviderCheckout {
+  if (body.entity !== "order" || !isCurrencyCode(body.currency) ||
       !["created", "attempted", "paid"].includes(String(body.status)) ||
       typeof body.receipt !== "string" || body.receipt.length > 40 ||
       typeof body.amount !== "number" || !Number.isSafeInteger(body.amount) ||
       body.amount < 100) invalidResponse();
   return {id: providerId(body.id, "order_"), amount: body.amount,
-    currency: "INR", receipt: body.receipt,
-    status: body.status as FormPaymentOrder["status"]};
+    currency: body.currency, receipt: body.receipt,
+    status: body.status as ProviderCheckout["status"]};
 }
 
-function parsePayment(body: Record<string, unknown>): FormProviderPayment {
+function parsePayment(body: Record<string, unknown>): ProviderPayment {
   if (body.entity !== "payment" || typeof body.amount !== "number" ||
       !Number.isSafeInteger(body.amount) || body.amount < 0 ||
-      typeof body.currency !== "string" ||
+      !isCurrencyCode(body.currency) ||
       !["created", "authorized", "captured", "refunded", "failed"]
         .includes(String(body.status)) || typeof body.captured !== "boolean" ||
       typeof body.amount_refunded !== "number" ||
@@ -280,7 +252,7 @@ function parsePayment(body: Record<string, unknown>): FormProviderPayment {
       "order_"),
     amount: body.amount,
     currency: body.currency,
-    status: body.status as FormProviderPayment["status"],
+    status: body.status as ProviderPayment["status"],
     captured: body.captured, amountRefunded: body.amount_refunded,
     fee: minorUnits(body.fee), tax: minorUnits(body.tax)};
 }
@@ -293,18 +265,18 @@ function minorUnits(value: unknown): number | null {
 /**
  * The provider fees to store on a captured payment, once Razorpay reports
  * them and the record has none yet.
- * @param {FormProviderPayment} payment Observed provider payment.
+ * @param {ProviderPayment} payment Observed provider payment.
  * @param {unknown} stored The record's current providerFees.
  * @return {object} A providerFees update, or nothing.
  */
-export function providerFeesUpdate(payment: FormProviderPayment,
+export function providerFeesUpdate(payment: ProviderPayment,
   stored: unknown): {providerFees?: {feePaise: number; taxPaise: number}} {
   if (stored || !payment.captured || payment.fee == null) return {};
   return {providerFees: {feePaise: payment.fee, taxPaise: payment.tax ?? 0}};
 }
 
-function parseRefund(body: Record<string, unknown>): FormProviderRefund {
-  if (body.entity !== "refund" || body.currency !== "INR" ||
+function parseRefund(body: Record<string, unknown>): ProviderRefund {
+  if (body.entity !== "refund" || !isCurrencyCode(body.currency) ||
       typeof body.amount !== "number" || !Number.isSafeInteger(body.amount) ||
       body.amount < 100 ||
       !["pending", "processed", "failed"].includes(String(body.status))) {
@@ -312,7 +284,7 @@ function parseRefund(body: Record<string, unknown>): FormProviderRefund {
   }
   return {id: providerId(body.id, "rfnd_"),
     paymentId: providerId(body.payment_id, "pay_"), amount: body.amount,
-    status: body.status as FormProviderRefund["status"]};
+    currency: body.currency, status: body.status as ProviderRefund["status"]};
 }
 
 export function providerId(value: unknown, prefix: string): string {
@@ -349,11 +321,11 @@ export function tokenValue(value: unknown): string {
 }
 
 export function invalidInput(): never {
-  throw new FormPaymentProviderError("Invalid Razorpay request.",
+  throw new PaymentProviderError("Invalid Razorpay request.",
     "requestNotSent");
 }
 
 export function invalidResponse(): never {
-  throw new FormPaymentProviderError("Invalid Razorpay response.",
+  throw new PaymentProviderError("Invalid Razorpay response.",
     "outcomeUnknown");
 }

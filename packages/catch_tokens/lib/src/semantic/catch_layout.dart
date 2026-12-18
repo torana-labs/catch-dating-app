@@ -5,7 +5,7 @@ import 'package:catch_tokens/src/primitives/catch_icon_size.dart';
 import 'package:catch_tokens/src/primitives/catch_radius.dart';
 import 'package:catch_tokens/src/primitives/catch_spacing.dart';
 import 'package:catch_tokens/src/primitives/catch_stroke.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 abstract final class CatchLayout {
   /// Center full-bleed page bodies in a width-clamped [ConstrainedBox].
@@ -615,8 +615,17 @@ abstract final class CatchLayout {
   static const double exploreSheetMapSize = 0.70;
   static const double exploreSheetFullSize = 1.0;
 
-  static double tabBarReservedBottomInset(double bottomSafeArea) =>
-      tabBarExtent + tabBarFloatingBottomInset + bottomSafeArea;
+  /// The label line, and the bar, at the label's capped text scale: larger
+  /// text grows them instead of spilling out.
+  static double tabBarLabelLineFor(double labelScale) =>
+      tabBarLabelLine * math.max(1.0, labelScale);
+  static double tabBarExtentFor(double labelScale) =>
+      tabBarExtent + tabBarLabelLineFor(labelScale) - tabBarLabelLine;
+  static double tabBarReservedBottomInset(
+    double bottomSafeArea, {
+    double labelScale = 1,
+  }) =>
+      tabBarExtentFor(labelScale) + tabBarFloatingBottomInset + bottomSafeArea;
 
   static double tabBarFloatingHorizontalInsetFor(double textScale) =>
       textScale >= 1.6 ? 0 : tabBarFloatingHorizontalInset;

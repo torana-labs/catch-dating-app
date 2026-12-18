@@ -1,14 +1,14 @@
 import 'package:catch_dating_app/contexts/connections/domain/match.dart';
-import 'package:catch_dating_app/hosts/people/conversation/conversation_body.dart';
-import 'package:catch_dating_app/hosts/people/conversation/conversation_controller.dart';
-import 'package:catch_dating_app/hosts/people/conversation/conversation_drafts.dart';
-import 'package:catch_dating_app/hosts/people/conversation/conversation_people.dart';
-import 'package:catch_dating_app/hosts/people/conversation/conversation_screen.dart';
-import 'package:catch_dating_app/hosts/people/conversation/conversation_state.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
+import 'package:catch_host_app/people/conversation/conversation_body.dart';
+import 'package:catch_host_app/people/conversation/conversation_controller.dart';
+import 'package:catch_host_app/people/conversation/conversation_drafts.dart';
+import 'package:catch_host_app/people/conversation/conversation_people.dart';
+import 'package:catch_host_app/people/conversation/conversation_screen.dart';
+import 'package:catch_host_app/people/conversation/conversation_state.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../preview_layout_contracts.dart';
@@ -111,7 +111,7 @@ Widget _body(
     body: HostConversationBody(
       state: state,
       composer: TextEditingController(),
-      scroll: ScrollController(),
+      scroll: CatchMessageListController(),
       presentation: presentation,
       selectedRoute: route,
       onBack: () {},
@@ -177,7 +177,7 @@ Widget conversationThread(BuildContext context) => _phone(
     body: HostConversationThreadSection(
       state: _ready,
       composer: TextEditingController(),
-      scroll: ScrollController(),
+      scroll: CatchMessageListController(),
       selectedRoute: null,
       sending: HostConversationSending.idle,
       onSelectRoute: (_) {},

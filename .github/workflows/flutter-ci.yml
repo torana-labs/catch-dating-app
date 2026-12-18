@@ -189,7 +189,8 @@ jobs:
 
       - name: Form and schema constraint alignment
         continue-on-error: true # sprint floor: advisory until the sprint ends
-        run: flutter test --concurrency=1 test/core/forms/contract_alignment_test.dart
+        # The test paths live in a repository file so a screen move can rewrite them.
+        run: node tool/test/run_flutter_tests.mjs --concurrency=1 --paths-from tool/ci/form_contract_alignment_tests.json
 
       - name: Localization catalog and getter usage
         continue-on-error: true # sprint floor: advisory until the sprint ends
@@ -357,7 +358,7 @@ jobs:
             # Two file workers use the hosted runner without unbounded compiler
             # processes; each group's coverage comes from its single invocation.
             if ! (cd "$package" && flutter test --concurrency=2 --exclude-tags=golden --coverage \
-              --coverage-package '^catch_(dating_app|platform|host_app|consumer_app)$' "${files[@]}"); then
+              --coverage-package '^(catch_dating_app|catch_platform|catch_host_app|catch_consumer_app|catch_formats|catch_account|catch_reviews|catch_safety|catch_payments)$' "${files[@]}"); then
               status=1
             fi
             coverage+=(--package-lcov "$package")

@@ -7,6 +7,8 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 
+import 'flutter_libraries.dart';
+
 /// Resolved ownership checks: aliases, prefixed imports and constructor tear-offs
 /// obey the same boundaries as direct calls. This ships with the UI package.
 class CatchRowOwnershipRules extends MultiAnalysisRule {
@@ -87,8 +89,8 @@ class _RowVisitor extends SimpleAstVisitor<void> {
         '/lib/src/components/catch_index_row.dart',
       },
       'CatchRowViewport' => const {
-        '/lib/src/patterns/catch_scaffold.dart',
         '/lib/src/patterns/catch_navigation_viewport.dart',
+        '/lib/src/patterns/catch_screen.dart',
         '/lib/src/patterns/catch_section_list.dart',
       },
       'CatchRowSection' || 'CatchDependentRowSection' => const {
@@ -153,9 +155,7 @@ class _RowVisitor extends SimpleAstVisitor<void> {
             ancestor is InstanceCreationExpression) {
           final parent = ancestor.constructorName.element;
           final type = parent?.enclosingElement.name;
-          final flutter =
-              parent?.library.uri.toString().startsWith('package:flutter/') ==
-              true;
+          final flutter = isFlutterLibraryUri(parent?.library.uri.toString());
           final statePaint =
               const {'ColoredBox', 'DecoratedBox'}.contains(type) ||
               type == 'Container' &&
@@ -227,8 +227,7 @@ class _RowVisitor extends SimpleAstVisitor<void> {
             break;
           }
           if (const {'Padding', 'SliverPadding'}.contains(type) &&
-              parent?.library.uri.toString().startsWith('package:flutter/') ==
-                  true) {
+              isFlutterLibraryUri(parent?.library.uri.toString())) {
             final padding = ancestor.argumentList.arguments
                 .whereType<NamedArgument>()
                 .where((argument) => argument.name.lexeme == 'padding')

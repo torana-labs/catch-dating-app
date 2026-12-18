@@ -61,11 +61,10 @@ symbol outside `catch_ui`.
 | Dock | `catch.bottom_action` | T2 | `CatchDock` | `CatchDock` | align |
 | AppShell | `catch.viewport` | T2 | `CatchViewport` | `CatchViewport` | align; absorbs: `CatchNavigationViewport` |
 | AppShell | `catch.app_shell` | T2 | `CatchAppShell` | — | port react |
-| AppShell | `catch.screen` | T2 | `CatchScreen` | — | port react; absorbs: `CatchScaffold`, `CatchRootScreenScaffold`, `CatchRouteScaffold` |
+| AppShell | `catch.screen` | T2 | `CatchScreen` | — | port react |
 | ScreenBody | `catch.screen_body` | T1 | `CatchPageBody` | `CatchPageBody` | align |
 | PaneLayout | `catch.pane_layout` | T2 | `CatchPaneLayout` | `CatchPaneLayout` | align; absorbs: `CatchWorkspacePaneScaffold` |
 | EventCard | `catch.event_card` | T2 | `CatchEventCard` | `CatchEventCard` | align; absorbs: `CatchEventPoster`, `CatchPreviewCard`, `CatchLinkTile`, `CatchPlanCard` |
-| EventCard | `catch.cover_story` | T4 | `FeaturedEventPoster` (app) | — | port react |
 | OrganiserCard | `catch.organizer_poster` | T2 | `CatchPoster` | — | port react |
 | OrganiserCard | `catch.club_cover` | T2 | `OrganizerCover` (app) | `OrganizerCover` | align |
 | Ticket | `catch.ticket` | T2 | `CatchTicket` | `CatchTicket` | align |

@@ -3,6 +3,8 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {fromRepo} from "../lib/repo_paths.mjs";
 import {createRepositorySnapshot} from "../lib/repository_snapshot.mjs";
+import {placeContextPathIn} from "../lib/catch_source_roots.mjs";
+import {renderSourceRootsDart, sourceRootsDartPath} from "./generate_source_roots.mjs";
 
 const contextMapPath = "tool/architecture/context_map.json";
 const specPath = "docs/app_architecture.md";
@@ -34,6 +36,11 @@ export function loadContextMap(source) {
     }
     if (typeof context.owns !== "string" || context.owns.trim() === "") {
       throw new Error(`Context ${context.id} must say what it owns.`);
+    }
+    // A promoted context lives in packages/<package>/lib/; the name is fixed so
+    // tools can derive it, and every root reader learns it from this map.
+    if (context.package !== undefined && context.package !== `catch_${context.id}`) {
+      throw new Error(`Context ${context.id} must name its package catch_${context.id}.`);
     }
     contextRank.set(context.id, index);
   }
@@ -158,9 +165,9 @@ function moveTargetProblem(target, map, appPackages, source) {
 // shared/ folders) is app composition until it is redrawn into apps/.
 export function placePath(relativePath, map) {
   const {roots} = map;
-  if (relativePath.startsWith(roots.contexts)) {
-    const context = relativePath.slice(roots.contexts.length).split("/")[0];
-    return {layer: "context", context, legacy: false};
+  const context = placeContextPathIn(map, relativePath);
+  if (context != null) {
+    return {layer: "context", context: context.context, legacy: false};
   }
   for (const layer of ["pages", "kernel", "platform"]) {
     if (relativePath.startsWith(roots[layer])) {
@@ -179,6 +186,15 @@ export function placePath(relativePath, map) {
     context: entry.context,
     legacy: true,
   };
+}
+
+// catch_ui_lints reads the context roots from a generated Dart mirror of this map.
+export function checkSourceRootsMirror({source, map}) {
+  if (source === renderSourceRootsDart(map)) return [];
+  return [{
+    path: sourceRootsDartPath,
+    reason: "is stale; run node tool/architecture/generate_source_roots.mjs",
+  }];
 }
 
 // The spec's context table must list the map's contexts, in order, with the
@@ -254,7 +270,7 @@ export function scanContextMap({snapshot}) {
       !Array.isArray(snapshot.files)) {
     throw new Error("Context map check requires a repository snapshot.");
   }
-  const sources = snapshot.readTexts([contextMapPath, specPath]);
+  const sources = snapshot.readTexts([contextMapPath, specPath, sourceRootsDartPath]);
   const mapSource = sources.get(contextMapPath);
   if (mapSource == null) {
     throw new Error(`Required repository path is missing: ${contextMapPath}`);
@@ -267,6 +283,7 @@ export function scanContextMap({snapshot}) {
       ...checkMappedPaths({map, files: snapshot.files}),
       ...checkMoveTargets({map, files: snapshot.files}),
       ...checkSpecTable({source: sources.get(specPath), map}),
+      ...checkSourceRootsMirror({source: sources.get(sourceRootsDartPath), map}),
     ],
   };
 }

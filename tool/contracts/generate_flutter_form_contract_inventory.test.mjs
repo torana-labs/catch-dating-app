@@ -214,6 +214,13 @@ test("declared field bindings must stay referenced by Dart source", () => {
       "CatchContractConstraints.eventDocumentCapacity;");
     assert.deepEqual(unreferencedFieldBindings({repoRoot: root}),
       ["formProfile.profile.city"]);
+    write(root, "apps/host/test/profile/city_field_test.dart",
+      "CatchContractConstraints.formProfileProfileCity;");
+    assert.deepEqual(unreferencedFieldBindings({repoRoot: root}), [],
+      "a test in an app package counts as a reference");
+    fs.rmSync(path.join(root, "apps/host/test"), {recursive: true});
+    assert.deepEqual(unreferencedFieldBindings({repoRoot: root}),
+      ["formProfile.profile.city"]);
     write(root, "apps/host/lib/profile/city_field.dart",
       "CatchContractConstraints.formProfileProfileCity;");
     assert.deepEqual(unreferencedFieldBindings({repoRoot: root}), []);

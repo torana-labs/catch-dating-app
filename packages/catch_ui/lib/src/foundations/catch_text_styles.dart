@@ -1,7 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/foundations/catch_fonts.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Package-internal welcome paint; use CatchWelcomeText from the public API.
 /// The welcome reel is set exactly as the native launch mark draws `Outmore_`

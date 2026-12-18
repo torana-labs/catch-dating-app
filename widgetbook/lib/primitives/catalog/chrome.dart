@@ -2,7 +2,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/catalog_preview.dart';
 import 'package:widgetbook_workspace/support/contract_preview.dart';
@@ -44,52 +44,6 @@ Widget catchTextButtonCatalogStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Catalog states',
-  type: CatchLegacyTopBar,
-  path: '[Core catalog]/Navigation',
-)
-Widget catchTopBarScreenCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'CatchLegacyTopBar',
-    catalogId: 'core.widgets.catch_top_bar_screen',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'root title / subtitle / action',
-        child: CatchLegacyTopBar.screen(
-          title: 'Chats',
-          subtitle: 'Messages from your matches',
-          actions: [
-            CatchIconAction.toolbar(
-              icon: CatchIcons.search,
-              tooltip: 'Search chats',
-              onPressed: widgetbookNoop,
-            ),
-          ],
-        ),
-      ),
-      WidgetbookCatalogStateCard(
-        label: 'root search chrome',
-        child: CatchLegacyTopBar.screen(
-          leading: CatchIconAction.toolbar(
-            icon: CatchIcons.location,
-            tooltip: 'Change city',
-            onPressed: widgetbookNoop,
-          ),
-          title: 'Explore',
-          subtitle: 'Tonight near you',
-          search: CatchTopBarSearch(
-            copy: catchSearchFieldCopy(context.l10n),
-            placeholder: 'Search events',
-            tooltip: 'Search events',
-            onChanged: widgetbookIgnoreString,
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
   name: 'App-bar placement',
   type: CatchPageTabBar,
   path: '[Core catalog]/Navigation',
@@ -100,17 +54,14 @@ Widget catchPageTabBarAppBarStates(BuildContext context) {
     catalogId: 'catch.tab_rail',
     children: [
       WidgetbookCatalogStateCard(
-        label: 'inside CatchLegacyTopBar',
+        label: 'inside CatchTopBar',
         child: DefaultTabController(
           length: 3,
           child: Builder(
-            builder: (context) => CatchLegacyTopBar.route(
+            builder: (context) => CatchTopBar(
+              variant: CatchTopBarVariant.tool,
               title: 'Explore',
-              navigation: const CatchTopBarNavigation(
-                mode: CatchTopBarNavigationMode.none,
-              ),
-              tone: CatchTopBarTone.surface,
-              footer: CatchPageTabBar<int>.controlled(
+              navigation: CatchPageTabBar<int>.controlled(
                 controller: DefaultTabController.of(context),
                 options: const [
                   CatchOption(value: 0, label: 'Tonight'),
@@ -133,26 +84,25 @@ Widget catchPageTabBarAppBarStates(BuildContext context) {
 )
 Widget catchTopBarActionsCatalogStates(BuildContext context) {
   return WidgetbookCatalogFrame(
-    title: 'CatchLegacyTopBar actions',
+    title: 'CatchTopBar actions',
     catalogId: 'core.widgets.catch_top_bar_actions',
     children: [
       WidgetbookCatalogStateCard(
         label: 'icon / text / menu',
-        child: CatchLegacyTopBar.route(
+        child: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
           title: 'Event details',
-          navigation: const CatchTopBarNavigation(
-            mode: CatchTopBarNavigationMode.back,
+          back: const CatchTopBarBack(onPressed: widgetbookNoop),
+          action: const CatchTopBarAction(
+            label: 'Done',
             onPressed: widgetbookNoop,
           ),
-
-          tone: CatchTopBarTone.surface,
           actions: [
             CatchIconAction.toolbar(
               icon: CatchIcons.bookmark,
               tooltip: 'Save',
               onPressed: widgetbookNoop,
             ),
-            CatchButton.text(label: 'Done', onPressed: widgetbookNoop),
             CatchActionMenu<String>(
               tooltip: 'More',
               onSelected: widgetbookIgnoreString,
@@ -169,95 +119,51 @@ Widget catchTopBarActionsCatalogStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Catalog states',
-  type: CatchTopBarActionRow,
+  name: 'Button slot',
+  type: CatchTopBar,
   path: '[Core catalog]/Navigation',
 )
-Widget catchTopBarActionGroupCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'CatchTopBarActionRow',
-    catalogId: 'core.widgets.catch_top_bar_action_row',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'two actions / conditional third / disabled',
-        description:
-            'The group owns one fixed gap regardless of which actions are present.',
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CatchTopBarActionRow(
-              actions: [
-                CatchIconAction.toolbar(
-                  icon: CatchIcons.share,
-                  tooltip: 'Share',
-                  onPressed: widgetbookNoop,
-                ),
-                CatchIconAction.toolbar(
-                  icon: CatchIcons.bookmark,
-                  tooltip: 'Save',
-                  onPressed: widgetbookNoop,
-                ),
-              ],
-            ),
-            gapH12,
-            CatchTopBarActionRow(
-              actions: [
-                CatchIconAction.toolbar(
-                  icon: CatchIcons.share,
-                  tooltip: 'Share',
-                  onPressed: widgetbookNoop,
-                ),
-                CatchIconAction.toolbar(
-                  icon: CatchIcons.addToCalendar,
-                  tooltip: 'Add to calendar',
-                  onPressed: widgetbookNoop,
-                ),
-                CatchIconAction.toolbar(
-                  icon: CatchIcons.bookmark,
-                  tooltip: 'Save pending',
-                  onPressed: null,
-                ),
-              ],
-            ),
-          ],
-        ),
+Widget catchTopBarButtonCatalogStates(BuildContext context) {
+  Widget bar(CatchTopBarButton button) => CatchTopBar(
+    variant: CatchTopBarVariant.tool,
+    title: 'Lakeview Haveli',
+    back: const CatchTopBarBack(close: true, onPressed: widgetbookNoop),
+    button: button,
+    actions: [
+      CatchActionMenu<String>(
+        tooltip: 'More',
+        onSelected: widgetbookIgnoreString,
+        items: const [CatchActionMenuItem(value: 'delete', label: 'Delete')],
       ),
     ],
   );
-}
-
-@widgetbook.UseCase(
-  name: 'Catalog states',
-  type: CatchTopBarPrimaryButton,
-  path: '[Core catalog]/Navigation',
-)
-Widget catchTopBarPrimaryActionCatalogStates(BuildContext context) {
-  final mediaQuery = MediaQuery.of(context);
+  final next = CatchTopBarButton(
+    label: 'Next',
+    icon: CatchIcons.forward,
+    onPressed: widgetbookNoop,
+  );
+  final departures = CatchTopBarButton(
+    label: 'Departures',
+    icon: CatchIcons.directions,
+    variant: CatchButtonVariant.secondary,
+    compact: CatchTopBarButtonMode.icon,
+    onPressed: widgetbookNoop,
+  );
   return WidgetbookCatalogFrame(
-    title: 'CatchTopBarPrimaryButton',
-    catalogId: 'core.widgets.catch_top_bar_primary_button',
+    title: 'CatchTopBar button',
+    catalogId: 'core.widgets.catch_top_bar_button',
     children: [
       WidgetbookCatalogStateCard(
-        label: 'compact phone / icon action',
-        child: MediaQuery(
-          data: mediaQuery.copyWith(size: const Size(390, 844)),
-          child: CatchTopBarPrimaryButton(
-            label: 'Create event',
-            icon: CatchIcons.add,
-            onPressed: widgetbookNoop,
-          ),
-        ),
+        label: 'compact phone / medium button',
+        child: CatchRoot(size: CatchWindowSize.compact, child: bar(next)),
       ),
       WidgetbookCatalogStateCard(
-        label: 'medium viewport / labelled action',
-        child: MediaQuery(
-          data: mediaQuery.copyWith(size: const Size(800, 900)),
-          child: CatchTopBarPrimaryButton(
-            label: 'Create event',
-            icon: CatchIcons.add,
-            onPressed: widgetbookNoop,
-          ),
-        ),
+        label: 'compact phone / icon mode',
+        child: CatchRoot(size: CatchWindowSize.compact, child: bar(departures)),
+      ),
+      WidgetbookCatalogStateCard(
+        label: 'medium window / small button',
+        child: CatchRoot(size: CatchWindowSize.medium, child: bar(departures)),
       ),
     ],
   );
@@ -380,9 +286,7 @@ Widget catchSliverHeaderCatalogStates(BuildContext context) {
                     horizontal: CatchSpacing.screenPx,
                     vertical: CatchSpacing.s2,
                   ),
-                  child: CatchLegacySurface.card(
-                    child: Text('Result ${index + 1}'),
-                  ),
+                  child: CatchSurface(child: CatchText('Result ${index + 1}')),
                 ),
               ),
             ],

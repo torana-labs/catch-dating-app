@@ -12,7 +12,7 @@
     }
   ],
   "source": {
-    "file": "lib/hosts/events/presentation/moments/organizer_moments_screen.dart",
+    "file": "apps/host/lib/events/presentation/moments/organizer_moments_screen.dart",
     "symbol": "OrganizerMomentsScreen"
   },
   "shell": {
@@ -39,11 +39,11 @@
     "primary": "organizerMomentsControllerProvider",
     "files": [
       {
-        "file": "lib/hosts/events/presentation/moments/organizer_moments_screen.dart",
+        "file": "apps/host/lib/events/presentation/moments/organizer_moments_screen.dart",
         "symbol": "OrganizerMomentsScreen"
       },
       {
-        "file": "lib/hosts/events/presentation/moments/organizer_moments_controller.dart",
+        "file": "apps/host/lib/events/presentation/moments/organizer_moments_controller.dart",
         "symbol": "OrganizerMomentsController"
       },
       {
@@ -53,7 +53,7 @@
     ],
     "mutationOwners": [
       {
-        "file": "lib/hosts/events/presentation/moments/organizer_moments_controller.dart",
+        "file": "apps/host/lib/events/presentation/moments/organizer_moments_controller.dart",
         "symbol": "OrganizerMomentsController"
       }
     ],
@@ -64,7 +64,7 @@
       "id": "repo.organizer-moments-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/hosts/organizer_moments_test.dart",
+      "path": "apps/host/test/hosts/organizer_moments_test.dart",
       "notes": "Focused coverage keeps moment-definition parsing, lifecycle predicates, and scope serialization visible."
     },
     {
@@ -134,7 +134,7 @@
           "OrganizerMomentEditScreen"
         ],
         "flutter": {
-          "file": "lib/hosts/events/presentation/moments/organizer_moments_screen.dart",
+          "file": "apps/host/lib/events/presentation/moments/organizer_moments_screen.dart",
           "symbol": "OrganizerMomentsScreen"
         },
         "currentOwner": "OrganizerMomentsScreen + organizerMomentsControllerProvider",

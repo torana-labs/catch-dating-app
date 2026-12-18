@@ -59,7 +59,7 @@ data is older than `staleAfter`.
 Per-account state that is not a read, such as a search box, the selected
 organizer, a flow's draft or a set of pending references, also takes the
 session lifetime: its `build` calls `ref.retainForCurrentSession()`
-(`lib/contexts/account/data/authenticated_session.dart`). The provider stays
+(`packages/catch_account/lib/data/authenticated_session.dart`). The provider stays
 while the signed-in account stays the same, and a sign-out, an account change
 or an auth failure rebuilds it from scratch, so nothing one account entered
 reaches the next and nothing has to be reset by hand at sign-out. A guest's

@@ -19,6 +19,7 @@ function db(records: Record<string, Record<string, unknown>>) {
 
 const resolve = (store: FirebaseFirestore.Firestore, organizerId = "org-1") =>
   resolveCommercialTerms({db: store, organizerId, purpose: "hostMembership",
+    currency: "INR",
     moneyFlow: "hostCollected", nowMillis: 5000});
 
 test("platform defaults apply to every organizer without an override",
@@ -52,10 +53,17 @@ test("missing or malformed records fail closed", async () => {
       error.reason === "platformUnconfigured");
   const corrupt = commercialTermsRecords();
   (corrupt["commercialTerms/platform"].terms as Record<string, unknown>)
-    .currency = "USD";
+    .currency = "usd";
   await assert.rejects(resolve(db(corrupt)), (error) =>
     error instanceof CommercialTermsUnavailableError &&
     error.reason === "invalidRecord");
+  // Valid terms in another currency never price this payment.
+  const dollars = commercialTermsRecords();
+  (dollars["commercialTerms/platform"].terms as Record<string, unknown>)
+    .currency = "USD";
+  await assert.rejects(resolve(db(dollars)), (error) =>
+    error instanceof CommercialTermsUnavailableError &&
+    error.reason === "otherCurrency");
   // An override stored under another organizer's id is never applied.
   const path = `commercialTerms/${organizerCommercialTermsId("org-1")}`;
   await assert.rejects(resolve(db({...commercialTermsRecords(),
@@ -65,11 +73,11 @@ test("missing or malformed records fail closed", async () => {
 
 test("the lenient variant returns null only for unconfigured terms",
   async () => {
-    assert.equal(await resolveCommercialTermsIfConfigured({
+    assert.equal(await resolveCommercialTermsIfConfigured({currency: "INR",
       db: db(commercialTermsRecords({platform: null})), organizerId: "org-1",
       purpose: "eventAdmission", moneyFlow: "hostCollected", nowMillis: 1}),
     null);
-    const snapshot = await resolveCommercialTermsIfConfigured({
+    const snapshot = await resolveCommercialTermsIfConfigured({currency: "INR",
       db: db(commercialTermsRecords({platform: platformTermsDocument(
         undefined, 7)})), organizerId: "org-1", purpose: "formFee",
       moneyFlow: "hostCollected", nowMillis: 1});

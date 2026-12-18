@@ -5,8 +5,8 @@ import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
@@ -253,7 +253,14 @@ void main() {
         rect.width,
         greaterThanOrEqualTo(CatchLayout.tabBarMinimumTapExtent),
       );
-      expect(rect.height, CatchLayout.tabBarExtent);
+      // The bar grows with its label line, to the label's capped scale.
+      expect(
+        rect.height,
+        closeTo(
+          CatchLayout.tabBarExtentFor(CatchLayout.tabBarLabelMaxTextScale),
+          0.01,
+        ),
+      );
     }
     // Labels stay, their growth capped so they keep to their line.
     expect(

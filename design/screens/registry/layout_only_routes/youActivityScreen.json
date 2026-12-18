@@ -1,0 +1,16 @@
+{
+  "owners": [
+    {
+      "routes": [
+        "youActivityScreen"
+      ],
+      "file": "apps/consumer/lib/profile/activity/you_activity_screen.dart",
+      "symbol": "_YouActivityScreenState",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    }
+  ],
+  "reason": "The You tab’s Your activity row opens the activity page by name under the You tab."
+}

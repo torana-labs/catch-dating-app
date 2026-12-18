@@ -1,0 +1,238 @@
+// Promoting a bounded context from lib/contexts/<id>/ into its own package,
+// packages/catch_<id>/ (#1481). The pure parts of
+// tool/architecture/promote_context_package.mjs: the plan, the package's
+// pubspec, and the checks --verify runs after the move.
+import path from "node:path";
+import {manualSourceRootReaders} from "../../lib/catch_source_roots.mjs";
+import {mentionExcluded} from "./screen_move_rewrite.mjs";
+
+/** [text] with every regular-expression metacharacter escaped. */
+export function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+}
+
+export const sourceRootModules = Object.freeze([
+  "catch_source_roots.mjs",
+  "package:catch_ui_lints/source_roots.dart",
+  // A rule inside the lint package imports the mirror relatively.
+  "import 'source_roots.dart';",
+  // A reader outside the workspace's lint package reads the map itself.
+  "tool/architecture/context_map.json",
+]);
+
+// Packages every context package gets for its code generators and lints.
+/**
+ * The code generators a context's files come from, read from the section
+ * markers build_runner writes into each .g.dart, and from .freezed.dart files.
+ */
+export function codegenOf(files, read) {
+  const generated = files.filter((file) => file.endsWith(".g.dart")).map((file) => read(file) ?? "");
+  const marks = (generator) => generated.some((source) => source.includes(`\n// ${generator}\n`));
+  return {
+    json: marks("JsonSerializableGenerator"),
+    freezed: files.some((file) => file.endsWith(".freezed.dart")),
+    riverpod: marks("RiverpodGenerator"),
+  };
+}
+
+/** The dev dependencies a package's generators need, by codegenOf's keys. */
+function codegenDevDependencies(codegen) {
+  const generators = [
+    ...(codegen.json ? ["json_serializable"] : []),
+    ...(codegen.freezed ? ["freezed"] : []),
+    ...(codegen.riverpod ? ["riverpod_generator"] : []),
+  ];
+  return generators.length === 0 ? [] : ["build_runner", ...generators];
+}
+
+export function packageNameOf(id) {
+  return `catch_${id}`;
+}
+
+export function packageDirOf(id) {
+  return `packages/${packageNameOf(id)}/`;
+}
+
+/** The context's folder before the move and its package lib/ after it. */
+export function contextFolders(map, id) {
+  return {from: `${map.roots.contexts}${id}/`, to: `${packageDirOf(id)}lib/`};
+}
+
+/**
+ * Which layers a context holds (domain, data, actions, parts, and
+ * data/generated), read from its files before or after the move.
+ */
+export function contextLayers(map, id, files) {
+  const {from, to} = contextFolders(map, id);
+  const layers = new Set();
+  for (const file of files) {
+    const root = file.startsWith(from) ? from : file.startsWith(to) ? to : null;
+    if (root == null) continue;
+    const below = file.slice(root.length).split("/");
+    if (below.length > 1) layers.add(below[0]);
+    if (below[0] === "data" && below[1] === "generated") layers.add("data/generated");
+  }
+  return layers;
+}
+
+/** Every file move, old path to new path, for context [id]. */
+export function promotionMoves(map, id, files) {
+  const {from, to} = contextFolders(map, id);
+  return new Map(files.filter((file) => file.startsWith(from))
+    .map((file) => [file, `${to}${file.slice(from.length)}`]));
+}
+
+/** The packages the context's own source imports, other than itself. */
+export function importedPackages(sources, selfNames) {
+  const names = new Set();
+  for (const source of sources) {
+    for (const match of source.matchAll(/^(?:import|export)\s+['"]package:([A-Za-z_][A-Za-z0-9_]*)\//gmu)) {
+      if (!selfNames.includes(match[1])) names.add(match[1]);
+    }
+  }
+  return [...names].sort();
+}
+
+/** The version constraint a pubspec gives [name] in its dependency blocks. */
+export function pubspecConstraint(pubspec, name) {
+  const match = new RegExp(`^  ${escapeRegExp(name)}:[ \\t]*(\\S.*)$`, "mu").exec(pubspec);
+  return match == null ? null : match[1].trim();
+}
+
+/**
+ * The lines a pubspec's dependency blocks give [name]: one line for a version
+ * constraint, or the key and its indented body for a block such as
+ * `flutter: sdk: flutter`. Null when the pubspec does not name it.
+ */
+export function pubspecDependencyLines(pubspec, name) {
+  const lines = pubspec.split("\n");
+  const key = new RegExp(`^  ${escapeRegExp(name)}:[ \\t]*(.*)$`, "u");
+  let block = null;
+  for (let start = 0; start < lines.length; start += 1) {
+    const top = /^([A-Za-z_]+):/u.exec(lines[start]);
+    if (top != null) block = top[1];
+    if (!dependencyBlocks.includes(block)) continue;
+    const match = key.exec(lines[start]);
+    if (match == null) continue;
+    const inline = match[1].replace(/\s*#.*$/u, "").trim();
+    if (inline !== "") return [`  ${name}: ${inline}`];
+    const body = [];
+    for (let index = start + 1; index < lines.length && /^ {4,}\S/u.test(lines[index]); index += 1) {
+      body.push(lines[index].replace(/\s+#.*$/u, ""));
+    }
+    return body.length === 0 ? null : [`  ${name}:`, ...body];
+  }
+  return null;
+}
+
+const dependencyBlocks = Object.freeze(["dependencies", "dev_dependencies", "dependency_overrides"]);
+
+// The SDK packages, first in a block as Flutter's templates place them.
+const sdkPackages = Object.freeze(["flutter", "flutter_localizations", "flutter_test"]);
+// Flutter's Material and Cupertino libraries ship outside the SDK but build
+// on it, so a package that imports either declares the Flutter SDK too.
+const flutterUiPackages = Object.freeze(["cupertino_ui", "material_ui"]);
+const sdkFirst = (left, right) =>
+  Number(!sdkPackages.includes(left)) - Number(!sdkPackages.includes(right)) || left.localeCompare(right);
+
+/**
+ * The new package's pubspec. Workspace packages are path dependencies; SDK
+ * packages copy the root's `sdk:` block; others take the root package's
+ * constraint. A package that imports Flutter, or its Material or Cupertino
+ * library, gets the Flutter SDK and flutter_test for its own tests. No analyzer pin: only the catch_ui lint plugin depends on the analyzer.
+ */
+export function renderPubspec({id, owns, imports, workspacePackages, rootPubspec, codegen}) {
+  const dir = packageDirOf(id);
+  const lines = [
+    `name: ${packageNameOf(id)}`,
+    `description: ${JSON.stringify(`The ${id} bounded context. ${owns}`)}`,
+    "version: 0.1.0",
+    "publish_to: 'none'",
+    "resolution: workspace",
+    "",
+    "environment:",
+    "  sdk: ^3.12.0",
+    "",
+    "dependencies:",
+  ];
+  const fromRoot = (name) => {
+    const entry = pubspecDependencyLines(rootPubspec, name);
+    if (entry == null) throw new Error(`The root pubspec gives no constraint for ${name}.`);
+    return entry;
+  };
+  const dependencies = new Set(imports);
+  if (codegen.json) dependencies.add("json_annotation");
+  if (flutterUiPackages.some((name) => dependencies.has(name))) dependencies.add("flutter");
+  for (const name of [...dependencies].sort(sdkFirst)) {
+    const local = workspacePackages.find((candidate) => candidate.name === name);
+    if (local != null) {
+      lines.push(`  ${name}:`, `    path: ${path.posix.relative(dir, local.dir === "" ? "." : local.dir)}`);
+      continue;
+    }
+    lines.push(...fromRoot(name));
+  }
+  const devDependencies = ["flutter_lints",
+    ...(dependencies.has("flutter") ? ["flutter_test"] : []),
+    ...codegenDevDependencies(codegen)];
+  lines.push("", "dev_dependencies:");
+  for (const name of devDependencies.sort(sdkFirst)) lines.push(...fromRoot(name));
+  return `${lines.join("\n")}\n`;
+}
+
+export const analysisOptions = "include: ../../analysis_options.yaml\n\nanalyzer:\n  exclude:\n    - build/**\n";
+
+/**
+ * A manual source-root reader sees a promoted package when it reads the
+ * source-roots module or names the package. A reader with `layers` only
+ * reads those layers, so it is held to a context that has one of them.
+ */
+export function readerSeesPackage(text, id) {
+  return sourceRootModules.some((module) => text.includes(module)) ||
+    new RegExp(`(?<![A-Za-z0-9_])${escapeRegExp(packageNameOf(id))}(?![A-Za-z0-9_])`, "u").test(text);
+}
+
+export function readerCoverageProblems({id, layers, readers = manualSourceRootReaders, read}) {
+  const problems = [];
+  for (const reader of readers) {
+    if (reader.layers != null && !reader.layers.some((layer) => layers.has(layer))) continue;
+    const text = read(reader.path);
+    if (text == null) {
+      problems.push(`${reader.path} is listed as a source-root reader but does not exist.`);
+    } else if (!readerSeesPackage(text, id)) {
+      problems.push(`${reader.path} does not see ${packageDirOf(id)}lib/ (${reader.reason}).`);
+    }
+  }
+  return problems;
+}
+
+/** What must hold once context [id] lives in its package. */
+export function promotionProblems({map, id, files, read, readers = manualSourceRootReaders}) {
+  const problems = [];
+  const name = packageNameOf(id);
+  const dir = packageDirOf(id);
+  const context = map.contexts.find((candidate) => candidate.id === id);
+  if (context == null) return [`${id} is not a context in tool/architecture/context_map.json.`];
+  if (context.package !== name) {
+    problems.push(`tool/architecture/context_map.json must give ${id} "package": "${name}".`);
+  }
+  const {from} = contextFolders(map, id);
+  const left = files.filter((file) => file.startsWith(from));
+  if (left.length > 0) problems.push(`${left.length} file(s) remain under ${from}, e.g. ${left[0]}.`);
+  // Read, not looked up in the tracked list: --verify runs right after --apply, before git add.
+  if (read(`${dir}pubspec.yaml`) == null) problems.push(`${dir}pubspec.yaml is missing.`);
+  if (!files.includes(`${dir}lib/${id}.dart`)) problems.push(`${dir}lib/${id}.dart, the public API, is missing.`);
+  const workspace = read("pubspec.yaml") ?? "";
+  if (!new RegExp(`^  - ${escapeRegExp(dir.slice(0, -1))}$`, "mu").test(workspace)) {
+    problems.push(`The root pubspec's workspace must list ${dir.slice(0, -1)}.`);
+  }
+  const oldUri = `package:catch_dating_app/${from.slice("lib/".length)}`;
+  for (const file of files) {
+    if (!/\.(?:dart|md|json|mjs|yaml|arb)$/u.test(file)) continue;
+    // Synthetic fixtures and move records keep old shapes on purpose.
+    if (mentionExcluded.some((pattern) => pattern.test(file)) ||
+        file.startsWith("tool/architecture/context_promotions/")) continue;
+    if ((read(file) ?? "").includes(oldUri)) problems.push(`${file} still names ${oldUri}.`);
+  }
+  problems.push(...readerCoverageProblems({id, layers: contextLayers(map, id, files), readers, read}));
+  return problems;
+}

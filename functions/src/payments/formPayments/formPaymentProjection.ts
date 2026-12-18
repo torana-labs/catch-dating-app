@@ -1,3 +1,4 @@
+import {checkoutNextAction} from "../checkout/nextAction";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {GetOrganizerFormPaymentCallableResponse} from
   "../../shared/generated/getOrganizerFormPaymentCallableResponse";
@@ -80,11 +81,13 @@ export async function projectFormPayment(input: {
     if (checkoutKey) {
       checkout = {publicToken: checkoutKey,
         orderId: payment.providerOrderId, amountPaise: payment.amountPaise,
-        currency: "INR", description: payment.description,
+        currency: payment.currency, description: payment.description,
         expiresAtMillis: payment.checkoutExpiresAt.toMillis()};
     }
   }
   return {paymentId, status: payment.status, amountPaise: payment.amountPaise,
-    currency: "INR", mode: payment.mode, refundPolicy: payment.refundPolicy,
-    refundedAmountPaise: payment.refundedAmountPaise, checkout, receipt};
+    currency: payment.currency, mode: payment.mode,
+    refundPolicy: payment.refundPolicy,
+    refundedAmountPaise: payment.refundedAmountPaise, checkout,
+    ...checkoutNextAction(checkout), receipt};
 }

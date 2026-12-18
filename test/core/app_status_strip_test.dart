@@ -1,16 +1,16 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/account/data/force_update_provider.dart';
+import 'package:catch_account/data/force_update_provider.dart';
 import 'package:catch_dating_app/contexts/discovery/actions/profile_location_initializer.dart';
 import 'package:catch_dating_app/pages/frame/app.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets(
@@ -22,23 +22,23 @@ void main() {
         routes: [
           GoRoute(
             path: '/',
-            builder: (context, state) => CatchRootScreenScaffold.standard(
-              title: const CatchLegacyTopBar.primaryRail(title: 'Today'),
-              children: const [SliverToBoxAdapter(child: Text('Root content'))],
+            builder: (context, state) => const CatchScreen(
+              topBar: CatchTopBar(
+                variant: CatchTopBarVariant.tabHome,
+                title: 'Today',
+              ),
+              body: Text('Root content'),
             ),
           ),
           GoRoute(
             path: '/detail',
-            builder: (context, state) => CatchRouteScaffold(
-              topBarBuilder: (context, scrolled) => CatchLegacyTopBar.route(
+            builder: (context, state) => const CatchScreen(
+              topBar: CatchTopBar(
+                variant: CatchTopBarVariant.tool,
                 title: 'Detail',
-                emphasis: (scrolled)
-                    ? CatchTopBarEmphasis.divided
-                    : CatchTopBarEmphasis.plain,
+                back: CatchTopBarBack(),
               ),
-              body: const CatchRouteBody.standard(
-                child: Text('Detail content'),
-              ),
+              body: Text('Detail content'),
             ),
           ),
         ],
@@ -89,7 +89,7 @@ void main() {
       expect(offline, findsOneWidget);
       expect(
         tester.getTopLeft(offline).dy,
-        tester.getBottomLeft(find.byType(CatchLegacyTopBar)).dy,
+        tester.getBottomLeft(find.byType(CatchTopBar)).dy,
       );
       connectivity.add([ConnectivityResult.wifi]);
       await tester.pump();

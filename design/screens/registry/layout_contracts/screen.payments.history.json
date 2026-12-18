@@ -4,7 +4,7 @@
       "routes": [
         "paymentHistoryScreen"
       ],
-      "file": "lib/payments/presentation/payment_history_screen.dart",
+      "file": "apps/consumer/lib/payments/payment_history_screen.dart",
       "symbol": "PaymentHistoryScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",

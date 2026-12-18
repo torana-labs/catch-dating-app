@@ -1,8 +1,8 @@
-Host is redrawn on the new design, screen by screen.
+A new icon, and Host keeps moving onto its new design.
 
-• Create and edit events in one editor, with the full admission settings from the start.
-• Today's Needs you lets you let in, decline or offer a spot across every coming event.
-• Forms get new Questions, Responses and Payments screens; responses filter, sort and export.
-• The door, event staff and offers are redrawn, and staff see only the events they are on.
-• Programmes add guests and groups from the planner, and Rooms is back.
-• Fixes for large text sizes and steadier saves throughout.
+• The new outmore wordmark on the app icon and launch screen.
+• An event's Overview and Guests, a form's Responses and Results, and Events' Upcoming, Drafts and Past now switch in place on one screen.
+• People, Messages and Forms live together on one People screen.
+• Live mode and rehearsal switch views in place.
+• A programme's Schedule, Guests, Travel and Team switch in place on one screen.
+• The sign-in code step fits large text sizes.

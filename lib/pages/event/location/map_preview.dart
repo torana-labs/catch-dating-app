@@ -2,7 +2,7 @@ import 'package:catch_dating_app/pages/event/location/location_map.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A read-only, attribution-safe Google Maps viewport for compact previews.
 ///
@@ -37,29 +37,24 @@ class MapPreview extends StatelessWidget {
     final coordinate = this.coordinate;
     if (coordinate == null || !enableNetworkTiles) {
       final t = CatchTokens.of(context);
-      return CatchLegacySurface(
-        duration: Duration.zero,
-        radius: CatchRadius.none,
-        backgroundColor: t.bg,
+      return CatchSurface(
+        padding: CatchSurfacePadding.md,
         child: Center(
-          child: Padding(
-            padding: CatchInsets.content,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(CatchIcons.map, color: t.ink3, size: CatchIconSize.lg),
-                if (fallbackLabel.trim().isNotEmpty) ...[
-                  gapH6,
-                  CatchLegacyText(
-                    fallbackLabel,
-                    maxLines: 2,
-                    textAlign: TextAlign.center,
-                    variant: CatchLegacyTextVariant.supporting,
-                    color: t.ink3,
-                  ),
-                ],
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(CatchIcons.map, color: t.ink3, size: CatchIconSize.lg),
+              if (fallbackLabel.trim().isNotEmpty) ...[
+                gapH6,
+                CatchText(
+                  fallbackLabel,
+                  maxLines: 2,
+                  align: TextAlign.center,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
               ],
-            ),
+            ],
           ),
         ),
       );

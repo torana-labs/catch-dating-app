@@ -3,11 +3,12 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 import '../../preview_layout_contracts.dart';
+import '../../support/widgetbook_frame.dart';
 
 @widgetbook.UseCase(
   name: 'Contract states',
@@ -617,11 +618,13 @@ Widget catchSectionContractStates(BuildContext context) {
             fullBleed: fullBleed,
             itemCount: 3,
             height: WidgetbookPreviewLayout.catalogRailHeight,
-            itemBuilder: (context, index) => CatchLegacySurface.card(
+            itemBuilder: (context, index) => SizedBox(
               width: WidgetbookPreviewLayout.catalogCardWidth,
-              child: Text(
-                'Card ${index + 1}',
-                style: CatchTextStyles.statusLabel(context),
+              child: WidgetbookFrame(
+                child: Text(
+                  'Card ${index + 1}',
+                  style: CatchTextStyles.statusLabel(context),
+                ),
               ),
             ),
           ),
@@ -638,7 +641,7 @@ Widget catchSectionContractStates(BuildContext context) {
             min: 160,
             max: 260,
           ),
-          itemBuilder: (context, index) => CatchLegacySurface.card(
+          itemBuilder: (context, index) => WidgetbookFrame(
             child: Text(
               'Club ${index + 1}',
               style: CatchTextStyles.statusLabel(context),

@@ -60,6 +60,8 @@ enum Routes {
   matchesListScreen('/chats', AppRouteAudience.consumer),
   chatScreen('/chats/:matchId', AppRouteAudience.consumer),
   profileScreen('/you', AppRouteAudience.consumer),
+  profileEditScreen('/you/edit', AppRouteAudience.consumer),
+  youActivityScreen('/you/activity', AppRouteAudience.consumer),
   formProfilesScreen('/you/forms', AppRouteAudience.consumer),
   formProfileReviewScreen('/you/forms/:responseId', AppRouteAudience.consumer),
   reviewsHistoryScreen('/you/reviews', AppRouteAudience.consumer),
@@ -82,6 +84,30 @@ enum Routes {
   ),
   hostEventPublicationScreen(
     '/host/organizers/:organizerId/events/:eventId/publication',
+    AppRouteAudience.host,
+  ),
+  hostEventPlanScreen(
+    '/host/organizers/:organizerId/events/:eventId/plan',
+    AppRouteAudience.host,
+  ),
+  hostEventShareScreen(
+    '/host/organizers/:organizerId/events/:eventId/share',
+    AppRouteAudience.host,
+  ),
+  hostEventGuestSourcesScreen(
+    '/host/organizers/:organizerId/events/:eventId/sources',
+    AppRouteAudience.host,
+  ),
+  hostEventCloseOutScreen(
+    '/host/organizers/:organizerId/events/:eventId/close-out',
+    AppRouteAudience.host,
+  ),
+  hostEventDoorAccessScreen(
+    '/host/organizers/:organizerId/events/:eventId/door-access',
+    AppRouteAudience.host,
+  ),
+  hostEventReviewsScreen(
+    '/host/organizers/:organizerId/events/:eventId/reviews',
     AppRouteAudience.host,
   ),
   hostResponseOfferScreen(
@@ -245,6 +271,14 @@ enum Routes {
     AppRouteAudience.host,
   ),
   hostOrganizerSalesScreen('/host/organizers/sales', AppRouteAudience.host),
+  hostOrganizerAudienceScreen(
+    '/host/organizers/audience',
+    AppRouteAudience.host,
+  ),
+  hostOrganizerEventPolicyScreen(
+    '/host/organizers/event-policy',
+    AppRouteAudience.host,
+  ),
   hostOrganizerMembershipsScreen(
     '/host/organizers/memberships',
     AppRouteAudience.host,
@@ -267,6 +301,14 @@ enum Routes {
   ),
   hostEventRehearsalScreen(
     '/host/organizers/:organizerId/rehearsals/:sessionId',
+    AppRouteAudience.host,
+  ),
+  hostEventRehearsalPracticeScreen(
+    '/host/organizers/:organizerId/rehearsals/:sessionId/practice',
+    AppRouteAudience.host,
+  ),
+  hostEventRehearsalPracticeToolsScreen(
+    '/host/organizers/:organizerId/rehearsals/:sessionId/practice/tools',
     AppRouteAudience.host,
   ),
   hostAppEventDetailScreen(

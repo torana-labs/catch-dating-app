@@ -1,3 +1,4 @@
+import {HOME_CURRENCY} from "../../locations/marketConfig";
 import {Timestamp} from "firebase-admin/firestore";
 import type {AdConversionDeliveryDocument} from
   "../../shared/generated/firestoreAdminTypes";
@@ -75,7 +76,7 @@ export function hostDeliveryRecords(input: {
     },
     metaLeadId: optedOut ? null : input.metaLeadId ?? null,
     valueMinor: null,
-    currency: "INR",
+    currency: HOME_CURRENCY,
     status: optedOut ? "cancelled" as const : "pending" as const,
     attempts: 0,
     nextAttemptAt: now,

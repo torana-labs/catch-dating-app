@@ -1,16 +1,17 @@
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
-import 'package:catch_dating_app/hosts/people/host_audience_view.dart';
-import 'package:catch_dating_app/routing/host_navigation_workspace.dart';
+import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_host_app/people/host_audience_view.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_host_app/routing/host_router.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   for (final (destination, view) in [
@@ -206,14 +207,10 @@ void main() {
     }
   });
 
-  // Requests holds its own queue panes in CatchPaneLayout, and People (with
-  // its saved groups) its own list and detail.
-  for (final view in HostAudienceView.values.where(
-    (view) =>
-        view != HostAudienceView.requests &&
-        view != HostAudienceView.people &&
-        view != HostAudienceView.audiences,
-  )) {
+  // People, Messages and Forms are one screen with its own panes, and
+  // Requests holds its own queue panes in CatchPaneLayout; a form's
+  // responses keep the directory's detail slot.
+  for (final view in [HostAudienceView.responses]) {
     testWidgets(
       'Audience ${view.name} keeps its detail slot before data loads',
       (tester) async {
@@ -230,7 +227,7 @@ void main() {
                 root: Routes.hostAudienceScreen,
                 uri: Uri(
                   path: Routes.hostAudienceScreen.path,
-                  queryParameters: {'view': view.name},
+                  queryParameters: {'view': view.name, 'organizerId': 'org-1'},
                 ),
               ),
             ),
@@ -321,7 +318,7 @@ void main() {
         initialLocation: '/editor',
         routes: [
           ShellRoute(
-            builder: (context, state, child) => HostWorkspaceRouteFrame(
+            builder: (context, state, child) => HostWorkspaceRouteLayout(
               index: HostNavigationWorkspace(
                 spec: HostDirectoryWorkspace<String>(
                   index: const Material(child: Text('Directory')),
@@ -339,7 +336,7 @@ void main() {
             routes: [
               GoRoute(
                 path: '/editor',
-                builder: (_, _) => HostWorkspaceRouteContent(
+                builder: (_, _) => HostWorkspaceRouteBody(
                   id: 'editor',
                   builder: (_) => HostNavigationWorkspace(
                     spec: HostEditorWorkspace(
@@ -436,7 +433,7 @@ void main() {
         initialLocation: '/index',
         routes: [
           ShellRoute(
-            builder: (context, state, child) => HostWorkspaceRouteFrame(
+            builder: (context, state, child) => HostWorkspaceRouteLayout(
               index: HostNavigationWorkspace(
                 spec: HostTaskWorkspace(
                   content: Material(
@@ -453,7 +450,7 @@ void main() {
                 if (state.uri.path == '/record')
                   const CatchWorkspacePane(
                     id: 'detail',
-                    child: HostWorkspaceRouteContent(
+                    child: HostWorkspaceRouteBody(
                       id: '/detail',
                       builder: _detailDraft,
                     ),
@@ -473,24 +470,23 @@ void main() {
               ),
               GoRoute(
                 path: '/detail',
-                builder: (_, _) => const HostWorkspaceRouteContent(
+                builder: (_, _) => const HostWorkspaceRouteBody(
                   id: '/detail',
                   builder: _detailDraft,
                 ),
               ),
               GoRoute(
                 path: '/record',
-                builder: (context, _) => HostWorkspaceRouteContent(
+                builder: (context, _) => HostWorkspaceRouteBody(
                   id: '/record',
                   builder: (context) => const Material(
                     child: Column(
                       children: [
                         Text('Record'),
-                        CatchLegacyTopBar.route(
+                        CatchTopBar(
+                          variant: CatchTopBarVariant.tool,
                           title: 'Record',
-                          navigation: CatchTopBarNavigation(
-                            mode: CatchTopBarNavigationMode.back,
-                          ),
+                          back: CatchTopBarBack(),
                         ),
                       ],
                     ),
@@ -547,7 +543,7 @@ void main() {
       await pumpFeatureUi(tester);
       expect(find.byKey(const ValueKey('index-draft')), findsNothing);
       expect(find.byKey(const ValueKey('detail-draft')), findsNothing);
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(findByTooltip('Back'));
       await pumpFeatureUi(tester);
       expect(await result, 'saved');
       expect(find.text('Detail'), findsOneWidget);

@@ -216,8 +216,8 @@ void _registerCatchPrimitivesSearchMenuTests() {
       ),
     );
 
-    final surface = tester.widget<CatchLegacySurface>(
-      find.byType(CatchLegacySurface),
+    final surface = tester.widget<CatchPaintSurface>(
+      find.byType(CatchPaintSurface),
     );
     expect(surface.width, 220);
     expect(surface.radius, CatchRadius.md);
@@ -467,7 +467,7 @@ void _registerCatchPrimitivesSearchMenuTests() {
       CatchIconActionVariant.plain,
     );
 
-    await tester.tap(find.byTooltip('More actions'));
+    await tester.tap(findByTooltip('More actions'));
     await pumpFeatureUi(tester);
 
     expect(

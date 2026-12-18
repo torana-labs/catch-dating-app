@@ -15,13 +15,16 @@ import {
 test("the committed registries read back whole, one file per entry and nothing inline", () => {
   const screens = readScreenRegistry();
   assert.ok(screens.screens.length > 0 && Object.keys(screens.layoutContracts).length > 0);
-  assert.ok(readTopBarRegistry().contracts.length > 0);
+  // contracts may be empty, and then has no folder, once every screen draws
+  // CatchScreen's CatchTopBar (#2856); root headers always exist.
+  assert.ok(readTopBarRegistry().rootHeaders.length > 0);
   assert.ok(readCaptureCoverage().routes.length > 0);
   for (const spec of [screenRegistrySpec, topBarRegistrySpec, captureCoverageSpec]) {
     const index = JSON.parse(fs.readFileSync(path.join(repoRoot, spec.index), "utf8"));
     for (const {field, dir} of spec.collections) {
       assert.equal(field in index, false, `${spec.index} keeps ${field} inline`);
-      assert.ok(fs.statSync(path.join(repoRoot, dir)).isDirectory(), dir);
+      const folder = path.join(repoRoot, dir);
+      if (fs.existsSync(folder)) assert.ok(fs.statSync(folder).isDirectory(), dir);
     }
   }
 });

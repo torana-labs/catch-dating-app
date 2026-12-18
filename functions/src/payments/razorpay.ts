@@ -1,3 +1,4 @@
+import {RAZORPAY_MARKET} from "../platform/paymentRoutes";
 import * as crypto from "crypto";
 import {defineSecret, defineString} from "firebase-functions/params";
 import Razorpay from "razorpay";
@@ -6,7 +7,7 @@ export const razorpayKeyId = defineString("RAZORPAY_PUBLIC_KEY_ID");
 export const razorpayKeySecret = defineSecret("RAZORPAY_KEY_SECRET");
 export const razorpayWebhookSecret = defineSecret("RAZORPAY_WEBHOOK_SECRET");
 
-export const razorpayCurrency = "INR";
+export const razorpayCurrency = RAZORPAY_MARKET.currency;
 
 /**
  * Creates a Razorpay client from its public ID and server-only secret.

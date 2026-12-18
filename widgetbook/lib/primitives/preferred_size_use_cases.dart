@@ -1,6 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
@@ -14,34 +14,27 @@ Widget scaledHeaderReservationStates(BuildContext context) =>
       title: 'Scaled header reservation',
       catalogId: 'catch.screen_body',
       children: [
-        for (final nested in [false, true]) ...[
+        for (final scale in [1.0, 2.0]) ...[
           Text(
-            nested ? 'Top bar with rail' : 'Rail as header',
+            scale == 1 ? 'Rail as header' : 'Rail as header at 200% text',
             style: CatchTextStyles.bodyM(context),
           ),
           WidgetbookViewportFrame.device(
             size: const Size(360, 300),
             child: Builder(
-              builder: (context) {
-                final rail = CatchPageTabBar<String>(
-                  selected: 'people',
-                  options: const [
-                    CatchOption(value: 'people', label: 'People'),
-                    CatchOption(value: 'forms', label: 'Forms'),
-                  ],
-                  onChanged: (_) {},
-                );
-                final CatchScaledPreferredSize header = nested
-                    ? CatchLegacyTopBar.route(
-                        title: 'Audience',
-                        navigation: const CatchTopBarNavigation(
-                          mode: CatchTopBarNavigationMode.none,
-                        ),
-                        footer: rail,
-                      )
-                    : rail;
-                return CatchScaffold.workspace(
-                  title: header,
+              builder: (context) => MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: TextScaler.linear(scale)),
+                child: CatchWorkspacePaneScaffold(
+                  title: CatchPageTabBar<String>(
+                    selected: 'people',
+                    options: const [
+                      CatchOption(value: 'people', label: 'People'),
+                      CatchOption(value: 'forms', label: 'Forms'),
+                    ],
+                    onChanged: (_) {},
+                  ),
                   body: Align(
                     alignment: Alignment.topCenter,
                     child: ColoredBox(
@@ -58,8 +51,8 @@ Widget scaledHeaderReservationStates(BuildContext context) =>
                       ),
                     ),
                   ),
-                );
-              },
+                ),
+              ),
             ),
           ),
         ],

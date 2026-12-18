@@ -1,11 +1,11 @@
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/audience/domain/crm/host_messaging_setup.dart';
-import 'package:catch_dating_app/hosts/organizer/messaging_body.dart';
-import 'package:catch_dating_app/hosts/organizer/messaging_screen.dart';
-import 'package:catch_dating_app/hosts/organizer/messaging_state.dart';
+import 'package:catch_host_app/organizer/messaging_body.dart';
+import 'package:catch_host_app/organizer/messaging_screen.dart';
+import 'package:catch_host_app/organizer/messaging_state.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../preview_layout_contracts.dart';

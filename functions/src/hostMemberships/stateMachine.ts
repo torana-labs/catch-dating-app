@@ -1,3 +1,4 @@
+import {RAZORPAY_MARKET} from "../platform/paymentRoutes";
 import type {HostMembershipDocument} from
   "../shared/generated/firestoreAdminTypes";
 import type {ProviderSubscriptionSnapshot} from "./billingProvider";
@@ -185,7 +186,8 @@ export function nextMembershipState(params: {
     status,
     statusReason: mapped.reason,
     priceInPaise: fresh ? seed!.priceInPaise : base!.priceInPaise,
-    currency: "INR",
+    // Razorpay Subscriptions bill in the market Razorpay serves.
+    currency: RAZORPAY_MARKET.currency,
     currentPeriodStartMillis,
     currentPeriodEndMillis,
     trialEndsAtMillis,

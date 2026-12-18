@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/event_success/presentation/reveal/event_success_countdown_stepper.dart'
+import 'package:catch_consumer_app/companion/reveal/event_success_countdown_stepper.dart'
     show EventSuccessCountdownStepper;
-import 'package:catch_dating_app/hosts/organizer/selection/host_organizer_switcher_sheet.dart'
+import 'package:catch_host_app/organizer/selection/host_organizer_switcher_sheet.dart'
     show HostOrganizerSwitcherSheet;
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -8,7 +8,7 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../preview_layout_contracts.dart';
 

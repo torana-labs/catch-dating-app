@@ -17,7 +17,6 @@ const clip = {x: 255, y: 37, width: 390, height: 812, scale: 1};
 const references = [
   {id: "photos_count_met", step: 7, label: "07 Photos"},
   {id: "prompts_partial", step: 8, label: "08 Prompts"},
-  {id: "running_prefs_step", step: 9, label: "09 Running prefs"},
 ];
 
 const args = process.argv.slice(2);
@@ -27,7 +26,7 @@ const check = args.includes("--check");
 if (args.includes("--help") || args.includes("-h")) {
   console.log(`Usage: node tool/design/export_onboarding_references.mjs [--check|--write]
 
-Exports onboarding Claude reference PNGs for steps 7-9 into:
+Exports onboarding Claude reference PNGs for steps 7-8 into:
   design/reference_screens/screen.onboarding.flow/
 
 --check validates the repo-owned generated PNG outputs without launching Chrome.

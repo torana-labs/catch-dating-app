@@ -13,8 +13,8 @@
 //
 // A legacy member counts too: a component-registry record or contract member
 // with the `legacy` qualifier, the retiring implementation of its record's
-// responsibility (redesign plan 5.8, D24; the pre-redesign CatchLegacySurface
-// and CatchLegacyText, and the text atoms the system Text absorbs). Legacy
+// responsibility (redesign plan 5.8, D24; for example the text atoms the system
+// Text absorbs). Legacy
 // status lives in the registry, not in @Deprecated. Each legacy member must be
 // exported by catch_ui, and the new roots may neither name nor import one.
 //
@@ -35,13 +35,10 @@ export const registryPath = "design/components/catch.components.json";
 const barrelPath = "packages/catch_ui/lib/catch_ui.dart";
 const libraryRoot = "packages/catch_ui/lib";
 const carriedScreensPath = "tool/architecture/carried_screens.json";
-// lib/hosts/today, insights and live are host destinations redrawn in place
-// (migration_scope.dart).
+// The app packages are new roots already (appPackageSourceRoots); lib/pages
+// is the one shared folder that is (migration_scope.dart).
 const newRootFolders = [
   "lib/pages",
-  "lib/hosts/today",
-  "lib/hosts/insights",
-  "lib/hosts/live",
 ];
 
 /** Blanks comments and string bodies, keeping every offset and line. */

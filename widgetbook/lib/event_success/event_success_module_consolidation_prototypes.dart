@@ -3,7 +3,7 @@ import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 enum EventSuccessMixPrototypeMode { wholeGroup, pods, pairs, teams, tables }
@@ -93,9 +93,10 @@ class _EventSuccessModuleConsolidationPrototypeState
           child: ListView(
             padding: CatchInsets.pageBody,
             children: [
-              const CatchLegacyTopBar.primaryRail(
+              const CatchTopBar(
+                variant: CatchTopBarVariant.tabHome,
                 title: 'Live event guide',
-                subtitle: 'Owner review only · not wired to production',
+                kicker: 'Owner review only · not wired to production',
               ),
               gapH20,
               CatchSectionList(

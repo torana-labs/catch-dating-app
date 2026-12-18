@@ -2,7 +2,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 /// Interactive production transition reference.
@@ -157,11 +157,7 @@ Widget _labelledSection(
   return Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      CatchLegacyText(
-        title,
-        variant: CatchLegacyTextVariant.titleS,
-        color: t.ink,
-      ),
+      CatchText(title, variant: CatchTextVariant.titleRow),
       const SizedBox(height: CatchSpacing.s1),
       Text(
         description,

@@ -64,18 +64,18 @@ The next direction is to move away from the deck/card paradigm entirely. Now tha
 ### 2026-05-31: Editorial Flagship (UI-elevation Phase 2)
 
 - Rebuilt the shared renderer to the locked design language (`design_language.md`) while keeping the cardless, contextual-reaction model. The old `ScrollableProfile` + per-section widget set is superseded by:
-  - `lib/swipes/presentation/profile_redesign/profile_view.dart` — a pure, fixture-friendly **section-based `ProfileView`** (`ProfileCompatibilitySection`, `ProfilePromptSectionData`, `ProfileRunningSection`, `ProfilePhotoSection`, `ProfileFactsSection`), each carrying an optional `ProfileReactionTarget`.
+  - `apps/consumer/lib/catches/profile_redesign/profile_view.dart` — a pure, fixture-friendly **section-based `ProfileView`** (`ProfileCompatibilitySection`, `ProfilePromptSectionData`, `ProfileRunningSection`, `ProfilePhotoSection`, `ProfileFactsSection`), each carrying an optional `ProfileReactionTarget`.
   - `profile_view_mapper.dart` — `profileViewFromCardContent(...)` maps the existing `ProfileCardContent` (so the data/insights layer is reused) onto the sections; section order + all seven reaction targets (`heroPhoto`, `photo`, `profilePrompt`, `compatibility`, `running`, `details`, `lifestyle`) mirror the legacy surface 1:1 — **no like/comment affordance lost**.
   - `catch_profile_view.dart` — editorial `ProfileBody`: dark "wow" graded hero (Archivo name, mono kicker in the activity pigment, mono meta), hairline-separated sections, `proseL` prompt answers, mono section labels, `CatchChip` tags. Per-section `ProfileReactionAction` render only when `onReact != null` (Catches); preview/public are calm.
 - `ProfileSurface` now builds `ProfileBody` via the mapper for all three modes, so Catches + Profile Preview + Public Profile share the flagship at once.
-- **Visual regression coverage started:** `test/goldens/profile_view_test.dart` renders the full reactable surface in light + dark (advances the "Add visual regression coverage" item below). The [UI capture pipeline](plans/ui_capture_pipeline_plan.md) will extend per-screen coverage.
+- **Visual regression coverage started:** `apps/consumer/test/goldens/profile_view_test.dart` renders the full reactable surface in light + dark (advances the "Add visual regression coverage" item below). The [UI capture pipeline](plans/ui_capture_pipeline_plan.md) will extend per-screen coverage.
 - **Remaining:** reconcile the legacy profile widget tests for the new editorial treatment (section titles are tracked-mono **uppercase**; the no-photo state is on-brand **activity art**, not a "Photo coming soon" label); re-add `relationshipGoal` as a "Looking for" detail; finish the preview-tab nested-scroll integration (the flagship is a `CustomScrollView`). Device QA (floating pass-X, bottom-nav coexistence, reaction density) still pending.
 
 ### 2026-06-05: Prompt Picker and Catches Copy Cleanup
 
 - Added catalog-backed profile prompt pickers in onboarding and Edit Profile so the three profile-prompt slots are no longer locked to the default prompt set.
 - Enforced prompt uniqueness across profile prompt slots and photo prompt/caption slots. Picker menus filter out prompt IDs used elsewhere, and domain/save-path normalization makes the edited slot win if stale or legacy data already contains duplicates.
-- Broadened `test/goldens/profile_view_test.dart` beyond the flagship reactable profile with dense long-content/multi-photo coverage and a missing-photo Dynamic Type variant, both rendered in light and dark.
+- Broadened `apps/consumer/test/goldens/profile_view_test.dart` beyond the flagship reactable profile with dense long-content/multi-photo coverage and a missing-photo Dynamic Type variant, both rendered in light and dark.
 - Cleaned visible user-facing copy away from "swipe" language in profile-completion, Catches empty states, hub copy, attended-event labels, block copy, dashboard copy, and event-success playbook copy. Backend/domain/storage names still use `Swipe`/`swipes` pending a separate migration decision.
 - Deferred profile-quality coaching and compatibility-reason expansion for a guided follow-up pass.
 
@@ -279,7 +279,7 @@ Open modeling questions:
 | P1 | Add prompt-picker UX for profile prompts and photo captions | Implemented locally | Onboarding and Edit Profile now use catalog-backed profile prompt pickers. Photo prompt editing filters prompts already used by other photos, and domain/save-path normalization clears duplicate prompt selections. |
 | P1 | Expand compatibility reasons beyond v1 heuristics | Partially implemented | Existing reasons cover run title, relationship goal, running reason, time, distance, pace, language, and easy openers. Missing club/run history, prompt/caption themes, and richer non-running signals. |
 | P2 | Add richer profile quality coaching | Partially implemented | Edit Profile has a top strength card. Still missing inline prompt/photo coaching, Preview checklist, and post-onboarding nudges. |
-| P2 | Add visual regression coverage for profile surfaces | Expanded locally | `test/goldens/profile_view_test.dart` now covers the full reactable surface, a dense long-content/multi-photo profile, and a missing-photo Dynamic Type profile in light + dark. UI capture pipeline/device captures still need a later route-level pass. |
+| P2 | Add visual regression coverage for profile surfaces | Expanded locally | `apps/consumer/test/goldens/profile_view_test.dart` now covers the full reactable surface, a dense long-content/multi-photo profile, and a missing-photo Dynamic Type profile in light + dark. UI capture pipeline/device captures still need a later route-level pass. |
 | P2 | Audit user-facing copy for "swipe" language | Implemented locally | Visible profile-completion, Catches, dashboard, block, and event-success copy now uses Catches/catch/profile language. Storage/domain/test identifiers still use `Swipe`/`swipes` until a separate migration. |
 
 ## Proposed Iteration Order

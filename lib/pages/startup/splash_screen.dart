@@ -4,7 +4,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -54,8 +54,7 @@ class StartupBrandHeader extends StatelessWidget {
 
     if (resolvedRole == AppRole.host) {
       // The mark's transparent square runs past the band, so its glyphs sit
-      // in the band on the page gutter, where the native launch screen draws
-      // them.
+      // in the band on the page gutter.
       return SizedBox(
         width: double.infinity,
         height: CatchStartupTokens.hostStartupBrandStageExtent,
@@ -137,8 +136,8 @@ class _CatchStartupLoadingScreenState extends State<SplashScreen> {
     final t = CatchTokens.of(context);
     final isHost = AppConfig.appRole == AppRole.host;
 
-    return CatchScaffold.standalone(
-      backgroundColor: t.ground,
+    return CatchScreen(
+      bodyScrolls: false,
       body: Stack(
         alignment: Alignment.center,
         children: [

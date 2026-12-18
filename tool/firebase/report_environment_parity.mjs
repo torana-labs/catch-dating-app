@@ -49,6 +49,7 @@ import {materializedNonSecretParams} from
 import {sanitizeFirestoreIndexesForDeploy} from
   "./sanitize_firestore_indexes_for_deploy.mjs";
 import {indexSignature} from "./wait_firestore_indexes_ready.mjs";
+import {contextPackageRoots} from "../lib/catch_source_roots.mjs";
 
 const toolDir = path.dirname(fileURLToPath(import.meta.url));
 const defaultRepoRoot = path.resolve(toolDir, "../..");
@@ -283,7 +284,7 @@ export function loadRepositoryState(repoRoot = defaultRepoRoot) {
       .map((file) => [file.slice(0, -".json".length),
         JSON.parse(fs.readFileSync(path.join(dartDefinesDir, file), "utf8"))]),
   );
-  const dartSources = ["lib", "packages/platform/lib"].flatMap((root) => readSources(repoRoot, root, (file) =>
+  const dartSources = ["lib", "packages/platform/lib", ...contextPackageRoots(repoRoot)].flatMap((root) => readSources(repoRoot, root, (file) =>
     file.endsWith(".dart") && !file.endsWith(".g.dart")));
   const policy = readJson(repoRoot, policyPath);
   const gateSources = [

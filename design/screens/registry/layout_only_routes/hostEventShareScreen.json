@@ -1,0 +1,16 @@
+{
+  "owners": [
+    {
+      "routes": [
+        "hostEventShareScreen"
+      ],
+      "file": "apps/host/lib/events/access/event_share_screen.dart",
+      "symbol": "_HostEventShareScreenState",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    }
+  ],
+  "reason": "The event workspace opens sharing by name, so a link reopens the same event’s share page."
+}

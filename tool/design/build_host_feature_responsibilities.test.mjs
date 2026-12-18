@@ -178,6 +178,37 @@ test("the schema accepts exactly the target roots the generator does", () => {
   }
 });
 
+test("the schema accepts test files and roots in the Host app package", () => {
+  const schema = JSON.parse(fs.readFileSync(
+    new URL("../../design/features/host_feature_responsibilities.schema.json", import.meta.url), "utf8"));
+  const pattern = new RegExp(schema.$defs.repoPaths.items.pattern, "u");
+  for (const repoPath of ["test/hosts/x_test.dart", "apps/host/test/hosts/x_test.dart", "apps/host/lib/today",
+    "packages/catch_payments/test/x_test.dart"]) {
+    assert.match(repoPath, pattern);
+  }
+  for (const repoPath of ["apps/consumer/test/x_test.dart", "apps/host/assets/x.png", "tool/x.mjs"]) {
+    assert.doesNotMatch(repoPath, pattern);
+  }
+});
+
+test("the schema accepts code owners and shared dependencies in the Host app package", () => {
+  const schema = JSON.parse(fs.readFileSync(
+    new URL("../../design/features/host_feature_responsibilities.schema.json", import.meta.url), "utf8"));
+  const ownerFile = new RegExp(schema.$defs.codeOwner.properties.file.pattern, "u");
+  const sharedPath = new RegExp(schema.$defs.sharedDependency.properties.path.pattern, "u");
+  for (const repoPath of ["lib/hosts/x.dart", "apps/host/lib/presentation/x.dart"]) {
+    assert.match(repoPath, ownerFile);
+    assert.match(repoPath, sharedPath);
+  }
+  // A context promoted to its own package keeps its place as a shared dependency.
+  assert.match("packages/catch_payments/lib/data/x.dart", sharedPath);
+  assert.doesNotMatch("packages/catch_payments/lib/data/x.dart", ownerFile);
+  for (const repoPath of ["apps/consumer/lib/x.dart", "apps/host/test/x_test.dart", "tool/x.mjs", "packages/catch_payments/x.dart"]) {
+    assert.doesNotMatch(repoPath, ownerFile);
+    assert.doesNotMatch(repoPath, sharedPath);
+  }
+});
+
 test("detects stale generated responsibility docs", () => {
   const outputs = [
     {path: "/tmp/today.md", content: "today\n"},
@@ -213,7 +244,7 @@ test("parses single-line and wrapped Host route declarations", () => {
 
 function guideFixture() {
   const feature = {
-    id: "audience", targetRoot: "lib/hosts/audience", guide: {
+    id: "audience", targetRoot: "apps/host/lib/people/audience", guide: {
       updated: "2026-09-05",
       sections: [{id: "membership", question: "Who belongs to an audience?",
         aliases: ["membership"], answer: "Membership is evaluated on the server.",
@@ -242,9 +273,9 @@ test("guide schema facts are derived and a changed input invalidates generated t
   const changed = renderHostFeatureGuide({...input.feature,
     guide: resolveHostFeatureGuide({...input, errors})}).join("\n");
   assert.deepEqual(findStaleHostFeatureOutputs({
-    outputs: [{path: "lib/hosts/audience/README.md", content: changed}],
+    outputs: [{path: "apps/host/lib/people/audience/README.md", content: changed}],
     readCurrent: () => content,
-  }), ["lib/hosts/audience/README.md"]);
+  }), ["apps/host/lib/people/audience/README.md"]);
   assert.match(changed, /Maximum rules \| `4`/u);
 });
 
@@ -284,7 +315,7 @@ test("question retrieval returns the relevant answer without the full feature in
   const answer = hostFeatureExplanation(feature, "MEMBERSHIP");
   assert.equal(answer.guide.sections.length, 1);
   assert.deepEqual(answer.guide.facts, []);
-  assert.equal(answer.document, "lib/hosts/audience/README.md");
+  assert.equal(answer.document, "apps/host/lib/people/audience/README.md");
   assert.equal(answer.codeOwners, undefined);
   assert.throws(() => hostFeatureExplanation(feature, "payouts"), /No documented question/u);
 });
@@ -294,7 +325,7 @@ test("membership changes flag their answer while unrelated or prefix-collision p
   const changedPaths = ["functions/src/membership.ts", "lib/hosts/people/new.dart"];
   const report = hostDocumentationImpact({feature, previousFeature: feature, changedPaths});
   assert.equal(report.advisory, true);
-  assert.equal(report.sections[0].anchor, "lib/hosts/audience/README.md#membership");
+  assert.equal(report.sections[0].anchor, "apps/host/lib/people/audience/README.md#membership");
   assert.deepEqual(report.sections[0].changedSources, changedPaths);
   assert.equal(report.sections[0].explanationChanged, false);
   assert.deepEqual(hostDocumentationImpact({feature, previousFeature: feature,

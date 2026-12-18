@@ -90,7 +90,7 @@
     }
   ],
   "knownConsumers": [
-    "lib/user_profile/presentation/widgets/profile_tab.dart",
+    "apps/consumer/lib/profile/widgets/profile_tab.dart",
     "lib/contexts/profiles/domain/profile_insights.dart",
     "functions/src/profiles/generateProfilePhotoThumbnail.ts",
     "functions/src/safety/accountDeletion.ts",

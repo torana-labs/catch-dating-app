@@ -28,8 +28,7 @@ declare(`${ui}components/catch_section_render.dart`, section, null, ["_renderSec
 declare(`${ui}components/catch_row_section.dart`, `${ui}components/catch_row_section.dart`,
   "_CatchRowSectionState", ["_header", "_row"], ["Widget", "Widget?"]);
 // These fragments are private to an existing cataloged owner. The Section
-// factory fixes the action recipe; Banner fixes body feedback; TopBar state
-// owns its measured frame, search lifecycle and selector reflow. They expose
+// factory fixes the action recipe; Banner fixes body feedback. They expose
 // no independently callable component or feature-level rendering API.
 declare(`${ui}components/catch_action_module.dart`, section, null,
   ["_buildActionModule", "_buildSectionModule"], ["Widget"]);
@@ -37,15 +36,13 @@ declare(`${ui}components/catch_collection_section.dart`, section, null,
   ["_buildCollectionModule"], ["Widget"]);
 declare(`${ui}components/catch_banner.dart`, `${ui}components/catch_banner.dart`,
   "CatchBanner", ["_buildBodyFeedback"], ["Widget"]);
-declare(`${ui}components/catch_legacy_top_bar.dart`, `${ui}components/catch_legacy_top_bar.dart`,
-  "_CatchLegacyTopBarState", ["_buildBar", "_searchField", "_selectorControls"], ["Widget"]);
 // Typed factories return the canonical component itself, preventing an outer
 // GestureDetector, inset, or alternate interaction shell around their result.
-declare("lib/programs/presentation/program_events_row.dart",
-  "lib/programs/presentation/program_events_row.dart", null,
+declare("apps/host/lib/programmes/programs/presentation/program_events_row.dart",
+  "apps/host/lib/programmes/programs/presentation/program_events_row.dart", null,
   ["programEventsField"], ["CatchField"]);
-declare("lib/host_memberships/presentation/host_membership_profile_section.dart",
-  "lib/host_memberships/presentation/host_membership_profile_section.dart", null,
+declare("apps/consumer/lib/memberships/host_membership_profile_section.dart",
+  "apps/consumer/lib/memberships/host_membership_profile_section.dart", null,
   ["hostMembershipProfileField"], ["CatchField"]);
 // Route-argument factories: each router turns its route's URI and extra into
 // the screen it mounts. They construct one screen (or pick one of a route's
@@ -56,7 +53,7 @@ declare("apps/host/lib/routing/host_router.dart", "apps/host/lib/routing/host_ro
   ["hostFormScreenForUri", "hostAudienceScreenForUri", "hostOrganizerScreenForUri"], ["Widget"]);
 declare("apps/host/lib/routing/host_router.dart", "apps/host/lib/routing/host_router.dart", null,
   ["_eventDetailScreen"], ["EventDetailScreen"]);
-declare("lib/routing/detail_route_pages.dart", "lib/routing/consumer_router.dart", null,
+declare("apps/consumer/lib/routing/detail_route_pages.dart", "apps/consumer/lib/routing/consumer_router.dart", null,
   ["_eventDetailScreen"], ["EventDetailScreen"]);
 
 export function isOwnedCompositionRenderer(entry) {

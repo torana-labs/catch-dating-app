@@ -75,7 +75,7 @@ async function harness() {
       fetchPayment: async () => ({id: "pay_one", orderId: "order_one",
         amount: 10000, currency: "INR", status: "captured" as const,
         captured: true, amountRefunded: 0}),
-      fetchOrder: async () => ({id: "order_one", amount: 10000,
+      fetchCheckout: async () => ({id: "order_one", amount: 10000,
         currency: "INR" as const, receipt: payment.receipt,
         status: "paid" as const}),
     },
@@ -122,8 +122,8 @@ test("another merchant's or unrelated order cannot finalize a form",
     const input = {connectionId, ...signed(paymentEvent),
       providerEventId: "event1"};
     const receiptId = await recordFormPaymentWebhook(input, h.deps);
-    const original = h.deps.provider.fetchOrder;
-    h.deps.provider.fetchOrder = async () => ({...await original(),
+    const original = h.deps.provider.fetchCheckout;
+    h.deps.provider.fetchCheckout = async () => ({...await original(),
       receipt: "not-a-catch-form"});
     await processFormPaymentWebhook(receiptId, h.deps);
     assert.equal(h.store.records.get(

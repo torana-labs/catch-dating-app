@@ -1,7 +1,7 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum EventMessageChannel { sms, whatsapp, rcs }
 
@@ -78,87 +78,105 @@ class EventMessagePreferenceSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (senderName != null)
-            CatchLegacyText(
-              senderName!,
-              variant: CatchLegacyTextVariant.sectionTitle,
-            ),
+            CatchText(senderName!, variant: CatchTextVariant.titleRow),
           if (senderPhone != null)
-            CatchLegacyText(
+            CatchText(
               senderPhone!,
-              variant: CatchLegacyTextVariant.supporting,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
             ),
           if (earlierSender) ...[
             gapH8,
-            CatchLegacyText(
+            CatchText(
               l.eventMessagesEarlierSender,
-              variant: CatchLegacyTextVariant.supporting,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
             ),
           ],
           gapH8,
-          CatchLegacyText(switch (permission) {
-            EventMessagePermission.notSet => l.eventMessagesNotSet,
-            EventMessagePermission.enabled => l.eventMessagesEnabled,
-            EventMessagePermission.disabled => l.eventMessagesDisabled,
-            EventMessagePermission.expired => l.eventMessagesExpired,
-          }, variant: CatchLegacyTextVariant.supporting),
+          CatchText(
+            switch (permission) {
+              EventMessagePermission.notSet => l.eventMessagesNotSet,
+              EventMessagePermission.enabled => l.eventMessagesEnabled,
+              EventMessagePermission.disabled => l.eventMessagesDisabled,
+              EventMessagePermission.expired => l.eventMessagesExpired,
+            },
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
           if (phoneLastFour != null)
-            CatchLegacyText(
+            CatchText(
               l.eventMessagesPhoneEnding(digits: phoneLastFour!),
-              variant: CatchLegacyTextVariant.supporting,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
             ),
           if (expiry != null)
-            CatchLegacyText(
+            CatchText(
               l.eventMessagesUntil(
                 date: material.formatFullDate(expiry),
                 time: material.formatTimeOfDay(TimeOfDay.fromDateTime(expiry)),
               ),
-              variant: CatchLegacyTextVariant.supporting,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
             ),
           if (availability != EventMessageAvailability.ready) ...[
             gapH8,
-            CatchLegacyText(switch (availability) {
-              EventMessageAvailability.ready => '',
-              EventMessageAvailability.verifyPhone =>
-                l.eventMessagesVerifyPhone,
-              EventMessageAvailability.notAdmitted =>
-                l.eventMessagesNotAdmitted,
-              EventMessageAvailability.eventClosed =>
-                l.eventMessagesEventClosed,
-              EventMessageAvailability.senderUnavailable =>
-                l.eventMessagesSenderUnavailable,
-              EventMessageAvailability.subscriptionUnavailable =>
-                l.eventMessagesSubscriptionUnavailable,
-            }, variant: CatchLegacyTextVariant.supporting),
+            CatchText(
+              switch (availability) {
+                EventMessageAvailability.ready => '',
+                EventMessageAvailability.verifyPhone =>
+                  l.eventMessagesVerifyPhone,
+                EventMessageAvailability.notAdmitted =>
+                  l.eventMessagesNotAdmitted,
+                EventMessageAvailability.eventClosed =>
+                  l.eventMessagesEventClosed,
+                EventMessageAvailability.senderUnavailable =>
+                  l.eventMessagesSenderUnavailable,
+                EventMessageAvailability.subscriptionUnavailable =>
+                  l.eventMessagesSubscriptionUnavailable,
+              },
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
           ],
           gapH12,
           // Server-authored consent is deliberately complete, never a preview
           // or locally reconstructed promise about delivery or privacy.
-          CatchLegacyText(
+          CatchText(
             consentText,
-            variant: CatchLegacyTextVariant.supporting,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
           if (phase != EventMessageSavePhase.ready) ...[
             gapH12,
             Semantics(
               liveRegion: true,
-              child: CatchLegacyText(switch (phase) {
-                EventMessageSavePhase.ready => '',
-                EventMessageSavePhase.saving => l.eventMessagesSaving,
-                EventMessageSavePhase.uncertain => l.eventMessagesUncertain,
-                EventMessageSavePhase.refreshRequired =>
-                  l.eventMessagesReviewChanged,
-              }, variant: CatchLegacyTextVariant.supporting),
+              child: CatchText(
+                switch (phase) {
+                  EventMessageSavePhase.ready => '',
+                  EventMessageSavePhase.saving => l.eventMessagesSaving,
+                  EventMessageSavePhase.uncertain => l.eventMessagesUncertain,
+                  EventMessageSavePhase.refreshRequired =>
+                    l.eventMessagesReviewChanged,
+                },
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
             ),
           ],
           if (notice != EventMessageSaveNotice.none) ...[
             gapH8,
             Semantics(
               liveRegion: true,
-              child: CatchLegacyText(switch (notice) {
-                EventMessageSaveNotice.none => '',
-                EventMessageSaveNotice.saved => l.eventMessagesSaved,
-                EventMessageSaveNotice.changed => l.eventMessagesChanged,
-              }, variant: CatchLegacyTextVariant.supporting),
+              child: CatchText(
+                switch (notice) {
+                  EventMessageSaveNotice.none => '',
+                  EventMessageSaveNotice.saved => l.eventMessagesSaved,
+                  EventMessageSaveNotice.changed => l.eventMessagesChanged,
+                },
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
             ),
           ],
           if (error != null) ...[gapH8, CatchLocalizedErrorBanner(error!)],

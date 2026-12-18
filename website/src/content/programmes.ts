@@ -23,7 +23,7 @@ export const programmeLinkCopy = {
   /** The made-with line with the planner's credit line after a middle dot. */
   madeWithCredit: (credit: string) => `Made with ${brand.name} · ${credit}`,
   viewOnly: "View only",
-  mainLabel: "Programme link",
+  mainLabel: "Program link",
 };
 
 export const programmeItineraryCopy = {

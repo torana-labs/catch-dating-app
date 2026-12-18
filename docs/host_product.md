@@ -18,7 +18,7 @@ and cross-surface rollout. Applications remain one Forms purpose with a review
 projection; they are not the generic response model.
 
 Audience owns Host navigation and route composition. The generated [Audience
-responsibility README](../lib/hosts/audience/README.md) owns the canonical
+responsibility README](../apps/host/lib/people/audience/README.md) owns the canonical
 `/host/audience` destination, peer modes, source roots, handoffs, and exclusions.
 This contract must not create a second Customers or Forms navigation owner.
 
@@ -145,11 +145,11 @@ Forms, and Responses. The router preserves legacy deep links by redirecting
 `/host/customers` and `/host/forms` into the Audience route while retaining the
 requested mode or nested destination.
 
-The generated [Audience responsibility README](../lib/hosts/audience/README.md)
+The generated [Audience responsibility README](../apps/host/lib/people/audience/README.md)
 is the canonical source for route ownership, implementation roots, handoffs, and
 exclusions. Current Flutter implementation remains in the listed legacy
 `customers`, `forms`, and `applications` folders while the target boundary is
-`lib/hosts/audience`.
+`apps/host/lib/people/audience`.
 
 People detail includes organizer-scoped identity/provenance, attendance and
 revenue coverage, reviewed merge history, privacy actions, editable manual tags,
@@ -1044,7 +1044,7 @@ or reconcile manually. Shared-device logout clears cached PII and keys.
 
 The Delivery Snapshot and current-state audit above are the live product summary.
 The canonical source owners are the generated [Audience responsibility
-README](../lib/hosts/audience/README.md), the [Functions inventory](../functions/README.md),
+README](../apps/host/lib/people/audience/README.md), the [Functions inventory](../functions/README.md),
 and the Forms specification. They retain the roster, CRM, invitation,
 communication, attribution, deletion, and provider boundaries without repeating
 a completion receipt here.
@@ -1078,7 +1078,7 @@ imported person.
 ### Audience workspace
 
 The canonical route, peer-mode vocabulary, implementation roots, and code owners
-are maintained in the generated [Audience responsibility README](../lib/hosts/audience/README.md).
+are maintained in the generated [Audience responsibility README](../apps/host/lib/people/audience/README.md).
 This plan retains only the product-level contract:
 
 1. **Overview:** show explainable people, attendance, reachability, advocacy,
@@ -1869,15 +1869,15 @@ hand:
 
 | Concern | Current owner seams | Expected implementation delta |
 | --- | --- | --- |
-| Host first run and routing | `apps/host/lib/routing/host_router.dart`, `lib/hosts/events/presentation/host_events_screen.dart` | first-run intent route, resumable draft, private-event handoff |
+| Host first run and routing | `apps/host/lib/routing/host_router.dart`, `apps/host/lib/events/presentation/host_events_screen.dart` | first-run intent route, resumable draft, private-event handoff |
 | Public organizer creation | `contracts/callables/create_organizer_payload.schema.json`, `functions/src/organizers/createOrganizer.ts`, Host organizer create controller | retain for explicit public identity; add separate private-workspace operation/lifecycle |
 | Organizer authority | `contracts/firestore/organizers.schema.json`, `contracts/firestore/organizer_team_memberships.schema.json` | private lifecycle, fail-closed public capability, event-staff authority |
-| Event creation | `contracts/callables/create_event_payload.schema.json`, `contracts/firestore/events.schema.json`, `functions/src/events/mutateEvent.ts`, `lib/hosts/presentation/event_management/create/` | explicit title, provenance/capabilities, operations-only mutation branch with no public side effects |
+| Event creation | `contracts/callables/create_event_payload.schema.json`, `contracts/firestore/events.schema.json`, `functions/src/events/mutateEvent.ts`, `apps/host/lib/presentation/event_management/create/` | explicit title, provenance/capabilities, operations-only mutation branch with no public side effects |
 | Operational roster | `contracts/firestore/event_attendees.schema.json`, `contracts/firestore/event_attendee_imports.schema.json`, `functions/src/events/eventAttendees.ts`, `functions/src/events/eventAttendeeProjection.ts`, `lib/contexts/bookings/data/event_attendee_repository.dart` | preview/version token, correction, conditional undo receipt, absolute offline attendance operations, one Host roster |
-| Host event workspace | `lib/hosts/events/event_route_screen.dart`, `lib/hosts/events/host_event_route_destination.dart`, `lib/hosts/events/`, `lib/hosts/events/host_event_manage_controller.dart` | Prepare/Guests/Run/Follow up composition and lifecycle projection |
-| Event Success Host runtime | `lib/hosts/live/`, `lib/event_success/presentation/host_live/`, `lib/contexts/live/domain/`, `lib/contexts/formats/domain/`, `functions/src/eventSuccess/` | current-step Control Room, roster-agnostic rehearsal/runtime, optional reviewed manual-placement beat, recovery states |
-| Reviews and feedback | `lib/hosts/insights/host_event_reviews_screen.dart`, `lib/hosts/insights/host_event_report_screen.dart`, `functions/src/reviews/mutateReview.ts`, Event Success feedback/scorecard contracts | guest authorization, private feedback, external-attendee review provenance |
-| CRM contacts/segments | `lib/hosts/people/`, `lib/hosts/data/crm/`, `lib/hosts/domain/crm/`, `functions/src/organizers/organizerContacts.ts`, `functions/src/hostReadModels/contactStore.ts` | person directory/detail, contact/event/trait projections, merge receipts, saved/fixed segments and privacy actions |
+| Host event workspace | `apps/host/lib/events/event_route_screen.dart`, `apps/host/lib/events/host_event_route_destination.dart`, `apps/host/lib/events/`, `apps/host/lib/events/host_event_manage_controller.dart` | Prepare/Guests/Run/Follow up composition and lifecycle projection |
+| Event Success Host runtime | `apps/host/lib/live/`, `apps/host/lib/live/assistance/host_live/`, `lib/contexts/live/domain/`, `packages/catch_formats/lib/domain/`, `functions/src/eventSuccess/` | current-step Control Room, roster-agnostic rehearsal/runtime, optional reviewed manual-placement beat, recovery states |
+| Reviews and feedback | `apps/host/lib/insights/host_event_reviews_screen.dart`, `apps/host/lib/insights/host_event_report_screen.dart`, `functions/src/reviews/mutateReview.ts`, Event Success feedback/scorecard contracts | guest authorization, private feedback, external-attendee review provenance |
+| CRM contacts/segments | `apps/host/lib/people/`, `apps/host/lib/data/crm/`, `apps/host/lib/domain/crm/`, `functions/src/organizers/organizerContacts.ts`, `functions/src/hostReadModels/contactStore.ts` | person directory/detail, contact/event/trait projections, merge receipts, saved/fixed segments and privacy actions |
 | Campaigns and WhatsApp | `functions/src/events/sendEventBroadcast.ts`, Operations platform, organizer communication-preference contract | campaign/recipient/sender/template contracts, organizer-owned WABA onboarding, dispatcher, webhook/status/STOP/reply/report surfaces |
 | Invitations/attribution | `functions/src/events/inviteLinks.ts`, `contracts/firestore/event_invite_links.schema.json`, Flutter event share card and Host invite-link UI | person/referrer link kinds, touch/share-intent/attribution receipts, bot filtering, external-provider reconciliation and CRM advocacy projection |
 | External provider adapters | roster adapter/import contracts and event provenance | connector authority/secrets, backfill/webhooks or polling, provider-specific export presets, sync health, reconciliation and revocation |
@@ -1931,7 +1931,7 @@ pause/undo, non-grouping content, and measured contrast.
 **Selected on 2026-08-11:** Quiet Command Console is the approved Direction 3.
 It is adapted, not copied, inside the canonical Host Event Manage Live section.
 The production reference keeps the existing route and Event Success controller
-boundary; uses `CatchRouteScaffold`, a pinned `CatchBottomAction`,
+boundary; uses `CatchScreen`, a pinned `CatchBottomAction`,
 `CatchTokens`, activity pigment, semantic text roles, and canonical icons; and
 makes the operational `eventAttendees` projection authoritative for checked-in
 and expected counts. The full roster moves behind `Guests` and recovery guidance
@@ -2702,7 +2702,7 @@ The standalone Host strategy is feature-complete when:
 ## Audience Workflow Requirements
 
 These product requirements cover intake, contact linking, reusable group
-inspection, and targeting in Audience. Read `lib/hosts/audience/README.md` for
+inspection, and targeting in Audience. Read `apps/host/lib/people/audience/README.md` for
 current source behavior. The requirements below do not certify completion of
 visual, release, or runtime verification.
 
@@ -2856,7 +2856,7 @@ tests; retain execution history in Git and CI.
 
 - Audience is the canonical Host destination at `/host/audience`. People, Groups, Forms, and Responses are peer modes; legacy `/host/customers` and `/host/forms` paths redirect into Audience. The generated README is the source for routes, code owners, handoffs, and exclusions.
 - Host Event Manage remains the single per-event operations workspace for setup, live attendance/Event Success, report, cancellation, and unused-event deletion. Today and creation success are discovery/handoff surfaces; Event Detail does not grow a second Host operations section.
-- Organizer owns organizer identity, settings, team, and payment-account configuration. Use `lib/hosts/organizer/README.md` for current route and code ownership; keep these controls out of Audience and event-specific runtime screens.
+- Organizer owns organizer identity, settings, team, and payment-account configuration. Use `apps/host/lib/organizer/README.md` for current route and code ownership; keep these controls out of Audience and event-specific runtime screens.
 - The Host web target shares the Host Flutter product. Do not create a parallel React Host dashboard.
 - Source implementation, merged source, deployed Functions/Hosting, configured providers, released clients, and user availability are separate states. This tracker never treats a source or test receipt as deployment proof and never recreates retired audit registries.
 

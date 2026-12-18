@@ -2,7 +2,7 @@ import 'package:catch_tokens/generated/catch_design_tokens.g.dart';
 import 'package:catch_tokens/src/primitives/catch_spacing.dart';
 import 'package:catch_tokens/src/semantic/catch_opacity.dart';
 import 'package:catch_tokens/src/semantic/catch_tokens.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Minimal elevation tokens. Most Catch surfaces should use a hairline border;
 /// use shadows only when UI actually floats above content.

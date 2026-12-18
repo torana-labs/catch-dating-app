@@ -34,18 +34,18 @@
     }
   ],
   "source": {
-    "file": "lib/safety/presentation/settings_screen.dart",
+    "file": "apps/consumer/lib/settings/settings_screen.dart",
     "symbol": "SettingsScreen"
   },
   "stateController": {
     "primary": "SettingsScreen + SettingsAccountState + watchUserProfileProvider + watchBlockedUsersProvider + SettingsController + AuthSessionController",
     "files": [
       {
-        "file": "lib/safety/presentation/settings_screen.dart",
+        "file": "apps/consumer/lib/settings/settings_screen.dart",
         "symbol": "SettingsScreen"
       },
       {
-        "file": "lib/safety/presentation/settings_account_state.dart",
+        "file": "apps/consumer/lib/settings/settings_account_state.dart",
         "symbol": "SettingsAccountState"
       },
       {
@@ -53,7 +53,7 @@
         "symbol": "SettingsController"
       },
       {
-        "file": "lib/contexts/safety/data/safety_repository.dart",
+        "file": "packages/catch_safety/lib/data/safety_repository.dart",
         "symbol": "SafetyRepository"
       },
       {
@@ -90,7 +90,7 @@
       "id": "repo.settings-screen-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/safety/settings_screen_test.dart",
+      "path": "apps/consumer/test/settings/settings_screen_test.dart",
       "notes": "Settings tests cover profile-backed account rows, optimistic preference writes/rollback including the feature-gated default-off Cross Paths master preference, blocked user unblock, history rows, host-app handoff, sign-out, and delete-account confirmation."
     },
     {
@@ -252,8 +252,8 @@
         "settings_account"
       ],
       "tests": [
-        "test/safety/settings_screen_test.dart",
-        "test/safety/settings_account_state_test.dart"
+        "apps/consumer/test/settings/settings_screen_test.dart",
+        "apps/consumer/test/settings/settings_account_state_test.dart"
       ],
       "nextAction": "Keep this as the profile-backed baseline while mutation lifecycle captures finish.",
       "previewIds": [
@@ -269,8 +269,8 @@
         "settings_profile_loading"
       ],
       "tests": [
-        "test/safety/settings_account_state_test.dart",
-        "test/safety/settings_screen_test.dart"
+        "apps/consumer/test/settings/settings_account_state_test.dart",
+        "apps/consumer/test/settings/settings_screen_test.dart"
       ],
       "nextAction": "Compare against the Settings Account reference once provider-free visual sections are polished.",
       "previewIds": [
@@ -286,8 +286,8 @@
         "settings_profile_error"
       ],
       "tests": [
-        "test/safety/settings_account_state_test.dart",
-        "test/safety/settings_screen_test.dart"
+        "apps/consumer/test/settings/settings_account_state_test.dart",
+        "apps/consumer/test/settings/settings_screen_test.dart"
       ],
       "nextAction": "Keep profile-provider retry copy on the shared branded error surface.",
       "previewIds": [
@@ -303,8 +303,8 @@
         "settings_profile_missing"
       ],
       "tests": [
-        "test/safety/settings_account_state_test.dart",
-        "test/safety/settings_screen_test.dart"
+        "apps/consumer/test/settings/settings_account_state_test.dart",
+        "apps/consumer/test/settings/settings_screen_test.dart"
       ],
       "nextAction": "Decide whether missing profile should route to profile recovery or sign-out recovery.",
       "previewIds": [
@@ -317,7 +317,7 @@
       "status": "tested",
       "source": "Review history, Payment history, and Host app rows are stable semantic account actions.",
       "tests": [
-        "test/safety/settings_screen_test.dart"
+        "apps/consumer/test/settings/settings_screen_test.dart"
       ],
       "nextAction": "Add route-navigation tests for review/payment rows and keep host app external-link proof.",
       "previewIds": [
@@ -334,7 +334,7 @@
         "settings_external_link_failure"
       ],
       "tests": [
-        "test/safety/settings_screen_test.dart"
+        "apps/consumer/test/settings/settings_screen_test.dart"
       ],
       "nextAction": "Keep the destination policy separate from launch integrity; whether Catch Host stays external or becomes an in-app role switch remains an owner decision.",
       "previewIds": [
@@ -350,9 +350,9 @@
         "settings_preference_pending"
       ],
       "tests": [
-        "test/safety/settings_screen_test.dart",
+        "apps/consumer/test/settings/settings_screen_test.dart",
         "test/pages/account/settings_controller_test.dart",
-        "test/safety/settings_account_state_test.dart"
+        "apps/consumer/test/settings/settings_account_state_test.dart"
       ],
       "nextAction": "Keep whole-surface exclusivity intact while comparing the disabled-toggle pending affordance during visual polish.",
       "previewIds": [
@@ -369,7 +369,7 @@
         "settings_preference_error"
       ],
       "tests": [
-        "test/safety/settings_screen_test.dart"
+        "apps/consumer/test/settings/settings_screen_test.dart"
       ],
       "nextAction": "Compare preference error copy and placement against the Settings mutation contract during visual polish.",
       "previewIds": [
@@ -386,7 +386,7 @@
         "settings_blocked_list"
       ],
       "tests": [
-        "test/safety/settings_screen_test.dart"
+        "apps/consumer/test/settings/settings_screen_test.dart"
       ],
       "nextAction": "Use the exported Settings Account reference to compare privacy/safety row hierarchy; add delete dialog and mutation lifecycle route captures.",
       "previewIds": [
@@ -416,7 +416,7 @@
         "settings_account"
       ],
       "tests": [
-        "test/safety/settings_screen_test.dart"
+        "apps/consumer/test/settings/settings_screen_test.dart"
       ],
       "nextAction": "Use the exported Settings Account reference as the first settings baseline; keep empty footer covered when extracting settings sections.",
       "previewIds": [
@@ -432,7 +432,7 @@
         "settings_blocked_list"
       ],
       "tests": [
-        "test/safety/settings_screen_test.dart"
+        "apps/consumer/test/settings/settings_screen_test.dart"
       ],
       "nextAction": "Keep blocked-account row composition stable while comparing pending/error mutation affordances.",
       "previewIds": [
@@ -449,7 +449,7 @@
         "settings_unblock_error"
       ],
       "tests": [
-        "test/safety/settings_screen_test.dart",
+        "apps/consumer/test/settings/settings_screen_test.dart",
         "test/pages/account/settings_controller_test.dart"
       ],
       "nextAction": "Compare unblock pending/error affordances during visual polish without weakening whole-surface exclusivity.",
@@ -467,7 +467,7 @@
         "settings_delete_error"
       ],
       "tests": [
-        "test/safety/settings_screen_test.dart",
+        "apps/consumer/test/settings/settings_screen_test.dart",
         "test/pages/account/settings_controller_test.dart"
       ],
       "nextAction": "Add a dedicated confirm-dialog capture if destructive-dialog pixel parity becomes blocking.",
@@ -486,7 +486,7 @@
         "settings_sign_out_error"
       ],
       "tests": [
-        "test/safety/settings_screen_test.dart",
+        "apps/consumer/test/settings/settings_screen_test.dart",
         "test/pages/sign_in/auth_controller_test.dart"
       ],
       "nextAction": "Compare sign-out pending/error affordances during visual polish without weakening whole-surface exclusivity.",
@@ -566,7 +566,7 @@
           "SettingsAccountState"
         ],
         "flutter": {
-          "file": "lib/safety/presentation/settings_account_state.dart",
+          "file": "apps/consumer/lib/settings/settings_account_state.dart",
           "symbol": "SettingsAccountState"
         },
         "currentOwner": "SettingsScreen provider reads + SettingsAccountState display adapter",
@@ -599,7 +599,7 @@
           "SettingsAccountSection"
         ],
         "flutter": {
-          "file": "lib/safety/presentation/settings_screen.dart",
+          "file": "apps/consumer/lib/settings/settings_screen.dart",
           "symbol": "SettingsAccountSection"
         },
         "currentOwner": "SettingsAccountSection: CatchSection of CatchIndexRow",
@@ -626,7 +626,7 @@
           "SettingsNotificationPreferences"
         ],
         "flutter": {
-          "file": "lib/safety/presentation/settings_preference_section.dart",
+          "file": "apps/consumer/lib/settings/settings_preference_section.dart",
           "symbol": "SettingsNotificationsSection"
         },
         "currentOwner": "SettingsNotificationsSection: CatchSection of SettingsSwitchRow",
@@ -653,7 +653,7 @@
           "SettingsPrivacySafetySection"
         ],
         "flutter": {
-          "file": "lib/safety/presentation/blocked_account_tile.dart",
+          "file": "apps/consumer/lib/settings/blocked_account_tile.dart",
           "symbol": "SettingsPrivacySection"
         },
         "currentOwner": "SettingsPrivacySection: CatchSection of CatchIndexRow and SettingsSwitchRow",
@@ -685,7 +685,7 @@
           "BlockedAccountsSection"
         ],
         "flutter": {
-          "file": "lib/safety/presentation/blocked_account_tile.dart",
+          "file": "apps/consumer/lib/settings/blocked_account_tile.dart",
           "symbol": "SettingsPrivacySection"
         },
         "currentOwner": "SettingsPrivacySection blocked rows + BlockedAccountsSkeleton",
@@ -716,7 +716,7 @@
           "SettingsSignOutSection"
         ],
         "flutter": {
-          "file": "lib/safety/presentation/settings_screen.dart",
+          "file": "apps/consumer/lib/settings/settings_screen.dart",
           "symbol": "SettingsHelpSection"
         },
         "currentOwner": "SettingsHelpSection: CatchSection of CatchIndexRow",

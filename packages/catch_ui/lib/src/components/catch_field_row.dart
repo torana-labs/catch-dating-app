@@ -1,6 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Field row anatomy with leading, body and trailing lanes; the parent owns geometry.
 class CatchFieldRow extends StatelessWidget {

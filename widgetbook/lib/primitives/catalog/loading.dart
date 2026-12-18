@@ -1,18 +1,19 @@
+import 'package:catch_consumer_app/routing/shell/app_shell_active_tab.dart';
 import 'package:catch_dating_app/pages/startup/splash_screen.dart';
-import 'package:catch_dating_app/routing/shell/app_shell_active_tab.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/startup/startup_animation_scope.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/catalog_preview.dart';
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 import '../../preview_layout_contracts.dart';
+import '../../support/widgetbook_frame.dart';
 import '../../support/widgetbook_harness.dart';
 
 @widgetbook.UseCase(
@@ -86,8 +87,7 @@ Widget catchAsyncValueViewCatalogStates(BuildContext context) {
           children: [
             CatchAsyncBoundary<String>(
               value: const AsyncValue.data('3 events ready'),
-              builder: (context, value) =>
-                  CatchLegacySurface.card(child: Text(value)),
+              builder: (context, value) => WidgetbookFrame(child: Text(value)),
             ),
             gapH12,
             SizedBox(
@@ -139,7 +139,7 @@ Widget catchAsyncValueSliverCatalogStates(BuildContext context) {
                 builder: (context, value) => SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.all(CatchSpacing.s4),
-                    child: CatchLegacySurface.card(child: Text(value)),
+                    child: WidgetbookFrame(child: Text(value)),
                   ),
                 ),
               ),
@@ -412,16 +412,44 @@ Widget startupAnimationScopeCatalogStates(BuildContext context) {
     title: 'StartupAnimationScope',
     catalogId: 'core.startup.startup_animation_scope',
     children: [
-      for (final played in const [false, true])
+      for (final pose in CatchBrandReelMode.values)
         WidgetbookCatalogStateCard(
-          label: played ? 'welcome reel played' : 'welcome reel pending',
+          label: 'wordmark left ${pose.name}',
           child: StartupAnimationScope(
-            consumerWelcomeReelPlayed: played,
+            handoff: StartupBrandHandoff()..begin(pose),
             child: Builder(
               builder: (context) => CatchMetadataText(
-                'Reel played: ${StartupAnimationScope.maybeOf(context)}',
+                'Handover from: '
+                '${StartupAnimationScope.maybeOf(context)?.pose?.name}',
                 color: CatchTokens.of(context).ink2,
               ),
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Catalog states',
+  type: StartupBrandTarget,
+  path: '[Core catalog]/Loading',
+)
+Widget startupBrandTargetCatalogStates(BuildContext context) {
+  return WidgetbookCatalogFrame(
+    title: 'StartupBrandTarget',
+    catalogId: 'core.startup.startup_brand_target',
+    children: [
+      for (final inFlight in const [false, true])
+        WidgetbookCatalogStateCard(
+          label: inFlight ? 'handover in flight: held back' : 'no handover',
+          child: StartupAnimationScope(
+            handoff: inFlight
+                ? (StartupBrandHandoff()..begin(CatchBrandReelMode.joined))
+                : StartupBrandHandoff(),
+            child: StartupBrandTarget(
+              color: CatchTokens.of(context).ink,
+              child: const CatchWordmark(label: 'Lantern'),
             ),
           ),
         ),

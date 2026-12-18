@@ -53,7 +53,7 @@ void main() {
       for (final entry in cases.entries) {
         final file = File('${folder.path}/${entry.key}.dart');
         file.writeAsStringSync(
-          "import 'package:catch_ui/catch_ui.dart' as ui;\nimport 'package:flutter/material.dart';\n${entry.value.source}\n",
+          "import 'package:catch_ui/catch_ui.dart' as ui;\nimport 'package:material_ui/material_ui.dart';\n${entry.value.source}\n",
         );
         files.add(file.absolute.path);
       }

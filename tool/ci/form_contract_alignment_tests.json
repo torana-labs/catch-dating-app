@@ -1,0 +1,3 @@
+{
+  "tests": ["apps/host/test/organizer/contract_alignment_test.dart", "apps/consumer/test/profile/profile_contract_alignment_test.dart"]
+}

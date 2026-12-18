@@ -60,7 +60,7 @@ final class CatchRecordLayout extends CatchFieldLayout {
   @override
   Widget _leading(BuildContext context) {
     final tone = color ?? CatchTokens.of(context).ink2;
-    return CatchLegacySurface(
+    return CatchPaintSurface(
       width: CatchRecordTokens.avatarExtent,
       height: CatchRecordTokens.avatarExtent,
       radius: CatchRadius.pill,
@@ -74,17 +74,21 @@ final class CatchRecordLayout extends CatchFieldLayout {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      CatchLegacyText(
+      Text(
         title,
-        variant: CatchLegacyTextVariant.sectionTitle,
-        color: CatchTokens.of(context).ink,
+        style: CatchTextStyles.sectionTitle(
+          context,
+          color: CatchTokens.of(context).ink,
+        ),
       ),
       if (metadata case final text? when text.isNotEmpty) ...[
         const SizedBox(height: CatchRecordTokens.titleGap),
-        CatchLegacyText(
+        Text(
           text,
-          variant: CatchLegacyTextVariant.bodyS,
-          color: CatchTokens.of(context).ink2,
+          style: CatchTextStyles.bodyS(
+            context,
+            color: CatchTokens.of(context).ink2,
+          ),
         ),
       ],
       for (final fact in facts.where((text) => text.isNotEmpty)) ...[
@@ -197,10 +201,12 @@ final class CatchPersonLayout extends CatchFieldLayout {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: CatchLegacyText(
+                child: Text(
                   name,
-                  variant: CatchLegacyTextVariant.sectionTitle,
-                  color: CatchTokens.of(context).ink,
+                  style: CatchTextStyles.sectionTitle(
+                    context,
+                    color: CatchTokens.of(context).ink,
+                  ),
                 ),
               ),
               if (badges.isNotEmpty && !stacked) ...[
@@ -223,18 +229,22 @@ final class CatchPersonLayout extends CatchFieldLayout {
         ],
         if (this.context case final text? when text.isNotEmpty) ...[
           const SizedBox(height: CatchRecordTokens.titleGap),
-          CatchLegacyText(
+          Text(
             text,
-            variant: CatchLegacyTextVariant.bodyS,
-            color: CatchTokens.of(context).ink2,
+            style: CatchTextStyles.bodyS(
+              context,
+              color: CatchTokens.of(context).ink2,
+            ),
           ),
         ],
         for (final fact in facts) ...[
           const SizedBox(height: CatchRecordTokens.titleGap),
-          CatchLegacyText(
+          Text(
             fact,
-            variant: CatchLegacyTextVariant.bodyS,
-            color: CatchTokens.of(context).ink2,
+            style: CatchTextStyles.bodyS(
+              context,
+              color: CatchTokens.of(context).ink2,
+            ),
           ),
         ],
         if (badges.isNotEmpty && stacked) ...[
@@ -305,19 +315,27 @@ final class CatchConversationLayout extends CatchFieldLayout {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      CatchLegacyText(
+      Text(
         name,
-        variant: CatchLegacyTextVariant.sectionTitle,
-        color: CatchTokens.of(context).ink,
+        style: CatchTextStyles.sectionTitle(
+          context,
+          color: CatchTokens.of(context).ink,
+        ),
       ),
       const SizedBox(height: CatchRecordTokens.titleGap),
-      CatchLegacyText(preview, variant: CatchLegacyTextVariant.supporting),
+      CatchText(
+        preview,
+        variant: CatchTextVariant.bodySmall,
+        tone: CatchTextTone.secondary,
+      ),
       if (this.context case final text? when text.isNotEmpty) ...[
         const SizedBox(height: CatchRecordTokens.titleGap),
-        CatchLegacyText(
+        Text(
           text,
-          variant: CatchLegacyTextVariant.bodyS,
-          color: CatchTokens.of(context).ink2,
+          style: CatchTextStyles.bodyS(
+            context,
+            color: CatchTokens.of(context).ink2,
+          ),
         ),
       ],
       if (timestamp != null || activityLabel != null) ...[
@@ -327,10 +345,12 @@ final class CatchConversationLayout extends CatchFieldLayout {
           runSpacing: CatchSpacing.s2,
           children: [
             if (timestamp case final text?)
-              CatchLegacyText(
+              Text(
                 text,
-                variant: CatchLegacyTextVariant.bodyS,
-                color: CatchTokens.of(context).ink2,
+                style: CatchTextStyles.bodyS(
+                  context,
+                  color: CatchTokens.of(context).ink2,
+                ),
               ),
             if (activityLabel case final text?)
               Semantics(

@@ -686,7 +686,10 @@ stage, after index readiness and before either rules stage.
 `tool/firebase/check_rules_deployment_drift.mjs` is the read-only postcondition
 for those rules stages. It compares normalized SHA-256 hashes of the exact
 committed Firestore and Storage sources with the immutable ruleset source named
-by each applicable active release. Missing credentials skip explicitly; once a
+by each applicable active release. With `--env` it compares against the commit
+of the environment's last delivered `deploy:backend` record, so a merged rules
+change reads as pending until the daily deploy delivers it; the deploy workflow
+verifies with `--against tree`. Missing credentials skip explicitly; once a
 credential is present, authorization failures, missing releases, and drift fail.
 The promotion workflow checks the exact approved source checkout rather than the
 newer control-plane checkout.
@@ -1245,7 +1248,7 @@ not duplicate their state or action algorithms.
 
 The generator resolves referenced action-owner paths and symbols, verifies
 owned and handoff routes, checks data-contract and focused-test paths, and
-writes one `README.md` under each target `lib/hosts/<destination>/` root. The
+writes one `README.md` under each target `apps/host/lib/<destination>/` root. The
 generated docs state whether the vertical slice is live or whether current code
 still resides in named legacy roots. This makes migration state visible without
 letting five handwritten summaries drift.

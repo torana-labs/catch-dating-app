@@ -89,7 +89,7 @@ test("a new owner takes place 1 and gets 90 days through its terms override",
       updatedAtMillis: place.grantedAtMillis});
 
     // Payments and the trial read the founding trial like any override.
-    const snapshot = await resolveCommercialTerms({db: deps.db,
+    const snapshot = await resolveCommercialTerms({currency: "INR", db: deps.db,
       organizerId: "org-1", purpose: "eventAdmission",
       moneyFlow: "hostCollected", nowMillis: opened});
     assert.equal(snapshot.trial.days, 90);

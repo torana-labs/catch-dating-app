@@ -2,9 +2,9 @@ import 'dart:ui' show Tristate;
 
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('CatchIndexRow owns selected button semantics and activation', (
@@ -41,10 +41,14 @@ void main() {
       await tester.pump();
       expect(find.byType(InkWell), findsNothing);
       expect(
-        tester
-            .widget<ColoredBox>(
-              find.byKey(const ValueKey<String>('catch-row-press-overlay')),
-            )
+        (tester
+                    .widget<DecoratedBox>(
+                      find.byKey(
+                        const ValueKey<String>('catch-row-press-overlay'),
+                      ),
+                    )
+                    .decoration
+                as BoxDecoration)
             .color,
         isNot(Colors.transparent),
       );

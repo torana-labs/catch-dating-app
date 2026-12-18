@@ -1,7 +1,8 @@
+import 'package:catch_ui/src/components/catch_dock.dart';
 import 'package:catch_ui/src/components/catch_tab_bar.dart';
 import 'package:catch_ui/src/components/catch_tab_bar_item.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Where the shell put the navigation, for the screens inside it.
 @immutable
@@ -61,18 +62,35 @@ class CatchShellScope extends InheritedWidget {
 /// own, so a route's modal barrier hides only the screen behind it and the
 /// navigation stays reachable to screen readers.
 ///
+/// A shell with no destinations (a guest who has not signed in) has no
+/// navigation; it may hold a [dock] across the bottom instead, which sits
+/// below the screen as an anchored bottom bar does and steps aside for the
+/// keyboard the same way.
+///
 /// The system's AppShell also slots the top bar, the dock and the body,
 /// because a web page has one of each. In Flutter the router's navigator is
 /// [child] and every route brings its own CatchScreen with those slots.
 class CatchAppShell extends StatelessWidget {
   const CatchAppShell({
     super.key,
-    required this.navigation,
+    required CatchTabBar<Object?> this.navigation,
     required this.child,
     this.overlay,
-  });
+  }) : dock = null;
 
-  final CatchTabBar<Object?> navigation;
+  /// A shell with no destinations: the screen, with [dock] across the bottom
+  /// when there is one.
+  const CatchAppShell.withoutNavigation({
+    super.key,
+    this.dock,
+    required this.child,
+    this.overlay,
+  }) : navigation = null;
+
+  final CatchTabBar<Object?>? navigation;
+
+  /// The bar across the bottom of a shell without navigation.
+  final CatchDock? dock;
 
   /// The screen, usually the router's navigator.
   final Widget child;
@@ -83,11 +101,19 @@ class CatchAppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final placement = navigation.placementOf(context);
+    final navigation = this.navigation;
+    final bar = navigation ?? dock;
+    final placement =
+        navigation?.placementOf(context) ?? CatchTabBarPlacement.bottom;
     final bottom = placement == CatchTabBarPlacement.bottom;
     final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
-    final barShown = !bottom || !keyboard;
-    final floats = bottom && barShown && CatchTabBar.floatsFor(context);
+    final barShown = bar != null && (!bottom || !keyboard);
+    // A dock never floats: it sits below the screen.
+    final floats =
+        navigation != null &&
+        bottom &&
+        barShown &&
+        CatchTabBar.floatsFor(context);
     final anchored = bottom && barShown && !floats;
     final bottomInset = floats ? CatchTabBar.reservedBottomInset(context) : 0.0;
     final ltr = Directionality.of(context) == TextDirection.ltr;
@@ -107,7 +133,7 @@ class CatchAppShell extends StatelessWidget {
             bottomInset: bottomInset,
           ),
           child: CatchTabViewportScope(
-            index: navigation.activeIndex,
+            index: navigation?.activeIndex ?? 0,
             bottomOverlayInset: bottomInset,
             bottomBarPlacement: floats
                 ? CatchTabViewportScopePlacement.floating
@@ -122,22 +148,27 @@ class CatchAppShell extends StatelessWidget {
         ),
       ),
     );
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: Flex(
-            direction: bottom ? Axis.vertical : Axis.horizontal,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!bottom) navigation,
-              screen,
-              if (anchored) navigation,
-            ],
+    // The shell reports its screen's scrolling to a dock across the bottom, as
+    // a scaffold does for its own dock, so the dock takes the ground of the
+    // page above it and its hairline while that page runs on beneath.
+    return ScrollNotificationObserver(
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Flex(
+              direction: bottom ? Axis.vertical : Axis.horizontal,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (!bottom && bar != null) bar,
+                screen,
+                if (anchored) bar,
+              ],
+            ),
           ),
-        ),
-        if (floats) Positioned(left: 0, right: 0, bottom: 0, child: navigation),
-        if (overlay != null) Positioned.fill(child: overlay),
-      ],
+          if (floats) Positioned(left: 0, right: 0, bottom: 0, child: bar),
+          if (overlay != null) Positioned.fill(child: overlay),
+        ],
+      ),
     );
   }
 }

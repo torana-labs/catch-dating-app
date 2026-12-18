@@ -1,14 +1,14 @@
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/account/data/force_update_provider.dart';
+import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_account/data/force_update_provider.dart';
+import 'package:catch_consumer_app/routing/consumer_router.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/pages/frame/app.dart';
-import 'package:catch_dating_app/routing/consumer_router.dart';
-import 'package:catch_dating_app/routing/router_frame.dart';
+import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../support/page_preview.dart';

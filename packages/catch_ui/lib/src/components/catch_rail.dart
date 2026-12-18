@@ -1,5 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// When a rail wraps into rows instead of scrolling.
 enum CatchRailMode { auto, never, always }

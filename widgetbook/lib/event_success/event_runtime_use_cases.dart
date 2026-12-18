@@ -1,21 +1,21 @@
 import 'dart:convert';
 
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_assistance_runtime_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_configuration.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_draft.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_result.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_scope.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_setting.dart';
-import 'package:catch_dating_app/event_success/presentation/event_assistance_runtime_channels_section.dart';
-import 'package:catch_dating_app/event_success/presentation/event_assistance_runtime_limits_section.dart';
-import 'package:catch_dating_app/event_success/presentation/event_assistance_runtime_section.dart';
-import 'package:catch_dating_app/event_success/presentation/event_assistance_runtime_sheet.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_runtime_channels_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_runtime_limits_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_runtime_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_runtime_sheet.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 const _path = '[P1 product surfaces]/Event Success/Automatic guest updates';

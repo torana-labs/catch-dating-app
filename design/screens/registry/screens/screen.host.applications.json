@@ -34,14 +34,14 @@
     }
   ],
   "source": {
-    "file": "lib/hosts/forms/response_screen.dart",
+    "file": "apps/host/lib/forms/response_screen.dart",
     "symbol": "HostResponseScreen"
   },
   "stateController": {
     "primary": "hostResponseReviewDetailProvider + hostApplicationsControllerProvider",
     "files": [
       {
-        "file": "lib/hosts/forms/host_response_review_detail.dart",
+        "file": "apps/host/lib/forms/host_response_review_detail.dart",
         "symbol": "hostResponseReviewDetail"
       },
       {
@@ -51,7 +51,7 @@
     ],
     "mutationOwners": [
       {
-        "file": "lib/hosts/forms/host_applications_controller.dart",
+        "file": "apps/host/lib/forms/host_applications_controller.dart",
         "symbol": "HostApplicationsController"
       }
     ],
@@ -91,7 +91,7 @@
       "source": "Atomic accept-to-People with response/person links and inaccessible-source denial",
       "nextAction": "Capture the accepted application during the deferred visual pass.",
       "tests": [
-        "test/hosts/applications/host_application_intake_test.dart"
+        "apps/host/test/hosts/applications/host_application_intake_test.dart"
       ]
     },
     {
@@ -120,7 +120,7 @@
         "layer": "screen-adapter",
         "claudeComponents": [],
         "flutter": {
-          "file": "lib/hosts/forms/response_screen.dart",
+          "file": "apps/host/lib/forms/response_screen.dart",
           "symbol": "HostResponseScreen"
         },
         "currentOwner": "hosts.forms",

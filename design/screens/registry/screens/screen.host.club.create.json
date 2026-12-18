@@ -8,7 +8,7 @@
   "topBar": {
     "role": "shell",
     "expression": "shell-owned",
-    "owner": "AdaptiveTabScaffold",
+    "owner": "CatchAppShell",
     "reason": "The route body relies on shell chrome or a registered nested composition owner."
   },
   "statePolicy": {
@@ -33,14 +33,14 @@
     }
   ],
   "source": {
-    "file": "lib/hosts/onboarding/host_create_organizer_screen.dart",
+    "file": "apps/host/lib/onboarding/host_create_organizer_screen.dart",
     "symbol": "HostCreateOrganizerScreen"
   },
   "stateController": {
     "primary": "HostCreateOrganizerScreen + CreateOrganizerScreen + CreateOrganizerController + CreateOrganizerDraftController",
     "files": [
       {
-        "file": "lib/hosts/onboarding/host_create_organizer_screen.dart",
+        "file": "apps/host/lib/onboarding/host_create_organizer_screen.dart",
         "symbol": "HostCreateOrganizerScreen"
       },
       {
@@ -48,25 +48,25 @@
         "symbol": "CatchDock"
       },
       {
-        "file": "lib/hosts/onboarding/create_organizer_controller.dart",
+        "file": "apps/host/lib/onboarding/create_organizer_controller.dart",
         "symbol": "CreateOrganizerController"
       },
       {
-        "file": "lib/hosts/onboarding/create_organizer_draft_controller.dart",
+        "file": "apps/host/lib/onboarding/create_organizer_draft_controller.dart",
         "symbol": "CreateOrganizerDraftController"
       },
       {
-        "file": "lib/hosts/organizer/edit/organizer_host_defaults_step.dart",
+        "file": "apps/host/lib/organizer/edit/organizer_host_defaults_step.dart",
         "symbol": "OrganizerPolicyDefaultsCard"
       }
     ],
     "mutationOwners": [
       {
-        "file": "lib/hosts/onboarding/create_organizer_controller.dart",
+        "file": "apps/host/lib/onboarding/create_organizer_controller.dart",
         "symbol": "CreateOrganizerController"
       },
       {
-        "file": "lib/hosts/onboarding/create_organizer_draft_controller.dart",
+        "file": "apps/host/lib/onboarding/create_organizer_draft_controller.dart",
         "symbol": "CreateOrganizerDraftController"
       },
       {
@@ -85,7 +85,7 @@
       "id": "repo.create-club-controller-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/organizers/organizers_controllers_test.dart",
+      "path": "apps/host/test/onboarding/organizers_controllers_test.dart",
       "notes": "CreateOrganizerController tests cover repository writes, photo upload ordering, signed-in requirements, and edit/create ownership behavior."
     },
     {
@@ -190,7 +190,7 @@
           "OrganizerEventSuccessDefaultsStep"
         ],
         "flutter": {
-          "file": "lib/hosts/organizer/edit/organizer_host_defaults_step.dart",
+          "file": "apps/host/lib/organizer/edit/organizer_host_defaults_step.dart",
           "symbol": "OrganizerPolicyDefaultsCard"
         },
         "currentOwner": "CreateOrganizerScreen",

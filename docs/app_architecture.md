@@ -81,7 +81,7 @@ receive a resolved `retryLabel`; explicit recovery callbacks stay authoritative.
 metrics for shared layouts. App tab identities and route selection stay in the
 app; anchored, floating, and absent bars keep their existing clearance rules.
 `CatchBanner.statuses` and its publication scope own persistent header rendering;
-`CatchScaffold` owns the Material surface, safe area and keyboard resize
+`CatchScreen` owns the Material surface, safe area and keyboard resize
 in the shared package. Connectivity and rehearsal state remain app callers.
 
 ### Placement decision tree
@@ -503,7 +503,7 @@ Audience and Inbox into People, moves app folders only.
 
 `design/features/host_feature_responsibilities.json` keeps generating the
 product guide and route-owner `README.md` for each host destination. Its
-`targetRoot` is the legacy `lib/hosts/<id>` until the destination moves, then
+`targetRoot` is the legacy `apps/host/lib/<id>` until the destination moves, then
 `apps/host/lib/<id>`, with Audience and Inbox under `apps/host/lib/people/`. It
 does not make a destination a context. Edit the machine-readable source and
 regenerate; do not hand-maintain the summaries.
@@ -612,7 +612,7 @@ a time, so every legacy screen moves as it is, with no behavior change:
 - **Order.** Infrastructure first (the codemod; lint and tool readiness; app
   test shards and coverage; app-package dependencies; shared test support in
   `packages/catch_test_support`; captures split per app), then the actions and
-  data sweep per context, the router split (hand-written, inside `lib/routing`,
+  data sweep per context, the router split (hand-written, inside `lib/pages/frame/routing`,
   then moved), the shared pages, and the Host and consumer waves, which run in
   parallel within a wave.
 - **Host journeys.** Host integration journeys run from an `apps/host/macos`
@@ -623,6 +623,50 @@ a time, so every legacy screen moves as it is, with no behavior change:
 Delete a legacy folder and its map entries once it is empty. The rule sunsets
 when the legacy list is empty, and `lib/` then holds only `contexts/`, `pages/`
 and its README. The carried list sunsets on its own, when redraws empty it.
+
+#### Phase 6: promote each context to its own package
+
+A context leaves `lib/contexts/<id>/` for `packages/catch_<id>/lib/` once
+everything it imports from the root package is in contexts that are already
+packages. `"package": "catch_<id>"` in the map records the move, and every
+source-root reader follows the map. `formats` went first, in #2924. Its tests
+stay in the root and app suites, which also measure its coverage; a context's
+tests move into its package only when most of them use nothing else.
+
+Promote one context per pull request, on a fresh worktree of main:
+
+1. Run `node tool/architecture/promote_context_package.mjs --plan --context <id>`,
+   then `--apply`. The apply step:
+   - moves the files and writes the package's pubspec, with SDK blocks and
+     the dev dependencies of each code generator it uses;
+   - rewrites every import and path mention, and updates the workspace and
+     each importer's pubspec;
+   - adds the package to the lists that name packages by hand: the nx
+     contracts inputs, the lanes scan prefixes, Flutter CI's
+     `--coverage-package`, and, when the Host build imports it, the Host
+     website's push paths;
+   - names the package in the map and regenerates the lint mirror;
+   - runs `flutter pub get` and rebuilds Widgetbook's generated catalog.
+2. Write the edits that take judgement. `--verify` names any that are
+   still missing:
+   - A public API, `packages/catch_<id>/lib/<id>.dart`, when the context has
+     none. `--plan` reports it under `publicApi`, with the files that code
+     outside the context imports. Export only those, and list them in the
+     pull request.
+   - Probes in `tool/check_catch_ui_lints.sh` that place a file under the new
+     package as the context. Each layer's rules fire there (domain framework
+     import, Firestore boundary, clock, context order, upward layer), and
+     another context imports it through its barrel.
+   - The package's policy in `tool/platform/check_app_package_graph.mjs`.
+     That check fails a promoted package with no policy.
+3. Check it:
+   - `--verify` and the lint harness;
+   - `dart analyze` for the root, the new package and both apps;
+   - the root and app test suites;
+   - all six tool buckets (`node tool/ci/tool_buckets.mjs ids --bucket <n>`,
+     then `node tool/run.mjs check` with those ids). Comparing gate commands
+     alone misses the package lists that tool tests pin.
+4. Compare the gates and the lint scope before and after, as #2924 does.
 
 ### Screen state files
 
@@ -669,7 +713,7 @@ redraw; no other entry may carry itself.
 
 ### Event Dress Rehearsal Boundary
 
-`lib/event_rehearsal/` is the first-class Host practice capability, placed in
+`apps/host/lib/live/rehearsal/` is the first-class Host practice capability, placed in
 the `live` context as the practice mode of live formats. Its two
 Host routes create a room and operate preparation, virtual live controls,
 synthetic guest behavior, issue simulation, and recap. The feature follows the
@@ -730,9 +774,9 @@ applied after this spec uses these owners:
   `lib/analytics` feature.
 - Explore search lives under `lib/contexts/discovery/data`; it is part of the
   Explore aggregate surface, not a standalone `search` feature.
-- The calendar route lives under `lib/events/presentation/calendar` because it
+- The calendar route lives under `apps/consumer/lib/calendar` because it
   is an event agenda surface. Do not recreate top-level `lib/calendar`.
-- Chat and host-inbox list UI lives under `lib/chats/presentation/inbox`.
+- Chat and host-inbox list UI lives under `apps/consumer/lib/chats`.
   Match lifecycle data and domain behavior live in `lib/contexts/connections`;
   `lib/pages/inbox` keeps match-specific screens such as the
   celebration dialog.
@@ -1003,7 +1047,7 @@ Screen composition should be predictable:
   -> feature widgets and core primitives
 ```
 
-Row pages use a full-width body or `CatchRootScreenPageScrollView.sections`.
+Row pages use a full-width body.
 `CatchSection.rows` / `.sliverRows` own the content gutter and the complete
 page or pane interaction plane; `.containedRows` explicitly owns an inset
 rounded group. Section alone owns headers and between-row rules. `CatchField`
@@ -1013,7 +1057,7 @@ cannot accept callbacks. Secondary targets belong to `CatchFieldSecondaryAction`
 
 `CatchPageBody` remains the semantic inset owner for non-row content and legacy
 form flows. Never wrap full-width row sections with an additional horizontal
-page inset. `CatchScaffold`, `CatchNavigationViewport` and
+page inset. `CatchScreen`, `CatchNavigationViewport` and
 `CatchSectionList.panes` publish local viewport bounds for geometry assertions.
 Square full-width feedback requires a matching published paint extent. Missing
 geometry context uses rounded containment; a known mismatch asserts in debug
@@ -1040,29 +1084,18 @@ lazy slivers.
 
 Screen composition is a closed family, not a per-feature assembly exercise:
 
-- Every full-screen composition terminates in a named
-  `CatchScaffold.standalone`, `.stepFlow`, or `.workspace` role. That
-  canonical owner is the only production location allowed to instantiate
-  Material `Scaffold`; higher-level root, tabbed, and pushed-route owners
-  delegate to it. It centralizes page surface, keyboard resize, safe-area
-  policy, bottom chrome, and edge-to-edge behavior without forcing unlike
-  routes into one visual form.
-- A root shell destination uses `CatchRootScreenScaffold.standard` or
-  `.fullBleed`; an adaptive parent that already owns the `Scaffold` uses the
-  corresponding `CatchRootScreenScrollView` constructor. Each closed role
-  accepts a scroll-content header and body slivers, then jointly selects body
-  geometry, responsive-width policy, and terminal clearance. Standard always
-  owns the centered readable lane; full bleed is explicitly edge-owned. Both
-  retain the safe area, one scroll owner, field-obstruction scope, optional
-  refresh wrapper, and shell clearance.
-- A root destination with pinned peer tabs uses `CatchRootScreenScaffold.withPrimaryRail`
-  and one `CatchRootScreenPageScrollView` per page. Every page must declare
-  geometry through the page owner's `standard`, `fullBleed`, or
-  `embeddedViewport` constructor; `CatchRootScreenPageSpec` only selects the
-  scroll or surface adapter and cannot redeclare geometry or
-  terminal-clearance policy.
-  Overlap injection, restoration, focus isolation, body geometry, refresh, and
-  terminal clearance remain shared mechanics.
+- Every full-screen composition is one `CatchScreen`: a `CatchTopBar`
+  variant, a body, an optional `CatchDock` and an optional overlay, or
+  `CatchScreen.fullBleed` for a map, splash or welcome. It is the only
+  production location allowed to instantiate Material `Scaffold`. It
+  centralizes page surface, keyboard resize, safe areas, the primary scroll
+  view, the status banner under the top bar, and clearance above a floating
+  bottom bar, without forcing unlike routes into one visual form.
+- A root shell destination draws `CatchScreen` with a `tabHome` top bar. A
+  destination with peer views (People with Messages and Forms, an event's
+  tabs) draws `CatchViewScreen`, which switches each view's body in place
+  under one top bar and keeps each view's scroll position. The body picks its
+  `CatchPageBody` recipe, which owns the readable lane and gutters.
 - A section-composed page without root-title chrome uses
   `CatchSectionList.page`. Navigation depth uses `CatchNavigationViewport`
   with route-owned ordered levels; expanded layouts retain the entire path in
@@ -1073,18 +1106,14 @@ Screen composition is a closed family, not a per-feature assembly exercise:
   (editor and preview) to `HostNavigationWorkspace`; they cannot construct
   physical panes or select column counts. The root-composition check rejects
   those bypasses, including single-pane directory substitutions.
-- A pushed utility or detail route uses `CatchRouteScaffold` with its compact
-  `CatchTopBar`. A pushed route must not be restyled to resemble a root title.
+- A pushed utility or detail route uses `CatchScreen` with its compact
+  `tool` `CatchTopBar`. A pushed route must not be restyled to resemble a root title.
 
-Ordinary and primary-rail roots are one layout family and one public widget.
-The named `withPrimaryRail` constructor is a typed parameter bundle, not a
-second scaffold: it requires the rail, closed page body, and root-header spec
-together, preventing impossible half-configured states that nullable unrelated
-properties would allow. The root owner privately selects `CustomScrollView`
-without a rail or overlap-safe `NestedScrollView` with one outside a workspace.
-Inside `CatchWorkspacePaneScope`, both root and route owners delegate chrome to
-`CatchWorkspacePaneScaffold`: each full-height pane owns its title, actions, peer
-rail and body scroll. Peer rails start at the same header boundary; actions stay
+Root, view-switching and pushed screens are one frame, `CatchScreen`, which
+owns the single scroll view; `CatchViewScreen` gives each peer view its own
+body and scroll position under that frame. Inside `CatchWorkspacePaneScope`,
+`CatchWorkspacePaneScaffold` gives each full-height pane its title, actions,
+peer rail and body scroll. Peer rails start at the same header boundary; actions stay
 in the pane they affect. Visited ancestors keep state across resizing, while
 unvisited previews do not initialize until visible. `CatchWorkspaceBackScope`
 provides parent navigation to existing top bars; viewport back handling uses the
@@ -1101,7 +1130,7 @@ adapter. Named push/pop results remain intact. No Host content route escapes
 to the root navigator based on width. Every named route keeps one explicit,
 canonical absolute-path declaration. The shell uses its root recipe to build
 the visible index; a routing anchor retains the navigator root for Back and
-push results without mounting a duplicate index. `HostWorkspaceRouteContent`
+push results without mounting a duplicate index. `HostWorkspaceRouteBody`
 uses one content key per route record: inactive Navigator pages relinquish their
 content to ancestor panes, and Back moves the same element back. This preserves
 local editor drafts rather than mounting a second parent editor. Routed editor
@@ -1114,8 +1143,8 @@ remains the separate owner of bottom navigation and its obstruction.
 
 `CatchPageBodyMode.standard` is the one regular body contract: 20 pt phone
 gutters and 16 pt from the preceding title/tab boundary to the standard body
-content box. Root call sites select it through a `.standard` constructor rather
-than combining layout booleans. `fullBleed` is the explicit alternative for
+content box. Call sites select it through `CatchPageBody` rather than
+combining layout booleans. `fullBleed` is the explicit alternative for
 intrinsically edge-owned slivers such as a conversation canvas, media hero,
 map, or embedded preview. Full bleed removes the outer page inset; it does not
 create a second body standard. A nested content lane may use a named semantic gutter, such as
@@ -1125,14 +1154,10 @@ selects one of these semantic roles; it does not restate its horizontal gutter,
 title gap, terminal spacer, or field interaction plane.
 
 `CatchInsets.pageBody` owns the 20 pt horizontal gutter and 16 pt standard body
-start. `CatchInsets.primaryRailTitleBlock` owns the 8 pt title-to-rail handoff;
-`CatchRootScreenScaffold.withPrimaryRail` accepts only the typed `CatchPrimaryRail`
-contract, owns the iOS 44 / Android 48 minimum rail and its scaled extent, and
-runtime-enforces the canonical variant's reported extent; feature adapters
-forward that scaled preferred size instead of restating a fixed height. The
-`CatchRootScreenPageScrollView` reapplies the same 16 pt standard body start after
-the rail. The semantic-layout and tabbed-scaffold tests pin those numeric
-mappings. The composition checker validates semantic roles rather than the
+start. `CatchPageTabBar` owns the iOS 44 / Android 48 minimum rail and its
+scaled extent; feature adapters forward that scaled preferred size instead of
+restating a fixed height. The body under a rail starts at the same 16 pt
+standard body start. The semantic-layout tests pin those numeric mappings. The composition checker validates semantic roles rather than the
 literal numbers. Native source reference, semantic adoption and measured
 interaction verification remain separate responsibilities; see
 [the platform token boundary](design_language.md#52-native-reference-and-catch-adoption-boundary).
@@ -1140,14 +1165,10 @@ interaction verification remain separate responsibilities; see
 Persistent context uses `CatchBannerStatus`, not queued notices.
 `MyApp` publishes honest connectivity context through `CatchBannerStatusScope`
 above the navigator for both apps, including pushed routes. A route may add
-local context through its scaffold's typed `statuses` slot (rehearsal before
-offline). The canonical screen owner consumes that scope once and clears it
-for nested content. `CatchRootScreenScaffold.withPrimaryRail` pins the rail and
-strips as one intrinsically measured `PinnedHeaderSliver` with a single overlap absorber;
-the title scrolls away without a strip between it and the rail. Root screens
-pin strips after the title; pushed screens place them below the complete app
-bar, including any primary tabs. Standard body spacing remains 16 pt after
-the final strip. Standalone/step-flow surfaces with owned safe areas place
+local context by wrapping its screen in its own `CatchBannerStatusScope`
+(rehearsal before offline). `CatchScreen` consumes that scope once, shows the
+banner under its top bar and clears the scope for nested content. Standard
+body spacing remains 16 pt after the banner. Standalone/step-flow surfaces with owned safe areas place
 context above their body; explicitly edge-owned workspace canvases still
 delegate header composition to their semantic owner.
 
@@ -1181,9 +1202,8 @@ dialogs are not page routes and remain governed by their own surface contracts.
 The analyzer-resolved
 `architecture:ui-composition-contracts` gate reconciles route, coverage, and
 registry membership; resolves each named declaration; verifies an allowed
-family expression; checks selected explicit body and top-edge arguments; and
-rejects analyzer-resolved Flutter `Scaffold` construction, constructor/type
-aliases, and direct or indirect subclasses outside `CatchScaffold` in
+family expression; and rejects analyzer-resolved Flutter `Scaffold` construction, constructor/type
+aliases, and direct or indirect subclasses outside `CatchScreen` in
 hand-authored production source. It compares every generated `builder` or
 `pageBuilder` expression with the analyzer-resolved `GoRoute`, proves
 conservative static reachability from each named or imperative presentation
@@ -1194,8 +1214,8 @@ helper, and registered same-family delegate must resolve to the declared layout
 family; an unused canonical helper cannot bless a rogue branch, and a behavior
 callback cannot masquerade as rendered composition. The gate does not execute
 predicates, so it treats every statically reachable branch as possible and
-requires all of them to pass. Geometry and top-edge roles not represented by a
-checked owner argument remain review metadata. Focused widget and router tests
+requires all of them to pass. Body geometry and top-edge roles remain review
+metadata. Focused widget and router tests
 remain responsible for runtime branch and redirect behavior.
 
 The gate has no debt baseline or feature waiver, and planned coverage cannot
@@ -1209,9 +1229,8 @@ record may remain for design evidence after its route becomes a redirect, but
 coverage models that route as an alias with no rendered layout owner. The
 composition gate verifies that the alias names a typed canonical target, but it
 does not traverse the redirect expression; focused router tests prove the
-actual redirect result. The same baseline contains 11 imperative page
-construction sites across 7 registered targets; each site must remain present
-in the generated inventory and analyzer-resolve to its target's typed owner.
+actual redirect result. Each imperative page construction site must remain present in the generated
+inventory and analyzer-resolve to its target's typed owner.
 
 The shell-branch manifest at `tool/design/root_screen_composition_contracts.json`
 records every `StatefulShellBranch` and the adaptive shell invariants. Its
@@ -1227,7 +1246,7 @@ The consumer shell and compact Host shell own bottom tab chrome only for
 root-screen screens. The medium and expanded Host shell instead owns persistent
 side navigation. Branch child routes that own their own route chrome or bottom
 affordance must set `parentNavigatorKey: keys.root` in their app's router
-(`lib/routing/consumer_router.dart`, `apps/host/lib/routing/host_router.dart`) so compact
+(`apps/consumer/lib/routing/consumer_router.dart`, `apps/host/lib/routing/host_router.dart`) so compact
 detail CTAs, chat composers, and
 full-screen actions are not rendered under the floating tab bar. A later
 master-detail adopter may intentionally keep a child selection inside its Host
@@ -1767,71 +1786,29 @@ Pinned bottom rows must not visually cover a collapsing title. Shared feature
 headers should use `CatchSliverHeader` from `packages/catch_ui/lib/src/patterns/catch_sliver_header.dart`
 and its title-height contracts before adding local header math.
 
-### Root Screens With A Primary Rail
+### Screens With Peer Views
 
-For `NestedScrollView` plus pinned tab rows:
+A screen whose destination holds peer views (People with Messages and Forms,
+an event's Overview and Guests, a programme's Schedule, Guests, Travel and
+Team) draws `CatchViewScreen`:
 
-- The outer header owns safe area and pinned-row behavior.
-- The absorbed sliver should be the pinned tab row, not the entire scroll-away
-  title group.
-- Each tab body starts with the matching `SliverOverlapInjector`.
-- Body padding belongs to the tab body, not to the pinned tab row.
-- A collapsible title followed by a pinned row moves upward as it collapses; the
-  pinned search, filter or tab row never scrolls over the title.
-- Route-owned tab pages use a semantic `CatchRootScreenPageScrollView`
-  constructor. `standard` owns the responsive width clamp, 20 pt gutter, 16 pt
-  body start, and terminal clearance. `fullBleed` removes only the outer body
-  geometry while retaining terminal clearance. `embeddedViewport` is reserved
-  for a fill-remaining child that owns its own scroll and terminal clearance. The
-  body role owns title/tab-to-content rhythm and page gutters, while the width
-  option preserves the canonical 600 px content
-  lane plus page gutters only when the viewport has surplus width. A page may
-  supply a larger semantic `maxContentExtent` when its records carry multiple
-  operational columns or summaries; this changes only the centered lane, not
-  scroll ownership. Phone-width pages remain direct slivers. Full-bleed or
-  intrinsically sliver-native pages such as embedded Club Preview leave the
-  option false.
-- The overlap injector and terminal-padding sliver remain full-viewport even
-  when page content is width constrained.
-- If a tab body contains an independently scrollable child and its top gap must
-  remain visible when that child returns to offset zero, put the gap inside that
-  filled child.
-- If the intended UX is one continuous gesture, bridge both directions:
-  child-upward scroll collapses the parent header first, and leading overscroll
-  at the child top expands the parent header again.
-- Expandable fields reuse the nearest existing vertical scroll position. A tab
-  body that sits behind shell chrome publishes the obstruction through
+- One top bar and one view switch stay put; the switch changes the view, never
+  the page, so it does not push a route.
+- Each view owns its body and keeps its own scroll position when the user
+  switches away and back.
+- Each body picks its `CatchPageBody` recipe, which owns the responsive width
+  clamp, 20 pt gutter and 16 pt body start. A view may supply a larger semantic
+  content extent when its records carry several operational columns; that
+  changes only the centered lane, not scroll ownership.
+- Expandable fields reuse the nearest existing vertical scroll position. A body
+  that sits behind shell chrome publishes the obstruction through
   `CatchFieldVisibilityScope` and supplies enough terminal scroll extent for its
   final field to clear that chrome. `CatchField` drives the chosen position
   frame by frame with the same duration and curve as the disclosure geometry so
   newly available extent is consumed without an end snap. Rapid close cancels
   the drive, direct user scrolling wins, reduced motion jumps immediately, and
   a zero-duration final correction covers any residual clamp. Do not add a
-  second `ScrollController` inside the `NestedScrollView` to implement this.
-
-#### Exhibit: ARCH-ROOT-PRIMARY-RAIL-001 root-owned pinned primary-rail composition
-
-Host Clubs is the reference for mixing bounded box content with a sliver-native
-preview under one root-owned primary-rail path:
-
-```dart
-CatchRootScreenPageScrollView.standard(
-  scrollKey: editScrollKey,
-  children: editSlivers,
-)
-
-CatchRootScreenPageScrollView.fullBleed(
-  scrollKey: previewScrollKey,
-  children: previewSlivers, // Full-bleed and sliver-native.
-)
-```
-
-`CatchRootScreenPageScrollView` owns overlap injection, focus isolation, independent
-offset restoration, semantic body geometry, and terminal clearance. Feature
-pages own their slivers, refresh policy, controllers, and typed tab state. Do not reintroduce
-feature-local `Center`/`ConstrainedBox` wrappers, redeclare the body role on
-`CatchRootScreenPageSpec`, restore independent width/terminal booleans, or box
-the Preview slivers.
+  second `ScrollController` to implement this.
 
 ### Current Screen Layout Decisions
 
@@ -1842,10 +1819,10 @@ the Preview slivers.
 | Chats list | Keep sliver shell; make populated body sliver-native only if list scale or tests demand it. |
 | Event detail | Keep sliver-native because the collapsing hero justifies it. |
 | Club detail | Keep sliver-native with agenda-style event list. |
-| User profile | Use the shared `CatchRootScreenPageScrollView` contract for every tab, preserving overlap injection and the Preview card scroll bridge. The semantic constructor owns terminal clearance structurally: `standard` and `fullBleed` add it, while `embeddedViewport` delegates it to the embedded surface. |
-| Map-heavy screens | Keep the stable full-bleed viewport, but declare it as an immersive `CatchScaffold.workspace`; overlays continue to own their local safe-area insets. |
+| User profile | Draw the profile's peer views with `CatchViewScreen`; each view keeps its own body and scroll position. |
+| Map-heavy screens | Keep the stable full-bleed viewport, drawn as an immersive `CatchScreen.fullBleed`; overlays continue to own their local safe-area insets. |
 | Attendance sheet | Keep box-based while it remains a modal/sheet. |
-| Create event, onboarding, auth | Use the typed `stepFlow` or `standalone` surface role while preserving their task-specific header, safe-area, keyboard, and footer behavior. |
+| Create event, onboarding, auth | Draw `CatchScreen` with a `step` top bar (onboarding steps go through `SetupStepScreen`), keeping their task-specific keyboard and dock behavior. |
 | Host Forms | Keep Forms / Responses as peer pages in the direct Forms destination. The Forms directory uses an 840 px operational content lane on capable widths so lifecycle, response, and consequence summaries remain legible. The builder stays single-task on phone and uses outline / respondent preview / inspector panes from 960 px; phone publication stays in `CatchDock.primary`, while tablet and desktop publication belongs in the top command bar rather than a full-viewport footer. |
 
 ### Design Tooling And Component Contracts
@@ -2037,9 +2014,9 @@ floating bottom navigation bar. `CatchAsyncBoundary.sliver` uses the sliver
 variant by default when `fillRemaining` is true. Do not fabricate a likely
 card or row collection while the route structure is unresolved.
 
-The route scaffold and its body geometry belong outside async state switches.
-For example, Today selects `CatchRootScreenScaffold.sections` once, then
-switches only the sliver content. A state change cannot substitute a standard
+The screen and its body geometry belong outside async state switches.
+For example, Today draws one `CatchScreen` and picks its body recipe once,
+then switches only the content. A state change cannot substitute a standard
 inset body for the loaded full-width section body. Catch UI no longer
 exposes repeated cards, rows, boxes, chips, or fake screen/sliver adapters, and
 the root top bar takes no title style, so any such call fails analysis;
@@ -2675,7 +2652,7 @@ attendance, waitlist offers, join-request decisions, or any per-entity action
 rendered multiple times on one surface must key mutation state per target with
 `mutation(key)` family instances. Keys are typed Dart records with value
 equality, not concatenated strings. Use
-`lib/hosts/events/host_event_booking_controller.dart` as the reference
+`apps/host/lib/events/host_event_booking_controller.dart` as the reference
 implementation.
 
 ### Exhibit ARCH-PENDING-SNAPSHOT-001: Pending Request Snapshot Integrity
@@ -2686,9 +2663,9 @@ Reference files:
 
 - `lib/pages/sign_in/auth_controller.dart`
 - `lib/pages/sign_in/auth_presentation_state.dart`
-- `lib/auth/presentation/phone_step.dart`
+- `lib/pages/sign_in/sign_in_screen.dart`
 - `test/pages/sign_in/auth_controller_test.dart`
-- `test/auth/presentation/auth_screen_test.dart`
+- `apps/consumer/test/auth/auth_screen_test.dart`
 
 An in-flight request owns the exact input snapshot that was submitted. A
 loading button is feedback, not request integrity. Every control that can
@@ -3219,11 +3196,11 @@ Screens, bodies, states and `widgets/` here take no Widgetbook case: captures an
 body render tests cover them, and Widgetbook cannot import an app package.
 Until the host router moves into `apps/host`, a redrawn host destination is
 rewritten in place under its root folder and joins the roots there, with no
-legacy list: `lib/hosts/today` is the first (`HostTodayScreen` composes
+legacy list: `apps/host/lib/today` is the first (`HostTodayScreen` composes
 `CatchRoot` and `CatchScreen`; `HostTodayBody` and `HostTodayState` are
 provider-free; `hostTodayController` composes the listeners and the cached
 host report; the event and attention bindings live in the events and
-insights `parts/`). `lib/hosts/create` is the second: `CreateScreen` owns the
+insights `parts/`). `apps/host/lib/create` is the second: `CreateScreen` owns the
 create session (`createController`, keyed by the screen's `CreateFlowArgs`),
 the pickers, the contained sheets and navigation, and renders one step screen
 per step on phones (`CreateBasicsScreen`, `CreateWhenScreen`,
@@ -3253,11 +3230,10 @@ with the `legacy` qualifier, the retiring implementation of its record's
 responsibility (see the Naming Grammar). Legacy status lives in the registry,
 not in `@Deprecated`; each legacy member must be exported by `catch_ui`, and the
 new roots may neither name nor import one. P2.1 gave the system names to
-`CatchSurface`, `CatchText` and `CatchTextVariant`, so the pre-redesign classes
-became `CatchLegacySurface`, `CatchLegacyText` and `CatchLegacyTextVariant`;
-the first two are the legacy members of `catch.surface` and `catch.text`, and
-`CatchMetadataText` and `CatchCountText`, which the system Text absorbs, carry
-the qualifier where they are recorded. A codemod renamed the callers and is
+`CatchSurface`, `CatchText` and `CatchTextVariant`, and the pre-redesign
+surface, text and top bar lived on under `CatchLegacy*` names until P7 deleted
+them. `CatchMetadataText` and `CatchCountText`, which the system Text absorbs,
+carry the qualifier where they are recorded. A codemod renamed the callers and is
 retired (`node tool/run.mjs list --closed`); a branch cut before that rename
 recovers it with `git show <lastCommit>:tool/design/rename_legacy_library_symbols.mjs`.
 
@@ -3343,9 +3319,9 @@ One exception keeps a retiring implementation callable while its callers are
 redrawn (redesign plan 5.8, D24): a member with the `legacy` qualifier is the
 retiring implementation of its record's responsibility, and it may lead its use
 case with `Legacy` when its parent record holds the canonical Dart symbol in the
-same role (`CatchLegacySurface` beside `CatchSurface`). A legacy member skips
+same role (`CatchLegacySheet` beside `CatchSheet`, say). A legacy member skips
 `naming.comparedWith`, its `naming.reason` names the PR that retired it, and
-`tool/design/check_library_shims.mjs` counts it until P7 deletes it.
+`tool/design/check_library_shims.mjs` counts it until it is deleted.
 
 - **Prefixes.** `Catch` is reserved for design-system symbols (L0–L4a).
   Public feature widgets are `<Feature><RoleNoun>`. Private widget classes
@@ -3364,7 +3340,7 @@ same role (`CatchLegacySurface` beside `CatchSurface`). A legacy member skips
   Overlay, Viewport, Layout, Action, Menu, Surface, Input, Text, Image, Scope,
   AsyncBoundary, Table, Card, Body, List, Step, Editor, Rail, Picker, Grid,
   Preview, Dock, Map, Pin, Thumbnail, Bubble, Form, Listener, Transition, Root,
-  Stack, AppShell, Screen, Identity, Marker, Meter, Calendar, Tooltip.
+  Stack, AppShell, Screen, Identity, Marker, Meter, Calendar, Tooltip, Wordmark, Reel.
 - **Predicted names (ratified 2026-10-17, blueprint D15).** Among accurate
   names, use the one an agent that has never seen the component would most
   likely write. The role-noun list follows the nouns agents actually use: a
@@ -3457,18 +3433,11 @@ same role (`CatchLegacySurface` beside `CatchSurface`). A legacy member skips
   Generic card lists, row recipes, equal boxes, and wrapping chips have been
   removed. Known content loads through its actual Section, Field, and child
   layout; unknown page structure uses the state viewport's centered progress.
-  Scaffold owns the page surface, platform safe area, keyboard resize and
-  preferred-size forwarding through `CatchScaffold`. `CatchRouteScaffold`
-  adds fixed route chrome and scroll-under state; `CatchRootScreenScaffold`
-  adds the root scroll composition. They delegate to the same surface owner.
-  `CatchRootScreenScrollView` owns the outer title and pinned rail, while
-  `CatchRootScreenPageScrollView` owns each overlap-aware inner page and its
-  focus/offset retention. The latter two do not create another Scaffold.
-  Their title and children slots retain box-header and sliver-child protocols;
-  `CatchScaffold.title` is a preferred-size bar and `footer` is bottom chrome.
-  The root `withPrimaryRail` recipe exposes its pinned page controls as
-  `actions`, constrained by `CatchPrimaryRail`; its scroll-away header and
-  typed page-body recipe retain their separate ownership.
+  Scaffold owns the page surface, platform safe area, keyboard resize and the
+  primary scroll view through `CatchScreen`, which is the only screen frame:
+  root, view-switching and pushed screens all draw it, and `CatchViewScreen`
+  switches peer views inside it without creating another Scaffold. Its
+  `topBar` is a `CatchTopBar` and its `dock` is bottom chrome.
   `CatchSelectionField` is the form-value and validation member used by
   `CatchField.select`. It owns a nullable selection and reconciles removed
   options; `CatchSelectionMenu` requires a supported current value and owns
@@ -3691,16 +3660,16 @@ Reference implementation:
 - `packages/l10n/lib/l10n.dart` — presentation access seam and isolated-preview fallback;
 - `lib/pages/frame/app.dart` — shared locale delegates, supported locales, and role-aware
   app title;
-- `lib/routing/shell/app_shell.dart` and
-  `lib/routing/shell/host_shell_navigation.dart` (rendered by
+- `apps/consumer/lib/routing/shell/app_shell.dart` and
+  `apps/host/lib/routing/shell/host_shell_navigation.dart` (rendered by
   `host_shell_screen.dart`) — semantic navigation destinations localized at
   render time;
 - `packages/platform/lib/riverpod_ui/catch_notice_overlay.dart` — resolves notice dismiss copy
   at the app boundary;
 - presentation-state factories such as
-  `lib/onboarding/presentation/onboarding_flow_state.dart`,
+  `apps/consumer/lib/onboarding/onboarding_flow_state.dart`,
   `lib/pages/event/event_detail_screen_state.dart`, and
-  `lib/event_success/presentation/event_success_companion_screen_state.dart`
+  `apps/consumer/lib/companion/event_success_companion_screen_state.dart`
   — receive `AppLocalizations` explicitly and return resolved display copy;
 - `lib/contexts/events/parts/event_activity_visuals.dart` — resolves semantic taxonomy
   labels from localization at the render boundary while domain activity kinds
@@ -3914,19 +3883,22 @@ Rules:
   questionnaires, groups, pairs and rotations consume event-scoped identity
   and inputs; persistent match/chat/network behavior remains Consumer-only.
 
-### Consumer Cold-Start Composition
+### Mobile Cold-Start Composition
 
-Consumer iOS and Android cold starts mount `CatchConsumerBootstrap` before
+Consumer and Host iOS and Android cold starts mount `LaunchBootstrapScreen` before
 critical asynchronous initialization. The bootstrap owns the native-to-Flutter
 handoff and keeps the real app/router tree unmounted until both its boot motion
 and initialization complete.
 
 - `CatchNativeSplash` is the idempotent platform-effect seam. Consumer removes
-  the native surface only after the matching Flutter splash mark has decoded
-  and painted; Host keeps removal in the resolved force-update gate.
-- `CatchConsumerBootScreen` is provider-free and reuses `WelcomeSceneLayout` with
-  landing actions suppressed. `/start` still owns the complete logged-out
-  Welcome composition, but it no longer owns Consumer cold-start timing.
+  the native surface after the first Flutter frame, which draws the native
+  launch screen's stack (out over more, centred on night ink, with `host`
+  under it in the Host app) in the same place.
+- `LaunchBootScreen` is provider-free and draws `CatchBrandReel`. On a
+  device's first launch (`StartupReelMemory`), without reduced motion, the
+  stack runs the launch reel and joins into the one-line wordmark; a tap skips
+  to the join. Every later launch, the Host app (`StartupBrandHandoff.variant`
+  is `host`), and reduced motion keep the stack still.
 - Critical services initialize concurrently with the boot reel. A fast startup
   waits for the reel; a slow startup holds its deterministic landed state. An
   initialization failure becomes a retryable Catch error surface rather than a
@@ -3935,20 +3907,24 @@ and initialization complete.
   begin only after initialization and boot motion finish, so they cannot dispose
   the cold-start animation midway through the handoff.
 - The boot `MaterialApp` and initialized `MaterialApp.router` must never overlap.
-  `CatchConsumerBootstrap` replaces the process root atomically after both gates
+  `LaunchBootstrapScreen` replaces the process root atomically after both gates
   complete; a root-level `AnimatedSwitcher` can keep router `GlobalKey`
   elements alive while the old tree deactivates and corrupt the first dashboard
   frame. Motion belongs inside the provider-free boot scene, not around
   independent application roots.
-- Consumer bootstrap preloads package metadata and overrides
+- The bootstrap preloads package metadata and overrides
   `appPackageInfoProvider` synchronously before mounting `ForceUpdateGate`.
   This prevents a second startup-loader frame after the reel.
-- `StartupAnimationScope` records that the process-level reel played.
-  Route-owned `OnboardingWelcomeBody` therefore renders its landed actions immediately
-  instead of replaying the same animation after routing starts.
-- Reduced-motion settings and tap-to-skip land the reel immediately. The
-  process bootstrap runs on cold launch only; app resume does not replay it.
-- Host, web, and desktop retain their existing startup behavior unless their
+- The boot screen records how it leaves the wordmark (stacked or joined) in a
+  `StartupBrandHandoff`, which `StartupAnimationScope` carries into the app.
+  `BrandHandoffOverlay`, above the router, redraws that frame and, once the
+  first screen's `StartupBrandTarget` (the sign-in header's wordmark) has
+  stopped moving, folds the wordmark into it while the ink clears. In Host the
+  `host` line lands after the wordmark, in the target's `hostColor`. Without a
+  target, or with reduced motion, it fades out instead. `/start` is sign-in.
+- The process bootstrap runs on cold launch only; app resume does not replay
+  it.
+- Web and desktop retain their existing startup behavior unless their
   role-specific owner explicitly adopts a different boot composition.
 
 Host Inbox is the reference for sharing foundations without sharing product
@@ -4184,7 +4160,7 @@ the resolver rather than reproduce suffix or role formulas.
 
 ## Routing And Navigation
 
-Each app declares its own route table in `lib/routing/`:
+Each app declares its own route table in `lib/pages/frame/routing/`:
 `consumer_router.dart` (`consumerGoRouterProvider`) and `host_router.dart`
 (`hostGoRouterProvider`, with its Host workspace parts). What both share sits in
 `router_frame.dart` (the refresh bridge, the auth and profile redirect, the
@@ -4202,7 +4178,7 @@ Rules:
 - Route definitions should construct screens and parse path/query parameters.
 - Route guards can redirect based on auth/profile/app state.
 - Route config should not perform repository mutations.
-- Production navigation outside `lib/routing/**` should use named routes, route
+- Production navigation outside `lib/pages/frame/routing/**` should use named routes, route
   constants, or typed route helpers instead of raw path string literals. Raw
   paths stay owned by route definitions and URL contract files.
 - Screen constructors receive simple route values, not repository instances.
@@ -4210,6 +4186,19 @@ Rules:
   or handled by the screen/controller boundary.
 - Legacy/deep-link aliases should delegate to canonical screens rather than
   duplicate product behavior.
+- A page that belongs in the app's map gets a `Routes` entry and opens with
+  `pushNamed` or `goNamed`, so a link, a restore and Back all reach it. A
+  raw `MaterialPageRoute` is only for a modal moment: `fullscreenDialog: true`
+  or `Navigator.of(context, rootNavigator: true)`. A page that must stay in
+  place because it takes live objects or callbacks says
+  `// page-route: in-place -- <why>` just above the route;
+  `audit:imperative-pages-modal` enforces this.
+- A route's `state.extra` is only a first-frame hint: it never survives a
+  restored or typed link. Read it with `routeExtraOf<T>(state)` and load the
+  rest by id; a route that cannot render without it redirects somewhere
+  that can, as payment confirmation does to Payment history.
+- A link neither route table knows opens `RouteNotFoundScreen`, each
+  router's `errorBuilder`, which offers that app's home.
 
 ### Public route decision contract
 
@@ -4310,7 +4299,7 @@ exception:
 
 ```dart
 // ignore: catch_ui_lints/catch_arch_cross_feature_presentation_import -- CAT156 actor fence
-import 'package:catch_dating_app/hosts/organizer/selection/host_organizer_selection_controller.dart';
+import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
 ```
 
 Two rules hold everywhere, take no `// ignore:` and report as errors:
@@ -4373,7 +4362,7 @@ Invalid combinations must be translated to these recipes, never registered as
 additional legacy variants. Goldens record the approved result; they cannot
 justify a violation of these rules.
 
-Pushed utility/list and identity routes use `CatchRouteScaffold`. It owns the
+Pushed utility/list and identity routes use `CatchScreen`. It owns the
 page background and derives the top-bar divider from real vertical scroll
 notifications: no divider at rest, divider only while content is scrolled
 under the pinned compact bar. Root tab titles remain sliver content and scroll
@@ -4383,24 +4372,18 @@ away; only deliberately declared search/filter/tab controls may pin.
 
 <!-- exhibit-freshness: ARCH-ROUTE-CHROME-001 owner=recursive_audit_loop -->
 
-`CatchRouteScaffold` is the reference boundary for pushed Consumer and Host
-routes. The route supplies a `CatchTopBar` builder and body; the shell alone
+`CatchScreen` is the reference boundary for pushed Consumer and Host
+routes. The route supplies a `CatchTopBar` and a body; the screen alone
 owns surface color and the scroll-under divider. Loading, empty, error, and
 content branches retain the same title voice and back behavior instead of
 building competing scaffolds.
 
-`CatchTopBarEmphasis.divided` is the only separator input. The background
-role (`CatchTopBarTone`) changes paint only; it cannot silently opt into a border, and the
-retired `border` alias must not be reintroduced.
-
-Its closed `CatchRouteBody` API makes viewport behavior explicit:
-`standard` scrolls in the canonical lane, `standardViewport` is fixed,
-`standardConstrained` centers a scrolling content-width lane,
-`standardSlivers` and `standardConstrainedSlivers` own custom-scroll variants,
-and `fullBleed` is the deliberate edge-owned exception. Feature routes cannot
-toggle scroll, responsive width, or terminal-padding policy with booleans.
-Box, sliver, and section variants all publish the same shell obstruction to
-expanding fields.
+`CatchScreen` scrolls its body by default; `bodyScrolls: false` hands
+scrolling to a body that owns its own scroll view, and `CatchScreen.fullBleed`
+is the deliberate edge-owned exception. The body's `CatchPageBody` recipe owns
+the lane and gutters, so feature routes cannot toggle responsive width or
+terminal-padding policy with booleans. Every variant publishes the same shell
+obstruction to expanding fields.
 
 The primitive owns the compact title role: `CatchTextStyles.titleL` is the
 platform function family for route labels and user-authored names alike. A
@@ -4438,9 +4421,8 @@ exceptions.
 The same gate consumes `tool/design/root_screen_composition_contracts.json` and
 must report every consumer and Host root-screen branch; a zero-root pass is
 invalid. That manifest classifies shell branches only. Exact title ownership is
-registered against the title primitive (`CatchRootScreenHeader.title`,
-`CatchTopBar.primaryRail`, or `CatchTopBar.screen`), never against the
-layout scaffold that happens to carry it.
+registered against the title primitive (`CatchTopBar`), never against the
+screen frame that happens to carry it.
 
 Full-screen editors that must cover persistent shell navigation declare their
 launcher in the same contract and push through
@@ -4563,7 +4545,7 @@ Reference files:
 - `functions/src/organizers/organizerManualSendTasks.ts`
 - `lib/contexts/audience/domain/crm/host_communication_plan.dart`
 - `lib/contexts/audience/data/crm/host_communication_repository.dart`
-- `lib/hosts/people/person_screen.dart`
+- `apps/host/lib/people/person_screen.dart`
 
 The server resolves a named communication intent against current identity,
 permission, suppression, endpoint, and sender facts. The result is a momentary
@@ -4620,10 +4602,10 @@ Reference files:
 - `functions/src/organizers/organizerManualSendTasks.ts`
 - `lib/contexts/audience/domain/crm/host_manual_send_task.dart`
 - `lib/contexts/audience/data/crm/host_communication_repository.dart`
-- `lib/hosts/people/person_screen.dart`
-- `lib/hosts/people/sends/sends_sheets_body.dart`
-- `test/hosts/host_crm_repository_test.dart`
-- `test/hosts/people/sends/sends_body_test.dart`
+- `apps/host/lib/people/person_screen.dart`
+- `apps/host/lib/people/sends/sends_sheets_body.dart`
+- `apps/host/test/hosts/host_crm_repository_test.dart`
+- `apps/host/test/hosts/people/sends/sends_body_test.dart`
 
 External handoff uses two durable phases. Before Flutter launches WhatsApp, the
 prepare callable reauthorizes the organizer manager, re-resolves the named
@@ -4684,9 +4666,9 @@ Reference files:
 - `functions/src/organizers/organizerCampaigns.ts`
 - `lib/contexts/audience/domain/crm/host_saved_audience.dart`
 - `lib/contexts/audience/data/crm/host_saved_audience_repository.dart`
-- `lib/hosts/people/people_screen.dart`
-- `lib/hosts/people/saved_group_screen.dart`
-- `lib/hosts/people/sends/campaign_screen.dart`
+- `apps/host/lib/people/people_screen.dart`
+- `apps/host/lib/people/saved_group_screen.dart`
+- `apps/host/lib/people/sends/campaign_screen.dart`
 
 Customers owns reusable CRM audience definitions through its first-class
 Audiences peer workspace. The top-level directory is a flat divided list; one
@@ -4783,8 +4765,8 @@ Reference files:
 
 - `packages/catch_ui/lib/src/components/catch_poster.dart`
 - `packages/catch_ui/lib/src/components/catch_polaroid.dart`
-- `lib/explore/presentation/widgets/organizer_card.dart`
-- `lib/swipes/shared/profile_surface/profile_body.dart`
+- `apps/consumer/lib/explore/widgets/organizer_card.dart`
+- `apps/consumer/lib/catches/shared/profile_surface/profile_body.dart`
 - `design/components/catch.components.json`
 - `widgetbook/lib/organizers/catalog/poster.dart`
 - `widgetbook/lib/catches/catalog/profile_media.dart`
@@ -4868,20 +4850,20 @@ still require a sanitized server-owned suggestion response.
 
 Reference files:
 
-- `lib/cross_paths/cross_paths.dart`
+- `apps/consumer/lib/cross_paths/cross_paths.dart`
 - `lib/contexts/connections/data/cross_paths_repository.dart`
 - `lib/contexts/connections/domain/cross_paths_suggestion.dart`
-- `lib/explore/presentation/explore_cross_paths_provider.dart`
-- `lib/cross_paths/presentation/cross_paths_explore_card.dart`
+- `apps/consumer/lib/explore/explore_cross_paths_provider.dart`
+- `apps/consumer/lib/cross_paths/cross_paths_explore_card.dart`
 - `lib/contexts/connections/domain/cross_paths_invitation.dart`
 - `lib/contexts/connections/domain/cross_paths_pair_hold.dart`
-- `lib/cross_paths/presentation/cross_paths_invitation_controller.dart`
-- `lib/cross_paths/presentation/cross_paths_invitation_screen.dart`
+- `apps/consumer/lib/cross_paths/cross_paths_invitation_controller.dart`
+- `apps/consumer/lib/cross_paths/cross_paths_invitation_screen.dart`
 - `lib/pages/event/cross_paths_event_consent_controller.dart`
 - `lib/pages/event/cross_paths_event_consent_state.dart`
 - `lib/pages/event/cross_paths_event_consent_section.dart`
 - `lib/contexts/events/domain/event.dart`
-- `lib/safety/presentation/settings_screen.dart`
+- `apps/consumer/lib/settings/settings_screen.dart`
 - `functions/src/crossPaths/pilotPolicy.ts`
 - `functions/src/crossPaths/setCrossPathsEventConsent.ts`
 - `functions/src/crossPaths/invitations.ts`
@@ -4940,7 +4922,7 @@ Preserve these boundaries in later adopters:
 - Event Detail owns provider reads and mutation orchestration; its body and
   `CrossPathsEventConsentSection` receive provider-free state and callbacks;
 - cross-feature presentation imports route through
-  `lib/cross_paths/cross_paths.dart`; the reusable section accepts neutral
+  `apps/consumer/lib/cross_paths/cross_paths.dart`; the reusable section accepts neutral
   presentation values and never imports Event Detail internals;
 - Settings writes the private master through the typed user-profile patch;
 - the client queries only the caller's own event edge and never writes it;
@@ -5022,7 +5004,7 @@ provider fallbacks for route side effects.
 
 Current aligned adopters:
 
-- `lib/events/presentation/event_location_map_screen.dart` uses
+- `lib/pages/event_map/event_location_map_screen.dart` uses
   `EventLocationMapRouteScreen` as the route shell. The route watches
   `EventDetailViewModel`, owns the chromeless `Scaffold`, floating back
   controls, loading/error/not-found branches, exact-coordinate gate, retry
@@ -5032,7 +5014,7 @@ Current aligned adopters:
   `EventLocationMapScreen` Widgetbook/test states are body-only states with the
   same explicit state/callback API.
 
-- `lib/events/presentation/calendar/calendar_screen.dart` uses
+- `apps/consumer/lib/calendar/calendar_screen.dart` uses
   `CalendarScreen` as the route shell. The screen owns uid/event provider
   waves, the route `Scaffold`, loading/error branches, retry invalidation,
   selected-date and expanded-header inputs, scroll-to-day behavior, and
@@ -5040,7 +5022,7 @@ Current aligned adopters:
   merge/sort, selected date, header mode, and club-id lookup input before
   composing provider-free calendar header, stats, agenda, and state sections.
 
-- `lib/events/presentation/saved_events_screen.dart` uses
+- `apps/consumer/lib/calendar/saved_events_screen.dart` uses
   `SavedEventsScreen` as the route shell. The screen owns uid/saved-event
   provider waves, the route `Scaffold`, loading/error/empty branches, retry
   invalidation, club-name lookup, and saved-event detail navigation. It resolves
@@ -5050,7 +5032,7 @@ Current aligned adopters:
 Defined variant:
 
 - `ARCH-SCREEN-001C` covers the host event route,
-  `lib/hosts/events/event_route_screen.dart`. One canonical
+  `apps/host/lib/events/event_route_screen.dart`. One canonical
   route owns the legacy Setup, Guests, Live and Report aliases and
   `hostEventRouteDestination` resolves each to a rebuilt screen: the event
   workspace and guest lists open without reading the event, and Live and
@@ -5272,10 +5254,10 @@ Widget build(BuildContext context) {
 Reference files:
 
 - `packages/catch_ui/lib/src/components/catch_top_bar.dart`
-- `lib/dashboard/presentation/dashboard_home_screen.dart`
+- `apps/consumer/lib/home/dashboard_home_screen.dart`
 - `lib/pages/inbox/widgets/chats_sliver_header.dart`
-- `lib/explore/presentation/widgets/explore_header.dart`
-- `lib/user_profile/presentation/profile_screen.dart`
+- `apps/consumer/lib/explore/widgets/explore_header.dart`
+- `apps/consumer/lib/profile/profile_screen.dart`
 
 Use this pattern for root tab screens and root-like shell destinations.
 Scroll-owned root titles use `CatchTopBar.primaryRail`; standalone root app bars
@@ -5290,16 +5272,20 @@ The scaffold passes its actual constrained width to `preferredSizeFor`; a wider
 window MediaQuery must not make a narrow route reserve fewer title lines.
 Action measurement includes accessible wrappers and native text-button targets.
 
-Top-bar action slots accept only the top-bar action family. Use
-`CatchTopBarPrimaryButton` for a primary root-screen action: it renders the
-quiet icon target with the platform minimum hit extent on compact phones
-and preserves the labelled small button on medium and expanded layouts. Use `CatchIconAction`,
-`CatchButton.text`, or `CatchActionMenu` for icon-only, semantic text,
-or overflow behavior. The explicit `CatchButton.text` recipe is permitted;
-other `CatchButton` recipes are page/body CTA chrome and are rejected by
-`CatchTopBarActionRow` in debug builds. The
-`design:screen-top-bar-contracts` gate also rejects direct pills in inline
-action lists and simple local action-list variables.
+A top bar has three action slots, in this order. `action` is the one quiet
+text action (`CatchTopBarAction`). `button` is the one labelled button
+(`CatchTopBarButton`): the bar sizes it as it does the text action, medium on
+compact windows and small on the wide 56 px row, and the screen picks only its
+label, icon, variant and status. A bar whose title a medium button would cut
+sets `compact: CatchTopBarButtonMode.icon`: on a compact row the bar draws
+the button as an icon action whose tooltip and screen-reader label are the
+button's label. No screen reads the window size to swap it. `actions` holds icon actions and menus
+(`CatchIconAction`, `CatchActionMenu`), so an overflow menu stays last. The
+`catch_top_bar_button_uses_slot` lint rejects a `CatchButton` of any
+constructor built inside `actions`, in any branch. A `CatchViewScreen` view adds
+to the same bar: its button goes in `CatchScreenView.button`, which takes the
+slot while the view shows, and its `actions` follow the same lint. React's
+`CatchTopBar` takes the same `button` prop with the same sizing.
 
 Use `.route` for compact detail, edit and utility titles. It shares the root
 font family but uses the smaller semantic title scale. A new configuration must
@@ -5324,19 +5310,19 @@ CatchTopBar.route(
 
 Reference files:
 
-- `lib/events/presentation/calendar/calendar_screen_state.dart`
+- `apps/consumer/lib/calendar/calendar_screen_state.dart`
 - `test/calendar/calendar_screen_state_test.dart`
-- `lib/events/presentation/calendar/calendar_screen.dart`
+- `apps/consumer/lib/calendar/calendar_screen.dart`
 
 Current Host adopters:
 
-- `lib/hosts/today/host_today_state.dart`
-- `lib/hosts/today/host_today_body.dart`
-- `test/hosts/today/host_today_body_test.dart`
-- `lib/hosts/events/presentation/host_events_state.dart`
-- `lib/hosts/events/presentation/host_events_view_model.dart`
-- `lib/hosts/events/presentation/widgets/host_events_list.dart`
-- `test/hosts/organizer/organizer_screen_test.dart`
+- `apps/host/lib/today/host_today_state.dart`
+- `apps/host/lib/today/host_today_body.dart`
+- `apps/host/test/hosts/today/host_today_body_test.dart`
+- `apps/host/lib/events/presentation/host_events_state.dart`
+- `apps/host/lib/events/presentation/host_events_view_model.dart`
+- `apps/host/lib/events/presentation/widgets/host_events_list.dart`
+- `apps/host/test/hosts/organizer/organizer_screen_test.dart`
 
 The host event route keeps its section and lifecycle phase helpers in
 `host_event_manage_screen_state.dart`; they receive plain data. The booking
@@ -5483,12 +5469,12 @@ Reference files:
 
 - `packages/catch_ui/lib/src/patterns/catch_form_row_descriptor.dart`
 - `packages/catch_ui/lib/src/patterns/catch_form_list.dart` and the `CatchFormTextField`, `CatchFormChoiceField` and `CatchFormRangeField` members
-- `lib/user_profile/presentation/self_profile_edit_tab_state.dart`
-- `lib/user_profile/presentation/widgets/profile_tab_body.dart`
-- `lib/hosts/organizer/page_edit_body.dart`
+- `apps/consumer/lib/profile/self_profile_edit_tab_state.dart`
+- `apps/consumer/lib/profile/widgets/profile_tab_body.dart`
+- `apps/host/lib/organizer/page_edit_body.dart`
 - `test/core/forms/catch_form_descriptors_test.dart`
-- `test/core/forms/contract_alignment_test.dart`
-- `test/profile/self_profile_edit_tab_state_test.dart`
+- `apps/host/test/organizer/contract_alignment_test.dart`
+- `apps/consumer/test/profile/self_profile_edit_tab_state_test.dart`
 - on-demand `build/reports/flutter_form_contract_inventory.json`
 - `tool/contracts/generate_flutter_form_contract_inventory.mjs`
 
@@ -5587,7 +5573,7 @@ Reference implementation:
   `PageCursor` (the last returned document, wrapped privately) and honest
   `hasMore` state. Repositories resume with `startAfterCursor`; controllers
   only keep and return the cursor (`catch_arch_firestore_outside_data`).
-- `lib/explore/presentation/explore_discovery_window_controller.dart` is the
+- `apps/consumer/lib/explore/explore_discovery_window_controller.dart` is the
   reference provider family: the normalized query pair is its identity, the
   notifier alone accumulates pages, and views receive immutable state.
 - `lib/contexts/discovery/data/event_discovery_repository.dart` and

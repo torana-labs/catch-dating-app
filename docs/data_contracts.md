@@ -81,7 +81,12 @@ Never edit a copy. Edit the catalog, then run
 | The launch-market block in `firestore.rules` | `isDefaultCity` |
 
 Tools read the catalog directly through `tool/lib/market_catalog.mjs`;
-`tool/firebase/create_config_cities.mjs` writes `config/cities` from it.
+`tool/firebase/create_config_cities.mjs` writes `config/cities` from it. The
+**City config publish** workflow (`.github/workflows/city-config-publish.yml`)
+runs that writer on every merge to `main` that changes the catalog: dev, then
+prod, then a `--verify` read-back. A city's lifecycle therefore reaches the
+apps and the rules without an app release or a hand-run script. Dispatch the
+workflow once after changing the workflow files themselves.
 From `config/cities` version 3, every city and market entry also carries
 `lifecycle`, `websiteListed` and, for a launching city, `launchDate`, and the
 document carries a `countries` array. The fields are optional in the schema
@@ -3177,7 +3182,7 @@ Run the exhaustive gate with:
 node tool/run.mjs check contracts:flutter-form-inventory
 ```
 
-`test/core/forms/contract_alignment_test.dart` additionally walks the
+`apps/host/test/organizer/contract_alignment_test.dart` additionally walks the
 consumer-profile and host-club descriptor factories and contains a seeded
 over-limit probe, so contradictory limits remain detectable. Run it through
 `node tool/run.mjs check contracts:form-alignment`. Contract CI runs both gates
@@ -8418,7 +8423,7 @@ live IAM, tenant configuration or every authorized principal:
 | `functions/src/safety/accountDeletion.ts` | Writes the recipient `deletedUsers` tombstone before Auth deletion. Readiness reads that guard; direct Auth deletion bypasses this application path. |
 | `tool/demo/cross_paths_demo_core.mjs` | Privileged fixture tooling can clear/reassign phone numbers, create users and alter test-phone configuration. It has scoped guards including an explicitly pinned production path, not a readiness lock. |
 | `tool/firebase/probe_chat_storage_rules.mjs` | Mints and exchanges a custom token for a selected user after its own data preflight; it does not establish a readiness authority fence. |
-| `lib/contexts/account/data/auth_repository.dart`, `admin/src/shared/api/firebase.ts`, `website/src/firebase.ts` | Establish phone/email-link sessions, Google Admin sessions and sign out. These source flows do not fence backend role, identity or session mutations. |
+| `packages/catch_account/lib/data/auth_repository.dart`, `admin/src/shared/api/firebase.ts`, `website/src/firebase.ts` | Establish phone/email-link sessions, Google Admin sessions and sign out. These source flows do not fence backend role, identity or session mutations. |
 
 The client SDK also exposes account deletion, linking/unlinking, password and
 phone mutation capabilities independently of whether the current application UI

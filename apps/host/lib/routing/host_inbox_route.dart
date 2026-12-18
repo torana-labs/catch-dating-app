@@ -21,13 +21,46 @@ HostInboxAudienceSegment _hostInboxSegmentForQuery(Map<String, String> query) =>
       orElse: () => HostInboxAudienceSegment.booked,
     );
 
-/// The People tab's People view. Forms and responses keep their own
-/// screens through [hostAudienceScreenForUri].
+/// The People tab on the audience route: People, Messages or Forms by
+/// `view`, one screen whose switcher only rewrites `view`. Messages reads
+/// the open conversation (`threadId`, on a wider window) and the scope the
+/// link names. A form's responses keep their own screen through
+/// [hostAudienceScreenForUri].
 @visibleForTesting
-Widget hostPeopleScreenForUri(Uri uri) => HostPeopleScreen(
-  initialOrganizerId: uri.queryParameters['organizerId'],
-  initialContactId: uri.queryParameters['contactId'],
-);
+Widget hostPeopleScreenForUri(Uri uri) {
+  final query = uri.queryParameters;
+  final threadId = query['threadId']?.trim();
+  final thread = threadId == null || threadId.isEmpty ? null : threadId;
+  final scope = hostInboxScopeForQuery(query);
+  return HostPeopleScreen(
+    initialOrganizerId: query['organizerId'],
+    view: hostAudienceViewFromName(query['view']),
+    initialContactId: query['contactId'],
+    threadId: thread,
+    threadScope: thread == null ? null : scope,
+    messagesScope: thread == null ? scope : null,
+    messagesSegment: _hostInboxSegmentForQuery(query),
+  );
+}
+
+/// A plain inbox link, or one for a programme's conversations, opens the
+/// People tab's Messages view on the audience route; conversation, Sends
+/// and compose links stay on the inbox route.
+String? hostInboxRedirect(Uri uri) {
+  final query = uri.queryParameters;
+  bool present(String key) => query[key]?.trim().isNotEmpty ?? false;
+  if (present('threadId') ||
+      query['workspace'] == 'campaigns' ||
+      present('eventId')) {
+    return null;
+  }
+  return uri
+      .replace(
+        path: Routes.hostAudienceScreen.path,
+        queryParameters: {...query, 'view': HostAudienceView.messages.name},
+      )
+      .toString();
+}
 
 /// The inbox route: Messages with a conversation open (`threadId`, read in
 /// the scope the link names), Messages on a programme (`programId`), the

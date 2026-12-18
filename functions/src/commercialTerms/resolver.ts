@@ -22,7 +22,8 @@ type Tx = FirebaseFirestore.Transaction;
 
 /** Thrown when effective terms cannot be resolved; never a provider error. */
 export class CommercialTermsUnavailableError extends HttpsError {
-  constructor(readonly reason: "platformUnconfigured" | "invalidRecord") {
+  constructor(readonly reason: "platformUnconfigured" | "invalidRecord" |
+    "otherCurrency") {
     super("failed-precondition",
       `${BRAND.name}'s commercial terms are not configured for this ` +
       "organizer yet.");
@@ -83,11 +84,17 @@ export function effectiveCommercialTerms(stored: StoredCommercialTerms):
 export async function resolveCommercialTerms(params: {
   db: Db; tx?: Tx; organizerId: string; purpose: CommercialTermsPurpose;
   moneyFlow: MoneyFlow; nowMillis: number;
+  /** The payment's currency. Fees and caps are amounts in the terms'
+   * currency, so terms in another currency never apply. */
+  currency: string;
 }): Promise<CommercialTermsSnapshot> {
   const stored = await readCommercialTerms(params);
   const terms = effectiveCommercialTerms(stored);
   if (!terms || !stored.platform) {
     throw new CommercialTermsUnavailableError("platformUnconfigured");
+  }
+  if (terms.currency !== params.currency) {
+    throw new CommercialTermsUnavailableError("otherCurrency");
   }
   return snapshotCommercialTerms({terms, purpose: params.purpose,
     organizerId: params.organizerId, moneyFlow: params.moneyFlow,

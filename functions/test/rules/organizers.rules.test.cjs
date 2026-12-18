@@ -206,11 +206,11 @@ describe("firestore.rules", () => {
       ), {status: "inactive"}));
     });
 
-    it("lets any signed-in user read organizer posts and keeps writes callable-owned", async () => {
+    it("lets only the organizer's managers read its posts and keeps writes callable-owned", async () => {
       await seed(["organizers", "organizer-1"], {
         ownerUserId: "owner-1",
         hostUserId: "owner-1",
-        hostUserIds: ["owner-1"],
+        hostUserIds: ["owner-1", "manager-1"],
       });
       const post = {
         authorUid: "owner-1",
@@ -225,8 +225,13 @@ describe("firestore.rules", () => {
       const posts = (db) => collection(db, "organizers", "organizer-1", "posts");
       const signedOut = testEnv.unauthenticatedContext().firestore();
 
-      await assertSucceeds(getDoc(doc(posts(authedDb("runner-1")), "post-1")));
-      await assertSucceeds(getDocs(query(posts(authedDb("runner-1")), limit(10))));
+      for (const uid of ["owner-1", "manager-1"]) {
+        await assertSucceeds(getDoc(doc(posts(authedDb(uid)), "post-1")));
+        await assertSucceeds(getDocs(query(posts(authedDb(uid)), limit(10))));
+      }
+      // Followers get the post as their own Activity item, not by reading it.
+      await assertFails(getDoc(doc(posts(authedDb("runner-1")), "post-1")));
+      await assertFails(getDocs(query(posts(authedDb("runner-1")), limit(10))));
       await assertFails(getDoc(doc(posts(signedOut), "post-1")));
       await assertFails(getDocs(query(posts(signedOut), limit(10))));
       for (const uid of ["owner-1", "runner-1"]) {

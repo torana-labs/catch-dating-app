@@ -26,8 +26,10 @@ Route transitions: push, modal sheet, crossfade between tabs.
 - `CatchViewport.box`
 `catch.app_shell`:
 - `CatchAppShell`
+- `CatchAppShell.withoutNavigation`
 `catch.screen`:
 - `CatchScreen`
+- `CatchScreen.fullBleed`
 <!-- generated:flutter:end -->
 
 ## Replaces

@@ -1,3 +1,4 @@
+import {currencyFor} from "../locations/marketConfig";
 import {CallableRequest, HttpsError, onCall} from
   "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
@@ -1015,7 +1016,10 @@ function eventMetricsFromRows(
         checkedInCount: Math.max(0, Math.trunc(row.checkedInCount)),
         waitlistedCount: Math.max(0, Math.trunc(row.waitlistedCount)),
         grossRevenueMinor: Math.max(0, Math.trunc(row.grossRevenueMinor)),
-        currency: row.currency ?? fallbackEvent?.data.currency ?? "INR",
+        currency: row.currency ?? currencyFor({
+          currency: fallbackEvent?.data.currency,
+          marketId: fallbackEvent?.data.eventMarketId ??
+            fallbackEvent?.data.discoveryMarketId}),
         checkoutStartedCount: Math.max(
           0,
           Math.trunc(row.checkoutStartedCount)
@@ -1157,7 +1161,9 @@ function eventMetricFromEvent(
     checkedInCount: Math.max(0, event.data.checkedInCount ?? 0),
     waitlistedCount: Math.max(0, event.data.waitlistedCount ?? 0),
     grossRevenueMinor: 0,
-    currency: event.data.currency ?? "INR",
+    currency: currencyFor({currency: event.data.currency,
+      marketId: event.data.eventMarketId ??
+        event.data.discoveryMarketId}),
     checkoutStartedCount: 0,
     checkoutDropoffCount: 0,
     paymentCompletedCount: 0,

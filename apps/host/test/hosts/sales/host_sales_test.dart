@@ -1,0 +1,96 @@
+import 'package:catch_host_app/organizer/sales_state.dart';
+import 'package:catch_payments/domain/host_sales.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Map<String, Object?> _view({Object? version = 1, String status = 'paid'}) => {
+  'organizerId': 'lantern-lane',
+  'paymentId': 'pp_1',
+  'purpose': 'publicEvent',
+  'month': '2026-12',
+  'capturedAtMillis': DateTime.utc(2026, 12, 3, 13).millisecondsSinceEpoch,
+  'currency': 'INR',
+  'amountMinor': 120000,
+  'refundedMinor': 0,
+  'providerFeeMinor': 2832,
+  'netMinor': 117168,
+  'placeCount': 2,
+  'status': status,
+  'eventId': 'quiz-night',
+  'itemName': 'Quiz night',
+  'guestName': 'Asha Verma',
+  'providerPaymentId': 'pay_test_1',
+  'version': version,
+};
+
+void main() {
+  group('HostSalesMonth', () {
+    test('reads the month in India time', () {
+      // 19:00 UTC on 31 Dec is 00:30 on 1 Jan in India.
+      expect(
+        HostSalesMonth.of(DateTime.utc(2026, 12, 31, 19)),
+        const HostSalesMonth(2027, 1),
+      );
+      expect(const HostSalesMonth(2026, 3).key, '2026-03');
+    });
+
+    test('steps across years and lists trailing months oldest first', () {
+      const january = HostSalesMonth(2027, 1);
+      expect(january.previous, const HostSalesMonth(2026, 12));
+      expect(const HostSalesMonth(2026, 12).next, january);
+      expect(january.trailing(3).map((month) => month.key), [
+        '2026-11',
+        '2026-12',
+        '2027-01',
+      ]);
+    });
+  });
+
+  group('HostSale.fromView', () {
+    test('parses the server view', () {
+      final sale = HostSale.fromView('lantern-lane', 'pp_1', _view());
+      expect(sale.purpose, HostSalePurpose.publicEvent);
+      expect(sale.status, HostSaleStatus.paid);
+      expect(sale.amountMinor, 120000);
+      expect(sale.netMinor, 117168);
+      expect(sale.placeCount, 2);
+      expect(sale.guestName, 'Asha Verma');
+      expect(sale.providerPaymentId, 'pay_test_1');
+    });
+
+    test('refuses another organizer, another id or another version', () {
+      expect(
+        () => HostSale.fromView('other', 'pp_1', _view()),
+        throwsFormatException,
+      );
+      expect(
+        () => HostSale.fromView('lantern-lane', 'pp_2', _view()),
+        throwsFormatException,
+      );
+      expect(
+        () => HostSale.fromView('lantern-lane', 'pp_1', _view(version: 2)),
+        throwsFormatException,
+      );
+    });
+  });
+
+  test('a summary nets refunds and provider fees out of sales', () {
+    const summary = HostSalesSummary(
+      month: HostSalesMonth(2026, 12),
+      paymentCount: 3,
+      placeCount: 5,
+      amountMinor: 300000,
+      refundedMinor: 50000,
+      providerFeeMinor: 7080,
+    );
+    expect(summary.netMinor, 242920);
+    expect(
+      const HostSalesSummary.empty(HostSalesMonth(2026, 12)).isEmpty,
+      true,
+    );
+  });
+
+  test('money prints rupees the Indian way and drops empty paise', () {
+    expect(hostSalesMoney('en', 'INR', 14800000), '₹1,48,000');
+    expect(hostSalesMoney('en', 'INR', 7075), '₹70.75');
+  });
+}

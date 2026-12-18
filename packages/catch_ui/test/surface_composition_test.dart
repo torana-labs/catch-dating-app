@@ -1,8 +1,9 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   Future<void> mount(
@@ -72,7 +73,7 @@ void main() {
           expect(body.left, bounds.left);
           expect(body.width, bounds.width);
           expect(body.top, greaterThan(title.bottom));
-          expect(find.byType(CatchLegacySurface), findsNothing);
+          expect(find.byType(CatchPaintSurface), findsNothing);
           readable(tester);
         },
       );
@@ -103,15 +104,15 @@ void main() {
             firstSize ??= size;
             expect(size, firstSize);
             final body = tester.getRect(find.textContaining('Long feedback'));
-            final surface = tester.getRect(find.byType(CatchLegacySurface));
+            final surface = tester.getRect(find.byType(CatchPaintSurface));
             expect(body.left - surface.left, CatchSpacing.s4);
             expect(surface.right - body.right, CatchSpacing.s4);
             expect(
               tester.getRect(find.byType(CatchButton)).top,
               greaterThan(body.bottom),
             );
-            final primitive = tester.widget<CatchLegacySurface>(
-              find.byType(CatchLegacySurface),
+            final primitive = tester.widget<CatchPaintSurface>(
+              find.byType(CatchPaintSurface),
             );
             expect(primitive.emphasis, CatchSurfaceEmphasis.flat);
             expect(primitive.borderRole, isNull);
@@ -142,7 +143,7 @@ void main() {
               dark: dark,
               scale: scale,
             );
-            final size = tester.getSize(find.byType(CatchLegacySurface));
+            final size = tester.getSize(find.byType(CatchPaintSurface));
             firstSize ??= size;
             expect(size, firstSize);
             final facts = tester.getRect(find.text('Catch app: hidden'));
@@ -156,8 +157,8 @@ void main() {
             expect(button.top, greaterThan(body.bottom));
             expect(body.left, facts.left);
             expect(button.width, body.width);
-            final surface = tester.widget<CatchLegacySurface>(
-              find.byType(CatchLegacySurface),
+            final surface = tester.widget<CatchPaintSurface>(
+              find.byType(CatchPaintSurface),
             );
             expect(surface.tone, CatchSurfaceTone.primarySoft);
             expect(surface.emphasis, CatchSurfaceEmphasis.flat);
@@ -226,10 +227,10 @@ void main() {
           child: const Text('Related controls'),
         ),
       );
-      final surface = tester.widget<CatchLegacySurface>(
-        find.byType(CatchLegacySurface),
+      final surface = tester.widget<CatchPaintSurface>(
+        find.byType(CatchPaintSurface),
       );
-      final context = tester.element(find.byType(CatchLegacySurface));
+      final context = tester.element(find.byType(CatchPaintSurface));
       final role = states.contains(WidgetState.error)
           ? CatchBorderRole.danger
           : states.contains(WidgetState.focused)

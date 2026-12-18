@@ -1,7 +1,7 @@
 // size-exemption: pre-existing; split before it grows further.
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/connections/data/match_repository.dart';
 import 'package:catch_dating_app/contexts/connections/domain/match.dart';
 import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
@@ -14,25 +14,25 @@ import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/contexts/profiles/data/public_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
-import 'package:catch_dating_app/contexts/safety/data/safety_repository.dart';
 import 'package:catch_dating_app/pages/chat/chat_read_marker_controller.dart';
 import 'package:catch_dating_app/pages/chat/chat_read_marker_state.dart';
 import 'package:catch_dating_app/pages/chat/chat_route_state.dart';
 import 'package:catch_dating_app/pages/chat/chat_route_view_model.dart';
 import 'package:catch_dating_app/pages/chat/chat_screen.dart';
-import 'package:catch_dating_app/pages/chat/chat_scroll_coordinator.dart';
 import 'package:catch_dating_app/pages/chat/chat_thread_action_controller.dart';
 import 'package:catch_dating_app/pages/chat/chat_thread_lookup_state.dart';
 import 'package:catch_dating_app/pages/chat/host_chat_screen_state.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_safety/data/safety_repository.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../chats/chat_screen_conversation_repository.dart';
 
@@ -427,49 +427,6 @@ void main() {
         ('match-1', 'runner-1'),
         ('match-1', 'runner-1'),
       ]);
-    });
-  });
-
-  group('ChatScrollCoordinator', () {
-    testWidgets('tracks initial and appended message batches', (tester) async {
-      final coordinator = ChatScrollCoordinator(isMounted: () => true);
-      addTearDown(coordinator.dispose);
-
-      coordinator.syncWithMessages(messages: const []);
-
-      expect(coordinator.didScrollToLatestMessage, isFalse);
-      expect(coordinator.lastMessageCount, 0);
-
-      final firstBatch = [
-        buildMessage(),
-        buildMessage(id: 'msg-2', senderId: 'runner-2'),
-      ];
-      coordinator.syncWithMessages(messages: firstBatch);
-      await tester.pump();
-
-      expect(coordinator.didScrollToLatestMessage, isTrue);
-      expect(coordinator.lastMessageCount, 2);
-
-      final appendedBatch = [
-        ...firstBatch,
-        buildMessage(id: 'msg-3', senderId: 'runner-2'),
-      ];
-      coordinator.syncWithMessages(
-        messages: appendedBatch,
-        previousMessages: firstBatch,
-      );
-      await tester.pump();
-
-      expect(coordinator.lastMessageCount, 3);
-    });
-
-    test('ignores send-success scroll when unattached', () {
-      final coordinator = ChatScrollCoordinator(isMounted: () => true);
-      addTearDown(coordinator.dispose);
-
-      coordinator.scrollAfterSendSuccess();
-
-      expect(coordinator.lastMessageCount, 0);
     });
   });
 
@@ -1428,12 +1385,12 @@ void main() {
           tester.widget<TextField>(find.byType(TextField)).enabled,
           isNot(false),
         );
-        expect(find.byTooltip('Send an image'), findsOneWidget);
+        expect(findByTooltip('Send an image'), findsOneWidget);
 
         await tester.enterText(find.byType(TextField), 'Next thought');
         await tester.pump();
 
-        await tester.tap(find.byTooltip('Sending message'));
+        await tester.tap(findByTooltip('Sending message'));
         await tester.pump();
 
         expect(conversationRepository.sendCalls, hasLength(1));
@@ -1492,7 +1449,7 @@ void main() {
 
       await pumpConsumerMatchChat(tester, safetyRepository: safetyRepository);
 
-      await tester.tap(find.byTooltip('Chat actions'));
+      await tester.tap(findByTooltip('Chat actions'));
       await pumpFeatureUi(tester);
       await tester.tap(find.text('Report'));
       await pumpFeatureUi(tester);
@@ -1510,7 +1467,7 @@ void main() {
 
       await pumpConsumerMatchChat(tester, safetyRepository: safetyRepository);
 
-      await tester.tap(find.byTooltip('Chat actions'));
+      await tester.tap(findByTooltip('Chat actions'));
       await pumpFeatureUi(tester);
       await tester.tap(find.text('Report'));
       await pumpFeatureUi(tester);
@@ -1532,7 +1489,7 @@ void main() {
 
       await pumpConsumerMatchChat(tester, safetyRepository: safetyRepository);
 
-      await tester.tap(find.byTooltip('Chat actions'));
+      await tester.tap(findByTooltip('Chat actions'));
       await pumpFeatureUi(tester);
       await tester.tap(
         find.ancestor(of: find.text('Block'), matching: find.byType(InkWell)),
@@ -1754,7 +1711,7 @@ void main() {
         await pumpFeatureUi(tester);
         expect(tester.takeException(), isNull);
 
-        await tester.tap(find.byTooltip('Chat actions'));
+        await tester.tap(findByTooltip('Chat actions'));
         await pumpFeatureUi(tester);
 
         expect(find.text('Share card'), findsNothing);
@@ -1769,7 +1726,7 @@ void main() {
         ]);
         expect(find.text('Report submitted for Aarav.'), findsOneWidget);
 
-        await tester.tap(find.byTooltip('Chat actions'));
+        await tester.tap(findByTooltip('Chat actions'));
         await pumpFeatureUi(tester);
         await tester.tap(
           find.ancestor(of: find.text('Block'), matching: find.byType(InkWell)),
@@ -1814,7 +1771,7 @@ void main() {
       );
 
       await pumpFeatureUi(tester);
-      await tester.tap(find.byTooltip('Chat actions'));
+      await tester.tap(findByTooltip('Chat actions'));
       await pumpFeatureUi(tester);
       await tester.tap(find.text('Share card'));
       await pumpFeatureUi(tester);
@@ -1939,7 +1896,7 @@ void main() {
       );
 
       await pumpFeatureUi(tester);
-      await tester.tap(find.byTooltip('Chat actions'));
+      await tester.tap(findByTooltip('Chat actions'));
       await pumpFeatureUi(tester);
       await tester.tap(find.text('Report'));
       await pumpFeatureUi(tester);
@@ -2006,7 +1963,7 @@ void main() {
       );
 
       await pumpFeatureUi(tester);
-      await tester.tap(find.byTooltip('Chat actions'));
+      await tester.tap(findByTooltip('Chat actions'));
       await pumpFeatureUi(tester);
       await tester.tap(
         find.ancestor(of: find.text('Block'), matching: find.byType(InkWell)),

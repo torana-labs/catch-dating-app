@@ -90,7 +90,7 @@ async function requireCurrentBinding(params: {
     }
   }
   await requireMembershipTerms({db, tx, organizerId,
-    moneyFlow: binding.moneyFlow, nowMillis});
+    moneyFlow: binding.moneyFlow, currency: mode.currency, nowMillis});
 }
 
 async function prepare(deps: HostMembershipCallableDeps, uid: string,

@@ -105,7 +105,7 @@ class CustomPainter { const CustomPainter(); }
       final path = '${fixture.path}/probe.dart';
       File(path).writeAsStringSync('''
 import 'dart:typed_data';
-import 'package:flutter/material.dart' as fw;
+import 'package:material_ui/material_ui.dart' as fw;
 import 'fake.dart' as app;
 typedef Round = fw.BorderRadius;
 class FeatureShell extends fw.ColoredBox { const FeatureShell():super(color:const fw.Color(0)); }

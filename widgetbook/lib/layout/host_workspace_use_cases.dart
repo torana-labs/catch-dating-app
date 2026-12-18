@@ -1,10 +1,10 @@
-import 'package:catch_dating_app/hosts/forms/offer_settings_screen.dart';
-import 'package:catch_dating_app/routing/host_navigation_workspace.dart';
-import 'package:catch_dating_app/routing/shell/shell_chrome.dart';
+import 'package:catch_dating_app/pages/frame/routing/shell/shell_chrome.dart';
+import 'package:catch_host_app/forms/offer_settings_screen.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_host_app/routing/host_router.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
@@ -21,11 +21,17 @@ Widget hostNavigationWorkspace(BuildContext context) =>
       child: HostNavigationWorkspace(
         spec: HostEditorWorkspace(
           editor: const CatchWorkspacePaneScaffold(
-            title: CatchLegacyTopBar.primaryRail(title: 'Organizer'),
+            title: CatchTopBar(
+              variant: CatchTopBarVariant.tabHome,
+              title: 'Organizer',
+            ),
             body: CatchEmptyState(title: 'Organizer editor'),
           ),
           preview: const CatchWorkspacePaneScaffold(
-            title: CatchLegacyTopBar.primaryRail(title: 'Preview'),
+            title: CatchTopBar(
+              variant: CatchTopBarVariant.tabHome,
+              title: 'Preview',
+            ),
             body: CatchEmptyState(title: 'Public organizer preview'),
           ),
         ),
@@ -57,15 +63,14 @@ Widget workspacePaneScaffold(BuildContext context) =>
                   CatchWorkspacePane(
                     id: 'events',
                     child: CatchWorkspacePaneScaffold(
-                      title: CatchLegacyTopBar.primaryRail(
+                      title: CatchTopBar(
+                        variant: CatchTopBarVariant.tabHome,
                         title: 'Events',
-                        actions: [
-                          CatchTopBarPrimaryButton(
-                            label: 'Create event',
-                            icon: CatchIcons.add,
-                            onPressed: () {},
-                          ),
-                        ],
+                        button: CatchTopBarButton(
+                          label: 'Create event',
+                          icon: CatchIcons.add,
+                          onPressed: () {},
+                        ),
                       ),
                       body: const CatchEmptyState(title: 'Events directory'),
                     ),
@@ -73,11 +78,10 @@ Widget workspacePaneScaffold(BuildContext context) =>
                   const CatchWorkspacePane(
                     id: 'program',
                     child: CatchWorkspacePaneScaffold(
-                      title: CatchLegacyTopBar.route(
+                      title: CatchTopBar(
+                        variant: CatchTopBarVariant.tool,
                         title: 'Program',
-                        navigation: CatchTopBarNavigation(
-                          mode: CatchTopBarNavigationMode.back,
-                        ),
+                        back: CatchTopBarBack(),
                       ),
                       body: CatchEmptyState(title: 'Program detail'),
                     ),
@@ -129,7 +133,11 @@ Widget workspaceBackScope(BuildContext context) =>
       child: CatchWorkspaceBackScope(
         onBack: () {},
         child: const CatchWorkspacePaneScaffold(
-          title: CatchLegacyTopBar.route(title: 'Nested detail'),
+          title: CatchTopBar(
+            variant: CatchTopBarVariant.tool,
+            title: 'Nested detail',
+            back: CatchTopBarBack(),
+          ),
           body: CatchEmptyState(title: 'Back returns to the parent selection'),
         ),
       ),
@@ -149,7 +157,11 @@ Widget hostWorkspaceRouteScope(BuildContext context) =>
           CatchWorkspacePane(
             id: 'selected',
             child: CatchWorkspacePaneScaffold(
-              title: CatchLegacyTopBar.route(title: 'Selected program'),
+              title: CatchTopBar(
+                variant: CatchTopBarVariant.tool,
+                title: 'Selected program',
+                back: CatchTopBarBack(),
+              ),
               body: CatchEmptyState(title: 'Program content'),
             ),
           ),
@@ -157,7 +169,10 @@ Widget hostWorkspaceRouteScope(BuildContext context) =>
         child: const HostNavigationWorkspace(
           spec: HostTaskWorkspace(
             content: CatchWorkspacePaneScaffold(
-              title: CatchLegacyTopBar.primaryRail(title: 'Events'),
+              title: CatchTopBar(
+                variant: CatchTopBarVariant.tabHome,
+                title: 'Events',
+              ),
               body: CatchEmptyState(title: 'Existing index'),
             ),
           ),
@@ -190,31 +205,42 @@ Widget hostWorkspaceIndexScreen(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Retained record and lifted preview',
-  type: HostWorkspaceRouteFrame,
+  type: HostWorkspaceRouteLayout,
   path: '[Host]/Layout',
 )
 Widget hostWorkspaceRouteFrame(BuildContext context) =>
     WidgetbookViewportFrame.device(
       size: const Size(1400, 800),
-      child: HostWorkspaceRouteFrame(
+      child: HostWorkspaceRouteLayout(
         index: const HostNavigationWorkspace(
           spec: HostTaskWorkspace(
             content: CatchWorkspacePaneScaffold(
-              title: CatchLegacyTopBar.primaryRail(title: 'Events'),
+              title: CatchTopBar(
+                variant: CatchTopBarVariant.tabHome,
+                title: 'Events',
+              ),
               body: CatchEmptyState(title: 'Events directory'),
             ),
           ),
         ),
-        navigator: HostWorkspaceRouteContent(
+        navigator: HostWorkspaceRouteBody(
           id: 'editor',
           builder: (context) => const HostNavigationWorkspace(
             spec: HostEditorWorkspace(
               editor: CatchWorkspacePaneScaffold(
-                title: CatchLegacyTopBar.route(title: 'Event editor'),
+                title: CatchTopBar(
+                  variant: CatchTopBarVariant.tool,
+                  title: 'Event editor',
+                  back: CatchTopBarBack(),
+                ),
                 body: CatchEmptyState(title: 'Draft event'),
               ),
               preview: CatchWorkspacePaneScaffold(
-                title: CatchLegacyTopBar.route(title: 'Preview'),
+                title: CatchTopBar(
+                  variant: CatchTopBarVariant.tool,
+                  title: 'Preview',
+                  back: CatchTopBarBack(),
+                ),
                 body: CatchEmptyState(title: 'Public event preview'),
               ),
             ),
@@ -228,7 +254,7 @@ Widget hostWorkspaceRouteFrame(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Selected record content',
-  type: HostWorkspaceRouteContent,
+  type: HostWorkspaceRouteBody,
   path: '[Host]/Layout',
 )
 Widget hostWorkspaceRouteContent(BuildContext context) =>
@@ -252,7 +278,7 @@ Widget hostWorkspaceRecordScope(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Editor contributes outer preview',
-  type: HostWorkspaceEditorPane,
+  type: HostWorkspaceEditorLayout,
   path: '[Host]/Layout',
 )
 Widget hostWorkspaceEditorPane(BuildContext context) =>

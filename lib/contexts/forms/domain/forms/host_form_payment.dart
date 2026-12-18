@@ -1,4 +1,5 @@
 import 'package:catch_dating_app/contexts/forms/domain/forms/form_definition_fields.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:meta/meta.dart';
 
 @immutable
@@ -8,6 +9,7 @@ class HostFormPayment {
     required this.amountPaise,
     required this.description,
     required this.refundPolicy,
+    this.currency = defaultCurrencyCode,
   });
 
   factory HostFormPayment.fromMap(Map<Object?, Object?> map) {
@@ -15,21 +17,33 @@ class HostFormPayment {
     if (amount is! int || amount < 100 || amount > 10000000) {
       throw const FormatException('Invalid form payment amount.');
     }
-    if (map['currency'] != 'INR') {
+    final currency = map['currency'];
+    if (!isPaymentCurrencyCode(currency)) {
       throw const FormatException('Unsupported form payment currency.');
     }
     return HostFormPayment(
       connectionId: formDefinitionNullableString(map['connectionId']),
       amountPaise: amount,
+      currency: currency! as String,
       description: formDefinitionStringValue(map['description']),
       refundPolicy: formDefinitionStringValue(map['refundPolicy']),
     );
   }
   final String? connectionId;
+
+  /// In [currency]'s minor units, whatever the name says.
   final int amountPaise;
+
+  /// The ISO 4217 code the fee is charged in.
+  final String currency;
   final String description;
   final String refundPolicy;
 
+  /// The fee as guests see it, in its own currency: ₹499 or Rs 499.50.
+  String get amountText =>
+      formatMinorCurrency(amountPaise, currencyCode: currency);
+
+  /// The fee as the editor's amount field holds it: 499.00.
   String get rupees =>
       '${amountPaise ~/ 100}.${(amountPaise % 100).toString().padLeft(2, '0')}';
 
@@ -47,11 +61,16 @@ class HostFormPayment {
   Map<String, Object?> toJson() => {
     'connectionId': connectionId,
     'amountPaise': amountPaise,
-    'currency': 'INR',
+    'currency': currency,
     'description': description,
     'refundPolicy': refundPolicy,
   };
 }
+
+/// An ISO 4217 code, as `paymentCurrency` in the contracts. Which currency a
+/// payment may use is the market's call, never the client's.
+bool isPaymentCurrencyCode(Object? value) =>
+    value is String && RegExp(r'^[A-Z]{3}$').hasMatch(value);
 
 enum HostFormPaymentConnectionStatus {
   connecting,

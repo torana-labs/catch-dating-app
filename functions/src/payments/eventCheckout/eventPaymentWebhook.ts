@@ -1,5 +1,5 @@
 import {InvalidFormPaymentWebhook} from "../formPayments/formPaymentWebhook";
-import type {FormPaymentOrder} from "../formPayments/razorpayPaymentProvider";
+import type {ProviderCheckout} from "../providerPort";
 import type {
   EventPaymentLedger,
   EventSeatPaymentState,
@@ -7,7 +7,7 @@ import type {
 
 export interface VerifiedEventPaymentOrder {
   db: FirebaseFirestore.Firestore;
-  order: FormPaymentOrder;
+  order: ProviderCheckout;
   providerPaymentId: string;
   accountId: string;
   mode: "test" | "live";

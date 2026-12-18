@@ -3,7 +3,7 @@ import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
 import {createFormPaymentFixture} from "./formPaymentTestStore";
 import {FormPaymentCredentials} from "./formPaymentCredentials";
-import {FormPaymentProviderError} from "./razorpayFormProvider";
+import {PaymentProviderError} from "../providerPort";
 import type {RazorpayStoredCredential} from "./razorpayCredentialVault";
 
 function harness() {
@@ -92,7 +92,7 @@ test("dead refresh leases require reconnection; requests never sent can retry",
     const other = harness();
     const refresh = other.provider.refreshToken;
     other.provider.refreshToken = async () => {
-      throw new FormPaymentProviderError("Not sent", "requestNotSent");
+      throw new PaymentProviderError("Not sent", "requestNotSent");
     };
     await assert.rejects(other.service.access(other.binding));
     assert.equal(other.store.records.get(other.path)?.status, "ready");

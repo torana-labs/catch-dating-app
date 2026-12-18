@@ -1,12 +1,12 @@
 import 'package:catch_dating_app/contexts/programmes/data/program_lodging_providers.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_lodging_hotel_board.dart';
-import 'package:catch_dating_app/hosts/programmes/staff/staff_hotel_room_list_body.dart';
-import 'package:catch_dating_app/hosts/programmes/staff/staff_hotel_room_list_screen.dart';
-import 'package:catch_dating_app/hosts/programmes/staff/staff_hotel_room_list_state.dart';
+import 'package:catch_host_app/programmes/staff/staff_hotel_room_list_body.dart';
+import 'package:catch_host_app/programmes/staff/staff_hotel_room_list_screen.dart';
+import 'package:catch_host_app/programmes/staff/staff_hotel_room_list_state.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 // The hotel desk's read-only room list for a fictional wedding: three

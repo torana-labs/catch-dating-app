@@ -7,9 +7,9 @@ import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
-import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/source/line_info.dart';
+import 'package:catch_ui_lints/source_roots.dart';
 import 'package:crypto/crypto.dart';
 
 const screenRegistryConformanceCode = 'catch_screen_registry_conformance';
@@ -25,7 +25,7 @@ const screenLayoutConstructorVocabularyCode =
 /// GoRoute; a shared page is declared once in each graph that mounts it, and
 /// its inventory row comes from the first graph.
 const canonicalRouterFiles = <String>[
-  'lib/routing/consumer_router.dart',
+  'apps/consumer/lib/routing/consumer_router.dart',
   'apps/host/lib/routing/host_router.dart',
 ];
 const _hostWorkspaceDestinationLibrary =
@@ -33,66 +33,29 @@ const _hostWorkspaceDestinationLibrary =
 const _screenCoveragePath = 'design/screens/screen_coverage.json';
 const _routeInventoryScript = 'tool/ui_capture/check_route_inventory.mjs';
 const _registryScript = 'tool/design/lib/screen_registries.mjs';
-const _canonicalScaffoldPath =
-    'packages/catch_ui/lib/src/patterns/catch_scaffold.dart';
-const _canonicalRootScaffoldPath =
-    'packages/catch_ui/lib/src/patterns/catch_root_screen_scaffold.dart';
-const _canonicalRootScrollPath =
-    'packages/catch_ui/lib/src/patterns/catch_root_screen_scroll_view.dart';
-const _canonicalRouteScaffoldPath =
-    'packages/catch_ui/lib/src/patterns/catch_route_scaffold.dart';
-const _canonicalRootScreenBodyPath =
-    'packages/catch_ui/lib/src/patterns/catch_root_screen_body.dart';
-const _canonicalRootScreenPageSpecPath =
-    'packages/catch_ui/lib/src/patterns/catch_root_screen_page_spec.dart';
-const _canonicalRootScreenPageScrollPath =
-    'packages/catch_ui/lib/src/patterns/catch_root_screen_page_scroll_view.dart';
-const _canonicalRootScreenPageOwnerPath =
-    'packages/catch_ui/lib/src/patterns/catch_root_screen_page_owner.dart';
+
+/// The screen frame. Its widget and the State that builds it own the one
+/// Material `Scaffold` construction in the repository.
+const _canonicalScreenPath =
+    'packages/catch_ui/lib/src/patterns/catch_screen.dart';
+const _canonicalScaffoldOwner = 'CatchScreen';
+const _canonicalViewScreenPath =
+    'packages/catch_ui/lib/src/patterns/catch_view_screen.dart';
 const _canonicalNavigationViewportPath =
     'packages/catch_ui/lib/src/patterns/catch_navigation_viewport.dart';
 
-const _rootScaffoldExpressions = <String>{
-  'CatchRootScreenScaffold.standard',
-  'CatchRootScreenScaffold.sections',
-  'CatchRootScreenScaffold.fullBleed',
-  'CatchRootScreenScaffold.withPrimaryRail',
-};
-
-const _rootScrollExpressions = <String>{
-  'CatchRootScreenScrollView.standard',
-  'CatchRootScreenScrollView.sections',
-  'CatchRootScreenScrollView.fullBleed',
-  'CatchRootScreenScrollView.withPrimaryRail',
-};
-
-const _screenScaffoldExpressions = <String>{
-  'CatchScaffold.standalone',
-  'CatchScaffold.stepFlow',
-  'CatchScaffold.workspace',
-};
-
-/// The design system's screen frame. Redrawn host destinations compose it as
-/// both their root and their pushed screens, and redrawn standalone routes
-/// such as the app's sign-in steps compose it outside the tab shell.
+/// The design system's screen frame. Every redrawn screen composes it: root
+/// destinations, pushed screens, standalone routes such as the app's sign-in
+/// steps, and step flows.
 const _systemScreenExpression = 'CatchScreen';
 
-const catchRootScreenPageScrollExpressions = <String>{
-  'CatchRootScreenPageScrollView.standard',
-  'CatchRootScreenPageScrollView.sections',
-  'CatchRootScreenPageScrollView.fullBleed',
-  'CatchRootScreenPageScrollView.embeddedViewport',
-};
+/// The design system's frame for a root screen with switched views (People
+/// with Messages and Forms, an event's tabs): one header, one switcher, and
+/// each view's body. A view switch changes the view, never the page.
+const _viewScreenExpression = 'CatchViewScreen';
 
-const catchRootScreenBodyExpressions = <String>{
-  'CatchRootScreenBody.single',
-  'CatchRootScreenBody.paged',
-};
-
-const catchRootScreenPageSpecExpressions = <String>{
-  'CatchRootScreenPageSpec.scroll',
-  'CatchRootScreenPageSpec.surface',
-};
+/// The system frame drawn edge to edge: maps, the splash and the welcome.
+const _fullBleedScreenExpression = 'CatchScreen.fullBleed';
 
 /// Closed vocabulary shared with the screen-contract schema.
 ///
@@ -100,74 +63,39 @@ const catchRootScreenPageSpecExpressions = <String>{
 /// executable analyzer vocabulary and the JSON schema accepted by CI.
 const catchScreenLayoutOwnerExpressions = <String>{
   'CatchNavigationViewport',
-  ..._rootScaffoldExpressions,
-  ..._rootScrollExpressions,
-  'CatchRouteScaffold',
-  ..._screenScaffoldExpressions,
   _systemScreenExpression,
+  _fullBleedScreenExpression,
+  _viewScreenExpression,
 };
 
 const _canonicalLayoutConstructorsByPath = <String, Map<String, Set<String>>>{
-  _canonicalScaffoldPath: <String, Set<String>>{
-    'CatchScaffold': _screenScaffoldExpressions,
+  _canonicalScreenPath: <String, Set<String>>{
+    'CatchScreen': <String>{
+      _systemScreenExpression,
+      _fullBleedScreenExpression,
+    },
   },
-  _canonicalRootScaffoldPath: <String, Set<String>>{
-    'CatchRootScreenScaffold': _rootScaffoldExpressions,
+  _canonicalViewScreenPath: <String, Set<String>>{
+    'CatchViewScreen': <String>{_viewScreenExpression},
   },
   _canonicalNavigationViewportPath: <String, Set<String>>{
     'CatchNavigationViewport': <String>{'CatchNavigationViewport'},
   },
-  _canonicalRootScrollPath: <String, Set<String>>{
-    'CatchRootScreenScrollView': _rootScrollExpressions,
-  },
-  _canonicalRootScreenPageScrollPath: <String, Set<String>>{
-    'CatchRootScreenPageScrollView': catchRootScreenPageScrollExpressions,
-  },
-  _canonicalRootScreenBodyPath: <String, Set<String>>{
-    'CatchRootScreenBody': catchRootScreenBodyExpressions,
-  },
-  _canonicalRootScreenPageSpecPath: <String, Set<String>>{
-    'CatchRootScreenPageSpec': catchRootScreenPageSpecExpressions,
-  },
-  _canonicalRouteScaffoldPath: <String, Set<String>>{
-    'CatchRouteScaffold': <String>{'CatchRouteScaffold'},
-  },
-};
-
-const _rootPageScrollRoles = <String, String>{
-  'CatchRootScreenPageScrollView.standard': 'CatchPageBodyMode.standard',
-  'CatchRootScreenPageScrollView.sections': 'CatchPageBodyMode.fullBleed',
-  'CatchRootScreenPageScrollView.fullBleed': 'CatchPageBodyMode.fullBleed',
-  'CatchRootScreenPageScrollView.embeddedViewport':
-      'CatchPageBodyMode.fullBleed',
-};
-
-const _rootScreenRoles = <String, String>{
-  'CatchRootScreenScaffold.standard': 'CatchPageBodyMode.standard',
-  'CatchRootScreenScaffold.sections': 'CatchPageBodyMode.fullBleed',
-  'CatchRootScreenScaffold.fullBleed': 'CatchPageBodyMode.fullBleed',
-  'CatchRootScreenScrollView.standard': 'CatchPageBodyMode.standard',
-  'CatchRootScreenScrollView.sections': 'CatchPageBodyMode.fullBleed',
-  'CatchRootScreenScrollView.fullBleed': 'CatchPageBodyMode.fullBleed',
 };
 
 const _familyExpressions = <String, Set<String>>{
   'root': <String>{
-    ..._rootScaffoldExpressions,
-    ..._rootScrollExpressions,
     'CatchNavigationViewport',
     _systemScreenExpression,
+    _viewScreenExpression,
   },
-  'pushed-route': <String>{'CatchRouteScaffold', _systemScreenExpression},
-  'media-hero': <String>{'CatchScaffold.workspace'},
-  'immersive': <String>{'CatchScaffold.workspace'},
-  'adaptive-workspace': <String>{
-    'CatchScaffold.workspace',
-    ..._rootScrollExpressions,
-  },
-  'standalone': <String>{'CatchScaffold.standalone', _systemScreenExpression},
-  // Redrawn step flows draw the system CatchScreen frame with a step top bar.
-  'step-flow': <String>{'CatchScaffold.stepFlow', _systemScreenExpression},
+  // A pushed page may switch its own views in place, as a programme does.
+  'pushed-route': <String>{_systemScreenExpression, _viewScreenExpression},
+  'immersive': <String>{_fullBleedScreenExpression},
+  'standalone': <String>{_systemScreenExpression, _fullBleedScreenExpression},
+  // Step flows draw the system CatchScreen frame with a step top bar; a
+  // flow's welcome step may draw full bleed.
+  'step-flow': <String>{_systemScreenExpression, _fullBleedScreenExpression},
 };
 
 Future<void> main(List<String> arguments) async {
@@ -213,9 +141,6 @@ Future<void> main(List<String> arguments) async {
   final productionAnalysis = _ProductionAnalysis(
     root: root,
     collection: collection,
-  );
-  final semanticRootPageOwnerRoles = await _productionRootPageOwnerRoles(
-    productionAnalysis,
   );
   final hardFailures = <String>[];
   hardFailures.addAll(canonicalLayoutConstructorVocabularyFailures(root: root));
@@ -272,7 +197,6 @@ Future<void> main(List<String> arguments) async {
         owner: owner,
         terminalOwnerDelegates: _sameFamilyOwnerDelegates(owners, owner),
         terminalOwnerBindings: _sameFamilyOwnerBindings(owners, owner),
-        semanticRootPageOwnerRoles: semanticRootPageOwnerRoles,
         hardFailures: hardFailures,
       );
     }
@@ -289,7 +213,6 @@ Future<void> main(List<String> arguments) async {
         owner: owner,
         terminalOwnerDelegates: _sameFamilyOwnerDelegates(owners, owner),
         terminalOwnerBindings: _sameFamilyOwnerBindings(owners, owner),
-        semanticRootPageOwnerRoles: semanticRootPageOwnerRoles,
         hardFailures: hardFailures,
       );
     }
@@ -306,14 +229,12 @@ Future<void> main(List<String> arguments) async {
         owner: owner,
         terminalOwnerDelegates: _sameFamilyOwnerDelegates(owners, owner),
         terminalOwnerBindings: _sameFamilyOwnerBindings(owners, owner),
-        semanticRootPageOwnerRoles: semanticRootPageOwnerRoles,
         hardFailures: hardFailures,
       );
     }
   }
 
   await _validateProductionScaffoldOwnership(productionAnalysis, hardFailures);
-  await _validateProductionRootPageOwners(productionAnalysis, hardFailures);
   _validateMediaHeroes(root, screens, topBarRegistry, hardFailures);
 
   final report = <String, Object?>{
@@ -527,7 +448,6 @@ List<String> evaluateLayoutOwnerContract({
   required Map<String, Object?> owner,
   required String declarationSource,
   Set<String> terminalOwnerDelegates = const <String>{},
-  Map<String, String> semanticRootPageOwnerRoles = const <String, String>{},
   bool resolvedTerminalOwnerProof = false,
 }) {
   final failures = <String>[];
@@ -562,353 +482,15 @@ List<String> evaluateLayoutOwnerContract({
       '$screenLayoutFamilyCode $screenId: every ${owner['symbol']} build/return terminal must resolve to the registered $family layout family',
     );
   }
-
-  final bodyGeometry = owner['bodyGeometry'] as String? ?? '';
-  failures.addAll(
-    _evaluateBodyGeometryContract(
-      screenId: screenId,
-      family: family,
-      expression: expression,
-      bodyGeometry: bodyGeometry,
-      declarationSource: declarationSource,
-      instantiations: matchingInstantiations,
-      reachableInstantiations: instantiations,
-      semanticRootPageOwnerRoles: semanticRootPageOwnerRoles,
-    ),
-  );
-
-  final topEdge = owner['topEdge'] as String? ?? '';
-  if (topEdge == 'header-owned' &&
-      matchingInstantiations.isNotEmpty &&
-      !matchingInstantiations.every(
-        (instantiation) =>
-            instantiation.namedArguments['topEdge'] ==
-            'CatchRootScreenScrollViewPlacement.headerOwned',
-      )) {
-    failures.add(
-      '$screenLayoutFamilyCode $screenId: header-owned top edge must select CatchRootScreenScrollViewPlacement.headerOwned',
-    );
-  }
   return failures;
-}
-
-List<String> _evaluateBodyGeometryContract({
-  required String screenId,
-  required String family,
-  required String expression,
-  required String bodyGeometry,
-  required String declarationSource,
-  required List<LayoutOwnerInstantiation> instantiations,
-  required List<LayoutOwnerInstantiation> reachableInstantiations,
-  required Map<String, String> semanticRootPageOwnerRoles,
-}) {
-  if (instantiations.isEmpty) return const <String>[];
-  final failures = <String>[];
-
-  bool everyBody(bool Function(String body) predicate) => instantiations.every(
-    (instantiation) => switch (instantiation.namedArguments['body']) {
-      final String body => predicate(_normalizeDartExpression(body)),
-      null => false,
-    },
-  );
-
-  if (expression == 'CatchRouteScaffold') {
-    bool everyRouteBody(bool Function(String body) predicate) => everyBody(
-      (body) => terminalExpressionUsesInDeclaration(
-        declarationSource: declarationSource,
-        expressionSource: body,
-        acceptedSignatures: _typedRouteBodyExpressions,
-        allowTransparentWrappers: false,
-        terminalPredicate: (terminal) =>
-            predicate(_normalizeDartExpression(terminal)),
-      ),
-    );
-
-    final valid = switch (bodyGeometry) {
-      'standard' => everyRouteBody(_isStandardRouteBody),
-      'full-bleed' => everyRouteBody(
-        (body) => _hasConstructor(body, 'CatchRouteBody.fullBleed'),
-      ),
-      'mixed' => everyRouteBody(_isTypedRouteBody),
-      _ => true,
-    };
-    if (!valid) {
-      failures.add(
-        '$screenLayoutFamilyCode $screenId: $bodyGeometry pushed-route bodies must use the corresponding CatchRouteBody typed constructor on every build/return terminal',
-      );
-    }
-    final competingGeometry = terminalStandardBodyGeometryConflicts(
-      declarationSource,
-    );
-    if (competingGeometry.isNotEmpty) {
-      failures.add(
-        '$screenLayoutFamilyCode $screenId: standard body content must not nest competing page geometry (${competingGeometry.join(', ')}); CatchRouteBody owns the 20-point horizontal gutter and 24-point top rhythm',
-      );
-    }
-    return failures;
-  }
-
-  if (expression == 'CatchRootScreenScaffold.withPrimaryRail' ||
-      expression == 'CatchRootScreenScrollView.withPrimaryRail') {
-    final typed = instantiations.every((instantiation) {
-      final body = instantiation.namedArguments['body'];
-      return body != null &&
-          terminalExpressionUsesInDeclaration(
-            declarationSource: declarationSource,
-            expressionSource: body,
-            acceptedSignatures: catchRootScreenBodyExpressions,
-          );
-    });
-    if (!typed) {
-      failures.add(
-        '$screenLayoutFamilyCode $screenId: root primary-rail bodies must use CatchRootScreenBody.single or CatchRootScreenBody.paged on every build/return terminal',
-      );
-      return failures;
-    }
-    final pageSpecs = reachableInstantiations
-        .where(
-          (instantiation) => catchRootScreenPageSpecExpressions.contains(
-            instantiation.signature,
-          ),
-        )
-        .toList();
-    String? resolvePageOwnerRole(LayoutOwnerInstantiation spec) {
-      final pageArgument = spec.namedArguments['page'];
-      if (pageArgument == null) return null;
-      final ownerSignature = _rootConstructorSignature(pageArgument);
-      if (!_rootPageScrollRoles.containsKey(ownerSignature)) {
-        return semanticRootPageOwnerRoles[ownerSignature];
-      }
-      final inlineOwners =
-          layoutOwnerInstantiations('Object _page() => $pageArgument;').where(
-            (instantiation) =>
-                _rootPageScrollRoles.containsKey(instantiation.signature),
-          );
-      final inlineRoles = inlineOwners
-          .map((owner) => _rootPageScrollRoles[owner.signature])
-          .whereType<String>()
-          .toSet();
-      return inlineRoles.length == 1 ? inlineRoles.single : null;
-    }
-
-    final roles = pageSpecs.map(resolvePageOwnerRole).toList();
-    if (pageSpecs.isEmpty || roles.any((role) => role == null)) {
-      failures.add(
-        '$screenLayoutFamilyCode $screenId: every typed root page must resolve directly to one semantic CatchRootScreenPageScrollView geometry constructor or a known semantic CatchRootScreenPageOwner',
-      );
-      return failures;
-    }
-    final competingGeometry = terminalStandardBodyGeometryConflicts(
-      declarationSource,
-    );
-    if (competingGeometry.isNotEmpty) {
-      failures.add(
-        '$screenLayoutFamilyCode $screenId: standard root page content must not nest competing page geometry (${competingGeometry.join(', ')}); CatchRootScreenPageScrollView owns the 20-point horizontal gutter and 24-point top rhythm',
-      );
-    }
-    final hasStandard = roles.contains('CatchPageBodyMode.standard');
-    final hasFullBleed = roles.contains('CatchPageBodyMode.fullBleed');
-    final onlyStandard = roles.every(
-      (role) => role == 'CatchPageBodyMode.standard',
-    );
-    final onlyFullBleed = roles.every(
-      (role) => role == 'CatchPageBodyMode.fullBleed',
-    );
-    if (bodyGeometry == 'standard' && !onlyStandard) {
-      failures.add(
-        '$screenLayoutFamilyCode $screenId: standard root primary-rail bodies must select only CatchPageBodyMode.standard pages at the typed body terminal',
-      );
-    } else if (bodyGeometry == 'full-bleed' && !onlyFullBleed) {
-      failures.add(
-        '$screenLayoutFamilyCode $screenId: full-bleed root primary-rail bodies must select only CatchPageBodyMode.fullBleed pages at the typed body terminal',
-      );
-    } else if (bodyGeometry == 'mixed' && (!hasStandard || !hasFullBleed)) {
-      failures.add(
-        '$screenLayoutFamilyCode $screenId: mixed root primary-rail bodies must expose both standard and full-bleed page roles at the typed body terminal',
-      );
-    }
-    return failures;
-  }
-
-  if (_rootScreenRoles.containsKey(expression)) {
-    final requiredRole = switch (bodyGeometry) {
-      'standard' => 'CatchPageBodyMode.standard',
-      'full-bleed' => 'CatchPageBodyMode.fullBleed',
-      _ => null,
-    };
-    if (requiredRole != null && _rootScreenRoles[expression] != requiredRole) {
-      failures.add(
-        '$screenLayoutFamilyCode $screenId: $bodyGeometry $family bodies must select the matching closed root-screen constructor',
-      );
-    }
-    if (bodyGeometry == 'standard') {
-      final competingGeometry = terminalStandardBodyGeometryConflicts(
-        declarationSource,
-      );
-      if (competingGeometry.isNotEmpty) {
-        failures.add(
-          '$screenLayoutFamilyCode $screenId: standard root content must not nest competing page geometry (${competingGeometry.join(', ')}); CatchRootScreenScrollView owns the 20-point horizontal gutter and 24-point top rhythm',
-        );
-      }
-    }
-    return failures;
-  }
-
-  if (expression == 'CatchScaffold.standalone' &&
-      bodyGeometry == 'standard' &&
-      !everyBody((body) => _hasConstructor(body, 'CatchPageBody.screen'))) {
-    failures.add(
-      '$screenLayoutFamilyCode $screenId: standard standalone bodies must delegate canonical page geometry to CatchPageBody.screen on every build/return terminal',
-    );
-  }
-  return failures;
-}
-
-const _typedRouteBodyExpressions = <String>{
-  'CatchRouteBody.standard',
-  'CatchRouteBody.standardViewport',
-  'CatchRouteBody.standardConstrained',
-  'CatchRouteBody.standardSlivers',
-  'CatchRouteBody.standardConstrainedSlivers',
-  'CatchRouteBody.standardSections',
-  'CatchRouteBody.paged',
-  'CatchRouteBody.fullBleed',
-};
-
-bool _isTypedRouteBody(String body) => _typedRouteBodyExpressions.any(
-  (constructor) => _hasConstructor(body, constructor),
-);
-
-bool _isStandardRouteBody(String body) {
-  if (_hasConstructor(body, 'CatchRouteBody.standard') ||
-      _hasConstructor(body, 'CatchRouteBody.standardViewport') ||
-      _hasConstructor(body, 'CatchRouteBody.standardConstrained') ||
-      _hasConstructor(body, 'CatchRouteBody.standardSlivers') ||
-      _hasConstructor(body, 'CatchRouteBody.standardConstrainedSlivers') ||
-      _hasConstructor(body, 'CatchRouteBody.standardSections')) {
-    return !body.contains('CatchRouteBody.fullBleed');
-  }
-  if (!_hasConstructor(body, 'CatchRouteBody.paged') ||
-      body.contains('CatchRouteBody.fullBleed')) {
-    return false;
-  }
-  return body.contains('CatchRouteBody.standard(') ||
-      body.contains('CatchRouteBody.standardViewport(') ||
-      body.contains('CatchRouteBody.standardConstrained(') ||
-      body.contains('CatchRouteBody.standardSlivers(') ||
-      body.contains('CatchRouteBody.standardConstrainedSlivers(') ||
-      body.contains('CatchRouteBody.standardSections(');
-}
-
-const _competingPageGeometryOwners = <String>{
-  'CatchPageBody',
-  'CatchPageBody.screen',
-  'CatchPageBody.formStep',
-  'CatchPageBody.sliver',
-  'CatchPageBody.slivers',
-  'CatchFormReviewPageBody',
-  'CatchSectionList.page',
-};
-
-const _defaultPageGeometryOwnerPadding = <String, String>{
-  'CatchSectionList.inset': 'padding',
-};
-
-const _competingPageInsetNames = <String>{
-  'pageBody',
-  'pageBodyRelaxed',
-  'pageBodyTight',
-  'pageBodyRelaxedTight',
-  'pageBodyUnderHeader',
-  'pageBodyHero',
-  'pageHorizontal',
-  'pageHorizontalWide',
-  'eventTypeBrowseIndex',
-  'eventTypeBrowseSkeleton',
-  'hostAuthStage',
-  'pageHeaderBody',
-  'pageHeaderCompact',
-  'formStepBody',
-  'formStepBodyRelaxed',
-  'formStepBodyWithBottomActions',
-  'formStepBodyRelaxedWithBottomActions',
-  'formBuilderNotices',
-  'formEditBodyRelaxed',
-  'hostCreateEventLoadingBody',
-  'launchAccessBodyTop',
-};
-
-/// Finds competing page-level geometry reachable from an actual standard
-/// route/tab terminal. Local values and helpers are followed in the same
-/// declaration, while dead helpers remain outside the traversal. Component
-/// insets such as `CatchInsets.content` are deliberately not page owners.
-List<String> terminalStandardBodyGeometryConflicts(
-  String declarationSource, {
-  String? semanticRootPageOwnerRole,
-}) {
-  final unit = parseString(
-    content: declarationSource,
-    throwIfDiagnostics: false,
-  ).unit;
-  if (unit.declarations.isEmpty) return const <String>[];
-  final graph = _LayoutOwnerTerminalGraph(unit.declarations.first);
-  final traversal = _StandardBodyGeometryTraversal(
-    graph,
-    semanticRootPageOwnerRole: semanticRootPageOwnerRole,
-  );
-  for (final root in graph.reachableRoots()) {
-    traversal.walk(root, withinStandardContent: false);
-  }
-  return traversal.conflicts.toList()..sort();
-}
-
-bool _hasConstructor(String expression, String constructor) =>
-    expression.startsWith('$constructor(') ||
-    expression.startsWith('const $constructor(');
-
-String? _rootConstructorSignature(String expressionSource) {
-  final unit = parseString(
-    content: 'Object _page() => $expressionSource;',
-    throwIfDiagnostics: false,
-  ).unit;
-  final declaration = unit.declarations.firstOrNull;
-  if (declaration is! FunctionDeclaration) return null;
-  final body = declaration.functionExpression.body;
-  if (body is! ExpressionFunctionBody) return null;
-  Expression expression = body.expression;
-  while (expression is ParenthesizedExpression) {
-    expression = expression.expression;
-  }
-  if (expression is InstanceCreationExpression) {
-    final typeName = expression.constructorName.type.toSource();
-    final constructorName = expression.constructorName.name?.name;
-    return constructorName == null ? typeName : '$typeName.$constructorName';
-  }
-  if (expression is MethodInvocation) {
-    final target = expression.target?.toSource();
-    return target == null
-        ? expression.methodName.name
-        : '$target.${expression.methodName.name}';
-  }
-  return null;
-}
-
-List<LayoutOwnerInstantiation> layoutOwnerInstantiations(String sourceText) {
-  final unit = parseString(content: sourceText, throwIfDiagnostics: false).unit;
-  final visitor = _LayoutOwnerInstantiationVisitor(
-    includeAllFunctionBodies: true,
-  );
-  unit.accept(visitor);
-  return visitor.instantiations;
 }
 
 /// Returns layout constructions reachable from a declaration's actual
 /// `build`/function return tree.
 ///
-/// Unlike [layoutOwnerInstantiations], this deliberately ignores unreferenced
-/// members and local values. It follows same-declaration helpers and values
-/// that the returned expression references, so a dead helper cannot satisfy a
-/// registered screen contract.
+/// It deliberately ignores unreferenced members and local values. It follows
+/// same-declaration helpers and values that the returned expression
+/// references, so a dead helper cannot satisfy a registered screen contract.
 List<LayoutOwnerInstantiation> terminalLayoutOwnerInstantiations(
   String declarationSource,
 ) {
@@ -943,93 +525,6 @@ bool terminalLayoutOwnerOnEveryBranch(
   return _LayoutOwnerTerminalGraph(
     unit.declarations.first,
   ).everyTerminalUses(acceptedSignatures);
-}
-
-/// Proves a rendered expression through local values, switches, and helpers
-/// declared by the same owner. Unresolved parameters or qualified helpers fail
-/// closed rather than inheriting a typed role from a dead sibling declaration.
-/// [terminalPredicate], when provided, must also accept each matched constructor
-/// independently; finding an accepted signature alone is not sufficient.
-/// Disable [allowTransparentWrappers] when the value itself must be typed, as
-/// with route bodies, rather than a widget containing the accepted owner.
-bool terminalExpressionUsesInDeclaration({
-  required String declarationSource,
-  required String expressionSource,
-  required Set<String> acceptedSignatures,
-  bool Function(String expressionSource)? terminalPredicate,
-  bool allowTransparentWrappers = true,
-}) {
-  final declarationUnit = parseString(
-    content: declarationSource,
-    throwIfDiagnostics: false,
-  ).unit;
-  if (declarationUnit.declarations.isEmpty) return false;
-  final expressionUnit = parseString(
-    content: 'Object _terminal() => $expressionSource;',
-    throwIfDiagnostics: false,
-  ).unit;
-  final expressionDeclaration = expressionUnit.declarations.firstOrNull;
-  if (expressionDeclaration is! FunctionDeclaration) return false;
-  final body = expressionDeclaration.functionExpression.body;
-  if (body is! ExpressionFunctionBody) return false;
-  return _LayoutOwnerTerminalGraph(
-    declarationUnit.declarations.first,
-    terminalPredicate: terminalPredicate,
-    allowTransparentWrappers: allowTransparentWrappers,
-  ).expressionEveryTerminalUses(body.expression, acceptedSignatures);
-}
-
-List<String> evaluateRootPageOwnerContract({
-  required String symbol,
-  required String declarationSource,
-}) {
-  final unit = parseString(
-    content: declarationSource,
-    throwIfDiagnostics: false,
-  ).unit;
-  final firstDeclaration = unit.declarations.firstOrNull;
-  if (firstDeclaration is! ClassDeclaration) {
-    return <String>[
-      '$screenLayoutFamilyCode $symbol: semantic root page owner is not a class declaration',
-    ];
-  }
-  final pageScrollOwners = terminalLayoutOwnerInstantiations(declarationSource)
-      .where(
-        (instantiation) =>
-            _rootPageScrollRoles.containsKey(instantiation.signature),
-      )
-      .toList();
-  final everyTerminalOwnsPageScroll = terminalLayoutOwnerOnEveryBranch(
-    declarationSource,
-    _rootPageScrollRoles.keys.toSet(),
-  );
-  final roles = pageScrollOwners
-      .map((owner) => _rootPageScrollRoles[owner.signature])
-      .whereType<String>()
-      .toSet();
-  final resolvedRole = roles.length == 1 ? roles.single : null;
-  final failures = <String>[];
-  if (pageScrollOwners.isEmpty || !everyTerminalOwnsPageScroll) {
-    failures.add(
-      '$screenLayoutFamilyCode $symbol: every semantic root page owner build/return terminal must terminate in CatchRootScreenPageScrollView',
-    );
-  } else if (resolvedRole == null) {
-    failures.add(
-      '$screenLayoutFamilyCode $symbol: every semantic root page owner terminal must select one consistent CatchRootScreenPageScrollView geometry constructor',
-    );
-  }
-  if (resolvedRole == 'CatchPageBodyMode.standard') {
-    final competingGeometry = terminalStandardBodyGeometryConflicts(
-      declarationSource,
-      semanticRootPageOwnerRole: resolvedRole,
-    );
-    if (competingGeometry.isNotEmpty) {
-      failures.add(
-        '$screenLayoutFamilyCode $symbol: standard semantic root page content must not nest competing page geometry (${competingGeometry.join(', ')}); CatchRootScreenPageScrollView owns the page gutter and top rhythm',
-      );
-    }
-  }
-  return failures;
 }
 
 const _transparentWidgetArgumentNames = <String>{
@@ -1106,11 +601,7 @@ String _methodInvocationSignature(MethodInvocation node) {
 }
 
 final class _LayoutOwnerTerminalGraph {
-  _LayoutOwnerTerminalGraph(
-    this.declaration, {
-    this.terminalPredicate,
-    this.allowTransparentWrappers = true,
-  }) {
+  _LayoutOwnerTerminalGraph(this.declaration) {
     if (declaration case final ClassDeclaration classDeclaration) {
       for (final member in classDeclaration.body.members) {
         if (member case final MethodDeclaration method) {
@@ -1127,8 +618,6 @@ final class _LayoutOwnerTerminalGraph {
   }
 
   final CompilationUnitMember declaration;
-  final bool Function(String expressionSource)? terminalPredicate;
-  final bool allowTransparentWrappers;
   final Map<String, FunctionBody> _executables = <String, FunctionBody>{};
   final Map<String, List<AstNode>> _values = <String, List<AstNode>>{};
   final Set<FunctionBody> _indexedBodies = <FunctionBody>{};
@@ -1166,16 +655,6 @@ final class _LayoutOwnerTerminalGraph {
     return roots.every(
       (root) => _terminalUses(root, acceptedSignatures, visiting: <AstNode>{}),
     );
-  }
-
-  bool expressionEveryTerminalUses(
-    AstNode root,
-    Set<String> acceptedSignatures,
-  ) {
-    for (final body in _entryBodies()) {
-      _indexBody(body);
-    }
-    return _terminalUses(root, acceptedSignatures, visiting: <AstNode>{});
   }
 
   bool _terminalUses(
@@ -1239,9 +718,7 @@ final class _LayoutOwnerTerminalGraph {
       }
       if (node case final InstanceCreationExpression creation) {
         final signature = _instanceCreationSignature(creation);
-        if (acceptedSignatures.contains(signature)) {
-          return terminalPredicate?.call(node.toSource()) ?? true;
-        }
+        if (acceptedSignatures.contains(signature)) return true;
         if (signature == 'Stack') {
           return _stackRootPlanesUse(
             creation.argumentList,
@@ -1258,9 +735,7 @@ final class _LayoutOwnerTerminalGraph {
       }
       if (node case final MethodInvocation invocation) {
         final signature = _methodInvocationSignature(invocation);
-        if (acceptedSignatures.contains(signature)) {
-          return terminalPredicate?.call(node.toSource()) ?? true;
-        }
+        if (acceptedSignatures.contains(signature)) return true;
         if (signature == 'Stack') {
           return _stackRootPlanesUse(
             invocation.argumentList,
@@ -1318,7 +793,6 @@ final class _LayoutOwnerTerminalGraph {
     Set<String> acceptedSignatures, {
     required Set<AstNode> visiting,
   }) {
-    if (!allowTransparentWrappers) return false;
     final named = arguments.arguments.whereType<NamedArgument>().toList();
     final builders = named
         .where(
@@ -1354,7 +828,6 @@ final class _LayoutOwnerTerminalGraph {
     Set<String> acceptedSignatures, {
     required Set<AstNode> visiting,
   }) {
-    if (!allowTransparentWrappers) return false;
     final children = _namedArgumentExpression(arguments, 'children');
     if (children is! ListLiteral || children.elements.isEmpty) return false;
     final first = children.elements.first;
@@ -1421,193 +894,6 @@ final class _LayoutOwnerTerminalGraph {
   }
 }
 
-final class _StandardBodyGeometryTraversal {
-  _StandardBodyGeometryTraversal(
-    this.graph, {
-    required this.semanticRootPageOwnerRole,
-  });
-
-  final _LayoutOwnerTerminalGraph graph;
-  final String? semanticRootPageOwnerRole;
-  final Set<String> conflicts = <String>{};
-  final Set<AstNode> _outerVisited = <AstNode>{};
-  final Set<AstNode> _contentVisited = <AstNode>{};
-
-  void walk(AstNode node, {required bool withinStandardContent}) {
-    final visited = withinStandardContent ? _contentVisited : _outerVisited;
-    if (!visited.add(node)) return;
-    node.accept(
-      _StandardBodyGeometryNodeVisitor(
-        this,
-        withinStandardContent: withinStandardContent,
-      ),
-    );
-  }
-
-  void inspectInvocation(
-    String signature,
-    ArgumentList arguments, {
-    required bool withinStandardContent,
-  }) {
-    if (withinStandardContent) {
-      if (_competingPageGeometryOwners.contains(signature)) {
-        conflicts.add(signature);
-      }
-      if (_defaultPageGeometryOwnerPadding[signature] case final paddingName?) {
-        if (_namedArgumentExpression(arguments, paddingName) == null) {
-          conflicts.add('$signature(default page padding)');
-        }
-      }
-      return;
-    }
-
-    final standardContentName = switch (signature) {
-      'CatchRouteBody.standard' => 'child',
-      'CatchRouteBody.standardViewport' => 'child',
-      'CatchRouteBody.standardConstrained' => 'child',
-      'CatchRouteBody.standardSlivers' => 'slivers',
-      'CatchRouteBody.standardConstrainedSlivers' => 'slivers',
-      'CatchRouteBody.standardSections' => 'sections',
-      _ => null,
-    };
-    if (standardContentName != null) {
-      if (_namedArgumentExpression(arguments, standardContentName)
-          case final content?) {
-        walk(content, withinStandardContent: true);
-      }
-      return;
-    }
-
-    if (_rootScreenRoles[signature] == 'CatchPageBodyMode.standard') {
-      if (_namedArgumentExpression(arguments, 'children') case final slivers?) {
-        walk(slivers, withinStandardContent: true);
-      }
-      return;
-    }
-
-    if (catchRootScreenPageSpecExpressions.contains(signature)) {
-      final page = _namedArgumentExpression(arguments, 'page');
-      final pageArguments = page == null ? null : _rootArgumentList(page);
-      final pageSignature = page == null
-          ? null
-          : _rootConstructorSignature(page.toSource());
-      if (pageArguments != null &&
-          _rootPageScrollRoles[pageSignature] == 'CatchPageBodyMode.standard') {
-        if (_namedArgumentExpression(pageArguments, 'children')
-            case final slivers?) {
-          walk(slivers, withinStandardContent: true);
-        }
-      }
-      return;
-    }
-
-    if (_rootPageScrollRoles.containsKey(signature) &&
-        semanticRootPageOwnerRole == 'CatchPageBodyMode.standard') {
-      if (_namedArgumentExpression(arguments, 'children') case final slivers?) {
-        walk(slivers, withinStandardContent: true);
-      }
-    }
-  }
-
-  void recordInsetReference(String source) {
-    if (!source.startsWith('CatchInsets.')) return;
-    final name = source.substring('CatchInsets.'.length);
-    if (_competingPageInsetNames.contains(name)) {
-      conflicts.add('CatchInsets.$name');
-    }
-  }
-
-  void follow(String name, {required bool withinStandardContent}) {
-    for (final value in graph._values[name] ?? const <AstNode>[]) {
-      walk(value, withinStandardContent: withinStandardContent);
-    }
-    if (graph._executables[name] case final executable?) {
-      for (final root in graph._returnRoots(executable)) {
-        walk(root, withinStandardContent: withinStandardContent);
-      }
-    }
-  }
-}
-
-final class _StandardBodyGeometryNodeVisitor extends RecursiveAstVisitor<void> {
-  _StandardBodyGeometryNodeVisitor(
-    this.traversal, {
-    required this.withinStandardContent,
-  });
-
-  final _StandardBodyGeometryTraversal traversal;
-  final bool withinStandardContent;
-
-  @override
-  void visitNamedArgument(NamedArgument node) {
-    if (node.argumentExpression case final FunctionExpression callback) {
-      if (_isWidgetBuilderArgument(node)) {
-        callback.body.accept(this);
-      }
-      return;
-    }
-    super.visitNamedArgument(node);
-  }
-
-  @override
-  void visitFunctionExpression(FunctionExpression node) {
-    // Positional and behavior callbacks are not part of the rendered terminal.
-  }
-
-  @override
-  void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    final typeName = node.constructorName.type.toSource();
-    final constructorName = node.constructorName.name?.name;
-    traversal.inspectInvocation(
-      constructorName == null ? typeName : '$typeName.$constructorName',
-      node.argumentList,
-      withinStandardContent: withinStandardContent,
-    );
-    super.visitInstanceCreationExpression(node);
-  }
-
-  @override
-  void visitMethodInvocation(MethodInvocation node) {
-    final target = node.target?.toSource();
-    traversal.inspectInvocation(
-      target == null ? node.methodName.name : '$target.${node.methodName.name}',
-      node.argumentList,
-      withinStandardContent: withinStandardContent,
-    );
-    if (node.target == null) {
-      traversal.follow(
-        node.methodName.name,
-        withinStandardContent: withinStandardContent,
-      );
-    }
-    super.visitMethodInvocation(node);
-  }
-
-  @override
-  void visitPrefixedIdentifier(PrefixedIdentifier node) {
-    if (withinStandardContent) {
-      traversal.recordInsetReference(node.toSource());
-    }
-    super.visitPrefixedIdentifier(node);
-  }
-
-  @override
-  void visitPropertyAccess(PropertyAccess node) {
-    if (withinStandardContent) {
-      traversal.recordInsetReference(node.toSource());
-    }
-    super.visitPropertyAccess(node);
-  }
-
-  @override
-  void visitSimpleIdentifier(SimpleIdentifier node) {
-    if (_isUnqualifiedLayoutDependency(node)) {
-      traversal.follow(node.name, withinStandardContent: withinStandardContent);
-    }
-    super.visitSimpleIdentifier(node);
-  }
-}
-
 Expression? _namedArgumentExpression(ArgumentList arguments, String name) =>
     arguments.arguments
         .whereType<NamedArgument>()
@@ -1632,18 +918,6 @@ bool _isPositionedStackOverlay(Expression expression) {
       signature.startsWith('Positioned.') ||
       signature == 'PositionedDirectional' ||
       signature.startsWith('PositionedDirectional.');
-}
-
-ArgumentList? _rootArgumentList(Expression expression) {
-  Expression current = expression;
-  while (current is ParenthesizedExpression) {
-    current = current.expression;
-  }
-  return switch (current) {
-    final InstanceCreationExpression creation => creation.argumentList,
-    final MethodInvocation invocation => invocation.argumentList,
-    _ => null,
-  };
 }
 
 final class _DirectReturnExpressionVisitor extends RecursiveAstVisitor<void> {
@@ -2488,217 +1762,6 @@ String _normalizeDartExpression(String value) {
   return result.toString();
 }
 
-/// Projects the layout of direct, typed private route factories into their
-/// callers. This is analyzer evidence for the existing checks, not an allowlist
-/// or a substitute for terminal, route-body, or competing-inset validation.
-///
-/// Only same-owner methods and same-unit top-level functions with one direct
-/// canonical constructor and a required named body pass through. Other shapes
-/// remain unchanged and must satisfy the existing fail-closed proof.
-String expandDirectRouteFactoryCallsForOwner({
-  required String root,
-  required ResolvedUnitResult result,
-  required CompilationUnitMember declaration,
-}) {
-  final factories = <Element, InstanceCreationExpression>{};
-  bool canonicalType(DartType? type, String name) =>
-      type is InterfaceType &&
-      type.nullabilitySuffix == NullabilitySuffix.none &&
-      type.element.displayName == name &&
-      type.element.library.firstFragment.source.fullName.replaceAll(
-            '\\',
-            '/',
-          ) ==
-          _fromRoot(root, _canonicalRouteScaffoldPath).replaceAll('\\', '/');
-
-  void record(ExecutableElement? element, FunctionBody body, bool generic) {
-    if (element == null ||
-        generic ||
-        !element.displayName.startsWith('_') ||
-        !canonicalType(element.returnType, 'CatchRouteScaffold') ||
-        body is! ExpressionFunctionBody ||
-        body.isAsynchronous ||
-        body.isGenerator) {
-      return;
-    }
-    final construction = body.expression;
-    if (construction is! InstanceCreationExpression ||
-        construction.constructorName.type.toSource() != 'CatchRouteScaffold' ||
-        construction.constructorName.name != null) {
-      return;
-    }
-    final constructor = construction.constructorName.element?.baseElement;
-    if (constructor is! ConstructorElement ||
-        constructor.enclosingElement.displayName != 'CatchRouteScaffold' ||
-        constructor.enclosingElement.library.firstFragment.source.fullName
-                .replaceAll('\\', '/') !=
-            _fromRoot(
-              root,
-              _canonicalRouteScaffoldPath,
-            ).replaceAll('\\', '/')) {
-      return;
-    }
-    final bodyParameters = element.formalParameters
-        .where(
-          (parameter) =>
-              parameter.name == 'body' &&
-              parameter.isRequiredNamed &&
-              canonicalType(parameter.type, 'CatchRouteBody'),
-        )
-        .toList();
-    if (bodyParameters.length != 1) return;
-    // This bounded proof covers only the existing body + optional chrome text
-    // protocol. Generic, positional and widget-valued parameters are unsupported.
-    if (element.formalParameters.any(
-      (parameter) =>
-          !parameter.isNamed ||
-          (parameter != bodyParameters.single &&
-              !parameter.type.isDartCoreString),
-    )) {
-      return;
-    }
-    final forwarded = _namedArgumentExpression(
-      construction.argumentList,
-      'body',
-    );
-    if (forwarded is! SimpleIdentifier ||
-        forwarded.element?.baseElement != bodyParameters.single.baseElement) {
-      return;
-    }
-    factories[element.baseElement] = construction;
-  }
-
-  for (final member in result.unit.declarations) {
-    if (member is FunctionDeclaration) {
-      record(
-        member.declaredFragment?.element,
-        member.functionExpression.body,
-        member.functionExpression.typeParameters != null,
-      );
-    }
-  }
-  if (declaration is ClassDeclaration) {
-    for (final member in declaration.body.members) {
-      if (member is MethodDeclaration && !member.isStatic) {
-        record(
-          member.declaredFragment?.element,
-          member.body,
-          member.typeParameters != null,
-        );
-      }
-    }
-  }
-
-  final visitor = _DirectRouteFactoryCallProjection(
-    factories: factories,
-    source: result.content,
-    owner: declaration,
-    isCanonicalBody: (type) => canonicalType(type, 'CatchRouteBody'),
-  );
-  declaration.accept(visitor);
-  // Nested factory invocations need a deeper proof. Do not partially rewrite
-  // overlapping calls or accidentally combine bindings from different sites.
-  final edits =
-      visitor.edits
-          .where(
-            (edit) => !visitor.edits.any(
-              (other) =>
-                  edit.offset != other.offset &&
-                  edit.offset < other.end &&
-                  other.offset < edit.end,
-            ),
-          )
-          .toList()
-        ..sort((a, b) => b.offset.compareTo(a.offset));
-  var source = result.content.substring(declaration.offset, declaration.end);
-  for (final edit in edits) {
-    source = source.replaceRange(
-      edit.offset - declaration.offset,
-      edit.end - declaration.offset,
-      edit.source,
-    );
-  }
-  return source;
-}
-
-final class _DirectRouteFactoryCallProjection
-    extends RecursiveAstVisitor<void> {
-  _DirectRouteFactoryCallProjection({
-    required this.factories,
-    required this.source,
-    required this.owner,
-    required this.isCanonicalBody,
-  });
-  final Map<Element, InstanceCreationExpression> factories;
-  final String source;
-  final CompilationUnitMember owner;
-  final bool Function(DartType?) isCanonicalBody;
-  final edits = <({int offset, int end, String source})>[];
-
-  @override
-  void visitMethodDeclaration(MethodDeclaration node) {
-    // Do not recursively project indirect factories or dead sibling helpers.
-    if (node.name.lexeme == 'build') super.visitMethodDeclaration(node);
-  }
-
-  @override
-  void visitFunctionDeclaration(FunctionDeclaration node) {
-    if (identical(node, owner)) super.visitFunctionDeclaration(node);
-  }
-
-  @override
-  void visitNamedArgument(NamedArgument node) {
-    if (node.argumentExpression is FunctionExpression) {
-      final invocation = node.parent?.parent;
-      final signature = switch (invocation) {
-        final InstanceCreationExpression creation =>
-          _resolvedInstanceCreationSignature(creation),
-        final MethodInvocation method => _methodInvocationSignature(method),
-        _ => null,
-      };
-      if (!_isWidgetBuilderArgumentName(node.name.lexeme) ||
-          !_widgetBuilderOwnerSignatures.contains(signature)) {
-        return;
-      }
-    }
-    super.visitNamedArgument(node);
-  }
-
-  @override
-  void visitMethodInvocation(MethodInvocation node) {
-    super.visitMethodInvocation(node);
-    if (node.target != null && node.target is! ThisExpression) return;
-    if (node.typeArguments != null) return;
-    final element = node.methodName.element?.baseElement;
-    final construction = factories[element];
-    if (construction == null || element is! ExecutableElement) return;
-    final arguments = node.argumentList.arguments;
-    if (arguments.any((argument) => argument is! NamedArgument)) return;
-    final named = arguments.cast<NamedArgument>();
-    final names = named.map((argument) => argument.name.lexeme).toList();
-    if (names.toSet().length != names.length ||
-        names.any(
-          (name) => !element.formalParameters.any((p) => p.name == name),
-        )) {
-      return;
-    }
-    final body = _namedArgumentExpression(node.argumentList, 'body');
-    if (body == null || !isCanonicalBody(body.staticType)) return;
-    final forwarded = _namedArgumentExpression(
-      construction.argumentList,
-      'body',
-    )!;
-    final projected = source
-        .substring(construction.offset, construction.end)
-        .replaceRange(
-          forwarded.offset - construction.offset,
-          forwarded.end - construction.offset,
-          '(${body.toSource()})',
-        );
-    edits.add((offset: node.offset, end: node.end, source: projected));
-  }
-}
-
 Future<void> _validateLayoutOwner({
   required String root,
   required AnalysisContextCollection collection,
@@ -2706,7 +1769,6 @@ Future<void> _validateLayoutOwner({
   required Map<String, Object?> owner,
   required Set<String> terminalOwnerDelegates,
   required Set<DeclarationBinding> terminalOwnerBindings,
-  required Map<String, String> semanticRootPageOwnerRoles,
   required List<String> hardFailures,
 }) async {
   final relativePath = owner['file'] as String? ?? '';
@@ -2726,14 +1788,9 @@ Future<void> _validateLayoutOwner({
     );
     return;
   }
-  final declarationSource = expandDirectRouteFactoryCallsForOwner(
-    root: root,
-    result: result,
-    declaration: declaration,
-  );
-  final referencedSemanticOwnerRoles = _resolvedSemanticRootPageOwnerRoles(
-    declaration,
-    semanticRootPageOwnerRoles,
+  final declarationSource = result.content.substring(
+    declaration.offset,
+    declaration.end,
   );
   final expression = owner['expression'] as String? ?? '';
   final resolvedTerminalOwnerProof = await _ResolvedLayoutOwnerTerminalProof(
@@ -2748,7 +1805,6 @@ Future<void> _validateLayoutOwner({
       owner: owner,
       declarationSource: declarationSource,
       terminalOwnerDelegates: terminalOwnerDelegates,
-      semanticRootPageOwnerRoles: referencedSemanticOwnerRoles,
       resolvedTerminalOwnerProof: resolvedTerminalOwnerProof,
     ),
   );
@@ -2768,116 +1824,32 @@ Future<void> _validateProductionScaffoldOwnership(
   }
 }
 
-Future<Map<String, String>> _productionRootPageOwnerRoles(
-  _ProductionAnalysis productionAnalysis,
-) async {
-  final roles = <String, String>{};
-  for (final unit in await productionAnalysis.units()) {
-    for (final declaration in unit.result.unit.declarations) {
-      if (declaration is! ClassDeclaration) continue;
-      final element = declaration.declaredFragment?.element;
-      if (element == null || !_implementsCatchRootScreenPageOwner(element)) {
-        continue;
-      }
-      final declarationSource = unit.result.content.substring(
-        declaration.offset,
-        declaration.end,
-      );
-      final ownerRoles = terminalLayoutOwnerInstantiations(declarationSource)
-          .map((owner) => _rootPageScrollRoles[owner.signature])
-          .whereType<String>()
-          .toSet();
-      if (ownerRoles.length == 1) {
-        roles[_interfaceElementKey(element)] = ownerRoles.single;
-      }
-    }
-  }
-  return roles;
-}
-
-Map<String, String> _resolvedSemanticRootPageOwnerRoles(
-  CompilationUnitMember declaration,
-  Map<String, String> rolesByElement,
-) {
-  final visitor = _ResolvedSemanticRootPageOwnerVisitor(rolesByElement);
-  declaration.accept(visitor);
-  return visitor.rolesBySourceSignature;
-}
-
-String _interfaceElementKey(InterfaceElement element) {
-  final source = element.library.firstFragment.source.fullName.replaceAll(
-    '\\',
-    '/',
-  );
-  return '$source#${element.displayName}';
-}
-
-Future<void> _validateProductionRootPageOwners(
-  _ProductionAnalysis productionAnalysis,
-  List<String> hardFailures,
-) async {
-  for (final unit in await productionAnalysis.units()) {
-    for (final declaration in unit.result.unit.declarations) {
-      if (declaration is! ClassDeclaration) continue;
-      final element = declaration.declaredFragment?.element;
-      if (element == null || !_implementsCatchRootScreenPageOwner(element)) {
-        continue;
-      }
-      final symbol = declaration.namePart.typeName.lexeme;
-      if (unit.relativePath == _canonicalRootScreenPageScrollPath &&
-          symbol == 'CatchRootScreenPageScrollView') {
-        continue;
-      }
-      final declarationSource = unit.result.content.substring(
-        declaration.offset,
-        declaration.end,
-      );
-      for (final failure in evaluateRootPageOwnerContract(
-        symbol: symbol,
-        declarationSource: declarationSource,
-      )) {
-        hardFailures.add('$failure (${unit.relativePath})');
-      }
-    }
-  }
-}
-
-bool _implementsCatchRootScreenPageOwner(InterfaceElement element) =>
-    element.allSupertypes.any((type) {
-      final candidate = type.element;
-      if (candidate.displayName != 'CatchRootScreenPageOwner') return false;
-      final source = candidate.library.firstFragment.source.fullName.replaceAll(
-        '\\',
-        '/',
-      );
-      return source.endsWith('/$_canonicalRootScreenPageOwnerPath');
-    });
-
 List<String> resolvedScaffoldOwnershipFailures({
   required String relativePath,
   required CompilationUnit unit,
-  String canonicalScaffoldPath = _canonicalScaffoldPath,
+  String canonicalScaffoldPath = _canonicalScreenPath,
 }) {
   final visitor = _ResolvedScaffoldOwnershipVisitor();
   unit.accept(visitor);
   final findings = visitor.findings;
   final failures = <String>[];
   if (relativePath == canonicalScaffoldPath) {
-    final canonicalOwner = _namedDeclaration(unit, 'CatchScaffold');
-    final allowed = canonicalOwner == null
-        ? const <_ResolvedScaffoldFinding>[]
-        : findings
-              .where(
-                (finding) =>
-                    finding.kind == _ScaffoldFindingKind.construction &&
-                    finding.isExactScaffold &&
-                    finding.node.offset >= canonicalOwner.offset &&
-                    finding.node.end <= canonicalOwner.end,
-              )
-              .toList();
-    if (canonicalOwner == null || allowed.length != 1) {
+    final canonicalOwners = _canonicalScaffoldOwners(unit);
+    final allowed = findings
+        .where(
+          (finding) =>
+              finding.kind == _ScaffoldFindingKind.construction &&
+              finding.isExactScaffold &&
+              canonicalOwners.any(
+                (owner) =>
+                    finding.node.offset >= owner.offset &&
+                    finding.node.end <= owner.end,
+              ),
+        )
+        .toList();
+    if (canonicalOwners.isEmpty || allowed.length != 1) {
       failures.add(
-        '$screenScaffoldOwnershipCode $canonicalScaffoldPath: exactly one analyzer-resolved Flutter Scaffold construction must be owned by CatchScaffold',
+        '$screenScaffoldOwnershipCode $canonicalScaffoldPath: exactly one analyzer-resolved Flutter Scaffold construction must be owned by $_canonicalScaffoldOwner',
       );
     }
     for (final finding in findings.where(
@@ -2885,7 +1857,7 @@ List<String> resolvedScaffoldOwnershipFailures({
     )) {
       final line = unit.lineInfo.getLocation(finding.node.offset).lineNumber;
       failures.add(
-        '$screenScaffoldOwnershipCode $relativePath:$line: ${finding.description} is outside the canonical CatchScaffold owner',
+        '$screenScaffoldOwnershipCode $relativePath:$line: ${finding.description} is outside the canonical $_canonicalScaffoldOwner owner',
       );
     }
     return failures;
@@ -2898,6 +1870,40 @@ List<String> resolvedScaffoldOwnershipFailures({
     );
   }
   return failures;
+}
+
+/// The declarations that may construct the one Material `Scaffold`: the
+/// [_canonicalScaffoldOwner] widget and any class in the same library whose
+/// analyzer-resolved supertype is Flutter's `State<CatchScreen>`. Empty when
+/// the widget is missing, so the gate fails closed.
+List<CompilationUnitMember> _canonicalScaffoldOwners(CompilationUnit unit) {
+  final widget = _namedDeclaration(unit, _canonicalScaffoldOwner);
+  final widgetElement = widget is ClassDeclaration
+      ? widget.declaredFragment?.element
+      : null;
+  if (widget == null || widgetElement == null) {
+    return const <CompilationUnitMember>[];
+  }
+  return <CompilationUnitMember>[
+    widget,
+    for (final declaration in unit.declarations.whereType<ClassDeclaration>())
+      if (_isFlutterStateOf(declaration, widgetElement)) declaration,
+  ];
+}
+
+bool _isFlutterStateOf(ClassDeclaration declaration, ClassElement widget) {
+  final supertype = declaration.declaredFragment?.element.supertype;
+  if (supertype == null ||
+      !_isFlutterFrameworkInterface(
+        supertype.element,
+        name: 'State',
+        sourceSuffixes: const ['flutter/src/widgets/framework.dart'],
+      ) ||
+      supertype.typeArguments.length != 1) {
+    return false;
+  }
+  final widgetType = supertype.typeArguments.single;
+  return widgetType is InterfaceType && widgetType.element == widget;
 }
 
 List<int> _rawScaffoldLines(CompilationUnit unit) {
@@ -2927,7 +1933,7 @@ Future<ResolvedUnitResult?> _resolvedUnit(
 Future<List<String>> resolveScaffoldOwnershipFailuresForFile({
   required String root,
   required String relativePath,
-  String canonicalScaffoldPath = _canonicalScaffoldPath,
+  String canonicalScaffoldPath = _canonicalScreenPath,
 }) async {
   final collection = _analysisContextCollection(root);
   final result = await _resolvedUnit(collection, _fromRoot(root, relativePath));
@@ -3164,12 +2170,15 @@ final class _ProductionAnalysis {
 
   Future<List<_ProductionUnit>> _loadUnits() async {
     final paths = <String>[];
-    for (final sourceRoot in const <String>[
+    for (final sourceRoot in <String>[
       'lib',
       'apps/host/lib',
       'apps/consumer/lib',
       'packages/catch_ui/lib',
       'packages/platform/lib',
+      // Each context promoted to a package, from the context map.
+      for (final root in contextPackageRoots)
+        root.substring(0, root.length - 1),
     ]) {
       final directory = Directory(_fromRoot(root, sourceRoot));
       if (!directory.existsSync()) continue;
@@ -3722,7 +2731,8 @@ bool _isHandAuthoredPresentationSource(String relativePath) =>
         relativePath.startsWith('packages/catch_ui/lib/') ||
         relativePath.startsWith('packages/platform/lib/') ||
         relativePath.startsWith('apps/host/lib/') ||
-        relativePath.startsWith('apps/consumer/lib/'));
+        relativePath.startsWith('apps/consumer/lib/') ||
+        isContextPackageSource(relativePath));
 
 /// Analyzer-resolved universal terminal proof used by the production layout
 /// gate and its adversarial tests.
@@ -4272,28 +3282,17 @@ final class _ReferencedExecutableVisitor extends RecursiveAstVisitor<void> {
 }
 
 final class LayoutOwnerInstantiation {
-  const LayoutOwnerInstantiation({
-    required this.signature,
-    required this.namedArguments,
-  });
+  const LayoutOwnerInstantiation({required this.signature});
 
   final String signature;
-  final Map<String, String> namedArguments;
 }
 
 final class _LayoutOwnerInstantiationVisitor extends RecursiveAstVisitor<void> {
-  _LayoutOwnerInstantiationVisitor({this.includeAllFunctionBodies = false});
-
-  final bool includeAllFunctionBodies;
   final List<LayoutOwnerInstantiation> instantiations =
       <LayoutOwnerInstantiation>[];
 
   @override
   void visitNamedArgument(NamedArgument node) {
-    if (includeAllFunctionBodies) {
-      super.visitNamedArgument(node);
-      return;
-    }
     if (node.argumentExpression case final FunctionExpression callback) {
       if (_isWidgetBuilderArgument(node)) {
         callback.body.accept(this);
@@ -4305,10 +3304,6 @@ final class _LayoutOwnerInstantiationVisitor extends RecursiveAstVisitor<void> {
 
   @override
   void visitFunctionExpression(FunctionExpression node) {
-    if (includeAllFunctionBodies) {
-      super.visitFunctionExpression(node);
-      return;
-    }
     // Positional and behavior callbacks cannot supply the rendered screen
     // terminal. Widget-builder callbacks are visited by visitNamedArgument.
   }
@@ -4320,7 +3315,7 @@ final class _LayoutOwnerInstantiationVisitor extends RecursiveAstVisitor<void> {
     final signature = constructorName == null
         ? typeName
         : '$typeName.$constructorName';
-    _add(signature, node.argumentList);
+    instantiations.add(LayoutOwnerInstantiation(signature: signature));
     super.visitInstanceCreationExpression(node);
   }
 
@@ -4330,49 +3325,8 @@ final class _LayoutOwnerInstantiationVisitor extends RecursiveAstVisitor<void> {
     final signature = target == null
         ? node.methodName.name
         : '$target.${node.methodName.name}';
-    _add(signature, node.argumentList);
+    instantiations.add(LayoutOwnerInstantiation(signature: signature));
     super.visitMethodInvocation(node);
-  }
-
-  void _add(String signature, ArgumentList argumentList) {
-    final namedArguments = <String, String>{};
-    for (final argument in argumentList.arguments) {
-      if (argument is NamedArgument) {
-        namedArguments[argument.name.lexeme] = argument.argumentExpression
-            .toSource();
-      }
-    }
-    instantiations.add(
-      LayoutOwnerInstantiation(
-        signature: signature,
-        namedArguments: namedArguments,
-      ),
-    );
-  }
-}
-
-final class _ResolvedSemanticRootPageOwnerVisitor
-    extends RecursiveAstVisitor<void> {
-  _ResolvedSemanticRootPageOwnerVisitor(this.rolesByElement);
-
-  final Map<String, String> rolesByElement;
-  final Map<String, String> rolesBySourceSignature = <String, String>{};
-
-  @override
-  void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    final type = node.staticType;
-    if (type is InterfaceType) {
-      final role = rolesByElement[_interfaceElementKey(type.element)];
-      if (role != null) {
-        final typeName = node.constructorName.type.toSource();
-        final constructorName = node.constructorName.name?.name;
-        final signature = constructorName == null
-            ? typeName
-            : '$typeName.$constructorName';
-        rolesBySourceSignature[signature] = role;
-      }
-    }
-    super.visitInstanceCreationExpression(node);
   }
 }
 
@@ -4380,14 +3334,17 @@ bool _isFlutterMaterialPageRouteInterface(InterfaceElement element) =>
     _isFlutterFrameworkInterface(
       element,
       name: 'MaterialPageRoute',
-      sourceSuffix: 'flutter/src/material/page.dart',
+      sourceSuffixes: const [
+        'flutter/src/material/page.dart',
+        'material_ui/src/page.dart',
+      ],
     );
 
 bool _isFlutterPageRouteInterface(InterfaceElement element) =>
     _isFlutterFrameworkInterface(
       element,
       name: 'PageRoute',
-      sourceSuffix: 'flutter/src/widgets/pages.dart',
+      sourceSuffixes: const ['flutter/src/widgets/pages.dart'],
     );
 
 bool _isFlutterPageRouteSubtype(InterfaceElement element) =>
@@ -4414,18 +3371,26 @@ bool _isFlutterScaffoldInterface(InterfaceElement element) =>
     _isFlutterFrameworkInterface(
       element,
       name: 'Scaffold',
-      sourceSuffix: 'flutter/src/material/scaffold.dart',
+      sourceSuffixes: const [
+        'flutter/src/material/scaffold.dart',
+        'material_ui/src/scaffold.dart',
+      ],
     );
 
+// Material classes come from the SDK copy or, from Flutter 3.50, from the
+// material_ui package; both are the framework's own.
 bool _isFlutterFrameworkInterface(
   InterfaceElement element, {
   required String name,
-  required String sourceSuffix,
+  required List<String> sourceSuffixes,
 }) {
   if (element.displayName != name) return false;
   final source = element.library.firstFragment.source;
-  return source.uri.toString().endsWith(sourceSuffix) ||
-      source.fullName.replaceAll('\\', '/').endsWith(sourceSuffix);
+  final uri = source.uri.toString();
+  final fullName = source.fullName.replaceAll('\\', '/');
+  return sourceSuffixes.any(
+    (suffix) => uri.endsWith(suffix) || fullName.endsWith(suffix),
+  );
 }
 
 bool _isFlutterScaffoldSubtype(InterfaceElement element) =>

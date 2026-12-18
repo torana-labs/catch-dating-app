@@ -1,3 +1,4 @@
+import {canPay} from "../../shared/payments/nextAction";
 import {
   CatchAvatar,
   CatchButton,
@@ -896,12 +897,12 @@ function PaymentStage({controller}: {controller: Controller}) {
     <>
       <FormHead body={publicFormsCopy.paymentBody} kicker={publicFormsCopy.paymentKicker}
         title={payment ? formFeeLabel(payment.amountPaise) : publicFormsCopy.paymentTitle} />
-      <Note>{payment?.status === "failed" && !payment.checkout ? publicFormsCopy.paymentUnavailable :
+      <Note>{payment?.status === "failed" && !canPay(payment) ? publicFormsCopy.paymentUnavailable :
         payment ? publicFormPaymentStatuses[payment.status] : publicFormsCopy.paymentPreparing}</Note>
       {payment?.mode === "test" ? <Note>{publicFormsCopy.paymentTestMode}</Note> : null}
       <CatchMetaRow columns={1} entries={[{label: publicFormsCopy.paymentRefundPolicy, value: payment?.refundPolicy ?? fee?.refundPolicy ?? ""}]} />
       <CatchStack gap={4}>
-        {payment?.checkout ? (
+        {canPay(payment) ? (
           <CatchButton fill label={busy ? publicFormsCopy.paymentChecking : formFeePayLabel(payment.amountPaise)}
             onPressed={() => void pay(controller.form?.organizer.name ?? publicFormsCopy.brand)} status={busy ? "loading" : "idle"} />
         ) : null}

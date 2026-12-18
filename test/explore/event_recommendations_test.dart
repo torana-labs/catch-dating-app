@@ -1,4 +1,5 @@
 import 'package:catch_dating_app/contexts/discovery/data/explore_recommendations_repository.dart';
+import 'package:catch_dating_app/contexts/discovery/domain/explore_event_recommendation.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_constraints.dart';
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
@@ -88,7 +89,7 @@ void main() {
       'weak-match',
     ]);
     expect(recommendations.first.organizerName, 'Bandra Club');
-    expect(recommendations.first.reasonLabel, 'Matches your 10 km preference');
+    expect(recommendations.first.reason, ExploreRecommendationReason.distance);
   });
 
   test('filters past, cancelled, full, booked, and ineligible events', () {
@@ -193,8 +194,8 @@ void main() {
       (item) => item.event.id == 'other-dinner',
     );
     expect(firstDinner.score, otherDinner.score);
-    expect(firstDinner.reasonLabel, 'From organizers you follow');
+    expect(firstDinner.reason, ExploreRecommendationReason.followed);
     expect(results.first.event.id, 'run');
-    expect(results.first.reasonLabel, contains('5'));
+    expect(results.first.reason, ExploreRecommendationReason.distance);
   });
 }

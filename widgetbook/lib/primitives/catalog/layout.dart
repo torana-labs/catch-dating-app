@@ -1,13 +1,14 @@
-import 'package:catch_dating_app/routing/shell/app_shell_active_tab.dart';
+import 'package:catch_consumer_app/routing/shell/app_shell_active_tab.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/catalog_preview.dart';
 
 import '../../preview_layout_contracts.dart';
+import '../../support/widgetbook_frame.dart';
 import '../../support/widgetbook_harness.dart';
 
 @widgetbook.UseCase(
@@ -205,11 +206,7 @@ Widget catchScrollTerminalGapCatalogStates(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CatchLegacyText(
-          label,
-          variant: CatchLegacyTextVariant.bodyLead,
-          color: CatchTokens.of(context).ink,
-        ),
+        CatchText(label, variant: CatchTextVariant.bodyLead),
         gapH4,
         Text(description, style: CatchTextStyles.supporting(context)),
         gapH8,
@@ -308,7 +305,7 @@ Widget catchTicketHeroCatalogStates(BuildContext context) {
         child: CatchHeroViewport.ticket(
           prefix: 'event',
           id: 'widgetbook-ticket',
-          child: CatchLegacySurface.card(
+          child: WidgetbookFrame(
             child: Text(
               'Ticket surface keeps the shared Hero tag and flight behavior.',
               style: CatchTextStyles.bodyM(context),
@@ -341,7 +338,7 @@ Widget catchMapRevealTransitionCatalogStates(BuildContext context) {
               height: CatchLayout.distanceRingDefaultSize,
               child: CatchRevealViewport.stationary(
                 animation: const AlwaysStoppedAnimation<double>(0.58),
-                child: CatchLegacySurface.card(
+                child: WidgetbookFrame(
                   child: Center(
                     child: Text(
                       'Native map remains stationary below the veil.',
@@ -373,19 +370,19 @@ Widget responsiveBuilderCatalogStates(BuildContext context) {
         child: SizedBox(
           height: WidgetbookPreviewLayout.catalogSliverSpacerHeight,
           child: CatchViewport(
-            compactBuilder: (_) => CatchLegacySurface.card(
+            compactBuilder: (_) => WidgetbookFrame(
               child: Text(
                 'Compact layout',
                 style: CatchTextStyles.bodyM(context),
               ),
             ),
-            mediumBuilder: (_) => CatchLegacySurface.card(
+            mediumBuilder: (_) => WidgetbookFrame(
               child: Text(
                 'Medium layout',
                 style: CatchTextStyles.bodyM(context),
               ),
             ),
-            expandedBuilder: (_) => CatchLegacySurface.card(
+            expandedBuilder: (_) => WidgetbookFrame(
               child: Text(
                 'Expanded layout',
                 style: CatchTextStyles.bodyM(context),
@@ -417,13 +414,13 @@ Widget catchViewportBreakpointCatalogStates(BuildContext context) =>
                 width: width,
                 child: CatchViewport.atWidth(
                   breakpoint: 320,
-                  compactBuilder: (_) => CatchLegacySurface.card(
+                  compactBuilder: (_) => WidgetbookFrame(
                     child: Text(
                       'Compact component',
                       style: CatchTextStyles.bodyM(context),
                     ),
                   ),
-                  expandedBuilder: (_) => CatchLegacySurface.card(
+                  expandedBuilder: (_) => WidgetbookFrame(
                     child: Text(
                       'Expanded component',
                       style: CatchTextStyles.bodyM(context),
@@ -463,7 +460,7 @@ Widget catchViewportSliverCatalogStates(
                         BuildContext context,
                         CatchViewportGeometry viewport,
                       ) => SliverToBoxAdapter(
-                        child: CatchLegacySurface.card(
+                        child: WidgetbookFrame(
                           child: Text(
                             '${viewport.width.toInt()} px · ${viewport.sizeClass.name}',
                             style: CatchTextStyles.bodyM(context),

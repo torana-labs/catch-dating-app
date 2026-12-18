@@ -1,5 +1,5 @@
 import 'package:catch_dating_app/contexts/bookings/domain/event_check_in_qr_payload.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 enum EventCheckInQrScanResult {

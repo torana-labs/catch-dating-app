@@ -7,6 +7,7 @@ import 'package:catch_dating_app/contexts/live/domain/event_assistance_membershi
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_participation.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_test_support/event_success/event_assistance_membership_fixtures.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:fake_async/fake_async.dart';
@@ -14,7 +15,6 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'event_assistance_guest_view_fixtures.dart';
-import 'event_assistance_membership_fixtures.dart';
 
 const _end = 3000000;
 const _noExpiry = 9007199254740991;

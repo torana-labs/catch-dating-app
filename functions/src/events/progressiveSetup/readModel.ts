@@ -1,3 +1,4 @@
+import {currencyFor} from "../../locations/marketConfig";
 import {publishedBookingMode} from "./publishedEdit";
 import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
@@ -144,7 +145,9 @@ export function projectPrivateEventSetupSummary(params: {
       pace: event.pace ?? null,
       admissionTerms: isEventPolicyTerms(event as EventDocument) ? {
         capacityLimit: event.capacityLimit, priceInPaise: event.priceInPaise,
-        currency: event.currency ?? "INR",
+        currency: currencyFor({currency: event.currency,
+          marketId: event.eventMarketId ??
+            event.discoveryMarketId}),
         cancellationPolicyId: eventPolicyFromEvent(event as EventDocument)
           .cancellation.policyId,
       } : null,

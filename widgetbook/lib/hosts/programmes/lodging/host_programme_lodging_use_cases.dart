@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_layout.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_lodging_providers.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_lodging_repository.dart';
@@ -6,17 +6,17 @@ import 'package:catch_dating_app/contexts/programmes/data/program_read_snapshots
 import 'package:catch_dating_app/contexts/programmes/domain/program_lodging_board.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_lodging_review.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_lodging_setup.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/lodging/programme_lodging_body.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/lodging/programme_lodging_grid.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/lodging/programme_lodging_membership_body.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/lodging/programme_lodging_screen.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/lodging/programme_lodging_setup_body.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/lodging/programme_lodging_state.dart';
+import 'package:catch_host_app/programmes/planner/lodging/programme_lodging_body.dart';
+import 'package:catch_host_app/programmes/planner/lodging/programme_lodging_grid.dart';
+import 'package:catch_host_app/programmes/planner/lodging/programme_lodging_membership_body.dart';
+import 'package:catch_host_app/programmes/planner/lodging/programme_lodging_screen.dart';
+import 'package:catch_host_app/programmes/planner/lodging/programme_lodging_setup_body.dart';
+import 'package:catch_host_app/programmes/planner/lodging/programme_lodging_state.dart';
 import 'package:catch_test_support/programmes/program_operations_fixture.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 // The stay planner for a fictional wedding: two hotels, three rooms on the

@@ -2,11 +2,11 @@
   "description": "Where the Flutter CI shards leave synthetic widget captures, and the test that wrote each one. The \"Label synthetic RSVP widget captures\" step in .github/workflows/flutter-ci.yml reads this file. Test paths live here, not in the workflow, so a screen move can rewrite them.",
   "groups": [
     {"group": "event-profile", "directory": "/tmp/catch-event-profile-review", "sourceTest": "test/chats/event_profile_widget_test.dart"},
-    {"group": "event-chat", "directory": "/tmp/catch-event-chat-review", "sourceTest": "test/chats/event_chat_widget_test.dart", "prefixSources": [{"prefixes": ["directory-"], "sourceTest": "test/chats/event_chat_directory_widget_test.dart"}]},
+    {"group": "event-chat", "directory": "/tmp/catch-event-chat-review", "sourceTest": "test/chats/event_chat_widget_test.dart", "prefixSources": [{"prefixes": ["directory-"], "sourceTest": "apps/consumer/test/chats/event_chat_directory_widget_test.dart"}]},
     {"group": "event-participants", "directory": "/tmp/catch-event-participants-review", "sourceTest": "test/chats/event_chat_participants_widget_test.dart"},
-    {"group": "form-profile-question", "directory": "/tmp/catch-form-profile-review", "sourceTest": "test/user_profile/form_profile_review_widget_test.dart", "prefixSources": [{"prefixes": ["account-"], "sourceTest": "test/user_profile/form_profile_account_widget_test.dart"}, {"prefixes": ["core-", "activity-"], "sourceTest": "test/user_profile/profile_activity_section_widget_test.dart"}]},
-    {"group": "messaging-permissions", "directory": "/tmp/catch-messaging-permissions-review", "sourceTest": "test/safety/messaging_permissions_widget_test.dart"},
+    {"group": "form-profile-question", "directory": "/tmp/catch-form-profile-review", "sourceTest": "apps/consumer/test/profile/form_profile_review_widget_test.dart", "prefixSources": [{"prefixes": ["account-"], "sourceTest": "apps/consumer/test/profile/form_profile_account_widget_test.dart"}, {"prefixes": ["core-", "activity-"], "sourceTest": "apps/consumer/test/profile/profile_activity_section_widget_test.dart"}]},
+    {"group": "messaging-permissions", "directory": "/tmp/catch-messaging-permissions-review", "sourceTest": "apps/consumer/test/settings/messaging_permissions_widget_test.dart"},
     {"group": "chat-safety", "directory": "/tmp/catch-chat-safety-review", "sourceTest": "test/chats/event_chat_message_actions_widget_test.dart"},
-    {"group": "audience-response-catalog", "directory": "artifacts/response-detail-review/after", "sourceTest": "test/ui_captures/response_detail_preview_test.dart", "nested": true}
+    {"group": "audience-response-catalog", "directory": "artifacts/response-detail-review/after", "sourceTest": "apps/host/test/ui_captures/response_detail_preview_test.dart", "nested": true}
   ]
 }

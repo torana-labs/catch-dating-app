@@ -25,6 +25,7 @@ import {
   verifyMetaWebhookSignature,
 } from "./organizerCampaignModel";
 import {hashEndpoint} from "../platform/delivery/endpointHash";
+import {equalSecret} from "../platform/delivery/webhookSignature";
 import {grantFromReceipt, nextContactPermission,
   readContactPermissionState, writeContactPermissionState} from
   "../messaging/contactPermissions";
@@ -251,11 +252,35 @@ export async function ingestMetaWhatsappWebhook(params: {
   return inserted;
 }
 
+/**
+ * How long a failed webhook event keeps retrying. Inbound replies, STOPs and
+ * delivery receipts are idempotent to re-apply (deterministic message ids,
+ * guarded status transitions), so a transient error retries; past this a
+ * poison event is marked failed, logged at ERROR and acknowledged.
+ */
+export const ORGANIZER_WEBHOOK_RETRY_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Whether a failed delivery should be retried: true while the trigger event
+ * is younger than the retry window, and when its time is unknown.
+ * @param {string | undefined} eventTime CloudEvent time of the create.
+ * @param {number} nowMillis Clock.
+ * @return {boolean} Rethrow so Eventarc retries.
+ */
+export function shouldRetryOrganizerWebhookEvent(
+  eventTime: string | undefined, nowMillis: number): boolean {
+  const written = eventTime ? Date.parse(eventTime) : NaN;
+  if (!Number.isFinite(written)) return true;
+  return nowMillis - written <= ORGANIZER_WEBHOOK_RETRY_WINDOW_MS;
+}
+
 export async function processOrganizerMessagingWebhookEvent(params: {
   db: FirebaseFirestore.Firestore;
   eventId: string;
   event: OrganizerMessagingWebhookEventDocument;
   now?: FirebaseFirestore.Timestamp;
+  /** CloudEvent time; past the retry window a failure is not rethrown. */
+  eventTime?: string;
 }): Promise<void> {
   const now = params.now ?? admin.firestore.Timestamp.now();
   const eventRef = params.db.collection("organizerMessagingWebhookEvents")
@@ -286,7 +311,15 @@ export async function processOrganizerMessagingWebhookEvent(params: {
       processingStatus: "failed",
       attemptCount: admin.firestore.FieldValue.increment(1),
     });
-    throw error;
+    if (shouldRetryOrganizerWebhookEvent(params.eventTime, now.toMillis())) {
+      throw error;
+    }
+    logger.error("Organizer WhatsApp webhook event dropped after its retry " +
+      "window; the reply, STOP or delivery receipt it carried was not applied.",
+    {eventId: params.eventId, eventKind: params.event.eventKind,
+      organizerId: params.event.organizerId,
+      message: error instanceof Error ? error.message.slice(0, 500) :
+        String(error).slice(0, 500)});
   }
 }
 
@@ -642,7 +675,7 @@ export const organizerWhatsappWebhook = onRequest(
       const token = request.query["hub.verify_token"];
       const challenge = request.query["hub.challenge"];
       if (mode === "subscribe" &&
-          token === metaWhatsappWebhookVerifyToken.value() &&
+          equalSecret(token, metaWhatsappWebhookVerifyToken.value()) &&
           typeof challenge === "string") {
         response.status(200).send(challenge);
       } else response.status(403).send("Forbidden");
@@ -672,8 +705,11 @@ export const organizerWhatsappWebhook = onRequest(
   }
 );
 
+// Retries: a transient failure used to drop the reply, STOP or delivery
+// receipt for good. Re-applying is idempotent, and the retry window bounds a
+// poison event (shouldRetryOrganizerWebhookEvent).
 export const onOrganizerMessagingWebhookEventCreated = onDocumentCreated(
-  "organizerMessagingWebhookEvents/{eventId}",
+  {document: "organizerMessagingWebhookEvents/{eventId}", retry: true},
   async (event) => {
     const document = event.data?.data() as
       OrganizerMessagingWebhookEventDocument | undefined;
@@ -682,6 +718,7 @@ export const onOrganizerMessagingWebhookEventCreated = onDocumentCreated(
       db: admin.firestore(),
       eventId: event.params.eventId,
       event: document,
+      eventTime: event.time,
     });
   }
 );

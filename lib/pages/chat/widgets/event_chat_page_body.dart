@@ -7,7 +7,7 @@ import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The group chat's body: the room's messages with replies and reactions,
 /// or the step that stands before them (join, review your event profile, the
@@ -35,7 +35,7 @@ class EventChatPageBody extends StatelessWidget {
   });
   final EventChatState state;
   final TextEditingController draft;
-  final ScrollController scrollController;
+  final CatchMessageListController scrollController;
   final DateTime now;
   final String? replyId, reactionId;
   final bool announcement;
@@ -152,26 +152,19 @@ class EventChatPageBody extends StatelessWidget {
                     ),
                   ),
                 )
-              : ListView.builder(
+              // The state keeps the newest message first.
+              : CatchMessageList<EventChatMessage>(
                   controller: scrollController,
-                  reverse: true,
-                  padding: CatchInsets.pageBody,
-                  itemCount:
-                      state.messages.length +
-                      (state.nextBeforeSequence == null ? 0 : 1),
-                  itemBuilder: (context, index) {
-                    if (index == state.messages.length) {
-                      return CatchButton(
-                        label: l.eventChatEarlier,
-                        variant: CatchButtonVariant.quiet,
-                        size: CatchButtonSize.sm,
-                        onPressed: state.busy ? null : onLoadEarlier,
-                      );
-                    }
-                    final message = state.messages[index];
-                    final older = index + 1 < state.messages.length
-                        ? state.messages[index + 1]
-                        : null;
+                  messages: state.messages.reversed.toList(growable: false),
+                  header: state.nextBeforeSequence == null
+                      ? null
+                      : CatchButton(
+                          label: l.eventChatEarlier,
+                          variant: CatchButtonVariant.quiet,
+                          size: CatchButtonSize.sm,
+                          onPressed: state.busy ? null : onLoadEarlier,
+                        ),
+                  itemBuilder: (context, message, older, newer) {
                     final mine = message.senderUid == state.uid;
                     return EventChatMessageTile(
                       key: ValueKey(message.messageId),

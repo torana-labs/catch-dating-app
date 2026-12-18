@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "group": "test-support-app-shell",
+  "sequence": 1797378826599,
+  "entries": [
+    {
+      "path": "integration_test/support/app_shell_workflow_steps.dart",
+      "moveTo": "packages/catch_test_support/lib/app_shell/app_shell_workflow_steps.dart"
+    },
+    {
+      "path": "integration_test/support/app_shell_test_binding.dart",
+      "moveTo": "packages/catch_test_support/lib/app_shell/app_shell_test_binding.dart"
+    },
+    {
+      "path": "integration_test/support/app_shell_test_harness.dart",
+      "moveTo": "packages/catch_test_support/lib/app_shell/app_shell_test_harness.dart"
+    }
+  ],
+  "moves": {
+    "integration_test/support/app_shell_test_binding.dart": "packages/catch_test_support/lib/app_shell/app_shell_test_binding.dart",
+    "integration_test/support/app_shell_test_harness.dart": "packages/catch_test_support/lib/app_shell/app_shell_test_harness.dart",
+    "integration_test/support/app_shell_workflow_steps.dart": "packages/catch_test_support/lib/app_shell/app_shell_workflow_steps.dart"
+  },
+  "folders": {}
+}

@@ -1,0 +1,110 @@
+import 'package:catch_host_app/organizer/sales_body.dart';
+import 'package:catch_host_app/organizer/sales_state.dart';
+import 'package:catch_l10n/l10n.dart';
+import 'package:catch_payments/domain/host_sales.dart';
+import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
+
+/// Opens one payment: what the guest paid, what was refunded, the provider's
+/// fee and what reached the organizer, with the provider's payment id to
+/// find it in the organizer's own dashboard.
+Future<void> showHostSaleSheet(
+  BuildContext context, {
+  required HostSale sale,
+  required String currencyCode,
+}) => showCatchBottomSheet<void>(
+  context: context,
+  builder: (_) => HostSaleSheet(sale: sale, currencyCode: currencyCode),
+);
+
+class HostSaleSheet extends StatelessWidget {
+  const HostSaleSheet({
+    super.key,
+    required this.sale,
+    required this.currencyCode,
+  });
+
+  final HostSale sale;
+  final String currencyCode;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    String money(int minor) => hostSalesMoney(locale, currencyCode, minor);
+    String less(int minor) =>
+        minor == 0 ? money(0) : l10n.hostSalesMinus(amount: money(minor));
+    final paymentId = sale.providerPaymentId;
+    final badge = hostSaleBadge(l10n, sale.status);
+    final fieldCopy = catchFieldCopy(l10n);
+    return CatchSheet.standard(
+      key: ValueKey<String>('host-sale-sheet-${sale.paymentId}'),
+      title: sale.guestName ?? l10n.hostSalesGuest,
+      subtitle: l10n.hostSalesRowDetail(
+        item: hostSaleItemName(l10n, sale),
+        tickets: sale.placeCount,
+      ),
+      badge: badge?.label,
+      badgeTone: badge?.tone ?? CatchBadgeTone.neutral,
+      footer: paymentId == null
+          ? null
+          : CatchButton.sheet(
+              key: const ValueKey<String>('host-sale-copy-id'),
+              role: CatchButtonEmphasis.alternative,
+              label: l10n.hostSaleCopyPaymentId,
+              onPressed: () => _copy(context, paymentId),
+            ),
+      child: CatchSection.containedRows(
+        key: const ValueKey<String>('host-sale-money'),
+        children: [
+          CatchField.read(
+            copy: fieldCopy,
+            title: l10n.hostSalePaid,
+            valueText: money(sale.amountMinor),
+          ),
+          if (sale.refundedMinor > 0)
+            CatchField.read(
+              copy: fieldCopy,
+              title: l10n.hostSaleRefunded,
+              valueText: less(sale.refundedMinor),
+            ),
+          CatchField.read(
+            copy: fieldCopy,
+            title: l10n.hostSaleFee,
+            valueText: less(sale.providerFeeMinor),
+          ),
+          CatchField.read(
+            copy: fieldCopy,
+            title: l10n.hostSaleNet,
+            emphasis: CatchFieldEmphasis.title,
+            valueText: money(sale.netMinor),
+          ),
+          CatchField.read(
+            copy: fieldCopy,
+            title: l10n.hostSalePaidAt,
+            valueText: DateFormat.yMMMEd(
+              locale,
+            ).add_jm().format(sale.capturedAt),
+          ),
+          if (paymentId != null)
+            CatchField.read(
+              copy: fieldCopy,
+              key: const ValueKey<String>('host-sale-payment-id'),
+              title: l10n.hostSalePaymentId,
+              valueText: paymentId,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _copy(BuildContext context, String paymentId) async {
+    await Clipboard.setData(ClipboardData(text: paymentId));
+    if (!context.mounted) return;
+    showCatchNotice(context, context.l10n.hostSalePaymentIdCopied);
+  }
+}

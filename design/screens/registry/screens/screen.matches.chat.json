@@ -39,7 +39,7 @@
     "symbol": "ChatScreen"
   },
   "stateController": {
-    "primary": "ChatRouteState + HostChatScreenState + ChatReadMarkerController + ChatScrollCoordinator + ChatThreadActionController + ChatRetryController + ChatController",
+    "primary": "ChatRouteState + HostChatScreenState + ChatReadMarkerController + ChatThreadActionController + ChatRetryController + ChatController",
     "files": [
       {
         "file": "lib/pages/chat/chat_screen.dart",
@@ -78,10 +78,6 @@
         "symbol": "ChatReadMarkerController"
       },
       {
-        "file": "lib/pages/chat/chat_scroll_coordinator.dart",
-        "symbol": "ChatScrollCoordinator"
-      },
-      {
         "file": "lib/pages/chat/chat_thread_action_controller.dart",
         "symbol": "ChatThreadActionController"
       },
@@ -116,14 +112,14 @@
         "symbol": "SuvbotRepository"
       }
     ],
-    "notes": "Match Chat uses the shared ChatScreen. ChatRouteState performs uid, match, messages, public-profile, event, Suvbot action, mutation-pending, and share-controller provider watches before rendering. HostChatScreenState, despite its legacy name, owns consumer match identity, action availability, route/message/Suvbot retry intents, disabled composer copy, safety target copy, and message peer name. ChatThreadLookupState owns other-participant/profile/event/Suvbot lookup keys. ChatReadMarkerController executes read-marker side effects from ChatReadMarkerState decisions, ChatScrollCoordinator owns initial/appended/send-success auto-scroll, ChatThreadActionController executes profile/share/report/block typed actions, and ChatRetryController executes typed provider invalidation. ChatScreen owns local text entry and UI primitives while ChatController/SuvbotController own writes, image upload cleanup, report/block, and demo actions."
+    "notes": "Match Chat uses the shared ChatScreen. ChatRouteState performs uid, match, messages, public-profile, event, Suvbot action, mutation-pending, and share-controller provider watches before rendering. HostChatScreenState, despite its legacy name, owns consumer match identity, action availability, route/message/Suvbot retry intents, disabled composer copy, safety target copy, and message peer name. ChatThreadLookupState owns other-participant/profile/event/Suvbot lookup keys. ChatReadMarkerController executes read-marker side effects from ChatReadMarkerState decisions, CatchMessageList opens on the newest message and its controller returns to it after a send, ChatThreadActionController executes profile/share/report/block typed actions, and ChatRetryController executes typed provider invalidation. ChatScreen owns local text entry and UI primitives while ChatController/SuvbotController own writes, image upload cleanup, report/block, and demo actions."
   },
   "designRefs": [
     {
       "id": "repo.matches-captures",
       "kind": "repo",
       "status": "available",
-      "path": "test/ui_captures/catalog/screen_capture_catalog.dart",
+      "path": "apps/consumer/test/ui_captures/catalog/screen_capture_catalog.dart",
       "notes": "match_chat_context captures a deterministic populated consumer match chat."
     },
     {
@@ -425,7 +421,7 @@
       "id": "top_bar_actions",
       "kind": "populated",
       "status": "captured",
-      "source": "CatchLegacyTopBar.identity opens profile from identity title and exposes share/report/block overflow actions without duplicating profile in menu.",
+      "source": "The chat's tool CatchTopBar opens the profile from its profile action and exposes share/report/block overflow actions without duplicating profile in menu.",
       "tests": [
         "test/pages/chat/chat_screen_test.dart"
       ],
@@ -570,7 +566,7 @@
     }
   ],
   "composition": {
-    "currentLayout": "ChatScreen uses ChatRouteState for uid/match/messages/event/profile/Suvbot provider waves, HostChatScreenState for identity/action/composer display policy, ChatThreadLookupState for lookup keys, ChatReadMarkerController for read effects, ChatScrollCoordinator for scroll behavior, ChatThreadActionController for profile/share/report/block actions, and ChatRetryController for typed retry invalidation before composing top bar, event context, message list, Suvbot/action/composer surfaces, and mutation listeners.",
+    "currentLayout": "ChatScreen uses ChatRouteState for uid/match/messages/event/profile/Suvbot provider waves, HostChatScreenState for identity/action/composer display policy, ChatThreadLookupState for lookup keys, ChatReadMarkerController for read effects, CatchMessageListController for scroll behavior, ChatThreadActionController for profile/share/report/block actions, and ChatRetryController for typed retry invalidation before composing top bar, event context, message list, Suvbot/action/composer surfaces, and mutation listeners.",
     "targetLayout": "Match Chat provider waves, lookup decisions, read markers, scroll behavior, top-bar action execution, retry invalidation, and disabled composer copy are adapter/controller-owned for the current shared ChatScreen contract. Continue only capture/reference parity unless consumer Match Chat splits from the shared adapter.",
     "sections": [
       {
@@ -579,7 +575,7 @@
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "CatchLegacyTopBar.identity",
+          "CatchTopBar",
           "ChatActionsMenu"
         ],
         "flutter": {
@@ -842,7 +838,7 @@
     {
       "id": "DS-MATCHES-CHAT-003",
       "status": "closed",
-      "nextAction": "Closed by shared ChatScreen adapters. ChatRouteState performs provider-wave composition, HostChatScreenState owns consumer match identity, action availability, retry intents, and disabled composer copy, ChatThreadLookupState owns lookup keys, ChatReadMarkerController executes read-marker side effects, ChatScrollCoordinator owns auto-scroll, ChatThreadActionController executes profile/share/report/block typed actions, and ChatRetryController executes typed retry invalidation. Reopen only if consumer Match Chat splits from the shared chat adapter."
+      "nextAction": "Closed by shared ChatScreen adapters. ChatRouteState performs provider-wave composition, HostChatScreenState owns consumer match identity, action availability, retry intents, and disabled composer copy, ChatThreadLookupState owns lookup keys, ChatReadMarkerController executes read-marker side effects, CatchMessageList owns the scroll, ChatThreadActionController executes profile/share/report/block typed actions, and ChatRetryController executes typed retry invalidation. Reopen only if consumer Match Chat splits from the shared chat adapter."
     },
     {
       "id": "DS-MATCHES-CHAT-004",

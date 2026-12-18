@@ -20,7 +20,7 @@
     "status": {"$ref": "../shared/host_membership_common.schema.json#/definitions/membershipStatus", "x-catch-ownership": "server-only"},
     "statusReason": {"$ref": "../shared/host_membership_common.schema.json#/definitions/membershipStatusReason", "x-catch-ownership": "server-only"},
     "priceInPaise": {"$ref": "../shared/host_membership_common.schema.json#/definitions/planPriceAmountPaise", "x-catch-ownership": "server-only"},
-    "currency": {"const": "INR", "x-catch-ownership": "server-only"},
+    "currency": {"$ref": "../shared/payment_routing.schema.json#/definitions/paymentCurrency", "x-catch-ownership": "server-only"},
     "currentPeriodStartMillis": {"$ref": "../shared/host_membership_common.schema.json#/definitions/nullableMillis", "x-catch-ownership": "server-only"},
     "currentPeriodEndMillis": {"$ref": "../shared/host_membership_common.schema.json#/definitions/nullableMillis", "x-catch-ownership": "server-only"},
     "trialEndsAtMillis": {"$ref": "../shared/host_membership_common.schema.json#/definitions/nullableMillis", "x-catch-ownership": "server-only"},

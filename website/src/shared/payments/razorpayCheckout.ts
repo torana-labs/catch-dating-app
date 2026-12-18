@@ -1,5 +1,7 @@
 export interface Checkout {
-  publicToken: string; orderId: string; amountPaise: number; currency: "INR";
+  publicToken: string; orderId: string; amountPaise: number;
+  /** The order's own ISO currency; Razorpay must open in the same one. */
+  currency: string;
   description: string; expiresAtMillis: number;
 }
 export interface CheckoutCallback {paymentId: string; signature: string}
@@ -9,7 +11,7 @@ interface CheckoutResult {
   razorpay_signature: string;
 }
 interface CheckoutOptions {
-  key: string; order_id: string; amount: number; currency: "INR";
+  key: string; order_id: string; amount: number; currency: string;
   name: string; description: string;
   handler: (result: CheckoutResult) => void;
   modal: {ondismiss: () => void};
@@ -68,7 +70,8 @@ export async function openRazorpayCheckout(checkout: Checkout, organizerName: st
       resolve(value);
     };
     const instance = new Razorpay({key: checkout.publicToken,
-      order_id: checkout.orderId, amount: checkout.amountPaise, currency: "INR",
+      order_id: checkout.orderId, amount: checkout.amountPaise,
+      currency: checkout.currency,
       name: organizerName, description: checkout.description,
       handler: (result) => {
         if (result.razorpay_order_id !== checkout.orderId ||

@@ -2,7 +2,7 @@ import 'package:catch_dating_app/contexts/messaging/domain/event_chat_participan
 import 'package:catch_dating_app/pages/chat/event_chat_participants_controller.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_participants_screen.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../support/widgetbook_harness.dart';
@@ -32,14 +32,20 @@ Widget eventChatParticipantsPreview(BuildContext context) =>
 )
 Widget eventChatParticipantsListPreview(BuildContext context) =>
     WidgetbookUtilityDeviceFrame(
-      child: CatchRouteScaffold(
-        topBarBuilder: (_, _) =>
-            const CatchLegacyTopBar.route(title: 'Participants'),
-        body: CatchRouteBody.standardConstrained(
-          child: EventChatParticipantsRowList(
-            state: _state(),
-            onOpen: (_) {},
-            onLoadMore: () {},
+      child: CatchRoot(
+        child: CatchScreen(
+          topBar: const CatchTopBar(
+            variant: CatchTopBarVariant.tool,
+            title: 'Participants',
+            back: CatchTopBarBack(),
+          ),
+          body: CatchPageBody.screen(
+            lane: CatchPageBodySize.reading,
+            child: EventChatParticipantsRowList(
+              state: _state(),
+              onOpen: (_) {},
+              onLoadMore: () {},
+            ),
           ),
         ),
       ),

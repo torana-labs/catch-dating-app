@@ -1,10 +1,9 @@
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_checkpoint.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_movement.dart';
+import 'package:catch_test_support/event_rehearsal/event_rehearsal_checkpoint_management_fixtures.dart';
+import 'package:catch_test_support/event_rehearsal/event_rehearsal_movement_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'event_rehearsal_checkpoint_management_fixtures.dart';
-import 'event_rehearsal_movement_fixtures.dart';
 
 void main() {
   test('backend fixtures decode every checkpoint management state', () {

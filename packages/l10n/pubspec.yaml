@@ -8,6 +8,9 @@ environment:
   sdk: ^3.12.0
 
 dependencies:
+  # gen-l10n imports GlobalMaterialLocalizations from material_ui when this
+  # package depends on it, instead of the deprecated SDK copy.
+  material_ui: ^1.14.0
   flutter:
     sdk: flutter
   flutter_localizations:

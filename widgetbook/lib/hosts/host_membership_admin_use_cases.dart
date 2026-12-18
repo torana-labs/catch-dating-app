@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/payments/domain/host_membership_admin.dart';
-import 'package:catch_dating_app/hosts/create/host_event_membership_rules_controller.dart';
-import 'package:catch_dating_app/hosts/create/hosted_event_membership_rules_section.dart';
-import 'package:catch_dating_app/hosts/organizer/memberships/host_membership_plan_editor_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:catch_host_app/create/host_event_membership_rules_controller.dart';
+import 'package:catch_host_app/create/hosted_event_membership_rules_section.dart';
+import 'package:catch_host_app/organizer/memberships/host_membership_plan_editor_sheet.dart';
+import 'package:catch_payments/domain/host_membership_admin.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/host_memberships/fixtures.dart';
 import 'package:widgetbook_workspace/support/page_preview.dart';

@@ -12,6 +12,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 
 import {fromRepo, repoRoot} from "../lib/repo_paths.mjs";
+import {contextPackageRoots} from "../lib/catch_source_roots.mjs";
 
 export const baselinePath = "tool/design/icon_family_usage_baseline.json";
 const legacyAliasesPath = "design/tokens/catch.icons.legacy_flutter.json";
@@ -23,7 +24,9 @@ const iconLayer = [
   "packages/phosphor_flutter/",
 ];
 
-const dartRoots = ["lib/", "apps/", "packages/catch_ui/", "packages/platform/", "widgetbook/", "test/", "integration_test/"];
+const dartRoots = ["lib/", "apps/", "packages/catch_ui/", "packages/platform/",
+  ...contextPackageRoots(fromRepo()).map((root) => root.replace(/lib$/u, "")),
+  "widgetbook/", "test/", "integration_test/"];
 const reactRoots = ["website/", "admin/", "packages/web-ui/"];
 
 const dartFamilyPackages = /^\s*import\s+'package:(phosphor_flutter|lucide_icons[\w]*|flutter_lucide|font_awesome_flutter|material_symbols_icons|cupertino_icons)\//u;

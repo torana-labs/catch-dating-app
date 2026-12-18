@@ -9,10 +9,13 @@ const _catalogPath = 'copy/structured_domain_copy_en.json';
 const _playbookShapesPath =
     'contracts/catalogs/event_success_playbook_shapes.json';
 const _files = <String, String>{
-  'coach': 'lib/contexts/formats/domain/event_success_coach.dart',
-  'library': 'lib/contexts/formats/domain/event_success_playbooks/library.dart',
-  'modules': 'lib/contexts/formats/domain/event_success_playbooks/modules.dart',
-  'metrics': 'lib/contexts/formats/domain/event_success_playbooks/metrics.dart',
+  'coach': 'packages/catch_formats/lib/domain/event_success_coach.dart',
+  'library':
+      'packages/catch_formats/lib/domain/event_success_playbooks/library.dart',
+  'modules':
+      'packages/catch_formats/lib/domain/event_success_playbooks/modules.dart',
+  'metrics':
+      'packages/catch_formats/lib/domain/event_success_playbooks/metrics.dart',
   'eventPolicyCancellation':
       'lib/contexts/events/domain/event_policy/cancellation.dart',
   'eventPolicyCohort': 'lib/contexts/events/domain/event_policy/cohort.dart',

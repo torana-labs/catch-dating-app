@@ -1,6 +1,6 @@
 import 'package:catch_ui/src/components/catch_badge.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum CatchPrivacyBadgeVariant { privateToYou, hostCanSee, catchPrivate }
 

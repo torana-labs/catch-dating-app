@@ -1,20 +1,18 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/messaging/data/conversation_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/data/suvbot_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/chat_message.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/suvbot_action_item.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
-import 'package:catch_dating_app/contexts/safety/parts/block_user_dialog.dart';
 import 'package:catch_dating_app/pages/chat/chat_controller.dart';
 import 'package:catch_dating_app/pages/chat/chat_conversation_context.dart';
 import 'package:catch_dating_app/pages/chat/chat_read_marker_controller.dart';
 import 'package:catch_dating_app/pages/chat/chat_retry_controller.dart';
 import 'package:catch_dating_app/pages/chat/chat_route_state.dart';
 import 'package:catch_dating_app/pages/chat/chat_route_view_model.dart';
-import 'package:catch_dating_app/pages/chat/chat_scroll_coordinator.dart';
 import 'package:catch_dating_app/pages/chat/chat_thread_action_controller.dart';
 import 'package:catch_dating_app/pages/chat/host_chat_screen_state.dart';
 import 'package:catch_dating_app/pages/chat/suvbot_controller.dart';
@@ -30,10 +28,11 @@ import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_safety/parts/block_user_dialog.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   const ChatScreen({
@@ -61,7 +60,7 @@ class ChatScreen extends ConsumerStatefulWidget {
 class _ChatScreenState extends ConsumerState<ChatScreen> {
   late final TextEditingController _textController;
   late final ChatReadMarkerController _readMarkerController;
-  late final ChatScrollCoordinator _scrollCoordinator;
+  final _scroll = CatchMessageListController();
 
   @override
   void initState() {
@@ -72,7 +71,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       conversationId: widget.matchId,
       read: ref.read,
     );
-    _scrollCoordinator = ChatScrollCoordinator(isMounted: () => mounted);
     _resetUnread(ref.read(uidProvider).value);
   }
 
@@ -81,7 +79,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _readMarkerController.markOnDispose();
     _textController.removeListener(_notifyDraftChanged);
     _textController.dispose();
-    _scrollCoordinator.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -123,7 +121,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       _textController.clear();
     }
 
-    _scrollCoordinator.scrollAfterSendSuccess();
+    unawaited(_scroll.showNewest());
   }
 
   Future<void> _runSuvbotAction(SuvbotActionItem action) async {
@@ -251,12 +249,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       previous,
       next,
     ) {
-      final previousMessages = previous?.asData?.value;
       next.whenData((messages) {
-        _scrollCoordinator.syncWithMessages(
-          messages: messages,
-          previousMessages: previousMessages,
-        );
         _readMarkerController.markForIncomingLatest(
           uid: ref.read(uidProvider).value,
           messages: messages,
@@ -284,13 +277,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
     final routeError = routeState.routeError;
     final authError = routeState.authError;
-    if (!_scrollCoordinator.didScrollToLatestMessage &&
-        routeState.initialMessages != null &&
-        routeState.initialMessages!.isNotEmpty) {
-      _scrollCoordinator.syncWithMessages(
-        messages: routeState.initialMessages!,
-      );
-    }
 
     listenToCatchMutationErrors(
       context,
@@ -384,7 +370,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     otherPhotoUrl: chatState.photoUrl,
                     conversationContext: conversationContext,
                     showEventContext: routeState.showEventContextHeader,
-                    scrollController: _scrollCoordinator.scrollController,
+                    scrollController: _scroll,
                   ),
                 )
               : CatchErrorState(

@@ -33,11 +33,24 @@ export function normalizedRulesHash(source) {
   return createHash("sha256").update(normalizeRulesContent(source)).digest("hex");
 }
 
+// What the live rules are compared with. `deployed` (the default with --env):
+// the rules of the commit the environment's last delivered deploy:backend
+// record names, so a rules change merged after that deploy reads as pending
+// until the daily deploy delivers it. `tree`: this checkout, which is what the
+// deploy workflow verifies right after it deploys.
+const comparisonBases = new Set(["deployed", "tree"]);
+
+// The daily deploy runs at 21:13 UTC; GitHub can start it hours late. A
+// delivered record older than this means the daily deploy is not delivering.
+export const defaultMaxDeployAgeHours = 30;
+
 export function parseArgs(argv) {
   const parsed = {
+    against: null,
     environment: null,
     help: false,
     json: false,
+    maxDeployAgeHours: defaultMaxDeployAgeHours,
     pollSeconds: 10,
     project: null,
     repoRoot: null,
@@ -45,7 +58,10 @@ export function parseArgs(argv) {
   };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
-    if (arg === "--env") parsed.environment = requireValue(argv, ++index, arg);
+    if (arg === "--against") parsed.against = requireValue(argv, ++index, arg);
+    else if (arg === "--max-deploy-age-hours") {
+      parsed.maxDeployAgeHours = parsePositiveInteger(requireValue(argv, ++index, arg), arg);
+    } else if (arg === "--env") parsed.environment = requireValue(argv, ++index, arg);
     else if (arg === "--project") parsed.project = requireValue(argv, ++index, arg);
     else if (arg === "--repo-root") parsed.repoRoot = requireValue(argv, ++index, arg);
     else if (arg === "--wait-seconds") {
@@ -64,6 +80,15 @@ export function parseArgs(argv) {
   }
   if (parsed.project && !projectIdPattern.test(parsed.project)) {
     throw new RulesDeploymentDriftUsageError(`Invalid Firebase project id: ${parsed.project}`);
+  }
+  parsed.against ??= parsed.environment ? "deployed" : "tree";
+  if (!comparisonBases.has(parsed.against)) {
+    throw new RulesDeploymentDriftUsageError("--against must be deployed or tree.");
+  }
+  if (parsed.against === "deployed" && !parsed.environment) {
+    throw new RulesDeploymentDriftUsageError(
+      "--against deployed needs --env: deploy records are kept per environment.",
+    );
   }
   if (parsed.waitSeconds > 0 && parsed.pollSeconds > parsed.waitSeconds) {
     throw new RulesDeploymentDriftUsageError(
@@ -237,6 +262,151 @@ export function readConfiguredRuleTargets({readFile = fs.readFileSync, repoRoot}
   });
 }
 
+// The newest deploy:backend record for the environment with a success status,
+// read the way _backend-deploy.yml's guard reads it: GitHub lists deployments
+// newest first and marks a record inactive soon after its success, so any
+// success status counts. The workflow writes the record only after the live
+// rules matched that commit.
+export function resolveDeployedRecord({
+  environmentName,
+  maxPages = 5,
+  repoRoot,
+  runCommand = defaultRunCommand,
+}) {
+  for (let page = 1; page <= maxPages; page += 1) {
+    const deployments = runGhJson({
+      jq: "[.[] | {id, sha}]",
+      path: `repos/{owner}/{repo}/deployments?environment=${encodeURIComponent(environmentName)}` +
+        `&task=deploy:backend&per_page=100&page=${page}`,
+      repoRoot,
+      runCommand,
+    });
+    if (deployments.error) return {error: deployments.error};
+    if (!Array.isArray(deployments.value) || deployments.value.length === 0) break;
+    for (const deployment of deployments.value) {
+      const statuses = runGhJson({
+        jq: "[.[] | {state, created_at}]",
+        path: `repos/{owner}/{repo}/deployments/${deployment.id}/statuses?per_page=100`,
+        repoRoot,
+        runCommand,
+      });
+      if (statuses.error) return {error: statuses.error};
+      const delivered = (Array.isArray(statuses.value) ? statuses.value : [])
+        .filter((status) => status?.state === "success")
+        .map((status) => status.created_at)
+        .filter((createdAt) => typeof createdAt === "string")
+        .sort()[0];
+      if (delivered && typeof deployment.sha === "string") {
+        return {deliveredAt: delivered, id: deployment.id, sha: deployment.sha};
+      }
+    }
+  }
+  return {error: `no delivered deploy:backend record for ${environmentName}`};
+}
+
+// The same rule targets with each file's content at the deployed commit: from
+// local history when it has the commit, else from GitHub.
+export function readDeployedTargets({repoRoot, runCommand = defaultRunCommand, sha, targets}) {
+  const deployed = [];
+  for (const target of targets) {
+    const local = runCommand({
+      args: ["show", `${sha}:${target.localPath}`],
+      command: "git",
+      cwd: repoRoot,
+    });
+    if (local.status === 0) {
+      deployed.push({...target, content: local.stdout});
+      continue;
+    }
+    const remote = runCommand({
+      args: [
+        "api",
+        "-H",
+        "Accept: application/vnd.github.raw",
+        `repos/{owner}/{repo}/contents/${target.localPath}?ref=${sha}`,
+      ],
+      command: "gh",
+      cwd: repoRoot,
+    });
+    if (remote.status !== 0) {
+      return {error: `cannot read ${target.localPath} at deployed commit ${sha.slice(0, 12)}`};
+    }
+    deployed.push({...target, content: remote.stdout});
+  }
+  return {targets: deployed};
+}
+
+// Where the live rules are compared with the deployed commit: a result that
+// matches it while this checkout differs is a change waiting for the daily
+// deploy, unless the last delivery is older than one deploy window, which
+// means the deploy is not delivering.
+export function annotateDeployedComparison({
+  checkoutTargets,
+  deliveredAt,
+  maxDeployAgeHours = defaultMaxDeployAgeHours,
+  now = Date.now(),
+  report,
+}) {
+  const checkoutHashes = new Map(
+    checkoutTargets.map((target) => [target.localPath, normalizedRulesHash(target.content)]),
+  );
+  const deliveredMs = Date.parse(deliveredAt);
+  const stale = !Number.isFinite(deliveredMs) || now - deliveredMs > maxDeployAgeHours * 3_600_000;
+  const results = report.results.map((result) => {
+    const checkoutHash = checkoutHashes.get(result.localPath);
+    if (result.status !== "match" || checkoutHash == null || checkoutHash === result.localHash) {
+      return checkoutHash == null ? result : {...result, checkoutHash};
+    }
+    return {...result, checkoutHash, status: stale ? "undelivered" : "pending-deploy"};
+  });
+  const failed = results.some((result) =>
+    !["match", "pending-deploy"].includes(result.status));
+  return {
+    ...report,
+    drift: failed,
+    results,
+    status: failed ? "drift" :
+      results.some((result) => result.status === "pending-deploy") ? "pending-deploy" : "match",
+  };
+}
+
+function resolveDeployedBaseline({checkoutTargets, environmentName, repoRoot, runCommand}) {
+  const record = resolveDeployedRecord({environmentName, repoRoot, runCommand});
+  if (record.error) {
+    return {against: "tree", fallbackReason: record.error, targets: checkoutTargets};
+  }
+  const deployed = readDeployedTargets({
+    repoRoot,
+    runCommand,
+    sha: record.sha,
+    targets: checkoutTargets,
+  });
+  if (deployed.error) {
+    return {against: "tree", fallbackReason: deployed.error, targets: checkoutTargets};
+  }
+  return {
+    against: "deployed",
+    deliveredAt: record.deliveredAt,
+    deployedSha: record.sha,
+    targets: deployed.targets,
+  };
+}
+
+// --jq keeps only the fields read here: a page of deployment records carries
+// every codebase hash and can outgrow a child process's output buffer.
+function runGhJson({jq, path: apiPath, repoRoot, runCommand}) {
+  const result = runCommand({args: ["api", apiPath, "--jq", jq], command: "gh", cwd: repoRoot});
+  if (result.status !== 0) {
+    const detail = (result.stderr ?? "").trim().split("\n")[0] || `exit ${result.status}`;
+    return {error: `GitHub deployments lookup failed: ${detail}`};
+  }
+  try {
+    return {value: JSON.parse(result.stdout)};
+  } catch {
+    return {error: "GitHub deployments lookup returned non-JSON output"};
+  }
+}
+
 export async function executeRulesDeploymentDriftCli(argv, dependencies = {}) {
   const args = parseArgs(argv);
   if (args.help) return {exitCode: 0, output: helpText(), report: null};
@@ -265,10 +435,18 @@ export async function executeRulesDeploymentDriftCli(argv, dependencies = {}) {
     };
     return {exitCode: 0, output: formatReport(report, args.json), report};
   }
-  const targets = dependencies.targets ?? readConfiguredRuleTargets({
+  const checkoutTargets = dependencies.targets ?? readConfiguredRuleTargets({
     readFile: dependencies.readFile,
     repoRoot,
   });
+  const baseline = args.against === "deployed" ?
+    resolveDeployedBaseline({
+      checkoutTargets,
+      environmentName: args.environment,
+      repoRoot,
+      runCommand: dependencies.runCommand ?? defaultRunCommand,
+    }) :
+    {against: "tree", targets: checkoutTargets};
   const startedAt = dependencies.now?.() ?? Date.now();
   const deadline = startedAt + args.waitSeconds * 1000;
   let report;
@@ -277,7 +455,7 @@ export async function executeRulesDeploymentDriftCli(argv, dependencies = {}) {
       accessToken: credentials.token,
       fetchJson: dependencies.fetchJson,
       projectId,
-      targets,
+      targets: baseline.targets,
     });
     if (!report.drift || args.waitSeconds === 0) break;
     const current = dependencies.now?.() ?? Date.now();
@@ -286,14 +464,29 @@ export async function executeRulesDeploymentDriftCli(argv, dependencies = {}) {
       Math.min(args.pollSeconds * 1000, deadline - current),
     );
   } while (true);
+  if (baseline.against === "deployed") {
+    report = annotateDeployedComparison({
+      checkoutTargets,
+      deliveredAt: baseline.deliveredAt,
+      maxDeployAgeHours: args.maxDeployAgeHours,
+      now: dependencies.now?.() ?? Date.now(),
+      report,
+    });
+  }
+  report = {
+    ...report,
+    against: baseline.against,
+    ...(baseline.deployedSha ? {deliveredAt: baseline.deliveredAt, deployedSha: baseline.deployedSha} : {}),
+    ...(baseline.fallbackReason ? {fallbackReason: baseline.fallbackReason} : {}),
+  };
   return {
     exitCode: report.drift ? 1 : 0,
-    output: formatReport({...report, credentialSource: credentials.source}, args.json),
+    output: formatReport({...report, credentialSource: credentials.source}, args.json, args),
     report,
   };
 }
 
-function formatReport(report, json) {
+function formatReport(report, json, args = {}) {
   if (json) return `${JSON.stringify(report, null, 2)}\n`;
   if (report.reason === "unusable-credentials") {
     return "SKIP Firebase rules deployment drift: this Claude Code cloud session's gcloud " +
@@ -306,15 +499,46 @@ function formatReport(report, json) {
       "Set FIREBASE_RULES_ACCESS_TOKEN or authenticate gcloud; no remote comparison ran.\n";
   }
   const lines = [`Firebase rules deployment drift for ${report.projectId}: ${report.status}`];
+  if (report.against === "deployed") {
+    lines.push(
+      `Compared with the last delivered deploy:backend commit ${report.deployedSha.slice(0, 12)} ` +
+        `(delivered ${report.deliveredAt}).`,
+    );
+  } else if (report.fallbackReason) {
+    lines.push(`Deployed commit unknown (${report.fallbackReason}); compared with this checkout.`);
+  }
+  const baseLabel = report.against === "deployed" ? "deployed" : "local";
   for (const result of report.results) {
     if (result.status === "missing-release") {
       lines.push(`- ${result.kind} (${result.localPath}): active release missing`);
       continue;
     }
+    const checkout = result.checkoutHash && result.checkoutHash !== result.localHash ?
+      ` checkout=${result.checkoutHash.slice(0, 12)}` :
+      "";
     lines.push(
       `- ${result.kind} (${result.localPath}): ${result.status}; ` +
-        `local=${result.localHash.slice(0, 12)} remote=${result.remoteHash.slice(0, 12)} ` +
-        `ruleset=${result.rulesetName}`,
+        `${baseLabel}=${result.localHash.slice(0, 12)} remote=${result.remoteHash.slice(0, 12)}` +
+        `${checkout} ruleset=${result.rulesetName}`,
+    );
+  }
+  if (report.results.some((result) => result.status === "pending-deploy")) {
+    lines.push(
+      "Pending deploy: this checkout's rules differ from the deployed commit, and the live " +
+        "rules still match that commit. The daily backend deploy delivers them.",
+    );
+  }
+  if (report.results.some((result) => result.status === "undelivered")) {
+    lines.push(
+      `Undelivered: this checkout's rules differ from the deployed commit, and its delivery is ` +
+        `older than ${args.maxDeployAgeHours ?? defaultMaxDeployAgeHours} hours, so the daily ` +
+        "backend deploy is not delivering. Check the Deploy backend runs.",
+    );
+  }
+  if (report.against === "deployed" && report.results.some((result) => result.status === "drift")) {
+    lines.push(
+      "Drift: the live rules differ from the last deployed commit, so they changed outside " +
+        "the deploy workflow or a deploy left them unverified.",
     );
   }
   return `${lines.join("\n")}\n`;
@@ -357,8 +581,10 @@ function defaultFetchJson(url, accessToken) {
 
 function defaultRunCommand(spec) {
   const result = spawnSync(spec.command, spec.args, {
+    cwd: spec.cwd,
     encoding: "utf8",
     env: {...process.env, CLOUDSDK_CORE_DISABLE_PROMPTS: "1"},
+    maxBuffer: 16 * 1024 * 1024,
     shell: false,
     timeout: defaultCommandTimeoutMs,
   });
@@ -403,6 +629,15 @@ function helpText() {
   (--env <dev|prod> | --project <project-id>) [options]
 
 Options:
+  --against <base>       deployed (default with --env): compare the live rules with
+                         the commit of the environment's last delivered
+                         deploy:backend record. A rules change not yet deployed
+                         reports pending-deploy and passes, unless that delivery
+                         is older than --max-deploy-age-hours. tree (default with
+                         --project): compare with this checkout, as the deploy
+                         workflow does after it deploys.
+  --max-deploy-age-hours <n>
+                         Oldest delivery a pending change may wait on (default: 30).
   --repo-root <path>     Compare rules from another verified checkout/package.
   --wait-seconds <n>     Retry drift until this deployment propagation window ends.
   --poll-seconds <n>     Seconds between retries (default: 10).
@@ -412,6 +647,8 @@ Authentication is read-only. Set FIREBASE_RULES_ACCESS_TOKEN or
 GOOGLE_OAUTH_ACCESS_TOKEN, or authenticate gcloud. Missing credentials skip with
 exit 0, as does a Claude Code cloud session's proxy gcloud token, which is never
 sent; API, authorization, missing-release, and content-drift failures exit 1.
+The deployed record is read with gh; without it the check compares with this
+checkout and says so.
 `;
 }
 

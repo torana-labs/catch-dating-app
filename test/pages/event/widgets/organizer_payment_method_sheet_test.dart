@@ -1,17 +1,17 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:catch_dating_app/contexts/payments/data/organizer_event_checkout.dart';
 import 'package:catch_dating_app/pages/event/widgets/organizer_payment_method_sheet.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_payments/data/organizer_event_checkout.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _key = ValueKey('payment-method-capture');
 
@@ -110,16 +110,21 @@ Future<void> _pump(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
-          builder: (context) => CatchRouteScaffold(
-            topBarBuilder: (_, _) =>
-                const CatchLegacyTopBar.route(title: 'Event'),
-            body: CatchRouteBody.standard(
-              child: CatchButton(
-                label: 'Book',
-                onPressed: () async => onChosen(
-                  await showCatchBottomSheet<OrganizerPaymentMethod>(
-                    context: context,
-                    builder: (_) => sheet,
+          builder: (context) => CatchRoot(
+            child: CatchScreen(
+              topBar: const CatchTopBar(
+                variant: CatchTopBarVariant.tool,
+                title: 'Event',
+              ),
+              body: CatchPageBody.screen(
+                lane: CatchPageBodySize.reading,
+                child: CatchButton(
+                  label: 'Book',
+                  onPressed: () async => onChosen(
+                    await showCatchBottomSheet<OrganizerPaymentMethod>(
+                      context: context,
+                      builder: (_) => sheet,
+                    ),
                   ),
                 ),
               ),

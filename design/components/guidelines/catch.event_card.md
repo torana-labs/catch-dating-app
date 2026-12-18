@@ -19,8 +19,6 @@ Pressed scale; with `transitionName` the card grows into the event page hero (Fl
 
 `catch.event_card`:
 - `CatchEventCard`
-`catch.cover_story`:
-- `FeaturedEventPoster`
 <!-- generated:flutter:end -->
 
 ## Replaces

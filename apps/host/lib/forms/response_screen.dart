@@ -1,0 +1,659 @@
+import 'package:catch_dating_app/contexts/forms/data/host_application_repository.dart';
+import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_conversion.dart';
+import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_response.dart';
+import 'package:catch_dating_app/contexts/forms/parts/host_form_response_row.dart';
+import 'package:catch_host_app/forms/form_payment_labels.dart';
+import 'package:catch_host_app/forms/form_payment_sheet.dart';
+import 'package:catch_host_app/forms/forms_controller.dart';
+import 'package:catch_host_app/forms/host_applications_controller.dart';
+import 'package:catch_host_app/forms/host_form_operations_controller.dart';
+import 'package:catch_host_app/forms/host_forms_controller.dart';
+import 'package:catch_host_app/forms/host_response_review_detail.dart';
+import 'package:catch_host_app/forms/response_body.dart';
+import 'package:catch_host_app/forms/response_state.dart';
+import 'package:catch_host_app/forms/responses_state.dart';
+import 'package:catch_host_app/people/widgets/people_text_sheet.dart';
+import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/device/clipboard.dart';
+import 'package:catch_platform/device/external_links.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+/// One answer, from a form response or an imported application.
+///
+/// Reads the joined review detail (the response, its application and its
+/// payment). Offer a place lets the person in through the existing
+/// application review command when they are not in yet and opens the offer;
+/// Not now marks the application declined; Add to People runs the
+/// response's contact conversion; Message opens WhatsApp or email.
+class HostResponseScreen extends ConsumerStatefulWidget {
+  const HostResponseScreen({
+    super.key,
+    required this.organizerId,
+    required String this.responseId,
+    this.returnToOffer = false,
+    this.queue,
+  }) : applicationId = null;
+
+  const HostResponseScreen.application({
+    super.key,
+    required this.organizerId,
+    required String this.applicationId,
+    this.returnToOffer = false,
+    this.queue,
+  }) : responseId = null;
+
+  final String organizerId;
+  final String? responseId;
+  final String? applicationId;
+
+  /// Opened from an offer to add the person to People; the primary action
+  /// goes back to that offer.
+  final bool returnToOffer;
+
+  /// The filtered list this answer was opened from; Previous answer and
+  /// Next answer step through it. Null hides them.
+  final HostResponsesQueue? queue;
+
+  @override
+  ConsumerState<HostResponseScreen> createState() => _HostResponseScreenState();
+}
+
+class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
+  final _note = TextEditingController();
+  int? _noteRevision;
+
+  /// A step is opening the next answer; a second tap waits for it.
+  bool _stepping = false;
+
+  HostResponseReviewKey get _key => (
+    organizerId: widget.organizerId,
+    responseId: widget.responseId,
+    applicationId: widget.applicationId,
+  );
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final value = catchAsyncStateFromAsyncValue(
+      ref.watch(hostResponseReviewDetailProvider(_key)),
+    );
+    final detail = value.value;
+    final application = detail?.application;
+    final review = ref.watch(hostFormReviewMutation(_reviewKey(detail)));
+    final conversion = ref.watch(
+      hostFormConversionMutation(_conversionKey(detail)),
+    );
+    final membership = ref.watch(
+      hostFormMembershipMutation(_reviewKey(detail)),
+    );
+    final busy =
+        review.isPending || conversion.isPending || membership.isPending;
+    final failed =
+        review.hasError || conversion.hasError || membership.hasError;
+    if (application != null && _noteRevision != application.revision) {
+      _noteRevision = application.revision;
+      _note.text = application.reviewNote ?? '';
+    }
+    final state = detail == null
+        ? const HostResponseState.loading()
+        : _state(l10n, detail, busy: busy, failed: failed);
+    final body = value.hasError && detail == null
+        ? CatchLocalizedErrorState(
+            value.error!,
+            context: AppErrorContext.formResponses,
+            onRetry: _retry,
+          )
+        : HostResponseBody(
+            state: state,
+            note: _note,
+            onOpenFile: _openFile,
+            onMembership: detail == null
+                ? null
+                : (action) => _decideMembership(detail, action),
+            onOpenPayment: switch (detail?.response?.payment) {
+              final payment? => () => showCatchBottomSheet<void>(
+                context: context,
+                builder: (sheetContext) => HostFormPaymentSheet(
+                  payment: payment,
+                  onOpenResponse: null,
+                  onCopy: (text) async {
+                    await ref.read(clipboardControllerProvider).copyText(text);
+                    if (sheetContext.mounted) {
+                      showCatchNotice(
+                        sheetContext,
+                        sheetContext.l10n.hostOnboardingDoneCopied,
+                      );
+                    }
+                  },
+                ),
+              ),
+              null => null,
+            },
+          );
+    final response = detail?.response?.response;
+    final primary = state.primary;
+    final queue = widget.queue;
+    final neighbours = queue == null
+        ? (previous: false, next: false)
+        : _neighbours(queue);
+    return CatchRoot(
+      child: CatchScreen(
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          title: detail?.displayName ?? l10n.hostFormsResponseTitle,
+          kicker: response == null
+              ? null
+              : l10n.hostFormsResponseKicker(
+                  form: response.formTitle,
+                  ago: hostFormAgo(response.submittedAt, DateTime.now()),
+                ),
+          back: CatchTopBarBack(label: l10n.hostFormsBack),
+          actions: [
+            if (queue != null) ...[
+              CatchIconAction(
+                key: const ValueKey<String>('host-response-previous'),
+                tooltip: l10n.hostFormsResponsePrevious,
+                size: GeneratedCatchSizeTokens.controlMd,
+                onPressed: !busy && neighbours.previous
+                    ? () => _step(queue, -1)
+                    : null,
+                child: CatchIcon(CatchIcons.back),
+              ),
+              CatchIconAction(
+                key: const ValueKey<String>('host-response-next'),
+                tooltip: l10n.hostFormsResponseNext,
+                size: GeneratedCatchSizeTokens.controlMd,
+                onPressed: !busy && neighbours.next
+                    ? () => _step(queue, 1)
+                    : null,
+                child: CatchIcon(CatchIcons.forward),
+              ),
+            ],
+          ],
+          action: CatchTopBarAction(
+            label: l10n.hostFormsResponseMessage,
+            onPressed: state.canMessage && detail != null
+                ? () => _message(detail)
+                : null,
+          ),
+        ),
+        body: body,
+        dock: detail == null || primary == null
+            ? null
+            : CatchDock(
+                primary: CatchDockAction(
+                  label: switch (primary) {
+                    HostResponsePrimary.offer => l10n.hostFormsResponseOffer,
+                    HostResponsePrimary.addToPeople =>
+                      l10n.hostFormsResponseAddToPeople,
+                    HostResponsePrimary.continueOffer =>
+                      l10n.hostFormsResponseContinueOffer,
+                  },
+                  loading: review.isPending || conversion.isPending,
+                  onPressed: busy ? null : () => _primary(primary, detail),
+                ),
+                secondary: state.canDecline
+                    ? CatchDockAction(
+                        label: l10n.hostFormsReviewNotNow,
+                        onPressed: busy
+                            ? null
+                            : () => _review(
+                                detail.application!,
+                                HostApplicationReviewStatus.declined,
+                              ),
+                      )
+                    : null,
+              ),
+      ),
+    );
+  }
+
+  /// Whether the list has an answer before and after this one (or more to
+  /// load after the last loaded one).
+  ({bool previous, bool next}) _neighbours(HostResponsesQueue queue) {
+    final page = catchAsyncStateFromAsyncValue(
+      ref.watch(hostFormResponsesControllerProvider(queue.request)),
+    ).value;
+    final entries = page?.inboxEntries;
+    if (entries == null) return (previous: false, next: false);
+    final more = page!.canLoadMore;
+    final next = queue.targetIndex(entries, 1);
+    return (
+      previous: queue.targetIndex(entries, -1, hasMore: more) >= 0,
+      next: next >= 0 && (next < entries.length || more),
+    );
+  }
+
+  /// Opens the answer [direction] steps away in place of this one, loading
+  /// further pages (at most ten) when it is past the last loaded answer.
+  Future<void> _step(HostResponsesQueue queue, int direction) async {
+    if (_stepping) return;
+    _stepping = true;
+    try {
+      final provider = hostFormResponsesControllerProvider(queue.request);
+      var page = await ref.read(provider.future);
+      var target = queue.targetIndex(
+        page.inboxEntries,
+        direction,
+        hasMore: page.canLoadMore,
+      );
+      for (
+        var pages = 0;
+        target >= page.inboxEntries.length && page.canLoadMore && pages < 10;
+        pages++
+      ) {
+        await ref.read(provider.notifier).loadMore();
+        final loaded = ref.read(provider).asData?.value;
+        if (loaded == null) break;
+        page = loaded;
+        if (page.loadMoreError != null) break;
+        target = queue.targetIndex(
+          page.inboxEntries,
+          direction,
+          hasMore: page.canLoadMore,
+        );
+      }
+      if (!mounted || target < 0 || target >= page.inboxEntries.length) {
+        return;
+      }
+      final entry = page.inboxEntries[target];
+      final next = HostResponsesQueue(
+        request: queue.request,
+        entryId: entry.entryId,
+        index: target,
+      );
+      if (entry.application case final application?) {
+        context.pushReplacementNamed(
+          Routes.hostApplicationDetailScreen.name,
+          pathParameters: {'applicationId': application.applicationId},
+          queryParameters: {'organizerId': widget.organizerId},
+          extra: next,
+        );
+      } else if (entry.response case final response?) {
+        context.pushReplacementNamed(
+          Routes.hostFormResponseDetailScreen.name,
+          pathParameters: {'responseId': response.responseId},
+          queryParameters: {'organizerId': widget.organizerId},
+          extra: next,
+        );
+      }
+    } on Object catch (error) {
+      if (mounted) {
+        showCatchNoticeError(
+          context,
+          error,
+          errorContext: AppErrorContext.formResponses,
+        );
+      }
+    } finally {
+      _stepping = false;
+    }
+  }
+
+  HostResponseState _state(
+    AppLocalizations l10n,
+    HostResponseReviewDetail detail, {
+    required bool busy,
+    required bool failed,
+  }) {
+    final response = detail.response;
+    final application = detail.application;
+    final identity = response?.response.identity;
+    final email = identity?.email ?? application?.outreach.email;
+    final phone = identity?.phoneE164 ?? application?.outreach.phoneE164;
+    final payment = response?.payment;
+    final converted =
+        response?.response.conversionKinds.contains(
+          HostFormConversionKind.crmContact,
+        ) ??
+        false;
+    final HostResponsePrimary? primary;
+    if (detail.revoked) {
+      primary = null;
+    } else if (widget.returnToOffer &&
+        (detail.canOfferEvent || detail.contactId != null)) {
+      primary = HostResponsePrimary.continueOffer;
+    } else if (detail.canChooseEvent &&
+        (detail.contactId != null || detail.canReview)) {
+      primary = HostResponsePrimary.offer;
+    } else if (application == null &&
+        response != null &&
+        detail.canConvert &&
+        !converted) {
+      primary = HostResponsePrimary.addToPeople;
+    } else {
+      primary = null;
+    }
+    return HostResponseState(
+      status: HostResponseStatus.content,
+      name: detail.displayName,
+      review: application?.reviewStatus,
+      withdrawn: detail.withdrawn,
+      facts: [?response?.response.sourceLabel, ?email, ?phone],
+      answers: response != null
+          ? [
+              for (final answer in response.answers)
+                HostResponseAnswer(
+                  question: answer.label,
+                  answer: answer.assetDownloads.isNotEmpty
+                      ? answer.assetDownloads
+                            .map((file) => file.fileName)
+                            .join(', ')
+                      : hostFormAnswerText(answer.answer),
+                  files: answer.assetDownloads,
+                ),
+            ]
+          : [
+              for (final answer
+                  in application?.answers ?? const <HostApplicationAnswer>[])
+                HostResponseAnswer(
+                  question: answer.questionLabel,
+                  answer: hostFormAnswerText(
+                    <Object?>[
+                      answer.value.textValue,
+                      answer.value.numberValue,
+                      answer.value.booleanValue,
+                      answer.value.dateValue,
+                      ...answer.value.optionValues,
+                    ].nonNulls.toList(),
+                  ),
+                ),
+            ],
+      payment: payment == null
+          ? null
+          : l10n.hostFormsResponsePaymentLine(
+              amount: hostFormPaymentAmountText(
+                payment.amountPaise,
+                currencyCode: payment.currency,
+              ),
+              status: hostFormPaymentStatusText(l10n, payment.status),
+            ),
+      membership: switch (detail.communityMembership) {
+        null => null,
+        final membership => HostResponseMembership(
+          state: membership.state,
+          action: detail.canRevokeMembership
+              ? HostCommunityMembershipAction.revoke
+              : detail.canGrantMembership
+              ? HostCommunityMembershipAction.grant
+              : null,
+          needsApproval:
+              !membership.isMember &&
+              application?.reviewStatus != HostApplicationReviewStatus.approved,
+        ),
+      },
+      showNote: detail.canReview,
+      primary: primary,
+      canDecline:
+          detail.canReview &&
+          application!.reviewStatus != HostApplicationReviewStatus.declined,
+      canMessage: email != null || phone != null,
+      busy: busy,
+      failed: failed,
+    );
+  }
+
+  /// Restarts every read after a failure, the application listener too.
+  void _retry() {
+    final applicationId =
+        widget.applicationId ??
+        ref
+            .read(hostResponseReviewDetailProvider(_key))
+            .asData
+            ?.value
+            .application
+            ?.applicationId;
+    if (applicationId != null) {
+      ref.invalidate(
+        hostApplicationDetailProvider(widget.organizerId, applicationId),
+      );
+    }
+    _reload();
+  }
+
+  /// Rereads the response after a write. The application is a listener on
+  /// its read model, so a review or membership decision reaches it without
+  /// a reread.
+  void _reload() {
+    final detail = ref
+        .read(hostResponseReviewDetailProvider(_key))
+        .asData
+        ?.value;
+    final responseId =
+        widget.responseId ?? detail?.response?.response.responseId;
+    if (widget.applicationId case final applicationId?) {
+      ref.invalidate(
+        hostApplicationDetailProvider(widget.organizerId, applicationId),
+      );
+    }
+    if (responseId != null) {
+      ref.invalidate(
+        hostFormResponseDetailProvider(
+          organizerId: widget.organizerId,
+          responseId: responseId,
+        ),
+      );
+    }
+    ref.invalidate(hostFormResponsesControllerProvider);
+  }
+
+  Future<void> _primary(
+    HostResponsePrimary primary,
+    HostResponseReviewDetail detail,
+  ) async {
+    switch (primary) {
+      case HostResponsePrimary.continueOffer:
+        context.pop();
+      case HostResponsePrimary.addToPeople:
+        await _addToPeople(detail.response!);
+      case HostResponsePrimary.offer:
+        final application = detail.application;
+        if (application != null &&
+            application.reviewStatus != HostApplicationReviewStatus.approved) {
+          final approved = await _review(
+            application,
+            HostApplicationReviewStatus.approved,
+          );
+          if (!approved || !mounted) return;
+        }
+        final response = detail.response?.response;
+        if (response == null) return;
+        await context.pushNamed<void>(
+          Routes.hostResponseOfferScreen.name,
+          pathParameters: {'responseId': response.responseId},
+          queryParameters: {
+            'organizerId': widget.organizerId,
+            'recipientLabel': ?detail.displayName,
+          },
+        );
+        if (mounted) _reload();
+    }
+  }
+
+  Future<bool> _review(
+    HostApplicationDetail application,
+    HostApplicationReviewStatus status,
+  ) async {
+    final note = _note.text;
+    try {
+      await hostFormReviewMutation(application.applicationId).run(
+        ref,
+        (tx) => tx
+            .get(hostApplicationsControllerProvider)
+            .reviewApplication(
+              organizerId: widget.organizerId,
+              applicationId: application.applicationId,
+              expectedRevision: application.revision,
+              reviewStatus: status,
+              reviewNote: note,
+            ),
+      );
+      _reload();
+      if (mounted) {
+        showCatchNotice(context, context.l10n.hostFormsResponseReviewed);
+      }
+      return true;
+    } on Object catch (error) {
+      if (mounted) {
+        showCatchNoticeError(
+          context,
+          error,
+          errorContext: AppErrorContext.applications,
+        );
+      }
+      return false;
+    }
+  }
+
+  /// Asks why, then grants or revokes the applicant's community membership.
+  Future<void> _decideMembership(
+    HostResponseReviewDetail detail,
+    HostCommunityMembershipAction action,
+  ) async {
+    final application = detail.application;
+    final membership = detail.communityMembership;
+    if (application == null || membership == null) return;
+    final l10n = context.l10n;
+    final grant = action == HostCommunityMembershipAction.grant;
+    final reason = await showCatchBottomSheet<String>(
+      context: context,
+      builder: (_) => HostPeopleTextSheet(
+        title: grant
+            ? l10n.hostFormsMembershipGrantTitle
+            : l10n.hostFormsMembershipRevokeTitle,
+        fieldTitle: l10n.hostFormsMembershipReason,
+        placeholder: l10n.hostFormsMembershipReasonPlaceholder,
+        saveLabel: grant
+            ? l10n.hostFormsMembershipGrant
+            : l10n.hostFormsMembershipRevokeSave,
+        maxLength: 2000,
+        lines: 3,
+      ),
+    );
+    if (reason == null || !mounted) return;
+    try {
+      await hostFormMembershipMutation(application.applicationId).run(
+        ref,
+        (tx) => tx
+            .get(hostApplicationsControllerProvider)
+            .decideCommunityMembership(
+              organizerId: widget.organizerId,
+              application: application,
+              membership: membership,
+              action: action,
+              reason: reason,
+              requestId: 'membership_${DateTime.now().microsecondsSinceEpoch}',
+            ),
+      );
+      _reload();
+      if (mounted) {
+        showCatchNotice(
+          context,
+          grant
+              ? l10n.hostFormsMembershipGranted
+              : l10n.hostFormsMembershipRevokedNotice,
+        );
+      }
+    } on Object catch (error) {
+      if (mounted) {
+        showCatchNoticeError(
+          context,
+          error,
+          errorContext: AppErrorContext.applications,
+        );
+      }
+    }
+  }
+
+  Future<void> _addToPeople(HostFormResponseDetail response) async {
+    final responseId = response.response.responseId;
+    final blocked = context.l10n.hostFormsResponseAddBlocked;
+    try {
+      await hostFormConversionMutation(responseId).run(ref, (tx) async {
+        final controller = tx.get(hostFormsControllerProvider);
+        final preview = await controller.previewConversion(
+          organizerId: widget.organizerId,
+          responseId: responseId,
+          kind: HostFormConversionKind.crmContact,
+        );
+        if (!preview.allowed) {
+          throw StateError(preview.warnings.firstOrNull ?? blocked);
+        }
+        await controller.convertResponse(
+          organizerId: widget.organizerId,
+          responseId: responseId,
+          kind: HostFormConversionKind.crmContact,
+          requestId: 'conversion_${DateTime.now().microsecondsSinceEpoch}',
+        );
+      });
+      _reload();
+      if (mounted) {
+        showCatchNotice(context, context.l10n.hostFormsResponseAdded);
+      }
+    } on Object catch (error) {
+      if (mounted) showCatchNoticeError(context, error);
+    }
+  }
+
+  /// The review mutation key of this answer: its application.
+  String? _reviewKey(HostResponseReviewDetail? detail) =>
+      detail?.application?.applicationId ?? widget.applicationId;
+
+  /// The conversion mutation key of this answer: its response.
+  String? _conversionKey(HostResponseReviewDetail? detail) =>
+      detail?.response?.response.responseId ?? widget.responseId;
+
+  Future<void> _message(HostResponseReviewDetail detail) async {
+    final identity = detail.response?.response.identity;
+    final phone = identity?.phoneE164 ?? detail.application?.outreach.phoneE164;
+    final email = identity?.email ?? detail.application?.outreach.email;
+    final links = ref.read(externalLinkControllerProvider);
+    try {
+      final digits = phone?.replaceAll(RegExp(r'[^0-9]'), '');
+      final opened = digits != null && digits.isNotEmpty
+          ? await links.openExternal(Uri.https('wa.me', '/$digits'))
+          : email != null
+          ? await links.open(Uri(scheme: 'mailto', path: email))
+          : false;
+      if (!opened && mounted) {
+        showCatchNoticeError(
+          context,
+          StateError(context.l10n.hostFormsResponseMessageFailed),
+        );
+      }
+    } on Object catch (error) {
+      if (mounted) showCatchNoticeError(context, error);
+    }
+  }
+
+  Future<void> _openFile(HostFormAssetDownload file) async {
+    try {
+      final opened = await ref
+          .read(externalLinkControllerProvider)
+          .open(Uri.parse(file.downloadUrl));
+      if (!opened && mounted) {
+        showCatchNoticeError(
+          context,
+          StateError(context.l10n.hostFormsResponseFileFailed),
+        );
+      }
+    } on Object catch (error) {
+      if (mounted) showCatchNoticeError(context, error);
+    }
+  }
+}

@@ -3,8 +3,8 @@
   "id": "programmes",
   "route": "programmes",
   "meta": {
-    "title": "Programmes: offsites, retreats and milestone weekends | {{brand.name}}",
-    "description": "Itineraries per household, rooming lists and IDs for the hotel, trips for drivers and a run sheet for vendors. Priced per programme, quoted after a walkthrough.",
+    "title": "Programs: offsites, retreats and milestone weekends | {{brand.name}}",
+    "description": "Itineraries per household, rooming lists and IDs for the hotel, trips for drivers and a run sheet for vendors. Priced per program, quoted after a walkthrough.",
     "socialDescription": "A weekend away for eighty people, without eighty WhatsApp threads.",
     "noindex": false
   },
@@ -19,7 +19,7 @@
           }
         }
       ],
-      "current": "Programmes"
+      "current": "Programs"
     }
   },
   "footer": {
@@ -30,7 +30,7 @@
       "type": "hero",
       "id": "top",
       "ground": "mint",
-      "kicker": "Programmes · offsites, retreats and milestone birthdays",
+      "kicker": "Programs · offsites, retreats and milestone birthdays",
       "title": "A weekend away for eighty people, without eighty WhatsApp threads.",
       "lead": "Every household gets its own itinerary. The hotel gets the rooming list and IDs. Drivers get their trips, vendors get the run sheet. Everyone gets a link, nobody needs an app, and you see it all come together in one place.",
       "actions": [
@@ -167,12 +167,12 @@
       "id": "pricing",
       "ground": "ink",
       "kicker": "Pricing",
-      "title": "Priced per programme, by the number of guests.",
+      "title": "Priced per program, by the number of guests.",
       "lead": "We quote after a walkthrough, with your team included. Guests never pay to reply.",
       "ticks": [
-        "One price for the programme, quoted before you start",
+        "One price for the program, quoted before you start",
         "WhatsApp messages and live flight alerts passed on at cost, on the same bill",
-        "Planning several programmes a year? Ask about a yearly plan"
+        "Planning several programs a year? Ask about a yearly plan"
       ],
       "actions": [
         {
@@ -189,7 +189,7 @@
       "id": "questions",
       "ground": "white",
       "kicker": "Questions",
-      "title": "About programmes.",
+      "title": "About programs.",
       "items": [
         {
           "question": "Do guests need an app?",
@@ -197,11 +197,11 @@
         },
         {
           "question": "How is this different from an event on {{brand.name}}?",
-          "answer": "An event is one evening with tickets. A programme is several functions over days, with households, travel, rooms and the people who look after them."
+          "answer": "An event is one evening with tickets. A program is several functions over days, with households, travel, rooms and the people who look after them."
         },
         {
           "question": "Do guests pay through {{brand.name}}?",
-          "answer": "No. You pay for the programme. Guests reply and add their travel and IDs; nobody buys a ticket."
+          "answer": "No. You pay for the program. Guests reply and add their travel and IDs; nobody buys a ticket."
         },
         {
           "question": "What happens to guests’ IDs?",
@@ -223,7 +223,7 @@
       "ground": "mint",
       "kicker": "Planning a weekend?",
       "title": "Show us the guest list. We’ll show you the weekend.",
-      "lead": "A 15-minute walkthrough, then a quote for your programme.",
+      "lead": "A 15-minute walkthrough, then a quote for your program.",
       "actions": [
         {
           "label": "Book a walkthrough",
@@ -236,7 +236,7 @@
           "label": "Talk to us on WhatsApp",
           "to": {
             "kind": "whatsapp",
-            "message": "Hi {{brand.name}}, I’m planning a programme and have a question."
+            "message": "Hi {{brand.name}}, I’m planning a program and have a question."
           },
           "emphasis": "secondary"
         }

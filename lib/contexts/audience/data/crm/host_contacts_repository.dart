@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/account/account.dart';
+import 'package:catch_account/account.dart';
 import 'package:catch_dating_app/contexts/audience/data/crm/host_crm_callable.dart';
 import 'package:catch_dating_app/contexts/audience/data/crm/host_roster_insight_reads.dart';
 import 'package:catch_dating_app/contexts/audience/data/read_models/host_contact_detail_reads.dart';

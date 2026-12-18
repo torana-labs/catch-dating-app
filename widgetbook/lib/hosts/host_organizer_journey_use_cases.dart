@@ -1,8 +1,8 @@
 import 'package:catch_dating_app/contexts/organizers/data/organizer_journey_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer_journey.dart';
-import 'package:catch_dating_app/hosts/organizer/host_organizer_journey_section.dart';
-import 'package:flutter/material.dart';
+import 'package:catch_host_app/organizer/host_organizer_journey_section.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/page_preview.dart';
 

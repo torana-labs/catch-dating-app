@@ -8,7 +8,7 @@
   "topBar": {
     "role": "shell",
     "expression": "shell-owned",
-    "owner": "AdaptiveTabScaffold",
+    "owner": "CatchAppShell",
     "reason": "The route body relies on shell chrome or a registered nested composition owner."
   },
   "statePolicy": {
@@ -39,38 +39,38 @@
     }
   ],
   "source": {
-    "file": "lib/explore/presentation/explore_screen.dart",
+    "file": "apps/consumer/lib/explore/explore_screen.dart",
     "symbol": "ExploreScreen"
   },
   "stateController": {
     "primary": "exploreFeedViewModelProvider + ExploreState",
     "files": [
       {
-        "file": "lib/explore/presentation/explore_feed_providers.dart",
+        "file": "apps/consumer/lib/explore/explore_feed_providers.dart",
         "symbol": "exploreFeedViewModel"
       },
       {
-        "file": "lib/explore/presentation/explore_view_model.dart",
+        "file": "apps/consumer/lib/explore/explore_view_model.dart",
         "symbol": "exploreOrganizersViewModel"
       },
       {
-        "file": "lib/explore/presentation/explore_view_model.dart",
+        "file": "apps/consumer/lib/explore/explore_view_model.dart",
         "symbol": "SelectedExploreCity"
       },
       {
-        "file": "lib/explore/presentation/explore_view_model.dart",
+        "file": "apps/consumer/lib/explore/explore_view_model.dart",
         "symbol": "ExploreSearchQuery"
       },
       {
-        "file": "lib/explore/presentation/explore_view_model.dart",
+        "file": "apps/consumer/lib/explore/explore_view_model.dart",
         "symbol": "ExploreFilters"
       },
       {
-        "file": "lib/explore/presentation/explore_state.dart",
+        "file": "apps/consumer/lib/explore/explore_state.dart",
         "symbol": "ExploreState"
       },
       {
-        "file": "lib/explore/presentation/explore_map_screen.dart",
+        "file": "apps/consumer/lib/explore/explore_map_screen.dart",
         "symbol": "exploreMapViewModelFromFeed"
       }
     ],
@@ -100,7 +100,7 @@
       "id": "repo.explore-capture-catalog",
       "kind": "repo",
       "status": "available",
-      "path": "test/ui_captures/catalog/screen_capture_catalog.dart",
+      "path": "apps/consumer/test/ui_captures/catalog/screen_capture_catalog.dart",
       "notes": "Current member event discovery capture fixture for the Explore feed."
     },
     {
@@ -122,7 +122,7 @@
       "id": "explore_cover_contrast_floor",
       "status": "captured",
       "capturedAt": "2026-07-18",
-      "notes": "Worst-case pale activity glow fixture proving the cover-story contrast scrim in both themes."
+      "notes": "Event covers at their worst case for contrast in both themes: badges over the palest fixture photo and a title on the palest format colour."
     },
     {
       "id": "explore_joined_clubs",
@@ -261,7 +261,7 @@
         "ExploreScreen/Screen states"
       ],
       "tests": [
-        "test/explore/explore_screen_test.dart"
+        "apps/consumer/test/explore/explore_screen_test.dart"
       ],
       "nextAction": "Compare loading chrome and skeleton body against the Claude Explore template after design references are exported.",
       "captureIds": [
@@ -277,7 +277,7 @@
         "ExploreScreen/Screen states"
       ],
       "tests": [
-        "test/explore/explore_screen_test.dart"
+        "apps/consumer/test/explore/explore_screen_test.dart"
       ],
       "nextAction": "Keep retry placement aligned with the sticky browse chrome while adapter extraction moves error selection out of the route widget.",
       "captureIds": [
@@ -293,7 +293,7 @@
         "ExploreScreen/Screen states"
       ],
       "tests": [
-        "test/explore/explore_screen_test.dart"
+        "apps/consumer/test/explore/explore_screen_test.dart"
       ],
       "nextAction": "Decide whether feed-only failures should remain inline or promote to the screen-level error contract.",
       "captureIds": [
@@ -310,7 +310,7 @@
         "ExploreScreen/Screen states"
       ],
       "tests": [
-        "test/explore/explore_screen_test.dart"
+        "apps/consumer/test/explore/explore_screen_test.dart"
       ],
       "nextAction": "Compare empty-city spacing and CTA hierarchy against the Claude Explore template.",
       "captureIds": [
@@ -327,7 +327,7 @@
         "ExploreScreen/Screen states"
       ],
       "tests": [
-        "test/explore/explore_screen_test.dart"
+        "apps/consumer/test/explore/explore_screen_test.dart"
       ],
       "nextAction": "Filter-empty and search-empty captures are registered; continue visual comparison against the Explore empty/error reference set.",
       "captureIds": [
@@ -350,7 +350,7 @@
         "ExploreScreen/Screen states"
       ],
       "tests": [
-        "test/explore/explore_screen_test.dart"
+        "apps/consumer/test/explore/explore_screen_test.dart"
       ],
       "nextAction": "Above-threshold advisory comparison improved from 61.62% mismatch / 90.26 meanDelta to 41.87% mismatch / 36.74 meanDelta. Continue resolving generated title, card rhythm, map interleave, status chrome, and bottom dock divergences."
     },
@@ -367,9 +367,9 @@
       ],
       "tests": [
         "test/cross_paths/cross_paths_contract_test.dart",
-        "test/cross_paths/cross_paths_explore_card_test.dart",
-        "test/explore/explore_cross_paths_feed_test.dart",
-        "test/explore/explore_screen_test.dart"
+        "apps/consumer/test/cross_paths/cross_paths_explore_card_test.dart",
+        "apps/consumer/test/explore/explore_cross_paths_feed_test.dart",
+        "apps/consumer/test/explore/explore_screen_test.dart"
       ],
       "nextAction": "Invitation delivery is now separately contracted and remains available only after confirmed booking; launch only after legal copy, seeded supply, signing-key, TTL, and staged-cohort gates are complete."
     },
@@ -385,7 +385,7 @@
         "CrossPathsProfilePreviewSheet/Cross Paths profile preview"
       ],
       "tests": [
-        "test/cross_paths/cross_paths_explore_card_test.dart"
+        "apps/consumer/test/cross_paths/cross_paths_explore_card_test.dart"
       ],
       "nextAction": "Invitation callable, participant rules, expiry, and plan-chat lifecycle are implemented; keep staged rollout and privacy-policy approval as the enablement gates."
     },
@@ -399,8 +399,8 @@
         "CatchEmptyState/Empty states"
       ],
       "tests": [
-        "test/explore/explore_view_model_test.dart",
-        "test/explore/explore_screen_test.dart"
+        "apps/consumer/test/explore/explore_view_model_test.dart",
+        "apps/consumer/test/explore/explore_screen_test.dart"
       ],
       "nextAction": "Move expanded search state into an explicit chrome adapter before section-level previews.",
       "captureIds": [
@@ -416,10 +416,10 @@
         "ExploreScreen/Screen states"
       ],
       "tests": [
-        "test/explore/explore_view_model_test.dart",
-        "test/explore/explore_screen_test.dart",
-        "test/explore/explore_filters_test.dart",
-        "test/explore/explore_filter_sheet_test.dart"
+        "apps/consumer/test/explore/explore_view_model_test.dart",
+        "apps/consumer/test/explore/explore_screen_test.dart",
+        "apps/consumer/test/explore/explore_filters_test.dart",
+        "apps/consumer/test/explore/explore_filter_sheet_test.dart"
       ],
       "nextAction": "Active-filter, joined-club, and filter-empty captures are registered; continue filter rail/list parity drift checks.",
       "captureIds": [
@@ -437,7 +437,7 @@
         "ExploreScreen/Screen states"
       ],
       "tests": [
-        "test/explore/explore_screen_test.dart"
+        "apps/consumer/test/explore/explore_screen_test.dart"
       ],
       "nextAction": "Guest and signed-in joined-club captures are registered; keep membership affordance behavior stable while feed ownership is migrated.",
       "captureIds": [
@@ -458,7 +458,7 @@
       ],
       "tests": [
         "test/organizers/organizers_repository_test.dart",
-        "test/explore/explore_view_model_test.dart"
+        "apps/consumer/test/explore/explore_view_model_test.dart"
       ],
       "nextAction": "Unclaimed organizer projection is captured; keep host-card parity null-tolerant before tightening organizer profile visuals."
     },
@@ -476,7 +476,7 @@
         "ExploreMapScreen/Map route states"
       ],
       "tests": [
-        "test/explore/explore_map_screen_test.dart"
+        "apps/consumer/test/explore/explore_map_screen_test.dart"
       ],
       "nextAction": "Map ready, selected-card, distance-ring, and DS MapPin parity are registered; define dynamic-region masks before strict/advisory map pixel comparison."
     },
@@ -493,7 +493,7 @@
         "ExploreMapScreen/Map route states"
       ],
       "tests": [
-        "test/explore/explore_map_screen_test.dart"
+        "apps/consumer/test/explore/explore_map_screen_test.dart"
       ],
       "nextAction": "Keep map pins fixture aligned with EventMapViewModel while extracting the map route adapter."
     },
@@ -509,7 +509,7 @@
         "ExploreMapScreen/Map route states"
       ],
       "tests": [
-        "test/explore/explore_map_screen_test.dart"
+        "apps/consumer/test/explore/explore_map_screen_test.dart"
       ],
       "nextAction": "Selected-card route behavior is covered by widget tests for preselect, pin tap, card navigation, background dismissal, dropped feed items, lost exact pins, and DS MapPin parity."
     },
@@ -535,8 +535,8 @@
         "ExploreMapScreen/Map route states"
       ],
       "tests": [
-        "test/explore/explore_map_screen_test.dart",
-        "test/explore/explore_filters_test.dart"
+        "apps/consumer/test/explore/explore_map_screen_test.dart",
+        "apps/consumer/test/explore/explore_filters_test.dart"
       ],
       "nextAction": "Distance-ring capture is registered; add large-pan camera-region masks before strict map visual comparison."
     },
@@ -549,8 +549,8 @@
         "ExploreMapScreen/Map route states"
       ],
       "tests": [
-        "test/explore/explore_map_screen_test.dart",
-        "test/explore/explore_filters_test.dart"
+        "apps/consumer/test/explore/explore_map_screen_test.dart",
+        "apps/consumer/test/explore/explore_filters_test.dart"
       ],
       "nextAction": "Keep zero-radius recovery aligned with the distance filter catalogue and retained-canvas policy."
     },
@@ -566,7 +566,7 @@
         "ExploreMapScreen/Map route states"
       ],
       "tests": [
-        "test/explore/explore_map_screen_test.dart"
+        "apps/consumer/test/explore/explore_map_screen_test.dart"
       ],
       "nextAction": "Mask map dynamic regions before promoting map loading pixel comparison beyond advisory."
     },
@@ -582,7 +582,7 @@
         "ExploreMapScreen/Map route states"
       ],
       "tests": [
-        "test/explore/explore_map_screen_test.dart"
+        "apps/consumer/test/explore/explore_map_screen_test.dart"
       ],
       "nextAction": "Keep map feed-error retry behavior covered while map route adapter state is extracted."
     },
@@ -634,8 +634,8 @@
         "ExploreScreen/Screen states"
       ],
       "tests": [
-        "test/explore/explore_screen_test.dart",
-        "test/explore/explore_view_model_test.dart"
+        "apps/consumer/test/explore/explore_screen_test.dart",
+        "apps/consumer/test/explore/explore_view_model_test.dart"
       ],
       "nextAction": "Keep in step with the city catalog lifecycle values.",
       "captureIds": [
@@ -656,7 +656,7 @@
           "RbAppExplore"
         ],
         "flutter": {
-          "file": "lib/explore/presentation/explore_screen.dart",
+          "file": "apps/consumer/lib/explore/explore_screen.dart",
           "symbol": "ExploreScreen"
         },
         "currentOwner": "ExploreScreen",
@@ -688,7 +688,7 @@
           "RbAppExploreDesktop"
         ],
         "flutter": {
-          "file": "lib/explore/presentation/widgets/explore_filter_rail.dart",
+          "file": "apps/consumer/lib/explore/widgets/explore_filter_rail.dart",
           "symbol": "ExploreFilterSheet"
         },
         "currentOwner": "ExploreBody",
@@ -721,7 +721,7 @@
           "RbAppExploreDesktop"
         ],
         "flutter": {
-          "file": "lib/explore/presentation/explore_body.dart",
+          "file": "apps/consumer/lib/explore/explore_body.dart",
           "symbol": "ExploreBody"
         },
         "currentOwner": "ExploreBody",
@@ -754,7 +754,7 @@
           "RbAppExplore"
         ],
         "flutter": {
-          "file": "lib/explore/presentation/explore_body.dart",
+          "file": "apps/consumer/lib/explore/explore_body.dart",
           "symbol": "ExploreBody"
         },
         "currentOwner": "ExploreBody",
@@ -783,7 +783,7 @@
           "RbAppMap"
         ],
         "flutter": {
-          "file": "lib/explore/presentation/explore_map_screen.dart",
+          "file": "apps/consumer/lib/explore/explore_map_screen.dart",
           "symbol": "ExploreMapScreen"
         },
         "currentOwner": "ExploreMapScreen",
@@ -816,7 +816,7 @@
           "RbAppExplore"
         ],
         "flutter": {
-          "file": "lib/explore/presentation/explore_body.dart",
+          "file": "apps/consumer/lib/explore/explore_body.dart",
           "symbol": "ExploreBody"
         },
         "currentOwner": "ExploreBody",

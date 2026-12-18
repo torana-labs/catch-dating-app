@@ -1,3 +1,4 @@
+import {HOME_CURRENCY} from "../locations/marketConfig";
 import * as admin from "firebase-admin";
 import {HttpsError, type CallableRequest} from
   "firebase-functions/v2/https";
@@ -51,7 +52,7 @@ export async function whatsappMonth(db: Db, month: string):
   const reserved = await inMonth("eventAssistanceWhatsappDispatches")
     .select("maxCostMicros", "currency").limit(20_000).get();
   for (const doc of reserved.docs) {
-    if (doc.get("currency") === "INR") {
+    if (doc.get("currency") === HOME_CURRENCY) {
       micros += Number(doc.get("maxCostMicros")) || 0;
     }
   }

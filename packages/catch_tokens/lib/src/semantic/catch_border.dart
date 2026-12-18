@@ -1,6 +1,6 @@
 import 'package:catch_tokens/src/primitives/catch_stroke.dart';
 import 'package:catch_tokens/src/semantic/catch_tokens.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Semantic reasons a line exists. A role resolves both its theme-aware color
 /// and its stroke width so callers cannot independently drift either value.

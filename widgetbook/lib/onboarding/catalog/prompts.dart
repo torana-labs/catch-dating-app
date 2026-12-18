@@ -1,11 +1,14 @@
+import 'package:catch_consumer_app/onboarding/onboarding_flow_state.dart';
+import 'package:catch_consumer_app/onboarding/pages/onboarding_profile_prompts_step.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/profile_prompts.dart';
-import 'package:catch_dating_app/onboarding/presentation/pages/onboarding_profile_prompts_step.dart';
+import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../../support/phone_preview.dart';
 import 'scope.dart';
+import 'setup.dart';
 
 final _profileNoPrompts = ProfileSurfaceFixtures.viewer.copyWith(
   profileComplete: false,
@@ -70,7 +73,9 @@ Widget profilePromptsPageStates(BuildContext context) {
         child: WidgetbookMaterialPhoneFrame(
           child: WidgetbookOnboardingScope(
             profile: _profileNoPrompts,
-            child: OnboardingProfilePromptsBody(),
+            child: OnboardingProfilePromptsBody(
+              frame: widgetbookSetupFrame(context, OnboardingStep.prompts),
+            ),
           ),
         ),
       ),
@@ -79,7 +84,9 @@ Widget profilePromptsPageStates(BuildContext context) {
         child: WidgetbookMaterialPhoneFrame(
           child: WidgetbookOnboardingScope(
             profile: _profilePartialPrompts,
-            child: OnboardingProfilePromptsBody(),
+            child: OnboardingProfilePromptsBody(
+              frame: widgetbookSetupFrame(context, OnboardingStep.prompts),
+            ),
           ),
         ),
       ),
@@ -88,7 +95,9 @@ Widget profilePromptsPageStates(BuildContext context) {
         child: WidgetbookMaterialPhoneFrame(
           child: WidgetbookOnboardingScope(
             profile: _profileCompletePrompts,
-            child: OnboardingProfilePromptsBody(),
+            child: OnboardingProfilePromptsBody(
+              frame: widgetbookSetupFrame(context, OnboardingStep.prompts),
+            ),
           ),
         ),
       ),
@@ -97,7 +106,9 @@ Widget profilePromptsPageStates(BuildContext context) {
         child: WidgetbookMaterialPhoneFrame(
           child: WidgetbookOnboardingScope(
             profile: _profileLongPrompts,
-            child: OnboardingProfilePromptsBody(),
+            child: OnboardingProfilePromptsBody(
+              frame: widgetbookSetupFrame(context, OnboardingStep.prompts),
+            ),
           ),
         ),
       ),
@@ -106,7 +117,14 @@ Widget profilePromptsPageStates(BuildContext context) {
         child: WidgetbookMaterialPhoneFrame(
           child: WidgetbookOnboardingScope(
             profile: _profileCompletePrompts,
-            child: OnboardingProfilePromptsBody(profileCompletionOnly: true),
+            child: OnboardingProfilePromptsBody(
+              frame: widgetbookSetupFrame(
+                context,
+                OnboardingStep.prompts,
+                entryMode: OnboardingEntryMode.profileCompletion,
+              ),
+              profileCompletionOnly: true,
+            ),
           ),
         ),
       ),
@@ -116,7 +134,14 @@ Widget profilePromptsPageStates(BuildContext context) {
           child: WidgetbookOnboardingScope(
             mode: WidgetbookOnboardingMode.completePending,
             profile: _profileCompletePrompts,
-            child: OnboardingProfilePromptsBody(profileCompletionOnly: true),
+            child: OnboardingProfilePromptsBody(
+              frame: widgetbookSetupFrame(
+                context,
+                OnboardingStep.prompts,
+                entryMode: OnboardingEntryMode.profileCompletion,
+              ),
+              profileCompletionOnly: true,
+            ),
           ),
         ),
       ),
@@ -126,7 +151,14 @@ Widget profilePromptsPageStates(BuildContext context) {
           child: WidgetbookOnboardingScope(
             mode: WidgetbookOnboardingMode.completeError,
             profile: _profileCompletePrompts,
-            child: OnboardingProfilePromptsBody(profileCompletionOnly: true),
+            child: OnboardingProfilePromptsBody(
+              frame: widgetbookSetupFrame(
+                context,
+                OnboardingStep.prompts,
+                entryMode: OnboardingEntryMode.profileCompletion,
+              ),
+              profileCompletionOnly: true,
+            ),
           ),
         ),
       ),

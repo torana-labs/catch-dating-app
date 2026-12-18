@@ -10,8 +10,8 @@ This is the source of truth for the live-wired but still evolving event-success
 layer. It replaces the separate event-success completion, hardening, in-
 development, runtime, manual-QA, and participant-metrics trackers.
 
-Read this before deleting, moving, auditing, or changing `lib/event_success/**`,
-`test/event_success/**`, event-success Firestore collections, event-success
+Read this before deleting, moving, auditing, or changing `apps/host/lib/live/assistance/**`,
+`apps/consumer/lib/companion/**`, their tests, event-success Firestore collections, event-success
 Functions, production review coverage, event-success scorecards, or participant
 metrics.
 
@@ -2596,9 +2596,8 @@ Waitlist marketing preferences do not authorize event-service texts. Provider in
 and retention cleanup remain integration work; no sender has been activated by
 these controls.
 
-The standalone `EventSmsPreferenceController` remains a compatibility adapter
-with explicit sender scope and the original default-sender wire behavior.
-The Consumer Event messages sheet uses `EventSenderPreferenceController` for all
+The standalone SMS preference controller is retired: no screen used it. The
+Consumer Event messages sheet uses `EventSenderPreferenceController` for all
 three channels. Its SDK-free model validates the closed response, selected
 sender, consent version, masked number and consistent preference/expiry state.
 Applied results must match the submitted decision and next revision; replays
@@ -3685,17 +3684,17 @@ rather than embedded in event-type logic.
 
 | Surface | Path |
 |---|---|
-| Domain/runtime/playbooks | `lib/contexts/live/domain/` (runtime), `lib/contexts/formats/domain/` (playbooks, structures, questionnaires, defaults) |
+| Domain/runtime/playbooks | `lib/contexts/live/domain/` (runtime), `packages/catch_formats/lib/domain/` (playbooks, structures, questionnaires, defaults) |
 | Repository/providers | `lib/contexts/live/data/event_success_repository.dart` |
-| Host live consoles and practice | Live nights run on the rebuilt console under `lib/hosts/live/` (one room, run, crawl). Rehearsal practice (`lib/hosts/events/rehearsal_practice_*.dart`) renders the same console bodies from the rehearsal projection; every practice command is a rehearsal command, and Practice tools reuse the rehearsal's own sections. |
-| Host setup components | `lib/event_success/presentation/host_setup/` owns the readiness and attendee target fields the plan screen uses. The event report lives under `lib/hosts/`. Host presentation has no handwritten part files. |
-| Host shared components | `lib/event_success/presentation/host_live/` keeps the outcome-unit state the scores screen reads; `host_components/` keeps the compatibility section the mix board uses. |
-| Attendee companion UI | `lib/event_success/presentation/event_success_companion_screen.dart` and `companion_parts/` |
-| Companion loading UI | `lib/event_success/presentation/companion/event_success_companion_loading_page_body.dart` (page, stage, and primary-action skeletons) |
-| Companion moment presentation | `lib/event_success/presentation/event_success_moment_presentation_state.dart` (localized copy, icons, and choreography projection) |
+| Host live consoles and practice | Live nights run on the rebuilt console under `apps/host/lib/live/` (one room, run, crawl). Rehearsal practice (`apps/host/lib/events/rehearsal_practice_*.dart`) renders the same console bodies from the rehearsal projection; every practice command is a rehearsal command, and Practice tools reuse the rehearsal's own sections. |
+| Host setup components | `apps/host/lib/live/assistance/host_setup/` owns the readiness and attendee target fields the plan screen uses. The event report lives under `apps/host/lib/`. Host presentation has no handwritten part files. |
+| Host shared components | `apps/host/lib/live/assistance/host_live/` keeps the outcome-unit state the scores screen reads; `host_components/` keeps the compatibility section the mix board uses. |
+| Attendee companion UI | `apps/consumer/lib/companion/event_success_companion_screen.dart` and `companion_parts/` |
+| Companion loading UI | `apps/consumer/lib/companion/event_success_companion_loading_page_body.dart` (page, stage, and primary-action skeletons) |
+| Companion moment presentation | `apps/consumer/lib/companion/event_success_moment_presentation_state.dart` (localized copy, icons, and choreography projection) |
 | Shared Host/attendee room map | `lib/pages/live_room/event_success_room_map.dart` |
-| Assignment overrides | `lib/event_success/presentation/assignments/` (override sheets and typed draft models) |
-| Live reveal UI | `lib/event_success/presentation/reveal/` (attendee surfaces, countdown, assignments, standings, and shared clock state) |
+| Assignment overrides | `apps/host/lib/live/assistance/assignments/` (override sheets and typed draft models) |
+| Live reveal UI | `apps/consumer/lib/companion/reveal/` (attendee surfaces, countdown, assignments, standings, and shared clock state) |
 | Backend generators/wingman callables | `functions/src/eventSuccess/` |
 | No-download guest runtime | `website/src/features/eventRuntime/` |
 | Feedback scorecards/safety mirror | `functions/src/marketplace/eventSuccessScorecards.ts` |
@@ -3938,7 +3937,7 @@ moment renders the target and answer options. If First Hello is unavailable, the
 runtime falls back to the normal questionnaire/self-check-in/pre-arrival flow.
 
 Activity recommendations live in
-`lib/contexts/formats/domain/event_success_activity_profile.dart`. Do not add
+`packages/catch_formats/lib/domain/event_success_activity_profile.dart`. Do not add
 activity-specific toggles directly in screens.
 
 ## External Booking Overlay Runtime Implementation Contract

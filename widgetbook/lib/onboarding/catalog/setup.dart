@@ -1,25 +1,30 @@
-import 'package:catch_dating_app/onboarding/presentation/onboarding_flow_state.dart';
-import 'package:catch_dating_app/onboarding/presentation/setup/setup_about_step.dart';
-import 'package:catch_dating_app/onboarding/presentation/setup/setup_city_step.dart';
-import 'package:catch_dating_app/onboarding/presentation/setup/setup_likes_step.dart';
-import 'package:catch_dating_app/onboarding/presentation/setup/setup_you_step.dart';
-import 'package:catch_dating_app/onboarding/shared/setup_step_screen.dart';
+import 'package:catch_consumer_app/onboarding/onboarding_flow_state.dart';
+import 'package:catch_consumer_app/onboarding/setup/setup_about_step.dart';
+import 'package:catch_consumer_app/onboarding/setup/setup_city_step.dart';
+import 'package:catch_consumer_app/onboarding/setup/setup_likes_step.dart';
+import 'package:catch_consumer_app/onboarding/setup/setup_you_step.dart';
+import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../../support/phone_preview.dart';
 import 'scope.dart';
 
-/// The frame [OnboardingScreen] hands a setup step in the standard flow.
-SetupStepFrame widgetbookSetupFrame(BuildContext context, OnboardingStep step) {
+/// The frame [OnboardingScreen] hands a step, in the standard flow unless
+/// [entryMode] says otherwise.
+SetupStepFrame widgetbookSetupFrame(
+  BuildContext context,
+  OnboardingStep step, {
+  OnboardingEntryMode entryMode = OnboardingEntryMode.standard,
+}) {
   return SetupStepFrame(
     topBar: OnboardingTopBarState.from(
       l10n: context.l10n,
       step: step,
-      entryMode: OnboardingEntryMode.standard,
+      entryMode: entryMode,
       canGoBack: step != OnboardingStep.you,
     ),
     onBack: step == OnboardingStep.you ? null : () {},

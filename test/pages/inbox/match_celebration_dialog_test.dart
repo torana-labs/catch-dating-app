@@ -4,9 +4,9 @@ import 'package:catch_dating_app/pages/celebration/celebration_effects_controlle
 import 'package:catch_dating_app/pages/inbox/match_celebration_dialog.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('renders full-screen match celebration actions', (tester) async {
@@ -43,7 +43,7 @@ void main() {
     await tester.pump();
 
     expect(effects.playedKinds, [CelebrationMomentKind.match]);
-    expect(find.text('NEW CONNECTION'), findsOneWidget);
+    expect(find.text('New connection'), findsOneWidget);
     expect(find.text('You picked each other.'), findsOneWidget);
     expect(
       find.text('You and Taylor both want to stay in touch.'),

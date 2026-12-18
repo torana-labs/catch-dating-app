@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_participant_context_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_sender_preference_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_sms_preference_repository.dart';
@@ -11,8 +11,8 @@ import 'package:catch_dating_app/pages/event/messages/event_message_preferences_
 import 'package:catch_dating_app/pages/event/messages/event_message_preferences_sheet.dart';
 import 'package:catch_dating_app/pages/event/messages/event_message_sender_section.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 const _path = '[P1 product surfaces]/Event Success/Guest message permissions';

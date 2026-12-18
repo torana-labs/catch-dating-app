@@ -1,0 +1,16 @@
+{
+  "owners": [
+    {
+      "routes": [
+        "hostEventGuestSourcesScreen"
+      ],
+      "file": "apps/host/lib/events/access/event_guest_sources_screen.dart",
+      "symbol": "HostEventGuestSourcesScreen",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    }
+  ],
+  "reason": "The event workspace opens guest sources by name, so a link reopens the same event’s sources."
+}

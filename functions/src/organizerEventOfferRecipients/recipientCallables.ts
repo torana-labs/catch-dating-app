@@ -1,3 +1,5 @@
+import {currencyFor} from "../locations/marketConfig";
+import {isCatchCheckoutCurrency} from "../platform/paymentRoutes";
 import {GUEST_PAYMENTS} from "../payments/guestPayments";
 import {findRecipientAdmission} from "./recipientAdmission";
 import {createHash} from "node:crypto";
@@ -115,7 +117,7 @@ export async function manageEventOfferCheckoutHandler(
           uid, nowMillis: deps.now()}));
       const terms = source.offer.paymentSnapshot;
       if (terms.collectionMode !== "catchCheckout" ||
-          terms.currency !== "INR" ||
+          !isCatchCheckoutCurrency(terms.currency) ||
           typeof terms.expectedAmountMinor !== "number" ||
           terms.expectedAmountMinor < 100) unavailable();
       const routing = await deps.prepareRouting({db,
@@ -190,7 +192,7 @@ async function currentGrant(db: FirebaseFirestore.Firestore, uid: string,
   const terms = source.offer.paymentSnapshot;
   const free = terms.expectedAmountMinor === 0;
   if (!free && (terms.collectionMode !== "catchCheckout" ||
-      terms.currency !== "INR" ||
+      !isCatchCheckoutCurrency(terms.currency) ||
       typeof terms.expectedAmountMinor !== "number" ||
       terms.expectedAmountMinor < 100)) unavailable();
   const preview = free ? await deps.previewAdmission({db, actorUid: uid,
@@ -202,7 +204,10 @@ async function currentGrant(db: FirebaseFirestore.Firestore, uid: string,
   return {grantId: grantId, eventId: source.offer.eventId,
     eventName: (source.event.name?.trim() || "Your event").slice(0, 200),
     startTimeMillis: source.event.startTime.toMillis(),
-    amountPaise: terms.expectedAmountMinor!, currency: "INR",
+    amountPaise: terms.expectedAmountMinor!,
+    currency: terms.currency ?? currencyFor({currency: source.event.currency,
+      marketId: source.event.eventMarketId ??
+        source.event.discoveryMarketId}),
     ...(preview ? {freeAdmission: {
       expectedOfferGeneration: preview.expectedOfferGeneration!,
       expectedOfferRevision: preview.expectedOfferRevision!,

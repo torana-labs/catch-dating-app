@@ -1,7 +1,8 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'support/tooltip_finder.dart';
 
 /// A screen of [width] holding [topBar] over a long body.
 Future<void> _pumpScreen(
@@ -69,6 +70,47 @@ void main() {
       tester.getRect(find.byKey(const ValueKey('action'))).right,
       400 - GeneratedCatchLayoutTokens.gutterCompact,
     );
+  });
+
+  testWidgets('a long kicker stays on one line beside wide actions, and the '
+      'title sits where it does without them', (tester) async {
+    const kicker = 'Lantern Lane Social Running Club, Riverside';
+    Future<(Rect, Rect)> layout(List<Widget> actions) async {
+      await _pumpScreen(
+        tester,
+        CatchTopBar(
+          variant: CatchTopBarVariant.tabHome,
+          kicker: kicker,
+          title: 'People',
+          actions: actions,
+        ),
+        width: 390,
+      );
+      return (
+        tester.getRect(find.text(kicker)),
+        tester.getRect(find.text('People')),
+      );
+    }
+
+    final (bareKicker, bareTitle) = await layout(const []);
+    final (kickerRect, titleRect) = await layout(const [
+      SizedBox(width: 40, height: 40),
+      SizedBox(width: 96, height: 40),
+    ]);
+    expect(
+      tester
+          .widget<CatchText>(
+            find.ancestor(
+              of: find.text(kicker),
+              matching: find.byType(CatchText),
+            ),
+          )
+          .maxLines,
+      1,
+    );
+    expect(kickerRect.height, bareKicker.height);
+    expect(titleRect.left, bareTitle.left);
+    expect(titleRect.top, closeTo(bareTitle.top, 0.5));
   });
 
   testWidgets('a wide bar is one 56 px row with a breadcrumb', (tester) async {
@@ -224,9 +266,62 @@ void main() {
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
     expect(find.text('Pushed'), findsOneWidget);
-    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(findByTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.text('Pushed'), findsNothing);
+  });
+
+  testWidgets('back goes through a workspace back scope before the navigator', (
+    tester,
+  ) async {
+    var scopeBacks = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CatchWorkspaceBackScope(
+          onBack: () => scopeBacks += 1,
+          child: const CatchRoot(
+            child: CatchScreen(
+              topBar: CatchTopBar(
+                variant: CatchTopBarVariant.tool,
+                title: 'Record',
+                back: CatchTopBarBack(),
+              ),
+              body: SizedBox(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(findByTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(scopeBacks, 1);
+    expect(find.text('Record'), findsOneWidget);
+  });
+
+  testWidgets('a sub-brand draws the wordmark with its product line', (
+    tester,
+  ) async {
+    await _pumpScreen(
+      tester,
+      const CatchTopBar(
+        variant: CatchTopBarVariant.tabHome,
+        title: 'Lantern',
+        subBrand: 'Host',
+      ),
+    );
+    final finder = find.byType(CatchWordmark);
+    expect(finder, findsOneWidget);
+    final wordmark = tester.widget<CatchWordmark>(finder);
+    expect(wordmark.label, 'Lantern');
+    expect(wordmark.subBrand, 'Host');
+    expect(
+      wordmark.fontSize,
+      CatchTextVariant.displaySm.style(CatchWindowSize.compact).fontSize,
+    );
+    expect(
+      tester.getSemantics(finder),
+      matchesSemantics(label: 'Lantern Host', isHeader: true),
+    );
   });
 
   testWidgets(

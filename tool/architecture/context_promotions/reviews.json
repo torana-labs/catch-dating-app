@@ -1,0 +1,12 @@
+{
+  "context": "reviews",
+  "package": "catch_reviews",
+  "moves": {
+    "lib/contexts/reviews/data/review_callable_adapters.dart": "packages/catch_reviews/lib/data/review_callable_adapters.dart",
+    "lib/contexts/reviews/data/reviews_repository.dart": "packages/catch_reviews/lib/data/reviews_repository.dart",
+    "lib/contexts/reviews/data/reviews_repository.g.dart": "packages/catch_reviews/lib/data/reviews_repository.g.dart",
+    "lib/contexts/reviews/domain/review.dart": "packages/catch_reviews/lib/domain/review.dart",
+    "lib/contexts/reviews/domain/review.freezed.dart": "packages/catch_reviews/lib/domain/review.freezed.dart",
+    "lib/contexts/reviews/domain/review.g.dart": "packages/catch_reviews/lib/domain/review.g.dart"
+  }
+}

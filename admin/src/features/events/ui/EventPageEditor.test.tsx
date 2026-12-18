@@ -1,3 +1,4 @@
+import {CatchTopBar} from "@catch/web-ui";
 import {cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {sampleEventDetails} from "../../../shared/api/sampleData";
@@ -54,14 +55,16 @@ describe("EventPageEditor", () => {
     expect(screen.queryByText("Ready to save")).toBeNull();
   });
 
-  it("offers Save only when it can save, and Discard only with changes", () => {
+  it("puts Save changes in the bar's button and Discard in its text action, each only when it applies", () => {
+    const bar = (state: EventPageEditorController) =>
+      <CatchTopBar title="Event" {...eventPageEditorPanels.eventPageEditorTopBar(state)} />;
     const can = editor({canSave: true, diffRows: [{field: "Description", before: "a", after: "b"}]});
-    const {rerender} = render(<eventPageEditorPanels.EventPageEditorActions editor={can} />);
+    const {rerender} = render(bar(can));
     fireEvent.click(screen.getByRole("button", {name: "Save changes"}));
     expect(can.save).toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", {name: "Discard"}));
     expect(can.discard).toHaveBeenCalled();
-    rerender(<eventPageEditorPanels.EventPageEditorActions editor={editor()} />);
+    rerender(bar(editor()));
     expect((screen.getByRole("button", {name: "Save changes"}) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole("button", {name: "Discard"}) as HTMLButtonElement).disabled).toBe(true);
   });

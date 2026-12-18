@@ -1,6 +1,9 @@
 import type {ReactNode} from "react";
+import type {CatchIconName} from "../icons/catchIconRoles";
 import {CatchButton} from "./CatchButton";
+import type {CatchButtonStatus, CatchButtonVariant} from "./CatchButton";
 import {CatchIcon} from "./CatchIcon";
+import {CatchIconAction} from "./CatchIconAction";
 import {CatchLegacyIcon} from "./CatchLegacyIcon";
 import {CatchMenu} from "./CatchMenu";
 import {CatchWordmark} from "./CatchWordmark";
@@ -11,7 +14,8 @@ import styles from "./CatchTopBar.module.css";
 export interface CatchTopBarAction {
   label: string;
   href?: string;
-  onPressed?: () => void;
+  /** Null disables a button action, as in Flutter. */
+  onPressed?: (() => void) | null;
   /**
    * site: a dropdown drawn in this link's place among the links, such as a
    * CatchNavMenu with the link appearance (the canvas's "For hosts ▾"). The
@@ -31,6 +35,34 @@ export interface CatchTopBarContact {
   accessibleLabel?: string;
   onPressed?: () => void;
 }
+
+/**
+ * The bar's one labelled button, such as "New event" or "Save changes". The
+ * bar sizes it as Flutter's does, md on compact windows and sm on the wide
+ * row; the screen picks only its label, variant and status.
+ */
+export interface CatchTopBarButton {
+  label: string;
+  /** Null disables the button, as in Flutter. A link button may leave it out. */
+  onPressed?: (() => void) | null;
+  /** Web only: renders a link with the button's look. */
+  href?: string;
+  /** Web only: opens the link in a new tab. */
+  newTab?: boolean;
+  /** An icon role before the label. */
+  icon?: CatchIconName;
+  variant?: CatchButtonVariant;
+  status?: CatchButtonStatus;
+  /**
+   * How the bar shows the button on a compact row: the labelled button, or
+   * the icon with the label as its accessible name and tooltip. `icon` needs
+   * an icon.
+   */
+  compact?: CatchTopBarButtonMode;
+}
+
+/** How a CatchTopBarButton shows on a compact top bar row. */
+export type CatchTopBarButtonMode = "button" | "icon";
 
 export interface CatchTopBarBack extends CatchTopBarAction {
   /** Draw a close mark instead of a back arrow. */
@@ -52,7 +84,9 @@ export interface CatchTopBarProps {
   back?: CatchTopBarBack;
   /** A text action on the right ("Reset", "Preview", "Save"). */
   action?: CatchTopBarAction;
-  /** Small icon buttons or a button on the right. */
+  /** The one labelled button, after the text action; the bar sizes it. */
+  button?: CatchTopBarButton;
+  /** Small icon buttons and menus on the right, after the button. */
   actions?: ReactNode;
   /** step: where the flow is. */
   step?: {index: number; total: number};
@@ -67,7 +101,7 @@ export interface CatchTopBarProps {
   /** site: the phone menu's button label; under 600px the links move into this menu. */
   menuLabel?: string;
   /** site: a product line after the wordmark, such as "for hosts". */
-  subBrand?: ReactNode;
+  subBrand?: string;
   /**
    * site: the visitor's account control, "Sign in" or the signed-in avatar,
    * before the actions from 600px, where the canvas draws Sign in. Both
@@ -96,21 +130,23 @@ export interface CatchTopBarProps {
 function BarIconButton({action, icon}: {action: CatchTopBarAction; icon: "back" | "close"}) {
   const content = <CatchLegacyIcon icon={icon} size="control" />;
   return action.href
-    ? <a aria-label={action.label} className={styles.iconButton} href={action.href} onClick={action.onPressed}>{content}</a>
-    : <button aria-label={action.label} className={styles.iconButton} onClick={action.onPressed} type="button">{content}</button>;
+    ? <a aria-label={action.label} className={styles.iconButton} href={action.href} onClick={action.onPressed ?? undefined}>{content}</a>
+    : <button aria-label={action.label} className={styles.iconButton} onClick={action.onPressed ?? undefined} type="button">{content}</button>;
 }
 
 function TextAction({action}: {action: CatchTopBarAction}) {
+  const onPressed = action.onPressed ?? undefined;
   return action.href
-    ? <a className={styles.textAction} href={action.href} onClick={action.onPressed}>{action.label}</a>
-    : <button className={styles.textAction} onClick={action.onPressed} type="button">{action.label}</button>;
+    ? <a className={styles.textAction} href={action.href} onClick={onPressed}>{action.label}</a>
+    : <button className={styles.textAction} disabled={action.onPressed === null} onClick={onPressed} type="button">{action.label}</button>;
 }
 
 /** site: a page link as the canvas sets it, plain text in the header's link type. */
 function SiteLink({action}: {action: CatchTopBarAction}) {
+  const onPressed = action.onPressed ?? undefined;
   return action.href
-    ? <a className={styles.siteLink} href={action.href} onClick={action.onPressed}>{action.label}</a>
-    : <button className={styles.siteLink} onClick={action.onPressed} type="button">{action.label}</button>;
+    ? <a className={styles.siteLink} href={action.href} onClick={onPressed}>{action.label}</a>
+    : <button className={styles.siteLink} onClick={onPressed} type="button">{action.label}</button>;
 }
 
 /**
@@ -119,7 +155,7 @@ function SiteLink({action}: {action: CatchTopBarAction}) {
  * lines up with the navigation's header and every pane header. On phones the variants keep their
  * own shapes. Inside CatchViewport it gains a hairline once the body scrolls.
  */
-export function CatchTopBar({variant = "tool", title, kicker, back, action, actions, step, live, links, homeHref, linksLabel = "Site", menuLabel = "Menu", subBrand, account, contact, menuExtras = [], siteMenu, wideActions}: CatchTopBarProps) {
+export function CatchTopBar({variant = "tool", title, kicker, back, action, button, actions, step, live, links, homeHref, linksLabel = "Site", menuLabel = "Menu", subBrand, account, contact, menuExtras = [], siteMenu, wideActions}: CatchTopBarProps) {
   const menuItems = [...(links ?? []).filter((link) => link.menu == null), ...menuExtras];
   const {scrolled, sizeClass} = useCatchViewport();
   if (variant === "site") {
@@ -174,8 +210,31 @@ export function CatchTopBar({variant = "tool", title, kicker, back, action, acti
   }
   const stepLabel = step ? `Step ${step.index} of ${step.total}` : undefined;
   const liveBadge = live ? <span className={styles.live}><span aria-hidden="true" className={styles.liveDot} />{live}</span> : null;
-  const trailing = liveBadge || action || actions
-    ? <span className={styles.actions}>{liveBadge}{action ? <TextAction action={action} /> : null}{actions}</span>
+  const barButton = button && sizeClass === "compact" && button.compact === "icon" && button.icon ? (
+    <CatchIconAction
+      disabled={button.status === "loading" ? true : undefined}
+      href={button.href}
+      icon={button.icon}
+      label={button.label}
+      onPressed={button.onPressed}
+      shape="square"
+      size="md"
+      title={button.label}
+    />
+  ) : button ? (
+    <CatchButton
+      href={button.href}
+      label={button.label}
+      leadingIcon={button.icon}
+      newTab={button.newTab}
+      onPressed={button.onPressed}
+      size={sizeClass === "compact" ? "md" : "sm"}
+      status={button.status}
+      variant={button.variant}
+    />
+  ) : null;
+  const trailing = liveBadge || action || barButton || actions
+    ? <span className={styles.actions}>{liveBadge}{action ? <TextAction action={action} /> : null}{barButton}{actions}</span>
     : null;
   const backButton = back ? <BarIconButton action={back} icon={back.close || variant === "moment" ? "close" : "back"} /> : null;
 

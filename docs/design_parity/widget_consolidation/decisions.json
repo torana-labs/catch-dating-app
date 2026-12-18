@@ -5841,10 +5841,10 @@
           "action": "keep"
         }
       ],
-      "rationale": "Name-family review (batch 2, canonicalized): section-type dispatcher inside the shared profile surface vs the shared tab-page scroll owner; different abstraction levels.",
+      "rationale": "Name-family review (batch 2, canonicalized): section-type dispatcher inside the shared profile surface vs the shared tab-page scroll owner; different abstraction levels. The 2026-12-17 scaffold retirement deleted CatchRootScreenPageScrollView: profile tabs switch through CatchViewScreen, so this keep boundary is superseded.",
       "decidedBy": "claude",
       "date": "2026-07-04",
-      "status": "recorded"
+      "status": "superseded-2026-12-17"
     },
     {
       "clusterId": "n185-club-list",
@@ -6152,12 +6152,12 @@
         {
           "name": "HostBroadcastComposerSheet",
           "action": "review",
-          "note": "lib/chats/presentation/inbox/chat_inbox_screen.dart: parameterless eventless blast sheet"
+          "note": "apps/consumer/lib/chats/chat_inbox_screen.dart: parameterless eventless blast sheet"
         },
         {
           "name": "HostBroadcastComposerSheet",
           "action": "review",
-          "note": "lib/hosts/presentation/inbox/host_broadcast_composer_sheet.dart: event-aware broadcast mutation"
+          "note": "apps/host/lib/presentation/inbox/host_broadcast_composer_sheet.dart: event-aware broadcast mutation"
         }
       ],
       "rationale": "The generated collision is real, not a similarity false positive: two public classes claim the same deterministic namespace while owning different inputs and workflows. The host-broadcast-composer-namespace-collision family carries the bounded owner question; no rename or workflow merge is authorized before that decision.",
@@ -7264,10 +7264,10 @@
           "target": "CatchTopBarActionRow"
         }
       ],
-      "rationale": "The parent TopBar owns route title and navigation chrome. This member arranges its action targets with one shared gap and minimum-width calculation, allows the native text recipe, and rejects pill buttons that bypass the responsive primary action. It adds layout constraints, not another action implementation. Render and interaction bodies are unchanged. The lint reference and every source caller move with the member; no alias remains.",
+      "rationale": "The parent TopBar owns route title and navigation chrome. This member arranges its action targets with one shared gap and minimum-width calculation, allows the native text recipe, and rejects pill buttons that bypass the responsive primary action. It adds layout constraints, not another action implementation. Render and interaction bodies are unchanged. The lint reference and every source caller move with the member; no alias remains. Superseded 2026-12-17: CatchTopBar lays out its own action slots, so the row was deleted.",
       "decidedBy": "owner-delegated:2026-09-08 -> codex source and rendered review",
       "date": "2026-09-09",
-      "status": "implemented-source-pending-phase-4-ci"
+      "status": "superseded-2026-12-17"
     },
     {
       "clusterId": "pattern-family:top-bar-primary-button",
@@ -7281,10 +7281,10 @@
           "target": "CatchTopBarPrimaryButton"
         }
       ],
-      "rationale": "The shared Button renders one chosen control recipe. This top-bar member switches between a quiet icon target on compact windows and a labelled small button on wider windows, owning the breakpoint and toolbar allocation while preserving one callback and accessible label. That responsive chrome contract is distinct from choosing another Button style. Compared with both TopBar and Button, it remains a complementary layout-aware operation; all painting stays delegated to the existing button and icon recipes.",
+      "rationale": "The shared Button renders one chosen control recipe. This top-bar member switches between a quiet icon target on compact windows and a labelled small button on wider windows, owning the breakpoint and toolbar allocation while preserving one callback and accessible label. That responsive chrome contract is distinct from choosing another Button style. Compared with both TopBar and Button, it remains a complementary layout-aware operation; all painting stays delegated to the existing button and icon recipes. Superseded 2026-12-17: CatchTopBarPrimaryButton is deleted, and CatchTopBar's button slot (CatchTopBarButton) owns the one labelled button and its compact-medium, wide-small sizing.",
       "decidedBy": "owner-delegated:2026-09-08 -> codex source and rendered review",
       "date": "2026-09-09",
-      "status": "implemented-source-pending-phase-4-ci"
+      "status": "superseded-2026-12-17"
     },
     {
       "clusterId": "pattern-family:error-back-button",
@@ -8409,10 +8409,10 @@
           "action": "absorb"
         }
       ],
-      "rationale": "K1 preserves the root and route compositions that delegate to the sole Material scaffold renderer, and the paired outer/inner root scroll owners. The base responsibility receives the unqualified Scaffold name. Canonical title, children and footer slots replace framework-specific public labels; typed placement options name their actual renderer owner. Keep header pinning, safe areas, status consumption, refresh, scroll offsets, keyboard resizing and scaled preferred-size forwarding unchanged.",
+      "rationale": "K1 preserves the root and route compositions that delegate to the sole Material scaffold renderer, and the paired outer/inner root scroll owners. The base responsibility receives the unqualified Scaffold name. Canonical title, children and footer slots replace framework-specific public labels; typed placement options name their actual renderer owner. Keep header pinning, safe areas, status consumption, refresh, scroll offsets, keyboard resizing and scaled preferred-size forwarding unchanged. Retired 2026-12-17 (rule 3): every screen draws CatchScreen, which builds the one Material Scaffold, so CatchScaffold, CatchRouteScaffold, CatchRootScreenScaffold, CatchRootScreenScrollView and CatchRootScreenPageScrollView are deleted. Safe areas, keyboard resizing, the primary scroll view, status consumption and shell clearance moved to CatchScreen; peer views switch through CatchViewScreen.",
       "decidedBy": "owner-delegated -> codex",
       "date": "2026-09-09",
-      "status": "implemented"
+      "status": "superseded-2026-12-17"
     },
     {
       "clusterId": "pattern-family:validated-selection-field-owner",
@@ -8515,7 +8515,7 @@
           "action": "refactor"
         }
       ],
-      "rationale": "One typed CatchRouteScaffold factory per screen removes duplicate chrome without changing async boundary ownership or state-specific CatchRouteBody specifications. Titles, subtitles, retry, timeout, access and domain operations remain unchanged.",
+      "rationale": "One typed CatchRouteScaffold factory per screen removes duplicate chrome without changing async boundary ownership or state-specific CatchRouteBody specifications. Titles, subtitles, retry, timeout, access and domain operations remain unchanged. These screens now draw CatchScreen; CatchRouteScaffold and CatchRouteBody were deleted on 2026-12-17.",
       "decidedBy": "owner-approved -> codex",
       "date": "2026-09-24",
       "status": "implemented"
@@ -8869,7 +8869,7 @@
       "canonicalSymbol": "CatchMetadataText",
       "members": [
         {
-          "name": "lib/auth/presentation/otp_step.dart:368",
+          "name": "apps/consumer/lib/auth/otp_step.dart:368",
           "action": "defer",
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         },
@@ -8889,27 +8889,27 @@
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         },
         {
-          "name": "lib/dashboard/presentation/widgets/activity_section.dart:303",
+          "name": "apps/consumer/lib/home/widgets/activity_section.dart:303",
           "action": "defer",
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         },
         {
-          "name": "lib/event_success/presentation/host_live/event_success_control_room_stage_section.dart:68",
+          "name": "apps/host/lib/live/assistance/host_live/event_success_control_room_stage_section.dart:68",
           "action": "defer",
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         },
         {
-          "name": "lib/event_success/presentation/host_live/event_success_control_room_stage_section.dart:114",
+          "name": "apps/host/lib/live/assistance/host_live/event_success_control_room_stage_section.dart:114",
           "action": "defer",
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         },
         {
-          "name": "lib/event_success/presentation/reveal/event_success_reveal_round_row_list.dart:38",
+          "name": "apps/consumer/lib/companion/reveal/event_success_reveal_round_row_list.dart:38",
           "action": "defer",
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         },
         {
-          "name": "lib/event_success/presentation/reveal/event_success_reveal_round_row_list.dart:126",
+          "name": "apps/consumer/lib/companion/reveal/event_success_reveal_round_row_list.dart:126",
           "action": "defer",
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         },
@@ -8959,27 +8959,27 @@
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         },
         {
-          "name": "lib/explore/presentation/widgets/featured_event_poster.dart:343",
+          "name": "apps/consumer/lib/explore/widgets/featured_event_poster.dart:343",
           "action": "defer",
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         },
         {
-          "name": "lib/hosts/presentation/host_operations/host_organizer_media_rail.dart:56",
+          "name": "apps/host/lib/presentation/host_operations/host_organizer_media_rail.dart:56",
           "action": "defer",
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         },
         {
-          "name": "lib/hosts/presentation/widgets/host_event_manage_section.dart:105",
+          "name": "apps/host/lib/presentation/widgets/host_event_manage_section.dart:105",
           "action": "defer",
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         },
         {
-          "name": "lib/image_uploads/shared/photo_slot_tile.dart:262",
+          "name": "apps/consumer/lib/profile/shared/photo_slot_tile.dart:262",
           "action": "defer",
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         },
         {
-          "name": "lib/onboarding/presentation/pages/onboarding_profile_prompts_step.dart:151",
+          "name": "apps/consumer/lib/onboarding/pages/onboarding_profile_prompts_step.dart:151",
           "action": "defer",
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         }

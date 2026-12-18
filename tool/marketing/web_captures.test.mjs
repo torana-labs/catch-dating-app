@@ -35,7 +35,7 @@ function fixture(t) {
     "node_modules/playwright-core": {version: "1.64.0"}, "node_modules/@storybook/react-vite": {version: "10.6.1"},
     "website/node_modules/vite": {version: "7.2.0"}}}));
   write("design/website/routes.json", JSON.stringify({routes: [{id: "event_runtime"}]}));
-  write("test/ui_captures/catalog/screen_capture_catalog.dart", "");
+  write("apps/consumer/test/ui_captures/catalog/screen_capture_catalog.dart", "");
   write("packages/web-ui/package.json", JSON.stringify({name: "@catch/web-ui", exports: {".": {import: "./src/index.ts"}}}));
   write("packages/web-ui/src/index.ts", 'export {CatchText} from "./components/CatchText";\n');
   write("packages/web-ui/src/components/CatchText.tsx", 'import styles from "./CatchText.module.css";\nexport const CatchText = () => styles;\n');

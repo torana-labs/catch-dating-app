@@ -180,8 +180,8 @@
         "OrganizerDetailScreen/Screen states"
       ],
       "tests": [
-        "test/organizers/organizers_controllers_test.dart",
-        "test/organizers/organizers_flow_test.dart"
+        "apps/host/test/onboarding/organizers_controllers_test.dart",
+        "apps/consumer/test/explore/organizers_flow_test.dart"
       ],
       "nextAction": "Use club_detail_loading and club_detail_initial_loading as the pure loading and initial-fallback baselines."
     },
@@ -197,7 +197,7 @@
         "OrganizerDetailScreen/Screen states"
       ],
       "tests": [
-        "test/organizers/organizers_controllers_test.dart"
+        "apps/host/test/onboarding/organizers_controllers_test.dart"
       ],
       "nextAction": "Add a not-found screen capture and decide if this remains a branded error state or a club-specific empty surface."
     },
@@ -213,7 +213,7 @@
         "OrganizerDetailScreen/Screen states"
       ],
       "tests": [
-        "test/organizers/organizers_controllers_test.dart"
+        "apps/host/test/onboarding/organizers_controllers_test.dart"
       ],
       "nextAction": "Add route capture coverage for fatal error retry and offline-looking failures."
     },
@@ -229,8 +229,8 @@
         "OrganizerDetailScreen/Screen states"
       ],
       "tests": [
-        "test/organizers/organizers_flow_test.dart",
-        "test/organizers/organizers_controllers_test.dart"
+        "apps/consumer/test/explore/organizers_flow_test.dart",
+        "apps/host/test/onboarding/organizers_controllers_test.dart"
       ],
       "nextAction": "Compare the member capture against the Claude Club Detail V2 reference and record section-level divergence."
     },
@@ -246,7 +246,7 @@
         "OrganizerDetailScreen/Screen states"
       ],
       "tests": [
-        "test/organizers/organizers_flow_test.dart"
+        "apps/consumer/test/explore/organizers_flow_test.dart"
       ],
       "nextAction": "Add route capture for visitor join CTA and long member-count copy."
     },
@@ -262,7 +262,7 @@
         "OrganizerDetailScreen/Screen states"
       ],
       "tests": [
-        "test/organizers/organizers_flow_test.dart"
+        "apps/consumer/test/explore/organizers_flow_test.dart"
       ],
       "nextAction": "Add route capture for guest dock, hidden reviews, and auth redirect copy."
     },
@@ -270,7 +270,7 @@
       "id": "host_public_view",
       "kind": "permission",
       "status": "captured",
-      "source": "Host app role or ownership leaves followState null, so the page shows no Follow; the Host read-only preview reuses OrganizerDetailSliverBody.",
+      "source": "Host app role or ownership leaves followState null, so the page shows no Follow.",
       "captureIds": [
         "club_detail_host_public"
       ],
@@ -278,7 +278,7 @@
         "OrganizerFollowSection/Follow states"
       ],
       "tests": [
-        "test/organizers/organizers_controllers_test.dart"
+        "apps/host/test/onboarding/organizers_controllers_test.dart"
       ],
       "nextAction": "Decide whether host public view remains part of Club Detail or moves under the host club detail contract."
     },
@@ -307,7 +307,7 @@
         "OrganizerFollowSection/Follow states"
       ],
       "tests": [
-        "test/organizers/organizers_controllers_test.dart"
+        "apps/host/test/onboarding/organizers_controllers_test.dart"
       ],
       "nextAction": "Add route captures for join pending, leave pending, and push notification pending."
     },

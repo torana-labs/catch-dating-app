@@ -1,16 +1,14 @@
-import 'package:catch_dating_app/routing/shell/adaptive_tab_scaffold.dart';
-import 'package:catch_dating_app/routing/shell/shell_chrome.dart'
-    show AppShellSideNavigation;
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart' show setEquals;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../../support/contract_preview.dart';
 import '../../support/geometry_preview.dart';
+import '../../support/widgetbook_frame.dart';
 
 @widgetbook.UseCase(
   name: 'Responsive page contexts',
@@ -135,11 +133,9 @@ Widget _keyboardFocusTreatmentSample(
     width: width,
     label: label,
     description: description,
-    child: CatchLegacySurface(
-      tone: CatchSurfaceTone.raised,
-      borderRole: CatchBorderRole.separator,
-      radius: CatchRadius.lg,
-      clipBehavior: Clip.antiAlias,
+    child: WidgetbookFrame(
+      padding: CatchSurfacePadding.none,
+      clip: true,
       child: CatchSectionList.inset(
         emptyStateOmitted: true,
         padding: CatchInsets.pageBody,
@@ -280,11 +276,9 @@ Widget _mixedSectionPageSample(
     width: width,
     label: label,
     description: description,
-    child: CatchLegacySurface(
-      tone: CatchSurfaceTone.raised,
-      borderRole: CatchBorderRole.separator,
-      radius: CatchRadius.lg,
-      clipBehavior: Clip.antiAlias,
+    child: WidgetbookFrame(
+      padding: CatchSurfacePadding.none,
+      clip: true,
       child: CatchSectionList.inset(
         emptyStateOmitted: true,
         padding: CatchInsets.pageBody,
@@ -415,7 +409,11 @@ Widget _responsivePageContextSpecimen(
                 : EdgeInsets.zero,
             viewInsets: EdgeInsets.zero,
           ),
-          child: _responsiveGeometryShell(context, composition: composition),
+          child: _responsiveGeometryShell(
+            context,
+            viewportWidth: viewportWidth,
+            composition: composition,
+          ),
         ),
       ),
     ),
@@ -442,10 +440,9 @@ Widget _scaledReviewViewport(
           child: SizedBox(
             width: viewportWidth,
             height: viewportHeight,
-            child: CatchLegacySurface(
-              tone: CatchSurfaceTone.raised,
-              borderRole: CatchBorderRole.separator,
-              clipBehavior: Clip.antiAlias,
+            child: WidgetbookFrame(
+              padding: CatchSurfacePadding.none,
+              clip: true,
               child: child,
             ),
           ),
@@ -457,52 +454,40 @@ Widget _scaledReviewViewport(
 
 Widget _responsiveGeometryShell(
   BuildContext context, {
+  required double viewportWidth,
   required CatchSectionListMode composition,
 }) {
-  return AdaptiveTabScaffold(
-    activeIndex: 1,
-    navigationBar: CatchTabBar<int>(
+  return CatchAppShell(
+    // Nothing above the specimen is a CatchRoot, so the auto layout would
+    // read compact at every width: place the bar from the viewport, as the
+    // apps place theirs from the window.
+    navigation: CatchTabBar<int>(
       items: _responsiveNavigationItems,
       active: 1,
       onChanged: _ignoreInt,
+      layout: switch (CatchWindowSize.fromWidth(viewportWidth)) {
+        CatchWindowSize.compact => CatchTabBarPlacement.bottom,
+        CatchWindowSize.medium => CatchTabBarPlacement.rail,
+        CatchWindowSize.expanded => CatchTabBarPlacement.sidebar,
+      },
     ),
-    mediumSideNavigation: AppShellSideNavigation(
-      active: 1,
-      items: _responsiveNavigationItems,
-      onChanged: _ignoreInt,
-    ),
-    expandedSideNavigation: AppShellSideNavigation(
-      active: 1,
-      items: _responsiveNavigationItems,
-      onChanged: _ignoreInt,
-      expanded: true,
-      title: 'Catch Hosts',
-    ),
-    body: CatchRouteScaffold(
-      topBarBuilder: (context, scrolledUnder) => CatchLegacyTopBar.route(
+    child: CatchScreen(
+      topBar: const CatchTopBar(
+        variant: CatchTopBarVariant.tool,
         title: 'Event settings',
-        navigation: const CatchTopBarNavigation(
-          mode: CatchTopBarNavigationMode.none,
-        ),
-        emphasis: scrolledUnder
-            ? CatchTopBarEmphasis.divided
-            : CatchTopBarEmphasis.plain,
       ),
-      body: CatchRouteBody.fullBleed(
-        child: CatchSectionList.page(
-          emptyStateOmitted: true,
-          mode: composition,
-          items: [
-            CatchSectionListItem(
-              child: _responsiveEventSettingsSection(context),
-            ),
-            CatchSectionListItem(
-              lane: CatchSectionListPlacement.secondary,
-              child: _responsiveNotificationSection(context),
-            ),
-            CatchSectionListItem(child: _responsivePrivacySection(context)),
-          ],
-        ),
+      bodyScrolls: false,
+      body: CatchSectionList.page(
+        emptyStateOmitted: true,
+        mode: composition,
+        items: [
+          CatchSectionListItem(child: _responsiveEventSettingsSection(context)),
+          CatchSectionListItem(
+            lane: CatchSectionListPlacement.secondary,
+            child: _responsiveNotificationSection(context),
+          ),
+          CatchSectionListItem(child: _responsivePrivacySection(context)),
+        ],
       ),
     ),
   );

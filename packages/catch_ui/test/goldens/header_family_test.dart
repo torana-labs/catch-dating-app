@@ -3,8 +3,8 @@ library;
 
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'support/golden_pump.dart';
 
@@ -53,13 +53,6 @@ void main() {
                 title: 'Choose a time',
                 subtitle: 'Guests see your local time',
                 trailing: Icon(Icons.close),
-              ),
-              const SizedBox(height: 24),
-              const CatchLegacyTopBar.primaryRail(
-                title: 'Your events',
-                subtitle: 'Everything you are planning',
-                leading: Icon(Icons.event),
-                actions: [Text('Create'), Icon(Icons.add)],
               ),
               const SizedBox(height: 24),
               for (final extent in [64.0, 72.0, 128.0]) ...[

@@ -1,0 +1,16 @@
+{
+  "owners": [
+    {
+      "routes": [
+        "hostEventPlanScreen"
+      ],
+      "file": "apps/host/lib/events/event_plan_screen.dart",
+      "symbol": "_HostEventPlanScreenState",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    }
+  ],
+  "reason": "The event workspace opens the plan by name, so a link reopens the same event plan."
+}

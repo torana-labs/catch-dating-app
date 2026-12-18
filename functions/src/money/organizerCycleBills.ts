@@ -293,8 +293,11 @@ export function cycleBill(input: {
     credit: input.credit});
   // A cycle with nothing to bill makes no bill; one that refund credit
   // brought to zero does, so the credit it used is recorded.
+  // One whose withholding went over the cap does too, to record what Catch
+  // owes back.
   if (!current && figures.totalMinor === 0 && !figures.refundCredit?.
-    appliedMinor && figures.commission.trialWaivedMinor === 0) return null;
+    appliedMinor && figures.commission.trialWaivedMinor === 0 &&
+    !figures.commission.overCapWithheldMinor) return null;
   const id = cycleBillId(work.organizerId, cycle.startMillis);
   // A host referral reward waives everything the cycle would bill.
   const reward = input.referralReward && figures.totalMinor > 0 ? {

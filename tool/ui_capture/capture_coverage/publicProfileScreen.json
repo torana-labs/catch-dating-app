@@ -19,5 +19,5 @@
     "public_profile_text_scale_2",
     "public_profile_reduced_motion"
   ],
-  "reason": "Public-profile captures now cover loaded member profile plus deterministic loading, initial-profile fallback, error, offline, unavailable, own-profile, block pending overlay, report pending overlay, report success/failure snackbars, report sheet, block confirmation, text scale, reduced motion, and paired light/dark variants."
+  "reason": "Public-profile captures now cover loaded member profile plus deterministic loading, initial-profile fallback, error, offline, unavailable, own-profile, block pending, report pending, report success/failure snackbars, report sheet, block confirmation, text scale, reduced motion, and paired light/dark variants."
 }

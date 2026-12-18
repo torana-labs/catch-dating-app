@@ -15,7 +15,7 @@ function fixture(patch: Record<string, unknown> = {}) {
     keySecret: "platform-secret", mode: "test", terms: {
       paymentAmountMinor: 10000,
       destinationAccountId: "acc_host", transferAmountMinor: 9500,
-      settlementHold: true,
+      settlementHold: true, currency: "INR",
     }}, (async (url, init) => {
       requests.push({url: String(url), init: init!});
       if (String(url).includes("/refund") && init?.method === "POST") {
@@ -42,8 +42,9 @@ function fixture(patch: Record<string, unknown> = {}) {
 
 test("Route transfer uses platform auth without OAuth", async () => {
   const {provider, requests} = fixture();
-  assert.equal((await provider.createOrder("rzp_test_platform", {
-    amount: 10000, receipt: "frozen_receipt"})).id, "order_one");
+  assert.equal((await provider.createCheckout("rzp_test_platform", {
+    currency: "INR", amount: 10000, receipt: "frozen_receipt"})).id,
+  "order_one");
   assert.equal(requests.length, 3);
   const headers = requests[0].init.headers as Record<string, string>;
   assert.equal(headers.Authorization, "Basic " +
@@ -57,17 +58,17 @@ test("Route transfer uses platform auth without OAuth", async () => {
 
 test("invalid handle or transfer fails before POST", async () => {
   const {provider, requests} = fixture();
-  await assert.rejects(provider.createOrder("oauth-token", {
-    amount: 10000, receipt: "frozen_receipt"}));
-  await assert.rejects(provider.createOrder("rzp_test_platform", {
-    amount: 9000, receipt: "frozen_receipt"}));
+  await assert.rejects(provider.createCheckout("oauth-token", {
+    currency: "INR", amount: 10000, receipt: "frozen_receipt"}));
+  await assert.rejects(provider.createCheckout("rzp_test_platform", {
+    currency: "INR", amount: 9000, receipt: "frozen_receipt"}));
   assert.equal(requests.length, 0);
 });
 
 test("reconciliation checks beneficiary and split", async () => {
   for (const patch of [{recipient: "acc_other"}, {amount: 9499},
     {source: "order_other"}, {currency: "USD"}, {amount_reversed: 9501}]) {
-    await assert.rejects(fixture(patch).provider.fetchOrder(
+    await assert.rejects(fixture(patch).provider.fetchCheckout(
       "rzp_test_platform", "order_one"), /Invalid Razorpay response/);
   }
 });
@@ -85,9 +86,9 @@ test("Route refund retains idempotency and reverses transfers", async () => {
     "X-Refund-Idempotency"], "stable_refund_key");
   const signature = createHmac("sha256", "platform-secret")
     .update("order_one|pay_one").digest("hex");
-  assert.equal(provider.verifyCheckout({serverOrderId: "order_one",
+  assert.equal(provider.verifyReturn({serverOrderId: "order_one",
     paymentId: "pay_one", signature}), true);
-  assert.equal(provider.verifyCheckout({serverOrderId: "order_other",
+  assert.equal(provider.verifyReturn({serverOrderId: "order_other",
     paymentId: "pay_one", signature}), false);
 });
 
@@ -98,7 +99,7 @@ test("every full-refund observation requires the exact transfer reversal",
       paymentId: "pay_one", amount: 10000, idempotencyKey: "stable_refund_key",
     }), /Invalid Razorpay response/);
     await assert.rejects(provider.fetchPayment("rzp_test_platform", "pay_one"));
-    await assert.rejects(provider.fetchOrderPayments("rzp_test_platform",
+    await assert.rejects(provider.listCheckoutPayments("rzp_test_platform",
       "order_one"));
     await assert.rejects(provider.fetchRefund("rzp_test_platform", "rfnd_one"));
   });
@@ -106,8 +107,9 @@ test("every full-refund observation requires the exact transfer reversal",
 test("new orders reject reversed or released transfers", async () => {
   for (const patch of [{amount_reversed: 1}, {on_hold: false},
     {on_hold_until: 1000}]) {
-    await assert.rejects(fixture(patch).provider.createOrder(
-      "rzp_test_platform", {amount: 10000, receipt: "frozen_receipt"}));
+    await assert.rejects(fixture(patch).provider.createCheckout(
+      "rzp_test_platform", {currency: "INR", amount: 10000,
+        receipt: "frozen_receipt"}));
   }
 });
 
@@ -119,7 +121,7 @@ function settlementFixture(input: {transferPatch?: Record<string, unknown>;
   const provider = new RazorpayRouteProvider({keyId: "rzp_test_platform",
     keySecret: "platform-secret", mode: "test", terms: {
       paymentAmountMinor: 10000, destinationAccountId: "acc_host",
-      transferAmountMinor: 9500, settlementHold: true}},
+      transferAmountMinor: 9500, settlementHold: true, currency: "INR"}},
   (async (url, init) => {
     if (init?.method === "PATCH") {
       assert.equal(String(url), "https://api.razorpay.com/v1/transfers/trf_one");

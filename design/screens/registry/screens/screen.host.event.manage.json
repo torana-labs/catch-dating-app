@@ -48,22 +48,22 @@
     }
   ],
   "source": {
-    "file": "lib/hosts/events/event_route_screen.dart",
+    "file": "apps/host/lib/events/event_route_screen.dart",
     "symbol": "HostEventManageRouteScreen"
   },
   "stateController": {
     "primary": "HostEventManageRouteScreen + hostEventRouteDestination",
     "files": [
       {
-        "file": "lib/hosts/events/event_route_screen.dart",
+        "file": "apps/host/lib/events/event_route_screen.dart",
         "symbol": "HostEventManageRouteScreen"
       },
       {
-        "file": "lib/hosts/events/host_event_route_destination.dart",
+        "file": "apps/host/lib/events/host_event_route_destination.dart",
         "symbol": "hostEventRouteDestination"
       },
       {
-        "file": "lib/hosts/events/host_event_manage_screen_state.dart",
+        "file": "apps/host/lib/events/host_event_manage_screen_state.dart",
         "symbol": "hostEventWorkspacePhaseFor"
       },
       {
@@ -83,7 +83,7 @@
       "id": "repo.host-event-route-destination-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/hosts/host_event_route_destination_test.dart",
+      "path": "apps/host/test/hosts/host_event_route_destination_test.dart",
       "notes": "Every section and lifecycle phase resolves to a rebuilt screen."
     }
   ],
@@ -199,7 +199,7 @@
           "HostManageAccessState"
         ],
         "flutter": {
-          "file": "lib/hosts/events/event_route_screen.dart",
+          "file": "apps/host/lib/events/event_route_screen.dart",
           "symbol": "HostEventManageRouteScreen"
         },
         "currentOwner": "HostEventManageRouteScreen",

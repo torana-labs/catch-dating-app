@@ -43,7 +43,10 @@ class HostWorkspaceIndexScreen extends StatelessWidget {
                   initialOrganizerId: organizerId,
                   openRequests: uri.queryParameters['view'] == 'requests',
                 )
-              : HostEventsTabScreen(initialOrganizerId: organizerId),
+              : HostEventsTabScreen(
+                  initialOrganizerId: organizerId,
+                  view: hostEventsViewFromName(uri.queryParameters['view']),
+                ),
           selection: organizerId == null || eventId == null
               ? null
               : (organizerId: organizerId, eventId: eventId),
@@ -53,7 +56,7 @@ class HostWorkspaceIndexScreen extends StatelessWidget {
           ),
           onBack: () => context.go(hostWorkspaceIndexUri(uri).toString()),
           recordId: (_) => Routes.hostAppEventManageScreen.name,
-          detailBuilder: (selection) => HostWorkspaceRouteContent(
+          detailBuilder: (selection) => HostWorkspaceRouteBody(
             id: hostWorkspaceContentId(
               Routes.hostAppEventManageScreen.name,
               Routes.hostAppEventManageScreen.path,
@@ -77,11 +80,11 @@ class HostWorkspaceIndexScreen extends StatelessWidget {
           ),
         ),
       ),
-      Routes.hostAudienceScreen => switch (hostAudienceViewFromName(
-        uri.queryParameters['view'],
-      )) {
-        HostAudienceView.forms ||
-        HostAudienceView.responses => HostNavigationWorkspace(
+      Routes.hostAudienceScreen
+          when hostAudienceViewFromName(uri.queryParameters['view']) ==
+                  HostAudienceView.responses &&
+              organizerId != null =>
+        HostNavigationWorkspace(
           spec: HostDirectoryWorkspace<String>(
             index: hostAudienceScreenForUri(uri),
             selection: null,
@@ -92,12 +95,11 @@ class HostWorkspaceIndexScreen extends StatelessWidget {
             ),
           ),
         ),
-        // People draws its own list and detail; a pushed People destination
-        // takes the pane, as the legacy screen did.
-        _ => HostNavigationWorkspace(
-          spec: HostTaskWorkspace(content: hostPeopleScreenForUri(uri)),
-        ),
-      },
+      // People, Messages and Forms are one screen with its own list and
+      // detail; a pushed People destination takes the pane.
+      Routes.hostAudienceScreen => HostNavigationWorkspace(
+        spec: HostTaskWorkspace(content: hostPeopleScreenForUri(uri)),
+      ),
       Routes.hostInboxScreen => HostNavigationWorkspace(
         spec: HostTaskWorkspace(
           content: hostMessagesScreenForUri(

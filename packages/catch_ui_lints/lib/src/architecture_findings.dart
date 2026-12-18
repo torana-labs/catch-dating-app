@@ -3,6 +3,7 @@ import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 
 import 'migration_scope.dart' show migrationRepositoryRoot;
+import 'source_roots.dart';
 
 /// Lint codes for the dependency-direction and bounded-context rules. Every
 /// code is `catch_arch_*` so `catch_no_allow_debt` can keep rejecting ignores
@@ -179,7 +180,8 @@ String? architectureRelativePath(String absolutePath) {
   return relative.startsWith('lib/') ||
           relative.startsWith('packages/kernel/lib/') ||
           relative.startsWith('packages/platform/lib/') ||
-          RegExp(r'^apps/[^/]+/lib/').hasMatch(relative)
+          RegExp(r'^apps/[^/]+/lib/').hasMatch(relative) ||
+          isContextPackageSource(relative)
       ? relative
       : null;
 }
@@ -201,11 +203,15 @@ String? architectureRelativePath(String absolutePath) {
         ? null
         : (root: 'legacy', owner: from.owner, layer: from.layer);
   }
-  var match = RegExp(
-    r'^lib/contexts/([^/]+)/(domain|data|actions|parts)/.+\.dart$',
-  ).firstMatch(relativePath);
-  if (match != null) {
-    return (root: 'context', owner: 'contexts/${match[1]}', layer: match[2]!);
+  final context = placeContextPath(relativePath);
+  if (context != null &&
+      _contextLayers.contains(context.layer) &&
+      relativePath.endsWith('.dart')) {
+    return (
+      root: 'context',
+      owner: 'contexts/${context.context}',
+      layer: context.layer!,
+    );
   }
   if (RegExp(r'^packages/kernel/lib/.+\.dart$').hasMatch(relativePath)) {
     return (root: 'kernel', owner: 'kernel', layer: 'kernel');
@@ -213,7 +219,7 @@ String? architectureRelativePath(String absolutePath) {
   if (RegExp(r'^packages/platform/lib/.+\.dart$').hasMatch(relativePath)) {
     return (root: 'platform', owner: 'platform', layer: 'platform');
   }
-  match = RegExp(r'^lib/pages/([^/]+)/.+\.dart$').firstMatch(relativePath);
+  var match = RegExp(r'^lib/pages/([^/]+)/.+\.dart$').firstMatch(relativePath);
   if (match != null) {
     return (root: 'pages', owner: 'pages/${match[1]}', layer: 'presentation');
   }
@@ -284,10 +290,17 @@ String? resolveLibPath(String relativePath, String uri) {
   if (uri.startsWith(_appPackage)) {
     return 'lib/${uri.substring(_appPackage.length)}';
   }
+  final contextPackagePath = contextPackageUriPath(uri);
+  if (contextPackagePath != null) return contextPackagePath;
   if (RegExp(r'^[A-Za-z][A-Za-z0-9+.-]*:').hasMatch(uri)) return null;
   final resolved = _resolvedPath(relativePath, uri);
-  return resolved.startsWith('/lib/') ? resolved.substring(1) : null;
+  if (resolved.startsWith('/lib/')) return resolved.substring(1);
+  return isContextPackageSource(resolved.substring(1))
+      ? resolved.substring(1)
+      : null;
 }
+
+const _contextLayers = {'domain', 'data', 'actions', 'parts'};
 
 String _packageName(String uri) =>
     RegExp(r'^package:([^/]+)').firstMatch(uri)?[1] ?? '';
@@ -347,6 +360,7 @@ List<ArchitectureFinding> dependencyDirectionFindings({
     if (layer == 'domain' &&
         target.startsWith('package:') &&
         !_allowedDomainPackages.contains(_packageName(target)) &&
+        !isContextPackageName(_packageName(target)) &&
         !_allowedDomainImports.contains(target)) {
       addNode(
         ArchitectureCodes.domainFrameworkImport,

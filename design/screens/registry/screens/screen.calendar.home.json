@@ -33,26 +33,26 @@
     }
   ],
   "source": {
-    "file": "lib/events/presentation/calendar/calendar_screen.dart",
+    "file": "apps/consumer/lib/calendar/calendar_screen.dart",
     "symbol": "CalendarScreen"
   },
   "stateController": {
     "primary": "CalendarScreen -> YourPlansScreen + yourPlansStateProvider + YourPlansState + organizerNameLookupProvider",
     "files": [
       {
-        "file": "lib/events/presentation/calendar/calendar_screen.dart",
+        "file": "apps/consumer/lib/calendar/calendar_screen.dart",
         "symbol": "CalendarScreen"
       },
       {
-        "file": "lib/dashboard/presentation/your_plans_screen.dart",
+        "file": "apps/consumer/lib/home/your_plans_screen.dart",
         "symbol": "YourPlansScreen"
       },
       {
-        "file": "lib/dashboard/presentation/your_plans_controller.dart",
+        "file": "apps/consumer/lib/home/your_plans_controller.dart",
         "symbol": "yourPlansState"
       },
       {
-        "file": "lib/dashboard/presentation/your_plans_state.dart",
+        "file": "apps/consumer/lib/home/your_plans_state.dart",
         "symbol": "YourPlansState"
       },
       {
@@ -76,7 +76,7 @@
       "id": "repo.calendar-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/dashboard/your_plans_test.dart",
+      "path": "apps/consumer/test/home/your_plans_test.dart",
       "notes": "Your plans tests cover loading, auth error, signed-out empty plans, bookings and saves, the planned line, the month switch, Today, days gone by and the calendar event route."
     },
     {
@@ -162,7 +162,7 @@
         "calendar_uid_missing"
       ],
       "tests": [
-        "test/dashboard/your_plans_test.dart"
+        "apps/consumer/test/home/your_plans_test.dart"
       ],
       "nextAction": "calendar_uid_missing captures the signed-out empty-stream fallback; decide whether signed-out calendar should show branded access copy only if product policy changes."
     },
@@ -178,7 +178,7 @@
         "calendar_loading"
       ],
       "tests": [
-        "test/dashboard/your_plans_test.dart"
+        "apps/consumer/test/home/your_plans_test.dart"
       ],
       "nextAction": "Compare loading skeleton hierarchy against a future Calendar Home loading reference if design adds one."
     },
@@ -194,7 +194,7 @@
         "calendar_events_error"
       ],
       "tests": [
-        "test/dashboard/your_plans_test.dart"
+        "apps/consumer/test/home/your_plans_test.dart"
       ],
       "nextAction": "Compare provider-error copy against a future Calendar Home error reference if design adds one."
     },
@@ -211,7 +211,7 @@
         "calendar_light_dark"
       ],
       "tests": [
-        "test/dashboard/your_plans_test.dart"
+        "apps/consumer/test/home/your_plans_test.dart"
       ],
       "nextAction": "Compare agenda hierarchy, stats, and calendar header against exported design references."
     },
@@ -227,7 +227,7 @@
         "calendar_empty"
       ],
       "tests": [
-        "test/dashboard/your_plans_test.dart"
+        "apps/consumer/test/home/your_plans_test.dart"
       ],
       "nextAction": "Compare empty-calendar copy against a future Calendar Home empty reference if design adds one."
     },
@@ -244,7 +244,7 @@
         "calendar_club_names_error"
       ],
       "tests": [
-        "test/dashboard/your_plans_test.dart"
+        "apps/consumer/test/home/your_plans_test.dart"
       ],
       "nextAction": "Compare agenda secondary loading/error treatment against future references if design adds them."
     },
@@ -261,7 +261,7 @@
         "calendar_selected_day"
       ],
       "tests": [
-        "test/dashboard/your_plans_test.dart"
+        "apps/consumer/test/home/your_plans_test.dart"
       ],
       "nextAction": "Expanded month and selected-day route states are now seeded for deterministic captures."
     },
@@ -274,7 +274,7 @@
         "CalendarScreen/Screen states"
       ],
       "tests": [
-        "test/dashboard/your_plans_test.dart"
+        "apps/consumer/test/home/your_plans_test.dart"
       ],
       "nextAction": "Keep route test coverage while future passes extract provider-free agenda/state sections."
     },
@@ -318,7 +318,7 @@
           "RbAppPlans"
         ],
         "flutter": {
-          "file": "lib/events/presentation/calendar/calendar_screen.dart",
+          "file": "apps/consumer/lib/calendar/calendar_screen.dart",
           "symbol": "CalendarScreen"
         },
         "currentOwner": "CalendarScreen",
@@ -344,7 +344,7 @@
           "RbAppPlans"
         ],
         "flutter": {
-          "file": "lib/dashboard/presentation/your_plans_body.dart",
+          "file": "apps/consumer/lib/home/your_plans_body.dart",
           "symbol": "YourPlansBody"
         },
         "currentOwner": "YourPlansBody",
@@ -372,7 +372,7 @@
           "RbAppPlans"
         ],
         "flutter": {
-          "file": "lib/dashboard/presentation/your_plans_body.dart",
+          "file": "apps/consumer/lib/home/your_plans_body.dart",
           "symbol": "YourPlansBody"
         },
         "currentOwner": "YourPlansBody",
@@ -398,7 +398,7 @@
           "RbAppPlans"
         ],
         "flutter": {
-          "file": "lib/dashboard/presentation/your_plans_body.dart",
+          "file": "apps/consumer/lib/home/your_plans_body.dart",
           "symbol": "YourPlansBody"
         },
         "currentOwner": "YourPlansBody",
@@ -421,7 +421,7 @@
           "RbAppPlans"
         ],
         "flutter": {
-          "file": "lib/dashboard/presentation/your_plans_body.dart",
+          "file": "apps/consumer/lib/home/your_plans_body.dart",
           "symbol": "YourPlansSkeleton"
         },
         "currentOwner": "YourPlansBody + YourPlansSkeleton",

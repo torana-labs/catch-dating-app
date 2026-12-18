@@ -1,10 +1,11 @@
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_defaults.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_configuration.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer_host_defaults.dart';
+import 'package:catch_formats/domain/event_success_defaults.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_test_support/event_rehearsal/event_rehearsal_source_event_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -131,19 +132,3 @@ void main() {
     },
   );
 }
-
-Event rehearsalSourceEvent() => Event(
-  id: 'event-1',
-  organizerId: 'club-1',
-  name: 'Saturday singles mixer',
-  startTime: DateTime(2026, 9, 5, 19),
-  endTime: DateTime(2026, 9, 5, 20, 30),
-  meetingPoint: 'The Courtyard',
-  eventFormat: EventFormatSnapshot.fromActivityKind(ActivityKind.singlesMixer),
-  distanceKm: 0,
-  pace: PaceLevel.easy,
-  capacityLimit: 30,
-  bookedCount: 24,
-  description: '',
-  priceInPaise: 0,
-);

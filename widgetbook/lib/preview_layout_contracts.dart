@@ -120,8 +120,6 @@ abstract final class WidgetbookPreviewLayout {
   static const double exploreMediaPreviewHeight = 280;
   static const double eventCompactAvatarWidth = 116;
 
-  static const double onboardingWelcomeMediaTop = 44;
-  static const double onboardingWelcomeMediaBottom = 34;
   static const double onboardingWelcomeLineWidth = 360;
 
   static const double utilityMediaPreviewHeight = 146;

@@ -1,3 +1,4 @@
+import {checkoutNextAction} from "../checkout/nextAction";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {OrganizerEventOfferPaymentDocument as Payment} from
   "../../shared/generated/firestoreAdminTypes";
@@ -34,7 +35,7 @@ export async function projectOfferPayment(input: {
       });
       checkout = {publicToken: payment.routing.checkoutKey,
         orderId: payment.providerOrderId, amountPaise: payment.amountPaise,
-        currency: "INR", description: "Event admission",
+        currency: payment.currency, description: "Event admission",
         expiresAtMillis: payment.checkoutExpiresAt.toMillis()};
     } catch (error) {
       if (!(error instanceof HttpsError) ||
@@ -64,9 +65,10 @@ export async function projectOfferPayment(input: {
   }
   return {paymentId, eventId: payment.eventId, status: payment.status,
     amountPaise: payment.amountPaise,
-    currency: "INR", mode: payment.routing.selection.mode,
+    currency: payment.currency, mode: payment.routing.selection.mode,
     refundedAmountPaise: payment.refundedAmountPaise,
     cancellationReason: payment.cancellation?.reason ?? null,
     cancellationPolicy: payment.cancellationPolicy ?? null, cancellationQuote,
-    expiresAtMillis: payment.checkoutExpiresAt.toMillis(), checkout};
+    expiresAtMillis: payment.checkoutExpiresAt.toMillis(), checkout,
+    ...checkoutNextAction(checkout)};
 }

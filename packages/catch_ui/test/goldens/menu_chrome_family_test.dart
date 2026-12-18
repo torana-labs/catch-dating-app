@@ -2,8 +2,8 @@
 library;
 
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'support/golden_pump.dart';
 
@@ -20,18 +20,19 @@ void main() {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 24,
             children: [
-              CatchLegacyTopBar.route(
+              CatchTopBar(
+                variant: CatchTopBarVariant.tabHome,
                 title: 'People',
-                navigation: const CatchTopBarNavigation(
-                  mode: CatchTopBarNavigationMode.none,
+                action: const CatchTopBarAction(
+                  label: 'Done',
+                  onPressed: _noop,
+                ),
+                button: CatchTopBarButton(
+                  label: 'Add person',
+                  icon: CatchIcons.add,
+                  onPressed: _noop,
                 ),
                 actions: [
-                  CatchTopBarPrimaryButton(
-                    label: 'Add person',
-                    icon: CatchIcons.add,
-                    onPressed: _noop,
-                  ),
-                  const CatchButton.text(label: 'Done', onPressed: _noop),
                   const CatchActionMenu<String>(
                     tooltip: 'More',
                     items: [

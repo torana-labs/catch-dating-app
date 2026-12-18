@@ -9,9 +9,9 @@ import 'package:catch_ui/src/components/catch_toolbar_metrics.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_control_surface.dart';
-import 'package:catch_ui/src/primitives/catch_legacy_surface.dart';
+import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text_input.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Handoff `SearchField`: raised pill input with search glyph and quiet clear
 /// target.
@@ -319,7 +319,7 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
                     width: targetWidth,
                     height: targetHeight,
                     child: Center(
-                      child: CatchLegacySurface(
+                      child: CatchPaintSurface(
                         width: width,
                         height: fieldHeight,
                         borderRadius: radius,

@@ -1,96 +1,15 @@
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/parts/event_activity_visuals.dart';
-import 'package:catch_dating_app/events/shared/event_tiles/event_action_card.dart';
+import 'package:catch_dating_app/contexts/events/parts/event_catch_format.dart';
 import 'package:catch_dating_app/pages/event/tiles/event_date_rail_card.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../../preview_layout_contracts.dart';
 import '../../support/contract_preview.dart';
 import 'fixtures.dart';
-
-@widgetbook.UseCase(
-  name: 'Action card',
-  type: EventActionCard,
-  path: '[Events]/Tiles',
-)
-Widget eventActionCardState(BuildContext context) {
-  return EventActionCard(
-    title: widgetbookEvent.title,
-    indexLabel: '1',
-    badges: [
-      EventActionCardBadge(
-        label: 'Booked',
-        tone: CatchBadgeTone.success,
-        icon: CatchIcons.success,
-      ),
-    ],
-    metaRows: [
-      [
-        CatchMetaEntry(icon: CatchIcons.time, label: '6:30 AM'),
-        CatchMetaEntry(icon: CatchIcons.location, label: 'Bandra'),
-      ],
-    ],
-    actions: [
-      EventActionCardAction(
-        label: 'Open event',
-        icon: CatchIcons.date,
-        onPressed: widgetbookNoop,
-        variant: CatchButtonVariant.primary,
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Action card header',
-  type: EventActionCardHeader,
-  path: '[Events]/Tiles',
-)
-Widget eventActionCardHeaderState(BuildContext context) {
-  return Padding(
-    padding: CatchInsets.contentDense,
-    child: EventActionCardHeader(
-      indexLabel: '1 / 3',
-      badges: [
-        EventActionCardBadge(
-          label: 'Booked',
-          tone: CatchBadgeTone.success,
-          icon: CatchIcons.success,
-        ),
-        EventActionCardBadge(label: 'Host pick', tone: CatchBadgeTone.brand),
-      ],
-    ),
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Action card actions',
-  type: EventActionList,
-  path: '[Events]/Tiles',
-)
-Widget eventActionCardActionsState(BuildContext context) {
-  return Padding(
-    padding: CatchInsets.contentDense,
-    child: EventActionList(
-      actions: [
-        EventActionCardAction(
-          label: 'Open event',
-          icon: CatchIcons.date,
-          onPressed: widgetbookNoop,
-          variant: CatchButtonVariant.primary,
-        ),
-        EventActionCardAction(
-          label: 'Add to calendar',
-          icon: CatchIcons.eventConfirmed,
-          onPressed: widgetbookNoop,
-        ),
-      ],
-    ),
-  );
-}
 
 @widgetbook.UseCase(
   name: 'Date rail card',
@@ -138,7 +57,7 @@ Widget eventTicketStubStates(BuildContext context) {
 Widget eventDateRailState(BuildContext context) {
   return DateRail(
     startTime: widgetbookEvent.startTime,
-    color: CatchTokens.of(context).accent,
+    format: catchFormatForActivity(widgetbookEvent.activityKind),
     activityIcon: eventActivityVisual(
       widgetbookEvent.activityKind,
       context: context,

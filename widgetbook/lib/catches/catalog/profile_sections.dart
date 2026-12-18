@@ -1,9 +1,7 @@
-import 'package:catch_dating_app/swipes/shared/profile_surface/profile_body.dart';
-import 'package:catch_dating_app/swipes/shared/profile_surface/profile_surface.dart';
-import 'package:catch_dating_app/swipes/shared/profile_surface/profile_view.dart';
-import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_consumer_app/catches/shared/profile_surface/profile_body.dart';
+import 'package:catch_consumer_app/catches/shared/profile_surface/profile_view.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../../preview_layout_contracts.dart';
@@ -45,24 +43,6 @@ Widget profileSectionViewStates(BuildContext context) {
             ),
           ),
         ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Section kicker states',
-  type: ProfileKickerText,
-  path: '[P1 product surfaces]/Catches/Sections',
-)
-Widget profileSectionKickerStates(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'ProfileKickerText',
-    contractId: 'screen.catches.profile.section_kicker',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'mono label',
-        child: ProfileKickerText('Running rhythm'),
       ),
     ],
   );
@@ -189,46 +169,6 @@ Widget profileFactsStates(BuildContext context) {
               ),
             ),
           ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Rule states',
-  type: ProfileDivider,
-  path: '[P1 product surfaces]/Catches/Sections',
-)
-Widget profileRuleStates(BuildContext context) {
-  final t = CatchTokens.of(context);
-  return WidgetbookPageCatalogFrame(
-    title: 'ProfileDivider',
-    contractId: 'screen.catches.profile.rule',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'hairline',
-        child: ProfileDivider(color: t.line),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Profile surface rule states',
-  type: ProfileSurfaceDivider,
-  path: '[P1 product surfaces]/Catches/Sections',
-)
-Widget profileSurfaceRuleStates(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'ProfileSurfaceDivider',
-    contractId: 'screen.catches.profile.surface_rule',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'section divider',
-        child: WidgetbookCatchesSectionFrame(
-          height: WidgetbookPreviewLayout.skeletonListItemHeight,
-          child: ProfileSurfaceDivider(),
         ),
       ),
     ],

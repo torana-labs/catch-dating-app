@@ -1,7 +1,6 @@
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_departure.dart';
+import 'package:catch_test_support/event_success/event_assistance_departure_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'event_assistance_departure_fixtures.dart';
 
 void main() {
   final change = EventAssistanceDepartureChange.prepare(

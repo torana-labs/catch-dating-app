@@ -1,19 +1,20 @@
-import 'package:catch_dating_app/contexts/formats/domain/event_success_compatibility_response.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_defaults.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_feature_state.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_playbooks.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_structure.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_conversation_cue.dart';
-import 'package:catch_dating_app/event_success/presentation/event_success_conversation_cue_card.dart';
-import 'package:catch_dating_app/event_success/presentation/event_success_defaults_section.dart';
-import 'package:catch_dating_app/event_success/presentation/event_success_questionnaire_config_editor.dart';
-import 'package:catch_dating_app/event_success/presentation/event_success_setup_body.dart';
-import 'package:catch_dating_app/event_success/presentation/event_success_structure_config_editor.dart';
+import 'package:catch_formats/domain/event_success_compatibility_response.dart';
+import 'package:catch_formats/domain/event_success_defaults.dart';
+import 'package:catch_formats/domain/event_success_feature_state.dart';
+import 'package:catch_formats/domain/event_success_playbooks.dart';
+import 'package:catch_formats/domain/event_success_structure.dart';
+import 'package:catch_host_app/live/assistance/event_success_conversation_cue_card.dart';
+import 'package:catch_host_app/live/assistance/event_success_defaults_section.dart';
+import 'package:catch_host_app/live/assistance/event_success_questionnaire_config_editor.dart';
+import 'package:catch_host_app/live/assistance/event_success_setup_body.dart';
+import 'package:catch_host_app/live/assistance/event_success_structure_config_editor.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../support/widgetbook_frame.dart';
 import '../../support/widgetbook_harness.dart';
 import '../companion/screen.dart';
 import 'coverage_states.dart';
@@ -147,11 +148,7 @@ class StrictCoverageScaffold extends StatelessWidget {
           children: [
             Text(componentName, style: CatchTextStyles.titleL(context)),
             gapH12,
-            CatchLegacySurface(
-              borderRole: CatchBorderRole.separator,
-              padding: CatchInsets.content,
-              child: child,
-            ),
+            WidgetbookFrame(padding: CatchSurfacePadding.md, child: child),
           ],
         ),
       ),

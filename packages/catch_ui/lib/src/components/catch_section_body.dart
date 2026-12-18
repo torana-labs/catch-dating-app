@@ -4,7 +4,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_section_body_mode.dart';
 import 'package:catch_ui/src/primitives/catch_divider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Section-owned child stack and separators, without header or surface chrome.
 ///

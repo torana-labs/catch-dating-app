@@ -34,38 +34,50 @@
     }
   ],
   "source": {
-    "file": "lib/user_profile/presentation/profile_screen.dart",
+    "file": "apps/consumer/lib/profile/profile_screen.dart",
     "symbol": "ProfileScreen"
   },
   "stateController": {
     "primary": "SelfProfileScreenState + watchEventParticipationsForUser + watchSavedEventsForUser + watchPaymentsForUser + ProfileEditController",
     "files": [
       {
-        "file": "lib/user_profile/presentation/profile_screen.dart",
+        "file": "apps/consumer/lib/profile/profile_screen.dart",
         "symbol": "ProfileScreen"
       },
       {
-        "file": "lib/user_profile/presentation/you_state.dart",
+        "file": "apps/consumer/lib/profile/you_state.dart",
         "symbol": "YouState"
       },
       {
-        "file": "lib/user_profile/presentation/profile_edit_screen.dart",
+        "file": "apps/consumer/lib/profile/profile_edit_screen.dart",
         "symbol": "ProfileEditScreen"
       },
       {
-        "file": "lib/user_profile/presentation/self_profile_screen_state.dart",
+        "file": "apps/consumer/lib/profile/activity/you_activity_screen.dart",
+        "symbol": "YouActivityScreen"
+      },
+      {
+        "file": "apps/consumer/lib/profile/activity/you_activity_state.dart",
+        "symbol": "YouActivityState"
+      },
+      {
+        "file": "lib/contexts/insights/data/user_analytics_repository.dart",
+        "symbol": "userAnalytics"
+      },
+      {
+        "file": "apps/consumer/lib/profile/self_profile_screen_state.dart",
         "symbol": "SelfProfileScreenState"
       },
       {
-        "file": "lib/user_profile/presentation/self_profile_edit_tab_state.dart",
+        "file": "apps/consumer/lib/profile/self_profile_edit_tab_state.dart",
         "symbol": "SelfProfileEditTabState"
       },
       {
-        "file": "lib/user_profile/presentation/self_profile_inline_edit_patch_factory.dart",
+        "file": "apps/consumer/lib/profile/self_profile_inline_edit_patch_factory.dart",
         "symbol": "SelfProfileInlineEditPatchFactory"
       },
       {
-        "file": "lib/user_profile/presentation/self_profile_photo_intent_factory.dart",
+        "file": "apps/consumer/lib/profile/self_profile_photo_intent_factory.dart",
         "symbol": "SelfProfilePhotoIntentFactory"
       },
       {
@@ -73,21 +85,21 @@
         "symbol": "watchUserProfile"
       },
       {
-        "file": "lib/image_uploads/shared/photo_upload_controller.dart",
+        "file": "apps/consumer/lib/profile/shared/photo_upload_controller.dart",
         "symbol": "PhotoUploadController"
       },
       {
-        "file": "lib/user_profile/presentation/profile_edit_controller.dart",
+        "file": "apps/consumer/lib/profile/profile_edit_controller.dart",
         "symbol": "ProfileEditController"
       }
     ],
     "mutationOwners": [
       {
-        "file": "lib/user_profile/presentation/profile_edit_controller.dart",
+        "file": "apps/consumer/lib/profile/profile_edit_controller.dart",
         "symbol": "ProfileEditController"
       },
       {
-        "file": "lib/image_uploads/shared/photo_upload_controller.dart",
+        "file": "apps/consumer/lib/profile/shared/photo_upload_controller.dart",
         "symbol": "PhotoUploadController"
       },
       {
@@ -95,14 +107,14 @@
         "symbol": "UserProfileRepository"
       }
     ],
-    "notes": "ProfileScreen is the You tab: it folds the profile, upcoming plans, saved events and payments listeners into YouState and renders YouBody (identity, place rows and the host spotlight). Edit pushes ProfileEditScreen, which keeps the existing photo grid and inline editors over SelfProfileScreenState; SelfProfileEditTabState, SelfProfilePhotoActionController and SelfProfileInlineEditPatchFactory keep their roles there."
+    "notes": "ProfileScreen is the You tab: it folds the profile, upcoming plans, saved events and payments listeners into YouState and renders YouBody (identity, place rows and the host spotlight). The Your activity row pushes YouActivityScreen, which reads getUserAnalytics through userAnalytics for one range and renders YouActivityBody (events, profile views and chats, events by period, one tip). Edit pushes ProfileEditScreen, which keeps the existing photo grid and inline editors over SelfProfileScreenState; SelfProfileEditTabState, SelfProfilePhotoActionController and SelfProfileInlineEditPatchFactory keep their roles there."
   },
   "designRefs": [
     {
       "id": "repo.profile-captures",
       "kind": "repo",
       "status": "available",
-      "path": "test/ui_captures/catalog/screen_capture_catalog.dart",
+      "path": "apps/consumer/test/ui_captures/catalog/screen_capture_catalog.dart",
       "notes": "Self-profile captures cover the You tab (content, loading, error, offline, unavailable, text scale, reduced motion, light/dark) and the pushed profile editor (edit, upload pending, upload failure, inline save pending and error)."
     },
     {
@@ -240,7 +252,7 @@
       "status": "captured",
       "source": "YouBody renders the identity (avatar, name, age, gender and city, one prompt answer, the privacy note and the Edit chip), the place rows (Your plans, Saved, Your forms, Memberships, Reviews, Payments and refunds, Settings) with live counts, and the host spotlight.",
       "tests": [
-        "test/user_profile/you_screen_test.dart"
+        "apps/consumer/test/profile/you_screen_test.dart"
       ],
       "previewIds": [
         "YouBody/You body states",
@@ -258,7 +270,7 @@
       "status": "captured",
       "source": "ProfileEditScreen, pushed from the You tab's Edit chip, renders ProfileTabBody: core guidance, Photos, Prompts, About you, Lifestyle and the optional activity preferences from SelfProfileEditTabState descriptors.",
       "tests": [
-        "test/profile/profile_widgets_test.dart"
+        "apps/consumer/test/profile/profile_widgets_test.dart"
       ],
       "previewIds": [
         "ProfileEditScreen/Edit screen states"
@@ -274,8 +286,8 @@
       "status": "tested",
       "source": "ProfilePhotosSection composes PhotoGrid inside CatchSection.fieldRows so the Photos title/count use the canonical full-width header rule and 12 px rule-to-grid gap; upload loading indices, delete, reorder, and slot-edit callbacks remain parent-owned.",
       "tests": [
-        "test/profile/profile_widgets_test.dart",
-        "test/image_uploads/photo_grid_test.dart"
+        "apps/consumer/test/profile/profile_widgets_test.dart",
+        "apps/consumer/test/profile/shared/photo_grid_test.dart"
       ],
       "nextAction": "Add Widgetbook states for empty, minimum, full, loading, reorder, delete-disabled, and long prompt photo-grid states.",
       "previewIds": [
@@ -288,7 +300,7 @@
       "status": "captured",
       "source": "PhotoUploadController serializes upload/delete/reorder/savePhoto writes and ProfileEditScreen surfaces upload errors through showCatchNoticeError.",
       "tests": [
-        "test/image_uploads/photo_upload_controller_test.dart"
+        "apps/consumer/test/profile/shared/photo_upload_controller_test.dart"
       ],
       "previewIds": [
         "ProfileEditScreen/Edit screen states"
@@ -305,7 +317,7 @@
       "status": "tested",
       "source": "ProfileDirectTextEntryField keeps a native CatchField.input mounted, validates direct text edits, and saves them through ProfileEditController.saveFieldsMutation.",
       "tests": [
-        "test/profile/profile_widgets_test.dart"
+        "apps/consumer/test/profile/profile_widgets_test.dart"
       ],
       "nextAction": "Promote inline editor previews for default, open, validation error, save pending, and save failure states.",
       "previewIds": [
@@ -318,7 +330,7 @@
       "status": "tested",
       "source": "ProfileInlinePromptEntryEditor renders each prompt as a CatchSection.containedFieldRows question/answer pair. CatchField.choices stages the question behind Cancel/Done, while a separate multiline CatchField.input saves the answer on blur through serialized profile patches. The focused child field is the sole ordinary focus-chrome owner; the outer card remains neutral unless section focus or error is explicit.",
       "tests": [
-        "test/profile/profile_widgets_test.dart"
+        "apps/consumer/test/profile/profile_widgets_test.dart"
       ],
       "nextAction": "Refresh deterministic profile prompt captures against the 2026-07-14 Field handoff; preserve the existing three-prompt and 300-character business limits.",
       "previewIds": [
@@ -331,7 +343,7 @@
       "status": "tested",
       "source": "ProfileInlineSingleChoiceEntryEditor, ProfileInlineMultiChoiceEntryEditor, height stepper, and pace range editor provide row-owned field editing.",
       "tests": [
-        "test/profile/profile_widgets_test.dart"
+        "apps/consumer/test/profile/profile_widgets_test.dart"
       ],
       "nextAction": "Add Widgetbook states for single-choice, multi-choice, nullable, required, range, and height editors.",
       "previewIds": [
@@ -344,7 +356,7 @@
       "status": "captured",
       "source": "Inline editors hold the drawer open and expose pending Done behavior until ProfileEditController save completes.",
       "tests": [
-        "test/profile/profile_widgets_test.dart"
+        "apps/consumer/test/profile/profile_widgets_test.dart"
       ],
       "nextAction": "profile_self_inline_save_pending captures a real single-choice inline save held pending through ProfileEditController. Add text, height, and pace range variants only if design review needs them.",
       "previewIds": [
@@ -360,7 +372,7 @@
       "status": "captured",
       "source": "Inline save failures keep the editor open and render the shared inline error banner copy.",
       "tests": [
-        "test/profile/profile_widgets_test.dart"
+        "apps/consumer/test/profile/profile_widgets_test.dart"
       ],
       "nextAction": "profile_self_inline_save_error captures a real prompt inline save failure through ProfileEditController. Add retry/edit recovery capture only if design review needs it.",
       "previewIds": [
@@ -383,8 +395,8 @@
         "profile_self_text_scale_2"
       ],
       "tests": [
-        "test/user_profile/you_screen_test.dart",
-        "test/profile/profile_shell_layout_tests.dart"
+        "apps/consumer/test/profile/you_screen_test.dart",
+        "apps/consumer/test/profile/profile_shell_layout_tests.dart"
       ],
       "nextAction": "Covered by you_screen_test: the top-bar action and the row both reach settingsScreen."
     },
@@ -433,8 +445,8 @@
       "status": "captured",
       "source": "Profile view goldens cover light and dark profile surface variants; profile_self_light_dark records the full route paired light/dark baseline.",
       "tests": [
-        "test/goldens/profile_view_test.dart",
-        "test/swipes/profile_card_widget_test.dart"
+        "apps/consumer/test/goldens/profile_view_test.dart",
+        "apps/consumer/test/catches/profile_card_widget_test.dart"
       ],
       "previewIds": [
         "ProfileScreen/Self route states"
@@ -460,7 +472,7 @@
           "ProfileScreenState"
         ],
         "flutter": {
-          "file": "lib/user_profile/presentation/self_profile_screen_state.dart",
+          "file": "apps/consumer/lib/profile/self_profile_screen_state.dart",
           "symbol": "SelfProfileScreenState"
         },
         "currentOwner": "ProfileScreen",
@@ -491,7 +503,7 @@
           "YouIdentity"
         ],
         "flutter": {
-          "file": "lib/user_profile/presentation/you_body.dart",
+          "file": "apps/consumer/lib/profile/you_body.dart",
           "symbol": "YouIdentity"
         },
         "currentOwner": "YouBody",
@@ -522,7 +534,7 @@
           "YouPlaceList"
         ],
         "flutter": {
-          "file": "lib/user_profile/presentation/you_body.dart",
+          "file": "apps/consumer/lib/profile/you_body.dart",
           "symbol": "YouPlaceList"
         },
         "currentOwner": "YouBody",
@@ -551,7 +563,7 @@
           "SectionStack"
         ],
         "flutter": {
-          "file": "lib/user_profile/presentation/profile_edit_screen.dart",
+          "file": "apps/consumer/lib/profile/profile_edit_screen.dart",
           "symbol": "ProfileEditScreen"
         },
         "currentOwner": "ProfileEditScreen",
@@ -582,7 +594,7 @@
           "PhotoSlotTile"
         ],
         "flutter": {
-          "file": "lib/image_uploads/shared/photo_grid.dart",
+          "file": "apps/consumer/lib/profile/shared/photo_grid.dart",
           "symbol": "PhotoGrid"
         },
         "currentOwner": "ProfilePhotosSection",
@@ -614,7 +626,7 @@
           "ProfileFieldRow"
         ],
         "flutter": {
-          "file": "lib/user_profile/presentation/widgets/profile_tab_body.dart",
+          "file": "apps/consumer/lib/profile/widgets/profile_tab_body.dart",
           "symbol": "ProfileFieldRow"
         },
         "currentOwner": "ProfileTabBody",
@@ -648,7 +660,7 @@
           "InlineRangeEditor"
         ],
         "flutter": {
-          "file": "lib/user_profile/presentation/widgets/profile_tab_body.dart",
+          "file": "apps/consumer/lib/profile/widgets/profile_tab_body.dart",
           "symbol": "ProfileTabBody"
         },
         "currentOwner": "ProfileTabBody",
@@ -683,7 +695,7 @@
           "ProfileUnavailableState"
         ],
         "flutter": {
-          "file": "lib/user_profile/presentation/you_body.dart",
+          "file": "apps/consumer/lib/profile/you_body.dart",
           "symbol": "YouBody"
         },
         "currentOwner": "YouBody",

@@ -2,9 +2,9 @@ import 'package:catch_ui/src/components/catch_page_tab_bar.dart';
 import 'package:catch_ui/src/components/catch_primary_rail.dart';
 import 'package:catch_ui/src/patterns/catch_navigation_viewport.dart';
 import 'package:catch_ui/src/primitives/catch_scaled_preferred_size.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'catch_workspace_header_layout.dart';
 

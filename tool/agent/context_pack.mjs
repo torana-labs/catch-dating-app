@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import {spawnSync} from "node:child_process";
 import {fromRepo} from "../lib/repo_paths.mjs";
+import {contextPackageRoots} from "../lib/catch_source_roots.mjs";
 import {createRepositorySnapshot} from "../lib/repository_snapshot.mjs";
 import {parseDocumentLifecycleStatus} from "../docs/check_doc_metadata.mjs";
 import {sourceRulesFromManifest} from "../lib/tool_manifest_rules.mjs";
@@ -153,7 +154,8 @@ function buildOwnerDocs({task, selectionPaths, matchedSkills}) {
     addDoc(docs, "functions/README.md", "Cloud Functions inventory and backend write rules.");
   }
   if (matchesScopePatterns(selectionPaths, [
-    "lib/**/presentation/**", "lib/contexts/*/parts/**", "lib/pages/**", "widgetbook/**",
+    "lib/**/presentation/**", "lib/contexts/*/parts/**",
+    ...contextPackageRoots(fromRepo()).map((root) => `${root}/parts/**`), "lib/pages/**", "widgetbook/**",
     "docs/design_parity/**", "design/components/**", "design/screens/**", "design/tokens/**",
   ])) {
     addDoc(docs, "docs/design_parity/README.md", "Design parity workflow.");

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/actions/event_booking_controller.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/connections/data/cross_paths_repository.dart';
@@ -11,7 +11,6 @@ import 'package:catch_dating_app/contexts/events/domain/event_profile_requiremen
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/profile_readiness.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
-import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
 import 'package:catch_dating_app/pages/event/attendee_event_share_controller.dart';
 import 'package:catch_dating_app/pages/event/cross_paths_event_consent_controller.dart';
 import 'package:catch_dating_app/pages/event/cross_paths_event_consent_section.dart';
@@ -51,6 +50,7 @@ import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -168,6 +168,9 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
 
     // The frame's parts, set by whichever state the page is in.
     String? title;
+    // The subject bar floats over a bleed photo; an event without one shows
+    // an inset poster, which floating buttons would cover.
+    var overPhoto = false;
     var isSaved = false;
     var savePending = false;
     VoidCallback? onToggleSaved;
@@ -297,6 +300,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           const OrganizerSupplyCapabilities.unclaimedReadOnly(claimable: false);
 
       title = event.title;
+      overPhoto = CatchHeroImage.hasImage(state.photoUrl);
       isSaved = vm.isSaved;
       savePending = saveMutation.isPending;
       onToggleSaved = () => _toggleSavedEvent(
@@ -422,17 +426,19 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         inviteCode: widget.inviteCode,
         inviteLinkId: widget.inviteLinkId,
       );
+      final initialState = eventPageStateFrom(
+        event: event,
+        organizer: organizer,
+        reviews: const [],
+        moreEvents: const [],
+        l10n: l10n,
+        now: now,
+      );
       title = event.title;
+      overPhoto = CatchHeroImage.hasImage(initialState.photoUrl);
       onToggleSaved = signIn;
       body = EventDetailBody(
-        state: eventPageStateFrom(
-          event: event,
-          organizer: organizer,
-          reviews: const [],
-          moreEvents: const [],
-          l10n: l10n,
-          now: now,
-        ),
+        state: initialState,
         heroTag: widget.heroTag,
         enableMapNetworkTiles: widget.enableMapNetworkTiles,
         onOpenOrganizer: () => _openOrganizer(event.organizerId, isHostApp),
@@ -472,7 +478,8 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       body = notFound;
     }
 
-    // A subject bar over the bleed photo on phones, a tool bar from medium.
+    // A subject bar over the bleed photo on phones, a tool bar from medium
+    // and whenever there is no photo to float over.
     final compact = CatchWindowSize.fromWidth(
       MediaQuery.sizeOf(context).width,
     ).isCompact;
@@ -484,7 +491,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       child: CatchScreen(
         key: const ValueKey<String>('event_detail.scroll_view'),
         topBar: CatchTopBar(
-          variant: compact
+          variant: compact && overPhoto
               ? CatchTopBarVariant.subject
               : CatchTopBarVariant.tool,
           title: title,

@@ -1,29 +1,30 @@
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/organizers/actions/organizer_follow_controller.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizer_follow_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/contexts/payments/data/host_membership_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
-import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_action_keys.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_identity_section.dart';
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_share_card.dart';
+import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/dashboard_test_helpers.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 const _error = 'Something went wrong. Please try again.';
@@ -305,13 +306,13 @@ void main() {
     expect(find.text('Rated Club'), findsWidgets);
     expect(find.textContaining('Bandra'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Share'));
+    await tester.tap(findByTooltip('Share'));
     await pumpFeatureUi(tester);
     expect(find.byType(OrganizerShareCard), findsOneWidget);
     await tester.tapAt(const Offset(195, 40));
     await pumpFeatureUi(tester);
 
-    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(findByTooltip('Back'));
     await pumpFeatureUi(tester);
     expect(find.text('Open organiser'), findsOneWidget);
   });
@@ -365,7 +366,7 @@ void main() {
 
     expect(find.byKey(OrganizerActionKeys.joinButton), findsNothing);
     expect(find.byKey(OrganizerActionKeys.leaveButton), findsNothing);
-    expect(find.byTooltip('Share'), findsOneWidget);
+    expect(findByTooltip('Share'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Co Host'), 300);
     for (final tool in [
       'Edit organizer',
@@ -377,7 +378,7 @@ void main() {
     ]) {
       expect(find.text(tool), findsNothing, reason: tool);
     }
-    expect(find.byTooltip('Add host'), findsNothing);
+    expect(findByTooltip('Add host'), findsNothing);
   });
 
   testWidgets('host rows name each role and message a host', (tester) async {

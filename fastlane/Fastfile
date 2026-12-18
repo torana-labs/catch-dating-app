@@ -32,6 +32,7 @@ require "fileutils"
 require "json"
 require "open3"
 require "tmpdir"
+require File.join(__dir__, "lib", "beta_version")
 
 REPO_ROOT = File.expand_path("..", __dir__)
 ROLES = %w[consumer host].freeze
@@ -111,6 +112,27 @@ def summarize(title, rows)
   File.write(path, lines.join("\n") + "\n", mode: "a") if path
 end
 
+# Writes step outputs for the workflow (Mobile Beta reads them to keep the
+# "pubspec version behind App Store Connect" issue in step).
+def write_step_outputs(values)
+  path = ENV["GITHUB_OUTPUT"]
+  return unless path
+
+  File.write(path, values.map { |key, value| "#{key}=#{value}\n" }.join, mode: "a")
+end
+
+# The marketing version for an iOS beta: the pubspec version, or the next
+# patch version when App Store Connect already has it in review or approved
+# (fastlane/lib/beta_version.rb). Needs an App Store Connect session.
+def ios_beta_version(target, pubspec_version)
+  app = Spaceship::ConnectAPI::App.find(target["ios.bundleId"])
+  UI.user_error!("No App Store Connect app for #{target['ios.bundleId']}") unless app
+  store_versions = app.get_app_store_versions(filter: { platform: Spaceship::ConnectAPI::Platform::IOS }).map do |v|
+    { version: v.version_string, states: [v.app_store_state, v.app_version_state] }
+  end
+  BetaVersion.choose(pubspec_version, store_versions)
+end
+
 def highest_play_version_code(package_name)
   PLAY_TRACKS.flat_map do |track|
     google_play_track_version_codes(package_name: package_name, track: track)
@@ -148,7 +170,7 @@ platform :ios do
   lane :beta do |options|
     role = role_option(options)
     target = app_target(role)
-    version = marketing_version(target)
+    pubspec_version = marketing_version(target)
     project = File.join(REPO_ROOT, target["projectRoot"])
     archive_path = File.join(runner_temp, "#{target['id']}.xcarchive")
     output_directory = File.join(REPO_ROOT, "build/ios/export", target["id"])
@@ -159,6 +181,18 @@ platform :ios do
       latest = latest_testflight_build_number(api_key: key, app_identifier: target["ios.bundleId"],
                                               initial_build_number: 0).to_i
       build_number = (latest + 1).to_s
+      # TestFlight refuses a marketing version Apple has already approved, so
+      # an approved pubspec version moves to the next patch version here
+      # instead of failing every nightly until the pubspec is bumped.
+      choice = ios_beta_version(target, pubspec_version)
+      version = choice.version
+      write_step_outputs(pubspec_version: pubspec_version, version: version, moved: choice.moved?,
+                         blocking: "#{choice.blocking_version} (#{choice.blocking_state})")
+      if choice.moved?
+        UI.important("Marketing version: #{choice.reason}")
+      else
+        UI.message("Marketing version: #{choice.reason}")
+      end
 
       verify_callable_dependencies(role)
       repo_sh("./tool/write_ios_maps_key_xcconfig.sh", "prod", File.join(project, "ios/Flutter/GoogleMapsKeys.xcconfig"))
@@ -220,6 +254,7 @@ platform :ios do
                            skip_waiting_for_build_processing: true, distribute_external: false)
       summarize("TestFlight upload (#{role})", [
         ["App", target["ios.bundleId"]], ["Version (build)", "#{version} (#{build_number})"],
+        ["Marketing version", choice.reason],
         ["Commit", ENV.fetch("GITHUB_SHA", "local")], ["IPA SHA-256", sha256(ipa)],
         ["Testers", "internal groups with automatic distribution"]
       ])
@@ -244,11 +279,21 @@ platform :ios do
     version_string = marketing_version(target)
     outcome = "submitted; phased rollout starts automatically after approval"
     with_api_key do |key, _key_path|
+    app = Spaceship::ConnectAPI::App.find(target["ios.bundleId"])
+    UI.user_error!("No App Store Connect app for #{target['ios.bundleId']}") unless app
+    # The App Store version is the one the build carries. The beta lane builds
+    # the next patch version when the pubspec version is already approved, so
+    # a build can be ahead of the pubspec.
+    build = Spaceship::ConnectAPI::Build.all(app_id: app.id, build_number: build_number,
+                                             platform: Spaceship::ConnectAPI::Platform::IOS).first
+    UI.user_error!("TestFlight has no iOS build #{build_number} for #{target['ios.bundleId']}") unless build
+    if build.app_version != version_string
+      UI.important("Build #{build_number} is #{build.app_version}; pubspec.yaml says #{version_string}. Submitting #{build.app_version}.")
+      version_string = build.app_version
+    end
     # A version already submitted cannot be submitted again. Running the lane
     # for it instead switches it to release on approval, or releases it now
     # when Apple has approved it and it waits for a developer release.
-    app = Spaceship::ConnectAPI::App.find(target["ios.bundleId"])
-    UI.user_error!("No App Store Connect app for #{target['ios.bundleId']}") unless app
     submitted = app.get_app_store_versions(filter: {
       platform: Spaceship::ConnectAPI::Platform::IOS, versionString: version_string,
       appStoreState: SUBMITTED_STATES.join(",")

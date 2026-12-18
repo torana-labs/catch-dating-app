@@ -1,11 +1,15 @@
-import 'package:catch_dating_app/contexts/formats/domain/event_success_activity_profile.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_coach.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_defaults.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_feature_state.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_models.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_playbooks.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_structure.dart';
+// The legacy-defaults tests read the deprecated stored-schema flags on purpose:
+// they check that old documents hydrate the platform-owned modules as on.
+// ignore_for_file: deprecated_member_use
+
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
+import 'package:catch_formats/domain/event_success_activity_profile.dart';
+import 'package:catch_formats/domain/event_success_coach.dart';
+import 'package:catch_formats/domain/event_success_defaults.dart';
+import 'package:catch_formats/domain/event_success_feature_state.dart';
+import 'package:catch_formats/domain/event_success_models.dart';
+import 'package:catch_formats/domain/event_success_playbooks.dart';
+import 'package:catch_formats/domain/event_success_structure.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_test_support/events_test_helpers.dart' show buildEvent;
 import 'package:flutter_test/flutter_test.dart';

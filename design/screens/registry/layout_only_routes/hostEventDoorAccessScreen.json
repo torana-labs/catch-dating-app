@@ -1,0 +1,16 @@
+{
+  "owners": [
+    {
+      "routes": [
+        "hostEventDoorAccessScreen"
+      ],
+      "file": "apps/host/lib/events/access/event_door_screen.dart",
+      "symbol": "HostEventDoorScreen",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    }
+  ],
+  "reason": "The event workspace’s Team action opens door access by name, so a link reopens the same event’s grants."
+}

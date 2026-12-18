@@ -8,6 +8,7 @@ import {
   CatchSection,
   CatchLegacyText,
   type CatchMetaEntry,
+  type CatchTopBarProps,
 } from "@catch/web-ui";
 import {useState} from "react";
 import {launchMarketForId} from "../../../shared/config/launchMarkets";
@@ -221,23 +222,19 @@ function EventPageEditorSide({editor}: {editor: EventPageEditorController}) {
   );
 }
 
-/** Save and Discard for the top bar. */
-function EventPageEditorActions({editor}: {editor: EventPageEditorController}) {
-  return (
-    <>
-      <CatchButton
-        label="Discard"
-        onPressed={editor.diffRows.length > 0 && !editor.isSaving ? editor.discard : null}
-        size="sm"
-        variant="secondary"
-      />
-      <CatchButton
-        label={editor.isSaving ? "Saving" : "Save changes"}
-        onPressed={editor.canSave ? () => void editor.save() : null}
-        size="sm"
-      />
-    </>
-  );
+/** The top bar's slots while editing: Save changes is its button, Discard its text action. */
+function eventPageEditorTopBar(editor: EventPageEditorController): Pick<CatchTopBarProps, "action" | "button"> {
+  return {
+    action: {label: "Discard", onPressed: editor.diffRows.length > 0 && !editor.isSaving ? editor.discard : null},
+    button: {
+      // A phone row keeps the title readable: the bar draws Save as an icon that announces its label.
+      compact: "icon",
+      icon: "saveChanges",
+      label: "Save changes",
+      onPressed: editor.canSave ? () => void editor.save() : null,
+      status: editor.isSaving ? "loading" : "idle",
+    },
+  };
 }
 
 /**
@@ -299,4 +296,4 @@ function EventPilotReviewSection({editor}: {editor: EventPageEditorController}) 
   );
 }
 
-export const eventPageEditorPanels = {EventPageEditorForm, EventPageEditorSide, EventPageEditorActions, EventPilotReviewSection};
+export const eventPageEditorPanels = {EventPageEditorForm, EventPageEditorSide, eventPageEditorTopBar, EventPilotReviewSection};

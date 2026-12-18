@@ -4,10 +4,10 @@
       "file": "packages/platform/lib/media/ordered_photo_picker.dart",
       "symbol": "_OrderedPhotoManagerScreenState",
       "family": "pushed-route",
-      "expression": "CatchRouteScaffold",
+      "expression": "CatchScreen",
       "bodyGeometry": "standard",
-      "topEdge": "route-chrome"
+      "topEdge": "safe-area"
     }
   ],
-  "reason": "Both profile and Host media launch sites share one canonical pushed photo-manager surface."
+  "reason": "Both profile and Host media launch sites share one canonical pushed photo-manager surface: a CatchScreen with a closing tool top bar and a fixed body around the reorderable grid."
 }

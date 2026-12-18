@@ -1,0 +1,182 @@
+import 'dart:async';
+
+import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
+import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
+import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
+import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
+import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
+import 'package:catch_platform/app_config.dart';
+import 'package:catch_platform/routing/route_contract.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// A container with `uid-a` signed in, so session-lifetime providers hold
+/// their lease.
+Future<ProviderContainer> _signedIn() async {
+  final container = ProviderContainer(
+    overrides: [uidProvider.overrideWith((ref) => Stream.value('uid-a'))],
+  );
+  // A provider with no listener is paused, so the sign-in is listened to.
+  container.listen(uidProvider, (_, _) {});
+  await container.read(uidProvider.future);
+  return container;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  tearDown(AppConfig.resetEntrypointRoleOverrideForTesting);
+
+  group('kept-alive and session-lifetime providers', () {
+    test(
+      'initial app location stays fixed for the container lifetime',
+      () async {
+        AppConfig.configureEntrypointRole(AppRole.host);
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
+
+        final subscription = container.listen(
+          initialAppLocationProvider,
+          (_, _) {},
+        );
+        final initialLocation = subscription.read();
+        expect(initialLocation, Routes.hostTodayScreen.path);
+
+        subscription.close();
+        await container.pump();
+
+        AppConfig.configureEntrypointRole(AppRole.consumer);
+        expect(container.read(initialAppLocationProvider), initialLocation);
+      },
+    );
+
+    test('auth OTP flow state survives route listener disposal', () async {
+      final container = ProviderContainer(
+        overrides: [
+          authInitialCountryDialCodeProvider.overrideWithValue('+91'),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final subscription = container.listen(authControllerProvider, (_, _) {});
+      container.read(authControllerProvider.notifier)
+        ..setCountryCode('+1')
+        ..goToStep(AuthStep.otp);
+      expect(
+        subscription.read(),
+        const AuthScreenState(countryCode: '+1', step: AuthStep.otp),
+      );
+
+      subscription.close();
+      await container.pump();
+
+      expect(
+        container.read(authControllerProvider),
+        const AuthScreenState(countryCode: '+1', step: AuthStep.otp),
+      );
+    });
+
+    test('onboarding form state survives step listener disposal', () async {
+      final container = await _signedIn();
+      addTearDown(container.dispose);
+
+      final subscription = container.listen(
+        onboardingControllerProvider,
+        (_, _) {},
+      );
+      container.read(onboardingControllerProvider.notifier)
+        ..setNameDob(
+          firstName: 'Asha',
+          lastName: 'Runner',
+          dateOfBirth: DateTime(1997, 4, 15),
+          phoneNumber: '9876543210',
+          countryCode: '+91',
+        )
+        ..goToStep(OnboardingStep.photos);
+      expect(subscription.read().step, OnboardingStep.photos);
+      expect(subscription.read().firstName, 'Asha');
+
+      subscription.close();
+      await container.pump();
+
+      final retainedState = container.read(onboardingControllerProvider);
+      expect(retainedState.step, OnboardingStep.photos);
+      expect(retainedState.firstName, 'Asha');
+      expect(retainedState.dateOfBirth, DateTime(1997, 4, 15));
+    });
+
+    test('chat search query survives listener disposal', () async {
+      final container = ProviderContainer(
+        overrides: [uidProvider.overrideWith((ref) => Stream.value('uid-a'))],
+      );
+      addTearDown(container.dispose);
+
+      final subscription = container.listen(chatSearchQueryProvider, (_, _) {});
+      await container.pump();
+      container.read(chatSearchQueryProvider.notifier).setQuery('  taylor');
+      expect(subscription.read(), 'taylor');
+
+      subscription.close();
+      await container.pump();
+
+      expect(container.read(chatSearchQueryProvider), 'taylor');
+    });
+
+    test('chat search query starts empty for the next account', () async {
+      final auth = StreamController<String?>();
+      addTearDown(auth.close);
+      final container = ProviderContainer(
+        overrides: [uidProvider.overrideWith((ref) => auth.stream)],
+      );
+      addTearDown(container.dispose);
+      final subscription = container.listen(chatSearchQueryProvider, (_, _) {});
+      addTearDown(subscription.close);
+
+      Future<void> signIn(String? uid) async {
+        auth.add(uid);
+        await container.pump();
+      }
+
+      await signIn('uid-a');
+      container.read(chatSearchQueryProvider.notifier).setQuery('taylor');
+      expect(subscription.read(), 'taylor');
+
+      await signIn(null);
+      expect(subscription.read(), isEmpty);
+
+      await signIn('uid-b');
+      expect(subscription.read(), isEmpty);
+    });
+
+    test('session-lifetime state ends with the signed-in period', () async {
+      final auth = StreamController<String?>();
+      addTearDown(auth.close);
+      final container = ProviderContainer(
+        overrides: [uidProvider.overrideWith((ref) => auth.stream)],
+      );
+      addTearDown(container.dispose);
+      final uidSubscription = container.listen(uidProvider, (_, _) {});
+      addTearDown(uidSubscription.close);
+
+      Future<void> signIn(String? uid) async {
+        auth.add(uid);
+        await container.pump();
+      }
+
+      await signIn('uid-a');
+      container
+          .read(hostOrganizerSelectionProvider('uid-a').notifier)
+          .select('organizer-1');
+      await container.pump();
+      expect(
+        container.read(hostOrganizerSelectionProvider('uid-a')),
+        'organizer-1',
+      );
+
+      await signIn(null);
+      expect(container.read(hostOrganizerSelectionProvider('uid-a')), isNull);
+    });
+  });
+}

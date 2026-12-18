@@ -1,13 +1,13 @@
 import 'package:catch_dating_app/contexts/programmes/data/program_setup_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
-import 'package:catch_dating_app/hosts/programmes/staff/staff_guests_body.dart';
-import 'package:catch_dating_app/hosts/programmes/staff/staff_guests_screen.dart';
-import 'package:catch_dating_app/hosts/programmes/staff/staff_guests_state.dart';
+import 'package:catch_host_app/programmes/staff/staff_guests_body.dart';
+import 'package:catch_host_app/programmes/staff/staff_guests_screen.dart';
+import 'package:catch_host_app/programmes/staff/staff_guests_state.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 // The staff guest list at a synthetic wedding: a coordinator who adds

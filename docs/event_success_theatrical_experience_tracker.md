@@ -268,12 +268,12 @@ Status: deferred pending manual review of native haptics/system sounds.
 
 ## Verification Log
 
-- Passed: `flutter test test/event_success/event_success_live_screens_test.dart test/event_success/event_success_manual_qa_screen_test.dart`
+- Passed: `flutter test apps/consumer/test/companion/event_success_live_screens_test.dart test/event_success/event_success_manual_qa_screen_test.dart`
 - Passed: `flutter test test/event_success`
 - Passed: `flutter test test/core/catch_celebration_screen_test.dart test/pages/inbox/match_celebration_dialog_test.dart`
 - Passed: `flutter analyze --no-fatal-infos`
 - Passed: `git diff --check`
-- Phase 1B passed: `flutter test test/event_success/event_success_live_screens_test.dart test/event_success/event_success_manual_qa_screen_test.dart`
+- Phase 1B passed: `flutter test apps/consumer/test/companion/event_success_live_screens_test.dart test/event_success/event_success_manual_qa_screen_test.dart`
 - Phase 1B passed: `flutter test test/event_success`
 - Phase 1B passed: `flutter test test/core/catch_celebration_screen_test.dart test/pages/inbox/match_celebration_dialog_test.dart`
 - Phase 1B passed: `flutter analyze --no-fatal-infos`
@@ -282,7 +282,7 @@ Status: deferred pending manual review of native haptics/system sounds.
   production attendee companion via Computer Use screenshot.
 - Historical note: Phase 1B used the former audit-stamp/report commands. Those
   commands are retired; Git retains the original record.
-- Phase 2/3 passed: `flutter test test/payments/payment_confirmation_controller_test.dart test/payments/payment_confirmation_screen_test.dart test/events/event_detail_widgets_test.dart test/event_success/event_success_live_screens_test.dart`
+- Phase 2/3 passed: `flutter test apps/consumer/test/payments/payment_confirmation_controller_test.dart apps/consumer/test/payments/payment_confirmation_screen_test.dart test/events/event_detail_widgets_test.dart apps/consumer/test/companion/event_success_live_screens_test.dart`
 - Phase 2/3 passed: focused `flutter analyze --no-fatal-infos` on touched event,
   payment, host, and event-success files.
 - Phase 2/3 passed: `flutter test test/event_success test/payments test/events/event_detail_widgets_test.dart`
@@ -294,7 +294,7 @@ Status: deferred pending manual review of native haptics/system sounds.
   dedicated cleanup pass).
 - Historical note: Phase 2/3 used the former audit-stamp/report commands. They
   are not part of the current completion loop.
-- Phase 3B passed: `flutter test test/event_success/event_success_runtime_test.dart test/event_success/event_success_playbooks_test.dart test/event_success/event_success_live_screens_test.dart test/event_success/event_success_manual_qa_screen_test.dart`
+- Phase 3B passed: `flutter test test/event_success/event_success_runtime_test.dart test/event_success/event_success_playbooks_test.dart apps/consumer/test/companion/event_success_live_screens_test.dart test/event_success/event_success_manual_qa_screen_test.dart`
 - Phase 3B passed: `flutter test test/event_success`
 - Phase 3B passed: `flutter analyze --no-fatal-infos`
 - Phase 3B passed: `git diff --check`

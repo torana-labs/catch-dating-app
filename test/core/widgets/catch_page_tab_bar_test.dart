@@ -1,8 +1,9 @@
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _options = [
   CatchOption(value: 'people', label: 'People'),
@@ -170,7 +171,7 @@ void main() {
       await tester.tap(find.text('Forms'));
       await pumpFeatureUi(tester);
       expect(controller.index, 0);
-      expect(find.byTooltip('Unavailable'), findsOneWidget);
+      expect(findByTooltip('Unavailable'), findsOneWidget);
     },
   );
 }
