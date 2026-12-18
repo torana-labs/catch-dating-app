@@ -169,18 +169,6 @@ Future<void> _dragProfileTabUntilVisible(
   await tester.pump();
 }
 
-Future<void> _dragProfileTabUntilTappable(
-  WidgetTester tester,
-  Finder finder,
-) async {
-  await _dragProfileTabUntilVisible(tester, finder);
-  await tester.drag(
-    find.byKey(const ValueKey('profile-tab-scroll-view')),
-    const Offset(0, -260),
-  );
-  await tester.pump();
-}
-
 Finder _profileInfoTile(String label) => find.byWidgetPredicate(
   (widget) =>
       widget is CatchField &&
