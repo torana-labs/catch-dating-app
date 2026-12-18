@@ -22,14 +22,16 @@ class OrganizerAudienceScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final read = watchHostOrganizerScope(ref, organizerId: organizerId);
+    final read = ref.watch(
+      hostOrganizerScopeProvider(organizerId: organizerId),
+    );
     final organizer = read.scope?.organizer;
     final Widget body;
     if (organizer == null) {
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
-        onRetry: () => retryHostOrganizerScope(ref),
+        onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
       );
     } else {
       final events = ref.watch(watchEventsForOrganizerProvider(organizer.id));

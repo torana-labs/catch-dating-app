@@ -37,7 +37,9 @@ class _TeamScreenState extends ConsumerState<OrganizerTeamScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final read = watchHostOrganizerScope(ref, organizerId: widget.organizerId);
+    final read = ref.watch(
+      hostOrganizerScopeProvider(organizerId: widget.organizerId),
+    );
     final scope = read.scope;
     final organizer = scope?.organizer;
     final inviting = ref
@@ -63,7 +65,7 @@ class _TeamScreenState extends ConsumerState<OrganizerTeamScreen> {
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
-        onRetry: () => retryHostOrganizerScope(ref),
+        onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
       );
     } else {
       final state = OrganizerTeamState(

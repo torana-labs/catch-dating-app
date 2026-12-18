@@ -48,9 +48,8 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final read = watchHostOrganizerScope(
-      ref,
-      organizerId: widget.initialOrganizerId,
+    final read = ref.watch(
+      hostOrganizerScopeProvider(organizerId: widget.initialOrganizerId),
     );
     final scope = read.scope;
     final busy =
@@ -81,7 +80,7 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
-        onRetry: () => retryHostOrganizerScope(ref),
+        onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
       );
     } else {
       final profile = ref.watch(watchUserProfileProvider).value;

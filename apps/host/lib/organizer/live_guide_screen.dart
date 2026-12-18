@@ -26,7 +26,9 @@ class OrganizerLiveGuideScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final read = watchHostOrganizerScope(ref, organizerId: organizerId);
+    final read = ref.watch(
+      hostOrganizerScopeProvider(organizerId: organizerId),
+    );
     final scope = read.scope;
     final organizer = scope?.organizer;
     return CatchRoot(
@@ -42,7 +44,8 @@ class OrganizerLiveGuideScreen extends ConsumerWidget {
             ? HostOrganizerScopeBody(
                 gap: read.gap,
                 error: read.error,
-                onRetry: () => retryHostOrganizerScope(ref),
+                onRetry: () =>
+                    ref.read(hostOrganizerReadActionsProvider).retryScope(),
               )
             : OrganizerLiveGuideEditor(
                 key: ValueKey<String>(organizer.id),

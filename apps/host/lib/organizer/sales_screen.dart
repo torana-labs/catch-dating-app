@@ -42,7 +42,9 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final read = watchHostOrganizerScope(ref, organizerId: widget.organizerId);
+    final read = ref.watch(
+      hostOrganizerScopeProvider(organizerId: widget.organizerId),
+    );
     final scope = read.scope;
     final organizer = scope?.organizer;
     final Widget body;
@@ -50,7 +52,7 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
-        onRetry: () => retryHostOrganizerScope(ref),
+        onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
       );
     } else if (!scope.isOwner) {
       body = HostSalesBody(

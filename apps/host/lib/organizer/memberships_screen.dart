@@ -28,8 +28,38 @@ class OrganizerMembershipsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    void act(BuildContext context, OrganizerMembershipsAction action) {
+      final provider = hostMembershipsControllerProvider(organizerId);
+      void run(HostMembershipProgramCommand command) => unawaited(
+        HostMembershipsController.programMutation
+            .run(ref, (tx) => tx.get(provider.notifier).runProgram(command))
+            .catchError((Object _) {
+              // The mutation listener shows the error.
+            }),
+      );
+      switch (action) {
+        case OrganizerMembershipsAction.enable:
+          run(HostMembershipProgramCommand.enable);
+        case OrganizerMembershipsAction.pauseBilling:
+          run(HostMembershipProgramCommand.pauseBilling);
+        case OrganizerMembershipsAction.resumeBilling:
+          run(HostMembershipProgramCommand.resumeBilling);
+        case OrganizerMembershipsAction.newPlan:
+          unawaited(_openPlan(context, null));
+        case OrganizerMembershipsAction.setUpPayouts:
+          context.pushNamed(
+            Routes.hostOrganizerPaymentsScreen.name,
+            queryParameters: {'organizerId': organizerId},
+          );
+        case OrganizerMembershipsAction.retry:
+          ref.invalidate(provider);
+      }
+    }
+
     final l10n = context.l10n;
-    final read = watchHostOrganizerScope(ref, organizerId: organizerId);
+    final read = ref.watch(
+      hostOrganizerScopeProvider(organizerId: organizerId),
+    );
     final scope = read.scope;
     final organizer = scope?.organizer;
     final pending =
@@ -49,7 +79,7 @@ class OrganizerMembershipsScreen extends ConsumerWidget {
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
-        onRetry: () => retryHostOrganizerScope(ref),
+        onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
       );
     } else {
       final provider = hostMembershipsControllerProvider(organizer.id);
@@ -62,7 +92,7 @@ class OrganizerMembershipsScreen extends ConsumerWidget {
           pending: pending,
           error: value.error,
         ),
-        onAction: (action) => _act(context, ref, action),
+        onAction: (action) => act(context, action),
         onOpenPlan: (plan) => unawaited(_openPlan(context, plan)),
       );
     }
@@ -78,38 +108,6 @@ class OrganizerMembershipsScreen extends ConsumerWidget {
         body: body,
       ),
     );
-  }
-
-  void _act(
-    BuildContext context,
-    WidgetRef ref,
-    OrganizerMembershipsAction action,
-  ) {
-    final provider = hostMembershipsControllerProvider(organizerId);
-    void run(HostMembershipProgramCommand command) => unawaited(
-      HostMembershipsController.programMutation
-          .run(ref, (tx) => tx.get(provider.notifier).runProgram(command))
-          .catchError((Object _) {
-            // The mutation listener shows the error.
-          }),
-    );
-    switch (action) {
-      case OrganizerMembershipsAction.enable:
-        run(HostMembershipProgramCommand.enable);
-      case OrganizerMembershipsAction.pauseBilling:
-        run(HostMembershipProgramCommand.pauseBilling);
-      case OrganizerMembershipsAction.resumeBilling:
-        run(HostMembershipProgramCommand.resumeBilling);
-      case OrganizerMembershipsAction.newPlan:
-        unawaited(_openPlan(context, null));
-      case OrganizerMembershipsAction.setUpPayouts:
-        context.pushNamed(
-          Routes.hostOrganizerPaymentsScreen.name,
-          queryParameters: {'organizerId': organizerId},
-        );
-      case OrganizerMembershipsAction.retry:
-        ref.invalidate(provider);
-    }
   }
 
   Future<void> _openPlan(BuildContext context, HostMembershipPlan? plan) =>
