@@ -6,8 +6,8 @@ import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/contexts/payments/data/payment_history_repository.dart';
-import 'package:catch_dating_app/contexts/payments/domain/payment.dart';
+import 'package:catch_payments/data/payment_history_repository.dart';
+import 'package:catch_payments/domain/payment.dart';
 import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/payments/domain/host_sales.dart';
 import 'package:catch_host_app/organizer/sales_body.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';

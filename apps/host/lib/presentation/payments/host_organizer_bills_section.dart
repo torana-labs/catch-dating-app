@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/payments/data/host_organizer_bills_repository.dart';
-import 'package:catch_dating_app/contexts/payments/domain/host_organizer_bill.dart';
-import 'package:catch_dating_app/contexts/payments/parts/host_organizer_bill_row.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_payments/data/host_organizer_bills_repository.dart';
+import 'package:catch_payments/domain/host_organizer_bill.dart';
+import 'package:catch_payments/parts/host_organizer_bill_row.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';

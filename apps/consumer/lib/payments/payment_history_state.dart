@@ -1,5 +1,5 @@
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
-import 'package:catch_dating_app/contexts/payments/domain/payment.dart';
+import 'package:catch_payments/domain/payment.dart';
 
 enum PaymentEventTitleStatus { loading, error, ready }
 

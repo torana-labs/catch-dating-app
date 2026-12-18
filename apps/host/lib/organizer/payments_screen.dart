@@ -1,10 +1,6 @@
 import 'dart:async';
 
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/contexts/payments/data/host_organizer_bills_repository.dart';
-import 'package:catch_dating_app/contexts/payments/data/host_sales_repository.dart';
-import 'package:catch_dating_app/contexts/payments/domain/host_organizer_billing_status.dart';
-import 'package:catch_dating_app/contexts/payments/domain/host_sales.dart';
 import 'package:catch_host_app/forms/host_form_payment_controller.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
@@ -12,6 +8,10 @@ import 'package:catch_host_app/organizer/payments_body.dart';
 import 'package:catch_host_app/organizer/payments_state.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_payments/data/host_organizer_bills_repository.dart';
+import 'package:catch_payments/data/host_sales_repository.dart';
+import 'package:catch_payments/domain/host_organizer_billing_status.dart';
+import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';

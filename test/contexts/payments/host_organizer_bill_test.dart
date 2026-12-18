@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:catch_dating_app/contexts/payments/data/host_organizer_bills_repository.dart';
-import 'package:catch_dating_app/contexts/payments/domain/host_organizer_bill.dart';
-import 'package:catch_dating_app/contexts/payments/domain/host_organizer_billing_status.dart';
-import 'package:catch_dating_app/contexts/payments/parts/host_organizer_bill_row.dart';
+import 'package:catch_payments/data/host_organizer_bills_repository.dart';
+import 'package:catch_payments/domain/host_organizer_bill.dart';
+import 'package:catch_payments/domain/host_organizer_billing_status.dart';
+import 'package:catch_payments/parts/host_organizer_bill_row.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';

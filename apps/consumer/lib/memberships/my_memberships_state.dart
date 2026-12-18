@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/payments/domain/host_membership.dart';
+import 'package:catch_payments/domain/host_membership.dart';
 
 /// One membership with the savings its member-priced bookings produced.
 class MyMembershipRow {

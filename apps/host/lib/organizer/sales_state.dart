@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/payments/domain/host_sales.dart';
+import 'package:catch_payments/domain/host_sales.dart';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 

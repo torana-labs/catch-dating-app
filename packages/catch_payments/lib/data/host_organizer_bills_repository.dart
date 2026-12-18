@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/payments/domain/host_organizer_bill.dart';
-import 'package:catch_dating_app/contexts/payments/domain/host_organizer_billing_status.dart';
+import 'package:catch_payments/domain/host_organizer_bill.dart';
+import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';

@@ -1242,7 +1242,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
 // Covered domain classes intentionally NOT generated, and why. These stay
 // hand-written; do not try to force them through this generator.
 //
-//   Payment (lib/contexts/payments/domain/payment.dart)
+//   Payment (packages/catch_payments/lib/domain/payment.dart)
 //     PaymentStatus carries per-member doc comments and a deliberate decode
 //     fail-safe (@JsonKey(unknownEnumValue: PaymentStatus.failed)) so a stale
 //     client tolerates a newer server status (e.g. refundFailed) instead of
