@@ -1,3 +1,4 @@
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/host_work_assignment.dart';
@@ -50,4 +51,12 @@ class HostLandingRouted extends _$HostLandingRouted {
     if (state) return;
     state = true;
   }
+}
+
+/// The signed-in account's verified number, as an organizer would type it to
+/// add the account to a team; null while signed out or without a number.
+@riverpod
+String? hostSignedInPhone(Ref ref) {
+  final number = ref.watch(authStateChangesProvider).value?.phoneNumber?.trim();
+  return number == null || number.isEmpty ? null : number;
 }

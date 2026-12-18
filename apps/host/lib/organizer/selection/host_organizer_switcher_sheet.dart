@@ -14,7 +14,7 @@ Future<String?> showHostOrganizerSwitcherSheet({
   required List<Organizer> organizers,
   required String selectedOrganizerId,
 }) async {
-  final router = GoRouter.of(context);
+  final router = GoRouter.maybeOf(context);
   final choice = await showCatchBottomSheet<String>(
     context: context,
     builder: (sheetContext) => HostOrganizerSwitcherSheet(
@@ -24,7 +24,7 @@ Future<String?> showHostOrganizerSwitcherSheet({
     ),
   );
   if (choice == HostOrganizerSwitcherSheet.startAnotherValue) {
-    await router.pushNamed<void>(Routes.hostCreateOrganizerScreen.name);
+    await router?.pushNamed<void>(Routes.hostCreateOrganizerScreen.name);
     return null;
   }
   return choice;

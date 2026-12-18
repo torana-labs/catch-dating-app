@@ -42,12 +42,7 @@ class _HostStartScreenState extends ConsumerState<HostStartScreen> {
       _markRouted(uid);
       if (visible) _leaveOnceSomethingArrives(uid);
     }
-    final phoneNumber = ref
-        .watch(authStateChangesProvider)
-        .asData
-        ?.value
-        ?.phoneNumber
-        ?.trim();
+    final phoneNumber = ref.watch(hostSignedInPhoneProvider);
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('host-start-screen'),
@@ -60,9 +55,7 @@ class _HostStartScreenState extends ConsumerState<HostStartScreen> {
           ),
         ),
         body: HostStartBody(
-          phoneNumber: phoneNumber == null || phoneNumber.isEmpty
-              ? null
-              : phoneNumber,
+          phoneNumber: phoneNumber,
           joinOpen: _joinOpen,
           onStartOwn: () => unawaited(
             context.pushNamed<void>(Routes.hostCreateOrganizerScreen.name),

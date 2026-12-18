@@ -131,3 +131,52 @@ abstract class _$HostLandingRouted extends $Notifier<bool> {
     return element.handleCreate(ref, () => build(_$args));
   }
 }
+
+/// The signed-in account's verified number, as an organizer would type it to
+/// add the account to a team; null while signed out or without a number.
+
+@ProviderFor(hostSignedInPhone)
+final hostSignedInPhoneProvider = HostSignedInPhoneProvider._();
+
+/// The signed-in account's verified number, as an organizer would type it to
+/// add the account to a team; null while signed out or without a number.
+
+final class HostSignedInPhoneProvider
+    extends $FunctionalProvider<String?, String?, String?>
+    with $Provider<String?> {
+  /// The signed-in account's verified number, as an organizer would type it to
+  /// add the account to a team; null while signed out or without a number.
+  HostSignedInPhoneProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'hostSignedInPhoneProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostSignedInPhoneHash();
+
+  @$internal
+  @override
+  $ProviderElement<String?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  String? create(Ref ref) {
+    return hostSignedInPhone(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String?>(value),
+    );
+  }
+}
+
+String _$hostSignedInPhoneHash() => r'17d44a462df890e8da02a9aab47585604d04e5a2';
