@@ -11,6 +11,9 @@ export interface ClaimSalesTransition {
 }
 
 const noop = () => {};
+// An organizer's Sales tasks, read to find the listing's claim invite: a
+// handful in practice; the bound keeps the claim transaction small.
+const MAX_ORGANIZER_TASKS = 200;
 
 function idFor(prefix: string, key: string): string {
   return `${prefix}_${createHash("sha256").update(key).digest("hex")
@@ -58,7 +61,8 @@ export async function prepareClaimSalesTransition(
   // answers it.
   const invites = transition.status === "approved" ?
     openClaimInvites(await tx.get(db.collection("salesTasks")
-      .where("organizerId", "==", transition.organizerId))) : [];
+      .where("organizerId", "==", transition.organizerId)
+      .limit(MAX_ORGANIZER_TASKS))) : [];
   const note = {
     requested: "An organizer ownership claim was submitted for review.",
     approved: "Organizer ownership was approved through claim review.",
