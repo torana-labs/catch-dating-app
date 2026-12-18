@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_payment.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
+import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_host_app/forms/host_form_payment_controller.dart';
 import 'package:catch_host_app/onboarding/onboarding_controller.dart';
 import 'package:catch_host_app/onboarding/setup_screen.dart';

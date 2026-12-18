@@ -1428,6 +1428,13 @@ packages/catch_organizers/lib/data/organizer_bookings.dart|catch_arch_context_or
 packages/catch_organizers/lib/data/organizer_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 packages/catch_organizers/lib/parts/organizer_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
 lib/contexts/bookings/domain/booking_organizer.dart|catch_arch_context_barrel_bypass|import 'package:catch_organizers/domain/organizer.dart';
+packages/catch_forms/lib/domain/form_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
+packages/catch_forms/lib/domain/form_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
+packages/catch_forms/lib/domain/form_clock.dart|catch_arch_domain_clock_access|bool closed(DateTime at) => at.isBefore(DateTime.now());
+packages/catch_forms/lib/data/form_discovery.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/discovery/discovery.dart';
+packages/catch_forms/lib/data/form_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_forms/lib/parts/form_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
+lib/contexts/discovery/domain/discovery_form.dart|catch_arch_context_barrel_bypass|import 'package:catch_forms/domain/forms/host_form_definition.dart';
 ARCH
 
 # A context promoted to its own package is still a context: another context's
@@ -1620,6 +1627,40 @@ expect_probe exact catch_arch_upward_layer_import 0
 probe_path="$probe_root/arch/lib/contexts/bookings/domain/booking_organizer_barrel.dart"
 stage_probe "organizers package barrel import" <<'DART'
 import 'package:catch_organizers/organizers.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+# Forms sits after account and events in the map: its data layer reads
+# events through packages/catch_events/lib/events.dart, its parts/ draw
+# with widgets and catch_ui, and discovery reads forms through
+# packages/catch_forms/lib/forms.dart.
+probe_path="$probe_root/arch/packages/catch_forms/lib/data/form_events.dart"
+stage_probe "forms package reads events through its barrel" <<'DART'
+import 'package:catch_events/events.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+probe_path="$probe_root/arch/packages/catch_forms/lib/parts/form_badge.dart"
+stage_probe "forms package parts draw with widgets and catch_ui" <<'DART'
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+
+class FormBadge extends StatelessWidget {
+  const FormBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+DART
+expect_probe exact catch_arch_domain_framework_import 0
+expect_probe exact catch_arch_parts_provider_coupling 0
+expect_probe exact catch_arch_upward_layer_import 0
+
+probe_path="$probe_root/arch/lib/contexts/discovery/domain/discovery_form_barrel.dart"
+stage_probe "forms package barrel import" <<'DART'
+import 'package:catch_forms/forms.dart';
 DART
 expect_probe exact catch_arch_context_barrel_bypass 0
 expect_probe exact catch_arch_context_order_import 0

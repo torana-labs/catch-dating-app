@@ -1,8 +1,8 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_configuration.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_response.dart';
-import 'package:catch_dating_app/contexts/forms/domain/host_application_summary.dart';
-import 'package:catch_dating_app/contexts/forms/parts/host_form_labels.dart';
+import 'package:catch_forms/domain/forms/host_form_configuration.dart';
+import 'package:catch_forms/domain/forms/host_form_response.dart';
+import 'package:catch_forms/domain/host_application_summary.dart';
+import 'package:catch_forms/parts/host_form_labels.dart';
 import 'package:catch_host_app/forms/form_detail_body.dart';
 import 'package:catch_host_app/forms/form_state.dart';
 import 'package:catch_host_app/forms/forms_controller.dart';

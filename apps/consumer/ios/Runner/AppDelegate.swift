@@ -90,6 +90,13 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    #if targetEnvironment(simulator)
+      if let probeRegistrar = engineBridge.pluginRegistry.registrar(
+        forPlugin: "OutmoreAppCheckProbePlugin"
+      ) {
+        OutmoreAppCheckProbePlugin.register(with: probeRegistrar)
+      }
+    #endif
     guard let registrar = engineBridge.pluginRegistry.registrar(
       forPlugin: "NativeCalendarPlugin"
     ) else {
@@ -264,16 +271,83 @@ extension NativeCalendarPlugin: EKEventEditViewDelegate {
 /// creates its App Check instance during native startup.
 ///
 /// On a device that is App Attest, the provider registered for both iOS apps
-/// in Firebase. A simulator cannot attest, so it uses the debug provider: its
+/// in Firebase. A simulator cannot attest, so it uses the debug provider
+/// (through OutmoreSimulatorAppCheckProvider, which the provider check reads): its
 /// token must be registered in Firebase (App Check, Manage debug tokens), and
 /// FIRAAppCheckDebugToken in the scheme pins it. The Dart side still calls
 /// FirebaseAppCheck.activate() with App Attest, which agrees with this.
 final class OutmoreAppCheckProviderFactory: NSObject, AppCheckProviderFactory {
   func createProvider(with app: FirebaseApp) -> (any AppCheckProvider)? {
     #if targetEnvironment(simulator)
-      return AppCheckDebugProvider(app: app)
+      return OutmoreSimulatorAppCheckProvider(app: app)
     #else
       return AppAttestProvider(app: app)
     #endif
   }
 }
+
+#if targetEnvironment(simulator)
+  /// The simulator's App Check provider: Firebase's debug provider, counting
+  /// the token requests it serves. Only OutmoreAppCheckProviderFactory makes
+  /// one, so any request it serves proves the
+  /// App Check instance in use came from that factory, not from the SDK's or
+  /// the FlutterFire plugin's default (the 18 Dec 2026 outage).
+  /// integration_test/app_check_provider_probe.dart checks it. Simulator
+  /// builds only: device and App Store builds use AppAttestProvider directly.
+  final class OutmoreSimulatorAppCheckProvider: NSObject, AppCheckProvider {
+    private static let lock = NSLock()
+    private static var servedRequests = 0
+
+    static var tokenRequestsServed: Int {
+      lock.lock()
+      defer { lock.unlock() }
+      return servedRequests
+    }
+
+    private let debugProvider: AppCheckDebugProvider
+
+    init?(app: FirebaseApp) {
+      guard let debugProvider = AppCheckDebugProvider(app: app) else { return nil }
+      self.debugProvider = debugProvider
+    }
+
+    func getToken(completion handler: @escaping (AppCheckToken?, (any Error)?) -> Void) {
+      Self.recordRequest()
+      debugProvider.getToken(completion: handler)
+    }
+
+    func getLimitedUseToken(
+      completion handler: @escaping (AppCheckToken?, (any Error)?) -> Void
+    ) {
+      Self.recordRequest()
+      debugProvider.getLimitedUseToken(completion: handler)
+    }
+
+    private static func recordRequest() {
+      lock.lock()
+      servedRequests += 1
+      lock.unlock()
+    }
+  }
+
+  /// Tells the App Check provider check how many token requests
+  /// OutmoreSimulatorAppCheckProvider has served. It reports a count, never a
+  /// token. Simulator builds only.
+  private final class OutmoreAppCheckProbePlugin: NSObject, FlutterPlugin {
+    static func register(with registrar: FlutterPluginRegistrar) {
+      let channel = FlutterMethodChannel(
+        name: "outmore/app_check_probe",
+        binaryMessenger: registrar.messenger()
+      )
+      registrar.addMethodCallDelegate(OutmoreAppCheckProbePlugin(), channel: channel)
+    }
+
+    func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+      guard call.method == "tokenRequestsServed" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      result(OutmoreSimulatorAppCheckProvider.tokenRequestsServed)
+    }
+  }
+#endif

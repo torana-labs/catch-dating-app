@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_configuration.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_definition.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_question.dart';
+import 'package:catch_forms/domain/forms/host_form_configuration.dart';
+import 'package:catch_forms/domain/forms/host_form_definition.dart';
+import 'package:catch_forms/domain/forms/host_form_question.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';

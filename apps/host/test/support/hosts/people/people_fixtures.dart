@@ -8,7 +8,7 @@ import 'package:catch_dating_app/contexts/audience/domain/crm/host_manual_send_t
 import 'package:catch_dating_app/contexts/audience/domain/crm/host_saved_audience.dart';
 import 'package:catch_dating_app/contexts/audience/domain/crm/host_saved_audience_definition.dart';
 import 'package:catch_dating_app/contexts/audience/domain/crm/host_send_summary.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_automation.dart';
+import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_host_app/people/automations_state.dart';
 import 'package:catch_host_app/people/compose_state.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';

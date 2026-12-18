@@ -31,7 +31,10 @@ Markdown coverage report. The iOS simulator builds in
 `.github/workflows/app-build-matrix.yml` run in the merge queue only for a
 change to an iOS build input, and every night;
 `node --test tool/ci/ios_build_inputs.test.mjs` pins that list against
-`nx.json` and the tracked native files.
+`nx.json` and the tracked native files. Each of those jobs then runs the iOS App Check provider
+check on a simulator (`tool/ci/ios_app_check_provider_check.sh`), which
+`Mobile Beta` also runs before every TestFlight upload; see
+`docs/release_operations.md`, "iOS App Check provider check".
 `.github/workflows/visual-integration-ci.yml` runs desktop goldens with the
 checked 0.30% macOS raster tolerance, deterministic headless app-shell wrappers,
 and a bounded native macOS app-shell smoke as parallel jobs. `ci.yml` calls it

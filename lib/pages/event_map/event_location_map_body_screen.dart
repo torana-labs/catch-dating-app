@@ -111,7 +111,7 @@ class EventLocationMapScreen extends StatelessWidget {
                     label: context
                         .l10n
                         .eventsEventLocationMapBodyScreenLabelGetDirections,
-                    leading: Icon(
+                    leading: CatchIcon(
                       CatchIcons.directions,
                       size: CatchIconSize.md,
                     ),

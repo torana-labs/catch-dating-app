@@ -27,10 +27,7 @@ Widget profileFieldRowStates(BuildContext context) {
     today: ProfileSurfaceFixtures.now,
     uploadState: widgetbookProfileIdlePhotoUploadState,
   );
-  final rows = [
-    ...editState.runningRows.take(3),
-    ...editState.lifestyleRows.take(3),
-  ];
+  final rows = editState.lifestyleRows;
 
   return WidgetbookProfileProfileCatalog(
     title: 'ProfileFieldRow',

@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/forms/data/read_models/host_form_payment_reads.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_payment.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_payment_record.dart';
+import 'package:catch_forms/data/read_models/host_form_payment_reads.dart';
+import 'package:catch_forms/domain/forms/host_form_payment.dart';
+import 'package:catch_forms/domain/forms/host_form_payment_record.dart';
 import 'package:catch_host_app/forms/form_payments_screen.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';

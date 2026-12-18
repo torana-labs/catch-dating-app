@@ -1,0 +1,30 @@
+{
+  "id": "ci:app-check-watch",
+  "category": "ci",
+  "path": "tool/ci/app_check_watch.mjs",
+  "command": "node tool/ci/app_check_watch.mjs",
+  "surface": "remote-write",
+  "guard": "none",
+  "guardReason": "Posts the daily App Check issue update with gh; meant to run only from app-check-watch.yml with its workflow token.",
+  "status": "active",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  },
+  "impactPaths": [
+    ".github/workflows/app-check-watch.yml",
+    "tool/ci/app_check_watch.mjs",
+    "tool/ci/app_check_watch.test.mjs",
+    "firebase/prod/ios/GoogleService-Info.plist",
+    "firebase/prod/host/ios/GoogleService-Info.plist"
+  ],
+  "description": "Daily, report-only: reads prod Cloud Monitoring counts for App Check exchanges and verifications and keeps one 'Prod iOS apps are not getting App Check tokens from App Attest' issue in step when an iOS build calls DeviceCheck, fails App Attest, or an iOS app's ALLOW verifications drop to none. Never reads or prints a token.",
+  "checks": [
+    "node --check tool/ci/app_check_watch.mjs",
+    "node --test tool/ci/app_check_watch.test.mjs"
+  ],
+  "role": "finder",
+  "runbook": "docs/release_operations.md#ios-app-check-provider-check"
+}

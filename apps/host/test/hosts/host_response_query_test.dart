@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_response_query.dart';
+import 'package:catch_forms/domain/forms/host_response_query.dart';
 import 'package:catch_host_app/forms/host_form_response_query_controller.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:cloud_functions/cloud_functions.dart';

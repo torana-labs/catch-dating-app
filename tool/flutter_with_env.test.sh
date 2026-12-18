@@ -188,6 +188,39 @@ if [[ "$(<"$acceptance_counter")" != "1" ]] ||
   exit 1
 fi
 
+probe_target="integration_test/app_check_provider_probe.dart"
+expect_rejected \
+  "builds only as a debug iOS simulator app" \
+  prod --role host build ios --release -t "$probe_target"
+expect_rejected \
+  "builds only as a debug iOS simulator app" \
+  prod --role host build ios --debug -t "$probe_target"
+expect_rejected \
+  "builds only as a debug iOS simulator app" \
+  prod --role host build ipa --debug --simulator -t "$probe_target"
+expect_rejected \
+  "builds only as a debug iOS simulator app" \
+  prod --role host --platform ios run -d ios --debug -t "$probe_target"
+expect_rejected \
+  "builds only as a debug iOS simulator app" \
+  prod --role host build ios --debug --simulator \
+  --dart-define=USE_FIREBASE_APP_CHECK_DEBUG_PROVIDER=true -t "$probe_target"
+probe_counter="$state_dir/probe-count"
+probe_args="$state_dir/probe-args"
+PATH="$stub_dir:$PATH" \
+  FLUTTER_STUB_COUNT_FILE="$probe_counter" \
+  FLUTTER_STUB_ARGS_FILE="$probe_args" \
+  /bin/bash "$repo_root/tool/flutter_with_env.sh" \
+  prod --role host build ios --debug --simulator --no-codesign -t "$probe_target"
+if [[ "$(<"$probe_counter")" != "1" ]] ||
+  ! grep -Fxq "$probe_target" "$probe_args" ||
+  grep -Fxq 'lib/main_prod.dart' "$probe_args" ||
+  ! grep -Fxq 'host-prod' "$probe_args" ||
+  ! grep -Fq -- '--dart-define-from-file=' "$probe_args"; then
+  echo "Expected the App Check provider probe to build as a debug simulator app with the target's flavor and defines." >&2
+  exit 1
+fi
+
 targeted_test_counter="$state_dir/targeted-test-count"
 targeted_test_args="$state_dir/targeted-test-args"
 PATH="$stub_dir:$PATH" \

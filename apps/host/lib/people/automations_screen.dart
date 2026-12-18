@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_automation.dart';
+import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_host_app/people/automations_body.dart';
 import 'package:catch_host_app/people/automations_controller.dart';
 import 'package:catch_l10n/l10n.dart';

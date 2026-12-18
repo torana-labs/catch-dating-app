@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_automation.dart';
+import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where Automatic messages is: still reading, showing the rules, or unable

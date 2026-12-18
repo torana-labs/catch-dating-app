@@ -1,0 +1,38 @@
+name: catch_forms
+description: "The forms bounded context. Questions, applications, responses and offers."
+version: 0.1.0
+publish_to: 'none'
+resolution: workspace
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  catch_account:
+    path: ../catch_account
+  catch_events:
+    path: ../catch_events
+  catch_kernel:
+    path: ../kernel
+  catch_l10n:
+    path: ../l10n
+  catch_platform:
+    path: ../platform
+  catch_ui:
+    path: ../catch_ui
+  cloud_firestore: ^6.10.2
+  cloud_functions: ^6.5.1
+  collection: ^1.19.0
+  crypto: ^3.0.8
+  meta: ^1.18.0
+  riverpod_annotation: ^4.0.8
+  shared_preferences: ^2.5.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  build_runner: ^2.17.2
+  flutter_lints: ^6.0.0
+  riverpod_generator: ^4.0.10

@@ -229,7 +229,7 @@ jobs:
     needs: app-targets
     if: ${{ inputs.build_ios }}
     runs-on: macos-26
-    timeout-minutes: 35
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
@@ -285,3 +285,12 @@ jobs:
       - name: Build dev host iOS simulator artifact
         if: ${{ matrix.role == 'host' }}
         run: ./tool/flutter_with_env.sh dev --role host build ios --debug --simulator --no-codesign
+
+      # The 18 Dec 2026 outage: after a Flutter upgrade Firebase made its App
+      # Check instance with a default provider before Dart's activate(), and
+      # every iOS read was refused. This starts the app on a simulator and
+      # requires its tokens to come from the native factory in its AppDelegate.
+      - name: Check the App Check provider on a simulator
+        env:
+          ROLE: ${{ matrix.role }}
+        run: bash tool/ci/ios_app_check_provider_check.sh dev "$ROLE"

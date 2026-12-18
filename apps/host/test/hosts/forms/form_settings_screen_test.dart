@@ -1,9 +1,9 @@
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_configuration.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_definition.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_editor.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_logic.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_payment.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_summary.dart';
+import 'package:catch_forms/domain/forms/host_form_configuration.dart';
+import 'package:catch_forms/domain/forms/host_form_definition.dart';
+import 'package:catch_forms/domain/forms/host_form_editor.dart';
+import 'package:catch_forms/domain/forms/host_form_logic.dart';
+import 'package:catch_forms/domain/forms/host_form_payment.dart';
+import 'package:catch_forms/domain/forms/host_form_summary.dart';
 import 'package:catch_host_app/forms/form_settings_screen.dart';
 import 'package:catch_host_app/forms/host_form_payment_controller.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';

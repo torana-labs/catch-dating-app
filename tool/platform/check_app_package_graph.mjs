@@ -111,6 +111,20 @@ export const packageGraphPolicy = Object.freeze({
     forbiddenPlugins: ["health", "razorpay_flutter"],
     boundary: "events context",
   },
+  // Host forms, their responses, applications and event offers: domain and
+  // data over Firestore and the form callables, and the form rows, labels and
+  // question tiles in parts/, drawn with widgets and catch_ui. The Host app
+  // draws these, so the consumer app's plugins stay out.
+  catch_forms: {
+    context: "forms",
+    projectRoot: "packages/catch_forms",
+    requiredPackages: ["catch_account", "catch_events", "catch_platform", "flutter"],
+    allowedPackages: ["catch_account", "catch_events", "catch_kernel", "catch_l10n", "catch_platform", "catch_ui", "cloud_firestore", "cloud_functions", "collection", "crypto", "flutter", "meta", "riverpod_annotation", "shared_preferences"],
+    forbiddenPackages: ["health", "razorpay_flutter"],
+    requiredPlugins: [],
+    forbiddenPlugins: ["health", "razorpay_flutter"],
+    boundary: "forms context",
+  },
   // Organizers, their team and roles, organizer pages, follows and claims:
   // domain and data over Firestore and the organizer callables, and the page
   // tile and team row in parts/, drawn with widgets and catch_ui. The Host

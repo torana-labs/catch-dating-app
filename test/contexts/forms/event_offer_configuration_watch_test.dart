@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/forms/data/event_offer_configuration_reads.dart';
-import 'package:catch_dating_app/contexts/forms/data/event_offer_preferences_repository.dart';
+import 'package:catch_forms/data/event_offer_configuration_reads.dart';
+import 'package:catch_forms/data/event_offer_preferences_repository.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';

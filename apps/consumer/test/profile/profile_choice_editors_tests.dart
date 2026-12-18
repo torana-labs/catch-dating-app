@@ -755,37 +755,4 @@ void _registerProfileChoiceEditorsTests() {
     });
     expect(_catchChip(Language.english.label), findsNothing);
   });
-
-  testWidgets('pace range edit saves values before closing', (tester) async {
-    final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(name: 'Suvrat Garg');
-    await _pumpEditableProfileTab(tester, user, repository);
-
-    await _openRunningPreferences(tester);
-    final paceTile = _profileInfoTile('Pace range');
-    await _dragProfileTabUntilTappable(tester, paceTile);
-    await tester.tap(paceTile);
-    await _pumpProfileSheet(tester);
-
-    tester.widget<RangeSlider>(find.byType(RangeSlider)).onChanged!(
-      const RangeValues(310, 370),
-    );
-    await tester.pump();
-    await _tapInlineDone(tester);
-    await _pumpProfileSheet(tester);
-
-    expect(repository.updatedFields, {
-      'activityPreferences': {
-        'running': {
-          'paceMinSecsPerKm': 310,
-          'paceMaxSecsPerKm': 370,
-          'preferredDistances': <String>[],
-          'runningReasons': <String>[],
-          'preferredRunTimes': <String>[],
-          'version': 1,
-        },
-      },
-    });
-    expect(find.byType(RangeSlider), findsNothing);
-  });
 }

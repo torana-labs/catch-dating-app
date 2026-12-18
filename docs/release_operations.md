@@ -943,6 +943,7 @@ The current workflows are:
 | `.github/workflows/backend-deploy.yml` | The one backend path: dev on every backend-relevant merge, prod automatically after dev succeeds. See Deploy Backend. |
 | `.github/workflows/_backend-deploy.yml` | Reusable per-environment job: credential-free plan from the newest `deploy:backend-functions` (else `deploy:backend`) deployment, readiness check, index `READY` wait, `deploy_firebase_targets.sh`, a `deploy:backend-functions` deployment once Functions pass parity, rules drift check, then a `deploy:backend` deployment records the commit. |
 | `.github/workflows/data-validation.yml` | Read-only Firestore data validation, nightly and manual. |
+| `.github/workflows/app-check-watch.yml` | Daily, report-only prod watch of iOS App Check: DeviceCheck or failed App Attest exchanges, or an iOS app's ALLOW verifications dropping to none, keep one issue open. See "iOS App Check provider check". |
 | `.github/workflows/_web-hosting-build.yml` | Builds one production Admin or Marketing Vite bundle or standalone Host Flutter web bundle, packages one lifecycle-hook-free Hosting target, and publishes workflow/run/source-bound bytes with an exact file inventory. |
 | `.github/workflows/_web-hosting-promote.yml` | Downloads one Hosting artifact by immutable id, installs the pinned Firebase CLI before credentials, verifies the GitHub digest and every packaged byte, then promotes without installing source dependencies, rebuilding frontend bytes, or rematerializing organizer data. |
 | `.github/workflows/marketing-website.yml` | Validates marketing source and Storybook accessibility, calls the exact build/promote adapters on matching `main` pushes, then requires production 404 and launch-route postconditions. |
@@ -986,6 +987,62 @@ changed outputs and never updates dependency locks or installation receipts,
 so no-op generation avoids extra installs and failed installs remain pending.
 The app's explicit-module setting and the Podfile's pod-target setting apply
 to different build targets; both remain required while CocoaPods is in use.
+
+### iOS App Check provider check
+
+Both iOS apps choose their App Check provider natively:
+`OutmoreAppCheckProviderFactory` in each `AppDelegate.swift` is set first
+thing in `didFinishLaunching` and returns App Attest on a device. Firebase
+makes its App Check instance during native startup, before Dart's
+`FirebaseAppCheck.activate()` runs, and keeps the provider it was made with.
+On 18 Dec 2026 a Flutter upgrade changed that order: both apps used the SDK's
+DeviceCheck default, which this project has no key for, every Firestore read
+was refused, and nothing in CI noticed (#3004 added the factory).
+
+`tool/ci/ios_app_check_provider_check.sh <dev|prod> <consumer|host>` builds
+a probe of one app as a debug iPhone simulator app, installs and launches it
+with `simctl`, and reads the result the probe writes to the app's temporary
+directory. The probe (`apps/<app>/integration_test/app_check_provider_probe.dart`,
+body in `packages/catch_test_support/lib/app_check/`) runs the app's real
+entrypoint, waits for its Firebase start (through activate()), forces a token
+refresh and a limited-use token from Dart, and records how many token requests
+the native factory's provider served. On a simulator the factory returns
+`OutmoreSimulatorAppCheckProvider`, Firebase's debug provider counting the
+requests it serves, and the simulator-only `outmore/app_check_probe` channel
+reports that count, never a token. The check passes when the count rose. The
+requests themselves are refused on CI, where simulators have no registered
+debug token, and after that the SDK's backoff keeps the cached refresh from
+reaching the provider; the limited-use request still reaches it (1 to 2 on
+both apps). It fails when the factory line goes, or when a Flutter or Firebase
+upgrade makes the App Check instance before it: the count then stays at zero
+(0 to 0 on both apps with the line removed). It does not use
+`flutter test` or a plain `-t`: each Runner configuration sets
+`FLUTTER_TARGET` to its `main_<env>.dart`, which wins over Flutter's `-t`, so
+both silently built the normal app (the test waited forever for a test that was
+not there). The script names the probe in an xcconfig passed through
+`XCODE_XCCONFIG_FILE`, which wins over the project for that one build.
+`tool/flutter_with_env.sh` lets this one target build only as a debug
+simulator app.
+
+`Mobile Beta` runs it with the prod configuration in each iOS job before the
+fastlane lane, so such a build is never uploaded to TestFlight. The App Build
+Matrix's iOS simulator jobs run it with dev after their build, which puts it
+in the merge queue for every iOS build input (the native projects, every
+pubspec and lockfile, `tool/ci/toolchain.env`'s Flutter pin, and
+`lib/pages/frame/app_bootstrap.dart`) and in the nightly. Run it locally with
+one simulator at a time; it uses a booted iPhone simulator if there is one,
+and replaces that simulator's installed copy of the app with the probe.
+
+`.github/workflows/app-check-watch.yml` watches the builds people already
+have, daily and read-only on prod (`tool/ci/app_check_watch.mjs`). It reads
+Cloud Monitoring counts for the last 24 hours: App Check exchanges by method
+and response code, and verifications by app and result. Any
+`ExchangeDeviceCheckToken` call (no app here uses DeviceCheck), any failed App
+Attest exchange, or an iOS app whose ALLOW verifications drop to none after a
+week with some opens the issue "Prod iOS apps are not getting App Check tokens
+from App Attest", comments on it while it lasts and closes it on a clean day.
+Builds made before #3004 keep calling DeviceCheck until testers update, so
+check which build is in use first. It never reads or prints a token.
 
 ### Dependency maintenance
 

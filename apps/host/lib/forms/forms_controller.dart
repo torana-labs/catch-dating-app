@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/forms/data/forms/host_event_offer_gateway.dart';
-import 'package:catch_dating_app/contexts/forms/data/forms/host_event_offer_reads.dart';
-import 'package:catch_dating_app/contexts/forms/data/forms/host_offer_event_targets_gateway.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_editor.dart';
+import 'package:catch_forms/data/forms/host_event_offer_gateway.dart';
+import 'package:catch_forms/data/forms/host_event_offer_reads.dart';
+import 'package:catch_forms/data/forms/host_offer_event_targets_gateway.dart';
+import 'package:catch_forms/domain/forms/host_form_editor.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

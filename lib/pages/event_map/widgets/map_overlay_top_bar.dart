@@ -30,7 +30,7 @@ class MapOverlayTopBar extends StatelessWidget {
                     alpha: CatchOpacity.mapOverlayChromeFill,
                   ),
                   onPressed: onBack ?? () => Navigator.of(context).maybePop(),
-                  child: Icon(CatchIcons.back, size: CatchIconSize.md),
+                  child: CatchIcon(CatchIcons.back, size: CatchIconSize.md),
                 ),
                 const Spacer(),
                 ?trailing,

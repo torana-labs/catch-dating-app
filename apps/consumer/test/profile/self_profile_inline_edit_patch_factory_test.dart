@@ -1,6 +1,5 @@
 import 'package:catch_consumer_app/profile/self_profile_inline_edit_patch_factory.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
-import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -37,28 +36,6 @@ void main() {
       {
         'languages': ['english', 'hindi'],
       },
-    );
-  });
-
-  test('SelfProfileInlineEditPatchFactory maps running preference patches', () {
-    final user = buildUser(name: 'Suvrat Garg');
-
-    final paceFields = factory.paceRange(user, 270, 540).toFieldsJson();
-    final distanceFields = factory.preferredDistances(user, const [
-      PreferredDistance.tenK,
-    ]).toFieldsJson();
-
-    expect(
-      paceFields['activityPreferences'],
-      containsPair('running', containsPair('paceMinSecsPerKm', 270)),
-    );
-    expect(
-      paceFields['activityPreferences'],
-      containsPair('running', containsPair('paceMaxSecsPerKm', 540)),
-    );
-    expect(
-      distanceFields['activityPreferences'],
-      containsPair('running', containsPair('preferredDistances', ['tenK'])),
     );
   });
 }
