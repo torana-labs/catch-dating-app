@@ -36,7 +36,7 @@ const start = Date.parse(fullEventPage.item.event.startTime);
 const checkout = {allowNewBookings: true, phase: "ready", phone: "+919000000000", setPhone: noop, code: "", setCode: noop,
   name: "Asha", nameLocked: false, setName: noop, previousPayment: null, payment: null, admission: null, pending: false,
   user: {uid: "preview", phoneNumber: "+919000000000"}, status: {message: "", tone: ""}, recaptchaId: "preview-paid",
-  quote: {eventId: demoEventId, eventName: view.title, amountPaise: 29_900, startTimeMillis: start,
+  quote: {eventId: demoEventId, eventName: view.title, amountPaise: 29_900, currency: "INR", startTimeMillis: start,
     cancellationPolicy: {refundDeadlineMillis: start - 24 * 3_600_000}},
   sendCode: noop, verifyCode: noop, changePhone: noop, pay: noop, check: noop, load: noop, startAgain: noop,
   cancellationReview: null, reviewCancellation: noop, cancelAdmission: noop, dismissCancellation: noop,

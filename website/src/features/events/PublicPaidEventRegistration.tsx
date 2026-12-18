@@ -36,11 +36,9 @@ import { EventWhatsappPreferencesPanel } from "../eventMessaging/EventWhatsappPr
 import {checkoutPlaces, MAX_CHECKOUT_PLACES, type CheckoutPlaceFields} from "./checkoutPlaces";
 import {phoneFieldCopy} from "@content/phoneField";
 import {activePhoneCountry} from "@content/markets";
+import {formatMinorAmount} from "@content/markets/money";
 const noop = () => undefined;
-const money = (amount: number) =>
-  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(
-    amount / 100,
-  );
+const money = formatMinorAmount;
 const date = (value: number) =>
   new Intl.DateTimeFormat(undefined, {
     dateStyle: "medium",
@@ -102,22 +100,22 @@ const countLabel = (forms: {one: string; other: string}, count: number, amount?:
     fill(forms.other, amount === undefined ? {count} : {count, amount}) as string;
 
 /** The price rows of a multi-place booking: the member's own place, then the guests' places. */
-function PlaceRows({fields}: {fields: CheckoutPlaceFields}) {
+function PlaceRows({fields, currency}: {fields: CheckoutPlaceFields; currency: string}) {
   const places = checkoutPlaces(fields);
   if (places.placeCount < 2) return null;
   if (places.memberPlaceCount === 1) {
     const guests = places.placeCount - 1;
     return (
       <>
-        <CatchIndexRow density="compact" title={flow.places.memberPlace} value={money(places.unitAmountPaise)} />
-        <CatchIndexRow density="compact" title={countLabel(flow.places.guestPlaces, guests, money(places.guestUnitAmountPaise))}
-          value={money(places.guestUnitAmountPaise * guests)} />
+        <CatchIndexRow density="compact" title={flow.places.memberPlace} value={money(places.unitAmountPaise, currency)} />
+        <CatchIndexRow density="compact" title={countLabel(flow.places.guestPlaces, guests, money(places.guestUnitAmountPaise, currency))}
+          value={money(places.guestUnitAmountPaise * guests, currency)} />
       </>
     );
   }
   return (
-    <CatchIndexRow density="compact" title={fill(flow.places.perPlace, {count: places.placeCount, amount: money(places.unitAmountPaise)})}
-      value={money(places.unitAmountPaise * places.placeCount)} />
+    <CatchIndexRow density="compact" title={fill(flow.places.perPlace, {count: places.placeCount, amount: money(places.unitAmountPaise, currency)})}
+      value={money(places.unitAmountPaise * places.placeCount, currency)} />
   );
 }
 
@@ -139,13 +137,14 @@ export function PublicPaidRegistrationView(c: CheckoutView) {
     if (cancellationReview) keep.current?.querySelector("button")?.focus();
   }, [cancellationReview]);
   const policy = payment?.cancellationPolicy ?? quote?.cancellationPolicy;
+  const currency = payment?.currency ?? quote?.currency ?? "";
   const display = cancellationReview
     ? {
         title: text.cancelTitle,
         body:
           cancellationReview.refundAmountPaise > 0
             ? offerCancellationRefund(
-                money(cancellationReview.refundAmountPaise),
+                money(cancellationReview.refundAmountPaise, currency),
               )
             : text.noRefund,
       }
@@ -166,8 +165,8 @@ export function PublicPaidRegistrationView(c: CheckoutView) {
   const bookedPlaces = priced ? checkoutPlaces(priced).placeCount : 1;
   const maxPlaces = Math.max(1, Math.min(MAX_CHECKOUT_PLACES, c.placesLeft ?? MAX_CHECKOUT_PLACES));
   const placesLocked = pending || c.nameLocked;
-  const payLabel = quote && bookedPlaces > 1 ? fill(flow.places.pay, {count: bookedPlaces, amount: money(quote.amountPaise)}) :
-    quote ? copy.pay(money(quote.amountPaise)) : text.continueCheckout;
+  const payLabel = quote && bookedPlaces > 1 ? fill(flow.places.pay, {count: bookedPlaces, amount: money(quote.amountPaise, quote.currency)}) :
+    quote ? copy.pay(money(quote.amountPaise, quote.currency)) : text.continueCheckout;
   return (
     <CatchStack gap={20}>
       {c.allowNewBookings && !cancellationReview && phase !== "loading" && phase !== "unavailable" ? (
@@ -229,8 +228,8 @@ export function PublicPaidRegistrationView(c: CheckoutView) {
           </CatchStack>
           {priced ? (
             <CatchSection container="tile" dividers="between" title={flow.summary.label}>
-              <PlaceRows fields={priced} />
-              <CatchIndexRow density="compact" title={flow.summary.total} value={money(priced.amountPaise)} />
+              <PlaceRows currency={currency} fields={priced} />
+              <CatchIndexRow density="compact" title={flow.summary.total} value={money(priced.amountPaise, currency)} />
               <CatchIndexRow density="compact" title={flow.summary.when} value={date(payment?.startTimeMillis ?? quote!.startTimeMillis)} />
               {policy && !cancellationReview ? (
                 <CatchIndexRow density="compact" subtitle={offerRefundDeadline(date(policy.refundDeadlineMillis))}
@@ -244,7 +243,7 @@ export function PublicPaidRegistrationView(c: CheckoutView) {
           ) : null}
           {c.previousPayment ? (
             <CatchStack gap={12}>
-              <CatchText as="p" variant="body-small">{copy.previousCheckout(money(c.previousPayment.amountPaise))}</CatchText>
+              <CatchText as="p" variant="body-small">{copy.previousCheckout(money(c.previousPayment.amountPaise, c.previousPayment.currency))}</CatchText>
               <CatchButton fullWidth href={`/booking/${encodeURIComponent(c.previousPayment.eventId)}/?payment=${c.previousPayment.paymentId}`}
                 label={copy.previousBookingLink} onPressed={go} variant="quiet" />
             </CatchStack>

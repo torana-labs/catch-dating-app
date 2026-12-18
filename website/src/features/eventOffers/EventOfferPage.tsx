@@ -170,16 +170,17 @@ function OfferSteps({controller, card}: {controller: Controller; card: ReactNode
   }
 
   const policy = payment?.cancellationPolicy ?? (grant?.amountPaise ? grant.cancellationPolicy : null);
+  const currency = payment?.currency ?? grant?.currency ?? "";
   const copy = admission ? {title: text.confirmed, body: text.eventAccess} : cancellationReview ? {title: text.cancelTitle,
     body: cancellationReview.refundAmountPaise > 0 ?
-      offerCancellationRefund(formatOfferAmount(cancellationReview.refundAmountPaise)) : text.noRefund} : payment ? paymentCopy(payment) : {
+      offerCancellationRefund(formatOfferAmount(cancellationReview.refundAmountPaise, currency)) : text.noRefund} : payment ? paymentCopy(payment) : {
     title: page.placeTitle,
     body: grant?.freeAdmission ? text.freeInvitationBody : text.invitationBody,
   };
   const eventId = admission?.eventId ?? (payment?.status === "admitted" ? payment.eventId || grant?.eventId : undefined);
   const holdEnds = canPay(payment) ? payment.expiresAtMillis : !payment && !admission && grant ? grant.expiresAtMillis : null;
   const takeLabel = grant?.freeAdmission ? page.takeFree : payment ? text.continueCheckout :
-    fill(page.takePaid, {amount: formatOfferAmount(grant?.amountPaise ?? 0)});
+    fill(page.takePaid, {amount: formatOfferAmount(grant?.amountPaise ?? 0, currency)});
   return (
     <>
       {holdEnds !== null && !cancellationReview ? (
@@ -234,8 +235,9 @@ function OfferSteps({controller, card}: {controller: Controller; card: ReactNode
  */
 function PlaceCard({controller}: {controller: Controller}) {
   const {grant, payment, admission} = controller;
-  const amount = payment?.status === "refunded" ? `${text.refund} · ${formatOfferAmount(payment.amountPaise)}` :
-    admission || grant?.amountPaise === 0 ? text.freeAmount : formatOfferAmount(payment?.amountPaise ?? grant?.amountPaise ?? 0);
+  const currency = payment?.currency ?? grant?.currency ?? "";
+  const amount = payment?.status === "refunded" ? `${text.refund} · ${formatOfferAmount(payment.amountPaise, currency)}` :
+    admission || grant?.amountPaise === 0 ? text.freeAmount : formatOfferAmount(payment?.amountPaise ?? grant?.amountPaise ?? 0, currency);
   return (
     <CatchSurface block="spotlight">
       <CatchText variant="label-kicker">{page.placeKicker}</CatchText>

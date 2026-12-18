@@ -1,4 +1,5 @@
 import {validNextAction} from "./nextAction";
+import {paymentCurrencyCode} from "@content/markets/money";
 const statuses = new Set([
   "creatingOrder",
   "orderUnknown",
@@ -68,7 +69,7 @@ export function validEventPayment(
       !statuses.has(payment.status) ||
       !integer(payment.amountPaise, 100) ||
       payment.amountPaise > 100_000_000 ||
-      payment.currency !== "INR" ||
+      !paymentCurrencyCode(payment.currency) ||
       (payment.mode !== "test" && payment.mode !== "live") ||
       !integer(payment.refundedAmountPaise, 0) ||
       payment.refundedAmountPaise > payment.amountPaise ||
@@ -132,7 +133,7 @@ export function validEventPayment(
         !checkout.publicToken.startsWith(`rzp_${payment.mode}_`) ||
         !matches(checkout.orderId, /^order_[A-Za-z0-9]+$/u) ||
         checkout.amountPaise !== payment.amountPaise ||
-        checkout.currency !== "INR" ||
+        checkout.currency !== payment.currency ||
         checkout.expiresAtMillis !== payment.expiresAtMillis ||
         typeof checkout.description !== "string" ||
         codePointLength(checkout.description) > 200)

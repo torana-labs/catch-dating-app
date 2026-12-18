@@ -8,6 +8,7 @@ import {
   validEventPayment,
 } from "../../shared/payments/eventPaymentValidation";
 import {MAX_CHECKOUT_PLACES, placeFieldsConsistent} from "./checkoutPlaces";
+import {paymentCurrencyCode} from "@content/markets/money";
 export type PublicQuote = NonNullable<Response["quote"]>;
 export type PublicPayment = NonNullable<Response["payment"]>;
 export type PublicAdmission = NonNullable<Response["admission"]>;
@@ -72,7 +73,7 @@ export function assertPublicCheckoutResponse(
       !integer(quote.registrationRevision, 0) ||
       !integer(quote.amountPaise, 100) ||
       quote.amountPaise > 100_000_000 ||
-      quote.currency !== "INR" ||
+      !paymentCurrencyCode(quote.currency) ||
       !policy(quote.cancellationPolicy) ||
       (quote.cancellationPolicy as PublicQuote["cancellationPolicy"])
         .eventStartsAtMillis !== quote.startTimeMillis)

@@ -1,4 +1,5 @@
 import {canPay} from "../../shared/payments/nextAction";
+import {formatMinorAmount, paymentCurrencyCode} from "@content/markets/money";
 import {record, integer, matches, keys, policy, validEventPayment, codePointLength} from "../../shared/payments/eventPaymentValidation";
 import {eventOfferCopy, offerPaymentCopy} from "../../content/eventOffer";
 import type {EventOfferCheckoutResponse as Response} from "../../firebase";
@@ -7,8 +8,9 @@ export type OfferPayment = NonNullable<Response["payment"]>;
 
 export const paymentCopy = (payment: OfferPayment) =>
   offerPaymentCopy(payment.status, canPay(payment), payment.cancellationReason);
-export function formatOfferAmount(amountPaise: number) {
-  return new Intl.NumberFormat("en-IN", {style: "currency", currency: "INR"}).format(amountPaise / 100);
+/** An offer amount in its own currency's minor units, as guests read it. */
+export function formatOfferAmount(amountMinor: number, currency: string) {
+  return formatMinorAmount(amountMinor, currency);
 }
 export function assertOfferResponse(value: unknown): Response {
   const invalid = () => {throw new Error(eventOfferCopy.responseError);};
@@ -26,7 +28,7 @@ export function assertOfferResponse(value: unknown): Response {
     grant.amountPaise > 0 && grant.amountPaise < 100 ||
     !policy(grant.cancellationPolicy) ||
     (grant.cancellationPolicy as OfferGrant["cancellationPolicy"]).eventStartsAtMillis !== grant.startTimeMillis ||
-    grant.currency !== "INR")) return invalid();
+    !paymentCurrencyCode(grant.currency))) return invalid();
   if (record(grant)) {
     const free = grant.freeAdmission;
     if (grant.amountPaise === 0 ? !record(free) ||

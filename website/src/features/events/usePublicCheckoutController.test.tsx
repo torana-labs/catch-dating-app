@@ -161,11 +161,11 @@ it("shows the member price on the member's own place and the list price on each 
   fireEvent.click(await screen.findByRole("button", {name: "One more place"}));
   fireEvent.click(await screen.findByRole("button", {name: "One more place"}));
   expect(await screen.findByText("Your place, member price")).toBeTruthy();
-  expect(screen.getByText("2 guest places × ₹100.00")).toBeTruthy();
-  expect(screen.getByText("₹260.00")).toBeTruthy();
+  expect(screen.getByText("2 guest places × ₹100")).toBeTruthy();
+  expect(screen.getByText("₹260")).toBeTruthy();
   expect(screen.getByRole("textbox", {name: "Guest 2’s name"})).toBeTruthy();
   expect(screen.getByRole("textbox", {name: "Guest 3’s name"})).toBeTruthy();
-  expect(screen.getByRole("button", {name: "Reserve 3 places and pay ₹260.00"})).toBeTruthy();
+  expect(screen.getByRole("button", {name: "Reserve 3 places and pay ₹260"})).toBeTruthy();
 });
 it("retains request identity after a lost prepare response and across reload", async () => {
   api.call.mockImplementation(async (input) => input.action === "find" ? response() : input.action === "quote" ? {...response(), quote} : Promise.reject(new Error("Lost response")));
