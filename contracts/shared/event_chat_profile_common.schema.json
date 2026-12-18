@@ -48,25 +48,7 @@
           "type": "array",
           "maxItems": 14,
           "uniqueItems": true,
-          "items": {
-            "type": "string",
-            "enum": [
-              "age",
-              "gender",
-              "city",
-              "heightCm",
-              "occupation",
-              "company",
-              "education",
-              "languages",
-              "relationshipGoal",
-              "drinking",
-              "smoking",
-              "workout",
-              "diet",
-              "children"
-            ]
-          }
+          "items": {"$ref": "#/definitions/coreFieldId"}
         },
         "photoId": {
           "anyOf": [
@@ -142,25 +124,7 @@
         "value"
       ],
       "properties": {
-        "fieldId": {
-          "type": "string",
-          "enum": [
-            "age",
-            "gender",
-            "city",
-            "heightCm",
-            "occupation",
-            "company",
-            "education",
-            "languages",
-            "relationshipGoal",
-            "drinking",
-            "smoking",
-            "workout",
-            "diet",
-            "children"
-          ]
-        },
+        "fieldId": {"$ref": "#/definitions/coreFieldId"},
         "value": {
           "anyOf": [
             {

@@ -2,6 +2,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
+import {
+  PROFILE_COMMON_SCHEMA,
+  inlineProfileOptionEnumCopies,
+  personFieldOptionErrors,
+} from "./lib/profile_option_enums.mjs";
 
 const toolDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(toolDir, "../..");
@@ -33,6 +38,7 @@ function main() {
   checkWireShapeExtensions(parsed);
   checkPromptCatalogs(parsed);
   checkPersonFieldCatalog(parsed);
+  checkProfileOptionEnums(parsed);
   checkHostAttentionPolicyCatalog(parsed);
   checkEventAssistanceContracts(parsed);
   checkFixturePlacement(parsed);
@@ -688,6 +694,32 @@ function checkPersonFieldCatalog(parsed) {
       `${relative(applicationCommonPath)}: canonicalFieldId must declare its ` +
       "person-field catalog."
     );
+  }
+}
+
+function checkProfileOptionEnums(parsed) {
+  const profileCommonPath = path.join(contractRoot, PROFILE_COMMON_SCHEMA);
+  const profileCommon = parsed.get(profileCommonPath);
+  if (!profileCommon) {
+    fail(`Missing ${relative(profileCommonPath)}.`);
+    return;
+  }
+  const schemas = [...parsed.entries()]
+    .filter(([file]) => file.endsWith(".schema.json"))
+    .map(([file, json]) => [path.relative(contractRoot, file), json]);
+  for (const copy of inlineProfileOptionEnumCopies(schemas, profileCommon)) {
+    fail(
+      `contracts/${copy.file} ${copy.pointer || "/"}: inline enum repeats ` +
+      `profile_common ${copy.definition}; $ref ` +
+      `${PROFILE_COMMON_SCHEMA.replace("shared/", "../shared/")}` +
+      `#/definitions/${copy.definition} instead.`
+    );
+  }
+  const catalogPath = path.join(contractRoot, "catalogs/person_fields.json");
+  const users = parsed.get(path.join(contractRoot, "firestore/users.schema.json"));
+  for (const error of personFieldOptionErrors(
+    parsed.get(catalogPath), profileCommon, users)) {
+    fail(`${relative(catalogPath)} ${error}`);
   }
 }
 
