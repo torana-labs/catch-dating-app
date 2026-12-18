@@ -1438,9 +1438,15 @@ packages/catch_discovery/lib/domain/discovery_form.dart|catch_arch_context_barre
 packages/catch_discovery/lib/domain/discovery_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_discovery/lib/domain/discovery_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_discovery/lib/domain/discovery_clock.dart|catch_arch_domain_clock_access|bool upcoming(DateTime at) => at.isAfter(DateTime.now());
-packages/catch_discovery/lib/data/discovery_connections.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/connections/connections.dart';
+packages/catch_discovery/lib/data/discovery_connections.dart|catch_arch_context_order_import|import 'package:catch_connections/connections.dart';
 packages/catch_discovery/lib/data/discovery_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
-lib/contexts/connections/domain/connection_saved_event.dart|catch_arch_context_barrel_bypass|import 'package:catch_discovery/domain/saved_event.dart';
+packages/catch_connections/lib/domain/connection_saved_event.dart|catch_arch_context_barrel_bypass|import 'package:catch_discovery/domain/saved_event.dart';
+packages/catch_connections/lib/domain/match_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
+packages/catch_connections/lib/domain/match_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
+packages/catch_connections/lib/domain/match_clock.dart|catch_arch_domain_clock_access|bool expired(DateTime at) => at.isBefore(DateTime.now());
+packages/catch_connections/lib/data/match_messaging.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/messaging/messaging.dart';
+packages/catch_connections/lib/data/match_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+lib/contexts/messaging/domain/conversation_match.dart|catch_arch_context_barrel_bypass|import 'package:catch_connections/domain/match.dart';
 ARCH
 
 # A context promoted to its own package is still a context: another context's
@@ -1682,9 +1688,27 @@ DART
 expect_probe exact catch_arch_context_barrel_bypass 0
 expect_probe exact catch_arch_context_order_import 0
 
-probe_path="$probe_root/arch/lib/contexts/connections/domain/connection_discovery_barrel.dart"
+probe_path="$probe_root/arch/packages/catch_connections/lib/domain/connection_discovery_barrel.dart"
 stage_probe "discovery package barrel import" <<'DART'
 import 'package:catch_discovery/discovery.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+# Connections sits after events, profiles and discovery in the map: its data
+# layer reads events and profiles through their barrels, and messaging reads
+# connections through packages/catch_connections/lib/connections.dart.
+probe_path="$probe_root/arch/packages/catch_connections/lib/data/match_profiles.dart"
+stage_probe "connections package reads events and profiles through their barrels" <<'DART'
+import 'package:catch_events/events.dart';
+import 'package:catch_profiles/profiles.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+probe_path="$probe_root/arch/lib/contexts/messaging/domain/conversation_connections_barrel.dart"
+stage_probe "connections package barrel import" <<'DART'
+import 'package:catch_connections/connections.dart';
 DART
 expect_probe exact catch_arch_context_barrel_bypass 0
 expect_probe exact catch_arch_context_order_import 0
