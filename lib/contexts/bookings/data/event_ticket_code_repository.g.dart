@@ -57,30 +57,30 @@ final class EventTicketCodeRepositoryProvider
 String _$eventTicketCodeRepositoryHash() =>
     r'96aec53208700ddea5fb35a8dcb8d4a4b2109001';
 
-/// The signed-in guest's ticket for [eventId]. It fails when they hold no
-/// place or ticket codes are not available, and the ticket then shows
-/// without a code.
+/// The signed-in guest's ticket for [eventId]; null when they hold no place
+/// or ticket codes are not available, and the ticket then shows without a
+/// code. It fails only when the code could not be fetched.
 
 @ProviderFor(eventTicketCode)
 final eventTicketCodeProvider = EventTicketCodeFamily._();
 
-/// The signed-in guest's ticket for [eventId]. It fails when they hold no
-/// place or ticket codes are not available, and the ticket then shows
-/// without a code.
+/// The signed-in guest's ticket for [eventId]; null when they hold no place
+/// or ticket codes are not available, and the ticket then shows without a
+/// code. It fails only when the code could not be fetched.
 
 final class EventTicketCodeProvider
     extends
         $FunctionalProvider<
-          AsyncValue<EventTicketQrPayload>,
-          EventTicketQrPayload,
-          FutureOr<EventTicketQrPayload>
+          AsyncValue<EventTicketQrPayload?>,
+          EventTicketQrPayload?,
+          FutureOr<EventTicketQrPayload?>
         >
     with
-        $FutureModifier<EventTicketQrPayload>,
-        $FutureProvider<EventTicketQrPayload> {
-  /// The signed-in guest's ticket for [eventId]. It fails when they hold no
-  /// place or ticket codes are not available, and the ticket then shows
-  /// without a code.
+        $FutureModifier<EventTicketQrPayload?>,
+        $FutureProvider<EventTicketQrPayload?> {
+  /// The signed-in guest's ticket for [eventId]; null when they hold no place
+  /// or ticket codes are not available, and the ticket then shows without a
+  /// code. It fails only when the code could not be fetched.
   EventTicketCodeProvider._({
     required EventTicketCodeFamily super.from,
     required String super.argument,
@@ -104,12 +104,12 @@ final class EventTicketCodeProvider
 
   @$internal
   @override
-  $FutureProviderElement<EventTicketQrPayload> $createElement(
+  $FutureProviderElement<EventTicketQrPayload?> $createElement(
     $ProviderPointer pointer,
   ) => $FutureProviderElement(pointer);
 
   @override
-  FutureOr<EventTicketQrPayload> create(Ref ref) {
+  FutureOr<EventTicketQrPayload?> create(Ref ref) {
     final argument = this.argument as String;
     return eventTicketCode(ref, argument);
   }
@@ -125,14 +125,14 @@ final class EventTicketCodeProvider
   }
 }
 
-String _$eventTicketCodeHash() => r'5e35cbc776f1bd133bb2e1ba6bab168d06675a5c';
+String _$eventTicketCodeHash() => r'0a3a6ca9a4c0e6069ebf78f424370bd34df591a3';
 
-/// The signed-in guest's ticket for [eventId]. It fails when they hold no
-/// place or ticket codes are not available, and the ticket then shows
-/// without a code.
+/// The signed-in guest's ticket for [eventId]; null when they hold no place
+/// or ticket codes are not available, and the ticket then shows without a
+/// code. It fails only when the code could not be fetched.
 
 final class EventTicketCodeFamily extends $Family
-    with $FunctionalFamilyOverride<FutureOr<EventTicketQrPayload>, String> {
+    with $FunctionalFamilyOverride<FutureOr<EventTicketQrPayload?>, String> {
   EventTicketCodeFamily._()
     : super(
         retry: null,
@@ -142,9 +142,9 @@ final class EventTicketCodeFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The signed-in guest's ticket for [eventId]. It fails when they hold no
-  /// place or ticket codes are not available, and the ticket then shows
-  /// without a code.
+  /// The signed-in guest's ticket for [eventId]; null when they hold no place
+  /// or ticket codes are not available, and the ticket then shows without a
+  /// code. It fails only when the code could not be fetched.
 
   EventTicketCodeProvider call(String eventId) =>
       EventTicketCodeProvider._(argument: eventId, from: this);

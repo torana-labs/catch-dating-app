@@ -43,8 +43,10 @@ import {
   AssignmentRotationPolicy,
   OptimizedPair,
   runAssignmentEngine,
+  type AssignmentAttributeObjectiveConfig,
   type AssignmentHistoryInput,
 } from "./assignmentOptimizer";
+import type {PlannerArrivalGroupPolicy} from "./assignmentPlanner";
 import {
   AssignmentConstraintConfig,
   normalizeAssignmentConstraints,
@@ -73,9 +75,10 @@ import {
   eventSuccessVariableResolutionFor,
 } from "../domain/formats/formatPrimitives";
 import {
-  assignmentConstraintsForStructureConfig,
+  activityAttributesForRosterEntry,
   AssignmentPrimitiveStructureConfig,
-  rotationPolicyForStructureConfig,
+  engineInputsForStructureConfig,
+  type StructureConfigEngineInputs,
 } from "./assignmentPrimitiveControls";
 import {loadEventSuccessRoster} from "./eventSuccessRoster";
 import {loadAuthorizedAssignmentFeatures,
@@ -324,6 +327,7 @@ export async function prepareEventSuccessRotationDraft(
     questionnaireMode,
     constraints,
     rotationPolicy,
+    structureInputs,
   } =
     await loadRotationEventContext(db, input.eventId, input.managerUid);
   const liveControlRevision = nonNegativeInteger(plan.liveControlRevision);
@@ -339,7 +343,8 @@ export async function prepareEventSuccessRotationDraft(
       questionnaireMode !== "icebreaker",
       deps.nowMillis?.() ?? Date.now(),
       eventSuccessPresencePolicy(),
-      featureRules.length ? 1000 : undefined
+      featureRules.length ? 1000 : undefined,
+      {inputs: structureInputs, atMillis: event.startTime.toMillis()}
     );
   const featureSnapshots = await loadAuthorizedAssignmentFeatures({db,
     eventId: input.eventId,
@@ -391,6 +396,8 @@ export async function prepareEventSuccessRotationDraft(
     matchingObjective: primitives.matchingObjective,
     constraints,
     rotationPolicy,
+    attributeObjectives: structureInputs.attributeObjectives,
+    arrivalGroupPolicy: structureInputs.arrivalGroupPolicy,
     topology,
     layout,
     softFeatures: {eventId: input.eventId,
@@ -602,6 +609,7 @@ async function loadRotationEventContext(
   questionnaireMode: QuestionnaireScoringMode;
   constraints: AssignmentConstraintConfig;
   rotationPolicy: AssignmentRotationPolicy;
+  structureInputs: StructureConfigEngineInputs;
 }> {
   const eventRef = db.collection("events").doc(eventId);
   const planRef = db.collection("eventSuccessPlans").doc(eventId);
@@ -657,6 +665,7 @@ async function loadRotationEventContext(
       "Guided rotations are not enabled for this event.");
   }
   assertPairRotationTopology(plan);
+  const structureInputs = engineInputsForStructureConfig(plan.structureConfig);
 
   return {
     event,
@@ -671,10 +680,11 @@ async function loadRotationEventContext(
         "light" :
         "icebreaker",
     constraints: assignmentConstraintsForSpatialPlan(
-      assignmentConstraintsForStructureConfig(plan.structureConfig),
+      structureInputs.constraints,
       plan
     ),
-    rotationPolicy: rotationPolicyForStructureConfig(plan.structureConfig),
+    rotationPolicy: structureInputs.rotationPolicy,
+    structureInputs,
   };
 }
 
@@ -683,6 +693,12 @@ async function loadRotationEventContext(
  * @param {FirebaseFirestore.Firestore} db Firestore instance.
  * @param {string} eventId Event id.
  * @param {boolean} compatibilityAffectsRanking Whether answers can rank pairs.
+ * @param {number} nowMillis Current time for presence checks.
+ * @param {object} presencePolicy Presence policy.
+ * @param {number} maxEntries Optional roster cap.
+ * @param {object} attributeProjection Structure inputs that may opt gender or
+ * age band into the engine attributes; absent for host overrides, which never
+ * run the engine.
  * @return {Promise<object>} Eligible participants and blocked pair keys.
  */
 async function loadEligibleRotationParticipants(
@@ -691,7 +707,11 @@ async function loadEligibleRotationParticipants(
   compatibilityAffectsRanking: boolean,
   nowMillis: number,
   presencePolicy: ReturnType<typeof eventSuccessPresencePolicy>,
-  maxEntries?: number
+  maxEntries?: number,
+  attributeProjection?: {
+    inputs: StructureConfigEngineInputs;
+    atMillis: number;
+  }
 ): Promise<{
   participants: RotationParticipant[];
   blockedPairs: Set<string>;
@@ -720,7 +740,13 @@ async function loadEligibleRotationParticipants(
     interestedInGenders: participant.interestedInGenders,
     arrivalGroup: participant.arrivalGroup,
     compatibilityAnswerIds: [],
-    activityAttributes: participant.activityAttributes,
+    activityAttributes: attributeProjection === undefined ?
+      participant.activityAttributes :
+      activityAttributesForRosterEntry(
+        participant,
+        attributeProjection.inputs,
+        attributeProjection.atMillis
+      ),
   }));
   if (compatibilityAffectsRanking) {
     const answerIdsByUid = await fetchCompatibilityAnswerIdsByUid(db, eventId);
@@ -943,6 +969,9 @@ function buildRotationRounds(params: {
   matchingObjective: EventSuccessMatchingObjective;
   constraints?: AssignmentConstraintConfig;
   rotationPolicy?: AssignmentRotationPolicy;
+  /** Saved cover controls; see the plain-pair note below. */
+  attributeObjectives?: AssignmentAttributeObjectiveConfig[];
+  arrivalGroupPolicy?: PlannerArrivalGroupPolicy;
   topology: AssignmentTopology;
   layout: OrganizerEventSuccessLayoutDocument | null;
   softFeatures?: {eventId: string; organizerId: string;
@@ -1037,6 +1066,12 @@ function buildRotationRounds(params: {
     constraints: params.constraints,
     rotationPolicy: params.rotationPolicy,
     softFeatures: params.softFeatures,
+    // Cover objectives are withheld here: any objective routes the request
+    // to the shape planner, whose count-based pair units leave an odd roster
+    // with a solo unit and no pair rounds. Balance and cluster still apply
+    // through `constraints`; the arrival-group policy applies whenever the
+    // planner runs (docs/assignment_engine.md, Structure controls).
+    arrivalGroupPolicy: params.arrivalGroupPolicy,
     // Only when someone here met before at this organiser's events; the
     // engine routes a request with history to the shape planner.
     ...(params.history === undefined ? {} : {history: params.history}),
@@ -1188,6 +1223,8 @@ function buildDoublesRotationRounds(
     constraints: params.constraints,
     rotationPolicy: params.rotationPolicy,
     softFeatures: params.softFeatures,
+    attributeObjectives: params.attributeObjectives,
+    arrivalGroupPolicy: params.arrivalGroupPolicy,
     history: params.history,
     seed: params.softFeatures?.eventId,
   });

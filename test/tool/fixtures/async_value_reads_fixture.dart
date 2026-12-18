@@ -41,3 +41,27 @@ class FixtureView extends StatelessWidget {
 
   String onTap() => widgetRead.requireValue;
 }
+
+class FixtureListeners extends StatelessWidget {
+  const FixtureListeners({
+    super.key,
+    required this.listenRead,
+    required this.handlerRead,
+    required this.mappedRead,
+  });
+
+  final AsyncValue<int> listenRead;
+  final AsyncValue<int> handlerRead;
+  final AsyncValue<List<int>> mappedRead;
+
+  void listen(void Function(AsyncValue<int>) listener) {}
+
+  @override
+  Widget build(BuildContext context) {
+    listen((next) => listenRead.value);
+    return GestureDetector(
+      onTap: () => handlerRead.value,
+      child: Text([1].map((item) => mappedRead.value?.length ?? item).join()),
+    );
+  }
+}

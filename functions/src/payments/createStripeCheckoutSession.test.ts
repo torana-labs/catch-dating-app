@@ -16,6 +16,9 @@ import {
 import {catchNativeEventOrigin} from "../shared/testUtils";
 import {publishedEventSetup, withStoredEventPolicy} from
   "../domain/events/testing/eventSetupFixture";
+import type {HostMembershipContext} from
+  "../hostMemberships/entitlementReader";
+import type {PlanBenefit} from "../hostMemberships/entitlement";
 
 test("createStripeCheckoutSessionHandler creates trusted destination checkout",
   async () => {
@@ -197,6 +200,123 @@ test("createStripeCheckoutSessionHandler routes INR back to Razorpay",
       isHttpsError("failed-precondition", "Use Razorpay for INR paid bookings.")
     );
   });
+
+const membershipNow = 1_000_000;
+const generalSaleOpensAt = membershipNow + 60 * 60 * 1000;
+
+test("host-membership gates apply to Stripe checkout", async () => {
+  const cases: Array<{
+    name: string;
+    context: HostMembershipContext;
+    rejectedWith?: string;
+  }> = [
+    {name: "non-member, members-only",
+      context: membershipContext({member: false, membersOnly: true}),
+      rejectedWith: "This event is for members only."},
+    {name: "non-member before general sale",
+      context: membershipContext({member: false, earlyAccess: true}),
+      rejectedWith: "Members are booking early. General sale opens soon."},
+    {name: "member without members-only access",
+      context: membershipContext({member: true, membersOnly: true,
+        benefits: [{type: "eventDiscount", percentOff: 20}]}),
+      rejectedWith: "This event is for members only."},
+    {name: "member, members-only",
+      context: membershipContext({member: true, membersOnly: true})},
+    {name: "member before general sale",
+      context: membershipContext({member: true, earlyAccess: true})},
+    {name: "non-member after general sale",
+      context: membershipContext({member: false, earlyAccess: true,
+        generalSaleOpensAtMillis: membershipNow - 1})},
+    {name: "non-member without rules",
+      context: membershipContext({member: false})},
+  ];
+  for (const {name, context, rejectedWith} of cases) {
+    const firestore = new FakeFirestore({
+      "events/event-1": buildEventDoc(),
+      "users/runner-1": {gender: "man", interestedInGenders: ["woman"]},
+      "organizers/organizer-1": buildOrganizerDoc(),
+      "hostPaymentAccounts/host-1": buildHostAccountDoc(),
+    });
+    let charged: number | undefined;
+    const run = createStripeCheckoutSessionHandler(
+      buildRequest({data: {eventId: "event-1"}, auth: {uid: "runner-1"}}),
+      {
+        firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
+        stripe: () => stripeClient({
+          createCheckoutSession: async (input) => {
+            charged = input.amountMinor;
+            return {id: "cs_test_123",
+              url: "https://checkout.stripe.com/c/pay/cs_test_123",
+              paymentStatus: "unpaid", amountTotal: null, currency: null,
+              paymentIntentId: null, metadata: {}};
+          },
+        }),
+        serverTimestamp: () => "server-now",
+        checkRateLimit: async () => undefined,
+        readMembershipContext: async (params) => {
+          assert.equal(params.organizerId, "organizer-1");
+          assert.equal(params.uid, "runner-1");
+          assert.equal(params.eventId, "event-1");
+          return context;
+        },
+        nowMillis: () => membershipNow,
+      }
+    );
+    if (rejectedWith) {
+      await assert.rejects(run,
+        isHttpsError("failed-precondition", rejectedWith), name);
+      assert.equal(charged, undefined, name);
+    } else {
+      const response = await run;
+      // Member prices are INR; Stripe events keep list price (D-9).
+      assert.equal(response.amountMinor, 3500, name);
+      assert.equal(charged, 3500, name);
+    }
+  }
+});
+
+function membershipContext(options: {
+  member: boolean;
+  membersOnly?: boolean;
+  earlyAccess?: boolean;
+  generalSaleOpensAtMillis?: number;
+  benefits?: PlanBenefit[];
+}): HostMembershipContext {
+  const plan = {planId: "hmp_AbCdEfGhIjKlMnOpQrSt", name: "Sunday Runners",
+    status: "published" as const,
+    prices: {monthly: {amountPaise: 49900, providerPriceIds: {},
+      revision: 1}},
+    memberCap: null, activeMemberCount: 1,
+    benefits: options.benefits ?? [
+      {type: "eventDiscount" as const, percentOff: 50},
+      {type: "membersOnlyAccess" as const},
+      {type: "earlyAccess" as const},
+    ],
+    limits: {maxUpcomingMemberPricedBookings: null}};
+  const opensAt = options.generalSaleOpensAtMillis ?? generalSaleOpensAt;
+  const rules = options.membersOnly || options.earlyAccess ? {
+    schemaVersion: 1 as const, organizerId: "organizer-1", eventId: "event-1",
+    memberPriceOverrides: [], membersOnly: options.membersOnly === true,
+    earlyAccess: options.earlyAccess ? {hours: 1,
+      anchorMillis: opensAt - 60 * 60 * 1000,
+      generalSaleOpensAtMillis: opensAt} : null,
+    revision: 1, updatedAtMillis: 1, updatedBy: "host-1"} : null;
+  return {membershipId: "hm_" + "0".repeat(64), rules, plan,
+    publishedPlans: [plan], upcomingMemberPricedBookings: 0,
+    membership: options.member ? {schemaVersion: 1,
+      organizerId: "organizer-1", uid: "runner-1", planId: plan.planId,
+      planName: plan.name, interval: "monthly", status: "active",
+      statusReason: null, priceInPaise: 49900, currency: "INR",
+      currentPeriodStartMillis: 0,
+      currentPeriodEndMillis: membershipNow + 10_000_000,
+      trialEndsAtMillis: null, cancelAtPeriodEnd: false, pause: null,
+      pastDueSinceMillis: null, memberSinceMillis: 0,
+      tenure: {accumulatedMillis: 0, stretchStartedAtMillis: 0},
+      provider: "razorpay", providerSubscriptionId: "sub_TestSub1",
+      providerPlanId: "plan_TestPlan1", providerEventAtMillis: 0,
+      lastCheckoutId: "hmc_AbCdEfGhIjKlMnOpQrSt", revision: 1,
+      createdAtMillis: 1, updatedAtMillis: 1} : null};
+}
 
 function buildRequest({
   data,

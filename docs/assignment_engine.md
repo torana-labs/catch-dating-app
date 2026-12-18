@@ -112,6 +112,38 @@ The remaining terms of the cost function are:
 - **Host constraints:** keep-together and anchors are strong soft terms.
 - **Arrival groups:** handled by the arrival-group policy.
 
+### Structure controls
+
+The organizer's matching choices on the Host structure screen reach the
+engine through one builder, `engineInputsForStructureConfig` in
+`assignmentPrimitiveControls.ts`. `generateEventSuccessPods.ts` and
+`generateEventSuccessRotations.ts` both call it, so a choice means the same
+thing on either path:
+
+- balance and cluster lists become `constraints.activity`;
+- the cover list becomes `attributeObjectives`;
+- the arrival-group choice becomes `arrivalGroupPolicy`;
+- the repeat strategy becomes the rotation policy;
+- naming `gender` or `ageBand` in any list opts that key in, and
+  `activityAttributesForRosterEntry` adds it to each participant.
+
+Which choices take effect depends on the core that runs (see Routing):
+
+| Path | Balance, cluster | Cover | Arrival groups |
+|---|---|---|---|
+| Pods, legacy scorer | yes | routes to the planner | no |
+| Pods, shape planner | yes | yes | yes |
+| Pair rotations, no history | yes | withheld | no |
+| Pair rotations with history | yes | withheld | yes |
+| Doubles courts | yes | yes | yes |
+| `sequence` courts (singles) | no | no | no |
+
+Rotations withhold cover from two-person pairs. An objective would route
+them to the shape planner, whose count-based pair units leave an odd roster
+with a one-person unit, and the round then yields no pairs. Doubles courts
+already run on the planner with a bench, so they take every choice. The
+`sequence` scheduler is a round-robin and reads none of them.
+
 ## Response
 
 `AssignmentEngineResult` keeps the legacy `groups`, `groupRounds` and
@@ -178,7 +210,9 @@ These hold for every shape:
   `ageBand`.
   - The server adds a sensitive key to a participant only when the event's
     saved structure names it (`optInProfileAttributesForStructureConfig`,
-    `withOptInProfileAttributes`). Naming it is the per-event opt-in.
+    `withOptInProfileAttributes`, applied per roster entry by
+    `activityAttributesForRosterEntry` for pods and pair rotations alike).
+    Naming it is the per-event opt-in.
   - `ageBand` is a coarse band computed at event start, and is never derived
     for a minor. The engine never sees a birth date.
   - No format default selects a sensitive key.

@@ -41,6 +41,70 @@ const DEFAULT_PACE_MIN_SECS_PER_KM = 300;
 const DEFAULT_PACE_MAX_SECS_PER_KM = 420;
 
 /**
+ * Everything a structure-driven generator hands the assignment engine from
+ * the organizer's saved matching choices. Pods and pair rotations both build
+ * their engine request from this, so a choice made on the Host structure
+ * screen means the same thing on either path.
+ */
+export interface StructureConfigEngineInputs {
+  /** Balance and cluster controls, before spatial-plan constraints. */
+  constraints: AssignmentConstraintConfig;
+  rotationPolicy: AssignmentRotationPolicy;
+  /** Cover controls; balance and cluster stay on `constraints`. */
+  attributeObjectives: AssignmentAttributeObjectiveConfig[];
+  /** Undefined keeps the engine's unit-kind default. */
+  arrivalGroupPolicy: PlannerArrivalGroupPolicy | undefined;
+  /** Sensitive profile signals the event named; empty when none. */
+  optInProfileAttributes: ReadonlySet<AssignmentOptInProfileAttribute>;
+}
+
+/** The roster fields the opt-in attribute projection reads. */
+export interface StructureConfigRosterEntry {
+  activityAttributes: Record<string, string | number | boolean | null>;
+  gender?: string;
+  profile: {dateOfBirth?: {toDate(): Date} | null};
+}
+
+/**
+ * Maps saved structure controls to every engine input they drive.
+ * @param {AssignmentPrimitiveStructureConfig} config Saved structure config.
+ * @return {StructureConfigEngineInputs} Engine inputs.
+ */
+export function engineInputsForStructureConfig(
+  config?: AssignmentPrimitiveStructureConfig
+): StructureConfigEngineInputs {
+  return {
+    constraints: assignmentConstraintsForStructureConfig(config),
+    rotationPolicy: rotationPolicyForStructureConfig(config),
+    attributeObjectives: attributeObjectivesForStructureConfig(config),
+    arrivalGroupPolicy: arrivalGroupPolicyForStructureConfig(config),
+    optInProfileAttributes: optInProfileAttributesForStructureConfig(config),
+  };
+}
+
+/**
+ * Returns a roster entry's engine attributes, adding gender or age band only
+ * when the structure config opted in to them.
+ * @param {StructureConfigRosterEntry} entry Roster participant.
+ * @param {StructureConfigEngineInputs} inputs Structure engine inputs.
+ * @param {number} atMillis Age reference instant (event start).
+ * @return {Record<string, string | number | boolean | null>} Attributes.
+ */
+export function activityAttributesForRosterEntry(
+  entry: StructureConfigRosterEntry,
+  inputs: Pick<StructureConfigEngineInputs, "optInProfileAttributes">,
+  atMillis: number
+): Record<string, string | number | boolean | null> {
+  return withOptInProfileAttributes({
+    attributes: entry.activityAttributes,
+    optIn: inputs.optInProfileAttributes,
+    gender: entry.gender,
+    dateOfBirth: entry.profile.dateOfBirth,
+    atMillis,
+  });
+}
+
+/**
  * Maps saved structure controls to optimizer rotation policy.
  * @param {AssignmentPrimitiveStructureConfig} config Saved structure config.
  * @return {AssignmentRotationPolicy} Optimizer rotation policy.

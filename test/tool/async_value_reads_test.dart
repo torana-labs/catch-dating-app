@@ -8,7 +8,8 @@ void main() {
   const fixture = 'test/tool/fixtures/async_value_reads_fixture.dart';
 
   test(
-    'counts AsyncValue reads by type, not AsyncData, and sorts them by where they sit',
+    'counts AsyncValue reads by type, not AsyncData, and sorts them by where they '
+    'run',
     () async {
       final reads = await scanAsyncValueReads(
         Directory.current.absolute.path,
@@ -23,6 +24,9 @@ void main() {
         'action:actionRead.value',
         'composition:widgetRead.asData',
         'action:widgetRead.requireValue',
+        'action:listenRead.value',
+        'action:handlerRead.value',
+        'composition:mappedRead.value',
       ]);
     },
   );

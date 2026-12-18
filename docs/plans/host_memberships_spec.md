@@ -363,7 +363,7 @@ These call the evaluator inside their existing transaction or read:
 | `eventViewerStateSource.ts` (retired with `getEventViewerState`; the app's `composeEventViewerState` now applies these facts) | Adds `memberPricing` and `membershipOffer` to the source and response. `quotedPriceInPaise` becomes the member price, so an included member routes to `catchFreeBooking`. The two restrictions join `futureBooking.reason`. |
 | `signUpForFreeEvent.ts` | Uses the member price before the "requires payment" check. Writes `hostMembershipBenefitUses` after a successful booking whose `memberPriceApplied`. Also enforces the members-only and early-access restrictions. |
 | `publicRegistration/policy.ts` `publicCheckoutQuote` and `reservation.ts` | The quote takes an optional member pricing. `amountPaise` becomes the member price, and a `listAmountPaise` is added when it differs. A member price of 0 is refused here, and the member books in the app instead ([D-8](#decisions)). The frozen-quote comparison continues to guard the price. |
-| Stripe and waitlist-offer acceptance | List price only; the restrictions still apply ([D-9](#decisions)). |
+| `createStripeCheckoutSession.ts` and waitlist-offer acceptance | List price only; the restrictions still apply ([D-9](#decisions)). Stripe checkout reads the context and refuses a blocked admission before creating a session; pair holds and accepted waitlist offers keep their own access, as on the free path. |
 
 ## 6. Money flows, Razorpay Subscriptions and webhooks
 

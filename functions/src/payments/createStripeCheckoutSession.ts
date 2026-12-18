@@ -60,12 +60,19 @@ import {findHostPaymentAccount, providerAccountId} from
 import {fetchEventWithCohortCounts} from
   "../domain/events/eventCohortCounts";
 import {BRAND} from "../shared/generated/brand";
+import {
+  evaluateHostMembershipContext,
+  hostMembershipRestrictionCopy,
+  readHostMembershipContext,
+} from "../hostMemberships/entitlementReader";
 
 interface CreateStripeCheckoutSessionDeps {
   firestore: () => FirebaseFirestore.Firestore;
   stripe: () => StripeClient;
   serverTimestamp: () => unknown;
   checkRateLimit?: typeof checkRateLimit;
+  readMembershipContext?: typeof readHostMembershipContext;
+  nowMillis?: () => number;
 }
 
 const defaultDeps: CreateStripeCheckoutSessionDeps = {
@@ -73,6 +80,8 @@ const defaultDeps: CreateStripeCheckoutSessionDeps = {
   stripe: createStripeClient,
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
   checkRateLimit,
+  readMembershipContext: readHostMembershipContext,
+  nowMillis: Date.now,
 };
 
 export async function createStripeCheckoutSessionHandler(
@@ -230,9 +239,29 @@ export async function createStripeCheckoutSessionHandler(
       "Event price must be a positive integer."
     );
   }
-
   if (!event.organizerId) {
     throw new HttpsError("failed-precondition", "Event has no organizer.");
+  }
+  // Paid host-membership gates (members-only, early access) apply here as on
+  // the free and website paths, through the same evaluator. The charge stays
+  // at list price: memberships and their member prices are INR, and Stripe
+  // only takes non-INR events (D-9 in the host memberships spec). Pair holds
+  // and accepted waitlist offers keep their own access, as on the free path.
+  if (!pairHold && !hasWaitlistOfferAccess) {
+    const nowMillis = (deps.nowMillis ?? Date.now)();
+    const readMembershipContext = deps.readMembershipContext ??
+      readHostMembershipContext;
+    const {admission} = evaluateHostMembershipContext(
+      await readMembershipContext({
+        db, organizerId: event.organizerId, uid, eventId, nowMillis,
+      }),
+      amountMinor,
+      nowMillis
+    );
+    if (!admission.allowed) {
+      throw new HttpsError("failed-precondition",
+        hostMembershipRestrictionCopy[admission.reason]);
+    }
   }
   const organizerRef = db.collection("organizers").doc(event.organizerId);
   const [organizerSnap] = await Promise.all([

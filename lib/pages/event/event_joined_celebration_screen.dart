@@ -4,8 +4,10 @@ import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
 import 'package:catch_dating_app/contexts/events/parts/event_catch_format.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/payment_confirmation_data.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -55,8 +57,13 @@ class EventJoinedCelebrationScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final codeAsync = ref.watch(eventTicketCodeProvider(event.id));
-    final ticket = catchAsyncStateFromAsyncValue(codeAsync).value;
+    // The code fills in when the server signs it. No place or codes off is
+    // an answer and shows the ticket without one; a failed fetch says so
+    // under the ticket and offers Try again.
+    final code = catchAsyncStateFromAsyncValue(
+      ref.watch(eventTicketCodeProvider(event.id)),
+    );
+    final ticket = code.value;
     final paymentData = this.paymentData;
     final paid = paymentData == null
         ? null
@@ -132,6 +139,13 @@ class EventJoinedCelebrationScreen extends ConsumerWidget {
                 codeHint: l10n.eventTicketCodeHint,
                 codeLabel: l10n.eventTicketCodeLabel,
               ),
+              if (code.error case final error? when code.hasError)
+                CatchLocalizedErrorBanner(
+                  error,
+                  context: AppErrorContext.event,
+                  onRetry: () =>
+                      ref.invalidate(eventTicketCodeProvider(event.id)),
+                ),
               if (onAddToCalendar != null || onOpenDirections != null)
                 CatchStack(
                   direction: CatchStackDirection.row,

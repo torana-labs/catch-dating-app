@@ -3,7 +3,8 @@ import {createFormPaymentFixture} from
   "../formPayments/formPaymentTestStore";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
-import {eventId, contactId, offerId, responseId} from
+import {HttpsError} from "firebase-functions/v2/https";
+import {org, eventId, contactId, offerId, responseId} from
   "../../organizerFormAdmission/admissionTestFixture";
 import {CHECKOUT_HOLD_MILLIS} from "../../domain/payments/checkoutHold";
 import {OFFER_PAYMENT_COLLECTION} from
@@ -241,3 +242,24 @@ test("new OAuth reservation rejects a merchant that became ambiguous",
       }
     }
   });
+
+test("a blocked guest is never charged, and one blocked after paying is " +
+  "refunded rather than admitted", async () => {
+  const h = await setup();
+  h.store.put(`organizerGuestBlocks/${org}__${uid}`, {organizerId: org, uid});
+  const before = h.store.writes.length;
+  await assert.rejects(h.reserve(), (error: unknown) =>
+    error instanceof HttpsError && error.code === "permission-denied");
+  assert.equal(h.store.writes.length, before);
+
+  const paid = await capturedFixture();
+  paid.store.put(`organizerGuestBlocks/${org}__${uid}`,
+    {organizerId: org, uid});
+  assert.equal(await paid.finalize(), "refundPending");
+  const payment = paid.store.get(
+    `${OFFER_PAYMENT_COLLECTION}/${paid.paymentId}`)!;
+  assert.equal(payment.admissionReceiptId, null);
+  assert.equal(paid.store.get(`eventSeatLedgers/${eventId}`)!.occupied, 0);
+  assert.equal([...paid.store.rows].some(([path]) =>
+    path.startsWith("eventAttendees/")), false);
+});

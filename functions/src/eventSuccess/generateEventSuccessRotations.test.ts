@@ -1427,6 +1427,266 @@ test(
   }
 );
 
+function pairsPlan(structureConfig: FakeData = {}): FakeData {
+  return {
+    eventId: "event-1",
+    organizerId: "club-1",
+    selectedModuleIds: ["guided_rotations"],
+    liveControlRevision: 0,
+    assignmentDraftRevision: 0,
+    publishedRotationRoundIndex: -1,
+    structureConfig: {
+      unitKind: "pairs",
+      unitSize: 2,
+      rotationIntervalMinutes: 15,
+      revealCountdownSeconds: 10,
+      ...structureConfig,
+    },
+  };
+}
+
+function doublesPlan(structureConfig: FakeData = {}): FakeData {
+  return pairsPlan({
+    topology: "sequence",
+    resourceCapacity: {
+      concurrentUnits: 2,
+      resourceLabelId: "court",
+      seatsPerUnit: 4,
+    },
+    ...structureConfig,
+  });
+}
+
+/**
+ * Four men and four women in alternating uid order, none romantically
+ * interested in anyone, so the unguided scorer pairs across genders.
+ */
+function genderedRoster(): Record<string, FakeData> {
+  const docs: Record<string, FakeData> = {};
+  for (const uid of genderedUids) {
+    Object.assign(docs, participation(uid));
+    docs[`users/${uid}`] = user(genderOf(uid), []);
+  }
+  return docs;
+}
+
+const genderedUids = Array.from({length: 8},
+  (_, index) => `guest-${index + 1}`);
+
+function genderOf(uid: string): string {
+  return Number(uid.split("-")[1]) % 2 === 1 ? "man" : "woman";
+}
+
+function firstRoundPeers(
+  firestore: {get(path: string): FakeData | undefined},
+  uids: string[]
+): Map<string, string> {
+  const peers = new Map<string, string>();
+  for (const uid of uids) {
+    const assignment = firestore.get(
+      `eventSuccessAssignments/event-1_guided_rotations_${uid}`
+    ) as FakeData | undefined;
+    const slots = (assignment?.rotationSlots ?? []) as
+      Array<Record<string, unknown>>;
+    const first = slots.find((slot) => slot.roundIndex === 0);
+    if (first !== undefined) peers.set(uid, first.peerUid as string);
+  }
+  return peers;
+}
+
+test("pair rotations cluster alike guests on an opted-in gender",
+  async () => {
+    const clustered = harness({
+      "eventSuccessPlans/event-1": pairsPlan({
+        clusterActivityAttributes: ["gender"],
+      }),
+      ...genderedRoster(),
+    });
+    await generateEventSuccessRotationsHandler(
+      callableRequest("host-1"),
+      clustered.deps
+    );
+    const peers = firstRoundPeers(clustered.firestore, genderedUids);
+    assert.equal(peers.size, 8);
+    for (const [uid, peer] of peers) {
+      assert.equal(genderOf(uid), genderOf(peer),
+        `${uid} plays alike guest ${peer} in the first round`);
+    }
+  });
+
+test("pair rotations read gender only when the structure opts in",
+  async () => {
+    // Same roster, a non-sensitive cluster choice: gender stays unread, so
+    // the scorer pairs across genders as it would with no choice at all.
+    const plain = harness({
+      "eventSuccessPlans/event-1": pairsPlan({
+        clusterActivityAttributes: ["skillBand"],
+      }),
+      ...genderedRoster(),
+    });
+    await generateEventSuccessRotationsHandler(
+      callableRequest("host-1"),
+      plain.deps
+    );
+    const peers = firstRoundPeers(plain.firestore, genderedUids);
+    assert.equal(peers.size, 8);
+    assert.ok([...peers].some(([uid, peer]) =>
+      genderOf(uid) !== genderOf(peer)),
+    "without opt-in, gender does not shape the pairs");
+  });
+
+test("a cover choice keeps an odd singles roster's rounds", async () => {
+  const uids = ["guest-1", "guest-2", "guest-3", "guest-4", "guest-5"];
+  const docs: Record<string, FakeData> = {};
+  for (const uid of uids) {
+    Object.assign(docs, participation(uid));
+    docs[`users/${uid}`] = user("woman", []);
+  }
+  const {firestore, deps} = harness({
+    "eventSuccessPlans/event-1": pairsPlan({
+      coverActivityAttributes: ["gender"],
+      arrivalGroupPolicy: "keepTogether",
+    }),
+    ...docs,
+  });
+
+  const result = await generateEventSuccessRotationsHandler(
+    callableRequest("host-1"),
+    deps
+  );
+
+  assert.ok(result.roundCount > 0);
+  const peers = firstRoundPeers(firestore, uids);
+  assert.equal(peers.size, 4, "two pairs play and one guest sits out");
+});
+
+/** Eight external guests on two doubles courts, in two arrival crews. */
+function doublesCrewRoster(): Record<string, FakeData> {
+  const docs: Record<string, FakeData> = {};
+  for (const [index, uid] of crewUids.entries()) {
+    const attendeeId = `attendee-${uid}`;
+    docs[`eventRuntimeParticipants/event-1_${uid}`] = {
+      eventId: "event-1",
+      uid,
+      eventAttendeeId: attendeeId,
+      accessStatus: "ready",
+      runtimeProfile: {
+        displayName: uid,
+        gender: null,
+        interestedInGenders: [],
+        relationshipGoal: null,
+        dateOfBirth: null,
+        paceBand: null,
+        skillBand: skillOf(uid),
+      },
+    };
+    docs[`eventAttendees/${attendeeId}`] = {
+      eventId: "event-1",
+      linkedUid: uid,
+      status: "registered",
+      arrivalGroup: index < 4 ? "crew-a" : "crew-b",
+    };
+  }
+  return docs;
+}
+
+/** Two advanced players; unguided, both land on the same court. */
+function skillOf(uid: string): string {
+  return Number(uid.split("-")[1]) >= 7 ? "advanced" : "beginner";
+}
+
+// Interleaved so that seating by uid order alone would split both crews.
+const crewUids = [
+  "player-1", "player-3", "player-5", "player-7",
+  "player-2", "player-4", "player-6", "player-8",
+];
+
+function firstRoundCourts(
+  firestore: {get(path: string): FakeData | undefined},
+  uids: string[]
+): Map<string, number> {
+  const courts = new Map<string, number>();
+  for (const uid of uids) {
+    const assignment = firestore.get(
+      `eventSuccessAssignments/event-1_guided_rotations_${uid}`
+    ) as FakeData | undefined;
+    const slots = (assignment?.rotationSlots ?? []) as
+      Array<Record<string, unknown>>;
+    const first = slots.find((slot) => slot.roundIndex === 0);
+    if (first === undefined) continue;
+    // Doubles semantics hold: a mutual partner and two opponents.
+    assert.equal(first.partnerUid, first.peerUid);
+    assert.equal((first.opponentUids as string[]).length, 2);
+    courts.set(uid, first.courtIndex as number);
+  }
+  return courts;
+}
+
+test("doubles keep arrival crews on one court when asked", async () => {
+  const {firestore, deps} = harness({
+    "eventSuccessPlans/event-1": doublesPlan({
+      arrivalGroupPolicy: "keepTogether",
+    }),
+    ...doublesCrewRoster(),
+  });
+
+  await generateEventSuccessRotationsHandler(callableRequest("host-1"), deps);
+
+  const courts = firstRoundCourts(firestore, crewUids);
+  assert.equal(courts.size, 8, "two full courts, nobody benched");
+  const crewA = new Set(crewUids.slice(0, 4).map((uid) => courts.get(uid)));
+  const crewB = new Set(crewUids.slice(4).map((uid) => courts.get(uid)));
+  assert.equal(crewA.size, 1, "crew A shares a court");
+  assert.equal(crewB.size, 1, "crew B shares a court");
+});
+
+test("doubles spread arrival crews across courts when asked", async () => {
+  const {firestore, deps} = harness({
+    "eventSuccessPlans/event-1": doublesPlan({
+      arrivalGroupPolicy: "spread",
+    }),
+    ...doublesCrewRoster(),
+  });
+
+  await generateEventSuccessRotationsHandler(callableRequest("host-1"), deps);
+
+  const courts = firstRoundCourts(firestore, crewUids);
+  assert.equal(courts.size, 8);
+  for (const crew of [crewUids.slice(0, 4), crewUids.slice(4)]) {
+    const perCourt = new Map<number, number>();
+    for (const uid of crew) {
+      const court = courts.get(uid) as number;
+      perCourt.set(court, (perCourt.get(court) ?? 0) + 1);
+    }
+    assert.deepEqual([...perCourt.values()], [2, 2],
+      "each crew splits evenly across the two courts");
+  }
+});
+
+test("doubles cover a skill choice on every court", async () => {
+  const {firestore, deps} = harness({
+    "eventSuccessPlans/event-1": doublesPlan({
+      coverActivityAttributes: ["skillBand"],
+    }),
+    ...doublesCrewRoster(),
+  });
+
+  await generateEventSuccessRotationsHandler(callableRequest("host-1"), deps);
+
+  const courts = firstRoundCourts(firestore, crewUids);
+  assert.equal(courts.size, 8);
+  const skillsByCourt = new Map<number, Set<string>>();
+  for (const uid of crewUids) {
+    const court = courts.get(uid) as number;
+    const skills = skillsByCourt.get(court) ?? new Set<string>();
+    skills.add(skillOf(uid));
+    skillsByCourt.set(court, skills);
+  }
+  for (const skills of skillsByCourt.values()) {
+    assert.equal(skills.size, 2, "each court gets an advanced player");
+  }
+});
+
 function participation(
   uid: string,
   status: "signedUp" | "attended" = "signedUp"
