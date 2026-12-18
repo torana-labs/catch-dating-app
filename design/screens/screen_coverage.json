@@ -296,6 +296,12 @@
       "screenId": "screen.host.home"
     },
     {
+      "routeId": "hostStartScreen",
+      "status": "excluded",
+      "priority": "P1",
+      "reason": "System destination under a zero-drawing host root: the screen takes no registry record or Widgetbook case; its typed layout owner lives here."
+    },
+    {
       "routeId": "hostTodayFocusScreen",
       "status": "alias",
       "priority": "P1",

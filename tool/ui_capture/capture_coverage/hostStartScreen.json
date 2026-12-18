@@ -1,0 +1,6 @@
+{
+  "routeId": "hostStartScreen",
+  "status": "planned",
+  "priority": "P1",
+  "reason": "How will you host? is covered by widget tests for both choices, the join panel, Not now and the moves to Today and work. Add a route capture with a signed-in fixture that runs no organizer and holds no duties."
+}

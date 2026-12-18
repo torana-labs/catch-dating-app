@@ -497,6 +497,7 @@ class _IdentitySwitcherFamily extends StatelessWidget {
           title: 'Long-press switcher',
           note: 'The sheet retains full organizer names and selected state.',
           child: HostOrganizerSwitcherSheet(
+            uid: longOrganizer.ownerOrPrimaryHostUserId!,
             organizers: [longOrganizer, ...organizers.skip(1)],
             selectedOrganizerId: longOrganizer.id,
           ),

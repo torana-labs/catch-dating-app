@@ -172,6 +172,7 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
         if (selected == null) return;
         final organizerId = await showHostOrganizerSwitcherSheet(
           context: context,
+          uid: scope.uid,
           organizers: scope.organizers,
           selectedOrganizerId: selected.id,
         );
