@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
@@ -7,14 +9,18 @@ import 'package:catch_host_app/onboarding/host_landing.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
 import 'package:catch_host_app/today/host_today_screen.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_tokens/catch_tokens.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'host_today_fixtures.dart';
 
@@ -22,7 +28,7 @@ void main() {
   testWidgets('an account that runs nothing lands on "How will you host?"', (
     tester,
   ) async {
-    final harness = await _pump(tester, work: HostWorkShellEntry.none);
+    final harness = await _pump(tester);
 
     expect(harness.location(), Routes.hostStartScreen.path);
     expect(harness.container.read(hostLandingRoutedProvider('host-1')), isTrue);
@@ -34,12 +40,32 @@ void main() {
     expect(harness.location(), Routes.hostWorkScreen.path);
   });
 
+  testWidgets('a fresh account lands on "How will you host?" through the real '
+      'duties read and no remembered organizer', (tester) async {
+    // Only what the app has at this point: a signed-in uid, no organizers,
+    // an empty hostAssignmentViews query and no last-organizer record.
+    SharedPreferences.setMockInitialValues({});
+    final harness = await _pump(tester, freshAccount: true);
+
+    expect(harness.location(), Routes.hostStartScreen.path);
+  });
+
+  testWidgets('a duties read that never answers still settles on Today', (
+    tester,
+  ) async {
+    final harness = await _pump(tester, work: null);
+    expect(find.text('Create organizer'), findsNothing);
+
+    await pumpFeatureUiFor(tester, CatchMotion.hostLandingReadCap);
+    await pumpFeatureUi(tester);
+
+    expect(harness.location(), Routes.hostTodayScreen.path);
+    expect(find.text('Create organizer'), findsWidgets);
+    expect(harness.container.read(hostLandingRoutedProvider('host-1')), isTrue);
+  });
+
   testWidgets('after the landing, Today keeps its empty state', (tester) async {
-    final harness = await _pump(
-      tester,
-      work: HostWorkShellEntry.none,
-      alreadyRouted: true,
-    );
+    final harness = await _pump(tester, alreadyRouted: true);
 
     expect(harness.location(), Routes.hostTodayScreen.path);
     expect(find.text('Create organizer'), findsWidgets);
@@ -57,8 +83,9 @@ class _Harness {
 
 Future<_Harness> _pump(
   WidgetTester tester, {
-  required HostWorkShellEntry work,
+  HostWorkShellEntry? work = HostWorkShellEntry.none,
   bool alreadyRouted = false,
+  bool freshAccount = false,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(390, 1400);
@@ -90,15 +117,25 @@ Future<_Harness> _pump(
       hostOperableOrganizersProvider(
         'host-1',
       ).overrideWithValue(const AsyncData(<Organizer>[])),
-      hostOrganizerSelectionProvider(
-        'host-1',
-      ).overrideWithBuild((ref, notifier) => null),
       watchUserProfileProvider.overrideWith((ref) => Stream.value(null)),
-      hostWorkAssignmentsProvider.overrideWith(
-        (ref) => Stream.value(
-          HostWorkAssignments(assignments: const [], shellEntry: work),
+      if (freshAccount)
+        // The real duties query, over a Firestore with no rows for the
+        // account, and the real organizer choice with an empty device store.
+        firebaseFirestoreProvider.overrideWithValue(FakeFirebaseFirestore())
+      else ...[
+        hostOrganizerSelectionProvider(
+          'host-1',
+        ).overrideWithBuild((ref, notifier) => null),
+        hostWorkAssignmentsProvider.overrideWith(
+          (ref) => switch (work) {
+            final entry? => Stream.value(
+              HostWorkAssignments(assignments: const [], shellEntry: entry),
+            ),
+            // A read that never answers.
+            null => Stream.fromFuture(Completer<HostWorkAssignments>().future),
+          },
         ),
-      ),
+      ],
     ],
   );
   addTearDown(container.dispose);
@@ -116,6 +153,12 @@ Future<_Harness> _pump(
       ),
     ),
   );
-  await pumpFeatureUi(tester);
+  if (work == null && !freshAccount) {
+    // The loading frame animates, so it never goes idle.
+    await tester.pump();
+    await tester.pump();
+  } else {
+    await pumpFeatureUi(tester);
+  }
   return _Harness(router, container);
 }
