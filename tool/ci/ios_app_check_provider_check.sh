@@ -7,12 +7,49 @@
 # packages/catch_test_support/lib/app_check/app_check_provider_check.dart.
 #
 # Usage: tool/ci/ios_app_check_provider_check.sh <dev|prod> <consumer|host>
+#        tool/ci/ios_app_check_provider_check.sh --self-test
 #
 # It uses an iPhone simulator that is already booted, or boots the newest
 # available one and shuts it down afterwards. CATCH_IOS_SIMULATOR_UDID picks
 # one. Mobile Beta runs it before every TestFlight upload; the merge queue's
 # iOS simulator builds and the nightly run it too.
 set -euo pipefail
+
+# Prints the UDID of a booted iPhone simulator, else of an iPhone on the
+# newest iOS runtime, from `xcrun simctl list devices available --json`.
+pick_simulator() {
+  node -e '
+    const {devices} = JSON.parse(require("fs").readFileSync(0, "utf8"));
+    const version = (runtime) => (runtime.match(/iOS-(\d+)-(\d+)/u) ?? [0, 0, 0]).slice(1).map(Number);
+    const phones = Object.entries(devices)
+      .filter(([runtime]) => runtime.includes(".iOS-"))
+      .flatMap(([runtime, list]) => list.filter((d) => d.name.startsWith("iPhone")).map((d) => ({...d, v: version(runtime)})))
+      .sort((a, b) => b.v[0] - a.v[0] || b.v[1] - a.v[1]);
+    const pick = phones.find((d) => d.state === "Booted") ?? phones[0];
+    if (pick) process.stdout.write(pick.udid);
+  '
+}
+
+if [[ "${1:-}" == --self-test ]]; then
+  # Argument checks and simulator choice, without Xcode or a simulator.
+  self="${BASH_SOURCE[0]}"
+  fail() { echo "self-test failed: $*" >&2; exit 1; }
+  for args in "" "prod" "staging host" "prod web" "prod host extra"; do
+    # shellcheck disable=SC2086
+    if bash "$self" $args >/dev/null 2>&1; then fail "accepted '$args'"; fi
+  done
+  devices='{"devices":{
+    "com.apple.CoreSimulator.SimRuntime.iOS-18-6":[{"udid":"OLD","name":"iPhone 16","state":"Shutdown"}],
+    "com.apple.CoreSimulator.SimRuntime.iOS-26-5":[{"udid":"IPAD","name":"iPad Pro","state":"Booted"},
+      {"udid":"NEW","name":"iPhone 17","state":"Shutdown"}],
+    "com.apple.CoreSimulator.SimRuntime.watchOS-26-0":[{"udid":"WATCH","name":"Apple Watch","state":"Booted"}]}}'
+  [[ "$(pick_simulator <<<"$devices")" == NEW ]] || fail "did not pick the newest iPhone"
+  booted="${devices/\"OLD\",\"name\":\"iPhone 16\",\"state\":\"Shutdown\"/\"OLD\",\"name\":\"iPhone 16\",\"state\":\"Booted\"}"
+  [[ "$(pick_simulator <<<"$booted")" == OLD ]] || fail "did not prefer a booted iPhone"
+  [[ -z "$(pick_simulator <<<'{"devices":{}}')" ]] || fail "picked a simulator from none"
+  echo "ios_app_check_provider_check.sh self-test passed."
+  exit 0
+fi
 
 if [[ $# -ne 2 ]]; then
   echo "Usage: tool/ci/ios_app_check_provider_check.sh <dev|prod> <consumer|host>" >&2
@@ -31,16 +68,7 @@ devices_json="$(xcrun simctl list devices available --json)"
 udid="${CATCH_IOS_SIMULATOR_UDID:-}"
 if [[ -z "$udid" ]]; then
   # A booted iPhone first, else an iPhone on the newest iOS runtime.
-  udid="$(node -e '
-    const {devices} = JSON.parse(require("fs").readFileSync(0, "utf8"));
-    const version = (runtime) => (runtime.match(/iOS-(\d+)-(\d+)/u) ?? [0, 0, 0]).slice(1).map(Number);
-    const phones = Object.entries(devices)
-      .filter(([runtime]) => runtime.includes(".iOS-"))
-      .flatMap(([runtime, list]) => list.filter((d) => d.name.startsWith("iPhone")).map((d) => ({...d, v: version(runtime)})))
-      .sort((a, b) => b.v[0] - a.v[0] || b.v[1] - a.v[1]);
-    const pick = phones.find((d) => d.state === "Booted") ?? phones[0];
-    if (pick) process.stdout.write(pick.udid);
-  ' <<<"$devices_json")"
+  udid="$(pick_simulator <<<"$devices_json")"
 fi
 if [[ -z "$udid" ]]; then
   echo "No available iPhone simulator. Install an iOS simulator runtime in Xcode." >&2
