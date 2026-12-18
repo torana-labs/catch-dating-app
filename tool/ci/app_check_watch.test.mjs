@@ -4,7 +4,7 @@ import test from "node:test";
 import {IOS_APPS, ISSUE_TITLE, assess, decideIssue, googleAppId, sumSeries} from "./app_check_watch.mjs";
 
 const EXCHANGE = "google.firebase.appcheck.v1.TokenExchangeService.";
-const apps = [{name: "Outmore", appId: "1:1:ios:aa"}, {name: "Outmore Host", appId: "1:1:ios:bb"}];
+const apps = [{name: "Consumer iOS", appId: "1:1:ios:aa"}, {name: "Host iOS", appId: "1:1:ios:bb"}];
 const runUrl = "https://example.test/run/1";
 const row = (key, recent, earlier = 0) => ({key, recent, earlier});
 const healthy = {
@@ -60,7 +60,7 @@ test("a failed App Attest exchange is a problem; a failed debug or Play Integrit
 test("an iOS app whose ALLOW verifications drop to none after a week with some is a problem", () => {
   const assessment = assess({...healthy, verifications: [row("1:1:ios:aa ALLOW", 0, 3000), row("UNKNOWN DENY", 900)]});
   assert.equal(assessment.problems.length, 1);
-  assert.match(assessment.problems[0], /^Outmore \(1:1:ios:aa\) had no ALLOW/u);
+  assert.match(assessment.problems[0], /^Consumer iOS \(1:1:ios:aa\) had no ALLOW/u);
   // An app nobody used all week is not a drop.
   assert.equal(assess({...healthy, verifications: [row("1:1:ios:aa ALLOW", 10, 30)]}).status, "clean");
 });
@@ -71,5 +71,5 @@ test("the one issue is commented on while the problem lasts and closed on a clea
   const closed = decideIssue({assessment: assess(healthy), openIssue: {number: 9}, runUrl});
   assert.equal(closed.action, "close");
   assert.equal(closed.issue, 9);
-  assert.match(closed.body, /Outmore Host: 500 ALLOW/u);
+  assert.match(closed.body, /Host iOS: 500 ALLOW/u);
 });

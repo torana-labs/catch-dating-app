@@ -36,8 +36,8 @@ const FOOTER = "\n\n---\n_Posted by the App Check watch workflow (tool/ci/app_ch
 const DAY_MS = 24 * 60 * 60 * 1000;
 const EXCHANGE = "google.firebase.appcheck.v1.TokenExchangeService.";
 export const IOS_APPS = Object.freeze([
-  {name: "Outmore", plist: "firebase/prod/ios/GoogleService-Info.plist"},
-  {name: "Outmore Host", plist: "firebase/prod/host/ios/GoogleService-Info.plist"},
+  {name: "Consumer iOS", plist: "firebase/prod/ios/GoogleService-Info.plist"},
+  {name: "Host iOS", plist: "firebase/prod/host/ios/GoogleService-Info.plist"},
 ]);
 
 /** GOOGLE_APP_ID from a GoogleService-Info.plist's text. */
