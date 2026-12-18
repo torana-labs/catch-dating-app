@@ -580,7 +580,7 @@
                   "{workspaceRoot}/design/admin/**/*",
                   "{workspaceRoot}/packages/catch_ui/lib/**/*",
                   "{workspaceRoot}/packages/catch_tokens/lib/**/*",
-                  "{workspaceRoot}/lib/contexts/events/parts/**/*",
+                  "{workspaceRoot}/packages/catch_events/lib/parts/**/*",
                   "{workspaceRoot}/lib/pages/event/location/**/*",
                   "{workspaceRoot}/widgetbook/lib/primitives/**/*"
                 ]

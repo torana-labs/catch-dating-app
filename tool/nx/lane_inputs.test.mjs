@@ -66,7 +66,11 @@ test("a Storybook story or its config selects capture freshness", () => {
 // names it, as the Functions export inventory does with functions/README.md.
 test("documents select the docs lane and the checks that read them, nothing else", () => {
   assert.deepEqual(affectedTasks("functions/src/salesDemo/README.md"), ["lane-docs:lane"]);
-  assert.deepEqual(affectedTasks("lib/contexts/events/README.md"), ["lane-docs:lane"]);
+  // A README of a context still in lib/contexts/, named from the map so a
+  // promotion never leaves this example behind; selection reads only the path.
+  const map = readJson("tool/architecture/context_map.json");
+  const unpromoted = map.contexts.find(({package: name}) => name == null);
+  assert.deepEqual(affectedTasks(`${map.roots.contexts}${unpromoted.id}/README.md`), ["lane-docs:lane"]);
   assert.deepEqual(affectedTasks("packages/catch_safety/lib/README.md"), ["lane-docs:lane"],
     "a context package's README is a document too");
   assert.deepEqual(affectedTasks("website/README.md"), ["lane-docs:lane"]);

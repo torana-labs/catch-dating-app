@@ -234,6 +234,9 @@ export function promotionProblems({map, id, files, read, readers = manualSourceR
   if (!new RegExp(`^  - ${escapeRegExp(dir.slice(0, -1))}$`, "mu").test(workspace)) {
     problems.push(`The root pubspec's workspace must list ${dir.slice(0, -1)}.`);
   }
+  if ((read("nx.json") ?? "").includes(`"{workspaceRoot}/${from}`)) {
+    problems.push(`nx.json still has an input under {workspaceRoot}/${from}.`);
+  }
   const oldUri = `package:catch_dating_app/${from.slice("lib/".length)}`;
   for (const file of files) {
     if (!/\.(?:dart|md|json|mjs|yaml|arb)$/u.test(file)) continue;

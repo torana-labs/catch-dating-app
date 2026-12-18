@@ -19,6 +19,7 @@ import {
   parseArgs,
   publicApiOf,
   withCoveragePackage,
+  withNxContextFolder,
   withNxPackageInputs,
   withScanPrefix,
   withContextPackage,
@@ -315,6 +316,15 @@ test("--apply adds the package to every nx input list that names the kernel's li
   assert.equal(added, [...list([entry]), "", '                  "{workspaceRoot}/lib/**/*",', ...list([entry])].join("\n"));
   assert.equal(withNxPackageInputs(added, "packages/catch_account/"), added);
   assert.throws(() => withNxPackageInputs('"{workspaceRoot}/lib/**/*",', "packages/catch_account/"), /no packages\/kernel/u);
+});
+
+test("--apply points nx inputs rooted at the context's folder at the package", () => {
+  const nx = '"inputs": [\n  "{workspaceRoot}/lib/contexts/events/parts/**/*",\n  "{workspaceRoot}/lib/contexts/eventsx/a",\n  "{workspaceRoot}/lib/**/*"\n]';
+  assert.equal(withNxContextFolder(nx, "lib/contexts/events/", "packages/catch_events/"),
+    '"inputs": [\n  "{workspaceRoot}/packages/catch_events/lib/parts/**/*",\n  "{workspaceRoot}/lib/contexts/eventsx/a",\n  "{workspaceRoot}/lib/**/*"\n]');
+  const left = promotionProblems({map, id: "formats", files: promotedFiles,
+    read: (file) => file === "nx.json" ? '"{workspaceRoot}/lib/contexts/formats/domain/**/*"' : reading()(file)});
+  assert.ok(left.includes("nx.json still has an input under {workspaceRoot}/lib/contexts/formats/."), left.join("\n"));
 });
 
 test("--apply adds the package to the lanes scan prefixes in order", () => {

@@ -291,6 +291,13 @@ export function withNxPackageInputs(nx, dir) {
   return lines.join("\n");
 }
 
+// Points every nx input rooted at the context's old folder at the package's
+// lib/. Path mentions skip a path after "{workspaceRoot}/", so this one is
+// rewritten here (lane-admin-design reads events' parts/, for one).
+export function withNxContextFolder(nx, from, dir) {
+  return nx.replaceAll(`"{workspaceRoot}/${from}`, `"{workspaceRoot}/${dir}lib/`);
+}
+
 // Adds the package's lib/ to contractsConsumerScanPrefixes, which
 // tool/nx/shadow_plan.test.mjs holds equal to the nx inputs above.
 export function withScanPrefix(lanes, dir) {
@@ -399,7 +406,7 @@ function applyPlan({root, files, plan}) {
   // The readers that list packages by hand and whose edit is mechanical. The
   // rest (the lint probes, the package-graph policy) take judgement; --verify
   // names any that still miss the package.
-  write(nxPath, withNxPackageInputs(reader(nxPath), dir));
+  write(nxPath, withNxContextFolder(withNxPackageInputs(reader(nxPath), dir), plan.from, dir));
   write(lanesPath, withScanPrefix(reader(lanesPath), dir));
   write(flutterCiPath, withCoveragePackage(reader(flutterCiPath), name));
 
