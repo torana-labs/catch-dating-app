@@ -204,6 +204,102 @@ void main() {
     },
   );
 
+  // The TestFlight stall of 18 Dec 2026: in a release build the reel
+  // memory's read threw while Firebase was still starting, and the boot
+  // screen never landed, so the app never mounted.
+  testWidgets('a reel memory that throws still lands on the stack', (
+    tester,
+  ) async {
+    final handoff = StartupBrandHandoff();
+    var completions = 0;
+    await tester.pumpWidget(
+      _bootScreen(
+        handoff: handoff,
+        memory: _ThrowingReelMemory(),
+        onComplete: () => completions += 1,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(completions, 1);
+    expect(handoff.pose, CatchBrandReelMode.stacked);
+    // The failure is reported, not swallowed.
+    expect(tester.takeException(), isA<StateError>());
+  });
+
+  testWidgets('a reel memory that never answers lands at the cap', (
+    tester,
+  ) async {
+    final handoff = StartupBrandHandoff();
+    var completions = 0;
+    await tester.pumpWidget(
+      _bootScreen(
+        handoff: handoff,
+        memory: _SilentReelMemory(),
+        onComplete: () => completions += 1,
+      ),
+    );
+    await tester.pump();
+    expect(completions, 0);
+
+    await pumpFeatureUiFor(tester, LaunchBootScreen.landingCap);
+    expect(completions, 1);
+    expect(handoff.pose, CatchBrandReelMode.stacked);
+  });
+
+  testWidgets('initialization that never finishes shows the error and retry', (
+    tester,
+  ) async {
+    var attempts = 0;
+    await tester.pumpWidget(
+      LaunchBootstrapScreen(
+        initialize: () {
+          attempts += 1;
+          return attempts == 1 ? Completer<void>().future : Future.value();
+        },
+        initializedAppBuilder: (_) =>
+            const MaterialApp(home: Text('Initialized app')),
+        onNativeSplashReady: () {},
+        playIntro: false,
+        handoff: StartupBrandHandoff(),
+        reelMemory: InMemoryStartupReelMemory(played: true),
+        initializationTimeout: const Duration(seconds: 1),
+      ),
+    );
+    await _pumpBootstrap(tester);
+    expect(find.text('Initialized app'), findsNothing);
+
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+    expect(find.byKey(LaunchBootstrapScreen.failureKey), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(CatchButton, 'Try again'));
+    await _pumpBootstrap(tester);
+    expect(attempts, 2);
+    expect(find.text('Initialized app'), findsOneWidget);
+  });
+
+  testWidgets('a boot screen that never reports its end is let through', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      LaunchBootstrapScreen(
+        initialize: () async {},
+        initializedAppBuilder: (_) =>
+            const MaterialApp(home: Text('Initialized app')),
+        onNativeSplashReady: () {},
+        handoff: StartupBrandHandoff(),
+        reelMemory: _SilentReelMemory(),
+        animationCap: const Duration(seconds: 2),
+      ),
+    );
+    await _pumpBootstrap(tester);
+    expect(find.text('Initialized app'), findsNothing);
+
+    await pumpFeatureUiFor(tester, const Duration(seconds: 2));
+    expect(find.text('Initialized app'), findsOneWidget);
+  });
+
   testWidgets('a returning launch lands on the stack the native splash drew', (
     tester,
   ) async {
@@ -372,4 +468,21 @@ Future<void> _frames(WidgetTester tester, Duration span) async {
 
 Future<void> _pumpBootstrap(WidgetTester tester) async {
   await pumpFeatureUi(tester);
+}
+
+final class _ThrowingReelMemory implements StartupReelMemory {
+  @override
+  Future<bool> hasPlayed() async =>
+      throw StateError('No Firebase App [DEFAULT] has been created');
+
+  @override
+  Future<void> markPlayed() async {}
+}
+
+final class _SilentReelMemory implements StartupReelMemory {
+  @override
+  Future<bool> hasPlayed() => Completer<bool>().future;
+
+  @override
+  Future<void> markPlayed() async {}
 }
