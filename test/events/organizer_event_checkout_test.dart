@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:catch_payments/data/organizer_event_checkout.dart';
 import 'package:catch_payments/data/payment_repository.dart';
 import 'package:catch_payments/data/razorpay_checkout.dart';
@@ -5,6 +8,7 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../payments/payment_test_fakes.dart';
 
@@ -24,16 +28,20 @@ Map<String, Object?> _quote() => {
   },
 };
 
+const _khaltiPage = 'https://test-pay.khalti.com/?pidx=abc';
+
 Map<String, Object?> _payment({
   String status = 'checkoutReady',
   bool checkout = true,
   int? refundQuote,
   int checkoutAmount = 10000,
+  String currency = 'INR',
+  Map<String, Object?>? nextAction,
 }) => {
   'paymentId': 'pp_0123456789abcdef0123456789abcdef',
   'status': status,
   'amountPaise': 10000,
-  'currency': 'INR',
+  'currency': currency,
   'mode': 'test',
   'refundedAmountPaise': 0,
   'expiresAtMillis': _farFuture,
@@ -42,7 +50,7 @@ Map<String, Object?> _payment({
           'publicToken': 'rzp_test_oauth_organizer',
           'orderId': 'order_organizer1',
           'amountPaise': checkoutAmount,
-          'currency': 'INR',
+          'currency': currency,
           'description': 'Sunday Run',
           'expiresAtMillis': _farFuture,
         }
@@ -55,6 +63,7 @@ Map<String, Object?> _payment({
   'cancellationQuote': refundQuote == null
       ? null
       : {'refundAmountPaise': refundQuote},
+  'nextAction': ?nextAction,
   'eventId': _eventId,
   'eventName': 'Sunday Run',
   'startTimeMillis': 100,
@@ -84,13 +93,23 @@ void main() {
   late TestHttpsCallable checkout;
   late List<Map<Object?, Object?>> commands;
   late Map<String, Object? Function(Map<Object?, Object?>)> replies;
+  late List<(Uri, LaunchMode)> launched;
+  late Completer<void> backInApp;
 
   setUp(() {
     functions = TestFirebaseFunctions();
     razorpay = FakeRazorpay();
+    launched = [];
+    backInApp = Completer<void>();
     repository = PaymentRepository(
       functions,
       razorpayFactory: () => razorpay,
+      externalUrlLauncher: (uri, {mode = LaunchMode.platformDefault}) async {
+        launched.add((uri, mode));
+        return true;
+      },
+      hostedPageReturn: () => backInApp.future,
+      publicSiteUrl: Uri.parse('https://site.example/'),
       isWebOverride: false,
       targetPlatformOverride: TargetPlatform.android,
     );
@@ -106,7 +125,7 @@ void main() {
   });
 
   Future<Object?> book([
-    OrganizerPaymentMethod method = OrganizerPaymentMethod.googlePay,
+    OrganizerPaymentMethod? method = OrganizerPaymentMethod.googlePay,
   ]) async {
     final session = await repository.prepareOrganizerCheckout(
       eventId: _eventId,
@@ -329,5 +348,183 @@ void main() {
     expect(isOrganizerPaymentId('pp_abc'), isTrue);
     expect(isOrganizerPaymentId('pay_native'), isFalse);
     expect(isOrganizerPaymentId(null), isFalse);
+  });
+
+  group('nextAction', () {
+    PaymentNextAction? parse(Object? value, {bool hasCheckout = false}) =>
+        PaymentNextAction.tryParse(value, hasCheckout: hasCheckout);
+
+    test('Razorpay needs a checkout block; hosted pages need none', () {
+      expect(
+        parse({'type': 'razorpayCheckout'}, hasCheckout: true),
+        isA<RazorpayCheckoutAction>(),
+      );
+      expect(parse({'type': 'razorpayCheckout'}), isNull);
+      final khalti = {'type': 'redirect', 'url': _khaltiPage};
+      expect(parse(khalti), isA<RedirectPaymentAction>());
+      expect(parse(khalti, hasCheckout: true), isNull);
+      expect((parse(khalti)! as RedirectPaymentAction).provider, 'khalti');
+    });
+
+    test('only the provider hosts are followed', () {
+      for (final url in [
+        'https://pay.khalti.com.evil.test/',
+        'http://pay.khalti.com/',
+        'https://example.com/',
+        'https://epay.esewa.com.np',
+      ]) {
+        expect(parse({'type': 'redirect', 'url': url}), isNull, reason: url);
+      }
+      expect(
+        parse({'type': 'redirect', 'url': _khaltiPage, 'extra': 1}),
+        isNull,
+      );
+      expect(parse({'type': 'connectAccount'}), isNull);
+    });
+
+    test('a form post keeps its fields and rejects bad names', () {
+      final form = parse({
+        'type': 'formPost',
+        'url': 'https://rc-epay.esewa.com.np/api/epay/main/v2/form',
+        'fields': {'amount': '100', 'signature': 'sig'},
+      });
+      expect(form, isA<FormPostPaymentAction>());
+      expect((form! as FormPostPaymentAction).fields, {
+        'amount': '100',
+        'signature': 'sig',
+      });
+      expect((form as FormPostPaymentAction).provider, 'esewa');
+      expect(
+        parse({
+          'type': 'formPost',
+          'url': 'https://rc-epay.esewa.com.np/form',
+          'fields': {'1bad': 'x'},
+        }),
+        isNull,
+      );
+      expect(
+        parse({
+          'type': 'formPost',
+          'url': 'https://rc-epay.esewa.com.np/form',
+          'fields': {'amount': 100},
+        }),
+        isNull,
+      );
+    });
+  });
+
+  test('a payment in another currency is accepted as the server sent it', () {
+    replies['find'] = (_) => _response();
+    replies['quote'] = (_) =>
+        _response(quote: {..._quote(), 'currency': 'NPR'});
+    replies['prepare'] = (_) => _response(
+      payment: _payment(
+        currency: 'NPR',
+        checkout: false,
+        nextAction: {'type': 'redirect', 'url': _khaltiPage},
+      ),
+    );
+    expect(
+      repository.prepareOrganizerCheckout(eventId: _eventId, displayName: 'A'),
+      completion(
+        isA<OrganizerCheckoutSession>().having(
+          (session) => session.payment.currency,
+          'currency',
+          'NPR',
+        ),
+      ),
+    );
+  });
+
+  test('a page off the provider hosts is never opened', () async {
+    replies['find'] = (_) => _response(
+      payment: _payment(
+        checkout: false,
+        nextAction: {'type': 'redirect', 'url': 'https://example.com/pay'},
+      ),
+    );
+    await expectLater(
+      book(null),
+      throwsA(isA<PaymentVerificationFailedException>()),
+    );
+    expect(launched, isEmpty);
+  });
+
+  test(
+    'a hosted page opens in the browser and admits only on the server',
+    () async {
+      replies['find'] = (_) => _response(
+        payment: _payment(
+          checkout: false,
+          nextAction: {'type': 'redirect', 'url': _khaltiPage},
+        ),
+      );
+      replies['status'] = (_) => _response(
+        payment: _payment(status: 'admitted', checkout: false, refundQuote: 0),
+        admitted: true,
+      );
+      final future = book(null);
+      await flushTestEventQueue();
+      expect(launched.single, (
+        Uri.parse(_khaltiPage),
+        LaunchMode.externalApplication,
+      ));
+      expect(razorpay.openCalls, isEmpty);
+      // Nothing is asked of the server until the guest comes back.
+      expect(commands.map((c) => c['action']), ['find']);
+
+      backInApp.complete();
+      final result = await future;
+      expect(commands.last, {
+        'action': 'status',
+        'paymentId': 'pp_0123456789abcdef0123456789abcdef',
+        'callback': null,
+      });
+      expect((result! as dynamic).provider, 'khalti');
+      expect((result as dynamic).amountInPaise, 10000);
+    },
+  );
+
+  test('coming back without paying leaves the payment open', () async {
+    final page = _payment(
+      checkout: false,
+      nextAction: {'type': 'redirect', 'url': _khaltiPage},
+    );
+    replies['find'] = (_) => _response(payment: page);
+    replies['status'] = (_) => _response(payment: page);
+    final future = book(null);
+    await flushTestEventQueue();
+    backInApp.complete();
+    await expectLater(future, throwsA(isA<PaymentCancelledException>()));
+  });
+
+  test('a form post opens the website page that posts it', () async {
+    const fields = {'amount': '100', 'signature': 'sig'};
+    const url = 'https://rc-epay.esewa.com.np/api/epay/main/v2/form';
+    replies['find'] = (_) => _response(
+      payment: _payment(
+        checkout: false,
+        nextAction: {'type': 'formPost', 'url': url, 'fields': fields},
+      ),
+    );
+    unawaited(book(null).catchError((_) => null));
+    await flushTestEventQueue();
+    final (opened, mode) = launched.single;
+    expect(mode, LaunchMode.externalApplication);
+    expect(
+      opened.replace(fragment: ''),
+      Uri.parse('https://site.example/pay/continue#'),
+    );
+    expect(opened.query, isEmpty);
+    final padded = opened.fragment.padRight(
+      (opened.fragment.length + 3) ~/ 4 * 4,
+      '=',
+    );
+    expect(jsonDecode(utf8.decode(base64Url.decode(padded))), {
+      'type': 'formPost',
+      'url': url,
+      'fields': fields,
+    });
+    repository.dispose();
   });
 }

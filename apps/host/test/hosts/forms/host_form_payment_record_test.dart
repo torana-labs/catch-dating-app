@@ -26,7 +26,7 @@ void main() {
   test('rejects fractional money, excessive refunds and unknown status', () {
     for (final override in [
       {'amountPaise': 20050.5},
-      {'currency': 'USD'},
+      {'currency': 'usd'},
       {'refundedAmountPaise': 20051},
       {'status': 'success'},
     ]) {
