@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/payments/payments.dart';
+import 'package:catch_payments/payments.dart';
 
 enum HostMembershipBillingPauseState {
   active,

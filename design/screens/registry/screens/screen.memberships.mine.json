@@ -49,7 +49,7 @@
         "symbol": "myMembershipsViewModel"
       },
       {
-        "file": "lib/contexts/payments/data/host_membership_repository.dart",
+        "file": "packages/catch_payments/lib/data/host_membership_repository.dart",
         "symbol": "watchMyMemberships"
       },
       {

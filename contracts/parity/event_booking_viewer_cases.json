@@ -1,5 +1,5 @@
 {
-  "description": "Shared cases for the booking rules the Consumer app mirrors to show booking state from direct reads. Functions owns signupPolicyDecision, quotePriceInPaise and evaluateHostMembershipEntitlement; lib/contexts/bookings/domain/event_signup_decision.dart and lib/contexts/payments/domain/host_membership_entitlement.dart must return the same expected values. Change a rule in Functions, regenerate these values from it, and make the Dart test pass.",
+  "description": "Shared cases for the booking rules the Consumer app mirrors to show booking state from direct reads. Functions owns signupPolicyDecision, quotePriceInPaise and evaluateHostMembershipEntitlement; lib/contexts/bookings/domain/event_signup_decision.dart and packages/catch_payments/lib/domain/host_membership_entitlement.dart must return the same expected values. Change a rule in Functions, regenerate these values from it, and make the Dart test pass.",
   "signup": [
     {
       "name": "open event with room",

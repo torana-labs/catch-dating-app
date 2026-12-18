@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/payments/domain/host_membership.dart';
-import 'package:catch_dating_app/contexts/payments/domain/host_membership_benefit_use.dart';
-import 'package:catch_dating_app/contexts/payments/domain/host_membership_checkout.dart';
-import 'package:catch_dating_app/contexts/payments/domain/host_membership_entitlement.dart';
-import 'package:catch_dating_app/contexts/payments/domain/host_membership_plan.dart';
+import 'package:catch_payments/domain/host_membership.dart';
+import 'package:catch_payments/domain/host_membership_benefit_use.dart';
+import 'package:catch_payments/domain/host_membership_checkout.dart';
+import 'package:catch_payments/domain/host_membership_entitlement.dart';
+import 'package:catch_payments/domain/host_membership_plan.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';

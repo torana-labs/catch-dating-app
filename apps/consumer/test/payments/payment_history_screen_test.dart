@@ -8,9 +8,9 @@ import 'package:catch_dating_app/contexts/bookings/bookings.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/events.dart'
     show GuestEventCard;
-import 'package:catch_dating_app/contexts/payments/data/payment_history_repository.dart';
-import 'package:catch_dating_app/contexts/payments/domain/payment.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_payments/data/payment_history_repository.dart';
+import 'package:catch_payments/domain/payment.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';

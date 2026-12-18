@@ -1,5 +1,5 @@
 import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_state.dart';
-import 'package:catch_dating_app/contexts/payments/domain/host_membership_event_facts.dart';
+import 'package:catch_payments/domain/host_membership_event_facts.dart';
 
 T _named<T extends Enum>(List<T> values, String name) =>
     values.firstWhere((value) => value.name == name);

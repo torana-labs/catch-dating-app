@@ -74,9 +74,11 @@ const roleNounRedirects = registryDocument.roleNounRedirects ?? {};
 
 // A Phase 4 screen move (tool/architecture/move_screens.mjs) relocates a file
 // unchanged apart from its directives and records the relocation in
-// tool/architecture/screen_moves/<group>.json. A widget or helper it carried
-// keeps its name in the recorded new home, so it is not new UI: the carried
-// list and the redraw own its debt, and the move stays mechanical.
+// tool/architecture/screen_moves/<group>.json; a Phase 6 context promotion
+// (tool/architecture/promote_context_package.mjs) does the same in
+// tool/architecture/context_promotions/<id>.json. A widget or helper either
+// carried keeps its name in the recorded new home, so it is not new UI: the
+// carried list and the redraw own its debt, and the move stays mechanical.
 const screenMoveSources = readScreenMoveSources();
 const screenMovedWidgets = [];
 const screenMovedHelpers = [];
@@ -323,7 +325,7 @@ function printSummary(report, outputPath) {
   console.log(`  Added Widget-returning helpers: ${summary.addedWidgetReturningHelpers}`);
   console.log(`  Moved widget classes: ${summary.movedWidgetClasses}`);
   console.log(`  Moved Widget-returning helpers: ${summary.movedWidgetReturningHelpers}`);
-  console.log(`  Carried by recorded screen moves: ${summary.screenMovedWidgetClasses} widget class(es), ${summary.screenMovedWidgetReturningHelpers} helper(s)`);
+  console.log(`  Carried by recorded screen moves and context promotions: ${summary.screenMovedWidgetClasses} widget class(es), ${summary.screenMovedWidgetReturningHelpers} helper(s)`);
   console.log(`  Unresolved items: ${summary.unresolved}`);
   console.log(`  Issues: ${JSON.stringify(summary.issues)}`);
   if (!shouldNoWrite) console.log(`Report written to: ${outputPath}`);
@@ -450,14 +452,17 @@ function widgetHelperIdentityKey(entry) {
   return `${entry.library}::${entry.name}`;
 }
 
-// target path -> source path for every recorded screen move.
+// target path -> source path for every recorded screen move and context
+// promotion; both records keep the same `moves` map.
 function readScreenMoveSources() {
-  const dir = fromRepo("tool/architecture/screen_moves");
   const sources = new Map();
-  if (!fs.existsSync(dir)) return sources;
-  for (const name of fs.readdirSync(dir).filter((file) => file.endsWith(".json")).sort()) {
-    const record = JSON.parse(fs.readFileSync(path.join(dir, name), "utf8"));
-    for (const [from, to] of Object.entries(record.moves ?? {})) sources.set(to, from);
+  for (const folder of ["tool/architecture/screen_moves", "tool/architecture/context_promotions"]) {
+    const dir = fromRepo(folder);
+    if (!fs.existsSync(dir)) continue;
+    for (const name of fs.readdirSync(dir).filter((file) => file.endsWith(".json")).sort()) {
+      const record = JSON.parse(fs.readFileSync(path.join(dir, name), "utf8"));
+      for (const [from, to] of Object.entries(record.moves ?? {})) sources.set(to, from);
+    }
   }
   return sources;
 }

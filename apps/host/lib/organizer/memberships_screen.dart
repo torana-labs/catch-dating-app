@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/payments/data/host_membership_admin_repository.dart';
-import 'package:catch_dating_app/contexts/payments/domain/host_membership_plan.dart';
 import 'package:catch_host_app/organizer/memberships/host_membership_plan_editor_sheet.dart';
 import 'package:catch_host_app/organizer/memberships/host_memberships_controller.dart';
 import 'package:catch_host_app/organizer/memberships_body.dart';
@@ -9,6 +7,8 @@ import 'package:catch_host_app/organizer/memberships_state.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_payments/data/host_membership_admin_repository.dart';
+import 'package:catch_payments/domain/host_membership_plan.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';

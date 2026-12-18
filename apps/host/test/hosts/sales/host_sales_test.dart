@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/payments/domain/host_sales.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
+import 'package:catch_payments/domain/host_sales.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, Object?> _view({Object? version = 1, String status = 'paid'}) => {

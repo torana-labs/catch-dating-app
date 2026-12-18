@@ -26,6 +26,7 @@ workspace:
   - apps/host
   - packages/catch_account
   - packages/catch_formats
+  - packages/catch_payments
   - packages/catch_reviews
   - packages/catch_safety
   - packages/catch_test_support
@@ -44,6 +45,8 @@ workspace:
 dependencies:
   catch_account:
     path: packages/catch_account
+  catch_payments:
+    path: packages/catch_payments
   catch_reviews:
     path: packages/catch_reviews
   catch_safety:

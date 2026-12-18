@@ -1,8 +1,8 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/memberships/host_membership_badge.dart';
-import 'package:catch_dating_app/contexts/payments/data/host_membership_repository.dart';
-import 'package:catch_dating_app/contexts/payments/domain/host_membership.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_payments/data/host_membership_repository.dart';
+import 'package:catch_payments/domain/host_membership.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';

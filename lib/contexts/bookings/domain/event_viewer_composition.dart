@@ -2,8 +2,8 @@ import 'package:catch_dating_app/contexts/bookings/domain/event_participation.da
 import 'package:catch_dating_app/contexts/bookings/domain/event_signup_decision.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_state.dart';
 import 'package:catch_dating_app/contexts/events/events.dart';
-import 'package:catch_dating_app/contexts/payments/payments.dart';
 import 'package:catch_dating_app/contexts/profiles/profiles.dart';
+import 'package:catch_payments/payments.dart';
 
 /// A guest's community membership with one organizer, as the server projects
 /// it into `guestBookingFacts/{uid}`.

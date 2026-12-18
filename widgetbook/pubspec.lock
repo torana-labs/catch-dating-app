@@ -250,6 +250,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  catch_payments:
+    dependency: "direct main"
+    description:
+      path: "../packages/catch_payments"
+      relative: true
+    source: path
+    version: "0.1.0"
   catch_platform:
     dependency: "direct main"
     description:

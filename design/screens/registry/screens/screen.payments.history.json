@@ -50,7 +50,7 @@
         "symbol": "PaymentHistoryBody"
       },
       {
-        "file": "lib/contexts/payments/data/payment_history_repository.dart",
+        "file": "packages/catch_payments/lib/data/payment_history_repository.dart",
         "symbol": "watchPaymentsForUser"
       },
       {
@@ -62,7 +62,7 @@
         "symbol": "watchOwnEventCardsForEvents"
       },
       {
-        "file": "lib/contexts/payments/domain/payment.dart",
+        "file": "packages/catch_payments/lib/domain/payment.dart",
         "symbol": "Payment"
       }
     ],
