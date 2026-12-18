@@ -943,6 +943,7 @@ The current workflows are:
 | `.github/workflows/backend-deploy.yml` | The one backend path: dev on every backend-relevant merge, prod automatically after dev succeeds. See Deploy Backend. |
 | `.github/workflows/_backend-deploy.yml` | Reusable per-environment job: credential-free plan from the newest `deploy:backend-functions` (else `deploy:backend`) deployment, readiness check, index `READY` wait, `deploy_firebase_targets.sh`, a `deploy:backend-functions` deployment once Functions pass parity, rules drift check, then a `deploy:backend` deployment records the commit. |
 | `.github/workflows/data-validation.yml` | Read-only Firestore data validation, nightly and manual. |
+| `.github/workflows/app-check-watch.yml` | Daily, report-only prod watch of iOS App Check: DeviceCheck or failed App Attest exchanges, or an iOS app's ALLOW verifications dropping to none, keep one issue open. See "iOS App Check provider check". |
 | `.github/workflows/_web-hosting-build.yml` | Builds one production Admin or Marketing Vite bundle or standalone Host Flutter web bundle, packages one lifecycle-hook-free Hosting target, and publishes workflow/run/source-bound bytes with an exact file inventory. |
 | `.github/workflows/_web-hosting-promote.yml` | Downloads one Hosting artifact by immutable id, installs the pinned Firebase CLI before credentials, verifies the GitHub digest and every packaged byte, then promotes without installing source dependencies, rebuilding frontend bytes, or rematerializing organizer data. |
 | `.github/workflows/marketing-website.yml` | Validates marketing source and Storybook accessibility, calls the exact build/promote adapters on matching `main` pushes, then requires production 404 and launch-route postconditions. |
@@ -1018,6 +1019,17 @@ in the merge queue for every iOS build input (the native projects, every
 pubspec and lockfile, `tool/ci/toolchain.env`'s Flutter pin, and
 `lib/pages/frame/app_bootstrap.dart`) and in the nightly. Run it locally with
 one simulator at a time; it uses a booted iPhone simulator if there is one.
+
+`.github/workflows/app-check-watch.yml` watches the builds people already
+have, daily and read-only on prod (`tool/ci/app_check_watch.mjs`). It reads
+Cloud Monitoring counts for the last 24 hours: App Check exchanges by method
+and response code, and verifications by app and result. Any
+`ExchangeDeviceCheckToken` call (no app here uses DeviceCheck), any failed App
+Attest exchange, or an iOS app whose ALLOW verifications drop to none after a
+week with some opens the issue "Prod iOS apps are not getting App Check tokens
+from App Attest", comments on it while it lasts and closes it on a clean day.
+Builds made before #3004 keep calling DeviceCheck until testers update, so
+check which build is in use first. It never reads or prints a token.
 
 ### Dependency maintenance
 
