@@ -54,6 +54,13 @@ export const iosBuildInputGlobs = Object.freeze([
   "tool/validate_firebase_environment.sh",
   "tool/firebase/validate_google_maps_config.mjs",
   "tool/write_ios_maps_key_xcconfig.sh",
+  // The App Check provider check the iOS job runs after its build: native
+  // App Check startup order (AppDelegate, above) and the Dart start it waits
+  // for. A Flutter or Firebase upgrade reaches it through the pins below.
+  "lib/pages/frame/app_bootstrap.dart",
+  "apps/*/integration_test/app_check_provider_test.dart",
+  "packages/catch_test_support/lib/app_check/**/*",
+  "tool/ci/ios_app_check_provider_check.sh",
   // Toolchain pins: Flutter, CocoaPods, minimum Xcode and the macOS runner.
   "tool/ci/toolchain.env",
   // This list: a change to it builds iOS once in the queue.

@@ -1,0 +1,19 @@
+{
+  "id": "ci:ios-app-check-provider-check",
+  "category": "ci",
+  "path": "tool/ci/ios_app_check_provider_check.sh",
+  "command": "bash tool/ci/ios_app_check_provider_check.sh",
+  "surface": "local-writes-scratch",
+  "status": "active",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  },
+  "description": "The App Check provider check: builds one app for an iOS simulator, starts it the real way and proves its App Check tokens come from the native OutmoreAppCheckProviderFactory in its AppDelegate rather than a default provider (the 18 Dec 2026 outage). Mobile Beta runs it before every TestFlight upload, and the merge queue's and nightly's iOS simulator builds run it.",
+  "checks": [
+    "bash -n tool/ci/ios_app_check_provider_check.sh"
+  ],
+  "role": "gate"
+}

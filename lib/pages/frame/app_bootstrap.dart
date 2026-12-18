@@ -302,7 +302,21 @@ Future<void> _lockDeviceOrientation() {
 /// exists (a signed-in session refreshes its ID token at once). Until
 /// activate() runs, the iOS plugin serves those requests with DeviceCheck,
 /// which this project does not use. So nothing else starts until this ends.
-Future<void> _startFirebaseWithAppCheck() async {
+Future<void> _startFirebaseWithAppCheck() =>
+    _firebaseStartup = _startFirebaseWithAppCheckOnce();
+
+Future<void>? _firebaseStartup;
+
+/// This launch's Firebase start, through App Check's activate(), once
+/// [runCatchApp] has begun it; null before then.
+///
+/// The App Check provider check (each app's
+/// `integration_test/app_check_provider_test.dart`) awaits it so that it
+/// forces a token refresh only after activate(), as the app's own reads do.
+@visibleForTesting
+Future<void>? get firebaseStartupForTesting => _firebaseStartup;
+
+Future<void> _startFirebaseWithAppCheckOnce() async {
   await _initializeDefaultFirebaseApp();
   if (AppConfig.useFirebaseEmulators) {
     final host = AppConfig.firebaseEmulatorHost;

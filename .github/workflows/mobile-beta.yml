@@ -177,7 +177,7 @@ jobs:
         role: ${{ fromJSON(needs.plan.outputs.roles) }}
     runs-on: macos-26
     environment: prod-mobile
-    timeout-minutes: 90
+    timeout-minutes: 110
     concurrency:
       group: mobile-beta-ios-${{ matrix.role }}
       cancel-in-progress: false
@@ -214,6 +214,15 @@ jobs:
         with:
           ruby-version: "3.3"
           bundler-cache: true
+      # A beta whose app does not take its App Check provider from the native
+      # factory in its AppDelegate is refused on every read on a device (18 Dec
+      # 2026: a Flutter upgrade did that and nothing noticed). This starts the
+      # app on a simulator with the prod configuration and fails the job before
+      # anything is built for TestFlight. Docs: docs/release_operations.md.
+      - name: Check the App Check provider on a simulator
+        env:
+          ROLE: ${{ matrix.role }}
+        run: bash tool/ci/ios_app_check_provider_check.sh prod "$ROLE"
       - name: Build, verify and upload to TestFlight
         id: lane
         env:
