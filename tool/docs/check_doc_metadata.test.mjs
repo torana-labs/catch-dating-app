@@ -505,10 +505,12 @@ test("machine references to removed documents and headings fail; old gaps are ad
     [["unresolved-document-anchor", "never-existed"]]);
 });
 
-test("screen move records may name a moved document's old path", () => {
+test("screen move and context promotion records may name a moved document's old path", () => {
   const result = machineReferenceFindings({
     matches: [
       {path: "tool/architecture/screen_moves/sample.json", line: 12, text: '"path": "lib/sample_feature/README.md",'},
+      {path: "tool/architecture/context_promotions/sample.json", line: 5,
+        text: '"lib/sample_feature/README.md": "packages/catch_sample/lib/README.md",'},
       {path: "tool/architecture/screen_moves_index.json", line: 2, text: '"lib/sample_feature/README.md"'},
     ],
     retiredPaths: ["lib/sample_feature/README.md"],
