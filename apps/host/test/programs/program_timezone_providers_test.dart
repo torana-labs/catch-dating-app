@@ -1,8 +1,6 @@
 import 'dart:convert';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/manager_event_setup_defaults_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_dating_app/contexts/insights/data/host_analytics_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
@@ -11,6 +9,8 @@ import 'package:catch_dating_app/contexts/programmes/data/program_create_journal
 import 'package:catch_dating_app/contexts/programmes/data/program_inventory_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_setup_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_timezone.dart';
+import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
+import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/programs/programs/presentation/program_create_controller.dart';
 import 'package:catch_host_app/programs/programs/presentation/program_timezone_providers.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';

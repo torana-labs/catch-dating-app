@@ -5236,11 +5236,11 @@
       "$value": "{opacity.hover}"
     },
     "activityArtworkPattern": {
-      "$description": "Pattern marks over activity artwork: the EventBackdropImage.patternOpacity default in lib/contexts/events/parts/event_backdrop_image.dart.",
+      "$description": "Pattern marks over activity artwork: the EventBackdropImage.patternOpacity default in packages/catch_events/lib/parts/event_backdrop_image.dart.",
       "$value": 0.22
     },
     "activityArtworkGlyph": {
-      "$description": "Activity glyph over activity artwork: the EventBackdropImage.iconOpacity default in lib/contexts/events/parts/event_backdrop_image.dart.",
+      "$description": "Activity glyph over activity artwork: the EventBackdropImage.iconOpacity default in packages/catch_events/lib/parts/event_backdrop_image.dart.",
       "$value": 0.2
     },
     "groundCardOutline": {

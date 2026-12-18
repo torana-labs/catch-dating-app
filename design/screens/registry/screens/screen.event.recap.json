@@ -55,7 +55,7 @@
         "symbol": "eventRecapViewModel"
       },
       {
-        "file": "lib/contexts/events/data/event_repository.dart",
+        "file": "packages/catch_events/lib/data/event_repository.dart",
         "symbol": "watchEvent"
       },
       {

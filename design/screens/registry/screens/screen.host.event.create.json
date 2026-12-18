@@ -80,11 +80,11 @@
         "symbol": "CreateEventDraftController"
       },
       {
-        "file": "lib/contexts/events/data/event_repository.dart",
+        "file": "packages/catch_events/lib/data/event_repository.dart",
         "symbol": "EventRepository"
       },
       {
-        "file": "lib/contexts/events/data/event_draft_repository.dart",
+        "file": "packages/catch_events/lib/data/event_draft_repository.dart",
         "symbol": "EventDraftRepository"
       }
     ],

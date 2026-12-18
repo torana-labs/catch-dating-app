@@ -1,8 +1,8 @@
 import 'package:catch_account/data/require_signed_in_uid.dart';
-import 'package:catch_dating_app/contexts/events/data/event_publication_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/private_event_preferences_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/private_event_setup_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/read_models/host_event_setup_default_view_reads.dart';
+import 'package:catch_events/data/event_publication_repository.dart';
+import 'package:catch_events/data/private_event_preferences_repository.dart';
+import 'package:catch_events/data/private_event_setup_repository.dart';
+import 'package:catch_events/data/read_models/host_event_setup_default_view_reads.dart';
 import 'package:catch_host_app/events/event_commands_controller.dart';
 import 'package:catch_host_app/events/event_publish_state.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';

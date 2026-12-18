@@ -44,7 +44,7 @@ run-club-specific, visually weak, and no longer matches the current product
 surface. Keep it only as a discarded iteration, not as an approved direction.
 
 Current repo truth from `PROJECT_CONTEXT.md`, `packages/kernel/lib/activity_taxonomy.dart`,
-`lib/contexts/events/README.md`, and `docs/event_success.md`:
+`packages/catch_events/lib/README.md`, and `docs/event_success.md`:
 
 - Catch is evolving from a run-club dating app into a singles event platform
   built around clubs, hosts, city discovery, event booking, attendance, and

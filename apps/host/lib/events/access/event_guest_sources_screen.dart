@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
+import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/access/check_in_qr_section.dart';
 import 'package:catch_host_app/events/access/host_event_manage_section.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';

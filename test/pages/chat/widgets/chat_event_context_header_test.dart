@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/pages/chat/chat_conversation_context.dart';
 import 'package:catch_dating_app/pages/chat/widgets/chat_event_context_copy.dart';
 import 'package:catch_dating_app/pages/chat/widgets/chat_event_context_header.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';

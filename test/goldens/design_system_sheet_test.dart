@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/events/parts/event_activity_visuals.dart';
-import 'package:catch_dating_app/contexts/events/parts/event_backdrop_image.dart';
+import 'package:catch_events/parts/event_activity_visuals.dart';
+import 'package:catch_events/parts/event_backdrop_image.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_test_support/goldens/golden_pump.dart';

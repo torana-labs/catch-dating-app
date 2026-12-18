@@ -782,12 +782,12 @@ applied after this spec uses these owners:
   celebration dialog.
 - Event formatters, arrival policy, QR payloads, map links, calendar links,
   invite/share copy, and check-in location services live in
-  `lib/contexts/events/domain` or `lib/contexts/events/data` (check-in services
+  `packages/catch_events/lib/domain` or `packages/catch_events/lib/data` (check-in services
   in `lib/contexts/bookings/data`) according to whether they are pure logic or
   service seams.
   They should not be imported from `events/presentation`.
 - Shared activity/event visuals (cards, thumbnails, activity badges and map
-  pins) live in `lib/contexts/events/parts`, not under
+  pins) live in `packages/catch_events/lib/parts`, not under
   `events/presentation/widgets`.
 - Organizer display-name lookup is a data/provider seam in
   `lib/contexts/organizers/data`.
@@ -3709,7 +3709,7 @@ Reference implementation:
   `lib/pages/event/event_detail_screen_state.dart`, and
   `apps/consumer/lib/companion/event_success_companion_screen_state.dart`
   — receive `AppLocalizations` explicitly and return resolved display copy;
-- `lib/contexts/events/parts/event_activity_visuals.dart` — resolves semantic taxonomy
+- `packages/catch_events/lib/parts/event_activity_visuals.dart` — resolves semantic taxonomy
   labels from localization at the render boundary while domain activity kinds
   remain stable identifiers;
 - `copy/native_en.json` and `tool/copy/sync_native_copy.mjs` — native copy lane;
@@ -4900,7 +4900,7 @@ Reference files:
 - `lib/pages/event/cross_paths_event_consent_controller.dart`
 - `lib/pages/event/cross_paths_event_consent_state.dart`
 - `lib/pages/event/cross_paths_event_consent_section.dart`
-- `lib/contexts/events/domain/event.dart`
+- `packages/catch_events/lib/domain/event.dart`
 - `apps/consumer/lib/settings/settings_screen.dart`
 - `functions/src/crossPaths/pilotPolicy.ts`
 - `functions/src/crossPaths/setCrossPathsEventConsent.ts`
@@ -5615,7 +5615,7 @@ Reference implementation:
   reference provider family: the normalized query pair is its identity, the
   notifier alone accumulates pages, and views receive immutable state.
 - `lib/contexts/discovery/data/event_discovery_repository.dart` and
-  `lib/contexts/events/data/external_event_repository.dart` keep the Firestore
+  `packages/catch_events/lib/data/external_event_repository.dart` keep the Firestore
   cursor of the last fetched document through client-side post-filtering so rejected documents are never fetched
   repeatedly or skipped.
 - `packages/platform/lib/firebase/read_limit_policy.dart` owns every numeric Firestore page or

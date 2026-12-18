@@ -33,18 +33,6 @@
 
     {"path": "apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart", "from": "lib/image_uploads/shared/profile_photo_editor_screen.dart"},
 
-    {"path": "apps/consumer/lib/profile/widgets/inline_editor_save.dart", "from": "lib/user_profile/presentation/widgets/inline_editor_save.dart"},
-
-    {"path": "apps/consumer/lib/profile/widgets/profile_inline_choice_editor.dart", "from": "lib/user_profile/presentation/widgets/profile_inline_choice_editor.dart"},
-
-    {"path": "apps/consumer/lib/profile/widgets/profile_inline_height_editor.dart", "from": "lib/user_profile/presentation/widgets/profile_inline_height_editor.dart"},
-
-    {"path": "apps/consumer/lib/profile/widgets/profile_inline_prompt_entry_editor.dart", "from": "lib/user_profile/presentation/widgets/profile_inline_prompt_entry_editor.dart"},
-
-    {"path": "apps/consumer/lib/profile/widgets/profile_inline_range_editor.dart", "from": "lib/user_profile/presentation/widgets/profile_inline_range_editor.dart"},
-
-    {"path": "apps/consumer/lib/profile/widgets/profile_tab_body.dart", "from": "lib/user_profile/presentation/widgets/profile_tab_body.dart"},
-
     {"path": "apps/consumer/lib/routing/shell/app_shell.dart", "from": "lib/routing/shell/app_shell.dart"},
 
     {"path": "apps/consumer/lib/settings/settings_account_state.dart", "from": "lib/safety/presentation/settings_account_state.dart"},

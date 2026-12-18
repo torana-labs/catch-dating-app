@@ -5,9 +5,8 @@ import 'package:catch_consumer_app/payments/payment_history_body.dart';
 import 'package:catch_consumer_app/payments/payment_history_keys.dart';
 import 'package:catch_consumer_app/payments/payment_history_screen.dart';
 import 'package:catch_dating_app/contexts/bookings/bookings.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/events.dart'
-    show GuestEventCard;
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/events.dart' show GuestEventCard;
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
 import 'package:catch_payments/domain/payment.dart';

@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:catch_consumer_app/explore/explore_discovery_window_controller.dart';
 import 'package:catch_dating_app/contexts/discovery/data/event_discovery_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/external_event_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/external_event.dart';
+import 'package:catch_events/data/external_event_repository.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/external_event.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/firebase/cursor_page.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';

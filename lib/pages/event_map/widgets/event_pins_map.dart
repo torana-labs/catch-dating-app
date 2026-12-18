@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/external_event.dart';
-import 'package:catch_dating_app/contexts/events/parts/activity_map_pin.dart';
 import 'package:catch_dating_app/pages/event/location/location_map.dart';
 import 'package:catch_dating_app/pages/event_map/event_map_view_model.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/external_event.dart';
+import 'package:catch_events/parts/activity_map_pin.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/activity_palette.dart';

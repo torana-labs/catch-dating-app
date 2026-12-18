@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/events/data/read_models/host_event_setup_view_reads.dart';
+import 'package:catch_events/data/read_models/host_event_setup_view_reads.dart';
 import 'package:catch_host_app/events/event_commands_controller.dart';
 import 'package:catch_host_app/events/event_publish_body.dart';
 import 'package:catch_host_app/events/event_publish_controller.dart';

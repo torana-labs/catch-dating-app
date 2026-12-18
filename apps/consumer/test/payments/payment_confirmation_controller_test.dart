@@ -1,5 +1,5 @@
 import 'package:catch_consumer_app/payments/payment_confirmation_controller.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_test_support/events_test_helpers.dart';

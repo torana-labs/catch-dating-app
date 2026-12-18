@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/events/domain/event_itinerary.dart';
-import 'package:catch_dating_app/contexts/events/domain/route_event_plan.dart';
 import 'package:catch_dating_app/contexts/live/data/event_rehearsal_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_configuration.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_operations.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer_host_defaults.dart';
+import 'package:catch_events/domain/event_itinerary.dart';
+import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_host_app/events/rehearsal_practice_controller.dart';
 import 'package:catch_host_app/events/rehearsal_practice_scores_screen.dart';
 import 'package:catch_host_app/events/rehearsal_practice_screen.dart';

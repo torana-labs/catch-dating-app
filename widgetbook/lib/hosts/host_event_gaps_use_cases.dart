@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_extensions.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_invite_link.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_private_access.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
+import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_events/domain/event_extensions.dart';
+import 'package:catch_events/domain/event_invite_link.dart';
+import 'package:catch_events/domain/event_private_access.dart';
 import 'package:catch_host_app/events/access/event_door_screen.dart';
 import 'package:catch_host_app/events/access/event_guest_sources_screen.dart';
 import 'package:catch_host_app/events/access/event_share_body.dart';

@@ -1,7 +1,7 @@
 import 'package:catch_dating_app/contexts/discovery/data/event_discovery_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/external_event_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/external_event.dart';
+import 'package:catch_events/data/external_event_repository.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/external_event.dart';
 import 'package:catch_platform/firebase/cursor_page.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

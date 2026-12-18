@@ -8,10 +8,9 @@ import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_tokens/catch_tokens.dart' show CatchFieldTokens;
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ProfileInlineRangeEditor extends ConsumerStatefulWidget {
+class ProfileInlineRangeEditor extends StatefulWidget {
   const ProfileInlineRangeEditor({
     super.key,
     required this.icon,
@@ -30,6 +29,7 @@ class ProfileInlineRangeEditor extends ConsumerStatefulWidget {
     required this.patchForRange,
     required this.minimumContract,
     required this.maximumContract,
+    required this.saver,
     this.patchForLatestProfile,
     this.saveEndValue,
     this.savedCurrentMax,
@@ -53,16 +53,16 @@ class ProfileInlineRangeEditor extends ConsumerStatefulWidget {
   final UpdateUserProfilePatch Function(int min, int max) patchForRange;
   final CatchContractFieldConstraints minimumContract;
   final CatchContractFieldConstraints maximumContract;
+  final ProfileFieldSaver saver;
   final UpdateUserProfilePatch Function(UserProfile user, int min, int max)?
   patchForLatestProfile;
 
   @override
-  ConsumerState<ProfileInlineRangeEditor> createState() =>
+  State<ProfileInlineRangeEditor> createState() =>
       _ProfileInlineRangeEditorState();
 }
 
-class _ProfileInlineRangeEditorState
-    extends ConsumerState<ProfileInlineRangeEditor>
+class _ProfileInlineRangeEditorState extends State<ProfileInlineRangeEditor>
     with InlineSaveState<ProfileInlineRangeEditor> {
   late RangeValues _range = RangeValues(
     widget.currentMin.toDouble(),
@@ -112,11 +112,14 @@ class _ProfileInlineRangeEditorState
       return;
     }
     final patchForLatestProfile = widget.patchForLatestProfile;
-    final saved = patchForLatestProfile == null
-        ? await saveFields(widget.patchForRange(newMin, newMax))
-        : await saveFieldsFromLatest(
-            (latest) => patchForLatestProfile(latest, newMin, newMax),
-          );
+    final saver = widget.saver;
+    final saved = await saveWith(
+      () => patchForLatestProfile == null
+          ? saver.saveFields(widget.patchForRange(newMin, newMax))
+          : saver.saveFieldsFromLatest(
+              (latest) => patchForLatestProfile(latest, newMin, newMax),
+            ),
+    );
     if (saved && mounted) {
       _showSaved();
       widget.onSaved();

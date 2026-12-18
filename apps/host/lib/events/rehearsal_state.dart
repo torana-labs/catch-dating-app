@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/events/parts/host_event_step_row.dart';
+import 'package:catch_events/parts/host_event_step_row.dart';
 import 'package:catch_formats/domain/event_success_models.dart';
 import 'package:flutter/foundation.dart';
 

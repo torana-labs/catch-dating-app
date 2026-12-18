@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/events/domain/organizer_moment.dart';
+import 'package:catch_events/domain/organizer_moment.dart';
 import 'package:catch_host_app/events/presentation/moments/organizer_moments_controller.dart';
 import 'package:catch_host_app/events/presentation/moments/organizer_moments_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 

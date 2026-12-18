@@ -1,6 +1,6 @@
 import 'package:catch_consumer_app/memberships/my_memberships_state.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
 import 'package:catch_dating_app/pages/memberships/host_membership_copy.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_membership.dart';
 import 'package:catch_ui/catch_ui.dart';

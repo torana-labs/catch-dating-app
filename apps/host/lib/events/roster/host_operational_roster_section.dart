@@ -13,9 +13,9 @@ import 'package:catch_dating_app/contexts/audience/domain/host_roster_import.dar
 import 'package:catch_dating_app/contexts/bookings/data/event_attendee_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/host_attendance_outbox.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_attendee.dart';
-import 'package:catch_dating_app/contexts/events/data/event_runtime_claim_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_runtime_claim_request.dart';
+import 'package:catch_events/data/event_runtime_claim_repository.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_runtime_claim_request.dart';
 import 'package:catch_host_app/events/roster/host_booking_provider_section.dart';
 import 'package:catch_host_app/events/roster/host_guest_list_columns_sheet.dart';
 import 'package:catch_host_app/events/roster/host_luma_connection_sheet.dart';
