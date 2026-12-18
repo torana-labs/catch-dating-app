@@ -278,16 +278,14 @@ class YouPlaceList extends StatelessWidget {
       (
         YouDestination.plans,
         l10n.youPlansTitle,
-        state.upcomingCount == null
-            ? null
-            : l10n.youPlansSubtitle(count: state.upcomingCount!),
-      ),
-      (
-        YouDestination.saved,
-        l10n.youSavedTitle,
-        state.savedCount == null
-            ? null
-            : l10n.youSavedSubtitle(count: state.savedCount!),
+        switch ((state.upcomingCount, state.savedCount)) {
+          (null, _) => null,
+          (final upcoming?, final saved?) when saved > 0 => [
+            l10n.youPlansSubtitle(count: upcoming),
+            l10n.youPlansSavedCount(count: saved),
+          ].join(' · '),
+          (final upcoming?, _) => l10n.youPlansSubtitle(count: upcoming),
+        },
       ),
       (
         YouDestination.activity,
@@ -298,7 +296,12 @@ class YouPlaceList extends StatelessWidget {
       (
         YouDestination.memberships,
         l10n.youMembershipsTitle,
-        l10n.youMembershipsSubtitle,
+        switch (state.activeMembershipCount) {
+          final count? when count > 0 => l10n.membershipsProfileCount(
+            count: count,
+          ),
+          _ => l10n.youMembershipsSubtitle,
+        },
       ),
       (YouDestination.reviews, l10n.youReviewsTitle, l10n.youReviewsSubtitle),
       (YouDestination.payments, l10n.youPaymentsTitle, payments),
@@ -355,7 +358,7 @@ class YouSkeleton extends StatelessWidget {
             children: [
               for (final title in [
                 l10n.youPlansTitle,
-                l10n.youSavedTitle,
+                l10n.youActivityTitle,
                 l10n.youFormsTitle,
                 l10n.youPaymentsTitle,
               ])

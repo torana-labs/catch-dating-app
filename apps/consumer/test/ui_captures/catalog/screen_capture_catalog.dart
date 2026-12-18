@@ -3888,11 +3888,38 @@ Future<void> _driveEventLocationDirections(WidgetTester tester) async {
   await tester.pump();
 }
 
-Future<void> _driveSettingsHostApp(WidgetTester tester) async {
-  await tester.ensureVisible(find.byKey(SettingsKeys.hostAppRow));
+Future<void> _driveSettingsHelp(WidgetTester tester) async {
+  await tester.ensureVisible(find.byKey(SettingsKeys.helpSupportRow));
   await tester.pump();
-  await tester.tap(find.byKey(SettingsKeys.hostAppRow));
+  await tester.tap(find.byKey(SettingsKeys.helpSupportRow));
   await tester.pump();
+}
+
+Future<void> _resetSettingsHelpLink(WidgetTester tester) async =>
+    AppConfig.resetLegalUrlDefinesOverrideForTesting();
+
+/// Settings with a help page configured, as the release builds have, so the
+/// external-link captures can open it.
+class _SettingsWithHelpLinkCapture extends StatefulWidget {
+  const _SettingsWithHelpLinkCapture();
+
+  @override
+  State<_SettingsWithHelpLinkCapture> createState() =>
+      _SettingsWithHelpLinkCaptureState();
+}
+
+class _SettingsWithHelpLinkCaptureState
+    extends State<_SettingsWithHelpLinkCapture> {
+  @override
+  void initState() {
+    super.initState();
+    AppConfig.overrideLegalUrlDefinesForTesting(const {
+      'CATCH_HELP_URL': 'https://example.com/help/',
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SettingsScreen();
 }
 
 enum _SettingsMutationCaptureMode {
@@ -9025,8 +9052,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         _capturePendingExternalLauncher,
       ),
     ],
-    drive: _driveSettingsHostApp,
-    builder: (context) => const SettingsScreen(),
+    drive: _driveSettingsHelp,
+    cleanup: _resetSettingsHelpLink,
+    builder: (context) => const _SettingsWithHelpLinkCapture(),
   ),
   ScreenCaptureEntry(
     id: 'settings_external_link_failure',
@@ -9039,8 +9067,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         _captureFailedExternalLauncher,
       ),
     ],
-    drive: _driveSettingsHostApp,
-    builder: (context) => const SettingsScreen(),
+    drive: _driveSettingsHelp,
+    cleanup: _resetSettingsHelpLink,
+    builder: (context) => const _SettingsWithHelpLinkCapture(),
   ),
   ScreenCaptureEntry(
     id: 'settings_preference_pending',

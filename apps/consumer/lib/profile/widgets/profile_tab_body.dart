@@ -2,6 +2,7 @@ import 'package:catch_consumer_app/profile/self_profile_edit_tab_state.dart';
 import 'package:catch_consumer_app/profile/self_profile_photo_intent_factory.dart';
 import 'package:catch_consumer_app/profile/shared/photo_grid.dart';
 import 'package:catch_consumer_app/profile/widgets/inline_editor_save.dart';
+import 'package:catch_consumer_app/profile/widgets/profile_answer_visibility_section.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_inline_choice_editor.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_inline_prompt_entry_editor.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_inline_range_editor.dart';
@@ -197,6 +198,14 @@ class _ProfileTabBodyState extends State<ProfileTabBody> {
                     saver: widget.saver,
                   ),
               ],
+            ),
+          ),
+          // Who sees the answers above, on the same screen as the answers.
+          CatchPageBody(
+            padding: CatchInsets.pageHorizontal,
+            child: ProfileAnswerVisibilitySection(
+              user: widget.user,
+              saver: widget.saver,
             ),
           ),
         ],

@@ -295,21 +295,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     : () => ref.invalidate(watchBlockedUsersProvider),
                 onUnblock: _unblockUser,
               ),
-              if (!isHost)
-                CatchStack(
-                  children: [
-                    SettingsProfileAnswersSection(
-                      state: state,
-                      preferenceChangesBlocked: preferenceChangesBlocked,
-                      onSave: _savePref,
-                    ),
-                    CatchText(
-                      l10n.safetySettingsScreenBodyProfileAnswers,
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.secondary,
-                    ),
-                  ],
-                ),
               SettingsAccountSection(
                 profile: state.profile,
                 onRetryProfile: operationPending

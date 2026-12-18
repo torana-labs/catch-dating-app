@@ -150,8 +150,8 @@ void _registerProfileShellLayoutTests() {
     );
     await tester.pump();
 
-    await _dragProfileTabUntilVisible(tester, find.text('+919876543210'));
-    expect(find.text('+919876543210'), findsOneWidget);
+    // The phone number lives under Settings, Account, not here.
+    expect(find.text('+919876543210'), findsNothing);
 
     for (final (label, emptyValue) in [
       ('Email', 'Add email'),

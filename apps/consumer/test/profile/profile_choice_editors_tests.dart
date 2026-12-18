@@ -366,11 +366,23 @@ void _registerProfileChoiceEditorsTests() {
     await _pumpEditableProfileTab(tester, user, repository);
 
     final childrenTile = _profileInfoTile('Children');
-    await _dragProfileTabUntilTappable(tester, childrenTile);
+    await _dragProfileTabUntilVisible(tester, childrenTile);
     await tester.tap(childrenTile);
     await _pumpProfileSheet(tester);
 
-    expect(find.text('Children'), findsOneWidget);
+    // The open editor names the field once; the "Profile answers guests see"
+    // switch below carries the same label on its own row.
+    final visibilitySwitch = find.byKey(
+      const ValueKey('profile-answer-visibility-children'),
+    );
+    expect(
+      find.text('Children').evaluate().length -
+          find
+              .descendant(of: visibilitySwitch, matching: find.text('Children'))
+              .evaluate()
+              .length,
+      1,
+    );
     expect(_catchChip(ChildrenStatus.dontHave.label), findsOneWidget);
   });
 
