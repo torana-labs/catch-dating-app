@@ -7,7 +7,6 @@ import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/contexts/payments/data/host_membership_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
-import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_action_keys.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_view_model.dart';
@@ -15,6 +14,7 @@ import 'package:catch_dating_app/pages/organizer/widgets/organizer_identity_sect
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_share_card.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/dashboard_test_helpers.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_test_support/profile_readiness_fixtures.dart';

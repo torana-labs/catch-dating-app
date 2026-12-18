@@ -1,6 +1,4 @@
 import 'package:catch_account/account.dart';
-import 'package:catch_dating_app/contexts/reviews/data/review_callable_adapters.dart';
-import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/cursor_page.dart';
@@ -10,6 +8,8 @@ import 'package:catch_platform/firebase/read_limit_policy.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show DeleteEventReviewCallableRequest, SetReviewResponseCallableRequest;
 import 'package:catch_platform/streams/combine_latest.dart';
+import 'package:catch_reviews/data/review_callable_adapters.dart';
+import 'package:catch_reviews/domain/review.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

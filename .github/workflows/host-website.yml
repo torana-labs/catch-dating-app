@@ -23,6 +23,7 @@ on:
       # lint change doesn't deploy Host to production.
       - "packages/catch_account/**"
       - "packages/catch_formats/**"
+      - "packages/catch_reviews/**"
       - "packages/catch_tokens/**"
       - "packages/catch_ui/**"
       - "packages/kernel/**"

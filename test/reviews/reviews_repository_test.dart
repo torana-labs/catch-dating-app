@@ -1,6 +1,6 @@
 import 'package:catch_account/account.dart';
-import 'package:catch_dating_app/contexts/reviews/data/reviews_repository.dart';
-import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
+import 'package:catch_reviews/data/reviews_repository.dart';
+import 'package:catch_reviews/domain/review.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

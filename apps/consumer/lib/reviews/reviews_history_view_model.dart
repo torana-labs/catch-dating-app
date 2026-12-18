@@ -1,9 +1,9 @@
 import 'package:catch_consumer_app/reviews/reviews_history_state.dart';
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
-import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_reviews/domain/review.dart';
 
 ReviewsHistoryState buildReviewsHistoryState({
   required AppLocalizations l10n,

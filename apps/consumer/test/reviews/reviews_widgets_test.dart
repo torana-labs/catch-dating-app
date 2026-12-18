@@ -7,13 +7,13 @@ import 'package:catch_dating_app/contexts/bookings/bookings.dart'
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
-import 'package:catch_dating_app/contexts/reviews/data/reviews_repository.dart';
-import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
 import 'package:catch_dating_app/pages/reviews/review_keys.dart';
 import 'package:catch_dating_app/pages/reviews/reviews_section.dart';
 import 'package:catch_dating_app/pages/reviews/star_rating_row.dart';
 import 'package:catch_dating_app/pages/reviews/write_review_controller.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_reviews/data/reviews_repository.dart';
+import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';

@@ -215,10 +215,10 @@ function sparsePlannerCheckout(t) {
     fs.cpSync(path.join(repoRoot, file), path.join(root, file), {recursive: true});
   }
   execFileSync("git", ["init", "-q"], {cwd: root});
-  execFileSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "base"], {cwd: root});
+  execFileSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", "-c", "maintenance.auto=false", "-c", "gc.auto=0", "commit", "-q", "--allow-empty", "-m", "base"], {cwd: root});
   fs.appendFileSync(path.join(root, toolsManifestPath), "\n");
   execFileSync("git", ["add", "-A"], {cwd: root});
-  execFileSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "head"], {cwd: root});
+  execFileSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", "-c", "maintenance.auto=false", "-c", "gc.auto=0", "commit", "-q", "-m", "head"], {cwd: root});
   const plan = {mode: "main", full: false, commitWindow: true,
     operations: {ciTargets: ["flutter_build_ios", "tools"], buildTargets: ["consumer-ios", "host-ios"]}};
   fs.writeFileSync(path.join(root, "plan.json"), JSON.stringify(plan));

@@ -13,8 +13,6 @@ import 'package:catch_dating_app/contexts/insights/parts/host_analytics_metric_t
 import 'package:catch_dating_app/contexts/insights/parts/host_analytics_night_row.dart';
 import 'package:catch_dating_app/contexts/insights/parts/host_analytics_source_meter.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
-import 'package:catch_dating_app/contexts/reviews/data/reviews_repository.dart';
-import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
 import 'package:catch_formats/domain/event_success_coach.dart';
 import 'package:catch_formats/domain/event_success_playbooks.dart';
 import 'package:catch_host_app/events/host_event_manage_screen_state.dart';
@@ -24,6 +22,8 @@ import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_reviews/data/reviews_repository.dart';
+import 'package:catch_reviews/domain/review.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart' show DateUtils;
 import 'package:riverpod_annotation/riverpod_annotation.dart';

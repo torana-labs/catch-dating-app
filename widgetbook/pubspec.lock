@@ -257,6 +257,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  catch_reviews:
+    dependency: "direct main"
+    description:
+      path: "../packages/catch_reviews"
+      relative: true
+    source: path
+    version: "0.1.0"
   catch_test_support:
     dependency: "direct main"
     description:

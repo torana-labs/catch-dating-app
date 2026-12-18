@@ -3,7 +3,7 @@
   "path": "reviews/{reviewId}",
   "rulesMatch": "/reviews/{reviewId}",
   "typescriptInterface": "ReviewDocument",
-  "dartModel": "lib/contexts/reviews/domain/review.dart",
+  "dartModel": "packages/catch_reviews/lib/domain/review.dart",
   "rulesTestFile": "functions/test/rules/reviews.rules.test.cjs",
   "owner": "review mutations are callable-owned; aggregate stats are trigger-owned",
   "writerContext": "reviews",
