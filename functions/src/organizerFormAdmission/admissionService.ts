@@ -3,6 +3,7 @@ import {readVerifiedOfferRecipient} from
 import {assertUnpartitionedAdmission} from
   "../domain/events/admissionEligibility";
 import {newFormAttendee} from "./admissionRoster";
+import {assertAccountMayBook} from "../safety/accountStanding";
 import {fitsSeatCapacity, heldSeatCount} from
   "../events/seatAuthority/seatAuthority";
 import {createHash} from "node:crypto";
@@ -427,6 +428,15 @@ async function executeAdmission(
     // App-free CRM provenance does not establish a cohort or pair-hold right.
     // Keep these policies closed until their shared reservation path is wired.
     assertUnpartitionedAdmission(event);
+    // The admitted guest's account, when known, passes the same booking check
+    // as every other path: no suspended account, no guest this organizer
+    // blocked. App-free respondents have no account to block.
+    const guestUid = recipient ? actorUid :
+      currentAuth?.uid === response.respondentUid ?
+        response.respondentUid : null;
+    if (guestUid) {
+      await assertAccountMayBook(tx, db, guestUid, payload.organizerId, now);
+    }
     const identity = await prepareCrmOriginSeatIdentity({db, tx,
       eventId: payload.eventId, organizerId: payload.organizerId,
       originId: organizerContactOriginId({organizerId: payload.organizerId,
