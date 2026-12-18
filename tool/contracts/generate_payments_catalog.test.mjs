@@ -54,3 +54,19 @@ test("the schema rejects an unknown provider or ability value", () => {
     abilities: {...value.providers.stripe.abilities, refund: "never"}};
   assert.ok(schemaErrors(value).length >= 2);
 });
+
+test("transfer rails run in real countries and build QRs safely", () => {
+  const value = clone();
+  value.transferRails.payId.countries = ["AU", "ZZ"];
+  value.transferRails.upi.qr.uriTemplate = "upi://pay?am={amount}&x={secret}";
+  value.transferRails.upi.payee.example = "no-at-sign";
+  value.transferRails.nepalQr.qr = {kind: "generated",
+    uriTemplate: "pay://{payee}"};
+  assert.deepEqual(paymentsCatalogErrors(value).sort(), [
+    "nepalQr: a generated QR needs a payee.",
+    "payId: country ZZ is not in markets.json.",
+    "upi: a generated QR must name {payee}.",
+    "upi: the payee example does not match its pattern.",
+    "upi: unknown QR placeholder {secret}.",
+  ]);
+});

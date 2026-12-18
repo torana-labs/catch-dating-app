@@ -1,3 +1,4 @@
+import {currencyMinorUnitExponent} from "../locations/marketConfig";
 import {paymentsCatalog} from "../shared/generated/paymentsCatalog";
 
 /**
@@ -85,4 +86,87 @@ export function recommendProviders(countryIsoCode: string,
       a.fit.unsupported.length - b.fit.unsupported.length ||
       a.order - b.order)
     .map(({fit}) => fit);
+}
+
+export type TransferRail = keyof typeof paymentsCatalog.transferRails;
+
+/**
+ * How money reaches an organizer. providerCheckout is confirmed by the
+ * provider through Catch; the others are confirmed by the organizer
+ * (host-attested).
+ */
+export type CollectionMethod =
+  "providerCheckout" | "paymentLink" | "localTransfer" | "cash";
+
+const railIds = Object.keys(paymentsCatalog.transferRails) as TransferRail[];
+
+/** The local bank-transfer rails a country has, in catalog order. */
+export function transferRailsForCountry(countryIsoCode: string):
+  TransferRail[] {
+  return railIds.filter((id) => (paymentsCatalog.transferRails[id]
+    .countries as readonly string[]).includes(countryIsoCode));
+}
+
+/**
+ * Every way an organizer in a country can collect, with what each needs.
+ * Payment links and cash work everywhere. This is what a country allows;
+ * the organizer's settings and each event narrow it further.
+ */
+export interface CountryCollectionMethods {
+  providerCheckout: PaymentProvider[];
+  paymentLink: true;
+  localTransfer: TransferRail[];
+  cash: true;
+}
+
+export function collectionMethodsForCountry(countryIsoCode: string):
+  CountryCollectionMethods {
+  return {providerCheckout: providersForCountry(countryIsoCode),
+    paymentLink: true,
+    localTransfer: transferRailsForCountry(countryIsoCode), cash: true};
+}
+
+/**
+ * Whether a payee (a UPI ID, a PayID) fits its rail. False for a rail that
+ * takes no payee.
+ */
+export function isTransferPayee(rail: TransferRail, payee: string): boolean {
+  const rule = paymentsCatalog.transferRails[rail].payee as
+    {pattern: string} | null;
+  return !!rule && new RegExp(rule.pattern, "u").test(payee);
+}
+
+/**
+ * A soft check on a reference a guest sent: true or false when the rail has
+ * a pattern, null when it has none. Screens warn on false; the payment
+ * record accepts any reference it allows, since apps show different IDs.
+ */
+export function referenceLooksRight(rail: TransferRail,
+  reference: string): boolean | null {
+  const pattern = paymentsCatalog.transferRails[rail].reference.pattern as
+    string | null;
+  return pattern === null ? null :
+    new RegExp(pattern, "u").test(reference.trim());
+}
+
+/**
+ * The text to encode in a payment QR for a rail whose QR Catch builds, or
+ * null when the rail's QR is uploaded or absent, the payee does not fit, or
+ * the currency is not in the market catalog.
+ */
+export function transferQrPayload(rail: TransferRail, input: {
+  payee: string; payeeName: string; amountMinor: number; currency: string;
+  note: string}): string | null {
+  const qr = paymentsCatalog.transferRails[rail].qr as
+    {kind: string; uriTemplate?: string};
+  const exponent = currencyMinorUnitExponent(input.currency);
+  if (qr.kind !== "generated" || !qr.uriTemplate || exponent === null ||
+      !Number.isSafeInteger(input.amountMinor) || input.amountMinor <= 0 ||
+      !isTransferPayee(rail, input.payee)) return null;
+  const values: Record<string, string> = {payee: input.payee,
+    payeeName: input.payeeName.trim(),
+    amount: (input.amountMinor / 10 ** exponent).toFixed(exponent),
+    currency: input.currency, note: input.note.trim()};
+  return qr.uriTemplate.replace(/\{([A-Za-z]+)\}/g, (_, name: string) =>
+    encodeURIComponent(values[name] ?? ""));
 }
