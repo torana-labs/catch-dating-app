@@ -228,7 +228,9 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
           ? CatchLocalizedErrorState(
               state.error!,
               context: AppErrorContext.event,
-              onRetry: () => retryHostTodayReads(ref, request),
+              onRetry: () => ref
+                  .read(hostTodayReadActionsProvider)
+                  .retryHostTodayReads(request),
             )
           : HostTodayBody(
               state: state,
@@ -251,7 +253,9 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
                   'tab': 'insights',
                 },
               ),
-              onRetry: () => retryHostTodayReads(ref, request),
+              onRetry: () => ref
+                  .read(hostTodayReadActionsProvider)
+                  .retryHostTodayReads(request),
             );
     }
 
