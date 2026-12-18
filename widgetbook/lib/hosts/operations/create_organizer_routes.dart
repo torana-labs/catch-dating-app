@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizer_follow_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_follow.dart';
 import 'package:catch_host_app/onboarding/host_create_organizer_screen.dart';
+import 'package:catch_organizers/data/organizer_follow_repository.dart';
+import 'package:catch_organizers/domain/organizer_follow.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';

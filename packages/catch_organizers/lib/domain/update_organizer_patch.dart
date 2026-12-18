@@ -1,8 +1,8 @@
 // ignore_for_file: use_null_aware_elements
 
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_kernel/sentinels.dart';
+import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 

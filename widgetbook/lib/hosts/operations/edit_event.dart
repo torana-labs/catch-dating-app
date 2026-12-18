@@ -1,6 +1,4 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_draft.dart';
@@ -20,6 +18,8 @@ import 'package:catch_host_app/create/widgets/create_route_plan_section.dart';
 import 'package:catch_host_app/create/widgets/edit_event_policy_section.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/location_coordinate.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';

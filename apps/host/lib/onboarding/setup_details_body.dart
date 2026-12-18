@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_signup_source.dart';
 import 'package:catch_host_app/onboarding/setup_state.dart';
 import 'package:catch_host_app/onboarding/widgets/page_link_tile.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/domain/organizer_signup_source.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';

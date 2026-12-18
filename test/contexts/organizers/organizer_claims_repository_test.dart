@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/organizers/data/organizer_claims_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/claimable_organizer.dart';
+import 'package:catch_organizers/data/organizer_claims_repository.dart';
+import 'package:catch_organizers/domain/claimable_organizer.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_test/flutter_test.dart';
 

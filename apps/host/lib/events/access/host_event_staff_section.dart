@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/organizers/data/host_event_staff_repository.dart';
 import 'package:catch_host_app/events/access/host_event_staff_controller.dart';
 import 'package:catch_host_app/events/access/host_event_staff_grant_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/data/host_event_staff_repository.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';

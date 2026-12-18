@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:flutter/foundation.dart';
 
 /// The figures under Last 30 days, in board order.

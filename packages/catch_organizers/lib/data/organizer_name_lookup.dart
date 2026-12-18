@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

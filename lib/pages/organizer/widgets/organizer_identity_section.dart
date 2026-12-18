@@ -1,10 +1,10 @@
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_action_keys.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_authority_badge.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_transition_tags.dart';
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_page_copy.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';

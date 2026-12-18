@@ -1,11 +1,11 @@
 import 'dart:typed_data';
 
 import 'package:catch_account/data/require_signed_in_uid.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_host_defaults.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_signup_source.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/update_organizer_patch.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_host_defaults.dart';
+import 'package:catch_organizers/domain/organizer_signup_source.dart';
+import 'package:catch_organizers/domain/update_organizer_patch.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';

@@ -1,7 +1,7 @@
 import 'package:catch_dating_app/contexts/live/data/event_assistance_cases_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_case_change.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_case_scope.dart';
-import 'package:catch_dating_app/contexts/organizers/organizers.dart';
+import 'package:catch_organizers/organizers.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/event_success/event_assistance_cases_fixtures.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';

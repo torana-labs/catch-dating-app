@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:flutter/foundation.dart';
 
 /// The team as plain values: who is on it, who is looking, and the invite

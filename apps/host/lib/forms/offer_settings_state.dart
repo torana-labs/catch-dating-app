@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:intl/intl.dart';
 
 /// How an event collects offer payments. A free offer collects nothing;

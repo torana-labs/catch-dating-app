@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_account/account.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_follow.dart';
+import 'package:catch_organizers/domain/organizer_follow.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';

@@ -16,7 +16,7 @@
     {"id": "safety", "owns": "Blocking, reporting and account deletion.", "package": "catch_safety"},
     {"id": "formats", "owns": "What each format is and how it is set up: playbooks, modules, structures, questionnaires, activity profiles and the default settings an organiser or event picks.", "package": "catch_formats"},
     {"id": "events", "owns": "Events, schedules, venues and event policies.", "package": "catch_events"},
-    {"id": "organizers", "owns": "Organisers, their team and roles, organiser pages, follows and claims."},
+    {"id": "organizers", "owns": "Organisers, their team and roles, organiser pages, follows and claims.", "package": "catch_organizers"},
     {"id": "payments", "owns": "Guest payments, refunds, an organiser's Razorpay connection, paid organiser memberships and the Catch bill.", "package": "catch_payments"},
     {"id": "bookings", "owns": "Bookings, waitlists, tickets, the door, attendance and guest lists."},
     {"id": "reviews", "owns": "Ratings after an event.", "package": "catch_reviews"},

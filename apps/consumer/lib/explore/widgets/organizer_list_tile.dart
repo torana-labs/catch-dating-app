@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/explore/explore_organizer_display_state.dart';
-import 'package:catch_dating_app/contexts/organizers/actions/organizer_follow_controller.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_authority_badge.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_host_identity_row.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_placeholder_cover.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/actions/organizer_follow_controller.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';

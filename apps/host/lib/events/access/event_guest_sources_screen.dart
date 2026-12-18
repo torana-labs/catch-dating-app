@@ -1,4 +1,3 @@
-import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/access/check_in_qr_section.dart';
@@ -7,6 +6,7 @@ import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_section.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

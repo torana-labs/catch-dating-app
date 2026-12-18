@@ -257,6 +257,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  catch_organizers:
+    dependency: "direct main"
+    description:
+      path: "../packages/catch_organizers"
+      relative: true
+    source: path
+    version: "0.1.0"
   catch_payments:
     dependency: "direct main"
     description:

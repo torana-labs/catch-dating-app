@@ -790,7 +790,7 @@ applied after this spec uses these owners:
   pins) live in `packages/catch_events/lib/parts`, not under
   `events/presentation/widgets`.
 - Organizer display-name lookup is a data/provider seam in
-  `lib/contexts/organizers/data`.
+  `packages/catch_organizers/lib/data`.
 
 ### Explore discovery scope and filter boundary
 
@@ -2918,8 +2918,8 @@ section models when that removes business logic from widgets.
 
 Reference files:
 
-- `lib/contexts/organizers/data/organizer_name_lookup.dart`
-- `lib/contexts/organizers/data/organizer_name_lookup.g.dart`
+- `packages/catch_organizers/lib/data/organizer_name_lookup.dart`
+- `packages/catch_organizers/lib/data/organizer_name_lookup.g.dart`
 - `test/architecture/generated_provider_family_test.dart`
 
 Use generated function providers for feature-owned async families. Keep the

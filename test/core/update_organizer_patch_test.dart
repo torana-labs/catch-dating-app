@@ -1,9 +1,9 @@
 // Schema-conformance tests for the generated [UpdateOrganizerPatch].
 // Catches drift against the canonical
 // `contracts/callables/update_organizer_payload.schema.json`.
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_host_defaults.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/update_organizer_patch.dart';
+import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_host_defaults.dart';
+import 'package:catch_organizers/domain/update_organizer_patch.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_test_support/contract_schemas.dart';
 import 'package:flutter_test/flutter_test.dart';

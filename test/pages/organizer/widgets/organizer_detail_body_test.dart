@@ -1,4 +1,3 @@
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_action_keys.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_about_section.dart';
@@ -7,6 +6,7 @@ import 'package:catch_dating_app/pages/organizer/widgets/organizer_events_sectio
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_identity_section.dart';
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_rail_section.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
