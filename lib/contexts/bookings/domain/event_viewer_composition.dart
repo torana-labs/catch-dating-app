@@ -153,6 +153,7 @@ EventViewerState composeEventViewerState(EventViewerSources sources) {
   final memberPlanId = sources.hostMembership?.planId;
   final entitlement = evaluateHostMembershipEntitlement(
     listPriceInPaise: listPrice,
+    eventCurrency: event.currency.toUpperCase(),
     rules: sources.membershipRules,
     membership: sources.hostMembership,
     plan: sources.publishedPlans

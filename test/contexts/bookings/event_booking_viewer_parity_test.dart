@@ -73,6 +73,7 @@ void main() {
         final rawRules = c['rules'] as Map<String, dynamic>?;
         final result = evaluateHostMembershipEntitlement(
           listPriceInPaise: c['listPriceInPaise'] as int,
+          eventCurrency: c['eventCurrency'] as String,
           rules: rawRules == null
               ? null
               : EventMembershipRules.fromMap(rawRules),

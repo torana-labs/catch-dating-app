@@ -297,6 +297,29 @@ test("a member pays the member price for one place and list for guests",
     }
   });
 
+test("a website quote for an event in another currency ignores member " +
+  "prices", async () => {
+  const h = await roomy();
+  seedMember(h.store);
+  // An absolute member price, in the membership's currency (INR).
+  h.store.put(`eventMembershipRules/${eventId}`, {schemaVersion: 1,
+    organizerId: org, eventId, memberPriceOverrides: [
+      {planId: membershipPlanId, priceInPaise: 5000}],
+    earlyAccess: null, membersOnly: false, revision: 1,
+    updatedAtMillis: now, updatedBy: "host-1"});
+  const termsFor = (currency: string) => {
+    const event = {...h.event, currency} as unknown as EventDocument;
+    return h.store.db().runTransaction(async (tx) => ({
+      terms: await publicHostMembershipQuoteTerms({db: h.store.db(), tx,
+        eventId, event, uid, nowMillis: now})}));
+  };
+  const home = await termsFor("INR");
+  assert.deepEqual(home.terms, {priceInPaise: 5000,
+    listPriceInPaise: 10000});
+  // No member terms, so the website quote stays at the event's list price.
+  assert.equal((await termsFor("NPR")).terms, null);
+});
+
 test("a member party is charged, admitted, receipted and refunded as one " +
   "order", async () => {
   const h = await roomy();
