@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/discovery/data/city_repository.dart';
+import 'package:catch_discovery/data/city_repository.dart';
 import 'package:catch_kernel/city_data.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/firebase/config_documents.dart';

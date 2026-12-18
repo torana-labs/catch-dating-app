@@ -1,0 +1,22 @@
+{
+  "context": "discovery",
+  "package": "catch_discovery",
+  "moves": {
+    "lib/contexts/discovery/actions/profile_location_initializer.dart": "packages/catch_discovery/lib/actions/profile_location_initializer.dart",
+    "lib/contexts/discovery/actions/profile_location_initializer.g.dart": "packages/catch_discovery/lib/actions/profile_location_initializer.g.dart",
+    "lib/contexts/discovery/data/city_repository.dart": "packages/catch_discovery/lib/data/city_repository.dart",
+    "lib/contexts/discovery/data/city_repository.g.dart": "packages/catch_discovery/lib/data/city_repository.g.dart",
+    "lib/contexts/discovery/data/event_discovery_repository.dart": "packages/catch_discovery/lib/data/event_discovery_repository.dart",
+    "lib/contexts/discovery/data/event_discovery_repository.g.dart": "packages/catch_discovery/lib/data/event_discovery_repository.g.dart",
+    "lib/contexts/discovery/data/explore_recommendations_repository.dart": "packages/catch_discovery/lib/data/explore_recommendations_repository.dart",
+    "lib/contexts/discovery/data/explore_recommendations_repository.g.dart": "packages/catch_discovery/lib/data/explore_recommendations_repository.g.dart",
+    "lib/contexts/discovery/data/explore_search_repository.dart": "packages/catch_discovery/lib/data/explore_search_repository.dart",
+    "lib/contexts/discovery/data/explore_search_repository.g.dart": "packages/catch_discovery/lib/data/explore_search_repository.g.dart",
+    "lib/contexts/discovery/data/saved_event_repository.dart": "packages/catch_discovery/lib/data/saved_event_repository.dart",
+    "lib/contexts/discovery/data/saved_event_repository.g.dart": "packages/catch_discovery/lib/data/saved_event_repository.g.dart",
+    "lib/contexts/discovery/domain/explore_event_recommendation.dart": "packages/catch_discovery/lib/domain/explore_event_recommendation.dart",
+    "lib/contexts/discovery/domain/saved_event.dart": "packages/catch_discovery/lib/domain/saved_event.dart",
+    "lib/contexts/discovery/domain/saved_event.freezed.dart": "packages/catch_discovery/lib/domain/saved_event.freezed.dart",
+    "lib/contexts/discovery/domain/saved_event.g.dart": "packages/catch_discovery/lib/domain/saved_event.g.dart"
+  }
+}

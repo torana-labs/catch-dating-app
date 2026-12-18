@@ -3,7 +3,7 @@
   "path": "savedEvents/{savedEventId}",
   "rulesMatch": "/savedEvents/{savedEventId}",
   "typescriptInterface": "SavedEventDocument",
-  "dartModel": "lib/contexts/discovery/domain/saved_event.dart",
+  "dartModel": "packages/catch_discovery/lib/domain/saved_event.dart",
   "rulesTestFile": "functions/test/rules/relationship_documents.rules.test.cjs",
   "owner": "authenticated owner",
   "writerContext": "discovery",

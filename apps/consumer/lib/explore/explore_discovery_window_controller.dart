@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/discovery/data/event_discovery_repository.dart';
+import 'package:catch_discovery/data/event_discovery_repository.dart';
 import 'package:catch_events/data/external_event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/external_event.dart';

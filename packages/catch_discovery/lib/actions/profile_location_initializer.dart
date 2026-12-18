@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/discovery/data/city_repository.dart';
+import 'package:catch_discovery/data/city_repository.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_profiles/profiles.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
