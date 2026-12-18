@@ -1,5 +1,8 @@
+import {currencyForCountry} from "../locations/marketConfig";
 import type {PaymentRoutingSnapshot} from
   "../shared/generated/paymentRoutingSnapshot";
+import {paymentsCatalog} from "../shared/generated/paymentsCatalog";
+import type {PaymentProvider} from "./paymentsCatalog";
 
 export type PaymentRoute = PaymentRoutingSnapshot["selection"]["route"];
 export type NepalPaymentProvider = NonNullable<
@@ -9,51 +12,87 @@ export type NepalPaymentProvider = NonNullable<
  * What each payment route means. Checkout validation, commercial terms and
  * analytics all read this one table, so adding a route is one entry here.
  *
+ * A route states only what is its own: how money flows, whether Catch has
+ * built it, which providers it uses and its client key prefix. Where it may
+ * charge comes from contracts/catalogs/payments.json (the countries its
+ * providers serve) and the market catalog (the country's currency).
+ *
  * - `moneyFlow`: hostCollected routes charge on the organizer's own merchant
  *   account; platformSplit routes charge on Catch's account and transfer the
  *   organizer's share.
- * - `domestic`: a domestic rail settles in exactly one currency and merchant
- *   country. Absent means the route has no such limit.
+ * - `domestic`: a route whose providers all serve one country settles in
+ *   that country's currency to merchants there. Absent means no such limit.
  * - `checkoutKeyPrefix`: the publishable key prefix the route's client SDK
  *   needs, without the mode (`rzp_` becomes `rzp_test_` / `rzp_live_`).
  *   Absent means the route needs no client key (a redirect checkout).
  * - `providerChoice`: the guest picks a gateway at checkout, saved on the
- *   snapshot as `provider`.
- * - `minimumAmountMinor`: the smallest charge the route's provider accepts,
- *   in its domestic currency's minor units.
+ *   snapshot as `provider`. Set when a route has more than one provider.
+ * - `minimumAmountMinor`: the smallest charge every one of the route's
+ *   providers accepts, in the domestic currency's minor units.
  */
 export interface PaymentRouteRule {
   moneyFlow: "hostCollected" | "platformSplit";
   /** Whether Catch has a provider adapter for this route. Policies may name
    * an unbuilt route, but no checkout runs on it. */
   built: boolean;
+  providers: readonly PaymentProvider[];
   domestic?: {currency: string; merchantCountry: string};
   checkoutKeyPrefix?: string;
   providerChoice?: readonly NepalPaymentProvider[];
   minimumAmountMinor?: number;
 }
 
-const india = {currency: "INR", merchantCountry: "IN"} as const;
+type StatedRoute = Pick<PaymentRouteRule,
+  "moneyFlow" | "built" | "providers" | "checkoutKeyPrefix">;
+
+const STATED_ROUTES: Readonly<Record<PaymentRoute, StatedRoute>> = {
+  razorpayOAuth: {moneyFlow: "hostCollected", built: true,
+    providers: ["razorpay"], checkoutKeyPrefix: "rzp_"},
+  razorpayRoute: {moneyFlow: "platformSplit", built: true,
+    providers: ["razorpay"], checkoutKeyPrefix: "rzp_"},
+  nepalDirect: {moneyFlow: "hostCollected", built: false,
+    providers: ["khalti", "esewa"]},
+  stripeConnectDirect: {moneyFlow: "hostCollected", built: false,
+    providers: ["stripe"]},
+  stripeConnectDestination: {moneyFlow: "platformSplit", built: false,
+    providers: ["stripe"]},
+};
+
+/**
+ * Derives a route's market, minimum and guest choice from its providers.
+ * @param {StatedRoute} stated What the route states for itself.
+ * @return {PaymentRouteRule} The full rule.
+ */
+export function derivedRouteRule(stated: StatedRoute): PaymentRouteRule {
+  const providers = stated.providers.map((id) => paymentsCatalog.providers[id]);
+  const countries = new Set(providers.flatMap((provider) =>
+    provider.countries as readonly string[]));
+  const [country] = countries;
+  const currency = countries.size === 1 ? currencyForCountry(country) : null;
+  const rule: PaymentRouteRule = {...stated};
+  if (currency) {
+    rule.domestic = {currency, merchantCountry: country};
+    rule.minimumAmountMinor = Math.max(...providers.map((provider) =>
+      provider.abilities.minimumAmountMinor));
+  }
+  if (stated.providers.length > 1) {
+    rule.providerChoice = stated.providers as readonly NepalPaymentProvider[];
+  }
+  return rule;
+}
 
 export const PAYMENT_ROUTE_RULES: Readonly<
-  Record<PaymentRoute, PaymentRouteRule>> = {
-    // Razorpay's minimum order is one rupee.
-    razorpayOAuth: {moneyFlow: "hostCollected", built: true, domestic: india,
-      checkoutKeyPrefix: "rzp_", minimumAmountMinor: 100},
-    razorpayRoute: {moneyFlow: "platformSplit", built: true, domestic: india,
-      checkoutKeyPrefix: "rzp_", minimumAmountMinor: 100},
-    // Khalti's documented minimum is ten rupees; eSewa's is lower, and a
-    // route serves both, so the stricter one holds.
-    nepalDirect: {moneyFlow: "hostCollected", built: false,
-      domestic: {currency: "NPR", merchantCountry: "NP"},
-      providerChoice: ["khalti", "esewa"], minimumAmountMinor: 1000},
-    stripeConnectDirect: {moneyFlow: "hostCollected", built: false},
-    stripeConnectDestination: {moneyFlow: "platformSplit", built: false},
-  };
+  Record<PaymentRoute, PaymentRouteRule>> = Object.fromEntries(
+    Object.entries(STATED_ROUTES).map(([route, stated]) =>
+      [route, derivedRouteRule(stated)])) as Record<PaymentRoute,
+    PaymentRouteRule>;
 
 /** The market every Razorpay route serves. Razorpay-only code (Catch's
  * subscriptions, partner accounts, legacy refunds) reads it from here. */
-export const RAZORPAY_MARKET = india;
+export const RAZORPAY_MARKET: Readonly<{currency: string;
+  merchantCountry: string}> =
+  PAYMENT_ROUTE_RULES.razorpayOAuth.domestic as {currency: string;
+    merchantCountry: string};
 
 /**
  * The currencies Catch checkout can charge in today: the markets of the
