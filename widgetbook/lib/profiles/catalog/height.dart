@@ -31,6 +31,7 @@ Widget profileInlineHeightEditorStates(BuildContext context) {
             onSaved: () {},
             onCancel: () {},
             patchForValue: (value) => UpdateUserProfilePatch(height: value),
+            savePatch: (_) async => true,
           ),
         ),
       ),

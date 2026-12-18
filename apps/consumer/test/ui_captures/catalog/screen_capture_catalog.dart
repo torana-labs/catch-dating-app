@@ -37,9 +37,9 @@ import 'package:catch_consumer_app/onboarding/onboarding_screen.dart';
 import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_consumer_app/payments/payment_history_screen.dart';
 import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
+import 'package:catch_consumer_app/profile/profile_editor.dart';
 import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
-import 'package:catch_consumer_app/profile/widgets/profile_tab_body.dart';
 import 'package:catch_consumer_app/public_profile/public_profile_controller.dart';
 import 'package:catch_consumer_app/public_profile/public_profile_screen.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
@@ -1527,7 +1527,7 @@ Widget _selfProfileCapture() => const ProfileScreen();
 
 Widget _selfProfileEditCapture() => const ProfileEditScreen();
 
-Widget _editableSelfProfileCapture() => ProfileTabBody(
+Widget _editableSelfProfileCapture() => ProfileEditor(
   user: ProfileSurfaceFixtures.viewer,
   uploadState: const PhotoUploadState(),
   builder: (context, children) => ListView(

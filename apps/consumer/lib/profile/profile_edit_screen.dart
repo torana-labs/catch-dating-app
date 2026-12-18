@@ -1,3 +1,4 @@
+import 'package:catch_consumer_app/profile/profile_editor.dart';
 import 'package:catch_consumer_app/profile/self_profile_screen_state.dart';
 import 'package:catch_consumer_app/profile/self_profile_screen_state_provider.dart';
 import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
@@ -50,7 +51,7 @@ class ProfileEditScreen extends ConsumerWidget {
           ),
         ],
       ),
-      SelfProfileRouteStatus.ready => ProfileTabBody(
+      SelfProfileRouteStatus.ready => ProfileEditor(
         user: state.user!,
         uploadState: state.uploadState,
         builder: (context, children) => Column(

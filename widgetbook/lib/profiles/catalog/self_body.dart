@@ -1,9 +1,9 @@
 import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
+import 'package:catch_consumer_app/profile/profile_editor.dart';
 import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/profile/self_profile_screen_state.dart';
 import 'package:catch_consumer_app/profile/shared/photo_grid.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_inline_editors.dart';
-import 'package:catch_consumer_app/profile/widgets/profile_tab_body.dart';
 import 'package:catch_consumer_app/profile/you_body.dart';
 import 'package:catch_consumer_app/profile/you_state.dart';
 import 'package:catch_platform/catch_async_state.dart';
@@ -111,7 +111,7 @@ Widget profileScreenSelfSectionStates(BuildContext context) {
         label: 'edit tab complete profile',
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.profileExpandedPreviewHeight,
-          child: ProfileTabBody(
+          child: ProfileEditor(
             user: widgetbookProfileViewer,
             uploadState: widgetbookProfileIdlePhotoUploadState,
             builder: (context, children) => ListView(
@@ -126,7 +126,7 @@ Widget profileScreenSelfSectionStates(BuildContext context) {
         label: 'edit tab incomplete profile',
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.profilePhonePreviewHeight,
-          child: ProfileTabBody(
+          child: ProfileEditor(
             user: widgetbookProfileIncompleteViewer,
             uploadState: widgetbookProfileIdlePhotoUploadState,
             builder: (context, children) => ListView(
@@ -166,7 +166,7 @@ Widget profileScreenSelfSectionStates(BuildContext context) {
           height: WidgetbookPreviewLayout.profileEditorPreviewHeight,
           child: WidgetbookMediaOverride(
             textScaler: const TextScaler.linear(1.45),
-            child: ProfileTabBody(
+            child: ProfileEditor(
               user: _longContentViewer,
               uploadState: widgetbookProfileIdlePhotoUploadState,
               builder: (context, children) => ListView(
@@ -434,6 +434,7 @@ class _InlineEditorVariantsState extends State<_InlineEditorVariants> {
         const ProfileInlineLanguageMultiChoiceEntryEditor(),
         gapH12,
         ProfileInlineRangeEditor(
+          saver: widgetbookProfileFieldSaver,
           icon: CatchIcons.activity,
           title: 'Pace',
           minimumContract: CatchContractConstraints
