@@ -93,7 +93,9 @@
               "kind": {
                 "enum": [
                   "email",
-                  "phone"
+                  "phone",
+                  "instagram",
+                  "website"
                 ]
               },
               "value": {
