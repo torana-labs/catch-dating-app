@@ -70,6 +70,20 @@ export const packageGraphPolicy = Object.freeze({
     forbiddenPlugins: [],
     boundary: "safety context",
   },
+  // Guest payments, refunds, an organizer's payment account, paid memberships
+  // and the organizer bill: domain and data over Firestore and the payment
+  // callables, and two rows in parts/ drawn with Flutter widgets and catch_ui.
+  // The provider SDK stays in the consumer app's checkout adapter.
+  catch_payments: {
+    context: "payments",
+    projectRoot: "packages/catch_payments",
+    requiredPackages: ["catch_account", "catch_platform", "flutter"],
+    allowedPackages: ["catch_account", "catch_kernel", "catch_l10n", "catch_platform", "catch_ui", "cloud_firestore", "cloud_functions", "flutter", "freezed_annotation", "intl", "json_annotation", "meta", "riverpod_annotation", "url_launcher"],
+    forbiddenPackages: ["flutter_riverpod", "razorpay_flutter"],
+    requiredPlugins: [],
+    forbiddenPlugins: ["razorpay_flutter"],
+    boundary: "payments context",
+  },
   catch_l10n: {
     projectRoot: "packages/l10n",
     requiredPackages: ["flutter", "flutter_localizations", "intl"],
