@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/profile/form_profiles_controller.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizer_name_lookup.dart';
+import 'package:catch_organizers/data/organizer_name_lookup.dart';
 import 'package:catch_profiles/data/form_profile_repository.dart';
 import 'package:catch_profiles/domain/form_profile.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';

@@ -29,7 +29,9 @@ class CelebrationAction {
   final Key? key;
   final String label;
   final VoidCallback onPressed;
-  final Widget? icon;
+
+  /// A role from `CatchIcons` for the dock button.
+  final IconData? icon;
   final CatchButtonVariant variant;
 }
 
@@ -145,10 +147,7 @@ CatchDockAction _dockAction(CelebrationAction action) => CatchDockAction(
   key: action.key,
   label: action.label,
   onPressed: action.onPressed,
-  icon: switch (action.icon) {
-    Icon(:final icon) => icon,
-    _ => null,
-  },
+  icon: action.icon,
 );
 
 /// The moment's mark: the moment's icon on an empty-state tile.

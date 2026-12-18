@@ -80,7 +80,6 @@ class _CrossPathsExploreCardState extends State<CrossPathsExploreCard> {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final suggestion = widget.suggestion;
     final profile = suggestion.profile;
     final firstName = crossPathsFirstName(profile.name);
@@ -93,10 +92,11 @@ class _CrossPathsExploreCardState extends State<CrossPathsExploreCard> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        CatchMetadataText(
-          context.l10n.crossPathsExploreCardLabelPeopleYouCouldMeet,
-          color: t.ink3,
-          uppercase: true,
+        CatchText(
+          context.l10n.crossPathsExploreCardLabelPeopleYouCouldMeet
+              .toUpperCase(),
+          variant: CatchTextVariant.labelKicker,
+          tone: CatchTextTone.tertiary,
         ),
         gapH8,
         Semantics(
@@ -144,7 +144,6 @@ class CrossPathsEventContextCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final firstName = crossPathsFirstName(suggestion.profile.name);
     final visual = eventActivityVisual(event.activityKind, context: context);
     final dateTimeLabel = context.l10n.crossPathsExploreCardEventDateTime(
@@ -182,11 +181,12 @@ class CrossPathsEventContextCard extends StatelessWidget {
                       maxLines: compact ? 1 : 2,
                     ),
                     gapH4,
-                    Text(
+                    CatchText(
                       dateTimeLabel,
+                      variant: CatchTextVariant.bodyMeta,
+                      tone: CatchTextTone.secondary,
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: CatchTextStyles.mono(context, color: t.ink2),
+                      numeric: true,
                     ),
                   ],
                 ),
@@ -196,7 +196,7 @@ class CrossPathsEventContextCard extends StatelessWidget {
           gapH10,
           CatchButton(
             label: context.l10n.crossPathsExploreCardActionSeeEvent,
-            leading: Icon(CatchIcons.forward, size: CatchIconSize.sm),
+            leading: CatchIcon(CatchIcons.forward, size: CatchIconSize.xs),
             size: CatchButtonSize.md,
             variant: CatchButtonVariant.secondary,
             fullWidth: true,
@@ -245,7 +245,6 @@ class CrossPathsProfilePreviewSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = CatchTokens.of(context);
     final uidAsync = ref.watch(uidProvider);
     final uid = catchAsyncStateFromAsyncValue(uidAsync).value;
     final invitationAsync = uid == null
@@ -264,119 +263,67 @@ class CrossPathsProfilePreviewSheet extends ConsumerWidget {
     );
     final analytics = ref.read(appAnalyticsProvider);
     final pairInvitationEnabled = suggestion.event.pairHoldAvailable;
-    return FractionallySizedBox(
-      heightFactor: 0.94,
-      // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-      child: ClipRRect(
-        // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-        borderRadius: const BorderRadius.vertical(
-          // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-          top: Radius.circular(CatchLayout.sheetTopRadius),
-        ),
-        // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-        child: ColoredBox(
-          color: t.bg,
-          child: Column(
-            children: [
-              Padding(
-                padding: CatchInsets.pageHorizontal.copyWith(
-                  top: CatchSpacing.s2,
-                  bottom: CatchSpacing.s2,
-                ),
-                child: Column(
-                  children: [
-                    const CatchSheetDragIndicator(),
-                    gapH8,
-                    Row(
-                      children: [
-                        Expanded(
-                          child: CatchText(
-                            context.l10n.crossPathsProfilePreviewTitle,
-                            variant: CatchTextVariant.titleBar,
-                            tone: CatchTextTone.primary,
-                          ),
-                        ),
-                        CatchIconAction.icon(
-                          icon: CatchIcons.close,
-                          variant: CatchIconActionVariant.plain,
-                          tooltip:
-                              context.l10n.crossPathsProfilePreviewTooltipClose,
-                          onPressed: () => Navigator.of(context).pop(),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: ProfileSurface(
-                  profile: suggestion.profile,
-                  mode: ProfileSurfaceMode.publicProfile,
-                ),
-              ),
-              SafeArea(
-                top: false,
-                child: Padding(
-                  padding: CatchInsets.pageBody.copyWith(top: CatchSpacing.s2),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (invitation?.status ==
-                          CrossPathsInvitationStatus.pending) ...[
-                        CatchText(
-                          context.l10n.crossPathsInvitationStatusPending,
-                          variant: CatchTextVariant.bodySmall,
-                          tone: CatchTextTone.secondary,
-                          align: TextAlign.center,
-                        ),
-                        gapH8,
-                      ],
-                      CatchButton(
-                        key: const ValueKey('cross-paths-invitation-action'),
-                        label: _invitationActionLabel(
-                          context,
-                          invitation,
-                          pairInvitationEnabled: pairInvitationEnabled,
-                        ),
-                        leading: Icon(
-                          invitation?.status ==
-                                  CrossPathsInvitationStatus.accepted
-                              ? CatchIcons.chat
-                              : CatchIcons.like,
-                          size: CatchIconSize.sm,
-                        ),
-                        fullWidth: true,
-                        status: (mutation.isLoading)
-                            ? CatchButtonStatus.loading
-                            : CatchButtonStatus.idle,
-                        variant:
-                            invitation?.status ==
-                                CrossPathsInvitationStatus.pending
-                            ? CatchButtonVariant.secondary
-                            : CatchButtonVariant.primary,
-                        onPressed: _invitationAction(
-                          context,
-                          invitationController,
-                          analytics,
-                          invitationState.hasData,
-                          invitation,
-                          pairInvitationEnabled: pairInvitationEnabled,
-                        ),
-                      ),
-                      gapH10,
-                      CrossPathsEventContextCard(
-                        suggestion: suggestion,
-                        event: event,
-                        onEventSelected: onEventSelected,
-                        compact: true,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+    return CatchSheet.page(
+      title: context.l10n.crossPathsProfilePreviewTitle,
+      trailing: CatchIconAction.icon(
+        icon: CatchIcons.close,
+        variant: CatchIconActionVariant.plain,
+        tooltip: context.l10n.crossPathsProfilePreviewTooltipClose,
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (invitation?.status == CrossPathsInvitationStatus.pending) ...[
+            CatchText(
+              context.l10n.crossPathsInvitationStatusPending,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+              align: TextAlign.center,
+            ),
+            gapH8,
+          ],
+          CatchButton(
+            key: const ValueKey('cross-paths-invitation-action'),
+            label: _invitationActionLabel(
+              context,
+              invitation,
+              pairInvitationEnabled: pairInvitationEnabled,
+            ),
+            leading: CatchIcon(
+              invitation?.status == CrossPathsInvitationStatus.accepted
+                  ? CatchIcons.chat
+                  : CatchIcons.like,
+              size: CatchIconSize.xs,
+            ),
+            fullWidth: true,
+            status: (mutation.isLoading)
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
+            variant: invitation?.status == CrossPathsInvitationStatus.pending
+                ? CatchButtonVariant.secondary
+                : CatchButtonVariant.primary,
+            onPressed: _invitationAction(
+              context,
+              invitationController,
+              analytics,
+              invitationState.hasData,
+              invitation,
+              pairInvitationEnabled: pairInvitationEnabled,
+            ),
           ),
-        ),
+          gapH10,
+          CrossPathsEventContextCard(
+            suggestion: suggestion,
+            event: event,
+            onEventSelected: onEventSelected,
+            compact: true,
+          ),
+        ],
+      ),
+      child: ProfileSurface(
+        profile: suggestion.profile,
+        mode: ProfileSurfaceMode.publicProfile,
       ),
     );
   }

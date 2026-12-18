@@ -76,7 +76,7 @@
     ],
     "mutationOwners": [
       {
-        "file": "lib/contexts/organizers/actions/organizer_follow_controller.dart",
+        "file": "packages/catch_organizers/lib/actions/organizer_follow_controller.dart",
         "symbol": "OrganizerFollowController"
       }
     ],

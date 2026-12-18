@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_consumer_app/companion/event_success_companion_launcher.dart';
+import 'package:catch_consumer_app/companion/event_success_companion_launch_service.dart';
 import 'package:catch_consumer_app/routing/shell/app_shell_active_tab.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
 import 'package:catch_dating_app/contexts/connections/data/match_repository.dart';
@@ -74,12 +74,9 @@ class AppShell extends ConsumerWidget {
         );
         for (final eventId in departed) {
           unawaited(
-            launchEventSuccessCompanionIfAttended(
-              context: context,
-              ref: ref,
-              uid: uid,
-              eventId: eventId,
-            ),
+            ref
+                .read(eventSuccessCompanionLaunchServiceProvider)
+                .launchIfAttended(context: context, uid: uid, eventId: eventId),
           );
         }
       });

@@ -1,4 +1,3 @@
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
@@ -10,6 +9,7 @@ import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/edit_event_state.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_kernel/location_coordinate.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -2,9 +2,6 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/insights/domain/host_attention_item.dart';
-import 'package:catch_dating_app/contexts/organizers/data/host_profile_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/contexts/programmes/data/host_work_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
@@ -19,6 +16,9 @@ import 'package:catch_host_app/today/host_today_controller.dart';
 import 'package:catch_host_app/today/host_today_requests_sheet.dart';
 import 'package:catch_host_app/today/host_today_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/data/host_profile_repository.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -28,6 +28,7 @@ import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -69,6 +70,10 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
   bool _requestsOpened = false;
   bool _landingScheduled = false;
 
+  /// Ends the wait on the duties read for the landing; see
+  /// [CatchMotion.hostLandingReadCap].
+  Timer? _landingCap;
+
   DateTime get _now => widget.now ?? _clockNow ?? DateTime.now();
 
   @override
@@ -86,6 +91,7 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
   @override
   void dispose() {
     _tick?.cancel();
+    _landingCap?.cancel();
     super.dispose();
   }
 
@@ -318,7 +324,16 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
       ref.watch(hostWorkAssignmentsProvider),
     );
     final assignments = work.value;
-    if (assignments == null) return work.isLoading;
+    if (assignments == null) {
+      if (!work.isLoading) return false;
+      // A read that has not answered is not a reason to hold a new host on
+      // a skeleton: past the cap, Today shows its empty state.
+      _landingCap ??= Timer(CatchMotion.hostLandingReadCap, () {
+        if (!mounted) return;
+        ref.read(hostLandingRoutedProvider(uid).notifier).markRouted();
+      });
+      return true;
+    }
     final route = switch (hostLandingFor(
       organizers: organizers,
       work: assignments,

@@ -1,4 +1,3 @@
-import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event_extensions.dart';
 import 'package:catch_events/domain/event_invite_link.dart';
@@ -9,6 +8,7 @@ import 'package:catch_host_app/events/access/event_share_body.dart';
 import 'package:catch_host_app/events/access/event_share_screen.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_host_app/insights/host_event_reviews_screen.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';

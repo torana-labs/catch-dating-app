@@ -1,6 +1,6 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/require_signed_in_uid.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizer_name_lookup.dart';
+import 'package:catch_organizers/data/organizer_name_lookup.dart';
 import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';

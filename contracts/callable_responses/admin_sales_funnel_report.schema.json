@@ -138,6 +138,34 @@
           }
         }
       }
+    },
+    "lifecycle": {
+      "type": "array",
+      "description": "Active Sales hosts at each lifecycle stage, derived from organizerGrowthFacts milestones; hosts without growth facts are not counted.",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stage",
+          "hosts"
+        ],
+        "properties": {
+          "stage": {
+            "enum": [
+              "listed",
+              "claim_requested",
+              "claimed",
+              "hosted_event",
+              "paid_booking"
+            ]
+          },
+          "hosts": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
     }
   },
   "$id": "https://catch.app/contracts/callable_responses/admin_sales_funnel_report.schema.json",

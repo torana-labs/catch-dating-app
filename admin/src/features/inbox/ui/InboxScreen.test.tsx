@@ -147,11 +147,11 @@ describe("a listing Catch sourced, in review", () => {
     listing: {name: "Lantern Trail Runners", description: "Sunday runs by the lake.", categories: ["run_clubs"],
       links: [{platform: "luma", url: "https://lantern.example/runs"}], gaps: [], eventCount: 2, researchNeeded: false,
       contentHash: "a".repeat(64), pageCount: 1, fetchedPageCount: 1}, duplicateCheck: null});
-  const open = (kind: string) => {
+  const open = (kind: string, patch: Record<string, unknown> = {}) => {
     const approveListing = vi.fn(async () => true);
     const inbox = {...model(), items: [listing], approveListing, isApproving: false,
       detail: {item: listing, journey: [], canWork: true, canDecideClaim: false},
-      listingReview: {review: review(kind), canApprove: true}} as unknown as InboxScreenModel;
+      listingReview: {review: {...review(kind), ...patch}, canApprove: true}} as unknown as InboxScreenModel;
     render(<InboxScreen canFillIn={false} model={inbox} onSelect={vi.fn()} selectedItemId={listing.itemId} uid="uid-1" />);
     return approveListing;
   };
@@ -185,6 +185,31 @@ describe("a listing Catch sourced, in review", () => {
     expect(approveListing.mock.calls[0]).toMatchObject([{formats: ["runClubs", "quizNights"], cohortId: "pilot-indore-1",
       salesRecords: false, checklist: {cityEvidenceReviewed: true, formatsReviewed: true, datingFramingReviewed: true,
         personalDataReviewed: true}}, "nom-lantern"]);
+  });
+
+  it("a likely duplicate is approved only once each match is confirmed different, with a reason", async () => {
+    const candidate = (organizerId: string, name: string, band: string) =>
+      ({organizerId, name, score: 0.9, band, signals: [], conflicts: [], rationale: "same name"});
+    const approveListing = open("self_submission", {
+      listing: {...review("self_submission").listing, gaps: ["possible_duplicate_organizer"]},
+      duplicateCheck: {verdict: "ambiguous", organizersCompared: 4, citySlug: "indore", truncated: false,
+        candidates: [candidate("org-lake", "Lakeside Runners", "match"), candidate("org-dawn", "Dawn Patrol", "review")]}});
+    const approve = () => screen.getByRole<HTMLButtonElement>("button", {name: "Approve and publish unclaimed"});
+    expect(screen.queryByRole("checkbox", {name: "Dawn Patrol is a different organizer"})).toBeNull();
+    fireEvent.change(screen.getByRole("textbox", {name: /Review note/u}), {target: {value: "Checked the Luma calendar."}});
+    checkAll();
+    expect(screen.getByRole<HTMLInputElement>("checkbox", {name: "Lakeside Runners is a different organizer"}).checked).toBe(true);
+    expect(approve().disabled).toBe(true);
+    fireEvent.change(screen.getByRole("textbox", {name: /Why they are different/u}),
+      {target: {value: "A different lake, city and founder."}});
+    expect(approve().disabled).toBe(false);
+    fireEvent.click(screen.getByRole("checkbox", {name: "Lakeside Runners is a different organizer"}));
+    expect(approve().disabled).toBe(true);
+    fireEvent.click(screen.getByRole("checkbox", {name: "Lakeside Runners is a different organizer"}));
+    fireEvent.click(approve());
+    await waitFor(() => expect(approveListing).toHaveBeenCalled());
+    expect(approveListing.mock.calls[0]).toMatchObject([{distinctFrom: {organizerIds: ["org-lake"],
+      reason: "A different lake, city and founder."}}, "nom-lantern"]);
   });
 
   it("asks nothing extra of an organizer's own submission", async () => {

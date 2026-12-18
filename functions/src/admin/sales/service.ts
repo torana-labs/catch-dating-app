@@ -14,6 +14,7 @@ import {HttpsError} from "firebase-functions/v2/https";
 import {createAdminAuditLogInTransaction} from "../../platform/adminAudit";
 import {validateSalesAction, validateSalesRead} from "./schemas";
 import {newSalesAccount} from "./account";
+import {salesLifecycle} from "./lifecycle";
 import {invalidateFitQueueInTransaction} from "../salesFitQueue/service";
 import {proposeSalesEvidence, reviewSalesEvidenceProposal,
   listSalesEvidenceProposals, type ReviewProposalInput} from
@@ -1103,7 +1104,10 @@ async function searchHosts(
   query = query.orderBy(admin.firestore.FieldPath.documentId());
   if (cursorState) query = query.startAfter(cursorState);
   const snapshot = await query.limit(limit + 1).get();
-  const rows = snapshot.docs.slice(0, limit).map((doc) => {
+  const page = snapshot.docs.slice(0, limit);
+  const facts = page.length === 0 ? [] : await db.getAll(...page.map((doc) =>
+    db.collection("organizerGrowthFacts").doc(doc.id)));
+  const rows = page.map((doc, index) => {
     const account = doc.data() as SalesAccount;
     return {
       organizerId: account.organizerId,
@@ -1117,6 +1121,7 @@ async function searchHosts(
       duplicateReviewRequired: account.duplicateReviewRequired,
       fitLabel: null,
       stage: null,
+      lifecycle: salesLifecycle(facts[index]?.data()),
       assignedOwnerUid: account.assignedOwnerUid,
       nextAction: account.nextAction,
     };
@@ -1149,6 +1154,7 @@ async function getHost(
     opportunitiesSnap,
     activitiesSnap,
     valuesSnap,
+    factsSnap,
   ] = await Promise.all([
     accountRef.get(),
     db.collection("organizers").doc(organizerId).get(),
@@ -1171,6 +1177,7 @@ async function getHost(
       .limit(25)
       .get(),
     accountRef.collection("customValues").limit(50).get(),
+    db.collection("organizerGrowthFacts").doc(organizerId).get(),
   ]);
   const account = requiredAccount(accountSnap);
   if (!organizerSnap.exists) {
@@ -1199,6 +1206,7 @@ async function getHost(
         (organizer.claim as Record<string, unknown> | undefined)?.state,
         40,
       ),
+      lifecycle: salesLifecycle(factsSnap.data()),
     },
     tasks,
     opportunities: opportunitiesSnap.docs.map(

@@ -6,9 +6,11 @@
 // still goes through the claim request: staff approve it, or the existing
 // Instagram or Luma verification approves it at once (#2096 registry).
 //
-// Everything ships switched off. The owner has not chosen which phone sources
-// feed the index yet, so each source has its own switch and all are off.
-// Turning anything on is a code change that cites the owner's decision.
+// Each source has its own switch. Turning one on is a code change that cites
+// the owner's decision. Decision D2 (18 Dec 2026, prospect chain): offer an
+// unclaimed page at sign-up when the verified phone matches, from the two
+// sources that are fed today, the phones staff hold on Sales contacts. The
+// other two have no feeder yet (docs/shadow_profiles.md) and stay off.
 
 export const PHONE_LEAD_SOURCES = [
   "self_verified_submitter",
@@ -37,13 +39,13 @@ export interface ShadowProfilePolicy {
 }
 
 export const SHADOW_PROFILE_POLICY: ShadowProfilePolicy = Object.freeze({
-  enabled: false,
-  decisionId: null,
+  enabled: true,
+  decisionId: "owner-2026-12-18-prospect-chain-d2",
   sources: Object.freeze({
     self_verified_submitter: false,
-    sales_crm_verified: false,
+    sales_crm_verified: true,
     public_page: false,
-    staff_entered: false,
+    staff_entered: true,
   }),
 });
 

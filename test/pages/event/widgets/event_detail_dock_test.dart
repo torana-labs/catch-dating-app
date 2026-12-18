@@ -6,12 +6,12 @@ import 'package:catch_dating_app/contexts/bookings/data/event_viewer_state_provi
 import 'package:catch_dating_app/contexts/bookings/domain/event_check_in_qr_payload.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_state.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/pages/event/event_book_sheet.dart';
 import 'package:catch_dating_app/pages/event/event_detail_dock.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event_constraints.dart';
 import 'package:catch_events/domain/event_policy.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_payments/data/payment_repository.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/event_viewer_state_fixtures.dart';

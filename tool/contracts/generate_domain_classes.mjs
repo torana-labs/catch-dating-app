@@ -740,9 +740,9 @@ const SPECS = [
   {
     className: "OrganizerFollow",
     schema: "firestore/organizer_follows.schema.json",
-    output: "lib/contexts/organizers/domain/organizer_follow.dart",
+    output: "packages/catch_organizers/lib/domain/organizer_follow.dart",
     imports: [IMPORT_CONVERTERS],
-    extensionFile: "lib/contexts/organizers/domain/organizer_follow_extensions.dart",
+    extensionFile: "packages/catch_organizers/lib/domain/organizer_follow_extensions.dart",
     enums: [
       {name: "OrganizerFollowStatus", schemaPointer: "/properties/status"},
     ],
@@ -1277,7 +1277,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
 //     Hand-rolled non-freezed value objects with enum-fallback fromJson and
 //     bespoke equality; out of scope for a json_serializable projection.
 //
-//   Organizer / OrganizerHostProfile (lib/contexts/organizers/domain/organizer.dart)
+//   Organizer / OrganizerHostProfile (packages/catch_organizers/lib/domain/organizer.dart)
 //     Organizer carries derived getters (isOwnedBy/isHostedBy/displayHostProfiles)
 //     and is a curated projection of a schema with ~20 extra fields
 //     (entityKind, ownership, claim, publicPage, verifiedReviewCount, ...).

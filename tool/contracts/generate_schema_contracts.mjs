@@ -3453,7 +3453,7 @@ const DART_CALLABLE_FIELD_OVERRIDES = new Map([
     {
       dartType: "OrganizerHostDefaults",
       imports: [
-        "import 'package:catch_dating_app/contexts/organizers/domain/organizer_host_defaults.dart';",
+        "import 'package:catch_organizers/domain/organizer_host_defaults.dart';",
       ],
       jsonExpression: (name) => `${name}.toJson()`,
       nullableJsonExpression: (name) => `${name}?.toJson()`,
@@ -3830,7 +3830,7 @@ function dartPatchClassConfig(specName) {
         includeTimestampJsonHelper: false,
         imports: [
           "import 'package:catch_kernel/sentinels.dart';",
-          "import 'package:catch_dating_app/contexts/organizers/domain/organizer_host_defaults.dart';",
+          "import 'package:catch_organizers/domain/organizer_host_defaults.dart';",
         ],
         objectFields: new Map([["hostDefaults", "OrganizerHostDefaults"]]),
         listObjectFields: new Map(),

@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/organizers/data/organizer_claims_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/claimable_organizer.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_draft.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_signup_source.dart';
 import 'package:catch_host_app/onboarding/setup_state.dart';
+import 'package:catch_organizers/data/organizer_claims_repository.dart';
+import 'package:catch_organizers/domain/claimable_organizer.dart';
+import 'package:catch_organizers/domain/organizer_draft.dart';
+import 'package:catch_organizers/domain/organizer_signup_source.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

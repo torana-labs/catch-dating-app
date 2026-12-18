@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_authority.dart';
-import 'package:catch_dating_app/contexts/organizers/organizers.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
 import 'package:catch_host_app/onboarding/setup_done_body.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/domain/organizer_authority.dart';
+import 'package:catch_organizers/organizers.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
