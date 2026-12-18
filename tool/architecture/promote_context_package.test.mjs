@@ -89,6 +89,16 @@ test("verify holds a context with every layer to all the readers, and fails on e
   assertEachSkippedReaderFails(everyLayer, manualSourceRootReaders.length);
 });
 
+test("the generated layer, which is untracked, is read from the contract generator's targets", () => {
+  const generator = (target) => (file) => file === "tool/contracts/generate_schema_contracts.mjs"
+    ? `const owned = new Map([["Request", "${target}"]]);` : null;
+  assert.ok(!contextLayers(map, "formats", promotedFiles).has("data/generated"));
+  assert.ok(!contextLayers(map, "formats", promotedFiles, generator("lib/contexts/events/data/generated")).has("data/generated"));
+  for (const target of ["lib/contexts/formats/data/generated", "packages/catch_formats/lib/data/generated"]) {
+    assert.ok(contextLayers(map, "formats", promotedFiles, generator(target)).has("data/generated"), target);
+  }
+});
+
 test("a reader of one layer is held only to contexts that have that layer", () => {
   const parts = manualSourceRootReaders.find((reader) =>
     reader.path === "packages/catch_ui_lints/lib/src/catch_ui_rules.dart");
@@ -268,10 +278,11 @@ test("codegen is read from the generator sections build_runner writes", () => {
   assert.deepEqual(codegenOf(["d.dart"], read), {json: false, freezed: false, riverpod: false});
 });
 
-test("--apply resolves the workspace and rebuilds Widgetbook's catalog unless told not to", () => {
+test("--apply regenerates contract Dart, resolves the workspace and rebuilds Widgetbook's catalog unless told not to", () => {
   assert.equal(parseArgs(["--apply", "--context", "account"]).bootstrap, true);
   assert.equal(parseArgs(["--apply", "--context", "account", "--no-bootstrap"]).bootstrap, false);
   assert.deepEqual(bootstrapSteps.map((step) => `${step.cwd}: ${step.command} ${step.args.join(" ")}`), [
+    ".: node tool/contracts/generate_schema_contracts.mjs",
     ".: flutter pub get",
     "widgetbook: dart run build_runner build --delete-conflicting-outputs",
   ]);

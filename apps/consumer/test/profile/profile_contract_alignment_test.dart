@@ -1,7 +1,7 @@
 import 'package:catch_consumer_app/profile/self_profile_edit_tab_state.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/photo_upload_state.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/app_config.dart';
+import 'package:catch_profiles/domain/photo_upload_state.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/profiles/domain/photo_upload_state.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_profiles/domain/photo_upload_state.dart';
+import 'package:catch_profiles/domain/public_profile.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 
 enum SelfProfileRouteStatus { loading, error, unavailable, ready }
 

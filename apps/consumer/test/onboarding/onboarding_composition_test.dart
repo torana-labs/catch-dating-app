@@ -1,8 +1,8 @@
 import 'package:catch_consumer_app/onboarding/onboarding_screen.dart';
 import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
-import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
+import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_test_support/onboarding_test_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';

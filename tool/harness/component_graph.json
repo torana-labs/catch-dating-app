@@ -823,7 +823,7 @@
     {"id": "dedicated-visual-workflow", "paths": {"include": [".github/workflows/visual-integration-ci.yml"]}, "components": ["ci.workflow.visual"], "terminal": true},
     {
       "id": "generated-flutter-contract-binding",
-      "paths": {"include": ["packages/platform/lib/schema_contracts/generated/**", "lib/contexts/*/data/generated/**"]},
+      "paths": {"include": ["packages/platform/lib/schema_contracts/generated/**", "lib/contexts/*/data/generated/**", "packages/catch_*/lib/data/generated/**"]},
       "components": ["contracts.generated.flutter"],
       "terminal": true
     },
@@ -963,6 +963,7 @@
           "operations/**/README.md",
           "packages/platform/lib/schema_contracts/generated/**",
           "lib/contexts/*/data/generated/**",
+          "packages/catch_*/lib/data/generated/**",
           "functions/src/shared/generated/**",
           "admin/src/generated/**",
           "website/src/generated/**",
@@ -1113,7 +1114,7 @@
       "owner": "backend_platform",
       "tracked": false,
       "inputs": ["contracts/**/*.json", "tool/contracts/generate_schema_contracts.mjs", "tool/contracts/lib/schema_specs.mjs", "tool/contracts/schema_spec_exceptions.json", "tool/contracts/schema_spec_order.json", "functions/package.json", "functions/package-lock.json"],
-      "outputs": ["packages/platform/lib/schema_contracts/generated/**", "lib/contexts/*/data/generated/**", "functions/src/shared/generated/**", "admin/src/generated/contracts/**", "tool/contracts/generated/**", "website/src/shared/contracts/generated/**"],
+      "outputs": ["packages/platform/lib/schema_contracts/generated/**", "lib/contexts/*/data/generated/**", "packages/catch_*/lib/data/generated/**", "functions/src/shared/generated/**", "admin/src/generated/contracts/**", "tool/contracts/generated/**", "website/src/shared/contracts/generated/**"],
       "checkCommand": "node tool/contracts/generate_schema_contracts.mjs --check",
       "writeCommand": "node tool/contracts/generate_schema_contracts.mjs",
       "platforms": ["darwin", "linux"],

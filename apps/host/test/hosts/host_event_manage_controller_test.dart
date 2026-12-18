@@ -6,14 +6,14 @@ import 'package:catch_dating_app/contexts/bookings/domain/event_participation.da
 import 'package:catch_dating_app/contexts/events/data/event_callable_responses.dart';
 import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/profiles/data/public_profile_repository.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_host_app/events/attendance_sheet_view_model.dart';
 import 'package:catch_host_app/events/host_event_manage_controller.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_share.dart';
+import 'package:catch_profiles/data/public_profile_repository.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:flutter/services.dart';

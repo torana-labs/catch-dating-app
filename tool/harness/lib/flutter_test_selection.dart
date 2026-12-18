@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:catch_ui_lints/source_roots.dart';
 
 import 'flutter_test_reads.dart';
 import 'flutter_test_shards.dart';

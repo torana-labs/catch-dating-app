@@ -2,7 +2,6 @@
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/organizer_moment.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_dating_app/pages/chat/chat_screen.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_participants_screen.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_screen.dart';
@@ -99,6 +98,7 @@ import 'package:catch_host_app/today/host_today_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';

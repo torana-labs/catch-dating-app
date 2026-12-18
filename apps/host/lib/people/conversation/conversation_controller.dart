@@ -7,7 +7,6 @@ import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/messaging/data/conversation_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/chat_message.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
-import 'package:catch_dating_app/contexts/profiles/data/public_profiles_lookup.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
 import 'package:catch_host_app/people/conversation/conversation_history_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_pages_controller.dart';
@@ -16,6 +15,7 @@ import 'package:catch_host_app/people/conversation/conversation_program_controll
 import 'package:catch_host_app/people/conversation/conversation_state.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_profiles/data/public_profiles_lookup.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

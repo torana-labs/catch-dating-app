@@ -11,7 +11,6 @@ import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_state.dar
 import 'package:catch_dating_app/contexts/events/data/event_stream_utils.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/pages/frame/app_bootstrap.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
@@ -20,6 +19,7 @@ import 'package:catch_payments/domain/payment_confirmation_data.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';

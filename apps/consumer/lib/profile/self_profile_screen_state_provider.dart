@@ -1,9 +1,9 @@
 import 'package:catch_consumer_app/profile/profile_edit_controller.dart';
 import 'package:catch_consumer_app/profile/self_profile_screen_state.dart';
 import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
-import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'self_profile_screen_state_provider.g.dart';

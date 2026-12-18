@@ -1,9 +1,9 @@
 import 'package:catch_dating_app/contexts/events/domain/event_host_photos.dart';
-import 'package:catch_dating_app/contexts/profiles/profiles.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
+import 'package:catch_profiles/profiles.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';

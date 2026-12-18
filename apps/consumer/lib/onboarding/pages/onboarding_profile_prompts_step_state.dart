@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/profiles/domain/profile_prompts.dart';
+import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:material_ui/material_ui.dart';
 
 class OnboardingProfilePromptsState {

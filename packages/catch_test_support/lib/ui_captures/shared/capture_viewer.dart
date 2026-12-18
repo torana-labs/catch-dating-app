@@ -1,7 +1,7 @@
 // Capture fixtures shared by more than one catalog entry. Only the entries
 // that import this file depend on it.
 
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 
 const captureViewerUid = 'runner-viewer';

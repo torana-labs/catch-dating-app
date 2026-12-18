@@ -17,8 +17,6 @@ import 'package:catch_dating_app/contexts/messaging/data/event_chat_repository.d
 import 'package:catch_dating_app/contexts/organizers/data/organizer_follow_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer_follow.dart';
-import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/pages/event/event_detail_screen.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_payments/data/payment_repository.dart';
@@ -27,6 +25,8 @@ import 'package:catch_payments/domain/host_membership_entitlement.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_profiles/data/user_profile_repository.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/events_test_helpers.dart';

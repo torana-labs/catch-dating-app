@@ -1,13 +1,13 @@
 import 'package:catch_consumer_app/onboarding/onboarding_form_keys.dart';
 import 'package:catch_consumer_app/onboarding/setup/setup_about_step_state.dart';
 import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/profile_prompts.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
+import 'package:catch_profiles/domain/profile_prompts.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';

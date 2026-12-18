@@ -2,11 +2,11 @@ import 'package:catch_consumer_app/catches/shared/profile_surface/profile_body.d
 import 'package:catch_consumer_app/catches/shared/profile_surface/profile_card_content.dart';
 import 'package:catch_consumer_app/catches/shared/profile_surface/profile_reaction_action.dart';
 import 'package:catch_consumer_app/catches/shared/profile_surface/profile_view_mapper.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_profiles/domain/public_profile.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';

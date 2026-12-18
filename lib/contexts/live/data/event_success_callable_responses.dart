@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/profiles/profiles.dart';
+import 'package:catch_profiles/profiles.dart';
 
 /// Typed response for the `fetchEventSuccessWingmanCandidates` callable.
 ///

@@ -212,8 +212,8 @@ node tool/contracts/check_storage_contract.mjs
 ## Dart Patch Classes
 
 `UpdateUserProfilePatch` is a generated patch helper class emitted into
-`lib/contexts/profiles/data/generated/update_user_profile_patch.g.dart` and exported
-by `lib/contexts/profiles/profiles.dart`.
+`packages/catch_profiles/lib/data/generated/update_user_profile_patch.g.dart` and exported
+by `packages/catch_profiles/lib/profiles.dart`.
 `UpdateOrganizerPatch` stays handwritten in
 `lib/contexts/organizers/domain/update_organizer_patch.dart`, because the
 generator cannot emit patch helpers for arrays of embedded objects. Their

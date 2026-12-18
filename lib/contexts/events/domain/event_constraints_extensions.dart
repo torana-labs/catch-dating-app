@@ -1,5 +1,5 @@
 import 'package:catch_dating_app/contexts/events/domain/event_constraints.dart';
-import 'package:catch_dating_app/contexts/profiles/profiles.dart';
+import 'package:catch_profiles/profiles.dart';
 
 /// Hand-written derived behavior for [EventConstraints].
 ///

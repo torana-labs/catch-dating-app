@@ -3,12 +3,12 @@ import 'package:catch_account/data/require_signed_in_uid.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_l10n/generated/structured_domain_copy.g.dart';
 import 'package:catch_payments/data/organizer_event_checkout.dart';
 import 'package:catch_payments/data/payment_repository.dart';
 import 'package:catch_payments/domain/payment_confirmation_data.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'organizer_event_checkout_controller.g.dart';

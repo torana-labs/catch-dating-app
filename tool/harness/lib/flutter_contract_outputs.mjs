@@ -11,6 +11,10 @@ import {execFileSync, spawn} from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import {fileURLToPath} from "node:url";
+import {contextPackageRoots} from "../../lib/catch_source_roots.mjs";
+
+const checkout = fileURLToPath(new URL("../../../", import.meta.url));
 
 // What tool/contracts/generate_schema_contracts.mjs reads: contract files,
 // its own sources and the anchor it resolves functions/node_modules from.
@@ -18,11 +22,16 @@ export const GENERATOR_INPUTS = ["contracts", "tool/contracts"];
 const ARCHIVED = [...GENERATOR_INPUTS, "functions/package.json"];
 const GENERATOR = "tool/contracts/generate_schema_contracts.mjs";
 
-/** Generated Dart that is not tracked and that root tests can import. */
-export function isGeneratedContractDart(name) {
+/**
+ * Generated Dart that is not tracked and that root tests can import: the
+ * platform's, and a context's data/generated, in lib/contexts/<id>/ or in the
+ * package the context map promotes it to ([packageRoots]).
+ */
+export function isGeneratedContractDart(name, packageRoots = contextPackageRoots(checkout)) {
   return name.endsWith(".dart") && (
     name.startsWith("packages/platform/lib/schema_contracts/generated/") ||
-    /^lib\/contexts\/[^/]+\/data\/generated\//.test(name)
+    /^lib\/contexts\/[^/]+\/data\/generated\//.test(name) ||
+    packageRoots.some((root) => name.startsWith(`${root}/data/generated/`))
   );
 }
 
@@ -38,7 +47,7 @@ function lockBlob(sha, cwd) {
   return git(["rev-parse", `${sha}:functions/package-lock.json`], {cwd}).trim();
 }
 
-function collect(root) {
+function collect(root, packageRoots) {
   const outputs = {};
   const walk = (relative) => {
     const absolute = path.join(root, relative);
@@ -46,7 +55,7 @@ function collect(root) {
     for (const entry of fs.readdirSync(absolute, {withFileTypes: true})) {
       const name = `${relative}/${entry.name}`;
       if (entry.isDirectory()) walk(name);
-      else if (entry.isFile() && isGeneratedContractDart(name)) {
+      else if (entry.isFile() && isGeneratedContractDart(name, packageRoots)) {
         outputs[name] = fs.readFileSync(path.join(root, name), "utf8");
       }
     }
@@ -56,6 +65,7 @@ function collect(root) {
   if (fs.existsSync(contexts)) {
     for (const context of fs.readdirSync(contexts)) walk(`lib/contexts/${context}/data/generated`);
   }
+  for (const packageRoot of packageRoots) walk(`${packageRoot}/data/generated`);
   return outputs;
 }
 
@@ -73,7 +83,9 @@ async function generate(sha, repoRoot, scratch) {
     child.on("exit", (code) => code === 0 ? resolve() :
       reject(new Error(`Generator failed at ${sha}: ${errors.trim()}`)));
   });
-  const outputs = collect(root);
+  // The archive holds no context map: the checkout's says which packages hold
+  // a promoted context, and a commit before a promotion wrote to lib/contexts/.
+  const outputs = collect(root, contextPackageRoots(repoRoot));
   if (Object.keys(outputs).length === 0) throw new Error(`Generator emitted no Dart at ${sha}`);
   return outputs;
 }

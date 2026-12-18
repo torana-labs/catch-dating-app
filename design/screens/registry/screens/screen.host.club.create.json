@@ -74,7 +74,7 @@
         "symbol": "OrganizersRepository"
       },
       {
-        "file": "lib/contexts/profiles/data/image_upload_repository.dart",
+        "file": "packages/catch_profiles/lib/data/image_upload_repository.dart",
         "symbol": "ImageUploadRepository"
       }
     ],

@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_profile_draft.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
 import 'package:catch_kernel/country_markets.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 
 /// Draft step indices follow [OnboardingStep]; version 3 is setup's.
 const onboardingDraftVersion = 3;

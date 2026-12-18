@@ -1,10 +1,10 @@
-import 'package:catch_dating_app/contexts/profiles/domain/form_profile.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/form_profile_photo_preview.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
 import 'package:catch_platform/streams/combine_latest.dart';
+import 'package:catch_profiles/domain/form_profile.dart';
+import 'package:catch_profiles/domain/form_profile_photo_preview.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/profiles/data/form_profile_repository.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_profiles/data/form_profile_repository.dart';
 import 'package:catch_test_support/contract_schemas.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';

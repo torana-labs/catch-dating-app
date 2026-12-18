@@ -91,7 +91,7 @@
   ],
   "knownConsumers": [
     "apps/consumer/lib/profile/widgets/profile_tab.dart",
-    "lib/contexts/profiles/domain/profile_insights.dart",
+    "packages/catch_profiles/lib/domain/profile_insights.dart",
     "functions/src/profiles/generateProfilePhotoThumbnail.ts",
     "functions/src/safety/accountDeletion.ts",
     "functions/scripts/backfill-profile-thumbnails.cjs",

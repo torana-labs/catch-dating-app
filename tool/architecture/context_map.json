@@ -12,7 +12,7 @@
   },
   "contexts": [
     {"id": "account", "owns": "Sign-in, session, app role, launch access and forced updates.", "package": "catch_account"},
-    {"id": "profiles", "owns": "A person's private profile, public projection, photos and saved answers."},
+    {"id": "profiles", "owns": "A person's private profile, public projection, photos and saved answers.", "package": "catch_profiles"},
     {"id": "safety", "owns": "Blocking, reporting and account deletion.", "package": "catch_safety"},
     {"id": "formats", "owns": "What each format is and how it is set up: playbooks, modules, structures, questionnaires, activity profiles and the default settings an organiser or event picks.", "package": "catch_formats"},
     {"id": "events", "owns": "Events, schedules, venues and event policies."},

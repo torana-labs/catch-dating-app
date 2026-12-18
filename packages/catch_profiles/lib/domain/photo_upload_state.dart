@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/profiles/domain/image_upload_job.dart';
+import 'package:catch_profiles/domain/image_upload_job.dart';
 
 class PhotoUploadState {
   const PhotoUploadState({this.jobs = const {}, this.uploadError});

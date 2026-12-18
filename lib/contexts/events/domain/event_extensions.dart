@@ -5,11 +5,11 @@ import 'package:catch_dating_app/contexts/events/domain/event_constraints.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_eligibility.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_service.dart';
-import 'package:catch_dating_app/contexts/profiles/profiles.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/generated/structured_domain_copy.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
+import 'package:catch_profiles/profiles.dart';
 
 extension EventX on Event {
   double get distanceMiles => distanceKm * 0.621371;

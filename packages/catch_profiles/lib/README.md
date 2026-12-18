@@ -36,7 +36,7 @@ action, and other organizers cannot read private cards.
 
 Verified on 2026-06-29 against the profile tab (now
 `apps/consumer/lib/profile/widgets/profile_tab_body.dart`),
-`lib/contexts/profiles/domain/user_profile.dart`, and
+`packages/catch_profiles/lib/domain/user_profile.dart`, and
 `apps/consumer/test/profile/profile_widgets_test.dart`:
 
 1. `Phone` is display-only in Profile. The profile patch contract excludes it,

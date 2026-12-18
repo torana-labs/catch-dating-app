@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/profiles/domain/form_profile.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/form_profile_draft.dart';
+import 'package:catch_profiles/domain/form_profile.dart';
+import 'package:catch_profiles/domain/form_profile_draft.dart';
 import 'package:catch_test_support/form_profile_review_fixture.dart';
 import 'package:flutter_test/flutter_test.dart';
 

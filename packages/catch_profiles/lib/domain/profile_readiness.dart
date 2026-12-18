@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/profiles/domain/profile_photo_policy.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/profile_prompts.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/profile_validation.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_platform/schema_contracts/generated/profile_requirements.g.dart';
+import 'package:catch_profiles/domain/profile_photo_policy.dart';
+import 'package:catch_profiles/domain/profile_prompts.dart';
+import 'package:catch_profiles/domain/profile_validation.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 
 extension UserProfileReadiness on UserProfile {
   bool get hasAccountReadyIdentity => missingProfileFields(
