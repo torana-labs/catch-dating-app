@@ -358,7 +358,7 @@ jobs:
             # Two file workers use the hosted runner without unbounded compiler
             # processes; each group's coverage comes from its single invocation.
             if ! (cd "$package" && flutter test --concurrency=2 --exclude-tags=golden --coverage \
-              --coverage-package '^(catch_dating_app|catch_platform|catch_host_app|catch_consumer_app|catch_formats|catch_account|catch_reviews)$' "${files[@]}"); then
+              --coverage-package '^(catch_dating_app|catch_platform|catch_host_app|catch_consumer_app|catch_formats|catch_account|catch_reviews|catch_safety)$' "${files[@]}"); then
               status=1
             fi
             coverage+=(--package-lcov "$package")

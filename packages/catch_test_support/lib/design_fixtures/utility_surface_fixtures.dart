@@ -5,9 +5,9 @@ import 'package:catch_dating_app/contexts/messaging/domain/activity_notification
 import 'package:catch_dating_app/contexts/payments/domain/payment.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
-import 'package:catch_dating_app/contexts/safety/domain/blocked_user.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_reviews/domain/review.dart';
+import 'package:catch_safety/domain/blocked_user.dart';
 
 /// Shared deterministic fixtures for utility/account design review surfaces.
 ///

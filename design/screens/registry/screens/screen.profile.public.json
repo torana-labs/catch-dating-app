@@ -71,7 +71,7 @@
         "symbol": "PublicProfileController"
       },
       {
-        "file": "lib/contexts/safety/data/safety_repository.dart",
+        "file": "packages/catch_safety/lib/data/safety_repository.dart",
         "symbol": "SafetyRepository"
       }
     ],

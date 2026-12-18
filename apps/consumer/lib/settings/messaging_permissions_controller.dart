@@ -4,9 +4,9 @@ import 'dart:math';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/require_signed_in_uid.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizer_name_lookup.dart';
-import 'package:catch_dating_app/contexts/safety/data/messaging_permission_repository.dart';
-import 'package:catch_dating_app/contexts/safety/domain/messaging_permission.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_safety/data/messaging_permission_repository.dart';
+import 'package:catch_safety/domain/messaging_permission.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'messaging_permissions_controller.g.dart';

@@ -91,7 +91,7 @@ flutter analyze --fatal-infos \
   lib/contexts/events/data/event_callable_adapters.dart \
   lib/contexts/events/data/event_callable_responses.dart \
   lib/contexts/profiles/data/user_profile_repository.dart \
-  lib/contexts/safety/data/safety_repository.dart \
+  packages/catch_safety/lib/data/safety_repository.dart \
   lib/contexts/payments/data/payment_repository.dart \
   lib/contexts/payments/data/payment_history_repository.dart \
   lib/contexts/payments/data/payment_callable_requests.dart \

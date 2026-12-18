@@ -27,6 +27,7 @@ workspace:
   - packages/catch_account
   - packages/catch_formats
   - packages/catch_reviews
+  - packages/catch_safety
   - packages/catch_test_support
   - packages/catch_tokens
   - packages/catch_ui
@@ -45,6 +46,8 @@ dependencies:
     path: packages/catch_account
   catch_reviews:
     path: packages/catch_reviews
+  catch_safety:
+    path: packages/catch_safety
   material_ui: ^1.14.0
   cupertino_ui: ^1.1.8
   catch_formats:

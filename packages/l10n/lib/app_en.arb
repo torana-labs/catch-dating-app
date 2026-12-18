@@ -7117,7 +7117,7 @@
   },
   "coreBlockUserDialogTitleBlockName": "Block {name}?",
   "@coreBlockUserDialogTitleBlockName": {
-    "description": "Product copy used by lib/contexts/safety/parts/block_user_dialog.dart (title).",
+    "description": "Product copy used by packages/catch_safety/lib/parts/block_user_dialog.dart (title).",
     "placeholders": {
       "name": {}
     },
@@ -9592,7 +9592,7 @@
   },
   "coreBlockUserDialogMessageYouWillStopSeeing": "You will stop seeing each other in chats, after-event picks and future event slots where the other person is already booked.",
   "@coreBlockUserDialogMessageYouWillStopSeeing": {
-    "description": "Product copy used by lib/contexts/safety/parts/block_user_dialog.dart (message).",
+    "description": "Product copy used by packages/catch_safety/lib/parts/block_user_dialog.dart (message).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.block_user_dialog"
@@ -11983,7 +11983,7 @@
   },
   "coreBlockUserDialogVisiblecopyBlock": "Block",
   "@coreBlockUserDialogVisiblecopyBlock": {
-    "description": "Product copy used by lib/contexts/safety/parts/block_user_dialog.dart (visibleCopy).",
+    "description": "Product copy used by packages/catch_safety/lib/parts/block_user_dialog.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.block_user_dialog"
