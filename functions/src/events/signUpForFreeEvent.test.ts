@@ -470,6 +470,21 @@ test("an included member books a paid event through the free path",
     assert.equal(use.state, "booked");
   });
 
+test("an included member pays list price for an event in another currency",
+  async () => {
+    const signUpCalls: SignUpCall[] = [];
+    const benefitUses: Array<{id: string; data: unknown}> = [];
+    // The plan takes 100% off, but its amounts are in the membership's
+    // currency (INR); an NPR event keeps its list price, so it is not free.
+    await assert.rejects(signUpForFreeEventHandler(
+      request("runner-1", {eventId: "event-1"}),
+      deps({events: {"event-1": {priceInPaise: 50_000, currency: "NPR"}},
+        signUpCalls, benefitUses, membershipContext: memberContext()})),
+    /requires payment/);
+    assert.equal(signUpCalls.length, 0);
+    assert.equal(benefitUses.length, 0);
+  });
+
 test("a non-member cannot book a paid event for free or a members-only one",
   async () => {
     await assert.rejects(signUpForFreeEventHandler(

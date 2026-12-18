@@ -184,8 +184,12 @@ HostMembershipAdmissionBlock? _admissionBlock({
 /// owner: the event screen shows its outcome and the booking command charges
 /// what the server computes. `contracts/parity/event_booking_viewer_cases.json`
 /// holds the shared cases both implementations must pass.
+///
+/// Price benefits are amounts in the membership's currency, so they apply
+/// only when [eventCurrency] matches it; the access gates apply regardless.
 HostMembershipEntitlement evaluateHostMembershipEntitlement({
   required int listPriceInPaise,
+  required String eventCurrency,
   required EventMembershipRules? rules,
   required HostMembership? membership,
   required HostMembershipPlan? plan,
@@ -211,7 +215,7 @@ HostMembershipEntitlement evaluateHostMembershipEntitlement({
   var price = list;
   var applied = false;
   var capReached = false;
-  if (entitled) {
+  if (entitled && membership.currency == eventCurrency) {
     final memberPrice = hostMembershipPlanPriceForEvent(
       listPriceInPaise: list,
       plan: memberPlan,
