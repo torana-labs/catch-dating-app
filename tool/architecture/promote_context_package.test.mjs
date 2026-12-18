@@ -17,6 +17,7 @@ import {
 import {
   bootstrapSteps,
   parseArgs,
+  publicApiOf,
   withCoveragePackage,
   withNxPackageInputs,
   withScanPrefix,
@@ -315,4 +316,22 @@ test("--apply adds the package to Flutter CI's measured packages", () => {
   assert.equal(added, "run: tool --coverage-package '^(catch_dating_app|catch_formats|catch_account)$' x\n");
   assert.equal(withCoveragePackage(added, "catch_account"), added);
   assert.throws(() => withCoveragePackage("run: tool\n", "catch_account"), /no --coverage-package/u);
+});
+
+test("the plan names a missing public API and what code outside the context imports", () => {
+  const sources = {
+    "lib/contexts/safety/data/safety_repository.dart": "import 'package:catch_dating_app/contexts/safety/domain/blocked_user.dart';\n",
+    "lib/contexts/safety/domain/blocked_user.dart": "class BlockedUser {}\n",
+    "lib/pages/report.dart": "import 'package:catch_dating_app/contexts/safety/data/safety_repository.dart';\n",
+    "apps/host/lib/guests.dart": "import \"package:catch_dating_app/contexts/safety/domain/blocked_user.dart\";\n" +
+      "import 'package:catch_dating_app/contexts/safetynet/x.dart';\n",
+    "lib/pages/report.g.dart": "import 'package:catch_dating_app/contexts/safety/domain/hidden.dart';\n",
+  };
+  const files = Object.keys(sources);
+  const api = publicApiOf({files, read: (file) => sources[file], id: "safety", from: "lib/contexts/safety/"});
+  assert.deepEqual(api, {barrel: "safety.dart", missing: true,
+    imported: ["data/safety_repository.dart", "domain/blocked_user.dart"]});
+  const withBarrel = publicApiOf({files: [...files, "lib/contexts/safety/safety.dart"],
+    read: (file) => sources[file] ?? "", id: "safety", from: "lib/contexts/safety/"});
+  assert.equal(withBarrel.missing, false);
 });
