@@ -46,9 +46,17 @@ void main() {
         throwsFormatException,
       );
       expect(
-        () => HostFormPayment.fromMap({...fee.toJson(), 'currency': 'USD'}),
+        () => HostFormPayment.fromMap({...fee.toJson(), 'currency': 'rupees'}),
         throwsFormatException,
       );
+      // The currency comes from data: a Nepali fee keeps its own.
+      final nepali = HostFormPayment.fromMap({
+        ...fee.toJson(),
+        'currency': 'NPR',
+        'amountPaise': 50050,
+      });
+      expect(nepali.toJson()['currency'], 'NPR');
+      expect(nepali.amountText, 'Rs 500.50');
     },
   );
 

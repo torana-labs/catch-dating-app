@@ -38,11 +38,11 @@ final class OrganizerCheckoutPayment {
     required this.amountPaise,
     required this.currency,
     this.checkout,
-    this.nextAction,
+    PaymentNextAction? nextAction,
     this.expiresAtMillis,
     this.refundQuotePaise,
     this.refundDeadlineMillis,
-  });
+  }) : _nextAction = nextAction;
 
   final String paymentId;
   final String status;
@@ -50,8 +50,12 @@ final class OrganizerCheckoutPayment {
   final String currency;
   final OrganizerCheckout? checkout;
 
-  /// What the app opens to pay, or null when there is nothing to open.
-  final PaymentNextAction? nextAction;
+  final PaymentNextAction? _nextAction;
+
+  /// What the app opens to pay, or null when there is nothing to open. A
+  /// payment without one is read as an older server means it.
+  PaymentNextAction? get nextAction =>
+      _nextAction ?? PaymentNextAction.legacy(hasCheckout: checkout != null);
 
   /// When this payment's checkout or hosted page stops taking the payment.
   final int? expiresAtMillis;
