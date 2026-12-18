@@ -245,6 +245,12 @@ test("a Flutter context's pubspec takes flutter: sdk first and flutter_test: sdk
   const pure = renderPubspec({id: "reviews", owns: "Reviews.", imports: ["meta"], workspacePackages: [],
     rootPubspec: flutterRoot, codegen: {json: false, freezed: false, riverpod: false}});
   assert.doesNotMatch(pure, /flutter_test|build_runner|sdk: flutter/u);
+
+  // Material ships as material_ui, outside the SDK, and builds on it.
+  const material = renderPubspec({id: "safety", owns: "Safety.", imports: ["material_ui"], workspacePackages: [],
+    rootPubspec: flutterRoot.replace("  meta:", "  material_ui: ^1.14.0\n  meta:"), codegen: {json: false, freezed: false, riverpod: false}});
+  assert.match(material, /\ndependencies:\n {2}flutter:\n {4}sdk: flutter\n {2}material_ui: \^1\.14\.0\n/u);
+  assert.match(material, /\ndev_dependencies:\n {2}flutter_test:\n {4}sdk: flutter\n/u);
   assert.throws(() => renderPubspec({id: "x", owns: "X.", imports: ["absent"], workspacePackages: [],
     rootPubspec: flutterRoot, codegen: {json: false, freezed: false, riverpod: false}}),
   /no constraint for absent/u);
