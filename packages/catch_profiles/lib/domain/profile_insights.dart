@@ -9,4 +9,3 @@ part 'profile_insights/enums.dart';
 part 'profile_insights/helpers.dart';
 part 'profile_insights/models.dart';
 part 'profile_insights/quality.dart';
-part 'profile_insights/run_tags.dart';

@@ -9442,22 +9442,6 @@ final _profileFixture = ProfileView(
         'A perfect Sunday',
       ),
     ),
-    ProfileRunningSectionData(
-      pace: '5:20-6:00 /km',
-      distance: '5K, 10K',
-      reasons: const <String>['Headspace miles'],
-      times: const <String>['Dawn'],
-      tags: const <String>[
-        'Morning regular',
-        'Social miles',
-        'Long-run person',
-      ],
-      reaction: _target(
-        'running',
-        SwipeReactionTargetType.running,
-        'Running rhythm',
-      ),
-    ),
     ProfilePhotoSectionData(
       imageUrl: _profileHeroImageUrl,
       caption: 'Sunday sea-face crew',

@@ -39,26 +39,4 @@ void main() {
       },
     );
   });
-
-  test('SelfProfileInlineEditPatchFactory maps running preference patches', () {
-    final user = buildUser(name: 'Suvrat Garg');
-
-    final paceFields = factory.paceRange(user, 270, 540).toFieldsJson();
-    final distanceFields = factory.preferredDistances(user, const [
-      PreferredDistance.tenK,
-    ]).toFieldsJson();
-
-    expect(
-      paceFields['activityPreferences'],
-      containsPair('running', containsPair('paceMinSecsPerKm', 270)),
-    );
-    expect(
-      paceFields['activityPreferences'],
-      containsPair('running', containsPair('paceMaxSecsPerKm', 540)),
-    );
-    expect(
-      distanceFields['activityPreferences'],
-      containsPair('running', containsPair('preferredDistances', ['tenK'])),
-    );
-  });
 }

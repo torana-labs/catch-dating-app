@@ -12,13 +12,13 @@ import 'package:catch_profiles/domain/user_profile.dart';
 /// Maps [ProfileCardContent] (which already projects a `PublicProfile` into
 /// display content + insights) onto the section-based [ProfileView] the flagship
 /// renders. Section order mirrors the handoff profile template:
-/// compatibility, prompts, running, photos, details, then lifestyle.
+/// compatibility, prompts, photos, details, then lifestyle. Running
+/// preferences are not part of the profile, so they never show here.
 ProfileView profileViewFromCardContent(
   ProfileCardContent content, {
   required AppLocalizations l10n,
   required String name,
   required int age,
-  required RunningPreferences running,
   String? kicker,
   ActivityKind? kickerActivity,
   String? metaLine,
@@ -74,38 +74,14 @@ ProfileView profileViewFromCardContent(
     );
   }
 
-  // 3 · Running identity.
-  if (running.hasCurrentRunPreferences) {
-    sections.add(
-      ProfileRunningSectionData(
-        pace: formatPaceRange(
-          running.paceMinSecsPerKm,
-          running.paceMaxSecsPerKm,
-        ),
-        distance: _distanceSummary(running),
-        reasons: running.runningReasons.map((reason) => reason.label).toList(),
-        times: running.preferredRunTimes.map((time) => time.label).toList(),
-        tags: content.insights.emotionalRunTags
-            .map((tag) => tag.label)
-            .toList(),
-        reaction: _target(
-          l10n.swipesProfileViewMapperVisiblecopyRunning,
-          SwipeReactionTargetType.running,
-          l10n.swipesProfileViewMapperVisiblecopyRunningRhythm,
-          _runningPreview(running),
-        ),
-      ),
-    );
-  }
-
   final additional = content.additionalPhotos;
 
-  // 4 · Inset photos.
+  // 3 · Inset photos.
   for (final (index, photo) in additional.indexed) {
     sections.add(_photoSection(name, photo, ordinal: index + 2));
   }
 
-  // 5 · Details.
+  // 4 · Details.
   final detailsFacts = _detailsFacts(content);
   if (detailsFacts.isNotEmpty) {
     sections.add(
@@ -122,7 +98,7 @@ ProfileView profileViewFromCardContent(
     );
   }
 
-  // 6 · Lifestyle.
+  // 5 · Lifestyle.
   if (content.lifestyle.isNotEmpty) {
     sections.add(
       ProfileFactsSectionData(
@@ -213,24 +189,6 @@ String _photoPreview(
   final photoPrompt = prompt?.displayPrompt.trim();
   if (photoPrompt != null && photoPrompt.isNotEmpty) return photoPrompt;
   return "$name's $ordinalLabel";
-}
-
-String _runningPreview(RunningPreferences running) {
-  final reasons = running.runningReasons
-      .map((reason) => reason.label)
-      .join(' · ');
-  final times = running.preferredRunTimes.map((time) => time.label).join(' · ');
-  return [
-    'Pace ${formatPaceRange(running.paceMinSecsPerKm, running.paceMaxSecsPerKm)}',
-    'Distance ${_distanceSummary(running)}',
-    if (reasons.isNotEmpty) reasons,
-    if (times.isNotEmpty) times,
-  ].join(' · ');
-}
-
-String _distanceSummary(RunningPreferences running) {
-  if (running.preferredDistances.isEmpty) return 'Any event';
-  return running.preferredDistances.map((d) => d.label).take(2).join(', ');
 }
 
 String _truncatePreview(String value) {

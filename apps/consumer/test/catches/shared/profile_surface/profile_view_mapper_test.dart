@@ -66,13 +66,6 @@ void main() {
               label: 'Verified photos',
             ),
           ],
-          emotionalRunTags: [
-            EmotionalRunTag(
-              kind: EmotionalRunTagKind.socialMiles,
-              label: 'Social miles',
-              source: EmotionalRunTagSource.selected,
-            ),
-          ],
           compatibilityReasons: [
             CompatibilityReason(
               kind: CompatibilityReasonKind.sharedRun,
@@ -87,24 +80,20 @@ void main() {
         l10n: _l10n,
         name: 'Maya',
         age: 29,
-        running: const RunningPreferences(
-          preferredDistances: [PreferredDistance.fiveK],
-          runningReasons: [RunReason.social],
-          preferredRunTimes: [PreferredRunTime.morning],
-          version: currentRunPreferencesVersion,
-        ),
       );
 
       expect(view.heroReaction?.label, 'Main photo');
       expect(view.sections[0], isA<ProfileCompatibilitySectionData>());
       expect(view.sections[1], isA<ProfilePromptSectionData>());
-      expect(view.sections[2], isA<ProfileRunningSectionData>());
+      // Running preferences are not part of the profile, so no running
+      // section sits between the prompts and the photos.
+      expect(view.sections[2], isA<ProfilePhotoSectionData>());
       expect(view.sections[3], isA<ProfilePhotoSectionData>());
-      expect(view.sections[4], isA<ProfilePhotoSectionData>());
+      expect(view.sections[4], isA<ProfileFactsSectionData>());
       expect(view.sections[5], isA<ProfileFactsSectionData>());
-      expect(view.sections[6], isA<ProfileFactsSectionData>());
+      expect(view.sections, hasLength(6));
 
-      final details = view.sections[5] as ProfileFactsSectionData;
+      final details = view.sections[4] as ProfileFactsSectionData;
       expect(details.title, 'Details');
       // The relationship goal stays on the profile but is never shown.
       expect(details.reaction?.preview, isNot(contains('Something casual')));
@@ -113,7 +102,7 @@ void main() {
         '170 cm',
       ]);
 
-      final lifestyle = view.sections[6] as ProfileFactsSectionData;
+      final lifestyle = view.sections[5] as ProfileFactsSectionData;
       expect(lifestyle.title, 'Lifestyle');
       expect(lifestyle.facts.single.text, 'Vegetarian');
     });

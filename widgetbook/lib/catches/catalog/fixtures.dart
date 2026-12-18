@@ -124,7 +124,6 @@ ProfileView widgetbookCatchesProfileView(BuildContext context) {
     l10n: context.l10n,
     name: profile.name,
     age: profile.age,
-    running: profile.activityPreferences.running,
     kicker: 'Was at · ${CatchesSurfaceFixtures.openWindowEvent().title}',
     kickerActivity: CatchesSurfaceFixtures.openWindowEvent().activityKind,
     metaLine: profile.city,

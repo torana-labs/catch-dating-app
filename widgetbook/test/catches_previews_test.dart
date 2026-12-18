@@ -8,7 +8,7 @@ void main() {
   for (final scale in [1.0, 2.0]) {
     for (final (name, builder, type, count)
         in <(String, WidgetBuilder, Type, int)>[
-          ('running profile', profileRunningStates, ProfileRunningSection, 1),
+          ('profile facts', profileFactsStates, ProfileFactsSection, 1),
         ]) {
       testWidgets('$name preview fits its content at text scale $scale', (
         tester,

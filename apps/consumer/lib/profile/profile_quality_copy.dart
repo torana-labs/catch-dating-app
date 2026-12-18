@@ -21,10 +21,6 @@ extension ProfileQualitySuggestionCopyX on ProfileQualitySuggestionKind {
       title: l10n.profileQualityRelationshipGoalTitle,
       detail: l10n.profileQualityRelationshipGoalDetail,
     ),
-    ProfileQualitySuggestionKind.runningIdentity => (
-      title: l10n.profileQualityRunningIdentityTitle,
-      detail: l10n.profileQualityRunningIdentityDetail,
-    ),
     ProfileQualitySuggestionKind.backgroundDetail => (
       title: l10n.profileQualityBackgroundTitle,
       detail: l10n.profileQualityBackgroundDetail,

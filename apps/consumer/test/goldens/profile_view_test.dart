@@ -116,22 +116,6 @@ ProfileView _profileViewFromPersona(PublicProfile profile) {
             prompt.displayPrompt,
           ),
         ),
-      ProfileRunningSectionData(
-        pace: '5:20-6:00 /km',
-        distance: '5K, 10K',
-        reasons: const <String>['Headspace miles'],
-        times: const <String>['Dawn'],
-        tags: const <String>[
-          'Morning regular',
-          'Social miles',
-          'Long-run person',
-        ],
-        reaction: _target(
-          'running',
-          SwipeReactionTargetType.running,
-          'Running rhythm',
-        ),
-      ),
       ProfilePhotoSectionData(
         imageUrl: _heroImageUrl,
         caption: photoCaption,
@@ -223,29 +207,6 @@ ProfileView _denseLongProfileView() {
           'My green flag is',
         ),
       ),
-      ProfileRunningSectionData(
-        pace: '5:05-6:45 /km',
-        distance: '5K, 10K, half',
-        reasons: const <String>[
-          'City exploration',
-          'Low-stress consistency',
-          'Long-run conversations',
-        ],
-        times: const <String>['Dawn', 'Late evening', 'Weekend long run'],
-        tags: const <String>[
-          'Easy miles',
-          'Route nerd',
-          'Coffee finish',
-          'Park loops',
-          'Travel runs',
-          'Recovery pace',
-        ],
-        reaction: _target(
-          'running-dense',
-          SwipeReactionTargetType.running,
-          'Running rhythm',
-        ),
-      ),
       ProfilePhotoSectionData(
         imageUrl: _heroImageUrl,
         caption:
@@ -313,13 +274,6 @@ ProfileView _missingPhotoProfileView() {
         question: 'My perfect event looks like',
         answer:
             'A friendly 5K where people wait at turns and nobody treats the first kilometer like a race.',
-      ),
-      const ProfileRunningSectionData(
-        pace: '5:30-7:00 /km',
-        distance: '5K, 10K',
-        reasons: <String>['Headspace miles', 'Meet people naturally'],
-        times: <String>['Morning', 'Weekend'],
-        tags: <String>['Conversational pace', 'Park loops', 'Cafe finish'],
       ),
       const ProfilePhotoSectionData(
         imageUrl: null,

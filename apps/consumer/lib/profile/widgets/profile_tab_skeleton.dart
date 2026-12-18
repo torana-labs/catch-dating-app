@@ -35,10 +35,6 @@ class ProfileTabSkeleton extends StatelessWidget {
                 title: context.l10n.userProfileProfileTabSkeletonTitleLifestyle,
                 rows: 4,
               ),
-              ProfileInfoSkeletonSection(
-                title: context.l10n.profileActivityPreferencesTitle,
-                rows: 1,
-              ),
             ],
           ),
           gapH32,

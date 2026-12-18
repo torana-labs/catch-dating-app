@@ -59,7 +59,6 @@ class ProfileSurface extends StatelessWidget {
       l10n: context.l10n,
       name: profile.name,
       age: profile.age,
-      running: profile.activityPreferences.running,
       kicker: _kicker(sharedRunTitle),
       kickerActivity: ActivityKind.socialRun,
       metaLine: _metaLine(profile),

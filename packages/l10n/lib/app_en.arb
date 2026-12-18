@@ -6333,20 +6333,6 @@
     "x-owner": "product",
     "x-surface": "swipes.presentation.filters_screen"
   },
-  "swipesCatchProfileViewLabelPace": "PACE",
-  "@swipesCatchProfileViewLabelPace": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/catch_profile_view.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.shared.profile_surface.catch_profile_view"
-  },
-  "swipesCatchProfileViewLabelDistance": "DISTANCE",
-  "@swipesCatchProfileViewLabelDistance": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/catch_profile_view.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.shared.profile_surface.catch_profile_view"
-  },
   "swipesProfileReactionControlsSubtitleSendACommentWith": "Send a comment with your like.",
   "@swipesProfileReactionControlsSubtitleSendACommentWith": {
     "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_reaction_controls.dart (subtitle).",
@@ -6426,13 +6412,6 @@
   },
   "userProfileProfileTabTitleAboutYou": "About you",
   "@userProfileProfileTabTitleAboutYou": {
-    "description": "Product copy used by apps/consumer/lib/profile/widgets/profile_tab.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.widgets.profile_tab"
-  },
-  "userProfileProfileTabTitleRunning": "Running",
-  "@userProfileProfileTabTitleRunning": {
     "description": "Product copy used by apps/consumer/lib/profile/widgets/profile_tab.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
@@ -10228,34 +10207,6 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
-  "userProfileSelfProfileEditTabStateLabelPaceRange": "Pace range",
-  "@userProfileSelfProfileEditTabStateLabelPaceRange": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
-  "userProfileSelfProfileEditTabStateLabelPreferredDistances": "Distances",
-  "@userProfileSelfProfileEditTabStateLabelPreferredDistances": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
-  "userProfileSelfProfileEditTabStateLabelWhyIEvent": "Motivation",
-  "@userProfileSelfProfileEditTabStateLabelWhyIEvent": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
-  "userProfileSelfProfileEditTabStateLabelFavoriteEventTimes": "Run times",
-  "@userProfileSelfProfileEditTabStateLabelFavoriteEventTimes": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
   "userProfileSelfProfileEditTabStateLabelDrinking": "Drinking",
   "@userProfileSelfProfileEditTabStateLabelDrinking": {
     "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
@@ -13117,13 +13068,6 @@
     "x-owner": "product",
     "x-surface": "swipes.presentation.filters_screen"
   },
-  "swipesCatchProfileViewVisiblecopyRunningRhythm": "Running rhythm",
-  "@swipesCatchProfileViewVisiblecopyRunningRhythm": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/catch_profile_view.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.shared.profile_surface.catch_profile_view"
-  },
   "swipesProfileViewMapperVisiblecopyCompatibility": "compatibility",
   "@swipesProfileViewMapperVisiblecopyCompatibility": {
     "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
@@ -13137,20 +13081,6 @@
     "placeholders": {
       "promptId": {}
     },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
-  },
-  "swipesProfileViewMapperVisiblecopyRunning": "running",
-  "@swipesProfileViewMapperVisiblecopyRunning": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
-  },
-  "swipesProfileViewMapperVisiblecopyRunningRhythm": "Running rhythm",
-  "@swipesProfileViewMapperVisiblecopyRunningRhythm": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
@@ -13286,37 +13216,6 @@
   },
   "userProfileSelfProfileEditTabStateVisiblecopyRelationshipgoal": "relationshipGoal",
   "@userProfileSelfProfileEditTabStateVisiblecopyRelationshipgoal": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
-  "userProfileSelfProfileEditTabStateVisiblecopyFormatpaceKm": "{formatPace}/km",
-  "@userProfileSelfProfileEditTabStateVisiblecopyFormatpaceKm": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
-    "placeholders": {
-      "formatPace": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
-  "userProfileSelfProfileEditTabStateVisiblecopyPreferreddistances": "preferredDistances",
-  "@userProfileSelfProfileEditTabStateVisiblecopyPreferreddistances": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
-  "userProfileSelfProfileEditTabStateVisiblecopyRunningreasons": "runningReasons",
-  "@userProfileSelfProfileEditTabStateVisiblecopyRunningreasons": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
-  "userProfileSelfProfileEditTabStateVisiblecopyPreferredruntimes": "preferredRunTimes",
-  "@userProfileSelfProfileEditTabStateVisiblecopyPreferredruntimes": {
     "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
@@ -13459,20 +13358,6 @@
   "profileQualityRelationshipGoalDetail": "Intent helps people decide whether starting a conversation makes sense.",
   "@profileQualityRelationshipGoalDetail": {
     "description": "Profile quality guidance for selecting relationship intent.",
-    "x-audience": "consumer",
-    "x-owner": "marketing",
-    "x-surface": "public_profile.quality"
-  },
-  "profileQualityRunningIdentityTitle": "Add your running details",
-  "@profileQualityRunningIdentityTitle": {
-    "description": "Profile quality suggestion title for completing running preferences.",
-    "x-audience": "consumer",
-    "x-owner": "marketing",
-    "x-surface": "public_profile.quality"
-  },
-  "profileQualityRunningIdentityDetail": "Distance, reason and time of day help us suggest runs that suit you.",
-  "@profileQualityRunningIdentityDetail": {
-    "description": "Profile quality guidance for completing running preferences.",
     "x-audience": "consumer",
     "x-owner": "marketing",
     "x-surface": "public_profile.quality"
@@ -22305,20 +22190,6 @@
         "type": "int"
       }
     }
-  },
-  "profileActivityPreferencesTitle": "Activity preferences",
-  "@profileActivityPreferencesTitle": {
-    "description": "Participant profile structure and private organizer-card copy.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.widgets.profile_tab"
-  },
-  "profileActivityPreferencesBody": "Optional pace, distances and run preferences.",
-  "@profileActivityPreferencesBody": {
-    "description": "Participant profile structure and private organizer-card copy.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.widgets.profile_tab"
   },
   "profileCoreDetailsTitle": "Your Outmore profile",
   "@profileCoreDetailsTitle": {
