@@ -14,6 +14,8 @@ environment:
 dependencies:
   catch_account:
     path: ../../packages/catch_account
+  catch_discovery:
+    path: ../../packages/catch_discovery
   catch_events:
     path: ../../packages/catch_events
   catch_organizers:

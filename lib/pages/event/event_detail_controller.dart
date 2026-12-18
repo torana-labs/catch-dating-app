@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/discovery/data/saved_event_repository.dart';
+import 'package:catch_discovery/data/saved_event_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_platform/errors/app_error_context.dart' as app_ops;

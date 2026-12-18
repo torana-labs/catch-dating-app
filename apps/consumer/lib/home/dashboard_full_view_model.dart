@@ -1,8 +1,8 @@
 import 'package:catch_dating_app/contexts/bookings/data/guest_event_cards_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_arrival_action.dart';
 import 'package:catch_dating_app/contexts/connections/domain/swipe_window.dart';
-import 'package:catch_dating_app/contexts/discovery/data/event_discovery_repository.dart';
-import 'package:catch_dating_app/contexts/discovery/data/explore_recommendations_repository.dart';
+import 'package:catch_discovery/data/event_discovery_repository.dart';
+import 'package:catch_discovery/data/explore_recommendations_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_kernel/city_catalog.dart';

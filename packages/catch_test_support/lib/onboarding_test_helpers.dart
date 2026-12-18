@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/discovery/data/city_repository.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
+import 'package:catch_discovery/data/city_repository.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/errors/app_exception.dart';

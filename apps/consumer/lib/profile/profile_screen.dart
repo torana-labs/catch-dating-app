@@ -6,7 +6,7 @@ import 'package:catch_consumer_app/profile/self_profile_screen_state_provider.da
 import 'package:catch_consumer_app/profile/you_body.dart';
 import 'package:catch_consumer_app/profile/you_state.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
-import 'package:catch_dating_app/contexts/discovery/data/saved_event_repository.dart';
+import 'package:catch_discovery/data/saved_event_repository.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
 import 'package:catch_platform/brand/live_brand.dart';
