@@ -6,9 +6,9 @@ export type PaymentNextAction =
 
 // Mirrors payment_next_action.schema.json: only provider hosts, so a
 // response can never send a guest anywhere else.
-const providerPage =
+export const providerPage =
   /^https:\/\/(pay\.khalti\.com|test-pay\.khalti\.com|epay\.esewa\.com\.np|rc-epay\.esewa\.com\.np|checkout\.stripe\.com)\//u;
-const fieldName = /^[A-Za-z][A-Za-z0-9_]{0,63}$/u;
+export const fieldName = /^[A-Za-z][A-Za-z0-9_]{0,63}$/u;
 
 const record = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === "object" && !Array.isArray(value);

@@ -1,10 +1,10 @@
 import 'package:catch_dating_app/contexts/connections/domain/match.dart';
-import 'package:catch_dating_app/contexts/profiles/data/public_profile_repository.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_dating_app/pages/celebration/celebration_effects_controller.dart';
 import 'package:catch_dating_app/pages/celebration/celebration_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_profiles/data/public_profile_repository.dart';
+import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';

@@ -14,9 +14,9 @@ import 'package:catch_dating_app/contexts/organizers/data/organizer_name_lookup.
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer_follow.dart';
-import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_platform/device/external_links.dart';
+import 'package:catch_profiles/data/user_profile_repository.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/design_fixtures/dashboard_surface_fixtures.dart';

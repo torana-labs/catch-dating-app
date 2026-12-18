@@ -1,9 +1,9 @@
-import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/pages/event/event_book_sheet.dart';
 import 'package:catch_dating_app/pages/event/event_run_questions_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_profiles/data/user_profile_repository.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/profile_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';

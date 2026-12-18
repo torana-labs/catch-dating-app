@@ -6,12 +6,12 @@ import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_draft.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/profile_photo.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/profile_prompts.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_formats/domain/event_success_defaults.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_profiles/domain/profile_photo.dart';
+import 'package:catch_profiles/domain/profile_prompts.dart';
+import 'package:catch_profiles/domain/public_profile.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/events_test_helpers.dart' as event_test;
 import 'package:catch_test_support/organizers_test_helpers.dart'

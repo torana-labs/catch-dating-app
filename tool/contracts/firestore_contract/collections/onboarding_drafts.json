@@ -2,7 +2,7 @@
   "id": "onboarding_drafts",
   "path": "onboarding_drafts/{uid}",
   "rulesMatch": "/onboarding_drafts/{uid}",
-  "dartModel": "lib/contexts/profiles/domain/onboarding_draft.dart",
+  "dartModel": "packages/catch_profiles/lib/domain/onboarding_draft.dart",
   "rulesTestFile": "functions/test/rules/onboarding_drafts.rules.test.cjs",
   "owner": "document id must equal Firebase Auth uid",
   "writerContext": "profiles",

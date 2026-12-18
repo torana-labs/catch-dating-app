@@ -1,6 +1,6 @@
 import 'package:catch_consumer_app/profile/self_profile_screen_state.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/photo_upload_state.dart';
 import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_profiles/domain/photo_upload_state.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/profiles/data/public_profile_repository.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
+import 'package:catch_profiles/data/public_profile_repository.dart';
+import 'package:catch_profiles/domain/public_profile.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 

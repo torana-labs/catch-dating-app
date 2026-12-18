@@ -84,6 +84,19 @@ export const packageGraphPolicy = Object.freeze({
     forbiddenPlugins: ["razorpay_flutter"],
     boundary: "payments context",
   },
+  // Profiles, onboarding drafts and photo uploads: domain and data over
+  // Firestore, Storage, the profile callables and the image picker. It draws
+  // nothing, so no UI library may join it.
+  catch_profiles: {
+    context: "profiles",
+    projectRoot: "packages/catch_profiles",
+    requiredPackages: ["catch_account", "catch_platform", "flutter"],
+    allowedPackages: ["catch_account", "catch_kernel", "catch_l10n", "catch_platform", "cloud_firestore", "cloud_functions", "firebase_storage", "flutter", "freezed_annotation", "image", "image_picker", "json_annotation", "meta", "riverpod_annotation"],
+    forbiddenPackages: ["catch_ui", "cupertino_ui", "flutter_riverpod", "material_ui"],
+    requiredPlugins: [],
+    forbiddenPlugins: [],
+    boundary: "profiles context",
+  },
   catch_l10n: {
     projectRoot: "packages/l10n",
     requiredPackages: ["flutter", "flutter_localizations", "intl"],

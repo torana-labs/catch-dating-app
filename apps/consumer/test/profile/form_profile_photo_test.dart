@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:catch_consumer_app/profile/form_profile_photo_field.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/form_profile_photo_preview.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_profiles/domain/form_profile_photo_preview.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';

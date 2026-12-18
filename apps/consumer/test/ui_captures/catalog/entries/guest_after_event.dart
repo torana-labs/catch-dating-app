@@ -19,9 +19,9 @@ import 'package:catch_dating_app/contexts/messaging/data/event_chat_repository.d
 import 'package:catch_dating_app/contexts/messaging/domain/event_chat.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizer_follow_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
-import 'package:catch_dating_app/contexts/profiles/data/public_profiles_lookup.dart';
-import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
+import 'package:catch_profiles/data/public_profiles_lookup.dart';
+import 'package:catch_profiles/data/user_profile_repository.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
 import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';

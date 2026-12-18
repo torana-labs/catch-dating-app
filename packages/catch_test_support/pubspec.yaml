@@ -16,6 +16,8 @@ dependencies:
     path: ../catch_account
   catch_payments:
     path: ../catch_payments
+  catch_profiles:
+    path: ../catch_profiles
   catch_reviews:
     path: ../catch_reviews
   catch_safety:

@@ -4,11 +4,10 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/catches/filters_controller.dart';
 import 'package:catch_consumer_app/catches/filters_screen.dart';
 import 'package:catch_consumer_app/catches/swipe_keys.dart';
-import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
-import 'package:catch_dating_app/contexts/profiles/profiles.dart'
-    show UpdateUserProfilePatch;
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_profiles/data/user_profile_repository.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
+import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';

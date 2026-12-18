@@ -56,6 +56,7 @@ const SERVER_ONLY = [
   "externalEventPublicationReceipts",
   "formCommunicationConsentIntents",
   "guestImportHeaderShapes",
+  "guestReceipts",
   "hostOperatorAlerts/scopeId-1/windows",
   "hostOrganizerActivations",
   "hostPilotEventReviews",

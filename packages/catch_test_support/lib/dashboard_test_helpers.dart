@@ -5,7 +5,7 @@ import 'package:catch_dating_app/contexts/messaging/data/activity_notification_r
 import 'package:catch_dating_app/contexts/messaging/domain/activity_notification.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizer_follow_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer_follow.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 const noRecommendationCandidates =

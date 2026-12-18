@@ -2,11 +2,11 @@ import 'package:catch_dating_app/contexts/connections/domain/match.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/chat_message.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/suvbot_action_item.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_dating_app/pages/chat/chat_thread_lookup_state.dart';
 import 'package:catch_dating_app/pages/chat/host_chat_screen_state.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/device/external_share.dart';
+import 'package:catch_profiles/domain/public_profile.dart';
 
 class ChatRouteStateArgs {
   const ChatRouteStateArgs({

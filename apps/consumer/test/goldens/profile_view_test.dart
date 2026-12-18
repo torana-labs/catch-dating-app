@@ -1,8 +1,8 @@
 import 'package:catch_consumer_app/catches/shared/profile_surface/profile_body.dart';
 import 'package:catch_consumer_app/catches/shared/profile_surface/profile_view.dart';
 import 'package:catch_dating_app/contexts/connections/domain/swipe.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_test_support/goldens/golden_pump.dart';
 import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
 import 'package:catch_ui/catch_ui.dart';

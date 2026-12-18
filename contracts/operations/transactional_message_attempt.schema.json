@@ -1,0 +1,6 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/operations/transactional_message_attempt.schema.json",
+  "title": "TransactionalMessageAttempt",
+  "$ref": "../shared/transactional_messages.schema.json#/definitions/Attempt"
+}

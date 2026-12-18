@@ -6,10 +6,10 @@ import 'package:catch_dating_app/contexts/connections/domain/cross_paths_pair_ho
 import 'package:catch_dating_app/contexts/connections/domain/cross_paths_suggestion.dart';
 import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/profiles/data/public_profile_repository.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_profiles/data/public_profile_repository.dart';
 import 'package:catch_test_support/events_test_helpers.dart' as event_test;
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';

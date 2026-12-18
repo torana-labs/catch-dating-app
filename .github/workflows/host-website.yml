@@ -24,6 +24,7 @@ on:
       - "packages/catch_account/**"
       - "packages/catch_formats/**"
       - "packages/catch_payments/**"
+      - "packages/catch_profiles/**"
       - "packages/catch_reviews/**"
       - "packages/catch_safety/**"
       - "packages/catch_tokens/**"

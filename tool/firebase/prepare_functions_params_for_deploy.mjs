@@ -65,6 +65,8 @@ export const materializedNonSecretParams = [
   "AD_SPEND_IMPORT_MODE",
   "META_LEADGEN_CREDENTIAL_VERSION",
   "META_LEADGEN_PAGE_IDS",
+  "GUEST_RECEIPT_EMAIL_ENABLED",
+  "GUEST_RECEIPT_WHATSAPP_ENABLED",
 ];
 
 function option(name) {
@@ -325,6 +327,14 @@ function normalizedProviderParams(environment = process.env, projectId) {
   "ANTHROPIC_ORGANIZATION_ID must be an Anthropic organization UUID");
   assert(programAssistantEnabled === "false" || federationRuleId && anthropicOrganizationId,
     "PROGRAM_ASSISTANT_ENABLED requires PROGRAM_ASSISTANT_FEDERATION_RULE_ID and ANTHROPIC_ORGANIZATION_ID");
+  // Guest payment receipts go out through the messaging bridge, one switch
+  // a lane; WhatsApp receipts use the platform number's replies.
+  const guestReceiptEmailEnabled = normalizedBooleanParam(
+    environment, "GUEST_RECEIPT_EMAIL_ENABLED");
+  const guestReceiptWhatsappEnabled = normalizedBooleanParam(
+    environment, "GUEST_RECEIPT_WHATSAPP_ENABLED");
+  assert(guestReceiptWhatsappEnabled === "false" || catchRepliesEnabled === "true",
+    "GUEST_RECEIPT_WHATSAPP_ENABLED requires CATCH_WHATSAPP_REPLIES_ENABLED");
   // Ad conversions stay off unless an environment names a mode and both
   // credentials (docs/ads_conversion_spec.md, Server delivery).
   const adMode = environment.AD_CONVERSIONS_MODE?.trim() || "off";
@@ -438,6 +448,8 @@ function normalizedProviderParams(environment = process.env, projectId) {
     AD_SPEND_IMPORT_MODE: spendImportMode,
     META_LEADGEN_CREDENTIAL_VERSION: leadgenCredential || " ",
     META_LEADGEN_PAGE_IDS: leadgenPages.replace(/\s+/g, "") || " ",
+    GUEST_RECEIPT_EMAIL_ENABLED: guestReceiptEmailEnabled,
+    GUEST_RECEIPT_WHATSAPP_ENABLED: guestReceiptWhatsappEnabled,
   };
   assert(
     Object.keys(params).join(",") === materializedNonSecretParams.join(","),

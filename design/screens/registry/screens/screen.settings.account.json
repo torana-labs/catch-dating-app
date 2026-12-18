@@ -57,11 +57,11 @@
         "symbol": "SafetyRepository"
       },
       {
-        "file": "lib/contexts/profiles/data/user_profile_repository.dart",
+        "file": "packages/catch_profiles/lib/data/user_profile_repository.dart",
         "symbol": "UserProfileRepository"
       },
       {
-        "file": "lib/contexts/profiles/data/public_profiles_lookup.dart",
+        "file": "packages/catch_profiles/lib/data/public_profiles_lookup.dart",
         "symbol": "PublicProfilesQuery"
       },
       {

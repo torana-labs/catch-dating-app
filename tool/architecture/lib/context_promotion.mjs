@@ -58,13 +58,22 @@ export function contextFolders(map, id) {
   return {from: `${map.roots.contexts}${id}/`, to: `${packageDirOf(id)}lib/`};
 }
 
+/** The schema contract generator, which writes untracked Dart into some contexts. */
+export const contractGeneratorPath = "tool/contracts/generate_schema_contracts.mjs";
+
 /**
  * Which layers a context holds (domain, data, actions, parts, and
- * data/generated), read from its files before or after the move.
+ * data/generated), read from its files before or after the move. The
+ * generated layer is untracked, so [read], when given, also finds it in the
+ * schema contract generator's targets.
  */
-export function contextLayers(map, id, files) {
+export function contextLayers(map, id, files, read) {
   const {from, to} = contextFolders(map, id);
   const layers = new Set();
+  const generator = read?.(contractGeneratorPath) ?? "";
+  if (generator.includes(`"${from}data/generated"`) || generator.includes(`"${to}data/generated"`)) {
+    layers.add("data/generated");
+  }
   for (const file of files) {
     const root = file.startsWith(from) ? from : file.startsWith(to) ? to : null;
     if (root == null) continue;
@@ -233,6 +242,6 @@ export function promotionProblems({map, id, files, read, readers = manualSourceR
         file.startsWith("tool/architecture/context_promotions/")) continue;
     if ((read(file) ?? "").includes(oldUri)) problems.push(`${file} still names ${oldUri}.`);
   }
-  problems.push(...readerCoverageProblems({id, layers: contextLayers(map, id, files), readers, read}));
+  problems.push(...readerCoverageProblems({id, layers: contextLayers(map, id, files, read), readers, read}));
   return problems;
 }

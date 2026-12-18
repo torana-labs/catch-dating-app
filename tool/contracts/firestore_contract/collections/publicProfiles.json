@@ -3,7 +3,7 @@
   "path": "publicProfiles/{uid}",
   "rulesMatch": "/publicProfiles/{uid}",
   "typescriptInterface": "PublicProfileDocument",
-  "dartModel": "lib/contexts/profiles/domain/public_profile.dart",
+  "dartModel": "packages/catch_profiles/lib/domain/public_profile.dart",
   "rulesTestFile": "functions/test/rules/swipes.rules.test.cjs",
   "owner": "syncPublicProfile trigger",
   "writerContext": "profiles",

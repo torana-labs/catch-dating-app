@@ -1,0 +1,28 @@
+{
+  "id": "guestReceipts",
+  "path": "guestReceipts/{receiptId}",
+  "rulesMatch": "/guestReceipts/{receiptId}",
+  "typescriptInterface": "GuestReceiptDocument",
+  "dartModel": null,
+  "rulesTestFile": "functions/test/rules/server_only_collections.rules.test.cjs",
+  "owner": "functions/src/messaging/guestReceipts, a projection on guestPayments: one receipt when a payment becomes paid and one each time its refunded total grows",
+  "writerContext": "messaging",
+  "read": "server only",
+  "write": "server only; created once, never changed",
+  "exportedFunctions": [
+    "dispatchGuestPayments",
+    "deliverGuestReceipt",
+    "retryTransactionalMessages"
+  ],
+  "migrationNotes": [
+    "Issue #2958. Added 18 Dec 2026. Payments made before this have no receipts; nothing backfills them, because a receipt goes out only when a payment changes state."
+  ],
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "guestPayments documents are owned by the payment processors (payments context) under four purpose contracts, and their receipt field already means the provider's order reference. A receipt is written by messaging, one per payment and one per refund, and must stay frozen while the payment keeps changing, so it needs its own document that the delivery outbox can name.",
+    "readers": [
+      "deliverGuestReceipt",
+      "retryTransactionalMessages",
+      "functions/src/messaging/guestReceipts/guestReceiptMessage.ts"
+    ]
+  }
+}

@@ -15,8 +15,6 @@ import 'package:catch_dating_app/contexts/messaging/data/suvbot_repository.dart'
 import 'package:catch_dating_app/contexts/messaging/domain/suvbot_action_item.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizer_callable_responses.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/update_organizer_patch.dart';
-import 'package:catch_dating_app/contexts/profiles/profiles.dart'
-    show UpdateUserProfilePatch;
 import 'package:catch_formats/domain/event_success_defaults.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/brand.dart';
@@ -40,6 +38,7 @@ import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.
         UnblockUserCallableRequest,
         UpdateEventCallableRequest,
         UpdateEventReviewCallableRequest;
+import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_test_support/contract_schemas.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:flutter_test/flutter_test.dart';

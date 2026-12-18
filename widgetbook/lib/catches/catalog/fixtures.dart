@@ -6,11 +6,11 @@ import 'package:catch_consumer_app/catches/shared/profile_surface/profile_view.d
 import 'package:catch_consumer_app/catches/shared/profile_surface/profile_view_mapper.dart';
 import 'package:catch_dating_app/contexts/connections/domain/swipe.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_test_support/design_fixtures/catches_surface_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:material_ui/material_ui.dart';

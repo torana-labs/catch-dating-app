@@ -220,12 +220,12 @@ describe("public form payment", () => {
     const refresh = vi.fn();
     usePublicFormController.mockReturnValue({stage: "payment",
       form: {organizer: {name: "RSVP"}, definition: {sections: [],
-        appearance: {preset: "minimal"}, payment: {amountPaise: 20000,
+        appearance: {preset: "minimal"}, payment: {amountPaise: 20000, currency: "INR",
           refundPolicy: "Refunded if cancelled"}}},
       status: {message: "", tone: ""}, pending: false,
       payments: {pay, refresh, pending: false, status: {message: "", tone: ""},
         payment: {status, checkout: checkout ? {} : null, mode: "test",
-          amountPaise: 20000, refundPolicy: "Refunded if cancelled"}},
+          amountPaise: 20000, currency: "INR", refundPolicy: "Refunded if cancelled"}},
     });
     render(<MemoryRouter><PublicFormPage /></MemoryRouter>);
     return {pay, refresh};

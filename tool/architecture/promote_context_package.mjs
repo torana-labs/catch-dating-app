@@ -23,6 +23,7 @@ import {
   codegenOf,
   contextFolders,
   contextLayers,
+  contractGeneratorPath,
   escapeRegExp,
   importedPackages,
   packageDirOf,
@@ -132,10 +133,13 @@ export function runCli(argv) {
   return 0;
 }
 
-// After a move the workspace must resolve the new package, and Widgetbook's
-// ignored generated catalog (lib/main.directories.g.dart) must be rebuilt: a
-// stale one still names deleted symbols and fails every Widgetbook test.
+// After a move the schema contract generator must write a context's
+// untracked data/generated Dart into the package (--apply rewrote its target),
+// the workspace must resolve the new package, and Widgetbook's ignored
+// generated catalog (lib/main.directories.g.dart) must be rebuilt: a stale one
+// still names deleted symbols and fails every Widgetbook test.
 export const bootstrapSteps = Object.freeze([
+  {cwd: ".", command: "node", args: [contractGeneratorPath]},
   {cwd: ".", command: "flutter", args: ["pub", "get"]},
   {cwd: "widgetbook", command: "dart", args: ["run", "build_runner", "build", "--delete-conflicting-outputs"]},
 ]);
@@ -184,8 +188,8 @@ export function buildPlan({root, files, map, id}) {
   const workspacePackages = packageRoots(root, files);
   const pubspec = renderPubspec({id, owns: context.owns, imports, workspacePackages,
     rootPubspec: reader("pubspec.yaml"), codegen});
-  return {id, package: name, dir: packageDirOf(id), moves, imports, codegen,
-    layers: [...contextLayers(map, id, files)].sort(), pubspec,
+  return {id, package: name, dir: packageDirOf(id), from: contextFolders(map, id).from, moves, imports, codegen,
+    layers: [...contextLayers(map, id, files, reader)].sort(), pubspec,
     publicApi: publicApiOf({files, read: reader, id, from: contextFolders(map, id).from})};
 }
 
@@ -342,6 +346,11 @@ function applyPlan({root, files, plan}) {
   for (const [from, to] of moves) {
     fs.mkdirSync(path.dirname(path.join(root, to)), {recursive: true});
     git(["mv", from, to], root);
+  }
+  // The generator's untracked output under the old folder is stale once its
+  // target moves; the bootstrap writes it into the package.
+  if (plan.layers.includes("data/generated")) {
+    fs.rmSync(path.join(root, `${plan.from}data/generated`), {recursive: true, force: true});
   }
 
   // 2. Every directive, read from where each file now lives.

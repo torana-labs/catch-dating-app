@@ -1,13 +1,13 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/require_signed_in_uid.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizer_name_lookup.dart';
-import 'package:catch_dating_app/contexts/profiles/data/form_profile_repository.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/form_profile.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/form_profile_photo_preview.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/profile_tags.dart';
 import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
+import 'package:catch_profiles/data/form_profile_repository.dart';
+import 'package:catch_profiles/domain/form_profile.dart';
+import 'package:catch_profiles/domain/form_profile_photo_preview.dart';
+import 'package:catch_profiles/domain/profile_tags.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:catch_ui_lints/source_roots.dart';
 import 'package:test/test.dart';
 
 import 'flutter_test_selection.dart';
@@ -843,6 +844,19 @@ void main() {
           generatedAfter: const {'lib/c.dart': 'const c = 3;'},
         ),
         throwsArgumentError,
+      );
+    });
+    test('a promoted context package\'s generated Dart may be rendered', () {
+      final promoted = '${contextPackageRoots.first}data/generated/r.g.dart';
+      expect(
+        () => selectFlutterTests(
+          before: files,
+          after: files,
+          changed: {'contracts/c.json'},
+          generatedBefore: {promoted: 'const r = 1;'},
+          generatedAfter: {promoted: 'const r = 2;'},
+        ),
+        returnsNormally,
       );
     });
   });

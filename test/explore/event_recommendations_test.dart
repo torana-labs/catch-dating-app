@@ -3,8 +3,8 @@ import 'package:catch_dating_app/contexts/discovery/domain/explore_event_recomme
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_constraints.dart';
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/dashboard_test_helpers.dart'
     show recommendationCandidate;
 import 'package:catch_test_support/events_test_helpers.dart' as fixtures;

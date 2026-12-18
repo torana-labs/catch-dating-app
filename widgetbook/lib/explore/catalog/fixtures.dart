@@ -4,10 +4,10 @@ import 'package:catch_dating_app/contexts/bookings/domain/viewer_event_availabil
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_data.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 
 const widgetbookExploreViewerUid = 'widgetbook-explore-viewer';
 

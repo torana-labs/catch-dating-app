@@ -1,7 +1,7 @@
 import 'package:catch_dating_app/contexts/events/data/event_host_photos_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_host_photos.dart';
-import 'package:catch_dating_app/contexts/profiles/data/image_upload_repository.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/image_upload_job.dart';
+import 'package:catch_profiles/data/image_upload_repository.dart';
+import 'package:catch_profiles/domain/image_upload_job.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';

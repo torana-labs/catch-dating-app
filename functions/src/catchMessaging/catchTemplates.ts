@@ -10,7 +10,8 @@ import {BRAND} from "../shared/generated/brand";
 // parameters. The text is what the Support thread shows for the send;
 // WhatsApp itself renders the approved wording.
 
-export type CatchTemplateName = "host_app_link" | "host_lead_follow_up" |
+export type CatchTemplateName = "guest_payment_receipt" |
+  "guest_refund_receipt" | "host_app_link" | "host_lead_follow_up" |
   "host_lead_welcome" | "host_walkthrough_booked";
 
 export interface CatchTemplate {
@@ -47,6 +48,34 @@ const hostApp = BRAND.stores.hostAppName;
 
 export const CATCH_TEMPLATES: Readonly<Record<CatchTemplateName,
   CatchTemplate>> = Object.freeze({
+    // Guest receipts, sent on the organizer's behalf by the messaging bridge
+    // (functions/src/messaging/guestReceipts). Off until Meta approves them
+    // and GUEST_RECEIPT_WHATSAPP_ENABLED is on.
+    guest_payment_receipt: {
+      name: "guest_payment_receipt",
+      snapshot: snapshot("guest_payment_receipt", "UTILITY",
+        ["first_name", "organizer_name", "item_name", "amount", "reference"],
+        [], []),
+      subject: "Payment receipt",
+      text: (variables) => `Hi ${variables.first_name}, ` +
+        `${variables.organizer_name} received your payment of ` +
+        `${variables.amount} for ${variables.item_name}. Reference: ` +
+        `${variables.reference}. ${BRAND.name} sends this receipt on their ` +
+        "behalf.",
+    },
+    guest_refund_receipt: {
+      name: "guest_refund_receipt",
+      snapshot: snapshot("guest_refund_receipt", "UTILITY",
+        ["first_name", "organizer_name", "item_name", "amount",
+          "refunded_total"], [], []),
+      subject: "Refund receipt",
+      text: (variables) => `Hi ${variables.first_name}, ` +
+        `${variables.organizer_name} refunded ${variables.amount} of your ` +
+        `payment for ${variables.item_name} (${variables.refunded_total} ` +
+        "refunded in all). Your bank or card provider decides when it " +
+        `reaches your account. ${BRAND.name} sends this receipt on their ` +
+        "behalf.",
+    },
     host_app_link: {
       name: "host_app_link",
       snapshot: snapshot("host_app_link", "UTILITY", [], ["URL", "URL"],

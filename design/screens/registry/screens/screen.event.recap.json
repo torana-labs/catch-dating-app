@@ -63,7 +63,7 @@
         "symbol": "watchEventParticipationsForEvent"
       },
       {
-        "file": "lib/contexts/profiles/data/public_profiles_lookup.dart",
+        "file": "packages/catch_profiles/lib/data/public_profiles_lookup.dart",
         "symbol": "publicProfilesByIds"
       },
       {

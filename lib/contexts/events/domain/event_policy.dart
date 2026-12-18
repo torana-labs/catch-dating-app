@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:catch_dating_app/contexts/profiles/profiles.dart';
+import 'package:catch_profiles/profiles.dart';
 
 part 'event_policy/cohort.dart';
 part 'event_policy/admission.dart';

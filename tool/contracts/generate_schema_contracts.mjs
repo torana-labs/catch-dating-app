@@ -3395,7 +3395,7 @@ ${ungenerableRows}
 | \`packages/platform/lib/schema_contracts/generated/organizer_form_template_summaries.g.dart\` | Dart form template gallery summaries from the Functions template catalog. |
 | \`packages/platform/lib/schema_contracts/generated/field_constraints.g.dart\` | UI constraints for the schema fields declared in \`contracts/forms/field_constraint_bindings.json\`. |
 | \`packages/platform/lib/schema_contracts/generated/callable_request_dtos.g.dart\` | Generated Dart callable request and patch helper barrel. |
-| \`lib/contexts/*/data/generated/*.g.dart\` | Generated Dart callable requests that carry a context's domain types. |
+| \`lib/contexts/*/data/generated/*.g.dart\`, \`packages/catch_*/lib/data/generated/*.g.dart\` | Generated Dart callable requests that carry a context's domain types, in the context's folder or its promoted package. |
 | \`packages/platform/lib/schema_contracts/generated/callables/*.g.dart\` | One generated Dart callable request or patch helper file per schema-owned class. |
 `;
 }
@@ -3434,7 +3434,7 @@ const DART_CALLABLE_REQUEST_OUTPUT_DIR =
 // platform layer imports nothing above it, and its barrel does not re-export them.
 const DART_CONTEXT_OWNED_CALLABLE_REQUESTS = new Map([
   ["CreateEventCallableRequest", "lib/contexts/events/data/generated"],
-  ["UpdateUserProfilePatch", "lib/contexts/profiles/data/generated"],
+  ["UpdateUserProfilePatch", "packages/catch_profiles/lib/data/generated"],
 ]);
 
 const DART_CALLABLE_FIELD_OVERRIDES = new Map([
@@ -3801,9 +3801,9 @@ function dartPatchClassConfig(specName) {
         includeTimestampJsonHelper: true,
         imports: [
           "import 'package:catch_kernel/sentinels.dart';",
-          "import 'package:catch_dating_app/contexts/profiles/domain/profile_photo.dart';",
-          "import 'package:catch_dating_app/contexts/profiles/domain/profile_prompts.dart';",
-          "import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';",
+          "import 'package:catch_profiles/domain/profile_photo.dart';",
+          "import 'package:catch_profiles/domain/profile_prompts.dart';",
+          "import 'package:catch_profiles/domain/user_profile.dart';",
           "import 'package:cloud_firestore/cloud_firestore.dart';",
         ],
         objectFields: new Map([["activityPreferences", "ActivityPreferences"]]),

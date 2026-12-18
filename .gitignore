@@ -145,6 +145,7 @@ apps/host/lib/catch_ui_lints_probe
 # Schema contract outputs: generated, not tracked. npm run generate:contracts.
 /packages/platform/lib/schema_contracts/generated
 /lib/contexts/*/data/generated
+/packages/catch_*/lib/data/generated
 /tool/contracts/generated
 /admin/src/generated/contracts
 /website/src/shared/contracts/generated

@@ -3,7 +3,7 @@ import {execFileSync} from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import {decide, markdownCell, packageClosure, readManifest, relativeTargets, webOnlyPackages, workspaceInput} from "./flutter_package_scope.mjs";
+import {decide, generatedInto, markdownCell, packageClosure, readManifest, relativeTargets, webOnlyPackages, workspaceInput} from "./flutter_package_scope.mjs";
 
 const repoRoot = path.resolve(new URL("../..", import.meta.url).pathname);
 const readRepo = (name) => {
@@ -94,6 +94,20 @@ test("generator inputs reach the packages the generated Dart lives in", () => {
     readFile: (name) => fixtureWithPlatform[name] ?? null,
   });
   assert.deepEqual(runs(decisions), ["apps/app"]);
+
+  // A context promoted to a package holds its own generated Dart.
+  const withContext = {...fixtureWithPlatform, "packages/catch_rooms/pubspec.yaml": "name: catch_rooms\n"};
+  const scoped = (generatedTargets) => runs(decide({
+    packages: ["packages/ui", "packages/catch_rooms"],
+    changed: ["contracts/firestore/events.schema.json"],
+    event: "pull_request",
+    manifests: Object.keys(withContext),
+    readFile: (name) => withContext[name] ?? null,
+    generatedTargets,
+  }));
+  assert.deepEqual(scoped(["packages/platform/lib/", "lib/"]), []);
+  assert.deepEqual(scoped(["packages/platform/lib/", "lib/", "packages/catch_rooms/lib/"]), ["packages/catch_rooms"]);
+  assert.ok(generatedInto().includes("packages/catch_profiles/lib/"), "the map's promoted contexts are targets");
 });
 
 test("workspace inputs, unclassified paths and unreadable manifests run every job", () => {

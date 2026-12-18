@@ -17,6 +17,7 @@ import {execFileSync} from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
+import {contextPackageRoots} from "../lib/catch_source_roots.mjs";
 
 const SELF = "tool/ci/flutter_package_scope.mjs";
 
@@ -39,9 +40,14 @@ const WORKSPACE_DIRECTORIES = [
   "tool/harness/",
 ];
 
-// The schema contract generator writes untracked Dart into these packages.
+// The schema contract generator writes untracked Dart into these packages:
+// the platform, the root package's contexts, and each context the map
+// promotes to a package, where its data/generated now lives.
 const GENERATOR_INPUTS = ["contracts/", "tool/contracts/"];
-const GENERATED_INTO = ["packages/platform/lib/", "lib/"];
+const checkout = fileURLToPath(new URL("../../", import.meta.url));
+export function generatedInto(root = checkout) {
+  return ["packages/platform/lib/", "lib/", ...contextPackageRoots(root).map((packageRoot) => `${packageRoot}/`)];
+}
 
 // Paths no Flutter package job can read: backend, web, design, docs,
 // tooling, infrastructure and the root package's own tests.
@@ -198,11 +204,11 @@ const within = (name, owned) => owned.some((entry) =>
   entry.endsWith("/") ? name.startsWith(entry) : name === entry || name.startsWith(`${entry}/`));
 
 /** The changed paths a package root reaches, after mapping generator inputs. */
-function expandGenerated(changed) {
+function expandGenerated(changed, targets) {
   const expanded = new Set(changed);
   for (const name of changed) {
     if (GENERATOR_INPUTS.some((input) => name.startsWith(input))) {
-      for (const target of GENERATED_INTO) expanded.add(`${target}<generated contract Dart>`);
+      for (const target of targets) expanded.add(`${target}<generated contract Dart>`);
     }
   }
   return [...expanded];
@@ -235,7 +241,8 @@ function classified(name, packageDirectories, webPackages = []) {
 /**
  * The decision for each package: {run, reason}.
  */
-export function decide({packages, changed, event, full = false, commitWindow = false, readFile, manifests, files = []}) {
+export function decide({packages, changed, event, full = false, commitWindow = false, readFile, manifests, files = [],
+  generatedTargets = generatedInto()}) {
   const all = (reason) => Object.fromEntries(packages.map((name) => [name, {run: true, reason}]));
   if (event !== "pull_request") return all(`${event} runs every package job`);
   if (full) return all("full validation");
@@ -247,7 +254,7 @@ export function decide({packages, changed, event, full = false, commitWindow = f
   const webPackages = webOnlyPackages(files, manifests);
   const unclassified = changed.filter((name) => !classified(name, packageDirectories, webPackages));
   if (unclassified.length > 0) return all(`unclassified path changed: ${unclassified.slice(0, 5).join(", ")}`);
-  const expanded = expandGenerated(changed);
+  const expanded = expandGenerated(changed, generatedTargets);
   const decisions = {};
   for (const name of packages) {
     const closure = packageClosure(name, readFile, (entry) => files.filter((file) => file.startsWith(entry)));

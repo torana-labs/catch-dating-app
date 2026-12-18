@@ -34,7 +34,7 @@ export type PublicOrganizerFormDraft =
   BeginOrganizerFormResponseCallableResponse;
 export type PublicOrganizerFormReceipt =
   SubmitOrganizerFormResponseCallableResponse;
-export type PublicOrganizerFormAssetIntent =
+type PublicOrganizerFormAssetIntent =
   CreateOrganizerFormAssetIntentCallableResponse;
 
 export async function getPublicOrganizerForm(
