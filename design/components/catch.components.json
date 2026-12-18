@@ -8897,6 +8897,133 @@
       }
     },
     {
+      "id": "catch.linked_text",
+      "verification": {
+        "vehicle": "widgetbook-contract",
+        "reason": "A linked line, a line whose links have nothing to open, a centered line and night render in the generated Widgetbook contract; catch_linked_text_test pins the template split, the link style and the taps."
+      },
+      "name": "CatchLinkedText",
+      "status": "active",
+      "kind": "composite",
+      "tier": "T2",
+      "aliases": [
+        "InlineLink",
+        "LinkText",
+        "RichLinkText"
+      ],
+      "summary": "A short line of supporting text with some words linked inline, such as the terms line under a sign-in field.",
+      "dart": {
+        "symbol": "CatchLinkedText",
+        "file": "packages/catch_ui/lib/src/components/catch_linked_text.dart",
+        "constructors": [
+          "CatchLinkedText"
+        ]
+      },
+      "design": {
+        "figma": {
+          "status": "unmapped",
+          "componentName": "Catch/LinkedText",
+          "componentUrl": null
+        },
+        "codeConnect": {
+          "status": "planned",
+          "snippetLanguage": "dart",
+          "template": null
+        },
+        "claude": {
+          "handoffName": "LinkedText",
+          "allowed": true
+        }
+      },
+      "contract": {
+        "props": [
+          {
+            "name": "parts",
+            "type": "list",
+            "required": true,
+            "dartType": "List<CatchLinkedTextPart>",
+            "tsType": "readonly CatchLinkedTextPart[]",
+            "notes": "The runs in reading order. CatchLinkedTextPart.fill splits a localized template around its link marks."
+          },
+          {
+            "name": "align",
+            "type": "enum",
+            "required": false,
+            "dartType": "TextAlign?",
+            "tsType": null,
+            "values": [
+              "start",
+              "center",
+              "end"
+            ],
+            "notes": "Null follows the text direction."
+          }
+        ],
+        "states": [
+          "linked",
+          "unlinked",
+          "centered",
+          "night"
+        ],
+        "slots": [],
+        "tokens": [
+          "theme.light.color.ink2",
+          "theme.light.color.ink3",
+          "theme.dark.color.ink2",
+          "theme.dark.color.ink3"
+        ],
+        "dartRoles": [
+          "CatchLinkedTextPart",
+          "CatchTextStyles.supporting"
+        ],
+        "goldens": [],
+        "accessibility": {
+          "largeText": {
+            "minimumScale": 2,
+            "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+          },
+          "reducedMotion": {
+            "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+          },
+          "themes": [
+            "light",
+            "dark"
+          ]
+        }
+      },
+      "handoff": {
+        "allowedChildren": [],
+        "notes": [
+          "Keep it to one sentence with a link or two; a set of actions belongs in buttons.",
+          "Give translators placeholder marks for the links and split the line with CatchLinkedTextPart.fill, so a translation can move them.",
+          "A link with nothing to open reads as plain text, so a missing address never draws a dead link.",
+          "The website's CatchLinkedText in @catch/web-ui is the same idea with hrefs, an optional arrow and its own tone; it shares the parts naming and is recorded as compared, not implementing, until the two become one contract."
+        ]
+      },
+      "governance": {
+        "role": "atom",
+        "canonicalFamily": "catch.linked_text",
+        "publicApi": true,
+        "stateOwnership": "local-ui-only",
+        "asyncOwnership": "none",
+        "layoutOwnership": "internal-only",
+        "actionOwnership": "callbacks-only",
+        "allowedDependencyLevel": "tokens-and-primitives",
+        "reviewPolicy": "contract-page-canonical",
+        "conceptRole": "concept",
+        "conceptId": "catch.linked_text"
+      },
+      "level": "L3",
+      "roleNoun": "Text",
+      "naming": {
+        "useCase": "Linked",
+        "comparedWith": [
+          "catch.text"
+        ],
+        "reason": "Supporting text whose links sit inside the sentence. CatchText is one run of words with no links."
+      }
+    },
+    {
       "id": "catch.icon_button",
       "enforcement": {
         "code": "catch_icon_button_requires_tooltip",
