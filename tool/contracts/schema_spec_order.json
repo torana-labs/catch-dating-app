@@ -1268,5 +1268,9 @@
   "AdminListCrossPathsShowcaseCandidatesCallableResponse",
   "AdminSetCrossPathsShowcaseEligibilityCallableResponse",
   "JoinWaitlistHTTPRequest",
-  "JoinWaitlistHTTPResponse"
+  "JoinWaitlistHTTPResponse",
+  "GuestReceiptDocument",
+  "TransactionalMessageDocument",
+  "TransactionalMessageIntent",
+  "TransactionalMessageAttempt"
 ]

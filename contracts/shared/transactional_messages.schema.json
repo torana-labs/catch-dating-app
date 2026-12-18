@@ -1,0 +1,107 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/shared/transactional_messages.schema.json",
+  "title": "TransactionalMessages",
+  "description": "The messaging bridge's delivery intent and attempt (functions/src/messaging/transactional). A transactional message is one message type (what is said: a guest payment receipt) to one recipient, sent from the platform's own sender in one lane. Each lane is its own intent with its own route: email through the platform's transactional email credential, WhatsApp through the platform's own number with an approved template. Records live in the shared deliveryMessages outbox with source transactionalMessage.",
+  "definitions": {
+    "Id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "MessageType": {
+      "type": "string",
+      "enum": ["guestPaymentReceipt"],
+      "description": "What the message says. guestPaymentReceipt: the receipt for one guestReceipts record (a payment or a refund)."
+    },
+    "Lane": {
+      "type": "string",
+      "enum": ["email", "whatsapp"]
+    },
+    "RouteId": {
+      "type": "string",
+      "enum": ["catchEmail", "catchWhatsapp"],
+      "description": "catchEmail: the platform's transactional email sender. catchWhatsapp: the platform's own WhatsApp number, approved templates only."
+    },
+    "Context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "messageType", "subjectId", "uid"],
+      "properties": {
+        "mode": {"type": "string", "const": "live"},
+        "messageType": {"$ref": "#/definitions/MessageType"},
+        "subjectId": {
+          "$ref": "#/definitions/Id",
+          "description": "The record the message type renders, e.g. the guestReceipts id."
+        },
+        "uid": {
+          "anyOf": [{"type": "null"}, {"$ref": "#/definitions/Id"}],
+          "description": "The recipient's account, when they have one. Account deletion deletes the records that name it."
+        }
+      }
+    },
+    "Intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "intentId", "revision", "context", "createdAt", "expiresAt", "lane",
+        "permittedRoutes", "deliveryPolicy"],
+      "properties": {
+        "schemaVersion": {"type": "integer", "const": 1},
+        "intentId": {"$ref": "#/definitions/Id"},
+        "revision": {"type": "integer", "const": 1},
+        "context": {"$ref": "#/definitions/Context"},
+        "createdAt": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+        "expiresAt": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+        "lane": {"$ref": "#/definitions/Lane"},
+        "permittedRoutes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {"$ref": "#/definitions/RouteId"}
+        },
+        "deliveryPolicy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["maxAttempts", "maxAttemptsPerRoute", "minimumRetrySeconds"],
+          "properties": {
+            "maxAttempts": {"type": "integer", "const": 3},
+            "maxAttemptsPerRoute": {"type": "integer", "const": 3},
+            "minimumRetrySeconds": {"type": "integer", "const": 60}
+          }
+        }
+      }
+    },
+    "Binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["routeId", "senderId", "bindingRevision", "recipientEndpointId", "fallbackOwner"],
+      "properties": {
+        "routeId": {"$ref": "#/definitions/RouteId"},
+        "senderId": {"$ref": "#/definitions/Id"},
+        "bindingRevision": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+        "recipientEndpointId": {"$ref": "#/definitions/Id"},
+        "fallbackOwner": {"type": "string", "const": "catch"}
+      }
+    },
+    "Attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "attemptId", "intentId", "intentRevision", "ordinal", "createdAt", "state",
+        "authorization", "mode", "context", "binding"],
+      "properties": {
+        "schemaVersion": {"type": "integer", "const": 1},
+        "attemptId": {"$ref": "#/definitions/Id"},
+        "intentId": {"$ref": "#/definitions/Id"},
+        "intentRevision": {"type": "integer", "const": 1},
+        "ordinal": {"type": "integer", "minimum": 1, "maximum": 6},
+        "createdAt": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+        "state": {"$ref": "automation_delivery_messaging.schema.json#/definitions/AttemptState"},
+        "authorization": {"$ref": "automation_delivery_messaging.schema.json#/definitions/DispatchAuthorization"},
+        "mode": {"type": "string", "const": "live"},
+        "context": {"$ref": "#/definitions/Context"},
+        "binding": {"$ref": "#/definitions/Binding"}
+      }
+    }
+  }
+}
