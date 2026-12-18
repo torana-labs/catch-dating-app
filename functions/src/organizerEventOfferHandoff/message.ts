@@ -1,4 +1,4 @@
-import {organizerPaymentLink} from "../payments/offline/paymentLink";
+import {organizerPaymentLink} from "../platform/paymentLink";
 import {isCatchCheckoutCurrency} from "../platform/paymentRoutes";
 import {BRAND_ORIGIN_PATTERN} from "../shared/generated/brand";
 

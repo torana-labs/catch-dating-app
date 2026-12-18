@@ -1,4 +1,4 @@
-import {isOrganizerPaymentLink} from "../../../payments/offline/paymentLink";
+import {isOrganizerPaymentLink} from "../../../platform/paymentLink";
 import {createHash} from "crypto";
 import {EVENT_MAX_DURATION_MINUTES} from "../../../shared/businessRules";
 import {

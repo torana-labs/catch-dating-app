@@ -1,4 +1,4 @@
-import {isOrganizerPaymentLink} from "../payments/offline/paymentLink";
+import {isOrganizerPaymentLink} from "../platform/paymentLink";
 import {createHash} from "node:crypto";
 import type {ApplicationAdmissionApproval} from "./applicationAuthority";
 
