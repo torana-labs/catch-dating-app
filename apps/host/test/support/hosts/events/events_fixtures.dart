@@ -1,12 +1,12 @@
 import 'package:catch_dating_app/contexts/audience/domain/crm/host_event_roster_insights.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_attendee.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/private_event_setup_basics.dart';
-import 'package:catch_dating_app/contexts/events/domain/private_event_setup_inventory.dart';
-import 'package:catch_dating_app/contexts/events/parts/host_event_step_row.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_runtime.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/private_event_setup_basics.dart';
+import 'package:catch_events/domain/private_event_setup_inventory.dart';
+import 'package:catch_events/parts/host_event_step_row.dart';
 import 'package:catch_host_app/events/event_close_out_state.dart';
 import 'package:catch_host_app/events/event_guests_state.dart';
 import 'package:catch_host_app/events/event_plan_controller.dart';

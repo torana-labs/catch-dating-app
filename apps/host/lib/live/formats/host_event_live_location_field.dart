@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/events/data/event_live_position_service.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/route_event_plan.dart';
+import 'package:catch_events/data/event_live_position_service.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';

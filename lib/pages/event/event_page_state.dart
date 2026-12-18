@@ -1,11 +1,11 @@
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
-import 'package:catch_dating_app/contexts/events/domain/route_event_plan.dart';
-import 'package:catch_dating_app/contexts/events/parts/event_catch_format.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/pages/event/event_detail_information_state.dart';
 import 'package:catch_dating_app/pages/event/event_price_copy.dart';
 import 'package:catch_dating_app/pages/event/event_route_labels.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_events/domain/route_event_plan.dart';
+import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';

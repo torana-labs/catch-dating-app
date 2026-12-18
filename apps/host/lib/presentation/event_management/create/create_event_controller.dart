@@ -1,13 +1,13 @@
 import 'dart:typed_data';
 
 import 'package:catch_account/data/require_signed_in_uid.dart';
-import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/organizer_event_venue_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_constraints.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_itinerary.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
-import 'package:catch_dating_app/contexts/events/domain/organizer_event_venue.dart';
+import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_events/data/organizer_event_venue_repository.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_constraints.dart';
+import 'package:catch_events/domain/event_itinerary.dart';
+import 'package:catch_events/domain/event_policy.dart';
+import 'package:catch_events/domain/organizer_event_venue.dart';
 import 'package:catch_formats/domain/event_success_defaults.dart';
 import 'package:catch_host_app/create/create_event_photo_recovery_controller.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';

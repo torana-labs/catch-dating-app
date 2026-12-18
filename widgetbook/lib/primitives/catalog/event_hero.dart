@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/events/parts/event_activity_visuals.dart';
-import 'package:catch_dating_app/contexts/events/parts/event_backdrop_image.dart';
+import 'package:catch_events/parts/event_activity_visuals.dart';
+import 'package:catch_events/parts/event_backdrop_image.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';

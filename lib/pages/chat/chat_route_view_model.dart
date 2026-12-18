@@ -1,7 +1,5 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/connections/data/match_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/messaging/data/conversation_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/data/suvbot_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/suvbot_action_item.dart';
@@ -12,6 +10,8 @@ import 'package:catch_dating_app/pages/chat/chat_route_state.dart';
 import 'package:catch_dating_app/pages/chat/chat_thread_lookup_state.dart';
 import 'package:catch_dating_app/pages/chat/host_chat_screen_state.dart';
 import 'package:catch_dating_app/pages/chat/suvbot_controller.dart';
+import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';

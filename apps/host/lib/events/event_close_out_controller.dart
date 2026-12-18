@@ -1,10 +1,10 @@
 import 'package:catch_dating_app/contexts/bookings/data/event_attendee_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_attendee.dart';
-import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/live/data/event_attendance_report_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_close_out_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_close_out.dart';
+import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/event_close_out_state.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';

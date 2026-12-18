@@ -1,9 +1,9 @@
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/chat_message.dart';
 import 'package:catch_dating_app/pages/chat/chat_conversation_context.dart';
 import 'package:catch_dating_app/pages/chat/widgets/chat_event_context_copy.dart';
 import 'package:catch_dating_app/pages/chat/widgets/chat_event_context_header.dart';
 import 'package:catch_dating_app/pages/chat/widgets/message_bubble.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';

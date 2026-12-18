@@ -7,9 +7,9 @@ import 'package:catch_dating_app/contexts/audience/domain/host_roster_import.dar
 import 'package:catch_dating_app/contexts/bookings/data/event_attendee_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/host_attendance_outbox.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_attendee.dart';
-import 'package:catch_dating_app/contexts/events/data/event_runtime_claim_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_runtime_claim_request.dart';
 import 'package:catch_dating_app/contexts/insights/domain/insights_tags.dart';
+import 'package:catch_events/data/event_runtime_claim_repository.dart';
+import 'package:catch_events/domain/event_runtime_claim_request.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/device/connectivity_service.dart';

@@ -147,7 +147,7 @@ folder. Treat these as source-of-truth documents too:
 | Area | Document | Purpose |
 |---|---|---|
 | App feature map | `../lib/README.md` | Feature folder structure, feature-level README map, and cross-cutting code docs. |
-| Event policies | `../lib/contexts/events/README.md` | Live event policy bundle, legacy-document compatibility, and admission/pricing/waitlist/cancellation/settlement rules. |
+| Event policies | `../packages/catch_events/lib/README.md` | Live event policy bundle, legacy-document compatibility, and admission/pricing/waitlist/cancellation/settlement rules. |
 | Safety | `../packages/catch_safety/lib/README.md` | Blocking, reporting, account deletion, safety retention, and open moderation decisions. |
 | User profile | `../packages/catch_profiles/lib/README.md` | Private profile contract, identity-field edit policy, public projection inputs, and verified remaining profile issues. |
 | Contracts | `../contracts/README.md` | JSON schema and generated contract workflow. |

@@ -4,10 +4,6 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/actions/event_booking_controller.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/connections/data/cross_paths_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/event_calendar_links.dart';
-import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_profile_requirements.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/pages/event/attendee_event_share_controller.dart';
 import 'package:catch_dating_app/pages/event/cross_paths_event_consent_controller.dart';
@@ -30,6 +26,10 @@ import 'package:catch_dating_app/pages/organizer/organizer_host_contact_controll
 import 'package:catch_dating_app/pages/reviews/reviews_section.dart'
     show showReviewResponseSheet;
 import 'package:catch_dating_app/pages/reviews/write_review_sheet.dart';
+import 'package:catch_events/data/event_calendar_links.dart';
+import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_profile_requirements.dart';
 import 'package:catch_kernel/organizer_supply_capabilities.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';

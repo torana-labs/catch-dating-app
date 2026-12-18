@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/events/data/private_event_setup_repository.dart';
+import 'package:catch_events/data/private_event_setup_repository.dart';
 import 'package:catch_host_app/create/create_event_draft_controller.dart';
 import 'package:catch_host_app/events/presentation/host_events_timeline_controller.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';

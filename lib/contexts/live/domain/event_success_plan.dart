@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:catch_dating_app/contexts/events/events.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_preference.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_wingman_request.dart';
+import 'package:catch_events/events.dart';
 import 'package:catch_formats/formats.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';

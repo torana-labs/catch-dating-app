@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_location_links.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_location_links.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 
 class EventLocationMapState {

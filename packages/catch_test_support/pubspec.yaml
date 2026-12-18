@@ -14,6 +14,8 @@ environment:
 dependencies:
   catch_account:
     path: ../catch_account
+  catch_events:
+    path: ../catch_events
   catch_payments:
     path: ../catch_payments
   catch_profiles:

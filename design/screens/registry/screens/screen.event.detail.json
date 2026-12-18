@@ -84,7 +84,7 @@
         "symbol": "EventBookingController"
       },
       {
-        "file": "lib/contexts/events/data/event_calendar_links.dart",
+        "file": "packages/catch_events/lib/data/event_calendar_links.dart",
         "symbol": "EventCalendarController"
       },
       {

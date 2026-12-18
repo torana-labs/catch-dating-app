@@ -5,7 +5,7 @@ import 'package:archive/archive.dart';
 import 'package:catch_dating_app/contexts/audience/data/host_roster_file_parser.dart';
 import 'package:catch_dating_app/contexts/audience/domain/host_roster_import.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_attendee.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
