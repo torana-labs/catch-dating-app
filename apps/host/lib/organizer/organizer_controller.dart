@@ -12,7 +12,6 @@ import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'organizer_controller.g.dart';
@@ -36,14 +35,21 @@ class HostOrganizerScope {
   bool get canSwitch => organizer != null && organizers.length > 1;
 }
 
+/// The organizer screens' common read: a scope, or why there is none yet.
+typedef HostOrganizerScopeRead = ({
+  HostOrganizerScope? scope,
+  HostOrganizerScopeGap? gap,
+  Object? error,
+});
+
 /// Why there is no [HostOrganizerScope] yet.
 enum HostOrganizerScopeGap { loading, signedOut, authError, organizersError }
 
 /// The organizer screens' common read: the signed-in account and its
 /// operable organizers, a listener each. With [organizerId] the screen is
 /// for that organizer; without it, for the one the shell has selected.
-({HostOrganizerScope? scope, HostOrganizerScopeGap? gap, Object? error})
-watchHostOrganizerScope(WidgetRef ref, {String? organizerId}) {
+@riverpod
+HostOrganizerScopeRead hostOrganizerScope(Ref ref, {String? organizerId}) {
   final uidValue = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
   final uid = uidValue.value;
   if (uid == null) {
@@ -95,11 +101,30 @@ watchHostOrganizerScope(WidgetRef ref, {String? organizerId}) {
   );
 }
 
-/// Starts the scope reads again after one failed.
-void retryHostOrganizerScope(WidgetRef ref) {
-  ref.invalidate(uidProvider);
-  final uid = ref.read(uidProvider).value;
-  if (uid != null) hostOperableOrganizerReads(uid).forEach(ref.invalidate);
+/// The organizer screens' commands on their reads.
+@riverpod
+HostOrganizerReadActions hostOrganizerReadActions(Ref ref) =>
+    HostOrganizerReadActions(ref);
+
+/// Starts the organizer screens' reads again after a failure.
+class HostOrganizerReadActions {
+  HostOrganizerReadActions(this._ref);
+
+  final Ref _ref;
+
+  /// Starts the scope reads again after one failed.
+  void retryScope() {
+    _ref.invalidate(uidProvider);
+    final uid = _ref.read(uidProvider).value;
+    if (uid != null) hostOperableOrganizerReads(uid).forEach(_ref.invalidate);
+  }
+
+  /// Restarts the bills listener and the billing status read after a failure.
+  void retryBills(String organizerId) {
+    _ref
+      ..invalidate(hostOrganizerBillsProvider(organizerId))
+      ..invalidate(hostOrganizerBillingStatusStreamProvider(organizerId));
+  }
 }
 
 /// The public page as an address, or null until the page has a route.
@@ -158,11 +183,6 @@ OrganizerState organizerTabController(Ref ref, OrganizerTabRequest request) {
     accountName: _firstName(ref.watch(watchUserProfileProvider).value),
     helpAvailable: AppConfig.helpUrl != null,
   );
-}
-
-/// Starts the report and bill reads again.
-void retryOrganizerTabReads(WidgetRef ref, OrganizerTabRequest request) {
-  ref.invalidate(hostOrganizerBillsProvider(request.organizer.id));
 }
 
 /// The thirty-day stats, or null while the report is first read. A failed

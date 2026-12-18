@@ -37,8 +37,60 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    Future<void> act(
+      BuildContext context,
+      Organizer organizer,
+      OrganizerPaymentsState state,
+      OrganizerPaymentsAction action,
+    ) async {
+      final connection = hostFormPaymentControllerProvider(organizer.id);
+      switch (action) {
+        case OrganizerPaymentsAction.connect:
+          await ref.read(connection.notifier).connect();
+        case OrganizerPaymentsAction.reconnect:
+          await ref.read(connection.notifier).reconnect();
+        case OrganizerPaymentsAction.refresh:
+          await ref.read(connection.notifier).refresh();
+        case OrganizerPaymentsAction.retryConnection:
+          ref.invalidate(connection);
+        case OrganizerPaymentsAction.retryBills:
+          ref.read(hostOrganizerReadActionsProvider).retryBills(organizer.id);
+        case OrganizerPaymentsAction.disconnect:
+          final ready = state.readyConnection;
+          if (ready == null) return;
+          final l10n = context.l10n;
+          final confirmed = await showCatchAdaptiveDialog<bool>(
+            context: context,
+            title: l10n.hostOrganizerRazorpayDisconnectTitle,
+            message: l10n.hostOrganizerRazorpayDisconnectBody,
+            actions: [
+              CatchDialogAction(label: l10n.hostOrganizerCancel, value: false),
+              CatchDialogAction(
+                label: l10n.hostOrganizerRazorpayDisconnect,
+                value: true,
+                isDestructive: true,
+              ),
+            ],
+          );
+          if (confirmed != true) return;
+          await ref.read(connection.notifier).disconnect(ready.connectionId);
+        case OrganizerPaymentsAction.sales:
+          await context.pushNamed<void>(
+            Routes.hostOrganizerSalesScreen.name,
+            queryParameters: {'organizerId': organizer.id},
+          );
+        case OrganizerPaymentsAction.refunds:
+          await context.pushNamed<void>(
+            Routes.hostOrganizerEventDefaultsScreen.name,
+            queryParameters: {'organizerId': organizer.id},
+          );
+      }
+    }
+
     final l10n = context.l10n;
-    final read = watchHostOrganizerScope(ref, organizerId: organizerId);
+    final read = ref.watch(
+      hostOrganizerScopeProvider(organizerId: organizerId),
+    );
     final scope = read.scope;
     final organizer = scope?.organizer;
     final Widget body;
@@ -46,7 +98,7 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
-        onRetry: () => retryHostOrganizerScope(ref),
+        onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
       );
     } else {
       final isOwner = scope.isOwner;
@@ -92,8 +144,7 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
       // flow it serves is not pursued (#1125). The backend is kept.
       body = OrganizerPaymentsBody(
         state: state,
-        onAction: (action) =>
-            unawaited(_act(context, ref, organizer, state, action)),
+        onAction: (action) => unawaited(act(context, organizer, state, action)),
       );
     }
     return CatchRoot(
@@ -109,61 +160,4 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
       ),
     );
   }
-
-  Future<void> _act(
-    BuildContext context,
-    WidgetRef ref,
-    Organizer organizer,
-    OrganizerPaymentsState state,
-    OrganizerPaymentsAction action,
-  ) async {
-    final connection = hostFormPaymentControllerProvider(organizer.id);
-    switch (action) {
-      case OrganizerPaymentsAction.connect:
-        await ref.read(connection.notifier).connect();
-      case OrganizerPaymentsAction.reconnect:
-        await ref.read(connection.notifier).reconnect();
-      case OrganizerPaymentsAction.refresh:
-        await ref.read(connection.notifier).refresh();
-      case OrganizerPaymentsAction.retryConnection:
-        ref.invalidate(connection);
-      case OrganizerPaymentsAction.retryBills:
-        _retryBillReads(ref, organizer.id);
-      case OrganizerPaymentsAction.disconnect:
-        final ready = state.readyConnection;
-        if (ready == null) return;
-        final l10n = context.l10n;
-        final confirmed = await showCatchAdaptiveDialog<bool>(
-          context: context,
-          title: l10n.hostOrganizerRazorpayDisconnectTitle,
-          message: l10n.hostOrganizerRazorpayDisconnectBody,
-          actions: [
-            CatchDialogAction(label: l10n.hostOrganizerCancel, value: false),
-            CatchDialogAction(
-              label: l10n.hostOrganizerRazorpayDisconnect,
-              value: true,
-              isDestructive: true,
-            ),
-          ],
-        );
-        if (confirmed != true) return;
-        await ref.read(connection.notifier).disconnect(ready.connectionId);
-      case OrganizerPaymentsAction.sales:
-        await context.pushNamed<void>(
-          Routes.hostOrganizerSalesScreen.name,
-          queryParameters: {'organizerId': organizer.id},
-        );
-      case OrganizerPaymentsAction.refunds:
-        await context.pushNamed<void>(
-          Routes.hostOrganizerEventDefaultsScreen.name,
-          queryParameters: {'organizerId': organizer.id},
-        );
-    }
-  }
-}
-
-/// Restarts the bills listener and the billing status read after a failure.
-void _retryBillReads(WidgetRef ref, String organizerId) {
-  ref.invalidate(hostOrganizerBillsProvider(organizerId));
-  ref.invalidate(hostOrganizerBillingStatusStreamProvider(organizerId));
 }

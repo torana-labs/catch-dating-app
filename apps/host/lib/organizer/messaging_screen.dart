@@ -49,7 +49,9 @@ class _OrganizerMessagingScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final read = watchHostOrganizerScope(ref, organizerId: widget.organizerId);
+    final read = ref.watch(
+      hostOrganizerScopeProvider(organizerId: widget.organizerId),
+    );
     final scope = read.scope;
     final organizer = scope?.organizer;
     final Widget body;
@@ -57,7 +59,7 @@ class _OrganizerMessagingScreenState
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
-        onRetry: () => retryHostOrganizerScope(ref),
+        onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
       );
     } else {
       final setup = catchAsyncStateFromAsyncValue(

@@ -27,7 +27,9 @@ class OrganizerEventPolicyScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final read = watchHostOrganizerScope(ref, organizerId: organizerId);
+    final read = ref.watch(
+      hostOrganizerScopeProvider(organizerId: organizerId),
+    );
     final scope = read.scope;
     final organizer = scope?.organizer;
     return CatchRoot(
@@ -43,7 +45,8 @@ class OrganizerEventPolicyScreen extends ConsumerWidget {
             ? HostOrganizerScopeBody(
                 gap: read.gap,
                 error: read.error,
-                onRetry: () => retryHostOrganizerScope(ref),
+                onRetry: () =>
+                    ref.read(hostOrganizerReadActionsProvider).retryScope(),
               )
             : OrganizerEventPolicyEditor(
                 key: ValueKey<String>(organizer.id),

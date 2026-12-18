@@ -74,7 +74,7 @@
     "symbol": "OrganizerScreen"
   },
   "stateController": {
-    "primary": "watchHostOrganizerScope + organizerTabControllerProvider + HostOrganizerEditController + HostTeamManagementController + hostFormPaymentControllerProvider + hostEventDefaultsControllerProvider + HostEventCommands + HostProfileController + hostInsightsControllerProvider",
+    "primary": "hostOrganizerScopeProvider + organizerTabControllerProvider + HostOrganizerEditController + HostTeamManagementController + hostFormPaymentControllerProvider + hostEventDefaultsControllerProvider + HostEventCommands + HostProfileController + hostInsightsControllerProvider",
     "files": [
       {
         "file": "apps/host/lib/organizer/organizer_screen.dart",
@@ -82,7 +82,7 @@
       },
       {
         "file": "apps/host/lib/organizer/organizer_controller.dart",
-        "symbol": "watchHostOrganizerScope"
+        "symbol": "hostOrganizerScope"
       },
       {
         "file": "apps/host/lib/organizer/organizer_controller.dart",
@@ -167,7 +167,7 @@
         "symbol": "HostProfileController"
       }
     ],
-    "notes": "The /host/organizer route resolves through hostOrganizerScreenForUri: the Organiser tab (OrganizerScreen) by default, the page editor for tab=page or tab=edit and for editField links, the event policy for the activity, admission, ages and cancellation fields, Settings, Insights, or the public page for tab=preview. Each screen reads the signed-in host and the selected organizer through watchHostOrganizerScope. Page and media edits run through HostOrganizerEditController, the host team through HostTeamManagementController, the Razorpay connection through HostFormPaymentController, event defaults through HostEventCommands with a journal for unconfirmed saves, and the host profile through HostProfileController."
+    "notes": "The /host/organizer route resolves through hostOrganizerScreenForUri: the Organiser tab (OrganizerScreen) by default, the page editor for tab=page or tab=edit and for editField links, the event policy for the activity, admission, ages and cancellation fields, Settings, Insights, or the public page for tab=preview. Each screen reads the signed-in host and the selected organizer through hostOrganizerScopeProvider. Page and media edits run through HostOrganizerEditController, the host team through HostTeamManagementController, the Razorpay connection through HostFormPaymentController, event defaults through HostEventCommands with a journal for unconfirmed saves, and the host profile through HostProfileController."
   },
   "designRefs": [
     {

@@ -67,14 +67,6 @@
 
     {"path": "apps/host/lib/events/rehearsal_practice_actions.dart", "from": "lib/hosts/events/rehearsal_practice_actions.dart"},
 
-    {"path": "apps/host/lib/organizer/memberships_screen.dart", "from": "lib/hosts/organizer/memberships_screen.dart"},
-
-    {"path": "apps/host/lib/organizer/organizer_controller.dart", "from": "lib/hosts/organizer/organizer_controller.dart"},
-
-    {"path": "apps/host/lib/organizer/organizer_screen.dart", "from": "lib/hosts/organizer/organizer_screen.dart"},
-
-    {"path": "apps/host/lib/organizer/payments_screen.dart", "from": "lib/hosts/organizer/payments_screen.dart"},
-
     {"path": "apps/host/lib/people/duplicates/duplicates_screen.dart", "from": "lib/hosts/people/duplicates/duplicates_screen.dart"},
 
     {"path": "apps/host/lib/people/person_screen.dart", "from": "lib/hosts/people/person_screen.dart"},
