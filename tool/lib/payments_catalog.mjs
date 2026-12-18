@@ -57,6 +57,40 @@ export function paymentsCatalogErrors(catalog,
       }
     }
   }
+  const placeholders = new Set(["payee", "payeeName", "amount", "currency",
+    "note"]);
+  for (const [id, rail] of Object.entries(catalog.transferRails ?? {})) {
+    for (const country of rail.countries ?? []) {
+      if (!countries.has(country)) {
+        errors.push(`${id}: country ${country} is not in markets.json.`);
+      }
+    }
+    for (const pattern of [rail.payee?.pattern, rail.reference?.pattern]) {
+      if (typeof pattern !== "string") continue;
+      try {
+        new RegExp(pattern, "u");
+      } catch {
+        errors.push(`${id}: pattern ${pattern} is not a valid expression.`);
+      }
+    }
+    if (rail.payee && !new RegExp(rail.payee.pattern, "u")
+      .test(rail.payee.example)) {
+      errors.push(`${id}: the payee example does not match its pattern.`);
+    }
+    if (rail.qr?.kind === "generated") {
+      if (!rail.payee) errors.push(`${id}: a generated QR needs a payee.`);
+      const used = [...rail.qr.uriTemplate.matchAll(/\{([A-Za-z]+)\}/g)]
+        .map((match) => match[1]);
+      for (const name of used) {
+        if (!placeholders.has(name)) {
+          errors.push(`${id}: unknown QR placeholder {${name}}.`);
+        }
+      }
+      if (!used.includes("payee")) {
+        errors.push(`${id}: a generated QR must name {payee}.`);
+      }
+    }
+  }
   const named = Object.keys(catalog.organizerTypes ?? {});
   for (const type of types) {
     if (!named.includes(type)) {

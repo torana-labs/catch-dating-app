@@ -5,7 +5,8 @@ part of 'payment_repository.dart';
 extension OrganizerPaymentCheckout on PaymentRepository {
   /// Resumes or prepares the guest's organizer-routed payment. The server
   /// quote fixes the amount and refund deadline the payment page shows; the
-  /// order belongs to the organizer's own Razorpay account.
+  /// payment belongs to the organizer's own provider account, and its
+  /// `nextAction` says how the app pays it.
   Future<OrganizerCheckoutSession> prepareOrganizerCheckout({
     required String eventId,
     required String displayName,
@@ -49,7 +50,7 @@ extension OrganizerPaymentCheckout on PaymentRepository {
         'Your payment is being checked. Open the event again in a moment.',
       );
     }
-    if (!response.admitted && payment.checkout == null) {
+    if (!response.admitted && payment.nextAction == null) {
       throw const PaymentFailedException(
         'Your payment is being checked. Open the event again in a moment.',
       );
@@ -72,11 +73,13 @@ extension OrganizerPaymentCheckout on PaymentRepository {
     eventId: session.eventId,
   );
 
-  /// Opens Razorpay's secure checkout for the method the guest chose on
-  /// Catch's payment page, keyed to the organizer's account.
+  /// Follows the payment's `nextAction`: Razorpay's secure checkout for the
+  /// [method] the guest chose on Catch's payment page, or the provider's own
+  /// hosted page, where the guest chooses there. Either way only the server
+  /// ledger admits.
   Future<PaymentConfirmationData> payOrganizerCheckout({
     required OrganizerCheckoutSession session,
-    required OrganizerPaymentMethod method,
+    required OrganizerPaymentMethod? method,
     required String displayName,
     required String description,
     required String userEmail,
@@ -92,19 +95,31 @@ extension OrganizerPaymentCheckout on PaymentRepository {
         'Another payment is already in progress.',
       );
     }
+    final payment = session.payment;
+    final action = payment.nextAction;
+    if (action == null) {
+      throw const PaymentFailedException(
+        'Your payment is being checked. Open the event again in a moment.',
+      );
+    }
     final attempt = _PaymentAttempt(session.eventId);
     _activeAttempt = attempt;
-    unawaited(
-      _openOrganizerCheckout(
+    unawaited(switch (action) {
+      RazorpayCheckoutAction() => _openOrganizerCheckout(
         attempt,
-        session.payment,
+        payment,
         method: method,
         displayName: displayName,
         description: description,
         userEmail: userEmail,
         userContact: userContact,
       ),
-    );
+      final HostedPaymentPageAction page => _openHostedOrganizerPage(
+        attempt,
+        payment,
+        page,
+      ),
+    });
     return attempt.result.future;
   }
 
@@ -140,7 +155,7 @@ extension OrganizerPaymentCheckout on PaymentRepository {
   Future<void> _openOrganizerCheckout(
     _PaymentAttempt attempt,
     OrganizerCheckoutPayment payment, {
-    required OrganizerPaymentMethod method,
+    required OrganizerPaymentMethod? method,
     required String displayName,
     required String description,
     required String userEmail,
@@ -180,9 +195,9 @@ extension OrganizerPaymentCheckout on PaymentRepository {
           'name': displayName,
           'email': userEmail,
           'contact': userContact,
-          'method': method.razorpayMethod,
+          'method': ?method?.razorpayMethod,
         },
-        'config': method.razorpayDisplayConfig(),
+        'config': ?method?.razorpayDisplayConfig(),
         'theme': {'color': '#16140F'},
       });
     } catch (error, stackTrace) {
@@ -199,6 +214,104 @@ extension OrganizerPaymentCheckout on PaymentRepository {
       );
     }
   }
+
+  /// Opens the provider's hosted page in the browser, then, when the guest
+  /// comes back to the app, asks the server for the payment's status. The
+  /// return is never evidence of payment: only the ledger admits.
+  Future<void> _openHostedOrganizerPage(
+    _PaymentAttempt attempt,
+    OrganizerCheckoutPayment payment,
+    HostedPaymentPageAction page,
+  ) async {
+    try {
+      if (payment.expiresAtMillis case final expires?
+          when expires <= DateTime.now().millisecondsSinceEpoch) {
+        throw const PaymentFailedException(
+          'This checkout has expired. Please try again.',
+        );
+      }
+      final uri = switch (page) {
+        RedirectPaymentAction(:final url) => url,
+        final FormPostPaymentAction form => form.continueUri(_publicSiteUrl),
+      };
+      if (!_ownsAttempt(attempt)) return;
+      attempt.deadline = Timer(const Duration(minutes: 10), () {
+        _failAttempt(
+          attempt,
+          const PaymentFailedException(
+            'The payment took too long. Please check its status before retrying.',
+          ),
+        );
+      });
+      final returned = _hostedPageReturn();
+      final opened = await _externalUrlLauncher(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!opened) {
+        throw const PaymentFailedException('Unable to open the payment page.');
+      }
+      await returned;
+      if (!_ownsAttempt(attempt) || attempt.verifying) return;
+      attempt.verifying = true;
+      var current = await _organizerStatus(attempt, payment);
+      for (var poll = 0; !current.admitted && poll < 5; poll++) {
+        if (!(current.payment?.isConfirming ?? false)) break;
+        await Future<void>.delayed(const Duration(seconds: 2));
+        if (!_ownsAttempt(attempt)) return;
+        current = await _organizerStatus(attempt, payment);
+      }
+      if (!_ownsAttempt(attempt)) return;
+      if (current.admitted) {
+        _completeOrganizerAttempt(
+          attempt,
+          current.payment ?? payment,
+          provider: page.provider,
+        );
+        return;
+      }
+      final status = current.payment?.status;
+      // Back without paying: the guest can open the same payment again.
+      if (status == 'checkoutReady') {
+        throw const PaymentCancelledException(
+          context: BackendErrorContext(
+            service: BackendService.payments,
+            action: 'checkout',
+            resource: 'payments',
+          ),
+        );
+      }
+      if (current.payment?.isConfirming ?? false) {
+        throw const PaymentFailedException(
+          'Your payment is being confirmed. Open the event again in a moment.',
+        );
+      }
+      throw const PaymentFailedException(
+        'The payment did not go through. Please try again.',
+      );
+    } catch (error, stackTrace) {
+      // The caller awaits the attempt result, not this unawaited task;
+      // _failAttempt forwards the normalized error and stack to that result.
+      _failAttempt(
+        attempt,
+        _normalizePaymentError(
+          error,
+          stackTrace: stackTrace,
+          fallbackMessage: 'Unable to open the payment page.',
+        ),
+        stackTrace,
+      );
+    }
+  }
+
+  Future<OrganizerCheckoutResponse> _organizerStatus(
+    _PaymentAttempt attempt,
+    OrganizerCheckoutPayment payment,
+  ) => _organizerCheckout(
+    {'action': 'status', 'paymentId': payment.paymentId, 'callback': null},
+    eventId: attempt.eventId,
+    paymentId: payment.paymentId,
+  );
 
   Future<void> _onOrganizerSuccess(
     _PaymentAttempt attempt,
@@ -272,6 +385,7 @@ extension OrganizerPaymentCheckout on PaymentRepository {
     _PaymentAttempt attempt,
     OrganizerCheckoutPayment payment, {
     String? orderId,
+    String provider = 'razorpay',
   }) {
     _releaseAttempt(attempt);
     attempt.result.complete(
@@ -281,6 +395,7 @@ extension OrganizerPaymentCheckout on PaymentRepository {
         amountInPaise: payment.amountPaise,
         currency: payment.currency,
         eventId: attempt.eventId,
+        provider: provider,
       ),
     );
   }

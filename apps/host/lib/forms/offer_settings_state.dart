@@ -1,5 +1,8 @@
 import 'dart:math' as math;
 
+import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
+import 'package:catch_kernel/city_catalog.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:intl/intl.dart';
 
@@ -70,4 +73,18 @@ HostOfferSettingsMode? hostOfferSettingsModeFor(String collection) =>
 String hostOfferAmountText(int minor, String currency) {
   final format = NumberFormat.currency(name: currency);
   return format.format(minor / math.pow(10, format.decimalDigits ?? 2));
+}
+
+/// The currency of the organizer's market, from the market catalog: the
+/// default a paid offer is priced in. The catalog default stands in until
+/// the organizer has a city or market.
+String organizerMarketCurrency(Organizer? organizer) {
+  String? key(String? value) =>
+      value == null || value.trim().isEmpty ? null : value;
+  final city =
+      cityOptionByName(key(organizer?.locationCityId)) ??
+      cityOptionByName(key(organizer?.locationMarketId));
+  return city == null
+      ? defaultCurrencyCode
+      : marketForIsoCode(city.countryIsoCode).currencyCode;
 }
