@@ -8043,6 +8043,28 @@ existing Sales account, and an approved claim completes the open
 `{approvalId}_claim` task ("Invite … to claim their page") that listing
 approval opened.
 
+Sales follows the organizer through three `dispatchOrganizers` projections
+(`functions/src/admin/sales/organizerSync.ts`), each re-reading its sources so
+a rerun writes nothing new:
+
+- The account's `name`, `city`, `market` and `searchTokens` are a copy of the
+  organizer's name, city and market. A change to those organizer fields
+  rewrites the copy, without a revision bump, and drops the organizer's fit
+  queue entry so it rebuilds from the new name.
+- An organizer its owner set up themselves (`provenance.origin: userCreated`)
+  links every open `salesInboundIntents` enquiry made with the owner's
+  verified sign-in phone, earliest first, with `linkedBy` the owner and
+  `linkRequestId` `signup:{organizerId}`. The earliest enquiry credits its
+  partner, referrer or ad in `organizerGrowthFacts` by the same rule as a
+  staff link. Sales follow-ups on a linked enquiry stop.
+- A cohort listing (`listingProgram.cohortId`) opens no Sales work when it
+  is approved. When its organizer becomes claimed or transferred and has no
+  Sales account or privacy restriction, the account, the
+  `cohort_{organizerId}_opportunity` opportunity, the
+  `cohort_{organizerId}_welcome` task and a note open, owned by the staff
+  member who approved the listing (its curation decision's `reviewedByUid`),
+  never by the claimant. Without that decision nothing opens.
+
 `salesProviderAttempts` holds private internal writing-preparation intent and
 validated canonical selection/cache receipts. Its immutable job/stage identity
 excludes lease renewal; source, scope, public review, policy, provider/model and
