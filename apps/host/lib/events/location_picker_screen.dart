@@ -560,8 +560,9 @@ class SelectedPointSection extends StatelessWidget {
         children: [
           CatchIndexRow(
             title: title,
-            subtitle: subtitle,
+            body: subtitle,
             onTap: null,
+            density: CatchIndexRowSize.compact,
             icon: hasSelection ? CatchIcons.success : CatchIcons.tap,
             iconTone: hasSelection
                 ? CatchIndexRowTone.success
