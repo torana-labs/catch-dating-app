@@ -1,7 +1,6 @@
 import 'package:catch_consumer_app/profile/self_profile_inline_edit_patch_factory.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_inline_height_editor.dart';
 import 'package:catch_kernel/city_catalog.dart';
-import 'package:catch_kernel/format_utils.dart';
 import 'package:catch_kernel/labelled.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';

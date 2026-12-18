@@ -1,6 +1,5 @@
 import 'package:catch_consumer_app/profile/self_profile_inline_edit_patch_factory.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
-import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,6 +1,5 @@
 import 'package:catch_l10n/generated/structured_domain_copy.g.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
-import 'package:catch_profiles/domain/profile_readiness.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 
