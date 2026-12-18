@@ -1009,13 +1009,13 @@ refresh and a limited-use token from Dart, and records how many token requests
 the native factory's provider served. On a simulator the factory returns
 `OutmoreSimulatorAppCheckProvider`, Firebase's debug provider counting the
 requests it serves, and the simulator-only `outmore/app_check_probe` channel
-reports that count, never a token. Firebase keeps one App Check instance per
-app and fixes its provider when it makes it, so the check passes when the
-count is above zero. The forced requests may be refused and may not reach the
-provider, since CI simulators have no registered debug token and the SDK backs
-off after a failed exchange. It fails when the factory line goes, or when a
-Flutter or Firebase upgrade makes the App Check instance before it: the count
-then stays at zero (shown with the line removed in both apps). It does not use
+reports that count, never a token. The check passes when the count rose. The
+requests themselves are refused on CI, where simulators have no registered
+debug token, and after that the SDK's backoff keeps the cached refresh from
+reaching the provider; the limited-use request still reaches it (1 to 2 on
+both apps). It fails when the factory line goes, or when a Flutter or Firebase
+upgrade makes the App Check instance before it: the count then stays at zero
+(0 to 0 on both apps with the line removed). It does not use
 `flutter test` or a plain `-t`: each Runner configuration sets
 `FLUTTER_TARGET` to its `main_<env>.dart`, which wins over Flutter's `-t`, so
 both silently built the normal app (the test waited forever for a test that was
