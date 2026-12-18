@@ -8,6 +8,7 @@
     "packages/catch_tokens/lib/**",
     "packages/catch_ui/**",
     "lib/contexts/*/parts/**",
+    "packages/catch_*/lib/parts/**",
     "packages/platform/lib/media/**",
     "lib/pages/startup/**",
     "test/core/widgets/platform_control_targets_test.dart",

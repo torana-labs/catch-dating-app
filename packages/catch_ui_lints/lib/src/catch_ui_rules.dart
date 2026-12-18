@@ -13,6 +13,7 @@ import 'catch_drawing_migration.dart';
 import 'catch_ui_rules_tables.g.dart';
 import 'flutter_libraries.dart';
 import 'migration_scope.dart';
+import 'source_roots.dart';
 
 part 'catch_new_root_rules.dart';
 part 'catch_new_root_shadow.dart';
@@ -687,13 +688,15 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
     return !path.contains('/lib/design_fixtures/');
   }
 
-  // Shared app UI lives in context parts, shared pages, the platform media
-  // and dialog helpers and the app shells; feature screens live in
-  // presentation folders.
+  // Shared app UI lives in context parts (lib/contexts/<id>/parts/, or
+  // packages/<package>/lib/parts/ once the context is a package), shared
+  // pages, the platform media and dialog helpers and the app shells; feature
+  // screens live in presentation folders.
   bool _isUiSystemScannerPath(String path) {
     if (!_isSizingScannerPath(path)) return false;
     return path.contains('/packages/catch_ui/lib/src/') ||
         RegExp(r'/lib/contexts/[^/]+/parts/').hasMatch(path) ||
+        contextPackageRoots.any((root) => path.contains('/${root}parts/')) ||
         path.contains('/lib/pages/') ||
         path.contains('/packages/platform/lib/media/') ||
         path.contains('/packages/platform/lib/dialogs/') ||

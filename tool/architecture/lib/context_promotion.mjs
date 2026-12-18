@@ -14,6 +14,10 @@ export function escapeRegExp(text) {
 export const sourceRootModules = Object.freeze([
   "catch_source_roots.mjs",
   "package:catch_ui_lints/source_roots.dart",
+  // A rule inside the lint package imports the mirror relatively.
+  "import 'source_roots.dart';",
+  // A reader outside the workspace's lint package reads the map itself.
+  "tool/architecture/context_map.json",
 ]);
 
 // Packages every context package gets for its code generators and lints.
