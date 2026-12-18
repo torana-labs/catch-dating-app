@@ -8087,7 +8087,8 @@
           "CatchSheet",
           "CatchSheet.standard",
           "CatchSheet.filter",
-          "CatchSheet.contained"
+          "CatchSheet.contained",
+          "CatchSheet.page"
         ]
       },
       "react": {
@@ -8300,7 +8301,8 @@
           "without-grabber",
           "filter",
           "contained",
-          "contained-floating-success"
+          "contained-floating-success",
+          "page"
         ],
         "slots": [
           {
