@@ -53,6 +53,18 @@ Future<void> runCatchApp({
     isWeb: kIsWeb,
     platform: defaultTargetPlatform,
   )) {
+    // App Check must be active before Firebase sends anything. Until
+    // activate() runs, the iOS plugin answers token requests with DeviceCheck,
+    // which this project does not use: a signed-in launch then fails every
+    // read. So Firebase and App Check start here, under the native splash,
+    // before the boot screen's first frame, as the unanimated path always did.
+    final firebaseCore = _startFirebaseWithAppCheck();
+    try {
+      await firebaseCore.timeout(_firebaseCoreHold);
+    } catch (_) {
+      // A failure or a slow start surfaces through initialize(), which awaits
+      // the same future under the boot screen's startup cap.
+    }
     final container = createCatchAppContainer(overrides: rootOverrides);
     _AppPackageInfo? appPackageInfo;
     final handoff = StartupBrandHandoff(
@@ -70,6 +82,7 @@ Future<void> runCatchApp({
             initialize: () async {
               appPackageInfo = await _initializeCatchServices(
                 container: container,
+                firebaseCore: firebaseCore,
                 preloadAppPackageInfo: true,
               );
             },
@@ -111,6 +124,7 @@ Future<void> runCatchApp({
   final container = createCatchAppContainer(overrides: rootOverrides);
   await _initializeCatchServices(
     container: container,
+    firebaseCore: _startFirebaseWithAppCheck(),
     preloadAppPackageInfo: false,
   );
   runApp(
@@ -165,12 +179,18 @@ AsyncErrorLogger _asyncErrorLogger() {
 
 typedef _AppPackageInfo = ({String version, String buildNumber});
 
+/// How long the animated launch holds its first frame for Firebase and App
+/// Check. Past this the boot screen starts anyway and startup waits for them
+/// under its own cap.
+const _firebaseCoreHold = Duration(seconds: 5);
+
 Future<_AppPackageInfo?> _initializeCatchServices({
   required ProviderContainer container,
+  required Future<void> firebaseCore,
   required bool preloadAppPackageInfo,
 }) async {
   await _lockDeviceOrientation();
-  final remoteConfigError = await _initializeFirebaseServices();
+  final remoteConfigError = await _initializeFirebaseServices(firebaseCore);
 
   final errorLogger = container.read(errorLoggerProvider);
   await errorLogger.initialize();
@@ -273,9 +293,14 @@ Future<void> _lockDeviceOrientation() {
   ]);
 }
 
-/// Returns the Remote Config fetch failure (error, stack) when the initial
-/// fetch fails, or null. See [_initializeRemoteConfig].
-Future<(Object, StackTrace)?> _initializeFirebaseServices() async {
+/// Starts the default Firebase app, points it at the emulators when asked,
+/// and activates App Check, with nothing else in between.
+///
+/// Firebase's native SDKs may ask for an App Check token as soon as the app
+/// exists (a signed-in session refreshes its ID token at once). Until
+/// activate() runs, the iOS plugin serves those requests with DeviceCheck,
+/// which this project does not use. So nothing else starts until this ends.
+Future<void> _startFirebaseWithAppCheck() async {
   await _initializeDefaultFirebaseApp();
   if (AppConfig.useFirebaseEmulators) {
     final host = AppConfig.firebaseEmulatorHost;
@@ -287,6 +312,16 @@ Future<(Object, StackTrace)?> _initializeFirebaseServices() async {
     ).useFunctionsEmulator(host, 5001);
   }
   await _activateFirebaseAppCheck();
+}
+
+/// Finishes Firebase startup once [firebaseCore] (from
+/// [_startFirebaseWithAppCheck]) has completed. Returns the Remote Config
+/// fetch failure (error, stack) when the initial fetch fails, or null. See
+/// [_initializeRemoteConfig].
+Future<(Object, StackTrace)?> _initializeFirebaseServices(
+  Future<void> firebaseCore,
+) async {
+  await firebaseCore;
   await _configureFirebaseAuthTestingSettings();
   await _debugSignOutOnStartIfRequested();
 
