@@ -11,6 +11,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
 import 'package:catch_platform/brand/live_brand.dart';
 import 'package:catch_platform/device/external_links.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -34,16 +35,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final profile = ref.watch(selfProfileScreenStateProvider);
-    final uid = ref.watch(uidProvider).value;
+    // The plan, saved and payment lines are details on navigation rows: each
+    // stays hidden until its read answers, and the row still opens.
+    final uid = catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value;
     final upcoming = uid == null
         ? null
-        : ref.watch(watchEventParticipationsForUserProvider(uid)).value;
+        : catchAsyncStateFromAsyncValue(
+            ref.watch(watchEventParticipationsForUserProvider(uid)),
+          ).value;
     final saved = uid == null
         ? null
-        : ref.watch(watchSavedEventsForUserProvider(uid)).value;
+        : catchAsyncStateFromAsyncValue(
+            ref.watch(watchSavedEventsForUserProvider(uid)),
+          ).value;
     final payments = uid == null
         ? null
-        : ref.watch(watchPaymentsForUserProvider(uid)).value;
+        : catchAsyncStateFromAsyncValue(
+            ref.watch(watchPaymentsForUserProvider(uid)),
+          ).value;
     final user = profile.user;
     final state = YouState(
       status: switch (profile.status) {

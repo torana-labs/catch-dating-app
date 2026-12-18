@@ -2089,7 +2089,11 @@ yet" while the plan is still loading.
 - A read whose section shows an answer, such as a ready-for-tonight row or a
   count, becomes a `CatchAsyncState<T>` field of the screen state. Use
   `whenData` to derive the section's value without dropping its phase. The
-  section renders its own loading row, and its own failed row with Try again.
+  section renders its own loading row, and its own failed row with Try again;
+  `CatchLocalizedErrorBanner` writes the failure copy from the error.
+- A read whose expected "nothing here" arrives as a failure, such as a callable
+  that answers "no place" with an error code, is fixed in its repository: the
+  repository returns null for that answer and fails only when the read did.
 - A read that only adds a detail, such as a poster's avatars, may use the
   converted state's `value`. The detail stays hidden until the read answers,
   and the field's doc comment says so.
@@ -2106,7 +2110,9 @@ count these raw reads per file against
 and the phase ends when the baseline lists no file.
 After removing reads, run the tool with `--write`. The tool also reports, but
 does not yet ratchet, raw reads in actions and event handlers, where a value
-read once is often correct. The Host event workspace
+read once is often correct. A closure passed to `listen`, `listenManual` or
+`listenSelf`, or as an `on…` argument such as `onPressed`, counts as an
+action even inside `build`. The Host event workspace
 (`apps/host/lib/events/event_workspace_controller.dart`) is the worked example.
 
 ## Error Handling Contract

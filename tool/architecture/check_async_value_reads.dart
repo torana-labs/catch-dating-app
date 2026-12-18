@@ -306,9 +306,14 @@ bool isAsyncValueType(DartType? type) {
 }
 
 /// A composition read sits in a `build` method or a `@riverpod` function,
-/// closures included; anything else is an action.
+/// closures included, unless the closure runs on an event: a listener passed
+/// to `listen`, `listenManual` or `listenSelf`, or a handler passed as an
+/// `on…` argument such as `onPressed`. Anything else is an action.
 ReadKind readKind(AstNode node) {
   for (AstNode? cursor = node.parent; cursor != null; cursor = cursor.parent) {
+    if (cursor is FunctionExpression && _runsOnEvent(cursor)) {
+      return ReadKind.action;
+    }
     if (cursor is MethodDeclaration) {
       return cursor.name.lexeme == 'build'
           ? ReadKind.composition
@@ -322,4 +327,22 @@ ReadKind readKind(AstNode node) {
     }
   }
   return ReadKind.action;
+}
+
+const _listeners = {'listen', 'listenManual', 'listenSelf'};
+
+bool _runsOnEvent(FunctionExpression closure) {
+  final parent = closure.parent;
+  if (parent is NamedArgument) {
+    final name = parent.name.lexeme;
+    return name.length > 2 &&
+        name.startsWith('on') &&
+        name[2] == name[2].toUpperCase();
+  }
+  if (parent is ArgumentList) {
+    final invocation = parent.parent;
+    return invocation is MethodInvocation &&
+        _listeners.contains(invocation.methodName.name);
+  }
+  return false;
 }
