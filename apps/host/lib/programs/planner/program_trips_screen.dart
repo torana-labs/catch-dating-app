@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:catch_dating_app/contexts/programs/domain/program_models.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_reports_controller.dart';
 import 'package:catch_host_app/programs/planner/program_routes.dart';

@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/programs/data/program_operations_outbox.dart';
-import 'package:catch_dating_app/contexts/programs/domain/travel_leg_revision.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_operations_outbox.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/travel_leg_revision.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/persistence/local_command_journal.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';

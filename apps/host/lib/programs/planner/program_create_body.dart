@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/programs/domain/program_models.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_host_app/programs/programs/presentation/program_create_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';

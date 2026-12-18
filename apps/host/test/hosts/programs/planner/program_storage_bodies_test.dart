@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/programs/domain/program_bill_models.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_id_models.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_bill_models.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_id_models.dart';
 import 'package:catch_host_app/programs/planner/program_id_tracker_body.dart';
 import 'package:catch_host_app/programs/planner/program_photos_body.dart';
 import 'package:catch_host_app/programs/planner/program_reconcile_body.dart';

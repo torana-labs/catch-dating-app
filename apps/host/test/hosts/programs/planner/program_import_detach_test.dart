@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:catch_dating_app/contexts/audience/data/host_roster_file_service.dart';
-import 'package:catch_dating_app/contexts/programs/data/program_access_repository.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_access_view.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_models.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_access_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_access_view.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_import_detach_controller.dart';
 import 'package:catch_host_app/programs/planner/program_import_screen.dart';

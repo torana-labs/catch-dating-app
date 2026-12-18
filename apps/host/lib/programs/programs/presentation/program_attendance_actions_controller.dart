@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/programs/data/program_work_repository.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_attendance_export.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_attendance_export.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

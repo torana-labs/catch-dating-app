@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:catch_dating_app/contexts/programs/data/program_assistant_views_repository.dart';
-import 'package:catch_dating_app/contexts/programs/data/program_inbox_views_repository.dart';
-import 'package:catch_dating_app/contexts/programs/data/program_snapshot_reader.dart';
-import 'package:catch_dating_app/contexts/programs/data/program_work_repository.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_whatsapp_models.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_assistant_views_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_inbox_views_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_snapshot_reader.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_whatsapp_models.dart';
 import 'package:catch_host_app/programs/planner/inbox/program_inbox_body.dart';
 import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';

@@ -7,10 +7,10 @@ import 'package:catch_dating_app/contexts/connections/data/match_repository.dart
 import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/data/conversation_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/chat_message.dart';
-import 'package:catch_dating_app/contexts/programs/data/organizer_program_views_repository.dart';
-import 'package:catch_dating_app/contexts/programs/data/program_guest_directory_repository.dart';
-import 'package:catch_dating_app/contexts/programs/data/program_setup_repository.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_models.dart';
+import 'package:catch_dating_app/contexts/programmes/data/organizer_program_views_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_guest_directory_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_setup_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
 import 'package:catch_host_app/people/conversation/conversation_body.dart';
 import 'package:catch_host_app/people/conversation/conversation_controller.dart';

@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/programs/data/program_access_repository.dart';
-import 'package:catch_dating_app/contexts/programs/data/program_planner_repository.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_message_models.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_access_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_planner_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_message_models.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:cloud_functions/cloud_functions.dart';

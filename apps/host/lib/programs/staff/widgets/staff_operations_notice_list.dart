@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/programs/domain/program_operations.dart';
-import 'package:catch_dating_app/contexts/programs/parts/staff_outbox_notice.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_operations.dart';
+import 'package:catch_dating_app/contexts/programmes/parts/staff_outbox_notice.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 

@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/programs/data/program_lodging_providers.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_lodging_providers.dart';
 import 'package:catch_host_app/programs/staff/staff_hotel_room_list_body.dart';
 import 'package:catch_host_app/programs/staff/staff_hotel_room_list_state.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';

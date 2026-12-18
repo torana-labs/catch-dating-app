@@ -1,10 +1,10 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/programs/data/organizer_program_views_repository.dart';
-import 'package:catch_dating_app/contexts/programs/data/program_planner_repository.dart';
-import 'package:catch_dating_app/contexts/programs/data/program_transport_views_repository.dart';
-import 'package:catch_dating_app/contexts/programs/data/program_work_repository.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_models.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_whatsapp_models.dart';
+import 'package:catch_dating_app/contexts/programmes/data/organizer_program_views_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_planner_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_transport_views_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_whatsapp_models.dart';
 import 'package:catch_host_app/programs/planner/assistant_settings/program_assistant_screen.dart';
 import 'package:catch_host_app/programs/planner/inbox/program_inbox_screen.dart';
 import 'package:catch_host_app/programs/planner/program_branding_screen.dart';

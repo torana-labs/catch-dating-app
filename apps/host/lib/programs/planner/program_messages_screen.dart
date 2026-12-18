@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/programs/data/program_planner_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_planner_repository.dart';
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_messages_body.dart';
 import 'package:catch_host_app/programs/planner/program_routes.dart';

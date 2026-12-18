@@ -12,9 +12,9 @@ import 'package:catch_dating_app/contexts/events/data/read_models/host_event_sum
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/data/host_event_staff_repository.dart';
-import 'package:catch_dating_app/contexts/programs/data/organizer_program_views_repository.dart';
-import 'package:catch_dating_app/contexts/programs/domain/organizer_program_views.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_models.dart';
+import 'package:catch_dating_app/contexts/programmes/data/organizer_program_views_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/organizer_program_views.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_host_app/events/event_close_out_controller.dart';
 import 'package:catch_host_app/events/event_close_out_state.dart';
 import 'package:catch_host_app/events/event_guests_controller.dart';

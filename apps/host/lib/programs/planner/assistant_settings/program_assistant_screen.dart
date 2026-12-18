@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:catch_dating_app/contexts/programs/data/program_assistant_views_repository.dart';
-import 'package:catch_dating_app/contexts/programs/data/program_work_repository.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_whatsapp_models.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_assistant_views_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_whatsapp_models.dart';
 import 'package:catch_host_app/programs/planner/assistant_settings/program_assistant_body.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_l10n/l10n.dart';

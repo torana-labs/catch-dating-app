@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/programs/domain/program_models.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_host_app/programs/planner/program_guests_body.dart';
 import 'package:catch_host_app/programs/planner/program_guests_desktop_body.dart';
 import 'package:catch_host_app/programs/planner/program_reports_state.dart';

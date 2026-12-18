@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:catch_dating_app/contexts/programs/data/phone_contact_picker.dart';
-import 'package:catch_dating_app/contexts/programs/domain/phone_contact.dart';
-import 'package:catch_dating_app/contexts/programs/domain/phone_import_draft.dart';
+import 'package:catch_dating_app/contexts/programmes/data/phone_contact_picker.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/phone_contact.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/phone_import_draft.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_controller.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_review_screen.dart';
 import 'package:catch_l10n/l10n.dart';

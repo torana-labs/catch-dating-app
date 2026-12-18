@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/programs/domain/program_whatsapp_models.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_whatsapp_models.dart';
 import 'package:catch_host_app/programs/planner/inbox/program_inbox_body.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';

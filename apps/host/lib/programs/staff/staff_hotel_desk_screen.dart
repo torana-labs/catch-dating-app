@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/programs/data/program_room_views_repository.dart';
-import 'package:catch_dating_app/contexts/programs/data/program_transport_views_repository.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_models.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_room_views_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_transport_views_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_host_app/programs/programs/presentation/program_stay_actions_controller.dart';
 import 'package:catch_host_app/programs/programs/presentation/program_trip_actions_controller.dart';
 import 'package:catch_host_app/programs/staff/staff_hotel_desk_body.dart';

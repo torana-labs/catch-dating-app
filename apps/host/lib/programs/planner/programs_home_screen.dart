@@ -1,5 +1,5 @@
 import 'package:catch_dating_app/contexts/organizers/data/organizer_entitlement_repository.dart';
-import 'package:catch_dating_app/contexts/programs/data/organizer_program_views_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/data/organizer_program_views_repository.dart';
 import 'package:catch_host_app/programs/planner/programs_home_body.dart';
 import 'package:catch_host_app/routing/shell/host_shell_navigation.dart';
 import 'package:catch_l10n/l10n.dart';

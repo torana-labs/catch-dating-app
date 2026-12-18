@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/programs/domain/program_models.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_operations.dart';
-import 'package:catch_dating_app/contexts/programs/parts/staff_door_guest_row.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_operations.dart';
+import 'package:catch_dating_app/contexts/programmes/parts/staff_door_guest_row.dart';
 import 'package:catch_host_app/programs/staff/staff_door_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';

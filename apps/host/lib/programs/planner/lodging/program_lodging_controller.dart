@@ -1,12 +1,12 @@
 import 'dart:math';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/programs/data/program_lodging_providers.dart';
-import 'package:catch_dating_app/contexts/programs/data/program_lodging_repository.dart';
-import 'package:catch_dating_app/contexts/programs/data/program_projection_lifetime.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_lodging_board.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_lodging_review.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_lodging_setup.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_lodging_providers.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_lodging_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_projection_lifetime.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_lodging_board.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_lodging_review.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_lodging_setup.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_state.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';

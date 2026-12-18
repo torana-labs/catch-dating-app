@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/programs/data/host_work_repository.dart';
-import 'package:catch_dating_app/contexts/programs/domain/host_work_assignment.dart';
+import 'package:catch_dating_app/contexts/programmes/data/host_work_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/host_work_assignment.dart';
 import 'package:catch_host_app/programs/staff/staff_assignments_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';

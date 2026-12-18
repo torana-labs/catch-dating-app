@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/programs/data/program_planner_repository.dart';
-import 'package:catch_dating_app/contexts/programs/data/program_setup_repository.dart';
-import 'package:catch_dating_app/contexts/programs/data/program_snapshot_reader.dart';
-import 'package:catch_dating_app/contexts/programs/data/program_work_repository.dart';
-import 'package:catch_dating_app/contexts/programs/domain/phone_import_access.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_models.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_planner_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_setup_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_snapshot_reader.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/phone_import_access.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_host_app/programs/planner/program_body.dart';
 import 'package:catch_host_app/programs/planner/program_commands.dart';
 import 'package:catch_host_app/programs/planner/program_controller.dart';

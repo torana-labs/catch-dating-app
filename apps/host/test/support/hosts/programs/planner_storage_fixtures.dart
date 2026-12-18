@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/programs/domain/program_bill_models.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_id_models.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_photo_models.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_bill_models.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_id_models.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_photo_models.dart';
 
 import 'planner_fixtures.dart';
 

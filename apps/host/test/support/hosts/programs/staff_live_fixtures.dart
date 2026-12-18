@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/programs/domain/program_departures_models.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_live_models.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_departures_models.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_live_models.dart';
 
 import 'staff_fixtures.dart';
 

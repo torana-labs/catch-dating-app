@@ -1,8 +1,8 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/programs/data/program_access_repository.dart';
-import 'package:catch_dating_app/contexts/programs/data/program_inbox_views_repository.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_inbox_views.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_whatsapp_models.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_access_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_inbox_views_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_inbox_views.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_whatsapp_models.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';

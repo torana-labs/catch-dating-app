@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/programs/data/program_snapshot_reader.dart';
-import 'package:catch_dating_app/contexts/programs/data/program_work_repository.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_models.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_snapshot_reader.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/programs/staff/staff_jobs_body.dart';
 import 'package:catch_host_app/programs/staff/staff_jobs_state.dart';

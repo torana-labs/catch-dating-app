@@ -11154,7 +11154,7 @@
           {
             "id": "catch.surface.host_events_programme",
             "symbol": "HostEventsProgramTile",
-            "file": "lib/contexts/programs/parts/host_events_program_tile.dart",
+            "file": "lib/contexts/programmes/parts/host_events_program_tile.dart",
             "summary": "One programme on the Events tab as a pressable tile: its dates, its name and how many functions it holds.",
             "states": [
               "dated",
@@ -11182,7 +11182,7 @@
           {
             "id": "catch.surface.staff_dispatch_car",
             "symbol": "StaffDispatchCarCard",
-            "file": "lib/contexts/programs/parts/staff_dispatch_car_card.dart",
+            "file": "lib/contexts/programmes/parts/staff_dispatch_car_card.dart",
             "summary": "One suggested car at a pickup point as a system card: the vehicle and destination, the parties riding with whether each is ready, the seats, and Send.",
             "states": [
               "ready",
@@ -11210,7 +11210,7 @@
           {
             "id": "catch.surface.staff_hotel_trip",
             "symbol": "StaffHotelTripCard",
-            "file": "lib/contexts/programs/parts/staff_hotel_trip_card.dart",
+            "file": "lib/contexts/programmes/parts/staff_hotel_trip_card.dart",
             "summary": "One car on its way to the hotel as a system card: the vehicle and plate, when it arrives, who is in it with their rooms, and Arrived.",
             "states": [
               "en-route",

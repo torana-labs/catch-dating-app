@@ -4,7 +4,7 @@ import 'package:catch_dating_app/contexts/events/data/manager_event_setup_defaul
 import 'package:catch_dating_app/contexts/insights/data/host_analytics_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_timezone.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_timezone.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

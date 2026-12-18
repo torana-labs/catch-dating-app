@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/programs/domain/phone_import_batch.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/phone_import_batch.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';

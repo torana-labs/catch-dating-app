@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/programs/data/program_access_repository.dart';
-import 'package:catch_dating_app/contexts/programs/data/program_travel_party_repository.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_models.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_access_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_travel_party_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

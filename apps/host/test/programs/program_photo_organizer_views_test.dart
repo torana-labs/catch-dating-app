@@ -1,10 +1,10 @@
-import 'package:catch_dating_app/contexts/programs/data/organizer_program_views_repository.dart';
-import 'package:catch_dating_app/contexts/programs/data/program_access_repository.dart';
-import 'package:catch_dating_app/contexts/programs/data/program_photo_views_repository.dart';
-import 'package:catch_dating_app/contexts/programs/domain/organizer_program_views.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_models.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_photo_models.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_photo_views.dart';
+import 'package:catch_dating_app/contexts/programmes/data/organizer_program_views_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_access_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_photo_views_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/organizer_program_views.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_photo_models.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_photo_views.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';

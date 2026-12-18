@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/programs/domain/program_models.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where the lead's board is: reading access, showing it, or unable to.

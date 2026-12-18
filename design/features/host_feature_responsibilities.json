@@ -195,7 +195,7 @@
         },
         {
           "id": "program_inventory_row",
-          "file": "lib/contexts/programs/parts/host_events_program_tile.dart",
+          "file": "lib/contexts/programmes/parts/host_events_program_tile.dart",
           "symbol": "HostEventsProgramTile",
           "role": "Identifiable Program date-range, function-count, and lifecycle row inside Events."
         }

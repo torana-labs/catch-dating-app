@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/programs/domain/program_models.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_host_app/programs/staff/staff_hotel_desk_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 

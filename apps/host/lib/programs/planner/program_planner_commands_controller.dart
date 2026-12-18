@@ -1,9 +1,9 @@
-import 'package:catch_dating_app/contexts/programs/data/program_planner_repository.dart';
-import 'package:catch_dating_app/contexts/programs/data/program_work_repository.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_bill_models.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_id_models.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_message_models.dart';
-import 'package:catch_dating_app/contexts/programs/domain/program_models.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_planner_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_bill_models.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_id_models.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_message_models.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'program_planner_commands_controller.g.dart';

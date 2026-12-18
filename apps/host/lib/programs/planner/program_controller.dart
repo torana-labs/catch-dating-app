@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/programs/data/program_setup_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_setup_repository.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

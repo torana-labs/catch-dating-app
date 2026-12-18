@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/programs/parts/staff_outbox_notice.dart';
+import 'package:catch_dating_app/contexts/programmes/parts/staff_outbox_notice.dart';
 import 'package:catch_host_app/programs/staff/staff_jobs_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
