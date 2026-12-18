@@ -181,6 +181,12 @@ export const generatedCurrencies = ${JSON.stringify(currencyRecordsFromCatalog(c
 `;
 }
 
+// CurrencyDefinition defaults to two decimal places; the lints refuse a
+// redundant default argument.
+const dartMinorUnitExponent = (currency) =>
+  currency.minorUnitExponent === 2 ? "" :
+    `, minorUnitExponent: ${currency.minorUnitExponent}`;
+
 const dartString = (value) =>
   `'${value.replace(/\\/gu, "\\\\").replace(/'/gu, "\\'").replace(/\$/gu, "\\$")}'`;
 const dartDouble = (value) =>
@@ -276,7 +282,7 @@ const generatedDefaultTimeZone = ${dartString(defaultCountry.timeZone)};
 const generatedCountryPickerFavorites = ${favorites};
 
 const generatedCurrencyDefinitions = [
-${catalog.currencies.map((currency) => `  CurrencyDefinition(code: ${dartString(currency.code)}, symbol: ${dartString(currency.symbol)}, minorUnitExponent: ${currency.minorUnitExponent}),`).join("\n")}
+${catalog.currencies.map((currency) => `  CurrencyDefinition(code: ${dartString(currency.code)}, symbol: ${dartString(currency.symbol)}${dartMinorUnitExponent(currency)}),`).join("\n")}
 ];
 
 const generatedDefaultCountryMarket = ${countryMarket(defaultCountry)};
