@@ -214,3 +214,59 @@ final class HostEventWorkspaceControllerFamily extends $Family
   @override
   String toString() => r'hostEventWorkspaceControllerProvider';
 }
+
+/// The commands that start this screen's reads again.
+
+@ProviderFor(hostEventWorkspaceReadActions)
+final hostEventWorkspaceReadActionsProvider =
+    HostEventWorkspaceReadActionsProvider._();
+
+/// The commands that start this screen's reads again.
+
+final class HostEventWorkspaceReadActionsProvider
+    extends
+        $FunctionalProvider<
+          HostEventWorkspaceReadActions,
+          HostEventWorkspaceReadActions,
+          HostEventWorkspaceReadActions
+        >
+    with $Provider<HostEventWorkspaceReadActions> {
+  /// The commands that start this screen's reads again.
+  HostEventWorkspaceReadActionsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'hostEventWorkspaceReadActionsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostEventWorkspaceReadActionsHash();
+
+  @$internal
+  @override
+  $ProviderElement<HostEventWorkspaceReadActions> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  HostEventWorkspaceReadActions create(Ref ref) {
+    return hostEventWorkspaceReadActions(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(HostEventWorkspaceReadActions value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<HostEventWorkspaceReadActions>(
+        value,
+      ),
+    );
+  }
+}
+
+String _$hostEventWorkspaceReadActionsHash() =>
+    r'c219a069e546b53833915ead66441ca433689e3f';

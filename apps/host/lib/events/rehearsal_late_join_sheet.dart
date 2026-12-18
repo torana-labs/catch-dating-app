@@ -21,6 +21,9 @@ import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'rehearsal_late_join_sheet.g.dart';
 
 /// Opens the late joiner sheet for one made-up guest, over practice tools.
 ///
@@ -32,30 +35,42 @@ import 'package:material_ui/material_ui.dart';
 /// directions), `configureAutomation` (Save update settings),
 /// `pauseAutomation` and `resumeAutomation`. The editor keeps one
 /// unresolved command per rehearsal and retries it unchanged.
-void showHostRehearsalLateJoinSheet(
-  BuildContext context,
-  WidgetRef ref, {
-  required String sessionId,
-  required String actorId,
-}) {
-  final editor = ref.read(eventRehearsalAssistanceEditorProvider(sessionId));
-  final query = eventRehearsalAssistanceProvider(sessionId);
-  // A fresh review, unless a command is still unresolved.
-  if ((editor is! RehearsalAssistanceForm || editor.canReload) &&
-      ref.read(query.exists)) {
-    ref.read(query.notifier).reload();
+@riverpod
+HostRehearsalLateJoinActions hostRehearsalLateJoinActions(Ref ref) =>
+    HostRehearsalLateJoinActions(ref);
+
+/// Opens the late joiner sheet; see [HostRehearsalLateJoinActions.open].
+class HostRehearsalLateJoinActions {
+  HostRehearsalLateJoinActions(this._ref);
+
+  final Ref _ref;
+
+  /// Refreshes the assistance review, unless a command is still
+  /// unresolved, and opens the sheet for [actorId].
+  void open(
+    BuildContext context, {
+    required String sessionId,
+    required String actorId,
+  }) {
+    final editor = _ref.read(eventRehearsalAssistanceEditorProvider(sessionId));
+    final query = eventRehearsalAssistanceProvider(sessionId);
+    // A fresh review, unless a command is still unresolved.
+    if ((editor is! RehearsalAssistanceForm || editor.canReload) &&
+        _ref.read(query.exists)) {
+      _ref.read(query.notifier).reload();
+    }
+    unawaited(
+      showCatchBottomSheet<void>(
+        context: context,
+        builder: (_) =>
+            HostRehearsalLateJoinSheet(sessionId: sessionId, actorId: actorId),
+      ),
+    );
   }
-  unawaited(
-    showCatchBottomSheet<void>(
-      context: context,
-      builder: (_) =>
-          HostRehearsalLateJoinSheet(sessionId: sessionId, actorId: actorId),
-    ),
-  );
 }
 
 /// The late joiner sheet for one made-up guest; see
-/// [showHostRehearsalLateJoinSheet] for what it reads and writes.
+/// [HostRehearsalLateJoinActions.open] for what it reads and writes.
 class HostRehearsalLateJoinSheet extends ConsumerStatefulWidget {
   const HostRehearsalLateJoinSheet({
     super.key,

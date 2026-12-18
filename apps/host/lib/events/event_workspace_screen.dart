@@ -158,7 +158,9 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
                     now: clock,
                     cancelling: cancelling || deleting,
                     onAction: actions.act,
-                    onRetry: () => retryHostEventWorkspaceReads(ref, request),
+                    onRetry: () => ref
+                        .read(hostEventWorkspaceReadActionsProvider)
+                        .retryHostEventWorkspaceReads(request),
                   ),
           ),
           CatchScreenView(

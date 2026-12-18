@@ -397,12 +397,13 @@ void main() {
               child: Consumer(
                 builder: (context, ref, _) => Scaffold(
                   body: TextButton(
-                    onPressed: () => showHostRehearsalLateJoinSheet(
-                      context,
-                      ref,
-                      sessionId: 'session-1',
-                      actorId: 'actor-01',
-                    ),
+                    onPressed: () => ref
+                        .read(hostRehearsalLateJoinActionsProvider)
+                        .open(
+                          context,
+                          sessionId: 'session-1',
+                          actorId: 'actor-01',
+                        ),
                     child: const Text('open'),
                   ),
                 ),

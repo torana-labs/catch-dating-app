@@ -14,7 +14,6 @@ import 'package:catch_host_app/events/event_workspace_state.dart';
 import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_workspace_controller.g.dart';
@@ -157,8 +156,20 @@ num? _ticketSales(Ref ref, Event event) {
   return card.value;
 }
 
-/// Starts the workspace reads again after one failed.
-void retryHostEventWorkspaceReads(WidgetRef ref, HostEventRequest request) {
-  ref.invalidate(watchEventProvider(request.eventId));
-  ref.invalidate(hostEventWorkspaceStaffProvider(request));
+/// The commands that start this screen's reads again.
+@riverpod
+HostEventWorkspaceReadActions hostEventWorkspaceReadActions(Ref ref) =>
+    HostEventWorkspaceReadActions(ref);
+
+/// Starts the screen's reads again after a failure.
+class HostEventWorkspaceReadActions {
+  HostEventWorkspaceReadActions(this._ref);
+
+  final Ref _ref;
+
+  /// Starts the workspace reads again after one failed.
+  void retryHostEventWorkspaceReads(HostEventRequest request) {
+    _ref.invalidate(watchEventProvider(request.eventId));
+    _ref.invalidate(hostEventWorkspaceStaffProvider(request));
+  }
 }
