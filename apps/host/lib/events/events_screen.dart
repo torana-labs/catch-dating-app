@@ -196,7 +196,11 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
                       );
                     },
                     onRetry: () {
-                      if (request != null) retryHostEventsReads(ref, request);
+                      if (request != null) {
+                        ref
+                            .read(hostEventsReadActionsProvider)
+                            .retryHostEventsReads(request);
+                      }
                     },
                   ),
             ),
@@ -212,7 +216,7 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
   void _refreshHistoryWhenShown() {
     if (!mounted) return;
     if (TickerMode.getValuesNotifier(context).value.enabled) {
-      refreshHostEventsHistory(ref);
+      ref.read(hostEventsReadActionsProvider).refreshHostEventsHistory();
       return;
     }
     SchedulerBinding.instance.addPostFrameCallback(

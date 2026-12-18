@@ -180,9 +180,9 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
             ),
           ),
           Positioned(
-            bottom: 16,
-            left: 16,
-            right: 16,
+            bottom: CatchSpacing.s4,
+            left: CatchSpacing.s4,
+            right: CatchSpacing.s4,
             child: SafeArea(
               top: false,
               child: SelectedPointSection(

@@ -30,6 +30,19 @@ class HostEventGuestSourcesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+
+    // Turns Catch registration on or off; the field shows the error.
+    void setRegistration(Event event, bool on) {
+      HostEventBookingController.publicRegistrationMutation
+          .run(
+            ref,
+            (tx) => tx
+                .get(hostEventBookingControllerProvider.notifier)
+                .setPublicRegistration(event: event, enabled: on),
+          )
+          .then<void>((_) {}, onError: (Object _) {});
+    }
+
     final event = ref.watch(watchEventProvider(request.eventId)).value;
     final organizer = ref
         .watch(watchOrganizerProvider(request.organizerId))
@@ -58,7 +71,7 @@ class HostEventGuestSourcesScreen extends ConsumerWidget {
                           organizer: organizer,
                           event: event,
                           mutation: registration,
-                          onChanged: (on) => _setRegistration(ref, event, on),
+                          onChanged: (on) => setRegistration(event, on),
                         ),
                         HostGuestIntakeField(
                           eventId: event.id,
@@ -91,17 +104,5 @@ class HostEventGuestSourcesScreen extends ConsumerWidget {
               ),
       ),
     );
-  }
-
-  /// Turns Catch registration on or off; the field shows the error.
-  void _setRegistration(WidgetRef ref, Event event, bool on) {
-    HostEventBookingController.publicRegistrationMutation
-        .run(
-          ref,
-          (tx) => tx
-              .get(hostEventBookingControllerProvider.notifier)
-              .setPublicRegistration(event: event, enabled: on),
-        )
-        .then<void>((_) {}, onError: (Object _) {});
   }
 }

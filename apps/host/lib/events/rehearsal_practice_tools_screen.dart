@@ -59,7 +59,7 @@ class HostRehearsalPracticeToolsScreen extends ConsumerWidget {
               clockId: staff.clockId,
             )),
           );
-    final busy = HostRehearsalPracticeActions.busy(ref, sessionId);
+    final busy = ref.watch(hostRehearsalPracticeBusyProvider(sessionId));
     listenToCatchMutationErrors(
       context,
       ref,
@@ -92,12 +92,9 @@ class HostRehearsalPracticeToolsScreen extends ConsumerWidget {
                     role: role,
                     busy: busy,
                     actions: actions,
-                    onLateJoiner: (actorId) => showHostRehearsalLateJoinSheet(
-                      context,
-                      ref,
-                      sessionId: sessionId,
-                      actorId: actorId,
-                    ),
+                    onLateJoiner: (actorId) => ref
+                        .read(hostRehearsalLateJoinActionsProvider)
+                        .open(context, sessionId: sessionId, actorId: actorId),
                   ),
                 ),
               ),

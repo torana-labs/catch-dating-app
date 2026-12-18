@@ -7,7 +7,6 @@ import 'package:catch_host_app/events/events_state.dart';
 import 'package:catch_host_app/events/presentation/host_events_timeline_controller.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'events_controller.g.dart';
@@ -118,22 +117,34 @@ HostEventsState hostEventsController(Ref ref, HostEventsRequest request) {
   );
 }
 
-/// Reads drafts and past events again, after Create or an event workspace
-/// returns to the tab.
-void refreshHostEventsHistory(WidgetRef ref) =>
-    ref.invalidate(hostEventsTimelineControllerProvider);
+/// The commands that start this screen's reads again.
+@riverpod
+HostEventsReadActions hostEventsReadActions(Ref ref) =>
+    HostEventsReadActions(ref);
 
-/// Starts the Events reads again after one failed.
-void retryHostEventsReads(WidgetRef ref, HostEventsRequest request) {
-  ref.invalidate(
-    watchActiveEventsForOrganizerProvider(
-      ActiveOrganizerEventsQuery(
-        organizerId: request.organizerId,
-        day: request.day,
+/// Starts the screen's reads again after a failure.
+class HostEventsReadActions {
+  HostEventsReadActions(this._ref);
+
+  final Ref _ref;
+
+  /// Reads drafts and past events again, after Create or an event workspace
+  /// returns to the tab.
+  void refreshHostEventsHistory() =>
+      _ref.invalidate(hostEventsTimelineControllerProvider);
+
+  /// Starts the Events reads again after one failed.
+  void retryHostEventsReads(HostEventsRequest request) {
+    _ref.invalidate(
+      watchActiveEventsForOrganizerProvider(
+        ActiveOrganizerEventsQuery(
+          organizerId: request.organizerId,
+          day: request.day,
+        ),
       ),
-    ),
-  );
-  ref.invalidate(hostEventsTimelineControllerProvider);
-  ref.invalidate(hostEventDraftsProvider(request.organizerId, request.day));
-  ref.invalidate(organizerProgramRowsStreamProvider(request.organizerId));
+    );
+    _ref.invalidate(hostEventsTimelineControllerProvider);
+    _ref.invalidate(hostEventDraftsProvider(request.organizerId, request.day));
+    _ref.invalidate(organizerProgramRowsStreamProvider(request.organizerId));
+  }
 }

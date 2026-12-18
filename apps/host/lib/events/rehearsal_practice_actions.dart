@@ -14,6 +14,24 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'rehearsal_practice_actions.g.dart';
+
+/// A practice command is on its way.
+@riverpod
+bool hostRehearsalPracticeBusy(Ref ref, String sessionId) =>
+    ref.watch(EventRehearsalController.setupMutation).isPending ||
+    ref.watch(EventRehearsalController.controlMutation).isPending ||
+    ref.watch(EventRehearsalController.behaviorMutation).isPending ||
+    ref.watch(EventRehearsalController.resetMutation).isPending ||
+    ref.watch(EventRehearsalController.forkMutation).isPending ||
+    ref.watch(EventRehearsalController.guestLinkMutation).isPending ||
+    ref.watch(EventRehearsalController.exportMutation).isPending ||
+    ref.watch(EventRehearsalController.shareMutation).isPending ||
+    ref
+        .watch(eventRehearsalRuntimeOperationControllerProvider(sessionId))
+        .isSubmitting;
 
 /// Every rehearsal command the practice screens run. Each one is the
 /// rehearsal's own command (its virtual clock, made-up guests, reveal and
@@ -43,20 +61,6 @@ class HostRehearsalPracticeActions {
     EventRehearsalController.exportMutation,
     EventRehearsalController.shareMutation,
   ];
-
-  /// A practice command is on its way.
-  static bool busy(WidgetRef ref, String sessionId) =>
-      ref.watch(EventRehearsalController.setupMutation).isPending ||
-      ref.watch(EventRehearsalController.controlMutation).isPending ||
-      ref.watch(EventRehearsalController.behaviorMutation).isPending ||
-      ref.watch(EventRehearsalController.resetMutation).isPending ||
-      ref.watch(EventRehearsalController.forkMutation).isPending ||
-      ref.watch(EventRehearsalController.guestLinkMutation).isPending ||
-      ref.watch(EventRehearsalController.exportMutation).isPending ||
-      ref.watch(EventRehearsalController.shareMutation).isPending ||
-      ref
-          .watch(eventRehearsalRuntimeOperationControllerProvider(sessionId))
-          .isSubmitting;
 
   /// Moves the rehearsal's run: start, pause, resume, a step on or back,
   /// the virtual clock forward [minutes], or complete.

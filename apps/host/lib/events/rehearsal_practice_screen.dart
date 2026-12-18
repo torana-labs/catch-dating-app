@@ -65,7 +65,7 @@ class _HostRehearsalPracticeScreenState
     final state = ref.watch(
       hostRehearsalPracticeControllerProvider(widget.sessionId),
     );
-    final busy = HostRehearsalPracticeActions.busy(ref, widget.sessionId);
+    final busy = ref.watch(hostRehearsalPracticeBusyProvider(widget.sessionId));
     listenToCatchMutationErrors(
       context,
       ref,

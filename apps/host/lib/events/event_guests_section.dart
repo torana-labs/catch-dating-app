@@ -127,7 +127,9 @@ class _HostEventGuestsSectionState
       ),
       onDownload: () => unawaited(_download()),
       onBlocked: () => unawaited(_openBlocked()),
-      onRetry: () => retryHostEventGuestsReads(ref, request),
+      onRetry: () => ref
+          .read(hostEventGuestsReadActionsProvider)
+          .retryHostEventGuestsReads(request),
     );
   }
 

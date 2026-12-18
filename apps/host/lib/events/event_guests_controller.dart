@@ -9,7 +9,6 @@ import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_dating_app/pages/event/event_attendee_lookup_controller.dart';
 import 'package:catch_host_app/events/event_guests_state.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_guests_controller.g.dart';
@@ -151,9 +150,21 @@ HostEventGuestsState hostEventGuestsController(
   );
 }
 
-/// Starts the guest reads again after one failed.
-void retryHostEventGuestsReads(WidgetRef ref, HostEventRequest request) {
-  ref.invalidate(watchEventProvider(request.eventId));
-  ref.invalidate(watchEventAttendeesProvider(request.eventId));
-  ref.invalidate(watchEventParticipationsForEventProvider(request.eventId));
+/// The commands that start this screen's reads again.
+@riverpod
+HostEventGuestsReadActions hostEventGuestsReadActions(Ref ref) =>
+    HostEventGuestsReadActions(ref);
+
+/// Starts the screen's reads again after a failure.
+class HostEventGuestsReadActions {
+  HostEventGuestsReadActions(this._ref);
+
+  final Ref _ref;
+
+  /// Starts the guest reads again after one failed.
+  void retryHostEventGuestsReads(HostEventRequest request) {
+    _ref.invalidate(watchEventProvider(request.eventId));
+    _ref.invalidate(watchEventAttendeesProvider(request.eventId));
+    _ref.invalidate(watchEventParticipationsForEventProvider(request.eventId));
+  }
 }
