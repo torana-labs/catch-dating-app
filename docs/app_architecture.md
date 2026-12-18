@@ -777,7 +777,7 @@ applied after this spec uses these owners:
 - The calendar route lives under `apps/consumer/lib/calendar` because it
   is an event agenda surface. Do not recreate top-level `lib/calendar`.
 - Chat and host-inbox list UI lives under `apps/consumer/lib/chats`.
-  Match lifecycle data and domain behavior live in `lib/contexts/connections`;
+  Match lifecycle data and domain behavior live in `packages/catch_connections/lib`;
   `lib/pages/inbox` keeps match-specific screens such as the
   celebration dialog.
 - Event formatters, arrival policy, QR payloads, map links, calendar links,
@@ -4889,12 +4889,12 @@ still require a sanitized server-owned suggestion response.
 Reference files:
 
 - `apps/consumer/lib/cross_paths/cross_paths.dart`
-- `lib/contexts/connections/data/cross_paths_repository.dart`
-- `lib/contexts/connections/domain/cross_paths_suggestion.dart`
+- `packages/catch_connections/lib/data/cross_paths_repository.dart`
+- `packages/catch_connections/lib/domain/cross_paths_suggestion.dart`
 - `apps/consumer/lib/explore/explore_cross_paths_provider.dart`
 - `apps/consumer/lib/cross_paths/cross_paths_explore_card.dart`
-- `lib/contexts/connections/domain/cross_paths_invitation.dart`
-- `lib/contexts/connections/domain/cross_paths_pair_hold.dart`
+- `packages/catch_connections/lib/domain/cross_paths_invitation.dart`
+- `packages/catch_connections/lib/domain/cross_paths_pair_hold.dart`
 - `apps/consumer/lib/cross_paths/cross_paths_invitation_controller.dart`
 - `apps/consumer/lib/cross_paths/cross_paths_invitation_screen.dart`
 - `lib/pages/event/cross_paths_event_consent_controller.dart`

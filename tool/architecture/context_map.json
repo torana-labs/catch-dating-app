@@ -23,7 +23,7 @@
     {"id": "audience", "owns": "The people a host knows: groups, tags, notes and imports."},
     {"id": "forms", "owns": "Questions, applications, responses and offers.", "package": "catch_forms"},
     {"id": "discovery", "owns": "Search, recommendations, maps, saved events and cities.", "package": "catch_discovery"},
-    {"id": "connections", "owns": "Staying in touch after an event: picks, mutual connections and cross paths."},
+    {"id": "connections", "owns": "Staying in touch after an event: picks, mutual connections and cross paths.", "package": "catch_connections"},
     {"id": "messaging", "owns": "Chats, group chats, the inbox, broadcasts, scheduled messages and channels."},
     {"id": "live", "owns": "The live formats engine at runtime: rotations, pods, teams, grouping, assistance, the guest companion and rehearsal."},
     {"id": "programmes", "owns": "Multi-day programs: functions, households, travel, stays, transport and crew."},

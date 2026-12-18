@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/connections/domain/match.dart';
+import 'package:catch_connections/domain/match.dart';
 import 'package:catch_dating_app/pages/chat/chat_screen.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_test_support/design_fixtures/matches_chat_surface_fixtures.dart';

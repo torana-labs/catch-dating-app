@@ -1,8 +1,8 @@
+import 'package:catch_connections/domain/cross_paths_suggestion.dart';
 import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
 import 'package:catch_consumer_app/explore/explore_filter_state.dart';
 import 'package:catch_consumer_app/explore/explore_organizer_display_state.dart';
 import 'package:catch_consumer_app/explore/explore_view_model.dart';
-import 'package:catch_dating_app/contexts/connections/domain/cross_paths_suggestion.dart';
 import 'package:catch_discovery/domain/explore_event_recommendation.dart';
 import 'package:catch_events/domain/event_extensions.dart';
 import 'package:catch_events/parts/event_catch_format.dart';

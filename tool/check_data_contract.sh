@@ -99,7 +99,7 @@ flutter analyze --fatal-infos \
   packages/catch_events/lib/data/places_repository.dart \
   packages/catch_events/lib/data/places_callable_requests.dart \
   packages/catch_events/lib/data/places_callable_responses.dart \
-  lib/contexts/connections/data/match_repository.dart \
+  packages/catch_connections/lib/data/match_repository.dart \
   lib/contexts/live/data/event_success_callable_responses.dart \
   lib/contexts/live/data/event_success_repository.dart \
   packages/catch_profiles/lib/data/public_profile_repository.dart \

@@ -1,0 +1,28 @@
+{
+  "context": "connections",
+  "package": "catch_connections",
+  "moves": {
+    "lib/contexts/connections/connections.dart": "packages/catch_connections/lib/connections.dart",
+    "lib/contexts/connections/data/cross_paths_repository.dart": "packages/catch_connections/lib/data/cross_paths_repository.dart",
+    "lib/contexts/connections/data/cross_paths_repository.g.dart": "packages/catch_connections/lib/data/cross_paths_repository.g.dart",
+    "lib/contexts/connections/data/match_repository.dart": "packages/catch_connections/lib/data/match_repository.dart",
+    "lib/contexts/connections/data/match_repository.g.dart": "packages/catch_connections/lib/data/match_repository.g.dart",
+    "lib/contexts/connections/data/swipe_candidate_callable_response.dart": "packages/catch_connections/lib/data/swipe_candidate_callable_response.dart",
+    "lib/contexts/connections/data/swipe_candidate_repository.dart": "packages/catch_connections/lib/data/swipe_candidate_repository.dart",
+    "lib/contexts/connections/data/swipe_candidate_repository.g.dart": "packages/catch_connections/lib/data/swipe_candidate_repository.g.dart",
+    "lib/contexts/connections/data/swipe_repository.dart": "packages/catch_connections/lib/data/swipe_repository.dart",
+    "lib/contexts/connections/data/swipe_repository.g.dart": "packages/catch_connections/lib/data/swipe_repository.g.dart",
+    "lib/contexts/connections/domain/cross_paths_event_consent.dart": "packages/catch_connections/lib/domain/cross_paths_event_consent.dart",
+    "lib/contexts/connections/domain/cross_paths_invitation.dart": "packages/catch_connections/lib/domain/cross_paths_invitation.dart",
+    "lib/contexts/connections/domain/cross_paths_pair_hold.dart": "packages/catch_connections/lib/domain/cross_paths_pair_hold.dart",
+    "lib/contexts/connections/domain/cross_paths_suggestion.dart": "packages/catch_connections/lib/domain/cross_paths_suggestion.dart",
+    "lib/contexts/connections/domain/match.dart": "packages/catch_connections/lib/domain/match.dart",
+    "lib/contexts/connections/domain/match.freezed.dart": "packages/catch_connections/lib/domain/match.freezed.dart",
+    "lib/contexts/connections/domain/match.g.dart": "packages/catch_connections/lib/domain/match.g.dart",
+    "lib/contexts/connections/domain/swipe.dart": "packages/catch_connections/lib/domain/swipe.dart",
+    "lib/contexts/connections/domain/swipe.freezed.dart": "packages/catch_connections/lib/domain/swipe.freezed.dart",
+    "lib/contexts/connections/domain/swipe.g.dart": "packages/catch_connections/lib/domain/swipe.g.dart",
+    "lib/contexts/connections/domain/swipe_extensions.dart": "packages/catch_connections/lib/domain/swipe_extensions.dart",
+    "lib/contexts/connections/domain/swipe_window.dart": "packages/catch_connections/lib/domain/swipe_window.dart"
+  }
+}

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_connections/domain/cross_paths_suggestion.dart';
 import 'package:catch_consumer_app/cross_paths/cross_paths_explore_card.dart';
 import 'package:catch_consumer_app/explore/explore_body.dart';
 import 'package:catch_consumer_app/explore/explore_city_controller.dart';
@@ -13,7 +14,6 @@ import 'package:catch_consumer_app/explore/explore_state.dart';
 import 'package:catch_consumer_app/explore/explore_view_model.dart';
 import 'package:catch_consumer_app/explore/widgets/explore_city_picker.dart';
 import 'package:catch_consumer_app/explore/widgets/explore_filter_rail.dart';
-import 'package:catch_dating_app/contexts/connections/domain/cross_paths_suggestion.dart';
 import 'package:catch_dating_app/pages/event/event_detail_route_transition.dart';
 import 'package:catch_discovery/data/city_repository.dart';
 import 'package:catch_discovery/domain/explore_event_recommendation.dart';
