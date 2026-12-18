@@ -16,17 +16,14 @@
       "additionalProperties": false,
       "properties": {
         "displayName": {"type": "string", "minLength": 1, "maxLength": 120},
-        "gender": {"type": ["string", "null"], "enum": ["man", "woman", "nonBinary", "other", null]},
+        "gender": {"anyOf": [{"$ref": "../shared/profile_common.schema.json#/definitions/gender"}, {"type": "null"}]},
         "interestedInGenders": {
           "type": "array",
           "uniqueItems": true,
           "maxItems": 4,
-          "items": {"type": "string", "enum": ["man", "woman", "nonBinary", "other"]}
+          "items": {"$ref": "../shared/profile_common.schema.json#/definitions/gender"}
         },
-        "relationshipGoal": {
-          "type": ["string", "null"],
-          "enum": ["relationship", "casual", "marriage", "friendship", "unsure", null]
-        },
+        "relationshipGoal": {"$ref": "../shared/profile_common.schema.json#/definitions/relationshipGoal"},
         "dateOfBirthMillis": {"type": ["integer", "null"]},
         "paceBand": {
           "type": ["string", "null"],

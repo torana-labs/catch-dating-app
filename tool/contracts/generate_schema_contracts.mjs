@@ -4,6 +4,10 @@ import path from "node:path";
 import {createRequire} from "node:module";
 import {fileURLToPath} from "node:url";
 import {discoverSchemaSpecs} from "./lib/schema_specs.mjs";
+import {
+  PROFILE_COMMON_SCHEMA,
+  profileOptionValueLists,
+} from "./lib/profile_option_enums.mjs";
 
 const requireFromFunctions = createRequire(
   new URL("../../functions/package.json", import.meta.url)
@@ -2611,6 +2615,9 @@ function renderTsSchemaModules({
       eventAssistanceCommandBindingCatalog],
     ["profilePromptCatalog", profileCatalog],
     ["personFieldCatalog", personFieldCatalog],
+    // Option values a person field's `options` names, from profile_common.
+    ["profileOptionValues",
+      profileOptionValueLists(readContractJson(PROFILE_COMMON_SCHEMA))],
     // #2493 (FIX-19): which guest fields each admission format shows.
     ["admissionVisibilityCatalog",
       readContractJson("catalogs/admission_visibility.json")],
@@ -2745,6 +2752,9 @@ function renderToolSchemaRegistry({
       eventAssistanceCommandBindingCatalog],
     ["profilePromptCatalog", profileCatalog],
     ["personFieldCatalog", personFieldCatalog],
+    // Option values a person field's `options` names, from profile_common.
+    ["profileOptionValues",
+      profileOptionValueLists(readContractJson(PROFILE_COMMON_SCHEMA))],
     // #2493 (FIX-19): which guest fields each admission format shows.
     ["admissionVisibilityCatalog",
       readContractJson("catalogs/admission_visibility.json")],

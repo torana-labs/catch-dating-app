@@ -13,7 +13,14 @@
   },
   "description": "Validates JSON schema source consistency.",
   "checks": [
-    "node --check tool/contracts/validate_schema_contracts.mjs"
+    "node --check tool/contracts/validate_schema_contracts.mjs",
+    "node --test tool/contracts/validate_schema_contracts.test.mjs"
+  ],
+  "impactPaths": [
+    "contracts/**/*.json",
+    "tool/contracts/lib/profile_option_enums.mjs",
+    "tool/contracts/validate_schema_contracts.mjs",
+    "tool/contracts/validate_schema_contracts.test.mjs"
   ],
   "queueGate": "always"
 }
