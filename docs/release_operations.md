@@ -1012,7 +1012,11 @@ simulator-only `outmore/app_check_probe` channel reports that count, never a
 token. The refresh itself may be refused, since CI simulators have no
 registered debug token. It fails when the factory line goes, or when a Flutter
 or Firebase upgrade makes the App Check instance before it. It does not use
-`flutter test`: on a CI simulator that waited forever for a debug connection.
+`flutter test` or a plain `-t`: each Runner configuration sets
+`FLUTTER_TARGET` to its `main_<env>.dart`, which wins over Flutter's `-t`, so
+both silently built the normal app (the test waited forever for a test that was
+not there). The script names the probe in an xcconfig passed through
+`XCODE_XCCONFIG_FILE`, which wins over the project for that one build.
 `tool/flutter_with_env.sh` lets this one target build only as a debug
 simulator app.
 

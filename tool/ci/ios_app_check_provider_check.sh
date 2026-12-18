@@ -107,8 +107,22 @@ project_root="$(node "$repo_root/tool/platform/resolve_app_target.mjs" \
 echo "App Check provider check: $role ($environment, scheme $scheme) on simulator $udid."
 # A debug simulator build of the probe: the app's real entrypoint, then a
 # forced App Check refresh (packages/catch_test_support/lib/app_check/).
-"$repo_root/tool/flutter_with_env.sh" "$environment" --role "$role" \
-  build ios --debug --simulator --no-codesign -t "$probe"
+#
+# Each Xcode configuration in the Runner project sets FLUTTER_TARGET to the
+# flavor's main_<env>.dart, which wins over the -t Flutter writes to
+# Generated.xcconfig. An xcconfig named by XCODE_XCCONFIG_FILE wins over the
+# project, so it points this one build at the probe without editing it.
+probe_xcconfig_dir="$(mktemp -d)"
+printf 'FLUTTER_TARGET = %s\n' "$repo_root/$project_root/$probe" \
+  >"$probe_xcconfig_dir/probe.xcconfig"
+build_status=0
+XCODE_XCCONFIG_FILE="$probe_xcconfig_dir/probe.xcconfig" \
+  "$repo_root/tool/flutter_with_env.sh" "$environment" --role "$role" \
+  build ios --debug --simulator --no-codesign -t "$probe" || build_status=$?
+rm -rf "$probe_xcconfig_dir"
+if ((build_status != 0)); then
+  exit "$build_status"
+fi
 
 # The newest app there is the one just built; it is removed on exit so the
 # probe is never mistaken for the app.
