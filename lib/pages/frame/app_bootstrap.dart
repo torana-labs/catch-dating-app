@@ -59,12 +59,14 @@ Future<void> runCatchApp({
     // read. So Firebase and App Check start here, under the native splash,
     // before the boot screen's first frame, as the unanimated path always did.
     final firebaseCore = _startFirebaseWithAppCheck();
-    try {
-      await firebaseCore.timeout(_firebaseCoreHold);
-    } catch (_) {
-      // A failure or a slow start surfaces through initialize(), which awaits
-      // the same future under the boot screen's startup cap.
-    }
+    // Hold until the start settles or the hold ends, whichever comes first.
+    // Its outcome is not read here: initialize() awaits the same future under
+    // the boot screen's startup cap, so a failure or a slow start still ends
+    // on the launch error screen with its retry.
+    await Future.any<void>([
+      firebaseCore.then<void>((_) {}, onError: (Object _, StackTrace _) {}),
+      Future<void>.delayed(_firebaseCoreHold),
+    ]);
     final container = createCatchAppContainer(overrides: rootOverrides);
     _AppPackageInfo? appPackageInfo;
     final handoff = StartupBrandHandoff(
