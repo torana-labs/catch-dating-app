@@ -2,6 +2,8 @@ import {CatchBand, CatchGrid} from "@catch/web-ui";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import type {ReactNode} from "react";
 import {expect, within} from "storybook/test";
+import {publicCheckoutCopy} from "@content/events";
+import {formatMinorAmount} from "@content/markets/money";
 import {buildEventPageView} from "../features/events/eventPageModel";
 import {GuestEventEntryView} from "../features/events/GuestEventEntry";
 import {PublicPaidRegistrationView} from "../features/events/PublicPaidEventRegistration";
@@ -33,11 +35,12 @@ function InCard({children}: {children: ReactNode}) {
   return <EventBookingCard catchEntry={children} onExternalClick={noop} view={view} />;
 }
 const start = Date.parse(fullEventPage.item.event.startTime);
+const quote = {eventId: demoEventId, eventName: view.title, amountPaise: 29_900, currency: "INR", startTimeMillis: start,
+  cancellationPolicy: {refundDeadlineMillis: start - 24 * 3_600_000}};
 const checkout = {allowNewBookings: true, phase: "ready", phone: "+919000000000", setPhone: noop, code: "", setCode: noop,
   name: "Asha", nameLocked: false, setName: noop, previousPayment: null, payment: null, admission: null, pending: false,
   user: {uid: "preview", phoneNumber: "+919000000000"}, status: {message: "", tone: ""}, recaptchaId: "preview-paid",
-  quote: {eventId: demoEventId, eventName: view.title, amountPaise: 29_900, currency: "INR", startTimeMillis: start,
-    cancellationPolicy: {refundDeadlineMillis: start - 24 * 3_600_000}},
+  quote,
   sendCode: noop, verifyCode: noop, changePhone: noop, pay: noop, check: noop, load: noop, startAgain: noop,
   cancellationReview: null, reviewCancellation: noop, cancelAdmission: noop, dismissCancellation: noop,
 } as unknown as Checkout;
@@ -61,7 +64,7 @@ export const Steps: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("button", {name: "Book now"})).toBeVisible();
     await expect(canvas.getByRole("button", {name: "Verify phone"})).toBeVisible();
-    await expect(canvas.getByRole("button", {name: "Reserve a seat and pay ₹299.00"})).toBeVisible();
+    await expect(canvas.getByRole("button", {name: publicCheckoutCopy.pay(formatMinorAmount(quote.amountPaise, quote.currency))})).toBeVisible();
     await expect(canvas.getByText("Secure payment by Razorpay.")).toBeVisible();
   },
 };
