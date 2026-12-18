@@ -1,5 +1,5 @@
+import {organizerPaymentLink} from "../payments/offline/paymentLink";
 import {isCatchCheckoutCurrency} from "../platform/paymentRoutes";
-import {publicWebhookUrl} from "../organizers/organizerAutomationWebhook";
 import {BRAND_ORIGIN_PATTERN} from "../shared/generated/brand";
 
 const checkoutUrlPattern =
@@ -119,16 +119,6 @@ export function formatOfferTime(
   }
 }
 
-function publicPaymentLink(value: string | null): string | null {
-  if (!value || value.length > 2048) return null;
-  try {
-    const url = publicWebhookUrl(value);
-    if (url.toString() !== value) return null;
-    return value;
-  } catch {
-    return null;
-  }
-}
 
 function renderMessage(
   template: string | null,
@@ -243,7 +233,7 @@ export function prepareOfferHandoff(
       } else if (expectedLink !== offer.organizerPaymentLink) {
         blockers.push("paymentLinkMismatch");
       } else {
-        link = publicPaymentLink(offer.organizerPaymentLink);
+        link = organizerPaymentLink(offer.organizerPaymentLink);
         if (!link) blockers.push("paymentLinkInvalid");
       }
     } else {
