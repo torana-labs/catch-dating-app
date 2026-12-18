@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/payments/domain/host_sales.dart';
 import 'package:catch_host_app/organizer/sale_sheet.dart';
 import 'package:catch_host_app/organizer/sales_body.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_payments/domain/host_sales.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

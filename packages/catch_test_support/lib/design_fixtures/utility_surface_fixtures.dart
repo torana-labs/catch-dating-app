@@ -2,10 +2,10 @@
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/activity_notification.dart';
-import 'package:catch_dating_app/contexts/payments/domain/payment.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_payments/domain/payment.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_safety/domain/blocked_user.dart';
 

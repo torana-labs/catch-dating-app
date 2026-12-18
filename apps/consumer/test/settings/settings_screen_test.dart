@@ -4,7 +4,6 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/force_update_provider.dart';
 import 'package:catch_consumer_app/settings/settings_keys.dart';
 import 'package:catch_consumer_app/settings/settings_screen.dart';
-import 'package:catch_dating_app/contexts/payments/data/host_membership_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/public_profiles_lookup.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
@@ -13,6 +12,7 @@ import 'package:catch_dating_app/contexts/profiles/profiles.dart'
     show UpdateUserProfilePatch;
 import 'package:catch_dating_app/pages/account/settings_controller.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/analytics/host_analytics_choice.dart';
 import 'package:catch_platform/app_config.dart';

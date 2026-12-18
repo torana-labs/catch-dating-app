@@ -18,13 +18,13 @@ import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.
 import 'package:catch_dating_app/contexts/organizers/domain/host_profile.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/update_organizer_patch.dart';
-import 'package:catch_dating_app/contexts/payments/data/host_payment_account_repository.dart';
-import 'package:catch_dating_app/contexts/payments/domain/host_payment_account.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_host_app/events/presentation/host_events_timeline_controller.dart';
 import 'package:catch_host_app/organizer/edit/host_organizer_edit_controller.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
 import 'package:catch_host_app/today/host_today_controller.dart';
+import 'package:catch_payments/data/host_payment_account_repository.dart';
+import 'package:catch_payments/domain/host_payment_account.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/cache/callable_read.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';

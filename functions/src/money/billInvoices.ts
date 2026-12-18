@@ -1,3 +1,4 @@
+import {HOME_CURRENCY} from "../locations/marketConfig";
 import type Razorpay from "razorpay";
 import type {OrganizerBillDocument} from
   "../shared/generated/firestoreAdminTypes";
@@ -57,8 +58,8 @@ export function razorpayBillInvoices(razorpay: Razorpay, projectId: string):
         description: `${BRAND.name} bill ${bill.invoiceNumber}`,
         customer: {name: bill.organizerName.slice(0, 100) || "Organizer"},
         line_items: [{name: invoiceLineName(bill).slice(0, 250),
-          amount: bill.totalMinor, currency: "INR", quantity: 1}],
-        currency: "INR",
+          amount: bill.totalMinor, currency: HOME_CURRENCY, quantity: 1}],
+        currency: HOME_CURRENCY,
         receipt: billLinkReference(bill.invoiceNumber, projectId),
         sms_notify: 0,
         email_notify: 0,

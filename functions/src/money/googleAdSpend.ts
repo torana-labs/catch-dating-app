@@ -1,3 +1,4 @@
+import {HOME_CURRENCY} from "../locations/marketConfig";
 import {AdSpendError, spendDays, type AdSpendRow} from "./adSpend";
 
 /**
@@ -62,7 +63,7 @@ export async function fetchGoogleAdSpend(input: {
       const row = raw as {customer?: {currencyCode?: unknown};
         campaign?: {id?: unknown; name?: unknown};
         metrics?: {costMicros?: unknown}};
-      if (row.customer?.currencyCode !== "INR") {
+      if (row.customer?.currencyCode !== HOME_CURRENCY) {
         throw new AdSpendError("google_currency_not_inr");
       }
       const id = String(row.campaign?.id ?? "");

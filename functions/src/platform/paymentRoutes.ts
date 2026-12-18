@@ -22,6 +22,9 @@ export type NepalPaymentProvider = NonNullable<
  */
 export interface PaymentRouteRule {
   moneyFlow: "hostCollected" | "platformSplit";
+  /** Whether Catch has a provider adapter for this route. Policies may name
+   * an unbuilt route, but no checkout runs on it. */
+  built: boolean;
   domestic?: {currency: string; merchantCountry: string};
   checkoutKeyPrefix?: string;
   providerChoice?: readonly NepalPaymentProvider[];
@@ -31,16 +34,45 @@ const india = {currency: "INR", merchantCountry: "IN"} as const;
 
 export const PAYMENT_ROUTE_RULES: Readonly<
   Record<PaymentRoute, PaymentRouteRule>> = {
-    razorpayOAuth: {moneyFlow: "hostCollected", domestic: india,
+    razorpayOAuth: {moneyFlow: "hostCollected", built: true, domestic: india,
       checkoutKeyPrefix: "rzp_"},
-    razorpayRoute: {moneyFlow: "platformSplit", domestic: india,
+    razorpayRoute: {moneyFlow: "platformSplit", built: true, domestic: india,
       checkoutKeyPrefix: "rzp_"},
-    nepalDirect: {moneyFlow: "hostCollected",
+    nepalDirect: {moneyFlow: "hostCollected", built: false,
       domestic: {currency: "NPR", merchantCountry: "NP"},
       providerChoice: ["khalti", "esewa"]},
-    stripeConnectDirect: {moneyFlow: "hostCollected"},
-    stripeConnectDestination: {moneyFlow: "platformSplit"},
+    stripeConnectDirect: {moneyFlow: "hostCollected", built: false},
+    stripeConnectDestination: {moneyFlow: "platformSplit", built: false},
   };
+
+/** The market every Razorpay route serves. Razorpay-only code (Catch's
+ * subscriptions, partner accounts, legacy refunds) reads it from here. */
+export const RAZORPAY_MARKET = india;
+
+/**
+ * The currencies Catch checkout can charge in today: the markets of the
+ * routes that have a provider adapter. Marking a route built is the one
+ * switch that opens its market's currency to paid events, offers and forms.
+ */
+export const CATCH_CHECKOUT_CURRENCIES: ReadonlySet<string> = new Set(
+  Object.values(PAYMENT_ROUTE_RULES).flatMap((rule) =>
+    rule.built && rule.domestic ? [rule.domestic.currency] : []));
+
+/** Whether Catch checkout can charge in this currency today. */
+export function isCatchCheckoutCurrency(currency: unknown):
+  currency is string {
+  return typeof currency === "string" &&
+    CATCH_CHECKOUT_CURRENCIES.has(currency);
+}
+
+/** Whether a selection names a built route in the market that route serves. */
+export function selectionServesRouteMarket(selection: {route: PaymentRoute;
+  currency: string; merchantCountry: string}): boolean {
+  const rule = PAYMENT_ROUTE_RULES[selection.route];
+  return rule.built && !!rule.domestic &&
+    selection.currency === rule.domestic.currency &&
+    selection.merchantCountry === rule.domestic.merchantCountry;
+}
 
 export function isPaymentRoute(value: unknown): value is PaymentRoute {
   return typeof value === "string" &&

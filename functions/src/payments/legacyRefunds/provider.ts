@@ -1,3 +1,4 @@
+import {RAZORPAY_MARKET} from "../../platform/paymentRoutes";
 import type {PaymentDocument} from "../../shared/generated/firestoreAdminTypes";
 import {RazorpayPaymentProvider} from
   "../formPayments/razorpayPaymentProvider";
@@ -38,8 +39,9 @@ export class NativeCancellationRefundProvider implements LegacyRefundProvider {
   async verifyPayment(payment: PaymentDocument, intent: LegacyRefundIntent):
     Promise<unknown> {
     if (intent.provider === "razorpay") {
-      if (intent.currency !== "INR" || intent.attempts.some((attempt) =>
-        attempt.state === "pending" && attempt.amountMinor < 100)) review();
+      if (intent.currency !== RAZORPAY_MARKET.currency ||
+        intent.attempts.some((attempt) =>
+          attempt.state === "pending" && attempt.amountMinor < 100)) review();
       const {client, token} = this.razorpay();
       const [authorization, observed] = await Promise.all([
         this.authorizeRazorpayRefund(payment),

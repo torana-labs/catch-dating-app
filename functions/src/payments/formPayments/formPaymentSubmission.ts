@@ -1,5 +1,5 @@
 import {GUEST_PAYMENTS} from "../../payments/guestPayments";
-import {PAYMENT_ROUTE_RULES} from "../paymentRoutes";
+import {PAYMENT_ROUTE_RULES} from "../../platform/paymentRoutes";
 import {organizerFormEventTargetAvailable, requireOrganizerFormEventTarget}
   from "../../organizers/organizerFormTarget";
 import {createHash} from "node:crypto";

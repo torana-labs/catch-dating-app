@@ -23,7 +23,7 @@
     "whyNotAnExistingCollection": "guestPayments is server-only and holds phone numbers, answers, routing, the connection, the account and Catch's commission, which rules cannot hide field by field, and it has no India-time month to sum on. hostFormPaymentViews is for current managers and covers form fees only, while sales are money the organizer's owner alone reads, across website tickets, offers and form fees, and each needs one flat row the Host app can count and sum per month.",
     "readers": [
       "functions/src/hostReadModels/saleViewStore.ts",
-      "lib/contexts/payments/data/host_sales_repository.dart"
+      "packages/catch_payments/lib/data/host_sales_repository.dart"
     ]
   }
 }

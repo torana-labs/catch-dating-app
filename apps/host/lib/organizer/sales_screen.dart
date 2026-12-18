@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/payments/data/host_sales_repository.dart';
-import 'package:catch_dating_app/contexts/payments/domain/host_sales.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/organizer/sale_sheet.dart';
@@ -9,6 +7,8 @@ import 'package:catch_host_app/organizer/sales_body.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_payments/data/host_sales_repository.dart';
+import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';

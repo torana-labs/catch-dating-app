@@ -69,11 +69,16 @@ export function schemaErrors(catalog, root = repoRoot) {
 
 export function renderFunctionsModule(catalog) {
   const records = canonicalMarketsFromCatalog(catalog);
+  const defaultCountry = catalog.countries.find((country) =>
+    country.isoCode === catalog.defaultCountryIsoCode);
   return `${tsHeader}
 /* eslint-disable max-len */
 import type {CanonicalMarket} from "../../locations/marketConfig";
 
 export const marketCatalogConfigCitiesVersion = ${catalog.configCitiesVersion};
+
+/** The home country's currency: Catch keeps its own books and bills in it. */
+export const marketCatalogDefaultCurrencyCode = ${JSON.stringify(defaultCountry.currencyCode)};
 
 export const canonicalMarketRecords: CanonicalMarket[] = ${JSON.stringify(records, null, 2)};
 `;

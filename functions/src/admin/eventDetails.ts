@@ -1,3 +1,4 @@
+import {currencyFor} from "../locations/marketConfig";
 import {onCall, CallableRequest, HttpsError} from
   "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
@@ -482,7 +483,9 @@ function publicEventListRow(
     bookedCount: event.bookedCount ?? 0,
     capacityLimit: event.capacityLimit,
     priceInPaise: event.priceInPaise,
-    currency: event.currency ?? "INR",
+    currency: currencyFor({currency: event.currency,
+      marketId: event.eventMarketId ??
+        event.discoveryMarketId}),
     searchIndexStatus: (event.adminSearch?.tokens?.length ?? 0) > 0 ?
       "indexed" :
       "missing",
@@ -527,7 +530,9 @@ function publicEventDetails(
     waitlistedCount: event.waitlistedCount ?? 0,
     crossPathsDiscoveryEnabled: event.crossPathsDiscoveryEnabled === true,
     priceInPaise: event.priceInPaise,
-    currency: event.currency ?? "INR",
+    currency: currencyFor({currency: event.currency,
+      marketId: event.eventMarketId ??
+        event.discoveryMarketId}),
     status: event.status,
     cancellationReason: event.cancellationReason ?? null,
     discovery: {

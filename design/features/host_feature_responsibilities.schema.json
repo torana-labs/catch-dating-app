@@ -175,7 +175,7 @@
       "uniqueItems": true,
       "items": {
         "type": "string",
-        "pattern": "^(apps/host/(lib|test)|lib|test|contracts|design)/.+"
+        "pattern": "^(apps/host/(lib|test)|packages/catch_[a-z_]+/(lib|test)|lib|test|contracts|design)/.+"
       }
     },
     "feature": {
@@ -299,7 +299,7 @@
       ],
       "properties": {
         "path": {
-          "pattern": "^(apps/host/lib|lib|contracts|design)/.+"
+          "pattern": "^(apps/host/lib|packages/catch_[a-z_]+/lib|lib|contracts|design)/.+"
         },
         "reason": {
           "type": "string",

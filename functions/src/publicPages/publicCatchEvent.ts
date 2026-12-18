@@ -1,3 +1,4 @@
+import {isCatchCheckoutCurrency} from "../platform/paymentRoutes";
 import {publicEventDisplaySchemas as displaySchemas} from
   "../shared/generated/publicEventDisplaySchemas";
 import {matchesJsonSchema} from "./jsonSchema";
@@ -114,7 +115,7 @@ export function projectLivePublicCatchEvent(
     data.publicRegistrationMode ?? "free" : "closed";
   if (mode !== "closed" && mode !== "free" && mode !== "paid") return null;
   if (mode === "free" && price !== 0 ||
-      mode === "paid" && (price < 100 || currency !== "INR")) {
+      mode === "paid" && (price < 100 || !isCatchCheckoutCurrency(currency))) {
     return null;
   }
   const priceHidden = data.priceHiddenUntilBookingOpens === true &&

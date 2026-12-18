@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/payments/domain/host_organizer_bill.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';

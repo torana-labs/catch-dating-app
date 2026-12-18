@@ -92,10 +92,10 @@ flutter analyze --fatal-infos \
   lib/contexts/events/data/event_callable_responses.dart \
   lib/contexts/profiles/data/user_profile_repository.dart \
   packages/catch_safety/lib/data/safety_repository.dart \
-  lib/contexts/payments/data/payment_repository.dart \
-  lib/contexts/payments/data/payment_history_repository.dart \
-  lib/contexts/payments/data/payment_callable_requests.dart \
-  lib/contexts/payments/data/payment_callable_responses.dart \
+  packages/catch_payments/lib/data/payment_repository.dart \
+  packages/catch_payments/lib/data/payment_history_repository.dart \
+  packages/catch_payments/lib/data/payment_callable_requests.dart \
+  packages/catch_payments/lib/data/payment_callable_responses.dart \
   lib/contexts/events/data/places_repository.dart \
   lib/contexts/events/data/places_callable_requests.dart \
   lib/contexts/events/data/places_callable_responses.dart \

@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/payments/domain/payment.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/profile_insights.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
+import 'package:catch_payments/domain/payment.dart';
 
 /// Where the You tab stands.
 enum YouStatus { loading, error, unavailable, content }

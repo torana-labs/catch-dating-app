@@ -182,7 +182,8 @@ test("the schema accepts test files and roots in the Host app package", () => {
   const schema = JSON.parse(fs.readFileSync(
     new URL("../../design/features/host_feature_responsibilities.schema.json", import.meta.url), "utf8"));
   const pattern = new RegExp(schema.$defs.repoPaths.items.pattern, "u");
-  for (const repoPath of ["test/hosts/x_test.dart", "apps/host/test/hosts/x_test.dart", "apps/host/lib/today"]) {
+  for (const repoPath of ["test/hosts/x_test.dart", "apps/host/test/hosts/x_test.dart", "apps/host/lib/today",
+    "packages/catch_payments/test/x_test.dart"]) {
     assert.match(repoPath, pattern);
   }
   for (const repoPath of ["apps/consumer/test/x_test.dart", "apps/host/assets/x.png", "tool/x.mjs"]) {
@@ -199,7 +200,10 @@ test("the schema accepts code owners and shared dependencies in the Host app pac
     assert.match(repoPath, ownerFile);
     assert.match(repoPath, sharedPath);
   }
-  for (const repoPath of ["apps/consumer/lib/x.dart", "apps/host/test/x_test.dart", "tool/x.mjs"]) {
+  // A context promoted to its own package keeps its place as a shared dependency.
+  assert.match("packages/catch_payments/lib/data/x.dart", sharedPath);
+  assert.doesNotMatch("packages/catch_payments/lib/data/x.dart", ownerFile);
+  for (const repoPath of ["apps/consumer/lib/x.dart", "apps/host/test/x_test.dart", "tool/x.mjs", "packages/catch_payments/x.dart"]) {
     assert.doesNotMatch(repoPath, ownerFile);
     assert.doesNotMatch(repoPath, sharedPath);
   }

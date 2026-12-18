@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:catch_dating_app/contexts/payments/domain/host_membership.dart';
-import 'package:catch_dating_app/contexts/payments/domain/host_membership_event_facts.dart';
-import 'package:catch_dating_app/contexts/payments/domain/host_membership_fields.dart';
-import 'package:catch_dating_app/contexts/payments/domain/host_membership_plan.dart';
+import 'package:catch_payments/domain/host_membership.dart';
+import 'package:catch_payments/domain/host_membership_event_facts.dart';
+import 'package:catch_payments/domain/host_membership_fields.dart';
+import 'package:catch_payments/domain/host_membership_plan.dart';
 
 /// Entitlements survive this long after a period end while retries run.
 const hostMembershipPastDueGrace = Duration(days: 3);

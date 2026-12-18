@@ -1,3 +1,4 @@
+import {selectionServesRouteMarket} from "../../platform/paymentRoutes";
 import {GUEST_PAYMENTS} from "../../payments/guestPayments";
 import {watchConnectionAuthorization} from
   "./razorpayAuthorizationRevocation";
@@ -14,7 +15,7 @@ import {prepareRazorpayCollectionRouting, loadRazorpayPlatformProfile,
 import {FormPaymentProcessor, type FormPaymentAuthority} from
   "./formPaymentProcessor";
 import {RazorpayRouteProvider} from "./razorpayRouteProvider";
-import {PAYMENT_ROUTE_RULES} from "../paymentRoutes";
+import {PAYMENT_ROUTE_RULES} from "../../platform/paymentRoutes";
 import {RazorpayRouteFormAuthority, readReadyRouteAccount} from
   "./razorpayRouteFormAuthority";
 
@@ -120,7 +121,9 @@ export async function formPaymentCollectionSetup(input: {
   if (selected.policySource === "legacy") return null;
   const {route, mode, currency, merchantCountry} = selected.selection;
   const result = {route, mode, ready: false};
-  if (currency !== "INR" || merchantCountry !== "IN") return result;
+  if (!selectionServesRouteMarket({route, currency, merchantCountry})) {
+    return result;
+  }
   try {
     if (route === "razorpayRoute") {
       const profile = await deps.platform(deps.platformVersion());

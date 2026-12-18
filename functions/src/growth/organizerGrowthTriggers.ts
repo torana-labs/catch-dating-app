@@ -1,3 +1,4 @@
+import {HOME_CURRENCY} from "../locations/marketConfig";
 import {isBookingPaymentData} from "../payments/bookingPayments";
 import {GUEST_PAYMENTS} from "../payments/guestPayments";
 import * as admin from "firebase-admin";
@@ -107,7 +108,7 @@ export function checkoutPaymentFacts(source: PaymentFact["source"],
   const facts: PaymentFact[] = [];
   const base = {source, paymentId,
     eventId: typeof after.eventId === "string" ? after.eventId : null,
-    currency: String(after.currency ?? "INR"), ...fees(after)};
+    currency: String(after.currency ?? HOME_CURRENCY), ...fees(after)};
   if (after.capturedAt instanceof Timestamp &&
       !(before?.capturedAt instanceof Timestamp)) {
     facts.push({...base, kind: "paid_booking",
@@ -136,7 +137,7 @@ export function nativePaymentFacts(paymentId: string, before: Raw,
   after: Raw): PaymentFact[] {
   if (!after || typeof after.eventId !== "string") return [];
   const base = {source: "payments" as const, paymentId,
-    eventId: after.eventId, currency: String(after.currency ?? "INR"),
+    eventId: after.eventId, currency: String(after.currency ?? HOME_CURRENCY),
     amountMinor: Number(after.amountMinor ?? after.amount)};
   const facts: PaymentFact[] = [];
   if (after.status === "completed" && before?.status !== "completed") {

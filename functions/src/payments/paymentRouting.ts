@@ -9,7 +9,7 @@ import {validatePaymentRoutingPolicyDocument} from
 import {validatePaymentRoutingSnapshot} from
   "../shared/generated/validators/paymentRoutingSnapshot";
 import {commercialTermsSnapshotsEqual} from "../commercialTerms/terms";
-import {PAYMENT_ROUTE_RULES} from "./paymentRoutes";
+import {PAYMENT_ROUTE_RULES} from "../platform/paymentRoutes";
 
 export type PaymentPurpose = "formFee" | "eventAdmission";
 /** Routing policies also select the membership money flow. Memberships are
@@ -18,7 +18,7 @@ export type PaymentPurpose = "formFee" | "eventAdmission";
 export type PaymentRoutingPurpose = PaymentPurpose | "hostMembership";
 export type {PaymentRoutingSnapshot};
 export type PaymentRouteSelection = PaymentRoutingSnapshot["selection"];
-import type {PaymentRoute} from "./paymentRoutes";
+import type {PaymentRoute} from "../platform/paymentRoutes";
 export type {PaymentRoute};
 export type PaymentRouteBinding = Pick<PaymentRoutingSnapshot,
   "bindingId" | "merchantAccountId" | "destinationAccountId" |

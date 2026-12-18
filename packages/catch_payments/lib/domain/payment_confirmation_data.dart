@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/payments/domain/payment.dart';
+import 'package:catch_payments/domain/payment.dart';
 
 /// Data carried from a payment attempt to the confirmation screen.
 class PaymentConfirmationData {
