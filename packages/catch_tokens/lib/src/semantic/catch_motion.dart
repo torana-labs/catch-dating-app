@@ -92,6 +92,11 @@ abstract final class CatchMotion {
   static const Duration launchReelCapMargin = Duration(seconds: 3);
   static const Duration launchStartupCap = Duration(seconds: 20);
 
+  /// How long Host's Today holds its loading frame on the duties read before
+  /// it gives up choosing a landing for an account that runs no organizer
+  /// and shows its empty state instead.
+  static const Duration hostLandingReadCap = Duration(seconds: 4);
+
   static Duration eventSuccessCountdown(int seconds) =>
       Duration(seconds: seconds);
 
