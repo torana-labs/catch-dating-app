@@ -133,12 +133,6 @@ void main() {
         'Languages',
         'Looking for',
       ]);
-      expect(state.runningRows.map((row) => row.label), [
-        'Pace range',
-        'Distances',
-        'Motivation',
-        'Run times',
-      ]);
       expect(state.lifestyleRows.map((row) => row.label), [
         'Drinking',
         'Smoking',
@@ -202,12 +196,6 @@ void main() {
         expect(row.allowEmptySelection, isTrue);
         expect(row.showOptionalLabel, isTrue);
       }
-
-      final paceRange =
-          state.runningRows.first as SelfProfileRangeFieldRowDescriptor;
-      expect(paceRange.id, 'pace-range');
-      expect(paceRange.currentMin, user.paceMinSecsPerKm);
-      expect(paceRange.currentMax, user.paceMaxSecsPerKm);
 
       expect(
         state.aboutSectionRows.map((row) => row.label).take(3),

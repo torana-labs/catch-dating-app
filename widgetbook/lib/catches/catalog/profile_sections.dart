@@ -100,36 +100,6 @@ Widget profilePromptStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Running states',
-  type: ProfileRunningSection,
-  path: '[P1 product surfaces]/Catches/Sections',
-)
-Widget profileRunningStates(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'ProfileRunningSection',
-    contractId: 'screen.catches.profile.running',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'running rhythm',
-        child: Center(
-          child: WidgetbookContentFrame(
-            child: Padding(
-              padding: CatchInsets.content,
-              child: ProfileRunningSection(
-                section:
-                    widgetbookCatchesProfileSection<ProfileRunningSectionData>(
-                      context,
-                    ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
   name: 'Running stat states',
   type: CatchMetricTile,
   path: '[P1 product surfaces]/Catches/Sections',

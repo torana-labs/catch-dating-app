@@ -3,7 +3,6 @@ part of '../profile_insights.dart';
 ProfileQualitySummary profileQualitySummary(PublicProfile profile) {
   final profilePhotos = profile.effectiveProfilePhotos;
   final photoCount = profilePhotos.length;
-  final running = profile.activityPreferences.running;
   final promptCount = normalizeProfilePromptAnswers(
     profile.profilePrompts,
   ).length;
@@ -14,11 +13,6 @@ ProfileQualitySummary profileQualitySummary(PublicProfile profile) {
   final photoPromptCount = normalizePhotoPromptAnswers(
     nestedPhotoPrompts,
   ).length;
-  final runningDetailsComplete =
-      running.hasCurrentRunPreferences &&
-      running.preferredDistances.isNotEmpty &&
-      running.runningReasons.isNotEmpty &&
-      running.preferredRunTimes.isNotEmpty;
   final hasBackgroundFact =
       profile.height != null ||
       _trimToNull(profile.occupation) != null ||
@@ -32,37 +26,31 @@ ProfileQualitySummary profileQualitySummary(PublicProfile profile) {
       profile.diet != null ||
       profile.children != null;
 
-  // Six items worth 100 in all. What someone is looking for stays out of the
-  // score and the suggestions: guests are never nudged to fill it in.
+  // Five items worth 100 in all. What someone is looking for stays out of the
+  // score and the suggestions: guests are never nudged to fill it in. Running
+  // preferences are not part of the profile, so they never count either.
   final items = [
     _QualityItem(
-      weight: 20,
+      weight: 26,
       isComplete: photoCount >= 3,
       suggestion: const ProfileQualitySuggestion(
         ProfileQualitySuggestionKind.photos,
       ),
     ),
     _QualityItem(
-      weight: 28,
+      weight: 36,
       isComplete: promptCount >= maxProfilePromptAnswers,
       suggestion: const ProfileQualitySuggestion(
         ProfileQualitySuggestionKind.profilePrompts,
       ),
     ),
     _QualityItem(
-      weight: 14,
+      weight: 18,
       isComplete:
           photoCount > 0 &&
           photoPromptCount >= _targetPhotoPromptCount(photoCount),
       suggestion: const ProfileQualitySuggestion(
         ProfileQualitySuggestionKind.photoPrompts,
-      ),
-    ),
-    _QualityItem(
-      weight: 18,
-      isComplete: runningDetailsComplete,
-      suggestion: const ProfileQualitySuggestion(
-        ProfileQualitySuggestionKind.runningIdentity,
       ),
     ),
     _QualityItem(

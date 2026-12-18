@@ -199,39 +199,6 @@ class _ProfileTabBodyState extends State<ProfileTabBody> {
               ],
             ),
           ),
-          CatchPageBody(
-            padding: CatchInsets.pageHorizontal,
-            child: CatchSection.fieldRows(
-              title: context.l10n.profileActivityPreferencesTitle,
-              children: [
-                CatchField.control(
-                  key: const ValueKey('profile-running-preferences'),
-                  copy: catchFieldCopy(context.l10n),
-                  title: context.l10n.userProfileProfileTabTitleRunning,
-                  emphasis: CatchFieldEmphasis.title,
-                  body: context.l10n.profileActivityPreferencesBody,
-                  titleMaxLines: 3,
-                  bodyMaxLines: 6,
-                  contractExemption:
-                      'Disclosure only; child editors own their activity-specific schema contracts.',
-                  child: CatchSection.fieldRows(
-                    first: true,
-                    children: [
-                      for (final row in editState.runningRows)
-                        ProfileFieldRow(
-                          descriptor: row,
-                          isExpanded: _fieldAccordion.isExpanded,
-                          onToggle: _fieldAccordion.toggle,
-                          onSaved: _fieldAccordion.collapse,
-                          onCancel: _fieldAccordion.collapse,
-                          saver: widget.saver,
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
         ],
       ),
       gapH32,
