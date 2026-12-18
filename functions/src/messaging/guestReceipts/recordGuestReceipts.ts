@@ -8,11 +8,12 @@ import {prepareTransactionalMessages} from "../transactional/enqueue";
 import {MESSAGE_LIFETIME_MS} from "../transactional/model";
 import {bridgeConfig, lanesFor, type BridgeConfig} from
   "../transactional/config";
+import {guestPaymentReceiptInput} from "./guestPaymentInput";
 import {
   guestReceiptId,
-  paymentFacts,
   plannedReceipts,
-} from "./paymentFacts";
+  type ReceiptInput,
+} from "./receiptInput";
 
 export const GUEST_RECEIPTS = "guestReceipts";
 
@@ -20,21 +21,23 @@ export const GUEST_RECEIPTS = "guestReceipts";
  * Records the receipts one payment write calls for and enqueues each one's
  * lanes on the messaging bridge, in one transaction: a receipt and its
  * messages exist together or not at all. Nothing is written while every lane
- * is off, or for a write older than a message may live.
+ * is off, or for a write older than a message may live. The payment comes in
+ * as provider-neutral receipt input, so a host-attested payment record can
+ * call this with its own adapter.
  * @param {Firestore} db Firestore.
  * @param {object} input The payment write and when it happened.
  * @return {Promise<string[]>} The receipt ids this write calls for.
  */
 export async function recordGuestReceipts(db: Firestore, input: {
   paymentId: string;
-  before: unknown;
-  after: unknown;
+  before: ReceiptInput | null;
+  after: ReceiptInput | null;
   eventTimeMillis: number;
   now: number;
   config: BridgeConfig;
 }): Promise<string[]> {
   const planned = plannedReceipts(input.before, input.after);
-  const facts = paymentFacts(input.after);
+  const facts = input.after;
   const lanes = lanesFor(input.config, "guestPaymentReceipt");
   const occurredAt = input.eventTimeMillis;
   if (!facts || planned.length === 0 || lanes.length === 0 ||
@@ -65,6 +68,9 @@ export async function recordGuestReceipts(db: Firestore, input: {
         kind: receipt.kind,
         paymentId: input.paymentId,
         purpose: facts.purpose,
+        method: facts.method,
+        confirmation: facts.confirmation,
+        reference: facts.reference,
         organizerId,
         recipientUid: facts.recipientUid,
         organizerName,
@@ -106,11 +112,13 @@ export const guestReceiptPaymentProjections = defineProjections(
   "guestPayments", [{
     id: "guestReceipts",
     kind: "projection",
-    when: ({before, after}) => plannedReceipts(before, after).length > 0,
+    when: ({documentId, before, after}) => plannedReceipts(
+      guestPaymentReceiptInput(documentId, before),
+      guestPaymentReceiptInput(documentId, after)).length > 0,
     run: (change, ctx) => recordGuestReceipts(ctx.db, {
       paymentId: change.documentId,
-      before: change.before,
-      after: change.after,
+      before: guestPaymentReceiptInput(change.documentId, change.before),
+      after: guestPaymentReceiptInput(change.documentId, change.after),
       eventTimeMillis: ctx.eventTime.getTime(),
       now: Date.now(),
       config: bridgeConfig(),

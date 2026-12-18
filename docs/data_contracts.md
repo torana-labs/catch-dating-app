@@ -6884,14 +6884,34 @@ row with `source: transactionalMessage`, and that lane's one route:
 `billingNoticeSettings/platform`) or `catchWhatsapp` (the platform's number,
 approved templates only). Rows follow the shared delivery core: reserved
 before the provider is called, unknown once claimed, never sent twice.
-`dueAtMillis` tells the five-minute sweep when to look again. A message type
-implements `MessageTypeDefinition` in `registry.ts`: it reads its subject and
-renders each lane. It names no sender and runs no retries.
+`dueAtMillis` tells the five-minute sweep when to look again.
+
+A message type plugs in through `MessageTypeDefinition` in `registry.ts`. It
+names the lanes it renders, reads its subject (one document id) and returns
+what it says in each lane and where it goes. It names no sender and runs no
+retries. A lane it does not render for one message is blocked
+(`laneNotRendered`), and the other lanes still go. To add a type, add its
+name to `MessageType` in `contracts/shared/transactional_messages.schema.json`,
+list its definition in `messageTypes.ts`, give it lane switches in
+`config.ts`, and enqueue it with `prepareTransactionalMessages` in the
+transaction that writes its subject. The `registry.ts` header lists these
+steps.
 
 `guestReceipts/{receiptId}` (`GuestReceiptDocument`) is the receipt itself:
 `kind` payment or refund, the payment and its purpose, organizer and item
 names, `amountMinor`, `paymentAmountMinor`, `refundedTotalMinor` and the
-payment's own `currency`. Amounts are minor units, shown with the market
+payment's own `currency`. It also records how the money was collected and
+who confirmed it, without any provider's fields. `method` is
+`providerCheckout`, `paymentLink`, `localTransfer` or `cash`. `confirmation`
+is `provider` or `hostAttested`. `reference {kind, value}` is what the guest
+can quote: the provider's payment id, or else the platform's payment id.
+Receipts are built from a provider-neutral `ReceiptInput`
+(`guestReceipts/receiptInput.ts`). Today one adapter
+(`guestPaymentInput.ts`) builds it from `guestPayments`, and every receipt is
+a checkout payment the provider confirmed. A host-attested receipt says the
+organizer confirmed the money. A host-attested refund says the organizer
+returns the money directly, and goes by email only, because the approved
+refund template mentions the guest's bank. Amounts are minor units, shown with the market
 catalog's symbol and decimal places. It is not the payment's `receipt` field,
 which is the provider's order reference. It holds no contact details. The
 bridge reads the guest's verified account email and account phone when it

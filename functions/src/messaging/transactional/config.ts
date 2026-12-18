@@ -1,4 +1,5 @@
 import {defineBoolean, defineString} from "firebase-functions/params";
+import {messageTypes} from "./messageTypes";
 import type {Lane, MessageType} from "./model";
 
 /**
@@ -14,9 +15,16 @@ export interface BridgeConfig {
   catchWhatsapp: {wabaId: string; phoneNumberId: string} | null;
 }
 
+/**
+ * The lanes a message of this type is queued in now: ones the type renders,
+ * that are switched on, and whose sender is set up.
+ * @param {BridgeConfig} config Config.
+ * @param {MessageType} type Message type.
+ * @return {Lane[]} Lanes, often none.
+ */
 export function lanesFor(config: BridgeConfig, type: MessageType): Lane[] {
   const lanes = config.lanes[type];
-  return (["email", "whatsapp"] as const).filter((lane) =>
+  return messageTypes[type].lanes.filter((lane) =>
     lanes[lane] && (lane !== "whatsapp" || config.catchWhatsapp !== null));
 }
 

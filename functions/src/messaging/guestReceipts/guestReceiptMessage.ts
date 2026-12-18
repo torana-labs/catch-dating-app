@@ -9,11 +9,19 @@ import type {
   MessageTypeDefinition,
   RenderedMessage,
 } from "../transactional/registry";
-import {paymentFacts} from "./paymentFacts";
+import {guestPaymentReceiptInput} from "./guestPaymentInput";
+
+const METHOD_LABEL: Readonly<Record<Receipt["method"], string>> = {
+  providerCheckout: "online checkout",
+  paymentLink: "payment link",
+  localTransfer: "transfer",
+  cash: "cash",
+};
 
 /**
  * What a guest receipt says, in every lane. The platform sends it on the
  * organizer's behalf; amounts come from the receipt in its own currency.
+ * The wording follows who confirmed the money, never a provider's name.
  * @param {Receipt} receipt The receipt.
  * @param {string|null} name The guest's name, when known.
  * @return {RenderedMessage} Email and WhatsApp content.
@@ -29,6 +37,8 @@ export function renderGuestReceipt(receipt: Receipt, name: string | null):
       "them directly." :
     `${BRAND.name} sends this receipt on the organizer's behalf. For ` +
       "questions about this payment, contact them directly.";
+  const attested = receipt.confirmation === "hostAttested";
+  const reference = receipt.reference.value;
   if (receipt.kind === "payment") {
     return {
       email: {
@@ -38,10 +48,14 @@ export function renderGuestReceipt(receipt: Receipt, name: string | null):
         text: [
           `Hi ${firstName},`,
           "",
-          `${organizer} received your payment for ${receipt.itemName}.`,
+          attested ?
+            `${organizer} confirmed they received your payment for ` +
+              `${receipt.itemName}.` :
+            `${organizer} received your payment for ${receipt.itemName}.`,
           "",
           `Amount paid: ${amount}`,
-          `Reference: ${receipt.paymentId}`,
+          `Paid by: ${METHOD_LABEL[receipt.method]}`,
+          `Reference: ${reference}`,
           "",
           behalf,
         ].join("\n"),
@@ -53,7 +67,7 @@ export function renderGuestReceipt(receipt: Receipt, name: string | null):
           organizer_name: receipt.organizerName ?? "The organizer",
           item_name: receipt.itemName,
           amount,
-          reference: receipt.paymentId,
+          reference,
         },
       },
     };
@@ -78,16 +92,20 @@ export function renderGuestReceipt(receipt: Receipt, name: string | null):
         full && receipt.amountMinor === receipt.refundedTotalMinor ?
           `This is a full refund of your ${paid} payment.` :
           `Refunded in all: ${total} of ${paid}`,
-        `Reference: ${receipt.paymentId}`,
+        `Reference: ${reference}`,
         "",
-        "Your bank or card provider decides when the money reaches your " +
-          "account.",
+        attested ?
+          `${organizer} returns this money to you directly.` :
+          "Your bank or card provider decides when the money reaches your " +
+            "account.",
         "",
         behalf,
       ].join("\n"),
     },
-    whatsapp: {
-      template: "guest_refund_receipt",
+    // The approved refund template speaks of the guest's bank or card, so a
+    // refund the organizer hands back themselves goes by email only.
+    ...(attested ? {} : {whatsapp: {
+      template: "guest_refund_receipt" as const,
       variables: {
         first_name: firstName,
         organizer_name: receipt.organizerName ?? "The organizer",
@@ -95,7 +113,7 @@ export function renderGuestReceipt(receipt: Receipt, name: string | null):
         amount,
         refunded_total: total,
       },
-    },
+    }}),
   };
 }
 
@@ -107,6 +125,7 @@ export function renderGuestReceipt(receipt: Receipt, name: string | null):
  */
 export const guestPaymentReceiptMessage: MessageTypeDefinition = {
   type: "guestPaymentReceipt",
+  lanes: ["email", "whatsapp"],
   async resolve({db, tx, context, account}) {
     const receiptSnap = await tx.get(db.collection("guestReceipts")
       .doc(context.subjectId));
@@ -122,7 +141,8 @@ export const guestPaymentReceiptMessage: MessageTypeDefinition = {
         null,
     ]);
     if (deletedSnap?.exists) return {kind: "stop", reason: "accountDeleted"};
-    const payment = paymentFacts(paymentSnap.data());
+    const payment = guestPaymentReceiptInput(receipt.paymentId,
+      paymentSnap.data());
     const user = receipt.recipientUid ?
       await account(receipt.recipientUid) : null;
     if (user?.disabled) return {kind: "stop", reason: "accountDisabled"};

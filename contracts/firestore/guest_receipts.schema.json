@@ -2,14 +2,15 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/guest_receipts.schema.json",
   "title": "GuestReceiptDocument",
-  "description": "One receipt the platform sends a paying guest on the organizer's behalf: a payment when a guestPayments document becomes paid, or a refund each time its refunded total grows. It freezes what the receipt says (who was paid, for what, how much, in which currency) so every lane renders the same words. Amounts are in the currency's minor units; the market catalog gives its decimal places and symbol. It holds no email address or phone number: the messaging bridge reads those when it sends. Not the payment's own receipt field, which is the provider's order reference. Server-only.",
+  "description": "One receipt the platform sends a paying guest on the organizer's behalf: a payment when a guestPayments document becomes paid, or a refund each time its refunded total grows. It freezes what the receipt says (who was paid, for what, how much, in which currency, how it was collected and who confirmed it) so every lane renders the same words. It names no provider's fields: a host-attested payment (a payment link, local transfer or cash) gets the same receipt. Amounts are in the currency's minor units; the market catalog gives its decimal places and symbol. It holds no email address or phone number: the messaging bridge reads those when it sends. Not the payment's own receipt field, which is the provider's order reference. Server-only.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "guestReceipts",
   "x-firestore-path": "guestReceipts/{receiptId}",
   "x-document-id-field": "receiptId",
   "x-owner": "Functions messaging (guest receipt projection on guestPayments)",
-  "required": ["schemaVersion", "receiptId", "kind", "paymentId", "purpose", "organizerId", "recipientUid",
+  "required": ["schemaVersion", "receiptId", "kind", "paymentId", "purpose", "method", "confirmation", "reference",
+    "organizerId", "recipientUid",
     "organizerName", "itemName", "amountMinor", "paymentAmountMinor", "refundedTotalMinor", "currency",
     "occurredAtMillis", "createdAtMillis"],
   "definitions": {
@@ -25,6 +26,24 @@
     },
     "paymentId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
     "purpose": {"enum": ["publicEvent", "form", "offer", "booking"]},
+    "method": {
+      "enum": ["providerCheckout", "paymentLink", "localTransfer", "cash"],
+      "description": "How the money was collected. Every guestPayments receipt today is providerCheckout."
+    },
+    "confirmation": {
+      "enum": ["provider", "hostAttested"],
+      "description": "provider: the payment provider confirmed the money. hostAttested: the organizer said they received it."
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "value"],
+      "description": "What the guest can quote about this payment. providerPayment: the payment provider's payment id. paymentRecord: the platform's payment id, when there is nothing else.",
+      "properties": {
+        "kind": {"enum": ["providerPayment", "paymentRecord"]},
+        "value": {"type": "string", "minLength": 1, "maxLength": 180}
+      }
+    },
     "organizerId": {
       "anyOf": [{"type": "null"}, {"$ref": "../shared/event_common.schema.json#/definitions/documentId"}]
     },

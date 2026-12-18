@@ -19,7 +19,12 @@ import type {BridgeConfig} from "../transactional/config";
 import {TransactionalMessageWorker} from "../transactional/worker";
 import type {Channels} from "../transactional/channels";
 import type {AccountContact} from "../transactional/registry";
-import {guestReceiptId, paymentFacts, plannedReceipts} from "./paymentFacts";
+import {guestPaymentReceiptInput} from "./guestPaymentInput";
+import {
+  guestReceiptId,
+  plannedReceipts,
+  type ReceiptInput,
+} from "./receiptInput";
 import {GUEST_RECEIPTS, recordGuestReceipts} from "./recordGuestReceipts";
 import {renderGuestReceipt} from "./guestReceiptMessage";
 
@@ -109,10 +114,15 @@ function harness(overrides: {
     at: () => clock};
 }
 
+const input = (value: unknown) => guestPaymentReceiptInput("pay-1", value);
+const planned = (before: unknown, after: unknown) =>
+  plannedReceipts(input(before), input(after));
+
 async function record(db: FakeFirestore, before: unknown, after: unknown,
   config = configOn, at = now) {
   return recordGuestReceipts(db as unknown as Firestore, {
-    paymentId: "pay-1", before, after, eventTimeMillis: at, now: at, config});
+    paymentId: "pay-1", before: input(before), after: input(after),
+    eventTimeMillis: at, now: at, config});
 }
 
 function outbox(db: FakeFirestore) {
@@ -120,15 +130,19 @@ function outbox(db: FakeFirestore) {
     .map(([, value]) => parseMessage(value));
 }
 
-test("payment facts read each purpose's own fields", () => {
-  assert.deepEqual(paymentFacts({purpose: "booking", status: "completed",
+test("receipt input reads each purpose's own fields", () => {
+  assert.deepEqual(input({purpose: "booking", status: "completed",
     amount: 2500, currency: "USD", userId: uid, eventId}), {
+    method: "providerCheckout", confirmation: "provider",
+    reference: {kind: "paymentRecord", value: "pay-1"},
     purpose: "booking", paid: true, amountMinor: 2500, refundedMinor: 0,
     currency: "USD", organizerId: null, eventId, recipientUid: uid,
     itemName: null, displayName: null, email: null, phoneE164: null});
-  assert.equal(paymentFacts({purpose: "booking", status: "refunded",
+  assert.deepEqual(input(publicEventPayment({providerPaymentId: "pp_77"}))
+    ?.reference, {kind: "providerPayment", value: "pp_77"});
+  assert.equal(input({purpose: "booking", status: "refunded",
     amount: 2500, currency: "USD", userId: uid})?.refundedMinor, 2500);
-  const form = paymentFacts({purpose: "form", mode: "live",
+  const form = input({purpose: "form", mode: "live",
     organizerId, respondentUid: uid, amountPaise: 900, currency: "INR",
     refundedAmountPaise: 0, capturedAt: null, description: "Trail fee",
     identity: {displayName: "Asha Rao", email: address,
@@ -136,11 +150,11 @@ test("payment facts read each purpose's own fields", () => {
   assert.equal(form?.paid, false);
   assert.equal(form?.email, address);
   assert.equal(form?.itemName, "Trail fee");
-  assert.equal(paymentFacts({purpose: "form", mode: "test",
+  assert.equal(input({purpose: "form", mode: "test",
     amountPaise: 900, currency: "INR", capturedAt: 1}), null);
-  assert.equal(paymentFacts({...publicEventPayment(), synthetic: true}),
+  assert.equal(input({...publicEventPayment(), synthetic: true}),
     null);
-  assert.equal(paymentFacts({...publicEventPayment(), currency: "inr"}),
+  assert.equal(input({...publicEventPayment(), currency: "inr"}),
     null);
 });
 
@@ -149,20 +163,20 @@ test("a receipt is planned when a payment becomes paid or its refund grows",
     const unpaid = publicEventPayment({capturedAt: null,
       status: "checkoutReady"});
     const paid = publicEventPayment();
-    assert.deepEqual(plannedReceipts(unpaid, paid),
+    assert.deepEqual(planned(unpaid, paid),
       [{kind: "payment", amountMinor: 150_000}]);
-    assert.deepEqual(plannedReceipts(undefined, paid),
+    assert.deepEqual(planned(undefined, paid),
       [{kind: "payment", amountMinor: 150_000}]);
-    assert.deepEqual(plannedReceipts(paid, paid), []);
-    assert.deepEqual(plannedReceipts(unpaid, unpaid), []);
+    assert.deepEqual(planned(paid, paid), []);
+    assert.deepEqual(planned(unpaid, unpaid), []);
     const partly = publicEventPayment({refundedAmountPaise: 50_000});
-    assert.deepEqual(plannedReceipts(paid, partly), [{kind: "refund",
+    assert.deepEqual(planned(paid, partly), [{kind: "refund",
       amountMinor: 50_000, refundedTotalMinor: 50_000}]);
     const fully = publicEventPayment({refundedAmountPaise: 150_000});
-    assert.deepEqual(plannedReceipts(partly, fully), [{kind: "refund",
+    assert.deepEqual(planned(partly, fully), [{kind: "refund",
       amountMinor: 100_000, refundedTotalMinor: 150_000}]);
-    assert.notEqual(guestReceiptId("pay-1", plannedReceipts(paid, partly)[0]),
-      guestReceiptId("pay-1", plannedReceipts(partly, fully)[0]));
+    assert.notEqual(guestReceiptId("pay-1", planned(paid, partly)[0]),
+      guestReceiptId("pay-1", planned(partly, fully)[0]));
   });
 
 test("amounts use the catalog's symbol and decimal places", () => {
@@ -207,7 +221,7 @@ test("nothing is recorded while every lane is off or the write is too old",
     assert.deepEqual(await record(db, undefined, publicEventPayment(), off),
       []);
     assert.deepEqual(await recordGuestReceipts(db as unknown as Firestore, {
-      paymentId: "pay-1", before: undefined, after: publicEventPayment(),
+      paymentId: "pay-1", before: null, after: input(publicEventPayment()),
       eventTimeMillis: now - 49 * 3_600_000, now, config: configOn}), []);
     assert.equal(db.entries().some(([path]) =>
       path.startsWith(GUEST_RECEIPTS)), false);
@@ -329,38 +343,75 @@ test("a website guest without an account gets the payment's phone",
 test("refund receipts say how much came back and the total", () => {
   const base: GuestReceiptDocument = {
     schemaVersion: 1, receiptId: "gr_" + "a".repeat(64), kind: "refund",
-    paymentId: "pay-1", purpose: "publicEvent", organizerId,
+    paymentId: "pay-1", purpose: "publicEvent", method: "providerCheckout",
+    confirmation: "provider",
+    reference: {kind: "providerPayment", value: "pp_77"}, organizerId,
     recipientUid: uid, organizerName: "Lantern Walks",
     itemName: "River Walk Social", amountMinor: 5000,
     paymentAmountMinor: 15000, refundedTotalMinor: 5000, currency: "USD",
     occurredAtMillis: now, createdAtMillis: now,
   };
   const partial = renderGuestReceipt(base, "Asha Rao");
-  assert.equal(partial.email.subject, "Your refund from Lantern Walks");
-  assert.match(partial.email.text, /^Hi Asha,/u);
-  assert.match(partial.email.text, /Lantern Walks refunded \$50 of your/u);
-  assert.match(partial.email.text, /Refunded in all: \$50 of \$150/u);
-  assert.match(partial.email.text,
+  assert.equal(partial.email!.subject, "Your refund from Lantern Walks");
+  assert.match(partial.email!.text, /^Hi Asha,/u);
+  assert.match(partial.email!.text, /Lantern Walks refunded \$50 of your/u);
+  assert.match(partial.email!.text, /Refunded in all: \$50 of \$150/u);
+  assert.match(partial.email!.text, /Reference: pp_77/u);
+  assert.match(partial.email!.text,
     new RegExp(`${BRAND.name} sends this receipt on behalf of Lantern Walks`,
       "u"));
   const full = renderGuestReceipt({...base, amountMinor: 15000,
     refundedTotalMinor: 15000, organizerName: null}, null);
-  assert.equal(full.email.subject, "Your refund for River Walk Social");
-  assert.match(full.email.text, /^Hi there,/u);
-  assert.match(full.email.text, /This is a full refund of your \$150 payment/u);
-  assert.equal(full.whatsapp.template, "guest_refund_receipt");
-  assert.equal(full.whatsapp.variables.organizer_name, "The organizer");
+  assert.equal(full.email!.subject, "Your refund for River Walk Social");
+  assert.match(full.email!.text, /^Hi there,/u);
+  assert.match(full.email!.text,
+    /This is a full refund of your \$150 payment/u);
+  assert.equal(full.whatsapp!.template, "guest_refund_receipt");
+  assert.equal(full.whatsapp!.variables.organizer_name, "The organizer");
   const text = CATCH_TEMPLATES.guest_refund_receipt.text(
-    full.whatsapp.variables);
+    full.whatsapp!.variables);
   assert.match(text, /The organizer refunded \$150 of your payment/u);
-  for (const variable of Object.values(full.whatsapp.variables)) {
+  for (const variable of Object.values(full.whatsapp!.variables)) {
     assert.ok(variable.length > 0);
   }
   assert.deepEqual(
     CATCH_TEMPLATES.guest_refund_receipt.snapshot.variableNames,
-    Object.keys(full.whatsapp.variables));
+    Object.keys(full.whatsapp!.variables));
   assert.deepEqual(
     CATCH_TEMPLATES.guest_payment_receipt.snapshot.variableNames,
     Object.keys(renderGuestReceipt({...base, kind: "payment"}, null)
-      .whatsapp.variables));
+      .whatsapp!.variables));
+});
+
+test("a host-attested cash payment gets the same receipt", async () => {
+  const {db, worker, sentEmail, sentWhatsapp} = harness();
+  const cash: ReceiptInput = {
+    purpose: "publicEvent", method: "cash", confirmation: "hostAttested",
+    paid: true, amountMinor: 2000, refundedMinor: 0, currency: "USD",
+    reference: {kind: "paymentRecord", value: "pay-1"}, organizerId,
+    eventId, recipientUid: uid, itemName: null, displayName: null,
+    email: null, phoneE164: null};
+  const refunded = {...cash, refundedMinor: 2000};
+  const recordInput = (before: ReceiptInput | null, after: ReceiptInput) =>
+    recordGuestReceipts(db as unknown as Firestore, {paymentId: "pay-1",
+      before, after, eventTimeMillis: now, now, config: configOn});
+  const [paymentId] = await recordInput(null, cash);
+  const [refundId] = await recordInput(cash, refunded);
+  const receipt = db.read(`${GUEST_RECEIPTS}/${paymentId}`) as unknown as
+    GuestReceiptDocument;
+  assert.equal(receipt.method, "cash");
+  assert.equal(receipt.confirmation, "hostAttested");
+  assert.notEqual(paymentId, refundId);
+  for (const message of outbox(db)) await worker.process(message.messageId);
+  const [paidEmail, refundEmail] = sentEmail;
+  assert.match(paidEmail.text,
+    /Lantern Walks confirmed they received your payment/u);
+  assert.match(paidEmail.text, /Paid by: cash/u);
+  assert.match(refundEmail.text,
+    /Lantern Walks returns this money to you directly/u);
+  assert.equal(refundEmail.text.includes("bank or card"), false);
+  // The refund template speaks of the guest's bank, so only the payment
+  // receipt goes out on WhatsApp.
+  assert.deepEqual(sentWhatsapp.map((sent) => sent.template),
+    ["guest_payment_receipt"]);
 });

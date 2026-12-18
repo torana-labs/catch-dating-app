@@ -63,6 +63,8 @@
     "GCP_WEB_HOSTING_READONLY_WORKLOAD_IDENTITY_PROVIDER": {"class": "identity"},
     "GCP_WORKLOAD_IDENTITY_PROVIDER": {"class": "identity"},
     "GOOGLE_PLAY_SERVICE_ACCOUNT_EMAIL": {"class": "identity"},
+    "GUEST_RECEIPT_EMAIL_ENABLED": {"class": "feature-gate"},
+    "GUEST_RECEIPT_WHATSAPP_ENABLED": {"class": "feature-gate"},
     "META_WHATSAPP_APP_ID": {"class": "identity"},
     "META_WHATSAPP_EMBEDDED_SIGNUP_CONFIG_ID": {"class": "identity"},
     "META_WHATSAPP_ENABLED": {"class": "feature-gate"},

@@ -190,11 +190,11 @@ export class TransactionalMessageWorker {
     try {
       result = route === "catchEmail" ?
         await submitEmail({channels: this.deps.channels,
-          settings: resource.email!, content: resource.content.email,
+          settings: resource.email!, content: resource.content.email!,
           to: resource.endpoint, idempotencyKey: claim.permit.intent.intentId,
           deadline: claim.permit.validUntil}) :
         await submitWhatsapp({channels: this.deps.channels,
-          scope: resource.whatsapp!, content: resource.content.whatsapp,
+          scope: resource.whatsapp!, content: resource.content.whatsapp!,
           to: resource.endpoint});
     } catch {
       return done("providerUnknown");
@@ -256,6 +256,10 @@ export class TransactionalMessageWorker {
       snapshot: null,
     });
     if (!enabled) return blocked("laneOff");
+    if (!definition.lanes.includes(intent.lane) ||
+        !resolved.content[intent.lane]) {
+      return blocked("laneNotRendered");
+    }
     let snapshot: Snapshot;
     let senderId: string;
     let bindingRevision: number;

@@ -67,7 +67,7 @@ export const loadAccountContact: LoadAccountContact = async (uid) => {
 export async function submitEmail(input: {
   channels: Channels;
   settings: EmailSettings;
-  content: RenderedMessage["email"];
+  content: NonNullable<RenderedMessage["email"]>;
   to: string;
   idempotencyKey: string;
   deadline: number;
@@ -114,7 +114,7 @@ export async function submitEmail(input: {
 export async function submitWhatsapp(input: {
   channels: Channels;
   scope: {wabaId: string; phoneNumberId: string};
-  content: RenderedMessage["whatsapp"];
+  content: NonNullable<RenderedMessage["whatsapp"]>;
   to: string;
 }): Promise<Submission> {
   const send = await input.channels.whatsapp(input.scope).catch(() => null);
