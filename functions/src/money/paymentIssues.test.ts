@@ -5,6 +5,7 @@ import {
   billIssue,
   checkoutIssue,
   nativeIssue,
+  overCapWithholdingIssue,
   resolutionId,
 } from "./paymentIssues";
 
@@ -78,4 +79,20 @@ test("native and bill issues", () => {
   assert.equal(issue?.subtitle, "2026-10 · ₹6,400 · 2026-27/031");
   assert.equal(billIssue({...bill, dueAtMillis: now + 1} as never, now), null);
   assert.match(resolutionId("publicEvent:pp_1"), /^[A-Za-z0-9_-]+$/u);
+});
+
+test("withholding over the cap is an issue until it is returned", () => {
+  const bill = {billId: "lantern_2026-10", organizerId: "lantern",
+    organizerName: "Lantern Lane Social", month: "2026-10",
+    periodEndMillis: now - 5, commission: {withheldMinor: 1_200_000,
+      overCapWithheldMinor: 200_000}};
+  const issue = overCapWithholdingIssue(bill as never);
+  assert.equal(issue?.issueId,
+    "organizerBills:lantern_2026-10:overCapWithheld");
+  assert.equal(issue?.amountMinor, 200_000);
+  assert.equal(issue?.status, "creditOwed");
+  assert.equal(issue?.subtitle,
+    "2026-10 · return ₹2,000 to the organizer");
+  assert.equal(overCapWithholdingIssue({...bill, commission: {
+    withheldMinor: 400_000, overCapWithheldMinor: 0}} as never), null);
 });
