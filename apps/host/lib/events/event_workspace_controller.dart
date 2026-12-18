@@ -58,37 +58,45 @@ HostEventWorkspaceState hostEventWorkspaceController(
   Ref ref,
   HostEventRequest request,
 ) {
-  final eventValue = ref.watch(watchEventProvider(request.eventId));
-  final event = eventValue.value;
+  final eventRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventProvider(request.eventId)),
+  );
+  final event = eventRead.value;
   if (event == null) {
-    return switch (eventValue) {
-      AsyncValue(:final error?) => HostEventWorkspaceState(
+    if (eventRead.hasError) {
+      return HostEventWorkspaceState(
         status: HostEventWorkspaceStatus.error,
-        error: error,
-      ),
-      AsyncValue(hasValue: true) => const HostEventWorkspaceState(
-        status: HostEventWorkspaceStatus.missing,
-      ),
-      _ => const HostEventWorkspaceState.loading(),
-    };
+        error: eventRead.error,
+      );
+    }
+    return eventRead.hasData
+        ? const HostEventWorkspaceState(
+            status: HostEventWorkspaceStatus.missing,
+          )
+        : const HostEventWorkspaceState.loading();
   }
   if (event.organizerId != request.organizerId) {
     return const HostEventWorkspaceState(
       status: HostEventWorkspaceStatus.missing,
     );
   }
-  final roster = ref.watch(hostEventRosterInsightsProvider(event.id)).value;
-  final attendees = ref.watch(watchEventAttendeesProvider(event.id)).value;
-  final plan = ref.watch(watchEventSuccessPlanProvider(event.id)).value;
-  final facts = ref
-      .watch(
-        privateEventSetupViewProvider(
-          organizerId: request.organizerId,
-          eventId: request.eventId,
-        ),
-      )
-      .value
-      ?.facts;
+  final roster = catchAsyncStateFromAsyncValue(
+    ref.watch(hostEventRosterInsightsProvider(event.id)),
+  ).value;
+  final attendees = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventAttendeesProvider(event.id)),
+  ).value;
+  final plan = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventSuccessPlanProvider(event.id)),
+  );
+  final facts = catchAsyncStateFromAsyncValue(
+    ref.watch(
+      privateEventSetupViewProvider(
+        organizerId: request.organizerId,
+        eventId: request.eventId,
+      ),
+    ),
+  ).value?.facts;
   final staff = catchAsyncStateFromAsyncValue(
     ref.watch(hostEventWorkspaceStaffProvider(request)),
   );
@@ -109,19 +117,21 @@ HostEventWorkspaceState hostEventWorkspaceController(
       for (final attendee in (attendees ?? const []).take(3))
         attendee.displayName,
     ],
-    planSteps: plan == null
-        ? null
-        : EventSuccessRuntime(
-            plan: plan,
-            event: event,
-            now: event.startTime,
-          ).runOfShowSteps.length,
-    door: [
-      for (final member
-          in staff.value?.members ?? const <HostEventStaffMember>[])
-        if (member.status == HostEventStaffStatus.active) member.displayName,
-    ],
-    doorChecked: staff.value != null || staff.hasError,
+    plan: plan.whenData(
+      (plan) => plan == null
+          ? 0
+          : EventSuccessRuntime(
+              plan: plan,
+              event: event,
+              now: event.startTime,
+            ).runOfShowSteps.length,
+    ),
+    door: staff.whenData(
+      (staff) => [
+        for (final member in staff.members)
+          if (member.status == HostEventStaffStatus.active) member.displayName,
+      ],
+    ),
     ticketSalesMinor: facts?.grossMinor ?? _ticketSales(ref, event),
     ticketsSold: facts?.ticketsSold,
     arrivalReady: facts?.arrivalReady,
@@ -131,22 +141,13 @@ HostEventWorkspaceState hostEventWorkspaceController(
 /// The event's ticket sales from the host report, read through its cache;
 /// null while it is first read or when the report does not count them.
 num? _ticketSales(Ref ref, Event event) {
-  final session = ref.watch(authenticatedSessionProvider).value;
+  final session = catchAsyncStateFromAsyncValue(
+    ref.watch(authenticatedSessionProvider),
+  ).value;
   if (session == null) return null;
-  final report = ref
-      .watch(
-        hostAnalyticsProvider(
-          HostAnalyticsRead(
-            session,
-            HostAnalyticsQuery(
-              organizerId: event.organizerId,
-              eventId: event.id,
-              rangePreset: HostAnalyticsRangePreset.twelveMonths,
-            ),
-          ),
-        ),
-      )
-      .value;
+  final report = catchAsyncStateFromAsyncValue(
+    ref.watch(hostAnalyticsProvider(_salesRead(session, event))),
+  ).value;
   final card = report?.data.summaryCards
       .where((card) => card.id == HostAnalyticsMetricIds.revenue)
       .firstOrNull;
@@ -155,6 +156,16 @@ num? _ticketSales(Ref ref, Event event) {
   }
   return card.value;
 }
+
+HostAnalyticsRead _salesRead(AuthenticatedSession session, Event event) =>
+    HostAnalyticsRead(
+      session,
+      HostAnalyticsQuery(
+        organizerId: event.organizerId,
+        eventId: event.id,
+        rangePreset: HostAnalyticsRangePreset.twelveMonths,
+      ),
+    );
 
 /// The commands that start this screen's reads again.
 @riverpod
@@ -167,9 +178,26 @@ class HostEventWorkspaceReadActions {
 
   final Ref _ref;
 
-  /// Starts the workspace reads again after one failed.
+  /// Starts every read the workspace composes again after one failed. A
+  /// read that was healthy keeps showing its value while it reloads.
   void retryHostEventWorkspaceReads(HostEventRequest request) {
-    _ref.invalidate(watchEventProvider(request.eventId));
-    _ref.invalidate(hostEventWorkspaceStaffProvider(request));
+    final eventId = request.eventId;
+    _ref
+      ..invalidate(watchEventProvider(eventId))
+      ..invalidate(hostEventRosterInsightsProvider(eventId))
+      ..invalidate(watchEventAttendeesProvider(eventId))
+      ..invalidate(watchEventSuccessPlanProvider(eventId))
+      ..invalidate(
+        privateEventSetupViewProvider(
+          organizerId: request.organizerId,
+          eventId: eventId,
+        ),
+      )
+      ..invalidate(hostEventWorkspaceStaffProvider(request));
+    final event = _ref.read(watchEventProvider(eventId)).value;
+    final session = _ref.read(authenticatedSessionProvider).value;
+    if (event != null && session != null) {
+      _ref.invalidate(hostAnalyticsProvider(_salesRead(session, event)));
+    }
   }
 }
