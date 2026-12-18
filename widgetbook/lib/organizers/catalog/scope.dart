@@ -1,5 +1,4 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizer_follow_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer_follow.dart';
@@ -7,6 +6,7 @@ import 'package:catch_dating_app/pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_detail_body.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';

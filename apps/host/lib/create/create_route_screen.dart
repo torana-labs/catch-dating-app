@@ -1,7 +1,7 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_draft.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
+import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_host_app/create/create_event_prefill.dart';
 import 'package:catch_host_app/create/create_screen.dart';
 import 'package:catch_l10n/l10n.dart';

@@ -8,10 +8,10 @@ import 'package:catch_dating_app/contexts/bookings/data/event_participation_repo
 import 'package:catch_dating_app/contexts/bookings/data/event_viewer_state_provider.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_state.dart';
-import 'package:catch_dating_app/contexts/events/data/event_stream_utils.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/pages/frame/app_bootstrap.dart';
+import 'package:catch_events/data/event_stream_utils.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
 import 'package:catch_payments/domain/payment.dart';

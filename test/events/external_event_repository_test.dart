@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/events/data/external_event_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/external_event.dart';
+import 'package:catch_events/data/external_event_repository.dart';
+import 'package:catch_events/domain/external_event.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';

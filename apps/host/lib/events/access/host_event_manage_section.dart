@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_policy.dart'
-    show EventAdmissionFormat, EventPrivateAccessMode;
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_policy.dart'
+    show EventAdmissionFormat, EventPrivateAccessMode;
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';

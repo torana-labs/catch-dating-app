@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_draft.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_public_details.dart';
-import 'package:catch_dating_app/contexts/events/domain/route_event_plan.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_draft.dart';
+import 'package:catch_events/domain/event_policy.dart';
+import 'package:catch_events/domain/event_public_details.dart';
+import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_formats/domain/event_success_defaults.dart';
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/country_markets.dart';

@@ -1,5 +1,5 @@
 import 'package:catch_consumer_app/payments/payment_history_body.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/payment.dart';
 import 'package:catch_platform/time/time_formatters.dart';

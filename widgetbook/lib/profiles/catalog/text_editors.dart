@@ -17,6 +17,7 @@ Widget profileInlinePromptEntryEditorStates(BuildContext context) {
   final prompt = widgetbookProfileViewer.profilePrompts.first;
   Widget promptEditor({required bool expanded}) {
     return ProfileInlinePromptEntryEditor(
+      saver: widgetbookProfileFieldSaver,
       icon: CatchIcons.quote,
       label: profilePromptDefinition(prompt.promptId).title,
       currentAnswer: prompt.answer,

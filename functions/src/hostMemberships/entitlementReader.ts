@@ -1,8 +1,10 @@
 import type {
+  EventDocument,
   EventMembershipRulesDocument,
   HostMembershipDocument,
   HostMembershipPlanDocument,
 } from "../shared/generated/firestoreAdminTypes";
+import {currencyFor} from "../locations/marketConfig";
 import {validateEventMembershipRulesDocument} from
   "../shared/generated/validators/eventMembershipRulesDocument";
 import {validateHostMembershipBenefitUseDocument} from
@@ -116,9 +118,22 @@ export async function readHostMembershipContext(params: {
     upcomingMemberPricedBookings};
 }
 
+/** The event fields that decide which currency its list price is in. */
+export type EventCurrencyFacts = Pick<EventDocument,
+  "currency" | "eventMarketId" | "discoveryMarketId">;
+
+/** The currency an event charges in, resolved the way checkout resolves it. */
+export function hostMembershipEventCurrency(event: EventCurrencyFacts):
+  string {
+  return currencyFor({currency: event.currency,
+    marketId: event.eventMarketId ?? event.discoveryMarketId}).toUpperCase();
+}
+
 export function evaluateHostMembershipContext(context: HostMembershipContext,
-  listPriceInPaise: number, nowMillis: number): HostMembershipEntitlement {
+  listPriceInPaise: number, nowMillis: number, event: EventCurrencyFacts):
+  HostMembershipEntitlement {
   return evaluateHostMembershipEntitlement({listPriceInPaise,
+    eventCurrency: hostMembershipEventCurrency(event),
     rules: context.rules, membership: context.membership, plan: context.plan,
     publishedPlans: context.publishedPlans,
     upcomingMemberPricedBookings: context.upcomingMemberPricedBookings,

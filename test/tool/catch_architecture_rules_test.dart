@@ -6,6 +6,7 @@ import 'package:catch_test_support/repo_file.dart';
 import 'package:catch_ui_lints/src/architecture_context_map.dart';
 import 'package:catch_ui_lints/src/architecture_findings.dart';
 import 'package:catch_ui_lints/src/architecture_firestore_boundary.dart';
+import 'package:catch_ui_lints/src/source_roots.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 List<ArchitectureFinding> _direction(String path, String source) {
@@ -52,6 +53,16 @@ final _map = ContextMap.parse(
     ],
   }),
 );
+
+/// The package: URI of a repo lib/ path: lib/x → package:catch_dating_app/x,
+/// packages/p/lib/x → package:p/x.
+String _libUri(String path) {
+  if (path.startsWith('lib/')) {
+    return 'package:catch_dating_app/${path.substring('lib/'.length)}';
+  }
+  final match = RegExp(r'^packages/([a-z_]+)/lib/(.*)$').firstMatch(path)!;
+  return 'package:${match[1]}/${match[2]}';
+}
 
 List<String> _contextRules(String path, String source, {ContextMap? map}) {
   final unit = parseString(content: source, throwIfDiagnostics: false).unit;
@@ -937,17 +948,20 @@ import 'package:catch_dating_app/contexts/bookings/data/booking_repository.dart'
     });
 
     test('contexts cross through the public API file', () {
+      // Events' public API file is wherever the real map puts it, in
+      // lib/contexts/ or in its own package, so the URIs follow it.
+      final events = _libUri(contextRootOf('events'));
       expect(
         _contextRules(
           'lib/contexts/bookings/domain/booking.dart',
-          "import 'package:catch_dating_app/contexts/events/domain/event.dart';\n",
+          "import '${events}domain/event.dart';\n",
         ),
         [ArchitectureCodes.contextBarrelBypass],
       );
       expect(
         _contextRules(
           'lib/contexts/bookings/domain/booking.dart',
-          "import 'package:catch_dating_app/contexts/events/events.dart';\n",
+          "import '${events}events.dart';\n",
         ),
         isEmpty,
       );

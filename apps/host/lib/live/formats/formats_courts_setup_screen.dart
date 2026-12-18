@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/live/actions/event_success_controller.dart';
 import 'package:catch_dating_app/contexts/live/actions/formats_plan_actions.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/live/formats/formats_courts_controller.dart';
 import 'package:catch_host_app/live/formats/formats_courts_setup_body.dart';
 import 'package:catch_host_app/live/formats/formats_courts_setup_state.dart';

@@ -4,8 +4,8 @@ import 'package:catch_dating_app/contexts/bookings/data/event_attendee_repositor
 import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_attendee.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
-import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
 import 'package:catch_dating_app/pages/event/event_attendee_lookup_controller.dart';
+import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_host_app/events/event_guests_state.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_profiles/domain/public_profile.dart';

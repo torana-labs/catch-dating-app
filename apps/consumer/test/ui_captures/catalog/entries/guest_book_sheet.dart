@@ -9,8 +9,6 @@ import 'package:catch_dating_app/contexts/bookings/domain/event_participation.da
 import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_composition.dart';
 import 'package:catch_dating_app/contexts/discovery/data/saved_event_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/domain/saved_event.dart';
-import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_dating_app/contexts/messaging/data/event_chat_repository.dart';
@@ -18,6 +16,8 @@ import 'package:catch_dating_app/contexts/organizers/data/organizer_follow_repos
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer_follow.dart';
 import 'package:catch_dating_app/pages/event/event_detail_screen.dart';
+import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_payments/data/payment_repository.dart';
 import 'package:catch_payments/domain/host_membership.dart';

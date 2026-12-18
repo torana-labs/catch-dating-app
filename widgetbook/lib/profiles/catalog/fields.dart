@@ -177,6 +177,7 @@ Widget profileSingleEnumEntryStates(BuildContext context) {
         child: WidgetbookProfileSectionFrame(
           height: CatchLayout.activityArtDefaultHeight,
           child: ProfileSingleEnumRow<EducationLevel>(
+            saver: widgetbookProfileFieldSaver,
             icon: CatchIcons.education,
             label: 'Education',
             contract: CatchContractConstraints.updateUserProfilePatchEducation,
@@ -197,6 +198,7 @@ Widget profileSingleEnumEntryStates(BuildContext context) {
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.profileMediumPreviewHeight,
           child: ProfileSingleEnumRow<EducationLevel>(
+            saver: widgetbookProfileFieldSaver,
             icon: CatchIcons.education,
             label: 'Education',
             contract: CatchContractConstraints.updateUserProfilePatchEducation,
@@ -231,6 +233,7 @@ Widget profileMultiEnumEntryStates(BuildContext context) {
         child: WidgetbookProfileSectionFrame(
           height: CatchLayout.activityArtDefaultHeight,
           child: ProfileMultiEnumRow<Language>(
+            saver: widgetbookProfileFieldSaver,
             icon: CatchIcons.web,
             label: 'Languages',
             contract: CatchContractConstraints.updateUserProfilePatchLanguages,
@@ -252,6 +255,7 @@ Widget profileMultiEnumEntryStates(BuildContext context) {
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.profileMediumPreviewHeight,
           child: ProfileMultiEnumRow<Language>(
+            saver: widgetbookProfileFieldSaver,
             icon: CatchIcons.web,
             label: 'Languages',
             contract: CatchContractConstraints.updateUserProfilePatchLanguages,
@@ -295,6 +299,7 @@ Widget profilePromptEntryStates(BuildContext context) {
         child: WidgetbookProfileSectionFrame(
           height: CatchLayout.activityArtDefaultHeight,
           child: ProfilePromptRow(
+            saver: widgetbookProfileFieldSaver,
             user: widgetbookProfileViewer,
             slot: slot,
             isExpanded: false,
@@ -309,6 +314,7 @@ Widget profilePromptEntryStates(BuildContext context) {
         child: WidgetbookProfileSectionFrame(
           height: CatchLayout.eventDetailHeroTicketWideHeight,
           child: ProfilePromptRow(
+            saver: widgetbookProfileFieldSaver,
             user: widgetbookProfileViewer,
             slot: slot,
             isExpanded: true,
@@ -341,6 +347,7 @@ class _ProfileFieldRowCatalogState extends State<_ProfileFieldRowCatalog> {
       children: [
         for (final row in widget.rows)
           ProfileFieldRow(
+            saver: widgetbookProfileFieldSaver,
             descriptor: row,
             isExpanded: (fieldId) => _expandedField == fieldId,
             onToggle: (fieldId) {

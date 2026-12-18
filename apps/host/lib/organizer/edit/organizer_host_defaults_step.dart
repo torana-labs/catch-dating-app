@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_policy_defaults.dart';
+import 'package:catch_events/domain/event_policy.dart';
+import 'package:catch_events/domain/event_policy_defaults.dart';
 import 'package:catch_host_app/create/validators.dart';
 import 'package:catch_host_app/create/widgets/event_age_range_field.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';

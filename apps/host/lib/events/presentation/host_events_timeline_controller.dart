@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:catch_account/data/authenticated_session.dart';
-import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/private_event_setup_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/read_models/host_event_setup_view_reads.dart';
-import 'package:catch_dating_app/contexts/events/data/read_models/host_event_summary_reads.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
+import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_events/data/private_event_setup_repository.dart';
+import 'package:catch_events/data/read_models/host_event_setup_view_reads.dart';
+import 'package:catch_events/data/read_models/host_event_summary_reads.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_platform/firebase/cursor_page.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:flutter/foundation.dart';

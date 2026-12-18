@@ -135,7 +135,7 @@ void _registerProfileShellLayoutTests() {
         child: MaterialApp(
           theme: AppTheme.light,
           home: Scaffold(
-            body: ProfileTabBody(
+            body: ProfileEditor(
               user: user,
               uploadState: const PhotoUploadState(),
               builder: (context, children) => ListView(

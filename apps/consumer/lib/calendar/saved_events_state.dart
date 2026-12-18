@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
+import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The guest's saves, split the way Saved shows them: the next one to come,

@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_capacity_labels.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
-import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
 import 'package:catch_dating_app/pages/event/event_price_copy.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_capacity_labels.dart';
+import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 

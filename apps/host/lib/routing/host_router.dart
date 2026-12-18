@@ -1,6 +1,4 @@
 // size-exemption: the Host app's canonical route graph; check_route_inventory.mjs allows GoRoute only here and in consumer_router.dart.
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/organizer_moment.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/pages/chat/chat_screen.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_participants_screen.dart';
@@ -11,6 +9,8 @@ import 'package:catch_dating_app/pages/event_map/event_location_map_screen.dart'
 import 'package:catch_dating_app/pages/frame/routing/route_not_found_screen.dart';
 import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_screen.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/organizer_moment.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
 import 'package:catch_host_app/create/edit_event_route_screen.dart';
 import 'package:catch_host_app/door/door_screen.dart';

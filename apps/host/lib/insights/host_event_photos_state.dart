@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/events/domain/event_host_photos.dart';
+import 'package:catch_events/domain/event_host_photos.dart';
 import 'package:meta/meta.dart';
 
 /// Where one photo the host picked is on its way to guests.

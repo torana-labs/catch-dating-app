@@ -34,7 +34,7 @@
             "$ref": "../shared/event_common.schema.json#/definitions/documentId"
           },
           "displayName": {"type": "string", "minLength": 1, "maxLength": 120},
-          "gender": {"type": ["string", "null"], "enum": ["man", "woman", "nonBinary", "other", null]},
+          "gender": {"anyOf": [{"$ref": "../shared/profile_common.schema.json#/definitions/gender"}, {"type": "null"}]},
           "source": {"type": "string", "enum": ["catchParticipation", "externalRuntime"]}
         }
       }

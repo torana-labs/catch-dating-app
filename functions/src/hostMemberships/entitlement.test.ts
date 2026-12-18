@@ -25,7 +25,7 @@ function plan(overrides: Partial<PlanFacts> = {}): PlanFacts {
 function member(overrides: Partial<MembershipFacts> = {}): MembershipFacts {
   return {status: "active", pause: null, currentPeriodEndMillis: now + day,
     trialEndsAtMillis: null, planId: "hmp_AAAAAAAAAAAAAAAAAAAA",
-    ...overrides};
+    currency: "INR", ...overrides};
 }
 
 function rules(overrides: Partial<RulesFacts> = {}): RulesFacts {
@@ -36,10 +36,12 @@ function rules(overrides: Partial<RulesFacts> = {}): RulesFacts {
 function evaluate(params: {
   list?: number; membership?: MembershipFacts | null; planFacts?: PlanFacts;
   published?: PlanFacts[]; rulesFacts?: RulesFacts | null; upcoming?: number;
+  eventCurrency?: string;
 }) {
   const planFacts = params.planFacts ?? plan();
   return evaluateHostMembershipEntitlement({
     listPriceInPaise: params.list ?? 50_000,
+    eventCurrency: params.eventCurrency ?? "INR",
     rules: params.rulesFacts === undefined ? null : params.rulesFacts,
     membership: params.membership === undefined ? member() :
       params.membership,
@@ -140,6 +142,39 @@ test("members-only and early access gate by plan benefit", () => {
     generalSaleOpensAtMillis: now - 1}});
   assert.deepEqual(evaluate({membership: null, rulesFacts: opened}).admission,
     {allowed: true});
+});
+
+test("price benefits apply only in the membership's currency", () => {
+  const benefits: PlanFacts["benefits"] = [
+    {type: "eventDiscount", percentOff: 100},
+    {type: "membersOnlyAccess"}, {type: "earlyAccess"}];
+  const gated = rules({membersOnly: true,
+    memberPriceOverrides: [{planId: "hmp_AAAAAAAAAAAAAAAAAAAA",
+      priceInPaise: 10_000}],
+    earlyAccess: {hours: 24, anchorMillis: now,
+      generalSaleOpensAtMillis: now + day}});
+  // The same member, plan and rules: the override applies at home...
+  const home = evaluate({planFacts: plan({benefits}), rulesFacts: gated});
+  assert.equal(home.priceInPaise, 10_000);
+  assert.equal(home.memberPriceApplied, true);
+  // ...and an event in another currency keeps its list price, with the
+  // members-only and early-access gates still passed.
+  for (const eventCurrency of ["NPR", "USD"]) {
+    const away = evaluate({planFacts: plan({benefits}), rulesFacts: gated,
+      eventCurrency});
+    assert.equal(away.priceInPaise, 50_000, eventCurrency);
+    assert.equal(away.savingsInPaise, 0, eventCurrency);
+    assert.equal(away.memberPriceApplied, false, eventCurrency);
+    assert.equal(away.memberPriceBlockedReason, null, eventCurrency);
+    assert.deepEqual(away.admission, {allowed: true}, eventCurrency);
+    assert.deepEqual(away.member, {planId: "hmp_AAAAAAAAAAAAAAAAAAAA",
+      entitled: true}, eventCurrency);
+  }
+  // A member whose plan bills in the event's currency gets its benefits.
+  const npr = evaluate({planFacts: plan({benefits}), rulesFacts: null,
+    membership: member({currency: "NPR"}), eventCurrency: "NPR"});
+  assert.equal(npr.priceInPaise, 0);
+  assert.equal(npr.memberPriceApplied, true);
 });
 
 test("the upcoming member-priced booking cap falls back to list price", () => {

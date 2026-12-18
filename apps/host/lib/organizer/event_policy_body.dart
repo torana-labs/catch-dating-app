@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/events/domain/event_policy_defaults.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer_host_defaults.dart';
+import 'package:catch_events/domain/event_policy_defaults.dart';
 import 'package:catch_host_app/organizer/edit/host_organizer_defaults_saver.dart'
     show OrganizerHostDefaultsUpdate;
 import 'package:catch_host_app/organizer/edit/organizer_host_defaults_step.dart'

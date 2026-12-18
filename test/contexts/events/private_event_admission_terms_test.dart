@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/events/data/private_event_details_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/private_event_setup_models.dart';
+import 'package:catch_events/data/private_event_details_repository.dart';
+import 'package:catch_events/data/private_event_setup_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _policy = <String, Object?>{'version': 1};

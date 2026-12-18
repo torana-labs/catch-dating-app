@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/events/domain/event_invite_link.dart';
+import 'package:catch_events/domain/event_invite_link.dart';
 import 'package:catch_host_app/events/access/event_share_body.dart';
 import 'package:catch_host_app/events/event_guests_body.dart';
 import 'package:catch_host_app/events/event_guests_state.dart';

@@ -1,10 +1,10 @@
 import 'package:catch_account/data/authenticated_session.dart';
-import 'package:catch_dating_app/contexts/events/data/event_draft_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/event_photo_recovery_journal.dart';
-import 'package:catch_dating_app/contexts/events/data/event_photo_recovery_service.dart';
-import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_photo_recovery.dart';
+import 'package:catch_events/data/event_draft_repository.dart';
+import 'package:catch_events/data/event_photo_recovery_journal.dart';
+import 'package:catch_events/data/event_photo_recovery_service.dart';
+import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_photo_recovery.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_platform/persistence/command_journal_provider.dart';

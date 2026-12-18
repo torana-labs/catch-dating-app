@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:catch_dating_app/contexts/bookings/data/event_attendee_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_membership_change.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_participation.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_membership_controller.dart';
 import 'package:catch_host_app/live/formats/formats_pods_body.dart';
 import 'package:catch_host_app/live/formats/formats_pods_controller.dart';

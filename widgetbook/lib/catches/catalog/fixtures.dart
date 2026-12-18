@@ -5,7 +5,7 @@ import 'package:catch_consumer_app/catches/shared/profile_surface/profile_card_c
 import 'package:catch_consumer_app/catches/shared/profile_surface/profile_view.dart';
 import 'package:catch_consumer_app/catches/shared/profile_surface/profile_view_mapper.dart';
 import 'package:catch_dating_app/contexts/connections/domain/swipe.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/device/connectivity_service.dart';

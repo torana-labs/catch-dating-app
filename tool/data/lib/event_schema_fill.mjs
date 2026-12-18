@@ -5,7 +5,7 @@ import crypto from "node:crypto";
 // same way the server writes them today, and nothing present is replaced.
 
 // What the apps show for an event with no authored name
-// (lib/contexts/events/domain/event_extensions.dart legacyDerivedTitle and
+// (packages/catch_events/lib/domain/event_extensions.dart legacyDerivedTitle and
 // packages/kernel/lib/activity_taxonomy.dart eventTitleLabel).
 const ACTIVITY_LABELS = {
   socialRun: "Social run", running: "Running", walking: "Walking",

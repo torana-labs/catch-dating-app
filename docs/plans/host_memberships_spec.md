@@ -18,7 +18,7 @@ existing owners and are linked rather than restated:
   schema workflow and rules tests.
 - [`docs/host_product.md`](../host_product.md#feature-complete-crm) for the CRM
   value dimensions and segment-definition rules.
-- [`lib/contexts/events/README.md`](../../lib/contexts/events/README.md) for
+- [`packages/catch_events/lib/README.md`](../../packages/catch_events/lib/README.md) for
   admission and pricing policy.
 - [`docs/backend_operation_catalog.md`](../backend_operation_catalog.md) for
   write ownership.
@@ -89,8 +89,8 @@ These are deferred to phase 2 or later:
   cancelling and joining again.
 - Showing membership on the public dating profile (`publicProfiles/{uid}`). See
   [D-11](#decisions).
-- Member pricing on non-INR (Stripe) events and on paid waitlist offers. Those
-  paths keep list price; see [D-9](#decisions).
+- Member pricing on events priced in a currency other than the membership's,
+  and on paid waitlist offers. Those keep list price; see [D-9](#decisions).
 - Native in-app Razorpay subscription checkout. The MVP uses the Razorpay-hosted
   subscription authorization link; see [D-4](#decisions).
 - Website upsell. The upsell ships in the Consumer app's event dock first.
@@ -109,7 +109,7 @@ These are deferred to phase 2 or later:
 | Existing Route webhook | `functions/src/payments/formPayments/formPaymentTriggers.ts` (`organizerFormPaymentWebhook`), `razorpayFormProvider.ts` (`formWebhookEvents`) | It accepts only `payment.*` and `refund.*` and dispatches by receipt prefix. Memberships get their own endpoint, so the form and event inbox stays unchanged. |
 | Legacy Razorpay | `functions/src/payments/razorpayWebhook.ts` (bills and payment links only; the native checkout is retired) | Not used. |
 | Event pricing and admission | `functions/src/events/eventPolicy.ts`: `quotePriceInPaise`, `signupPolicyDecision`, `requiresCommunityMembership` | The list price stays the policy quote. Membership evaluation runs **after** the policy quote and does not change the policy hash (`seatAuthority/firestoreAdapter.ts` `deriveEventSeatPolicy`), so policy locks are unaffected. |
-| Viewer quote and route | `lib/contexts/bookings/domain/event_viewer_composition.dart` (`composeEventViewerState`, from listeners; the `getEventViewerState` callable is retired), `lib/contexts/events/domain/event_viewer_state.dart` | The single read the app uses for price and route. A 0 quote routes to `catchFreeBooking`; anything else routes to `catchCheckout`. Membership adds `memberPricing` and `membershipOffer` facts and two restrictions. |
+| Viewer quote and route | `lib/contexts/bookings/domain/event_viewer_composition.dart` (`composeEventViewerState`, from listeners; the `getEventViewerState` callable is retired), `packages/catch_events/lib/domain/event_viewer_state.dart` | The single read the app uses for price and route. A 0 quote routes to `catchFreeBooking`; anything else routes to `catchCheckout`. Membership adds `memberPricing` and `membershipOffer` facts and two restrictions. |
 | Free booking | `functions/src/events/signUpForFreeEvent.ts`, `functions/src/events/signUpUserForEvent.ts` | Rejects any non-zero quote. An included member's quote becomes 0, so this path must evaluate membership too. |
 | Paid INR checkout | `functions/src/events/publicRegistration/` (`managePublicEventCheckout`): `policy.ts` `publicCheckoutQuote`, `reservation.ts`, `admission.ts` | Today the price is the flat `event.priceInPaise`, and the quote is frozen and compared as canonical JSON. The app's native INR order flow is retired, so discounted members pay through this path on the website. |
 | Community membership | `functions/src/memberships/communityMembershipAuthority.ts`, `organizerCommunityMemberships` | A host-approved, unpaid admission entitlement behind `admission.format: "membersOnly"`. It is **not** the paid membership; see [D-1](#decisions). |
@@ -117,7 +117,7 @@ These are deferred to phase 2 or later:
 | CRM projection | `functions/src/organizers/organizerAudienceModel.ts` (`organizerContactTraits`), `organizerAudienceProjection.ts`, `organizerContactFilters.ts`, `functions/src/hostReadModels/*` | Traits and segment ids are rebuilt on server triggers. `projectOrganizerCommunicationPreference` is the uid-to-contact projection pattern that memberships copy. |
 | CRM client | `lib/contexts/audience/domain/crm/host_audience_query.dart` (`HostAudienceSegment`), `apps/host/lib/presentation/customers/*`, `lib/contexts/audience/data/read_models/host_contact_summary_reads.dart` | Segment chips and the exhaustive enum switches gain the four membership segments. |
 | Attendee and check-in rows | `apps/host/lib/presentation/widgets/host_operational_roster_section.dart`, `host_operational_roster_support.dart`, `functions/src/organizers/eventRosterInsights.ts`, `lib/contexts/audience/domain/crm/host_event_roster_insights.dart` | The roster insight signals gain `member`, which renders as a badge on the operator (check-in) and manage rosters. |
-| Event dock | `lib/pages/event/widgets/event_detail_dock.dart`, `event_detail_screen_state.dart`, `event_booking_controller.dart` | The upsell and the member-price note render here, from viewer state. |
+| Event dock | `lib/pages/event/event_detail_dock.dart`, `widgets/event_booking_dock.dart`, `event_detail_screen_state.dart`, `event_booking_controller.dart` | The upsell and the member-price note render here, from viewer state. |
 | Host event editor | `apps/host/lib/presentation/edit_hosted_event_screen.dart`, `hosted_event_policy_section.dart` | Gains a membership-rules section, saved by its own callable (not `mutateEvent`). |
 | Badge primitive | `packages/catch_ui/lib/src/components/catch_badge.dart` (`CatchBadge`), `catch_field_layout.dart` (`CatchRowBadge`) | Reused. No new primitive. |
 | Profiles | `apps/consumer/lib/profile/profile_screen.dart`, `packages/catch_profiles/lib/domain/public_profile.dart` | The own-profile screen gets a memberships entry and badges. The public profile is unchanged. |
@@ -956,11 +956,19 @@ review.
   at least ₹1. A member whose price is 0 books through the app's free path, and
   the website tells them so. Discounted members (₹1 or more) pay the member
   price on the website.
-- **D-9 Non-INR and waitlist offers stay at list price.** Memberships are INR
-  only. The waitlist-offer accept path (`waitlistOffers.ts`) keeps list price in
-  the MVP, to avoid changing offer pricing semantics. Members-only and
-  early-access restrictions still apply on the paths that call
-  `signupPolicyDecision`.
+- **D-9 Price benefits apply only in the plan's currency; waitlist offers stay
+  at list price.** A plan's `eventDiscount` and an event's
+  `memberPriceOverrides` (including a fixed `priceInPaise`) are amounts in the
+  currency the membership bills in, recorded as `currency` on the membership.
+  The evaluator applies them only when the event's currency (its own, else
+  its market's) equals that currency; it compares the two codes and assumes
+  no particular one. On any other event the member pays list price, and the
+  members-only and early-access gates still apply. Every caller (the free
+  path, website checkout, Stripe checkout and the app's event screen) gets
+  this from the evaluator. The waitlist-offer accept path (`waitlistOffers.ts`)
+  keeps list price in the MVP, to avoid changing offer pricing semantics.
+  Members-only and early-access restrictions still apply on the paths that
+  call `signupPolicyDecision`.
 - **D-10 Halted means expired.** After Razorpay exhausts retries (`halted`),
   access ends with `expired` and reason `paymentFailed`. If the same
   subscription later reports `active`, it is revived and tenure resumes.

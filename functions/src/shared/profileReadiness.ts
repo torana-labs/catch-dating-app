@@ -13,12 +13,13 @@ import {
 } from "./generated/profileRequirements";
 import {profilePromptLimits} from "./generated/catalogs/profilePromptLimits";
 import {profilePhotoPolicy} from "./generated/catalogs/profilePhotoPolicy";
+import {profileOptionValues} from "./generated/catalogs/profileOptionValues";
 import {
   normalizeProfilePhotos,
   normalizeProfilePrompts,
 } from "./profileProjection";
 
-const knownGenders = new Set<Gender>(["man", "woman", "nonBinary", "other"]);
+const knownGenders = new Set<Gender>(profileOptionValues.gender);
 
 /** Account identity excludes age, photos and matching details. */
 export function isAccountReadyUserProfile(

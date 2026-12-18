@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:flutter/foundation.dart';
 
