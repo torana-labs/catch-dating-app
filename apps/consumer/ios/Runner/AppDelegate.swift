@@ -1,7 +1,9 @@
 import Flutter
 import EventKit
 import EventKitUI
+import FirebaseAppCheck
 import FirebaseAuth
+import FirebaseCore
 import GoogleMaps
 import UIKit
 
@@ -11,10 +13,12 @@ import UIKit
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    // Firebase App Check is configured entirely from Dart
-    // (FirebaseAppCheck.activate in lib/main.dart). Do not also register a
-    // native provider factory here — that double-configures App Check and the
-    // two paths can disagree on debug vs App Attest provider selection.
+    // Before anything else: Firebase creates its App Check instance during
+    // native startup, before the Dart side's FirebaseAppCheck.activate() runs,
+    // and keeps the provider it was created with. Without a factory here that
+    // provider is DeviceCheck, which this project does not use, so every
+    // request is refused. See OutmoreAppCheckProviderFactory.
+    AppCheck.setAppCheckProviderFactory(OutmoreAppCheckProviderFactory())
     application.registerForRemoteNotifications()
     if let rawMapsApiKey = Bundle.main.object(forInfoDictionaryKey: "GoogleMapsApiKey") as? String {
       let mapsApiKey = rawMapsApiKey
@@ -253,5 +257,23 @@ extension NativeCalendarPlugin: EKEventEditViewDelegate {
     didCompleteWith action: EKEventEditViewAction
   ) {
     controller.dismiss(animated: true)
+  }
+}
+
+/// Chooses the App Check provider natively, so it is in place before Firebase
+/// creates its App Check instance during native startup.
+///
+/// On a device that is App Attest, the provider registered for both iOS apps
+/// in Firebase. A simulator cannot attest, so it uses the debug provider: its
+/// token must be registered in Firebase (App Check, Manage debug tokens), and
+/// FIRAAppCheckDebugToken in the scheme pins it. The Dart side still calls
+/// FirebaseAppCheck.activate() with App Attest, which agrees with this.
+final class OutmoreAppCheckProviderFactory: NSObject, AppCheckProviderFactory {
+  func createProvider(with app: FirebaseApp) -> (any AppCheckProvider)? {
+    #if targetEnvironment(simulator)
+      return AppCheckDebugProvider(app: app)
+    #else
+      return AppAttestProvider(app: app)
+    #endif
   }
 }
