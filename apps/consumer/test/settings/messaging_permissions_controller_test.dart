@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/settings/messaging_permissions_controller.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizer_name_lookup.dart';
+import 'package:catch_organizers/data/organizer_name_lookup.dart';
 import 'package:catch_safety/data/messaging_permission_repository.dart';
 import 'package:catch_safety/domain/messaging_permission.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';

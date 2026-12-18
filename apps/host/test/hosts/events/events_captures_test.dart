@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_host_app/events/event_close_out_controller.dart';
 import 'package:catch_host_app/events/event_close_out_screen.dart';
 import 'package:catch_host_app/events/event_guests_controller.dart';
@@ -14,6 +13,7 @@ import 'package:catch_host_app/events/events_controller.dart';
 import 'package:catch_host_app/events/events_screen.dart';
 import 'package:catch_host_app/events/rehearsal_controller.dart';
 import 'package:catch_host_app/events/rehearsal_screen.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';

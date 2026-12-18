@@ -1,9 +1,9 @@
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation_roster.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/domain/review.dart';

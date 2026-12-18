@@ -3,10 +3,10 @@ import 'package:catch_consumer_app/calendar/saved_events_screen.dart';
 import 'package:catch_consumer_app/calendar/saved_events_state.dart';
 import 'package:catch_dating_app/contexts/bookings/bookings.dart'
     show watchSavedEventCardsProvider;
-import 'package:catch_dating_app/contexts/organizers/data/organizer_name_lookup.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
+import 'package:catch_organizers/data/organizer_name_lookup.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/routing/route_contract.dart' as app_router;
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';

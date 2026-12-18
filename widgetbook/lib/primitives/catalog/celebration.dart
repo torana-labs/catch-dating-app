@@ -46,12 +46,12 @@ Widget catchCelebrationScreenCatalogStates(BuildContext context) {
             primaryAction: CelebrationAction(
               label: 'View event',
               onPressed: widgetbookNoop,
-              icon: Icon(CatchIcons.event),
+              icon: CatchIcons.event,
             ),
             secondaryAction: CelebrationAction(
               label: 'Invite a friend',
               onPressed: widgetbookNoop,
-              icon: Icon(CatchIcons.share),
+              icon: CatchIcons.share,
               variant: CatchButtonVariant.secondary,
             ),
           ),

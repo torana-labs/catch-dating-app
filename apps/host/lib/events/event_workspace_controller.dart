@@ -5,12 +5,12 @@ import 'package:catch_dating_app/contexts/bookings/data/event_attendee_repositor
 import 'package:catch_dating_app/contexts/insights/data/host_analytics_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_runtime.dart';
-import 'package:catch_dating_app/contexts/organizers/data/host_event_staff_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_tags.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/data/read_models/host_event_setup_view_reads.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/event_workspace_state.dart';
+import 'package:catch_organizers/data/host_event_staff_repository.dart';
+import 'package:catch_organizers/domain/organizer_tags.dart';
 import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter/foundation.dart';

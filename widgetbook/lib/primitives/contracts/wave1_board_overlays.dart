@@ -99,7 +99,7 @@ Widget catchSheetBoardStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchSheet.contained',
     contractId: 'catch.sheet',
-    states: const ['contained', 'contained-floating-success'],
+    states: const ['contained', 'contained-floating-success', 'page'],
     children: [
       _state(
         context,
@@ -154,6 +154,38 @@ Widget catchSheetBoardStates(BuildContext context) {
                   label: 'first night',
                   value: 'New',
                   mode: CatchMetricTileMode.plain,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      _state(
+        context,
+        label: 'page',
+        description:
+            'A whole profile previewed in a tall sheet, its action pinned.',
+        child: SizedBox(
+          height: WidgetbookPreviewLayout.wideContractWidth * 2,
+          child: CatchSheet.page(
+            title: 'Profile',
+            trailing: CatchIconAction.icon(
+              icon: CatchIcons.close,
+              variant: CatchIconActionVariant.plain,
+              tooltip: 'Close',
+              onPressed: widgetbookNoop,
+            ),
+            footer: const CatchButton(
+              label: 'Say hello',
+              onPressed: widgetbookNoop,
+              fullWidth: true,
+            ),
+            child: ListView(
+              padding: CatchInsets.pageHorizontal,
+              children: const [
+                CatchText('Dev Patel, 31', variant: CatchTextVariant.displaySm),
+                CatchText(
+                  'Sunday runs, long breakfasts and a slow second lap.',
                 ),
               ],
             ),

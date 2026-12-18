@@ -54,8 +54,8 @@
         "symbol": "EventSuccessRuntime"
       },
       {
-        "file": "apps/consumer/lib/companion/event_success_companion_launcher.dart",
-        "symbol": "launchEventSuccessCompanionIfAvailable"
+        "file": "apps/consumer/lib/companion/event_success_companion_launch_service.dart",
+        "symbol": "EventSuccessCompanionLaunchService"
       }
     ],
     "mutationOwners": [

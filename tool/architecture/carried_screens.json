@@ -1,11 +1,7 @@
 {
   "description": "Files under apps/*/lib and lib/pages that keep the rules of the legacy path in from until their redraw: the Catch lints evaluate a carried file as that path, so its reasoned ignores and drawing stay legal. Only tool/architecture/move_screens.mjs adds entries, for moved files whose old path was not under a new root; the two screens that predate D24 carry their own path. catch_arch_stale_carry reports an entry whose file already meets the new-root rules, and the entry then goes. Keep entries sorted by path, one per line with a blank line between them, so parallel moves merge cleanly. See docs/app_architecture.md, Carried screens.",
   "carried": [
-    {"path": "apps/consumer/lib/companion/event_success_companion_launcher.dart", "from": "lib/event_success/event_success_companion_launcher.dart"},
-
     {"path": "apps/consumer/lib/companion/event_success_reveal_cinematic_overlay.dart", "from": "lib/event_success/presentation/event_success_reveal_cinematic_overlay.dart"},
-
-    {"path": "apps/consumer/lib/cross_paths/cross_paths_explore_card.dart", "from": "lib/cross_paths/presentation/cross_paths_explore_card.dart"},
 
     {"path": "apps/consumer/lib/explore/widgets/organizer_avatar_rail.dart", "from": "lib/organizers/presentation/discovery/widgets/organizer_avatar_rail.dart"},
 
@@ -17,16 +13,6 @@
 
     {"path": "apps/consumer/lib/explore/widgets/organizer_list_tile_parts/organizer_image.dart", "from": "lib/organizers/presentation/discovery/widgets/organizer_list_tile_parts/organizer_image.dart"},
 
-    {"path": "apps/consumer/lib/home/event_check_in_celebration_screen.dart", "from": "lib/events/shared/event_check_in_celebration_screen.dart"},
-
-    {"path": "apps/consumer/lib/home/notifications_list_state.dart", "from": "lib/dashboard/presentation/notifications_list_state.dart"},
-
-    {"path": "apps/consumer/lib/launch_access/launch_access_application_screen.dart", "from": "lib/launch_access/presentation/launch_access_application_screen.dart"},
-
-    {"path": "apps/consumer/lib/onboarding/pages/onboarding_photos_step.dart", "from": "lib/onboarding/presentation/pages/onboarding_photos_step.dart"},
-
-    {"path": "apps/consumer/lib/onboarding/pages/onboarding_profile_prompts_step.dart", "from": "lib/onboarding/presentation/pages/onboarding_profile_prompts_step.dart"},
-
     {"path": "apps/consumer/lib/profile/form_profile_photo_field.dart", "from": "lib/user_profile/presentation/form_profile_photo_field.dart"},
 
     {"path": "apps/consumer/lib/profile/shared/photo_slot_tile.dart", "from": "lib/image_uploads/shared/photo_slot_tile.dart"},
@@ -34,8 +20,6 @@
     {"path": "apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart", "from": "lib/image_uploads/shared/profile_photo_editor_screen.dart"},
 
     {"path": "apps/consumer/lib/routing/shell/app_shell.dart", "from": "lib/routing/shell/app_shell.dart"},
-
-    {"path": "apps/consumer/lib/settings/settings_account_state.dart", "from": "lib/safety/presentation/settings_account_state.dart"},
 
     {"path": "apps/host/lib/create/edit_event_screen.dart", "from": "lib/hosts/create/edit_event_screen.dart"},
 

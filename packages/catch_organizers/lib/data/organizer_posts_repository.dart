@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/organizers/data/organizer_callable_responses.dart';
+import 'package:catch_organizers/data/organizer_callable_responses.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';

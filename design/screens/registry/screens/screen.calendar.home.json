@@ -64,7 +64,7 @@
         "symbol": "watchSavedEventCards"
       },
       {
-        "file": "lib/contexts/organizers/data/organizer_name_lookup.dart",
+        "file": "packages/catch_organizers/lib/data/organizer_name_lookup.dart",
         "symbol": "OrganizerNameLookupQuery"
       }
     ],

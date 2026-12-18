@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/organizers/domain/host_profile.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_organizers/domain/host_profile.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';

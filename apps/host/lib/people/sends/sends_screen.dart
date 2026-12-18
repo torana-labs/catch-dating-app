@@ -6,8 +6,6 @@ import 'package:catch_dating_app/contexts/audience/data/crm/host_whatsapp_reposi
 import 'package:catch_dating_app/contexts/audience/domain/crm/host_campaign.dart';
 import 'package:catch_dating_app/contexts/audience/domain/crm/host_manual_send_task.dart';
 import 'package:catch_dating_app/contexts/audience/domain/crm/host_send_summary.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizer_posts_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_host_app/people/host_audience_controller.dart';
 import 'package:catch_host_app/people/people_controller.dart';
 import 'package:catch_host_app/people/sends/campaign_screen.dart';
@@ -19,6 +17,8 @@ import 'package:catch_host_app/people/sends/sends_sheets_body.dart';
 import 'package:catch_host_app/people/sends/sends_state.dart';
 import 'package:catch_host_app/people/widgets/people_scope_body.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/data/organizer_posts_repository.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';

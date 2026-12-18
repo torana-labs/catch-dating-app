@@ -3788,7 +3788,7 @@ Layout only, deleted with the screen:
 
 `apps/consumer/lib/live`. 84 behaviours: 18 domain, 36 action, 6 parts, 23 body, 1 journey.
 
-**`apps/host/test/organizer/keep_alive_provider_lifecycle_test.dart`** — behaviour · subject `apps/consumer/lib/companion/event_success_companion_launcher.dart`, `apps/consumer/lib/companion/event_success_live_effects_controller.dart` · decided by rules · also under P6 onboarding, P6 explore, P6 chats
+**`apps/host/test/organizer/keep_alive_provider_lifecycle_test.dart`** — behaviour · subject `apps/consumer/lib/companion/event_success_companion_launch_service.dart`, `apps/consumer/lib/companion/event_success_live_effects_controller.dart` · decided by rules · also under P6 onboarding, P6 explore, P6 chats
 
 - `domain` keepAlive provider lifecycle: companion launch registry retains de-dupe state without listeners
 - `action` keepAlive provider lifecycle: live effects controller keeps imperative controller instance
@@ -3849,16 +3849,16 @@ Layout only, deleted with the screen:
 - `action` the state owner rejects a receipt from a different participant
 - `action` a retry from the error state receives a fresh active future
 
-**`apps/consumer/test/companion/event_success_companion_launcher_test.dart`** — behaviour · subject `apps/consumer/lib/companion/event_success_companion_launcher.dart` · decided by rules
+**`apps/consumer/test/companion/event_success_companion_launcher_test.dart`** — behaviour · subject `apps/consumer/lib/companion/event_success_companion_launch_service.dart` · decided by rules
 
 - `domain` EventSuccessCompanionLaunchRegistry: does not launch from an initial attended snapshot
 - `domain` EventSuccessCompanionLaunchRegistry: detects a signed-up to attended transition once
 - `domain` EventSuccessCompanionLaunchRegistry: claims a launch moment only once until reset
-- `journey` launchEventSuccessCompanionIfAvailable: pushes the companion route when a live guide exists
-- `body` launchEventSuccessCompanionIfAvailable: stays put when no live guide exists
-- `body` launchEventSuccessCompanionIfAvailable: does not launch for the hosting user
-- `body` launchEventSuccessCompanionIfAvailable: launches ended events with always-on attendee surfaces
-- `body` launchEventSuccessCompanionIfAvailable: fetches the event for a foreground attendance transition
+- `journey` EventSuccessCompanionLaunchService.launchIfAvailable: pushes the companion route when a live guide exists
+- `body` EventSuccessCompanionLaunchService.launchIfAvailable: stays put when no live guide exists
+- `body` EventSuccessCompanionLaunchService.launchIfAvailable: does not launch for the hosting user
+- `body` EventSuccessCompanionLaunchService.launchIfAvailable: launches ended events with always-on attendee surfaces
+- `body` EventSuccessCompanionLaunchService.launchIfAvailable: fetches the event for a foreground attendance transition
 
 **`apps/consumer/test/companion/event_success_companion_route_state_test.dart`** — behaviour · subject `apps/consumer/lib/companion/event_success_companion_screen_state.dart` · decided by rules
 

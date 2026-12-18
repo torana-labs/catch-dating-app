@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_host_app/organizer/page_edit_body.dart';
 import 'package:catch_host_app/organizer/page_edit_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_profiles/domain/image_upload_job.dart';
 import 'package:catch_tokens/catch_tokens.dart';

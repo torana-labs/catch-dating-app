@@ -3,7 +3,7 @@
   "path": "salesInboundIntents/{intentId}",
   "rulesMatch": "/salesInboundIntents/{privateDocument=**}",
   "rulesTestFile": "functions/test/salesPrivate.rules.test.cjs",
-  "owner": "joinWaitlist (Host applications and website leads), partner nominations and adminLinkSalesInboundIntent",
+  "owner": "joinWaitlist (Host applications and website leads), partner nominations, adminLinkSalesInboundIntent, and dispatchOrganizers linking open enquiries to an organizer its owner set up with the same verified phone",
   "writerContext": "sales",
   "read": "server only",
   "write": "server only"

@@ -13,7 +13,7 @@ test("organizer nomenclature gate rejects legacy authority and generic copy", ()
     httpsCallable(functions, "createPublicClubReview");
   `);
   write(root, "lib/example.dart", "httpsCallable('joinClub')");
-  write(root, "lib/contexts/organizers/data/organizers_repository.dart", `
+  write(root, "packages/catch_organizers/lib/data/organizers_repository.dart", `
     const _legacyCollectionPath = "clubs";
     watchWithLegacyProjection();
     import "organizer_projection_fallback.dart";
@@ -61,12 +61,12 @@ test("organizer nomenclature gate passes a canonical fixture", () => {
     ]}},
   }));
   for (const [file, markers] of new Map([
-    ["lib/contexts/organizers/data/organizers_repository.dart", [
+    ["packages/catch_organizers/lib/data/organizers_repository.dart", [
       "_collectionPath = 'organizers'", "createOrganizer",
       "startOrganizerConversation",
     ]],
-    ["lib/contexts/organizers/data/organizer_follow_repository.dart", ["organizerFollows"]],
-    ["lib/contexts/organizers/data/organizer_posts_repository.dart", ["createOrganizerPost"]],
+    ["packages/catch_organizers/lib/data/organizer_follow_repository.dart", ["organizerFollows"]],
+    ["packages/catch_organizers/lib/data/organizer_posts_repository.dart", ["createOrganizerPost"]],
     ["packages/catch_profiles/lib/data/image_upload_repository.dart", ["organizers/"]],
     ["packages/platform/lib/routing/route_contract.dart", ["/host/organizer"]],
     ["website/src/firebase.ts", [

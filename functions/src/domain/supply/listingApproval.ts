@@ -131,8 +131,12 @@ export async function approveListing(deps: ListingApprovalDeps, approver: Listin
   // before they existed still replays.
   const programme = data.formats !== undefined || data.cohortId !== undefined || data.salesRecords !== undefined ?
     [data.formats ?? null, data.cohortId ?? null, data.salesRecords ?? null] : [];
+  // Likewise the duplicate review, so earlier approvals keep their hash.
+  const distinct = data.distinctFrom ?
+    [[...data.distinctFrom.organizerIds].sort(), data.distinctFrom.reason] : [];
   const materialHash = crypto.createHash("sha256").update(JSON.stringify([data.listingWorkItemId,
-    data.contentHash, data.name, data.publicSlug, data.marketId, data.organizerType, ...programme])).digest("hex");
+    data.contentHash, data.name, data.publicSlug, data.marketId, data.organizerType, ...programme,
+    ...distinct])).digest("hex");
   let approvalId = "";
   let organizerId = "";
   let salesOwnerUid = "";
@@ -168,6 +172,7 @@ export async function approveListing(deps: ListingApprovalDeps, approver: Listin
     if (!stored || stored.status !== "completed" || stored.approval !== null) {
       throw new HttpsError("failed-precondition", "The intake request for this listing is not ready for approval.");
     }
+    assertNoUnresolvedDuplicate(stored, listing.contentHash, data.distinctFrom);
     const programmatic = isProgrammaticListing(listing.kind);
     if (programmatic) {
       await assertListingProgramOpen(db, "Nothing was published.", tx);
@@ -189,6 +194,15 @@ export async function approveListing(deps: ListingApprovalDeps, approver: Listin
     const intentRef = origin?.kind === "sales_inbound_intent" ?
       db.collection("salesInboundIntents").doc(origin.id) : null;
     const intentSnap = intentRef ? await tx.get(intentRef) : null;
+    // Staff already linked this enquiry to an organizer: approving the
+    // listing would make a second one and credit its nominator there.
+    const linkedTo = intentSnap?.data()?.status === "linked" ?
+      intentSnap.data()?.organizerId : null;
+    if (typeof linkedTo === "string" && linkedTo) {
+      throw new HttpsError("failed-precondition", "This enquiry is already " +
+        `linked to organizer ${linkedTo}. Update that organizer instead of ` +
+        "approving a second one.", {reason: "intent_linked", organizerId: linkedTo});
+    }
     organizerId = allocatedOrganizerRef.id;
     const organizerRef = db.collection("organizers").doc(organizerId);
     if ((await tx.get(organizerRef)).exists) {
@@ -251,7 +265,8 @@ export async function approveListing(deps: ListingApprovalDeps, approver: Listin
       after: {organizerId, approvalId, listingId: listing.listingId, requestId: listing.requestId,
         publicSlug: data.publicSlug, publishStatus: "published", indexStatus: "noindex",
         appVisibility: "hidden", claimState: "unclaimed", salesOwnerUid, formats,
-        cohortId: data.cohortId ?? null, salesRecords},
+        cohortId: data.cohortId ?? null, salesRecords,
+        distinctFrom: data.distinctFrom ?? null},
       note: data.note, serverTimestamp: deps.serverTimestamp,
     });
     created = true;
@@ -259,6 +274,38 @@ export async function approveListing(deps: ListingApprovalDeps, approver: Listin
 
   return {approvalId, organizerId, organizerPath: `organizers/${organizerId}`, created,
     publishStatus: "published", indexStatus: "noindex", appVisibility: "hidden", claimState: "unclaimed", salesOwnerUid};
+}
+
+/**
+ * Refuses a listing the duplicate check calls likely or probably the same as
+ * a listed organizer (band match or probable) until the reviewer confirms
+ * each one is different, with a reason (owner decision D3, 18 Dec 2026). A
+ * check of other content than the reviewed listing decides nothing, and a
+ * weaker "possibly the same" stays advisory.
+ * @param {StoredRequest} stored The intake request.
+ * @param {string} contentHash The reviewed listing's content hash.
+ * @param {ListingApprovalInput["distinctFrom"]} distinctFrom The review.
+ */
+function assertNoUnresolvedDuplicate(stored: StoredRequest,
+  contentHash: string, distinctFrom: ListingApprovalInput["distinctFrom"]) {
+  const result = recordValue((stored as {result?: unknown}).result);
+  if (!result || result.listingContentHash !== contentHash) return;
+  const check = recordValue(result.duplicateCheck);
+  const confirmed = new Set(distinctFrom?.organizerIds ?? []);
+  const unresolved = (Array.isArray(check?.candidates) ? check.candidates : [])
+    .map(recordValue)
+    .filter((candidate): candidate is Record<string, unknown> =>
+      candidate !== null && typeof candidate.organizerId === "string" &&
+      (candidate.band === "match" || candidate.band === "probable") &&
+      !confirmed.has(candidate.organizerId));
+  if (unresolved.length === 0) return;
+  const names = unresolved.map((candidate) =>
+    String(candidate.name ?? candidate.organizerId)).join(", ");
+  throw new HttpsError("failed-precondition", `${BRAND.name} may already ` +
+    `list this organizer as ${names}. Close this listing and update that ` +
+    "organizer, or confirm each is a different organizer and say why.",
+  {reason: "possible_duplicate",
+    organizerIds: unresolved.map((candidate) => candidate.organizerId)});
 }
 
 /**

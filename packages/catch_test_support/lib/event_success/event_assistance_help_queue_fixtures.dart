@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_case_managers.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_case_scope.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_cases_page.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_test_support/repo_file.dart';
 
 Map<String, Object?> helpQueueFixture(String key) => Map<String, Object?>.from(
