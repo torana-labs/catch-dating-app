@@ -29,6 +29,15 @@ class LaunchBootScreen extends StatefulWidget {
   });
 
   static const reelKey = ValueKey<String>('launch-boot-reel');
+
+  /// The longest the screen holds before it lands: the reel's whole run with
+  /// room to spare. Whatever stalls the reel, startup goes on after this.
+  static final landingCap =
+      CatchMotion.launchReelPreRoll +
+      CatchMotion.launchReelSpan(CatchBrandReelTimeline.durationMs) +
+      CatchMotion.launchReelJoin +
+      CatchMotion.launchReelSettle +
+      CatchMotion.launchReelCapMargin;
   static const tapTargetKey = ValueKey<String>('launch-boot-tap-target');
 
   final VoidCallback onFirstFlutterFrameReady;
@@ -64,6 +73,7 @@ class _LaunchBootScreenState extends State<LaunchBootScreen>
   var _joined = false;
   var _completionSent = false;
   Timer? _settle;
+  Timer? _cap;
 
   @override
   void didChangeDependencies() {
@@ -73,7 +83,8 @@ class _LaunchBootScreenState extends State<LaunchBootScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       widget.onFirstFlutterFrameReady();
-      unawaited(_start());
+      _cap = Timer(LaunchBootScreen.landingCap, _land);
+      unawaited(_startOrLand());
     });
   }
 
@@ -84,6 +95,38 @@ class _LaunchBootScreenState extends State<LaunchBootScreen>
   }
 
   bool get _isHost => widget.handoff.variant == CatchBrandReelVariant.host;
+
+  /// Runs the launch, and lands at once if anything in it fails: the still
+  /// stack is always a fine place to hand over from.
+  Future<void> _startOrLand() async {
+    try {
+      await _start();
+    } catch (error, stackTrace) {
+      _reportError(error, stackTrace, 'running the launch reel');
+      _land();
+    }
+  }
+
+  Future<void> _markPlayed() async {
+    try {
+      await widget.reelMemory.markPlayed();
+    } catch (error, stackTrace) {
+      _reportError(error, stackTrace, 'recording that the reel played');
+    }
+  }
+
+  /// Flutter's error channel: the console until startup registers the app's
+  /// handlers, Crashlytics after.
+  void _reportError(Object error, StackTrace stackTrace, String doing) {
+    FlutterError.reportError(
+      FlutterErrorDetails(
+        exception: error,
+        stack: stackTrace,
+        library: 'launch boot screen',
+        context: ErrorDescription('while $doing'),
+      ),
+    );
+  }
 
   Future<void> _start() async {
     // The reel is the Consumer app's; Host keeps its lockup still.
@@ -99,7 +142,7 @@ class _LaunchBootScreenState extends State<LaunchBootScreen>
       _land();
       return;
     }
-    unawaited(widget.reelMemory.markPlayed());
+    unawaited(_markPlayed());
     setState(() => _phase = _BootPhase.preRoll);
     if (!await _completes(_preRoll) || _phase != _BootPhase.preRoll) return;
     setState(() => _phase = _BootPhase.reel);
@@ -145,6 +188,7 @@ class _LaunchBootScreenState extends State<LaunchBootScreen>
   }
 
   void _land() {
+    _cap?.cancel();
     if (!mounted || _completionSent) return;
     setState(() => _phase = _BootPhase.landed);
     _completionSent = true;
@@ -178,6 +222,7 @@ class _LaunchBootScreenState extends State<LaunchBootScreen>
   @override
   void dispose() {
     _settle?.cancel();
+    _cap?.cancel();
     _preRoll.dispose();
     _reel.dispose();
     _join.dispose();

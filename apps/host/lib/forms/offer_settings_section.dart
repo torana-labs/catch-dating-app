@@ -1,6 +1,7 @@
 import 'package:catch_dating_app/contexts/events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_dating_app/contexts/forms/data/event_offer_preferences_repository.dart';
 import 'package:catch_host_app/forms/offer_settings_state.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -89,6 +90,7 @@ class HostOfferSettingsDetailsSection extends StatelessWidget {
     required this.editable,
     required this.amount,
     required this.currency,
+    this.marketCurrency = defaultCurrencyCode,
     required this.customValidity,
     required this.pageUrl,
     required this.instructions,
@@ -116,6 +118,9 @@ class HostOfferSettingsDetailsSection extends StatelessWidget {
   final bool editable;
   final TextEditingController amount;
   final TextEditingController currency;
+
+  /// The organizer's market currency, shown as the currency field's hint.
+  final String marketCurrency;
   final TextEditingController customValidity;
   final TextEditingController pageUrl;
   final TextEditingController instructions;
@@ -180,7 +185,7 @@ class HostOfferSettingsDetailsSection extends StatelessWidget {
             contract: CatchContractConstraints
                 .configureEventOfferPreferencesCallablePayloadIntentsCurrencyValue,
             controller: currency,
-            inputHint: 'INR',
+            inputHint: marketCurrency,
             maxLength: 3,
             inputMode: inputMode,
             onChanged: editable ? (_) => onFieldChanged() : null,
@@ -386,10 +391,14 @@ class HostOfferSettingsReviewSheet extends StatelessWidget {
     super.key,
     required this.review,
     required this.summary,
+    this.marketCurrency = defaultCurrencyCode,
   });
 
   final EventOfferPreferencesPreview review;
   final String summary;
+
+  /// The currency an amount is read in when the review names none.
+  final String marketCurrency;
 
   @override
   Widget build(BuildContext context) {
@@ -481,7 +490,10 @@ class HostOfferSettingsReviewSheet extends StatelessWidget {
     if (value == null) return l10n.hostsEventPreferenceNotSet;
     if (key == 'expectedAmountMinor' && value is int) {
       final currency = review.candidate.resolvedValues['currency'];
-      return hostOfferAmountText(value, currency is String ? currency : 'INR');
+      return hostOfferAmountText(
+        value,
+        currency is String ? currency : marketCurrency,
+      );
     }
     if (key == 'collectionPreference' && value is String) {
       final mode = hostOfferSettingsModeFor(value);

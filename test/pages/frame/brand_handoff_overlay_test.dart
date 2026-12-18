@@ -65,6 +65,22 @@ void main() {
     expect(find.byType(CatchBrandReel), findsNothing);
   });
 
+  testWidgets('steps aside at its cap whatever the handover is doing', (
+    tester,
+  ) async {
+    final handoff = StartupBrandHandoff()..begin(CatchBrandReelMode.joined);
+    await tester.pumpWidget(
+      _app(handoff, withHeader: true, cap: const Duration(milliseconds: 40)),
+    );
+    expect(find.byType(CatchBrandReel), findsOneWidget);
+
+    await _frames(tester, const Duration(milliseconds: 48));
+    expect(handoff.inFlight, isFalse);
+    expect(find.byType(CatchBrandReel), findsNothing);
+    expect(_headerVisible(tester), isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('steps aside at once when nothing was handed over', (
     tester,
   ) async {
@@ -80,11 +96,16 @@ const _headerFontSize = 40.0;
 /// A few frames: long enough for a still header to count as settled.
 const _settling = Duration(milliseconds: 80);
 
-Widget _app(StartupBrandHandoff handoff, {required bool withHeader}) {
+Widget _app(
+  StartupBrandHandoff handoff, {
+  required bool withHeader,
+  Duration cap = CatchMotion.launchHandoverCap,
+}) {
   return StartupAnimationScope(
     handoff: handoff,
     child: BrandHandoffOverlay(
       handoff: handoff,
+      cap: cap,
       child: MaterialApp(
         theme: AppTheme.light,
         home: Scaffold(

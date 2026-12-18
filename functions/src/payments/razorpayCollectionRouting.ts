@@ -1,3 +1,5 @@
+import {razorpayConnectionsQuery} from
+  "./formPayments/razorpayConnections";
 import * as admin from "firebase-admin";
 import Razorpay from "razorpay";
 import {HttpsError} from "firebase-functions/v2/https";
@@ -86,9 +88,8 @@ export async function prepareRazorpayCollectionRouting(input: {
       undefined});
   if (purpose === "eventAdmission" && !connectionId &&
       selected.selection.route === "razorpayOAuth") {
-    const candidates = await db.collection("organizerPaymentConnections")
-      .where("organizerId", "==", organizerId).where("status", "==", "ready")
-      .where("mode", "==", selected.selection.mode).limit(2).get();
+    const candidates = await razorpayConnectionsQuery(db, {organizerId,
+      mode: selected.selection.mode, status: "ready"}).limit(2).get();
     // Multiple merchants require Host reconciliation, never a guessed choice.
     if (candidates.docs.length !== 1) unavailable();
     connectionId = candidates.docs[0].id;
@@ -183,9 +184,8 @@ export async function eventAdmissionCollectionReady(input: {
       return false;
     }
     if (selection.route === "razorpayOAuth") {
-      const candidates = await db.collection("organizerPaymentConnections")
-        .where("organizerId", "==", organizerId).where("status", "==", "ready")
-        .where("mode", "==", selection.mode).limit(2).get();
+      const candidates = await razorpayConnectionsQuery(db, {organizerId,
+        mode: selection.mode, status: "ready"}).limit(2).get();
       if (candidates.docs.length !== 1) return false;
       requireReadyFormPaymentConnection(requireDoc<Connection>(
         candidates.docs[0], "OrganizerPaymentConnectionDocument"),
@@ -219,11 +219,9 @@ export async function assertRazorpayCollectionRoutingCurrent(params: {
   await assertPaymentRouteCurrent(params);
   if (snapshot.purpose === "eventAdmission" &&
       snapshot.selection.route === "razorpayOAuth") {
-    const candidates = await params.tx.get(params.db
-      .collection("organizerPaymentConnections")
-      .where("organizerId", "==", snapshot.organizerId)
-      .where("status", "==", "ready")
-      .where("mode", "==", snapshot.selection.mode).limit(2));
+    const candidates = await params.tx.get(razorpayConnectionsQuery(
+      params.db, {organizerId: snapshot.organizerId,
+        mode: snapshot.selection.mode, status: "ready"}).limit(2));
     if (candidates.docs.length !== 1 ||
         candidates.docs[0].id !== snapshot.bindingId) unavailable();
   }

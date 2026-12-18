@@ -7,6 +7,7 @@ import 'package:catch_platform/riverpod_ui/catch_localized_error_scaffold.dart';
 import 'package:catch_platform/startup/startup_animation_scope.dart';
 import 'package:catch_platform/startup/startup_reel_memory.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 typedef BootstrapInitializer = Future<void> Function();
@@ -19,6 +20,11 @@ typedef InitializedAppBuilder = Widget Function(BuildContext context);
 /// The boot screen and critical initialization start concurrently. The real
 /// app mounts only after both complete, so router/auth changes cannot dispose
 /// the launch reel midway through a cold launch.
+///
+/// Neither can hold the launch forever. Initialization that outlasts
+/// [initializationTimeout] fails into the error screen with its retry, and a
+/// boot screen that has not reported its end by [animationCap] is treated as
+/// done.
 class LaunchBootstrapScreen extends StatefulWidget {
   const LaunchBootstrapScreen({
     super.key,
@@ -29,6 +35,8 @@ class LaunchBootstrapScreen extends StatefulWidget {
     required this.handoff,
     this.playIntro = true,
     this.reelMemory = const SharedPreferencesStartupReelMemory(),
+    this.initializationTimeout = CatchMotion.launchStartupCap,
+    this.animationCap = CatchMotion.launchStartupCap,
   });
 
   static const bootKey = ValueKey<String>('launch-bootstrap-boot');
@@ -49,6 +57,12 @@ class LaunchBootstrapScreen extends StatefulWidget {
   /// Whether this device has played the reel already.
   final StartupReelMemory reelMemory;
 
+  /// How long initialization may run before the launch shows its error.
+  final Duration initializationTimeout;
+
+  /// How long the boot screen may run before the launch goes on without it.
+  final Duration animationCap;
+
   @override
   State<LaunchBootstrapScreen> createState() => _LaunchBootstrapScreenState();
 }
@@ -59,11 +73,19 @@ class _LaunchBootstrapScreenState extends State<LaunchBootstrapScreen> {
   var _initializationComplete = false;
   var _nativeSplashRemoved = false;
   Object? _initializationError;
+  Timer? _animationCap;
 
   @override
   void initState() {
     super.initState();
+    _animationCap = Timer(widget.animationCap, _handleAnimationComplete);
     unawaited(_initialize());
+  }
+
+  @override
+  void dispose() {
+    _animationCap?.cancel();
+    super.dispose();
   }
 
   Future<void> _initialize() async {
@@ -80,7 +102,7 @@ class _LaunchBootstrapScreenState extends State<LaunchBootstrapScreen> {
     }
 
     try {
-      await widget.initialize();
+      await widget.initialize().timeout(widget.initializationTimeout);
       if (!mounted || attempt != _attempt) return;
       setState(() {
         _initializationComplete = true;
@@ -101,6 +123,7 @@ class _LaunchBootstrapScreenState extends State<LaunchBootstrapScreen> {
   }
 
   void _handleAnimationComplete() {
+    _animationCap?.cancel();
     if (_animationComplete || !mounted) return;
     setState(() {
       _animationComplete = true;

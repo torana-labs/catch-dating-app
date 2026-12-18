@@ -17,7 +17,9 @@
  * their own edge when a provider wants major units.
  */
 
-export type PaymentProviderId = "razorpay" | "stripe" | "khalti" | "esewa";
+import {paymentsCatalog} from "../shared/generated/paymentsCatalog";
+
+export type PaymentProviderId = keyof typeof paymentsCatalog.providers;
 
 /** What a provider can do. Processors branch on these, never on identity. */
 export interface ProviderCapabilities {
@@ -36,29 +38,23 @@ export interface ProviderCapabilities {
   guestAction: "sdk" | "redirect" | "formPost";
   /** How an organizer's own account is connected. */
   accountConnection: "oauth" | "hostedOnboarding" | "apiKeys";
+  /** Whether Catch can take its fee at source and settle the rest. */
+  split: boolean;
+  /** The smallest charge, in the merchant currency's minor units. */
+  minimumAmountMinor: number;
 }
 
 /**
- * Declared capabilities per provider. Razorpay's are exercised in
- * production code today. The others come from the providers' published
- * documentation and are confirmed again when each adapter lands
- * (Stripe #2956, Khalti #2714, eSewa #2716).
+ * Declared capabilities per provider, from contracts/catalogs/payments.json.
+ * Razorpay's are exercised in production code today. The others come from
+ * the providers' published documentation and are confirmed again when each
+ * adapter lands (Stripe #2956, Khalti #2714, eSewa #2716).
  */
 export const PROVIDER_CAPABILITIES: Readonly<
-  Record<PaymentProviderId, Readonly<ProviderCapabilities>>> = {
-    razorpay: {confirmation: "webhookThenLookup", capture: "manual",
-      refund: "api", partialRefund: true, recurring: "native",
-      guestAction: "sdk", accountConnection: "oauth"},
-    stripe: {confirmation: "webhookThenLookup", capture: "automatic",
-      refund: "api", partialRefund: true, recurring: "native",
-      guestAction: "redirect", accountConnection: "hostedOnboarding"},
-    khalti: {confirmation: "lookupOnly", capture: "automatic",
-      refund: "api", partialRefund: true, recurring: "prepaid",
-      guestAction: "redirect", accountConnection: "apiKeys"},
-    esewa: {confirmation: "lookupOnly", capture: "automatic",
-      refund: "manual", partialRefund: false, recurring: "prepaid",
-      guestAction: "formPost", accountConnection: "apiKeys"},
-  };
+  Record<PaymentProviderId, Readonly<ProviderCapabilities>>> =
+  Object.fromEntries(Object.entries(paymentsCatalog.providers).map(
+    ([id, provider]) => [id, provider.abilities])) as
+    Record<PaymentProviderId, ProviderCapabilities>;
 
 export interface ProviderCheckout {
   id: string;

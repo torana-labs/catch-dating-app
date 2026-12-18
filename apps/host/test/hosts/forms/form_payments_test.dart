@@ -134,7 +134,7 @@ void main() {
   ) async {
     final (reads, _, _) = await _pump(tester);
 
-    expect(find.text('₹200.00 · Test mode — no real money'), findsNWidgets(3));
+    expect(find.text('₹200 · Test mode — no real money'), findsNWidgets(3));
     final refunds = find.descendant(
       of: find.byKey(const ValueKey('host-form-payments-filter')),
       matching: find.text('Refunds'),
@@ -185,7 +185,7 @@ void main() {
       find.byKey(const ValueKey('host-form-payment-fp_refunded')),
     );
     await pumpFeatureUi(tester);
-    expect(find.text('₹50.00'), findsOneWidget);
+    expect(find.text('₹50'), findsOneWidget);
   });
 
   testWidgets('no payments says so', (tester) async {

@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/shared/payment_next_action.schema.json",
+  "title": "PaymentNextAction",
+  "definitions": {
+    "paymentNextAction": {
+      "description": "What the guest's client does next to pay, whatever the provider. razorpayCheckout opens Razorpay's checkout with the payment's checkout block. redirect sends the guest to the provider's hosted page (Khalti, Stripe Checkout). formPost submits the fields to the provider's page (eSewa). The provider returns the guest to the page they paid from, which then asks the server for the payment's status: a return is never evidence of payment. Only provider hosts are allowed, so a response cannot send a guest anywhere else.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "razorpayCheckout"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "url"
+          ],
+          "properties": {
+            "type": {
+              "const": "redirect"
+            },
+            "url": {
+              "$ref": "#/definitions/providerPageUrl"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "url",
+            "fields"
+          ],
+          "properties": {
+            "type": {
+              "const": "formPost"
+            },
+            "url": {
+              "$ref": "#/definitions/providerPageUrl"
+            },
+            "fields": {
+              "type": "object",
+              "maxProperties": 30,
+              "propertyNames": {
+                "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 2048
+              }
+            }
+          }
+        }
+      ]
+    },
+    "providerPageUrl": {
+      "description": "An https page on a payment provider's own host: Khalti, eSewa or Stripe Checkout, live or test.",
+      "type": "string",
+      "maxLength": 2048,
+      "pattern": "^https://(pay\\.khalti\\.com|test-pay\\.khalti\\.com|epay\\.esewa\\.com\\.np|rc-epay\\.esewa\\.com\\.np|checkout\\.stripe\\.com)/"
+    }
+  },
+  "description": "Shared payment next-action definitions."
+}

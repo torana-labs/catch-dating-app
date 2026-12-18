@@ -52,7 +52,14 @@ export function checkoutBillable(data: Raw,
     providerFeeMinor: Number(fees?.feePaise) || 0,
     providerTaxMinor: Number(fees?.taxPaise) || 0,
     snapshot: (routing?.commercialTerms as CommercialTermsSnapshot |
-      undefined) ?? null}};
+      undefined) ?? null,
+    // Catch's fee is what the payment kept back from the organizer's
+    // transfer.
+    ...(moneyFlow === "platformSplit" &&
+      typeof routing?.amountMinor === "number" &&
+      typeof routing?.transferAmountMinor === "number" ?
+      {withheldMinor: Math.max(0,
+        routing.amountMinor - routing.transferAmountMinor)} : {})}};
 }
 
 /**
@@ -72,7 +79,9 @@ export function membershipBillable(data: Raw):
     capturedAtMillis: data.createdAtMillis, eventId: null,
     providerFeeMinor: 0, providerTaxMinor: 0,
     snapshot: (data.commercialTerms as CommercialTermsSnapshot | undefined) ??
-      null}};
+      null,
+    ...(flow === "platformSplit" ?
+      {withheldMinor: Number(data.feePaise) || 0} : {})}};
 }
 
 /**

@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "kind": "paymentsCatalog",
+  "description": "The one source of what payment providers can do, where they work, what each way of charging needs, and which ways each kind of organizer usually wants. Countries, currencies and cities come from markets.json and are never restated here: a provider names the countries it serves, and everything else (the providers in a country, the formats a provider supports, the provider to recommend) is derived. Ability values are listed best first in each format's needs.",
+  "providers": {
+    "razorpay": {
+      "label": "Razorpay",
+      "countries": ["IN"],
+      "abilities": {
+        "confirmation": "webhookThenLookup",
+        "capture": "manual",
+        "refund": "api",
+        "partialRefund": true,
+        "recurring": "native",
+        "guestAction": "sdk",
+        "accountConnection": "oauth",
+        "split": true,
+        "minimumAmountMinor": 100
+      }
+    },
+    "stripe": {
+      "label": "Stripe",
+      "countries": ["AU", "US"],
+      "abilities": {
+        "confirmation": "webhookThenLookup",
+        "capture": "automatic",
+        "refund": "api",
+        "partialRefund": true,
+        "recurring": "native",
+        "guestAction": "redirect",
+        "accountConnection": "hostedOnboarding",
+        "split": true,
+        "minimumAmountMinor": 50
+      }
+    },
+    "khalti": {
+      "label": "Khalti",
+      "countries": ["NP"],
+      "abilities": {
+        "confirmation": "lookupOnly",
+        "capture": "automatic",
+        "refund": "api",
+        "partialRefund": false,
+        "recurring": "prepaid",
+        "guestAction": "redirect",
+        "accountConnection": "apiKeys",
+        "split": false,
+        "minimumAmountMinor": 1000
+      }
+    },
+    "esewa": {
+      "label": "eSewa",
+      "countries": ["NP"],
+      "abilities": {
+        "confirmation": "lookupOnly",
+        "capture": "automatic",
+        "refund": "manual",
+        "partialRefund": false,
+        "recurring": "prepaid",
+        "guestAction": "formPost",
+        "accountConnection": "apiKeys",
+        "split": false,
+        "minimumAmountMinor": 1000
+      }
+    }
+  },
+  "formats": {
+    "ticket": {
+      "label": "Tickets",
+      "purpose": "eventAdmission",
+      "built": true,
+      "needs": {"refund": ["api", "manual"]}
+    },
+    "paidForm": {
+      "label": "Paid forms",
+      "purpose": "formFee",
+      "built": true,
+      "needs": {"refund": ["api", "manual"]}
+    },
+    "membership": {
+      "label": "Memberships",
+      "purpose": "hostMembership",
+      "built": true,
+      "needs": {"recurring": ["native", "prepaid"]}
+    },
+    "classPack": {
+      "label": "Class packs",
+      "purpose": null,
+      "built": false,
+      "needs": {"refund": ["api", "manual"]}
+    }
+  },
+  "organizerTypes": {
+    "club": ["membership", "ticket"],
+    "community": ["ticket", "paidForm"],
+    "individual": ["classPack", "ticket"],
+    "eventProducer": ["ticket", "paidForm"],
+    "venue": ["ticket", "classPack", "membership"],
+    "brand": ["ticket", "paidForm"]
+  }
+}

@@ -1,3 +1,4 @@
+import {canPay} from "../../shared/payments/nextAction";
 import {record, integer, matches, keys, policy, validEventPayment, codePointLength} from "../../shared/payments/eventPaymentValidation";
 import {eventOfferCopy, offerPaymentCopy} from "../../content/eventOffer";
 import type {EventOfferCheckoutResponse as Response} from "../../firebase";
@@ -5,7 +6,7 @@ export type OfferGrant = NonNullable<Response["grant"]>;
 export type OfferPayment = NonNullable<Response["payment"]>;
 
 export const paymentCopy = (payment: OfferPayment) =>
-  offerPaymentCopy(payment.status, payment.checkout !== null, payment.cancellationReason);
+  offerPaymentCopy(payment.status, canPay(payment), payment.cancellationReason);
 export function formatOfferAmount(amountPaise: number) {
   return new Intl.NumberFormat("en-IN", {style: "currency", currency: "INR"}).format(amountPaise / 100);
 }

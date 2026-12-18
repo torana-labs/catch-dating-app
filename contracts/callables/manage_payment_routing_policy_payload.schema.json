@@ -7,6 +7,7 @@
   "properties": {
     "action": {"enum": ["read", "replace"]},
     "organizerId": {"anyOf": [{"$ref": "../shared/event_common.schema.json#/definitions/documentId"}, {"type": "null"}]},
+    "countryIsoCode": {"description": "With a null organizerId, names the market policy for this country instead of the app policy. Omitted or null means the app policy.", "anyOf": [{"type": "string", "pattern": "^[A-Z]{2}$"}, {"type": "null"}]},
     "expectedRevision": {"type": ["integer", "null"], "minimum": 0},
     "formFee": {"anyOf": [{"$ref": "../shared/payment_routing.schema.json#/definitions/selection"}, {"type": "null"}]},
     "eventAdmission": {"anyOf": [{"$ref": "../shared/payment_routing.schema.json#/definitions/selection"}, {"type": "null"}]},

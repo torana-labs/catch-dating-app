@@ -1,3 +1,4 @@
+import {canPay, hostedPaymentPage, openHostedPaymentPage} from "../../shared/payments/nextAction";
 import {eventOfferCopy} from "../../content/eventOffer";
 import {useCallback, useEffect, useId, useRef, useState, type FormEvent} from "react";
 import {useMutation} from "@tanstack/react-query";
@@ -161,7 +162,7 @@ export function useOfferCheckoutController(credential: OfferCredential | null) {
   });
   const dismissCancellation = () => {if (!busy.current) setCancellationReview(null);};
   const pay = () => run(async () => {
-    if (!user || !grant && !payment?.checkout) return;
+    if (!user || !grant && !canPay(payment)) return;
     const epoch = scope.current.epoch;
     try {
       if (grant?.freeAdmission) {
@@ -183,7 +184,13 @@ export function useOfferCheckoutController(credential: OfferCredential | null) {
       } else {
         ready = apply(await command({action: "status", paymentId: ready.paymentId, callback: null}), epoch, ready.paymentId);
       }
-      if (!current(epoch) || !ready?.checkout) return;
+      if (!current(epoch) || !ready || !canPay(ready)) return;
+      const hosted = hostedPaymentPage(ready);
+      if (hosted) {
+        openHostedPaymentPage(hosted);
+        return;
+      }
+      if (!ready.checkout) return;
       const controller = new AbortController();
       abortCheckout.current = controller;
       const callback = await openRazorpayCheckout(ready.checkout, brand.name, controller.signal);

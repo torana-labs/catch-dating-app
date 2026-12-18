@@ -64,13 +64,19 @@ class HostFormPaymentSheet extends StatelessWidget {
               CatchField.read(
                 copy: copy,
                 title: l10n.hostFormPaymentsAmount,
-                body: hostFormPaymentAmountText(payment.amountPaise),
+                body: hostFormPaymentAmountText(
+                  payment.amountPaise,
+                  currencyCode: payment.currency,
+                ),
               ),
               if (payment.refundedAmountPaise > 0)
                 CatchField.read(
                   copy: copy,
                   title: l10n.hostFormPaymentsRefundAmount,
-                  body: hostFormPaymentAmountText(payment.refundedAmountPaise),
+                  body: hostFormPaymentAmountText(
+                    payment.refundedAmountPaise,
+                    currencyCode: payment.currency,
+                  ),
                 ),
               for (final (title, at) in [
                 (l10n.hostFormPaymentsStarted, payment.createdAt),

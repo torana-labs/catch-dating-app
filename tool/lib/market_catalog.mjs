@@ -59,12 +59,27 @@ export function launchStatusForLifecycle(lifecycle) {
 /** Cross-record rules a JSON Schema cannot express. Returns error strings. */
 export function marketCatalogErrors(catalog) {
   const errors = [];
+  const currencies = new Map();
+  for (const currency of catalog.currencies ?? []) {
+    if (currencies.has(currency.code)) {
+      errors.push(`Duplicate currency ${currency.code}.`);
+    }
+    currencies.set(currency.code, currency);
+  }
   const countries = new Map();
   for (const country of catalog.countries ?? []) {
     if (countries.has(country.isoCode)) {
       errors.push(`Duplicate country ${country.isoCode}.`);
     }
     countries.set(country.isoCode, country);
+    const currency = currencies.get(country.currencyCode);
+    if (!currency) {
+      errors.push(`${country.isoCode}: currency ${country.currencyCode} is ` +
+        "not in currencies.");
+    } else if (currency.symbol !== country.currencySymbol) {
+      errors.push(`${country.isoCode}: symbol ${country.currencySymbol} ` +
+        `differs from currency ${currency.code}'s ${currency.symbol}.`);
+    }
     if (!isTimeZone(country.timeZone)) {
       errors.push(`${country.isoCode}: unknown time zone ${country.timeZone}.`);
     }
@@ -230,6 +245,15 @@ export function canonicalMarketsFromCatalog(catalog) {
       ...(city.launchDate === undefined ? {} : {launchDate: city.launchDate}),
     };
   });
+}
+
+/** Currency records as every generated copy carries them. */
+export function currencyRecordsFromCatalog(catalog) {
+  return catalog.currencies.map((currency) => ({
+    code: currency.code,
+    symbol: currency.symbol,
+    minorUnitExponent: currency.minorUnitExponent,
+  }));
 }
 
 /** Country records as config/cities and the generated copies carry them. */

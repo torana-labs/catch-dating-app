@@ -1,5 +1,5 @@
-import {canonicalMarketRecords, marketCatalogDefaultCurrencyCode} from
-  "../shared/generated/marketCatalog";
+import {canonicalMarketRecords, marketCatalogCurrencies,
+  marketCatalogDefaultCurrencyCode} from "../shared/generated/marketCatalog";
 
 export type LaunchMarketStatus = "launched" | "planned" | "paused" |
   "retired";
@@ -88,10 +88,26 @@ export function requireKnownMarket(value: string | null | undefined):
  */
 export const HOME_CURRENCY: string = marketCatalogDefaultCurrencyCode;
 
+/**
+ * A currency's ISO 4217 decimal places from the market catalog: amounts hold
+ * 10^exponent minor units per major unit. Null for a currency the catalog
+ * does not list, which no payment or price may use.
+ */
+export function currencyMinorUnitExponent(code: string): number | null {
+  return marketCatalogCurrencies.find((currency) => currency.code === code)
+    ?.minorUnitExponent ?? null;
+}
+
 /** The currency of a market's country, or null for an unknown market. */
 export function currencyForMarket(value: string | null | undefined):
   string | null {
   return marketForIdOrAlias(value)?.currencyCode ?? null;
+}
+
+/** The currency of a country with at least one market, or null. */
+export function currencyForCountry(countryIsoCode: string): string | null {
+  return canonicalMarkets.find((market) =>
+    market.countryIsoCode === countryIsoCode)?.currencyCode ?? null;
 }
 
 /**

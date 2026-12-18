@@ -183,6 +183,27 @@ export function billIssue(bill: OrganizerBillDocument, nowMillis: number):
 }
 
 /**
+ * A bill whose withheld fees went over the cap: Catch owes the organizer
+ * the difference until staff pay it back and resolve the issue.
+ * @param {OrganizerBillDocument} bill Bill.
+ * @return {Issue|null} Issue.
+ */
+export function overCapWithholdingIssue(bill: OrganizerBillDocument):
+  Issue | null {
+  const owedMinor = bill.commission.overCapWithheldMinor ?? 0;
+  if (owedMinor <= 0) return null;
+  return {issueId: `organizerBills:${bill.billId}:overCapWithheld`,
+    kind: "bill", source: "organizerBills", targetId: bill.billId,
+    title: "Fees withheld over the cap",
+    subtitle: `${bill.month} · return ₹${(owedMinor / 100)
+      .toLocaleString("en-IN")} to the organizer`.slice(0, 200),
+    organizerId: bill.organizerId, organizerName: bill.organizerName,
+    amountMinor: owedMinor, waitingSinceMillis: bill.periodEndMillis,
+    status: "creditOwed", lastErrorCode: null, providerPaymentId: null,
+    eventId: null, canConfirmBooking: false, resolution: null};
+}
+
+/**
  * Every open issue, oldest first, without those already resolved.
  * @param {FirebaseFirestore.Firestore} db Firestore.
  * @param {number} nowMillis Now.
@@ -190,29 +211,35 @@ export function billIssue(bill: OrganizerBillDocument, nowMillis: number):
  */
 export async function openIssues(db: FirebaseFirestore.Firestore,
   nowMillis: number): Promise<Issue[]> {
-  const [checkouts, signUpFailed, refundFailed, bills] = await Promise.all([
-    Promise.all(checkoutSources.map(async (source) => (await db
-      .collection(GUEST_PAYMENTS).where("purpose", "==", source)
-      .where("status", "in",
-        ["captured", "refundPending", "reviewRequired"])
+  const [checkouts, signUpFailed, refundFailed, bills, overCap] =
+    await Promise.all([
+      Promise.all(checkoutSources.map(async (source) => (await db
+        .collection(GUEST_PAYMENTS).where("purpose", "==", source)
+        .where("status", "in",
+          ["captured", "refundPending", "reviewRequired"])
       // Least recently touched first, so a backlog past the limit drops the
       // newest records, not an arbitrary page. The recovery sweep's
       // purpose, status, updatedAt index serves this.
-      .orderBy("updatedAt").limit(300).get())
-      .docs.map((doc) => checkoutIssue(source, doc.id, doc.data(),
-        nowMillis)))),
-    bookingPayments(db).where("signUpFailed", "==", true).limit(100)
-      .get(),
-    bookingPayments(db).where("status", "==", "refundFailed")
-      .limit(100).get(),
-    db.collection(organizerBillsCollection).where("status", "==", "sent")
-      .limit(1000).get(),
-  ]);
+        .orderBy("updatedAt").limit(300).get())
+        .docs.map((doc) => checkoutIssue(source, doc.id, doc.data(),
+          nowMillis)))),
+      bookingPayments(db).where("signUpFailed", "==", true).limit(100)
+        .get(),
+      bookingPayments(db).where("status", "==", "refundFailed")
+        .limit(100).get(),
+      db.collection(organizerBillsCollection).where("status", "==", "sent")
+        .limit(1000).get(),
+      db.collection(organizerBillsCollection)
+        .where("commission.overCapWithheldMinor", ">", 0).limit(200).get(),
+    ]);
   const issues = [...checkouts.flat(),
     ...[...signUpFailed.docs, ...refundFailed.docs].map((doc) =>
       nativeIssue(doc.id, doc.data())),
     ...bills.docs.map((doc) => billIssue(doc.data() as OrganizerBillDocument,
-      nowMillis))].filter((issue): issue is Issue => issue !== null);
+      nowMillis)),
+    ...overCap.docs.map((doc) =>
+      overCapWithholdingIssue(doc.data() as OrganizerBillDocument))]
+    .filter((issue): issue is Issue => issue !== null);
   const unique = [...new Map(issues.map((issue) =>
     [issue.issueId, issue])).values()];
   const resolutions = unique.length ? await db.getAll(...unique.map((issue) =>

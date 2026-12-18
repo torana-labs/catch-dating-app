@@ -56,20 +56,9 @@ const defaultCountryMarket = generatedDefaultCountryMarket;
 
 const supportedCountryMarkets = generatedCountryMarkets;
 
-const supportedCurrencyDefinitions = [
-  CurrencyDefinition(code: 'INR', symbol: '₹'),
-  CurrencyDefinition(code: 'NPR', symbol: 'Rs '),
-  CurrencyDefinition(code: 'AUD', symbol: 'A\$'),
-  CurrencyDefinition(code: 'USD', symbol: '\$'),
-  CurrencyDefinition(code: 'CAD', symbol: 'C\$'),
-  CurrencyDefinition(code: 'NZD', symbol: 'NZ\$'),
-  CurrencyDefinition(code: 'SGD', symbol: 'S\$'),
-  CurrencyDefinition(code: 'GBP', symbol: '£'),
-  CurrencyDefinition(code: 'EUR', symbol: '€'),
-  CurrencyDefinition(code: 'AED', symbol: 'د.إ '),
-  CurrencyDefinition(code: 'JPY', symbol: '¥', minorUnitExponent: 0),
-  CurrencyDefinition(code: 'KRW', symbol: '₩', minorUnitExponent: 0),
-];
+// Currencies come from contracts/catalogs/markets.json, with their decimal
+// places, through the generated market_catalog.dart.
+const supportedCurrencyDefinitions = generatedCurrencyDefinitions;
 
 CountryMarket marketForIsoCode(String? isoCode) {
   final normalized = isoCode?.trim().toUpperCase();

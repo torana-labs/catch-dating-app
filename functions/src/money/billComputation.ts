@@ -117,6 +117,11 @@ export interface BillablePayment {
   providerFeeMinor: number;
   providerTaxMinor: number;
   snapshot: CommercialTermsSnapshot | null;
+  /**
+   * Catch's fee already taken at source from a platformSplit payment. It
+   * counts toward the same cycle cap as invoiced commission. Absent is 0.
+   */
+  withheldMinor?: number;
 }
 
 export interface BillInput {
@@ -186,11 +191,14 @@ export function applyRefundCredit(amountMinor: number,
 /**
  * What one organizer owes Catch for one billing period. Only hostCollected
  * payments are billed: a platformSplit payment already had Catch's fee taken
- * at source. Each payment uses its frozen terms, or the current terms when it
- * froze none; payments before the trial ends are free; the period's total is
- * capped (per cycle, by the current terms unless a cycle cap is given); a
- * tools-only period bills the flat tools-only fee and no commission; GST
- * applies only while registered.
+ * at source. Withheld and invoiced commission share one cap: the withheld
+ * fees fill it first, invoiced commission takes only the room left, and
+ * withholding above the cap is credited back on the bill (owner call,
+ * 18 Dec 2026). Each payment uses its frozen terms, or the current terms
+ * when it froze none; payments before the trial ends are free; the
+ * period's total is capped (per cycle, by the current terms unless a cycle
+ * cap is given); a tools-only period bills the flat tools-only fee and no
+ * commission; GST applies only while registered.
  * @param {BillInput} input Payments, terms, trial end and tax setting.
  * @return {BillFigures} The bill's figures.
  */
@@ -230,10 +238,18 @@ export function computeBill(input: BillInput): BillFigures {
       uncappedMinor += fee;
     }
   }
+  // A Route refund reverses the transfer and returns Catch's fee with the
+  // payment, so a fully refunded payment withheld nothing.
+  const withheldMinor = input.payments
+    .filter((payment) => payment.moneyFlow === "platformSplit" &&
+      payment.refundedMinor < payment.amountMinor)
+    .reduce((sum, payment) => sum + (payment.withheldMinor ?? 0), 0);
   const capMinor = input.capMinor === undefined ? terms.commission.capMinor :
     input.capMinor;
   const commissionMinor = capMinor === null ? uncappedMinor :
-    Math.min(uncappedMinor, capMinor);
+    Math.min(uncappedMinor, Math.max(0, capMinor - withheldMinor));
+  const overCapWithheldMinor = capMinor === null ? 0 :
+    Math.max(0, withheldMinor - capMinor);
   // A tools-only period bills the flat fee instead of any commission.
   const toolsOnly = input.plan?.kind === "toolsOnly" ? input.plan : null;
   const grossAmountMinor = toolsOnly ? toolsOnly.feeMinor : commissionMinor;
@@ -253,7 +269,8 @@ export function computeBill(input: BillInput): BillFigures {
     commission: {rateBasisPoints: terms.commission.rateBasisPoints,
       uncappedMinor, capMinor,
       capped: !toolsOnly && commissionMinor < uncappedMinor,
-      trialWaivedMinor, amountMinor: toolsOnly ? 0 : commissionMinor},
+      trialWaivedMinor, amountMinor: toolsOnly ? 0 : commissionMinor,
+      ...(withheldMinor === 0 ? {} : {withheldMinor, overCapWithheldMinor})},
     gst: {registered: input.gstRegistered, rateBasisPoints: rate,
       amountMinor: gstMinor},
     totalMinor: exclusive ? amountMinor + gstMinor : amountMinor,
