@@ -64,7 +64,6 @@ class OnboardingPhotosBody extends ConsumerWidget {
           unawaited(
             openProfilePhotoEditor(
               context: context,
-              ref: ref,
               index: intent.index,
               photo: intent.photo,
               canDelete: intent.canDelete,

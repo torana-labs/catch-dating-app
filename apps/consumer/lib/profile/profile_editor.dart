@@ -47,7 +47,6 @@ class ProfileEditor extends ConsumerWidget {
       onEditPhoto: (request) => unawaited(
         openProfilePhotoEditor(
           context: context,
-          ref: ref,
           index: request.index,
           photo: request.photo,
           canDelete: request.canDelete,

@@ -259,28 +259,6 @@ Widget photoSlotStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Striped placeholder states',
-  type: PhotoPlaceholderImage,
-  path: '[P3 utility surfaces]/Image uploads',
-)
-Widget stripedPhotoPlaceholderStates(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'PhotoPlaceholderImage',
-    contractId: 'component.image_uploads.striped_photo_placeholder',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'first slot',
-        child: _photoSlotFrame(child: const PhotoPlaceholderImage(index: 0)),
-      ),
-      WidgetbookPageStateCard(
-        label: 'sixth slot',
-        child: _photoSlotFrame(child: const PhotoPlaceholderImage(index: 5)),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
   name: 'Editor states',
   type: ProfilePhotoEditorScreen,
   path: '[P3 utility surfaces]/Image uploads',
