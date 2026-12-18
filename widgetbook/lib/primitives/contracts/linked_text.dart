@@ -1,0 +1,66 @@
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:widgetbook_workspace/support/contract_preview.dart';
+
+List<CatchTextSegment> _termsLine({required bool linked}) => [
+  const CatchTextSegment('By continuing you agree to the '),
+  CatchTextSegment.link('Terms', onTap: linked ? () {} : null),
+  const CatchTextSegment(' and the '),
+  CatchTextSegment.link('Privacy policy', onTap: linked ? () {} : null),
+  const CatchTextSegment('.'),
+];
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchLinkedText,
+  path: '[Core primitives]/Text',
+)
+Widget catchLinkedTextContractStates(BuildContext context) {
+  return WidgetbookContractFrame(
+    title: 'CatchLinkedText',
+    contractId: 'catch.linked_text',
+    states: const ['linked', 'unlinked', 'centered', 'night'],
+    children: [
+      WidgetbookContractStateCard(
+        label: 'linked',
+        description:
+            'Quiet supporting ink, with each link a step darker and '
+            'underlined.',
+        child: CatchRoot(
+          theme: CatchThemeMode.day,
+          child: CatchLinkedText(segments: _termsLine(linked: true)),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'unlinked',
+        description:
+            'A link with nothing to open, such as a document with no '
+            'address, reads as plain text.',
+        child: CatchRoot(
+          theme: CatchThemeMode.day,
+          child: CatchLinkedText(segments: _termsLine(linked: false)),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'centered',
+        description: 'Under a centered form, the line centers with it.',
+        child: CatchRoot(
+          theme: CatchThemeMode.day,
+          child: CatchLinkedText(
+            segments: _termsLine(linked: true),
+            align: TextAlign.center,
+          ),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'night',
+        description: 'The ink steps invert with the theme.',
+        child: CatchRoot(
+          theme: CatchThemeMode.night,
+          child: CatchLinkedText(segments: _termsLine(linked: true)),
+        ),
+      ),
+    ],
+  );
+}

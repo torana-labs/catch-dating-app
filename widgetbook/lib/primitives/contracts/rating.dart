@@ -8,7 +8,7 @@ String _optionLabel(int stars) => 'Rate $stars stars';
 @widgetbook.UseCase(
   name: 'Contract states',
   type: CatchRating,
-  path: '[Core primitives]/Feedback',
+  path: '[Core primitives]/Data display',
 )
 Widget catchRatingContractStates(BuildContext context) {
   return WidgetbookContractFrame(
