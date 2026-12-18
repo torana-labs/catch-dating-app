@@ -418,9 +418,15 @@ const bandLabels: Record<string, string> = {
   match: "Likely the same", probable: "Probably the same", review: "Possibly the same", low: "Weak overlap",
 };
 
+/** The duplicate check's "likely" and "probably the same" organizers, which block approval until each is confirmed different. */
+const strongBands = new Set(["match", "probable"]);
+function strongDuplicates(review: ListingReview) {
+  return (review.duplicateCheck?.candidates ?? []).filter((candidate) => strongBands.has(candidate.band));
+}
+
 /**
- * How the listing compares with the organizers Catch already lists. Advisory:
- * the reviewer decides, and approving is never blocked by it.
+ * How the listing compares with the organizers Catch already lists. A likely or probable match blocks approval until the
+ * reviewer confirms it is a different organizer and says why (owner decision D3, 18 Dec 2026); weaker overlap is advisory.
  */
 function DuplicateCheck({review}: {review: ListingReview}) {
   const check = review.duplicateCheck;
@@ -436,7 +442,7 @@ function DuplicateCheck({review}: {review: ListingReview}) {
   return (
     <CatchSection title="Possible duplicate organizer" note={`Compared with ${scope}`} dividers="none">
       <CatchIndexRow title={`${brand.name} may already list this organizer`} titleVariant="bodyM"
-        subtitle={`Open each match and approve only if this is a different organizer.${truncated}`}
+        subtitle={`Open each match. If one is this organizer, close this listing and update that one instead.${truncated}`}
         trailing={<CatchBadge recipe="status" tone="warning" label="Check" />} />
       {check.candidates.map((candidate) => <CatchIndexRow key={candidate.organizerId} titleVariant="bodyM"
         title={candidate.name ?? candidate.organizerId}
@@ -470,10 +476,16 @@ function ListingApprovalSheet({controller, requestId, review, canApprove, onClos
   const [cohortId, setCohortId] = useState(programmatic ? defaultListingCohortId : "");
   const [openSales, setOpenSales] = useState(false);
   const [note, setNote] = useState("");
+  const duplicates = strongDuplicates(review);
+  const [distinct, setDistinct] = useState<ReadonlySet<string>>(() => new Set());
+  const [distinctReason, setDistinctReason] = useState("");
+  const duplicatesResolved = duplicates.every((candidate) => distinct.has(candidate.organizerId)) &&
+    (duplicates.length === 0 || distinctReason.trim().length >= 10);
   const cohort = cohortId.trim();
   const formatsReady = programmatic ? formats.size >= 1 && formats.size <= maxListingFormats : formats.size <= maxListingFormats;
   const ready = Boolean(name.trim() && /^[a-z0-9](?:[a-z0-9-]{1,62}[a-z0-9])$/u.test(publicSlug) && marketId &&
-    note.trim().length >= 10 && items.every(([key]) => checklist[key]) && formatsReady && (!cohort || cohortPattern.test(cohort)));
+    note.trim().length >= 10 && items.every(([key]) => checklist[key]) && formatsReady && (!cohort || cohortPattern.test(cohort)) &&
+    duplicatesResolved);
   const chosenFormats = listingFormats.filter((format) => formats.has(format));
   const markets = [{value: "", label: "Choose a launch market"},
     ...launchMarkets.map((market) => ({value: market.id as string, label: market.label as string}))];
@@ -484,7 +496,9 @@ function ListingApprovalSheet({controller, requestId, review, canApprove, onClos
           listingWorkItemId: review.listingWorkItemId, contentHash: review.listing.contentHash, name: name.trim(), publicSlug, marketId,
           organizerType: organizerType as ListingApprovalInput["organizerType"], checklist, note: note.trim(),
           ...(chosenFormats.length ? {formats: chosenFormats} : {}),
-          ...(programmatic && cohort ? {cohortId: cohort, salesRecords: openSales} : {})}, requestId) : null} /> : undefined}>
+          ...(programmatic && cohort ? {cohortId: cohort, salesRecords: openSales} : {}),
+          ...(duplicates.length ? {distinctFrom: {organizerIds: duplicates.map((candidate) => candidate.organizerId),
+            reason: distinctReason.trim()}} : {})}, requestId) : null} /> : undefined}>
       <CatchGap size="section">
         <CatchSection title={`What ${brand.name} found`} dividers="none">
           <CatchMetaRow columns={2} entries={[
@@ -519,6 +533,15 @@ function ListingApprovalSheet({controller, requestId, review, canApprove, onClos
                   "Tags the organizer for cohort reports and withdrawal. Leave empty for none."} />
               {cohort ? <CatchCheckboxInput label="Open Sales work for it now" value={openSales} onChanged={setOpenSales} /> : null}
             </> : null}
+            {duplicates.map((candidate) => <CatchCheckboxInput key={candidate.organizerId}
+              label={`${candidate.name ?? candidate.organizerId} is a different organizer`} value={distinct.has(candidate.organizerId)}
+              onChanged={(on) => setDistinct((current) => {
+                const next = new Set(current);
+                if (on) next.add(candidate.organizerId); else next.delete(candidate.organizerId);
+                return next;
+              })} />)}
+            {duplicates.length ? <CatchField recipe="input" title="Why they are different" maxLines={2} maxLength={500}
+              value={distinctReason} onChanged={setDistinctReason} helperText="Kept with the approval, in at least ten characters." /> : null}
             {items.map(([key, label]) => <CatchCheckboxInput key={key} label={label} value={checklist[key] === true}
               onChanged={(value) => setChecklist((current) => ({...current, [key]: value}))} />)}
             <CatchField recipe="input" title="Review note" maxLines={3} maxLength={500} value={note} onChanged={setNote}
