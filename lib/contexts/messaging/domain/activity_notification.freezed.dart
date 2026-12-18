@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ActivityNotification {
 
-@JsonKey(includeToJson: false) String get id; String get uid; ActivityNotificationType get type; String get title; String get body;@TimestampConverter() DateTime get createdAt;@NullableTimestampConverter() DateTime? get readAt; String? get matchId; String? get eventId; String? get organizerId; String? get postId; String? get invitationId; String? get actorUid; String? get actorName;
+@JsonKey(includeToJson: false) String get id; String get uid;@JsonKey(unknownEnumValue: ActivityNotificationType.unknown) ActivityNotificationType get type; String get title; String get body;@TimestampConverter() DateTime get createdAt;@NullableTimestampConverter() DateTime? get readAt; String? get matchId; String? get eventId; String? get organizerId; String? get postId; String? get invitationId; String? get actorUid; String? get actorName;
 /// Create a copy of ActivityNotification
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -54,7 +54,7 @@ abstract mixin class $ActivityNotificationCopyWith<$Res>  {
   factory $ActivityNotificationCopyWith(ActivityNotification value, $Res Function(ActivityNotification) _then) = _$ActivityNotificationCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(includeToJson: false) String id, String uid, ActivityNotificationType type, String title, String body,@TimestampConverter() DateTime createdAt,@NullableTimestampConverter() DateTime? readAt, String? matchId, String? eventId, String? organizerId, String? postId, String? invitationId, String? actorUid, String? actorName
+@JsonKey(includeToJson: false) String id, String uid,@JsonKey(unknownEnumValue: ActivityNotificationType.unknown) ActivityNotificationType type, String title, String body,@TimestampConverter() DateTime createdAt,@NullableTimestampConverter() DateTime? readAt, String? matchId, String? eventId, String? organizerId, String? postId, String? invitationId, String? actorUid, String? actorName
 });
 
 
@@ -172,7 +172,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  String id,  String uid,  ActivityNotificationType type,  String title,  String body, @TimestampConverter()  DateTime createdAt, @NullableTimestampConverter()  DateTime? readAt,  String? matchId,  String? eventId,  String? organizerId,  String? postId,  String? invitationId,  String? actorUid,  String? actorName)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  String id,  String uid, @JsonKey(unknownEnumValue: ActivityNotificationType.unknown)  ActivityNotificationType type,  String title,  String body, @TimestampConverter()  DateTime createdAt, @NullableTimestampConverter()  DateTime? readAt,  String? matchId,  String? eventId,  String? organizerId,  String? postId,  String? invitationId,  String? actorUid,  String? actorName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ActivityNotification() when $default != null:
 return $default(_that.id,_that.uid,_that.type,_that.title,_that.body,_that.createdAt,_that.readAt,_that.matchId,_that.eventId,_that.organizerId,_that.postId,_that.invitationId,_that.actorUid,_that.actorName);case _:
@@ -193,7 +193,7 @@ return $default(_that.id,_that.uid,_that.type,_that.title,_that.body,_that.creat
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  String id,  String uid,  ActivityNotificationType type,  String title,  String body, @TimestampConverter()  DateTime createdAt, @NullableTimestampConverter()  DateTime? readAt,  String? matchId,  String? eventId,  String? organizerId,  String? postId,  String? invitationId,  String? actorUid,  String? actorName)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  String id,  String uid, @JsonKey(unknownEnumValue: ActivityNotificationType.unknown)  ActivityNotificationType type,  String title,  String body, @TimestampConverter()  DateTime createdAt, @NullableTimestampConverter()  DateTime? readAt,  String? matchId,  String? eventId,  String? organizerId,  String? postId,  String? invitationId,  String? actorUid,  String? actorName)  $default,) {final _that = this;
 switch (_that) {
 case _ActivityNotification():
 return $default(_that.id,_that.uid,_that.type,_that.title,_that.body,_that.createdAt,_that.readAt,_that.matchId,_that.eventId,_that.organizerId,_that.postId,_that.invitationId,_that.actorUid,_that.actorName);case _:
@@ -213,7 +213,7 @@ return $default(_that.id,_that.uid,_that.type,_that.title,_that.body,_that.creat
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeToJson: false)  String id,  String uid,  ActivityNotificationType type,  String title,  String body, @TimestampConverter()  DateTime createdAt, @NullableTimestampConverter()  DateTime? readAt,  String? matchId,  String? eventId,  String? organizerId,  String? postId,  String? invitationId,  String? actorUid,  String? actorName)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeToJson: false)  String id,  String uid, @JsonKey(unknownEnumValue: ActivityNotificationType.unknown)  ActivityNotificationType type,  String title,  String body, @TimestampConverter()  DateTime createdAt, @NullableTimestampConverter()  DateTime? readAt,  String? matchId,  String? eventId,  String? organizerId,  String? postId,  String? invitationId,  String? actorUid,  String? actorName)?  $default,) {final _that = this;
 switch (_that) {
 case _ActivityNotification() when $default != null:
 return $default(_that.id,_that.uid,_that.type,_that.title,_that.body,_that.createdAt,_that.readAt,_that.matchId,_that.eventId,_that.organizerId,_that.postId,_that.invitationId,_that.actorUid,_that.actorName);case _:
@@ -228,12 +228,12 @@ return $default(_that.id,_that.uid,_that.type,_that.title,_that.body,_that.creat
 @JsonSerializable()
 
 class _ActivityNotification extends ActivityNotification {
-  const _ActivityNotification({@JsonKey(includeToJson: false) required this.id, required this.uid, required this.type, required this.title, required this.body, @TimestampConverter() required this.createdAt, @NullableTimestampConverter() this.readAt, this.matchId, this.eventId, this.organizerId, this.postId, this.invitationId, this.actorUid, this.actorName}): super._();
+  const _ActivityNotification({@JsonKey(includeToJson: false) required this.id, required this.uid, @JsonKey(unknownEnumValue: ActivityNotificationType.unknown) required this.type, required this.title, required this.body, @TimestampConverter() required this.createdAt, @NullableTimestampConverter() this.readAt, this.matchId, this.eventId, this.organizerId, this.postId, this.invitationId, this.actorUid, this.actorName}): super._();
   factory _ActivityNotification.fromJson(Map<String, dynamic> json) => _$ActivityNotificationFromJson(json);
 
 @override@JsonKey(includeToJson: false) final  String id;
 @override final  String uid;
-@override final  ActivityNotificationType type;
+@override@JsonKey(unknownEnumValue: ActivityNotificationType.unknown) final  ActivityNotificationType type;
 @override final  String title;
 @override final  String body;
 @override@TimestampConverter() final  DateTime createdAt;
@@ -281,7 +281,7 @@ abstract mixin class _$ActivityNotificationCopyWith<$Res> implements $ActivityNo
   factory _$ActivityNotificationCopyWith(_ActivityNotification value, $Res Function(_ActivityNotification) _then) = __$ActivityNotificationCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(includeToJson: false) String id, String uid, ActivityNotificationType type, String title, String body,@TimestampConverter() DateTime createdAt,@NullableTimestampConverter() DateTime? readAt, String? matchId, String? eventId, String? organizerId, String? postId, String? invitationId, String? actorUid, String? actorName
+@JsonKey(includeToJson: false) String id, String uid,@JsonKey(unknownEnumValue: ActivityNotificationType.unknown) ActivityNotificationType type, String title, String body,@TimestampConverter() DateTime createdAt,@NullableTimestampConverter() DateTime? readAt, String? matchId, String? eventId, String? organizerId, String? postId, String? invitationId, String? actorUid, String? actorName
 });
 
 

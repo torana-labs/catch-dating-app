@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:catch_dating_app/contexts/messaging/data/activity_notification_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/activity_notification.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -54,6 +56,55 @@ void main() {
         repository.watchActivity(uid: 'runner-1'),
         emits([match]),
       );
+    });
+
+    test('watchActivity skips form automations and types this build does not '
+        'know, instead of failing the list', () async {
+      final match = _notification(id: 'match');
+      await _seedNotification(firestore, match);
+      for (final (id, type) in [
+        ('form', 'formResponse'),
+        ('future', 'aTypeAddedLater'),
+      ]) {
+        await firestore
+            .collection('notifications')
+            .doc('runner-1')
+            .collection('items')
+            .doc(id)
+            .set({
+              'uid': 'runner-1',
+              'type': type,
+              'title': 'Title',
+              'body': 'Body',
+              'createdAt': Timestamp.fromDate(DateTime(2026, 12, 18)),
+            });
+      }
+
+      await expectLater(
+        repository.watchActivity(uid: 'runner-1'),
+        emits([match]),
+      );
+    });
+
+    test('every notification type the backend writes decodes', () {
+      // functions/src/shared/notifications.ts owns the union the backend
+      // writes; a value missing here would land on `unknown` and vanish.
+      final source = File(
+        'functions/src/shared/notifications.ts',
+      ).readAsStringSync();
+      final union = RegExp(
+        r'export type ActivityNotificationType =([^;]+);',
+      ).firstMatch(source)!.group(1)!;
+      final backendTypes = RegExp(
+        r'"([A-Za-z]+)"',
+      ).allMatches(union).map((m) => m.group(1)!).toSet();
+      final appTypes = ActivityNotificationType.values
+          .where((type) => type != ActivityNotificationType.unknown)
+          .map((type) => type.name)
+          .toSet();
+
+      expect(backendTypes, isNotEmpty);
+      expect(appTypes, containsAll(backendTypes));
     });
 
     test('markAllRead updates only unread notification docs', () async {
