@@ -2,11 +2,12 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/payment_routing_policies.schema.json",
   "title": "PaymentRoutingPolicyDocument",
-  "description": "Operator-owned app defaults and organizer overrides. Null inherits at organizer scope and disables at app scope. An explicit disabled selection never inherits.",
+  "description": "Operator-owned defaults and organizer overrides. The app policy is the default everywhere; a market policy replaces it for organizers in its country; an organizer policy overrides either. Null inherits at organizer scope and disables at app and market scope. An explicit disabled selection never inherits. A default only applies to an organizer whose country is the selection's merchant country.",
   "type": "object", "additionalProperties": false,
   "required": ["scope", "organizerId", "revision", "formFee", "eventAdmission", "updatedAt"],
   "properties": {
-    "scope": {"enum": ["app", "organizer"]},
+    "scope": {"enum": ["app", "market", "organizer"]},
+    "countryIsoCode": {"description": "The country a market policy serves. Present only at market scope.", "type": "string", "pattern": "^[A-Z]{2}$"},
     "organizerId": {"anyOf": [{"$ref": "../shared/event_common.schema.json#/definitions/documentId"}, {"type": "null"}]},
     "revision": {"type": "integer", "minimum": 1},
     "formFee": {"anyOf": [{"$ref": "../shared/payment_routing.schema.json#/definitions/selection"}, {"type": "null"}]},
@@ -16,9 +17,12 @@
     "lastMutationHash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
   },
   "allOf": [
-    {"if": {"properties": {"scope": {"const": "app"}}},
-      "then": {"properties": {"organizerId": {"type": "null"}}},
-      "else": {"properties": {"organizerId": {"type": "string"}}}}
+    {"if": {"properties": {"scope": {"const": "organizer"}}},
+      "then": {"properties": {"organizerId": {"type": "string"}}},
+      "else": {"properties": {"organizerId": {"type": "null"}}}},
+    {"if": {"properties": {"scope": {"const": "market"}}},
+      "then": {"required": ["countryIsoCode"]},
+      "else": {"not": {"required": ["countryIsoCode"]}}}
   ],
   "x-firestore-collection": "paymentRoutingPolicies",
   "x-firestore-path": "paymentRoutingPolicies/{policyId}",

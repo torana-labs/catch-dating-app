@@ -47,7 +47,7 @@
         "purpose": {"enum": ["formFee", "eventAdmission"]},
         "organizerId": {"$ref": "event_common.schema.json#/definitions/documentId"},
         "selection": {"$ref": "#/definitions/enabledSelection"},
-        "policySource": {"enum": ["app", "organizer", "legacy"]},
+        "policySource": {"description": "Which policy chose the route. For market, appRevision holds the market policy's revision.", "enum": ["app", "market", "organizer", "legacy"]},
         "appRevision": {"type": "integer", "minimum": 0},
         "organizerRevision": {"type": "integer", "minimum": 0},
         "bindingId": {"$ref": "event_common.schema.json#/definitions/documentId"},

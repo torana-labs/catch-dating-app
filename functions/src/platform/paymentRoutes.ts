@@ -19,6 +19,8 @@ export type NepalPaymentProvider = NonNullable<
  *   Absent means the route needs no client key (a redirect checkout).
  * - `providerChoice`: the guest picks a gateway at checkout, saved on the
  *   snapshot as `provider`.
+ * - `minimumAmountMinor`: the smallest charge the route's provider accepts,
+ *   in its domestic currency's minor units.
  */
 export interface PaymentRouteRule {
   moneyFlow: "hostCollected" | "platformSplit";
@@ -28,19 +30,23 @@ export interface PaymentRouteRule {
   domestic?: {currency: string; merchantCountry: string};
   checkoutKeyPrefix?: string;
   providerChoice?: readonly NepalPaymentProvider[];
+  minimumAmountMinor?: number;
 }
 
 const india = {currency: "INR", merchantCountry: "IN"} as const;
 
 export const PAYMENT_ROUTE_RULES: Readonly<
   Record<PaymentRoute, PaymentRouteRule>> = {
+    // Razorpay's minimum order is one rupee.
     razorpayOAuth: {moneyFlow: "hostCollected", built: true, domestic: india,
-      checkoutKeyPrefix: "rzp_"},
+      checkoutKeyPrefix: "rzp_", minimumAmountMinor: 100},
     razorpayRoute: {moneyFlow: "platformSplit", built: true, domestic: india,
-      checkoutKeyPrefix: "rzp_"},
+      checkoutKeyPrefix: "rzp_", minimumAmountMinor: 100},
+    // Khalti's documented minimum is ten rupees; eSewa's is lower, and a
+    // route serves both, so the stricter one holds.
     nepalDirect: {moneyFlow: "hostCollected", built: false,
       domestic: {currency: "NPR", merchantCountry: "NP"},
-      providerChoice: ["khalti", "esewa"]},
+      providerChoice: ["khalti", "esewa"], minimumAmountMinor: 1000},
     stripeConnectDirect: {moneyFlow: "hostCollected", built: false},
     stripeConnectDestination: {moneyFlow: "platformSplit", built: false},
   };
