@@ -1,0 +1,382 @@
+import {Timestamp} from "firebase-admin/firestore";
+import {HttpsError} from "firebase-functions/v2/https";
+import {paymentRoutingSnapshotsMatch, type PaymentRoutingSnapshot} from
+  "../paymentRouting";
+import {providerFeesUpdate} from "../formPayments/razorpayPaymentProvider";
+import {type CheckoutProvider, PaymentProviderError, type ProviderPayment} from
+  "../providerPort";
+import {decideFormPaymentObservation} from "../formPayments/formPaymentState";
+import type {EventPaymentSettlement} from "../eventCheckout/eventPaymentState";
+
+/**
+ * The financial fields every guest checkout ledger shares, whatever it pays
+ * for: event admission, an event offer or a form fee (#2954). Each source
+ * parses its full persisted contract and hands the processor this view.
+ */
+export interface CheckoutLedgerState {
+  routing?: PaymentRoutingSnapshot | null;
+  receipt: string;
+  amountPaise: number;
+  currency: string;
+  status: string;
+  providerOrderId: string | null;
+  providerPaymentId: string | null;
+  providerRefundId: string | null;
+  refundedAmountPaise: number;
+  reservationReleased: boolean;
+  leaseUntil: FirebaseFirestore.Timestamp | null;
+  capturedAt: FirebaseFirestore.Timestamp | null;
+  checkoutExpiresAt: FirebaseFirestore.Timestamp;
+  lastErrorCode: string | null;
+  cancellation?: {refundAmountPaise: number};
+  settlement?: EventPaymentSettlement;
+  providerFees?: {feePaise: number; taxPaise: number};
+}
+
+/** The merchant credential the saved route resolves to for one payment. */
+export interface CheckoutMerchant {
+  accountId: string;
+  mode: "test" | "live";
+  authorizationHandle: string;
+  checkoutKey: string;
+  expiresAtMillis: number;
+}
+
+export interface CheckoutAuthority<P> {
+  resolve(payment: P): Promise<CheckoutMerchant>;
+  /** Proves, inside the reservation transaction, that the merchant may still
+   * be charged before a checkout is created. */
+  assertReady(tx: FirebaseFirestore.Transaction, payment: P,
+    merchant: CheckoutMerchant): Promise<void>;
+}
+
+/**
+ * What a payment source plugs into the shared processor. The source owns its
+ * ledger contract, its inventory (seats or form slots) and its fulfillment
+ * proof (an admission receipt or a form response); the processor owns the
+ * provider conversation and the financial state machine.
+ */
+export interface CheckoutSourcePort<P extends CheckoutLedgerState> {
+  collection: string;
+  parse(raw: unknown, paymentId: string): P;
+  /** Who started the checkout; only they may report its return. */
+  recipientUid(payment: P): string;
+  /** The receipt or response that fulfilled the payment, if any. */
+  fulfillmentId(payment: P): string | null;
+  /** The ledger status that means "paid and fulfilled". */
+  fulfilledStatus: string;
+  refundIdempotencyKey: string;
+  /** Releases held inventory once the checkout window has passed. Must not
+   * depend on the provider being reachable. */
+  expire(nowMillis: number): Promise<unknown>;
+  /** Fulfills a captured payment in the source's own transaction. */
+  finalize(nowMillis: number): Promise<unknown>;
+  /** Source checks after fulfillment, such as an event cancelled since. */
+  afterFulfilled?(nowMillis: number): Promise<unknown>;
+  /** Source-specific conditions for refunding a refundPending payment. */
+  canRefund(payment: P): boolean;
+  /** Extra writes in the transaction that records a refund. */
+  onRefundRecorded?(tx: FirebaseFirestore.Transaction, current: P):
+    Promise<Record<string, unknown>>;
+}
+
+export interface CheckoutProcessorDeps<P extends CheckoutLedgerState> {
+  db: FirebaseFirestore.Firestore;
+  paymentId: string;
+  /** The saved route this runtime was built for. Absent only for legacy
+   * form payments created before routing snapshots existed. */
+  routing?: PaymentRoutingSnapshot;
+  authority: CheckoutAuthority<P>;
+  provider: CheckoutProvider;
+  port: CheckoutSourcePort<P>;
+  now?: () => number;
+}
+
+/**
+ * One runtime pinned to one payment and its saved merchant. Every guest
+ * checkout runs this same state machine:
+ * creatingOrder → orderUnknown → checkoutReady → verifying → captured →
+ * fulfilled, with expired, failed, refundPending, refunded, reviewRequired
+ * and (events) cancelled. Provider lookups are the only source of truth; a
+ * client return or webhook only says what to look up.
+ */
+export class CheckoutProcessor<P extends CheckoutLedgerState> {
+  protected readonly now: () => number;
+  constructor(protected readonly deps: CheckoutProcessorDeps<P>) {
+    this.now = deps.now ?? Date.now;
+  }
+
+  async read(): Promise<P> {
+    return this.deps.db.runTransaction(async (tx) =>
+      this.bound((await tx.get(this.ref())).data()));
+  }
+
+  async ensureOrder(): Promise<P> {
+    const {port} = this.deps;
+    const initial = await this.read();
+    if (initial.providerOrderId || port.fulfillmentId(initial)) return initial;
+    if (initial.status === "failed" &&
+        initial.lastErrorCode === "orderRejected") {
+      await this.expire();
+      return this.read();
+    }
+    const merchant = await this.deps.authority.resolve(initial);
+    const claim = await this.deps.db.runTransaction(async (tx) => {
+      const current = this.bound((await tx.get(this.ref())).data());
+      const now = this.now();
+      if (current.providerOrderId || port.fulfillmentId(current) ||
+          current.leaseUntil && current.leaseUntil.toMillis() > now ||
+          !["creatingOrder", "orderUnknown", "expired"]
+            .includes(current.status)) return null;
+      const create = current.status === "creatingOrder" &&
+        !current.reservationReleased && current.checkoutExpiresAt.toMillis() >
+          now;
+      if (create) await this.deps.authority.assertReady(tx, current, merchant);
+      const leaseUntil = Timestamp.fromMillis(now + 60_000);
+      // Persist uncertainty BEFORE POST. A crashed owner never posts again.
+      tx.update(this.ref(), {leaseUntil, updatedAt: Timestamp.fromMillis(now),
+        status: current.status === "expired" ? "expired" : "orderUnknown"});
+      return {payment: current, create, leaseUntil};
+    });
+    if (!claim) return this.read();
+    try {
+      const token = merchant.authorizationHandle;
+      const order = claim.create ?
+        await this.deps.provider.createCheckout(token, {
+          amount: claim.payment.amountPaise, currency: claim.payment.currency,
+          receipt: claim.payment.receipt}) :
+        await this.deps.provider.findCheckoutByReceipt(token,
+          claim.payment.receipt);
+      if (order && (order.receipt !== claim.payment.receipt ||
+          order.amount !== claim.payment.amountPaise ||
+          order.currency !== claim.payment.currency)) {
+        throw new Error("Recovered checkout differs from the frozen payment.");
+      }
+      await this.deps.db.runTransaction(async (tx) => {
+        const current = this.bound((await tx.get(this.ref())).data());
+        if (current.leaseUntil?.toMillis() !== claim.leaseUntil.toMillis()) {
+          return;
+        }
+        if (current.providerOrderId && current.providerOrderId !== order?.id) {
+          throw new Error("Payment checkout identity changed.");
+        }
+        // Expiry may commit while the provider request is in flight.
+        const expired = current.reservationReleased ||
+          current.checkoutExpiresAt.toMillis() <= this.now();
+        tx.update(this.ref(), {providerOrderId: order?.id ?? null,
+          leaseUntil: null, status: expired ? "expired" :
+            order ? "checkoutReady" : "orderUnknown",
+          updatedAt: Timestamp.fromMillis(this.now()), lastErrorCode: null});
+      });
+    } catch (error) {
+      const rejectedOrder = await this.deps.db.runTransaction(async (tx) => {
+        const current = this.bound((await tx.get(this.ref())).data());
+        if (current.leaseUntil?.toMillis() !== claim.leaseUntil.toMillis()) {
+          return false;
+        }
+        const rejected = claim.create &&
+          error instanceof PaymentProviderError &&
+          error.disposition !== "outcomeUnknown";
+        tx.update(this.ref(), {leaseUntil: null,
+          status: current.reservationReleased ? "expired" :
+            rejected ? "failed" : "orderUnknown",
+          lastErrorCode: rejected ? "orderRejected" : "orderOutcomeUnknown",
+          updatedAt: Timestamp.fromMillis(this.now())});
+        return rejected;
+      });
+      if (rejectedOrder) await this.expire();
+      throw new HttpsError("unavailable",
+        "Payment setup is being checked. Please do not start another payment.");
+    }
+    return this.read();
+  }
+
+  /** A client return only names the payment to look up; it proves nothing. */
+  async verifyClientCallback(input: {
+    uid: string; providerPaymentId: string; signature: string;
+  }): Promise<P> {
+    const payment = await this.read();
+    if (this.deps.port.recipientUid(payment) !== input.uid ||
+        !payment.providerOrderId ||
+        !this.deps.provider.verifyReturn({
+          serverOrderId: payment.providerOrderId,
+          paymentId: input.providerPaymentId, signature: input.signature})) {
+      throw new HttpsError("permission-denied", "Payment unavailable.");
+    }
+    return this.reconcile(input.providerPaymentId);
+  }
+
+  async reconcile(providerPaymentId?: string): Promise<P> {
+    const {port, provider} = this.deps;
+    // Inventory expiry must not depend on provider availability.
+    await this.expire();
+    let ledger = await this.ensureOrder();
+    if (ledger.status === port.fulfilledStatus ||
+        ledger.status === "cancelled") {
+      await port.afterFulfilled?.(this.now());
+      ledger = await this.read();
+    }
+    if (!ledger.providerOrderId) return ledger;
+    const {authorizationHandle: token} =
+      await this.deps.authority.resolve(ledger);
+    const order = await provider.fetchCheckout(token, ledger.providerOrderId);
+    if (order.receipt !== ledger.receipt ||
+        order.amount !== ledger.amountPaise ||
+        order.currency !== ledger.currency) {
+      throw new Error("Provider checkout differs from the frozen payment.");
+    }
+    const observations = providerPaymentId ?
+      [await provider.fetchPayment(token, providerPaymentId)] :
+      await provider.listCheckoutPayments(token, ledger.providerOrderId);
+    for (let observation of observations) {
+      // Validate before any capture: no unrelated payment is ever mutated.
+      this.decide(ledger, observation);
+      if (observation.status === "authorized" &&
+          provider.capabilities.capture === "manual" &&
+          !port.fulfillmentId(ledger) &&
+          !ledger.capturedAt && !ledger.reservationReleased &&
+          ["checkoutReady", "failed", "verifying"].includes(ledger.status) &&
+          ledger.checkoutExpiresAt.toMillis() > this.now()) {
+        try {
+          observation = await provider.capturePayment(token, observation.id,
+            ledger.amountPaise, ledger.currency);
+        } catch {
+          observation = await provider.fetchPayment(token, observation.id);
+        }
+      }
+      await this.observe(observation);
+      ledger = await this.read();
+    }
+    if (ledger.status === "captured") await port.finalize(this.now());
+    await this.expire();
+    ledger = await this.read();
+    if (ledger.status === "refundPending") await this.refund();
+    return this.read();
+  }
+
+  /** Shared financial rules over the source's fulfillment vocabulary. */
+  private decide(ledger: P, observation: ProviderPayment) {
+    const {port} = this.deps;
+    const fulfilled = ledger.status === port.fulfilledStatus ||
+      ledger.status === "cancelled";
+    const decision = decideFormPaymentObservation({
+      ...ledger,
+      responseId: ledger.cancellation?.refundAmountPaise ?
+        null : port.fulfillmentId(ledger),
+      status: (fulfilled ? "submitted" : ledger.status) as
+        Parameters<typeof decideFormPaymentObservation>[0]["status"],
+    }, observation);
+    // A provider-side refund after a confirmed no-refund cancellation is an
+    // anomaly; keep the guest decision and route the money fact to review.
+    if (ledger.cancellation?.refundAmountPaise === 0 &&
+        decision.refundedAmountPaise > 0) {
+      return {...decision, action: "review" as const,
+        status: "reviewRequired"};
+    }
+    return {...decision,
+      status: decision.status === "submitted" ?
+        ledger.cancellation?.refundAmountPaise === 0 ? "cancelled" :
+          port.fulfilledStatus :
+        decision.status as string};
+  }
+
+  private async observe(observation: ProviderPayment): Promise<void> {
+    await this.deps.db.runTransaction(async (tx) => {
+      const ledger = this.bound((await tx.get(this.ref())).data());
+      const {action, ...decision} = this.decide(ledger, observation);
+      const now = Timestamp.fromMillis(this.now());
+      tx.update(this.ref(), {...decision, updatedAt: now,
+        ...(ledger.cancellation && ledger.settlement &&
+          decision.status === "refunded" ? {settlement: {...ledger.settlement,
+            state: "reversed"}} : {}),
+        capturedAt: ledger.capturedAt ?? (observation.captured ? now : null),
+        ...providerFeesUpdate(observation, ledger.providerFees),
+        lastErrorCode: action === "review" ? "paymentNeedsReview" :
+          ledger.lastErrorCode});
+    });
+  }
+
+  private async refund(): Promise<void> {
+    const {port} = this.deps;
+    const eligible = (payment: P) => payment.status === "refundPending" &&
+      payment.providerPaymentId !== null && payment.refundedAmountPaise === 0 &&
+      port.canRefund(payment);
+    const initial = await this.read();
+    if (!eligible(initial)) return;
+    const {authorizationHandle: token} =
+      await this.deps.authority.resolve(initial);
+    const claim = await this.deps.db.runTransaction(async (tx) => {
+      const payment = this.bound((await tx.get(this.ref())).data());
+      const now = this.now();
+      if (!eligible(payment) ||
+          payment.leaseUntil && payment.leaseUntil.toMillis() > now ||
+          (payment.settlement?.leaseUntilMillis ?? 0) > now) return null;
+      const leaseUntil = Timestamp.fromMillis(now + 180_000);
+      tx.update(this.ref(), {leaseUntil});
+      return {payment, leaseUntil};
+    });
+    if (!claim) return;
+    try {
+      const ledger = claim.payment;
+      const refund = ledger.providerRefundId ?
+        await this.deps.provider.fetchRefund(token, ledger.providerRefundId) :
+        await this.deps.provider.refundPayment(token, {
+          paymentId: ledger.providerPaymentId!, amount: ledger.amountPaise,
+          idempotencyKey: port.refundIdempotencyKey});
+      if (refund.paymentId !== ledger.providerPaymentId ||
+          refund.amount !== ledger.amountPaise ||
+          refund.currency !== ledger.currency) {
+        throw new Error("Refund differs from the payment.");
+      }
+      await this.deps.db.runTransaction(async (tx) => {
+        const current = this.bound((await tx.get(this.ref())).data());
+        if (current.leaseUntil?.toMillis() !== claim.leaseUntil.toMillis()) {
+          return;
+        }
+        if (!eligible(current)) {
+          tx.update(this.ref(), {leaseUntil: null});
+          return;
+        }
+        const extra = await port.onRefundRecorded?.(tx, current) ?? {};
+        tx.update(this.ref(), {...extra, providerRefundId: refund.id,
+          leaseUntil: null,
+          ...(current.cancellation && current.settlement &&
+            refund.status === "processed" ? {
+              settlement: {...current.settlement, state: "reversed"},
+            } : {}),
+          status: refund.status === "processed" ? "refunded" :
+            refund.status === "failed" ? "reviewRequired" : "refundPending",
+          refundedAmountPaise: refund.status === "processed" ?
+            current.amountPaise : current.refundedAmountPaise,
+          lastErrorCode: refund.status === "failed" ? "refundFailed" : null,
+          updatedAt: Timestamp.fromMillis(this.now())});
+      });
+    } catch (error) {
+      await this.deps.db.runTransaction(async (tx) => {
+        const current = this.bound((await tx.get(this.ref())).data());
+        if (current.leaseUntil?.toMillis() === claim.leaseUntil.toMillis()) {
+          tx.update(this.ref(), {leaseUntil: null,
+            updatedAt: Timestamp.fromMillis(this.now())});
+        }
+      });
+      throw error;
+    }
+  }
+
+  private bound(raw: unknown): P {
+    const payment = this.deps.port.parse(raw, this.deps.paymentId);
+    const expected = this.deps.routing;
+    if (expected && (!payment.routing ||
+        !paymentRoutingSnapshotsMatch(payment.routing, expected))) {
+      throw new HttpsError("failed-precondition", "Payment routing changed.");
+    }
+    return payment;
+  }
+  private ref() {
+    return this.deps.db.collection(this.deps.port.collection)
+      .doc(this.deps.paymentId);
+  }
+  private expire() {
+    return this.deps.port.expire(this.now());
+  }
+}

@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/safety/domain/messaging_permission.dart';
-import 'package:catch_dating_app/safety/presentation/messaging_permissions_controller.dart';
-import 'package:catch_dating_app/safety/presentation/messaging_permissions_screen.dart';
+import 'package:catch_consumer_app/settings/messaging_permissions_controller.dart';
+import 'package:catch_consumer_app/settings/messaging_permissions_screen.dart';
+import 'package:catch_safety/domain/messaging_permission.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../support/page_preview.dart';
@@ -40,16 +40,21 @@ Widget messagingPermissionsPageStates(BuildContext context) =>
           WidgetbookPageStateCard(
             label: pending ? 'withdrawal pending' : 'independent senders',
             child: WidgetbookUtilityDeviceFrame(
-              child: CatchRouteScaffold(
-                topBarBuilder: (_, _) => const CatchLegacyTopBar.route(
-                  title: 'WhatsApp permissions',
-                ),
-                body: CatchRouteBody.standardConstrained(
-                  child: MessagingPermissionsPageBody(
-                    state: _state(pending: pending),
-                    onWithdraw: (_) {},
-                    onRefresh: () {},
-                    onLoadMore: () {},
+              child: CatchRoot(
+                child: CatchScreen(
+                  topBar: const CatchTopBar(
+                    variant: CatchTopBarVariant.tool,
+                    title: 'WhatsApp permissions',
+                    back: CatchTopBarBack(),
+                  ),
+                  body: CatchPageBody.screen(
+                    lane: CatchPageBodySize.reading,
+                    child: MessagingPermissionsPageBody(
+                      state: _state(pending: pending),
+                      onWithdraw: (_) {},
+                      onRefresh: () {},
+                      onLoadMore: () {},
+                    ),
                   ),
                 ),
               ),

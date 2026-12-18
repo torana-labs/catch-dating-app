@@ -4,15 +4,14 @@ import 'package:catch_dating_app/contexts/live/parts/formats_court_row.dart';
 import 'package:catch_dating_app/contexts/programmes/parts/host_events_programme_tile.dart';
 import 'package:catch_dating_app/contexts/programmes/parts/staff_dispatch_car_card.dart';
 import 'package:catch_dating_app/contexts/programmes/parts/staff_hotel_trip_card.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/parts/programme_household_row.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/programme_body.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/programme_guests_body.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/widgets/programme_state_body.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/widgets/programme_tab_bar.dart';
-import 'package:catch_dating_app/hosts/programmes/staff/widgets/staff_operations_notice_list.dart';
+import 'package:catch_host_app/programmes/planner/parts/programme_household_row.dart';
+import 'package:catch_host_app/programmes/planner/programme_body.dart';
+import 'package:catch_host_app/programmes/planner/programme_guests_body.dart';
+import 'package:catch_host_app/programmes/planner/widgets/programme_state_body.dart';
+import 'package:catch_host_app/programmes/staff/widgets/staff_operations_notice_list.dart';
 import 'package:catch_platform/theme/app_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_workspace/hosts/host_system_parts_use_cases.dart';
 
 void main() {
@@ -25,7 +24,6 @@ void main() {
     (HostProgrammeSpotlightHeader, hostProgrammeSpotlightHeaderUseCase, 1),
     (HostProgrammeGuestFilterTabBar, hostProgrammeGuestFilterTabBarUseCase, 1),
     (HostProgrammeStateBody, hostProgrammeStateBodyUseCase, 2),
-    (HostProgrammeTabBar, hostProgrammeTabBarUseCase, 2),
     (StaffOperationsNoticeList, staffOperationsNoticeListUseCase, 2),
     (HostEventCloseOutRow, hostEventCloseOutRowUseCase, 2),
     (HostEventGuestRow, hostEventGuestRowUseCase, 2),

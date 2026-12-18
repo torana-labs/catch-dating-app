@@ -2,14 +2,16 @@ import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _controlKey = ValueKey('control-under-test');
 typedef _ControlBuilder = Widget Function(VoidCallback? activate);
@@ -78,11 +80,15 @@ void main() {
       tooltip: 'Go',
       onPressed: activate,
     ),
-    'top-bar primary': (activate) => CatchTopBarPrimaryButton(
-      key: _controlKey,
-      icon: Icons.add,
-      label: 'Go',
-      onPressed: activate,
+    'top-bar button': (activate) => CatchTopBar(
+      variant: CatchTopBarVariant.tool,
+      title: 'Title',
+      button: CatchTopBarButton(
+        key: _controlKey,
+        icon: Icons.add,
+        label: 'Go',
+        onPressed: activate,
+      ),
     ),
     'text button with compact overrides': (activate) => CatchButton.text(
       key: _controlKey,
@@ -374,7 +380,7 @@ void main() {
             scale: scale,
           );
           final field = tester.getRect(find.byKey(_controlKey));
-          final clear = find.byTooltip('Clear Public name');
+          final clear = findByTooltip('Clear Public name');
           final target = tester.getRect(clear);
           final value = tester.getRect(find.byType(EditableText));
           final minimum = CatchPlatformTokens.minimumInteractiveExtent;
@@ -475,22 +481,22 @@ void main() {
             supportedLocales: AppLocalizations.supportedLocales,
             home: SizedBox(
               width: 320,
-              child: CatchScaffold.workspace(
-                title: CatchLegacyTopBar.route(
-                  title: 'Workspace',
-                  navigation: const CatchTopBarNavigation(
-                    mode: CatchTopBarNavigationMode.none,
+              child: CatchRoot(
+                child: CatchScreen(
+                  topBar: CatchTopBar(
+                    variant: CatchTopBarVariant.tool,
+                    title: 'Workspace',
+                    actions: [
+                      for (var i = 0; i < 3; i++)
+                        CatchIconAction.toolbar(
+                          icon: Icons.add,
+                          tooltip: 'Action $i',
+                          onPressed: () {},
+                        ),
+                    ],
                   ),
-                  actions: [
-                    for (var i = 0; i < 3; i++)
-                      CatchIconAction.toolbar(
-                        icon: Icons.add,
-                        tooltip: 'Action $i',
-                        onPressed: () {},
-                      ),
-                  ],
+                  body: const SizedBox.shrink(),
                 ),
-                body: const SizedBox.shrink(),
               ),
             ),
           ),
@@ -641,17 +647,17 @@ void main() {
       ),
     );
     Color? fill() => tester
-        .widget<CatchLegacySurface>(find.byType(CatchLegacySurface))
+        .widget<CatchPaintSurface>(find.byType(CatchPaintSurface))
         .backgroundColor;
     final resting = fill();
-    final visualRect = tester.getRect(find.byType(CatchLegacySurface));
+    final visualRect = tester.getRect(find.byType(CatchPaintSurface));
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: const Offset(400, 400));
     await mouse.moveTo(tester.getCenter(find.byType(CatchIconAction)));
     await tester.pump();
     final hovered = fill();
     expect(hovered, isNot(resting));
-    expect(tester.getRect(find.byType(CatchLegacySurface)), visualRect);
+    expect(tester.getRect(find.byType(CatchPaintSurface)), visualRect);
     await mouse.down(tester.getCenter(find.byType(CatchIconAction)));
     await tester.pump();
     expect(fill(), isNot(hovered));

@@ -3,7 +3,7 @@ import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_dashed_outline_painter.dart';
 import 'package:catch_ui/src/primitives/catch_status_indicator.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// What a badge means. [info] is indigo and [social] pink, as in the system.
 enum CatchBadgeTone {

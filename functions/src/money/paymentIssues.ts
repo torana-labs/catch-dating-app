@@ -67,6 +67,22 @@ const millisOf = (value: unknown) => value instanceof Timestamp ?
   value.toMillis() : typeof value === "number" ? value : null;
 
 /**
+ * When a checkout's refund became due. Not updatedAt: the 5-minute recovery
+ * sweep stamps updatedAt on every attempt, so a refund that keeps failing
+ * would never look a day old. A cancellation records when it asked; a
+ * capture that arrived after its place was released owes the refund from
+ * the capture.
+ * @param {Raw} data Payment record.
+ * @return {number|null} Millis, or null when the record says nothing.
+ */
+export function refundDueSinceMillis(data: Raw): number | null {
+  const cancellation = data.cancellation as Raw | null | undefined;
+  return millisOf(cancellation?.requestedAtMillis) ??
+    millisOf(data.capturedAt) ?? millisOf(data.createdAt) ??
+    millisOf(data.updatedAt);
+}
+
+/**
  * A website or offer checkout as an issue, or null when nothing waits.
  * @param {CheckoutSource} source Guest payment purpose.
  * @param {string} id Payment id.
@@ -79,6 +95,7 @@ export function checkoutIssue(source: CheckoutSource, id: string, data: Raw,
   const status = String(data.status);
   const updated = millisOf(data.updatedAt) ?? millisOf(data.createdAt) ?? 0;
   const captured = millisOf(data.capturedAt);
+  const refundDue = refundDueSinceMillis(data) ?? 0;
   let kind: Issue["kind"];
   let title: string;
   const amount = Number(data.amountPaise) || 0;
@@ -88,7 +105,7 @@ export function checkoutIssue(source: CheckoutSource, id: string, data: Raw,
     kind = "payment";
     title = `${rupees} paid, booking not confirmed`;
   } else if (status === "refundPending" &&
-      nowMillis - updated >= refundGraceMillis) {
+      nowMillis - refundDue >= refundGraceMillis) {
     kind = "refund";
     title = "Refund asked, not sent";
   } else if (status === "reviewRequired") {
@@ -105,7 +122,8 @@ export function checkoutIssue(source: CheckoutSource, id: string, data: Raw,
     subtitle: `${guest} · ${event}`.slice(0, 200),
     organizerId: typeof data.organizerId === "string" ? data.organizerId : null,
     organizerName: null, amountMinor: amount,
-    waitingSinceMillis: kind === "payment" ? captured! : updated, status,
+    waitingSinceMillis: kind === "payment" ? captured! :
+      kind === "refund" ? refundDue : updated, status,
     lastErrorCode: typeof data.lastErrorCode === "string" ?
       data.lastErrorCode : null,
     providerPaymentId: typeof data.providerPaymentId === "string" ?
@@ -165,6 +183,27 @@ export function billIssue(bill: OrganizerBillDocument, nowMillis: number):
 }
 
 /**
+ * A bill whose withheld fees went over the cap: Catch owes the organizer
+ * the difference until staff pay it back and resolve the issue.
+ * @param {OrganizerBillDocument} bill Bill.
+ * @return {Issue|null} Issue.
+ */
+export function overCapWithholdingIssue(bill: OrganizerBillDocument):
+  Issue | null {
+  const owedMinor = bill.commission.overCapWithheldMinor ?? 0;
+  if (owedMinor <= 0) return null;
+  return {issueId: `organizerBills:${bill.billId}:overCapWithheld`,
+    kind: "bill", source: "organizerBills", targetId: bill.billId,
+    title: "Fees withheld over the cap",
+    subtitle: `${bill.month} · return ₹${(owedMinor / 100)
+      .toLocaleString("en-IN")} to the organizer`.slice(0, 200),
+    organizerId: bill.organizerId, organizerName: bill.organizerName,
+    amountMinor: owedMinor, waitingSinceMillis: bill.periodEndMillis,
+    status: "creditOwed", lastErrorCode: null, providerPaymentId: null,
+    eventId: null, canConfirmBooking: false, resolution: null};
+}
+
+/**
  * Every open issue, oldest first, without those already resolved.
  * @param {FirebaseFirestore.Firestore} db Firestore.
  * @param {number} nowMillis Now.
@@ -172,25 +211,35 @@ export function billIssue(bill: OrganizerBillDocument, nowMillis: number):
  */
 export async function openIssues(db: FirebaseFirestore.Firestore,
   nowMillis: number): Promise<Issue[]> {
-  const [checkouts, signUpFailed, refundFailed, bills] = await Promise.all([
-    Promise.all(checkoutSources.map(async (source) => (await db
-      .collection(GUEST_PAYMENTS).where("purpose", "==", source)
-      .where("status", "in",
-        ["captured", "refundPending", "reviewRequired"]).limit(300).get())
-      .docs.map((doc) => checkoutIssue(source, doc.id, doc.data(),
-        nowMillis)))),
-    bookingPayments(db).where("signUpFailed", "==", true).limit(100)
-      .get(),
-    bookingPayments(db).where("status", "==", "refundFailed")
-      .limit(100).get(),
-    db.collection(organizerBillsCollection).where("status", "==", "sent")
-      .limit(1000).get(),
-  ]);
+  const [checkouts, signUpFailed, refundFailed, bills, overCap] =
+    await Promise.all([
+      Promise.all(checkoutSources.map(async (source) => (await db
+        .collection(GUEST_PAYMENTS).where("purpose", "==", source)
+        .where("status", "in",
+          ["captured", "refundPending", "reviewRequired"])
+      // Least recently touched first, so a backlog past the limit drops the
+      // newest records, not an arbitrary page. The recovery sweep's
+      // purpose, status, updatedAt index serves this.
+        .orderBy("updatedAt").limit(300).get())
+        .docs.map((doc) => checkoutIssue(source, doc.id, doc.data(),
+          nowMillis)))),
+      bookingPayments(db).where("signUpFailed", "==", true).limit(100)
+        .get(),
+      bookingPayments(db).where("status", "==", "refundFailed")
+        .limit(100).get(),
+      db.collection(organizerBillsCollection).where("status", "==", "sent")
+        .limit(1000).get(),
+      db.collection(organizerBillsCollection)
+        .where("commission.overCapWithheldMinor", ">", 0).limit(200).get(),
+    ]);
   const issues = [...checkouts.flat(),
     ...[...signUpFailed.docs, ...refundFailed.docs].map((doc) =>
       nativeIssue(doc.id, doc.data())),
     ...bills.docs.map((doc) => billIssue(doc.data() as OrganizerBillDocument,
-      nowMillis))].filter((issue): issue is Issue => issue !== null);
+      nowMillis)),
+    ...overCap.docs.map((doc) =>
+      overCapWithholdingIssue(doc.data() as OrganizerBillDocument))]
+    .filter((issue): issue is Issue => issue !== null);
   const unique = [...new Map(issues.map((issue) =>
     [issue.issueId, issue])).values()];
   const resolutions = unique.length ? await db.getAll(...unique.map((issue) =>

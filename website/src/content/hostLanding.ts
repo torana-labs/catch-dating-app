@@ -173,7 +173,7 @@ export const hostLandingCopy = {
       {ground: "coral", kicker: "Ready now", title: "Start your free trial", body: `Download ${brand.stores.hostAppName} and publish your first event tonight. No call, no application.`, link: startTrial, to: {anchor: "start"}},
       {ground: "paper", kicker: "Want to see it", title: "Follow a night", body: "Pick a format and follow its evening, from the first booking to the morning after.", link: "See a night", to: {anchor: "night"}},
       {ground: "mint", kicker: "Want a person", title: "Talk to us on WhatsApp", body: "A real person who knows hosting. We reply on WhatsApp, usually within an hour.", link: "Open WhatsApp", to: {whatsapp: whatsappChatCopy.hostQuestionMessage}},
-      {ground: "ink", kicker: "Want a meeting", title: "Book a 15-minute walkthrough", body: "For venues, studios, companies and multi-day programmes. We’ll set it up with you.", link: "Book a walkthrough", to: {href: hostWalkthroughHref}},
+      {ground: "ink", kicker: "Want a meeting", title: "Book a 15-minute walkthrough", body: "For venues, studios, companies and multi-day programs. We’ll set it up with you.", link: "Book a walkthrough", to: {href: hostWalkthroughHref}},
     ] satisfies readonly {ground: "coral" | "paper" | "mint" | "ink"; kicker: string; title: string; body: string; link: string; to: HostLandingTarget}[],
   },
   faq: {
@@ -210,7 +210,7 @@ export const hostLandingCopy = {
     personLine: "Prefer a person? {whatsapp} or {walkthrough}.",
     personWhatsapp: "WhatsApp us",
     personWalkthrough: "book a 15‑minute walkthrough",
-    weddingsLine: "Running a wedding or a multi-day programme? See {weddings}",
+    weddingsLine: "Running a wedding or a multi-day program? See {weddings}",
     weddings: `${brand.name} for weddings`,
     weddingsHref: "/weddings/",
   },

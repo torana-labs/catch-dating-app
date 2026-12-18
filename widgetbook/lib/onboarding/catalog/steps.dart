@@ -1,15 +1,14 @@
+import 'package:catch_consumer_app/onboarding/pages/onboarding_photos_step.dart';
+import 'package:catch_consumer_app/onboarding/pages/onboarding_photos_step_state.dart';
+import 'package:catch_consumer_app/onboarding/pages/onboarding_profile_prompts_step.dart';
+import 'package:catch_consumer_app/onboarding/pages/onboarding_profile_prompts_step_state.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/profile_prompts.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
-import 'package:catch_dating_app/onboarding/presentation/pages/onboarding_photos_step.dart';
-import 'package:catch_dating_app/onboarding/presentation/pages/onboarding_photos_step_state.dart';
-import 'package:catch_dating_app/onboarding/presentation/pages/onboarding_profile_prompts_step.dart';
-import 'package:catch_dating_app/onboarding/presentation/pages/onboarding_profile_prompts_step_state.dart';
-import 'package:catch_dating_app/onboarding/presentation/pages/onboarding_running_prefs_step.dart';
-import 'package:catch_dating_app/onboarding/presentation/pages/onboarding_running_prefs_step_state.dart';
-import 'package:flutter/material.dart';
+import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../../support/phone_preview.dart';
+import 'setup.dart';
 
 // Provider-free step previews. The connected `Onboarding*Body` previews in
 // the sibling catalogs drive these same steps through the onboarding scope.
@@ -31,6 +30,7 @@ Widget onboardingPhotosStepStates(BuildContext context) {
           label: label,
           child: WidgetbookMaterialPhoneFrame(
             child: OnboardingPhotosStep(
+              frame: widgetbookSetupFrame(context, OnboardingStep.photos),
               state: OnboardingPhotosState.from(
                 profilePhotos: const [],
                 loadingIndices: loading,
@@ -67,6 +67,7 @@ Widget onboardingProfilePromptsStepStates(BuildContext context) {
         label: 'one answered',
         child: WidgetbookMaterialPhoneFrame(
           child: OnboardingProfilePromptsStep(
+            frame: widgetbookSetupFrame(context, OnboardingStep.prompts),
             state: OnboardingProfilePromptsState(
               selectedPromptIds: promptIds,
               answerTexts: answers,
@@ -81,45 +82,6 @@ Widget onboardingProfilePromptsStepStates(BuildContext context) {
             ),
             callbacks: OnboardingProfilePromptsCallbacks(
               onPromptChanged: (_, _) {},
-              onContinue: () {},
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Step states',
-  type: OnboardingRunningPrefsStep,
-  path: '[P1 product surfaces]/Onboarding/Steps',
-)
-Widget onboardingRunningPrefsStepStates(BuildContext context) {
-  return WidgetbookWrapCatalogFrame(
-    title: 'OnboardingRunningPrefsStep',
-    children: [
-      WidgetbookPhoneStateCard(
-        label: 'preferences chosen',
-        child: WidgetbookMaterialPhoneFrame(
-          child: OnboardingRunningPrefsStep(
-            state: const OnboardingRunningPrefsState(
-              paceRange: RangeValues(300, 420),
-              distances: {PreferredDistance.fiveK},
-              reasons: {RunReason.fitness},
-              runTimes: {PreferredRunTime.morning},
-              runPreferencesOnly: false,
-              isCompleting: false,
-              completeErrorMessage: null,
-              footerLabel: 'Continue',
-              reasonLabel: 'Why you run',
-              runTimesLabel: 'When you run',
-            ),
-            callbacks: OnboardingRunningPrefsCallbacks(
-              onPaceChanged: (_) {},
-              onDistancesChanged: (_) {},
-              onReasonsChanged: (_) {},
-              onRunTimesChanged: (_) {},
               onContinue: () {},
             ),
           ),

@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_rehearsal_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_late_join_destination.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_late_join_rules.dart';
@@ -6,16 +6,17 @@ import 'package:catch_dating_app/contexts/live/domain/event_assistance_observati
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_configuration.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_delivery_outcome.dart';
-import 'package:catch_dating_app/hosts/events/rehearsal_late_join_form.dart';
-import 'package:catch_dating_app/hosts/events/rehearsal_late_join_section.dart';
-import 'package:catch_dating_app/hosts/events/rehearsal_late_join_sheet.dart';
-import 'package:catch_dating_app/hosts/events/rehearsal_late_join_state.dart';
-import 'package:catch_dating_app/hosts/events/rehearsal_practice_scores_screen.dart';
-import 'package:catch_dating_app/hosts/events/rehearsal_practice_screen.dart';
-import 'package:catch_dating_app/hosts/events/rehearsal_practice_tools_screen.dart';
+import 'package:catch_host_app/events/rehearsal_late_join_form.dart';
+import 'package:catch_host_app/events/rehearsal_late_join_section.dart';
+import 'package:catch_host_app/events/rehearsal_late_join_sheet.dart';
+import 'package:catch_host_app/events/rehearsal_late_join_state.dart';
+import 'package:catch_host_app/events/rehearsal_practice_scores_screen.dart';
+import 'package:catch_host_app/events/rehearsal_practice_screen.dart';
+import 'package:catch_host_app/events/rehearsal_practice_tools_screen.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../event_rehearsal/rehearsal_settings_use_cases.dart'
@@ -41,15 +42,19 @@ Widget hostRehearsalPracticeScreenUseCase(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'A practice round',
-  type: HostRehearsalPracticeScoresScreen,
+  type: HostRehearsalPracticeScoresSection,
   path: _path,
 )
-Widget hostRehearsalPracticeScoresScreenUseCase(BuildContext context) =>
+Widget hostRehearsalPracticeScoresSectionUseCase(BuildContext context) =>
     _PracticePreview(
-      builder: (session) => HostRehearsalPracticeScoresScreen(
-        organizerId: session.organizerId,
-        sessionId: session.id,
-        onGuests: () {},
+      builder: (session) => CatchRoot(
+        theme: CatchThemeMode.night,
+        child: CatchScreen(
+          body: HostRehearsalPracticeScoresSection(
+            organizerId: session.organizerId,
+            sessionId: session.id,
+          ),
+        ),
       ),
     );
 

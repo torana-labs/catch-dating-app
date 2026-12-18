@@ -145,7 +145,7 @@ test("flags an Audience view or saved-audience route that drifts", () => {
     routeContractPath: "routes.dart",
     routeContractSource: "",
   });
-  assert.ok(findings.some((item) => /all five peer workspaces/u.test(item.reason)));
+  assert.ok(findings.some((item) => /Audience must expose its views/u.test(item.reason)));
   assert.equal(
     findings.filter((item) => /full-page Audience routes/u.test(item.reason))
       .length,

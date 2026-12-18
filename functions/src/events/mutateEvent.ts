@@ -1,3 +1,4 @@
+import {currencyFor} from "../locations/marketConfig";
 import {bookingPayments} from "../payments/bookingPayments";
 import {eventSuccessStructureDefaults} from
   "../shared/generated/eventSuccessPlaybookShapes";
@@ -1089,7 +1090,8 @@ function buildCreateEventDoc(
     capacityLimit: eventPolicy.admission.capacityLimit,
     description: data.description,
     priceInPaise: eventPolicy.pricing.basePriceInPaise,
-    currency: data.currency ?? "INR",
+    currency: currencyFor({currency: data.currency,
+      marketId: basics.eventMarketId}),
     constraints: normalizeConstraints(data.constraints),
     eventPolicy,
   };

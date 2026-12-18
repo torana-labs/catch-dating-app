@@ -1,8 +1,9 @@
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('CatchSection contained error owns the danger state', (
@@ -20,8 +21,8 @@ void main() {
       ),
     );
 
-    final surface = tester.widget<CatchLegacySurface>(
-      find.byType(CatchLegacySurface),
+    final surface = tester.widget<CatchPaintSurface>(
+      find.byType(CatchPaintSurface),
     );
     expect(
       surface.borderSpec?.side,

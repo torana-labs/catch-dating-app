@@ -12,15 +12,16 @@ import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/catalog_preview.dart';
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 import '../../preview_layout_contracts.dart';
+import '../../support/widgetbook_frame.dart';
 import '../../support/widgetbook_harness.dart';
 
 @widgetbook.UseCase(
@@ -289,12 +290,14 @@ Widget catchNoticeOverlayCatalogStates(BuildContext context) {
         child: SizedBox(
           height: WidgetbookPreviewLayout.stateViewportHeight,
           child: CatchNoticeOverlay(
-            child: CatchLegacySurface.card(
+            child: SizedBox(
               height: WidgetbookPreviewLayout.mediaPanelHeight,
-              child: Center(
-                child: Text(
-                  'App content under ambient notices',
-                  style: CatchTextStyles.bodyM(context),
+              child: WidgetbookFrame(
+                child: Center(
+                  child: Text(
+                    'App content under ambient notices',
+                    style: CatchTextStyles.bodyM(context),
+                  ),
                 ),
               ),
             ),
@@ -460,11 +463,12 @@ Widget catchStatusStripScopeCatalogStates(BuildContext context) {
               color: CatchTokens.of(context).warning,
             ),
           ],
-          child: CatchRootScreenScaffold.standard(
-            title: const CatchLegacyTopBar.primaryRail(title: 'Today'),
-            children: const [
-              SliverToBoxAdapter(child: Text('Content below status')),
-            ],
+          child: const CatchScreen(
+            topBar: CatchTopBar(
+              variant: CatchTopBarVariant.tabHome,
+              title: 'Today',
+            ),
+            body: CatchPageBody.screen(child: Text('Content below status')),
           ),
         ),
       ),

@@ -1,4 +1,5 @@
-import {canonicalMarketRecords} from "../shared/generated/marketCatalog";
+import {canonicalMarketRecords, marketCatalogCurrencies,
+  marketCatalogDefaultCurrencyCode} from "../shared/generated/marketCatalog";
 
 export type LaunchMarketStatus = "launched" | "planned" | "paused" |
   "retired";
@@ -78,6 +79,45 @@ export function requireKnownMarket(value: string | null | undefined):
   CanonicalMarket | null {
   const market = marketForIdOrAlias(value);
   return market ?? null;
+}
+
+/**
+ * The home country's currency from the market catalog. Catch keeps its own
+ * books, bills and ad spend in it, and it is the last fallback for a record
+ * that names neither a currency nor a market.
+ */
+export const HOME_CURRENCY: string = marketCatalogDefaultCurrencyCode;
+
+/**
+ * A currency's ISO 4217 decimal places from the market catalog: amounts hold
+ * 10^exponent minor units per major unit. Null for a currency the catalog
+ * does not list, which no payment or price may use.
+ */
+export function currencyMinorUnitExponent(code: string): number | null {
+  return marketCatalogCurrencies.find((currency) => currency.code === code)
+    ?.minorUnitExponent ?? null;
+}
+
+/** The currency of a market's country, or null for an unknown market. */
+export function currencyForMarket(value: string | null | undefined):
+  string | null {
+  return marketForIdOrAlias(value)?.currencyCode ?? null;
+}
+
+/** The currency of a country with at least one market, or null. */
+export function currencyForCountry(countryIsoCode: string): string | null {
+  return canonicalMarkets.find((market) =>
+    market.countryIsoCode === countryIsoCode)?.currencyCode ?? null;
+}
+
+/**
+ * The currency a record is priced in: its own, else its market's, else the
+ * home currency. Records written before currencies were stored carry none.
+ */
+export function currencyFor(record: {currency?: string | null;
+  marketId?: string | null}): string {
+  return record.currency || currencyForMarket(record.marketId) ||
+    HOME_CURRENCY;
 }
 
 function slugifyLocationKey(value: string): string {

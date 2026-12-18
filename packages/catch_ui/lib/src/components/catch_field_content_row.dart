@@ -9,7 +9,7 @@ import 'package:catch_ui/src/components/catch_field_support_row.dart';
 import 'package:catch_ui/src/components/catch_field_support_row_tone.dart';
 import 'package:catch_ui/src/components/catch_field_tone.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Field content with two explicit hierarchies: title/description and caption/value.
 /// The enclosing field owns interaction; this member owns text lanes and support.

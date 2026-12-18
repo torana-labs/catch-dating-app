@@ -1,0 +1,16 @@
+{
+  "owners": [
+    {
+      "routes": [
+        "hostOrganizerEventPolicyScreen"
+      ],
+      "file": "apps/host/lib/organizer/event_policy_screen.dart",
+      "symbol": "OrganizerEventPolicyScreen",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    }
+  ],
+  "reason": "Event defaults open the organizer’s event policy by name with the organizer in the link."
+}

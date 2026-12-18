@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "group": "host-b-audience",
+  "sequence": 1797395100095,
+  "entries": [
+    {
+      "path": "lib/hosts/audience/",
+      "moveTo": "apps/host/lib/people/audience/"
+    }
+  ],
+  "moves": {
+    "lib/hosts/audience/README.md": "apps/host/lib/people/audience/README.md"
+  },
+  "folders": {
+    "lib/hosts/audience/": "apps/host/lib/people/audience/"
+  }
+}

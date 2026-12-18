@@ -183,3 +183,38 @@ test("app entrypoint packages cannot add a second loading engine or import it di
     }
   }
 });
+
+test("a promoted context package needs a policy, and a context policy waits for its promotion", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "catch-context-graph-"));
+  try {
+    const mapPath = path.join(root, "tool/architecture/context_map.json");
+    fs.mkdirSync(path.dirname(mapPath), {recursive: true});
+    const writeMap = (contexts) => fs.writeFileSync(mapPath,
+      JSON.stringify({roots: {contexts: "lib/contexts/"}, contexts}));
+    const contextPolicy = {
+      catch_sample: {
+        context: "sample",
+        projectRoot: "packages/catch_sample",
+        requiredPackages: [],
+        allowedPackages: [],
+        forbiddenPackages: [],
+        requiredPlugins: [],
+        forbiddenPlugins: [],
+        boundary: "sample context",
+      },
+    };
+
+    writeMap([{id: "sample"}]);
+    assert.deepEqual(scanAppPackageGraphs({root, policy: contextPolicy}).findings, []);
+
+    writeMap([{id: "sample", package: "catch_sample"}]);
+    assert.deepEqual(scanAppPackageGraphs({root, policy: {}}).findings, [
+      "catch_sample: promoted context package has no package-graph policy; add one to packageGraphPolicy.",
+    ]);
+    assert.deepEqual(scanAppPackageGraphs({root, policy: contextPolicy}).findings, [
+      "catch_sample: missing packages/catch_sample/pubspec.yaml.",
+    ]);
+  } finally {
+    fs.rmSync(root, {recursive: true, force: true});
+  }
+});

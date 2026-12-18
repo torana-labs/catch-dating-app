@@ -4,10 +4,10 @@
       "routes": [
         "hostAudienceScreen"
       ],
-      "file": "lib/hosts/forms/forms_screen.dart",
-      "symbol": "_HostFormsScreenState",
+      "file": "apps/host/lib/people/people_screen.dart",
+      "symbol": "_HostPeopleScreenState",
       "family": "root",
-      "expression": "CatchScreen",
+      "expression": "CatchViewScreen",
       "bodyGeometry": "standard",
       "topEdge": "safe-area"
     },
@@ -15,7 +15,7 @@
       "routes": [
         "hostAddCustomerScreen"
       ],
-      "file": "lib/hosts/people/add_person_screen.dart",
+      "file": "apps/host/lib/people/add_person_screen.dart",
       "symbol": "_HostAddPersonScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
@@ -26,7 +26,7 @@
       "routes": [
         "hostFormTemplatesScreen"
       ],
-      "file": "lib/hosts/forms/form_new_screen.dart",
+      "file": "apps/host/lib/forms/form_new_screen.dart",
       "symbol": "_HostFormNewScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
@@ -37,7 +37,7 @@
       "routes": [
         "hostFormResponseDetailScreen"
       ],
-      "file": "lib/hosts/forms/response_screen.dart",
+      "file": "apps/host/lib/forms/response_screen.dart",
       "symbol": "_HostResponseScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
@@ -48,7 +48,7 @@
       "routes": [
         "hostFormBuilderScreen"
       ],
-      "file": "lib/hosts/forms/form_screen.dart",
+      "file": "apps/host/lib/forms/form_screen.dart",
       "symbol": "_HostFormScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
@@ -59,7 +59,7 @@
       "routes": [
         "hostFormPreviewScreen"
       ],
-      "file": "lib/hosts/forms/form_preview_screen.dart",
+      "file": "apps/host/lib/forms/form_preview_screen.dart",
       "symbol": "HostFormPreviewScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",
@@ -70,7 +70,7 @@
       "routes": [
         "hostFormShareScreen"
       ],
-      "file": "lib/hosts/forms/form_share_screen.dart",
+      "file": "apps/host/lib/forms/form_share_screen.dart",
       "symbol": "_HostFormShareScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
@@ -81,7 +81,7 @@
       "routes": [
         "hostFormAnalyticsScreen"
       ],
-      "file": "lib/hosts/forms/responses_screen.dart",
+      "file": "apps/host/lib/forms/responses_screen.dart",
       "symbol": "_HostResponsesScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
@@ -92,7 +92,7 @@
       "routes": [
         "hostFormAutomationsScreen"
       ],
-      "file": "lib/hosts/forms/form_automation_editor.dart",
+      "file": "apps/host/lib/forms/form_automation_editor.dart",
       "symbol": "_HostFormAutomationEditorState",
       "family": "pushed-route",
       "expression": "CatchScreen",
@@ -103,7 +103,7 @@
       "routes": [
         "hostFormAutomationsScreen"
       ],
-      "file": "lib/hosts/forms/form_automations_screen.dart",
+      "file": "apps/host/lib/forms/form_automations_screen.dart",
       "symbol": "_HostFormAutomationsScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
@@ -114,7 +114,7 @@
       "routes": [
         "hostAudienceScreen"
       ],
-      "file": "lib/routing/host_navigation_workspace.dart",
+      "file": "apps/host/lib/routing/host_navigation_workspace.dart",
       "symbol": "HostNavigationWorkspace",
       "family": "root",
       "expression": "CatchNavigationViewport",
@@ -125,7 +125,7 @@
       "routes": [
         "hostCreateSavedAudienceScreen"
       ],
-      "file": "lib/hosts/people/saved_group_screen.dart",
+      "file": "apps/host/lib/people/saved_group_screen.dart",
       "symbol": "_HostSavedGroupScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
@@ -136,7 +136,7 @@
       "routes": [
         "hostSavedAudienceDetailScreen"
       ],
-      "file": "lib/hosts/people/saved_group_screen.dart",
+      "file": "apps/host/lib/people/saved_group_screen.dart",
       "symbol": "_HostSavedGroupScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
@@ -147,7 +147,7 @@
       "routes": [
         "hostAudienceAutomationsScreen"
       ],
-      "file": "lib/hosts/people/automations_screen.dart",
+      "file": "apps/host/lib/people/automations_screen.dart",
       "symbol": "_HostAutomationsScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
@@ -158,7 +158,7 @@
       "routes": [
         "hostPeopleDuplicatesScreen"
       ],
-      "file": "lib/hosts/people/duplicates/duplicates_screen.dart",
+      "file": "apps/host/lib/people/duplicates/duplicates_screen.dart",
       "symbol": "_HostPeopleDuplicatesScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
@@ -169,7 +169,7 @@
       "routes": [
         "hostCustomerDetailScreen"
       ],
-      "file": "lib/hosts/people/person_screen.dart",
+      "file": "apps/host/lib/people/person_screen.dart",
       "symbol": "HostPersonScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",
@@ -177,5 +177,5 @@
       "topEdge": "safe-area"
     }
   ],
-  "reason": "Audience owns one primary-rail root and a complete set of canonical pushed editor, form, and customer routes."
+  "reason": "Audience owns one root, the People screen with its People, Messages and Forms views, a complete set of canonical pushed editor, form, and customer routes."
 }

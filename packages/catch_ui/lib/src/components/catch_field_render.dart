@@ -383,16 +383,20 @@ extension _CatchFieldRendering on _CatchFieldState {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CatchLegacyText(
+                  Text(
                     title,
-                    variant: CatchLegacyTextVariant.sectionTitle,
-                    color: _toneColor(t, primaryFallback: t.ink),
+                    style: CatchTextStyles.sectionTitle(
+                      context,
+                      color: _toneColor(t, primaryFallback: t.ink),
+                    ),
                   ),
                   const SizedBox(height: CatchRecordTokens.titleGap),
-                  CatchLegacyText(
+                  Text(
                     inlineMetadata!,
-                    variant: CatchLegacyTextVariant.bodyS,
-                    color: CatchTokens.of(context).ink2,
+                    style: CatchTextStyles.bodyS(
+                      context,
+                      color: CatchTokens.of(context).ink2,
+                    ),
                   ),
                 ],
               ),

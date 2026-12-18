@@ -2,12 +2,13 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
 import '../../preview_layout_contracts.dart';
+import '../../support/widgetbook_frame.dart';
 
 @widgetbook.UseCase(
   name: 'Contract states',
@@ -205,9 +206,10 @@ Widget catchBadgeContractStates(BuildContext context) {
       ),
       WidgetbookContractStateCard(
         label: 'on-dark metadata / status',
-        child: CatchLegacySurface(
-          backgroundColor: t.ink,
-          padding: CatchInsets.content,
+        child: CatchSurface(
+          block: CatchSurfaceBlock.spotlight,
+          color: CatchSurfaceColor.ink,
+          padding: CatchSurfacePadding.md,
           child: WidgetbookContractWrap(
             children: [
               CatchBadge.onDark(label: 'Starts in 2 hours'),
@@ -334,8 +336,8 @@ Widget catchCountBadgeContractStates(BuildContext context) {
           width: WidgetbookPreviewLayout.fullWidthButtonWidth,
           child: CatchCountBadge(
             count: 12,
-            child: CatchLegacySurface(
-              padding: CatchInsets.content,
+            child: WidgetbookFrame(
+              padding: CatchSurfacePadding.md,
               child: Text('Messages'),
             ),
           ),

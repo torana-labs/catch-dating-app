@@ -1,229 +1,9 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 import '../../preview_layout_contracts.dart';
-
-@widgetbook.UseCase(
-  name: 'Contract states',
-  type: CatchLegacyTopBar,
-  path: '[Core primitives]/Navigation',
-)
-Widget catchTopBarContractStates(BuildContext context) {
-  return WidgetbookContractFrame(
-    title: 'CatchLegacyTopBar',
-    contractId: 'catch.top_bar.legacy',
-    states: const [
-      'compact',
-      'context',
-      'with-leading',
-      'with-action-icon',
-      'with-action-text',
-      'with-search',
-      'conversation-title',
-      'surface',
-      'divider',
-      'outlined-actions',
-      'root-title',
-      'root-subtitle-actions',
-      'primary-rail',
-    ],
-    children: [
-      WidgetbookContractStateCard(
-        label: 'compact',
-        child: const WidgetbookContractTopBarFrame(
-          child: CatchLegacyTopBar.route(
-            title: 'Events',
-            subtitle: 'Tonight nearby',
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'context',
-        child: const WidgetbookContractTopBarFrame(
-          child: CatchLegacyTopBar.route(
-            title: 'Upcoming events',
-            subtitle: 'Review requests and keep the room balanced.',
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'with-leading',
-        child: WidgetbookContractTopBarFrame(
-          child: CatchLegacyTopBar.route(
-            title: 'Event details',
-            navigation: const CatchTopBarNavigation(
-              mode: CatchTopBarNavigationMode.back,
-              onPressed: widgetbookNoop,
-            ),
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'outlined-actions',
-        child: WidgetbookContractTopBarFrame(
-          child: CatchLegacyTopBar.route(
-            title: 'Form builder',
-            navigation: const CatchTopBarNavigation(
-              mode: CatchTopBarNavigationMode.back,
-              onPressed: widgetbookNoop,
-            ),
-
-            actions: [
-              CatchButton.text(label: 'Preview', onPressed: widgetbookNoop),
-              CatchActionMenu<String>(
-                tooltip: 'Form actions',
-                items: const [
-                  CatchActionMenuItem(value: 'share', label: 'Share form'),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'with-action-icon',
-        child: WidgetbookContractTopBarFrame(
-          child: CatchLegacyTopBar.route(
-            title: 'Chats',
-            actions: [
-              CatchIconAction.toolbar(
-                icon: CatchIcons.more,
-                tooltip: 'More',
-                onPressed: widgetbookNoop,
-              ),
-            ],
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'with-action-text',
-        child: WidgetbookContractTopBarFrame(
-          child: CatchLegacyTopBar.route(
-            title: 'Preview',
-            actions: [
-              CatchButton.text(label: 'Done', onPressed: widgetbookNoop),
-            ],
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'with-search',
-        description: 'Use the search icon to review the expanded search state.',
-        child: WidgetbookContractTopBarFrame(
-          child: CatchLegacyTopBar.route(
-            title: 'Clubs',
-            search: CatchTopBarSearch(
-              copy: catchSearchFieldCopy(context.l10n),
-              value: 'run',
-              placeholder: 'Search clubs',
-              tooltip: 'Search clubs',
-              onChanged: widgetbookIgnoreString,
-            ),
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'conversation-title',
-        child: WidgetbookContractTopBarFrame(
-          child: CatchLegacyTopBar.identity(
-            identitySemanticLabel: "View Taylor from Sunday Social's profile",
-            identityName: 'Taylor from Sunday Social',
-            identityPhotoUrl: null,
-            onIdentityTap: widgetbookNoop,
-            tone: CatchTopBarTone.surface,
-            emphasis: CatchTopBarEmphasis.divided,
-            actions: [
-              CatchActionMenu<String>(
-                tooltip: 'Chat actions',
-                onSelected: widgetbookIgnoreString,
-                items: [
-                  CatchActionMenuItem(
-                    value: 'share',
-                    label: 'Share card',
-                    icon: CatchIcons.platformShare(
-                      platform: Theme.of(context).platform,
-                    ),
-                  ),
-                  CatchActionMenuItem(
-                    value: 'report',
-                    label: 'Report',
-                    icon: CatchIcons.flag,
-                  ),
-                  CatchActionMenuItem(
-                    value: 'block',
-                    label: 'Block',
-                    icon: CatchIcons.block,
-                    isDestructive: true,
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'surface',
-        child: const WidgetbookContractTopBarFrame(
-          child: CatchLegacyTopBar.route(
-            title: 'Surface',
-            tone: CatchTopBarTone.surface,
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'divider',
-        child: const WidgetbookContractTopBarFrame(
-          child: CatchLegacyTopBar.route(
-            title: 'Divider',
-            emphasis: CatchTopBarEmphasis.divided,
-          ),
-        ),
-      ),
-
-      WidgetbookContractStateCard(
-        label: 'root-title',
-        child: WidgetbookContractTopBarFrame(
-          child: Builder(
-            builder: (context) =>
-                CatchLegacyTopBar.screen(title: 'Your people'),
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'root-subtitle-actions',
-        child: WidgetbookContractTopBarFrame(
-          child: Builder(
-            builder: (context) => CatchLegacyTopBar.screen(
-              title: 'Your people',
-              subtitle: 'Keep your shared plans in view.',
-              actions: [
-                CatchIconAction.toolbar(
-                  icon: CatchIcons.more,
-                  tooltip: 'More actions',
-                  onPressed: widgetbookNoop,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'primary-rail',
-        child: WidgetbookContractTopBarFrame(
-          child: Builder(
-            builder: (context) =>
-                CatchLegacyTopBar.primaryRail(title: 'People'),
-          ),
-        ),
-      ),
-    ],
-  );
-}
 
 @widgetbook.UseCase(
   name: 'Contract states',
@@ -402,13 +182,17 @@ class _CollapsedTitleFrame extends StatelessWidget {
       );
     }
 
-    return CatchLegacySurface(
+    return SizedBox(
       width: WidgetbookPreviewLayout.standardContractWidth,
-      borderRole: CatchBorderRole.separator,
-      padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.s4),
-      child: SizedBox(
-        height: WidgetbookPreviewLayout.navigationBarHeight,
-        child: Align(alignment: Alignment.centerLeft, child: titleWidget),
+      child: CatchSurface(
+        padding: CatchSurfacePadding.none,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.s4),
+          child: SizedBox(
+            height: WidgetbookPreviewLayout.navigationBarHeight,
+            child: Align(alignment: Alignment.centerLeft, child: titleWidget),
+          ),
+        ),
       ),
     );
   }

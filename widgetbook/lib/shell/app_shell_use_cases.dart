@@ -1,12 +1,11 @@
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_consumer_app/routing/shell/app_shell.dart';
 import 'package:catch_dating_app/contexts/connections/data/match_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
-import 'package:catch_dating_app/routing/shell/adaptive_tab_scaffold.dart';
-import 'package:catch_dating_app/routing/shell/app_shell.dart';
-import 'package:catch_dating_app/routing/shell/host_shell_screen.dart';
-import 'package:catch_dating_app/routing/shell/shell_chrome.dart';
+import 'package:catch_dating_app/pages/frame/routing/shell/shell_chrome.dart';
+import 'package:catch_host_app/routing/shell/host_shell_screen.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/error_logger.dart';
@@ -14,13 +13,13 @@ import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
-import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 import '../preview_layout_contracts.dart';
+import '../support/widgetbook_frame.dart';
 
 @widgetbook.UseCase(name: 'Guest shell', type: AppShell, path: '[App shell]')
 Widget appShellGuestState(BuildContext context) {
@@ -28,34 +27,6 @@ Widget appShellGuestState(BuildContext context) {
     title: 'AppShell',
     contractId: 'app.shell.consumer',
     child: _DeviceFrame(child: _ShellRouteScope()),
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Bottom navigation',
-  type: AdaptiveTabScaffold,
-  path: '[App shell]',
-)
-Widget adaptiveTabScaffoldState(BuildContext context) {
-  return _ShellCatalog(
-    title: 'AdaptiveTabScaffold',
-    contractId: 'app.shell.adaptive_tab_scaffold',
-    child: _DeviceFrame(
-      child: AdaptiveTabScaffold(
-        activeIndex: 0,
-        body: Center(
-          child: CatchMetadataText(
-            'Explore tab body',
-            color: CatchTokens.of(context).ink2,
-          ),
-        ),
-        navigationBar: CatchTabBar<String>(
-          items: widgetbookContractTabItems,
-          active: 'explore',
-          onChanged: widgetbookIgnoreString,
-        ),
-      ),
-    ),
   );
 }
 
@@ -113,15 +84,15 @@ Widget hostAppShellDesktopState(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Guest CTA',
-  type: GuestAuthCtaBar,
+  name: 'Guest sign-in dock',
+  type: AppShell,
   path: '[App shell]',
 )
-Widget guestAuthCtaBarState(BuildContext context) {
-  return const _ShellCatalog(
-    title: 'GuestAuthCtaBar',
+Widget guestAuthCtaDockState(BuildContext context) {
+  return _ShellCatalog(
+    title: 'Guest sign-in dock',
     contractId: 'component.app_shell.guest_auth_cta',
-    child: GuestAuthCtaBar(),
+    child: CatchDock(primary: guestAuthCtaAction(context)),
   );
 }
 
@@ -353,8 +324,8 @@ class _ShellCatalog extends StatelessWidget {
                   style: CatchTextStyles.supporting(context, color: t.ink3),
                 ),
                 gapH20,
-                CatchLegacySurface(
-                  borderRole: CatchBorderRole.separator,
+                WidgetbookFrame(
+                  padding: CatchSurfacePadding.none,
                   child: child,
                 ),
               ],

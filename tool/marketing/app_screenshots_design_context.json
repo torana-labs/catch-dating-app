@@ -3507,7 +3507,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-memberships.png"
       },
       "copy": {
-        "alt": "Memberships in Outmore Host: the programme is live, with a monthly plan for regulars and a capped founding plan",
+        "alt": "Memberships in Outmore Host: the program is live, with a monthly plan for regulars and a capped founding plan",
         "caption": "Monthly and yearly plans, with member prices and early access.",
         "walkthroughStep": "Memberships"
       }
@@ -3705,7 +3705,7 @@
       "id": "host-staff-arrivals",
       "status": "active",
       "audience": "host",
-      "surface": "A greeter's arrivals screen for a programme",
+      "surface": "A greeter's arrivals screen for a program",
       "fixtureKey": "weddingsPilot.staff.arrivals",
       "captureId": "host_staff_arrivals_phone",
       "routeIds": [

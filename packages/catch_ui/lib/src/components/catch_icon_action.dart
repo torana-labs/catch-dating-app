@@ -3,9 +3,8 @@ import 'dart:math' as math;
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_count_badge.dart';
 import 'package:catch_ui/src/components/catch_toolbar_metrics.dart';
-import 'package:catch_ui/src/components/catch_toolbar_scope.dart';
-import 'package:catch_ui/src/primitives/catch_legacy_surface.dart';
-import 'package:flutter/material.dart';
+import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum CatchIconActionVariant { bordered, float, plain }
 
@@ -218,30 +217,6 @@ class _CatchIconActionState extends State<CatchIconAction> {
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
-    final toolbar = CatchToolbarScope.contains(context);
-    assert(() {
-      if (!toolbar) return true;
-      final glyph = widget.child;
-      final invalidGlyph =
-          glyph != null &&
-          (glyph is! Icon ||
-              glyph.color != null ||
-              (glyph.size != null && glyph.size != CatchIconSize.md));
-      if (invalidGlyph ||
-          widget.accent != null ||
-          widget.emphasis != CatchIconActionEmphasis.adaptive ||
-          widget.size != CatchToolbarMetrics.visualExtent ||
-          widget.variant != CatchIconActionVariant.bordered ||
-          widget.backgroundColor != null ||
-          widget.borderColor != null ||
-          widget.borderRadius != null ||
-          widget.foregroundColor != null) {
-        throw FlutterError(
-          'App-bar controls own their 44-point outline and paint. Use CatchIconAction.toolbar or a canonical counted action; configure contrast on CatchLegacyTopBar.',
-        );
-      }
-      return true;
-    }());
     final onTap = widget.onPressed;
     final variant = widget.variant;
     final active = widget.active;
@@ -290,15 +265,13 @@ class _CatchIconActionState extends State<CatchIconAction> {
           );
     final iconTheme = IconThemeData(
       color: palette.foreground,
-      size: toolbar
-          ? CatchIconSize.md
-          : (size * CatchLayout.iconButtonGlyphScale).roundToDouble(),
+      size: (size * CatchLayout.iconButtonGlyphScale).roundToDouble(),
       fill: filled ? 1.0 : null,
     );
 
     final button = Opacity(
       opacity: disabled ? CatchOpacity.disabledControl : 1,
-      child: CatchLegacySurface(
+      child: CatchPaintSurface(
         width: size,
         height: size,
         backgroundColor: enabled && (_hovered || _pressed)

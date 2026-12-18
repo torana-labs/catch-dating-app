@@ -1,0 +1,25 @@
+{
+  "context": "account",
+  "package": "catch_account",
+  "moves": {
+    "lib/contexts/account/account.dart": "packages/catch_account/lib/account.dart",
+    "lib/contexts/account/data/app_version_config_provider.dart": "packages/catch_account/lib/data/app_version_config_provider.dart",
+    "lib/contexts/account/data/app_version_config_provider.g.dart": "packages/catch_account/lib/data/app_version_config_provider.g.dart",
+    "lib/contexts/account/data/auth_repository.dart": "packages/catch_account/lib/data/auth_repository.dart",
+    "lib/contexts/account/data/auth_repository.g.dart": "packages/catch_account/lib/data/auth_repository.g.dart",
+    "lib/contexts/account/data/authenticated_session.dart": "packages/catch_account/lib/data/authenticated_session.dart",
+    "lib/contexts/account/data/authenticated_session.g.dart": "packages/catch_account/lib/data/authenticated_session.g.dart",
+    "lib/contexts/account/data/force_update_provider.dart": "packages/catch_account/lib/data/force_update_provider.dart",
+    "lib/contexts/account/data/force_update_provider.g.dart": "packages/catch_account/lib/data/force_update_provider.g.dart",
+    "lib/contexts/account/data/launch_access_repository.dart": "packages/catch_account/lib/data/launch_access_repository.dart",
+    "lib/contexts/account/data/launch_access_repository.g.dart": "packages/catch_account/lib/data/launch_access_repository.g.dart",
+    "lib/contexts/account/data/require_signed_in_uid.dart": "packages/catch_account/lib/data/require_signed_in_uid.dart",
+    "lib/contexts/account/domain/app_version_config.dart": "packages/catch_account/lib/domain/app_version_config.dart",
+    "lib/contexts/account/domain/app_version_config.freezed.dart": "packages/catch_account/lib/domain/app_version_config.freezed.dart",
+    "lib/contexts/account/domain/launch_access_application.dart": "packages/catch_account/lib/domain/launch_access_application.dart",
+    "lib/contexts/account/domain/launch_access_application.freezed.dart": "packages/catch_account/lib/domain/launch_access_application.freezed.dart",
+    "lib/contexts/account/domain/launch_access_application.g.dart": "packages/catch_account/lib/domain/launch_access_application.g.dart",
+    "lib/contexts/account/domain/platform_build_resolver.dart": "packages/catch_account/lib/domain/platform_build_resolver.dart",
+    "lib/contexts/account/domain/version.dart": "packages/catch_account/lib/domain/version.dart"
+  }
+}

@@ -31,9 +31,8 @@ const mapGlyph = (
 );
 
 /**
- * Flutter's MapPreview: a read-only map of a place, or a quiet fallback with a
- * map glyph and the place's label when there is no coordinate or map. The
- * label takes ink2 here: Flutter's ink3 measures under 4.5:1 on bg.
+ * Flutter's MapPreview: a read-only map of a place, or a quiet tile with a
+ * map glyph and the place's label (ink2) when there is no coordinate or map.
  */
 export function MapPreview({coordinate, fallbackLabel, imageUrl, framed = false}: MapPreviewProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);

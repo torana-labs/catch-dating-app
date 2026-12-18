@@ -27,7 +27,7 @@ This section records the 2026-10-22 audit against Guidelines 3.1.1, 3.1.3(c),
 
 **What was searched.** The Host native graph (`apps/host/ios/Podfile.lock`)
 has no StoreKit or `in_app_purchase`. The Host routes in
-`lib/routing/go_router.dart` and the Host-audience copy in
+`lib/pages/frame/routing/go_router.dart` and the Host-audience copy in
 `packages/l10n/lib/app_en.arb` contain no plan, subscription, trial, upgrade, price for
 Catch Host, or "pay Catch" call to action. The only plan-like UI is the weekly
 post quota ("{remainingQuota} of {weeklyQuota} posts left this week" and
@@ -37,9 +37,9 @@ post quota ("{remainingQuota} of {weeklyQuota} posts left this week" and
 
 | Flow | Source | What happens | Guideline position |
 | --- | --- | --- | --- |
-| Payout account | `lib/hosts/organizer/payments_screen.dart` | Connects the organizer's own Razorpay account through Razorpay's OAuth page. | The host receives funds for in-person events. Not a purchase. |
-| Form-fee payment connection | `lib/hosts/forms/form_settings_payment_section.dart` | OAuth to the organizer's own payment provider | The organizer collects fees from applicants. Not a purchase. |
-| Event offers | `lib/hosts/forms/offer_screen.dart` | Shares a guest payment link for an in-person event | 3.1.3(e): physical services paid outside IAP |
+| Payout account | `apps/host/lib/organizer/payments_screen.dart` | Connects the organizer's own Razorpay account through Razorpay's OAuth page. | The host receives funds for in-person events. Not a purchase. |
+| Form-fee payment connection | `apps/host/lib/forms/form_settings_payment_section.dart` | OAuth to the organizer's own payment provider | The organizer collects fees from applicants. Not a purchase. |
+| Event offers | `apps/host/lib/forms/offer_screen.dart` | Shares a guest payment link for an in-person event | 3.1.3(e): physical services paid outside IAP |
 | Paid event tickets | Guests on the web | Provider checkout on `catchdates.com` | 3.1.3(e) |
 
 ### Commercial model
@@ -74,9 +74,9 @@ test asserts that. Bills, invoices, paying and choosing tools-only happen on
 the web, through the invoice link Catch emails to the owner. The push for a
 new bill says only "Catch bill issued" with the period and opens Payments. The
 dormant Route payout (KYC) card is hidden in the app. Source:
-`lib/hosts/organizer/payments_body.dart`,
-`lib/hosts/presentation/payments/host_organizer_bills_section.dart` and
-`test/hosts/organizer/payments_body_test.dart`.
+`apps/host/lib/organizer/payments_body.dart`,
+`apps/host/lib/presentation/payments/host_organizer_bills_section.dart` and
+`apps/host/test/hosts/organizer/payments_body_test.dart`.
 
 **Sales (Dec 2026).** Organizer → Payments → Sales shows the organizer's own
 money: what guests paid into the organizer's own provider account for website
@@ -85,8 +85,8 @@ the net, by month, with each payment's guest and provider payment id. Native
 bookings, which Catch collects, are left out. Sales shows nothing Catch
 charges: no commission, cap, bill amount or price. It is the owner's
 receivables, like a payout report, not a purchase. Source:
-`lib/hosts/organizer/sales_body.dart`, `functions/src/hostReadModels/saleViewStore.ts`
-and `test/hosts/sales/sales_body_test.dart`, which asserts no Catch wording.
+`apps/host/lib/organizer/sales_body.dart`, `functions/src/hostReadModels/saleViewStore.ts`
+and `apps/host/test/hosts/sales/sales_body_test.dart`, which asserts no Catch wording.
 
 ### External pages the Host app opens
 

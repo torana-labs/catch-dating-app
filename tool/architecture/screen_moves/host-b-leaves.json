@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "group": "host-b-leaves",
+  "sequence": 1797385954653,
+  "entries": [
+    {
+      "path": "lib/hosts/inbox/",
+      "moveTo": "apps/host/lib/people/inbox/"
+    }
+  ],
+  "moves": {
+    "lib/hosts/inbox/README.md": "apps/host/lib/people/inbox/README.md"
+  },
+  "folders": {
+    "lib/hosts/inbox/": "apps/host/lib/people/inbox/"
+  }
+}

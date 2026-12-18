@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/event_success/presentation/event_success_live_effects_controller.dart';
+import 'package:catch_consumer_app/companion/event_success_live_effects_controller.dart';
 
 class WidgetbookCompanionNoopEventSuccessLiveEffectsController
     extends EventSuccessLiveEffectsController {

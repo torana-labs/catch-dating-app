@@ -83,19 +83,19 @@ flutter analyze --fatal-infos \
   lib/contexts/organizers/data/organizer_callable_responses.dart \
   lib/contexts/organizers/data/organizer_posts_repository.dart \
   lib/contexts/profiles/data/image_upload_repository.dart \
-  lib/hosts/onboarding/create_organizer_controller.dart \
-  lib/contexts/reviews/data/reviews_repository.dart \
-  lib/contexts/reviews/data/review_callable_adapters.dart \
+  apps/host/lib/onboarding/create_organizer_controller.dart \
+  packages/catch_reviews/lib/data/reviews_repository.dart \
+  packages/catch_reviews/lib/data/review_callable_adapters.dart \
   lib/pages/reviews/reviews_section.dart \
   lib/contexts/events/data/event_repository.dart \
   lib/contexts/events/data/event_callable_adapters.dart \
   lib/contexts/events/data/event_callable_responses.dart \
   lib/contexts/profiles/data/user_profile_repository.dart \
-  lib/contexts/safety/data/safety_repository.dart \
-  lib/contexts/payments/data/payment_repository.dart \
-  lib/contexts/payments/data/payment_history_repository.dart \
-  lib/contexts/payments/data/payment_callable_requests.dart \
-  lib/contexts/payments/data/payment_callable_responses.dart \
+  packages/catch_safety/lib/data/safety_repository.dart \
+  packages/catch_payments/lib/data/payment_repository.dart \
+  packages/catch_payments/lib/data/payment_history_repository.dart \
+  packages/catch_payments/lib/data/payment_callable_requests.dart \
+  packages/catch_payments/lib/data/payment_callable_responses.dart \
   lib/contexts/events/data/places_repository.dart \
   lib/contexts/events/data/places_callable_requests.dart \
   lib/contexts/events/data/places_callable_responses.dart \

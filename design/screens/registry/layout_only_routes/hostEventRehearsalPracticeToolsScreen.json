@@ -1,0 +1,16 @@
+{
+  "owners": [
+    {
+      "routes": [
+        "hostEventRehearsalPracticeToolsScreen"
+      ],
+      "file": "apps/host/lib/events/rehearsal_practice_tools_screen.dart",
+      "symbol": "HostRehearsalPracticeToolsScreen",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    }
+  ],
+  "reason": "The practice console opens its tools by name under the same rehearsal session."
+}

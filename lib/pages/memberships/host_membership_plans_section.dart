@@ -1,15 +1,15 @@
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/payments/data/host_membership_repository.dart';
-import 'package:catch_dating_app/contexts/payments/domain/host_membership.dart';
-import 'package:catch_dating_app/contexts/payments/domain/host_membership_plan.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/pages/memberships/host_membership_copy.dart';
 import 'package:catch_dating_app/pages/memberships/host_membership_plan_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_payments/data/host_membership_repository.dart';
+import 'package:catch_payments/domain/host_membership.dart';
+import 'package:catch_payments/domain/host_membership_plan.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The organizer page's membership offer. Renders nothing until the
 /// organizer has a published plan, so it never adds an empty section.

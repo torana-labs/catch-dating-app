@@ -1,5 +1,5 @@
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum CatchKickerTextVariant { md, lg, fieldSection }
 

@@ -1,27 +1,26 @@
 import {RazorpayPaymentProvider, assertAmount, assertToken, invalidInput,
-  invalidResponse, providerId, type FormPaymentOrder,
-  type FormProviderPayment} from
+  invalidResponse, providerId} from
   "./razorpayPaymentProvider";
+import {isCurrencyCode, type HeldSettlement, type HeldSettlementProvider,
+  type ProviderCheckout, type ProviderPayment} from "../providerPort";
 
 export interface RazorpayRouteTerms {
   paymentAmountMinor: number;
   destinationAccountId: string;
   transferAmountMinor: number;
   settlementHold: boolean;
+  /** The frozen payment currency; the transfer settles in the same one. */
+  currency: string;
 }
 
-export interface RouteTransferSettlement {
-  transferId: string;
-  orderId: string;
-  onHold: boolean;
-  settlementStatus: "on_hold" | "pending" | "settled";
-}
+export type RouteTransferSettlement = HeldSettlement;
 
 /** Platform credentials and explicit frozen transfer terms, without OAuth.
  * The token argument is the bound public key handle, never a merchant token.
  * The caller owns eligibility and durable order/refund idempotency.
  */
-export class RazorpayRouteProvider extends RazorpayPaymentProvider {
+export class RazorpayRouteProvider extends RazorpayPaymentProvider
+  implements HeldSettlementProvider {
   private readonly terms: Readonly<RazorpayRouteTerms>;
 
   constructor(input: {keyId: string; keySecret: string;
@@ -37,7 +36,8 @@ export class RazorpayRouteProvider extends RazorpayPaymentProvider {
     if (input.terms.transferAmountMinor > input.terms.paymentAmountMinor) {
       invalidInput();
     }
-    if (typeof input.terms.settlementHold !== "boolean") invalidInput();
+    if (typeof input.terms.settlementHold !== "boolean" ||
+        !isCurrencyCode(input.terms.currency)) invalidInput();
     const {keyId, keySecret} = input;
     super({signatureSecret: keySecret, authorization: (handle) => {
       if (handle !== keyId) invalidInput();
@@ -46,22 +46,24 @@ export class RazorpayRouteProvider extends RazorpayPaymentProvider {
     this.terms = Object.freeze({...input.terms});
   }
 
-  override async createOrder(handle: string,
-    input: {amount: number; receipt: string}): Promise<FormPaymentOrder> {
-    if (input.amount !== this.terms.paymentAmountMinor) invalidInput();
-    const order = await super.createOrder(handle, input);
+  override async createCheckout(handle: string,
+    input: {amount: number; currency: string; receipt: string}):
+    Promise<ProviderCheckout> {
+    if (input.amount !== this.terms.paymentAmountMinor ||
+        input.currency !== this.terms.currency) invalidInput();
+    const order = await super.createCheckout(handle, input);
     // A successful POST does not prove that the intended transfer was attached.
     return this.verifiedOrder(handle, order.id, true, 0);
   }
 
-  override async findOrderByReceipt(handle: string, receipt: string):
-    Promise<FormPaymentOrder | null> {
-    const order = await super.findOrderByReceipt(handle, receipt);
-    return order ? this.fetchOrder(handle, order.id) : null;
+  override async findCheckoutByReceipt(handle: string, receipt: string):
+    Promise<ProviderCheckout | null> {
+    const order = await super.findCheckoutByReceipt(handle, receipt);
+    return order ? this.fetchCheckout(handle, order.id) : null;
   }
 
-  override async fetchOrder(handle: string, orderId: string):
-    Promise<FormPaymentOrder> {
+  override async fetchCheckout(handle: string, orderId: string):
+    Promise<ProviderCheckout> {
     return this.verifiedOrder(handle, orderId, false);
   }
 
@@ -73,7 +75,8 @@ export class RazorpayRouteProvider extends RazorpayPaymentProvider {
     if (payment.orderId !== input.orderId || !payment.captured ||
         payment.status !== "captured" || payment.amountRefunded !== 0 ||
         payment.amount !== this.terms.paymentAmountMinor ||
-        payment.currency !== "INR" || !this.terms.settlementHold) {
+        payment.currency !== this.terms.currency ||
+        !this.terms.settlementHold) {
       invalidResponse();
     }
     const {order, transfer} = await this.verifiedOrderTransfer(handle,
@@ -121,7 +124,7 @@ export class RazorpayRouteProvider extends RazorpayPaymentProvider {
     if (input.amount !== this.terms.paymentAmountMinor) invalidInput();
     const payment = await super.fetchPayment(handle, input.paymentId);
     this.assertRefundPayment(payment);
-    await this.fetchOrder(handle, payment.orderId!);
+    await this.fetchCheckout(handle, payment.orderId!);
     const refund = await super.refundPayment(handle, input);
     if (refund.status === "processed") {
       await this.assertReversed(handle, refund.paymentId);
@@ -144,8 +147,8 @@ export class RazorpayRouteProvider extends RazorpayPaymentProvider {
     return payment;
   }
 
-  override async fetchOrderPayments(handle: string, orderId: string) {
-    const payments = await super.fetchOrderPayments(handle, orderId);
+  override async listCheckoutPayments(handle: string, orderId: string) {
+    const payments = await super.listCheckoutPayments(handle, orderId);
     for (const payment of payments) {
       await this.verifyRefundObservation(handle, payment);
     }
@@ -153,7 +156,7 @@ export class RazorpayRouteProvider extends RazorpayPaymentProvider {
   }
 
   private async verifyRefundObservation(handle: string,
-    payment: FormProviderPayment): Promise<void> {
+    payment: ProviderPayment): Promise<void> {
     // Every observation path, including webhook-triggered reconciliation, must
     // prove the reversal before the shared processor can mark a full refund.
     if (payment.amountRefunded === this.terms.paymentAmountMinor) {
@@ -174,25 +177,25 @@ export class RazorpayRouteProvider extends RazorpayPaymentProvider {
       this.terms.transferAmountMinor);
   }
 
-  private assertRefundPayment(payment: FormProviderPayment): void {
+  private assertRefundPayment(payment: ProviderPayment): void {
     if (!payment.orderId || payment.amount !== this.terms.paymentAmountMinor ||
-        payment.currency !== "INR") invalidResponse();
+        payment.currency !== this.terms.currency) invalidResponse();
   }
 
   private async verifiedOrder(handle: string, orderId: string,
     checkInitialHold: boolean, reversedAmount?: number):
-    Promise<FormPaymentOrder> {
+    Promise<ProviderCheckout> {
     return (await this.verifiedOrderTransfer(handle, orderId,
       checkInitialHold, reversedAmount)).order;
   }
 
   private async verifiedOrderTransfer(handle: string, orderId: string,
     checkInitialHold: boolean, reversedAmount?: number):
-    Promise<{order: FormPaymentOrder; transfer: Record<string, unknown>}> {
+    Promise<{order: ProviderCheckout; transfer: Record<string, unknown>}> {
     // Validate the ordinary order and its expanded transfer separately. The
     // unfiltered expansion must include the single intended transfer even after
     // settlement or reversal. A missing/extra transfer requires review.
-    const order = await super.fetchOrder(handle, orderId);
+    const order = await super.fetchCheckout(handle, orderId);
     const expanded = await this.api(handle,
       `/v1/orders/${orderId}?expand[]=transfers`, "GET");
     if (order.amount !== this.terms.paymentAmountMinor ||
@@ -208,7 +211,7 @@ export class RazorpayRouteProvider extends RazorpayPaymentProvider {
         transfer.source !== orderId ||
         transfer.recipient !== this.terms.destinationAccountId ||
         transfer.amount !== this.terms.transferAmountMinor ||
-        transfer.currency !== "INR" ||
+        transfer.currency !== this.terms.currency ||
         typeof transfer.amount_reversed !== "number" ||
         !Number.isSafeInteger(transfer.amount_reversed) ||
         transfer.amount_reversed < 0 ||
@@ -229,7 +232,7 @@ export class RazorpayRouteProvider extends RazorpayPaymentProvider {
   protected override orderFields(amount: number): Record<string, unknown> {
     if (this.terms.transferAmountMinor > amount) invalidInput();
     return {transfers: [{account: this.terms.destinationAccountId,
-      amount: this.terms.transferAmountMinor, currency: "INR",
+      amount: this.terms.transferAmountMinor, currency: this.terms.currency,
       on_hold: this.terms.settlementHold}]};
   }
 

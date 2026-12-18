@@ -1,10 +1,11 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'support/tooltip_finder.dart';
 
 void main() {
   testWidgets(
@@ -367,7 +368,7 @@ void main() {
     );
     await tester.pumpWidget(screen());
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Event details'));
+    await tester.tap(findByTooltip('Event details'));
     await tester.pumpAndSettle();
     expect(details, 1);
     expect(opened, 0);
@@ -528,7 +529,6 @@ void main() {
     expect(placeholderRule.right, loadedRule.right);
     expect(placeholderHeaderRule.left, loadedHeaderRule.left);
     expect(placeholderHeaderRule.right, loadedHeaderRule.right);
-    expect(find.byType(CatchLegacySurface), findsNothing);
     expect(find.byType(CatchSkeleton), findsNWidgets(2));
     expect(find.bySemanticsLabel('Loading person'), findsNothing);
     expect(tester.takeException(), isNull);
@@ -593,7 +593,9 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: CatchTheme.dark,
-        home: CatchScaffold.standalone(
+        home: CatchScreen(
+          bodyScrolls: false,
+
           body: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: CatchSection.rows(children: [record('inset', () {})]),
@@ -619,7 +621,9 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: CatchTheme.dark,
-          home: CatchScaffold.standalone(
+          home: CatchScreen(
+            bodyScrolls: false,
+
             body: CatchNavigationViewport(
               panes: [
                 CatchWorkspacePane(

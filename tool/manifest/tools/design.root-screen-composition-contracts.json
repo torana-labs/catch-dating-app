@@ -21,14 +21,14 @@
       "id": "ROOT-SCREEN-COMPOSITION-001",
       "title": "Root screens declare semantic composition and clear adaptive shell chrome",
       "appliesTo": [
-        "lib/routing/consumer_router.dart",
+        "apps/consumer/lib/routing/consumer_router.dart",
         "apps/host/lib/routing/host_router.dart",
         "apps/*/lib/**",
         "lib/**/presentation/**",
-        "lib/routing/shell/**",
+        "lib/pages/frame/routing/shell/**",
         "packages/catch_ui/lib/src/components/catch_section.dart"
       ],
-      "instruction": "Every direct consumer and host StatefulShellBranch must be registered in tool/design/root_screen_composition_contracts.json. Exact route-to-layout ownership belongs in design/screens/catch.screens.json and is enforced by the analyzer-backed UI composition gate. Ordinary roots select CatchRootScreenScaffold.standard, .sections, or .fullBleed, or the matching CatchRootScreenScrollView constructor. Section roots use .sections for full-width rows with the canonical title-to-body rhythm. Roots with pinned peer navigation use .withPrimaryRail plus one of CatchRootScreenPageScrollView.standard, .fullBleed, or .embeddedViewport. These semantic constructors centralize SafeArea(bottom: false), title-to-body rhythm, gutters, responsive content width, field obstruction, refresh, and terminal clearance. Box-layout terminal empty/error branches use CatchStateViewport; presentation slivers use CatchStateViewport.sliver, CatchSliverEmptyState, or CatchSliverErrorState rather than composing SliverFillRemaining directly, so the same shell obstruction controls their optical center."
+      "instruction": "Every direct consumer and host StatefulShellBranch must be registered in tool/design/root_screen_composition_contracts.json. Exact route-to-layout ownership belongs in design/screens/catch.screens.json and is enforced by the analyzer-backed UI composition gate. Every root draws CatchScreen with a tabHome CatchTopBar, or CatchViewScreen when it switches between peer views; CatchScreen owns the safe areas, keyboard inset, primary scroll view and the clearance above a floating bottom bar, and CatchPageBody owns gutters, rhythm and content width. Box-layout terminal empty/error branches use CatchStateViewport; presentation slivers use CatchStateViewport.sliver, CatchSliverEmptyState, or CatchSliverErrorState rather than composing SliverFillRemaining directly, so the same shell obstruction controls their optical center."
     }
   ],
   "ciRequirements": {

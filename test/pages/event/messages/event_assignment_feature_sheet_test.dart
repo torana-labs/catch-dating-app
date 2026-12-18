@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_assignment_feature_choice_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assignment_feature_choice.dart';
 import 'package:catch_dating_app/pages/event/messages/event_assignment_feature_sheet.dart';
@@ -8,9 +8,9 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _choice = EventAssignmentFeatureChoice(
   featureId: 'pace',

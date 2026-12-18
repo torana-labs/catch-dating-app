@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/event_chat_profile.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/form_profile.dart';
@@ -9,7 +9,7 @@ import 'package:catch_dating_app/pages/chat/widgets/event_profile_editor_section
 import 'package:catch_dating_app/pages/chat/widgets/event_profile_identity_section.dart';
 import 'package:catch_dating_app/pages/chat/widgets/event_profile_photo_field.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../support/widgetbook_harness.dart';
@@ -63,16 +63,22 @@ Widget eventParticipantScreenPreview(BuildContext context) =>
 )
 Widget eventProfileRevokePreview(BuildContext context) =>
     WidgetbookUtilityDeviceFrame(
-      child: CatchRouteScaffold(
-        topBarBuilder: (_, _) =>
-            const CatchLegacyTopBar.route(title: 'My event profile'),
-        body: CatchRouteBody.standardConstrained(
-          child: EventProfileEditorSection(
-            state: _state(canShare: false),
-            onSave: (_) {},
-            onChooseCard: (_) {},
-            onLoadMore: () {},
-            onReload: () {},
+      child: CatchRoot(
+        child: CatchScreen(
+          topBar: const CatchTopBar(
+            variant: CatchTopBarVariant.tool,
+            title: 'My event profile',
+            back: CatchTopBarBack(),
+          ),
+          body: CatchPageBody.screen(
+            lane: CatchPageBodySize.reading,
+            child: EventProfileEditorSection(
+              state: _state(canShare: false),
+              onSave: (_) {},
+              onChooseCard: (_) {},
+              onLoadMore: () {},
+              onReload: () {},
+            ),
           ),
         ),
       ),
@@ -85,11 +91,17 @@ Widget eventProfileRevokePreview(BuildContext context) =>
 )
 Widget eventProfileIdentityPreview(BuildContext context) =>
     WidgetbookUtilityDeviceFrame(
-      child: CatchRouteScaffold(
-        topBarBuilder: (_, _) =>
-            const CatchLegacyTopBar.route(title: 'Event profile'),
-        body: CatchRouteBody.standardConstrained(
-          child: EventProfileIdentitySection(profile: _participant()),
+      child: CatchRoot(
+        child: CatchScreen(
+          topBar: const CatchTopBar(
+            variant: CatchTopBarVariant.tool,
+            title: 'Event profile',
+            back: CatchTopBarBack(),
+          ),
+          body: CatchPageBody.screen(
+            lane: CatchPageBodySize.reading,
+            child: EventProfileIdentitySection(profile: _participant()),
+          ),
         ),
       ),
     );

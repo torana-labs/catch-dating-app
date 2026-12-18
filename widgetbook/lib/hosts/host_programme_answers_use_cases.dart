@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/hosts/programmes/planner/programme_state.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/widgets/programme_answers_sheet.dart';
+import 'package:catch_host_app/programmes/planner/programme_state.dart';
+import 'package:catch_host_app/programmes/planner/widgets/programme_answers_sheet.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 // One wedding guest's answers, opened from a household on the planner.

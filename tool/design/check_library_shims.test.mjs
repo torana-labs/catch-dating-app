@@ -88,7 +88,7 @@ test("what is not a public, exported, delegating @Deprecated symbol is not count
 const legacyRegistry = {components: [
   {id: "catch.surface", dart: {symbol: "CatchSurface", file: "packages/catch_ui/lib/src/new.dart"},
     contract: {members: [
-      {id: "catch.surface.legacy", symbol: "CatchLegacySurface", file: "packages/catch_ui/lib/src/legacy.dart",
+      {id: "catch.surface.legacy", symbol: "CatchLegacyCardSurface", file: "packages/catch_ui/lib/src/legacy.dart",
         governance: {conceptRole: "member", qualifier: "legacy"}},
       {id: "catch.surface.card", symbol: "CatchCardSurface", governance: {conceptRole: "member", qualifier: "variant"}},
     ]}},
@@ -99,7 +99,7 @@ const legacyRegistry = {components: [
 test("the registry's legacy members are read from records and contract members alike", () => {
   assert.deepEqual(registryLegacyMembers(legacyRegistry), [
     {id: "catch.count", name: "CatchCountText", file: "packages/catch_ui/lib/src/count.dart"},
-    {id: "catch.surface.legacy", name: "CatchLegacySurface", file: "packages/catch_ui/lib/src/legacy.dart"},
+    {id: "catch.surface.legacy", name: "CatchLegacyCardSurface", file: "packages/catch_ui/lib/src/legacy.dart"},
   ]);
   assert.deepEqual(registryLegacyMembers(null), []);
 });
@@ -107,9 +107,9 @@ test("the registry's legacy members are read from records and contract members a
 test("legacy members count beside the shims, and an unexported one is flagged", () => {
   const scan = scanLibrary(library({
     "new.dart": "class CatchSurface {}",
-    "legacy.dart": "class CatchLegacySurface {}",
+    "legacy.dart": "class CatchLegacyCardSurface {}",
   }), registryLegacyMembers(legacyRegistry));
-  assert.deepEqual(scan.shims.map((symbol) => symbol.name), ["CatchCountText", "CatchLegacySurface"]);
+  assert.deepEqual(scan.shims.map((symbol) => symbol.name), ["CatchCountText", "CatchLegacyCardSurface"]);
   assert.deepEqual(scan.legacy.filter((member) => !member.exported).map((member) => member.name), ["CatchCountText"]);
   assert.deepEqual(scan.deprecated, []);
 });
@@ -117,11 +117,11 @@ test("legacy members count beside the shims, and an unexported one is flagged", 
 test("a new-root file may neither name nor import a legacy member", () => {
   const legacy = registryLegacyMembers(legacyRegistry);
   const found = (source) => newRootFindings(source, [], legacy).map((finding) => finding.text);
-  assert.deepEqual(found(`${"import 'package:catch_ui/catch_ui.dart';"}\nconst a = CatchLegacySurface();`),
-    ["uses legacy CatchLegacySurface (catch.surface.legacy)"]);
+  assert.deepEqual(found(`${"import 'package:catch_ui/catch_ui.dart';"}\nconst a = CatchLegacyCardSurface();`),
+    ["uses legacy CatchLegacyCardSurface (catch.surface.legacy)"]);
   assert.deepEqual(found("import 'package:catch_ui/src/legacy.dart';\nconst a = 1;"),
-    ["imports legacy CatchLegacySurface (catch.surface.legacy)"]);
-  assert.deepEqual(found("import 'package:catch_ui/catch_ui.dart';\n// CatchLegacySurface\nconst a = CatchSurface();"), []);
+    ["imports legacy CatchLegacyCardSurface (catch.surface.legacy)"]);
+  assert.deepEqual(found("import 'package:catch_ui/catch_ui.dart';\n// CatchLegacyCardSurface\nconst a = CatchSurface();"), []);
 });
 
 test("a legacy member's path is matched literally, metacharacters and all", () => {
@@ -240,14 +240,14 @@ function seedRepository(files) {
 test("a legacy member under the new roots fails the scan, and so does an unexported one", (t) => {
   const root = seedRepository({
     "design/components/catch.components.json": JSON.stringify(legacyRegistry),
-    "packages/catch_ui/lib/src/legacy.dart": "class CatchLegacySurface {}",
-    "apps/host/lib/today/today_body.dart": `${importing}const a = CatchLegacySurface();`,
+    "packages/catch_ui/lib/src/legacy.dart": "class CatchLegacyCardSurface {}",
+    "apps/host/lib/today/today_body.dart": `${importing}const a = CatchLegacyCardSurface();`,
   });
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   fs.writeFileSync(path.join(root, barrel), "export 'src/a.dart';\nexport 'src/legacy.dart';");
   const scan = scanRepository(root);
   assert.deepEqual(scan.violations.map((violation) => violation.text),
-    ["uses legacy CatchLegacySurface (catch.surface.legacy)"]);
+    ["uses legacy CatchLegacyCardSurface (catch.surface.legacy)"]);
   assert.deepEqual(scan.unexportedLegacy.map((member) => member.id), ["catch.count"]);
   assert.equal(scan.shims.length, 3);
 });
@@ -280,7 +280,7 @@ function runGate(root, ...args) {
   const here = path.dirname(fileURLToPath(import.meta.url));
   fs.copyFileSync(path.join(here, "check_library_shims.mjs"), tool);
   fs.mkdirSync(path.join(root, "tool/lib"), {recursive: true});
-  for (const helper of ["flutter_source_roots.mjs", "repo_paths.mjs"]) {
+  for (const helper of ["catch_source_roots.mjs", "flutter_source_roots.mjs", "repo_paths.mjs"]) {
     fs.copyFileSync(path.join(here, "../lib", helper), path.join(root, "tool/lib", helper));
   }
   return spawnSync(process.execPath, [tool, ...args], {encoding: "utf8"});

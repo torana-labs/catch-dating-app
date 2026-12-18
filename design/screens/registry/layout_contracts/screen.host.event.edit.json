@@ -4,7 +4,7 @@
       "routes": [
         "hostAppEditEventScreen"
       ],
-      "file": "lib/hosts/create/edit_event_screen.dart",
+      "file": "apps/host/lib/create/edit_event_screen.dart",
       "symbol": "EditEventRouteScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",
@@ -15,7 +15,7 @@
       "routes": [
         "hostAppEditEventScreen"
       ],
-      "file": "lib/hosts/create/edit_event_screen.dart",
+      "file": "apps/host/lib/create/edit_event_screen.dart",
       "symbol": "_EditEventScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",

@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/account/account.dart';
+import 'package:catch_account/account.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/host_work_assignment.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';

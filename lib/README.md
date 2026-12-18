@@ -63,14 +63,14 @@ generic audit trackers:
 
 | Area | Read before |
 |---|---|
-| `lib/event_policies/README.md` | Changing the live event policy bundle, admission, pricing, waitlist, cancellation, settlement, or legacy-document compatibility. |
-| `lib/safety/README.md` | Changing blocking, reporting, account deletion, safety rules, or deletion/anonymization behavior. |
-| `lib/user_profile/README.md` | Changing private profile identity fields, profile edit UI, public projection inputs, or profile schema migration. |
-| `lib/hosts/{today,events,audience,inbox,organizer}/README.md` | Changing a top-level Host destination, its route ownership, code-owner seams, cross-feature handoffs, or migration boundary. These five files are generated from `design/features/host_feature_responsibilities.json`; never edit them directly. |
+| `lib/contexts/events/README.md` | Changing the live event policy bundle, admission, pricing, waitlist, cancellation, settlement, or legacy-document compatibility. |
+| `packages/catch_safety/lib/README.md` | Changing blocking, reporting, account deletion, safety rules, or deletion/anonymization behavior. |
+| `lib/contexts/profiles/README.md` | Changing private profile identity fields, profile edit UI, public projection inputs, or profile schema migration. |
+| `lib/hosts/{today,events,organizer}/README.md`, `apps/host/lib/people/{audience,inbox}/README.md` | Changing a top-level Host destination, its route ownership, code-owner seams, cross-feature handoffs, or migration boundary. These five files are generated from `design/features/host_feature_responsibilities.json`; never edit them directly. |
 
 ## Audience documentation pilot
 
-Read [Host Audience](hosts/audience/README.md#product-guide) to answer product
+Read [Host Audience](../apps/host/lib/people/audience/README.md#product-guide) to answer product
 questions about People, saved audiences, Forms, Responses, access, and Inbox
 handoffs before expanding into implementation files. Its short answers and
 source dependencies are authored in the existing Host responsibility contract;

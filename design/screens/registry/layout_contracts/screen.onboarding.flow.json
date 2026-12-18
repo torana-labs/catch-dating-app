@@ -4,18 +4,7 @@
       "routes": [
         "onboardingScreen"
       ],
-      "file": "lib/onboarding/presentation/onboarding_screen.dart",
-      "symbol": "_OnboardingScreenState",
-      "family": "step-flow",
-      "expression": "CatchScaffold.stepFlow",
-      "bodyGeometry": "intrinsic",
-      "topEdge": "body-owned"
-    },
-    {
-      "routes": [
-        "onboardingScreen"
-      ],
-      "file": "lib/onboarding/shared/setup_step_screen.dart",
+      "file": "apps/consumer/lib/onboarding/shared/setup_step_screen.dart",
       "symbol": "SetupStepScreen",
       "family": "step-flow",
       "expression": "CatchScreen",
@@ -23,5 +12,5 @@
       "topEdge": "body-owned"
     }
   ],
-  "reason": "Onboarding is a route-level multi-step flow. Welcome and the completion gates keep the step-flow scaffold; the four setup steps draw the system CatchScreen frame through SetupStepScreen."
+  "reason": "Onboarding is a route-level multi-step flow. Its welcome step is the shared sign-in (screen.auth.phone_entry owns that layout); every other step, photos and prompts included, draws the system CatchScreen frame through SetupStepScreen."
 }

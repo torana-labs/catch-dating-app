@@ -1,9 +1,8 @@
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_membership_change.dart';
 import 'package:catch_test_support/contract_schemas.dart';
+import 'package:catch_test_support/event_success/event_assistance_membership_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:json_schema/json_schema.dart';
-
-import 'event_assistance_membership_fixtures.dart';
 
 Map<String, Object?> _wire() {
   final wire = membershipWire(state: 'current');

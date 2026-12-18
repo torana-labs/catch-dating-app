@@ -176,6 +176,18 @@ does not discard comments or parse and rewrite the Rules language: a transparent
 content comparison is deterministic, while a home-grown semantic parser could
 hide a meaningful source change.
 
+With `--env`, the check compares the live rules with the commit named by the
+environment's last delivered `deploy:backend` record (read with `gh`), not with
+the checkout. Deploy backend delivers rules once a day, so a rules change merged
+since then reports `pending-deploy` and passes while the live rules still match
+the deployed commit. It fails as `undelivered` once that delivery is more than
+30 hours old (`--max-deploy-age-hours`), because the daily deploy is then not
+delivering. Live rules that differ from the deployed commit fail as drift:
+they were changed outside the workflow (a console edit or a hand deploy). Deploy
+backend's own verification uses `--against tree`, which compares with the commit
+it just deployed. Without `gh` access the check compares with the checkout and
+says so.
+
 Authentication uses `FIREBASE_RULES_ACCESS_TOKEN`,
 `GOOGLE_OAUTH_ACCESS_TOKEN`, or an authenticated `gcloud` session. A machine
 with no credentials prints a clear skip and exits zero so untrusted CI remains
@@ -249,25 +261,26 @@ short enough to be read before a deploy.
 
 ## Native Splash Assets
 
-The Consumer native splash is generated from the `flutter_native_splash:` block
-in `apps/consumer/pubspec.yaml`; edit that config and run
+The Consumer native splash is generated from
+`apps/consumer/flutter_native_splash.yaml`, which flutter_native_splash reads
+before the pubspec; edit that config and run
 `dart run flutter_native_splash:create` from `apps/consumer` instead of
 hand-editing platform drawables/storyboards. Host splash assets come only from
-the brand generator below. Before regenerating,
-verify the configured splash image is a transparent mark that composites cleanly
-on both `#FFFFFF` and `#141114`; a baked app-icon tile is not an acceptable
-native splash image. The native splash mark is generated as transparent output
-by `tool/branding/generate_catch_icon.swift` and is a separate asset from the
-opaque launcher icon; edit the generator and `apps/consumer/pubspec.yaml`, then
-re-run the
-Swift generator and `flutter_native_splash:create`. Finally run
+the brand generator below. The Consumer launch screen is night ink (`#141114`)
+in both themes, with out over more in cream centred on it: the same stack, in
+the same place, that the launch reel's first Flutter frame draws
+(`CatchBrandReelLayout`). The mark is a transparent 288pt square at 4x drawn by
+`tool/branding/generate_catch_icon.swift`, separate from the opaque launcher
+icon; edit the generator and the config, then re-run the Swift generator and
+`flutter_native_splash:create`. Finally run
 `dart run tool/branding/generate_native_brand_assets.dart`: it reapplies the
-Consumer splash colours and the iOS constraints that centre the 288pt
-`Outmore_` launch mark, the Welcome reel's first row, and reapplies the Host-specific centered `Catch Host` launch
-storyboard/assets on the installable Host target. Never hand-edit those
-generated storyboards or platform drawables. The Host static mark uses Archivo
-at explicit `wght: 600` / `wdth: 78`, then hands directly to Host auth/home
-routing without a Welcome reel.
+Consumer splash colours and the iOS constraints that centre the 288pt mark, and
+writes the whole Host launch screen. Host's is the same night ink in both
+themes, with the Host icon's lockup centred on it in a 288pt square
+(`assets/branding/catch_host_launch_mark.png`): out over more in cream, `host`
+in coral under it at 60% size. Host's boot screen draws that lockup in the
+same place and folds it into the Host sign-in header, but never plays the
+reel. Never hand-edit those generated storyboards or platform drawables.
 
 ## Required PR Checks
 
@@ -3221,6 +3234,38 @@ min_build_android = 2
 min_build_macos = 2
 ```
 
+### Marketing version on iOS betas
+
+The pubspec marketing version is a floor for iOS betas, not a promise.
+TestFlight refuses a build whose marketing version Apple has already approved,
+or that is no higher than the last approved one ("must contain a higher
+version than that of the previously approved version", "Invalid Pre-Release
+Train"). Before building, the iOS beta lane reads every iOS version of the app
+in App Store Connect. When one is waiting for or in review, approved, pending
+release or live (including replaced and removed ones) at or above the pubspec
+version, the lane builds the next patch version after the highest of them:
+pubspec `1.0.7` with `1.0.7` live builds `1.0.8`; with `1.0.8` also in review
+it builds `1.0.9`. Rejected and in-preparation versions stay open and do not
+count. The job summary's "Marketing version" line says which version the
+build used and why. Logic and tests: `fastlane/lib/beta_version.rb`,
+`ruby fastlane/test/beta_version_test.rb` (part of `platform:app-targets`).
+
+The iOS release lane submits the version the TestFlight build carries, read
+from App Store Connect, so a build that moved past the pubspec still releases
+under its own version; the lane logs when that differs from the pubspec.
+
+When a beta moved past the pubspec, `Mobile Beta` opens (or updates) one
+issue per app, "Mobile Beta: <app> pubspec version is behind App Store
+Connect", asking for a PR that sets the app's `pubspec.yaml` to the version
+the beta used and updates its `release_notes.txt`. Until that merges, Android
+builds keep the old versionName and the store listing lanes default to the old
+version. The issue closes on the first iOS beta whose pubspec version is ahead
+of App Store Connect again. The workflow cannot open the PR itself: the
+repository does not let Actions create pull requests, and a pull request made
+with the Actions token would start no CI. Host failed every nightly for days
+after 1.0.6 and again after 1.0.7 were approved, until #2549 and #2914 bumped
+the pubspec by hand (17 Dec 2026).
+
 Keep `min_version` broad unless the release intentionally changes the public
 marketing version. Use the platform build gates for schema/API compatibility
 work because they are less ambiguous than semantic version strings.
@@ -4635,10 +4680,21 @@ so a new app's record and its first bundle are made by hand in Play Console
 before the app is added there. For that first bundle, run `Mobile Beta` for the
 app with `android_upload` off: it builds, verifies and signs the bundle without
 uploading and keeps it in the run's `android-<app>-…` artifact. iOS build numbers come from the latest TestFlight build
-plus one. Android version codes come from the highest code on any Play track
+plus one. The iOS marketing version is the pubspec version, or the next patch
+version when App Store Connect already has that version in review or approved
+(see "Marketing version on iOS betas" under App Version And Force-Update
+Gate). Android version codes come from the highest code on any Play track
 plus one, and never go below 100000. Each run attests its IPA or AAB with
 GitHub build provenance and keeps the file and its verification records as a
 30-day workflow artifact.
+
+A nightly with a failed build job opens the "Mobile Beta nightly failed" issue
+(labelled `status: todo` and `priority: high`; opening it notifies repository
+watchers) or comments on the open one, naming each failed job. The next
+nightly that builds without a failure closes it. Manual runs do not touch it,
+and a nightly that never started is the Scheduled run watchdog's "Scheduled
+run missed" issue. A failed nightly also rebuilds the next night, because the
+nightly path gate compares against the last successful run.
 
 Run a lane locally with `bundle exec fastlane ios beta role:host` or
 `bundle exec fastlane android beta role:consumer`, given the same environment

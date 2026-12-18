@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "group": "cycle-test-support",
+  "sequence": 1797387503305,
+  "entries": [
+    {
+      "path": "test/event_rehearsal/event_rehearsal_accountability_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_accountability_fixtures.dart"
+    },
+    {
+      "path": "test/event_rehearsal/event_rehearsal_assistance_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_assistance_fixtures.dart"
+    },
+    {
+      "path": "test/event_rehearsal/event_rehearsal_movement_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_movement_fixtures.dart"
+    },
+    {
+      "path": "test/event_success/event_assistance_departure_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_departure_fixtures.dart"
+    }
+  ],
+  "moves": {
+    "test/event_rehearsal/event_rehearsal_accountability_fixtures.dart": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_accountability_fixtures.dart",
+    "test/event_rehearsal/event_rehearsal_assistance_fixtures.dart": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_assistance_fixtures.dart",
+    "test/event_rehearsal/event_rehearsal_movement_fixtures.dart": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_movement_fixtures.dart",
+    "test/event_success/event_assistance_departure_fixtures.dart": "packages/catch_test_support/lib/event_success/event_assistance_departure_fixtures.dart"
+  },
+  "folders": {}
+}

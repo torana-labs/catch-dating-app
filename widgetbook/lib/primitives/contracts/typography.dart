@@ -1,6 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
@@ -123,10 +123,9 @@ Widget catchIndexRowContractStates(BuildContext context) {
             initials: '1',
             variant: CatchAvatarVariant.square,
           ),
-          footer: CatchLegacyText(
+          footer: const CatchText(
             '₹500 · 12 spots left',
-            variant: CatchLegacyTextVariant.supportingStrong,
-            color: t.ink,
+            variant: CatchTextVariant.labelAction,
           ),
           trailing: Icon(CatchIcons.forward, size: CatchIconSize.sm),
           onTap: widgetbookNoop,

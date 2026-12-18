@@ -4,13 +4,13 @@
       "routes": [
         "messagingPermissionsScreen"
       ],
-      "file": "lib/safety/presentation/messaging_permissions_screen.dart",
+      "file": "apps/consumer/lib/settings/messaging_permissions_screen.dart",
       "symbol": "MessagingPermissionsScreen",
       "family": "pushed-route",
-      "expression": "CatchRouteScaffold",
+      "expression": "CatchScreen",
       "bodyGeometry": "standard",
       "topEdge": "route-chrome"
     }
   ],
-  "reason": "Private account consent management uses canonical pushed-route chrome and one constrained body, with focused withdrawal, pagination and large-text tests."
+  "reason": "Private account consent management: a pushed CatchScreen with the tool top bar and Back, the senders in the reading lane, with focused withdrawal, pagination and large-text tests."
 }

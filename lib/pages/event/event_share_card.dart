@@ -11,7 +11,7 @@ import 'package:catch_platform/riverpod_ui/catch_external_share_sheet.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Future<void> showEventShareCardSheet(
   BuildContext context, {
@@ -103,144 +103,97 @@ class EventShareCard extends StatelessWidget {
             currencyCode: event.currency,
           );
 
+    // One ink spotlight: the event artwork inset at the top, the copy below
+    // in the spotlight's night ink.
     return AspectRatio(
       aspectRatio: CatchLayout.richShareCardAspectRatio,
-      child: CatchLegacySurface(
-        backgroundColor: t.ink,
-        borderRole: CatchBorderRole.boundary,
-        padding: EdgeInsets.zero,
-        clipBehavior: Clip.antiAlias,
+      child: CatchSurface(
+        block: CatchSurfaceBlock.spotlight,
+        color: CatchSurfaceColor.ink,
+        padding: CatchSurfacePadding.md,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              flex: 5,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  EventBackdropImage(
-                    visual: visual,
-                    dense: true,
-                    iconAlignment: Alignment.centerRight,
-                    iconSize: CatchLayout.eventHeroBackdropIconSize,
-                    iconOpacity: CatchOpacity.fallbackArtworkIcon,
-                  ),
-                  Positioned(
-                    top: CatchSpacing.s5,
-                    left: CatchSpacing.s5,
-                    child: CatchLegacySurface(
-                      backgroundColor: t.primaryInk.withValues(
-                        alpha: CatchOpacity.scrimFill,
-                      ),
-                      borderSpec: CatchBorder.resolve(
-                        t,
-                        CatchBorderRole.boundary,
-                        color: visual.accent.withValues(
-                          alpha: CatchOpacity.subtleBorder,
-                        ),
-                      ),
-                      radius: CatchRadius.pill,
-                      padding: CatchInsets.compactLabelContent,
-                      child: CatchLegacyText(
-                        context.l10n.eventsEventShareCardTextCatchInvite,
-                        variant: CatchLegacyTextVariant.statusLabel,
-                        color: visual.accent,
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    top: CatchSpacing.s5,
-                    right: CatchSpacing.s5,
-                    child: CatchIconTile(
-                      icon: visual.icon,
-                      iconColor: visual.accent,
-                      backgroundColor: t.primaryInk.withValues(
-                        alpha: CatchOpacity.scrimFill,
-                      ),
-                      borderColor: visual.accent.withValues(
-                        alpha: CatchOpacity.subtleBorder,
-                      ),
-                      size: CatchLayout.richShareCardHeaderIconExtent,
-                      iconSize: CatchIconSize.md,
-                      radius: CatchRadius.pill,
-                    ),
-                  ),
-                  Positioned(
-                    left: CatchSpacing.s5,
-                    right: CatchSpacing.s5,
-                    bottom: CatchSpacing.s5,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        CatchKickerText(
-                          label: event.activitySummaryLabel.toUpperCase(),
-                          color: t.primaryInk.withValues(
-                            alpha: CatchOpacity.onFillMuted,
-                          ),
-                        ),
-                        gapH8,
-                        CatchLegacyText(
-                          event.title,
-                          variant: CatchLegacyTextVariant.displayS,
-                          color: t.primaryInk,
-                          maxLines: 3,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              flex: 4,
-              child: CatchLegacySurface(
-                duration: Duration.zero,
-                radius: CatchRadius.none,
-                backgroundColor: t.surface,
-                child: Padding(
-                  padding: CatchInsets.contentRelaxed,
-                  child: Column(
+              child: CatchPosterImage(
+                media: EventBackdropImage(
+                  visual: visual,
+                  dense: true,
+                  iconAlignment: Alignment.centerRight,
+                  iconSize: CatchLayout.eventHeroBackdropIconSize,
+                  iconOpacity: CatchOpacity.fallbackArtworkIcon,
+                ),
+                mediaOverlay: Padding(
+                  padding: CatchInsets.content,
+                  child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      CatchMetaRow(
-                        icon: CatchIcons.date,
-                        label: event.longDateLabel,
-                        color: visual.accent,
-                      ),
-                      gapH10,
-                      CatchMetaRow(
-                        icon: CatchIcons.time,
-                        label: event.timeRangeLabel,
-                        color: visual.accent,
-                      ),
-                      gapH10,
-                      CatchMetaRow(
-                        icon: CatchIcons.location,
-                        label: event.locationName,
-                        color: visual.accent,
+                      CatchBadge.onDark(
+                        label: context.l10n.eventsEventShareCardTextCatchInvite,
                       ),
                       const Spacer(),
-                      Wrap(
-                        spacing: CatchSpacing.micro6,
-                        runSpacing: CatchSpacing.micro6,
-                        children: [
-                          EventShareChip(label: priceLabel),
-                          EventShareChip(
-                            label: _spotsLabel(event, context.l10n),
-                          ),
-                        ],
-                      ),
-                      gapH14,
-                      CatchAttributionRow(
-                        brandLabel:
-                            context.l10n.coreCatchShareCardFooterTextCatch,
-                        trailing: context.l10n.eventsInviteShareFooter,
+                      CatchIconTile(
+                        icon: visual.icon,
+                        iconColor: visual.accent,
+                        backgroundColor: t.primaryInk.withValues(
+                          alpha: CatchOpacity.scrimFill,
+                        ),
+                        borderColor: visual.accent.withValues(
+                          alpha: CatchOpacity.subtleBorder,
+                        ),
+                        size: CatchLayout.richShareCardHeaderIconExtent,
+                        iconSize: CatchIconSize.md,
+                        radius: CatchRadius.pill,
                       ),
                     ],
                   ),
                 ),
               ),
+            ),
+            gapH16,
+            CatchText(
+              event.activitySummaryLabel,
+              variant: CatchTextVariant.labelKicker,
+              tone: CatchTextTone.secondary,
+              maxLines: 1,
+            ),
+            gapH4,
+            CatchText(
+              event.title,
+              variant: CatchTextVariant.displaySection,
+              maxLines: 2,
+            ),
+            gapH12,
+            CatchMetaRow(
+              icon: CatchIcons.date,
+              label: event.longDateLabel,
+              color: visual.accent,
+            ),
+            gapH6,
+            CatchMetaRow(
+              icon: CatchIcons.time,
+              label: event.timeRangeLabel,
+              color: visual.accent,
+            ),
+            gapH6,
+            CatchMetaRow(
+              icon: CatchIcons.location,
+              label: event.locationName,
+              color: visual.accent,
+            ),
+            gapH12,
+            Wrap(
+              spacing: CatchSpacing.micro6,
+              runSpacing: CatchSpacing.micro6,
+              children: [
+                EventShareChip(label: priceLabel),
+                EventShareChip(label: _spotsLabel(event, context.l10n)),
+              ],
+            ),
+            gapH12,
+            CatchAttributionRow(
+              brandLabel: context.l10n.coreCatchShareCardFooterTextCatch,
+              trailing: context.l10n.eventsInviteShareFooter,
             ),
           ],
         ),
@@ -255,24 +208,8 @@ class EventShareChip extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return CatchLegacySurface(
-      backgroundColor: t.primarySoft,
-      borderSpec: CatchBorder.resolve(
-        t,
-        CatchBorderRole.boundary,
-        color: t.primary.withValues(alpha: CatchOpacity.subtleBorder),
-      ),
-      radius: CatchRadius.pill,
-      padding: CatchInsets.compactLabelContent,
-      child: CatchLegacyText(
-        label,
-        variant: CatchLegacyTextVariant.statusLabel,
-        color: t.ink,
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      CatchBadge(label: label, tone: CatchBadgeTone.brand);
 }
 
 String _spotsLabel(Event event, AppLocalizations l10n) {

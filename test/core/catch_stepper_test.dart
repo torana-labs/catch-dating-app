@@ -1,8 +1,9 @@
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   for (final sample in [
@@ -25,7 +26,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byTooltip('Increase'));
+      await tester.tap(findByTooltip('Increase'));
       expect(result, sample.expected);
     });
   }
@@ -54,13 +55,13 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.byTooltip('Increase'));
+    await tester.tap(findByTooltip('Increase'));
     await tester.pump();
     expect(changes, [1]);
-    await tester.tap(find.byTooltip('Increase'));
+    await tester.tap(findByTooltip('Increase'));
     await tester.pump();
     expect(changes, [1]);
-    await tester.tap(find.byTooltip('Decrease'));
+    await tester.tap(findByTooltip('Decrease'));
     await tester.pump();
     expect(changes, [1, 0.7]);
     expect(find.text('0.7 km'), findsOneWidget);
@@ -101,7 +102,7 @@ void main() {
       isFalse,
     );
     final gesture = await tester.startGesture(
-      tester.getCenter(find.byTooltip('Increase')),
+      tester.getCenter(findByTooltip('Increase')),
     );
     await tester.pump();
     expect(increases, 1);

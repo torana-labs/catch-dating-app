@@ -91,7 +91,6 @@ expect_probe() {
 }
 
 stage_probe "seeded violation corpus" <<'DART'
-import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/catch_ui.dart' as spacing;
 import 'package:catch_tokens/catch_tokens.dart';
@@ -100,10 +99,8 @@ import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_scaffold.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_sliver_error_state.dart';
-import 'package:catch_dating_app/contexts/events/parts/event_activity_visuals.dart';
-import 'package:catch_dating_app/contexts/events/parts/event_backdrop_image.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -154,13 +151,28 @@ class CatchUiLintProbe extends StatelessWidget {
         const Chip(label: Text('raw')),
         TextButton(onPressed: null, child: const Text('raw')),
         const IconButton(onPressed: null, icon: Icon(Icons.close)),
-        EventBackdropImage(
-          visual: eventActivityVisual(ActivityKind.running),
-        ),
         Image.asset('assets/branding/catch_icon.png'),
         const CircularProgressIndicator(strokeWidth: 1),
         const CatchLoadingIndicator(strokeWidth: 1),
         const Divider(thickness: 1),
+        const Card(
+          child: Card(child: SizedBox.shrink()),
+        ),
+        const CatchAvatar(
+          size: GeneratedCatchSizeTokens.controlSm,
+          borderWidth: 1,
+        ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.fromBorderSide(
+              const CatchBorderSpec(
+                role: CatchBorderRole.boundary,
+                color: Colors.transparent,
+                width: 1,
+              ).side,
+            ),
+          ),
+        ),
         const ColoredBox(color: Color(0xFFFF0000), child: SizedBox.shrink()),
         const ColoredBox(
           color: Color.fromARGB(255, 255, 0, 0),
@@ -191,10 +203,6 @@ class CatchUiLintProbe extends StatelessWidget {
         const Padding(
           padding: _probeScreenPadding,
           child: SizedBox.shrink(),
-        ),
-        CatchLegacyTopBar(
-          title: 'Probe',
-          actions: const [Row(children: [SizedBox.shrink()])],
         ),
         const CatchSectionList(children: [SizedBox.shrink()]),
         const CatchField.read(title: 'Outside section'),
@@ -250,23 +258,6 @@ class CatchUiLintProbe extends StatelessWidget {
             ],
           ),
           child: const SizedBox.shrink(),
-        ),
-        const CatchLegacySurface(
-          child: CatchLegacySurface(
-            child: SizedBox.shrink(),
-          ),
-        ),
-        const CatchLegacySurface(
-          borderWidth: 1,
-          child: SizedBox.shrink(),
-        ),
-        const CatchLegacySurface(
-          borderSpec: CatchBorderSpec(
-            role: CatchBorderRole.boundary,
-            color: Colors.transparent,
-            width: 1,
-          ),
-          child: SizedBox.shrink(),
         ),
         const CatchSection(
           child: CatchField.read(title: 'Name'),
@@ -335,10 +326,6 @@ expect_code_count "seeded violation corpus" "catch_no_raw_ui_spacing" 1
 expect_code_count "seeded violation corpus" "catch_use_section_list" 1
 expect_code_count "seeded violation corpus" "catch_no_token_arithmetic" 1
 expect_code_count "seeded violation corpus" "catch_prefer_semantic_insets" 1
-expect_code_count \
-  "seeded violation corpus" \
-  "catch_event_detail_prefers_photo_thumbnail" \
-  1
 expect_code_count "seeded violation corpus" "catch_no_raw_material_control" 1
 expect_code_count "seeded violation corpus" "catch_no_raw_button_control" 1
 expect_code_count "seeded violation corpus" "catch_no_widget_returning_method" 1
@@ -396,10 +383,6 @@ expect_code_count \
   "catch_screen_gutter_uses_semantic_insets" \
   1
 expect_code_count "seeded violation corpus" "catch_text_requires_style" 1
-expect_code_count \
-  "seeded violation corpus" \
-  "catch_top_bar_requires_action_group" \
-  1
 expect_code_count "seeded violation corpus" "catch_shell_owns_tab_scaffold" 1
 expect_code_count \
   "seeded violation corpus" \
@@ -435,48 +418,10 @@ expect_code_count \
   "catch_no_shell_local_measurement" \
   1
 
-probe_path="$probe_root/lib/contexts/events/parts/text_migration_lint_probe.dart"
-stage_probe "CatchText steer rejects covered roles, Material slots and local aliases" <<'DART'
-import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/material.dart' as fw;
-
-Widget textMigrationProbe(BuildContext context) {
-  final textTheme = fw.Theme.of(context).textTheme;
-  final metadataStyle = CatchTextStyles.supporting(context);
-  return Column(children: [
-    Text('Covered role', style: CatchTextStyles.supporting(context)),
-    fw.Text('Clamped role', maxLines: 1, overflow: TextOverflow.ellipsis,
-      style: CatchTextStyles.sectionTitle(context)),
-    Text('Material slot', style: fw.Theme.of(context).textTheme.titleMedium),
-    Text('Weight normalization', style: fw.Theme.of(context).textTheme.titleSmall),
-    Text('Theme alias', style: textTheme.bodySmall?.copyWith(color: Colors.red)),
-    Text('Style alias', style: metadataStyle),
-  ]);
-}
-DART
-expect_probe exact catch_text_requires_style 6
-
-stage_probe "CatchText steer leaves unsupported APIs and library text legal" <<'DART'
-import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
-
-Widget textMigrationCleanProbe(BuildContext context, TextTheme suppliedTheme) => Column(children: [
-  const CatchText('Library text'),
-  Text('Uncovered role', style: CatchTextStyles.mono(context)),
-  Text('Extra API', semanticsLabel: 'Details', style: CatchTextStyles.supporting(context)),
-  Text('Clipped text', maxLines: 1, style: CatchTextStyles.supporting(context)),
-  Text('Modified role', style: CatchTextStyles.supporting(context).copyWith(color: null)),
-  Text('Public theme', style: suppliedTheme.titleMedium),
-  Text('Modified metrics', style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 99)),
-]);
-DART
-expect_probe exact catch_text_requires_style 0
-
 probe_path="$probe_root/lib/contexts/events/parts/drawing_migration_lint_probe.dart"
 stage_probe "drawing steer rejects SDK constructors and inherited drawing" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart' as fw;
+import 'package:material_ui/material_ui.dart' as fw;
 typedef SurfaceAlias = fw.ColoredBox;
 class FeatureShell extends fw.ColoredBox {
   const FeatureShell():super(color: fw.Colors.transparent);
@@ -488,7 +433,7 @@ DART
 expect_probe exact catch_no_raw_surface_shell 3
 
 stage_probe "drawing strategy bases belong in the library" <<'DART'
-import 'package:flutter/material.dart' as fw;
+import 'package:material_ui/material_ui.dart' as fw;
 abstract class FeaturePainter extends fw.CustomPainter {}
 abstract class FeatureClipper extends fw.CustomClipper<fw.Path> {}
 abstract class FeatureDecoration extends fw.Decoration {}
@@ -497,7 +442,7 @@ expect_probe exact catch_no_raw_surface_shell 3
 
 stage_probe "drawing steer permits arrangement, library primitives and unavailable families" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 Widget arrangementProbe(BuildContext context) => Column(children: [
   const CatchText('Library'),
   const Row(), const Stack(), const SizedBox.shrink(),
@@ -513,7 +458,7 @@ for drawing_scope in \
   "lib/events/presentation/drawing_boundary_probe.dart"; do
   probe_path="$probe_root/$drawing_scope"
   stage_probe "drawing boundary delegates existing diagnostics $drawing_scope" <<'DART'
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 typedef CardAlias = Card;
 typedef ImageAlias = Image;
 List<Widget> drawingBoundaryProbe(String url) => [
@@ -532,7 +477,7 @@ stage_probe "canonical error recovery rejects empty actions" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/catch_ui.dart' as ui;
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 final missingRecovery = CatchErrorState(title: 'Error', message: 'Try again');
 final emptyRecovery = CatchErrorState(title: 'Error', message: 'Try again', actions: const []);
@@ -553,7 +498,7 @@ expect_probe exact catch_error_state_requires_action 5
 probe_path="$probe_root/lib/pages/event/widgets/bottom_bar_lint_probe.dart"
 stage_probe "a bottom bar that paints itself is not a dock" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ProbeSignInCtaBar extends StatelessWidget {
   const ProbeSignInCtaBar({super.key});
@@ -582,9 +527,9 @@ class ProbeRoute extends StatelessWidget {
   final bool saving;
 
   @override
-  Widget build(BuildContext context) => CatchScaffold.workspace(
+  Widget build(BuildContext context) => Scaffold(
     body: const SizedBox.shrink(),
-    footer: saving
+    bottomNavigationBar: saving
         ? const SafeArea(child: SizedBox.shrink())
         : CatchDock(primary: CatchDockAction(label: 'Save', onPressed: () {})),
   );
@@ -607,7 +552,7 @@ expect_probe exact "catch_dock_owns_bottom_bar" 4
 
 stage_probe "a dock in a bottom-bar slot is legal" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ProbeSignInCtaBar extends StatelessWidget {
   const ProbeSignInCtaBar({super.key});
@@ -634,9 +579,9 @@ class ProbeRoute extends StatelessWidget {
   final bool saving;
 
   @override
-  Widget build(BuildContext context) => CatchScaffold.workspace(
+  Widget build(BuildContext context) => Scaffold(
     body: const SafeArea(child: SizedBox.shrink()),
-    footer: saving ? null : const ProbeSignInCtaBar(),
+    bottomNavigationBar: saving ? null : const ProbeSignInCtaBar(),
   );
 }
 DART
@@ -645,7 +590,7 @@ expect_probe exact "catch_dock_owns_bottom_bar" 0
 probe_path="$probe_root/lib/hosts/presentation/host_async_state_lint_probe.dart"
 stage_probe "Host route-edge async-state violation" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final hostAsyncProvider = FutureProvider<int>((ref) async => 1);
@@ -672,7 +617,7 @@ expect_code_count \
 probe_path="$probe_root/lib/events/presentation/consumer_async_state_lint_probe.dart"
 stage_probe "Consumer route-edge async-state violation" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final eventAsyncProvider = FutureProvider<int>((ref) async => 1);
@@ -698,7 +643,7 @@ expect_code_count \
 
 probe_path="$probe_root/lib/events/presentation/generated/prefixed_constructor_probe.dart"
 stage_probe "prefixed constructor in authored generated-named directory" <<'DART'
-import 'package:flutter/material.dart' as material;
+import 'package:material_ui/material_ui.dart' as material;
 
 class PrefixedConstructorProbe extends material.StatelessWidget {
   const PrefixedConstructorProbe({super.key});
@@ -719,7 +664,7 @@ expect_code_count \
 
 probe_path="$probe_root/lib/events/presentation/widgets/raw_menu_anchor_probe.dart"
 stage_probe "raw menu anchor bypass" <<'DART'
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class RawMenuAnchorProbe extends StatelessWidget {
   const RawMenuAnchorProbe({super.key});
@@ -742,6 +687,20 @@ expect_code_count \
   "catch_no_raw_button_control" \
   1
 
+# The Event Detail page draws event photos as thumbnails, not the full-bleed
+# backdrop. The rule covers the page's event_detail_ files.
+probe_path="$probe_root/lib/pages/event/event_detail_photo_lint_probe.dart"
+stage_probe "event detail backdrop image" <<'DART'
+import 'package:catch_dating_app/contexts/events/parts/event_activity_visuals.dart';
+import 'package:catch_dating_app/contexts/events/parts/event_backdrop_image.dart';
+import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:flutter/widgets.dart';
+
+Widget backdrop() =>
+    EventBackdropImage(visual: eventActivityVisual(ActivityKind.running));
+DART
+expect_probe exact "catch_event_detail_prefers_photo_thumbnail" 1
+
 probe_path="$probe_root/lib/events/presentation/widgets/event_detail_lint_probe.dart"
 
 stage_probe "generated steering corpus" <"$generated_probe_path"
@@ -759,7 +718,7 @@ done < <(
 # A drawing exception is a reasoned ignore next to a live site; anything else
 # is debt. Other UI rules take no ignore at all.
 stage_probe "drawing exception with a reason" <<'DART'
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // ignore: catch_ui_lints/catch_no_raw_surface_shell -- seeded reason
 const probe = ColoredBox(color: Colors.transparent);
@@ -768,7 +727,7 @@ expect_probe exact catch_no_raw_surface_shell 0
 expect_probe exact catch_no_allow_debt 0
 
 stage_probe "drawing exception without a reason" <<'DART'
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // ignore: catch_ui_lints/catch_no_raw_surface_shell
 const probe = ColoredBox(color: Colors.transparent);
@@ -783,7 +742,7 @@ DART
 expect_probe exact catch_no_allow_debt 1
 
 stage_probe "UI rules other than drawing take no ignore" <<'DART'
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // ignore: catch_ui_lints/catch_no_raw_color -- seeded reason
 const probe = Color(0xFF123456);
@@ -792,7 +751,7 @@ expect_code_count "UI rules other than drawing take no ignore" "catch_no_allow_d
 
 stage_probe "transparent drawing still belongs to the library" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CatchUiLintProbe extends StatelessWidget {
   const CatchUiLintProbe({super.key});
@@ -807,7 +766,6 @@ class CatchUiLintProbe extends StatelessWidget {
           padding: CatchInsets.pageBody,
           child: SizedBox.shrink(),
         ),
-        CatchLegacySurface.tinted(child: SizedBox.shrink()),
       ],
     );
   }
@@ -818,7 +776,7 @@ expect_probe exact catch_no_raw_surface_shell 2
 expect_probe exact catch_no_raw_color 0
 
 stage_probe "mutation pending per-mutation violation" <<'DART'
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -851,7 +809,7 @@ expect_code_count \
 
 stage_probe "mutation pending per-mutation clean case" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -930,7 +888,7 @@ for feedback_scope in \
   "packages/catch_ui/lib/src/components/feedback_probe.dart"; do
   probe_path="$probe_root/$feedback_scope"
   stage_probe "resolved feedback $feedback_scope" <<'DART'
-import 'package:flutter/material.dart' as material;
+import 'package:material_ui/material_ui.dart' as material;
 
 typedef SnackAlias = material.SnackBar;
 
@@ -1016,22 +974,17 @@ final foreground = FirebaseMessaging.onMessage;
 DART
 expect_probe exact catch_notification_delivery_is_service_owned 0
 
-for status_owner in \
-  "packages/catch_ui/lib/src/patterns/catch_root_screen_scroll_view.dart" \
-  "packages/catch_ui/lib/src/patterns/catch_route_scaffold.dart" \
-  "packages/catch_ui/lib/src/patterns/catch_scaffold.dart"; do
-  probe_path="$probe_root/$status_owner"
-  stage_probe "status owner $status_owner" <<'DART'
+probe_path="$probe_root/packages/catch_ui/lib/src/patterns/catch_screen.dart"
+stage_probe "status owner CatchScreen" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
 final status = CatchBanner.statuses(statuses: const []);
 DART
-  expect_probe exact catch_status_strip_is_layout_owned 0
-done
+expect_probe exact catch_status_strip_is_layout_owned 0
 
 for non_status_owner in \
   "lib/contexts/events/parts/catch_route_scaffold.dart" \
   "lib/contexts/events/parts/catch_scaffold.dart" \
-  "packages/catch_ui/lib/src/patterns/catch_root_screen_scaffold.dart"; do
+  "packages/catch_ui/lib/src/patterns/catch_view_screen.dart"; do
   probe_path="$probe_root/$non_status_owner"
   stage_probe "retired or delegating status non-owner $non_status_owner" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
@@ -1054,7 +1007,7 @@ for feedback_scope in \
   "lib/contexts/events/parts/catch_error_notice_consumer.dart"; do
   probe_path="$probe_root/$feedback_scope"
   stage_probe "feedback non-owner $feedback_scope" <<'DART'
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void feedbackConsumer(BuildContext context) {
   ScaffoldMessenger.of(context).showSnackBar(
@@ -1067,7 +1020,7 @@ done
 
 probe_path="$probe_root/lib/consumer/presentation/feedback_probe.dart"
 stage_probe "canonical API and same-name non-framework symbols" <<'DART'
-import 'package:flutter/material.dart' as material;
+import 'package:material_ui/material_ui.dart' as material;
 import 'package:catch_ui/catch_ui.dart' as ui;
 void showCatchNotice(material.BuildContext context, String message) {}
 void showCatchNoticeError(material.BuildContext context, Object error) {}
@@ -1098,6 +1051,118 @@ DART
 expect_probe exact catch_use_canonical_feedback 0
 expect_probe exact catch_status_strip_is_layout_owned 0
 
+# Views switch through CatchViewScreen only: a tab bar over a View or Tab
+# enum in app code is a hand-built switch, in any of its shapes. A filter enum
+# narrows a list in the body and stays legal.
+probe_path="$probe_root/apps/host/lib/events/view_switch_probe_body.dart"
+stage_probe "hand-built view switch" <<'DART'
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+
+enum ProbeView { first, second }
+
+enum ProbeTab { first, second }
+
+enum ProbeFilter { all, open }
+
+Widget segmentedView() => CatchPageTabBar<ProbeView>.segmented(
+  selected: ProbeView.first,
+  label: 'Views',
+  onChanged: (_) {},
+  options: const [
+    CatchOption(value: ProbeView.first, label: 'First'),
+    CatchOption(value: ProbeView.second, label: 'Second'),
+  ],
+);
+
+Widget underlinedTab() => CatchPageTabBar<ProbeTab>(
+  selected: ProbeTab.first,
+  onChanged: (_) {},
+  options: const [
+    CatchOption(value: ProbeTab.first, label: 'First'),
+    CatchOption(value: ProbeTab.second, label: 'Second'),
+  ],
+);
+
+Widget filter() => CatchPageTabBar<ProbeFilter>.segmented(
+  selected: ProbeFilter.all,
+  label: 'Filter',
+  onChanged: (_) {},
+  options: const [
+    CatchOption(value: ProbeFilter.all, label: 'All'),
+    CatchOption(value: ProbeFilter.open, label: 'Open'),
+  ],
+);
+DART
+expect_probe exact "catch_view_switch_requires_view_screen" 2
+
+# A top bar's labelled button goes in its button slot, which sizes it for the
+# window and holds one; a quiet text button is its action. A CatchButton built
+# anywhere in actions, in any branch or constructor, is a second, hand-sized
+# button. Icon actions and menus beside the slot stay legal.
+probe_path="$probe_root/apps/host/lib/events/top_bar_button_probe.dart"
+stage_probe "button in top-bar actions" <<'DART'
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+
+Widget bar(bool wide) => CatchTopBar(
+  variant: CatchTopBarVariant.tool,
+  title: 'Events',
+  actions: [
+    CatchButton(label: 'New event', onPressed: () {}),
+    if (wide)
+      CatchButton.text(label: 'Done', onPressed: () {})
+    else
+      CatchIconAction.toolbar(
+        icon: CatchIcons.add,
+        tooltip: 'New event',
+        onPressed: () {},
+      ),
+  ],
+);
+
+Widget slot() => CatchTopBar(
+  variant: CatchTopBarVariant.tool,
+  title: 'Events',
+  action: CatchTopBarAction(label: 'Done', onPressed: () {}),
+  button: CatchTopBarButton(label: 'New event', onPressed: () {}),
+  actions: [
+    CatchIconAction.toolbar(
+      icon: CatchIcons.filters,
+      tooltip: 'Filters',
+      onPressed: () {},
+    ),
+    CatchActionMenu<String>(
+      tooltip: 'More',
+      onSelected: (_) {},
+      items: const [CatchActionMenuItem(value: 'share', label: 'Share')],
+    ),
+  ],
+);
+
+Widget view() => CatchViewScreen<String>(
+  topBar: const CatchTopBar(variant: CatchTopBarVariant.tabHome, title: 'People'),
+  label: 'People views',
+  selected: 'people',
+  onSelected: (_) {},
+  views: [
+    CatchScreenView(
+      value: 'people',
+      label: 'People',
+      actions: [CatchButton(label: 'Add', onPressed: () {})],
+      body: const SizedBox(),
+    ),
+    CatchScreenView(
+      value: 'forms',
+      label: 'Forms',
+      button: CatchTopBarButton(label: 'New form', onPressed: () {}),
+      body: const SizedBox(),
+    ),
+  ],
+);
+DART
+expect_probe exact "catch_top_bar_button_uses_slot" 3
+
 # Only the exact shared text-entry primitive owns the raw TextField. Its
 # package neighbor and a same-named app file remain ordinary consumers.
 for input_scope in \
@@ -1106,7 +1171,7 @@ for input_scope in \
   "lib/contexts/events/parts/catch_text_input.dart"; do
   probe_path="$probe_root/$input_scope"
   stage_probe "text input ownership $input_scope" <<'DART'
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Widget inputProbe() => const TextField();
 DART
@@ -1125,7 +1190,7 @@ for menu_scope in \
   "lib/contexts/events/parts/catch_menu.dart"; do
   probe_path="$probe_root/$menu_scope"
   stage_probe "menu anchor ownership $menu_scope" <<'DART'
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Widget menuProbe() => MenuAnchor(menuChildren: const []);
 DART
@@ -1143,7 +1208,7 @@ for foundation_scope in \
   "packages/catch_ui/lib/src/foundations/typography_consumer.dart"; do
   probe_path="$probe_root/$foundation_scope"
   stage_probe "foundation definition ownership $foundation_scope" <<'DART'
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const probeStyle = TextStyle();
 DART
@@ -1159,7 +1224,7 @@ for image_scope in \
   "packages/catch_ui/lib/src/primitives/network_image_consumer.dart"; do
   probe_path="$probe_root/$image_scope"
   stage_probe "network image ownership $image_scope" <<'DART'
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Widget imageProbe(String url) => Image.network(url);
 DART
@@ -1177,7 +1242,7 @@ for token_scope in \
   "lib/events/presentation/widgets/token_probe.dart"; do
   probe_path="$probe_root/$token_scope"
   stage_probe "token definition ownership $token_scope" <<'DART'
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const Color tokenProbeColor = Color(0xFF123456);
 DART
@@ -1191,7 +1256,7 @@ done
 probe_path="$probe_root/lib/events/presentation/widgets/token_consumer_probe.dart"
 stage_probe "extracted component geometry token consumers" <<'DART'
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class TokenConsumerProbe extends StatelessWidget {
   const TokenConsumerProbe({super.key});
@@ -1294,12 +1359,12 @@ packages/platform/lib/push/fcm_service.dart|catch_arch_firestore_outside_data|im
 lib/hosts/events/presentation/host_events_cursor.dart|catch_arch_firestore_outside_data|import 'package:catch_platform/firebase/firebase_providers.dart';\nimport 'package:flutter_riverpod/flutter_riverpod.dart';\nObject read(ProviderContainer c) => c.read(firebaseFirestoreProvider).app;
 lib/force_update/presentation/force_update_diagnostics.dart|catch_arch_firestore_outside_data|import 'package:firebase_core/firebase_core.dart';\nbool failed(Object error) => error is FirebaseException;
 lib/contexts/events/parts/route_boundary.dart|catch_arch_provider_free_boundary|import 'package:catch_platform/routing/route_contract.dart';
-lib/contexts/events/data/event_store.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/routing/host_router.dart';
+lib/contexts/events/data/event_store.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 lib/contexts/account/data/session.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/events/events.dart';
 lib/contexts/bookings/domain/booking.dart|catch_arch_context_barrel_bypass|import 'package:catch_dating_app/contexts/events/domain/event.dart';
 lib/weddings/domain/wedding.dart|catch_arch_unmapped_file|class Wedding {}
 lib/contexts/weddings/domain/wedding.dart|catch_arch_unknown_context|class Wedding {}
-lib/events/domain/event_model.dart|catch_arch_legacy_context_file|class EventModel {}
+lib/events/domain/event_model.dart|catch_arch_unmapped_file|class EventModel {}
 lib/events/presentation/event_list_state.dart|catch_arch_provider_free_boundary|import 'package:go_router/go_router.dart';
 lib/contexts/events/parts/row_boundary.dart|catch_arch_provider_free_boundary|import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
 lib/explore/presentation/widgets/marked_body.dart|catch_arch_provider_free_boundary|// architecture: provider-free\nimport 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1311,7 +1376,141 @@ apps/consumer/lib/explore/widgets/map_row.dart|catch_arch_provider_free_boundary
 lib/pages/welcome/welcome_body.dart|catch_arch_provider_free_boundary|import 'package:flutter_riverpod/flutter_riverpod.dart';
 lib/pages/welcome/widgets/welcome_row.dart|catch_arch_provider_free_boundary|import 'package:flutter_riverpod/flutter_riverpod.dart';
 lib/chats/presentation/chat_route_widget.dart|catch_arch_invalid_ignore|// ignore: catch_ui_lints/catch_arch_cross_feature_presentation_import -- stale exception\nclass ChatRouteWidget {}
+packages/catch_formats/lib/domain/format_plan.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
+packages/catch_formats/lib/domain/format_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
+packages/catch_formats/lib/domain/format_time.dart|catch_arch_domain_clock_access|bool past(DateTime at) => at.isBefore(DateTime.now());
+packages/catch_formats/lib/domain/format_events.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/events/events.dart';
+packages/catch_formats/lib/domain/format_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+lib/contexts/events/domain/event_format.dart|catch_arch_context_barrel_bypass|import 'package:catch_formats/domain/event_success_models.dart';
+packages/catch_account/lib/domain/account_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
+packages/catch_account/lib/domain/account_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
+packages/catch_account/lib/domain/account_time.dart|catch_arch_domain_clock_access|bool expired(DateTime at) => at.isBefore(DateTime.now());
+packages/catch_account/lib/data/account_profiles.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/profiles/profiles.dart';
+packages/catch_account/lib/data/account_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+lib/contexts/profiles/domain/profile_account.dart|catch_arch_context_barrel_bypass|import 'package:catch_account/domain/version.dart';
+packages/catch_reviews/lib/domain/review_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
+packages/catch_reviews/lib/domain/review_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
+packages/catch_reviews/lib/domain/review_time.dart|catch_arch_domain_clock_access|bool late(DateTime at) => at.isBefore(DateTime.now());
+packages/catch_reviews/lib/data/review_audience.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/audience/audience.dart';
+packages/catch_reviews/lib/data/review_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+lib/contexts/audience/domain/audience_review.dart|catch_arch_context_barrel_bypass|import 'package:catch_reviews/domain/review.dart';
+packages/catch_safety/lib/domain/safety_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
+packages/catch_safety/lib/domain/safety_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
+packages/catch_safety/lib/domain/safety_time.dart|catch_arch_domain_clock_access|bool lapsed(DateTime at) => at.isBefore(DateTime.now());
+packages/catch_safety/lib/data/safety_events.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/events/events.dart';
+packages/catch_safety/lib/data/safety_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_safety/lib/parts/block_row.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
+lib/contexts/events/domain/event_safety.dart|catch_arch_context_barrel_bypass|import 'package:catch_safety/domain/blocked_user.dart';
+packages/catch_payments/lib/domain/payment_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
+packages/catch_payments/lib/domain/payment_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
+packages/catch_payments/lib/domain/payment_time.dart|catch_arch_domain_clock_access|bool overdue(DateTime at) => at.isBefore(DateTime.now());
+packages/catch_payments/lib/data/payment_bookings.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/bookings/bookings.dart';
+packages/catch_payments/lib/data/payment_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_payments/lib/parts/bill_badge.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
+lib/contexts/bookings/domain/booking_payment.dart|catch_arch_context_barrel_bypass|import 'package:catch_payments/domain/payment.dart';
 ARCH
+
+# A context promoted to its own package is still a context: another context's
+# domain imports it through its public API, packages/catch_formats/lib/formats.dart.
+probe_path="$probe_root/arch/lib/contexts/events/domain/event_format_barrel.dart"
+stage_probe "context package barrel import" <<'DART'
+import 'package:catch_formats/formats.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_domain_framework_import 0
+
+# The account package's data layer is where its Firestore access belongs, and a
+# later context reads account through packages/catch_account/lib/account.dart.
+probe_path="$probe_root/arch/packages/catch_account/lib/data/account_reader.dart"
+stage_probe "context package data layer reads Firestore" <<'DART'
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+bool isMissing(Object error) =>
+    error is FirebaseException && error.code == 'not-found';
+DART
+expect_probe exact catch_arch_firestore_outside_data 0
+expect_probe exact catch_arch_upward_layer_import 0
+
+probe_path="$probe_root/arch/lib/contexts/profiles/domain/profile_account_barrel.dart"
+stage_probe "account package barrel import" <<'DART'
+import 'package:catch_account/account.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+# Reviews sits after account in the map: its data layer reads account through
+# packages/catch_account/lib/account.dart, and audience reads reviews through
+# packages/catch_reviews/lib/reviews.dart.
+probe_path="$probe_root/arch/packages/catch_reviews/lib/data/review_account.dart"
+stage_probe "reviews package reads account through its barrel" <<'DART'
+import 'package:catch_account/account.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+probe_path="$probe_root/arch/lib/contexts/audience/domain/audience_review_barrel.dart"
+stage_probe "reviews package barrel import" <<'DART'
+import 'package:catch_reviews/reviews.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+# Safety is the first context package with a parts/ layer: its widgets draw
+# with Material there without a domain finding, and a later context reads
+# safety through packages/catch_safety/lib/safety.dart.
+probe_path="$probe_root/arch/packages/catch_safety/lib/parts/block_badge.dart"
+stage_probe "context package parts draw with Material" <<'DART'
+import 'package:material_ui/material_ui.dart';
+
+class BlockBadge extends StatelessWidget {
+  const BlockBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+DART
+expect_probe exact catch_arch_domain_framework_import 0
+expect_probe exact catch_arch_parts_provider_coupling 0
+expect_probe exact catch_arch_upward_layer_import 0
+
+probe_path="$probe_root/arch/lib/contexts/events/domain/event_safety_barrel.dart"
+stage_probe "safety package barrel import" <<'DART'
+import 'package:catch_safety/safety.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+# Payments sits after account in the map: its data layer reads account through
+# packages/catch_account/lib/account.dart, its parts/ rows draw with Flutter
+# widgets, and bookings reads payments through packages/catch_payments/lib/payments.dart.
+probe_path="$probe_root/arch/packages/catch_payments/lib/data/payment_account.dart"
+stage_probe "payments package reads account through its barrel" <<'DART'
+import 'package:catch_account/account.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+probe_path="$probe_root/arch/packages/catch_payments/lib/parts/bill_total.dart"
+stage_probe "payments package parts draw with Flutter widgets" <<'DART'
+import 'package:flutter/widgets.dart';
+
+class BillTotal extends StatelessWidget {
+  const BillTotal({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+DART
+expect_probe exact catch_arch_domain_framework_import 0
+expect_probe exact catch_arch_parts_provider_coupling 0
+expect_probe exact catch_arch_upward_layer_import 0
+
+probe_path="$probe_root/arch/lib/contexts/bookings/domain/booking_payment_barrel.dart"
+stage_probe "payments package barrel import" <<'DART'
+import 'package:catch_payments/payments.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
 
 # A reasoned ignore next to the code silences its finding and nothing else.
 probe_path="$probe_root/arch/lib/dashboard/presentation/widgets/dashboard_full.dart"
@@ -1374,7 +1573,7 @@ expect_probe exact catch_arch_provider_free_boundary 0
 # and every rule a presentation/ folder has. Each entry: repository path, expected
 # code, expected count, source on one line (\n expands). No arch/ folder, so the
 # layer rules leave these fixtures alone.
-new_root_prelude="import 'package:catch_ui/catch_ui.dart';\nimport 'package:flutter/cupertino.dart';\nimport 'package:flutter/material.dart';\n"
+new_root_prelude="import 'package:catch_ui/catch_ui.dart';\nimport 'package:cupertino_ui/cupertino_ui.dart';\nimport 'package:material_ui/material_ui.dart';\n"
 while IFS='|' read -r zero_path zero_code zero_count zero_source; do
   [[ -z "$zero_path" ]] && continue
   probe_path="$probe_root/$zero_path"
@@ -1418,7 +1617,7 @@ ZERO
 probe_path="$probe_root/apps/host/lib/today/today_body.dart"
 stage_probe "new-root arrangement and tokens stay legal" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const namedInset = EdgeInsets.all(CatchSpacing.s4);
 
@@ -1469,7 +1668,7 @@ expect_probe clean
 # None of that reaches a legacy folder: its rules and its reasoned ignore stand.
 probe_path="$probe_root/lib/hosts/presentation/host_lint_control_screen.dart"
 stage_probe "new-root rules stay out of legacy folders" <<'DART'
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Widget control(BuildContext context) {
   final theme = Theme.of(context);
@@ -1490,13 +1689,13 @@ expect_probe exact catch_no_raw_ui_spacing 0
 expect_probe exact catch_no_allow_debt 0
 expect_probe exact catch_no_raw_surface_shell 0
 
-# The two files that predate D24 are carried as their own path
-# (tool/architecture/carried_screens.json): they keep what lib/ tolerates until
-# their redraw, and nothing else under lib/pages does. The scan runs on them: of
+# The splash screen predates D24 and is carried as its own path
+# (tool/architecture/carried_screens.json): it keeps what lib/ tolerates until
+# its redraw, and nothing else under lib/pages does. The scan runs on it: of
 # everything it checks, only what it found there when it first ran is held.
 probe_path="$probe_root/lib/pages/startup/splash_screen.dart"
 stage_probe "listed legacy file keeps the reasoned ignore" <<'DART'
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Widget splash(BuildContext context) {
   final theme = Theme.of(context);
@@ -1507,9 +1706,8 @@ DART
 expect_probe exact catch_no_allow_debt 0
 expect_probe exact catch_no_raw_surface_shell 0
 expect_probe exact catch_arch_stale_carry 0
-probe_path="$probe_root/lib/pages/celebration/celebration_screen.dart"
 stage_probe "the scan runs on a listed file" <<'DART'
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Color fade(Color tone) => tone.withValues(alpha: 0.2);
 const glyph = IconButton(onPressed: null, iconSize: 30, icon: SizedBox.shrink());
@@ -1519,9 +1717,9 @@ expect_probe exact catch_no_raw_alpha 0
 expect_probe exact catch_no_raw_icon_size 0
 expect_probe exact catch_text_requires_style 1
 expect_probe exact catch_arch_stale_carry 0
-probe_path="$probe_root/lib/pages/celebration/celebration_confetti.dart"
-stage_probe "the rest of the celebration folder holds at zero" <<'DART'
-import 'package:flutter/material.dart';
+probe_path="$probe_root/lib/pages/celebration/celebration_screen.dart"
+stage_probe "the redrawn celebration folder holds at zero" <<'DART'
+import 'package:material_ui/material_ui.dart';
 
 Object read(BuildContext context) => Theme.of(context);
 Color fade(Color tone) => tone.withValues(alpha: 0.2);
@@ -1541,7 +1739,7 @@ cat >"$probe_root/carried_screens.json" <<'JSON'
   {"path": "apps/host/lib/carried/themed_screen.dart", "from": "lib/hosts/presentation/themed_screen.dart"},
   {"path": "apps/host/lib/carried/shared_body.dart", "from": "lib/events/shared/shared_body.dart"},
   {"path": "apps/host/lib/carried/seam_screen.dart", "from": "lib/dashboard/presentation/seam_screen.dart"},
-  {"path": "apps/host/lib/carried/legacy_text_screen.dart", "from": "lib/hosts/presentation/legacy_text_screen.dart"}
+  {"path": "apps/host/lib/carried/legacy_member_screen.dart", "from": "lib/hosts/presentation/legacy_member_screen.dart"}
 ]}
 JSON
 probe_path="$probe_root/arch/apps/host/lib/carried/stale_screen.dart"
@@ -1551,7 +1749,7 @@ DART
 expect_probe exact catch_arch_stale_carry 1
 probe_path="$probe_root/arch/apps/host/lib/carried/drawn_screen.dart"
 stage_probe "a carried file keeps its reasoned drawing ignore" <<'DART'
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Widget panel(BuildContext context) {
   final theme = Theme.of(context);
@@ -1564,7 +1762,7 @@ expect_probe exact catch_no_raw_surface_shell 0
 expect_probe exact catch_arch_stale_carry 0
 probe_path="$probe_root/arch/apps/host/lib/carried/themed_screen.dart"
 stage_probe "the screen rules run in shadow" <<'DART'
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Object read(BuildContext context) => Theme.of(context);
 DART
@@ -1589,11 +1787,11 @@ DART
 expect_probe exact catch_arch_invalid_ignore 0
 expect_probe exact catch_arch_cross_feature_presentation_import 0
 expect_probe exact catch_arch_stale_carry 0
-probe_path="$probe_root/arch/apps/host/lib/carried/legacy_text_screen.dart"
+probe_path="$probe_root/arch/apps/host/lib/carried/legacy_member_screen.dart"
 stage_probe "a carried file that uses a legacy catch_ui member stays carried for the shims gate" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
 
-const Type text = CatchLegacyText;
+const Type text = CatchCountText;
 DART
 expect_probe exact catch_arch_stale_carry 0
 
@@ -1614,7 +1812,7 @@ real_app_probe="$real_app_probe_root/seeded_body.dart"
 real_app_manifest="$probe_root/real_app_expectations.tsv"
 mkdir -p "$real_app_probe_root"
 cat >"$real_app_probe" <<'DART'
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 Widget seeded(BuildContext context) => Column(

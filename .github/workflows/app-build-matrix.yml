@@ -93,8 +93,10 @@ jobs:
         run: >-
           node tool/run.mjs check
           audit:context-map
+          audit:imperative-pages-modal
           audit:mutation-error-surfaces
           audit:route-string-literals
+          audit:route-view-switch
           audit:widget-cleanup
 
       - name: Check app target contracts

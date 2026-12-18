@@ -7,6 +7,18 @@ environment:
   sdk: ^3.12.0
 
 dependencies:
+  catch_account:
+    path: ../packages/catch_account
+  catch_payments:
+    path: ../packages/catch_payments
+  catch_reviews:
+    path: ../packages/catch_reviews
+  catch_safety:
+    path: ../packages/catch_safety
+  material_ui: ^1.14.0
+  cupertino_ui: ^1.1.8
+  catch_formats:
+    path: ../packages/catch_formats
   catch_ui:
     path: ../packages/catch_ui
   catch_tokens:
@@ -36,7 +48,7 @@ dependencies:
   firebase_messaging: ^16.7.1
   # One Riverpod minor; see the root pubspec.
   flutter_riverpod: '>=3.5.0 <3.6.0'
-  go_router: ^17.5.0
+  go_router: ^18.2.1
   image_picker: ^1.2.3
   widgetbook: ^3.25.0
   widgetbook_annotation: ^3.11.0
@@ -46,10 +58,12 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
   build_runner: ^2.16.1
-  catch_ui_lints:
-    path: ../packages/catch_ui_lints
   widgetbook_generator: ^3.24.0
   widgetbook_golden_test_core: 0.5.0
+  # widgetbook_generator 3.x caps analyzer below 14, and the Catch UI lint
+  # plugin needs analyzer 14, so the plugin is not a dependency here. Its
+  # plugins block in analysis_options.yaml loads it by path, which resolves
+  # the plugin on its own, when that block is turned back on.
   analyzer: ^13.0.0
 
 flutter:
@@ -57,10 +71,6 @@ flutter:
 
   assets:
     - assets/branding/catch_icon.png
-    - assets/branding/catch_launch_mark_cursor_off_dark.png
-    - assets/branding/catch_launch_mark_cursor_off_light.png
-    - assets/branding/catch_launch_mark_dark.png
-    - assets/branding/catch_launch_mark_light.png
     - assets/fixtures/club_hero_portrait.jpg
     - ../test/event_rehearsal/fixtures/settings_reviews.json
     - ../test/event_rehearsal/fixtures/staff_reviews.json

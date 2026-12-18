@@ -1,6 +1,6 @@
 import {Timestamp} from "firebase-admin/firestore";
 import type {PaymentRoutingSnapshot} from "../paymentRouting";
-import type {PaymentCurrency} from "../paymentRoutes";
+import type {PaymentCurrency} from "../../platform/paymentRoutes";
 
 /** Financial state shared by event checkouts. Source-specific ledgers validate
  * their complete persisted contracts before returning this projection.

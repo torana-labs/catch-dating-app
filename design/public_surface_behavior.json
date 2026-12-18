@@ -896,7 +896,7 @@
       ],
       "evidence": [
         {
-          "path": "test/explore/explore_view_model_test.dart",
+          "path": "apps/consumer/test/explore/explore_view_model_test.dart",
           "contains": [
             "exploreFeedViewModelProvider resolves viewer-specific availability",
             "ExploreMapLauncherState hides until mapped supply is loaded"
@@ -1107,7 +1107,7 @@
       ],
       "evidence": [
         {
-          "path": "test/explore/explore_view_model_test.dart",
+          "path": "apps/consumer/test/explore/explore_view_model_test.dart",
           "contains": [
             "ExploreMapLauncherState hides until mapped supply is loaded",
             "map view model preserves external event identity and coordinate"
@@ -1886,10 +1886,10 @@
       ],
       "evidence": [
         {
-          "path": "test/organizers/organizer_detail_read_only_preview_test.dart",
+          "path": "apps/host/test/routing/router_host_organizer_routes_test.dart",
           "contains": [
-            "loaded preview renders canonical content behind one boundary",
-            "consumer retry error state"
+            "organizer deep links open the redesigned screen that owns them",
+            "expect(preview, isA<OrganizerDetailScreen>());"
           ]
         },
         {
@@ -4299,7 +4299,7 @@
           ]
         },
         {
-          "path": "lib/routing/router_frame.dart",
+          "path": "lib/pages/frame/routing/router_frame.dart",
           "contains": [
             "String? appRedirect("
           ]
@@ -4441,7 +4441,7 @@
       ],
       "evidence": [
         {
-          "path": "test/routing/app_shell_guest_cta_test.dart",
+          "path": "apps/consumer/test/routing/app_shell_guest_cta_test.dart",
           "contains": [
             "expect(find.text('Home'), findsNothing)",
             "expect(find.text('Chats'), findsNothing)",
@@ -4463,6 +4463,8 @@
       "routeIds": [
         "matchesListScreen",
         "profileScreen",
+        "profileEditScreen",
+        "youActivityScreen",
         "settingsScreen",
         "formProfilesScreen",
         "formProfileReviewScreen",
@@ -4578,7 +4580,7 @@
       ],
       "evidence": [
         {
-          "path": "test/routing/router_redirect_test.dart",
+          "path": "test/pages/frame/routing/router_redirect_test.dart",
           "contains": [
             "own account access before profile setup",
             "does not waive adjacent private or booking routes"
@@ -4709,7 +4711,7 @@
           ]
         },
         {
-          "path": "lib/routing/router_frame.dart",
+          "path": "lib/pages/frame/routing/router_frame.dart",
           "contains": [
             "bool isGuestPublicRoute(String matchedLocation)",
             "return false;"
@@ -4838,7 +4840,7 @@
       ],
       "evidence": [
         {
-          "path": "lib/routing/router_frame.dart",
+          "path": "lib/pages/frame/routing/router_frame.dart",
           "contains": [
             "bool _requiresSocialProfile",
             "Routes.filtersScreen.path"
@@ -4963,14 +4965,14 @@
       ],
       "evidence": [
         {
-          "path": "lib/routing/router_frame.dart",
+          "path": "lib/pages/frame/routing/router_frame.dart",
           "contains": [
             "if (onOnboarding) {",
             "profileCompletionLocation("
           ]
         },
         {
-          "path": "test/onboarding/onboarding_account_policy_test.dart",
+          "path": "apps/consumer/test/onboarding/onboarding_account_policy_test.dart",
           "contains": [
             "event completion resumes booking without requiring social readiness",
             "account saves a single name and optional birthday"
@@ -6737,7 +6739,7 @@
       "id": "app.publicSurfaceBehavior",
       "platform": "app",
       "status": "existing",
-      "path": "test/design/public_surface_behavior_test.dart",
+      "path": "apps/consumer/test/explore/public_surface_behavior_test.dart",
       "contains": [
         "public surface behavior contract"
       ],

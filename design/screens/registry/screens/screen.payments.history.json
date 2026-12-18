@@ -35,26 +35,26 @@
     }
   ],
   "source": {
-    "file": "lib/payments/presentation/payment_history_screen.dart",
+    "file": "apps/consumer/lib/payments/payment_history_screen.dart",
     "symbol": "PaymentHistoryScreen"
   },
   "stateController": {
     "primary": "PaymentHistoryScreen + uidProvider + paymentHistoryViewModelProvider",
     "files": [
       {
-        "file": "lib/payments/presentation/payment_history_screen.dart",
+        "file": "apps/consumer/lib/payments/payment_history_screen.dart",
         "symbol": "PaymentHistoryScreen"
       },
       {
-        "file": "lib/payments/presentation/payment_history_body.dart",
+        "file": "apps/consumer/lib/payments/payment_history_body.dart",
         "symbol": "PaymentHistoryBody"
       },
       {
-        "file": "lib/contexts/payments/data/payment_history_repository.dart",
+        "file": "packages/catch_payments/lib/data/payment_history_repository.dart",
         "symbol": "watchPaymentsForUser"
       },
       {
-        "file": "lib/payments/presentation/payment_history_view_model.dart",
+        "file": "apps/consumer/lib/payments/payment_history_view_model.dart",
         "symbol": "paymentHistoryViewModel"
       },
       {
@@ -62,7 +62,7 @@
         "symbol": "watchOwnEventCardsForEvents"
       },
       {
-        "file": "lib/contexts/payments/domain/payment.dart",
+        "file": "packages/catch_payments/lib/domain/payment.dart",
         "symbol": "Payment"
       }
     ],
@@ -74,7 +74,7 @@
       "id": "repo.payment-history-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/payments/payment_history_screen_test.dart",
+      "path": "apps/consumer/test/payments/payment_history_screen_test.dart",
       "notes": "Payment History tests cover sign-up failure details, refunded recovery copy, status badges, detail bottom sheet, and help action for failed sign-up payments."
     },
     {
@@ -256,7 +256,7 @@
       "status": "captured",
       "source": "payment_history_populated captures event-title lookup, date, amount, and status badges for deterministic utility payment rows.",
       "tests": [
-        "test/payments/payment_history_screen_test.dart"
+        "apps/consumer/test/payments/payment_history_screen_test.dart"
       ],
       "nextAction": "Compare populated row spacing against exported Payment History references.",
       "previewIds": [
@@ -272,7 +272,7 @@
       "status": "tested",
       "source": "Payment tests cover every status badge variant; payment_history_populated captures completed, pending, refunded, and refund-attention rows from shared fixtures.",
       "tests": [
-        "test/payments/payment_history_screen_test.dart"
+        "apps/consumer/test/payments/payment_history_screen_test.dart"
       ],
       "nextAction": "Add a dedicated receipt/status specimen capture if failed and booking-failure rows need all variants visible in one frame.",
       "previewIds": [
@@ -289,7 +289,7 @@
         "payment_history_failed_signup_receipt_sheet"
       ],
       "tests": [
-        "test/payments/payment_history_screen_test.dart"
+        "apps/consumer/test/payments/payment_history_screen_test.dart"
       ],
       "nextAction": "Add masks for generated receipt ids when Payment History references are exported.",
       "previewIds": [
@@ -307,7 +307,7 @@
         "payment_history_support_snackbar"
       ],
       "tests": [
-        "test/payments/payment_history_screen_test.dart"
+        "apps/consumer/test/payments/payment_history_screen_test.dart"
       ],
       "nextAction": "Keep the guidance label and outcome aligned unless a configured support route, composer, email, phone, or case-creation channel is implemented.",
       "previewIds": [
@@ -324,7 +324,7 @@
         "payment_history_event_title_loading"
       ],
       "tests": [
-        "test/payments/payment_history_screen_test.dart"
+        "apps/consumer/test/payments/payment_history_screen_test.dart"
       ],
       "nextAction": "Keep enrichment loading visually distinct from resolved missing event titles.",
       "previewIds": [
@@ -340,7 +340,7 @@
         "payment_history_event_title_error"
       ],
       "tests": [
-        "test/payments/payment_history_screen_test.dart"
+        "apps/consumer/test/payments/payment_history_screen_test.dart"
       ],
       "nextAction": "Keep the retry scoped to the batched payment event-id query and preserve the resolved payment set.",
       "previewIds": [
@@ -353,7 +353,7 @@
       "status": "captured",
       "source": "After event-title enrichment resolves, a genuinely absent event uses the honest Event unavailable row label while retaining receipt access.",
       "tests": [
-        "test/payments/payment_history_screen_test.dart"
+        "apps/consumer/test/payments/payment_history_screen_test.dart"
       ],
       "nextAction": "Compare the resolved-absence label against exported references once Payment History references exist.",
       "previewIds": [
@@ -430,7 +430,7 @@
           "PaymentHistoryViewModel"
         ],
         "flutter": {
-          "file": "lib/payments/presentation/payment_history_screen.dart",
+          "file": "apps/consumer/lib/payments/payment_history_screen.dart",
           "symbol": "PaymentHistoryScreen"
         },
         "currentOwner": "PaymentHistoryScreen + paymentHistoryViewModelProvider",
@@ -459,7 +459,7 @@
           "PaymentHistoryBody"
         ],
         "flutter": {
-          "file": "lib/payments/presentation/payment_history_body.dart",
+          "file": "apps/consumer/lib/payments/payment_history_body.dart",
           "symbol": "PaymentHistoryBody"
         },
         "currentOwner": "PaymentHistoryBody + paymentHistoryViewModelProvider",
@@ -487,7 +487,7 @@
           "PaymentTransactionRow"
         ],
         "flutter": {
-          "file": "lib/payments/presentation/payment_history_body.dart",
+          "file": "apps/consumer/lib/payments/payment_history_body.dart",
           "symbol": "PaymentHistoryRowTile"
         },
         "currentOwner": "PaymentHistoryRowTile + PaymentHistoryRow",
@@ -515,7 +515,7 @@
           "PaymentReceiptSheet"
         ],
         "flutter": {
-          "file": "lib/payments/presentation/payment_history_screen.dart",
+          "file": "apps/consumer/lib/payments/payment_history_screen.dart",
           "symbol": "PaymentReceiptSheet"
         },
         "currentOwner": "PaymentReceiptSheet",

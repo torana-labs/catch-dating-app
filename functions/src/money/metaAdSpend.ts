@@ -1,3 +1,4 @@
+import {HOME_CURRENCY} from "../locations/marketConfig";
 import {AdSpendError, spendDays, type AdSpendRow} from "./adSpend";
 
 /**
@@ -51,7 +52,8 @@ export async function fetchMetaAdSpend(input: {
   if (body.paging?.next) throw new AdSpendError("meta_too_many_campaigns");
   return body.data.map((raw) => {
     const row = raw as Record<string, unknown>;
-    if (row.account_currency !== undefined && row.account_currency !== "INR") {
+    if (row.account_currency !== undefined &&
+        row.account_currency !== HOME_CURRENCY) {
       throw new AdSpendError("meta_currency_not_inr");
     }
     const spend = Number(row.spend);

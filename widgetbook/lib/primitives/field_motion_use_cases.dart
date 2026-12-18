@@ -2,9 +2,10 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import '../support/widgetbook_frame.dart';
 
 @widgetbook.UseCase(
   name: 'Approved production',
@@ -183,7 +184,7 @@ class _Comparison extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchLegacySurface.card(
+    return WidgetbookFrame(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -245,9 +246,8 @@ class _AccordionPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchLegacySurface(
-      borderRole: CatchBorderRole.separator,
-      padding: CatchInsets.content,
+    return WidgetbookFrame(
+      padding: CatchSurfacePadding.md,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -269,9 +269,8 @@ class _ProposedReveal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchLegacySurface(
-      borderRole: CatchBorderRole.separator,
-      padding: CatchInsets.content,
+    return WidgetbookFrame(
+      padding: CatchSurfacePadding.md,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -319,8 +318,8 @@ class _DrawerPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchLegacySurface(
-      borderRole: CatchBorderRole.separator,
+    return WidgetbookFrame(
+      padding: CatchSurfacePadding.none,
       child: CatchFieldDrawer(
         open: open,
         offstage: !open,
@@ -344,9 +343,8 @@ class _StatusSnapshot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
-    return CatchLegacySurface(
-      borderRole: CatchBorderRole.separator,
-      padding: CatchInsets.content,
+    return WidgetbookFrame(
+      padding: CatchSurfacePadding.md,
       child: Row(
         children: [
           const Expanded(child: Text('Profile details')),

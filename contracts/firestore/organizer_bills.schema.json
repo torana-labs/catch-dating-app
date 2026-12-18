@@ -85,7 +85,9 @@
         "capMinor": {"anyOf": [{"$ref": "#/definitions/minor"}, {"type": "null"}]},
         "capped": {"type": "boolean"},
         "trialWaivedMinor": {"$ref": "#/definitions/minor"},
-        "amountMinor": {"$ref": "#/definitions/minor"}
+        "amountMinor": {"$ref": "#/definitions/minor"},
+        "withheldMinor": {"$ref": "#/definitions/minor", "description": "Catch's fee already taken at source from platformSplit payments this period. It counts toward the same cap as amountMinor. Absent means none."},
+        "overCapWithheldMinor": {"$ref": "#/definitions/minor", "description": "Withheld fees above the cap, which Catch owes back to the organizer. Present with withheldMinor."}
       }
     },
     "trialEndsAtMillis": {"$ref": "#/definitions/nullableMillis"},

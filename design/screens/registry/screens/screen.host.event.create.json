@@ -8,7 +8,7 @@
   "topBar": {
     "role": "shell",
     "expression": "shell-owned",
-    "owner": "AdaptiveTabScaffold",
+    "owner": "CatchAppShell",
     "reason": "The route body relies on shell chrome or a registered nested composition owner."
   },
   "statePolicy": {
@@ -35,14 +35,14 @@
     }
   ],
   "source": {
-    "file": "lib/hosts/create/create_route_screen.dart",
+    "file": "apps/host/lib/create/create_route_screen.dart",
     "symbol": "CreateRouteScreen"
   },
   "stateController": {
     "primary": "createRouteStatus + CreateEventWizardStep + CreateEventWizardState + CreateEventDraftSnapshot + CreateEventDraftActionState + CreateEventDraftRestoreState + CreateEventScheduleState + CreateEventPhotoDraftState + CreateEventPolicyState + CreateEventScreen + CreateEventController + CreateEventDraftController",
     "files": [
       {
-        "file": "lib/hosts/create/create_route_screen.dart",
+        "file": "apps/host/lib/create/create_route_screen.dart",
         "symbol": "CreateRouteScreen"
       },
       {
@@ -50,33 +50,33 @@
         "symbol": "fetchOrganizer"
       },
       {
-        "file": "lib/hosts/create/create_route_screen.dart",
+        "file": "apps/host/lib/create/create_route_screen.dart",
         "symbol": "createRouteStatus"
       },
       {
-        "file": "lib/hosts/create/create_event_policy_state.dart",
+        "file": "apps/host/lib/create/create_event_policy_state.dart",
         "symbol": "CreateEventPolicyState"
       },
       {
-        "file": "lib/hosts/presentation/event_management/create/create_event_controller.dart",
+        "file": "apps/host/lib/presentation/event_management/create/create_event_controller.dart",
         "symbol": "CreateEventController"
       },
       {
-        "file": "lib/hosts/create/create_event_draft_controller.dart",
+        "file": "apps/host/lib/create/create_event_draft_controller.dart",
         "symbol": "CreateEventDraftController"
       },
       {
-        "file": "lib/events/presentation/location_picker_screen.dart",
+        "file": "apps/host/lib/events/location_picker_screen.dart",
         "symbol": "LocationPickerScreen"
       }
     ],
     "mutationOwners": [
       {
-        "file": "lib/hosts/presentation/event_management/create/create_event_controller.dart",
+        "file": "apps/host/lib/presentation/event_management/create/create_event_controller.dart",
         "symbol": "CreateEventController"
       },
       {
-        "file": "lib/hosts/create/create_event_draft_controller.dart",
+        "file": "apps/host/lib/create/create_event_draft_controller.dart",
         "symbol": "CreateEventDraftController"
       },
       {
@@ -95,21 +95,21 @@
       "id": "repo.host-create-event-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/hosts/create/create_route_screen_test.dart",
+      "path": "apps/host/test/hosts/create/create_route_screen_test.dart",
       "notes": "Create event tests cover initial club-extra route hydration, missing-basics validation, full wizard submit, event policy validation, map picker, custom activity, Event Success guide, create failure banner, draft save/delete/restore, unsaved-changes Save draft feedback, and success navigation."
     },
     {
       "id": "repo.host-create-event-state-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/hosts/host_create_event_state_test.dart",
+      "path": "apps/host/test/hosts/host_create_event_state_test.dart",
       "notes": "Plain state tests cover createRouteStatus initial/fetch branches and CreateEventWizardState step/footer/mutation/success display mapping."
     },
     {
       "id": "repo.host-create-event-controller-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/hosts/host_create_event_controller_test.dart",
+      "path": "apps/host/test/hosts/host_create_event_controller_test.dart",
       "notes": "Controller tests cover submit validation, repository writes, invite-only policy, event photos, upload cleanup, and signed-in upload requirements."
     },
     {
@@ -213,7 +213,7 @@
       "status": "captured",
       "source": "CreateRouteScreen immediately renders CreateEventScreen when navigation supplies a Club extra.",
       "tests": [
-        "test/hosts/create/create_route_screen_test.dart"
+        "apps/host/test/hosts/create/create_route_screen_test.dart"
       ],
       "nextAction": "Captured by host_create_initial_club_extra with fetchOrganizerProvider held loading; remaining work is source-route-specific assertions only if Host Home or Host Clubs route construction changes.",
       "previewIds": [
@@ -281,7 +281,7 @@
       "status": "captured",
       "source": "LocationPickerScreen maps Places autocomplete failures through appErrorDescriptor so network failures use shared offline copy.",
       "tests": [
-        "test/events/location_picker_screen_test.dart"
+        "apps/host/test/events/location_picker_screen_test.dart"
       ],
       "nextAction": "Map-picker offline search is captured with map tiles disabled. Remaining picker variants are reference-specific exports/masks plus generic search/details failure states only if design requires distinct treatment.",
       "captureIds": [
@@ -294,7 +294,7 @@
       "status": "tested",
       "source": "Draft picker and submit cleanup delete drafts through CreateEventDraftController.deleteDraftMutation.",
       "tests": [
-        "test/hosts/create/create_route_screen_test.dart"
+        "apps/host/test/hosts/create/create_route_screen_test.dart"
       ],
       "nextAction": "The draft picker's delete confirmation capture retired with the legacy Create screens (#1599); capture the system Create draft delete if design requires it.",
       "previewIds": [
@@ -307,8 +307,8 @@
       "status": "tested",
       "source": "createRouteStatus watches uid state and returns forbidden when the signed-in user is missing or is not on the club host team, before CreateEventScreen is built.",
       "tests": [
-        "test/hosts/host_create_event_state_test.dart",
-        "test/hosts/create/create_route_screen_test.dart"
+        "apps/host/test/hosts/host_create_event_state_test.dart",
+        "apps/host/test/hosts/create/create_route_screen_test.dart"
       ],
       "nextAction": "Host-access route state is implemented, tested, and captured; add a dedicated design reference only if design exports an unauthorized-state variant.",
       "previewIds": [
@@ -345,7 +345,7 @@
           "createRouteStatus"
         ],
         "flutter": {
-          "file": "lib/hosts/create/create_route_screen.dart",
+          "file": "apps/host/lib/create/create_route_screen.dart",
           "symbol": "createRouteStatus"
         },
         "currentOwner": "createRouteStatus + CreateRouteScreen",

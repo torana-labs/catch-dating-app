@@ -9,6 +9,13 @@ name: Mobile Beta
 # UTC with `scheduled`, which does exactly what the schedule does. The
 # schedule stays as a fallback and skips when that dispatch already started
 # (tool/ci/scheduled_dispatch_gate.mjs).
+# The iOS lane builds the next patch version when App Store Connect already
+# has the pubspec version in review or approved (TestFlight refuses it), and
+# keeps one "pubspec version is behind App Store Connect" issue per app open
+# until the pubspec catches up. A nightly with a failed job opens or comments
+# on the "Mobile Beta nightly failed" issue, closed by the next nightly that
+# builds cleanly; the Scheduled run watchdog covers a nightly that never
+# started (17 Dec 2026: Host betas failed unnoticed for days, twice).
 # Operator guide: docs/release_operations.md, "Mobile releases".
 
 run-name: ${{ inputs.scheduled && 'Mobile Beta (scheduled)' || 'Mobile Beta' }}
@@ -163,7 +170,7 @@ jobs:
   ios:
     name: iOS ${{ matrix.role }}
     needs: plan
-    if: ${{ needs.plan.outputs.ios == 'true' }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.ios == 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -178,6 +185,8 @@ jobs:
       contents: read
       id-token: write
       attestations: write
+      # The pubspec version issue only.
+      issues: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -201,11 +210,12 @@ jobs:
         with:
           cocoapods-version: ${{ steps.toolchain.outputs.cocoapods-version }}
           lockfiles: apps/${{ matrix.role }}/ios/Podfile.lock
-      - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: "3.3"
           bundler-cache: true
       - name: Build, verify and upload to TestFlight
+        id: lane
         env:
           ROLE: ${{ matrix.role }}
           APP_STORE_CONNECT_API_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
@@ -219,6 +229,50 @@ jobs:
           LC_ALL: en_US.UTF-8
           LANG: en_US.UTF-8
         run: bundle exec fastlane ios beta "role:$ROLE"
+      # The lane picked a marketing version (outputs written before the build).
+      # When it had to move past the pubspec version, one issue per app asks
+      # for the pubspec bump, so the Android versionName, store listings and
+      # the next release line up; it closes once the pubspec catches up.
+      # Actions cannot open pull requests in this repository.
+      - name: Keep the pubspec version issue in step
+        if: ${{ !cancelled() && steps.lane.outputs.moved != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ROLE: ${{ matrix.role }}
+          MOVED: ${{ steps.lane.outputs.moved }}
+          PUBSPEC_VERSION: ${{ steps.lane.outputs.pubspec_version }}
+          BUILT_VERSION: ${{ steps.lane.outputs.version }}
+          BLOCKING: ${{ steps.lane.outputs.blocking }}
+          LANE_OUTCOME: ${{ steps.lane.outcome }}
+        run: |
+          set -euo pipefail
+          title="Mobile Beta: $ROLE pubspec version is behind App Store Connect"
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          issue="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 --json number,title \
+            --jq "map(select(.title == \"$title\"))[0].number // empty")"
+          if [[ "$MOVED" == true ]]; then
+            {
+              echo "\`apps/$ROLE/pubspec.yaml\` has version $PUBSPEC_VERSION, but App Store Connect already has $BLOCKING, and TestFlight refuses a build with an approved version."
+              echo
+              echo "Mobile Beta built the iOS beta as **$BUILT_VERSION** instead (lane: $LANE_OUTCOME), so testers are not blocked and the iOS release lane submits the version the build carries."
+              echo
+              echo "To do: open a PR that sets \`apps/$ROLE/pubspec.yaml\` to \`version: $BUILT_VERSION+<build>\` and updates \`fastlane/metadata/$ROLE/ios/en-US/release_notes.txt\` for it, so Android builds, store listings and the next release use $BUILT_VERSION too. This issue closes on the first iOS beta after that merges."
+              echo
+              echo "Run: $run_url"
+              echo
+              echo "_Kept in step by Mobile Beta (.github/workflows/mobile-beta.yml). See docs/release_operations.md, \"App Version And Force-Update Gate\"._"
+            } > pubspec-issue.md
+            if [[ -n "$issue" ]]; then
+              gh issue edit "$issue" --repo "$GITHUB_REPOSITORY" --body-file pubspec-issue.md
+            else
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file pubspec-issue.md \
+                --label "status: todo" --label "priority: high"
+            fi
+            echo "::notice::pubspec $PUBSPEC_VERSION is already in App Store Connect ($BLOCKING); built $BUILT_VERSION. Issue: $title"
+          elif [[ -n "$issue" ]]; then
+            gh issue close "$issue" --repo "$GITHUB_REPOSITORY" \
+              --comment "The pubspec version, $PUBSPEC_VERSION, is ahead of App Store Connect again; this beta used it. Run: $run_url"
+          fi
       - name: Record build provenance
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:
@@ -239,7 +293,7 @@ jobs:
   android:
     name: Android ${{ matrix.role }}
     needs: plan
-    if: ${{ needs.plan.outputs.android == 'true' }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.android == 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -274,7 +328,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
       - uses: ./.github/actions/setup-flutter
       - run: flutter pub get --enforce-lockfile
-      - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: "3.3"
           bundler-cache: true
@@ -339,3 +393,59 @@ jobs:
             build/android/release-evidence
           if-no-files-found: ignore
           retention-days: 30
+
+  # A nightly whose builds failed must reach the owner (17 Dec 2026: Host iOS
+  # betas failed at upload every night for days, twice, unnoticed). Same path
+  # as the other scheduled checks: one open issue, created on the first failed
+  # nightly (creation notifies repository watchers), commented on for each
+  # further one, closed by the next nightly that builds without a failure.
+  # Manual runs are watched by whoever started them; the Scheduled run
+  # watchdog reports a nightly that never started.
+  alert:
+    name: Report a failed nightly
+    needs: [on-time, plan, ios, android]
+    if: >-
+      ${{ always() && github.ref == 'refs/heads/main' &&
+        (github.event_name == 'schedule' || inputs.scheduled) &&
+        (github.event_name != 'schedule' || needs.on-time.outputs.run == 'true' || needs.on-time.result == 'failure') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      issues: write
+    steps:
+      - name: Open, comment on or close the nightly failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAILED: ${{ contains(needs.*.result, 'failure') }}
+          BUILT: ${{ needs.ios.result == 'success' || needs.android.result == 'success' }}
+        run: |
+          set -euo pipefail
+          title="Mobile Beta nightly failed"
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          issue="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 --json number,title \
+            --jq "map(select(.title == \"$title\"))[0].number // empty")"
+          if [[ "$FAILED" == true ]]; then
+            failed_jobs="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" \
+              --jq '.jobs[] | select(.conclusion == "failure") | "- \(.name): \(.html_url)"')"
+            {
+              echo "The nightly Mobile Beta run failed, so testers did not get tonight's builds."
+              echo
+              echo "Failed jobs:"
+              echo
+              echo "$failed_jobs"
+              echo
+              echo "Run: $run_url"
+              echo
+              echo "Fix the cause, then run Mobile Beta for the failed app and platform (or wait for the next nightly, which rebuilds because nothing has succeeded since). See docs/release_operations.md, \"Mobile releases\"."
+            } > alert.md
+            if [[ -n "$issue" ]]; then
+              gh issue comment "$issue" --repo "$GITHUB_REPOSITORY" --body-file alert.md
+            else
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file alert.md \
+                --label "status: todo" --label "priority: high"
+            fi
+          elif [[ "$BUILT" == true && -n "$issue" ]]; then
+            gh issue close "$issue" --repo "$GITHUB_REPOSITORY" \
+              --comment "The nightly built and uploaded without a failure. Run: $run_url"
+          fi

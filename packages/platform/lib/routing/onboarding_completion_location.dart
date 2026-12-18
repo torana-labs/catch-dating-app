@@ -6,7 +6,6 @@ const routeFromQueryParam = 'from';
 /// Query parameter that tells onboarding why the user was sent there.
 const onboardingIntentQueryParam = 'intent';
 const completeProfileIntent = 'complete-profile';
-const completeRunPreferencesIntent = 'complete-run-preferences';
 
 /// [from] when it is a relative in-app location, otherwise null.
 String? sanitizeRouteFrom(String? from) {
@@ -28,20 +27,6 @@ String profileCompletionLocation({
       onboardingIntentQueryParam: completeProfileIntent,
       if (eventRequirements != null)
         'eventRequirements': eventRequirements.join(','),
-      if (safeFrom != null &&
-          Uri.parse(safeFrom).path != Routes.onboardingScreen.path)
-        routeFromQueryParam: safeFrom,
-    },
-  ).toString();
-}
-
-/// Onboarding, opened to finish run preferences, then back to [from].
-String runPreferencesCompletionLocation({String? from}) {
-  final safeFrom = sanitizeRouteFrom(from);
-  return Uri(
-    path: Routes.onboardingScreen.path,
-    queryParameters: {
-      onboardingIntentQueryParam: completeRunPreferencesIntent,
       if (safeFrom != null &&
           Uri.parse(safeFrom).path != Routes.onboardingScreen.path)
         routeFromQueryParam: safeFrom,

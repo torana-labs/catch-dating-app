@@ -1,14 +1,9 @@
 import 'dart:async';
 
 import 'package:catch_dating_app/pages/celebration/celebration_effects_controller.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-const _celebrationInk = CatchCelebrationColors.ink;
-const _celebrationCream = CatchCelebrationColors.cream;
-const _celebrationActionInk = CatchCelebrationColors.actionInk;
+import 'package:material_ui/material_ui.dart';
 
 class CelebrationDetail {
   const CelebrationDetail({
@@ -95,137 +90,68 @@ class _CatchCelebrationScreenState extends ConsumerState<CelebrationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    final details = widget.details;
-    final secondaryAction = widget.secondaryAction;
-    final showCloseButton = widget.showCloseButton ?? widget.onClose != null;
-
-    final body = CatchLegacySurface(
-      tone: CatchSurfaceTone.transparent,
-      gradient: t.heroGrad,
-      radius: CatchRadius.none,
-      duration: Duration.zero,
-      child: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              physics: const ClampingScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(
-                CatchSpacing.s5,
-                CatchSpacing.s4,
-                CatchSpacing.s5,
-                CatchSpacing.s5,
-              ),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight:
-                      constraints.maxHeight -
-                      CatchLayout.celebrationViewportVerticalPadding,
-                ),
-                child: IntrinsicHeight(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: !showCloseButton || widget.onClose == null
-                            ? gapH44
-                            : CatchIconAction(
-                                backgroundColor: _celebrationCream.withValues(
-                                  alpha: 0.22,
-                                ),
-                                onPressed: widget.onClose,
-                                child: Icon(
-                                  CatchIcons.close,
-                                  color: _celebrationInk,
-                                ),
-                              ),
-                      ),
-                      gapH36,
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child:
-                            widget.visual ?? CelebrationIcon(icon: widget.icon),
-                      ),
-                      gapH24,
-                      if (widget.eyebrow != null) ...[
-                        CatchLegacyText(
-                          widget.eyebrow!.toUpperCase(),
-                          variant: CatchLegacyTextVariant.statusLabel,
-                          color: _celebrationCream.withValues(alpha: 0.9),
-                        ),
-                        gapH8,
-                      ],
-                      CatchLegacyText(
-                        widget.title,
-                        variant: CatchLegacyTextVariant.displayL,
-                        color: _celebrationCream,
-                      ),
-                      gapH14,
-                      CatchLegacyText(
-                        widget.message,
-                        variant: CatchLegacyTextVariant.bodyL,
-                        color: _celebrationCream.withValues(alpha: 0.92),
-                      ),
-                      if (details.isNotEmpty) ...[
-                        gapH28,
-                        CelebrationDetailsCard(details: details),
-                      ],
-                      if (widget.note != null) ...[
-                        gapH16,
-                        CelebrationNotice(note: widget.note!),
-                      ],
-                      for (final child in widget.supplementalChildren) ...[
-                        gapH16,
-                        child,
-                      ],
-                      const Spacer(),
-                      gapH32,
-                      CatchButton(
-                        key: widget.primaryAction.key,
-                        label: widget.primaryAction.label,
-                        onPressed: widget.primaryAction.onPressed,
-                        leading: widget.primaryAction.icon,
-                        variant: CatchButtonVariant.light,
-                        fullWidth: true,
-                        backgroundColor: _celebrationCream,
-                        foregroundColor: _celebrationActionInk,
-                      ),
-                      if (secondaryAction != null) ...[
-                        gapH12,
-                        CatchButton(
-                          key: secondaryAction.key,
-                          label: secondaryAction.label,
-                          onPressed: secondaryAction.onPressed,
-                          leading: secondaryAction.icon,
-                          variant: secondaryAction.variant,
-                          fullWidth: true,
-                          backgroundColor: _celebrationCream.withValues(
-                            alpha: 0.58,
-                          ),
-                          foregroundColor: _celebrationActionInk,
-                          borderColor: _celebrationActionInk.withValues(
-                            alpha: 0.16,
-                          ),
-                        ),
-                      ],
-                    ],
+    final onClose = widget.onClose;
+    final showClose =
+        (widget.showCloseButton ?? onClose != null) && onClose != null;
+    final secondary = widget.secondaryAction;
+    final note = widget.note;
+    final eyebrow = widget.eyebrow;
+    return CatchRoot(
+      child: CatchScreen(
+        key: const ValueKey<String>('celebration-moment'),
+        topBar: showClose
+            ? CatchTopBar(
+                variant: CatchTopBarVariant.moment,
+                back: CatchTopBarBack(close: true, onPressed: onClose),
+              )
+            : null,
+        dock: CatchDock(
+          secondary: secondary == null ? null : _dockAction(secondary),
+          primary: _dockAction(widget.primaryAction),
+        ),
+        body: CatchPageBody.screen(
+          lane: CatchPageBodySize.reading,
+          children: [
+            widget.visual ?? CelebrationIcon(icon: widget.icon),
+            CatchStack(
+              gap: CatchStackGap.g2,
+              children: [
+                if (eyebrow != null)
+                  CatchText(
+                    eyebrow,
+                    variant: CatchTextVariant.labelKicker,
+                    tone: CatchTextTone.secondary,
                   ),
+                CatchText(widget.title, variant: CatchTextVariant.pageTitle),
+                CatchText(
+                  widget.message,
+                  variant: CatchTextVariant.bodyLead,
+                  tone: CatchTextTone.secondary,
                 ),
-              ),
-            );
-          },
+              ],
+            ),
+            if (widget.details.isNotEmpty)
+              CelebrationDetailsCard(details: widget.details),
+            if (note != null) CelebrationNotice(note: note),
+            ...widget.supplementalChildren,
+          ],
         ),
       ),
-    );
-    return CatchScaffold.standalone(
-      safeArea: CatchScaffoldPlacement.none,
-      extendBody: true,
-      body: body,
     );
   }
 }
 
+CatchDockAction _dockAction(CelebrationAction action) => CatchDockAction(
+  key: action.key,
+  label: action.label,
+  onPressed: action.onPressed,
+  icon: switch (action.icon) {
+    Icon(:final icon) => icon,
+    _ => null,
+  },
+);
+
+/// The moment's mark: the moment's icon on an empty-state tile.
 class CelebrationIcon extends StatelessWidget {
   const CelebrationIcon({super.key, required this.icon});
 
@@ -233,18 +159,17 @@ class CelebrationIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchIconTile(
-      icon: icon,
-      iconColor: _celebrationInk,
-      backgroundColor: _celebrationCream.withValues(alpha: 0.22),
-      borderColor: _celebrationCream.withValues(alpha: 0.28),
-      size: CatchLayout.celebrationIconExtent,
-      iconSize: 40,
-      radius: CatchRadius.pill,
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: CatchIconTile.empty(
+        icon: icon,
+        variant: CatchIconTileVariant.bubble,
+      ),
     );
   }
 }
 
+/// What the moment confirms, one system row per fact.
 class CelebrationDetailsCard extends StatelessWidget {
   const CelebrationDetailsCard({super.key, required this.details});
 
@@ -252,79 +177,22 @@ class CelebrationDetailsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchLegacySurface(
-      backgroundColor: _celebrationCream.withValues(alpha: 0.28),
-      // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-      borderRadius: BorderRadius.circular(CatchRadius.lg),
-      borderSpec: CatchBorderSpec(
-        role: CatchBorderRole.boundary,
-        color: _celebrationCream.withValues(alpha: 0.34),
-        width: CatchStroke.hairline,
-      ),
-      duration: Duration.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(CatchSpacing.s4),
-        child: Column(
-          children: [
-            for (final entry in details.indexed) ...[
-              CelebrationDetailRow(detail: entry.$2),
-              if (entry.$1 != details.length - 1)
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: CatchSpacing.s2,
-                  ),
-                  child: CatchDivider.fieldRow(
-                    indent: 0,
-                    color: _celebrationInk.withValues(alpha: 0.20),
-                  ),
-                ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class CelebrationDetailRow extends StatelessWidget {
-  const CelebrationDetailRow({super.key, required this.detail});
-
-  final CelebrationDetail detail;
-
-  @override
-  Widget build(BuildContext context) {
-    final icon = detail.icon;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return CatchSection(
+      dividers: CatchSectionPlacement.all,
       children: [
-        if (icon != null) ...[
-          Icon(icon, size: 18, color: _celebrationInk),
-          gapW10,
-        ],
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CatchLegacyText(
-                detail.label,
-                variant: CatchLegacyTextVariant.statusLabel,
-                color: _celebrationInk.withValues(alpha: 0.74),
-              ),
-              gapH3,
-              CatchLegacyText(
-                detail.value,
-                variant: CatchLegacyTextVariant.bodyLead,
-                color: _celebrationInk,
-              ),
-            ],
+        for (final detail in details)
+          CatchIndexRow(
+            title: detail.value,
+            subtitle: detail.label,
+            icon: detail.icon,
+            onTap: null,
           ),
-        ),
       ],
     );
   }
 }
 
+/// A tip under the moment.
 class CelebrationNotice extends StatelessWidget {
   const CelebrationNotice({super.key, required this.note});
 
@@ -332,32 +200,6 @@ class CelebrationNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchLegacySurface(
-      backgroundColor: _celebrationCream.withValues(alpha: 0.20),
-      // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-      borderRadius: BorderRadius.circular(CatchRadius.lg),
-      borderSpec: CatchBorderSpec(
-        role: CatchBorderRole.boundary,
-        color: _celebrationCream.withValues(alpha: 0.28),
-        width: CatchStroke.hairline,
-      ),
-      duration: Duration.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(CatchSpacing.s4),
-        child: Row(
-          children: [
-            Icon(CatchIcons.instant, color: _celebrationInk, size: 18),
-            gapW10,
-            Expanded(
-              child: CatchLegacyText(
-                note,
-                variant: CatchLegacyTextVariant.supporting,
-                color: _celebrationInk,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    return CatchNotice.inline(body: note, icon: CatchIcons.instant);
   }
 }

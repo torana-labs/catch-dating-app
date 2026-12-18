@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
-import 'package:catch_dating_app/hosts/create/create_route_screen.dart';
-import 'package:catch_dating_app/hosts/create/create_screen.dart';
-import 'package:catch_dating_app/hosts/people/conversation/conversation_people.dart';
-import 'package:catch_dating_app/hosts/people/sends/sends_screen.dart';
+import 'package:catch_host_app/create/create_route_screen.dart';
+import 'package:catch_host_app/create/create_screen.dart';
+import 'package:catch_host_app/people/conversation/conversation_people.dart';
+import 'package:catch_host_app/people/sends/sends_screen.dart';
 import 'package:catch_host_app/routing/host_router.dart' as app_router;
 import 'package:catch_platform/persistence/command_journal_provider.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
@@ -13,9 +13,9 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_helpers;
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 // The Host router's own route behaviour; moves with host_router into
 // apps/host (R2b, #2373).

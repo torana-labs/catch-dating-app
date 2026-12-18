@@ -1,13 +1,13 @@
 import 'dart:math';
 
-import 'package:catch_dating_app/contexts/account/data/authenticated_session.dart';
+import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_dating_app/contexts/live/data/event_assignment_feature_choice_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assignment_feature_choice.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The current session's private answer review and independent grant controls.
 class EventAssignmentFeatureChoicesPageBody extends ConsumerStatefulWidget {
@@ -166,14 +166,16 @@ class _EventAssignmentFeatureChoicesPageBodyState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CatchLegacyText(
+        CatchText(
           l.eventMatchingDisclosure,
-          variant: CatchLegacyTextVariant.supporting,
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
         ),
         gapH12,
-        CatchLegacyText(
+        CatchText(
           l.eventMatchingCoverageNote,
-          variant: CatchLegacyTextVariant.supporting,
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
         ),
         if (_mutationError case final error?) ...[
           gapH12,
@@ -184,26 +186,29 @@ class _EventAssignmentFeatureChoicesPageBodyState
         ],
         if (_saved) ...[
           gapH12,
-          CatchLegacyText(
+          CatchText(
             l.eventMatchingSaved,
-            variant: CatchLegacyTextVariant.supportingStrong,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.success,
           ),
         ],
         gapH12,
         if (choices.isEmpty)
-          CatchLegacyText(
+          CatchText(
             l.eventMatchingNoChoices,
-            variant: CatchLegacyTextVariant.supporting,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
         for (final choice in choices) ...[
-          CatchLegacyText(
+          CatchText(
             choice.questionLabel ?? l.eventMatchingUnavailable,
-            variant: CatchLegacyTextVariant.supportingStrong,
+            variant: CatchTextVariant.titleRow,
           ),
           if (choice.answerLabel case final answer?)
-            CatchLegacyText(
+            CatchText(
               '${l.eventMatchingAnswerLabel}: $answer',
-              variant: CatchLegacyTextVariant.supporting,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
             ),
           gapH8,
           CatchButton(

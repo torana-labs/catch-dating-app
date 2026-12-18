@@ -1,11 +1,12 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 import '../../preview_layout_contracts.dart';
+import '../../support/widgetbook_frame.dart';
 
 @widgetbook.UseCase(
   name: 'Contract states',
@@ -52,9 +53,7 @@ Widget catchSheetContractStates(BuildContext context) {
         child: CatchSheet(
           title: 'Invite guests',
           subtitle: 'Share this event with people who fit the format.',
-          child: CatchLegacySurface.tinted(
-            child: Text('Invites close at 6 PM.'),
-          ),
+          child: WidgetbookFrame(child: Text('Invites close at 6 PM.')),
         ),
       ),
       WidgetbookContractStateCard(

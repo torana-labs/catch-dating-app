@@ -4,7 +4,7 @@
       "routes": [
         "hostTodayScreen"
       ],
-      "file": "lib/hosts/today/host_today_screen.dart",
+      "file": "apps/host/lib/today/host_today_screen.dart",
       "symbol": "_HostTodayScreenState",
       "family": "root",
       "expression": "CatchScreen",
@@ -15,13 +15,13 @@
       "routes": [
         "hostEventsScreen"
       ],
-      "file": "lib/hosts/events/events_screen.dart",
+      "file": "apps/host/lib/events/events_screen.dart",
       "symbol": "_HostEventsTabScreenState",
       "family": "root",
-      "expression": "CatchScreen",
+      "expression": "CatchViewScreen",
       "bodyGeometry": "standard",
       "topEdge": "safe-area"
     }
   ],
-  "reason": "Host Today and Events use the same root composition in loading, error, empty, and populated states."
+  "reason": "Host Today and Events are root screens with one composition in loading, error, empty, and populated states; Events switches Upcoming, Drafts and Past as views of one CatchViewScreen."
 }

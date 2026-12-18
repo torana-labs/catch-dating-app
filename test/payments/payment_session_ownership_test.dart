@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/payments/data/payment_repository.dart';
-import 'package:catch_dating_app/contexts/payments/data/razorpay_checkout.dart';
-import 'package:catch_dating_app/contexts/payments/domain/payment_confirmation_data.dart';
+import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_payments/data/payment_repository.dart';
+import 'package:catch_payments/data/razorpay_checkout.dart';
+import 'package:catch_payments/domain/payment_confirmation_data.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';

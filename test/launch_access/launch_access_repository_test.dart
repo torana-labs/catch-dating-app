@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/account/data/launch_access_repository.dart';
-import 'package:catch_dating_app/contexts/account/domain/launch_access_application.dart';
+import 'package:catch_account/data/launch_access_repository.dart';
+import 'package:catch_account/domain/launch_access_application.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';

@@ -1,12 +1,15 @@
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   Widget screen(CatchField field) => MaterialApp(
     theme: AppTheme.light,
-    home: CatchScaffold.standalone(body: CatchSection.rows(children: [field])),
+    home: CatchScreen(
+      bodyScrolls: false,
+      body: CatchSection.rows(children: [field]),
+    ),
   );
 
   testWidgets(

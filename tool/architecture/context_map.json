@@ -11,15 +11,15 @@
     "platform": "packages/platform/lib/"
   },
   "contexts": [
-    {"id": "account", "owns": "Sign-in, session, app role, launch access and forced updates."},
+    {"id": "account", "owns": "Sign-in, session, app role, launch access and forced updates.", "package": "catch_account"},
     {"id": "profiles", "owns": "A person's private profile, public projection, photos and saved answers."},
-    {"id": "safety", "owns": "Blocking, reporting and account deletion."},
-    {"id": "formats", "owns": "What each format is and how it is set up: playbooks, modules, structures, questionnaires, activity profiles and the default settings an organiser or event picks."},
+    {"id": "safety", "owns": "Blocking, reporting and account deletion.", "package": "catch_safety"},
+    {"id": "formats", "owns": "What each format is and how it is set up: playbooks, modules, structures, questionnaires, activity profiles and the default settings an organiser or event picks.", "package": "catch_formats"},
     {"id": "events", "owns": "Events, schedules, venues and event policies."},
     {"id": "organizers", "owns": "Organisers, their team and roles, organiser pages, follows and claims."},
-    {"id": "payments", "owns": "Guest payments, refunds, an organiser's Razorpay connection, paid organiser memberships and the Catch bill."},
+    {"id": "payments", "owns": "Guest payments, refunds, an organiser's Razorpay connection, paid organiser memberships and the Catch bill.", "package": "catch_payments"},
     {"id": "bookings", "owns": "Bookings, waitlists, tickets, the door, attendance and guest lists."},
-    {"id": "reviews", "owns": "Ratings after an event."},
+    {"id": "reviews", "owns": "Ratings after an event.", "package": "catch_reviews"},
     {"id": "audience", "owns": "The people a host knows: groups, tags, notes and imports."},
     {"id": "forms", "owns": "Questions, applications, responses and offers."},
     {"id": "discovery", "owns": "Search, recommendations, maps, saved events and cities."},
@@ -30,89 +30,6 @@
     {"id": "insights", "owns": "Reports, stats and the alerts that need a host's attention."}
   ],
   "legacy": [
-    {"path": "lib/dashboard/", "layer": "app"},
 
-    {"path": "lib/event_success/event_success_companion_launcher.dart", "layer": "app"},
-
-    {"path": "lib/hosts/hosts.dart", "layer": "app"},
-
-    {"path": "lib/hosts/presentation/", "layer": "app"},
-
-    {"path": "lib/routing/", "layer": "app"},
-
-    {"path": "lib/auth/", "context": "account"},
-
-
-    {"path": "lib/launch_access/", "context": "account"},
-
-    {"path": "lib/image_uploads/", "context": "profiles"},
-
-    {"path": "lib/onboarding/", "context": "profiles"},
-
-    {"path": "lib/public_profile/", "context": "profiles"},
-
-    {"path": "lib/user_profile/", "context": "profiles"},
-
-    {"path": "lib/safety/", "context": "safety"},
-
-    {"path": "lib/organizers/", "context": "organizers"},
-
-    {"path": "lib/event_policies/", "context": "events"},
-
-    {"path": "lib/events/", "context": "events"},
-
-    {"path": "lib/hosts/events/presentation/", "context": "events"},
-
-    {"path": "lib/hosts/events/", "layer": "app"},
-
-
-    {"path": "lib/payments/", "context": "payments"},
-
-    {"path": "lib/host_memberships/", "context": "payments"},
-
-    {"path": "lib/reviews/", "context": "reviews"},
-
-    {"path": "lib/hosts/audience/", "context": "audience"},
-
-    {"path": "lib/explore/", "context": "discovery"},
-
-    {"path": "lib/cross_paths/", "context": "connections"},
-
-
-    {"path": "lib/swipes/", "context": "connections"},
-
-    {"path": "lib/chats/", "context": "messaging"},
-
-    {"path": "lib/notifications/", "context": "messaging"},
-
-    {"path": "lib/event_rehearsal/", "context": "live"},
-
-    {"path": "lib/event_success/", "context": "live"},
-
-    {"path": "lib/hosts/audience/phone_import/", "context": "programmes"},
-
-    {"path": "lib/programs/", "context": "programmes"},
-
-    {"path": "lib/hosts/create/", "layer": "app"},
-
-    {"path": "lib/hosts/door/", "layer": "app"},
-
-    {"path": "lib/hosts/today/", "layer": "app"},
-
-    {"path": "lib/hosts/live/", "layer": "app"},
-
-    {"path": "lib/hosts/insights/", "layer": "app"},
-
-    {"path": "lib/hosts/onboarding/", "layer": "app"},
-
-    {"path": "lib/hosts/organizer/", "layer": "app"},
-
-    {"path": "lib/hosts/people/", "layer": "app"},
-
-    {"path": "lib/hosts/forms/", "layer": "app"},
-
-    {"path": "lib/hosts/programmes/", "layer": "app"},
-
-    {"path": "lib/user_analytics/", "context": "insights"}
   ]
 }

@@ -6,6 +6,7 @@
 import path from "node:path";
 import {
   dedupeImports,
+  directivePattern,
   escapeRegExp,
   formatUri,
   packageOfPath,
@@ -44,6 +45,12 @@ export function isMentionText(file, regenerated = new Set()) {
 }
 
 // Rewrites one Dart file's directives. `file` is its path before the move.
+// The analyzer's directive span starts at a doc comment directly above it;
+// the directive's keyword comes after that comment.
+function keywordOffset(source, offset) {
+  return offset + /^(?:[ \t]*\/\/\/[^\n]*\n)*[ \t]*/u.exec(source.slice(offset))[0].length;
+}
+
 export function rewriteScreenDirectives({file, source, graph, moves, packages, map, barrelExports}) {
   const newFile = moves.get(file) ?? file;
   const after = (target) => moves.get(target) ?? target;
@@ -55,7 +62,7 @@ export function rewriteScreenDirectives({file, source, graph, moves, packages, m
   if (entry == null) return fallback();
   const directives = [...entry.directives].sort((a, b) => b.offset - a.offset);
   if (directives.some((directive) =>
-    !source.startsWith(directive.kind.split(" ")[0], directive.offset))) {
+    !source.startsWith(directive.kind.split(" ")[0], keywordOffset(source, directive.offset)))) {
     // The file changed since the graph was built; rewrite it by its text.
     return fallback();
   }
@@ -306,10 +313,30 @@ export function rewriteMentions({texts, moves, folders, packages}) {
       source.includes(from) || source.includes(packageUriFor(from, packages) ?? "\0")));
     const ownFolders = folders.filter(([from]) =>
       source.includes(from.slice(0, -1)) || source.includes(packageUriFor(from, packages) ?? "\0"));
-    const result = rewritePathMentions(source, ownMoves, ownFolders, packages);
+    const rewrite = (text) => rewritePathMentions(text, ownMoves, ownFolders, packages);
+    const result = file.endsWith(".dart") ? outsideDirectives(source, rewrite) : rewrite(source);
     if (result.count > 0) written.set(file, result.source);
   }
   return written;
+}
+
+// A Dart directive names its target relative to its own file, and
+// rewriteDartDirectives already resolves it that way. A mention rewrite reads
+// "../x/" as a repository path, as Markdown links from docs/ mean, so inside a
+// directive it would send an app's own ../integration_test/ import to a
+// root folder that moved. Mentions are rewritten everywhere else in the file.
+function outsideDirectives(source, rewrite) {
+  let out = "";
+  let count = 0;
+  let last = 0;
+  for (const match of source.matchAll(new RegExp(directivePattern.source, "gmu"))) {
+    const before = rewrite(source.slice(last, match.index));
+    out += before.source + match[0];
+    count += before.count;
+    last = match.index + match[0].length;
+  }
+  const rest = rewrite(source.slice(last));
+  return {source: out + rest.source, count: count + rest.count};
 }
 
 // Text that still names a folder the move emptied without a single new home.

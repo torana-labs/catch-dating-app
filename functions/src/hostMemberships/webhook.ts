@@ -1,3 +1,5 @@
+import {isRazorpayConnection} from
+  "../payments/formPayments/razorpayConnections";
 import * as logger from "firebase-functions/logger";
 import {onRequest, type Request} from "firebase-functions/v2/https";
 import type {Response} from "express";
@@ -50,6 +52,7 @@ async function deliveringAccount(connectionId: string | undefined,
   const connection = snap.data();
   if (!snap.exists ||
       !validateOrganizerPaymentConnectionDocument(connection) ||
+      !isRazorpayConnection(connection) ||
       !connection.accountId || !connection.secretVersionResource) return null;
   // A disconnected merchant still reports renewals of existing members.
   return {provider: await runtime.merchantProvider({

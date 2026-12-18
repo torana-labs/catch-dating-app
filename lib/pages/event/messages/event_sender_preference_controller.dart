@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:catch_dating_app/contexts/account/data/authenticated_session.dart';
+import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_dating_app/contexts/live/data/event_sender_preference_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_sender_preference.dart';
 import 'package:catch_platform/errors/app_exception.dart';

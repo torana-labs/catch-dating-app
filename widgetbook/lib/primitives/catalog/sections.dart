@@ -1,11 +1,12 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/catalog_preview.dart';
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 import '../../preview_layout_contracts.dart';
+import '../../support/widgetbook_frame.dart';
 import '../../support/widgetbook_harness.dart';
 
 @widgetbook.UseCase(
@@ -24,11 +25,13 @@ Widget catchSectionHorizontalCatalogStates(BuildContext context) {
           title: 'Recommended',
           itemCount: 4,
           height: WidgetbookPreviewLayout.catalogRailHeight,
-          itemBuilder: (context, index) => CatchLegacySurface.card(
+          itemBuilder: (context, index) => SizedBox(
             width: WidgetbookPreviewLayout.catalogCardWidth,
-            child: Text(
-              'Card ${index + 1}',
-              style: CatchTextStyles.statusLabel(context),
+            child: WidgetbookFrame(
+              child: Text(
+                'Card ${index + 1}',
+                style: CatchTextStyles.statusLabel(context),
+              ),
             ),
           ),
           footer: CatchButton(label: 'More', onPressed: widgetbookNoop),
@@ -41,11 +44,13 @@ Widget catchSectionHorizontalCatalogStates(BuildContext context) {
           itemCount: 4,
           fullBleed: true,
           height: WidgetbookPreviewLayout.catalogRailHeight,
-          itemBuilder: (context, index) => CatchLegacySurface.card(
+          itemBuilder: (context, index) => SizedBox(
             width: WidgetbookPreviewLayout.catalogCardWidth,
-            child: Text(
-              'Card ${index + 1}',
-              style: CatchTextStyles.statusLabel(context),
+            child: WidgetbookFrame(
+              child: Text(
+                'Card ${index + 1}',
+                style: CatchTextStyles.statusLabel(context),
+              ),
             ),
           ),
           footer: CatchButton(label: 'More', onPressed: widgetbookNoop),
@@ -126,7 +131,7 @@ Widget catchDaySectionHeaderCatalogStates(BuildContext context) {
                         horizontal: CatchSpacing.screenPx,
                         vertical: CatchSpacing.s1,
                       ),
-                      child: CatchLegacySurface.card(
+                      child: WidgetbookFrame(
                         child: Text('Chronological item ${index + 1}'),
                       ),
                     ),

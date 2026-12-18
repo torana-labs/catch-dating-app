@@ -1,16 +1,16 @@
 import 'dart:ui' show SemanticsAction, Tristate;
 
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/connections/data/match_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
-import 'package:catch_dating_app/hosts/organizer/selection/host_organizer_selection_controller.dart';
-import 'package:catch_dating_app/routing/shell/app_shell_keys.dart';
-import 'package:catch_dating_app/routing/shell/host_shell_navigation.dart';
-import 'package:catch_dating_app/routing/shell/host_shell_screen.dart';
-import 'package:catch_dating_app/routing/shell/shell_chrome.dart';
+import 'package:catch_dating_app/pages/frame/routing/shell/app_shell_keys.dart';
+import 'package:catch_dating_app/pages/frame/routing/shell/shell_chrome.dart';
+import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
 import 'package:catch_host_app/routing/host_router.dart';
+import 'package:catch_host_app/routing/shell/host_shell_navigation.dart';
+import 'package:catch_host_app/routing/shell/host_shell_screen.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/error_logger.dart';
@@ -22,10 +22,10 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _uid = 'host-user';
 final _organizer = buildOrganizer(

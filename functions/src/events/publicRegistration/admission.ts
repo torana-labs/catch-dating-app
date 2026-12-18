@@ -230,7 +230,7 @@ export async function finalizePublicPayment(input: {
         attendanceRevision: existing?.attendanceRevision ?? 0,
         preCheckInStatus: null,
         revenueAmountMinor: p.amountPaise,
-        revenueCurrency: "INR",
+        revenueCurrency: p.currency,
         revenueSource: "providerOrder",
         revenueAllocation: "perAttendee",
         revenueOrderReference: p.providerOrderId,

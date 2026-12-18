@@ -1,9 +1,8 @@
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_configuration.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_draft.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_setting.dart';
+import 'package:catch_test_support/event_success/event_assistance_runtime_ui_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'event_assistance_runtime_ui_fixtures.dart';
 
 void main() {
   test('defaults propose limits but never choose a sender', () {

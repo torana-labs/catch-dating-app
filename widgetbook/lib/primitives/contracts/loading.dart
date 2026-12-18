@@ -6,12 +6,13 @@ import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 import '../../preview_layout_contracts.dart';
+import '../../support/widgetbook_frame.dart';
 
 @widgetbook.UseCase(
   name: 'Contract states',
@@ -205,8 +206,7 @@ Widget catchAsyncValueContractStates(BuildContext context) {
         label: 'data',
         child: CatchAsyncBoundary<String>(
           value: const AsyncValue.data('3 events ready'),
-          builder: (context, value) =>
-              CatchLegacySurface.card(child: Text(value)),
+          builder: (context, value) => WidgetbookFrame(child: Text(value)),
         ),
       ),
       WidgetbookContractStateCard(
@@ -236,16 +236,14 @@ Widget catchAsyncValueContractStates(BuildContext context) {
         label: 'refreshing',
         child: CatchAsyncBoundary<String>(
           value: refreshing,
-          builder: (context, value) =>
-              CatchLegacySurface.card(child: Text(value)),
+          builder: (context, value) => WidgetbookFrame(child: Text(value)),
         ),
       ),
       WidgetbookContractStateCard(
         label: 'stale-data-with-error',
         child: CatchAsyncBoundary<String>(
           value: staleDataWithError,
-          builder: (context, value) =>
-              CatchLegacySurface.card(child: Text(value)),
+          builder: (context, value) => WidgetbookFrame(child: Text(value)),
           retainDataOn: const {
             CatchAsyncBoundaryMode.refresh,
             CatchAsyncBoundaryMode.error,
@@ -270,8 +268,7 @@ Widget catchAsyncValueContractStates(BuildContext context) {
         label: 'skip-loading-on-refresh',
         child: CatchAsyncBoundary<String>(
           value: const AsyncValue.data('Existing data remains visible'),
-          builder: (context, value) =>
-              CatchLegacySurface.card(child: Text(value)),
+          builder: (context, value) => WidgetbookFrame(child: Text(value)),
           retainDataOn: const {CatchAsyncBoundaryMode.refresh},
         ),
       ),

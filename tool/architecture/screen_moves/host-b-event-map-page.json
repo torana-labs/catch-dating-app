@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "group": "host-b-event-map-page",
+  "sequence": 1797480992031,
+  "entries": [
+    {
+      "path": "lib/events/presentation/event_location_map_body_screen.dart",
+      "moveTo": "lib/pages/event_map/event_location_map_body_screen.dart"
+    },
+    {
+      "path": "lib/events/presentation/event_location_map_screen.dart",
+      "moveTo": "lib/pages/event_map/event_location_map_screen.dart"
+    },
+    {
+      "path": "lib/events/presentation/event_location_map_state.dart",
+      "moveTo": "lib/pages/event_map/event_location_map_state.dart"
+    },
+    {
+      "path": "lib/events/presentation/event_map_view_model.dart",
+      "moveTo": "lib/pages/event_map/event_map_view_model.dart"
+    },
+    {
+      "path": "lib/events/shared/event_tiles/event_tiles.dart",
+      "moveTo": "lib/pages/event_map/event_tiles.dart"
+    },
+    {
+      "path": "lib/events/presentation/widgets/",
+      "moveTo": "lib/pages/event_map/widgets/"
+    }
+  ],
+  "moves": {
+    "lib/events/presentation/event_location_map_body_screen.dart": "lib/pages/event_map/event_location_map_body_screen.dart",
+    "lib/events/presentation/event_location_map_screen.dart": "lib/pages/event_map/event_location_map_screen.dart",
+    "lib/events/presentation/event_location_map_state.dart": "lib/pages/event_map/event_location_map_state.dart",
+    "lib/events/presentation/event_map_view_model.dart": "lib/pages/event_map/event_map_view_model.dart",
+    "lib/events/presentation/widgets/event_map_loading_body.dart": "lib/pages/event_map/widgets/event_map_loading_body.dart",
+    "lib/events/presentation/widgets/event_pins_map_support.dart": "lib/pages/event_map/widgets/event_pins_map_support.dart",
+    "lib/events/presentation/widgets/event_pins_map.dart": "lib/pages/event_map/widgets/event_pins_map.dart",
+    "lib/events/presentation/widgets/map_overlay_top_bar.dart": "lib/pages/event_map/widgets/map_overlay_top_bar.dart",
+    "lib/events/shared/event_tiles/event_tiles.dart": "lib/pages/event_map/event_tiles.dart",
+    "test/events/event_map_view_model_test.dart": "test/pages/event_map/event_map_view_model_test.dart"
+  },
+  "folders": {
+    "lib/events/presentation/widgets/": "lib/pages/event_map/widgets/",
+    "lib/events/shared/event_tiles/": "lib/pages/event_map/"
+  }
+}

@@ -6,7 +6,7 @@ import test from "node:test";
 import {execFileSync, spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {loadContextMap} from "./check_context_map.mjs";
-import {packageRoots, pruneLegacyEntries, trackedFiles} from "./lib/dart_moves.mjs";
+import {packageRoots, pruneLegacyEntries, stripDirectiveLines, trackedFiles} from "./lib/dart_moves.mjs";
 import {classify} from "./lib/screen_move_plan.mjs";
 import {applyGroupPlan, replayEntries, replayImports} from "./lib/screen_move_apply.mjs";
 import {rewriteMentions, isMentionText, staleFolderMentions} from "./lib/screen_move_rewrite.mjs";
@@ -41,13 +41,13 @@ test("a library moves with its handwritten, cross-folder and generated parts, an
     "lib/hosts/shared/today_footer.dart": "part of '../today/today_screen.dart';\n",
     "lib/hosts/today/today_screen.g.dart": "part of 'today_screen.dart';\n",
     "lib/hosts/today/today_state.dart": "class TodayState {}\n",
-    "lib/hosts/today/README.md": "# Today\n",
+    "lib/hosts/today/NOTES.md": "# Today\n",
     "apps/host/lib/shell.dart": "import 'package:catch_dating_app/hosts/today/today_screen.dart';\n\nclass Shell {}\n",
   });
   const {plan} = planFor(root, "host-today");
   assert.deepEqual(plan.errors, []);
   assert.deepEqual(Object.fromEntries(plan.sourceMoves), {
-    "lib/hosts/today/README.md": "apps/host/lib/today/README.md",
+    "lib/hosts/today/NOTES.md": "apps/host/lib/today/NOTES.md",
     "lib/hosts/today/sections/today_header.dart": "apps/host/lib/today/sections/today_header.dart",
     "lib/hosts/shared/today_footer.dart": "apps/host/lib/shared/today_footer.dart",
     "lib/hosts/today/today_screen.g.dart": "apps/host/lib/today/today_screen.g.dart",
@@ -174,6 +174,31 @@ test("tests follow their imports: mirror, folder mapping, destination, support f
     /import '\.\.\/legacy\/today_fixtures\.dart';/u);
 });
 
+test("a test part moves with its library and keeps its place beside it", () => {
+  const root = fixtureRepo({
+    "tool/architecture/context_map.json": todayMap,
+    "lib/hosts/today/today_screen.dart": "class TodayScreen {}\n",
+    "test/legacy/today_widgets_test.dart": "import 'package:catch_dating_app/hosts/today/today_screen.dart';\n\npart 'parts/today_layout_tests.dart';\n",
+    "test/legacy/parts/today_layout_tests.dart": "part of '../today_widgets_test.dart';\n",
+  });
+  const {plan} = planFor(root, "host-today");
+  assert.deepEqual(plan.errors, []);
+  assert.deepEqual(Object.fromEntries(plan.testMoves), {
+    "test/legacy/parts/today_layout_tests.dart": "apps/host/test/today/parts/today_layout_tests.dart",
+    "test/legacy/today_widgets_test.dart": "apps/host/test/today/today_widgets_test.dart",
+  });
+  // Library and part move together, so neither directive changes.
+  assert.equal(plan.writes.has("apps/host/test/today/parts/today_layout_tests.dart"), false);
+});
+
+test("verify reads a doc comment above a directive as part of it, wherever sorting moves it", () => {
+  const before = "library;\n\nexport 'a.dart';\n\n/// ## Screens\nexport 'b.dart'; // public-api: route\nexport 'c.dart';\n";
+  const after = "library;\n\nexport 'a.dart';\n";
+  assert.equal(stripDirectiveLines(before), stripDirectiveLines(after));
+  // A doc comment above a declaration is not a directive's.
+  assert.notEqual(stripDirectiveLines("/// Kept.\nclass A {}\n"), stripDirectiveLines("class A {}\n"));
+});
+
 test("tests reaching two apps, shared support and fixture reads are errors", () => {
   const root = fixtureRepo({
     "tool/architecture/context_map.json": mapSource([
@@ -202,7 +227,7 @@ test("tests reaching two apps, shared support and fixture reads are errors", () 
 test("barrel imports in moving files become direct imports; barrel exports of files leaving lib/ are deleted", () => {
   const root = fixtureRepo({
     "tool/architecture/context_map.json": todayMap,
-    "lib/hosts/hosts.dart": "export 'presentation/host_card.dart';\nexport 'today/today_screen.dart'; // public-api: route entry\nexport 'presentation/host_badge.dart';\n",
+    "lib/hosts/hosts.dart": "export 'presentation/host_card.dart';\n\n/// ## Screens\nexport 'today/today_screen.dart'; // public-api: route entry\nexport 'presentation/host_badge.dart';\n",
     "lib/hosts/presentation/host_card.dart": "class HostCard {}\n",
     "lib/hosts/presentation/host_badge.dart": "class HostBadge {}\n",
     "lib/hosts/today/today_screen.dart": "import 'package:catch_dating_app/hosts/hosts.dart' as hosts show HostCard, HostBadge;\n\nclass TodayScreen {}\n",
@@ -225,8 +250,9 @@ test("barrel imports in moving files become direct imports; barrel exports of fi
     "class TodayScreen {}",
     "",
   ].join("\n"));
+  // The doc comment heading the deleted export goes with it.
   assert.equal(plan.writes.get("lib/hosts/hosts.dart"),
-    "export 'presentation/host_card.dart';\nexport 'presentation/host_badge.dart';\n");
+    "export 'presentation/host_card.dart';\n\nexport 'presentation/host_badge.dart';\n");
   // A staying file keeps its barrel import: un-barrelling legacy files would
   // trip catch_arch_cross_feature_presentation_import.
   assert.equal(plan.writes.has("lib/hosts/elsewhere.dart"), false);
@@ -306,6 +332,19 @@ test("a feature barrel stops exporting files that move into lib/pages or a later
   ].join("\n"));
   assert.equal(plan.writes.has("lib/hosts/untouched.dart"), false);
   assert.equal(plan.splitBarrels, 3);
+});
+
+test("a Dart directive keeps its own relative target when a same-named root folder moves", () => {
+  const moves = new Map([["integration_test/support/shell_steps.dart", "apps/consumer/integration_test/support/shell_steps.dart"]]);
+  const folders = [["integration_test/support/", "apps/consumer/integration_test/support/"]];
+  const packages = [
+    {name: "catch_consumer_app", dir: "apps/consumer/", lib: "apps/consumer/lib/"},
+    {name: "catch_dating_app", dir: "", lib: "lib/"},
+  ];
+  const source = "import '../integration_test/support/ledger.dart';\n\n// Steps live in integration_test/support/shell_steps.dart.\n";
+  const written = rewriteMentions({texts: new Map([["apps/consumer/test/ledger_test.dart", source]]), moves, folders, packages});
+  assert.equal(written.get("apps/consumer/test/ledger_test.dart"),
+    "import '../integration_test/support/ledger.dart';\n\n// Steps live in apps/consumer/integration_test/support/shell_steps.dart.\n");
 });
 
 test("path mentions move as repo paths and package URIs, honour the exclusions, and stale folders fail", () => {
@@ -479,8 +518,8 @@ test("newRootMatcher reads the per-line _newRootPatterns list exactly as the old
     "apps/host/lib/today/today_screen.dart",
     "apps/consumer/lib/main.dart",
     "lib/pages/event/event_detail_screen.dart",
-    "lib/hosts/today/host_today_screen.dart",
-    "lib/hosts/events/roster/roster_screen.dart",
+    "apps/host/lib/today/host_today_screen.dart",
+    "apps/host/lib/events/roster/roster_screen.dart",
     "lib/hosts/events/presentation/moments_screen.dart",
     "lib/hosts/eventsx/a.dart",
     "lib/hosts/presentation/host_event_screen.dart",

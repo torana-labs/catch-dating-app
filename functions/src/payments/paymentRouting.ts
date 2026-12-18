@@ -9,7 +9,8 @@ import {validatePaymentRoutingPolicyDocument} from
 import {validatePaymentRoutingSnapshot} from
   "../shared/generated/validators/paymentRoutingSnapshot";
 import {commercialTermsSnapshotsEqual} from "../commercialTerms/terms";
-import {PAYMENT_ROUTE_RULES} from "./paymentRoutes";
+import {PAYMENT_ROUTE_RULES} from "../platform/paymentRoutes";
+import {marketForIdOrAlias} from "../locations/marketConfig";
 
 export type PaymentPurpose = "formFee" | "eventAdmission";
 /** Routing policies also select the membership money flow. Memberships are
@@ -18,7 +19,7 @@ export type PaymentPurpose = "formFee" | "eventAdmission";
 export type PaymentRoutingPurpose = PaymentPurpose | "hostMembership";
 export type {PaymentRoutingSnapshot};
 export type PaymentRouteSelection = PaymentRoutingSnapshot["selection"];
-import type {PaymentRoute} from "./paymentRoutes";
+import type {PaymentRoute} from "../platform/paymentRoutes";
 export type {PaymentRoute};
 export type PaymentRouteBinding = Pick<PaymentRoutingSnapshot,
   "bindingId" | "merchantAccountId" | "destinationAccountId" |
@@ -37,6 +38,14 @@ export function organizerPaymentPolicyId(organizerId: string): string {
   return `org_${createHash("sha256").update(organizerId).digest("hex")}`;
 }
 
+/** A market policy replaces the app default for organizers in its country. */
+export function marketPaymentPolicyId(countryIsoCode: string): string {
+  if (!/^[A-Z]{2}$/.test(countryIsoCode)) {
+    throw new HttpsError("invalid-argument", "Invalid country.");
+  }
+  return `market_${countryIsoCode}`;
+}
+
 /** These are server-owned policies, never unchecked client checkout options. */
 export async function readPaymentRoute(params: {
   db: FirebaseFirestore.Firestore; tx?: FirebaseFirestore.Transaction;
@@ -44,43 +53,76 @@ export async function readPaymentRoute(params: {
   legacySelection?: PaymentRouteSelection;
 }): Promise<SelectedPaymentRoute> {
   const {db, tx, organizerId} = params;
-  const refs = [db.collection("paymentRoutingPolicies").doc("app"),
-    db.collection("paymentRoutingPolicies")
-      .doc(organizerPaymentPolicyId(organizerId))];
-  const snapshots = await Promise.all(refs.map((ref) =>
-    tx ? tx.get(ref) : ref.get()));
-  const policies = snapshots.map((snap) => snap.exists ?
-    parsePaymentRoutingPolicy(snap.data()) : null);
-  return selectPaymentRoute({...params, app: policies[0],
-    organizer: policies[1]});
+  const read = (ref: FirebaseFirestore.DocumentReference) =>
+    tx ? tx.get(ref) : ref.get();
+  const policies = db.collection("paymentRoutingPolicies");
+  const organizerRef = db.collection("organizers").doc(organizerId);
+  const [appSnap, organizerPolicySnap, organizerSnap] = await Promise.all([
+    read(policies.doc("app")),
+    read(policies.doc(organizerPaymentPolicyId(organizerId))),
+    read(organizerRef)]);
+  // The organizer's country picks its market policy. An organizer without
+  // a known market keeps the app default, as before markets had policies.
+  const organizerMarket = organizerSnap.exists ?
+    organizerSnap.data()?.locationMarketId : undefined;
+  const organizerCountry = marketForIdOrAlias(
+    typeof organizerMarket === "string" ? organizerMarket : undefined)
+    ?.countryIsoCode ?? null;
+  const marketSnap = organizerCountry === null ? null :
+    await read(policies.doc(marketPaymentPolicyId(organizerCountry)));
+  const parse = (snap: FirebaseFirestore.DocumentSnapshot | null) =>
+    snap?.exists ? parsePaymentRoutingPolicy(snap.data()) : null;
+  return selectPaymentRoute({...params, app: parse(appSnap),
+    market: parse(marketSnap), organizer: parse(organizerPolicySnap),
+    organizerCountry});
 }
 
 export function selectPaymentRoute(params: {
   organizerId: string; purpose: PaymentRoutingPurpose;
   app: Policy | null; organizer: Policy | null;
+  /** The market policy for the organizer's country, when there is one. */
+  market?: Policy | null;
+  /** The organizer's country, or null when its market is unknown. */
+  organizerCountry?: string | null;
   legacySelection?: PaymentRouteSelection;
 }): SelectedPaymentRoute {
   const {organizerId, purpose, app, organizer, legacySelection} = params;
+  const market = params.market ?? null;
+  const organizerCountry = params.organizerCountry ?? null;
   assertOrganizerId(organizerId);
   if (app) parsePaymentRoutingPolicy(app);
+  if (market) parsePaymentRoutingPolicy(market);
   if (organizer) parsePaymentRoutingPolicy(organizer);
   if (app && (app.scope !== "app" || app.organizerId !== null) ||
+      market && (market.scope !== "market" || market.organizerId !== null ||
+        market.countryIsoCode !== organizerCountry) ||
       organizer && (organizer.scope !== "organizer" ||
         organizer.organizerId !== organizerId)) {
     throw new HttpsError("failed-precondition",
       "Payment policy scope mismatch.");
   }
   const override = organizer?.[purpose];
-  // Absence alone preserves the explicit legacy choice. A present app policy
-  // A null purpose disables that purpose instead of reopening a legacy rail.
-  const selection = override ?? (app ? app[purpose] ?? null : legacySelection);
+  // A market policy replaces the app default for its country. Absence alone
+  // preserves the explicit legacy choice. A present default's null purpose
+  // disables that purpose instead of reopening a legacy rail.
+  const base = market ?? app;
+  const selection = override ??
+    (base ? base[purpose] ?? null : legacySelection);
   if (!selection || selection.route === "disabled") {
     throw new HttpsError("failed-precondition",
       "Automatic payments are disabled for this purpose.");
   }
+  // A default is for organizers who can hold that merchant account. An
+  // organizer override is an operator's deliberate choice and stands.
+  if (!override && base && organizerCountry !== null &&
+      selection.merchantCountry !== organizerCountry) {
+    throw new HttpsError("failed-precondition",
+      "Automatic payments are not available in this organizer's country.");
+  }
   return {selection: {...selection},
-    policySource: override ? "organizer" : app ? "app" : "legacy",
-    appRevision: app?.revision ?? 0,
+    policySource: override ? "organizer" : market ? "market" :
+      app ? "app" : "legacy",
+    appRevision: base?.revision ?? 0,
     organizerRevision: organizer?.revision ?? 0};
 }
 
@@ -109,6 +151,12 @@ export class PaymentRoutingRegistry<Runtime> {
     if (selected.selection.currency !== currency) {
       throw new HttpsError("failed-precondition",
         "The selected payment route does not support this currency.");
+    }
+    const minimum = PAYMENT_ROUTE_RULES[selected.selection.route]
+      .minimumAmountMinor ?? 1;
+    if (amountMinor < minimum) {
+      throw new HttpsError("failed-precondition",
+        "The amount is below this payment route's minimum.");
     }
     const adapter = this.adapter(selected.selection.route);
     const binding = await adapter.prepare({organizerId, purpose,

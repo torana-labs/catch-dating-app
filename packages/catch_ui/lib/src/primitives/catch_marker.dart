@@ -3,7 +3,7 @@ import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// dot: a status or a format. ring: a step not reached. check: a step done.
 /// number: a numbered step. `@catch/web-ui` names the same four as `kind`.

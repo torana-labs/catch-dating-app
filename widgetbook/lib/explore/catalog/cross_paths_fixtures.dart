@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/cross_paths/cross_paths.dart';
+import 'package:catch_consumer_app/cross_paths/cross_paths.dart';
 
 import 'fixtures.dart';
 

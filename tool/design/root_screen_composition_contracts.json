@@ -2,52 +2,27 @@
   "schemaVersion": 4,
   "logicalName": "catch-root-screen-composition",
   "routerPaths": [
-    "lib/routing/consumer_router.dart",
+    "apps/consumer/lib/routing/consumer_router.dart",
     "apps/host/lib/routing/host_router.dart"
   ],
   "shells": [
     {
-      "path": "lib/routing/shell/adaptive_tab_scaffold.dart",
+      "path": "apps/consumer/lib/routing/shell/app_shell.dart",
       "requires": [
         {
-          "text": "final keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0",
+          "text": "return CatchAppShell(",
           "minimumOccurrences": 1
         },
         {
-          "text": "final candidateTabBarFloats =",
+          "text": "items: consumerAppShellTabBarItems(",
           "minimumOccurrences": 1
         },
         {
-          "text": "body: candidateTabBarFloats",
+          "text": "return CatchAppShell.withoutNavigation(",
           "minimumOccurrences": 1
         },
         {
-          "text": "CatchTabViewportScopePlacement.none",
-          "minimumOccurrences": 1
-        }
-      ],
-      "forbids": [
-        {
-          "text": "body: tabBarFloats"
-        },
-        {
-          "text": "final anchoredBar = tabBarFloats ?"
-        }
-      ]
-    },
-    {
-      "path": "lib/routing/shell/app_shell.dart",
-      "requires": [
-        {
-          "text": "return AdaptiveTabScaffold(",
-          "minimumOccurrences": 1
-        },
-        {
-          "text": "navigationBar: authenticatedNavigationBar",
-          "minimumOccurrences": 1
-        },
-        {
-          "text": "anchoredFallback: showGuestAuthCta ? const GuestAuthCtaBar() : null",
+          "text": "primary: guestAuthCtaAction(context)",
           "minimumOccurrences": 1
         }
       ],
@@ -57,11 +32,17 @@
         },
         {
           "text": "CatchTabViewportScope("
+        },
+        {
+          "text": "AdaptiveTabScaffold("
+        },
+        {
+          "text": "Scaffold("
         }
       ]
     },
     {
-      "path": "lib/routing/shell/host_shell_screen.dart",
+      "path": "apps/host/lib/routing/shell/host_shell_screen.dart",
       "requires": [
         {
           "text": "return CatchWorkspaceHeaderLayout(",
@@ -162,7 +143,7 @@
           "text": "Routes.hostOrganizerScreen =>"
         },
         {
-          "text": "HostAudienceView.responses => HostNavigationWorkspace("
+          "text": "HostAudienceView.responses &&"
         },
         {
           "text": "HostDirectoryWorkspace<"
@@ -182,7 +163,7 @@
           "text": "final HostWorkspaceRoot root;"
         },
         {
-          "text": "HostWorkspaceRouteContent("
+          "text": "HostWorkspaceRouteBody("
         }
       ]
     }

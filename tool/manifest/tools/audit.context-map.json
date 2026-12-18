@@ -8,7 +8,9 @@
   "description": "Checks what one file cannot show: tool/architecture/context_map.json is well formed and the architecture spec's context table matches it. Placement and import order are catch_arch_* lints that read the same map.",
   "checks": [
     "node --test tool/architecture/check_context_map.test.mjs",
+    "node --test tool/lib/catch_source_roots.test.mjs",
     "node --check tool/architecture/check_context_map.mjs",
+    "node --check tool/architecture/generate_source_roots.mjs",
     "node tool/architecture/check_context_map.mjs"
   ],
   "role": "gate",
@@ -17,9 +19,13 @@
   ],
   "impactPaths": [
     "docs/app_architecture.md",
-    "tool/architecture/check_context_map.test.mjs",
+    "packages/catch_ui_lints/lib/src/source_roots.g.dart",
     "tool/architecture/check_context_map.mjs",
-    "tool/architecture/context_map.json"
+    "tool/architecture/check_context_map.test.mjs",
+    "tool/architecture/context_map.json",
+    "tool/architecture/generate_source_roots.mjs",
+    "tool/lib/catch_source_roots.mjs",
+    "tool/lib/catch_source_roots.test.mjs"
   ],
   "ciRequirements": {
     "repositoryView": "full",

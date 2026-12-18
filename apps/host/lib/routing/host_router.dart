@@ -3,97 +3,105 @@ import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/organizer_moment.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
-import 'package:catch_dating_app/event_rehearsal/presentation/host_event_rehearsal_start_screen.dart';
-import 'package:catch_dating_app/events/presentation/event_location_map_screen.dart';
-import 'package:catch_dating_app/hosts/audience/phone_import/presentation/phone_import_screen.dart';
-import 'package:catch_dating_app/hosts/create/create_route_screen.dart';
-import 'package:catch_dating_app/hosts/create/edit_event_screen.dart';
-import 'package:catch_dating_app/hosts/door/door_screen.dart';
-import 'package:catch_dating_app/hosts/events/event_defaults_screen.dart';
-import 'package:catch_dating_app/hosts/events/event_publish_screen.dart';
-import 'package:catch_dating_app/hosts/events/event_route_screen.dart';
-import 'package:catch_dating_app/hosts/events/event_workspace_controller.dart';
-import 'package:catch_dating_app/hosts/events/events_screen.dart';
-import 'package:catch_dating_app/hosts/events/presentation/moments/organizer_moments_screen.dart';
-import 'package:catch_dating_app/hosts/events/rehearsal_screen.dart';
-import 'package:catch_dating_app/hosts/forms/form_automations_screen.dart';
-import 'package:catch_dating_app/hosts/forms/form_new_screen.dart';
-import 'package:catch_dating_app/hosts/forms/form_payments_screen.dart';
-import 'package:catch_dating_app/hosts/forms/form_preview_screen.dart';
-import 'package:catch_dating_app/hosts/forms/form_questions_screen.dart';
-import 'package:catch_dating_app/hosts/forms/form_screen.dart';
-import 'package:catch_dating_app/hosts/forms/form_settings_screen.dart';
-import 'package:catch_dating_app/hosts/forms/form_share_screen.dart';
-import 'package:catch_dating_app/hosts/forms/forms_screen.dart';
-import 'package:catch_dating_app/hosts/forms/host_form_response_query_controller.dart';
-import 'package:catch_dating_app/hosts/forms/host_form_workspace_state.dart';
-import 'package:catch_dating_app/hosts/forms/offer_screen.dart';
-import 'package:catch_dating_app/hosts/forms/offer_settings_screen.dart';
-import 'package:catch_dating_app/hosts/forms/response_screen.dart';
-import 'package:catch_dating_app/hosts/forms/responses_screen.dart';
-import 'package:catch_dating_app/hosts/forms/responses_state.dart';
-import 'package:catch_dating_app/hosts/insights/host_insights_screen.dart';
-import 'package:catch_dating_app/hosts/onboarding/host_create_organizer_screen.dart';
-import 'package:catch_dating_app/hosts/onboarding/sign_in_screen.dart';
-import 'package:catch_dating_app/hosts/organizer/event_policy_screen.dart';
-import 'package:catch_dating_app/hosts/organizer/live_guide_screen.dart';
-import 'package:catch_dating_app/hosts/organizer/memberships_screen.dart';
-import 'package:catch_dating_app/hosts/organizer/messaging_screen.dart';
-import 'package:catch_dating_app/hosts/organizer/organizer_screen.dart';
-import 'package:catch_dating_app/hosts/organizer/page_edit_screen.dart';
-import 'package:catch_dating_app/hosts/organizer/payments_screen.dart';
-import 'package:catch_dating_app/hosts/organizer/sales_screen.dart';
-import 'package:catch_dating_app/hosts/organizer/settings_screen.dart';
-import 'package:catch_dating_app/hosts/organizer/team_screen.dart';
-import 'package:catch_dating_app/hosts/people/add_person_screen.dart';
-import 'package:catch_dating_app/hosts/people/automations_screen.dart';
-import 'package:catch_dating_app/hosts/people/compose_screen.dart';
-import 'package:catch_dating_app/hosts/people/conversation/conversation_people.dart';
-import 'package:catch_dating_app/hosts/people/duplicates/duplicates_screen.dart';
-import 'package:catch_dating_app/hosts/people/host_audience_view.dart';
-import 'package:catch_dating_app/hosts/people/messages_screen.dart';
-import 'package:catch_dating_app/hosts/people/people_screen.dart';
-import 'package:catch_dating_app/hosts/people/person_screen.dart';
-import 'package:catch_dating_app/hosts/people/saved_group_screen.dart';
-import 'package:catch_dating_app/hosts/people/sends/sends_screen.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/programme_attendance_screen.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/programme_create_screen.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/programme_import_screen.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/programme_rooms_screen.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/programme_routes.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/programme_share_screen.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/programme_team_screen.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/programme_trips_screen.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/programmes_home_screen.dart';
-import 'package:catch_dating_app/hosts/programmes/staff/staff_alerts_screen.dart';
-import 'package:catch_dating_app/hosts/programmes/staff/staff_arrivals_screen.dart';
-import 'package:catch_dating_app/hosts/programmes/staff/staff_assignments_screen.dart';
-import 'package:catch_dating_app/hosts/programmes/staff/staff_departures_screen.dart';
-import 'package:catch_dating_app/hosts/programmes/staff/staff_dispatch_screen.dart';
-import 'package:catch_dating_app/hosts/programmes/staff/staff_door_screen.dart';
-import 'package:catch_dating_app/hosts/programmes/staff/staff_event_screen.dart';
-import 'package:catch_dating_app/hosts/programmes/staff/staff_guests_screen.dart';
-import 'package:catch_dating_app/hosts/programmes/staff/staff_jobs_screen.dart';
-import 'package:catch_dating_app/hosts/programmes/staff/staff_lead_screen.dart';
-import 'package:catch_dating_app/hosts/today/host_today_screen.dart';
 import 'package:catch_dating_app/pages/chat/chat_screen.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_participants_screen.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_screen.dart';
 import 'package:catch_dating_app/pages/chat/event_profile_screen.dart';
 import 'package:catch_dating_app/pages/event/event_detail_screen.dart';
+import 'package:catch_dating_app/pages/event_map/event_location_map_screen.dart';
+import 'package:catch_dating_app/pages/frame/routing/route_not_found_screen.dart';
+import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_screen.dart';
-import 'package:catch_dating_app/pages/start/start_welcome_route_screen.dart';
-import 'package:catch_dating_app/programs/presentation/program_hotel_rooms_screen.dart';
-import 'package:catch_dating_app/routing/host_navigation_workspace.dart';
-import 'package:catch_dating_app/routing/router_frame.dart';
-import 'package:catch_dating_app/routing/shell/host_shell_screen.dart';
+import 'package:catch_host_app/create/create_route_screen.dart';
+import 'package:catch_host_app/create/edit_event_screen.dart';
+import 'package:catch_host_app/door/door_screen.dart';
+import 'package:catch_host_app/events/access/event_door_screen.dart';
+import 'package:catch_host_app/events/access/event_guest_sources_screen.dart';
+import 'package:catch_host_app/events/access/event_share_screen.dart';
+import 'package:catch_host_app/events/event_close_out_screen.dart';
+import 'package:catch_host_app/events/event_defaults_screen.dart';
+import 'package:catch_host_app/events/event_plan_screen.dart';
+import 'package:catch_host_app/events/event_publish_screen.dart';
+import 'package:catch_host_app/events/event_route_screen.dart';
+import 'package:catch_host_app/events/event_workspace_controller.dart';
+import 'package:catch_host_app/events/events_screen.dart';
+import 'package:catch_host_app/events/events_state.dart';
+import 'package:catch_host_app/events/presentation/moments/organizer_moments_screen.dart';
+import 'package:catch_host_app/events/rehearsal_practice_screen.dart';
+import 'package:catch_host_app/events/rehearsal_practice_tools_screen.dart';
+import 'package:catch_host_app/events/rehearsal_screen.dart';
+import 'package:catch_host_app/forms/form_automations_screen.dart';
+import 'package:catch_host_app/forms/form_new_screen.dart';
+import 'package:catch_host_app/forms/form_payments_screen.dart';
+import 'package:catch_host_app/forms/form_preview_screen.dart';
+import 'package:catch_host_app/forms/form_questions_screen.dart';
+import 'package:catch_host_app/forms/form_screen.dart';
+import 'package:catch_host_app/forms/form_settings_screen.dart';
+import 'package:catch_host_app/forms/form_share_screen.dart';
+import 'package:catch_host_app/forms/host_form_response_query_controller.dart';
+import 'package:catch_host_app/forms/host_form_workspace_state.dart';
+import 'package:catch_host_app/forms/offer_screen.dart';
+import 'package:catch_host_app/forms/offer_settings_screen.dart';
+import 'package:catch_host_app/forms/response_screen.dart';
+import 'package:catch_host_app/forms/responses_screen.dart';
+import 'package:catch_host_app/forms/responses_state.dart';
+import 'package:catch_host_app/insights/host_event_reviews_screen.dart';
+import 'package:catch_host_app/insights/host_insights_screen.dart';
+import 'package:catch_host_app/live/rehearsal/host_event_rehearsal_start_screen.dart';
+import 'package:catch_host_app/onboarding/host_create_organizer_screen.dart';
+import 'package:catch_host_app/onboarding/sign_in_screen.dart';
+import 'package:catch_host_app/organizer/audience_screen.dart';
+import 'package:catch_host_app/organizer/event_policy_screen.dart';
+import 'package:catch_host_app/organizer/live_guide_screen.dart';
+import 'package:catch_host_app/organizer/memberships_screen.dart';
+import 'package:catch_host_app/organizer/messaging_screen.dart';
+import 'package:catch_host_app/organizer/organizer_screen.dart';
+import 'package:catch_host_app/organizer/page_edit_screen.dart';
+import 'package:catch_host_app/organizer/payments_screen.dart';
+import 'package:catch_host_app/organizer/sales_screen.dart';
+import 'package:catch_host_app/organizer/settings_screen.dart';
+import 'package:catch_host_app/organizer/team_screen.dart';
+import 'package:catch_host_app/people/add_person_screen.dart';
+import 'package:catch_host_app/people/automations_screen.dart';
+import 'package:catch_host_app/people/compose_screen.dart';
+import 'package:catch_host_app/people/conversation/conversation_people.dart';
+import 'package:catch_host_app/people/duplicates/duplicates_screen.dart';
+import 'package:catch_host_app/people/host_audience_view.dart';
+import 'package:catch_host_app/people/messages_screen.dart';
+import 'package:catch_host_app/people/people_screen.dart';
+import 'package:catch_host_app/people/person_screen.dart';
+import 'package:catch_host_app/people/saved_group_screen.dart';
+import 'package:catch_host_app/people/sends/sends_screen.dart';
+import 'package:catch_host_app/programmes/phone_import/phone_import_screen.dart';
+import 'package:catch_host_app/programmes/planner/programme_attendance_screen.dart';
+import 'package:catch_host_app/programmes/planner/programme_create_screen.dart';
+import 'package:catch_host_app/programmes/planner/programme_import_screen.dart';
+import 'package:catch_host_app/programmes/planner/programme_rooms_screen.dart';
+import 'package:catch_host_app/programmes/planner/programme_routes.dart';
+import 'package:catch_host_app/programmes/planner/programme_share_screen.dart';
+import 'package:catch_host_app/programmes/planner/programme_trips_screen.dart';
+import 'package:catch_host_app/programmes/planner/programmes_home_screen.dart';
+import 'package:catch_host_app/programmes/programs/presentation/program_hotel_rooms_screen.dart';
+import 'package:catch_host_app/programmes/staff/staff_alerts_screen.dart';
+import 'package:catch_host_app/programmes/staff/staff_arrivals_screen.dart';
+import 'package:catch_host_app/programmes/staff/staff_assignments_screen.dart';
+import 'package:catch_host_app/programmes/staff/staff_departures_screen.dart';
+import 'package:catch_host_app/programmes/staff/staff_dispatch_screen.dart';
+import 'package:catch_host_app/programmes/staff/staff_door_screen.dart';
+import 'package:catch_host_app/programmes/staff/staff_event_screen.dart';
+import 'package:catch_host_app/programmes/staff/staff_guests_screen.dart';
+import 'package:catch_host_app/programmes/staff/staff_jobs_screen.dart';
+import 'package:catch_host_app/programmes/staff/staff_lead_screen.dart';
 import 'package:catch_host_app/routing/host_legacy_redirects.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
+import 'package:catch_host_app/routing/shell/host_shell_screen.dart';
+import 'package:catch_host_app/today/host_today_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'host_inbox_route.dart';
@@ -209,8 +217,8 @@ Widget hostFormScreenForUri(Uri uri, {required String formId}) {
   };
 }
 
-/// The forms and responses views of the People tab. Every other view
-/// draws People through [hostPeopleScreenForUri].
+/// A form's responses on the People tab's audience route. Every other
+/// view draws the People screen through [hostPeopleScreenForUri].
 @visibleForTesting
 Widget hostAudienceScreenForUri(Uri uri) {
   final organizerId = uri.queryParameters['organizerId'];
@@ -219,7 +227,7 @@ Widget hostAudienceScreenForUri(Uri uri) {
       organizerId: organizerId,
       formId: uri.queryParameters['formId'],
     ),
-    _ => HostFormsScreen(initialOrganizerId: organizerId),
+    _ => hostPeopleScreenForUri(uri),
   };
 }
 
@@ -237,6 +245,8 @@ GoRouter hostGoRouter(Ref ref) {
     refreshListenable: refresh,
     observers: [AnalyticsRouteObserver(analytics)],
     redirect: (context, state) => appRedirectFor(ref, state, isHostApp: true),
+    errorBuilder: (context, state) =>
+        const RouteNotFoundScreen(isHostApp: true),
     routes: [
       GoRoute(
         path: Routes.loadingScreen.path,
@@ -246,7 +256,7 @@ GoRouter hostGoRouter(Ref ref) {
       GoRoute(
         path: Routes.startScreen.path,
         name: Routes.startScreen.name,
-        builder: (context, state) => const StartWelcomeRouteScreen(),
+        builder: (context, state) => const HostSignInScreen(),
       ),
       GoRoute(
         path: Routes.authScreen.path,
@@ -334,11 +344,57 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     parent: Routes.hostAppEventManageScreen,
     path: Routes.hostEventPublicationScreen.path,
     name: Routes.hostEventPublicationScreen.name,
-    builder: (context, state) => HostEventPublishScreen(
-      request: HostEventRequest(
-        organizerId: state.pathParameters['organizerId']!,
-        eventId: state.pathParameters['eventId']!,
-      ),
+    builder: (context, state) =>
+        HostEventPublishScreen(request: _eventRequest(state)),
+  ),
+  HostWorkspaceDestination(
+    root: HostWorkspaceRoot.events,
+    parent: Routes.hostAppEventManageScreen,
+    path: Routes.hostEventPlanScreen.path,
+    name: Routes.hostEventPlanScreen.name,
+    builder: (context, state) =>
+        HostEventPlanScreen(request: _eventRequest(state)),
+  ),
+  HostWorkspaceDestination(
+    root: HostWorkspaceRoot.events,
+    parent: Routes.hostAppEventManageScreen,
+    path: Routes.hostEventShareScreen.path,
+    name: Routes.hostEventShareScreen.name,
+    builder: (context, state) =>
+        HostEventShareScreen(request: _eventRequest(state)),
+  ),
+  HostWorkspaceDestination(
+    root: HostWorkspaceRoot.events,
+    parent: Routes.hostAppEventManageScreen,
+    path: Routes.hostEventGuestSourcesScreen.path,
+    name: Routes.hostEventGuestSourcesScreen.name,
+    builder: (context, state) =>
+        HostEventGuestSourcesScreen(request: _eventRequest(state)),
+  ),
+  HostWorkspaceDestination(
+    root: HostWorkspaceRoot.events,
+    parent: Routes.hostAppEventManageScreen,
+    path: Routes.hostEventCloseOutScreen.path,
+    name: Routes.hostEventCloseOutScreen.name,
+    builder: (context, state) =>
+        HostEventCloseOutScreen(request: _eventRequest(state)),
+  ),
+  HostWorkspaceDestination(
+    root: HostWorkspaceRoot.events,
+    parent: Routes.hostAppEventManageScreen,
+    path: Routes.hostEventDoorAccessScreen.path,
+    name: Routes.hostEventDoorAccessScreen.name,
+    builder: (context, state) =>
+        HostEventDoorScreen(request: _eventRequest(state)),
+  ),
+  HostWorkspaceDestination(
+    root: HostWorkspaceRoot.events,
+    parent: Routes.hostAppEventManageScreen,
+    path: Routes.hostEventReviewsScreen.path,
+    name: Routes.hostEventReviewsScreen.name,
+    builder: (context, state) => HostEventReviewsScreen(
+      eventId: state.pathParameters['eventId']!,
+      eventTitle: routeEventExtra(state)?.title,
     ),
   ),
   HostWorkspaceDestination(
@@ -421,9 +477,7 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     builder: (context, state) => HostOfferScreen.query(
       organizerId: _routeOrganizerQueryId(state)!,
       formId: state.pathParameters['formId']!,
-      query: state.extra is HostResponseQueryController
-          ? state.extra! as HostResponseQueryController
-          : null,
+      query: routeExtraOf<HostResponseQueryController>(state),
     ),
   ),
 
@@ -624,18 +678,16 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     parent: Routes.hostProgramWorkspaceScreen,
     path: Routes.hostProgramGuestsScreen.path,
     name: Routes.hostProgramGuestsScreen.name,
-    builder: (context, state) => hostProgrammeGuestsScreenForUri(
-      state.pathParameters['programId']!,
-      state.uri,
-    ),
+    redirect: (context, state) =>
+        hostProgrammeViewRedirect(state, HostProgrammeView.guests),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.events,
     parent: Routes.hostProgramWorkspaceScreen,
     path: Routes.hostProgramTeamScreen.path,
     name: Routes.hostProgramTeamScreen.name,
-    builder: (context, state) =>
-        HostProgrammeTeamScreen(programId: state.pathParameters['programId']!),
+    redirect: (context, state) =>
+        hostProgrammeViewRedirect(state, HostProgrammeView.team),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.events,
@@ -706,6 +758,22 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.organizer,
+    path: Routes.hostOrganizerAudienceScreen.path,
+    name: Routes.hostOrganizerAudienceScreen.name,
+    builder: (context, state) => OrganizerAudienceScreen(
+      organizerId: state.uri.queryParameters['organizerId'] ?? '',
+    ),
+  ),
+  HostWorkspaceDestination(
+    root: HostWorkspaceRoot.organizer,
+    path: Routes.hostOrganizerEventPolicyScreen.path,
+    name: Routes.hostOrganizerEventPolicyScreen.name,
+    builder: (context, state) => OrganizerEventPolicyScreen(
+      organizerId: state.uri.queryParameters['organizerId'] ?? '',
+    ),
+  ),
+  HostWorkspaceDestination(
+    root: HostWorkspaceRoot.organizer,
     path: Routes.hostOrganizerMembershipsScreen.path,
     name: Routes.hostOrganizerMembershipsScreen.name,
     builder: (context, state) => OrganizerMembershipsScreen(
@@ -768,6 +836,26 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     path: Routes.hostEventRehearsalScreen.path,
     name: Routes.hostEventRehearsalScreen.name,
     builder: (context, state) => HostRehearsalScreen(
+      organizerId: state.pathParameters['organizerId']!,
+      sessionId: state.pathParameters['sessionId']!,
+    ),
+  ),
+  HostWorkspaceDestination(
+    root: HostWorkspaceRoot.today,
+    parent: Routes.hostEventRehearsalScreen,
+    path: Routes.hostEventRehearsalPracticeScreen.path,
+    name: Routes.hostEventRehearsalPracticeScreen.name,
+    builder: (context, state) => HostRehearsalPracticeScreen(
+      organizerId: state.pathParameters['organizerId']!,
+      sessionId: state.pathParameters['sessionId']!,
+    ),
+  ),
+  HostWorkspaceDestination(
+    root: HostWorkspaceRoot.today,
+    parent: Routes.hostEventRehearsalPracticeScreen,
+    path: Routes.hostEventRehearsalPracticeToolsScreen.path,
+    name: Routes.hostEventRehearsalPracticeToolsScreen.name,
+    builder: (context, state) => HostRehearsalPracticeToolsScreen(
       organizerId: state.pathParameters['organizerId']!,
       sessionId: state.pathParameters['sessionId']!,
     ),
@@ -853,9 +941,7 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     builder: (context, state) => HostResponseScreen.application(
       organizerId: state.uri.queryParameters['organizerId'] ?? '',
       applicationId: state.pathParameters['applicationId']!,
-      queue: state.extra is HostResponsesQueue
-          ? state.extra! as HostResponsesQueue
-          : null,
+      queue: routeExtraOf<HostResponsesQueue>(state),
     ),
   ),
   HostWorkspaceDestination(
@@ -907,9 +993,7 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     builder: (context, state) => HostResponseScreen(
       organizerId: state.uri.queryParameters['organizerId'] ?? '',
       responseId: state.pathParameters['responseId']!,
-      queue: state.extra is HostResponsesQueue
-          ? state.extra! as HostResponsesQueue
-          : null,
+      queue: routeExtraOf<HostResponsesQueue>(state),
     ),
   ),
   HostWorkspaceDestination(
@@ -1176,6 +1260,7 @@ List<GoRoute> _hostWorkspaceRootRecipes() => [
   GoRoute(
     path: Routes.hostInboxScreen.path,
     name: Routes.hostInboxScreen.name,
+    redirect: (context, state) => hostInboxRedirect(state.uri),
     builder: (context, state) => HostWorkspaceIndexScreen.route(
       root: Routes.hostInboxScreen,
       state: state,
@@ -1208,7 +1293,7 @@ StatefulShellRoute _hostShellRoute(
       final parent = lineage.lastOrNull;
       final uri = _hostWorkspaceUri(root, state);
       final index = rootRoute.builder!(context, state);
-      return HostWorkspaceRouteFrame(
+      return HostWorkspaceRouteLayout(
         index: index,
         navigator: child,
         selectedRoute: selected?.name,

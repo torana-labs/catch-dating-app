@@ -5,7 +5,7 @@ import 'package:catch_ui/src/components/catch_map_pin.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The system MapPreview: a static map drawn without a map provider.
 ///

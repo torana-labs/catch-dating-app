@@ -18,7 +18,7 @@
     "storage.rules",
     "tool/firebase/check_rules_deployment_drift.test.mjs"
   ],
-  "description": "Compares normalized committed Firestore and Storage rules with every applicable active Firebase Rules release, skipping only when no read credential is available or the only one is a Claude Code cloud session's proxy gcloud token.",
+  "description": "Compares every applicable active Firebase Rules release with the normalized Firestore and Storage rules of the environment's last delivered deploy:backend commit (or, with --against tree, this checkout), reporting a merged change the daily deploy has not delivered as pending, and skipping only when no read credential is available or the only one is a Claude Code cloud session's proxy gcloud token.",
   "checks": [
     "node --check tool/firebase/check_rules_deployment_drift.mjs",
     "node --test tool/firebase/check_rules_deployment_drift.test.mjs",
@@ -36,7 +36,7 @@
         "tool/firebase/check_rules_deployment_drift.mjs",
         ".github/workflows/_backend-deploy.yml"
       ],
-      "instruction": "Compare the active Firestore and Storage Rules releases with the exact committed sources after every Deploy backend run. Missing credentials may skip local or untrusted CI checks; present but insufficient credentials, missing releases, and normalized-content drift fail closed."
+      "instruction": "Compare the active Firestore and Storage Rules releases with the exact committed sources after every Deploy backend run, and between runs with the sources of the last delivered deploy:backend commit; a newer committed change is pending until the daily deploy, and undelivered after 30 hours. Missing credentials may skip local or untrusted CI checks; present but insufficient credentials, missing releases, and normalized-content drift fail closed."
     }
   ],
   "runbook": "docs/release_operations.md#firebase-rules-deployment-drift"

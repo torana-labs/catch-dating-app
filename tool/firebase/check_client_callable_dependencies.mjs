@@ -9,6 +9,7 @@ import {
   listFirebaseFunctionTargets,
 } from "./list_firebase_function_targets.mjs";
 import {callableUrl} from "../../packages/command-client/src/transport.mjs";
+import {contextPackageRoots} from "../lib/catch_source_roots.mjs";
 
 const toolDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(toolDir, "../..");
@@ -147,7 +148,9 @@ export function readClientCallableSources(
       }
     };
     walk(path.join(root, definition.root));
-    for (const also of definition.alsoRoots ?? []) {
+    // The app surface also reads every promoted context package.
+    const contextRoots = surface === "app" ? contextPackageRoots(root) : [];
+    for (const also of [...(definition.alsoRoots ?? []), ...contextRoots]) {
       if (fs.existsSync(path.join(root, also))) walk(path.join(root, also));
     }
   }

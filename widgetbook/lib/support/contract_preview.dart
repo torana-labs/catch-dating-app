@@ -1,8 +1,9 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../preview_layout_contracts.dart';
+import 'widgetbook_frame.dart';
 
 void widgetbookNoop() {}
 
@@ -129,11 +130,8 @@ class WidgetbookContractStateCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
 
-    return CatchLegacySurface(
-      tone: CatchSurfaceTone.surface,
-      borderRole: CatchBorderRole.separator,
-      radius: CatchRadius.lg,
-      padding: CatchInsets.content,
+    return WidgetbookFrame(
+      padding: CatchSurfacePadding.md,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -198,12 +196,13 @@ class WidgetbookContractTopBarFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchLegacySurface(
-      tone: CatchSurfaceTone.raised,
-      borderRole: CatchBorderRole.separator,
-      clipBehavior: Clip.antiAlias,
+    return SizedBox(
       width: WidgetbookPreviewLayout.wideContractWidth,
-      child: child,
+      child: WidgetbookFrame(
+        padding: CatchSurfacePadding.none,
+        clip: true,
+        child: child,
+      ),
     );
   }
 }
@@ -270,11 +269,12 @@ class WidgetbookContractBodySpec extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchLegacySurface(
-      tone: CatchSurfaceTone.surface,
-      borderRole: CatchBorderRole.separator,
-      padding: CatchInsets.content,
-      child: Text(label, style: CatchTextStyles.supporting(context)),
+    return WidgetbookFrame(
+      child: CatchText(
+        label,
+        variant: CatchTextVariant.bodySmall,
+        tone: CatchTextTone.secondary,
+      ),
     );
   }
 }

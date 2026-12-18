@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' as material;
+import 'package:material_ui/material_ui.dart' as material;
 
 typedef MaterialScaffoldAlias = material.Scaffold;
 

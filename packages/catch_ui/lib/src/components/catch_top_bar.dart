@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_avatar.dart';
 import 'package:catch_ui/src/components/catch_badge.dart';
@@ -8,9 +10,13 @@ import 'package:catch_ui/src/components/catch_top_bar_search.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
+import 'package:catch_ui/src/patterns/catch_workspace_back_scope.dart';
+import 'package:catch_ui/src/patterns/catch_workspace_pane_scaffold.dart';
+import 'package:catch_ui/src/primitives/catch_icon.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
-import 'package:flutter/material.dart';
+import 'package:catch_ui/src/primitives/catch_wordmark.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The six app tops. `tabHome` is a tab's own screen, `tool` a sub-screen
 /// with back, `subject` sits over a hero, `step` is a step in a flow,
@@ -43,6 +49,51 @@ class CatchTopBarAction {
 
   /// Null disables the action.
   final VoidCallback? onPressed;
+}
+
+/// The one labelled button of a top bar, such as "New event" or "Save
+/// changes". The bar sizes it for the window, as it does its text action:
+/// medium on compact windows and small on the wide 56 px row. The screen picks
+/// only its label, icon, variant, status and how it shows on a compact row.
+@immutable
+class CatchTopBarButton {
+  const CatchTopBarButton({
+    this.key,
+    required this.label,
+    this.onPressed,
+    this.icon,
+    this.variant = CatchButtonVariant.primary,
+    this.status = CatchButtonStatus.idle,
+    this.compact = CatchTopBarButtonMode.button,
+  }) : assert(
+         compact == CatchTopBarButtonMode.button || icon != null,
+         'An icon on a compact row needs the icon.',
+       );
+
+  final Key? key;
+  final String label;
+
+  /// Null disables the button.
+  final VoidCallback? onPressed;
+
+  /// An icon before the label.
+  final IconData? icon;
+  final CatchButtonVariant variant;
+  final CatchButtonStatus status;
+
+  /// How the bar shows the button on a compact row. A bar whose title would
+  /// be cut asks for [CatchTopBarButtonMode.icon]; the label becomes the
+  /// icon's tooltip and screen-reader label.
+  final CatchTopBarButtonMode compact;
+}
+
+/// How a [CatchTopBarButton] shows on a compact top bar row.
+enum CatchTopBarButtonMode {
+  /// The labelled button, sized medium.
+  button,
+
+  /// The bordered icon action, with the label as its tooltip and semantics.
+  icon,
 }
 
 /// Where a step top bar is in its flow.
@@ -90,7 +141,7 @@ class CatchTopBarIdentity {
 /// On medium and expanded windows every variant but [CatchTopBarVariant.moment]
 /// is one 56 px row: back or close as a small ghost icon button, the kicker as a
 /// muted breadcrumb before a one-line title, then the live badge, the text
-/// action and [actions]. On compact windows each variant has its own shape:
+/// action, the [button] and [actions]. On compact windows each variant has its own shape:
 /// `tabHome` puts the kicker over a section-size title, `step` adds a
 /// segmented meter, `moment` shows close only, and `tool`, `subject` and
 /// `live` are a three-column row of back, titles and actions.
@@ -100,24 +151,32 @@ class CatchTopBarIdentity {
 /// hidden) until then. A `tabHome` bar ends with its [identity] on compact
 /// windows and starts its actions with the fixed [search] field on expanded
 /// ones; otherwise a top bar holds no search or footer, which belong to the
-/// body.
+/// body. A screen with switched views puts its switcher in [navigation].
 class CatchTopBar extends StatelessWidget {
   const CatchTopBar({
     super.key,
     required this.variant,
     this.title,
+    this.subBrand,
     this.kicker,
     this.back,
     this.action,
+    this.button,
     this.actions = const <Widget>[],
     this.step,
     this.live,
     this.identity,
     this.search,
+    this.navigation,
   });
 
   final CatchTopBarVariant variant;
   final String? title;
+
+  /// A product line after the [title], such as "Host": the title is then the
+  /// brand's wordmark ([CatchWordmark]), with the sub-brand after it in
+  /// lowercase deep coral on the same line and at the same size.
+  final String? subBrand;
 
   /// Above the title on compact bars (below it on `live`); a breadcrumb before
   /// it on wide bars.
@@ -125,7 +184,11 @@ class CatchTopBar extends StatelessWidget {
   final CatchTopBarBack? back;
   final CatchTopBarAction? action;
 
-  /// Icon buttons or a button after the text action.
+  /// The one labelled button, after the text action; the bar sizes it.
+  final CatchTopBarButton? button;
+
+  /// Icon actions and menus, after the [button]. A labelled button goes in
+  /// [button] and a quiet text button in [action].
   final List<Widget> actions;
 
   /// `step` only: the position, the meter and the breadcrumb.
@@ -141,8 +204,15 @@ class CatchTopBar extends StatelessWidget {
   /// 240 to 360 px wide.
   final CatchTopBarSearch? search;
 
+  /// Below the titles: the switcher between a screen's views, which stays
+  /// with the header while the body scrolls. The hairline paints under it.
+  final Widget? navigation;
+
   /// The search field's share of the window, between its 240 and 360 px.
   static const double _searchWidthRatio = 0.28;
+
+  /// The text scale from which a title may take two lines instead of one.
+  static const double _titleWrapTextScale = 1.3;
 
   @override
   Widget build(BuildContext context) {
@@ -155,8 +225,14 @@ class CatchTopBar extends StatelessWidget {
       CatchWindowSize.medium => GeneratedCatchLayoutTokens.gutterMedium,
       CatchWindowSize.expanded => GeneratedCatchLayoutTokens.gutterExpanded,
     };
+    // In a workspace the bar takes the window's shape, not its pane's: a
+    // narrow list pane or the sidebar beside a wide one still draws the one
+    // 56 px row, so every pane title sits on one baseline.
+    final shapeClass = CatchWorkspaceHeaderLayout.contains(context)
+        ? CatchWindowSize.fromWidth(MediaQuery.sizeOf(context).width)
+        : sizeClass;
     final wide =
-        sizeClass != CatchWindowSize.compact &&
+        shapeClass != CatchWindowSize.compact &&
         variant != CatchTopBarVariant.moment;
     final subject = variant == CatchTopBarVariant.subject;
     final transparent =
@@ -169,10 +245,15 @@ class CatchTopBar extends StatelessWidget {
         (back?.close ?? false
             ? localizations.closeButtonTooltip
             : localizations.backButtonTooltip);
-    final onBack = back?.onPressed ?? () => Navigator.of(context).maybePop();
+    // A workspace pane goes back through its scope, not the Navigator.
+    final onBack =
+        back?.onPressed ??
+        CatchWorkspaceBackScope.maybeOf(context) ??
+        () => Navigator.of(context).maybePop();
     final backIcon = back?.close ?? false ? CatchIcons.close : CatchIcons.back;
     final action = this.action;
     final step = this.step;
+    final navigation = this.navigation;
     final crumb = variant == CatchTopBarVariant.step && step != null
         ? step.label
         : kicker;
@@ -214,6 +295,26 @@ class CatchTopBar extends StatelessWidget {
           variant: CatchButtonVariant.quiet,
           size: wide ? CatchButtonSize.sm : CatchButtonSize.md,
         ),
+      if (button case final button?
+          when !wide && button.compact == CatchTopBarButtonMode.icon)
+        CatchIconAction.toolbar(
+          key: button.key,
+          icon: button.icon!,
+          tooltip: button.label,
+          onPressed: button.status == CatchButtonStatus.idle
+              ? button.onPressed
+              : null,
+        )
+      else if (button case final button?)
+        CatchButton(
+          key: button.key,
+          label: button.label,
+          onPressed: button.onPressed,
+          variant: button.variant,
+          status: button.status,
+          leading: button.icon == null ? null : CatchIcon(button.icon!),
+          size: wide ? CatchButtonSize.sm : CatchButtonSize.md,
+        ),
       ...actions,
       if (identity != null)
         Semantics(
@@ -240,15 +341,59 @@ class CatchTopBar extends StatelessWidget {
             spacing: CatchSpacing.s2,
             children: trailing,
           );
+    // Under enlarged text a tool or subject title may take a second line and
+    // the bar grows to fit it. The live console keeps one line beside its badge.
+    final titleWraps =
+        (variant == CatchTopBarVariant.tool ||
+            variant == CatchTopBarVariant.subject) &&
+        MediaQuery.textScalerOf(context).scale(1) >= _titleWrapTextScale;
+    final titleLines = titleWraps ? 2 : 1;
+    // With a sub-brand the title is the brand wordmark, drawn rather than
+    // typed: one line that never wraps, the sub-brand after it in coral.
+    final subBrand = this.subBrand;
+    final wordmark = title == null || subBrand == null
+        ? null
+        : CatchWordmark(
+            label: title!,
+            subBrand: subBrand,
+            fontSize:
+                CatchTextVariant.displaySm.style(sizeClass).fontSize ??
+                CatchWordmark.defaultFontSize,
+          );
+    // The wide row stands its title line (breadcrumb, title or wordmark) on
+    // a one-line bar title's baseline, centred in the row, so titles of any
+    // size in neighbouring panes and the sidebar's brand share one line.
+    double? rowHeight;
+    double? rowBaseline;
+    if (wide && titleLines == 1) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: title ?? '',
+          style: DefaultTextStyle.of(context).style
+              .merge(CatchTextVariant.titleBar.style(sizeClass))
+              .copyWith(leadingDistribution: TextLeadingDistribution.even),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      rowHeight = math.max(CatchLayout.topBarHeight, painter.height);
+      rowBaseline =
+          (rowHeight - painter.height) / 2 +
+          painter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+      painter.dispose();
+    }
     final titleText = title == null
         ? null
         : Semantics(
             header: true,
-            child: CatchText(
-              title!,
-              variant: CatchTextVariant.titleBar,
-              maxLines: 1,
-            ),
+            child:
+                wordmark ??
+                CatchText(
+                  title!,
+                  variant: CatchTextVariant.titleBar,
+                  maxLines: titleLines,
+                ),
           );
     final kickerText = kicker == null
         ? null
@@ -284,35 +429,52 @@ class CatchTopBar extends StatelessWidget {
                   excluding: titlesHidden,
                   child: LayoutBuilder(
                     // The breadcrumb gives way before the title does.
-                    builder: (context, constraints) => Row(
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      spacing: CatchSpacing.s2,
-                      children: [
-                        if (crumb != null) ...[
-                          Flexible(
-                            child: CatchText(
-                              crumb,
-                              tone: CatchTextTone.secondary,
-                              maxLines: 1,
+                    builder: (context, constraints) {
+                      final row = Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        spacing: CatchSpacing.s2,
+                        children: [
+                          if (crumb != null) ...[
+                            Flexible(
+                              child: CatchText(
+                                crumb,
+                                tone: CatchTextTone.secondary,
+                                maxLines: 1,
+                              ),
                             ),
-                          ),
-                          const ExcludeSemantics(
-                            child: CatchText('/', tone: CatchTextTone.tertiary),
-                          ),
+                            const ExcludeSemantics(
+                              child: CatchText(
+                                '/',
+                                tone: CatchTextTone.tertiary,
+                              ),
+                            ),
+                          ],
+                          if (titleText != null)
+                            ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: crumb == null
+                                    ? constraints.maxWidth
+                                    : constraints.maxWidth *
+                                          CatchLayout.topBarTrailingMaxRatio,
+                              ),
+                              child: titleText,
+                            ),
                         ],
-                        if (titleText != null)
-                          ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxWidth: crumb == null
-                                  ? constraints.maxWidth
-                                  : constraints.maxWidth *
-                                        CatchLayout.topBarTrailingMaxRatio,
-                            ),
-                            child: titleText,
-                          ),
-                      ],
-                    ),
+                      );
+                      final height = rowHeight;
+                      final baseline = rowBaseline;
+                      return height == null || baseline == null
+                          ? row
+                          : SizedBox(
+                              height: height,
+                              child: Baseline(
+                                baseline: baseline,
+                                baselineType: TextBaseline.alphabetic,
+                                child: row,
+                              ),
+                            );
+                    },
                   ),
                 ),
               ),
@@ -346,38 +508,40 @@ class CatchTopBar extends StatelessWidget {
               size: GeneratedCatchSizeTokens.controlMd,
             );
       content = switch (variant) {
-        CatchTopBarVariant.tabHome => ConstrainedBox(
-          constraints: rowHeight,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            spacing: CatchSpacing.s3,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: CatchSpacing.s1,
-                  children: [
-                    if (kicker != null)
-                      CatchText(
-                        kicker!,
-                        variant: CatchTextVariant.labelKicker,
-                        tone: CatchTextTone.secondary,
-                      ),
-                    if (title != null)
-                      Semantics(
-                        header: true,
-                        child: CatchText(
-                          title!,
-                          variant: CatchTextVariant.displaySection,
-                        ),
-                      ),
-                  ],
-                ),
+        // The kicker takes the full width on its own line, above the title
+        // and the actions: actions of any width never wrap it.
+        CatchTopBarVariant.tabHome => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          spacing: CatchSpacing.s1,
+          children: [
+            ?kickerText,
+            // The title row is always a control tall, so the title sits
+            // in the same place with actions or without them.
+            ConstrainedBox(
+              constraints: rowHeight,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                spacing: CatchSpacing.s3,
+                children: [
+                  Expanded(
+                    child: title == null
+                        ? const SizedBox.shrink()
+                        : Semantics(
+                            header: true,
+                            child:
+                                wordmark ??
+                                CatchText(
+                                  title!,
+                                  variant: CatchTextVariant.displaySection,
+                                ),
+                          ),
+                  ),
+                  ?trailingRow,
+                ],
               ),
-              ?trailingRow,
-            ],
-          ),
+            ),
+          ],
         ),
         CatchTopBarVariant.step => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -499,18 +663,43 @@ class CatchTopBar extends StatelessWidget {
       };
     }
 
-    return DecoratedBox(
-      decoration: BoxDecoration(color: transparent ? null : tokens.ground),
-      position: DecorationPosition.background,
+    // A wide row's titles split their leading evenly, as on the design
+    // canvas, whatever their ancestors set, so bars in neighbouring panes
+    // match. Compact bars keep what they inherit.
+    return DefaultTextStyle.merge(
+      style: TextStyle(
+        leadingDistribution: wide ? TextLeadingDistribution.even : null,
+      ),
       child: DecoratedBox(
-        // The hairline paints inside the bar, so it never moves the body.
-        decoration: BoxDecoration(
-          border: scrolled
-              ? Border(bottom: BorderSide(color: tokens.line))
-              : const Border(),
+        decoration: BoxDecoration(color: transparent ? null : tokens.ground),
+        position: DecorationPosition.background,
+        child: DecoratedBox(
+          // The hairline paints inside the bar, so it never moves the body.
+          decoration: BoxDecoration(
+            border: scrolled
+                ? Border(bottom: BorderSide(color: tokens.line))
+                : const Border(),
+          ),
+          position: DecorationPosition.foreground,
+          child: navigation == null
+              ? Padding(padding: padding, child: content)
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Padding(padding: padding, child: content),
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        gutter,
+                        0,
+                        gutter,
+                        CatchSpacing.s3,
+                      ),
+                      child: navigation,
+                    ),
+                  ],
+                ),
         ),
-        position: DecorationPosition.foreground,
-        child: Padding(padding: padding, child: content),
       ),
     );
   }

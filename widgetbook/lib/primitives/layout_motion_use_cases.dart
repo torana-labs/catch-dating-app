@@ -1,8 +1,9 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
+import '../support/widgetbook_frame.dart';
 
 @widgetbook.UseCase(
   name: 'Fraction and absolute cap',
@@ -17,7 +18,7 @@ Widget fractionalWidthStates(BuildContext context) => WidgetbookCatalogFrame(
       CatchFractionalViewport(
         fraction: fraction,
         maxWidth: 280,
-        child: CatchLegacySurface.card(
+        child: WidgetbookFrame(
           child: Text(
             'Fraction $fraction; maximum 280',
             style: CatchTextStyles.bodyM(context),
@@ -37,7 +38,7 @@ Widget pagerFocusStates(BuildContext context) => WidgetbookCatalogFrame(
   catalogId: 'catch.screen_body.pager_focus_boundary',
   children: const [
     CatchPagerFocusViewport(
-      child: CatchLegacySurface.card(
+      child: WidgetbookFrame(
         child: TextField(
           decoration: InputDecoration(labelText: 'Pager message'),
         ),
@@ -68,7 +69,7 @@ Widget revealViewportStates(BuildContext context) => WidgetbookCatalogFrame(
             data: MediaQuery.of(context).copyWith(disableAnimations: false),
             child: CatchRevealViewport(
               animation: AlwaysStoppedAnimation<double>(value),
-              child: CatchLegacySurface.card(
+              child: WidgetbookFrame(
                 child: Text(
                   'Route content',
                   style: CatchTextStyles.bodyM(context),
@@ -92,7 +93,7 @@ Widget heroViewportStates(BuildContext context) => WidgetbookCatalogFrame(
   children: [
     CatchHeroViewport(
       tag: 'hero-viewport-catalog',
-      child: CatchLegacySurface.card(
+      child: WidgetbookFrame(
         child: Text(
           'Card flight surface',
           style: CatchTextStyles.bodyM(context),
@@ -123,8 +124,8 @@ Widget tabViewportContractStates(BuildContext context) =>
               gapH8,
               SizedBox(
                 height: 160,
-                child: CatchLegacySurface(
-                  padding: EdgeInsets.zero,
+                child: WidgetbookFrame(
+                  padding: CatchSurfacePadding.none,
                   child: CatchTabViewportScope(
                     index: 0,
                     bottomBarPlacement: placement,

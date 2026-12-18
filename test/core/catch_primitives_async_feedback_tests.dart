@@ -593,13 +593,13 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
   });
 
   testWidgets(
-    'CatchLegacySurface supports padding, fixed size, and tap handling',
+    'CatchPaintSurface supports padding, fixed size, and tap handling',
     (tester) async {
       var tapped = false;
 
       await tester.pumpWidget(
         _wrap(
-          CatchLegacySurface(
+          CatchPaintSurface(
             width: 180,
             padding: const EdgeInsets.all(16),
             tone: CatchSurfaceTone.raised,
@@ -611,32 +611,13 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
       );
 
       expect(find.text('Surface content'), findsOneWidget);
-      expect(tester.getSize(find.byType(CatchLegacySurface)).width, 180);
+      expect(tester.getSize(find.byType(CatchPaintSurface)).width, 180);
 
       await tester.tap(find.text('Surface content'));
       await tester.pump();
       expect(tapped, isTrue);
     },
   );
-
-  testWidgets('CatchLegacySurface.card renders the handoff card surface', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        const CatchLegacySurface.card(width: 240, child: Text('Panel content')),
-      ),
-    );
-
-    final panelSurface = tester.widget<CatchLegacySurface>(
-      find.byType(CatchLegacySurface),
-    );
-    expect(find.text('Panel content'), findsOneWidget);
-    expect(panelSurface.width, 240);
-    expect(panelSurface.padding, CatchInsets.contentRelaxed);
-    expect(panelSurface.radius, CatchRadius.md);
-    expect(panelSurface.emphasis, CatchSurfaceEmphasis.subtle);
-  });
 
   testWidgets('CatchBanner renders inline title and tone content', (
     tester,
@@ -654,10 +635,10 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
     final messageSurfaceFinder = find.byType(CatchBanner);
     final renderedSurfaceFinder = find.descendant(
       of: messageSurfaceFinder,
-      matching: find.byType(CatchLegacySurface),
+      matching: find.byType(CatchPaintSurface),
     );
     final messageSurface = tester.widget<CatchBanner>(messageSurfaceFinder);
-    final renderedSurface = tester.widget<CatchLegacySurface>(
+    final renderedSurface = tester.widget<CatchPaintSurface>(
       renderedSurfaceFinder,
     );
     expect(find.text('Host tip'), findsOneWidget);
@@ -685,7 +666,7 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
       ),
     );
 
-    expect(find.byType(CatchLegacySurface), findsNothing);
+    expect(find.byType(CatchPaintSurface), findsNothing);
     expect(find.byType(CatchEmptyState), findsOneWidget);
     expect(find.byType(CatchIconTile), findsOneWidget);
 
@@ -885,20 +866,20 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
   });
 
   testWidgets(
-    'CatchLegacySurface disables chrome animation when reduced motion is on',
+    'CatchPaintSurface disables chrome animation when reduced motion is on',
     (tester) async {
       await tester.pumpWidget(
         _wrap(
           const MediaQuery(
             data: MediaQueryData(disableAnimations: true),
-            child: CatchLegacySurface.card(child: Text('Panel')),
+            child: CatchPaintSurface(child: Text('Panel')),
           ),
         ),
       );
 
       final surface = tester.widget<AnimatedContainer>(
         find.descendant(
-          of: find.byType(CatchLegacySurface),
+          of: find.byType(CatchPaintSurface),
           matching: find.byType(AnimatedContainer),
         ),
       );

@@ -1,3 +1,5 @@
+import {RAZORPAY_MARKET} from "../platform/paymentRoutes";
+import {currencyFor} from "../locations/marketConfig";
 import {BOOKING_PAYMENT_PURPOSE, bookingPaymentRef} from "./bookingPayments";
 import {hasEventCommunityMembership} from
   "../memberships/communityMembershipAuthority";
@@ -122,11 +124,13 @@ export async function createStripeCheckoutSessionHandler(
     userSnap,
     "UserProfileDocument"
   );
-  const currency = (event.currency ?? "INR").toUpperCase();
-  if (currency === "INR") {
+  const currency = currencyFor({currency: event.currency,
+    marketId: event.eventMarketId ??
+      event.discoveryMarketId}).toUpperCase();
+  if (currency === RAZORPAY_MARKET.currency) {
     throw new HttpsError(
       "failed-precondition",
-      "Use Razorpay for INR paid bookings."
+      `Use Razorpay for ${currency} paid bookings.`
     );
   }
 

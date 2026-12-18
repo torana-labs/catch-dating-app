@@ -227,30 +227,49 @@ export function withBarrelExports(source, context, targets, map) {
 // repository root (../../lib/...); a path inside another folder
 // (apps/host/lib/...) is a different file. Mentions of a folder that moved
 // whole move with it.
+//
+// A line that already names a move's destination is left alone by that
+// move: it lists the old and new homes side by side (a target-root list, a
+// schema pattern, a scan over both folders), and rewriting the old one would
+// name the new home twice and drop the old. Lines are judged as written, so
+// one rewrite on a line never hides it from the next.
 export function rewritePathMentions(source, moves, folders = [], packages = defaultPackages) {
   const repoPathStart = "(?<![\\w.-])(?<!(?<!\\.\\.|['\"`\\s(])/)";
-  let out = source;
-  let count = 0;
-  const replace = (pattern, replacement) => {
-    out = out.replace(new RegExp(pattern, "gu"), () => {
-      count += 1;
-      return replacement;
-    });
-  };
+  const rules = [];
+  const rule = (pattern, replacement, destination) => rules.push({
+    find: new RegExp(pattern, "gu"),
+    replacement,
+    named: new RegExp(destination, "u"),
+  });
   for (const [from, to] of [...moves].sort((a, b) => b[0].length - a[0].length)) {
-    replace(`${repoPathStart}${escapeRegExp(from)}(?![\\w-])`, to);
+    rule(`${repoPathStart}${escapeRegExp(from)}(?![\\w-])`, to,
+      `${repoPathStart}${escapeRegExp(to)}(?![\\w-])`);
     const fromUri = packageUriFor(from, packages);
     const toUri = packageUriFor(to, packages);
     if (fromUri != null && toUri != null) {
-      replace(`${escapeRegExp(fromUri)}(?![\\w-])`, toUri);
+      rule(`${escapeRegExp(fromUri)}(?![\\w-])`, toUri, `${escapeRegExp(toUri)}(?![\\w-])`);
     }
   }
   for (const [from, to] of [...folders].sort((a, b) => b[0].length - a[0].length)) {
-    replace(`${repoPathStart}${escapeRegExp(from.slice(0, -1))}(?![\\w.-])`, to.slice(0, -1));
+    rule(`${repoPathStart}${escapeRegExp(from.slice(0, -1))}(?![\\w.-])`, to.slice(0, -1),
+      `${repoPathStart}${escapeRegExp(to.slice(0, -1))}(?![\\w-])`);
     const fromUri = packageUriFor(from, packages);
     const toUri = packageUriFor(to, packages);
-    if (fromUri != null && toUri != null) replace(escapeRegExp(fromUri), toUri);
+    if (fromUri != null && toUri != null) rule(escapeRegExp(fromUri), toUri, escapeRegExp(toUri));
   }
+  let count = 0;
+  const out = source.split("\n").map((written) => {
+    let line = written;
+    for (const {find, replacement, named} of rules) {
+      find.lastIndex = 0;
+      if (!find.test(line) || named.test(written)) continue;
+      line = line.replace(find, () => {
+        count += 1;
+        return replacement;
+      });
+    }
+    return line;
+  }).join("\n");
   return {source: out, count};
 }
 
@@ -316,9 +335,11 @@ export function stripDirectives(source) {
 
 // Like stripDirectives, but a comment trailing a directive on its line goes
 // with it, as it does when a move deletes the directive.
+// A doc comment directly above a directive belongs to it, as the analyzer's
+// directive span does: a deleted export takes its section heading with it.
 export function stripDirectiveLines(source) {
   return source
-    .replace(/^(?:import|export|part(?:\s+of)?)\s[^;]*;[ \t]*(?:\/\/[^\n]*)?\n?/gmu, "")
+    .replace(/^(?:[ \t]*\/\/\/[^\n]*\n)*(?:import|export|part(?:\s+of)?)\s[^;]*;[ \t]*(?:\/\/[^\n]*)?\n?/gmu, "")
     .replace(/^\s*\n/u, "")
     .replace(/\n{3,}/gu, "\n\n");
 }

@@ -1,9 +1,12 @@
+import {razorpayConnectionsQuery} from
+  "./formPayments/razorpayConnections";
 import * as admin from "firebase-admin";
 import Razorpay from "razorpay";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {OrganizerPaymentConnectionDocument as Connection} from
   "../shared/generated/firestoreAdminTypes";
 import {requireDoc} from "../shared/validation";
+import {PAYMENT_ROUTE_RULES} from "../platform/paymentRoutes";
 import {PaymentRoutingRegistry, readPaymentRoute, assertPaymentRouteCurrent,
   assertPaymentRouteSnapshot,
   type PaymentPurpose, type PaymentRoutingSnapshot} from "./paymentRouting";
@@ -81,13 +84,12 @@ export async function prepareRazorpayCollectionRouting(input: {
   const selected = await readPaymentRoute({db, organizerId, purpose,
     legacySelection: purpose === "formFee" && connection ? {
       route: "razorpayOAuth", mode: connection.mode,
-      currency: "INR", merchantCountry: "IN"} :
+      ...PAYMENT_ROUTE_RULES.razorpayOAuth.domestic!} :
       undefined});
   if (purpose === "eventAdmission" && !connectionId &&
       selected.selection.route === "razorpayOAuth") {
-    const candidates = await db.collection("organizerPaymentConnections")
-      .where("organizerId", "==", organizerId).where("status", "==", "ready")
-      .where("mode", "==", selected.selection.mode).limit(2).get();
+    const candidates = await razorpayConnectionsQuery(db, {organizerId,
+      mode: selected.selection.mode, status: "ready"}).limit(2).get();
     // Multiple merchants require Host reconciliation, never a guessed choice.
     if (candidates.docs.length !== 1) unavailable();
     connectionId = candidates.docs[0].id;
@@ -99,6 +101,7 @@ export async function prepareRazorpayCollectionRouting(input: {
   // feeds the later commission statement and proceeds without a snapshot.
   const moneyFlow = moneyFlowForRoute(selected.selection.route);
   const termsInput = {db, organizerId, purpose,
+    currency: selected.selection.currency,
     nowMillis: (deps.now ?? Date.now)()};
   const commercialTerms: CommercialTermsSnapshot | null =
     moneyFlow === "platformSplit" ?
@@ -144,11 +147,14 @@ export async function prepareRazorpayCollectionRouting(input: {
       resume: async (snapshot) => snapshot,
     },
   });
+  // The route rule ties each route to its market; the payment charges in the
+  // currency the organizer's selected route serves.
+  const {currency} = selected.selection;
   const prepared = await registry.prepare({organizerId, purpose,
-    currency: "INR", amountMinor, selected});
+    currency, amountMinor, selected});
   if (!commercialTerms) return prepared.snapshot;
   const snapshot = {...prepared.snapshot, commercialTerms};
-  assertPaymentRouteSnapshot(snapshot, {organizerId, purpose, currency: "INR"});
+  assertPaymentRouteSnapshot(snapshot, {organizerId, purpose, currency});
   return snapshot;
 }
 
@@ -172,13 +178,14 @@ export async function eventAdmissionCollectionReady(input: {
     // No legacy selection: an event with no policy has no collection route.
     const {selection} = await readPaymentRoute({db, organizerId,
       purpose: "eventAdmission"});
-    if (selection.currency !== "INR" || selection.merchantCountry !== "IN") {
+    const market = PAYMENT_ROUTE_RULES[selection.route].domestic;
+    if (!market || selection.currency !== market.currency ||
+        selection.merchantCountry !== market.merchantCountry) {
       return false;
     }
     if (selection.route === "razorpayOAuth") {
-      const candidates = await db.collection("organizerPaymentConnections")
-        .where("organizerId", "==", organizerId).where("status", "==", "ready")
-        .where("mode", "==", selection.mode).limit(2).get();
+      const candidates = await razorpayConnectionsQuery(db, {organizerId,
+        mode: selection.mode, status: "ready"}).limit(2).get();
       if (candidates.docs.length !== 1) return false;
       requireReadyFormPaymentConnection(requireDoc<Connection>(
         candidates.docs[0], "OrganizerPaymentConnectionDocument"),
@@ -208,15 +215,13 @@ export async function assertRazorpayCollectionRoutingCurrent(params: {
 }): Promise<void> {
   const {snapshot} = params;
   assertPaymentRouteSnapshot(snapshot, {organizerId: snapshot.organizerId,
-    purpose: snapshot.purpose, currency: "INR"});
+    purpose: snapshot.purpose, currency: snapshot.selection.currency});
   await assertPaymentRouteCurrent(params);
   if (snapshot.purpose === "eventAdmission" &&
       snapshot.selection.route === "razorpayOAuth") {
-    const candidates = await params.tx.get(params.db
-      .collection("organizerPaymentConnections")
-      .where("organizerId", "==", snapshot.organizerId)
-      .where("status", "==", "ready")
-      .where("mode", "==", snapshot.selection.mode).limit(2));
+    const candidates = await params.tx.get(razorpayConnectionsQuery(
+      params.db, {organizerId: snapshot.organizerId,
+        mode: snapshot.selection.mode, status: "ready"}).limit(2));
     if (candidates.docs.length !== 1 ||
         candidates.docs[0].id !== snapshot.bindingId) unavailable();
   }
@@ -230,7 +235,7 @@ export async function assertRazorpayCollectionBindingReady(params: {
 }): Promise<void> {
   const {db, tx, snapshot, nowMillis} = params;
   assertPaymentRouteSnapshot(snapshot, {organizerId: snapshot.organizerId,
-    purpose: snapshot.purpose, currency: "INR"});
+    purpose: snapshot.purpose, currency: snapshot.selection.currency});
   if (snapshot.selection.route === "razorpayRoute") {
     const {account} = await readReadyRouteAccount({db, tx,
       organizerId: snapshot.organizerId,

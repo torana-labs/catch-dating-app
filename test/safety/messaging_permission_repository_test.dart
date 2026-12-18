@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/safety/data/messaging_permission_repository.dart';
-import 'package:catch_dating_app/contexts/safety/domain/messaging_permission.dart';
+import 'package:catch_safety/data/messaging_permission_repository.dart';
+import 'package:catch_safety/domain/messaging_permission.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';

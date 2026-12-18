@@ -5,8 +5,8 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/goldens/golden_pump.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_golden_test_core/widgetbook_golden_test_core.dart';
 import 'package:widgetbook_workspace/main.directories.g.dart';
@@ -101,7 +101,7 @@ void main() {
     expect(renderer.visited.toSet().length, registered);
     // Pin the reviewed designation inventory, including toolbar inheritance.
     // Exact visitation below also rejects missing or duplicate registrations.
-    expect(coreGoldenIds, hasLength(372));
+    expect(coreGoldenIds, hasLength(361));
     expect(renderer.selected, unorderedEquals(coreGoldenIds));
     expect(
       coreGoldenIds.map(_corpusStem).toSet(),

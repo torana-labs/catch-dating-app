@@ -1,16 +1,16 @@
 import 'package:catch_dating_app/contexts/organizers/data/host_tracking_settings_repository.dart';
-import 'package:catch_dating_app/hosts/organizer/tracking/host_tracking_settings_input_section.dart';
-import 'package:catch_dating_app/hosts/organizer/tracking/host_tracking_settings_section.dart';
+import 'package:catch_host_app/organizer/tracking/host_tracking_settings_input_section.dart';
+import 'package:catch_host_app/organizer/tracking/host_tracking_settings_section.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../../preview_layout_contracts.dart';
 import '../../support/page_preview.dart';
 import 'preview.dart';
 
-// Insights and its report body are rebuilt under lib/hosts/insights, which
+// Insights and its report body are rebuilt under apps/host/lib/insights, which
 // takes no Widgetbook case: captures and body render tests cover them.
 
 Widget _hostAnalyticsExactCatalog(BuildContext context, String focus) {

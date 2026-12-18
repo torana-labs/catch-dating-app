@@ -1,3 +1,4 @@
+import {currencyMinorUnitExponent} from "../locations/marketConfig";
 // Builds the Firestore documents for one tester's private copy of a demo
 // world at one moment. The world's clock is shifted so the chosen moment is
 // now; guest state is derived from the world's attendance records with the
@@ -1208,9 +1209,12 @@ function notAfter(value: Date, limit: Date): Date {
  * @return {string} Display amount.
  */
 function formatAmount(amountMinor: number, currency: string): string {
-  const symbol = currency === "INR" ? "₹" : `${currency} `;
-  const major = amountMinor / 100;
-  return `${symbol}${Number.isInteger(major) ? major : major.toFixed(2)}`;
+  const exponent = currencyMinorUnitExponent(currency) ?? 2;
+  const major = amountMinor / 10 ** exponent;
+  const digits = Number.isInteger(major) ? 0 : exponent;
+  return new Intl.NumberFormat("en", {style: "currency", currency,
+    useGrouping: false, minimumFractionDigits: digits,
+    maximumFractionDigits: digits}).format(major);
 }
 
 /**

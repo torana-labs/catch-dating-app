@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/account/data/app_version_config_provider.dart';
-import 'package:catch_dating_app/contexts/account/domain/app_version_config.dart';
+import 'package:catch_account/data/app_version_config_provider.dart';
+import 'package:catch_account/domain/app_version_config.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 

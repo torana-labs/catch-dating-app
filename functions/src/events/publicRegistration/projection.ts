@@ -1,3 +1,4 @@
+import {checkoutNextAction} from "../../payments/checkout/nextAction";
 import type {LoadRecipientAuth} from
   "../../organizerEventOfferRecipients/recipientGrant";
 import {HttpsError} from "firebase-functions/v2/https";
@@ -93,9 +94,7 @@ export async function projectPublicPayment(input: {
             publicToken: p.routing.checkoutKey,
             orderId: p.providerOrderId,
             amountPaise: p.amountPaise,
-            // The binding check above proved a Razorpay route, and every
-            // Razorpay route charges INR (PAYMENT_ROUTE_RULES).
-            currency: "INR",
+            currency: p.currency,
             description: checkoutDescription(p),
             expiresAtMillis: p.checkoutExpiresAt.toMillis(),
           };
@@ -189,6 +188,7 @@ function paymentProjection(
     cancellationQuote,
     expiresAtMillis: p.checkoutExpiresAt.toMillis(),
     checkout,
+    ...checkoutNextAction(checkout),
     eventId: p.eventId,
     eventName: p.eventName,
     startTimeMillis: p.cancellationPolicy.eventStartsAtMillis,

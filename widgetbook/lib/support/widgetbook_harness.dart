@@ -1,9 +1,11 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
+
+import 'widgetbook_frame.dart';
 
 const widgetbookCatalogScrollKey = ValueKey<String>(
   'widgetbook-catalog-scroll',
@@ -178,7 +180,7 @@ class _WidgetbookCaseScopeState extends State<WidgetbookCaseScope> {
   @override
   Widget build(BuildContext context) => WidgetbookScope(
     state: _state,
-    child: Builder(builder: widget.builder),
+    child: WidgetbookThemeBrightness(child: Builder(builder: widget.builder)),
   );
 }
 

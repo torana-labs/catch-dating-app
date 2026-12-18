@@ -1,6 +1,8 @@
+import {RAZORPAY_MARKET} from "../../platform/paymentRoutes";
 import type {PaymentDocument} from "../../shared/generated/firestoreAdminTypes";
-import {RazorpayPaymentProvider, FormPaymentProviderError} from
+import {RazorpayPaymentProvider} from
   "../formPayments/razorpayPaymentProvider";
+import {PaymentProviderError} from "../providerPort";
 import {razorpayKeyId, razorpayKeySecret} from "../razorpay";
 import {stripeSecretKey} from "../stripe";
 import {assertLegacyRazorpayRefundAuthorization,
@@ -37,8 +39,9 @@ export class NativeCancellationRefundProvider implements LegacyRefundProvider {
   async verifyPayment(payment: PaymentDocument, intent: LegacyRefundIntent):
     Promise<unknown> {
     if (intent.provider === "razorpay") {
-      if (intent.currency !== "INR" || intent.attempts.some((attempt) =>
-        attempt.state === "pending" && attempt.amountMinor < 100)) review();
+      if (intent.currency !== RAZORPAY_MARKET.currency ||
+        intent.attempts.some((attempt) =>
+          attempt.state === "pending" && attempt.amountMinor < 100)) review();
       const {client, token} = this.razorpay();
       const [authorization, observed] = await Promise.all([
         this.authorizeRazorpayRefund(payment),
@@ -107,7 +110,8 @@ export class NativeCancellationRefundProvider implements LegacyRefundProvider {
         paymentId: intent.providerPaymentId, amount: attempt.amountMinor,
         idempotencyKey: attempt.idempotencyKey}));
       return {id: result.id, paymentId: result.paymentId,
-        amountMinor: result.amount, currency: "INR", state: result.status};
+        amountMinor: result.amount, currency: result.currency,
+        state: result.status};
     }
     const body = new URLSearchParams({payment_intent: intent.providerPaymentId,
       amount: String(attempt.amountMinor), reverse_transfer: "true",
@@ -129,7 +133,8 @@ export class NativeCancellationRefundProvider implements LegacyRefundProvider {
         refundAuthorization, client, token);
       const result = await razorpayResult(client.fetchRefund(token, id));
       return {id: result.id, paymentId: result.paymentId,
-        amountMinor: result.amount, currency: "INR", state: result.status};
+        amountMinor: result.amount, currency: result.currency,
+        state: result.status};
     }
     if (!/^re_[A-Za-z0-9]+$/u.test(id)) review();
     return stripeRefund(await this.stripe(`/v1/refunds/${id}`));
@@ -345,7 +350,7 @@ async function razorpayResult<T>(request: Promise<T>): Promise<T> {
   try {
     return await request;
   } catch (error) {
-    if (error instanceof FormPaymentProviderError &&
+    if (error instanceof PaymentProviderError &&
         error.httpStatus !== null && permanentRejection(error.httpStatus)) {
       review();
     }

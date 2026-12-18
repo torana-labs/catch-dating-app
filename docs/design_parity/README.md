@@ -22,7 +22,7 @@ previews, and drift-prevention checks.
 | `design/screens/catch.screens.json` | Machine-readable screen composition registry connecting routes, controller owners, states, captures, sections, implementation paths, and typed route-layout owners. |
 | `design/features/host_feature_responsibilities.json` | Ordered responsibility and migration contract for Today, Events, Audience, Inbox, and Organizer. It names existing action owners instead of duplicating their behavior. |
 | `tool/design/check_design_parity.mjs` | Standard local design parity gate. Runs component contracts, route inventory, capture coverage, screen coverage, screen contracts, Widgetbook refs, and advisory scanners. |
-| `tool/design/build_host_feature_responsibilities.mjs` | Validates the five Host owners against shell order, routes, code symbols, contracts, and tests, then generates their local `lib/hosts/*/README.md` overviews. |
+| `tool/design/build_host_feature_responsibilities.mjs` | Validates the five Host owners against shell order, routes, code symbols, contracts, and tests, then generates their local `apps/host/lib/*/README.md` overviews. |
 | `tool/design/check_screen_coverage.mjs` | Validates screen coverage against route inventory, capture coverage, and the screen composition registry. |
 | `tool/design/check_screen_contracts.mjs` | Validates screen contracts against route inventory, capture catalog entries, component dependencies, Flutter source paths, and Dart symbols. |
 | `tool/design/check_widgetbook_contract_refs.mjs` | Validates component contracts and contract preview ids against generated Widgetbook directories. |
@@ -64,7 +64,7 @@ inventory commit.
 
 ## New Route Workflow
 
-When `lib/routing/consumer_router.dart` or `apps/host/lib/routing/host_router.dart` changes, update the route-derived design
+When `apps/consumer/lib/routing/consumer_router.dart` or `apps/host/lib/routing/host_router.dart` changes, update the route-derived design
 ledgers in the same PR:
 
 1. Check that the route inventory still derives. Nothing commits it; every

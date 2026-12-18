@@ -1,22 +1,22 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
 import 'package:catch_dating_app/contexts/profiles/data/onboarding_draft_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/onboarding_draft.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/photo_upload_state.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
-import 'package:catch_dating_app/image_uploads/shared/photo_upload_controller.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
 import 'package:catch_dating_app/pages/onboarding/setup_preferences.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:material_ui/material_ui.dart';
 
 enum WidgetbookOnboardingMode {
   idle,
@@ -187,11 +187,13 @@ class _OnboardingPreviewSeederState extends State<_OnboardingPreviewSeeder> {
         );
         break;
       case WidgetbookOnboardingMode.completePending:
-        controller.goToStep(OnboardingStep.runningPrefs);
+        _seedGenderInterest(controller);
+        controller.goToStep(OnboardingStep.prompts);
         _runPending(OnboardingController.completeMutation);
         break;
       case WidgetbookOnboardingMode.completeError:
-        controller.goToStep(OnboardingStep.runningPrefs);
+        _seedGenderInterest(controller);
+        controller.goToStep(OnboardingStep.prompts);
         _runError(
           OnboardingController.completeMutation,
           const NetworkException(

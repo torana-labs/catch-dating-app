@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/event_chat.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/event_chat_timing.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_controller.dart';
@@ -13,11 +13,10 @@ import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/time/time_formatters.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// An event's group chat: the room's messages, its schedule in the top bar
 /// and, by role, the moves a member or a host can make. [embedded] draws it
@@ -40,7 +39,7 @@ class EventChatScreen extends ConsumerStatefulWidget {
 class _EventChatScreenState extends ConsumerState<EventChatScreen>
     with WidgetsBindingObserver {
   final _draft = TextEditingController();
-  final _scroll = ScrollController();
+  final _scroll = CatchMessageListController();
   String? _replyId, _reactionId;
   bool _announcement = false;
   bool _resumed = true;
@@ -129,15 +128,7 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
       _draft.clear();
       setState(() => _replyId = null);
     }
-    if (_scroll.hasClients) {
-      unawaited(
-        _scroll.animateTo(
-          0,
-          duration: CatchMotion.fast,
-          curve: CatchMotion.standardCurve,
-        ),
-      );
-    }
+    unawaited(_scroll.showNewest());
   }
 
   Future<void> _handleAccessAction(

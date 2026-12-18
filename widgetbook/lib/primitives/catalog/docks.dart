@@ -1,12 +1,13 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/catalog_preview.dart';
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 import '../../preview_layout_contracts.dart';
+import '../../support/widgetbook_frame.dart';
 import '../../support/widgetbook_harness.dart';
 
 @widgetbook.UseCase(
@@ -156,20 +157,25 @@ Widget catchShareCardSheetCatalogStates(BuildContext context) {
           onShare: (_) {},
           buttonLabel: 'Share card',
           footnote: 'Preview rendered through RepaintBoundary.',
-          media: CatchLegacySurface.card(
+          media: SizedBox(
             width: WidgetbookPreviewLayout.compactComponentWidth,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const CatchKickerText(label: 'Tonight'),
-                gapH8,
-                Text('Bandra easy 5K', style: CatchTextStyles.titleL(context)),
-                gapH6,
-                Text(
-                  'A social run with coffee after.',
-                  style: CatchTextStyles.supporting(context),
-                ),
-              ],
+            child: WidgetbookFrame(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const CatchKickerText(label: 'Tonight'),
+                  gapH8,
+                  Text(
+                    'Bandra easy 5K',
+                    style: CatchTextStyles.titleL(context),
+                  ),
+                  gapH6,
+                  Text(
+                    'A social run with coffee after.',
+                    style: CatchTextStyles.supporting(context),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -194,7 +200,7 @@ Widget catchShareCardSheetSharingState(BuildContext context) =>
           footnote: 'Preparing the card for the system share sheet.',
           isSharing: true,
           onShare: (_) {},
-          media: CatchLegacySurface.card(
+          media: WidgetbookFrame(
             child: Text('Card preview', style: CatchTextStyles.bodyM(context)),
           ),
         ),

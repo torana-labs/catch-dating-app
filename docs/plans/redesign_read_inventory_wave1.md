@@ -436,9 +436,9 @@ is navigation only and reads nothing.
   companion screen. It reads nothing from the backend; the scanned token goes to a
   self check-in command. There is no host-side scanner today, so `RbHostDoorScan`
   has no read path to replace. The host's side of the QR is D9.
-- **`lib/dashboard`.** It has no host pieces. Its route sits in the consumer branch
-  of `lib/routing/go_router.dart`, and no host file imports it.
-- **`lib/routing/shell/adaptive_tab_scaffold.dart`,
+- **Guest home (`apps/consumer/lib/home`).** It has no host pieces. Its route sits in the
+  consumer branch of `lib/pages/frame/routing/go_router.dart`, and no host file imports it.
+- **`apps/consumer/lib/routing/shell/adaptive_tab_scaffold.dart`,
   `apps/host/lib/routing/host_workspace_destination.dart`,
   `apps/host/lib/host_platform_app.dart`.** No backend reads.
 
@@ -481,27 +481,27 @@ with a throwaway script: find `@riverpod` definitions, then follow provider name
 through their bodies. Every result was then read by hand.
 
 ```text
-Shell:  lib/routing/shell/host_app_shell.dart, lib/routing/shell/adaptive_tab_scaffold.dart,
-        lib/routing/shell/app_shell.dart, apps/host/lib/routing/host_workspace_destination.dart,
-        lib/routing/host_navigation_workspace.dart, apps/host/lib/routing/host_workspace_index_screen.dart,
+Shell:  lib/pages/frame/routing/shell/host_app_shell.dart, apps/consumer/lib/routing/shell/adaptive_tab_scaffold.dart,
+        apps/consumer/lib/routing/shell/app_shell.dart, apps/host/lib/routing/host_workspace_destination.dart,
+        apps/host/lib/routing/host_navigation_workspace.dart, apps/host/lib/routing/host_workspace_index_screen.dart,
         apps/host/lib/routing/host_route_extras.dart, apps/host/lib/host_platform_app.dart, lib/pages/frame/app.dart,
         lib/contexts/profiles/data/profile_location_initializer.dart
-Today:  lib/hosts/today/**
-Create: lib/hosts/presentation/event_management/**
-Door:   lib/hosts/presentation/host_operational_roster*, host_roster*, host_event_manage*,
+Today:  apps/host/lib/today/**
+Create: apps/host/lib/presentation/event_management/**
+Door:   apps/host/lib/presentation/host_operational_roster*, host_roster*, host_event_manage*,
         host_event_operator_screen.dart, widgets/host_operational_roster*, widgets/host_roster*,
         widgets/host_event_roster*, widgets/host_event_manage*, widgets/host_event_participants*,
         widgets/host_event_check_in_qr_section.dart
-Live:   lib/event_success/presentation/event_success_host_*, host_live/, host_report/,
+Live:   apps/host/lib/live/assistance/event_success_host_*, host_live/, host_report/,
         host_components/, event_assistance_*, event_attendance_*
-Report: lib/hosts/presentation/widgets/host_event_reviews_panel.dart, host_report/
-Insights: lib/hosts/presentation/host_operations/**, lib/hosts/presentation/host_operations_screen*
+Report: apps/host/lib/presentation/widgets/host_event_reviews_panel.dart, host_report/
+Insights: apps/host/lib/presentation/host_operations/**, apps/host/lib/presentation/host_operations_screen*
 ```
 
 ```bash
-grep -n "ref\.\(watch\|read\|listen\|invalidate\)" lib/hosts/today/presentation/host_today_screen.dart
+grep -n "ref\.\(watch\|read\|listen\|invalidate\)" apps/host/lib/today/presentation/host_today_screen.dart
 grep -rn "httpsCallable\|\.snapshots()\|\.get(" lib/contexts/live/data lib/contexts/events/data lib/contexts/bookings/data
-grep -rln -i "insight\|report" lib/hosts --include='*.dart'
+grep -rln -i "insight\|report" apps/host/lib --include='*.dart'
 ```
 
 **Which live providers are mounted.** No output outside the provider's own file
@@ -511,7 +511,7 @@ means nothing mounts it.
 grep -rl "eventAssistanceHostGuestsProvider\|eventAttendanceReportProvider\|eventAttendanceDispositionProvider" lib apps --include='*.dart' | grep -v '\.g\.dart'
 grep -rl "eventAssistanceParticipationReviewProvider\|eventAssistanceGroupStaffProvider" lib apps --include='*.dart' | grep -v '\.g\.dart'
 grep -rn "[^a-zA-Z_]CreateEventScreen\b" lib apps --include='*.dart' | grep -v '\.g\.dart'
-grep -rn "dashboard/" lib/hosts lib/routing/host_*.dart apps/host/lib --include='*.dart' | grep -v '\.g\.dart'
+grep -rn "dashboard/" lib/hosts lib/pages/frame/routing/host_*.dart apps/host/lib --include='*.dart' | grep -v '\.g\.dart'
 ```
 
 **Function sources and rate limits.**

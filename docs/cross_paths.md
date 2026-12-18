@@ -10,8 +10,8 @@ Repo: `/Users/suvratgarg/Development/catch-dating-app/catch_dating_app`
 
 Related owners: `docs/app_architecture.md`, `docs/data_contracts.md`,
 `docs/backend_operation_catalog.md`, `docs/design_language.md`,
-`docs/action_cardinality_policy.md`, `lib/user_profile/README.md`,
-`lib/safety/README.md`.
+`docs/action_cardinality_policy.md`, `lib/contexts/profiles/README.md`,
+`packages/catch_safety/lib/README.md`.
 
 ## Decision status
 
@@ -687,7 +687,7 @@ the roster cannot be reconstructed by changing query predicates.
 
 ### Flutter ownership
 
-The implemented `lib/cross_paths/` feature root uses normal domain, data, and
+The implemented Cross Paths feature uses normal domain, data, and
 presentation boundaries:
 
 - domain models own consent state and the strict sanitized suggestion

@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "group": "test-support-live",
+  "sequence": 1797469406612,
+  "entries": [
+    {
+      "path": "test/event_rehearsal/event_rehearsal_checkpoint_management_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_checkpoint_management_fixtures.dart"
+    },
+    {
+      "path": "test/event_success/event_assistance_checkpoint_request_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_checkpoint_request_fixtures.dart"
+    },
+    {
+      "path": "test/event_rehearsal/event_rehearsal_checkpoint_visit_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_checkpoint_visit_fixtures.dart"
+    },
+    {
+      "path": "test/event_success/event_assistance_departure_history_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_departure_history_fixtures.dart"
+    },
+    {
+      "path": "test/event_success/event_assistance_late_join_setting_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_late_join_setting_fixtures.dart"
+    },
+    {
+      "path": "test/event_success/event_assistance_accountability_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_accountability_fixtures.dart"
+    },
+    {
+      "path": "test/event_success/event_assistance_delivery_queue_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_delivery_queue_fixtures.dart"
+    },
+    {
+      "path": "test/event_success/event_assistance_runtime_sender_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_runtime_sender_fixtures.dart"
+    },
+    {
+      "path": "test/event_rehearsal/event_rehearsal_source_event_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_source_event_fixtures.dart"
+    },
+    {
+      "path": "test/event_rehearsal/event_rehearsal_settings_ui_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_settings_ui_fixtures.dart"
+    },
+    {
+      "path": "test/event_rehearsal/event_rehearsal_help_queue_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_help_queue_fixtures.dart"
+    },
+    {
+      "path": "test/event_rehearsal/event_rehearsal_membership_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_membership_fixtures.dart"
+    },
+    {
+      "path": "test/event_success/event_assistance_checkpoint_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_checkpoint_fixtures.dart"
+    },
+    {
+      "path": "test/event_success/event_assistance_help_queue_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_help_queue_fixtures.dart"
+    },
+    {
+      "path": "test/event_success/event_assistance_membership_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_membership_fixtures.dart"
+    },
+    {
+      "path": "test/event_success/event_assistance_runtime_ui_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_runtime_ui_fixtures.dart"
+    },
+    {
+      "path": "test/event_rehearsal/event_rehearsal_delivery_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_delivery_fixtures.dart"
+    },
+    {
+      "path": "test/event_success/event_assistance_runtime_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_runtime_fixtures.dart"
+    }
+  ],
+  "moves": {
+    "test/event_rehearsal/event_rehearsal_checkpoint_management_fixtures.dart": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_checkpoint_management_fixtures.dart",
+    "test/event_rehearsal/event_rehearsal_checkpoint_visit_fixtures.dart": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_checkpoint_visit_fixtures.dart",
+    "test/event_rehearsal/event_rehearsal_delivery_fixtures.dart": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_delivery_fixtures.dart",
+    "test/event_rehearsal/event_rehearsal_help_queue_fixtures.dart": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_help_queue_fixtures.dart",
+    "test/event_rehearsal/event_rehearsal_membership_fixtures.dart": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_membership_fixtures.dart",
+    "test/event_rehearsal/event_rehearsal_settings_ui_fixtures.dart": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_settings_ui_fixtures.dart",
+    "test/event_rehearsal/event_rehearsal_source_event_fixtures.dart": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_source_event_fixtures.dart",
+    "test/event_success/event_assistance_accountability_fixtures.dart": "packages/catch_test_support/lib/event_success/event_assistance_accountability_fixtures.dart",
+    "test/event_success/event_assistance_checkpoint_fixtures.dart": "packages/catch_test_support/lib/event_success/event_assistance_checkpoint_fixtures.dart",
+    "test/event_success/event_assistance_checkpoint_request_fixtures.dart": "packages/catch_test_support/lib/event_success/event_assistance_checkpoint_request_fixtures.dart",
+    "test/event_success/event_assistance_delivery_queue_fixtures.dart": "packages/catch_test_support/lib/event_success/event_assistance_delivery_queue_fixtures.dart",
+    "test/event_success/event_assistance_departure_history_fixtures.dart": "packages/catch_test_support/lib/event_success/event_assistance_departure_history_fixtures.dart",
+    "test/event_success/event_assistance_help_queue_fixtures.dart": "packages/catch_test_support/lib/event_success/event_assistance_help_queue_fixtures.dart",
+    "test/event_success/event_assistance_late_join_setting_fixtures.dart": "packages/catch_test_support/lib/event_success/event_assistance_late_join_setting_fixtures.dart",
+    "test/event_success/event_assistance_membership_fixtures.dart": "packages/catch_test_support/lib/event_success/event_assistance_membership_fixtures.dart",
+    "test/event_success/event_assistance_runtime_fixtures.dart": "packages/catch_test_support/lib/event_success/event_assistance_runtime_fixtures.dart",
+    "test/event_success/event_assistance_runtime_sender_fixtures.dart": "packages/catch_test_support/lib/event_success/event_assistance_runtime_sender_fixtures.dart",
+    "test/event_success/event_assistance_runtime_ui_fixtures.dart": "packages/catch_test_support/lib/event_success/event_assistance_runtime_ui_fixtures.dart"
+  },
+  "folders": {}
+}

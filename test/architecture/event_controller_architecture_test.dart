@@ -16,7 +16,7 @@ void main() {
         'forms/host_form_admission_controller',
       ];
       for (final controller in controllers) {
-        final path = 'lib/hosts/$controller.dart';
+        final path = 'apps/host/lib/$controller.dart';
         final source = repoFile(path).readAsStringSync();
         expect(source, isNot(contains('extends ChangeNotifier')), reason: path);
         expect(source, isNot(contains('notifyListeners(')), reason: path);
@@ -26,12 +26,17 @@ void main() {
           reason: path,
         );
         expect(
-          repoFile('lib/hosts/$controller.g.dart').existsSync(),
+          repoFile('apps/host/lib/$controller.g.dart').existsSync(),
           isTrue,
           reason: path,
         );
       }
-      for (final root in ['lib/events', 'lib/hosts/create']) {
+      for (final root in [
+        'lib/pages/event_map',
+        'apps/consumer/lib/explore',
+        'apps/host/lib/events',
+        'apps/host/lib/create',
+      ]) {
         for (final file in repoDirectory(
           root,
         ).listSync(recursive: true).whereType<File>()) {

@@ -1,0 +1,49 @@
+{
+  "id": "audit:route-view-switch",
+  "category": "audit",
+  "path": "tool/architecture/check_route_view_switch.mjs",
+  "command": "node tool/architecture/check_route_view_switch.mjs",
+  "surface": "local-read",
+  "status": "active",
+  "description": "Checks every CatchViewScreen switches its views through switchRouteView and a RouteView, and that no hand-rolled open*View helper returns.",
+  "checks": [
+    "node --test tool/architecture/check_route_view_switch.test.mjs",
+    "node --check tool/architecture/check_route_view_switch.mjs",
+    "node tool/architecture/check_route_view_switch.mjs"
+  ],
+  "role": "gate",
+  "rules": [
+    {
+      "id": "VIEW-SWITCH-001",
+      "title": "A screen's peer views switch through its RouteView",
+      "appliesTo": [
+        "lib/**",
+        "apps/*/lib/**",
+        "packages/platform/lib/routing/route_view.dart",
+        "tool/architecture/check_route_view_switch.mjs"
+      ],
+      "instruction": "A CatchViewScreen declares a RouteView (query key, opening view, the keys a switch keeps) and switches with switchRouteView. A screen whose views share a link with another screen's views takes its own key. A screen whose views have no link says `// view-switch: local -- <why>` in its file."
+    },
+    {
+      "id": "VIEW-SWITCH-002",
+      "title": "No hand-rolled view switch helpers",
+      "appliesTo": [
+        "lib/**",
+        "apps/*/lib/**",
+        "tool/architecture/check_route_view_switch.mjs"
+      ],
+      "instruction": "Do not write per-screen open*View helpers that rewrite the link; declare a RouteView and call switchRouteView."
+    }
+  ],
+  "impactPaths": [
+    "tool/architecture/check_route_view_switch.test.mjs",
+    "tool/architecture/check_route_view_switch.mjs",
+    "packages/platform/lib/routing/route_view.dart"
+  ],
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  }
+}

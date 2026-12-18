@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/account/account.dart';
+import 'package:catch_account/account.dart';
 import 'package:catch_dating_app/contexts/insights/data/host_event_coach.dart';
 import 'package:catch_dating_app/contexts/insights/domain/insights_tags.dart';
 import 'package:catch_platform/cache/cache_policy.dart';
@@ -9,8 +9,8 @@ import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
 import 'package:cloud_functions/cloud_functions.dart';
-import 'package:flutter/material.dart' show DateUtils;
 import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:material_ui/material_ui.dart' show DateUtils;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'host_analytics_repository.g.dart';

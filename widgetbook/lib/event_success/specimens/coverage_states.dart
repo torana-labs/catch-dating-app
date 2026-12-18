@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/event_success/presentation/reveal/event_success_attendee_reveal_surface.dart';
-import 'package:catch_dating_app/event_success/presentation/reveal/event_success_reveal_assignment_kind.dart';
+import 'package:catch_consumer_app/companion/reveal/event_success_attendee_reveal_surface.dart';
+import 'package:catch_consumer_app/companion/reveal/event_success_reveal_assignment_kind.dart';
 import 'package:catch_test_support/design_fixtures/event_success_companion_fixtures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class LiveRevealCoverageStates extends StatelessWidget {
   const LiveRevealCoverageStates({super.key});

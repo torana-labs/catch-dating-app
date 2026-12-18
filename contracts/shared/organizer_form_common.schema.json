@@ -266,7 +266,7 @@
       "properties": {
         "connectionId": {"anyOf": [{"$ref": "event_common.schema.json#/definitions/documentId"}, {"type": "null"}]},
         "amountPaise": {"type": "integer", "minimum": 100, "maximum": 10000000},
-        "currency": {"const": "INR"},
+        "currency": {"$ref": "payment_routing.schema.json#/definitions/paymentCurrency"},
         "description": {"type": "string", "minLength": 1, "maxLength": 160},
         "refundPolicy": {"type": "string", "minLength": 1, "maxLength": 1000}
       }

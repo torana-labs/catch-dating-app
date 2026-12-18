@@ -1130,7 +1130,7 @@
       "webPath": "/assets/app-screenshots/host-memberships.png",
       "width": 804,
       "height": 1748,
-      "alt": "Memberships in Outmore Host: the programme is live, with a monthly plan for regulars and a capped founding plan",
+      "alt": "Memberships in Outmore Host: the program is live, with a monthly plan for regulars and a capped founding plan",
       "caption": "Monthly and yearly plans, with member prices and early access.",
       "walkthroughStep": "Memberships",
       "pages": []
@@ -1192,7 +1192,7 @@
     {
       "id": "host-staff-arrivals",
       "audience": "host",
-      "surface": "A greeter's arrivals screen for a programme",
+      "surface": "A greeter's arrivals screen for a program",
       "device": "generic-phone",
       "webPath": "/assets/app-screenshots/host-staff-arrivals.png",
       "width": 804,

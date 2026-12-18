@@ -78,6 +78,7 @@ test("platform writes are versioned, audited and replay-safe", async () => {
     .terms as {commission: {capMinor: number}}).commission.capMinor,
   1_000_000);
   const snapshot = await resolveCommercialTerms({db, organizerId: "org",
+    currency: "INR",
     purpose: "eventAdmission", moneyFlow: "hostCollected", nowMillis: 1});
   assert.deepEqual([snapshot.platformRevision, snapshot.commission.capMinor],
     [2, 2_000_000]);
@@ -97,6 +98,7 @@ test("organizer overrides are sparse and need a known organizer",
     // No platform defaults yet: the override is stored, nothing resolves.
     assert.equal(saved.effectiveTerms, null);
     await assert.rejects(resolveCommercialTerms({db, organizerId: "org",
+      currency: "INR",
       purpose: "formFee", moneyFlow: "hostCollected", nowMillis: 1}),
     /not configured/);
     await manage(request(platformWrite), deps);

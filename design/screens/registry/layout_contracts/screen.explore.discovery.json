@@ -4,7 +4,7 @@
       "routes": [
         "exploreScreen"
       ],
-      "file": "lib/explore/presentation/explore_screen.dart",
+      "file": "apps/consumer/lib/explore/explore_screen.dart",
       "symbol": "_ExploreScreenState",
       "family": "root",
       "expression": "CatchScreen",
@@ -15,7 +15,7 @@
       "routes": [
         "exploreMapScreen"
       ],
-      "file": "lib/explore/presentation/explore_map_screen.dart",
+      "file": "apps/consumer/lib/explore/explore_map_screen.dart",
       "symbol": "_ExploreMapScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",

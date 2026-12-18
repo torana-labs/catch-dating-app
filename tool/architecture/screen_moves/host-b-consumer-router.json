@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "group": "host-b-consumer-router",
+  "sequence": 1797392708945,
+  "entries": [
+    {
+      "path": "lib/routing/shell/adaptive_tab_scaffold.dart",
+      "moveTo": "apps/consumer/lib/routing/shell/adaptive_tab_scaffold.dart"
+    },
+    {
+      "path": "lib/routing/shell/app_shell_active_tab.dart",
+      "moveTo": "apps/consumer/lib/routing/shell/app_shell_active_tab.dart"
+    },
+    {
+      "path": "lib/routing/consumer_router.dart",
+      "moveTo": "apps/consumer/lib/routing/consumer_router.dart"
+    },
+    {
+      "path": "lib/routing/shell/app_shell.dart",
+      "moveTo": "apps/consumer/lib/routing/shell/app_shell.dart"
+    }
+  ],
+  "moves": {
+    "integration_test/support/consumer_app_shell.dart": "apps/consumer/integration_test/support/consumer_app_shell.dart",
+    "lib/routing/consumer_router.dart": "apps/consumer/lib/routing/consumer_router.dart",
+    "lib/routing/consumer_router.g.dart": "apps/consumer/lib/routing/consumer_router.g.dart",
+    "lib/routing/detail_route_pages.dart": "apps/consumer/lib/routing/detail_route_pages.dart",
+    "lib/routing/shell/adaptive_tab_scaffold.dart": "apps/consumer/lib/routing/shell/adaptive_tab_scaffold.dart",
+    "lib/routing/shell/app_shell_active_tab.dart": "apps/consumer/lib/routing/shell/app_shell_active_tab.dart",
+    "lib/routing/shell/app_shell.dart": "apps/consumer/lib/routing/shell/app_shell.dart",
+    "test/core/app_shell_test.dart": "apps/consumer/test/routing/shell/app_shell_test.dart",
+    "test/core/semantic_layout_contracts_test.dart": "apps/consumer/test/routing/semantic_layout_contracts_test.dart",
+    "test/routing/app_shell_guest_cta_test.dart": "apps/consumer/test/routing/app_shell_guest_cta_test.dart",
+    "test/routing/consumer_router_widgets_test.dart": "apps/consumer/test/routing/consumer_router_widgets_test.dart",
+    "test/routing/profile_retry_shell_test.dart": "apps/consumer/test/routing/profile_retry_shell_test.dart",
+    "test/routing/router_topology_consumer_test.dart": "apps/consumer/test/routing/router_topology_consumer_test.dart",
+    "test/ui_captures/catalog/entries/event_success_companion_first_hello_assigned.dart": "apps/consumer/test/ui_captures/catalog/entries/event_success_companion_first_hello_assigned.dart",
+    "test/ui_captures/catalog/entries/event_success_companion_micro_pod_assignment.dart": "apps/consumer/test/ui_captures/catalog/entries/event_success_companion_micro_pod_assignment.dart",
+    "test/ui_captures/catalog/entries/guest_after_event.dart": "apps/consumer/test/ui_captures/catalog/entries/guest_after_event.dart",
+    "test/ui_captures/catalog/entries/guest_book_sheet.dart": "apps/consumer/test/ui_captures/catalog/entries/guest_book_sheet.dart",
+    "test/ui_captures/catalog/entries/guest_follow_host_follow_fragment.dart": "apps/consumer/test/ui_captures/catalog/entries/guest_follow_host_follow_fragment.dart",
+    "test/ui_captures/catalog/entries/guest_follow_host_followers_fragment.dart": "apps/consumer/test/ui_captures/catalog/entries/guest_follow_host_followers_fragment.dart",
+    "test/ui_captures/catalog/entries/guest_follow_host.dart": "apps/consumer/test/ui_captures/catalog/entries/guest_follow_host.dart",
+    "test/ui_captures/catalog/entries/guest_group_chat.dart": "apps/consumer/test/ui_captures/catalog/entries/guest_group_chat.dart",
+    "test/ui_captures/catalog/entries/guest_reminder.dart": "apps/consumer/test/ui_captures/catalog/entries/guest_reminder.dart",
+    "test/ui_captures/catalog/entries/match_chat_context.dart": "apps/consumer/test/ui_captures/catalog/entries/match_chat_context.dart",
+    "test/ui_captures/catalog/entries/member_event_discovery.dart": "apps/consumer/test/ui_captures/catalog/entries/member_event_discovery.dart",
+    "test/ui_captures/catalog/entries/you_forms.dart": "apps/consumer/test/ui_captures/catalog/entries/you_forms.dart",
+    "test/ui_captures/catalog/screen_capture_catalog.dart": "apps/consumer/test/ui_captures/catalog/screen_capture_catalog.dart",
+    "test/ui_captures/catalog/shared/event_success_companion_capture.dart": "apps/consumer/test/ui_captures/catalog/shared/event_success_companion_capture.dart",
+    "test/ui_captures/catalog/shared/match_chat_fixtures.dart": "apps/consumer/test/ui_captures/catalog/shared/match_chat_fixtures.dart"
+  },
+  "folders": {
+    "integration_test/support/": "apps/consumer/integration_test/support/",
+    "test/ui_captures/catalog/": "apps/consumer/test/ui_captures/catalog/",
+    "test/ui_captures/catalog/entries/": "apps/consumer/test/ui_captures/catalog/entries/",
+    "test/ui_captures/catalog/shared/": "apps/consumer/test/ui_captures/catalog/shared/"
+  }
+}

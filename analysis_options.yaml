@@ -8,6 +8,8 @@ plugins:
 analyzer:
   exclude:
     - build/**
+    # npm dependencies can ship example Flutter packages; they are not ours.
+    - node_modules/**
     # Each nested package is analyzed from its own package root by the
     # repository-wide analysis gate. Keeping those boundaries explicit avoids
     # resolving fixture/example code through the root package configuration.

@@ -8,8 +8,7 @@
       "stateIds": [
         "welcome_entry",
         "photos_photo_gate",
-        "prompts_step",
-        "running_prefs_step"
+        "prompts_step"
       ],
       "rect": {
         "x": 0,
@@ -24,8 +23,7 @@
       "stateIds": [
         "welcome_entry",
         "photos_photo_gate",
-        "prompts_step",
-        "running_prefs_step"
+        "prompts_step"
       ],
       "rect": {
         "x": 0,

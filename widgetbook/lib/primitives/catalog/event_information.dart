@@ -3,7 +3,7 @@ import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/catalog_preview.dart';
 import 'package:widgetbook_workspace/support/contract_preview.dart';
@@ -17,7 +17,6 @@ import '../../support/widgetbook_harness.dart';
   path: '[Core catalog]/Event detail',
 )
 Widget eventDetailHostCardCatalogStates(BuildContext context) {
-  final t = CatchTokens.of(context);
   return WidgetbookCatalogFrame(
     title: 'Person layout with independent Field actions',
     catalogId: 'catch.person_row',
@@ -61,8 +60,10 @@ Widget eventDetailHostCardCatalogStates(BuildContext context) {
             ),
             SizedBox(
               width: WidgetbookPreviewLayout.mediaPanelWidth,
-              child: CatchLegacySurface(
-                backgroundColor: t.primary,
+              child: CatchSurface(
+                block: CatchSurfaceBlock.spotlight,
+                color: CatchSurfaceColor.run,
+                padding: CatchSurfacePadding.md,
                 child: CatchField.navigate(
                   onActivate: widgetbookNoop,
                   content: CatchPersonLayout(

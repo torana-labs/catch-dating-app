@@ -93,7 +93,7 @@
       "id": "repo.club-detail-view-model-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/organizers/organizers_controllers_test.dart",
+      "path": "apps/host/test/onboarding/organizers_controllers_test.dart",
       "notes": "View-model tests cover host role derivation from host app role, signed-in uid, and club host ownership."
     },
     {
@@ -187,8 +187,8 @@
       "status": "captured",
       "source": "HostOrganizerDetailScreenState maps organizerDetailViewModelProvider loading with no route extra to CatchStateViewport.loading under the tool top bar.",
       "tests": [
-        "test/organizers/organizers_controllers_test.dart",
-        "test/organizers/organizers_flow_test.dart"
+        "apps/host/test/onboarding/organizers_controllers_test.dart",
+        "apps/consumer/test/explore/organizers_flow_test.dart"
       ],
       "nextAction": "Use the deterministic capture as the baseline for future skeleton visual parity edits.",
       "previewIds": [
@@ -204,7 +204,7 @@
       "status": "captured",
       "source": "HostOrganizerDetailScreenState maps loading plus initialOrganizer to public-preview content so host navigation keeps credible club content while live data loads.",
       "tests": [
-        "test/organizers/organizers_controllers_test.dart",
+        "apps/host/test/onboarding/organizers_controllers_test.dart",
         "test/pages/organizer/organizer_detail_screen_test.dart"
       ],
       "nextAction": "Decide whether this fallback needs a visible refreshing indicator before pixel comparison.",
@@ -221,7 +221,7 @@
       "status": "captured",
       "source": "HostOrganizerDetailScreenState maps load failures to HostOrganizerDetailError with HostOrganizerDetailRetryIntent.reloadDetail before OrganizerDetailScreen renders CatchLocalizedErrorState with AppErrorContext.club and executes the typed retry target.",
       "tests": [
-        "test/organizers/organizers_controllers_test.dart",
+        "apps/host/test/onboarding/organizers_controllers_test.dart",
         "test/pages/organizer/organizer_detail_screen_test.dart"
       ],
       "nextAction": "Keep generic and offline error copy aligned with the shared CatchErrorState policy.",
@@ -238,7 +238,7 @@
       "status": "captured",
       "source": "HostOrganizerDetailScreenState maps AsyncData(null) to Club not found copy with groups icon.",
       "tests": [
-        "test/organizers/organizers_controllers_test.dart",
+        "apps/host/test/onboarding/organizers_controllers_test.dart",
         "test/pages/organizer/organizer_detail_screen_test.dart"
       ],
       "nextAction": "Decide whether missing/deleted host clubs should use host-specific access copy.",
@@ -271,7 +271,7 @@
       "status": "captured",
       "source": "OrganizerEventsSection draws the same Coming up rows in the host app; host route taps open hostAppEventDetailScreen through eventRouteTarget. The old HOSTED badge went with the schedule redraw.",
       "tests": [
-        "test/organizers/organizers_flow_test.dart"
+        "apps/consumer/test/explore/organizers_flow_test.dart"
       ],
       "nextAction": "Add additional schedule-row captures only if long titles, live/past states, or event tap routing become visually distinct.",
       "previewIds": [
@@ -300,7 +300,7 @@
       "status": "tested",
       "source": "OrganizerDetailScreen passes a route-level onEventSelected callback into OrganizerDetailBody. In host app role, schedule taps route to hostAppEventDetailScreen with the organizerId/eventId params preserved.",
       "tests": [
-        "test/organizers/organizers_flow_test.dart"
+        "apps/consumer/test/explore/organizers_flow_test.dart"
       ],
       "nextAction": "Keep this as the route-owned schedule action seam unless Host Club Detail receives a dedicated host controls design.",
       "previewIds": [
@@ -313,7 +313,7 @@
       "status": "captured",
       "source": "HostOrganizerDetailScreenState passes showFollowActions=false for host public-preview content, so the page shows no Follow in the host shell.",
       "tests": [
-        "test/organizers/organizers_controllers_test.dart",
+        "apps/host/test/onboarding/organizers_controllers_test.dart",
         "test/pages/organizer/organizer_detail_screen_test.dart"
       ],
       "nextAction": "Keep Follow off the Host preview: the page has no dock, and guests follow from the Follow section the preview hides.",

@@ -810,7 +810,7 @@ void _screenRootCrossFeatureTests() {
     final root = await _fixtureRoot('''
 @riverpod
 int eventViewModel(Ref ref) => 1;
-''', path: 'lib/events/presentation/event_view_model.dart');
+''', path: 'apps/host/lib/events/event_view_model.dart');
     addTearDown(() => root.delete(recursive: true));
     for (final entry in const {
       'apps/host/lib/today/today_view_model.dart': '''
@@ -821,7 +821,7 @@ int todayViewModel(Ref ref) => ref.watch(eventViewModelProvider);
 @riverpod
 int eventPageViewModel(Ref ref) => ref.watch(eventViewModelProvider);
 ''',
-      'lib/dashboard/presentation/dashboard_view_model.dart': '''
+      'lib/legacy_feed/presentation/dashboard_view_model.dart': '''
 @riverpod
 int dashboardViewModel(Ref ref) => ref.watch(eventViewModelProvider);
 ''',
@@ -1037,6 +1037,38 @@ final journalProvider = Provider<int>((ref) => 1);
     final fixed = await buildProviderGraph(root);
     expect(fixed.cacheFindings, isEmpty);
     expect(fixed.health['cacheFindings'], isEmpty);
+  });
+
+  test('an app router is its routing layer, not presentation', () async {
+    final root = await _fixtureRoot('''
+$repository
+@riverpod
+Stream<int> watchProfile(Ref ref) => ref.watch(eventsRepositoryProvider).watchEvent();
+''');
+    addTearDown(() => root.delete(recursive: true));
+    const invalidating = '''
+class Shell {
+  void build(WidgetRef ref) { ref.invalidate(watchProfileProvider); }
+}
+''';
+    await _writeFixture(
+      root,
+      'apps/consumer/lib/routing/shell/app_shell.dart',
+      invalidating,
+    );
+    await _writeFixture(
+      root,
+      'apps/consumer/lib/profile/profile_screen.dart',
+      invalidating,
+    );
+    final graph = await buildProviderGraph(root);
+    expect(
+      [
+        for (final f in graph.cacheFindings)
+          if (f.rule == 'CACHE-INVALIDATE-001') f.path,
+      ],
+      ['apps/consumer/lib/profile/profile_screen.dart'],
+    );
   });
 
   test('the CLI has no baseline to write', () {

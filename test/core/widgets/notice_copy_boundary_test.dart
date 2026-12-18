@@ -3,11 +3,12 @@ import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('notice dismiss copy needs no inherited app localization', (
@@ -26,8 +27,8 @@ void main() {
         ),
       ),
     );
-    expect(find.byTooltip('Fermer'), findsOneWidget);
-    await tester.tap(find.byTooltip('Fermer'));
+    expect(findByTooltip('Fermer'), findsOneWidget);
+    await tester.tap(findByTooltip('Fermer'));
     expect(dismissals, 1);
   });
 
@@ -57,12 +58,12 @@ void main() {
       ),
     );
     await tester.pumpWidget(frame(const Locale('en')));
-    await pumpUntilFound(tester, find.byTooltip('Dismiss').hitTestable());
+    await pumpUntilFound(tester, findByTooltip('Dismiss').hitTestable());
     await tester.pumpWidget(frame(const Locale('fr')));
-    await pumpUntilFound(tester, find.byTooltip('Fermer').hitTestable());
-    expect(find.byTooltip('Dismiss'), findsNothing);
+    await pumpUntilFound(tester, findByTooltip('Fermer').hitTestable());
+    expect(findByTooltip('Dismiss'), findsNothing);
     expect(container.read(catchNoticeControllerProvider).current, same(notice));
-    await tester.tap(find.byTooltip('Fermer'));
+    await tester.tap(findByTooltip('Fermer'));
     await tester.pump();
     expect(container.read(catchNoticeControllerProvider).current, isNull);
   });

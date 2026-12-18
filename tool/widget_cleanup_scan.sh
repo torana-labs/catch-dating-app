@@ -66,6 +66,18 @@ if [[ "${1:-}" == "--summary" && "${WIDGET_CLEANUP_SCAN_FORCE_FULL:-}" != "1" ]]
   exit 0
 fi
 
+# Each promoted context package's parts/ folder, from the context map
+# (tool/lib/catch_source_roots.mjs): context parts scan here once they leave
+# lib/contexts/. Read with a loop, since macOS bash has no mapfile.
+context_parts=()
+while IFS= read -r root; do
+  [[ -n "$root" ]] && context_parts+=("$root")
+done < <(node --input-type=module -e '
+import fs from "node:fs";
+import {contextPackageRoots} from "./tool/lib/catch_source_roots.mjs";
+for (const root of contextPackageRoots(".")) if (fs.existsSync(`${root}/parts`)) console.log(`${root}/parts`);
+')
+
 common_globs=(
   --glob '!**/*.g.dart'
   --glob '!**/*.freezed.dart'
@@ -154,7 +166,7 @@ scan_white_pill_ctas() {
   raw="$(rg -n \
     "${common_globs[@]}" \
     'backgroundColor: Colors\.white\b|color: Colors\.white\b' \
-    packages/kernel/lib packages/platform/lib lib/pages lib/routing/shell lib/contexts/*/parts lib/*/presentation apps/*/lib | sort -t: -k1,1 -k2,2n -u || true)"
+    packages/kernel/lib packages/platform/lib lib/pages lib/pages/frame/routing/shell lib/contexts/*/parts ${context_parts[@]+"${context_parts[@]}"} lib/*/presentation apps/*/lib | sort -t: -k1,1 -k2,2n -u || true)"
 
   local output=""
   while IFS=: read -r file line _; do
@@ -205,7 +217,7 @@ scan_raw_material_buttons() {
   output="$(rg -n \
     "${common_globs[@]}" \
     '(^|[^A-Za-z])(ElevatedButton|OutlinedButton|FilledButton|TextButton|CupertinoButton|FloatingActionButton)\(' \
-    packages/kernel/lib packages/platform/lib lib/pages lib/routing/shell lib/contexts/*/parts lib/*/presentation apps/*/lib \
+    packages/kernel/lib packages/platform/lib lib/pages lib/pages/frame/routing/shell lib/contexts/*/parts ${context_parts[@]+"${context_parts[@]}"} lib/*/presentation apps/*/lib \
     --glob '!packages/catch_ui/lib/src/components/catch_button.dart' || true)"
 
   output="$(printf '%s\n' "$output" | sed '/^$/d' || true)"
@@ -227,7 +239,7 @@ scan_raw_text_inputs() {
   output="$(rg -n \
     "${common_globs[@]}" \
     '(^|[^A-Za-z])(TextField|TextFormField)\(' \
-    packages/kernel/lib packages/platform/lib lib/pages lib/routing/shell lib/contexts/*/parts lib/*/presentation apps/*/lib \
+    packages/kernel/lib packages/platform/lib lib/pages lib/pages/frame/routing/shell lib/contexts/*/parts ${context_parts[@]+"${context_parts[@]}"} lib/*/presentation apps/*/lib \
     --glob '!packages/catch_ui/lib/src/components/catch_field.dart' \
     --glob '!packages/catch_ui/lib/src/components/catch_search_field.dart' \
     --glob '!packages/catch_ui/lib/src/components/catch_code_input.dart' || true)"
@@ -251,7 +263,7 @@ scan_raw_range_sliders() {
   output="$(rg -n \
     "${common_globs[@]}" \
     '(^|[^A-Za-z])RangeSlider\(|SliderTheme\(' \
-    packages/kernel/lib packages/platform/lib lib/pages lib/routing/shell lib/contexts/*/parts lib/*/presentation apps/*/lib \
+    packages/kernel/lib packages/platform/lib lib/pages lib/pages/frame/routing/shell lib/contexts/*/parts ${context_parts[@]+"${context_parts[@]}"} lib/*/presentation apps/*/lib \
     --glob '!packages/catch_ui/lib/src/components/catch_range_input.dart' || true)"
 
   output="$(printf '%s\n' "$output" | sed '/^$/d' || true)"
@@ -273,7 +285,7 @@ scan_raw_number_steppers() {
   raw="$(rg -n \
     "${common_globs[@]}" \
     'Icons\.(add|remove)_rounded|Icons\.(add|remove)\b' \
-    packages/kernel/lib packages/platform/lib lib/pages lib/routing/shell lib/contexts/*/parts lib/*/presentation apps/*/lib \
+    packages/kernel/lib packages/platform/lib lib/pages lib/pages/frame/routing/shell lib/contexts/*/parts ${context_parts[@]+"${context_parts[@]}"} lib/*/presentation apps/*/lib \
     --glob '!packages/catch_ui/lib/src/components/catch_stepper.dart' || true)"
 
   local output=""
@@ -315,7 +327,7 @@ scan_literal_sized_box_spacing() {
   output="$(rg -n \
     "${common_globs[@]}" \
     'const SizedBox\((height|width): [0-9]' \
-    packages/kernel/lib packages/platform/lib lib/pages lib/routing/shell lib/contexts/*/parts lib/*/presentation apps/*/lib || true)"
+    packages/kernel/lib packages/platform/lib lib/pages lib/pages/frame/routing/shell lib/contexts/*/parts ${context_parts[@]+"${context_parts[@]}"} lib/*/presentation apps/*/lib || true)"
 
   output="$(printf '%s\n' "$output" | sed '/^$/d' || true)"
   if [[ -z "$output" ]]; then
@@ -336,9 +348,8 @@ scan_raw_text_styles() {
   output="$(rg -n \
     "${common_globs[@]}" \
     '(^|[^A-Za-z])TextStyle\(' \
-    lib/contexts/*/parts packages/platform/lib/media lib/pages/startup lib/*/presentation apps/*/lib \
-    --glob '!packages/catch_ui/lib/src/components/catch_code_input.dart' \
-    --glob '!packages/catch_ui/lib/src/components/catch_legacy_top_bar.dart' || true)"
+    lib/contexts/*/parts ${context_parts[@]+"${context_parts[@]}"} packages/platform/lib/media lib/pages/startup lib/*/presentation apps/*/lib \
+    --glob '!packages/catch_ui/lib/src/components/catch_code_input.dart' || true)"
 
   output="$(printf '%s\n' "$output" | sed '/^$/d' || true)"
   if [[ -z "$output" ]]; then

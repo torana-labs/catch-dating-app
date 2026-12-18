@@ -1,20 +1,22 @@
-import 'package:catch_dating_app/contexts/account/data/authenticated_session.dart';
-import 'package:catch_dating_app/contexts/account/data/require_signed_in_uid.dart';
+import 'package:catch_account/data/authenticated_session.dart';
+import 'package:catch_account/data/require_signed_in_uid.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
-import 'package:catch_dating_app/contexts/payments/data/organizer_event_checkout.dart';
-import 'package:catch_dating_app/contexts/payments/data/payment_repository.dart';
-import 'package:catch_dating_app/contexts/payments/domain/payment_confirmation_data.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_l10n/generated/structured_domain_copy.g.dart';
+import 'package:catch_payments/data/organizer_event_checkout.dart';
+import 'package:catch_payments/data/payment_repository.dart';
+import 'package:catch_payments/domain/payment_confirmation_data.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'organizer_event_checkout_controller.g.dart';
 
-/// Paid INR seats for this event are sold through the organizer's own
-/// Razorpay account, so Catch never collects the guest's money.
+/// Paid seats for this event are sold through the organizer's own provider
+/// account, so Catch never collects the guest's money. The checkout then
+/// follows the server's `nextAction`. Routing still keys on the event's
+/// currency until the server's viewer state names the route.
 bool usesOrganizerCheckout(Event event) =>
     event.publicRegistrationMode == EventPublicRegistrationMode.paid &&
     event.currency.trim().toUpperCase() == 'INR';
@@ -43,12 +45,13 @@ class OrganizerEventCheckoutController
         .prepareOrganizerCheckout(eventId: event.id, displayName: user.name);
   }
 
-  /// Pays a prepared session with the method chosen on Catch's payment page.
+  /// Pays a prepared session: Razorpay with the [method] chosen on Catch's
+  /// payment page, or the provider's hosted page, which needs none.
   Future<PaymentConfirmationData> pay({
     required Event event,
     required UserProfile user,
     required OrganizerCheckoutSession session,
-    required OrganizerPaymentMethod method,
+    required OrganizerPaymentMethod? method,
   }) {
     _requireBookingSession(user);
     return ref

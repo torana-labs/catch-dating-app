@@ -1,3 +1,5 @@
+import {currencyFor} from "../../locations/marketConfig";
+import {isCatchCheckoutCurrency} from "../../platform/paymentRoutes";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {EventDocument} from "../../shared/generated/firestoreAdminTypes";
 import {requireEventPolicyTerms} from "../../events/configuredEvent";
@@ -30,7 +32,9 @@ export function assertPublicRegistrationTerms(
   assertUnpartitionedInventory(event);
   const policy = eventPolicyFromEvent(configured);
   if (
-    (mode === "paid" && (event.currency ?? "INR") !== "INR") ||
+    (mode === "paid" && !isCatchCheckoutCurrency(currencyFor({
+      currency: event.currency, marketId: event.eventMarketId ??
+        event.discoveryMarketId}))) ||
     event.eventPolicy?.admission.privateAccessPolicy?.mode ===
       "inviteCode" ||
     !["open", "manualApproval", "membersOnly"].includes(

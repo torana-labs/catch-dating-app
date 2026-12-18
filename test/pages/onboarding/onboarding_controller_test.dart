@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/onboarding_draft_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/onboarding_draft.dart';
@@ -237,38 +237,6 @@ void main() {
         );
       },
     );
-
-    test('starts run preference completion at the running step', () async {
-      final repository = FakeAuthRepository()
-        ..currentUserValue = TestUser(uid: 'runner-1', phoneNumber: '+91');
-      final draftRepository = FakeOnboardingDraftRepository();
-      final container = createOnboardingTestContainer(
-        overrides: [
-          authRepositoryProvider.overrideWithValue(repository),
-          uidProvider.overrideWith((ref) => Stream.value('runner-1')),
-          watchUserProfileProvider.overrideWith(
-            (ref) => Stream.value(
-              buildUser(
-                runPreferencesVersion: 0,
-              ).copyWith(activityPreferences: const ActivityPreferences()),
-            ),
-          ),
-          onboardingDraftRepositoryProvider.overrideWithValue(draftRepository),
-        ],
-      );
-      addTearDown(repository.dispose);
-      addTearDown(container.dispose);
-      await primeOnboardingAsyncProviders(container);
-
-      await container
-          .read(onboardingControllerProvider.notifier)
-          .initStep(runPreferencesOnly: true);
-
-      expect(
-        container.read(onboardingControllerProvider).step,
-        OnboardingStep.runningPrefs,
-      );
-    });
 
     test('starts at welcome for signed-in users without a phone', () async {
       final repository = FakeAuthRepository()
@@ -650,7 +618,7 @@ void main() {
     );
   });
 
-  group('OnboardingController.completeRunPreferences', () {
+  group('OnboardingController.completeSocialProfile', () {
     test('deduplicates an active completion request', () async {
       final repository = FakeAuthRepository();
       final userProfileRepository = _GatedUpdateUserProfileRepository(
@@ -674,136 +642,41 @@ void main() {
       addTearDown(container.dispose);
       await primeOnboardingAsyncProviders(container);
       final notifier = container.read(onboardingControllerProvider.notifier)
-        ..goToStep(OnboardingStep.runningPrefs);
+        ..goToStep(OnboardingStep.prompts);
+      List<ProfilePromptAnswer> answers(String text) => [
+        for (final promptId in defaultProfilePromptIds)
+          ProfilePromptAnswer(
+            promptId: promptId,
+            prompt: profilePromptTitle(promptId),
+            answer: '$text $promptId.',
+          ),
+      ];
 
-      final firstRequest = notifier.completeRunPreferences(
-        paceMinSecsPerKm: 305,
-        paceMaxSecsPerKm: 355,
-        preferredDistances: const [PreferredDistance.tenK],
-        runningReasons: const [RunReason.community],
-        preferredRunTimes: const [PreferredRunTime.morning],
+      final firstRequest = notifier.completeSocialProfile(
+        prompts: answers('First'),
       );
       await flushTestEventQueue();
       notifier.goToStep(OnboardingStep.welcome);
-      final duplicateRequest = notifier.completeRunPreferences(
-        paceMinSecsPerKm: 400,
-        paceMaxSecsPerKm: 500,
-        preferredDistances: const [],
-        runningReasons: const [],
-        preferredRunTimes: const [],
+      final duplicateRequest = notifier.completeSocialProfile(
+        prompts: answers('Second'),
       );
 
       expect(identical(firstRequest, duplicateRequest), isTrue);
       expect(userProfileRepository.updateCallCount, 1);
       expect(
         container.read(onboardingControllerProvider).step,
-        OnboardingStep.runningPrefs,
+        OnboardingStep.prompts,
       );
 
       userProfileRepository.gate.complete();
       await Future.wait([firstRequest, duplicateRequest]);
       expect(userProfileRepository.updateCallCount, 1);
-      expect(userProfileRepository.lastSavedUser?.paceMinSecsPerKm, 305);
-    });
-
-    test('throws when the latest profile is unavailable', () async {
-      final repository = FakeAuthRepository();
-      final userProfileRepository = FakeOnboardingUserProfileRepository();
-      final draftRepository = FakeOnboardingDraftRepository();
-      final container = createOnboardingTestContainer(
-        overrides: [
-          authRepositoryProvider.overrideWithValue(repository),
-          userProfileRepositoryProvider.overrideWith(
-            (ref) => userProfileRepository,
-          ),
-          uidProvider.overrideWith((ref) => Stream.value('runner-1')),
-          watchUserProfileProvider.overrideWith((ref) => Stream.value(null)),
-          onboardingDraftRepositoryProvider.overrideWithValue(draftRepository),
-        ],
-      );
-      addTearDown(repository.dispose);
-      addTearDown(container.dispose);
-      await primeOnboardingAsyncProviders(container);
-
-      await expectLater(
-        container
-            .read(onboardingControllerProvider.notifier)
-            .completeRunPreferences(
-              paceMinSecsPerKm: 300,
-              paceMaxSecsPerKm: 360,
-              preferredDistances: const [PreferredDistance.tenK],
-              runningReasons: const [RunReason.community],
-              preferredRunTimes: const [PreferredRunTime.morning],
-            ),
-        throwsA(isA<DocumentNotFoundException>()),
+      expect(
+        userProfileRepository.lastSavedUser?.profilePrompts,
+        answers('First'),
       );
     });
 
-    test(
-      'saves running preferences without changing social completion',
-      () async {
-        final repository = FakeAuthRepository();
-        final userProfileRepository = FakeOnboardingUserProfileRepository(
-          currentUser: buildUser().copyWith(profileComplete: false),
-        );
-        final draftRepository = FakeOnboardingDraftRepository();
-        final container = createOnboardingTestContainer(
-          overrides: [
-            authRepositoryProvider.overrideWithValue(repository),
-            userProfileRepositoryProvider.overrideWith(
-              (ref) => userProfileRepository,
-            ),
-            uidProvider.overrideWith((ref) => Stream.value('runner-1')),
-            watchUserProfileProvider.overrideWith(
-              (ref) =>
-                  Stream.value(buildUser().copyWith(profileComplete: false)),
-            ),
-            onboardingDraftRepositoryProvider.overrideWithValue(
-              draftRepository,
-            ),
-          ],
-        );
-        addTearDown(repository.dispose);
-        addTearDown(container.dispose);
-        await primeOnboardingAsyncProviders(container);
-
-        await container
-            .read(onboardingControllerProvider.notifier)
-            .completeRunPreferences(
-              paceMinSecsPerKm: 305,
-              paceMaxSecsPerKm: 355,
-              preferredDistances: const [PreferredDistance.tenK],
-              runningReasons: const [RunReason.community, RunReason.social],
-              preferredRunTimes: const [
-                PreferredRunTime.morning,
-                PreferredRunTime.evening,
-              ],
-            );
-
-        expect(userProfileRepository.lastSavedUser, isNotNull);
-        expect(userProfileRepository.lastSavedUser!.paceMinSecsPerKm, 305);
-        expect(userProfileRepository.lastSavedUser!.paceMaxSecsPerKm, 355);
-        expect(userProfileRepository.lastSavedUser!.preferredDistances, const [
-          PreferredDistance.tenK,
-        ]);
-        expect(userProfileRepository.lastSavedUser!.runningReasons, const [
-          RunReason.community,
-          RunReason.social,
-        ]);
-        expect(userProfileRepository.lastSavedUser!.preferredRunTimes, const [
-          PreferredRunTime.morning,
-          PreferredRunTime.evening,
-        ]);
-        expect(
-          userProfileRepository.lastSavedUser!.runPreferencesVersion,
-          currentRunPreferencesVersion,
-        );
-        expect(userProfileRepository.lastSavedUser!.profileComplete, isFalse);
-      },
-    );
-  });
-
-  group('OnboardingController.completeSocialProfile', () {
     test('saves prompts and marks the social profile complete', () async {
       final repository = FakeAuthRepository();
       final userProfileRepository = FakeOnboardingUserProfileRepository(

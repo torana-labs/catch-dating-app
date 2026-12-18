@@ -1,10 +1,10 @@
 {
   "owners": [
     {
-      "file": "lib/events/presentation/location_picker_screen.dart",
+      "file": "apps/host/lib/events/location_picker_screen.dart",
       "symbol": "_LocationPickerScreenState",
       "family": "immersive",
-      "expression": "CatchScaffold.workspace",
+      "expression": "CatchScreen.fullBleed",
       "bodyGeometry": "full-bleed",
       "topEdge": "body-owned"
     }

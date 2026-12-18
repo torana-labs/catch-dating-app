@@ -1,5 +1,4 @@
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
-import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
 import 'package:catch_dating_app/pages/reviews/review_keys.dart';
 import 'package:catch_dating_app/pages/reviews/star_rating_row.dart';
 import 'package:catch_dating_app/pages/reviews/write_review_controller.dart';
@@ -8,10 +7,11 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
+import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum ReviewsEmptyPresentation { hidden, inline, contained, standalone }
 
@@ -172,26 +172,23 @@ class ReviewsPreviewSection extends StatelessWidget {
         title: context.l10n.reviewsReviewsSectionTitleAllReviewsLength(
           length: reviews.length,
         ),
-        child: ListView.separated(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.zero,
-          itemCount: reviews.length,
-          separatorBuilder: (_, _) => gapH12,
-          itemBuilder: (_, index) {
-            final review = reviews[index];
-            final isOwn = review.reviewerUserId == currentUid;
-            return ReviewCard(
-              review: review,
-              isOwn: isOwn,
-              onEdit: isOwn && onEditReview != null
-                  ? () => onEditReview!(review)
-                  : null,
-              onRespond: onRespondToReview == null
-                  ? null
-                  : () => onRespondToReview!(review),
-            );
-          },
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: CatchSpacing.s3,
+          children: [
+            for (final review in reviews)
+              ReviewCard(
+                review: review,
+                isOwn: review.reviewerUserId == currentUid,
+                onEdit:
+                    review.reviewerUserId == currentUid && onEditReview != null
+                    ? () => onEditReview!(review)
+                    : null,
+                onRespond: onRespondToReview == null
+                    ? null
+                    : () => onRespondToReview!(review),
+              ),
+          ],
         ),
       ),
     );

@@ -1,9 +1,9 @@
-import 'package:catch_dating_app/hosts/programmes/staff/staff_hotel_room_list_body.dart';
-import 'package:catch_dating_app/hosts/programmes/staff/staff_hotel_room_list_screen.dart';
+import 'package:catch_host_app/programmes/staff/staff_hotel_room_list_body.dart';
+import 'package:catch_host_app/programmes/staff/staff_hotel_room_list_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_workspace/hosts/programmes/staff/host_staff_hotel_room_list_use_cases.dart';
 
 void main() {

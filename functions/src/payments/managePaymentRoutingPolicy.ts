@@ -13,8 +13,9 @@ import type {PaymentRoutingPolicyDocument as Policy} from
   "../shared/generated/firestoreAdminTypes";
 import {validateManagePaymentRoutingPolicyCallablePayload} from
   "../shared/generated/validators/managePaymentRoutingPolicyInput";
-import {organizerPaymentPolicyId, parsePaymentRoutingPolicy} from
-  "./paymentRouting";
+import {marketPaymentPolicyId, organizerPaymentPolicyId,
+  parsePaymentRoutingPolicy} from "./paymentRouting";
+import {canonicalMarkets} from "../locations/marketConfig";
 import {
   callableWithLimits,
   type CallableContext,
@@ -68,19 +69,29 @@ async function managePaymentRoutingPolicyWork(
   await deps.rateLimit(db, actor.uid, "managePaymentRoutingPolicy", {
     maxRequests: 20, windowMs: 60 * 1000,
   });
-  const policyId = data.organizerId === null ? "app" :
-    organizerPaymentPolicyId(data.organizerId);
+  const countryIsoCode = data.countryIsoCode ?? null;
+  if (countryIsoCode !== null && (data.organizerId !== null ||
+      !canonicalMarkets.some((market) =>
+        market.countryIsoCode === countryIsoCode))) {
+    throw new HttpsError("invalid-argument", "Invalid payment policy market.");
+  }
+  const scope: Policy["scope"] = data.organizerId !== null ? "organizer" :
+    countryIsoCode !== null ? "market" : "app";
+  const policyId = scope === "organizer" ?
+    organizerPaymentPolicyId(data.organizerId!) : scope === "market" ?
+      marketPaymentPolicyId(countryIsoCode!) : "app";
   const ref = db.collection("paymentRoutingPolicies").doc(policyId);
   return db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     const before = snap.exists ? parsePaymentRoutingPolicy(snap.data()) : null;
     if (before && (before.organizerId !== data.organizerId ||
-        before.scope !== (data.organizerId === null ? "app" : "organizer"))) {
+        before.scope !== scope ||
+        (before.countryIsoCode ?? null) !== countryIsoCode)) {
       throw new HttpsError("failed-precondition",
         "Payment policy scope mismatch.");
     }
     if (data.action === "read") {
-      return project(policyId, data.organizerId, before);
+      return project(policyId, data.organizerId, countryIsoCode, before);
     }
     if (data.organizerId !== null && !(await tx.get(
       db.collection("organizers").doc(data.organizerId))).exists) {
@@ -91,22 +102,25 @@ async function managePaymentRoutingPolicyWork(
     const hostMembership = data.hostMembership === undefined ?
       before?.hostMembership ?? null : data.hostMembership;
     const mutationHash = createHash("sha256").update(JSON.stringify([
-      actor.uid, data.organizerId, data.expectedRevision,
+      actor.uid, data.organizerId,
+      ...(countryIsoCode === null ? [] : [countryIsoCode]),
+      data.expectedRevision,
       selectionKey(data.formFee), selectionKey(data.eventAdmission),
       ...(hostMembership === null ? [] : [selectionKey(hostMembership)]),
     ])).digest("hex");
     // Only the most recent exact command replays. An intervening change must
     // cause a fresh review, even when it eventually restores the same values.
     if (before?.lastMutationHash === mutationHash) {
-      return project(policyId, data.organizerId, before);
+      return project(policyId, data.organizerId, countryIsoCode, before);
     }
     if ((before?.revision ?? 0) !== data.expectedRevision) {
       throw new HttpsError("aborted",
         "Payment settings changed. Review them again.");
     }
     const next: Policy = {
-      scope: data.organizerId === null ? "app" : "organizer",
-      organizerId: data.organizerId, revision: (before?.revision ?? 0) + 1,
+      scope, organizerId: data.organizerId,
+      ...(countryIsoCode === null ? {} : {countryIsoCode}),
+      revision: (before?.revision ?? 0) + 1,
       formFee: data.formFee, eventAdmission: data.eventAdmission,
       ...(hostMembership === null ? {} : {hostMembership}),
       updatedAt: Timestamp.fromMillis(deps.now()),
@@ -124,13 +138,14 @@ async function managePaymentRoutingPolicyWork(
         hostMembership: next.hostMembership ?? null},
       serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
     });
-    return project(policyId, data.organizerId, next);
+    return project(policyId, data.organizerId, countryIsoCode, next);
   });
 }
 
 function project(policyId: string, organizerId: string | null,
-  policy: Policy | null): Result {
-  return {policyId, organizerId, revision: policy?.revision ?? 0,
+  countryIsoCode: string | null, policy: Policy | null): Result {
+  return {policyId, organizerId, countryIsoCode,
+    revision: policy?.revision ?? 0,
     formFee: policy?.formFee ?? null,
     eventAdmission: policy?.eventAdmission ?? null,
     hostMembership: policy?.hostMembership ?? null,

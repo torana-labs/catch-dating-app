@@ -1,12 +1,12 @@
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/insights/data/user_analytics_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../preview_layout_contracts.dart';
 import '../../support/widgetbook_harness.dart';
@@ -64,17 +64,12 @@ class WidgetbookProfileStateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     return SizedBox(
       width: WidgetbookPreviewLayout.profileWidePreviewExtent,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CatchLegacyText(
-            label,
-            variant: CatchLegacyTextVariant.titleS,
-            color: t.ink,
-          ),
+          CatchText(label, variant: CatchTextVariant.titleRow),
           gapH8,
           child,
         ],

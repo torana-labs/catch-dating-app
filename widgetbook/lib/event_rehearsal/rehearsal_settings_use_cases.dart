@@ -1,19 +1,20 @@
 import 'dart:convert';
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_rehearsal_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_runtime_draft.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_settings_change.dart';
-import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_settings_controller.dart';
-import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_settings_section.dart';
-import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_settings_sheet.dart';
-import 'package:catch_dating_app/event_rehearsal/presentation/widgets/event_rehearsal_runtime_preview_section.dart';
-import 'package:catch_dating_app/event_rehearsal/presentation/widgets/event_rehearsal_runtime_section.dart';
+import 'package:catch_host_app/live/rehearsal/event_rehearsal_settings_controller.dart';
+import 'package:catch_host_app/live/rehearsal/event_rehearsal_settings_section.dart';
+import 'package:catch_host_app/live/rehearsal/event_rehearsal_settings_sheet.dart';
+import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_runtime_preview_section.dart';
+import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_runtime_section.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 const _path = '[P1 product surfaces]/Event Success/Rehearsal settings';

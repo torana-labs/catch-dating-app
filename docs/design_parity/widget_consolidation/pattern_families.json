@@ -1723,56 +1723,34 @@
       ]
     },
     {
-      "id": "top-bar-action-row",
-      "title": "Toolbar action layout member",
-      "intent": "Give action layout the deterministic Row role while retaining its independently consumed spacing contract.",
-      "priority": "P1",
-      "status": "approved",
-      "targetContract": "catch.top_bar",
-      "qualityReference": "CatchTopBarActionRow",
-      "decisionSource": "owner-delegated:2026-09-08 source and rendered review",
-      "acceptedVisualDelta": [
-        "None. Rename only; the existing flexible layout, peer gap, minimum-width budget and pill guard are preserved."
-      ],
-      "members": [
-        {
-          "symbol": "CatchTopBarActionRow",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "The parent TopBar delegates action arrangement to this member; both root headers and detail chrome consume its geometry."
-        },
-        {
-          "symbol": "CatchTopBarActionGroup",
-          "disposition": "unify",
-          "target": "CatchTopBarActionRow",
-          "preview": "not-applicable",
-          "rationale": "Replace the non-role Group suffix with Row, which names the existing single visual job."
-        }
-      ]
-    },
-    {
       "id": "top-bar-primary-button",
       "title": "Responsive primary toolbar button",
-      "intent": "Retain the breakpoint-owning primary control under a meaningful Button role and reviewed TopBarPrimary use case.",
+      "intent": "The top bar owns its one labelled button and that button's breakpoint through its button slot, so no screen sizes a top-bar button itself.",
       "priority": "P1",
-      "status": "approved",
+      "status": "implemented",
       "targetContract": "catch.top_bar",
-      "qualityReference": "CatchTopBarPrimaryButton",
+      "qualityReference": "CatchTopBar",
       "decisionSource": "owner-delegated:2026-09-08 source and rendered review",
       "acceptedVisualDelta": [
         "None. The compact icon target and wider labelled button keep their existing geometry, palette and callback."
       ],
       "members": [
         {
-          "symbol": "CatchTopBarPrimaryButton",
+          "symbol": "CatchTopBar",
           "disposition": "canonical",
           "preview": "required",
-          "rationale": "The shared Button renders one chosen control recipe. This top-bar member switches between a quiet icon target on compact windows and a labelled small button on wider windows, owning the breakpoint and toolbar allocation while preserving one callback and accessible label. That responsive chrome contract is distinct from choosing another Button style."
+          "rationale": "The bar owns its one labelled button through the button slot, sized medium on compact windows and small on the wide row, after its text action and before its icon actions and menus."
+        },
+        {
+          "symbol": "CatchTopBarPrimaryButton",
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Deleted with the top-bar button slot. CatchTopBar's button slot (CatchTopBarButton) now owns the breakpoint, sizing its one labelled button medium on compact windows and small on the wide row, as it does its text action; no app screen ever used this outlined icon-on-phones recipe, only Widgetbook and tests."
         },
         {
           "symbol": "CatchTopBarPrimaryAction",
           "disposition": "unify",
-          "target": "CatchTopBarPrimaryButton",
+          "target": "CatchTopBar",
           "preview": "not-applicable",
           "rationale": "Rename the existing responsive control; do not duplicate its breakpoint behavior in consumers."
         }
@@ -3770,53 +3748,59 @@
     },
     {
       "id": "canonical-scaffold-and-root-scroll-owners",
-      "title": "One scaffold surface with explicit route and root scroll owners",
-      "intent": "Keep one Material surface renderer and make the route, root and inner-page composition boundaries explicit in names and slot contracts.",
+      "title": "One screen frame with one Material scaffold",
+      "intent": "Keep one Material surface renderer: every screen is CatchScreen, which hosts the one Scaffold, so route, root and inner-page composition cannot fork it.",
       "priority": "P1",
-      "status": "approved",
+      "status": "implemented",
       "targetContract": "catch.screen_body",
-      "qualityReference": "CatchScaffold",
-      "decisionSource": "owner-delegated:2026-09-09 source and rendered review",
+      "qualityReference": "CatchScreen",
+      "decisionSource": "owner-delegated:2026-09-09 source and rendered review; owner-approved rule 3 (retire CatchScaffold) 2026-12",
       "acceptedVisualDelta": [
-        "No production rendering or navigation changes. Catalog headings and type names may use the canonical names."
+        "No production rendering changes, apart from the signed-out guest's dock now taking the page ground and hairline under CatchAppShell."
       ],
       "members": [
         {
-          "symbol": "CatchScaffold",
-          "disposition": "register",
+          "symbol": "CatchScreen",
+          "disposition": "canonical",
           "preview": "required",
-          "rationale": "Sole Material Scaffold construction, with token surface, keyboard resize, physical safe-area placement and scaled preferred-size forwarding. Root and pushed-route compositions delegate here instead of constructing a second surface owner."
+          "rationale": "The one screen frame: top bar, body, dock and overlay, plus .fullBleed. It hosts the only Material Scaffold, so snackbars, keyboard insets, the primary scroll controller and Material ink all hang off it."
+        },
+        {
+          "symbol": "CatchScaffold",
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Deleted in rule 3c. CatchScreen builds the one Scaffold: token ground, keyboard resize, the device insets and the primary scroll view. No caller remains in either app, the root app, Widgetbook or React."
         },
         {
           "symbol": "CatchRouteScaffold",
-          "disposition": "register",
-          "preview": "required",
-          "rationale": "Composes the canonical Scaffold with a fixed route bar, vertical scroll-under state and typed route-body geometry. RootScreenScaffold puts its title into the scroll content and coordinates pinned rails and nested pages; the base Scaffold owns surface and platform insets without either navigation composition."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Deleted in rule 3c. Pushed routes draw CatchScreen with a tool CatchTopBar; CatchScreen owns the scrolled-under state the top bar reads, the status banner and the dock."
         },
         {
           "symbol": "CatchRootScreenScaffold",
-          "disposition": "register",
-          "preview": "required",
-          "rationale": "Composes the canonical Scaffold and RootScreenScrollView for a root destination: scroll-away title, optional pinned primary rail, shell clearance and typed pages. RouteScaffold owns fixed pushed-route chrome and scroll-under state; the base Scaffold does not own scrolling or tab overlap."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Deleted in rule 3c. Roots draw CatchScreen with a tabHome CatchTopBar, or CatchViewScreen when they switch peer views; CatchScreen owns shell clearance."
         },
         {
           "symbol": "CatchRootScreenScrollView",
-          "disposition": "register",
-          "preview": "required",
-          "rationale": "Owns a root destination scroll-away title, pinned rail/status overlap, refresh, shell obstruction and outer safe area when the parent already owns the surface. ScrollView scrolls one box to fill a local viewport; RootScreenPageScrollView is the paired inner page that injects overlap and preserves page offsets."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Deleted in rule 3c with the root scaffold it served; CatchScreen owns the one scroll view and its shell clearance."
         },
         {
           "symbol": "CatchRootScreenPageScrollView",
-          "disposition": "register",
-          "preview": "required",
-          "rationale": "Owns one typed inner root page: overlap injection, pager focus isolation, keep-alive offset restoration, readable sliver width and terminal clearance. RootScreenScrollView owns the outer title and pinned rail; ScrollView only scrolls a local box without that shared overlap protocol."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Deleted in rule 3c. CatchViewScreen gives each peer view its own body; no screen nests pages under a shared scroll-away title any more."
         },
         {
           "symbol": "CatchScreenScaffold",
           "disposition": "unify",
-          "target": "CatchScaffold",
+          "target": "CatchScreen",
           "preview": "not-applicable",
-          "rationale": "Remove the redundant Screen qualifier from the sole generic scaffold owner; every existing composition keeps delegating to this renderer."
+          "rationale": "The generic scaffold owner is CatchScreen; there is no second screen scaffold."
         }
       ]
     },
@@ -4001,13 +3985,6 @@
           "disposition": "canonical",
           "preview": "required",
           "rationale": "Approved .focus and .reel material with localized String and Color presentation inputs."
-        },
-        {
-          "symbol": "WelcomeReelRow",
-          "disposition": "unify",
-          "target": "CatchWelcomeText",
-          "preview": "required",
-          "rationale": "Retain activity colors, row placement and animation calculations; delegate rich text/underline drawing."
         }
       ]
     }

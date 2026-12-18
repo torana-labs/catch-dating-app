@@ -1,7 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/patterns/catch_skeleton_effect.dart';
 import 'package:catch_ui/src/patterns/catch_skeleton_variant.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 /// Derives loading paint from real content or a single unresolved leaf shape.
@@ -53,7 +53,7 @@ class CatchSkeleton extends StatelessWidget {
   /// Rounded-rectangle card placeholder.
   ///
   /// Defaults to full width with a 120 px height — a reasonable proxy for a
-  /// `CatchLegacySurface` or another content shell.
+  /// `CatchSurface` card or another content shell.
   factory CatchSkeleton.card({
     double? width,
     double height = CatchLayout.skeletonCardHeight,

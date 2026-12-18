@@ -1,14 +1,63 @@
 {
   "description": "Files under apps/*/lib and lib/pages that keep the rules of the legacy path in from until their redraw: the Catch lints evaluate a carried file as that path, so its reasoned ignores and drawing stay legal. Only tool/architecture/move_screens.mjs adds entries, for moved files whose old path was not under a new root; the two screens that predate D24 carry their own path. catch_arch_stale_carry reports an entry whose file already meets the new-root rules, and the entry then goes. Keep entries sorted by path, one per line with a blank line between them, so parallel moves merge cleanly. See docs/app_architecture.md, Carried screens.",
   "carried": [
-    {"path": "lib/pages/celebration/celebration_screen.dart", "from": "lib/pages/celebration/celebration_screen.dart"},
+    {"path": "apps/consumer/lib/companion/event_success_companion_launcher.dart", "from": "lib/event_success/event_success_companion_launcher.dart"},
+
+    {"path": "apps/consumer/lib/companion/event_success_reveal_cinematic_overlay.dart", "from": "lib/event_success/presentation/event_success_reveal_cinematic_overlay.dart"},
+
+    {"path": "apps/consumer/lib/cross_paths/cross_paths_explore_card.dart", "from": "lib/cross_paths/presentation/cross_paths_explore_card.dart"},
+
+    {"path": "apps/consumer/lib/explore/widgets/organizer_avatar_rail.dart", "from": "lib/organizers/presentation/discovery/widgets/organizer_avatar_rail.dart"},
+
+    {"path": "apps/consumer/lib/explore/widgets/organizer_list_tile.dart", "from": "lib/organizers/presentation/discovery/widgets/organizer_list_tile.dart"},
+
+    {"path": "apps/consumer/lib/explore/widgets/organizer_list_tile_parts/avatar_chip.dart", "from": "lib/organizers/presentation/discovery/widgets/organizer_list_tile_parts/avatar_chip.dart"},
+
+    {"path": "apps/consumer/lib/explore/widgets/organizer_list_tile_parts/directory_card.dart", "from": "lib/organizers/presentation/discovery/widgets/organizer_list_tile_parts/directory_card.dart"},
+
+    {"path": "apps/consumer/lib/explore/widgets/organizer_list_tile_parts/organizer_image.dart", "from": "lib/organizers/presentation/discovery/widgets/organizer_list_tile_parts/organizer_image.dart"},
+
+    {"path": "apps/consumer/lib/home/event_check_in_celebration_screen.dart", "from": "lib/events/shared/event_check_in_celebration_screen.dart"},
+
+    {"path": "apps/consumer/lib/home/notifications_list_state.dart", "from": "lib/dashboard/presentation/notifications_list_state.dart"},
+
+    {"path": "apps/consumer/lib/launch_access/launch_access_application_screen.dart", "from": "lib/launch_access/presentation/launch_access_application_screen.dart"},
+
+    {"path": "apps/consumer/lib/onboarding/pages/onboarding_photos_step.dart", "from": "lib/onboarding/presentation/pages/onboarding_photos_step.dart"},
+
+    {"path": "apps/consumer/lib/onboarding/pages/onboarding_profile_prompts_step.dart", "from": "lib/onboarding/presentation/pages/onboarding_profile_prompts_step.dart"},
+
+    {"path": "apps/consumer/lib/profile/form_profile_photo_field.dart", "from": "lib/user_profile/presentation/form_profile_photo_field.dart"},
+
+    {"path": "apps/consumer/lib/profile/shared/photo_slot_tile.dart", "from": "lib/image_uploads/shared/photo_slot_tile.dart"},
+
+    {"path": "apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart", "from": "lib/image_uploads/shared/profile_photo_editor_screen.dart"},
+
+    {"path": "apps/consumer/lib/profile/widgets/inline_editor_save.dart", "from": "lib/user_profile/presentation/widgets/inline_editor_save.dart"},
+
+    {"path": "apps/consumer/lib/profile/widgets/profile_inline_choice_editor.dart", "from": "lib/user_profile/presentation/widgets/profile_inline_choice_editor.dart"},
+
+    {"path": "apps/consumer/lib/profile/widgets/profile_inline_height_editor.dart", "from": "lib/user_profile/presentation/widgets/profile_inline_height_editor.dart"},
+
+    {"path": "apps/consumer/lib/profile/widgets/profile_inline_prompt_entry_editor.dart", "from": "lib/user_profile/presentation/widgets/profile_inline_prompt_entry_editor.dart"},
+
+    {"path": "apps/consumer/lib/profile/widgets/profile_inline_range_editor.dart", "from": "lib/user_profile/presentation/widgets/profile_inline_range_editor.dart"},
+
+    {"path": "apps/consumer/lib/profile/widgets/profile_tab_body.dart", "from": "lib/user_profile/presentation/widgets/profile_tab_body.dart"},
+
+    {"path": "apps/consumer/lib/routing/shell/app_shell.dart", "from": "lib/routing/shell/app_shell.dart"},
+
+    {"path": "apps/consumer/lib/settings/settings_account_state.dart", "from": "lib/safety/presentation/settings_account_state.dart"},
+
+    {"path": "apps/host/lib/create/edit_event_screen.dart", "from": "lib/hosts/create/edit_event_screen.dart"},
+
+    {"path": "apps/host/lib/events/location_picker_screen.dart", "from": "lib/events/presentation/location_picker_screen.dart"},
 
     {"path": "lib/pages/chat/widgets/event_profile_identity_section.dart", "from": "lib/chats/presentation/widgets/event_profile_identity_section.dart"},
 
     {"path": "lib/pages/chat/widgets/event_profile_photo_field.dart", "from": "lib/chats/presentation/widgets/event_profile_photo_field.dart"},
 
     {"path": "lib/pages/check_in/event_check_in_qr_scanner.dart", "from": "lib/events/shared/event_check_in_qr_scanner.dart"},
-
 
     {"path": "lib/pages/event/event_share_card.dart", "from": "lib/events/shared/event_share_card.dart"},
 
@@ -20,10 +69,6 @@
 
     {"path": "lib/pages/event/messages/event_assignment_feature_choices_page_body.dart", "from": "lib/event_success/presentation/event_assignment_feature_choices_page_body.dart"},
 
-    {"path": "lib/pages/event/messages/event_message_preference_section.dart", "from": "lib/event_success/presentation/event_message_preference_section.dart"},
-
-    {"path": "lib/pages/event/messages/event_message_preferences_sheet.dart", "from": "lib/event_success/presentation/event_message_preferences_sheet.dart"},
-
     {"path": "lib/pages/event/tiles/event_date_rail_card.dart", "from": "lib/events/shared/event_tiles/event_date_rail_card.dart"},
 
     {"path": "lib/pages/event/widgets/event_chat_entry_section.dart", "from": "lib/chats/presentation/widgets/event_chat_entry_section.dart"},
@@ -32,15 +77,22 @@
 
     {"path": "lib/pages/event/widgets/organizer_payment_method_sheet.dart", "from": "lib/events/presentation/widgets/organizer_payment_method_sheet.dart"},
 
+    {"path": "lib/pages/event_map/event_location_map_body_screen.dart", "from": "lib/events/presentation/event_location_map_body_screen.dart"},
+
+    {"path": "lib/pages/event_map/widgets/event_pins_map.dart", "from": "lib/events/presentation/widgets/event_pins_map.dart"},
+
+    {"path": "lib/pages/event_map/widgets/event_pins_map_support.dart", "from": "lib/events/presentation/widgets/event_pins_map_support.dart"},
+
+    {"path": "lib/pages/event_map/widgets/map_overlay_top_bar.dart", "from": "lib/events/presentation/widgets/map_overlay_top_bar.dart"},
+
     {"path": "lib/pages/frame/app.dart", "from": "lib/app.dart"},
 
     {"path": "lib/pages/frame/app_bootstrap.dart", "from": "lib/app_bootstrap.dart"},
 
-    {"path": "lib/pages/frame/consumer_bootstrap.dart", "from": "lib/consumer_bootstrap.dart"},
 
-    {"path": "lib/pages/frame/force_update/update_required_screen.dart", "from": "lib/force_update/presentation/update_required_screen.dart"},
+    {"path": "lib/pages/frame/routing/router_frame.dart", "from": "lib/routing/router_frame.dart"},
 
-    {"path": "lib/pages/inbox/match_celebration_dialog.dart", "from": "lib/matches/shared/match_celebration_dialog.dart"},
+    {"path": "lib/pages/frame/routing/shell/shell_chrome.dart", "from": "lib/routing/shell/shell_chrome.dart"},
 
     {"path": "lib/pages/live_room/event_success_attendee_spatial_row.dart", "from": "lib/event_success/presentation/event_success_attendee_spatial_row.dart"},
 
@@ -56,11 +108,11 @@
 
     {"path": "lib/pages/reviews/write_review_sheet.dart", "from": "lib/reviews/shared/write_review_sheet.dart"},
 
-    {"path": "lib/pages/start/onboarding_welcome_body.dart", "from": "lib/onboarding/presentation/pages/onboarding_welcome_body.dart"},
+    {"path": "lib/pages/sign_in/auth_step_screen.dart", "from": "lib/auth/presentation/auth_step_screen.dart"},
 
-    {"path": "lib/pages/start/start_welcome_route_screen.dart", "from": "lib/onboarding/presentation/start_welcome_route_screen.dart"},
+    {"path": "lib/pages/sign_in/phone_step.dart", "from": "lib/auth/presentation/phone_step.dart"},
 
-    {"path": "lib/pages/start/welcome_motion.dart", "from": "lib/onboarding/presentation/pages/welcome_motion.dart"},
+
 
     {"path": "lib/pages/startup/splash_screen.dart", "from": "lib/pages/startup/splash_screen.dart"}
   ]

@@ -116,17 +116,17 @@ void main() {
       'apps/host/lib/main.dart',
       'apps/consumer/lib/explore/widgets/row.dart',
       'lib/pages/welcome/welcome_body.dart',
-      'lib/hosts/today/host_today_body.dart',
-      'lib/hosts/create/create_basics_body.dart',
-      'lib/hosts/onboarding/sign_in_body.dart',
-      'lib/hosts/door/door_body.dart',
-      'lib/hosts/insights/host_insights_body.dart',
-      'lib/hosts/live/live_body.dart',
-      'lib/hosts/organizer/organizer_body.dart',
-      'lib/hosts/people/people_body.dart',
-      'lib/hosts/forms/forms_body.dart',
-      'lib/hosts/programmes/staff/staff_door_body.dart',
-      'lib/hosts/programmes/planner/programme_body.dart',
+      'apps/host/lib/today/host_today_body.dart',
+      'apps/host/lib/create/create_basics_body.dart',
+      'apps/host/lib/onboarding/sign_in_body.dart',
+      'apps/host/lib/door/door_body.dart',
+      'apps/host/lib/insights/host_insights_body.dart',
+      'apps/host/lib/live/live_body.dart',
+      'apps/host/lib/organizer/organizer_body.dart',
+      'apps/host/lib/people/people_body.dart',
+      'apps/host/lib/forms/forms_body.dart',
+      'apps/host/lib/programmes/staff/staff_door_body.dart',
+      'apps/host/lib/programmes/planner/programme_body.dart',
       'tool/catch_ui_lints_probe/run.x/1/apps/host/lib/a.dart',
       'tool/catch_ui_lints_probe/run.x/1/arch/lib/pages/a/a.dart',
     ]) {
@@ -181,10 +181,10 @@ void main() {
     expect(zero('apps/host/lib/today/today.freezed.dart'), isFalse);
     expect(zero('lib/pages/celebration/celebration_effects.dart'), isTrue);
     expect(zero('lib/hosts/presentation/host_screen.dart'), isFalse);
-    expect(zero('lib/hosts/today/host_today_screen.dart'), isTrue);
-    expect(zero('lib/hosts/today/host_today_controller.g.dart'), isFalse);
-    expect(zero('lib/hosts/create/create_screen.dart'), isTrue);
-    expect(zero('lib/hosts/organizer/organizer_screen.dart'), isTrue);
+    expect(zero('apps/host/lib/today/host_today_screen.dart'), isTrue);
+    expect(zero('apps/host/lib/today/host_today_controller.g.dart'), isFalse);
+    expect(zero('apps/host/lib/create/create_screen.dart'), isTrue);
+    expect(zero('apps/host/lib/organizer/organizer_screen.dart'), isTrue);
 
     const carried = 'apps/host/lib/events/manage/host_event_screen.dart';
     expect(zero(carried), isFalse);

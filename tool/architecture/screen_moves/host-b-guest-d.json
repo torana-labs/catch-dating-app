@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "group": "host-b-guest-d",
+  "sequence": 1797416149987,
+  "entries": [
+    {
+      "path": "lib/launch_access/presentation/",
+      "moveTo": "apps/consumer/lib/launch_access/"
+    },
+    {
+      "path": "lib/payments/presentation/",
+      "moveTo": "apps/consumer/lib/payments/"
+    },
+    {
+      "path": "lib/reviews/presentation/",
+      "moveTo": "apps/consumer/lib/reviews/"
+    }
+  ],
+  "moves": {
+    "integration_test/app_shell_event_flows_test.dart": "apps/consumer/integration_test/payments/app_shell_event_flows_test.dart",
+    "lib/launch_access/presentation/launch_access_application_screen.dart": "apps/consumer/lib/launch_access/launch_access_application_screen.dart",
+    "lib/launch_access/presentation/launch_access_controller.dart": "apps/consumer/lib/launch_access/launch_access_controller.dart",
+    "lib/launch_access/presentation/launch_access_controller.g.dart": "apps/consumer/lib/launch_access/launch_access_controller.g.dart",
+    "lib/payments/presentation/payment_confirmation_controller.dart": "apps/consumer/lib/payments/payment_confirmation_controller.dart",
+    "lib/payments/presentation/payment_confirmation_controller.g.dart": "apps/consumer/lib/payments/payment_confirmation_controller.g.dart",
+    "lib/payments/presentation/payment_confirmation_keys.dart": "apps/consumer/lib/payments/payment_confirmation_keys.dart",
+    "lib/payments/presentation/payment_confirmation_loading_screen.dart": "apps/consumer/lib/payments/payment_confirmation_loading_screen.dart",
+    "lib/payments/presentation/payment_confirmation_screen.dart": "apps/consumer/lib/payments/payment_confirmation_screen.dart",
+    "lib/payments/presentation/payment_history_body.dart": "apps/consumer/lib/payments/payment_history_body.dart",
+    "lib/payments/presentation/payment_history_keys.dart": "apps/consumer/lib/payments/payment_history_keys.dart",
+    "lib/payments/presentation/payment_history_screen.dart": "apps/consumer/lib/payments/payment_history_screen.dart",
+    "lib/payments/presentation/payment_history_state.dart": "apps/consumer/lib/payments/payment_history_state.dart",
+    "lib/payments/presentation/payment_history_view_model.dart": "apps/consumer/lib/payments/payment_history_view_model.dart",
+    "lib/payments/presentation/payment_history_view_model.g.dart": "apps/consumer/lib/payments/payment_history_view_model.g.dart",
+    "lib/payments/presentation/payment_receipt_sheet.dart": "apps/consumer/lib/payments/payment_receipt_sheet.dart",
+    "lib/reviews/presentation/reviews_history_screen.dart": "apps/consumer/lib/reviews/reviews_history_screen.dart",
+    "lib/reviews/presentation/reviews_history_state.dart": "apps/consumer/lib/reviews/reviews_history_state.dart",
+    "lib/reviews/presentation/reviews_history_view_model.dart": "apps/consumer/lib/reviews/reviews_history_view_model.dart",
+    "test/launch_access/launch_access_application_screen_test.dart": "apps/consumer/test/launch_access/launch_access_application_screen_test.dart",
+    "test/launch_access/launch_access_controller_test.dart": "apps/consumer/test/launch_access/launch_access_controller_test.dart",
+    "test/payments/payment_confirmation_controller_test.dart": "apps/consumer/test/payments/payment_confirmation_controller_test.dart",
+    "test/payments/payment_confirmation_screen_test.dart": "apps/consumer/test/payments/payment_confirmation_screen_test.dart",
+    "test/payments/payment_history_screen_test.dart": "apps/consumer/test/payments/payment_history_screen_test.dart",
+    "test/reviews/reviews_widgets_test.dart": "apps/consumer/test/reviews/reviews_widgets_test.dart"
+  },
+  "folders": {
+    "lib/launch_access/presentation/": "apps/consumer/lib/launch_access/",
+    "lib/payments/presentation/": "apps/consumer/lib/payments/",
+    "lib/reviews/presentation/": "apps/consumer/lib/reviews/"
+  }
+}

@@ -10,10 +10,11 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 EventChatState fixture({
   bool joined = true,
@@ -103,7 +104,7 @@ void main() {
       for (final joined in [false, true]) {
         testWidgets('event chat readable $dark $scale $joined', (tester) async {
           final draft = TextEditingController();
-          final scroll = ScrollController();
+          final scroll = CatchMessageListController();
           addTearDown(draft.dispose);
           addTearDown(scroll.dispose);
           final actions = <EventChatAction>[];
@@ -133,12 +134,12 @@ void main() {
             expect(find.text('Alex typing…'), findsOneWidget);
             final button = find.descendant(
               of: find.byKey(const ValueKey('reply')),
-              matching: find.byTooltip('Message actions'),
+              matching: findByTooltip('Message actions'),
             );
             await tester.tap(button);
             await pumpFeatureUi(tester);
             expect(find.text('Reply'), findsOneWidget);
-            expect(find.byTooltip('React'), findsWidgets);
+            expect(findByTooltip('React'), findsWidgets);
           }
           expect(tester.takeException(), isNull);
         });
@@ -149,7 +150,7 @@ void main() {
     tester,
   ) async {
     final draft = TextEditingController();
-    final scroll = ScrollController();
+    final scroll = CatchMessageListController();
     addTearDown(draft.dispose);
     addTearDown(scroll.dispose);
     await pumpRoom(
@@ -174,7 +175,7 @@ void main() {
       tester,
     ) async {
       final draft = TextEditingController();
-      final scroll = ScrollController();
+      final scroll = CatchMessageListController();
       addTearDown(draft.dispose);
       addTearDown(scroll.dispose);
       final state = fixture(
@@ -216,7 +217,7 @@ void main() {
       tester,
     ) async {
       final draft = TextEditingController();
-      final scroll = ScrollController();
+      final scroll = CatchMessageListController();
       addTearDown(draft.dispose);
       addTearDown(scroll.dispose);
       final state = fixture(roomStatus: room, host: room == 'archived');
@@ -236,7 +237,7 @@ void main() {
     tester,
   ) async {
     final draft = TextEditingController();
-    final scroll = ScrollController();
+    final scroll = CatchMessageListController();
     addTearDown(draft.dispose);
     addTearDown(scroll.dispose);
     await pumpRoom(
@@ -260,7 +261,7 @@ void main() {
       'large text with keyboard and ${reactions ? 'reactions' : 'reply'}',
       (tester) async {
         final draft = TextEditingController(text: 'A draft');
-        final scroll = ScrollController();
+        final scroll = CatchMessageListController();
         addTearDown(draft.dispose);
         addTearDown(scroll.dispose);
         tester.view.viewInsets = const FakeViewPadding(bottom: 300);
@@ -330,7 +331,7 @@ Future<void> pumpRoom(
   WidgetTester tester,
   EventChatState state,
   TextEditingController draft,
-  ScrollController scroll, {
+  CatchMessageListController scroll, {
   bool dark = false,
   double scale = 1,
   Size viewport = const Size(390, 844),
@@ -356,15 +357,15 @@ Future<void> pumpRoom(
           ).copyWith(textScaler: TextScaler.linear(scale)),
           child: child!,
         ),
-        home: CatchRouteScaffold(
-          topBarBuilder: (_, _) => const CatchLegacyTopBar.route(
-            title: 'RSVP coffee afternoon',
-            navigation: CatchTopBarNavigation(
-              mode: CatchTopBarNavigationMode.back,
+        home: CatchRoot(
+          child: CatchScreen(
+            bodyScrolls: false,
+            topBar: const CatchTopBar(
+              variant: CatchTopBarVariant.tool,
+              title: 'RSVP coffee afternoon',
+              back: CatchTopBarBack(),
             ),
-          ),
-          body: CatchRouteBody.fullBleed(
-            child: EventChatPageBody(
+            body: EventChatPageBody(
               state: state,
               draft: draft,
               scrollController: scroll,

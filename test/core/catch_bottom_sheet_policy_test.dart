@@ -6,10 +6,10 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _hostRoots = [
-  'lib/hosts/',
-  'lib/event_success/',
-  'lib/event_rehearsal/',
-  'lib/programs/',
+  'apps/host/lib/',
+  // The guest companion keeps the sheet policy it had beside live mode.
+  'apps/consumer/lib/companion/',
+  'apps/host/lib/programmes/programs/',
 ];
 const _rawPresenters = {
   'showModalBottomSheet',
@@ -141,7 +141,14 @@ void main() {
   test('production sheets use shared presenters and Host composition', () {
     final failures = <String>[];
     var hostSheets = 0;
-    for (final root in ['lib', 'packages/catch_ui/lib']) {
+    for (final root in [
+      'lib',
+      'packages/catch_ui/lib',
+      // Live assistance, rehearsal and the guest companion moved out of lib/
+      // and keep the scan they had there.
+      'apps/host/lib/live',
+      'apps/consumer/lib/companion',
+    ]) {
       for (final entity in Directory(root).listSync(recursive: true)) {
         if (entity is! File || !entity.path.endsWith('.dart')) continue;
         final path = entity.path.replaceAll('\\', '/');
@@ -174,13 +181,13 @@ void main() {
       'final a = CatchSheet.standard(footer: Column(children: [CatchButton(label: save, onPressed: save)]), child: child);',
     ]) {
       expect(
-        _violations('lib/hosts/example.dart', source),
+        _violations('apps/host/lib/example.dart', source),
         isNotEmpty,
         reason: source,
       );
     }
     expect(
-      _violations('lib/hosts/example.dart', '''
+      _violations('apps/host/lib/example.dart', '''
       // showModalBottomSheet is forbidden; mentioning it is not a call.
       void f() { showCatchBottomSheet(context: c, builder: b); }
       final a = CatchSheet.standard(child: child);
@@ -202,7 +209,7 @@ void main() {
       "final a = CatchSheet.filter(child: CatchSection.fieldRows(title: 'Attendance', titleColor: Colors.white, child: chips));",
     ]) {
       expect(
-        _violations('lib/hosts/example.dart', source),
+        _violations('apps/host/lib/example.dart', source),
         isNotEmpty,
         reason: source,
       );

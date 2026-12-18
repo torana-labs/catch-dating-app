@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/formats/domain/event_success_court_time_estimate.dart';
+import 'package:catch_formats/domain/event_success_court_time_estimate.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

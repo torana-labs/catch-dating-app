@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:catch_ui_lints/source_roots.dart';
 
 const providerGraphSchemaVersion = 3;
 
@@ -407,7 +408,13 @@ final class ProviderGraph {
     }
     return {
       'schemaVersion': providerGraphSchemaVersion,
-      'sourceRoots': ['lib', 'packages/platform/lib', 'apps/*/lib'],
+      'sourceRoots': [
+        'lib',
+        'packages/platform/lib',
+        for (final root in contextPackageRoots)
+          root.substring(0, root.length - 1),
+        'apps/*/lib',
+      ],
       'summary': summary,
       'health': health,
       'providersByFeature': _countsBy(
@@ -534,6 +541,10 @@ Future<ProviderGraph> buildProviderGraph(Directory root) async {
   final sourceRoots = [
     lib,
     if (platform.existsSync()) platform,
+    // A context promoted to its own package (tool/architecture/context_map.json).
+    for (final contextRoot in contextPackageRoots)
+      if (Directory('${absoluteRoot.path}/$contextRoot').existsSync())
+        Directory('${absoluteRoot.path}/$contextRoot'),
     if (apps.existsSync())
       for (final app in apps.listSync().whereType<Directory>())
         if (Directory('${app.path}/lib').existsSync())
@@ -1043,6 +1054,8 @@ final class _OwnershipIndex {
         imported.add(
           'packages/platform/lib/${uri.substring('package:catch_platform/'.length)}',
         );
+      } else if (contextPackageUriPath(uri) case final contextPath?) {
+        imported.add(contextPath);
       } else if (uri.startsWith('package:catch_host_app/')) {
         imported.add(
           'apps/host/lib/${uri.substring('package:catch_host_app/'.length)}',
@@ -1993,7 +2006,18 @@ bool _isPlatformFeature(String feature) =>
 bool _isScreenRoot(String relativePath) =>
     RegExp(r'^(?:apps/[^/]+/lib|lib/pages)/').hasMatch(relativePath);
 
-String _featureFor(String relativePath) {
+// A promoted context's files keep the feature ('contexts') and layer they had
+// under lib/contexts/<id>/, so promoting a context does not reshape the graph.
+String _logicalPath(String relativePath) {
+  if (!isContextPackageSource(relativePath)) return relativePath;
+  final place = placeContextPath(relativePath);
+  return place == null
+      ? relativePath
+      : 'lib/contexts/${place.context}/${place.rest}';
+}
+
+String _featureFor(String path) {
+  final relativePath = _logicalPath(path);
   final parts = relativePath.split('/');
   if (parts.length < 2) return 'root';
   if (parts.first == 'apps') return 'apps/${parts[1]}';
@@ -2001,9 +2025,16 @@ String _featureFor(String relativePath) {
   return value.endsWith('.dart') ? 'app' : value;
 }
 
-String _layerFor(String relativePath) {
+String _layerFor(String path) {
+  final relativePath = _logicalPath(path);
   final parts = relativePath.split('/');
-  if (parts.first == 'apps') return 'presentation';
+  // An app's router and shell are its routing layer, as lib/routing was
+  // before the router moved into the app package; the rest is presentation.
+  if (parts.first == 'apps') {
+    return parts.length > 4 && parts[2] == 'lib' && parts[3] == 'routing'
+        ? 'routing'
+        : 'presentation';
+  }
   for (final candidate in const ['domain', 'data', 'presentation', 'shared']) {
     if (parts.contains(candidate)) return candidate;
   }

@@ -1,8 +1,8 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_ticket_divider.dart';
 import 'package:catch_ui/src/components/catch_ticket_shape_clipper.dart';
-import 'package:catch_ui/src/primitives/catch_legacy_surface.dart';
-import 'package:flutter/material.dart';
+import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
+import 'package:material_ui/material_ui.dart';
 
 typedef CatchTicketSectionBuilder =
     Widget Function(BuildContext context, bool compact);
@@ -58,7 +58,7 @@ class CatchTicket extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             color: t.surface,
             elevation: CatchElevation.physicalTicket,
-            child: CatchLegacySurface(
+            child: CatchPaintSurface(
               onTap: onTap,
               padding: EdgeInsets.zero,
               child: Column(

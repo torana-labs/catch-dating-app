@@ -4,6 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 
+import {contextPackagesOf, readContextMap} from "../lib/catch_source_roots.mjs";
+
 const moduleDir = path.dirname(fileURLToPath(import.meta.url));
 const defaultRoot = path.resolve(moduleDir, "../..");
 
@@ -17,10 +19,76 @@ export const packageGraphPolicy = Object.freeze({
     forbiddenPlugins: [],
     boundary: "pure Dart kernel",
   },
+  // A bounded context promoted out of the root package (#1481): pure Dart
+  // values over the kernel, l10n copy and the platform's generated shapes.
+  // A policy with `context` applies once the context map names its package.
+  catch_formats: {
+    context: "formats",
+    projectRoot: "packages/catch_formats",
+    requiredPackages: ["catch_kernel"],
+    allowedPackages: ["catch_kernel", "catch_l10n", "catch_platform", "freezed_annotation", "json_annotation", "meta"],
+    forbiddenPackages: ["flutter"],
+    requiredPlugins: [],
+    forbiddenPlugins: [],
+    boundary: "formats context",
+  },
+  // Sign-in, session, app role, launch access and forced updates: domain and
+  // data over Firebase Auth, Firestore and Remote Config. It draws nothing,
+  // so no UI library may join it.
+  catch_account: {
+    context: "account",
+    projectRoot: "packages/catch_account",
+    requiredPackages: ["catch_kernel", "catch_platform"],
+    allowedPackages: ["catch_kernel", "catch_platform", "cloud_firestore", "firebase_auth", "firebase_remote_config", "flutter", "freezed_annotation", "json_annotation", "package_info_plus", "pub_semver", "riverpod_annotation"],
+    forbiddenPackages: ["catch_ui", "cupertino_ui", "material_ui"],
+    requiredPlugins: [],
+    forbiddenPlugins: [],
+    boundary: "account context",
+  },
+  // Reviews of an event after it ends: domain and data over Firestore and the
+  // review callables. It draws nothing, so no UI library may join it.
+  catch_reviews: {
+    context: "reviews",
+    projectRoot: "packages/catch_reviews",
+    requiredPackages: ["catch_account", "catch_platform"],
+    allowedPackages: ["catch_account", "catch_kernel", "catch_platform", "cloud_firestore", "cloud_functions", "freezed_annotation", "json_annotation", "riverpod_annotation"],
+    forbiddenPackages: ["catch_ui", "cupertino_ui", "flutter", "material_ui"],
+    requiredPlugins: [],
+    forbiddenPlugins: [],
+    boundary: "reviews context",
+  },
+  // Blocking, reporting and account deletion: domain and data over Firebase
+  // Auth, Firestore and the safety callables, and the block dialog in parts/,
+  // which draws with Flutter's Material library and catch_ui.
+  catch_safety: {
+    context: "safety",
+    projectRoot: "packages/catch_safety",
+    requiredPackages: ["catch_account", "catch_platform", "flutter"],
+    allowedPackages: ["catch_account", "catch_kernel", "catch_l10n", "catch_platform", "catch_ui", "cloud_firestore", "cloud_functions", "firebase_auth", "flutter", "material_ui", "meta", "riverpod_annotation"],
+    forbiddenPackages: ["flutter_riverpod"],
+    requiredPlugins: [],
+    forbiddenPlugins: [],
+    boundary: "safety context",
+  },
+  // Guest payments, refunds, an organizer's payment account, paid memberships
+  // and the organizer bill: domain and data over Firestore and the payment
+  // callables, and two rows in parts/ drawn with Flutter widgets and catch_ui.
+  // The provider SDK stays in the consumer app's checkout adapter.
+  catch_payments: {
+    context: "payments",
+    projectRoot: "packages/catch_payments",
+    requiredPackages: ["catch_account", "catch_platform", "flutter"],
+    allowedPackages: ["catch_account", "catch_kernel", "catch_l10n", "catch_platform", "catch_ui", "cloud_firestore", "cloud_functions", "flutter", "freezed_annotation", "intl", "json_annotation", "meta", "riverpod_annotation", "url_launcher"],
+    forbiddenPackages: ["flutter_riverpod", "razorpay_flutter"],
+    requiredPlugins: [],
+    forbiddenPlugins: ["razorpay_flutter"],
+    boundary: "payments context",
+  },
   catch_l10n: {
     projectRoot: "packages/l10n",
     requiredPackages: ["flutter", "flutter_localizations", "intl"],
-    allowedPackages: ["flutter", "flutter_localizations", "intl"],
+    // material_ui carries the Material localizations that gen-l10n imports.
+    allowedPackages: ["flutter", "flutter_localizations", "intl", "material_ui"],
     forbiddenPackages: [],
     requiredPlugins: [],
     forbiddenPlugins: [],
@@ -29,7 +97,7 @@ export const packageGraphPolicy = Object.freeze({
   catch_platform: {
     projectRoot: "packages/platform",
     requiredPackages: ["catch_kernel", "catch_l10n", "flutter"],
-    allowedPackages: ["catch_kernel", "catch_l10n", "catch_tokens", "catch_ui", "cloud_firestore", "cloud_functions", "collection", "connectivity_plus", "crypto", "firebase_analytics", "firebase_auth", "firebase_core", "firebase_crashlytics", "firebase_messaging", "firebase_remote_config", "firebase_storage", "flutter", "flutter_native_splash", "flutter_reorderable_grid_view", "flutter_riverpod", "freezed_annotation", "geolocator", "go_router", "idb_shim", "intl", "package_info_plus", "path_provider", "riverpod_annotation", "share_plus", "shared_preferences", "sqlite3", "timezone", "url_launcher"],
+    allowedPackages: ["catch_kernel", "catch_l10n", "catch_tokens", "catch_ui", "cloud_firestore", "cloud_functions", "collection", "connectivity_plus", "crypto", "firebase_analytics", "firebase_auth", "firebase_core", "firebase_crashlytics", "firebase_messaging", "firebase_remote_config", "firebase_storage", "flutter", "flutter_native_splash", "flutter_reorderable_grid_view", "flutter_riverpod", "freezed_annotation", "geolocator", "go_router", "idb_shim", "intl", "material_ui", "package_info_plus", "path_provider", "riverpod_annotation", "share_plus", "shared_preferences", "sqlite3", "timezone", "url_launcher"],
     forbiddenPackages: [],
     requiredPlugins: [],
     forbiddenPlugins: [],
@@ -38,7 +106,8 @@ export const packageGraphPolicy = Object.freeze({
   catch_tokens: {
     projectRoot: "packages/catch_tokens",
     requiredPackages: ["flutter"],
-    allowedPackages: ["flutter"],
+    // Flutter's Material library ships as material_ui, outside the SDK.
+    allowedPackages: ["flutter", "material_ui"],
     forbiddenPackages: [],
     requiredPlugins: [],
     forbiddenPlugins: [],
@@ -49,7 +118,9 @@ export const packageGraphPolicy = Object.freeze({
     requiredPackages: ["flutter", "catch_tokens", "skeletonizer"],
     // Pure drawing packages only: skeletonizer paints loading states and
     // qr_flutter paints a ticket's code. Neither does I/O or adds a plugin.
-    allowedPackages: ["flutter", "catch_tokens", "skeletonizer", "qr_flutter"],
+    // Flutter's Material and Cupertino libraries ship as material_ui and
+    // cupertino_ui, outside the SDK.
+    allowedPackages: ["flutter", "catch_tokens", "cupertino_ui", "material_ui", "skeletonizer", "qr_flutter"],
     requiredVersions: {skeletonizer: "2.1.3"},
     forbiddenPackages: [],
     requiredPlugins: [],
@@ -157,7 +228,14 @@ export function scanAppPackageGraphs({
 } = {}) {
   const findings = [];
   const reports = {};
+  const promoted = new Set(contextPackagesOf(readContextMap(root)).map((entry) => entry.package));
+  for (const name of promoted) {
+    if (policy[name] == null) {
+      findings.push(`${name}: promoted context package has no package-graph policy; add one to packageGraphPolicy.`);
+    }
+  }
   for (const [role, contract] of Object.entries(policy)) {
+    if (contract.context != null && !promoted.has(role)) continue;
     const projectRoot = path.join(root, contract.projectRoot);
     const pubspecPath = path.join(projectRoot, "pubspec.yaml");
     const pluginsPath = path.join(projectRoot, ".flutter-plugins-dependencies");

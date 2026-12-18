@@ -1,11 +1,11 @@
 import type {OrganizerFormPaymentDocument} from
   "../../shared/generated/firestoreAdminTypes";
-import type {FormProviderPayment} from "./razorpayFormProvider";
+import type {ProviderPayment} from "../providerPort";
 
 type Ledger = OrganizerFormPaymentDocument;
 type State = Pick<Ledger, "status" | "providerOrderId" | "providerPaymentId" |
-  "amountPaise" | "currency" | "refundedAmountPaise" | "responseId" |
-  "reservationReleased" | "capturedAt">;
+  "amountPaise" | "refundedAmountPaise" | "responseId" |
+  "reservationReleased" | "capturedAt"> & {currency: string};
 
 export interface FormPaymentDecision {
   action: "none" | "finalize" | "refund" | "review";
@@ -16,7 +16,7 @@ export interface FormPaymentDecision {
 
 /** Callers atomically persist this decision and its pending effect. */
 export function decideFormPaymentObservation(state: State,
-  payment: FormProviderPayment): FormPaymentDecision {
+  payment: ProviderPayment): FormPaymentDecision {
   if (!state.providerOrderId || payment.orderId !== state.providerOrderId ||
       payment.currency !== state.currency ||
       payment.amount !== state.amountPaise ||

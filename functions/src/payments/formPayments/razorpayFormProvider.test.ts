@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import {createHmac} from "node:crypto";
 import test from "node:test";
 import {
-  FormPaymentProviderError, formWebhookEvents, isCapturedFormPayment,
-  RazorpayFormProvider,
+  formWebhookEvents, isCapturedProviderPayment, RazorpayFormProvider,
 } from "./razorpayFormProvider";
+import {PaymentProviderError, PROVIDER_CAPABILITIES} from "../providerPort";
 import {BRAND} from "../../shared/generated/brand";
 
 const config = {clientId: "partner-client", clientSecret: "partner-secret",
@@ -74,7 +74,7 @@ test("OAuth rejects wrong mode, malformed expiry and non-Bearer responses",
       {access_token: "contains whitespace"},
       {razorpay_account_id: "../other"}]) {
       await assert.rejects(fixture({...tokenResponse, ...patch})
-        .provider.exchangeCode("code"), FormPaymentProviderError);
+        .provider.exchangeCode("code"), PaymentProviderError);
     }
   });
 
@@ -83,8 +83,8 @@ test("orders use merchant bearer, paise, stable receipt and no partial payment",
     const {provider, calls} = fixture({entity: "order", id: "order_one",
       amount: 10000, currency: "INR", receipt: "form_attempt",
       status: "created"});
-    await provider.createOrder("merchant-token", {amount: 10000,
-      receipt: "form_attempt"});
+    await provider.createCheckout("merchant-token", {currency: "INR",
+      amount: 10000, receipt: "form_attempt"});
     assert.equal(calls[0].url, "https://api.razorpay.com/v1/orders");
     assert.equal(new Headers(calls[0].init.headers).get("Authorization"),
       "Bearer merchant-token");
@@ -93,12 +93,32 @@ test("orders use merchant bearer, paise, stable receipt and no partial payment",
     assert.equal(calls[0].init.redirect, "error");
     assert.ok(calls[0].init.signal);
     for (const amount of [0, 99, 100.5, NaN, Infinity]) {
-      await assert.rejects(provider.createOrder("merchant-token", {
-        amount, receipt: "form_attempt"}));
+      await assert.rejects(provider.createCheckout("merchant-token", {
+        currency: "INR", amount, receipt: "form_attempt"}));
     }
     assert.equal(calls.length, 1);
-    await assert.rejects(provider.createOrder("merchant-token", {
-      amount: 20000, receipt: "form_attempt"}));
+    await assert.rejects(provider.createCheckout("merchant-token", {
+      currency: "INR", amount: 20000, receipt: "form_attempt"}));
+  });
+
+test("checkout currency comes from the payment, never a fixed INR",
+  async () => {
+    const order = {entity: "order", id: "order_one", amount: 10000,
+      currency: "USD", receipt: "form_attempt", status: "created"};
+    const {provider, calls} = fixture(order);
+    const checkout = await provider.createCheckout("merchant-token", {
+      currency: "USD", amount: 10000, receipt: "form_attempt"});
+    assert.equal(checkout.currency, "USD");
+    assert.equal(JSON.parse(String(calls[0].init.body)).currency, "USD");
+    // The provider must answer in the currency it was asked for.
+    await assert.rejects(fixture(order).provider.createCheckout(
+      "merchant-token", {currency: "INR", amount: 10000,
+        receipt: "form_attempt"}));
+    for (const currency of ["usd", "US", "", "RUPEES"]) {
+      await assert.rejects(provider.createCheckout("merchant-token", {
+        currency, amount: 10000, receipt: "form_attempt"}));
+    }
+    assert.equal(provider.capabilities, PROVIDER_CAPABILITIES.razorpay);
   });
 
 test("checkout signature uses partner secret and persisted server order",
@@ -107,11 +127,11 @@ test("checkout signature uses partner secret and persisted server order",
     const signature = createHmac("sha256", config.clientSecret)
       .update("order_one|pay_one").digest("hex");
     const input = {serverOrderId: "order_one", paymentId: "pay_one", signature};
-    assert.equal(provider.verifyCheckout(input), true);
-    assert.equal(provider.verifyCheckout({...input,
+    assert.equal(provider.verifyReturn(input), true);
+    assert.equal(provider.verifyReturn({...input,
       serverOrderId: "order_other"}),
     false);
-    assert.equal(provider.verifyCheckout({...input,
+    assert.equal(provider.verifyReturn({...input,
       signature: signature + "f"}),
     false);
   });
@@ -122,38 +142,38 @@ test("order recovery rejects partial receipt matches and duplicate orders",
       currency: "INR", receipt: "form_attempt", status: "created"};
     const {provider, calls} = fixture({entity: "collection", count: 1,
       items: [order]});
-    const recovered = await provider.findOrderByReceipt("token",
+    const recovered = await provider.findCheckoutByReceipt("token",
       "form_attempt");
     assert.equal(recovered?.id,
       "order_one");
     assert.equal(calls[0].url,
       "https://api.razorpay.com/v1/orders?receipt=form_attempt&count=2");
     assert.equal(await fixture({entity: "collection", count: 0, items: []})
-      .provider.findOrderByReceipt("token", "form_attempt"), null);
+      .provider.findCheckoutByReceipt("token", "form_attempt"), null);
     for (const items of [[order, {...order, id: "order_two"}],
       [{...order, receipt: "form_attempt_other"}]]) {
       await assert.rejects(fixture({entity: "collection", count: items.length,
-        items}).provider.findOrderByReceipt("token", "form_attempt"));
+        items}).provider.findCheckoutByReceipt("token", "form_attempt"));
     }
   });
 
 test("order reconciliation rejects another order's payments", async () => {
   const body = {entity: "collection", count: 1, items: [paymentResponse]};
-  assert.equal((await fixture(body).provider.fetchOrderPayments("token",
+  assert.equal((await fixture(body).provider.listCheckoutPayments("token",
     "order_one"))[0].id, "pay_one");
-  await assert.rejects(fixture(body).provider.fetchOrderPayments("token",
+  await assert.rejects(fixture(body).provider.listCheckoutPayments("token",
     "order_other"));
 });
 
 test("only exact captured, unrefunded INR payment is eligible", async () => {
   const {provider} = fixture(paymentResponse);
   const payment = await provider.fetchPayment("merchant-token", "pay_one");
-  const expected = {orderId: "order_one", amount: 10000};
-  assert.equal(isCapturedFormPayment(payment, expected), true);
+  const expected = {orderId: "order_one", amount: 10000, currency: "INR"};
+  assert.equal(isCapturedProviderPayment(payment, expected), true);
   for (const patch of [{status: "authorized" as const}, {captured: false},
     {orderId: "order_other"}, {currency: "USD"}, {amount: 20000},
     {amountRefunded: 1}, {status: "refunded" as const}]) {
-    assert.equal(isCapturedFormPayment({...payment, ...patch}, expected),
+    assert.equal(isCapturedProviderPayment({...payment, ...patch}, expected),
       false);
   }
   await assert.rejects(provider.fetchPayment("merchant-token", "pay_other"));
@@ -164,13 +184,13 @@ test("only exact captured, unrefunded INR payment is eligible", async () => {
 test("capture uses the stored amount and preserves payment identity",
   async () => {
     const {provider, calls} = fixture(paymentResponse);
-    await provider.capturePayment("merchant-token", "pay_one", 10000);
+    await provider.capturePayment("merchant-token", "pay_one", 10000, "INR");
     assert.equal(calls[0].url,
       "https://api.razorpay.com/v1/payments/pay_one/capture");
     assert.deepEqual(JSON.parse(String(calls[0].init.body)), {
       amount: 10000, currency: "INR"});
     await assert.rejects(provider.capturePayment("merchant-token", "pay_one",
-      20000));
+      20000, "INR"));
   });
 
 test("webhook verification binds merchant, URL, activation and required events",
@@ -212,7 +232,7 @@ test("refund retries use identical merchant request and idempotency key",
     assert.equal(headers.get("Authorization"), "Bearer merchant-token");
     assert.equal(headers.get("X-Refund-Idempotency"), input.idempotencyKey);
     for (const patch of [{payment_id: "pay_other"}, {amount: 20000},
-      {currency: "USD"}, {status: "unknown"}]) {
+      {currency: "inr"}, {status: "unknown"}]) {
       await assert.rejects(fixture({...body, ...patch}).provider
         .refundPayment("merchant-token", input));
     }
@@ -229,9 +249,10 @@ test("provider errors sanitize bodies; uncertain POSTs are never auto-retried",
       const {provider, calls} = fixture({
         error: "private-token customer@example.com"},
       status);
-      await assert.rejects(provider.createOrder("token", {
-        amount: 10000, receipt: "form_attempt"}), (error: unknown) => {
-        assert.ok(error instanceof FormPaymentProviderError);
+      await assert.rejects(provider.createCheckout("token", {
+        currency: "INR", amount: 10000, receipt: "form_attempt"}),
+      (error: unknown) => {
+        assert.ok(error instanceof PaymentProviderError);
         assert.equal(error.disposition, status >= 500 ? "outcomeUnknown" :
           "rejected");
         assert.equal(error.httpStatus, status);
@@ -243,8 +264,8 @@ test("provider errors sanitize bodies; uncertain POSTs are never auto-retried",
     const provider = new RazorpayFormProvider(config, async () => {
       throw new Error("network private-token");
     });
-    await assert.rejects(provider.createOrder("token", {amount: 10000,
-      receipt: "form_attempt"}), /outcome is unknown/u);
+    await assert.rejects(provider.createCheckout("token", {currency: "INR",
+      amount: 10000, receipt: "form_attempt"}), /outcome is unknown/u);
   });
 
 test("oversized, invalid and unrelated successful bodies fail closed",

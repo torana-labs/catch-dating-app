@@ -158,7 +158,8 @@ export async function finalizeCapturedOfferPayment(params: {
       const attendee = {...newFormAttendee(eventId, organizerId, responseId,
         source.contact, source.response, source.phoneE164, now),
       linkedUid: uid, linkedAt: now,
-      revenueAmountMinor: payment.amountPaise, revenueCurrency: "INR",
+      revenueAmountMinor: payment.amountPaise,
+      revenueCurrency: payment.currency,
       revenueSource: "providerOrder", revenueAllocation: "perAttendee",
       revenueOrderReference: payment.providerOrderId,
       revenueOrderAmountMinor: payment.amountPaise};

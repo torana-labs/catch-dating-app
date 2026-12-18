@@ -1,11 +1,10 @@
 import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
 import 'package:catch_platform/theme/app_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_workspace/onboarding/catalog/photos.dart';
-import 'package:widgetbook_workspace/onboarding/catalog/preferences.dart';
 import 'package:widgetbook_workspace/onboarding/catalog/prompts.dart';
 import 'package:widgetbook_workspace/onboarding/catalog/scope.dart';
 import 'package:widgetbook_workspace/onboarding/catalog/setup.dart';
@@ -18,7 +17,6 @@ void main() {
     ('setup city', setupCityStepStates),
     ('photos', photosPageStates),
     ('prompts', profilePromptsPageStates),
-    ('preferences', runningPrefsPageStates),
   ]) {
     testWidgets(
       '$name preview mounts every state without provider build writes',
@@ -154,7 +152,8 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text(':true'), findsOneWidget);
+      // Completion pending seeds the booking identity on the prompts step.
+      expect(find.text('Neha:true'), findsOneWidget);
       final pendingContainer = previous;
       mode.value = WidgetbookOnboardingMode.youPrefilled;
       await tester.pump();

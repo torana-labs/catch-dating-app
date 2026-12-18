@@ -1,9 +1,9 @@
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
 import 'package:catch_dating_app/pages/event/event_page_state.dart';
 import 'package:catch_dating_app/pages/event/location/map_preview.dart';
 import 'package:catch_dating_app/pages/reviews/review_keys.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -245,6 +245,7 @@ class EventWhereSection extends StatelessWidget {
             child: CatchPosterImage(
               media: MapPreview(
                 coordinate: coordinate,
+                path: place.routePath,
                 fallbackLabel: place.mapLabel,
                 enableNetworkTiles: enableNetworkTiles,
               ),
@@ -252,7 +253,10 @@ class EventWhereSection extends StatelessWidget {
           ),
         CatchIndexRow(
           title: place.name,
-          subtitle: place.note,
+          subtitle: switch ((place.note, place.routeDistance)) {
+            (final note?, final route?) => '$note · $route',
+            (final note, final route) => note ?? route,
+          },
           titleMaxLines: 3,
           density: CatchIndexRowSize.compact,
           chevron: onOpenMap != null,

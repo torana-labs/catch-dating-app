@@ -1,15 +1,17 @@
-import 'package:catch_dating_app/contexts/safety/parts/block_user_dialog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_safety/parts/block_user_dialog.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('date picker uses Cupertino chrome on iOS', (tester) async {
@@ -166,10 +168,10 @@ void main() {
       expect(find.byType(AlertDialog), findsNothing);
       expect(find.widgetWithText(CatchButton, 'Cancel'), findsOneWidget);
       expect(find.widgetWithText(CatchButton, 'Delete'), findsOneWidget);
-      final surface = tester.widget<CatchLegacySurface>(
+      final surface = tester.widget<CatchPaintSurface>(
         find.descendant(
           of: find.byType(CatchDialog<bool>),
-          matching: find.byType(CatchLegacySurface),
+          matching: find.byType(CatchPaintSurface),
         ),
       );
       expect(surface.width, CatchLayout.confirmDialogMaxWidth);

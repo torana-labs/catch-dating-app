@@ -1,7 +1,9 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'support/tooltip_finder.dart';
 
 List<CatchTabBarItem<String>> _items({bool pinned = false}) => [
   CatchTabBarItem<String>(
@@ -37,10 +39,13 @@ Future<void> _pump(
   WidgetTester tester,
   CatchTabBar<String> bar, {
   double width = 400,
+  double textScale = 1,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(width, 800);
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   await tester.pumpWidget(
     MaterialApp(
       home: CatchRoot(
@@ -131,11 +136,11 @@ void main() {
       ),
     );
     expect(find.text('Lantern Lane Social'), findsNothing);
-    expect(find.byTooltip('Lantern Lane Social'), findsOneWidget);
+    expect(findByTooltip('Lantern Lane Social'), findsOneWidget);
     expect(find.text('Meher'), findsNothing);
     expect(find.text('Records'), findsNothing);
     expect(find.text('Events'), findsOneWidget);
-    await tester.tap(find.byTooltip('New event'));
+    await tester.tap(findByTooltip('New event'));
     expect(created, 1);
     final semantics = tester.ensureSemantics();
     expect(
@@ -220,4 +225,49 @@ void main() {
       expect(text.right, lessThanOrEqualTo(slot.right + 0.5));
     }
   });
+
+  for (final textScale in [1.0, 1.3, 2.0]) {
+    testWidgets(
+      'every label fits its line at text scale $textScale',
+      (tester) async {
+        await _pump(
+          tester,
+          CatchTabBar<String>(items: _items(), active: 'events'),
+          width: 390,
+          textScale: textScale,
+        );
+        await tester.pumpAndSettle();
+        for (final item in _items()) {
+          final label = find.byKey(
+            ValueKey('catch_tab_bar.label.${item.label}'),
+          );
+          final paragraph = tester.renderObject<RenderParagraph>(
+            find.descendant(of: label, matching: find.byType(RichText)),
+          );
+          // The whole line of text, descenders included, fits the box the
+          // label is given: nothing is clipped at the bottom.
+          expect(
+            paragraph.getMaxIntrinsicHeight(paragraph.size.width),
+            lessThanOrEqualTo(paragraph.size.height + 0.5),
+            reason: '${item.label} is clipped at $textScale',
+          );
+          final slot = tester.getRect(
+            find.byKey(
+              ValueKey<Object>('catch_tab_bar.destination.${item.id}'),
+            ),
+          );
+          expect(
+            tester.getRect(label).bottom,
+            lessThanOrEqualTo(slot.bottom + 0.5),
+            reason: '${item.label} leaves its slot at $textScale',
+          );
+        }
+      },
+      // The floating (iOS) and anchored (Android) bars.
+      variant: const TargetPlatformVariant({
+        TargetPlatform.iOS,
+        TargetPlatform.android,
+      }),
+    );
+  }
 }

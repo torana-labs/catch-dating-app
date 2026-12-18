@@ -9,8 +9,8 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Resolves only the signed-in attendee. Opening this sheet cannot enroll a
 /// phone or choose an attendee, and refresh never carries an old identity.
@@ -85,9 +85,10 @@ class _EventMessagePreferencesSheetState
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                CatchLegacyText(
+                CatchText(
                   l.eventMessagesUnlinked,
-                  variant: CatchLegacyTextVariant.supporting,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
                 ),
                 gapH12,
                 CatchButton(
@@ -101,9 +102,10 @@ class _EventMessagePreferencesSheetState
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                CatchLegacyText(
+                CatchText(
                   l.eventMessagesAmbiguous,
-                  variant: CatchLegacyTextVariant.supporting,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
                 ),
                 gapH12,
                 CatchButton(
@@ -117,9 +119,10 @@ class _EventMessagePreferencesSheetState
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                CatchLegacyText(
+                CatchText(
                   l.eventMessagesIntro,
-                  variant: CatchLegacyTextVariant.supporting,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
                 ),
                 gapH16,
                 CatchSection.fieldRows(

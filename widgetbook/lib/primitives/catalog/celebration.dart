@@ -2,7 +2,7 @@ import 'package:catch_dating_app/pages/celebration/celebration_effects_controlle
 import 'package:catch_dating_app/pages/celebration/celebration_screen.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/catalog_preview.dart';
 import 'package:widgetbook_workspace/support/contract_preview.dart';
@@ -95,32 +95,6 @@ Widget celebrationDetailsCardCatalogStates(BuildContext context) {
         label: 'full-screen details',
         child: _ImmersiveCelebrationFrame(
           child: CelebrationDetailsCard(details: _celebrationDetails),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Catalog states',
-  type: CelebrationDetailRow,
-  path: '[Core catalog]/Moments',
-)
-Widget celebrationDetailRowCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'CelebrationDetailRow',
-    catalogId: 'core.celebration.immersive_detail_row',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'icon detail',
-        child: _ImmersiveCelebrationFrame(
-          child: CelebrationDetailRow(detail: _whenCelebrationDetail),
-        ),
-      ),
-      WidgetbookCatalogStateCard(
-        label: 'text detail',
-        child: _ImmersiveCelebrationFrame(
-          child: CelebrationDetailRow(detail: _hostCelebrationDetail),
         ),
       ),
     ],

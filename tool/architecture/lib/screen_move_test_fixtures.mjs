@@ -71,8 +71,11 @@ export function fixtureGraph(root, uses = {}) {
       const kind = match[1].replace(/\s+/gu, " ");
       const uri = /['"]([^'"]+)['"]/u.exec(match[2])?.[1];
       const target = uri == null ? null : resolveUri(file, uri, packages);
+      // As the analyzer does, a directive's span starts at a doc comment
+      // directly above it.
+      const docComment = /(?:^[ \t]*\/\/\/[^\n]*\n)+$/mu.exec(source.slice(0, match.index));
       directives.push({
-        offset: match.index,
+        offset: docComment == null ? match.index : docComment.index,
         end: match.index + match[0].length,
         kind,
         uri,

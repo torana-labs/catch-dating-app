@@ -72,3 +72,21 @@ class RoomFixtureController extends EventChatController {
   @override
   void draftChanged(bool hasText) {}
 }
+
+/// The room access a guest gets for one event chat: admitted and joined by
+/// default, or admitted but not yet joined when [join] is set.
+EventChatAccess roomAccess({bool admitted = true, bool join = false}) =>
+    EventChatAccess(
+      eventId: 'event',
+      title: 'Demo event',
+      organizerId: 'org',
+      roomStatus: 'open',
+      roomRevision: 1,
+      membershipStatus: join ? 'notJoined' : 'joined',
+      membershipRevision: 1,
+      canManage: false,
+      canJoin: admitted,
+      canReadMessages: admitted && !join,
+      profileClaimRequired: false,
+      termsVersion: 'event-chat-v1',
+    );

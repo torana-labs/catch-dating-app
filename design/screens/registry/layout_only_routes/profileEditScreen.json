@@ -1,0 +1,16 @@
+{
+  "owners": [
+    {
+      "routes": [
+        "profileEditScreen"
+      ],
+      "file": "apps/consumer/lib/profile/profile_edit_screen.dart",
+      "symbol": "ProfileEditScreen",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    }
+  ],
+  "reason": "The You tab’s Edit chip opens the profile editor by name under the You tab, with a tool top bar and Back."
+}

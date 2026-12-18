@@ -1,21 +1,20 @@
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizer_follow_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer_follow.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
-import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
-import 'package:catch_dating_app/organizers/presentation/detail/organizer_detail_read_only_preview.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_detail_body.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/contract_preview.dart';
 import '../../support/widgetbook_harness.dart';
@@ -123,44 +122,6 @@ class WidgetbookOrganizerOrganizerComposedPreview extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class WidgetbookOrganizerOrganizerReadOnlyPreview extends StatelessWidget {
-  const WidgetbookOrganizerOrganizerReadOnlyPreview({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return WidgetbookFixtureScope(
-      overrides: [
-        organizerDetailViewModelProvider(
-          widgetbookOrganizerOrganizer.id,
-        ).overrideWithValue(
-          AsyncData<OrganizerDetailViewModel?>(
-            OrganizerDetailViewModel(
-              organizer: widgetbookOrganizerOrganizer,
-              isHost: true,
-              isMember: true,
-              upcomingEvents: widgetbookOrganizerEvents,
-              reviews: widgetbookOrganizerReviews,
-              userProfile: widgetbookOrganizerViewer,
-              uid: widgetbookOrganizerViewerUid,
-              isAuthenticated: true,
-            ),
-          ),
-        ),
-      ],
-      child: Scaffold(
-        body: CustomScrollView(
-          slivers: [
-            OrganizerDetailReadOnlyPreview(
-              initialOrganizer: widgetbookOrganizerOrganizer,
-              currentUid: widgetbookOrganizerViewer.uid,
-            ),
-          ],
-        ),
       ),
     );
   }

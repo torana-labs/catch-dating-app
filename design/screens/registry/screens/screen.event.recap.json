@@ -32,26 +32,26 @@
     }
   ],
   "source": {
-    "file": "lib/swipes/presentation/event_recap_screen.dart",
+    "file": "apps/consumer/lib/catches/event_recap_screen.dart",
     "symbol": "EventRecapScreen"
   },
   "stateController": {
     "primary": "EventRecapScreen + eventRecapViewModelProvider + publicProfilesByIdsProvider + EventRecapController",
     "files": [
       {
-        "file": "lib/swipes/presentation/event_recap_screen.dart",
+        "file": "apps/consumer/lib/catches/event_recap_screen.dart",
         "symbol": "EventRecapScreen"
       },
       {
-        "file": "lib/swipes/presentation/event_recap_screen_state.dart",
+        "file": "apps/consumer/lib/catches/event_recap_screen_state.dart",
         "symbol": "EventRecapScreenState"
       },
       {
-        "file": "lib/swipes/presentation/event_recap_view_model.dart",
+        "file": "apps/consumer/lib/catches/event_recap_view_model.dart",
         "symbol": "EventRecapViewModel"
       },
       {
-        "file": "lib/swipes/presentation/event_recap_view_model.dart",
+        "file": "apps/consumer/lib/catches/event_recap_view_model.dart",
         "symbol": "eventRecapViewModel"
       },
       {
@@ -67,13 +67,13 @@
         "symbol": "publicProfilesByIds"
       },
       {
-        "file": "lib/swipes/presentation/event_recap_controller.dart",
+        "file": "apps/consumer/lib/catches/event_recap_controller.dart",
         "symbol": "EventRecapController"
       }
     ],
     "mutationOwners": [
       {
-        "file": "lib/swipes/presentation/event_recap_controller.dart",
+        "file": "apps/consumer/lib/catches/event_recap_controller.dart",
         "symbol": "EventRecapController"
       },
       {
@@ -88,7 +88,7 @@
       "id": "repo.event-recap-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/swipes/event_recap_screen_test.dart",
+      "path": "apps/consumer/test/catches/event_recap_screen_test.dart",
       "notes": "After-event tests cover the sections, the no-dating-language scan, picks recording a like once, the private rating saving Event Success feedback, follow state, the profile prompt, and EventRecapScreenState branches."
     },
     {
@@ -170,7 +170,7 @@
         "event_recap_loading"
       ],
       "tests": [
-        "test/swipes/event_recap_screen_test.dart"
+        "apps/consumer/test/catches/event_recap_screen_test.dart"
       ],
       "nextAction": "Compare loading skeleton hierarchy against the canonical recap source once available.",
       "previewIds": [
@@ -186,7 +186,7 @@
         "event_recap_error"
       ],
       "tests": [
-        "test/swipes/event_recap_screen_state_test.dart"
+        "apps/consumer/test/catches/event_recap_screen_state_test.dart"
       ],
       "nextAction": "Compare event error copy against the canonical recap source once available.",
       "previewIds": [
@@ -202,7 +202,7 @@
         "event_recap_missing_event"
       ],
       "tests": [
-        "test/swipes/event_recap_screen_state_test.dart"
+        "apps/consumer/test/catches/event_recap_screen_state_test.dart"
       ],
       "nextAction": "Compare missing-event treatment against the canonical recap source once available.",
       "previewIds": [
@@ -219,7 +219,7 @@
         "event_recap_light_dark"
       ],
       "tests": [
-        "test/swipes/event_recap_screen_test.dart"
+        "apps/consumer/test/catches/event_recap_screen_test.dart"
       ],
       "nextAction": "Compare against RbAppAfter once host photos exist.",
       "previewIds": [
@@ -235,7 +235,7 @@
         "event_recap_empty_roster"
       ],
       "tests": [
-        "test/swipes/event_recap_screen_state_test.dart"
+        "apps/consumer/test/catches/event_recap_screen_state_test.dart"
       ],
       "nextAction": "Compare empty-roster copy against the canonical recap source once available.",
       "previewIds": [
@@ -251,8 +251,8 @@
         "event_recap_profile_lookup_loading"
       ],
       "tests": [
-        "test/swipes/event_recap_screen_state_test.dart",
-        "test/swipes/event_recap_screen_test.dart"
+        "apps/consumer/test/catches/event_recap_screen_state_test.dart",
+        "apps/consumer/test/catches/event_recap_screen_test.dart"
       ],
       "nextAction": "Keep profile-enrichment loading visually distinct from a resolved empty roster.",
       "previewIds": [
@@ -268,8 +268,8 @@
         "event_recap_profile_lookup_error"
       ],
       "tests": [
-        "test/swipes/event_recap_screen_state_test.dart",
-        "test/swipes/event_recap_screen_test.dart"
+        "apps/consumer/test/catches/event_recap_screen_state_test.dart",
+        "apps/consumer/test/catches/event_recap_screen_test.dart"
       ],
       "nextAction": "Keep the retry scoped to the exact attendee-id query while preserving resolved recap context.",
       "previewIds": [
@@ -285,7 +285,7 @@
         "event_recap_partial_profiles"
       ],
       "tests": [
-        "test/swipes/event_recap_screen_state_test.dart"
+        "apps/consumer/test/catches/event_recap_screen_state_test.dart"
       ],
       "nextAction": "Keep the Guest fallback limited to resolved absence; loading and failure retain their separate skeleton and retry states.",
       "previewIds": [
@@ -301,8 +301,8 @@
         "event_recap_rated_following"
       ],
       "tests": [
-        "test/swipes/event_recap_screen_state_test.dart",
-        "test/swipes/event_recap_screen_test.dart"
+        "apps/consumer/test/catches/event_recap_screen_state_test.dart",
+        "apps/consumer/test/catches/event_recap_screen_test.dart"
       ],
       "nextAction": "Keep picks one-way unless the backend gains an undo.",
       "previewIds": [
@@ -315,7 +315,7 @@
       "status": "tested",
       "source": "A guest without a social-ready profile sees the rating, chat and next event; Stay in touch asks them to finish their profile.",
       "tests": [
-        "test/swipes/event_recap_screen_test.dart"
+        "apps/consumer/test/catches/event_recap_screen_test.dart"
       ],
       "nextAction": "Add a capture for the profile prompt."
     },
@@ -359,7 +359,7 @@
           "EventRecapScreenState"
         ],
         "flutter": {
-          "file": "lib/swipes/presentation/event_recap_screen.dart",
+          "file": "apps/consumer/lib/catches/event_recap_screen.dart",
           "symbol": "EventRecapScreen"
         },
         "currentOwner": "EventRecapScreen + EventRecapViewModel",
@@ -384,7 +384,7 @@
           "RbAppAfter"
         ],
         "flutter": {
-          "file": "lib/swipes/presentation/event_recap_screen.dart",
+          "file": "apps/consumer/lib/catches/event_recap_screen.dart",
           "symbol": "EventRecapReadyBody"
         },
         "currentOwner": "EventRecapReadyBody",
@@ -407,7 +407,7 @@
           "RbAppAfter"
         ],
         "flutter": {
-          "file": "lib/swipes/presentation/event_recap_screen.dart",
+          "file": "apps/consumer/lib/catches/event_recap_screen.dart",
           "symbol": "EventRecapReadyBody"
         },
         "currentOwner": "EventRecapReadyBody",
@@ -429,7 +429,7 @@
           "RbAppAfter"
         ],
         "flutter": {
-          "file": "lib/swipes/presentation/event_recap_screen.dart",
+          "file": "apps/consumer/lib/catches/event_recap_screen.dart",
           "symbol": "EventRecapReadyBody"
         },
         "currentOwner": "EventRecapReadyBody",
@@ -453,7 +453,7 @@
           "RbAppAfter"
         ],
         "flutter": {
-          "file": "lib/swipes/presentation/event_recap_screen.dart",
+          "file": "apps/consumer/lib/catches/event_recap_screen.dart",
           "symbol": "EventRecapReadyBody"
         },
         "currentOwner": "EventRecapReadyBody",

@@ -2,6 +2,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 
 import 'architecture_findings.dart';
 import 'migration_scope.dart';
+import 'source_roots.dart';
 
 final _marker = RegExp(
   r'^\s*//\s*architecture:\s*provider-free\b',
@@ -26,11 +27,17 @@ final _riverpodImport = RegExp(
 );
 final _forbiddenImport = RegExp(
   r'^package:go_router(?:/|$)'
-  r'|^package:catch_dating_app/routing/'
+  r'|^package:catch_dating_app/pages/frame/routing/'
   r'|^package:catch_platform/routing/'
   r'|^package:catch_dating_app/(?:contexts/[^/]+|[^/]+)/data/'
   r'|^package:catch_dating_app/.*repository',
 );
+
+// A promoted context's data layer, imported by its package name.
+bool _isContextPackageDataUri(String uri) {
+  final path = contextPackageUriPath(uri);
+  return path != null && placeContextPath(path)?.layer == 'data';
+}
 
 /// Files that promise to stay provider-free: display-state adapters by name,
 /// context parts by folder, and anything marked `// architecture: provider-free`.
@@ -76,6 +83,7 @@ List<ArchitectureFinding> providerFreeFindings({
   for (final (:uri, :node) in importUris(unit)) {
     final target = resolveAppImport(relativePath, uri);
     if (_forbiddenImport.hasMatch(target) ||
+        _isContextPackageDataUri(target) ||
         (!coveredElsewhere && _riverpodImport.hasMatch(target))) {
       add(node.offset, node.length);
     }

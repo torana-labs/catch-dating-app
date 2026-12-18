@@ -1,7 +1,8 @@
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
+import '../support/widgetbook_frame.dart';
 
 @widgetbook.UseCase(
   name: 'Bounded and intrinsic rails',
@@ -20,11 +21,13 @@ Widget horizontalScrollViewStates(BuildContext context) =>
             listPadding: EdgeInsets.zero,
             itemCount: 3,
             itemWidth: const CatchRailItemWidth.fixed(160),
-            itemBuilder: (context, index) => CatchLegacySurface.card(
+            itemBuilder: (context, index) => SizedBox(
               height: height == null ? 84 : 110,
-              child: Text(
-                'Item ${index + 1}',
-                style: CatchTextStyles.statusLabel(context),
+              child: WidgetbookFrame(
+                child: Text(
+                  'Item ${index + 1}',
+                  style: CatchTextStyles.statusLabel(context),
+                ),
               ),
             ),
             footer: CatchButton(label: 'More', onPressed: () {}),

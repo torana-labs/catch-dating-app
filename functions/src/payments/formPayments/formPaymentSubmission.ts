@@ -1,4 +1,5 @@
 import {GUEST_PAYMENTS} from "../../payments/guestPayments";
+import {PAYMENT_ROUTE_RULES} from "../../platform/paymentRoutes";
 import {organizerFormEventTargetAvailable, requireOrganizerFormEventTarget}
   from "../../organizers/organizerFormTarget";
 import {createHash} from "node:crypto";
@@ -139,6 +140,13 @@ export async function reserveFormPayment(params: {
         throw new HttpsError("aborted", "Payment account changed.");
       }
     }
+    // A legacy payment without a routing snapshot is Razorpay OAuth, whose
+    // market the route table names; a routed one charges its route's currency.
+    if (fee.currency !== (routing?.selection.currency ??
+        PAYMENT_ROUTE_RULES.razorpayOAuth.domestic?.currency)) {
+      throw new HttpsError("failed-precondition",
+        "Payment route unavailable.");
+    }
     const frozenIdentity = responseIdentitySnapshot(version.definition,
       answers, request);
     if (!frozenIdentity.phoneE164 ||
@@ -154,7 +162,8 @@ export async function reserveFormPayment(params: {
       mode: routing?.selection.mode ?? connection!.mode,
       ...(routing ? {routing} : {}), draftRevision: draft.revision,
       answersHash: frozenFormContentHash(draft, version),
-      identity: frozenIdentity, amountPaise: fee.amountPaise, currency: "INR",
+      identity: frozenIdentity, amountPaise: fee.amountPaise,
+      currency: fee.currency,
       description: fee.description, refundPolicy: fee.refundPolicy,
       receipt: `cfp_${digest(paymentId).slice(0, 32)}`,
       status: "creatingOrder", providerOrderId: null, providerPaymentId: null,

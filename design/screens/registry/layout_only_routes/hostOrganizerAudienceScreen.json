@@ -1,0 +1,16 @@
+{
+  "owners": [
+    {
+      "routes": [
+        "hostOrganizerAudienceScreen"
+      ],
+      "file": "apps/host/lib/organizer/audience_screen.dart",
+      "symbol": "OrganizerAudienceScreen",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    }
+  ],
+  "reason": "The organizer page opens its all-time figures and audience by name with the organizer in the link."
+}

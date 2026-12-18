@@ -40,6 +40,8 @@ class _CatchTabBarGeometry {
     }
 
     final count = labels.length;
+    // Slots are as tall as the bar, which grows with the label's text size.
+    final extent = CatchNavigationButton.barExtentOf(context);
     final minimumExtent = CatchLayout.tabBarMinimumTapExtent;
     if (compact || width < minimumExtent * count) {
       final itemWidth = width / count;
@@ -48,12 +50,7 @@ class _CatchTabBarGeometry {
         textDirection: textDirection,
         itemRects: [
           for (var index = 0; index < count; index++)
-            Rect.fromLTWH(
-              itemWidth * index,
-              0,
-              itemWidth,
-              CatchLayout.tabBarExtent,
-            ),
+            Rect.fromLTWH(itemWidth * index, 0, itemWidth, extent),
         ],
         itemWidths: List<double>.filled(count, itemWidth),
         selectedIndicatorWidth: math.min(
@@ -71,12 +68,7 @@ class _CatchTabBarGeometry {
       textDirection: textDirection,
       itemRects: [
         for (var index = 0; index < count; index++)
-          Rect.fromLTWH(
-            itemWidth * index,
-            0,
-            itemWidth,
-            CatchLayout.tabBarExtent,
-          ),
+          Rect.fromLTWH(itemWidth * index, 0, itemWidth, extent),
       ],
       itemWidths: List<double>.filled(count, itemWidth),
       selectedIndicatorWidth: math.min(

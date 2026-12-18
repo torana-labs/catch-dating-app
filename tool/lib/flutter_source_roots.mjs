@@ -1,5 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
+import {fileURLToPath} from "node:url";
+import {contextPackageRoots} from "./catch_source_roots.mjs";
 
 // Screens live in lib/ until they are redrawn, then in apps/<app>/lib/. A check
 // that reads screen code takes its roots from here, so a moved screen cannot
@@ -8,6 +10,7 @@ import path from "node:path";
 // hold widgets stay in scope, so promoting one cannot quietly end its checks.
 const appPackageSource = /^apps\/[^/]+\/lib\//u;
 const promotedSourceRoots = ["packages/platform/lib"];
+const defaultRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
 export function appPackageSourceRoots(root) {
   const apps = path.join(root, "apps");
@@ -18,8 +21,20 @@ export function appPackageSourceRoots(root) {
     .sort();
 }
 
+/** Each app package's test folders (test/, integration_test/) that exist on disk. */
+export function appPackageTestRoots(root) {
+  const apps = path.join(root, "apps");
+  if (!fs.existsSync(apps)) return [];
+  return fs.readdirSync(apps, {withFileTypes: true})
+    .filter((entry) => entry.isDirectory())
+    .flatMap((entry) => ["test", "integration_test"].map((folder) => `apps/${entry.name}/${folder}`))
+    .filter((folder) => fs.existsSync(path.join(root, folder)))
+    .sort();
+}
+
 export function screenSourceRoots(root) {
   return ["lib", ...promotedSourceRoots.filter((source) => fs.existsSync(path.join(root, source))),
+    ...contextPackageRoots(root).filter((source) => fs.existsSync(path.join(root, source))),
     ...appPackageSourceRoots(root)];
 }
 
@@ -27,7 +42,8 @@ export function isAppPackageSource(relativePath) {
   return appPackageSource.test(relativePath);
 }
 
-export function isScreenSource(relativePath) {
+export function isScreenSource(relativePath, root = defaultRoot) {
   return relativePath.startsWith("lib/") || isAppPackageSource(relativePath) ||
-    promotedSourceRoots.some((source) => relativePath.startsWith(`${source}/`));
+    [...promotedSourceRoots, ...contextPackageRoots(root)]
+      .some((source) => relativePath.startsWith(`${source}/`));
 }

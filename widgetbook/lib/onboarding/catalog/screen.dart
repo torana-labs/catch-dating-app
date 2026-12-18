@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/onboarding/presentation/onboarding_screen.dart';
+import 'package:catch_consumer_app/onboarding/onboarding_screen.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../../support/phone_preview.dart';
@@ -36,14 +36,6 @@ Widget onboardingScreenRouteStates(BuildContext context) {
         ),
       ),
       WidgetbookPhoneStateCard(
-        label: 'run preferences flow',
-        child: const WidgetbookMaterialPhoneFrame(
-          child: WidgetbookOnboardingScope(
-            child: OnboardingScreen(runPreferencesOnly: true),
-          ),
-        ),
-      ),
-      WidgetbookPhoneStateCard(
         label: 'save profile pending',
         child: const WidgetbookMaterialPhoneFrame(
           child: WidgetbookOnboardingScope(
@@ -66,7 +58,7 @@ Widget onboardingScreenRouteStates(BuildContext context) {
         child: const WidgetbookMaterialPhoneFrame(
           child: WidgetbookOnboardingScope(
             mode: WidgetbookOnboardingMode.completePending,
-            child: OnboardingScreen(runPreferencesOnly: true),
+            child: OnboardingScreen(profileCompletionOnly: true),
           ),
         ),
       ),
@@ -75,7 +67,7 @@ Widget onboardingScreenRouteStates(BuildContext context) {
         child: const WidgetbookMaterialPhoneFrame(
           child: WidgetbookOnboardingScope(
             mode: WidgetbookOnboardingMode.completeError,
-            child: OnboardingScreen(runPreferencesOnly: true),
+            child: OnboardingScreen(profileCompletionOnly: true),
           ),
         ),
       ),
@@ -134,7 +126,6 @@ Widget onboardingStepBodyStates(BuildContext context) {
                   step: step,
                   frame: widgetbookSetupFrame(context, step),
                   profileCompletionOnly: false,
-                  runPreferencesOnly: false,
                 ),
               ),
             ),

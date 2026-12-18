@@ -13,6 +13,7 @@ import {planAffectedToolChecks, toolsOwnUiLintSmoke, toolsOwnDesignChecks, uniqu
 import {planAffected} from "./lib/component_graph.mjs";
 import {createRepositorySnapshot} from "../lib/repository_snapshot.mjs";
 import {extractSteps} from "./lib/workflow_steps.mjs";
+import {contextPackagesOf, readContextMap} from "../lib/catch_source_roots.mjs";
 import {parse as parseYaml} from "yaml";
 import {isToolsManifestPath, loadToolsManifestFromSnapshot} from "../lib/tools_manifest.mjs";
 
@@ -399,7 +400,13 @@ test("Flutter analysis covers every pubspec and empty test selections fail close
   assert.match(shard, /flutter test[^\n]*--coverage/u);
   // Without this the report measures nothing under packages/platform or the
   // app packages and still passes.
-  assert.match(shard, /--coverage-package '\^catch_\(dating_app\|platform\|host_app\|consumer_app\)\$'/u);
+  // Promoted context packages (tool/architecture/context_map.json) join the measured packages.
+  const measured = ["catch_dating_app", "catch_platform", "catch_host_app", "catch_consumer_app",
+    ...contextPackagesOf(readContextMap(repositoryRoot)).map((entry) => entry.package)];
+  const measuredCoverage = /--coverage-package '\^\(([^)]*)\)\$'/u.exec(shard);
+  assert.ok(measuredCoverage, "flutter-ci.yml must pass --coverage-package");
+  assert.deepEqual(measuredCoverage[1].split("|").sort(), [...measured].sort(),
+    `flutter-ci.yml must measure ${measured.join(", ")}`);
   const coverage = namedStep(flutter, "Merge coverage without rerunning tests");
   assert.match(coverage, /--merge-shards coverage\/shards/u);
   assert.match(coverage, /--expected-shards "\$SHARD_TOTAL"/u);
@@ -596,7 +603,7 @@ test("resolved composition gate owns its authorities and both split suites", () 
     "tool/design/screen_top_bar_contracts.json",
     "tool/design/screen_top_bar_contracts/**",
     "tool/design/lib/screen_registries.mjs",
-    "lib/routing/consumer_router.dart",
+    "apps/consumer/lib/routing/consumer_router.dart",
     "apps/host/lib/routing/host_router.dart",
     "lib/**",
     "apps/host/lib/**",
@@ -1424,8 +1431,10 @@ test("app builds fail fast on structure and fan iOS roles out in parallel", () =
   const structural = namedStep(builds, "Fail-fast app structural gates");
   for (const checkId of [
     "audit:context-map",
+    "audit:imperative-pages-modal",
     "audit:mutation-error-surfaces",
     "audit:route-string-literals",
+    "audit:route-view-switch",
     "audit:widget-cleanup",
   ]) {
     assert.match(structural, new RegExp(checkId, "u"));

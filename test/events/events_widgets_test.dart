@@ -1,22 +1,18 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
-import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
-import 'package:catch_dating_app/events/presentation/event_location_map_screen.dart';
-import 'package:catch_dating_app/events/presentation/event_location_map_state.dart';
-import 'package:catch_dating_app/events/shared/event_agenda_list.dart';
-import 'package:catch_dating_app/events/shared/event_tiles/event_tiles.dart';
 import 'package:catch_dating_app/pages/event/event_detail_view_model.dart';
+import 'package:catch_dating_app/pages/event_map/event_location_map_screen.dart';
+import 'package:catch_dating_app/pages/event_map/event_location_map_state.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 void main() {
@@ -79,8 +75,8 @@ void main() {
       );
 
       await tester.tap(find.text('Select a date'));
-      await tester.tap(find.byTooltip('Decrease duration'));
-      await tester.tap(find.byTooltip('Increase duration'));
+      await tester.tap(findByTooltip('Decrease duration'));
+      await tester.tap(findByTooltip('Increase duration'));
       await tester.pump();
 
       expect(pickerTapped, isTrue);
@@ -135,11 +131,11 @@ void main() {
           ],
         );
 
-        expect(find.byType(CatchScaffold), findsOneWidget);
+        expect(find.byType(CatchScreen), findsOneWidget);
         expect(find.byType(EventLocationMapLoadingBody), findsOneWidget);
         expect(find.byType(CatchSkeleton), findsWidgets);
         expect(find.byType(CircularProgressIndicator), findsNothing);
-        expect(find.byTooltip('Back'), findsOneWidget);
+        expect(findByTooltip('Back'), findsOneWidget);
         expect(find.text('Get directions'), findsNothing);
       },
     );
@@ -404,231 +400,8 @@ void main() {
         'https://www.google.com/maps/dir/?api=1&destination=22.7196%2C75.8577&travelmode=walking',
       );
     });
-
-    testWidgets('agenda and action widgets render and handle selection', (
-      tester,
-    ) async {
-      final now = DateTime(2026, 5, 5);
-      final event = buildEvent(
-        id: 'event-7',
-        startTime: DateTime(now.year, now.month, now.day, 8),
-        endTime: DateTime(now.year, now.month, now.day, 9),
-        distanceKm: 7,
-        bookedCount: 2,
-      );
-      String? selectedEventId;
-      var footerTapped = false;
-
-      await pumpEventsTestApp(
-        tester,
-        Scaffold(
-          body: ListView(
-            children: [
-              CatchButton(
-                label: 'Next',
-                onPressed: () => footerTapped = true,
-                fullWidth: true,
-                leading: Icon(CatchIcons.forward),
-              ),
-              const CatchButton(
-                label: 'Schedule event',
-                onPressed: _noop,
-                status: CatchButtonStatus.loading,
-                fullWidth: true,
-              ),
-              SizedBox(
-                height: 240,
-                child: CustomScrollView(
-                  slivers: [
-                    EventAgendaSliverList(
-                      events: guestEventCardsOf([event]),
-                      badgeLabel: 'VIEW',
-                      today: now,
-                      onEventSelected: (selected) =>
-                          selectedEventId = selected.eventId,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-
-      expect(find.text('TODAY'), findsOneWidget);
-      expect(find.text('CARTER ROAD'), findsOneWidget);
-      expect(find.text(event.eventFormat.label), findsOneWidget);
-      expect(
-        find.byKey(const ValueKey('event_date_rail_card.decision')),
-        findsOneWidget,
-      );
-      expect(find.text('FREE'), findsOneWidget);
-      expect(find.text('VIEW'), findsNothing);
-      expect(find.text('Next'), findsOneWidget);
-      // A loading button keeps its label laid out, hidden, under the spinner.
-      expect(find.text('Schedule event').hitTestable(), findsNothing);
-      expect(
-        find.byWidgetPredicate(
-          (widget) => widget is CatchButton && widget.isLoading,
-        ),
-        findsOneWidget,
-      );
-
-      await tester.tap(find.text(event.eventFormat.label));
-      await tester.tap(find.text('Next'));
-      await tester.pump();
-
-      expect(selectedEventId, 'event-7');
-      expect(footerTapped, isTrue);
-    });
-
-    testWidgets('agenda list sorts events and forwards selected-event taps', (
-      tester,
-    ) async {
-      final now = DateTime(2026, 5, 5);
-      final laterRun = buildEvent(
-        id: 'event-later',
-        startTime: DateTime(now.year, now.month, now.day, 10),
-        endTime: DateTime(now.year, now.month, now.day, 11),
-        meetingPoint: 'Later start',
-      );
-      final soonerRun = buildEvent(
-        id: 'event-sooner',
-        startTime: DateTime(now.year, now.month, now.day, 8),
-        endTime: DateTime(now.year, now.month, now.day, 9),
-        meetingPoint: 'Sooner start',
-      );
-      String? tappedEventId;
-
-      await pumpEventsTestApp(
-        tester,
-        Scaffold(
-          body: SizedBox(
-            height: 360,
-            child: CustomScrollView(
-              slivers: [
-                EventAgendaSliverList(
-                  events: guestEventCardsOf([laterRun, soonerRun]),
-                  today: now,
-                  onEventSelected: (selected) =>
-                      tappedEventId = selected.eventId,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-
-      expect(
-        tester.getTopLeft(find.text('SOONER START')).dy <
-            tester.getTopLeft(find.text('LATER START')).dy,
-        isTrue,
-      );
-
-      await tester.tap(find.text('SOONER START'));
-      await tester.pump();
-
-      expect(tappedEventId, 'event-sooner');
-      final tickets = tester
-          .widgetList<EventDateRailCard>(find.byType(EventDateRailCard))
-          .toList(growable: false);
-      expect(tickets.map((ticket) => ticket.stripPosition), [
-        EventDateRailCardStripPosition.first,
-        EventDateRailCardStripPosition.last,
-      ]);
-    });
-
-    testWidgets('agenda list renders provided club names in global context', (
-      tester,
-    ) async {
-      final now = DateTime(2026, 5, 5);
-      final event = buildEvent(
-        id: 'event-with-club',
-        startTime: DateTime(now.year, now.month, now.day, 8),
-        meetingPoint: 'Global surface start',
-      );
-
-      await pumpEventsTestApp(
-        tester,
-        Scaffold(
-          body: SizedBox(
-            height: 300,
-            child: CustomScrollView(
-              slivers: [
-                EventAgendaSliverList(
-                  events: guestEventCardsOf([event]),
-                  today: now,
-                  showOrganizerName: true,
-                  organizerNameBuilder: (_) => 'Stride Social',
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-
-      expect(find.text('GLOBAL SURFACE START'), findsNothing);
-      expect(find.text('STRIDE SOCIAL'), findsOneWidget);
-      expect(find.text(event.eventFormat.label), findsOneWidget);
-    });
-
-    testWidgets('event action card renders badges, meta, and actions', (
-      tester,
-    ) async {
-      var actionTapped = false;
-      final event = buildEvent(
-        startTime: DateTime.now().add(const Duration(days: 1)),
-        meetingPoint: 'Race Course Road',
-      );
-
-      await pumpEventsTestApp(
-        tester,
-        Scaffold(
-          body: SizedBox(
-            width: 380,
-            child: EventActionCard(
-              title: event.title,
-              subtitle: 'Stride Social',
-              badges: const [
-                EventActionCardBadge(
-                  label: 'Next event',
-                  tone: CatchBadgeTone.brand,
-                ),
-              ],
-              metaRows: [
-                [
-                  CatchMetaEntry(
-                    icon: CatchIcons.time,
-                    label: event.timeRangeLabel,
-                  ),
-                ],
-              ],
-              actions: [
-                EventActionCardAction(
-                  label: 'View event',
-                  icon: CatchIcons.forward,
-                  onPressed: () => actionTapped = true,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-
-      expect(find.text(event.title), findsOneWidget);
-      expect(find.text('Stride Social'), findsOneWidget);
-      expect(find.text('Next event'), findsOneWidget);
-      expect(find.text('View event'), findsOneWidget);
-
-      await tester.tap(find.text('View event'));
-      await tester.pump();
-
-      expect(actionTapped, isTrue);
-    });
   });
 }
-
-void _noop() {}
 
 class _TestPickerTile extends StatelessWidget {
   const _TestPickerTile({

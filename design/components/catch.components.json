@@ -4150,10 +4150,9 @@
             "naming": {
               "useCase": "FieldAction",
               "comparedWith": [
-                "catch.field",
-                "catch.top_bar.action_group"
+                "catch.field"
               ],
-              "reason": "Field owns editing and persistence; this member owns its fixed Cancel/Done pair, caller labels, shared saving state and trailing alignment. TopBarActionRow arranges arbitrary header commands and exposes minimum-width packing, without field commit or cancel semantics."
+              "reason": "Field owns editing and persistence; this member owns its fixed Cancel/Done pair, caller labels, shared saving state and trailing alignment. CatchTopBar lays out arbitrary header commands in its own action slots, without field commit or cancel semantics."
             }
           },
           {
@@ -7262,7 +7261,7 @@
             "numeric"
           ]
         },
-        "notes": "React takes the text as children, variant as the kebab-case role (display-hero … label-code, page-title, section-title, hero), and as, htmlFor, className and style, which are web-only. The responsive roles resolve through the size class. CatchLegacyText (with CatchLegacyTextVariant and the CatchTextColor and CatchTextAccent colours) is the pre-redesign text, kept @deprecated for legacy callers until P7. CatchWordmark (CatchWordmark.tsx) is the brand typed in the display voice (the 78% width, display weight and tracking ratio) at the site top bar's or footer band's size, with an optional sub-brand; the top bar and the footers render it so their wordmarks cannot drift."
+        "notes": "React takes the text as children, variant as the kebab-case role (display-hero … label-code, page-title, section-title, hero), and as, htmlFor, className and style, which are web-only. The responsive roles resolve through the size class. CatchLegacyText (with CatchLegacyTextVariant and the CatchTextColor and CatchTextAccent colours) is the pre-redesign text, kept @deprecated for legacy callers until P7. CatchWordmark (CatchWordmark.tsx) is the brand drawn from the generated outline the Flutter CatchWordmark paints, at the site top bar's or footer band's size, with an optional sub-brand in coral; the top bar and the footers render it so their wordmarks cannot drift."
       },
       "design": {
         "figma": {
@@ -7422,28 +7421,62 @@
         },
         "members": [
           {
-            "id": "catch.text.legacy",
-            "symbol": "CatchLegacyText",
-            "summary": "The pre-redesign text in one CatchLegacyTextVariant (CatchTextStyles) role with a colour override, kept for legacy callers until P7 deletes it.",
+            "id": "catch.text.wordmark",
+            "symbol": "CatchWordmark",
+            "summary": "The brand wordmark drawn from the outline tool/branding/build_wordmark.py builds from Archivo (lowercase, widths stepping from 78 to 125%, the plus-t), on one Archivo line with its baseline where text would have it, an optional sub-brand after it in lowercase deep coral, shrinking to fit rather than clip.",
             "states": [
-              "roles",
-              "recolored",
-              "clamped",
-              "aligned"
+              "plain",
+              "product-line",
+              "beside-text",
+              "squeezed",
+              "night"
             ],
-            "file": "packages/catch_ui/lib/src/primitives/catch_legacy_text.dart",
+            "file": "packages/catch_ui/lib/src/primitives/catch_wordmark.dart",
             "governance": {
               "conceptRole": "member",
               "conceptId": "catch.text",
               "parentConceptId": "catch.text",
-              "qualifier": "legacy",
+              "qualifier": "variant",
               "decisionRef": "contract-family:catch.text"
             },
             "level": "L2",
-            "roleNoun": "Text",
+            "roleNoun": "Wordmark",
             "naming": {
-              "useCase": "Legacy",
-              "reason": "Retired by P2.1, which gave CatchText to the system roles; legacy screens call it until their redraw."
+              "useCase": "",
+              "comparedWith": [
+                "catch.text"
+              ],
+              "reason": "No font sets the wordmark, so it paints a generated outline; the site header draws the same outline through the React CatchWordmark."
+            }
+          },
+          {
+            "id": "catch.text.brand_reel",
+            "symbol": "CatchBrandReel",
+            "summary": "The launch reel on night ink: the wordmark's two stacked lines drawn from generated outlines as strips of words that drift in opposite directions, lighting one phrase at a time on the seam, then rising into the one-line wordmark; its handover form carries that wordmark into a header's CatchWordmark while the ground clears. Its host variant sets the Host product line under the stack, as the Host icon does, and after the wordmark once landed.",
+            "states": [
+              "launch",
+              "mid-reel",
+              "joined",
+              "fold",
+              "host launch",
+              "host fold"
+            ],
+            "file": "packages/catch_ui/lib/src/primitives/catch_brand_reel.dart",
+            "governance": {
+              "conceptRole": "member",
+              "conceptId": "catch.text",
+              "parentConceptId": "catch.text",
+              "qualifier": "variant",
+              "decisionRef": "contract-family:catch.text"
+            },
+            "level": "L2",
+            "roleNoun": "Reel",
+            "naming": {
+              "useCase": "Brand",
+              "comparedWith": [
+                "catch.text"
+              ],
+              "reason": "The launch screen and its reel draw the wordmark's own outlines at sizes and positions no text style sets, so it paints them as CatchWordmark does."
             }
           }
         ]
@@ -7453,7 +7486,7 @@
         "notes": [
           "Pick the role that says what the text is, never a size; colour comes from the ground unless a tone is set.",
           "Family and optical sizing follow CatchTextStyles: Archivo for the display roles through CatchFonts.voice, the platform function family through CatchFonts.sans for the rest.",
-          "CatchKickerText, CatchMetadataText and CatchCountText are absorbed and stay unchanged until their last caller is redrawn. CatchLegacyText (with CatchLegacyTextVariant) is the legacy member, kept for legacy callers until P7. The web-only as and htmlFor props have no Dart counterpart."
+          "CatchKickerText, CatchMetadataText and CatchCountText are absorbed and stay unchanged until their last caller is redrawn. The web-only as and htmlFor props have no Dart counterpart."
         ]
       },
       "governance": {
@@ -11087,9 +11120,9 @@
         },
         "members": [
           {
-            "id": "catch.surface.legacy",
-            "symbol": "CatchLegacySurface",
-            "summary": "The pre-redesign surface (tone, emphasis, free radius and borders; .card and .tinted), kept for legacy callers until P7 deletes it; new screens use the system block.",
+            "id": "catch.surface.paint",
+            "symbol": "CatchPaintSurface",
+            "summary": "Internal filled-box renderer the catch_ui components draw themselves with (tone, shadow preset, radius, semantic border, tap); never exported, so screens compose with the system block.",
             "states": [
               "surface",
               "raised",
@@ -11098,23 +11131,24 @@
               "tappable",
               "semantic-border",
               "focused",
-              "elevated",
-              "card",
-              "tinted"
+              "elevated"
             ],
-            "file": "packages/catch_ui/lib/src/primitives/catch_legacy_surface.dart",
+            "file": "packages/catch_ui/lib/src/primitives/catch_paint_surface.dart",
             "governance": {
               "conceptRole": "member",
               "conceptId": "catch.surface",
               "parentConceptId": "catch.surface",
-              "qualifier": "legacy",
+              "qualifier": "anatomy",
               "decisionRef": "contract-family:catch.surface"
             },
             "level": "L2",
             "roleNoun": "Surface",
             "naming": {
-              "useCase": "Legacy",
-              "reason": "Retired by P2.1, which gave CatchSurface to the system block; legacy screens call it until their redraw."
+              "useCase": "Paint",
+              "comparedWith": [
+                "catch.surface"
+              ],
+              "reason": "Internal filled-box renderer for the catch_ui components; never exported for screen composition."
             }
           },
           {
@@ -11212,7 +11246,7 @@
         "notes": [
           "CatchSurface owns block paint and press feedback, and hands its children their ground through a CatchRootScope: a tile in a tile is the nested block, anything in a coloured spotlight sits on colour, an ink spotlight turns night.",
           "Never draw a box by hand and never outline a block; outlines belong to controls. Surface paint must not own a second feedback renderer.",
-          "The web-only as and href props have no Dart counterpart. CatchLegacySurface (and its CatchSurfaceTone and CatchSurfaceEmphasis) is the legacy member, kept for legacy callers until P7."
+          "The web-only as and href props have no Dart counterpart."
         ]
       },
       "governance": {
@@ -11252,10 +11286,11 @@
     {
       "id": "catch.top_bar",
       "enforcement": {
-        "code": "catch_top_bar_requires_action_group",
+        "code": "catch_no_raw_material_control",
         "codes": [
-          "catch_no_raw_material_control",
-          "catch_screen_top_bar_conformance"
+          "catch_screen_top_bar_conformance",
+          "catch_view_switch_requires_view_screen",
+          "catch_top_bar_button_uses_slot"
         ],
         "vehicle": "plugin",
         "replaces": [
@@ -11288,7 +11323,8 @@
         "HeaderBar",
         "TitleBar",
         "CatchSiteHeader",
-        "CatchPrimaryRail"
+        "CatchPrimaryRail",
+        "CatchTopBarPrimaryButton"
       ],
       "absorbs": [
         "CatchStepHeader",
@@ -11344,6 +11380,14 @@
             "tsType": "string"
           },
           {
+            "name": "subBrand",
+            "type": "string",
+            "required": false,
+            "dartType": "String?",
+            "tsType": "string",
+            "notes": "A product line after the title, such as Host: the bar draws CatchWordmark with the title as its spoken label and the sub-brand after it in coral, on one line. React draws it through CatchWordmark on the site header."
+          },
+          {
             "name": "kicker",
             "type": "string",
             "required": false,
@@ -11357,7 +11401,7 @@
             "required": false,
             "dartType": "CatchTopBarBack?",
             "tsType": "CatchTopBarBack",
-            "notes": "Back, or close with close: true; the label defaults to the platform's, and a null onPressed pops the navigator."
+            "notes": "Back, or close with close: true; the label defaults to the platform's, and a null onPressed goes back through the enclosing workspace back scope, else pops the navigator."
           },
           {
             "name": "action",
@@ -11368,13 +11412,21 @@
             "notes": "The one text action, drawn as a quiet button."
           },
           {
+            "name": "button",
+            "type": "object",
+            "required": false,
+            "dartType": "CatchTopBarButton?",
+            "tsType": "CatchTopBarButton",
+            "notes": "The one labelled button, after the text action. The bar sizes it, medium on compact windows and small on the wide row; the screen picks its label, icon, variant and status. compact: icon (CatchTopBarButtonMode) shows it on a compact row as an icon action whose tooltip and accessible name are the label, for a bar whose title would otherwise be cut."
+          },
+          {
             "name": "actions",
             "type": "list",
             "required": false,
             "default": "const []",
             "dartType": "List<Widget>",
             "tsType": "ReactNode",
-            "notes": "Icon buttons or a button after the text action."
+            "notes": "Icon actions and menus after the button. A labelled button goes in button and a quiet text button in action."
           },
           {
             "name": "step",
@@ -11407,6 +11459,14 @@
             "dartType": "CatchTopBarSearch?",
             "tsType": "ReactNode",
             "notes": "tabHome on expanded: a fixed search field before the actions, 240 to 360 px wide. The system passes a search Field as a child."
+          },
+          {
+            "name": "navigation",
+            "type": "widget",
+            "required": false,
+            "dartType": "Widget?",
+            "tsType": "ReactNode",
+            "notes": "Below the titles: the switcher between a screen's views, which stays with the header while the body scrolls; the hairline paints under it. CatchViewScreen fills it."
           }
         ],
         "states": [
@@ -11455,40 +11515,6 @@
         ],
         "members": [
           {
-            "id": "catch.top_bar.legacy",
-            "symbol": "CatchLegacyTopBar",
-            "file": "packages/catch_ui/lib/src/components/catch_legacy_top_bar.dart",
-            "summary": "The pre-redesign top bar (route, identity, screen, primaryRail and brand recipes with tone, emphasis, navigation, search and footer), kept for legacy screens until their wave redraws them; redrawn screens use the system variants in a CatchScreen.",
-            "states": [
-              "compact",
-              "context",
-              "with-leading",
-              "with-action-icon",
-              "with-action-text",
-              "with-search",
-              "conversation-title",
-              "surface",
-              "divider",
-              "outlined-actions",
-              "root-title",
-              "root-subtitle-actions",
-              "primary-rail"
-            ],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.top_bar",
-              "parentConceptId": "catch.top_bar",
-              "qualifier": "legacy",
-              "decisionRef": "contract-family:catch.top_bar"
-            },
-            "level": "L3",
-            "roleNoun": "TopBar",
-            "naming": {
-              "useCase": "Legacy",
-              "reason": "Retired by P3.0, which gave CatchTopBar to the system's six app variants; legacy screens call its recipes until their redraw."
-            }
-          },
-          {
             "id": "catch.top_bar.collapsed_sliver_title",
             "symbol": "CatchCollapsedHeaderTitle",
             "summary": "Toolbar title that fades in only after a flexible sliver header collapses.",
@@ -11514,62 +11540,6 @@
                 "catch.top_bar"
               ],
               "reason": "Reveals a toolbar title from inherited flexible-header collapse progress; it owns no screen header/action layout and returns a box title, not a sliver."
-            }
-          },
-          {
-            "id": "catch.top_bar.primary_action",
-            "symbol": "CatchTopBarPrimaryButton",
-            "file": "packages/catch_ui/lib/src/components/catch_top_bar_primary_button.dart",
-            "summary": "Adaptive primary top-bar action: an outlined icon on compact phones and an outlined labelled toolbar control on wider viewports.",
-            "states": [
-              "compact",
-              "medium",
-              "expanded",
-              "disabled"
-            ],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.top_bar",
-              "parentConceptId": "catch.top_bar",
-              "qualifier": "variant",
-              "decisionRef": "contract-family:catch.top_bar"
-            },
-            "level": "L3",
-            "roleNoun": "Button",
-            "naming": {
-              "useCase": "TopBarPrimary",
-              "comparedWith": [
-                "catch.top_bar",
-                "catch.button"
-              ],
-              "reason": "This top-bar member owns the responsive icon or labelled action recipe, shared control border, breakpoint, target allocation, callback and accessible label."
-            }
-          },
-          {
-            "id": "catch.top_bar.action_group",
-            "symbol": "CatchTopBarActionRow",
-            "file": "packages/catch_ui/lib/src/components/catch_top_bar_action_row.dart",
-            "summary": "Canonical action spacing and platform target width; rejects direct pill buttons in header slots.",
-            "states": [
-              "empty",
-              "single",
-              "multiple"
-            ],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.top_bar",
-              "parentConceptId": "catch.top_bar",
-              "qualifier": "layout",
-              "decisionRef": "contract-family:catch.top_bar"
-            },
-            "level": "L3",
-            "roleNoun": "Row",
-            "naming": {
-              "useCase": "TopBarAction",
-              "comparedWith": [
-                "catch.top_bar"
-              ],
-              "reason": "The parent TopBar owns route title and navigation chrome. This member arranges its action targets with one shared gap and minimum-width calculation, allows the native text recipe, and rejects pill buttons that bypass the responsive primary action. It adds layout constraints, not another action implementation."
             }
           },
           {
@@ -11648,43 +11618,6 @@
               "qualifier": "recipe",
               "decisionRef": "contract-family:catch.top_bar"
             }
-          },
-          {
-            "id": "catch.top_bar.leading_measurement",
-            "symbol": "CatchToolbarLeading",
-            "file": "packages/catch_ui/lib/src/components/catch_toolbar_metrics.dart",
-            "summary": "Measured-leading interface so root selectors reserve their actual text-dependent dimensions.",
-            "states": [],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.top_bar",
-              "parentConceptId": "catch.top_bar",
-              "qualifier": "adapter",
-              "decisionRef": "contract-family:catch.top_bar"
-            }
-          },
-          {
-            "id": "catch.top_bar.control_scope",
-            "symbol": "CatchToolbarScope",
-            "file": "packages/catch_ui/lib/src/components/catch_toolbar_scope.dart",
-            "summary": "Canonical control boundary and closed root-selector reflow scope; communicates the available-lane policy to descendants.",
-            "states": [],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.top_bar",
-              "parentConceptId": "catch.top_bar",
-              "qualifier": "layout",
-              "decisionRef": "contract-family:catch.top_bar"
-            },
-            "level": "L3",
-            "roleNoun": "Scope",
-            "naming": {
-              "useCase": "Toolbar",
-              "comparedWith": [
-                "catch.top_bar"
-              ],
-              "reason": "Publishes the parent TopBar control boundary and selector-row reflow policy to descendants. It carries inherited layout context; it does not render a control or choose navigation."
-            }
           }
         ],
         "accessibility": {
@@ -11710,8 +11643,7 @@
           "Put the top bar in CatchScreen's topBar slot; the screen tells it when the body has scrolled. A subject bar sits over the hero, transparent with its titles hidden until then.",
           "tabHome is a tab's own screen (kicker over a section title, actions at the end); tool is a sub-screen with back; step adds the position and a segmented meter; live puts the kicker under the title; moment shows close only.",
           "On medium and expanded windows every variant but moment is one 56px row that lines up with the navigation's header and every pane header: back as a small ghost icon button, the kicker as a breadcrumb, the title on one line, then the live badge, the text action and actions.",
-          "A top bar never holds search or a footer; those are body content, and a pane header (CatchWorkspaceHeader) keeps its filters.",
-          "Legacy screens keep CatchLegacyTopBar and its recipes until their wave redraws them; nothing under apps/*/lib may use it."
+          "A top bar never holds search or a footer; those are body content, and a pane header (CatchWorkspaceHeader) keeps its filters."
         ]
       },
       "governance": {
@@ -11744,6 +11676,7 @@
             "compact",
             "with-leading",
             "with-action-text",
+            "with-button",
             "wide-row",
             "tab-home",
             "step",
@@ -11751,7 +11684,7 @@
             "moment"
           ]
         },
-        "notes": "Design system v15 TopBar (variant, kicker, back, action, actions, step, live). Inside CatchViewport it gains a hairline once the body scrolls. The website keeps CatchSiteHeader for the site variant; Flutter's pre-redesign identity, tone, emphasis, navigation and search recipes are CatchLegacyTopBar. The Site story: variant=\"site\" is the website header: the wordmark (title) linking to homeHref, quiet page links that fold away under 600px, and actions. Site additions: account (the visitor's account control, Sign in or the signed-in avatar, last on the right after the actions from 600px), menuExtras for the built-in phone Menu, and siteMenu, a whole phone menu in place of it."
+        "notes": "Design system v15 TopBar (variant, kicker, back, action, actions, step, live). Inside CatchViewport it gains a hairline once the body scrolls. The website keeps CatchSiteHeader for the site variant. The Site story: variant=\"site\" is the website header: the wordmark (title) linking to homeHref, quiet page links that fold away under 600px, and actions. Site additions: account (the visitor's account control, Sign in or the signed-in avatar, last on the right after the actions from 600px), menuExtras for the built-in phone Menu, and siteMenu, a whole phone menu in place of it."
       },
       "system": {
         "name": "TopBar",
@@ -12482,14 +12415,6 @@
           "CatchPageBody",
           "CatchPageBody.sliver",
           "CatchPageBody.slivers",
-          "CatchScaffold",
-          "CatchRootScreenScaffold",
-          "CatchRootScreenScrollView",
-          "CatchRootScreenHeader",
-          "CatchRootScreenBody",
-          "CatchRootScreenPageSpec",
-          "CatchRootScreenPageOwner",
-          "CatchRootScreenPageScrollView",
           "CatchPageBody.formStep",
           "CatchSectionList.page"
         ],
@@ -12497,117 +12422,6 @@
           "screen_body_lane"
         ],
         "members": [
-          {
-            "id": "catch.screen_body.screen_scaffold",
-            "symbol": "CatchScaffold",
-            "summary": "Sole Material Scaffold construction, with token surface, keyboard resize, physical safe-area placement and scaled preferred-size forwarding. Root and pushed-route compositions delegate here instead of constructing a second surface owner.",
-            "states": [
-              "standalone-safe-area",
-              "step-flow-safe-area",
-              "workspace-owned-insets",
-              "keyboard-resize"
-            ],
-            "file": "packages/catch_ui/lib/src/patterns/catch_scaffold.dart",
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.screen_body",
-              "parentConceptId": "catch.screen_body",
-              "qualifier": "legacy",
-              "decisionRef": "pattern-family:canonical-scaffold-and-root-scroll-owners"
-            },
-            "level": "L4",
-            "roleNoun": "Scaffold",
-            "naming": {
-              "useCase": "",
-              "reason": "Absorbed by CatchScreen in P3.0: legacy screens keep calling CatchScaffold until the wave that rewrites its last caller deletes it."
-            }
-          },
-          {
-            "id": "catch.screen_body.root_screen_scaffold",
-            "symbol": "CatchRootScreenScaffold",
-            "summary": "Single root-title screen owner whose closed standard and fullBleed constructors jointly select body geometry, responsive width, and terminal shell clearance; withPrimaryRail closes the pinned peer-navigation path over typed pages. It also owns surface, safe area, refresh, and field obstruction while privately selecting a simple CustomScrollView or overlap-safe NestedScrollView.",
-            "states": [
-              "standard",
-              "full-bleed",
-              "primary-rail",
-              "paged-primary-rail",
-              "responsive-width",
-              "floating-bottom-navigation",
-              "side-navigation"
-            ],
-            "file": "packages/catch_ui/lib/src/patterns/catch_root_screen_scaffold.dart",
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.screen_body",
-              "parentConceptId": "catch.screen_body",
-              "qualifier": "legacy",
-              "decisionRef": "pattern-family:canonical-scaffold-and-root-scroll-owners"
-            },
-            "level": "L4",
-            "roleNoun": "Scaffold",
-            "naming": {
-              "useCase": "RootScreen",
-              "reason": "Absorbed by CatchScreen in P3.0: legacy screens keep calling CatchRootScreenScaffold until the wave that rewrites its last caller deletes it."
-            }
-          },
-          {
-            "id": "catch.screen_body.root_screen_scroll_view",
-            "symbol": "CatchRootScreenScrollView",
-            "file": "packages/catch_ui/lib/src/patterns/catch_root_screen_scroll_view.dart",
-            "summary": "Root scroll owner for a parent-owned surface, retaining standard/full-bleed geometry, pinned primary rails, status, safe area, nested overlap and terminal clearance.",
-            "states": [
-              "standard",
-              "full-bleed",
-              "primary-rail"
-            ],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.screen_body",
-              "parentConceptId": "catch.screen_body",
-              "qualifier": "layout",
-              "decisionRef": "pattern-family:canonical-scaffold-and-root-scroll-owners"
-            },
-            "level": "L4",
-            "roleNoun": "ScrollView",
-            "naming": {
-              "useCase": "RootScreen",
-              "comparedWith": [
-                "catch.screen_body.scroll_view",
-                "catch.screen_body.root_screen_page_scroll_view"
-              ],
-              "reason": "Owns a root destination scroll-away title, pinned rail/status overlap, refresh, shell obstruction and outer safe area when the parent already owns the surface. ScrollView scrolls one box to fill a local viewport; RootScreenPageScrollView is the paired inner page that injects overlap and preserves page offsets."
-            }
-          },
-          {
-            "id": "catch.screen_body.root_screen_page_scroll_view",
-            "symbol": "CatchRootScreenPageScrollView",
-            "summary": "Inner page scroll owner. sections gives full-width row sections their content gutters and top rhythm; standard supports legacy padded content; fullBleed supports custom surfaces; embeddedViewport delegates viewport scrolling.",
-            "states": [
-              "top",
-              "scrolled",
-              "restored",
-              "terminal-clearance",
-              "readable-width"
-            ],
-            "file": "packages/catch_ui/lib/src/patterns/catch_root_screen_page_scroll_view.dart",
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.screen_body",
-              "parentConceptId": "catch.screen_body",
-              "qualifier": "adapter",
-              "decisionRef": "pattern-family:canonical-scaffold-and-root-scroll-owners"
-            },
-            "level": "L4",
-            "roleNoun": "ScrollView",
-            "naming": {
-              "useCase": "RootScreenPage",
-              "comparedWith": [
-                "catch.screen_body.scroll_view",
-                "catch.screen_body.root_screen_scroll_view"
-              ],
-              "reason": "Owns one typed inner root page: overlap injection, pager focus isolation, keep-alive offset restoration, readable sliver width and terminal clearance. RootScreenScrollView owns the outer title and pinned rail; ScrollView only scrolls a local box without that shared overlap protocol."
-            }
-          },
           {
             "id": "catch.screen_body.form_review_body",
             "symbol": "CatchFormReviewPageBody",
@@ -12721,7 +12535,7 @@
             "id": "catch.screen_body.scroll_view",
             "symbol": "CatchScrollView",
             "file": "packages/catch_ui/lib/src/patterns/catch_scroll_view.dart",
-            "summary": "Fills short content to local viewport height and scrolls overflow, with optional width cap, alignment and scroll configuration. PageBody retains semantic insets and field geometry.",
+            "summary": "Fills short content to local viewport height and scrolls overflow, with optional width cap, alignment and scroll configuration. .fill lays a column out at least viewport height so Expanded and Spacer share it (a form pinned to the bottom). PageBody retains semantic insets and field geometry.",
             "states": [
               "short-content",
               "overflowing-content",
@@ -12815,124 +12629,6 @@
               "complete",
               "needs-information",
               "optional"
-            ],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.screen_body",
-              "parentConceptId": "catch.screen_body",
-              "qualifier": "adapter",
-              "decisionRef": "contract-family:catch.screen_body"
-            }
-          },
-          {
-            "id": "catch.screen_body.route_scaffold",
-            "symbol": "CatchRouteScaffold",
-            "file": "packages/catch_ui/lib/src/patterns/catch_route_scaffold.dart",
-            "summary": "Canonical pushed-route surface, status publication and scroll-under header boundary.",
-            "states": [
-              "top",
-              "scrolled",
-              "status",
-              "bottom-navigation"
-            ],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.screen_body",
-              "parentConceptId": "catch.screen_body",
-              "qualifier": "legacy",
-              "decisionRef": "pattern-family:canonical-scaffold-and-root-scroll-owners"
-            },
-            "level": "L4",
-            "roleNoun": "Scaffold",
-            "naming": {
-              "useCase": "Route",
-              "reason": "Absorbed by CatchScreen in P3.0: legacy screens keep calling CatchRouteScaffold until the wave that rewrites its last caller deletes it."
-            }
-          },
-          {
-            "id": "catch.screen_body.route_body",
-            "symbol": "CatchRouteBody",
-            "file": "packages/catch_ui/lib/src/patterns/catch_route_scaffold.dart",
-            "summary": "Closed standard, constrained, sliver, section, paged and full-bleed body descriptors; kept with the route renderer to preserve private construction.",
-            "states": [
-              "standard",
-              "viewport",
-              "constrained",
-              "slivers",
-              "sections",
-              "paged",
-              "full-bleed"
-            ],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.screen_body",
-              "parentConceptId": "catch.screen_body",
-              "qualifier": "adapter",
-              "decisionRef": "contract-family:catch.screen_body"
-            }
-          },
-          {
-            "id": "catch.screen_body.root_screen_body",
-            "symbol": "CatchRootScreenBody",
-            "file": "packages/catch_ui/lib/src/patterns/catch_root_screen_body.dart",
-            "summary": "Closed single-page or tabbed root-body protocol with caller-owned tab control.",
-            "states": [
-              "single",
-              "paged"
-            ],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.screen_body",
-              "parentConceptId": "catch.screen_body",
-              "qualifier": "adapter",
-              "decisionRef": "contract-family:catch.screen_body"
-            }
-          },
-          {
-            "id": "catch.screen_body.root_screen_page_spec",
-            "symbol": "CatchRootScreenPageSpec",
-            "file": "packages/catch_ui/lib/src/patterns/catch_root_screen_page_spec.dart",
-            "summary": "Typed scroll-page, surface or master-detail adapter around the canonical page owner.",
-            "states": [
-              "scroll",
-              "surface",
-              "master-detail"
-            ],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.screen_body",
-              "parentConceptId": "catch.screen_body",
-              "qualifier": "adapter",
-              "decisionRef": "contract-family:catch.screen_body"
-            }
-          },
-          {
-            "id": "catch.screen_body.root_screen_page_owner",
-            "symbol": "CatchRootScreenPageOwner",
-            "file": "packages/catch_ui/lib/src/patterns/catch_root_screen_page_owner.dart",
-            "summary": "Interface identifying a canonical root-page scroll owner; feature delegates remain checked by resolved source identity.",
-            "states": [
-              "canonical-owner",
-              "feature-delegate"
-            ],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.screen_body",
-              "parentConceptId": "catch.screen_body",
-              "qualifier": "adapter",
-              "decisionRef": "contract-family:catch.screen_body"
-            }
-          },
-          {
-            "id": "catch.screen_body.root_screen_page_scroll_controller",
-            "symbol": "CatchRootScreenPageScrollController",
-            "file": "packages/catch_ui/lib/src/patterns/catch_root_screen_page_scroll_view.dart",
-            "summary": "Captures and restores one mounted page offset; shares the page widget library so private attachment and lifetime remain unchanged.",
-            "states": [
-              "attached",
-              "detached",
-              "saved",
-              "restored"
             ],
             "governance": {
               "conceptRole": "member",
@@ -13125,7 +12821,7 @@
         ],
         "notes": [
           "Use for regular non-sliver route bodies before composing ad hoc page padding.",
-          "Every full-screen composition terminates in standalone, step-flow, or workspace surface ownership through CatchScaffold. Root title destinations use CatchRootScreenScaffold or CatchRootScreenScrollView and declare standard or explicitly edge-owned full-bleed body geometry. A root with primary peer navigation uses the same owner through its withPrimaryRail constructor and typed CatchRootScreenBody pages.",
+          "Every full-screen composition is one CatchScreen (CatchViewScreen when it switches views), which hosts the one Material Scaffold: keyboard resize, safe areas, the primary scroll controller and snackbars hang off it. CatchPageBody owns the body's gutters and rhythm inside that frame.",
           "Regular root bodies may not override the 16-point standard start; specialized full-bleed or intrinsic families and named semantic primitives own any alternate rhythm.",
           "Use CatchSectionList.page when a route is composed from complete sections and must share one centered or adaptive two-column layout plus shell-aware terminal behavior.",
           "Screen-body governance covers non-sliver and sliver placement members; screens should not hand-roll page gutters or form-step padding.",
@@ -16450,219 +16146,6 @@
       }
     },
     {
-      "id": "catch.cover_story",
-      "verification": {
-        "vehicle": "widgetbook-contract",
-        "reason": "Canonical states are exercised through the generated Widgetbook contract."
-      },
-      "name": "FeaturedEventPoster",
-      "status": "active",
-      "kind": "composite",
-      "tier": "T4",
-      "aliases": ["CoverStory", "FeaturedEventHero", "ExploreHero", "FeaturedEventBanner"],
-      "summary": "Explore cover/masthead composition with dark editorial ground, activity glow, optional chrome, CTA, and data lines.",
-      "dart": {
-        "symbol": "FeaturedEventPoster",
-        "file": "lib/explore/presentation/widgets/featured_event_poster.dart",
-        "constructors": [
-          "FeaturedEventPoster"
-        ]
-      },
-      "design": {
-        "figma": {
-          "status": "unmapped",
-          "componentName": "Catch/CoverStory",
-          "componentUrl": null
-        },
-        "codeConnect": {
-          "status": "planned",
-          "snippetLanguage": "dart",
-          "template": null
-        },
-        "claude": {
-          "handoffName": "CoverStory",
-          "allowed": true
-        }
-      },
-      "contract": {
-        "props": [
-          {
-            "name": "activityKind",
-            "type": "enum",
-            "required": false,
-            "dartType": "ActivityKind?",
-            "values": [
-              "socialRun",
-              "running",
-              "walking",
-              "pickleball",
-              "padel",
-              "tennis",
-              "badminton",
-              "cycling",
-              "spinClass",
-              "yoga",
-              "strengthTraining",
-              "pubQuiz",
-              "barCrawl",
-              "dinner",
-              "singlesMixer",
-              "openActivity"
-            ]
-          },
-          {
-            "name": "kicker",
-            "type": "string",
-            "required": false,
-            "dartType": "String?"
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "required": true,
-            "dartType": "String"
-          },
-          {
-            "name": "body",
-            "type": "string",
-            "required": false,
-            "dartType": "String?"
-          },
-          {
-            "name": "cta",
-            "type": "string",
-            "required": false,
-            "dartType": "String?"
-          },
-          {
-            "name": "data",
-            "type": "string",
-            "required": false,
-            "dartType": "String?"
-          },
-          {
-            "name": "data2",
-            "type": "string",
-            "required": false,
-            "dartType": "String?"
-          },
-          {
-            "name": "showGhostGlyph",
-            "type": "bool",
-            "required": false,
-            "default": true,
-            "dartType": "bool"
-          },
-          {
-            "name": "location",
-            "type": "string",
-            "required": false,
-            "dartType": "String?"
-          },
-          {
-            "name": "showSearch",
-            "type": "bool",
-            "required": false,
-            "default": false,
-            "dartType": "bool"
-          },
-          {
-            "name": "radius",
-            "type": "number",
-            "required": false,
-            "default": 0,
-            "dartType": "double"
-          }
-        ],
-        "states": [
-          "event-cover",
-          "brand-cover",
-          "with-chrome",
-          "with-cta",
-          "body-copy",
-          "no-ghost-glyph"
-        ],
-        "slots": [],
-        "tokens": [
-          "space.s3",
-          "space.s4",
-          "space.s5",
-          "radius.lg",
-          "theme.light.color.primary",
-          "theme.light.color.ink",
-          "theme.light.color.bg"
-        ],
-        "dartRoles": [
-          "ActivityPalette.resolve",
-          "CatchTextStyles.displayM",
-          "CatchTextStyles.kickerLg",
-          "CatchLayout.coverStoryGhostGlyphSize"
-        ],
-        "goldens": [],
-        "accessibility": {
-          "largeText": {
-            "minimumScale": 2,
-            "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
-          },
-          "reducedMotion": {
-            "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
-          },
-          "themes": [
-            "light",
-            "dark"
-          ]
-        }
-      },
-      "handoff": {
-        "allowedChildren": [
-          "catch.button"
-        ],
-        "notes": [
-          "This is an Explore editorial composition. Resolve live Explore header duplication before broadening the contract.",
-          "Compared with catch.organizer_poster on 2026-10-18 (blueprint Phase 7b): this is a featured-item masthead, not entity-card material. It generates its own art (activity glow, diagonal scrim, ghost glyph) instead of taking a media slot, adds a chrome slot, a filled call-to-action and right-aligned data lines, and sizes to content, so it stays a separate binding rather than a CatchPoster recipe."
-        ]
-      },
-      "governance": {
-        "role": "composition",
-        "canonicalFamily": "catch.cover_story",
-        "publicApi": true,
-        "stateOwnership": "slot-state-only",
-        "asyncOwnership": "none",
-        "layoutOwnership": "slot-layout",
-        "actionOwnership": "callbacks-only",
-        "allowedDependencyLevel": "primitives-and-slots",
-        "reviewPolicy": "contract-page-canonical",
-        "conceptRole": "composition",
-        "decisionRef": "contract-note:feature-binding-predicted-name"
-      },
-      "level": "L5",
-      "roleNoun": "Poster",
-      "system": {
-        "name": "EventCard",
-        "states": ["rest", "pressed"],
-        "slots": ["title", "formatLabel", "when", "place", "flag", "price"],
-        "props": [
-          {"name": "variant", "tsType": "\"poster\" | \"cover\" | \"compact\" | \"external\"", "required": false},
-          {"name": "title", "tsType": "React.ReactNode", "required": true},
-          {"name": "format", "tsType": "Format", "required": true},
-          {"name": "formatLabel", "tsType": "React.ReactNode", "required": false},
-          {"name": "when", "tsType": "React.ReactNode", "required": false},
-          {"name": "place", "tsType": "React.ReactNode", "required": false},
-          {"name": "flag", "tsType": "React.ReactNode", "required": false},
-          {"name": "counts", "tsType": "Array<{ value: React.ReactNode; label: React.ReactNode; }>", "required": false},
-          {"name": "people", "tsType": "Array<Pick<AvatarProps, \"name\" | \"imageUrl\">>", "required": false},
-          {"name": "peopleTotal", "tsType": "number", "required": false},
-          {"name": "price", "tsType": "React.ReactNode", "required": false},
-          {"name": "imageUrl", "tsType": "string", "required": false},
-          {"name": "source", "tsType": "string", "required": false},
-          {"name": "status", "tsType": "\"on-sale\" | \"sold-out\" | \"cancelled\" | \"live\" | \"past\"", "required": false},
-          {"name": "href", "tsType": "string", "required": false},
-          {"name": "onPress", "tsType": "() => void", "required": false},
-          {"name": "transitionName", "tsType": "string", "required": false}
-        ]
-      }
-    },
-    {
       "id": "catch.person_avatar",
       "verification": {
         "vehicle": "widgetbook-contract",
@@ -18515,7 +17998,7 @@
       "summary": "Activity notification list row with type glyph, read/unread emphasis, timestamp, optional body, divider, and tap semantics.",
       "dart": {
         "symbol": "NotificationRow",
-        "file": "lib/dashboard/presentation/widgets/activity_section.dart",
+        "file": "apps/consumer/lib/home/widgets/activity_section.dart",
         "constructors": [
           "NotificationRow"
         ]
@@ -21916,7 +21399,8 @@
         "symbol": "CatchAppShell",
         "file": "packages/catch_ui/lib/src/patterns/catch_app_shell.dart",
         "constructors": [
-          "CatchAppShell"
+          "CatchAppShell",
+          "CatchAppShell.withoutNavigation"
         ]
       },
       "design": {
@@ -22028,8 +21512,8 @@
           {
             "id": "catch.app_shell.consumer_route_shell",
             "symbol": "AppShell",
-            "file": "lib/routing/shell/app_shell.dart",
-            "summary": "The consumer app's route shell: the StatefulShellRoute builder with its destinations and the guest call to action, drawn on AdaptiveTabScaffold. It shares the shell's name, not its code, and moves onto CatchAppShell when the consumer's wave redraws it.",
+            "file": "apps/consumer/lib/routing/shell/app_shell.dart",
+            "summary": "The consumer app's route shell: the StatefulShellRoute builder drawn on CatchAppShell, with the guest app's tab bar once signed in and the sign-in dock in its place before.",
             "states": [
               "signed-in",
               "guest"
@@ -22119,19 +21603,18 @@
       "aliases": [
         "ScreenFrame",
         "PageFrame",
-        "ScreenScaffold"
-      ],
-      "absorbs": [
+        "ScreenScaffold",
         "CatchScaffold",
         "CatchRootScreenScaffold",
         "CatchRouteScaffold"
       ],
-      "summary": "One screen's frame, inside a CatchAppShell or alone: the top bar, the body, the dock and an overlay. It owns the scrolled state the top bar reads, keeps the dock below the body and clear of a floating bottom bar, and places a subject top bar over the hero.",
+      "summary": "One screen's frame, inside a CatchAppShell or alone: the top bar, the body, the dock and an overlay. It owns the scrolled state the top bar reads, keeps the dock below the body and clear of a floating bottom bar, and places a subject top bar over the hero. App-wide statuses (offline) show as a banner under the top bar. fullBleed draws a map, splash or welcome edge to edge with no top bar, dock or banner.",
       "dart": {
         "symbol": "CatchScreen",
         "file": "packages/catch_ui/lib/src/patterns/catch_screen.dart",
         "constructors": [
-          "CatchScreen"
+          "CatchScreen",
+          "CatchScreen.fullBleed"
         ]
       },
       "design": {
@@ -22228,8 +21711,7 @@
         "dartRoles": [
           "CatchScreenScope",
           "CatchScreenScopeData",
-          "CatchShellScope",
-          "CatchScaffold.workspace"
+          "CatchShellScope"
         ],
         "goldens": [
           "app_shell_family"
@@ -22260,6 +21742,35 @@
               ],
               "reason": "Publishes the screen's scroll state to its top bar and body; CatchScreen owns the scroll listener and provides it."
             }
+          },
+          {
+            "id": "catch.screen.views",
+            "symbol": "CatchViewScreen",
+            "file": "packages/catch_ui/lib/src/patterns/catch_view_screen.dart",
+            "summary": "A root screen with two to five switched views (People with Messages and Forms, an event's tabs): one CatchScreen, one header whose actions follow the view, a pinned segmented switcher and every view's body kept alive with its own scroll position. A switch changes the view, never the page.",
+            "states": [
+              "first-view",
+              "other-view",
+              "view-actions",
+              "view-dock",
+              "in-shell"
+            ],
+            "governance": {
+              "conceptRole": "member",
+              "conceptId": "catch.screen",
+              "parentConceptId": "catch.screen",
+              "qualifier": "layout",
+              "decisionRef": "contract-family:catch.screen"
+            },
+            "level": "L4",
+            "roleNoun": "Screen",
+            "naming": {
+              "useCase": "View",
+              "comparedWith": [
+                "catch.screen"
+              ],
+              "reason": "CatchScreen frames one body. This member frames several peer views of one place under one header: it owns the switcher, which view is shown, each view's header button, icon actions, dock and scroll position, so a view switch never pushes a page or resets the header."
+            }
           }
         ],
         "accessibility": {
@@ -22284,9 +21795,11 @@
           "catch.pane_layout"
         ],
         "notes": [
-          "Every redrawn screen is one CatchScreen: a CatchTopBar variant, a body and an optional CatchDock. Legacy screens keep CatchScaffold, CatchRouteScaffold and CatchRootScreenScaffold until their wave.",
+          "Every screen is one CatchScreen: a CatchTopBar variant, a body and an optional CatchDock. CatchScaffold, CatchRouteScaffold and CatchRootScreenScaffold are deleted; CatchScreen hosts the one Material Scaffold.",
           "Leave bodyScrolls on for a body of sections; turn it off for a pane layout, a map or a body that scrolls itself. Either way the screen hears the vertical scroll and tells the top bar.",
-          "The screen hosts its frame in the canonical Material scaffold, so snackbars, keyboard insets and Material ink behave as on every screen."
+          "The screen hosts its frame in the canonical Material scaffold, so snackbars, keyboard insets and Material ink behave as on every screen.",
+          "A root screen whose segmented switcher picks between peer views of one place is one CatchViewScreen, never a CatchScreen per view or a switcher inside each body: the views share the route, and the switch only rewrites the query that names the view.",
+          "A view's labelled button goes in CatchScreenView.button, which takes the bar's one button slot while the view shows; its actions hold icon actions and menus only (catch_top_bar_button_uses_slot)."
         ]
       },
       "governance": {
@@ -24762,6 +24275,149 @@
           "catch.timestamped_message"
         ],
         "reason": "Owns the message bubble: who sent it, its fill and corners, the avatar column, the sent mark and continuation spacing. CatchTimestampedMessageText, which it composes, only fits a timestamp beside the last line of text."
+      }
+    },
+    {
+      "id": "catch.message_list",
+      "verification": {
+        "vehicle": "widgetbook-contract",
+        "reason": "The Widgetbook contract shows a thread with day lines, a lead and a reader scrolled back; catch_message_list_test pins the order, the neighbours each message is built with, the lead and the controller."
+      },
+      "name": "CatchMessageList",
+      "status": "active",
+      "kind": "composite",
+      "tier": "T3",
+      "aliases": [
+        "ChatList",
+        "MessageThread",
+        "ConversationList",
+        "ReversedList",
+        "ChatScrollCoordinator"
+      ],
+      "summary": "A conversation's messages, newest at the bottom: it opens on the newest, stays there as new ones arrive while the reader is there, and keeps their place while they read back. A header (notes, earlier messages) sits above the oldest. Its controller says whether the reader is at the newest message and brings them back to it after they send.",
+      "design": {
+        "figma": {
+          "status": "unmapped",
+          "componentName": "Catch/MessageList",
+          "componentUrl": null
+        },
+        "codeConnect": {
+          "status": "planned",
+          "snippetLanguage": "dart",
+          "template": null
+        },
+        "claude": {
+          "handoffName": "MessageList",
+          "allowed": true
+        }
+      },
+      "contract": {
+        "props": [
+          {
+            "name": "messages",
+            "type": "object",
+            "required": true,
+            "dartType": "List<T>",
+            "notes": "Oldest first."
+          },
+          {
+            "name": "itemBuilder",
+            "type": "callback",
+            "required": true,
+            "dartType": "CatchMessageBuilder<T>",
+            "notes": "Builds one message with the one before and after it in time, so a run from one sender draws as a group."
+          },
+          {
+            "name": "header",
+            "type": "widget",
+            "required": false,
+            "dartType": "Widget?",
+            "notes": "Above the oldest message: notes, or a button for earlier messages."
+          },
+          {
+            "name": "controller",
+            "type": "object",
+            "required": false,
+            "dartType": "CatchMessageListController?",
+            "notes": "atNewest says whether the newest message is in view; showNewest brings it back."
+          },
+          {
+            "name": "storageKey",
+            "type": "object",
+            "required": false,
+            "dartType": "PageStorageKey<String>?",
+            "notes": "Keeps the reader's place across rebuilds of the same thread."
+          }
+        ],
+        "states": [
+          "at-newest",
+          "read-back",
+          "header"
+        ],
+        "slots": [
+          {
+            "name": "header",
+            "kind": "optional-header-widget"
+          }
+        ],
+        "tokens": [
+          "space.s5"
+        ],
+        "dartRoles": [
+          "CatchMessageListController",
+          "CatchMessageBuilder"
+        ],
+        "goldens": [],
+        "accessibility": {
+          "largeText": {
+            "minimumScale": 2,
+            "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+          },
+          "reducedMotion": {
+            "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+          },
+          "themes": [
+            "light",
+            "dark"
+          ]
+        }
+      },
+      "handoff": {
+        "allowedChildren": [
+          "catch.chat_bubble"
+        ],
+        "notes": [
+          "Every chat thread draws its messages in one: the guest one-to-one chat, the event group chat and the Host conversation. Callers build the bubbles; the list owns the order, the scroll and the move back to the newest message."
+        ]
+      },
+      "governance": {
+        "role": "composition",
+        "canonicalFamily": "catch.message_list",
+        "publicApi": true,
+        "stateOwnership": "local-ui-only",
+        "asyncOwnership": "none",
+        "layoutOwnership": "internal-only",
+        "actionOwnership": "none",
+        "allowedDependencyLevel": "tokens-and-primitives",
+        "reviewPolicy": "contract-page-canonical",
+        "conceptRole": "concept",
+        "conceptId": "catch.message_list"
+      },
+      "dart": {
+        "symbol": "CatchMessageList",
+        "file": "packages/catch_ui/lib/src/components/catch_message_list.dart",
+        "constructors": [
+          "CatchMessageList"
+        ]
+      },
+      "level": "L3",
+      "roleNoun": "List",
+      "naming": {
+        "useCase": "Message",
+        "comparedWith": [
+          "catch.journey_steps"
+        ],
+        "reason": "Journey steps lists the fixed stages of one flow. This list holds a live conversation: it owns the order of messages that keep arriving, the reader's scroll position and the move back to the newest message."
       }
     },
     {

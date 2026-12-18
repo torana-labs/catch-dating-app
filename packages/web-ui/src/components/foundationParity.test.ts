@@ -14,10 +14,8 @@ const generatedTokensCss = read("../../../web-config/generated/catch-tokens.css"
 const insetsDart = read("../../../catch_tokens/lib/src/semantic/catch_insets.dart");
 const textStylesDart = read("../../../catch_ui/lib/src/foundations/catch_text_styles.dart");
 const fontsDart = read("../../../catch_ui/lib/src/foundations/catch_fonts.dart");
-const textVariantDart = read("../../../catch_ui/lib/src/primitives/catch_legacy_text_variant.dart");
 const textVariantTs = read("./CatchLegacyText.tsx");
 const textStoriesTs = read("./foundations.stories.tsx");
-const textPreviewDart = read("../../../../widgetbook/lib/primitives/contracts/legacy_text.dart");
 const gapCss = read("./CatchGap.module.css");
 const sectionListCss = read("./CatchSectionList.module.css");
 const insetCss = read("./CatchInset.module.css");
@@ -155,8 +153,10 @@ describe("CatchInsets parity", () => {
 });
 
 describe("CatchTextStyles parity", () => {
-  const values = textVariantDart.match(/enum CatchLegacyTextVariant \{([^;]*);/)?.[1]
-    .split(",").map((value) => value.trim()).filter(Boolean) ?? [];
+  // Flutter's legacy text and its variant enum are deleted (P7); the web variants
+  // still bind to the Flutter CatchTextStyles roles of the same names.
+  const union = textVariantTs.match(/export type CatchLegacyTextVariant =([^;]*);/)?.[1] ?? "";
+  const values = [...union.matchAll(/"(\w+)"/g)].map((match) => match[1]);
 
   function roleBody(role: string) {
     const start = textStylesDart.indexOf(`static TextStyle ${role}(`);
@@ -223,25 +223,15 @@ describe("CatchTextStyles parity", () => {
     }
   });
 
-  it("offers exactly the Flutter CatchLegacyTextVariant values", () => {
+  // The registry records the system roles since P2.1; coreLibraryParity pins those.
+  it("styles exactly the TypeScript variants in CSS", () => {
     expect(values.length).toBeGreaterThan(0);
     expect(selectorValues(textCss, "variant").sort()).toEqual([...values].sort());
   });
 
-  // The registry records the system roles since P2.1; coreLibraryParity pins those.
-  it("publishes the same legacy roles in TypeScript", () => {
-    const union = textVariantTs.match(/export type CatchLegacyTextVariant =([^;]*);/)?.[1] ?? "";
-    const tsValues = [...union.matchAll(/"(\w+)"/g)].map((match) => match[1]);
-    expect(tsValues).toEqual(values);
-  });
-
-  it("covers every canonical role in both previews", () => {
-    const flutterList = textPreviewDart.match(/const variants = \[([\s\S]*?)\];/)?.[1] ?? "";
-    const flutterPreview = [...flutterList.matchAll(/CatchLegacyTextVariant\.(\w+)/g)]
-      .map((match) => match[1]);
+  it("covers every variant in the preview", () => {
     const reactList = textStoriesTs.match(/const textVariants: readonly CatchLegacyTextVariant\[\] = \[([\s\S]*?)\];/)?.[1] ?? "";
     const reactPreview = [...reactList.matchAll(/"(\w+)"/g)].map((match) => match[1]);
-    expect(flutterPreview.sort()).toEqual([...values].sort());
     expect(reactPreview.sort()).toEqual([...values].sort());
   });
 

@@ -1,9 +1,11 @@
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 String _clearTooltip(String placeholder) => 'Effacer $placeholder';
 
@@ -50,14 +52,14 @@ void main() {
       tester.widget<TextField>(find.byType(TextField)).decoration?.hintText,
       'Rechercher',
     );
-    await tester.tap(find.byTooltip('Effacer Rechercher'));
+    await tester.tap(findByTooltip('Effacer Rechercher'));
     await pumpFeatureUi(tester);
     expect(changed, '');
     expect(
       tester.widget<TextField>(find.byType(TextField)).focusNode?.hasFocus,
       isTrue,
     );
-    expect(find.byTooltip('Fermer la recherche'), findsNothing);
+    expect(findByTooltip('Fermer la recherche'), findsNothing);
   });
 
   testWidgets(
@@ -79,13 +81,13 @@ void main() {
         ),
       );
       await pumpFeatureUi(tester);
-      expect(find.byTooltip('Effacer People'), findsOneWidget);
-      expect(find.byTooltip('Fermer la recherche'), findsNothing);
-      await tester.tap(find.byTooltip('Effacer People'));
+      expect(findByTooltip('Effacer People'), findsOneWidget);
+      expect(findByTooltip('Fermer la recherche'), findsNothing);
+      await tester.tap(findByTooltip('Effacer People'));
       await pumpFeatureUi(tester);
       expect(value, '');
       expect(closed, isFalse);
-      await tester.tap(find.byTooltip('Fermer la recherche'));
+      await tester.tap(findByTooltip('Fermer la recherche'));
       expect(closed, isTrue);
     },
   );
@@ -93,30 +95,32 @@ void main() {
   testWidgets('top bar passes copy while preserving its search overrides', (
     tester,
   ) async {
+    String? changed;
     await tester.pumpWidget(
       _app(
-        const CatchLegacyTopBar.route(
-          title: 'People',
-          navigation: CatchTopBarNavigation(
-            mode: CatchTopBarNavigationMode.none,
-          ),
-          search: CatchTopBarSearch(
-            copy: _copy,
-            placeholder: 'Find people',
-            tooltip: 'Open people search',
+        CatchRoot(
+          size: CatchWindowSize.expanded,
+          child: CatchTopBar(
+            variant: CatchTopBarVariant.tabHome,
+            title: 'People',
+            search: CatchTopBarSearch(
+              copy: _copy,
+              value: 'Taylor',
+              onChanged: (value) => changed = value,
+              placeholder: 'Find people',
+              tooltip: 'Open people search',
+            ),
           ),
         ),
       ),
     );
-    await tester.tap(find.byTooltip('Open people search'));
     await pumpFeatureUi(tester);
     expect(
       tester.widget<TextField>(find.byType(TextField)).decoration?.hintText,
       'Find people',
     );
-    expect(find.byTooltip('Fermer la recherche'), findsOneWidget);
-    await tester.tap(find.byTooltip('Fermer la recherche'));
+    await tester.tap(findByTooltip('Effacer Find people'));
     await pumpFeatureUi(tester);
-    expect(find.byTooltip('Open people search'), findsOneWidget);
+    expect(changed, '');
   });
 }

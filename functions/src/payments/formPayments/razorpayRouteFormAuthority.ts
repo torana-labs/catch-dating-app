@@ -1,3 +1,4 @@
+import {RAZORPAY_MARKET} from "../../platform/paymentRoutes";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {OrganizerDocument, HostPaymentAccountDocument as Account,
   OrganizerFormPaymentDocument as Payment} from
@@ -39,8 +40,8 @@ export async function readReadyRouteAccount(params: {
     "HostPaymentAccountDocument") : null;
   if (!account || !validateHostPaymentAccountDocument(account) ||
       account.userId !== owner || account.provider !== "razorpay" ||
-      account.country !== "IN" ||
-      account.defaultCurrency.toUpperCase() !== "INR" ||
+      account.country !== RAZORPAY_MARKET.merchantCountry ||
+      account.defaultCurrency.toUpperCase() !== RAZORPAY_MARKET.currency ||
       !account.chargesEnabled || !account.payoutsEnabled ||
       !account.detailsSubmitted || account.onboardingStatus !== "complete" ||
       !account.providerAccountId || !account.razorpayProductId ||
@@ -59,7 +60,7 @@ export class RazorpayRouteFormAuthority implements FormPaymentAuthority {
     private readonly snapshot: PaymentRoutingSnapshot,
     private readonly config: RazorpayPlatformPaymentConfig) {
     assertPaymentRouteSnapshot(snapshot, {organizerId: snapshot.organizerId,
-      purpose: "formFee", currency: "INR"});
+      purpose: "formFee", currency: snapshot.selection.currency});
     if (snapshot.selection.route !== "razorpayRoute" ||
         snapshot.selection.mode !== config.mode ||
         snapshot.merchantAccountId !== config.platformAccountId ||

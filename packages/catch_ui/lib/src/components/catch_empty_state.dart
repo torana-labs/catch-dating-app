@@ -3,8 +3,8 @@ import 'package:catch_ui/src/components/catch_empty_state_variant.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
 import 'package:catch_ui/src/primitives/catch_icon_tile.dart';
-import 'package:catch_ui/src/primitives/catch_legacy_surface.dart';
-import 'package:flutter/material.dart';
+import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Canonical successful-empty content with bounded and inline layout.
 class CatchEmptyState extends StatelessWidget {
@@ -127,7 +127,15 @@ class CatchEmptyState extends StatelessWidget {
         final constrainedChild = constraints.hasBoundedWidth
             ? SizedBox(width: constraints.maxWidth, child: child)
             : child;
-        if (!constraints.hasBoundedHeight) return constrainedChild;
+        if (!constraints.hasBoundedHeight) {
+          // In a scroll view that holds the page open to its viewport (a
+          // screen body, CatchScrollView), a page's sole empty state is
+          // handed that minimum height and centres in it. Inside a stack or
+          // section the minimum is gone, so it keeps its own height.
+          return constraints.minHeight > 0 && !surface
+              ? Align(child: constrainedChild)
+              : constrainedChild;
+        }
         return SingleChildScrollView(
           primary: false,
           child: ConstrainedBox(
@@ -142,7 +150,7 @@ class CatchEmptyState extends StatelessWidget {
       return Padding(padding: padding, child: content);
     }
 
-    return CatchLegacySurface(
+    return CatchPaintSurface(
       padding: padding,
       borderRole: CatchBorderRole.separator,
       child: content,

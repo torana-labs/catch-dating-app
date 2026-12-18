@@ -1,0 +1,379 @@
+import 'dart:async';
+
+import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_consumer_app/onboarding/onboarding_flow_state.dart';
+import 'package:catch_consumer_app/onboarding/onboarding_screen.dart';
+import 'package:catch_consumer_app/onboarding/pages/onboarding_photos_step.dart';
+import 'package:catch_consumer_app/onboarding/pages/onboarding_photos_step_state.dart';
+import 'package:catch_consumer_app/onboarding/pages/onboarding_profile_prompts_step.dart';
+import 'package:catch_consumer_app/onboarding/pages/onboarding_profile_prompts_step_state.dart';
+import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
+import 'package:catch_consumer_app/profile/shared/photo_grid_keys.dart';
+import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
+import 'package:catch_dating_app/contexts/profiles/data/image_upload_repository.dart';
+import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
+import 'package:catch_dating_app/contexts/profiles/domain/image_upload_job.dart';
+import 'package:catch_dating_app/contexts/profiles/domain/profile_prompts.dart';
+import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
+import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
+import 'package:catch_l10n/generated/app_localizations_en.dart';
+import 'package:catch_platform/device/connectivity_service.dart';
+import 'package:catch_platform/errors/error_logger.dart';
+import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/onboarding_test_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
+
+part 'onboarding_profile_prompts_tests.dart';
+
+final _l10n = AppLocalizationsEn();
+
+/// A step's frame outside the onboarding screen.
+SetupStepFrame _frame(OnboardingStep step) => SetupStepFrame(
+  topBar: OnboardingTopBarState(
+    step: step,
+    title: 'Step',
+    subtitle: null,
+    stepNumber: 1,
+    stepTotal: 4,
+    canGoBack: false,
+  ),
+  onBack: null,
+);
+
+void main() {
+  group('OnboardingScreen', () {
+    testWidgets('back returns a setup step to the one before it', (
+      tester,
+    ) async {
+      final container = createOnboardingTestContainer();
+      addTearDown(container.dispose);
+
+      await pumpOnboardingScreen(
+        tester,
+        container: container,
+        child: const OnboardingScreen(),
+      );
+
+      container
+          .read(onboardingControllerProvider.notifier)
+          .goToStep(OnboardingStep.likes);
+      await pumpOnboardingUi(tester);
+
+      expect(find.text('What would you go to?'), findsOneWidget);
+      await tester.tap(findByTooltip('Back'));
+      await pumpOnboardingUi(tester);
+
+      expect(
+        container.read(onboardingControllerProvider).step,
+        OnboardingStep.about,
+      );
+      expect(find.text('A bit about you'), findsOneWidget);
+    });
+  });
+
+  group('OnboardingPhotosBody', () {
+    test('state derives continue gating and photo slot intents', () {
+      final onePhoto = buildUser(
+        photoUrls: const ['assets/test/onboarding-photo-1.jpg'],
+      ).effectiveProfilePhotos;
+      final readyPhotos = buildUser(
+        photoUrls: const [
+          'assets/test/onboarding-photo-1.jpg',
+          'assets/test/onboarding-photo-2.jpg',
+        ],
+      ).effectiveProfilePhotos;
+      final editablePhotos = buildUser(
+        photoUrls: const [
+          'assets/test/onboarding-photo-1.jpg',
+          'assets/test/onboarding-photo-2.jpg',
+          'assets/test/onboarding-photo-3.jpg',
+        ],
+      ).effectiveProfilePhotos;
+
+      final empty = OnboardingPhotosState.from(
+        profilePhotos: const [],
+        loadingIndices: const {},
+        profileCompletionOnly: false,
+      );
+      expect(empty.canContinue, isFalse);
+      expect(empty.continueHint(_l10n), 'Add 2 more photos to continue.');
+      expect(
+        empty.supportingCopy(_l10n),
+        'A photo from an event helps people recognise you.',
+      );
+
+      final pending = OnboardingPhotosState.from(
+        profilePhotos: onePhoto,
+        loadingIndices: const {1},
+        profileCompletionOnly: true,
+      );
+      expect(pending.canContinue, isFalse);
+      expect(
+        pending.continueHint(_l10n),
+        'Finish uploading your photos to continue.',
+      );
+      expect(
+        pending.supportingCopy(_l10n),
+        'Photos are only needed to stay in touch after events. Booking stays available.',
+      );
+
+      final ready = OnboardingPhotosState.from(
+        profilePhotos: readyPhotos,
+        loadingIndices: const {},
+        profileCompletionOnly: false,
+      );
+      expect(ready.canContinue, isTrue);
+      expect(ready.continueHint(_l10n), isNull);
+      expect(ready.slotIntent(0).photo, readyPhotos.first);
+      expect(ready.slotIntent(0).canDelete, isFalse);
+
+      final editable = OnboardingPhotosState.from(
+        profilePhotos: editablePhotos,
+        loadingIndices: const {},
+        profileCompletionOnly: false,
+      );
+      expect(editable.slotIntent(0).canDelete, isTrue);
+      expect(editable.slotIntent(3).photo, isNull);
+    });
+
+    testWidgets('provider-free step forwards typed photo actions', (
+      tester,
+    ) async {
+      final state = OnboardingPhotosState.from(
+        profilePhotos: const [],
+        loadingIndices: const {},
+        profileCompletionOnly: false,
+      );
+      var continueCount = 0;
+      OnboardingPhotoSlotIntent? slotIntent;
+      int? deletedIndex;
+      (int, int)? reorderIntent;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: OnboardingPhotosStep(
+              frame: _frame(OnboardingStep.photos),
+              state: state,
+              callbacks: OnboardingPhotosCallbacks(
+                onContinue: () => continueCount += 1,
+                onSlotTapped: (intent) => slotIntent = intent,
+                onDeletePhoto: (index) => deletedIndex = index,
+                onReorderPhoto: (fromIndex, toIndex) {
+                  reorderIntent = (fromIndex, toIndex);
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await pumpOnboardingUi(tester);
+
+      await tester.tap(find.widgetWithText(CatchButton, 'Continue'));
+      await tester.tap(find.byKey(PhotoGridKeys.slot(0)));
+      await pumpOnboardingUi(tester);
+
+      expect(continueCount, 1);
+      expect(slotIntent?.index, 0);
+      expect(slotIntent?.photo, isNull);
+      expect(slotIntent?.canDelete, isFalse);
+      expect(deletedIndex, isNull);
+      expect(reorderIntent, isNull);
+    });
+
+    testWidgets(
+      'explains why continue is disabled until enough photos are added',
+      (tester) async {
+        tester.view.devicePixelRatio = 1.0;
+        tester.view.physicalSize = const Size(1080, 2200);
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final container = createOnboardingTestContainer(
+          overrides: [
+            watchUserProfileProvider.overrideWith(
+              (ref) =>
+                  Stream.value(buildUser().copyWith(profilePhotos: const [])),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await pumpOnboardingPage(
+          tester,
+          container: container,
+          child: OnboardingPhotosBody(frame: _frame(OnboardingStep.photos)),
+        );
+
+        expect(find.text('Add 2 more photos to continue.'), findsOneWidget);
+        expect(
+          tester
+              .widget<CatchButton>(find.widgetWithText(CatchButton, 'Continue'))
+              .onPressed,
+          isNull,
+        );
+      },
+    );
+
+    testWidgets('explains the catches gate in profile-completion mode', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(1080, 2200);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final container = createOnboardingTestContainer(
+        overrides: [
+          watchUserProfileProvider.overrideWith(
+            (ref) =>
+                Stream.value(buildUser().copyWith(profilePhotos: const [])),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await pumpOnboardingPage(
+        tester,
+        container: container,
+        child: OnboardingPhotosBody(
+          frame: _frame(OnboardingStep.photos),
+          profileCompletionOnly: true,
+        ),
+      );
+
+      expect(
+        find.text(
+          'Photos are only needed to stay in touch after events. Booking stays available.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('surfaces upload failures from the photo upload controller', (
+      tester,
+    ) async {
+      final user = buildUser().copyWith(profilePhotos: const []);
+      final container = createOnboardingTestContainer(
+        overrides: [
+          uidProvider.overrideWithValue(AsyncData<String?>(user.uid)),
+          watchUserProfileProvider.overrideWith((ref) => Stream.value(user)),
+          userProfileRepositoryProvider.overrideWithValue(
+            FakeOnboardingUserProfileRepository(currentUser: user),
+          ),
+          imageUploadRepositoryProvider.overrideWithValue(
+            _FailingOnboardingImageUploadRepository(),
+          ),
+          errorLoggerProvider.overrideWithValue(_SilentOnboardingErrorLogger()),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await pumpOnboardingPage(
+        tester,
+        container: container,
+        child: const _OnboardingUploadFailureSeeder(),
+      );
+      await pumpOnboardingUi(tester);
+      await pumpOnboardingUi(tester);
+
+      expect(find.text('Upload failed. Please try again.'), findsOneWidget);
+      expect(
+        container
+            .read(photoUploadControllerProvider)
+            .loadingIndices
+            .contains(0),
+        isFalse,
+      );
+    });
+  });
+
+  _registerProfilePromptsPageTests();
+}
+
+Finder _catchFieldChoiceIn(Key fieldKey, String label) {
+  return find.descendant(
+    of: find.byKey(fieldKey),
+    matching: find.byWidgetPredicate(
+      (widget) =>
+          widget is CatchChip && widget.mode != null && widget.label == label,
+    ),
+  );
+}
+
+class _OnboardingUploadFailureSeeder extends ConsumerStatefulWidget {
+  const _OnboardingUploadFailureSeeder();
+
+  @override
+  ConsumerState<_OnboardingUploadFailureSeeder> createState() =>
+      _OnboardingUploadFailureSeederState();
+}
+
+class _OnboardingUploadFailureSeederState
+    extends ConsumerState<_OnboardingUploadFailureSeeder> {
+  bool _started = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _started) return;
+      _started = true;
+      PhotoUploadController.uploadPhotoMutation.reset(ref);
+      unawaited(
+        PhotoUploadController.uploadPhotoMutation
+            .run(ref, (tx) async {
+              await tx
+                  .get(photoUploadControllerProvider.notifier)
+                  .pickAndUpload(0);
+            })
+            .catchError((_) {}),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      OnboardingPhotosBody(frame: _frame(OnboardingStep.photos));
+}
+
+class _FailingOnboardingImageUploadRepository extends Fake
+    implements ImageUploadRepository {
+  @override
+  Future<XFile?> pickImage({
+    ImageUploadPurpose purpose = ImageUploadPurpose.profilePhoto,
+    int? imageQuality,
+  }) async {
+    return XFile('picked-onboarding-photo.jpg');
+  }
+
+  @override
+  Future<UploadedImage> uploadUserProfilePhoto({
+    required String uid,
+    required int index,
+    required XFile image,
+    ValueChanged<ImageUploadProgress>? onProgress,
+    ImageUploadCancellationToken? cancellationToken,
+  }) async {
+    throw obviousOfflineException();
+  }
+}
+
+class _SilentOnboardingErrorLogger extends ErrorLogger {
+  _SilentOnboardingErrorLogger()
+    : super(crashReporter: null, shouldReportErrors: false);
+
+  @override
+  void log({
+    required LogLevel level,
+    required String message,
+    Object? error,
+    StackTrace? stackTrace,
+    Map<String, String>? context,
+  }) {}
+}

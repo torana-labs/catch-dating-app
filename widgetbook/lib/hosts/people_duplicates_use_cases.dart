@@ -1,14 +1,14 @@
 import 'package:catch_dating_app/contexts/audience/domain/crm/host_contact_merge.dart';
-import 'package:catch_dating_app/hosts/people/duplicates/duplicates_body.dart';
-import 'package:catch_dating_app/hosts/people/duplicates/duplicates_controller.dart';
-import 'package:catch_dating_app/hosts/people/duplicates/duplicates_screen.dart';
-import 'package:catch_dating_app/hosts/people/duplicates/duplicates_state.dart';
-import 'package:catch_dating_app/hosts/people/duplicates/widgets/duplicate_pair_card.dart';
-import 'package:catch_dating_app/hosts/people/duplicates/widgets/merge_confirm_sheet.dart';
-import 'package:catch_dating_app/hosts/people/parts/people_duplicates_row.dart';
+import 'package:catch_host_app/people/duplicates/duplicates_body.dart';
+import 'package:catch_host_app/people/duplicates/duplicates_controller.dart';
+import 'package:catch_host_app/people/duplicates/duplicates_screen.dart';
+import 'package:catch_host_app/people/duplicates/duplicates_state.dart';
+import 'package:catch_host_app/people/duplicates/widgets/duplicate_pair_card.dart';
+import 'package:catch_host_app/people/duplicates/widgets/merge_confirm_sheet.dart';
+import 'package:catch_host_app/people/parts/people_duplicates_row.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../preview_layout_contracts.dart';

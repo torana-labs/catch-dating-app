@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:catch_dating_app/contexts/account/account.dart';
+import 'package:catch_account/account.dart';
 import 'package:catch_dating_app/contexts/forms/data/read_models/host_form_summary_reads.dart';
 import 'package:catch_dating_app/contexts/forms/data/read_models/host_form_view_reads.dart';
 import 'package:catch_dating_app/contexts/forms/data/read_models/host_response_summary_reads.dart';

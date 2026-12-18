@@ -1,7 +1,7 @@
 {
   "owners": [
     {
-      "file": "lib/hosts/live/live_tools_screen.dart",
+      "file": "apps/host/lib/live/live_tools_screen.dart",
       "symbol": "HostLiveToolsScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",

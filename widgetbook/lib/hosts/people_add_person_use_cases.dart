@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/hosts/people/add_person_body.dart';
-import 'package:catch_dating_app/hosts/people/add_person_screen.dart';
+import 'package:catch_host_app/people/add_person_body.dart';
+import 'package:catch_host_app/people/add_person_screen.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 // Add person, opened from People: the name, a mobile number or email, and

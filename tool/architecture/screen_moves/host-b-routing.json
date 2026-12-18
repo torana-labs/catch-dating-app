@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "group": "host-b-routing",
+  "sequence": 1797447009334,
+  "entries": [
+    {
+      "path": "lib/routing/",
+      "moveTo": "lib/pages/frame/routing/"
+    }
+  ],
+  "moves": {
+    "lib/routing/router_frame.dart": "lib/pages/frame/routing/router_frame.dart",
+    "lib/routing/router_frame.g.dart": "lib/pages/frame/routing/router_frame.g.dart",
+    "lib/routing/shell/app_shell_keys.dart": "lib/pages/frame/routing/shell/app_shell_keys.dart",
+    "lib/routing/shell/shell_chrome.dart": "lib/pages/frame/routing/shell/shell_chrome.dart",
+    "lib/routing/shell/shell_chrome.g.dart": "lib/pages/frame/routing/shell/shell_chrome.g.dart",
+    "test/routing/router_redirect_test.dart": "test/pages/frame/routing/router_redirect_test.dart"
+  },
+  "folders": {
+    "lib/routing/": "lib/pages/frame/routing/",
+    "lib/routing/shell/": "lib/pages/frame/routing/shell/"
+  }
+}

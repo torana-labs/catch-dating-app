@@ -52,6 +52,7 @@ import type {
   ModerationFlagDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import {isModeratedPhotoPath} from "./moderatedPhotoPath";
+import {shouldRetryPhotoModeration} from "./moderatePhotoRetry";
 
 // ── Client ─────────────────────────────────────────────────────────────────
 
@@ -222,6 +223,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * client does not show a broken reference.
  */
 export const moderatePhotoOnUpload = onObjectFinalized(
+  {retry: true},
   async (event) => {
     const filePath = event.data.name;
     if (!filePath) return;
@@ -337,10 +339,12 @@ export const moderatePhotoOnUpload = onObjectFinalized(
         );
       }
     } catch (err) {
-      // SafeSearch or download failure should not break the upload flow.
-      // The photo stays; the error is logged for ops visibility.
+      // The upload itself already succeeded; a failure here only delays
+      // screening. Retry while the upload is recent, then give up loudly.
+      if (shouldRetryPhotoModeration(event.time, Date.now())) throw err;
       logger.error(
-        `[moderation] SafeSearch failed for ${filePath}:`,
+        `[moderation] SafeSearch failed for ${filePath} after an hour of ` +
+          "retries; the photo was not screened:",
         err
       );
     }

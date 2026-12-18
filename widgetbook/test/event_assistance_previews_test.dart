@@ -1,10 +1,10 @@
-import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_staff_edit_section.dart';
-import 'package:catch_dating_app/event_success/presentation/event_assistance_group_roster_section.dart';
-import 'package:catch_dating_app/event_success/presentation/event_assistance_membership_section.dart';
-import 'package:catch_dating_app/event_success/presentation/event_assistance_visit_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_group_roster_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_membership_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_visit_section.dart';
+import 'package:catch_host_app/live/rehearsal/event_rehearsal_staff_edit_section.dart';
 import 'package:catch_platform/theme/app_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_workspace/event_success/event_assistance_preview_repositories.dart';
 import 'package:widgetbook_workspace/event_success/event_assistance_use_cases.dart';
 

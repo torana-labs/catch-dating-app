@@ -1,32 +1,32 @@
 import 'package:catch_dating_app/contexts/bookings/domain/event_attendee.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/hosts/create/create_basics_screen.dart';
-import 'package:catch_dating_app/hosts/create/create_tickets_screen.dart';
-import 'package:catch_dating_app/hosts/create/create_when_screen.dart';
-import 'package:catch_dating_app/hosts/door/door_screen.dart';
-import 'package:catch_dating_app/hosts/events/events_screen.dart';
-import 'package:catch_dating_app/hosts/events/widgets/host_event_tab_bar.dart';
-import 'package:catch_dating_app/hosts/live/formats/formats_run_screen.dart';
-import 'package:catch_dating_app/hosts/organizer/organizer_screen.dart';
-import 'package:catch_dating_app/hosts/organizer/selection/host_organizer_selection_controller.dart';
-import 'package:catch_dating_app/hosts/people/messages_screen.dart';
-import 'package:catch_dating_app/hosts/people/people_screen.dart';
-import 'package:catch_dating_app/hosts/today/host_today_screen.dart';
-import 'package:catch_dating_app/routing/shell/app_shell_keys.dart';
-import 'package:catch_dating_app/routing/shell/host_shell_navigation.dart';
-import 'package:catch_dating_app/routing/shell/host_shell_screen.dart';
+import 'package:catch_dating_app/pages/frame/routing/shell/app_shell_keys.dart';
+import 'package:catch_host_app/create/create_basics_screen.dart';
+import 'package:catch_host_app/create/create_tickets_screen.dart';
+import 'package:catch_host_app/create/create_when_screen.dart';
+import 'package:catch_host_app/door/door_screen.dart';
+import 'package:catch_host_app/events/events_screen.dart';
+import 'package:catch_host_app/live/formats/formats_run_screen.dart';
+import 'package:catch_host_app/organizer/organizer_screen.dart';
+import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
+import 'package:catch_host_app/people/messages_screen.dart';
+import 'package:catch_host_app/people/people_screen.dart';
+import 'package:catch_host_app/routing/shell/host_shell_navigation.dart';
+import 'package:catch_host_app/routing/shell/host_shell_screen.dart';
+import 'package:catch_host_app/today/host_today_screen.dart';
+import 'package:catch_test_support/app_shell/app_shell_test_binding.dart';
+import 'package:catch_test_support/app_shell/app_shell_test_harness.dart';
+import 'package:catch_test_support/app_shell/app_shell_workflow_steps.dart';
 import 'package:catch_test_support/events_test_helpers.dart' as event_helpers;
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_helpers;
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../../integration_test/support/app_shell_test_binding.dart';
-import '../../../integration_test/support/app_shell_test_harness.dart';
-import '../../../integration_test/support/app_shell_workflow_steps.dart';
 import 'support/host_app_shell_test_harness.dart';
 
 const _hostUid = 'host-journey-user';
@@ -110,7 +110,7 @@ void main() {
     await unmountHostAppShell(tester);
   });
 
-  testWidgets('the inbox opens under People and keeps its path', (
+  testWidgets('a plain inbox link opens People on its Messages view', (
     tester,
   ) async {
     final backend = _returningHostBackend();
@@ -121,12 +121,10 @@ void main() {
       initialRoute: '/host/inbox',
     );
 
-    expect(
-      find.byType(HostMessagesScreen, skipOffstage: false),
-      findsOneWidget,
-    );
+    expect(find.byType(HostPeopleScreen), findsOneWidget);
+    expect(find.byType(HostMessagesInboxBody), findsOneWidget);
     expect(_navigation(tester).active, HostShellDestination.people);
-    expectHostSurfaceLoaded(tester, backend, surface: 'People inbox');
+    expectHostSurfaceLoaded(tester, backend, surface: 'People messages');
     await unmountHostAppShell(tester);
   });
 
@@ -157,7 +155,7 @@ void main() {
     await pumpAppShellFrames(tester, frames: 30);
     await tapCatchButton(tester, 'Skip for now');
     await pumpAppShellFrames(tester, frames: 30);
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(findByTooltip('Close'));
     await pumpAppShellFrames(tester, frames: 30);
 
     final create = backend.functions.calls.singleWhere(
@@ -286,11 +284,11 @@ void main() {
 
     // Back walks the steps; Close on the first returns to the Events tab,
     // which reads its drafts again on return: the saved event is a draft.
-    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(findByTooltip('Back'));
     await pumpAppShellFrames(tester);
-    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(findByTooltip('Back'));
     await pumpAppShellFrames(tester);
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(findByTooltip('Close'));
     await pumpAppShellFrames(tester, frames: 30);
     expect(find.byType(CreateBasicsScreen), findsNothing);
     await tester.tap(find.text('Drafts'));
@@ -360,15 +358,10 @@ void main() {
 
     await tester.tap(find.byKey(ValueKey('host-events-tonight-${event.id}')));
     await pumpAppShellFrames(tester, frames: 30);
-    // The event workspace's Live view runs a night that is on now; a run
-    // opens the run console, whose Guests action is the door, where guests
-    // are checked in.
-    await tester.tap(
-      find.descendant(
-        of: find.byType(HostEventTabBar),
-        matching: find.text('Live'),
-      ),
-    );
+    // The event's Live action runs a night that is on now; a run opens the
+    // run console, whose Guests action is the door, where guests are
+    // checked in.
+    await tester.tap(find.byKey(const ValueKey('host-event-open-live')));
     await pumpAppShellFrames(tester, frames: 30);
     final guests = find.descendant(
       of: find.byType(HostFormatsRunScreen),

@@ -11,6 +11,7 @@
     "description",
     "configCitiesVersion",
     "defaultCountryIsoCode",
+    "currencies",
     "countries",
     "cities"
   ],
@@ -24,6 +25,12 @@
       "minimum": 1
     },
     "defaultCountryIsoCode": {"$ref": "#/definitions/isoCountryCode"},
+    "currencies": {
+      "description": "Every currency Catch prices or formats in. Countries name theirs by code.",
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/definitions/currency"}
+    },
     "countries": {
       "type": "array",
       "minItems": 1,
@@ -45,6 +52,17 @@
     },
     "slug": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
     "timeZone": {"type": "string", "pattern": "^[A-Za-z]+(/[A-Za-z_]+)+$"},
+    "currency": {
+      "description": "A currency Catch can price or format in. minorUnitExponent is its ISO 4217 decimal places: every amount field holds 10^exponent minor units per major unit.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "symbol", "minorUnitExponent"],
+      "properties": {
+        "code": {"type": "string", "pattern": "^[A-Z]{3}$"},
+        "symbol": {"type": "string", "minLength": 1, "maxLength": 8},
+        "minorUnitExponent": {"type": "integer", "minimum": 0, "maximum": 3}
+      }
+    },
     "country": {
       "type": "object",
       "additionalProperties": false,

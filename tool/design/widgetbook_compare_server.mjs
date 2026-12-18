@@ -1779,7 +1779,6 @@ function buildCandidates() {
         "HostAnalyticsSection",
         "EventSuccessHostSection",
         "SetupDisclosureSection",
-        "FiltersSection",
         "CompatibilityQuestionnaireSection",
       ],
     },
@@ -2014,7 +2013,6 @@ function buildCandidates() {
         "ExploreFilterRail",
         "ExploreFilterSheet",
         "FiltersBody",
-        "FiltersSection",
         "HostRosterFilterHeader",
         "MapOverlayTopBar",
       ],
@@ -2134,7 +2132,6 @@ function buildCandidates() {
         "HostAnalyticsBarTile",
         "HostAnalyticsEventList",
         "HostAnalyticsReviewsSection",
-        "UserAnalyticsSection",
       ],
     },
     {

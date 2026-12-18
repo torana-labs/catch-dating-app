@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "group": "host-programmes-phone-import",
+  "sequence": 1797386903274,
+  "entries": [
+    {
+      "path": "lib/hosts/audience/phone_import/presentation/",
+      "moveTo": "apps/host/lib/programmes/phone_import/"
+    }
+  ],
+  "moves": {
+    "lib/hosts/audience/phone_import/presentation/phone_import_controller.dart": "apps/host/lib/programmes/phone_import/phone_import_controller.dart",
+    "lib/hosts/audience/phone_import/presentation/phone_import_review_screen.dart": "apps/host/lib/programmes/phone_import/phone_import_review_screen.dart",
+    "lib/hosts/audience/phone_import/presentation/phone_import_route_controller.dart": "apps/host/lib/programmes/phone_import/phone_import_route_controller.dart",
+    "lib/hosts/audience/phone_import/presentation/phone_import_route_controller.g.dart": "apps/host/lib/programmes/phone_import/phone_import_route_controller.g.dart",
+    "lib/hosts/audience/phone_import/presentation/phone_import_route_state.dart": "apps/host/lib/programmes/phone_import/phone_import_route_state.dart",
+    "lib/hosts/audience/phone_import/presentation/phone_import_screen.dart": "apps/host/lib/programmes/phone_import/phone_import_screen.dart",
+    "lib/hosts/audience/phone_import/presentation/phone_import_submission_controller.dart": "apps/host/lib/programmes/phone_import/phone_import_submission_controller.dart",
+    "lib/hosts/audience/phone_import/presentation/widgets/phone_import_guest_section.dart": "apps/host/lib/programmes/phone_import/widgets/phone_import_guest_section.dart",
+    "lib/hosts/audience/phone_import/presentation/widgets/phone_import_saved_review_section.dart": "apps/host/lib/programmes/phone_import/widgets/phone_import_saved_review_section.dart"
+  },
+  "folders": {
+    "lib/hosts/audience/phone_import/presentation/": "apps/host/lib/programmes/phone_import/",
+    "lib/hosts/audience/phone_import/presentation/widgets/": "apps/host/lib/programmes/phone_import/widgets/"
+  }
+}
