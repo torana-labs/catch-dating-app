@@ -62,7 +62,7 @@ Typed handoffs:
 
 ## Shared dependencies
 
-- `lib/contexts/events/data/event_repository.dart` — The shared repository owns canonical event queries; Events owns inventory pagination and display policy.
+- `packages/catch_events/lib/data/event_repository.dart` — The shared repository owns canonical event queries; Events owns inventory pagination and display policy.
 - `apps/host/lib/routing/shell/host_shell_screen.dart` — The shell owns global destination navigation and organizer scope.
 - `apps/host/lib/programs/programs` — The Program domain retains creation orchestration and existing workspace behavior while Events owns the consolidated inventory entry point.
 

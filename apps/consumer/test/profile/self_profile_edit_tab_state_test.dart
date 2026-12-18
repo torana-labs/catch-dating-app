@@ -119,7 +119,6 @@ void main() {
         'Display name',
         'Date of birth',
         'Gender',
-        'Phone',
         'Email',
         'Instagram',
         'Height',
@@ -132,12 +131,6 @@ void main() {
         'Religion',
         'Languages',
         'Looking for',
-      ]);
-      expect(state.runningRows.map((row) => row.label), [
-        'Pace range',
-        'Distances',
-        'Motivation',
-        'Run times',
       ]);
       expect(state.lifestyleRows.map((row) => row.label), [
         'Drinking',
@@ -152,10 +145,8 @@ void main() {
       expect(displayName.currentValue, 'S.');
       expect(displayName.currentFieldValue, 'S.');
 
-      final phone =
-          state.basicRows.singleWhere((row) => row.id == 'phoneNumber')
-              as CatchFormReadRow;
-      expect(phone.body, '+919876543210');
+      // The phone number lives under Settings, Account.
+      expect(state.basicRows.where((row) => row.id == 'phoneNumber'), isEmpty);
 
       final instagram =
           state.basicRows.singleWhere((row) => row.id == 'instagramHandle')
@@ -202,12 +193,6 @@ void main() {
         expect(row.allowEmptySelection, isTrue);
         expect(row.showOptionalLabel, isTrue);
       }
-
-      final paceRange =
-          state.runningRows.first as SelfProfileRangeFieldRowDescriptor;
-      expect(paceRange.id, 'pace-range');
-      expect(paceRange.currentMin, user.paceMinSecsPerKm);
-      expect(paceRange.currentMax, user.paceMaxSecsPerKm);
 
       expect(
         state.aboutSectionRows.map((row) => row.label).take(3),

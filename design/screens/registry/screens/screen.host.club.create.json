@@ -70,7 +70,7 @@
         "symbol": "CreateOrganizerDraftController"
       },
       {
-        "file": "lib/contexts/organizers/data/organizers_repository.dart",
+        "file": "packages/catch_organizers/lib/data/organizers_repository.dart",
         "symbol": "OrganizersRepository"
       },
       {

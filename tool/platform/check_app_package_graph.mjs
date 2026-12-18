@@ -97,6 +97,48 @@ export const packageGraphPolicy = Object.freeze({
     forbiddenPlugins: [],
     boundary: "profiles context",
   },
+  // Events, their drafts, host photos and live positions: domain and data
+  // over Firestore, the event callables, location and the image picker, and
+  // the cards, rows and posters in parts/, drawn with Material and catch_ui.
+  // The Host app draws these, so the consumer app's plugins stay out.
+  catch_events: {
+    context: "events",
+    projectRoot: "packages/catch_events",
+    requiredPackages: ["catch_account", "catch_formats", "catch_platform", "catch_profiles", "flutter"],
+    allowedPackages: ["catch_account", "catch_formats", "catch_kernel", "catch_l10n", "catch_platform", "catch_profiles", "catch_tokens", "catch_ui", "cloud_firestore", "cloud_functions", "collection", "flutter", "flutter_riverpod", "freezed_annotation", "geolocator", "image_picker", "intl", "json_annotation", "material_ui", "meta", "riverpod_annotation", "shared_preferences"],
+    forbiddenPackages: ["health", "razorpay_flutter"],
+    requiredPlugins: [],
+    forbiddenPlugins: ["health", "razorpay_flutter"],
+    boundary: "events context",
+  },
+  // Host forms, their responses, applications and event offers: domain and
+  // data over Firestore and the form callables, and the form rows, labels and
+  // question tiles in parts/, drawn with widgets and catch_ui. The Host app
+  // draws these, so the consumer app's plugins stay out.
+  catch_forms: {
+    context: "forms",
+    projectRoot: "packages/catch_forms",
+    requiredPackages: ["catch_account", "catch_events", "catch_platform", "flutter"],
+    allowedPackages: ["catch_account", "catch_events", "catch_kernel", "catch_l10n", "catch_platform", "catch_ui", "cloud_firestore", "cloud_functions", "collection", "crypto", "flutter", "meta", "riverpod_annotation", "shared_preferences"],
+    forbiddenPackages: ["health", "razorpay_flutter"],
+    requiredPlugins: [],
+    forbiddenPlugins: ["health", "razorpay_flutter"],
+    boundary: "forms context",
+  },
+  // Organizers, their team and roles, organizer pages, follows and claims:
+  // domain and data over Firestore and the organizer callables, and the page
+  // tile and team row in parts/, drawn with widgets and catch_ui. The Host
+  // app draws these, so the consumer app's plugins stay out.
+  catch_organizers: {
+    context: "organizers",
+    projectRoot: "packages/catch_organizers",
+    requiredPackages: ["catch_account", "catch_events", "catch_formats", "catch_platform", "flutter"],
+    allowedPackages: ["catch_account", "catch_events", "catch_formats", "catch_kernel", "catch_l10n", "catch_platform", "catch_ui", "cloud_firestore", "cloud_functions", "collection", "flutter", "flutter_riverpod", "freezed_annotation", "json_annotation", "meta", "riverpod_annotation", "shared_preferences"],
+    forbiddenPackages: ["health", "razorpay_flutter"],
+    requiredPlugins: [],
+    forbiddenPlugins: ["health", "razorpay_flutter"],
+    boundary: "organizers context",
+  },
   catch_l10n: {
     projectRoot: "packages/l10n",
     requiredPackages: ["flutter", "flutter_localizations", "intl"],
@@ -110,7 +152,7 @@ export const packageGraphPolicy = Object.freeze({
   catch_platform: {
     projectRoot: "packages/platform",
     requiredPackages: ["catch_kernel", "catch_l10n", "flutter"],
-    allowedPackages: ["catch_kernel", "catch_l10n", "catch_tokens", "catch_ui", "cloud_firestore", "cloud_functions", "collection", "connectivity_plus", "crypto", "firebase_analytics", "firebase_auth", "firebase_core", "firebase_crashlytics", "firebase_messaging", "firebase_remote_config", "firebase_storage", "flutter", "flutter_native_splash", "flutter_reorderable_grid_view", "flutter_riverpod", "freezed_annotation", "geolocator", "go_router", "idb_shim", "intl", "material_ui", "package_info_plus", "path_provider", "riverpod_annotation", "share_plus", "shared_preferences", "sqlite3", "timezone", "url_launcher"],
+    allowedPackages: ["catch_kernel", "catch_l10n", "catch_tokens", "catch_ui", "cloud_firestore", "cloud_functions", "collection", "connectivity_plus", "crypto", "firebase_analytics", "firebase_auth", "firebase_core", "firebase_crashlytics", "firebase_messaging", "firebase_remote_config", "firebase_storage", "flutter", "flutter_native_splash", "flutter_reorderable_grid_view", "flutter_riverpod", "freezed_annotation", "geolocator", "go_router", "idb_shim", "intl", "material_ui", "mobile_scanner", "package_info_plus", "path_provider", "riverpod_annotation", "share_plus", "shared_preferences", "sqlite3", "timezone", "url_launcher"],
     forbiddenPackages: [],
     requiredPlugins: [],
     forbiddenPlugins: [],

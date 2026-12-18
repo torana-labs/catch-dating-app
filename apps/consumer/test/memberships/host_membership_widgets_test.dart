@@ -1,4 +1,3 @@
-import 'package:catch_consumer_app/memberships/host_membership_badge.dart';
 import 'package:catch_consumer_app/memberships/my_memberships_screen.dart';
 import 'package:catch_consumer_app/memberships/my_memberships_state.dart';
 import 'package:catch_dating_app/pages/memberships/host_membership_plans_section.dart';
@@ -8,6 +7,7 @@ import 'package:catch_payments/domain/host_membership_event_facts.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/host_membership_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -60,6 +60,38 @@ void main() {
         HostMembershipAction.pause,
         HostMembershipAction.cancelAtPeriodEnd,
       ]);
+    });
+
+    testWidgets('a change on its way spins its own button and holds the rest', (
+      tester,
+    ) async {
+      final actions = <HostMembershipAction>[];
+      final state = MyMembershipsState.from(
+        memberships: [testMembership(savedInPaise: 50000)],
+      );
+      await tester.pumpWidget(
+        _wrap(
+          MyMembershipsList(
+            state: state,
+            now: testNow,
+            pendingChange: (
+              membershipId: testMembershipId,
+              action: HostMembershipAction.pause,
+            ),
+            onAction: (_, action) => actions.add(action),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      CatchButton button(String action) => tester.widget<CatchButton>(
+        find.byKey(ValueKey('host-membership-$action-$testMembershipId')),
+      );
+      expect(button('pause').status, CatchButtonStatus.loading);
+      expect(button('cancelAtPeriodEnd').status, CatchButtonStatus.idle);
+      expect(button('pause').onPressed, isNull);
+      expect(button('cancelAtPeriodEnd').onPressed, isNull);
+      expect(actions, isEmpty);
     });
 
     testWidgets('explains a host billing pause and offers no actions', (
@@ -161,16 +193,5 @@ void main() {
       await pumpFeatureUi(tester);
       expect(find.text('Your plan'), findsOneWidget);
     });
-  });
-
-  testWidgets('member badge hides for ended memberships', (tester) async {
-    await tester.pumpWidget(
-      _wrap(const HostMembershipBadge(planName: 'Sunday Runners')),
-    );
-    expect(find.text('Member · Sunday Runners'), findsOneWidget);
-    await tester.pumpWidget(
-      _wrap(const HostMembershipBadge(status: HostMembershipStatus.expired)),
-    );
-    expect(find.text('MEMBER'), findsNothing);
   });
 }

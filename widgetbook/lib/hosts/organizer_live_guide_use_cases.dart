@@ -1,5 +1,4 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/host_profile.dart';
 import 'package:catch_host_app/events/event_defaults_screen.dart';
 import 'package:catch_host_app/organizer/audience_body.dart';
 import 'package:catch_host_app/organizer/audience_screen.dart';
@@ -9,6 +8,7 @@ import 'package:catch_host_app/organizer/event_policy_screen.dart';
 import 'package:catch_host_app/organizer/live_guide_body.dart';
 import 'package:catch_host_app/organizer/live_guide_screen.dart';
 import 'package:catch_host_app/organizer/profile_preview_sheet.dart';
+import 'package:catch_organizers/domain/host_profile.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';

@@ -41,16 +41,16 @@ class ProfilePhotoEditorScreen extends ConsumerStatefulWidget {
 
 Future<bool?> openProfilePhotoEditor({
   required BuildContext context,
-  required WidgetRef ref,
   required int index,
   ProfilePhoto? photo,
   bool canDelete = false,
 }) async {
   Uint8List? initialImageBytes;
   if (photo == null) {
-    final initialImage = await ref
-        .read(photoUploadControllerProvider.notifier)
-        .pickPhoto();
+    final initialImage = await ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(photoUploadControllerProvider.notifier).pickPhoto();
     if (initialImage == null || !context.mounted) return false;
     initialImageBytes = await initialImage.readAsBytes();
   }
@@ -239,68 +239,62 @@ class _ProfilePhotoEditorScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              CatchSurface(
-                padding: CatchSurfacePadding.none,
-                // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-                child: ClipRRect(
-                  // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-                  borderRadius: BorderRadius.circular(CatchRadius.lg),
-                  child: AspectRatio(
-                    aspectRatio: profilePhotoAspectRatio,
-                    child: ProfilePhotoEditorPreview(
-                      cropKey: _cropKey,
-                      bytes: _imageBytes,
-                      url: widget.photo?.url,
-                      loading: _loadingImage,
-                    ),
-                  ),
+              AspectRatio(
+                aspectRatio: profilePhotoAspectRatio,
+                child: ProfilePhotoEditorPreview(
+                  cropKey: _cropKey,
+                  bytes: _imageBytes,
+                  url: widget.photo?.url,
+                  loading: _loadingImage,
                 ),
               ),
               gapH16,
-              CatchField<_PhotoPromptChoice>.choices(
-                copy: catchFieldCopy(context.l10n),
-                key: const ValueKey('profile-photo-prompt-field'),
-                title: context
-                    .l10n
-                    .imageUploadsProfilePhotoEditorScreenTitlePhotoPrompt,
-                contract: CatchContractConstraints.photoPromptAnswerPromptId,
-                contractValueBuilder: (choice) => choice.id ?? '',
-                values: promptChoices,
-                itemLabelBuilder: (choice) => choice.label,
-                selected: {selectedPromptChoice},
-                onSelectionChanged: _saving || _deleting
-                    ? null
-                    : (selection) {
-                        if (selection.isEmpty) return;
-                        setState(() => _draftPromptId = selection.single.id);
-                      },
-                disclosureMode: _promptOpen
-                    ? CatchFieldMode.controlledExpanded
-                    : CatchFieldMode.controlledCollapsed,
-                onOpenChanged: _saving || _deleting
-                    ? null
-                    : (open) {
-                        setState(() {
-                          _promptOpen = open;
-                          _draftPromptId = _promptId;
-                        });
-                      },
-                onCancel: () {
-                  setState(() {
-                    _draftPromptId = _promptId;
-                    _promptOpen = false;
-                  });
-                },
-                onSubmit: () {
-                  setState(() {
-                    _promptId = _draftPromptId;
-                    _promptOpen = false;
-                  });
-                },
-                states: <WidgetState>{
-                  if (!(!_saving && !_deleting)) WidgetState.disabled,
-                },
-                icon: CatchIcons.magic,
+              CatchFieldLanes.single(
+                child: CatchField<_PhotoPromptChoice>.choices(
+                  copy: catchFieldCopy(context.l10n),
+                  key: const ValueKey('profile-photo-prompt-field'),
+                  title: context
+                      .l10n
+                      .imageUploadsProfilePhotoEditorScreenTitlePhotoPrompt,
+                  contract: CatchContractConstraints.photoPromptAnswerPromptId,
+                  contractValueBuilder: (choice) => choice.id ?? '',
+                  values: promptChoices,
+                  itemLabelBuilder: (choice) => choice.label,
+                  selected: {selectedPromptChoice},
+                  onSelectionChanged: _saving || _deleting
+                      ? null
+                      : (selection) {
+                          if (selection.isEmpty) return;
+                          setState(() => _draftPromptId = selection.single.id);
+                        },
+                  disclosureMode: _promptOpen
+                      ? CatchFieldMode.controlledExpanded
+                      : CatchFieldMode.controlledCollapsed,
+                  onOpenChanged: _saving || _deleting
+                      ? null
+                      : (open) {
+                          setState(() {
+                            _promptOpen = open;
+                            _draftPromptId = _promptId;
+                          });
+                        },
+                  onCancel: () {
+                    setState(() {
+                      _draftPromptId = _promptId;
+                      _promptOpen = false;
+                    });
+                  },
+                  onSubmit: () {
+                    setState(() {
+                      _promptId = _draftPromptId;
+                      _promptOpen = false;
+                    });
+                  },
+                  states: <WidgetState>{
+                    if (!(!_saving && !_deleting)) WidgetState.disabled,
+                  },
+                  icon: CatchIcons.magic,
+                ),
               ),
               gapH20,
               if (uploadMutation.hasError) ...[
@@ -334,7 +328,7 @@ class _ProfilePhotoEditorScreenState
                           .l10n
                           .imageUploadsProfilePhotoEditorScreenLabelChangePhoto,
                 onPressed: _saving || _deleting ? null : _replaceImage,
-                leading: Icon(CatchIcons.photos),
+                leading: CatchIcon(CatchIcons.photos, size: CatchIconSize.md),
                 variant: CatchButtonVariant.secondary,
                 fullWidth: true,
               ),
@@ -352,7 +346,7 @@ class _ProfilePhotoEditorScreenState
                   status: (_deleting)
                       ? CatchButtonStatus.loading
                       : CatchButtonStatus.idle,
-                  leading: Icon(CatchIcons.delete),
+                  leading: CatchIcon(CatchIcons.delete, size: CatchIconSize.md),
                   variant: CatchButtonVariant.danger,
                   fullWidth: true,
                   semanticsLabel: canDelete
@@ -413,45 +407,32 @@ class ProfilePhotoEditorPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final imageBytes = bytes;
     final existingUrl = url;
 
-    if (loading) {
-      return CatchSkeleton.box(
-        height: double.infinity,
-        radius: CatchRadius.none,
-      );
-    }
-    if (imageBytes != null) {
-      return RepaintBoundary(
-        key: cropKey,
-        // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-        child: ClipRect(
-          child: InteractiveViewer(
-            minScale: 1,
-            maxScale: 4,
-            boundaryMargin: const EdgeInsets.all(
-              CatchLayout.profilePhotoEditorBoundaryMargin,
-            ),
-            child: SizedBox.expand(
-              // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-              child: Image.memory(imageBytes, fit: BoxFit.cover),
-            ),
-          ),
-        ),
-      );
-    }
-    if (existingUrl != null) {
-      return CatchNetworkImage(existingUrl);
-    }
-    return CatchImageFallbackSurface(
-      backgroundColor: t.primarySoft,
-      icon: CatchIcons.addPhoto,
-      iconColor: t.primary,
-      iconSize: CatchIconSize.lg,
+    // The tile holds the frame's shape; each state rounds its own corners.
+    return CatchSurface(
+      padding: CatchSurfacePadding.none,
+      child: SizedBox.expand(
+        child: loading
+            ? CatchSkeleton.box(height: double.infinity, radius: CatchRadius.lg)
+            : imageBytes != null
+            ? CatchNetworkImage.memory(
+                MemoryImage(imageBytes),
+                corner: CatchNetworkImageSize.lg,
+                maxZoom: _maxZoom,
+                captureKey: cropKey,
+              )
+            : existingUrl != null
+            ? CatchNetworkImage(existingUrl, corner: CatchNetworkImageSize.lg)
+            : Center(
+                child: CatchIcon(CatchIcons.addPhoto, size: CatchIconSize.lg),
+              ),
+      ),
     );
   }
+
+  static const double _maxZoom = 4;
 }
 
 final class _PhotoPromptChoice {

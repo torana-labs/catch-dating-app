@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/live/formats/formats_crawl_state.dart';
 import 'package:catch_host_app/live/formats/formats_run_state.dart';
 import 'package:catch_host_app/live/live_scores_state.dart';

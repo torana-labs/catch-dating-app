@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
+import 'package:catch_consumer_app/profile/profile_editor.dart';
 import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/profile/shared/photo_grid.dart';
 import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
+import 'package:catch_consumer_app/profile/widgets/inline_editor_save.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_inline_choice_editor.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_inline_prompt_entry_editor.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_tab_body.dart';
@@ -39,19 +41,12 @@ part 'profile_choice_editors_tests.dart';
 part 'profile_editing_prompts_tests.dart';
 part 'profile_shell_layout_tests.dart';
 
-Future<void> _openRunningPreferences(WidgetTester tester) async {
-  final disclosure = find.byKey(const ValueKey('profile-running-preferences'));
-  await _dragProfileTabUntilTappable(tester, disclosure);
-  await tester.tap(disclosure);
-  await _pumpProfileSheet(tester);
-}
-
 Widget _profileTab(UserProfile user) {
   return ProviderScope(
     child: MaterialApp(
       theme: AppTheme.light,
       home: Scaffold(
-        body: ProfileTabBody(
+        body: ProfileEditor(
           user: user,
           uploadState: const PhotoUploadState(),
           builder: (context, children) => ListView(
@@ -64,6 +59,19 @@ Widget _profileTab(UserProfile user) {
     ),
   );
 }
+
+/// Rows mounted alone in these tests never save.
+const _unusedProfileSaver = ProfileFieldSaver(
+  saveFields: _unusedSave,
+  saveFieldsFromLatest: _unusedLatestSave,
+);
+
+Future<void> _unusedSave(UpdateUserProfilePatch patch) =>
+    throw StateError('This test does not save.');
+
+Future<void> _unusedLatestSave(
+  UpdateUserProfilePatch Function(UserProfile latest) buildPatch,
+) => throw StateError('This test does not save.');
 
 Widget _profileWidgetHarness(Widget child) {
   return ProviderScope(
@@ -133,7 +141,7 @@ Widget _editableProfileTab(
       child: MaterialApp(
         theme: AppTheme.light,
         home: Scaffold(
-          body: ProfileTabBody(
+          body: ProfileEditor(
             user: user,
             uploadState: const PhotoUploadState(),
             builder: (context, children) => ListView(
@@ -161,24 +169,21 @@ Future<void> _dragProfileTabUntilVisible(
   await tester.pump();
 }
 
-Future<void> _dragProfileTabUntilTappable(
-  WidgetTester tester,
-  Finder finder,
-) async {
-  await _dragProfileTabUntilVisible(tester, finder);
-  await tester.drag(
-    find.byKey(const ValueKey('profile-tab-scroll-view')),
-    const Offset(0, -260),
-  );
-  await tester.pump();
-}
-
 Finder _profileInfoTile(String label) => find.byWidgetPredicate(
   (widget) =>
       widget is CatchField &&
       (widget.title == label || widget.body == label) &&
-      widget.variant == CatchFieldVariant.row,
+      widget.variant == CatchFieldVariant.row &&
+      !_isAnswerVisibilitySwitch(widget),
 );
+
+/// The "Profile answers guests see" switches share their answers' labels.
+bool _isAnswerVisibilitySwitch(Widget widget) => switch (widget.key) {
+  ValueKey<String>(:final value) => value.startsWith(
+    'profile-answer-visibility-',
+  ),
+  _ => false,
+};
 
 Finder _editableTextForProfileField(String label) => find.descendant(
   of: _profileInfoTile(label),

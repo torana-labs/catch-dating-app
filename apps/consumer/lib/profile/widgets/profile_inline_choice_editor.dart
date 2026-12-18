@@ -10,13 +10,12 @@ import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_tokens/catch_tokens.dart' show CatchFieldTokens;
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart' show setEquals;
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 // ── Single-choice editor ──────────────────────────────────────────────────────
 
 class ProfileInlineSingleChoiceEntryEditor<T extends Labelled>
-    extends ConsumerStatefulWidget {
+    extends StatefulWidget {
   const ProfileInlineSingleChoiceEntryEditor({
     super.key,
     required this.icon,
@@ -31,6 +30,7 @@ class ProfileInlineSingleChoiceEntryEditor<T extends Labelled>
     required this.onSaved,
     required this.onCancel,
     required this.patchForValue,
+    required this.saver,
     this.emptyValueText,
     this.isAddAffordance = false,
     this.allowEmptySelection = true,
@@ -53,14 +53,15 @@ class ProfileInlineSingleChoiceEntryEditor<T extends Labelled>
   final InlineSaveCallback onSaved;
   final VoidCallback onCancel;
   final UpdateUserProfilePatch Function(T? value) patchForValue;
+  final ProfileFieldSaver saver;
 
   @override
-  ConsumerState<ProfileInlineSingleChoiceEntryEditor<T>> createState() =>
+  State<ProfileInlineSingleChoiceEntryEditor<T>> createState() =>
       _ProfileInlineSingleChoiceEntryEditorState<T>();
 }
 
 class _ProfileInlineSingleChoiceEntryEditorState<T extends Labelled>
-    extends ConsumerState<ProfileInlineSingleChoiceEntryEditor<T>>
+    extends State<ProfileInlineSingleChoiceEntryEditor<T>>
     with InlineSaveState<ProfileInlineSingleChoiceEntryEditor<T>> {
   late T? _selected = widget.currentValue;
   CatchFieldStatus _status = CatchFieldStatus.idle;
@@ -98,7 +99,8 @@ class _ProfileInlineSingleChoiceEntryEditorState<T extends Labelled>
       _cancel();
       return;
     }
-    final saved = await saveFields(widget.patchForValue(_selected));
+    final patch = widget.patchForValue(_selected);
+    final saved = await saveWith(() => widget.saver.saveFields(patch));
     if (saved && mounted) {
       _showSaved();
       widget.onSaved();
@@ -171,7 +173,7 @@ class _ProfileInlineSingleChoiceEntryEditorState<T extends Labelled>
 // ── Multi-choice editor ───────────────────────────────────────────────────────
 
 class ProfileInlineMultiChoiceEntryEditor<T extends Labelled>
-    extends ConsumerStatefulWidget {
+    extends StatefulWidget {
   const ProfileInlineMultiChoiceEntryEditor({
     super.key,
     required this.icon,
@@ -186,6 +188,7 @@ class ProfileInlineMultiChoiceEntryEditor<T extends Labelled>
     required this.onSaved,
     required this.onCancel,
     required this.patchForValues,
+    required this.saver,
     this.patchForLatestProfile,
     this.isAddAffordance = false,
     this.allowEmptySelection = true,
@@ -209,16 +212,17 @@ class ProfileInlineMultiChoiceEntryEditor<T extends Labelled>
   final InlineSaveCallback onSaved;
   final VoidCallback onCancel;
   final UpdateUserProfilePatch Function(List<T> values) patchForValues;
+  final ProfileFieldSaver saver;
   final UpdateUserProfilePatch Function(UserProfile user, List<T> values)?
   patchForLatestProfile;
 
   @override
-  ConsumerState<ProfileInlineMultiChoiceEntryEditor<T>> createState() =>
+  State<ProfileInlineMultiChoiceEntryEditor<T>> createState() =>
       _ProfileInlineMultiChoiceEntryEditorState<T>();
 }
 
 class _ProfileInlineMultiChoiceEntryEditorState<T extends Labelled>
-    extends ConsumerState<ProfileInlineMultiChoiceEntryEditor<T>>
+    extends State<ProfileInlineMultiChoiceEntryEditor<T>>
     with InlineSaveState<ProfileInlineMultiChoiceEntryEditor<T>> {
   late Set<T> _selected = widget.currentValues.toSet();
   CatchFieldStatus _status = CatchFieldStatus.idle;
@@ -262,11 +266,14 @@ class _ProfileInlineMultiChoiceEntryEditorState<T extends Labelled>
     }
     final selectedValues = _selected.toList(growable: false);
     final patchForLatestProfile = widget.patchForLatestProfile;
-    final saved = patchForLatestProfile == null
-        ? await saveFields(widget.patchForValues(selectedValues))
-        : await saveFieldsFromLatest(
-            (latest) => patchForLatestProfile(latest, selectedValues),
-          );
+    final saver = widget.saver;
+    final saved = await saveWith(
+      () => patchForLatestProfile == null
+          ? saver.saveFields(widget.patchForValues(selectedValues))
+          : saver.saveFieldsFromLatest(
+              (latest) => patchForLatestProfile(latest, selectedValues),
+            ),
+    );
     if (saved && mounted) {
       _showSaved();
       widget.onSaved();

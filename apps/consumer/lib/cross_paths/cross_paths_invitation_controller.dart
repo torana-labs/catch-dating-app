@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:catch_dating_app/contexts/connections/data/cross_paths_repository.dart';
 import 'package:catch_dating_app/contexts/connections/domain/cross_paths_invitation.dart';
 import 'package:catch_dating_app/contexts/connections/domain/cross_paths_pair_hold.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_payments/data/payment_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

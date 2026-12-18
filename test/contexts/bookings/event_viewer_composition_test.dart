@@ -6,7 +6,7 @@ import 'package:catch_dating_app/contexts/bookings/data/guest_event_cards_reposi
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_composition.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_state.dart';
-import 'package:catch_dating_app/contexts/events/events.dart';
+import 'package:catch_events/events.dart';
 import 'package:catch_payments/domain/host_membership_benefit_use.dart';
 import 'package:catch_payments/payments.dart';
 import 'package:catch_platform/cache/app_clock.dart';
@@ -164,6 +164,31 @@ void main() {
     expect(viewer.route, EventViewerRoute.catchFreeBooking);
     expect(viewer.hostMembership?.memberPriceApplied, isTrue);
     expect(viewer.hostMembership?.memberPlanName, 'Sunday Runners');
+  });
+
+  test('a member pays list price for an event in another currency', () {
+    // The plan's member price is in the membership's currency (INR), so an
+    // NPR event keeps its list price; the early-access gate still opens.
+    final rules = EventMembershipRules.fromMap({
+      'memberPriceOverrides': <Object?>[],
+      'earlyAccess': {
+        'hours': 24,
+        'anchorMillis': now.millisecondsSinceEpoch,
+        'generalSaleOpensAtMillis': now
+            .add(const Duration(days: 1))
+            .millisecondsSinceEpoch,
+      },
+      'membersOnly': false,
+    });
+    final viewer = compose(
+      event(price: 50000).copyWith(currency: 'NPR'),
+      member: true,
+      rules: rules,
+    );
+    expect(viewer.restriction, isNull);
+    expect(viewer.quotedPriceInPaise, 50000);
+    expect(viewer.route, EventViewerRoute.catchCheckout);
+    expect(viewer.hostMembership?.memberPriceApplied, isFalse);
   });
 
   test('members-only rules block non-members with an unlocking offer', () {

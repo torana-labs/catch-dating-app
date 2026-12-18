@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/events/data/places_repository.dart'
-    show PlaceAutocompleteSuggestion;
 import 'package:catch_dating_app/pages/event/location/location_map.dart';
+import 'package:catch_events/data/places_repository.dart'
+    show PlaceAutocompleteSuggestion;
 import 'package:catch_host_app/events/location_picker_controller.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/location_coordinate.dart';
@@ -406,7 +406,7 @@ class MapPickerSearchRow extends StatelessWidget {
             alpha: CatchOpacity.locationPickerTopChromeFill,
           ),
           onPressed: onBack,
-          child: Icon(CatchIcons.back, size: CatchIconSize.md),
+          child: CatchIcon(CatchIcons.back, size: CatchIconSize.md),
         ),
         gapW12,
         Expanded(child: searchPanel),
@@ -457,7 +457,7 @@ class PlaceSearchSection extends StatelessWidget {
                 .eventsLocationPickerScreenPlaceholderSearchForAMeeting,
             errorText: errorText,
             size: CatchFieldSize.floating,
-            leading: Icon(CatchIcons.search, size: CatchIconSize.md),
+            leading: CatchIcon(CatchIcons.search, size: CatchIconSize.md),
             suffixText: stateText,
             trailing: isPending
                 ? const Center(
@@ -511,56 +511,16 @@ class PlaceSuggestionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final title = suggestion.mainText.isNotEmpty
         ? suggestion.mainText
         : suggestion.description;
     final subtitle = suggestion.secondaryText;
 
-    return CatchSurface(
-      block: CatchSurfaceBlock.plain,
-      onPress: onTap,
-      child: Padding(
-        padding: CatchInsets.listBody,
-        child: Row(
-          crossAxisAlignment: subtitle.isEmpty
-              ? CrossAxisAlignment.center
-              : CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: CatchInsets.inlineIconTopTight,
-              child: Icon(
-                CatchIcons.location,
-                color: t.ink2,
-                size: CatchIconSize.md,
-              ),
-            ),
-            gapW12,
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CatchText(
-                    title,
-                    variant: CatchTextVariant.titleRow,
-                    maxLines: 1,
-                  ),
-                  if (subtitle.isNotEmpty) ...[
-                    gapH4,
-                    CatchText(
-                      subtitle,
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.secondary,
-                      maxLines: 1,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+    return CatchIndexRow(
+      title: title,
+      subtitle: subtitle.isEmpty ? null : subtitle,
+      onTap: onTap,
+      leading: CatchIcon(CatchIcons.location, size: CatchIconSize.md),
     );
   }
 }
@@ -579,7 +539,6 @@ class SelectedPointSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final title = hasSelection
         ? selectedLabel ??
               context.l10n.eventsLocationPickerScreenTitlePinnedLocation
@@ -599,35 +558,15 @@ class SelectedPointSection extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                hasSelection ? CatchIcons.success : CatchIcons.tap,
-                size: CatchIconSize.control,
-                color: hasSelection ? t.success : t.ink2,
-              ),
-              gapW12,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CatchText(
-                      title,
-                      variant: CatchTextVariant.titleRow,
-                      maxLines: 1,
-                    ),
-                    gapH4,
-                    CatchText(
-                      subtitle,
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.secondary,
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          CatchIndexRow(
+            title: title,
+            body: subtitle,
+            onTap: null,
+            density: CatchIndexRowSize.compact,
+            icon: hasSelection ? CatchIcons.success : CatchIcons.tap,
+            iconTone: hasSelection
+                ? CatchIndexRowTone.success
+                : CatchIndexRowTone.neutral,
           ),
           gapH12,
           CatchButton(

@@ -40,15 +40,6 @@ List<ProfileConfidenceSignal> _confidenceSignals({
   return signals.take(2).toList(growable: false);
 }
 
-bool _paceRangesOverlap(
-  int firstMin,
-  int firstMax,
-  int secondMin,
-  int secondMax,
-) {
-  return firstMin <= secondMax && secondMin <= firstMax;
-}
-
 List<T> _sharedValues<T>(Iterable<T> first, Iterable<T> second) {
   final secondSet = second.toSet();
   final values = <T>[];
@@ -58,29 +49,6 @@ List<T> _sharedValues<T>(Iterable<T> first, Iterable<T> second) {
     }
   }
   return values;
-}
-
-List<String> _sharedRunTimeBuckets(
-  Iterable<PreferredRunTime> first,
-  Iterable<PreferredRunTime> second,
-) {
-  final firstBuckets = first.map(_runTimeBucketLabel).toSet();
-  final secondBuckets = second.map(_runTimeBucketLabel).toSet();
-  final buckets = <String>[];
-  for (final bucket in const ['morning', 'afternoon', 'evening']) {
-    if (firstBuckets.contains(bucket) && secondBuckets.contains(bucket)) {
-      buckets.add(bucket);
-    }
-  }
-  return buckets;
-}
-
-String _runTimeBucketLabel(PreferredRunTime time) {
-  return switch (time) {
-    PreferredRunTime.earlyMorning || PreferredRunTime.morning => 'morning',
-    PreferredRunTime.afternoon => 'afternoon',
-    PreferredRunTime.evening || PreferredRunTime.night => 'evening',
-  };
 }
 
 String _joinLabels(Iterable<String> labels) {

@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_state.dart';
-import 'package:catch_dating_app/contexts/events/events.dart';
+import 'package:catch_events/events.dart';
 
 /// The booked and waitlisted counts the signup decision reads, as Functions'
 /// `rosterFromEvent` builds them from the public event document.

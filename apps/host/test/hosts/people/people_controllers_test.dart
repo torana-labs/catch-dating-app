@@ -13,11 +13,11 @@ import 'package:catch_dating_app/contexts/audience/domain/crm/host_saved_audienc
 import 'package:catch_dating_app/contexts/audience/domain/crm/host_whatsapp_thread.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
-import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_automation.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_setup_repository.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
+import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_host_app/people/automations_controller.dart';
 import 'package:catch_host_app/people/automations_state.dart';
 import 'package:catch_host_app/people/compose_controller.dart';

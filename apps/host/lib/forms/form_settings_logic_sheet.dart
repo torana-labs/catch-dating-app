@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_definition.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_logic.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_question.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_section.dart';
+import 'package:catch_forms/domain/forms/host_form_definition.dart';
+import 'package:catch_forms/domain/forms/host_form_logic.dart';
+import 'package:catch_forms/domain/forms/host_form_question.dart';
+import 'package:catch_forms/domain/forms/host_form_section.dart';
 import 'package:catch_host_app/forms/host_form_copy.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';

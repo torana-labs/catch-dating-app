@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
 import 'package:catch_host_app/create/create_screen.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/sends/sends_screen.dart';
 import 'package:catch_host_app/routing/host_router.dart' as app_router;
+import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/persistence/command_journal_provider.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_platform/theme/app_theme.dart';

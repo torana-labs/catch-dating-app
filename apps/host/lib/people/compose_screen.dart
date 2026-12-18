@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/events/data/event_callable_responses.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
+import 'package:catch_events/data/event_callable_responses.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/people/compose_body.dart';
 import 'package:catch_host_app/people/compose_controller.dart';
 import 'package:catch_host_app/people/compose_state.dart';

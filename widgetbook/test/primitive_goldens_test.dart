@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:catch_dating_app/pages/event/widgets/event_detail_dock.dart';
+import 'package:catch_dating_app/pages/event/widgets/event_booking_dock.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/goldens/golden_pump.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -101,7 +101,7 @@ void main() {
     expect(renderer.visited.toSet().length, registered);
     // Pin the reviewed designation inventory, including toolbar inheritance.
     // Exact visitation below also rejects missing or duplicate registrations.
-    expect(coreGoldenIds, hasLength(361));
+    expect(coreGoldenIds, hasLength(362));
     expect(renderer.selected, unorderedEquals(coreGoldenIds));
     expect(
       coreGoldenIds.map(_corpusStem).toSet(),

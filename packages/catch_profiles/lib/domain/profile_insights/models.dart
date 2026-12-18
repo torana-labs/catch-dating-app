@@ -7,18 +7,6 @@ class ProfileConfidenceSignal {
   final String label;
 }
 
-class EmotionalRunTag {
-  const EmotionalRunTag({
-    required this.kind,
-    required this.label,
-    required this.source,
-  });
-
-  final EmotionalRunTagKind kind;
-  final String label;
-  final EmotionalRunTagSource source;
-}
-
 class CompatibilityReason {
   const CompatibilityReason({required this.kind, required this.label});
 
@@ -53,7 +41,6 @@ class ProfileCardInsights {
   const ProfileCardInsights({
     required this.quality,
     required this.confidenceSignals,
-    required this.emotionalRunTags,
     required this.compatibilityReasons,
   });
 
@@ -70,7 +57,6 @@ class ProfileCardInsights {
         quality: quality,
         sharedRunTitle: sharedRunTitle,
       ),
-      emotionalRunTags: emotionalRunTagsForProfile(profile),
       compatibilityReasons: compatibilityReasonsForProfile(
         targetProfile: profile,
         viewerProfile: viewerProfile,
@@ -81,6 +67,5 @@ class ProfileCardInsights {
 
   final ProfileQualitySummary quality;
   final List<ProfileConfidenceSignal> confidenceSignals;
-  final List<EmotionalRunTag> emotionalRunTags;
   final List<CompatibilityReason> compatibilityReasons;
 }

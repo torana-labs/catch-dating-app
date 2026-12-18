@@ -1,7 +1,7 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/connections/data/swipe_candidate_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
+import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

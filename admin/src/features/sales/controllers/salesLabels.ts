@@ -1,5 +1,6 @@
 import {brand} from "@catch/brand";
 import type {
+  SalesLifecycleStage,
   SalesContact,
   SalesEvidence,
   SalesHoldStatus,
@@ -62,6 +63,12 @@ export function nextMonday(now: number = Date.now()): string {
   day.setHours(10, 0, 0, 0);
   return day.toISOString();
 }
+
+/** What the organizer has done, in the order an organizer does it. */
+export const lifecycleLabels: Record<SalesLifecycleStage, string> = {
+  listed: "Listed", claim_requested: "Claim requested", claimed: "Claimed",
+  hosted_event: "Hosted an event", paid_booking: "Took a paid booking",
+};
 
 export const researchLabels: Record<SalesResearchStatus, {text: string; tone?: "success" | "warning"}> = {
   new: {text: "New"}, needs_research: {text: "Needs research", tone: "warning"},

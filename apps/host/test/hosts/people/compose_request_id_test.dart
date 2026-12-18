@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/events/data/event_callable_responses.dart';
+import 'package:catch_events/data/event_callable_responses.dart';
 import 'package:catch_host_app/people/compose_controller.dart';
 import 'package:catch_host_app/people/compose_screen.dart';
 import 'package:catch_host_app/people/compose_state.dart';

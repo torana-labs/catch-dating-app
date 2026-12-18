@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_payment.dart';
+import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_host_app/forms/host_form_payment_controller.dart';
 import 'package:catch_host_app/onboarding/setup_payments_body.dart';
 import 'package:catch_host_app/onboarding/setup_state.dart';

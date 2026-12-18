@@ -1,8 +1,8 @@
 import 'package:catch_consumer_app/home/dashboard_full_view_model.dart';
 import 'package:catch_consumer_app/home/dashboard_home_body.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
-import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/events_test_helpers.dart';

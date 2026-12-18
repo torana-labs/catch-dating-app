@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_response_query.dart';
+import 'package:catch_forms/domain/forms/host_response_query.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';

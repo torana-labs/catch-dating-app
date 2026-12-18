@@ -47,7 +47,7 @@
         "symbol": "OrganizerMomentsController"
       },
       {
-        "file": "lib/contexts/events/data/organizer_moments_repository.dart",
+        "file": "packages/catch_events/lib/data/organizer_moments_repository.dart",
         "symbol": "organizerMomentsRepository"
       }
     ],

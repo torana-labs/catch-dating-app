@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/organizers/data/host_tracking_settings_repository.dart';
 import 'package:catch_host_app/organizer/tracking/host_tracking_settings_input_section.dart';
 import 'package:catch_host_app/organizer/tracking/host_tracking_settings_section.dart';
+import 'package:catch_organizers/data/host_tracking_settings_repository.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';

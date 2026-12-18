@@ -31,7 +31,6 @@ import {
   organizerManagerUserIds,
 } from "../shared/organizerHosts";
 import {
-  hostProfileSeedPatch,
   professionalHostSnapshot,
 } from "../shared/hostProfiles";
 import {stageOrganizerAccessGrants} from
@@ -102,10 +101,12 @@ export async function addOrganizerManagerHandler(
       ...organizerManagerUserIds(organizer),
       targetUid,
     ]);
+    // The team sees the member's own host name, never their guest profile
+    // (host team access spec, decision 7). A member with no host profile
+    // shows the placeholder until Host asks them for a name.
     const profile = professionalHostSnapshot({
       uid: targetUid,
       hostProfileSnap: targetHostProfileSnap,
-      userSnap: targetUserSnap,
       role: "host",
     });
     const profiles = [
@@ -124,16 +125,6 @@ export async function addOrganizerManagerHandler(
       uid: targetUid,
       role: "manager",
     }), {merge: true});
-    if (!targetHostProfileSnap.exists) {
-      tx.set(
-        targetHostProfileRef,
-        hostProfileSeedPatch(
-          profile,
-          admin.firestore.FieldValue.serverTimestamp()
-        ),
-        {merge: true}
-      );
-    }
   });
   return {added: true};
 }
@@ -252,10 +243,11 @@ export async function transferOrganizerOwnershipHandler(
         "Ownership can be transferred only to an existing manager."
       );
     }
+    // The new owner's public host name comes from their host profile only,
+    // never their guest profile (host team access spec, decision 7).
     const targetProfile = professionalHostSnapshot({
       uid: data.uid,
       hostProfileSnap: targetHostProfileSnap,
-      userSnap: targetUserSnap,
       role: "owner",
     });
     const profiles = organizerHostProfiles(organizer).map((host) => {
@@ -300,16 +292,6 @@ export async function transferOrganizerOwnershipHandler(
       uid: data.uid,
       role: "owner",
     }), {merge: true});
-    if (!targetHostProfileSnap.exists) {
-      tx.set(
-        targetHostProfileRef,
-        hostProfileSeedPatch(
-          targetProfile,
-          admin.firestore.FieldValue.serverTimestamp()
-        ),
-        {merge: true}
-      );
-    }
   });
   return {transferred: true};
 }

@@ -489,7 +489,19 @@ if [[ -n "$supplied_flavor" && "$supplied_flavor" != "$native_flavor" ]]; then
   echo "App target $app_role/$environment resolves flavor '$native_flavor'; caller supplied '$supplied_flavor'."
   exit 1
 fi
-if [[ -n "$supplied_target" && "$supplied_target" != "$target_entrypoint" ]]; then
+# The App Check provider check (tool/ci/ios_app_check_provider_check.sh) builds
+# this probe, which runs the app's real entrypoint, as a debug iOS simulator
+# app and nothing else.
+app_check_probe_target="integration_test/app_check_provider_probe.dart"
+if [[ -n "$supplied_target" && "$supplied_target" == "$app_check_probe_target" ]]; then
+  if [[ "${flutter_args[0]:-}" != build || "${flutter_args[1]:-}" != ios ||
+    " ${flutter_args[*]} " != *" --simulator "* ||
+    $has_debug_mode -ne 1 || $has_release_mode -eq 1 || $has_profile_mode -eq 1 ||
+    $has_caller_dart_define -eq 1 || "$local_emulators" == true ]]; then
+    echo "The App Check provider probe builds only as a debug iOS simulator app."
+    exit 1
+  fi
+elif [[ -n "$supplied_target" && "$supplied_target" != "$target_entrypoint" ]]; then
   cat151_acceptance_target="integration_test/cat151_razorpay_acceptance_harness.dart"
   if [[ "$supplied_target" != "$cat151_acceptance_target" ]]; then
     echo "App target $app_role/$environment resolves entrypoint '$target_entrypoint'; caller supplied '$supplied_target'."

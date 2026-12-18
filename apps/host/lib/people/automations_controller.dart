@@ -1,7 +1,7 @@
 import 'package:catch_dating_app/contexts/audience/data/crm/host_whatsapp_repository.dart';
-import 'package:catch_dating_app/contexts/forms/data/host_forms_repository.dart';
-import 'package:catch_dating_app/contexts/forms/data/read_models/host_form_automation_reads.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_automation.dart';
+import 'package:catch_forms/data/host_forms_repository.dart';
+import 'package:catch_forms/data/read_models/host_form_automation_reads.dart';
+import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_host_app/people/automations_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';

@@ -46,7 +46,6 @@ const _newRootPatterns = <String>[
   r'apps/consumer/lib/payments/payment_receipt_sheet\.dart',
   r'apps/consumer/lib/memberships/my_memberships_',
   r'apps/consumer/lib/memberships/host_membership_section\.dart',
-  r'apps/consumer/lib/memberships/host_membership_profile_section\.dart',
   r'apps/consumer/lib/settings/settings_screen\.dart',
   r'apps/consumer/lib/settings/settings_preference_section\.dart',
   r'apps/consumer/lib/settings/blocked_account_tile\.dart',

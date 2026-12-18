@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_configuration.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_definition.dart';
+import 'package:catch_forms/domain/forms/host_form_configuration.dart';
+import 'package:catch_forms/domain/forms/host_form_definition.dart';
 import 'package:catch_host_app/forms/form_settings_logic_sheet.dart';
 import 'package:catch_host_app/forms/form_settings_payment_section.dart';
 import 'package:catch_host_app/forms/form_settings_target_section.dart';

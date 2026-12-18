@@ -1,6 +1,6 @@
 import 'package:catch_consumer_app/catches/event_host_photo_viewer_screen.dart';
 import 'package:catch_consumer_app/catches/event_recap_host_photos_section.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_host_photos.dart';
+import 'package:catch_events/domain/event_host_photos.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';

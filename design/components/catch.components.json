@@ -8087,7 +8087,8 @@
           "CatchSheet",
           "CatchSheet.standard",
           "CatchSheet.filter",
-          "CatchSheet.contained"
+          "CatchSheet.contained",
+          "CatchSheet.page"
         ]
       },
       "react": {
@@ -8300,7 +8301,8 @@
           "without-grabber",
           "filter",
           "contained",
-          "contained-floating-success"
+          "contained-floating-success",
+          "page"
         ],
         "slots": [
           {
@@ -13218,7 +13220,8 @@
         "symbol": "CatchNetworkImage",
         "file": "packages/catch_ui/lib/src/primitives/catch_network_image.dart",
         "constructors": [
-          "CatchNetworkImage"
+          "CatchNetworkImage",
+          "CatchNetworkImage.memory"
         ]
       },
       "design": {
@@ -16843,7 +16846,7 @@
           {
             "id": "catch.event_card.ticket",
             "symbol": "EventCard",
-            "file": "lib/contexts/events/parts/event_card.dart",
+            "file": "packages/catch_events/lib/parts/event_card.dart",
             "summary": "The app's event ticket binding: event media and metadata in the CatchTicket card recipe, with ActivityKind artwork, the clock and the ticket status. It keeps the ticket rows until the system cover and compact variants arrive with their first screens.",
             "states": [
               "ticket",
@@ -16863,7 +16866,7 @@
           {
             "id": "catch.event_card.thumbnail",
             "symbol": "EventThumbnail",
-            "file": "lib/contexts/events/parts/event_thumbnail.dart",
+            "file": "packages/catch_events/lib/parts/event_thumbnail.dart",
             "summary": "Event media member that renders uploaded event imagery with the global photo grade or falls back to activity artwork and configurable scrims.",
             "states": [
               "photo",
@@ -16885,7 +16888,7 @@
           {
             "id": "catch.event_card.activity_backdrop",
             "symbol": "EventBackdropImage",
-            "file": "lib/contexts/events/parts/event_backdrop_image.dart",
+            "file": "packages/catch_events/lib/parts/event_backdrop_image.dart",
             "summary": "Shared activity artwork backdrop used by event cards, thumbnails, and no-photo event media states.",
             "states": [
               "dense",
@@ -16905,7 +16908,7 @@
           {
             "id": "catch.event_card.activity_stamp",
             "symbol": "EventActivityBadge",
-            "file": "lib/contexts/events/parts/event_activity_badge.dart",
+            "file": "packages/catch_events/lib/parts/event_activity_badge.dart",
             "summary": "Circular activity glyph stamp used by event cards, agenda rows, and ticket compositions.",
             "states": [
               "default",
@@ -16994,7 +16997,7 @@
           {
             "id": "catch.event_card.event_thumbnail.activity_fallback",
             "symbol": "EventFallbackThumbnail",
-            "file": "lib/contexts/events/parts/event_thumbnail.dart",
+            "file": "packages/catch_events/lib/parts/event_thumbnail.dart",
             "summary": "Direct event-thumbnail activity fallback renderer for no-photo states.",
             "states": [
               "run",
@@ -17464,7 +17467,7 @@
       "summary": "Canonical activity-colored map pin for resting and selected map marks with optional uppercased selected-state flag text.",
       "dart": {
         "symbol": "ActivityMapPin",
-        "file": "lib/contexts/events/parts/activity_map_pin.dart",
+        "file": "packages/catch_events/lib/parts/activity_map_pin.dart",
         "constructors": [
           "ActivityMapPin"
         ]
@@ -17918,7 +17921,7 @@
           {
             "id": "catch.event_detail_sections.booking_dock",
             "symbol": "EventBookingDock",
-            "file": "lib/pages/event/widgets/event_detail_dock.dart",
+            "file": "lib/pages/event/widgets/event_booking_dock.dart",
             "summary": "Provider-free booking dock renderer for eligible, paid, booked, waitlist, waitlist-offer, attended, past, disabled, pending, and error states.",
             "states": [
               "eligible",
@@ -24418,6 +24421,200 @@
           "catch.journey_steps"
         ],
         "reason": "Journey steps lists the fixed stages of one flow. This list holds a live conversation: it owns the order of messages that keep arriving, the reader's scroll position and the move back to the newest message."
+      }
+    },
+    {
+      "id": "catch.photo_grid_tile",
+      "verification": {
+        "vehicle": "widgetbook-contract",
+        "reason": "The Widgetbook contract shows an empty, a locked, an uploading and a filled place and a reorder target; catch_photo_grid_tile_test pins the button semantics, the dashed edge, the stripes label, the delete and the selected edge."
+      },
+      "name": "CatchPhotoGridTile",
+      "status": "active",
+      "kind": "composite",
+      "tier": "T3",
+      "aliases": [
+        "PhotoSlot",
+        "PhotoSlotTile",
+        "PhotoGridCell",
+        "PhotoPlaceholder"
+      ],
+      "summary": "One photo, or the place for one, in a profile's photo grid: the graded photo with an edit mark, an optional badge and caption and a delete button; an empty place with a dashed edge and a plus; stripes and a label while an empty place uploads; the selected edge while a photo is dragged over it.",
+      "design": {
+        "figma": {
+          "status": "unmapped",
+          "componentName": "Catch/PhotoGridTile",
+          "componentUrl": null
+        },
+        "codeConnect": {
+          "status": "planned",
+          "snippetLanguage": "dart",
+          "template": null
+        },
+        "claude": {
+          "handoffName": "PhotoGridTile",
+          "allowed": true
+        }
+      },
+      "contract": {
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "dartType": "String",
+            "notes": "Names the whole place to a screen reader and in its tooltip."
+          },
+          {
+            "name": "photoUrl",
+            "type": "string",
+            "required": false,
+            "dartType": "String?",
+            "notes": "Null draws an empty place."
+          },
+          {
+            "name": "loading",
+            "type": "bool",
+            "required": false,
+            "default": false,
+            "dartType": "bool",
+            "notes": "Dims a photo under a spinner, or stripes an empty place; the place takes no press."
+          },
+          {
+            "name": "onPress",
+            "type": "callback",
+            "required": false,
+            "dartType": "VoidCallback?",
+            "notes": "Null locks the place and dims an empty one's plus."
+          },
+          {
+            "name": "placeholderLabel",
+            "type": "string",
+            "required": false,
+            "dartType": "String?",
+            "notes": "The stripes' label while an empty place uploads, such as PHOTO 01."
+          },
+          {
+            "name": "badge",
+            "type": "string",
+            "required": false,
+            "dartType": "String?",
+            "notes": "Over a photo's top corner, such as MAIN."
+          },
+          {
+            "name": "caption",
+            "type": "string",
+            "required": false,
+            "dartType": "String?",
+            "notes": "Along a photo's foot, such as its prompt."
+          },
+          {
+            "name": "onDelete",
+            "type": "callback",
+            "required": false,
+            "dartType": "VoidCallback?",
+            "notes": "Adds a close button in the top corner while not loading."
+          },
+          {
+            "name": "deleteLabel",
+            "type": "string",
+            "required": false,
+            "dartType": "String?",
+            "notes": "The close button's tooltip."
+          },
+          {
+            "name": "deleteKey",
+            "type": "object",
+            "required": false,
+            "dartType": "Key?",
+            "notes": "The close button's key, for tests."
+          },
+          {
+            "name": "reorderTarget",
+            "type": "bool",
+            "required": false,
+            "default": false,
+            "dartType": "bool",
+            "notes": "Draws the selected edge while another photo is dragged over this one."
+          }
+        ],
+        "states": [
+          "empty",
+          "disabled",
+          "uploading",
+          "photo",
+          "photo-uploading",
+          "reorder-target"
+        ],
+        "slots": [],
+        "tokens": [
+          "radius.lg",
+          "theme.light.color.raised",
+          "theme.light.color.line2",
+          "theme.light.color.primary"
+        ],
+        "dartRoles": [
+          "CatchRadius.lg",
+          "CatchStroke.selected",
+          "CatchOpacity.photoUploadLoadingScrim",
+          "CatchOpacity.photoPromptScrim"
+        ],
+        "goldens": [],
+        "accessibility": {
+          "largeText": {
+            "minimumScale": 2,
+            "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+          },
+          "reducedMotion": {
+            "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+          },
+          "themes": [
+            "light",
+            "dark"
+          ]
+        }
+      },
+      "handoff": {
+        "allowedChildren": [
+          "catch.network_image",
+          "catch.badge",
+          "catch.icon_button",
+          "catch.icon_tile"
+        ],
+        "notes": [
+          "The profile photo grid draws each place in one, in onboarding and in the profile editor. Callers choose the words and the press; the tile owns the frame, the overlays and the edges.",
+          "Use CatchChoiceTile's add variant for an add card that is not a photo place."
+        ]
+      },
+      "governance": {
+        "role": "composition",
+        "canonicalFamily": "catch.photo_grid_tile",
+        "publicApi": true,
+        "stateOwnership": "local-ui-only",
+        "asyncOwnership": "none",
+        "layoutOwnership": "internal-only",
+        "actionOwnership": "callbacks-only",
+        "allowedDependencyLevel": "tokens-and-primitives",
+        "reviewPolicy": "contract-page-canonical",
+        "conceptRole": "concept",
+        "conceptId": "catch.photo_grid_tile"
+      },
+      "dart": {
+        "symbol": "CatchPhotoGridTile",
+        "file": "packages/catch_ui/lib/src/components/catch_photo_grid_tile.dart",
+        "constructors": [
+          "CatchPhotoGridTile"
+        ]
+      },
+      "level": "L3",
+      "roleNoun": "Tile",
+      "naming": {
+        "useCase": "PhotoGrid",
+        "comparedWith": [
+          "catch.option_card",
+          "catch.icon_tile"
+        ],
+        "reason": "A choice tile picks one option and its add card adds any item; an icon tile only holds a glyph. A photo grid tile is one place in a photo grid: it holds a photo with edit and delete, or shows that the place is empty, uploading or a drop target."
       }
     },
     {

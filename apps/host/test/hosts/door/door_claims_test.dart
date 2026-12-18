@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/events/domain/event_runtime_claim_request.dart';
+import 'package:catch_events/domain/event_runtime_claim_request.dart';
 import 'package:catch_host_app/door/door_body.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_section.dart'
     show HostRuntimeClaimList;

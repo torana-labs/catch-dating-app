@@ -1,16 +1,16 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/actions/organizer_follow_controller.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizer_follow_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_follow.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_host_contact_controller.dart';
+import 'package:catch_dating_app/pages/organizer/organizer_share.dart';
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_detail_body.dart';
-import 'package:catch_dating_app/pages/organizer/widgets/organizer_share_card.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/actions/organizer_follow_controller.dart';
+import 'package:catch_organizers/data/organizer_follow_repository.dart';
+import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_follow.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';

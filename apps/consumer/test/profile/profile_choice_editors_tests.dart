@@ -366,11 +366,23 @@ void _registerProfileChoiceEditorsTests() {
     await _pumpEditableProfileTab(tester, user, repository);
 
     final childrenTile = _profileInfoTile('Children');
-    await _dragProfileTabUntilTappable(tester, childrenTile);
+    await _dragProfileTabUntilVisible(tester, childrenTile);
     await tester.tap(childrenTile);
     await _pumpProfileSheet(tester);
 
-    expect(find.text('Children'), findsOneWidget);
+    // The open editor names the field once; the "Profile answers guests see"
+    // switch below carries the same label on its own row.
+    final visibilitySwitch = find.byKey(
+      const ValueKey('profile-answer-visibility-children'),
+    );
+    expect(
+      find.text('Children').evaluate().length -
+          find
+              .descendant(of: visibilitySwitch, matching: find.text('Children'))
+              .evaluate()
+              .length,
+      1,
+    );
     expect(_catchChip(ChildrenStatus.dontHave.label), findsOneWidget);
   });
 
@@ -380,6 +392,7 @@ void _registerProfileChoiceEditorsTests() {
     await tester.pumpWidget(
       _profileWidgetHarness(
         ProfileSingleEnumRow<EducationLevel>(
+          saver: _unusedProfileSaver,
           icon: CatchIcons.education,
           label: 'Education',
           contract: CatchContractConstraints.updateUserProfilePatchEducation,
@@ -411,6 +424,7 @@ void _registerProfileChoiceEditorsTests() {
     await tester.pumpWidget(
       _profileWidgetHarness(
         ProfileMultiEnumRow<Language>(
+          saver: _unusedProfileSaver,
           icon: CatchIcons.web,
           label: 'Languages',
           contract: CatchContractConstraints.updateUserProfilePatchLanguages,
@@ -752,38 +766,5 @@ void _registerProfileChoiceEditorsTests() {
       'languages': [Language.english.name],
     });
     expect(_catchChip(Language.english.label), findsNothing);
-  });
-
-  testWidgets('pace range edit saves values before closing', (tester) async {
-    final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(name: 'Suvrat Garg');
-    await _pumpEditableProfileTab(tester, user, repository);
-
-    await _openRunningPreferences(tester);
-    final paceTile = _profileInfoTile('Pace range');
-    await _dragProfileTabUntilTappable(tester, paceTile);
-    await tester.tap(paceTile);
-    await _pumpProfileSheet(tester);
-
-    tester.widget<RangeSlider>(find.byType(RangeSlider)).onChanged!(
-      const RangeValues(310, 370),
-    );
-    await tester.pump();
-    await _tapInlineDone(tester);
-    await _pumpProfileSheet(tester);
-
-    expect(repository.updatedFields, {
-      'activityPreferences': {
-        'running': {
-          'paceMinSecsPerKm': 310,
-          'paceMaxSecsPerKm': 370,
-          'preferredDistances': <String>[],
-          'runningReasons': <String>[],
-          'preferredRunTimes': <String>[],
-          'version': 1,
-        },
-      },
-    });
-    expect(find.byType(RangeSlider), findsNothing);
   });
 }

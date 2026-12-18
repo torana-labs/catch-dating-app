@@ -117,6 +117,108 @@ export function listingChannel(input: ListingChannelInput): ChannelDecision {
   return source("imported");
 }
 
+/** The enquiry fields a staff link decides the channel from. */
+export interface LinkedLead {
+  source?: unknown; partnerUid?: unknown; acquisitionAttribution?: unknown;
+  leadKind?: unknown; lead?: unknown;
+}
+
+/**
+ * The channel an enquiry decides when staff link it to an organizer that
+ * no listing gave one: the same rules as a listing's linked enquiry. The
+ * source stays the organizer's provenance (its origin, so a self-set-up
+ * organizer still counts as one) and names the enquiry as its request.
+ * @param {string} intentId The linked enquiry.
+ * @param {LinkedLead} intent Its fields.
+ * @param {Date} arrivedAt When the enquiry arrived: the nomination date.
+ * @param {string|null} originKind The organizer's provenance origin.
+ * @return {ChannelDecision} Channel, its source and the first nominator.
+ */
+export function linkedLeadChannel(intentId: string, intent: LinkedLead,
+  arrivedAt: Date, originKind: string | null): ChannelDecision {
+  const source = (channel: GrowthChannel, campaign: string | null = null):
+    ChannelDecision => ({channel, nominator: null, channelSource: {
+    kind: "provenance", requestId: intentId, originKind, campaign}});
+  const nominated = (channel: GrowthChannel, uid: string | null,
+    role: NominatorRole): ChannelDecision => ({...source(channel),
+    nominator: uid ? {uid, role, nominatedAt: arrivedAt} : null});
+  if (intent.source === "partner") {
+    return nominated("partner", typeof intent.partnerUid === "string" &&
+      intent.partnerUid ? intent.partnerUid : null, "partner");
+  }
+  if (intent.source === "meta_lead_ad") return source("ads", "meta_lead_ads");
+  if (intent.leadKind === "referral") {
+    const referrer = referralReferrer(intent);
+    return referrer ? nominated(referrer.role, referrer.uid, referrer.role) :
+      nominated("guest", null, "guest");
+  }
+  const campaign = paidCampaign(intent.acquisitionAttribution);
+  return campaign ? source("ads", campaign) : source("came_to_us");
+}
+
+/**
+ * Whether linking an enquiry may set the organizer's channel: only when it
+ * arrived before the organizer existed (one already in the pipeline earns
+ * nobody credit, 1 Nov 2026 rule), and no listing or earlier link decided
+ * the channel. The first link wins.
+ * @param {OrganizerGrowthFactsDocument|undefined} facts Current facts.
+ * @param {Date|null} arrivedAt When the enquiry arrived.
+ * @param {Date|null} organizerCreatedAt When the organizer was created.
+ * @return {boolean} Whether the enquiry decides the channel.
+ */
+export function leadDecidesChannel(
+  facts: OrganizerGrowthFactsDocument | undefined, arrivedAt: Date | null,
+  organizerCreatedAt: Date | null): boolean {
+  if (!arrivedAt || !organizerCreatedAt ||
+      arrivedAt.getTime() > organizerCreatedAt.getTime()) return false;
+  return !facts || facts.channelSource.kind === "provenance" &&
+    facts.channelSource.requestId === null && facts.nominator === null;
+}
+
+/**
+ * Reads what a staff link of an enquiry needs and returns the step that
+ * records the enquiry as the organizer's first touch, when it decides the
+ * channel (see leadDecidesChannel). Call it before the transaction's first
+ * write.
+ * @param {Transaction} tx The linking transaction.
+ * @param {Firestore} db Firestore.
+ * @param {object} link The enquiry, the organizer and the link time.
+ * @return {Promise<Function>} Stages the facts write, or does nothing.
+ */
+export async function prepareLinkedLeadChannel(
+  tx: FirebaseFirestore.Transaction, db: FirebaseFirestore.Firestore,
+  link: {intentId: string; intent: LinkedLead & {createdAt?: unknown};
+    organizerId: string; organizer: Record<string, unknown>; now: Date}):
+  Promise<() => void> {
+  const ref = db.collection(growthFactsCollection).doc(link.organizerId);
+  const facts = (await tx.get(ref)).data() as
+    OrganizerGrowthFactsDocument | undefined;
+  const arrivedAt = dateOf(link.intent.createdAt);
+  if (!arrivedAt ||
+      !leadDecidesChannel(facts, arrivedAt, dateOf(link.organizer.createdAt))) {
+    return () => {};
+  }
+  const at = Timestamp.fromDate(link.now);
+  const fresh = newGrowthFacts(link.organizerId, marketOf(link.organizer),
+    linkedLeadChannel(link.intentId, link.intent, arrivedAt,
+      provenanceChannel(link.organizer).channelSource.originKind), at);
+  return () => {
+    if (facts) {
+      tx.update(ref, {channel: fresh.channel,
+        channelSource: fresh.channelSource, nominator: fresh.nominator,
+        updatedAt: at});
+    } else {
+      tx.create(ref, fresh);
+    }
+  };
+}
+
+function dateOf(value: unknown): Date | null {
+  const toDate = (value as {toDate?: unknown} | null)?.toDate;
+  return typeof toDate === "function" ?
+    (toDate as () => Date).call(value) : null;
+}
+
 /**
  * The paid campaign an enquiry's first touch came from, if any.
  * @param {unknown} attribution Stored host acquisition attribution snapshot.

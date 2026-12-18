@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_payment.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_host_defaults.dart';
+import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';

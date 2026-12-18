@@ -5,13 +5,6 @@ abstract final class SettingsKeys {
     'settings.showInCrossPaths.switch',
   );
   static const showOnMapSwitch = ValueKey('settings.showOnMap.switch');
-  static const showReligionSwitch = ValueKey('settings.showReligion.switch');
-  static const showRelationshipGoalSwitch = ValueKey(
-    'settings.showRelationshipGoal.switch',
-  );
-  static const showDrinkingSwitch = ValueKey('settings.showDrinking.switch');
-  static const showSmokingSwitch = ValueKey('settings.showSmoking.switch');
-  static const showChildrenSwitch = ValueKey('settings.showChildren.switch');
   static const newCatchesSwitch = ValueKey('settings.newCatches.switch');
   static const crossPathsInvitationsSwitch = ValueKey(
     'settings.crossPathsInvitations.switch',
@@ -30,9 +23,7 @@ abstract final class SettingsKeys {
   static const whatsAppRow = ValueKey('settings.whatsApp.row');
   static const filtersRow = ValueKey('settings.filters.row');
   static const blockedRow = ValueKey('settings.blocked.row');
-  static const reviewHistoryRow = ValueKey('settings.reviewHistory.row');
-  static const paymentHistoryRow = ValueKey('settings.paymentHistory.row');
-  static const hostAppRow = ValueKey('settings.hostApp.row');
+  static const phoneRow = ValueKey('settings.phone.row');
   static const launchAccessRow = ValueKey('settings.launchAccess.row');
   static const privacyPolicyRow = ValueKey('settings.privacyPolicy.row');
   static const helpSupportRow = ValueKey('settings.helpSupport.row');

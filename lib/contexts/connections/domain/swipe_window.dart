@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/events/events.dart';
+import 'package:catch_events/events.dart';
 import 'package:collection/collection.dart';
 
 const swipeWindowDuration = Duration(hours: 24);

@@ -1891,7 +1891,6 @@ function buildCandidates() {
       tags: ["tiles", "rows"],
       names: [
         "CatchIconTile",
-        "OrganizerListTile",
         "CatchPersonRow",
         "MapPinTile",
         "PublicProfileReportReasonTile",

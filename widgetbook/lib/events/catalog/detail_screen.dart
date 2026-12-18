@@ -5,14 +5,14 @@ import 'package:catch_dating_app/contexts/bookings/data/event_viewer_state_provi
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_state.dart';
 import 'package:catch_dating_app/contexts/connections/data/cross_paths_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/data/event_chat_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/event_chat.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/pages/event/event_detail_route_transition.dart';
 import 'package:catch_dating_app/pages/event/event_detail_screen.dart';
 import 'package:catch_dating_app/pages/event/event_detail_view_model.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_payments/data/payment_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

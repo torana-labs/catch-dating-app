@@ -1,4 +1,5 @@
 import 'package:catch_consumer_app/profile/self_profile_edit_tab_state.dart';
+import 'package:catch_consumer_app/profile/widgets/profile_answer_visibility_section.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_tab_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -27,10 +28,7 @@ Widget profileFieldRowStates(BuildContext context) {
     today: ProfileSurfaceFixtures.now,
     uploadState: widgetbookProfileIdlePhotoUploadState,
   );
-  final rows = [
-    ...editState.runningRows.take(3),
-    ...editState.lifestyleRows.take(3),
-  ];
+  final rows = editState.lifestyleRows;
 
   return WidgetbookProfileProfileCatalog(
     title: 'ProfileFieldRow',
@@ -177,6 +175,7 @@ Widget profileSingleEnumEntryStates(BuildContext context) {
         child: WidgetbookProfileSectionFrame(
           height: CatchLayout.activityArtDefaultHeight,
           child: ProfileSingleEnumRow<EducationLevel>(
+            saver: widgetbookProfileFieldSaver,
             icon: CatchIcons.education,
             label: 'Education',
             contract: CatchContractConstraints.updateUserProfilePatchEducation,
@@ -197,6 +196,7 @@ Widget profileSingleEnumEntryStates(BuildContext context) {
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.profileMediumPreviewHeight,
           child: ProfileSingleEnumRow<EducationLevel>(
+            saver: widgetbookProfileFieldSaver,
             icon: CatchIcons.education,
             label: 'Education',
             contract: CatchContractConstraints.updateUserProfilePatchEducation,
@@ -231,6 +231,7 @@ Widget profileMultiEnumEntryStates(BuildContext context) {
         child: WidgetbookProfileSectionFrame(
           height: CatchLayout.activityArtDefaultHeight,
           child: ProfileMultiEnumRow<Language>(
+            saver: widgetbookProfileFieldSaver,
             icon: CatchIcons.web,
             label: 'Languages',
             contract: CatchContractConstraints.updateUserProfilePatchLanguages,
@@ -252,6 +253,7 @@ Widget profileMultiEnumEntryStates(BuildContext context) {
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.profileMediumPreviewHeight,
           child: ProfileMultiEnumRow<Language>(
+            saver: widgetbookProfileFieldSaver,
             icon: CatchIcons.web,
             label: 'Languages',
             contract: CatchContractConstraints.updateUserProfilePatchLanguages,
@@ -295,6 +297,7 @@ Widget profilePromptEntryStates(BuildContext context) {
         child: WidgetbookProfileSectionFrame(
           height: CatchLayout.activityArtDefaultHeight,
           child: ProfilePromptRow(
+            saver: widgetbookProfileFieldSaver,
             user: widgetbookProfileViewer,
             slot: slot,
             isExpanded: false,
@@ -309,6 +312,7 @@ Widget profilePromptEntryStates(BuildContext context) {
         child: WidgetbookProfileSectionFrame(
           height: CatchLayout.eventDetailHeroTicketWideHeight,
           child: ProfilePromptRow(
+            saver: widgetbookProfileFieldSaver,
             user: widgetbookProfileViewer,
             slot: slot,
             isExpanded: true,
@@ -341,6 +345,7 @@ class _ProfileFieldRowCatalogState extends State<_ProfileFieldRowCatalog> {
       children: [
         for (final row in widget.rows)
           ProfileFieldRow(
+            saver: widgetbookProfileFieldSaver,
             descriptor: row,
             isExpanded: (fieldId) => _expandedField == fieldId,
             onToggle: (fieldId) {
@@ -359,4 +364,38 @@ class _ProfileFieldRowCatalogState extends State<_ProfileFieldRowCatalog> {
     if (_expandedField == null) return;
     setState(() => _expandedField = null);
   }
+}
+
+@widgetbook.UseCase(
+  name: 'Profile answers guests see',
+  type: ProfileAnswerVisibilitySection,
+  path: '[P1 product surfaces]/Profiles/Sections',
+)
+Widget profileAnswerVisibilitySectionStates(BuildContext context) {
+  return WidgetbookProfileProfileCatalog(
+    title: 'ProfileAnswerVisibilitySection',
+    contractId: 'screen.profile.edit_tab.answer_visibility',
+    children: [
+      for (final (label, user) in [
+        ('defaults: religion hidden', widgetbookProfileViewer),
+        (
+          'everything hidden',
+          widgetbookProfileViewer.copyWith(
+            prefsHideReligion: true,
+            prefsHideRelationshipGoal: true,
+            prefsHideDrinking: true,
+            prefsHideSmoking: true,
+            prefsHideChildren: true,
+          ),
+        ),
+      ])
+        WidgetbookProfileStateCard(
+          label: label,
+          child: ProfileAnswerVisibilitySection(
+            user: user,
+            saver: widgetbookProfileFieldSaver,
+          ),
+        ),
+    ],
+  );
 }

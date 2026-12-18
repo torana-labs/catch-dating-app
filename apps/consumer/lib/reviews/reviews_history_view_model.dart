@@ -1,5 +1,5 @@
 import 'package:catch_consumer_app/reviews/reviews_history_state.dart';
-import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
+import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
@@ -52,16 +52,28 @@ ReviewsHistoryState buildReviewsHistoryState({
   final eventsById = events?.value ?? const <String, GuestEventCard>{};
   final rows = [
     for (final review in reviewValues)
-      _row(review, review.eventId == null ? null : eventsById[review.eventId]),
+      _row(
+        l10n,
+        review,
+        review.eventId == null ? null : eventsById[review.eventId],
+      ),
   ];
 
   return ReviewsHistoryContent(user: profile, rows: rows);
 }
 
-ReviewsHistoryRow _row(Review review, GuestEventCard? event) {
+ReviewsHistoryRow _row(
+  AppLocalizations l10n,
+  Review review,
+  GuestEventCard? event,
+) {
   return ReviewsHistoryRow(
     review: review,
-    contextLabel: reviewHistoryContextLabel(review: review, event: event),
+    contextLabel: reviewHistoryContextLabel(
+      l10n: l10n,
+      review: review,
+      event: event,
+    ),
     editEventId: review.eventId,
     eventTitle: event?.title,
   );

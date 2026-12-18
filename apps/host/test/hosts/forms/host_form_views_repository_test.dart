@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/forms/data/host_form_template_catalog.dart';
-import 'package:catch_dating_app/contexts/forms/data/host_forms_repository.dart';
-import 'package:catch_dating_app/contexts/forms/data/read_models/host_form_view_reads.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_editor.dart';
+import 'package:catch_forms/data/host_form_template_catalog.dart';
+import 'package:catch_forms/data/host_forms_repository.dart';
+import 'package:catch_forms/data/read_models/host_form_view_reads.dart';
+import 'package:catch_forms/domain/forms/host_form_editor.dart';
 import 'package:catch_kernel/read_model_family.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/firebase/scoped_read_models.dart';

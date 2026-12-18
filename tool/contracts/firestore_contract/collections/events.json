@@ -3,7 +3,7 @@
   "path": "events/{eventId}",
   "rulesMatch": "/events/{eventId}",
   "typescriptInterface": "EventDocument",
-  "dartModel": "lib/contexts/events/domain/event.dart",
+  "dartModel": "packages/catch_events/lib/domain/event.dart",
   "rulesTestFile": "functions/test/rules/events.rules.test.cjs",
   "owner": "host creates and edits events through callables; booking, attendance, waitlist joins, and gender counts are backend-owned",
   "writerContext": "events",

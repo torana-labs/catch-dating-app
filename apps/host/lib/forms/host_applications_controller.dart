@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/forms/data/host_application_repository.dart';
+import 'package:catch_forms/data/host_application_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'host_applications_controller.g.dart';

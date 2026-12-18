@@ -1,13 +1,13 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/forms/data/forms/host_event_offer_gateway.dart';
-import 'package:catch_dating_app/contexts/forms/data/forms/host_event_offer_reads.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_event_offer.dart';
+import 'package:catch_forms/data/forms/host_event_offer_gateway.dart';
+import 'package:catch_forms/data/forms/host_event_offer_reads.dart';
+import 'package:catch_forms/domain/forms/host_event_offer.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/persistence/command_journal_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-export 'package:catch_dating_app/contexts/forms/domain/forms/host_event_offer.dart'
+export 'package:catch_forms/domain/forms/host_event_offer.dart'
     show HostEventOfferGateway, HostOfferCommitOutbox, HostOfferMutationOutbox;
 
 part 'host_event_offer_controller.g.dart';

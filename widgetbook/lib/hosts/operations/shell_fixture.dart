@@ -7,22 +7,23 @@ import 'package:catch_dating_app/contexts/audience/domain/crm/host_crm_summary.d
 import 'package:catch_dating_app/contexts/bookings/data/host_attendance_outbox.dart';
 import 'package:catch_dating_app/contexts/bookings/data/host_requests_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/host_request.dart';
-import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/insights/data/host_analytics_repository.dart';
 import 'package:catch_dating_app/contexts/insights/data/host_attention_repository.dart';
 import 'package:catch_dating_app/contexts/insights/domain/host_attention_item.dart';
-import 'package:catch_dating_app/contexts/organizers/data/host_profile_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/data/host_tracking_settings_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/host_profile.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/update_organizer_patch.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_view_model.dart';
+import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/presentation/host_events_timeline_controller.dart';
+import 'package:catch_host_app/onboarding/host_landing.dart';
 import 'package:catch_host_app/organizer/edit/host_organizer_edit_controller.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
 import 'package:catch_host_app/today/host_today_controller.dart';
+import 'package:catch_organizers/data/host_profile_repository.dart';
+import 'package:catch_organizers/data/host_tracking_settings_repository.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_organizers/domain/host_profile.dart';
+import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/update_organizer_patch.dart';
 import 'package:catch_payments/data/host_payment_account_repository.dart';
 import 'package:catch_payments/domain/host_payment_account.dart';
 import 'package:catch_platform/app_config.dart';
@@ -162,6 +163,12 @@ class WidgetbookHostShellScope extends StatelessWidget {
         (_) => _WidgetbookHostEventsTimelineController(organizerEventStreams),
       ),
       uidProvider.overrideWithValue(AsyncData<String?>(uid)),
+      // Frames show Host after the session's landing: an account that runs
+      // nothing sees Today's empty state, as after "Not now" on "How will
+      // you host?", instead of waiting on its duties to pick a landing.
+      hostLandingRoutedProvider(
+        effectiveUid,
+      ).overrideWithBuild((ref, notifier) => true),
       watchHostProfileProvider(effectiveUid).overrideWith(
         (ref) =>
             hostProfileStream ??

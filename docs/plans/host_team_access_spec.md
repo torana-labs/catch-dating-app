@@ -110,8 +110,10 @@ make someone an organiser manager.
   profile not found" (`:89`).
 - The member is active at once. Nobody asks the invitee. The Host copy says
   "Added to your team".
-- If the member has no `hostProfiles` doc, one is created from their guest
-  profile's name and photo (`:130`, via `professionalHostSnapshot`).
+- The team sees the member's host profile name and photo, never their guest
+  profile (phase 0, step 4). A member with no `hostProfiles` doc shows the
+  placeholder name until Host's Today asks them for one, and saving it
+  updates every team they are on through `syncHostProfile`.
 - The phone format is guessed with its own helper: ten digits mean India, and
   anything else is passed through (`:383`). Event and programme staff use the
   shared `normalizeRosterPhone` instead.
@@ -131,7 +133,7 @@ The other two staff paths work differently:
 
 - The organiser list joins two live queries: `hostUserId`/`hostUserIds`
   contains me, and `ownerUserId` is me
-  (`lib/contexts/organizers/data/organizers_repository.dart:147-180, 491`).
+  (`packages/catch_organizers/lib/data/organizers_repository.dart:147-180, 491`).
   Owned organisers sort first, then by name (`:515`).
 - The selection only lasts for the session
   (`apps/host/lib/organizer/selection/host_organizer_selection_controller.dart:15`).

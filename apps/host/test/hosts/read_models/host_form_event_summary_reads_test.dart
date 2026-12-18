@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/events/data/read_models/host_event_summary_reads.dart';
-import 'package:catch_dating_app/contexts/forms/data/read_models/host_form_summary_reads.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_summary.dart';
+import 'package:catch_events/data/read_models/host_event_summary_reads.dart';
+import 'package:catch_forms/data/read_models/host_form_summary_reads.dart';
+import 'package:catch_forms/domain/forms/host_form_summary.dart';
 import 'package:catch_kernel/read_model_family.dart';
 import 'package:catch_platform/firebase/scoped_read_models.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';

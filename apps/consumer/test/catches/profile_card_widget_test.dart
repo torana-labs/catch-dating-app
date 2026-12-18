@@ -34,21 +34,6 @@ Widget _profileCardHarness({required ThemeData theme}) {
   );
 }
 
-Future<void> _scrollToProfileSection(WidgetTester tester, String title) async {
-  // Profile sections are lazy; content assertions must not depend on cache extent.
-  await tester.scrollUntilVisible(
-    find.text(title),
-    300,
-    scrollable: find
-        .descendant(
-          of: find.byKey(ProfileBody.scrollViewKey),
-          matching: find.byType(Scrollable),
-        )
-        .first,
-  );
-  await tester.pump();
-}
-
 void main() {
   testWidgets(
     'ProfileSurface renders polished missing-photo state in light mode',
@@ -63,9 +48,9 @@ void main() {
         find.text('A perfect event with me looks like...'),
         findsOneWidget,
       );
-      await _scrollToProfileSection(tester, 'Running rhythm');
-      expect(find.text('5:00-7:00/km'), findsWidgets);
-      expect(find.text('Running rhythm'), findsOneWidget);
+      // Running preferences are not part of the profile.
+      expect(find.text('Running rhythm'), findsNothing);
+      expect(find.text('5:00-7:00/km'), findsNothing);
       // The only detail on this profile was the relationship goal, which is
       // never shown, so the Details section is left out entirely.
       await tester.drag(
@@ -94,8 +79,8 @@ void main() {
 
     expect(find.byType(CatchImageFallbackSurface), findsOneWidget);
     expect(find.text('Manan, 26'), findsOneWidget);
-    await _scrollToProfileSection(tester, 'Running rhythm');
-    expect(find.text('Running rhythm'), findsOneWidget);
+    expect(find.text('A perfect event with me looks like...'), findsOneWidget);
+    expect(find.text('Running rhythm'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -204,7 +189,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('A perfect event with me looks like...'), findsNothing);
-    expect(find.text('Running rhythm'), findsOneWidget);
+    expect(find.text('Manan, 26'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -308,27 +293,15 @@ void main() {
   );
 
   testWidgets(
-    'ProfileSurface renders compatibility reasons and event identity tags',
+    'ProfileSurface renders compatibility reasons without running tags',
     (tester) async {
       final viewer = buildUser().copyWith(
         relationshipGoal: RelationshipGoal.relationship,
-        activityPreferences: const ActivityPreferences(
-          running: RunningPreferences(
-            preferredDistances: [PreferredDistance.fiveK],
-            runningReasons: [RunReason.community],
-            version: currentRunPreferencesVersion,
-          ),
-        ),
+        languages: const [Language.english],
       );
       final profile = buildPublicProfile(name: 'Manan', age: 26).copyWith(
         relationshipGoal: RelationshipGoal.relationship,
-        activityPreferences: const ActivityPreferences(
-          running: RunningPreferences(
-            preferredDistances: [PreferredDistance.fiveK],
-            runningReasons: [RunReason.community],
-            version: currentRunPreferencesVersion,
-          ),
-        ),
+        languages: const [Language.english],
       );
 
       await tester.pumpWidget(
@@ -353,11 +326,10 @@ void main() {
 
       expect(find.text('Why you might click'), findsOneWidget);
       expect(find.text('You met at Thursday Morning Event'), findsOneWidget);
-      await _scrollToProfileSection(tester, 'Running rhythm');
-      expect(find.text('Social miles'), findsOneWidget);
-      expect(find.text('5K regular'), findsOneWidget);
-      expect(_chip('Social miles'), findsOneWidget);
-      expect(_chip('5K regular'), findsOneWidget);
+      expect(find.text('You both speak English'), findsOneWidget);
+      // Running preferences are not part of the profile: no run tags.
+      expect(find.text('Social miles'), findsNothing);
+      expect(find.text('Running rhythm'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
@@ -417,24 +389,11 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     ProfileReactionTarget? reactedTarget;
-    final viewer = buildUser().copyWith(
-      activityPreferences: const ActivityPreferences(
-        running: RunningPreferences(
-          preferredDistances: [PreferredDistance.fiveK],
-          runningReasons: [RunReason.community],
-          version: currentRunPreferencesVersion,
-        ),
-      ),
-    );
-    final profile = buildPublicProfile(name: 'Manan', age: 26).copyWith(
-      activityPreferences: const ActivityPreferences(
-        running: RunningPreferences(
-          preferredDistances: [PreferredDistance.fiveK],
-          runningReasons: [RunReason.community],
-          version: currentRunPreferencesVersion,
-        ),
-      ),
-    );
+    final viewer = buildUser().copyWith(languages: const [Language.english]);
+    final profile = buildPublicProfile(
+      name: 'Manan',
+      age: 26,
+    ).copyWith(languages: const [Language.english]);
 
     await tester.pumpWidget(
       ProviderScope(
@@ -513,8 +472,4 @@ void main() {
     expect(reactedTarget?.id, 'profile-prompt-perfectRun');
     expect(reactedComment, 'This is a great hook.');
   });
-}
-
-Finder _chip(String label) {
-  return find.widgetWithText(CatchChip, label);
 }

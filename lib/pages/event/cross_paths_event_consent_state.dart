@@ -1,5 +1,5 @@
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 
 final class CrossPathsEventConsentSectionState {

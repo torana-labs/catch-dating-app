@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
-import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
+import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:flutter/foundation.dart';
 
 /// How many days the day strip shows: this week and next, Monday first.

@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:catch_dating_app/contexts/bookings/domain/event_signup_decision.dart';
-import 'package:catch_dating_app/contexts/events/events.dart';
+import 'package:catch_events/events.dart';
 import 'package:catch_payments/domain/host_membership.dart';
 import 'package:catch_payments/domain/host_membership_entitlement.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
@@ -73,6 +73,7 @@ void main() {
         final rawRules = c['rules'] as Map<String, dynamic>?;
         final result = evaluateHostMembershipEntitlement(
           listPriceInPaise: c['listPriceInPaise'] as int,
+          eventCurrency: c['eventCurrency'] as String,
           rules: rawRules == null
               ? null
               : EventMembershipRules.fromMap(rawRules),

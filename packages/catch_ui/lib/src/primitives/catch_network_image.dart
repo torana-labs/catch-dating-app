@@ -70,7 +70,53 @@ class CatchNetworkImage extends StatelessWidget {
     this.aspect,
     this.corner,
     this.placeholder,
-  }) : assert(aspect == null || aspect > 0);
+  }) : assert(aspect == null || aspect > 0),
+       _memory = null,
+       onResolved = null,
+       maxZoom = null,
+       captureKey = null;
+
+  /// A picture already in memory, such as one the guest just picked or a
+  /// private preview that must never touch a URL cache. The caller owns
+  /// [image] and evicts it when it leaves. [onResolved] reports once whether
+  /// the picture decoded (true) or failed (false), so a choice can wait for
+  /// the real picture. With [maxZoom] the guest can pinch the picture up to
+  /// that scale and pan it a little past its edges, to frame a crop;
+  /// [captureKey] marks the picture as framed, inside its [corner], so the
+  /// caller can capture the crop as a square-cornered image.
+  const CatchNetworkImage.memory(
+    MemoryImage image, {
+    super.key,
+    this.fit = BoxFit.cover,
+    this.semanticLabel,
+    this.aspect,
+    this.corner,
+    this.placeholder,
+    this.onResolved,
+    this.maxZoom,
+    this.captureKey,
+  }) : assert(aspect == null || aspect > 0),
+       assert(maxZoom == null || maxZoom >= 1),
+       _memory = image,
+       url = '',
+       width = null,
+       height = null,
+       errorBuilder = null,
+       loadingBuilder = null,
+       cacheWidth = null,
+       cacheHeight = null;
+
+  final MemoryImage? _memory;
+
+  /// Memory only: called with true when the picture first draws, false when
+  /// it fails to decode.
+  final ValueChanged<bool>? onResolved;
+
+  /// Memory only: the largest pinch scale; null keeps the picture still.
+  final double? maxZoom;
+
+  /// Memory only: the key of a repaint boundary around the framed picture.
+  final GlobalKey? captureKey;
 
   final String url;
   final BoxFit fit;
@@ -113,9 +159,27 @@ class CatchNetworkImage extends StatelessWidget {
     // Prefer an explicit override, then the laid-out size, then a screen-width
     // cap so a full-bleed image never decodes beyond what can be shown.
     final decodeWidth = cacheWidth ?? scaled(width) ?? scaled(screenWidth);
-    final empty = url.trim().isEmpty;
+    final memory = _memory;
+    final onResolved = this.onResolved;
+    final empty = memory == null && url.trim().isEmpty;
 
-    Widget result = fill != null && empty
+    Widget result = memory != null
+        ? Image(
+            image: memory,
+            fit: fit,
+            semanticLabel: semanticLabel,
+            frameBuilder: onResolved == null
+                ? null
+                : (context, child, frame, synchronous) {
+                    if (frame != null || synchronous) onResolved(true);
+                    return child;
+                  },
+            errorBuilder: (context, error, stack) {
+              onResolved?.call(false);
+              return fallback(context, error, stack);
+            },
+          )
+        : fill != null && empty
         ? const SizedBox.expand()
         : _isBundledAsset(url)
         ? Image.asset(
@@ -137,6 +201,21 @@ class CatchNetworkImage extends StatelessWidget {
             errorBuilder: fallback,
             loadingBuilder: loadingBuilder,
           );
+    final maxZoom = this.maxZoom;
+    if (maxZoom != null) {
+      result = InteractiveViewer(
+        minScale: 1,
+        maxScale: maxZoom,
+        boundaryMargin: const EdgeInsets.all(
+          CatchLayout.profilePhotoEditorBoundaryMargin,
+        ),
+        child: SizedBox.expand(child: result),
+      );
+    }
+    final captureKey = this.captureKey;
+    if (captureKey != null) {
+      result = RepaintBoundary(key: captureKey, child: result);
+    }
     if (fill != null) result = ColoredBox(color: fill, child: result);
     if (aspect != null) {
       result = AspectRatio(aspectRatio: aspect, child: result);

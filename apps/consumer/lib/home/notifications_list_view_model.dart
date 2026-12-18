@@ -1,3 +1,4 @@
+import 'package:catch_consumer_app/home/notification_route.dart';
 import 'package:catch_consumer_app/home/notifications_list_state.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/activity_notification.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -57,6 +58,7 @@ NotificationsListState buildNotificationsListState({
         visibleNotifications,
         now: now,
         l10n: l10n,
+        routeFor: notificationRoute,
       ),
       now: now,
       l10n: l10n,

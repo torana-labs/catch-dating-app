@@ -3,7 +3,7 @@
   "path": "hostEventSetupViews/{eventId}",
   "rulesMatch": "/hostEventSetupViews/{eventId}",
   "typescriptInterface": "HostEventSetupViewDocument",
-  "dartModel": "lib/contexts/events/data/private_event_setup_view.dart",
+  "dartModel": "packages/catch_events/lib/data/private_event_setup_view.dart",
   "rulesTestFile": "functions/test/rules/organizers.rules.test.cjs",
   "rulesTestNames": [
     "lets active managers get their event setup views and nothing else"

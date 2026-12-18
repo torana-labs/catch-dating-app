@@ -56,11 +56,6 @@ void main() {
           ),
           base.profilePhotos[2],
         ],
-        activityPreferences: runningPrefs(
-          preferredDistances: const [PreferredDistance.fiveK],
-          runningReasons: const [RunReason.community],
-          preferredRunTimes: const [PreferredRunTime.morning],
-        ),
         occupation: 'Designer',
         workout: WorkoutFrequency.often,
       );
@@ -83,6 +78,22 @@ void main() {
       ]);
     });
 
+    test('leaves running preferences out of the score', () {
+      final profile = buildPublicProfile();
+      final withRunning = profile.copyWith(
+        activityPreferences: runningPrefs(
+          preferredDistances: const [PreferredDistance.fiveK],
+          runningReasons: const [RunReason.community],
+          preferredRunTimes: const [PreferredRunTime.morning],
+        ),
+      );
+
+      expect(
+        profileQualitySummary(withRunning).score,
+        profileQualitySummary(profile).score,
+      );
+    });
+
     test('leaves what someone is looking for out of the score', () {
       final profile = buildPublicProfile();
       final without = profileQualitySummary(profile);
@@ -90,7 +101,7 @@ void main() {
         profile.copyWith(relationshipGoal: RelationshipGoal.relationship),
       );
 
-      expect(without.totalItems, 6);
+      expect(without.totalItems, 5);
       expect(withGoal.score, without.score);
       expect([
         for (final suggestion in [
@@ -101,47 +112,6 @@ void main() {
         ])
           suggestion.kind,
       ], isNot(contains(ProfileQualitySuggestionKind.relationshipGoal)));
-    });
-  });
-
-  group('emotionalRunTagsForProfile', () {
-    test('turns running preferences into emotional tags', () {
-      final profile = buildPublicProfile().copyWith(
-        activityPreferences: runningPrefs(
-          preferredDistances: const [PreferredDistance.halfMarathon],
-          runningReasons: const [RunReason.mindfulness, RunReason.social],
-          paceMinSecsPerKm: 390,
-          paceMaxSecsPerKm: 480,
-        ),
-      );
-
-      final tags = emotionalRunTagsForProfile(profile);
-
-      expect(tags.map((tag) => tag.label), [
-        'Runs for headspace',
-        'Social miles',
-        'Long-run person',
-        'Easy miles',
-      ]);
-      expect(tags.first.source, EmotionalRunTagSource.selected);
-    });
-
-    test('turns preferred event times into emotional tags', () {
-      final profile = buildPublicProfile().copyWith(
-        activityPreferences: runningPrefs(
-          preferredRunTimes: const [
-            PreferredRunTime.earlyMorning,
-            PreferredRunTime.evening,
-          ],
-        ),
-      );
-
-      final tags = emotionalRunTagsForProfile(profile);
-
-      expect(tags.map((tag) => tag.label), [
-        'Morning regular',
-        'Evening runner',
-      ]);
     });
   });
 
@@ -175,38 +145,35 @@ void main() {
       expect(reasons.map((reason) => reason.label), [
         'You met at Thursday Morning Event',
         'You are both looking for long-term relationship',
-        'You both run for community',
+        'You both speak English',
       ]);
     });
 
-    test(
-      'uses shared time-of-day preferences when higher signals are absent',
-      () {
-        final viewer = buildUser().copyWith(
-          activityPreferences: runningPrefs(
-            preferredRunTimes: const [
-              PreferredRunTime.morning,
-              PreferredRunTime.evening,
-            ],
-          ),
-        );
-        final target = buildPublicProfile().copyWith(
-          activityPreferences: runningPrefs(
-            preferredRunTimes: const [
-              PreferredRunTime.earlyMorning,
-              PreferredRunTime.night,
-            ],
-          ),
-        );
+    test('never gives shared running preferences as a reason', () {
+      final viewer = buildUser().copyWith(
+        activityPreferences: runningPrefs(
+          preferredDistances: const [PreferredDistance.fiveK],
+          runningReasons: const [RunReason.social],
+          preferredRunTimes: const [PreferredRunTime.morning],
+        ),
+      );
+      final target = buildPublicProfile().copyWith(
+        activityPreferences: runningPrefs(
+          preferredDistances: const [PreferredDistance.fiveK],
+          runningReasons: const [RunReason.social],
+          preferredRunTimes: const [PreferredRunTime.earlyMorning],
+        ),
+      );
 
-        final reasons = compatibilityReasonsForProfile(
-          targetProfile: target,
-          viewerProfile: viewer,
-        );
+      final reasons = compatibilityReasonsForProfile(
+        targetProfile: target,
+        viewerProfile: viewer,
+      );
 
-        expect(reasons.first.label, 'You both like morning and evening events');
-        expect(reasons.first.kind, CompatibilityReasonKind.runTime);
-      },
-    );
+      expect(
+        reasons.map((reason) => reason.label),
+        everyElement(isNot(anyOf(contains(' run'), contains('pace')))),
+      );
+    });
   });
 }

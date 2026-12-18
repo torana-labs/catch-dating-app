@@ -1,10 +1,10 @@
 import 'package:catch_dating_app/contexts/bookings/domain/host_request.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/parts/host_event_poster.dart';
-import 'package:catch_dating_app/contexts/events/parts/host_event_week_row.dart';
 import 'package:catch_dating_app/contexts/insights/domain/host_attention_item.dart';
 import 'package:catch_dating_app/contexts/insights/parts/host_analytics_metric_tile.dart';
 import 'package:catch_dating_app/contexts/insights/parts/host_attention_row.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/parts/host_event_poster.dart';
+import 'package:catch_events/parts/host_event_week_row.dart';
 import 'package:catch_host_app/today/host_today_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -31,6 +31,7 @@ class HostTodayBody extends StatelessWidget {
     required this.onViewEvents,
     required this.onOpenInsights,
     required this.onRetry,
+    this.onAddName,
   });
 
   final HostTodayState state;
@@ -48,6 +49,10 @@ class HostTodayBody extends StatelessWidget {
 
   /// Starts the attention reads again after they failed.
   final VoidCallback onRetry;
+
+  /// Set while the account has no host profile: Needs you then leads with a
+  /// row asking for the name the team sees, which this opens.
+  final VoidCallback? onAddName;
 
   @override
   Widget build(BuildContext context) {
@@ -110,6 +115,19 @@ class HostTodayBody extends StatelessWidget {
           ? null
           : l10n.hostTodayNeedsYouEmpty,
       children: [
+        if (onAddName case final addName?)
+          CatchIndexRow(
+            key: const ValueKey<String>('host-today-add-name'),
+            title: l10n.hostTodayAddNameTitle,
+            subtitle: l10n.hostTodayAddNameBody,
+            onTap: addName,
+            marker: CatchIndexRowTone.info,
+            action: CatchIndexRowAction(
+              label: l10n.hostTodayAddNameAction,
+              onPressed: addName,
+            ),
+            density: CatchIndexRowSize.roomy,
+          ),
         for (final item in needsYou.items)
           HostAttentionRow(
             key: ValueKey<String>('host-today-attention-${item.id}'),

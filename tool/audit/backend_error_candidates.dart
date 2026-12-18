@@ -415,7 +415,7 @@ CandidateDisposition _dispositionFor({
     );
   }
 
-  if (path == 'lib/contexts/organizers/data/organizers_repository.dart' &&
+  if (path == 'packages/catch_organizers/lib/data/organizers_repository.dart' &&
       rule.id == 'raw_firebase_exception_type') {
     return const CandidateDisposition(
       status: CandidateStatus.intentional,

@@ -1,14 +1,33 @@
-import 'package:catch_consumer_app/profile/profile_edit_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 typedef InlineSaveCallback = VoidCallback;
 
-mixin InlineSaveState<T extends ConsumerStatefulWidget> on ConsumerState<T> {
+/// Saves the profile fields an inline editor changed. The connected profile
+/// edit body builds it from the profile edit controller, so the editors take
+/// it as a value and never reach a provider.
+@immutable
+class ProfileFieldSaver {
+  const ProfileFieldSaver({
+    required this.saveFields,
+    required this.saveFieldsFromLatest,
+  });
+
+  /// Saves [UpdateUserProfilePatch] as given.
+  final Future<void> Function(UpdateUserProfilePatch patch) saveFields;
+
+  /// Reads the latest saved profile, then saves the patch built from it.
+  final Future<void> Function(
+    UpdateUserProfilePatch Function(UserProfile latest) buildPatch,
+  )
+  saveFieldsFromLatest;
+}
+
+mixin InlineSaveState<T extends StatefulWidget> on State<T> {
   bool _isSaving = false;
   Object? _saveError;
 
@@ -20,7 +39,8 @@ mixin InlineSaveState<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     setState(() => _saveError = null);
   }
 
-  Future<bool> _save(Future<void> Function() save) async {
+  /// Runs [save] through the editor's field-local pending and error state.
+  Future<bool> saveWith(Future<void> Function() save) async {
     if (_isSaving) return false;
     setState(() {
       _isSaving = true;
@@ -40,31 +60,6 @@ mixin InlineSaveState<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       });
       return false;
     }
-  }
-
-  Future<bool> saveFields(UpdateUserProfilePatch patch) {
-    return _save(
-      () => ProfileEditController.saveFieldsMutation.run(
-        ref,
-        (tx) async =>
-            tx.get(profileEditControllerProvider.notifier).saveFields(patch),
-      ),
-    );
-  }
-
-  /// Runs an injected descriptor-layer save through the same field-local
-  /// pending/error state as the legacy profile save helpers.
-  Future<bool> saveWith(Future<void> Function() save) => _save(save);
-
-  Future<bool> saveFieldsFromLatest(LatestProfilePatchBuilder buildPatch) {
-    return _save(
-      () => ProfileEditController.saveFieldsMutation.run(
-        ref,
-        (tx) async => tx
-            .get(profileEditControllerProvider.notifier)
-            .saveFieldsFromLatest(buildPatch),
-      ),
-    );
   }
 
   Widget? buildSaveError() {

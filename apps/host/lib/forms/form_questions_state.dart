@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_definition.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_question.dart';
+import 'package:catch_forms/domain/forms/host_form_definition.dart';
+import 'package:catch_forms/domain/forms/host_form_question.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where the question builder is: reading the draft or editing it.

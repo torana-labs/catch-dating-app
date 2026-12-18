@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/chat_message.dart';
 import 'package:catch_dating_app/pages/chat/widgets/chat_message_list.dart';
 import 'package:catch_dating_app/pages/chat/widgets/message_bubble.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_test_support/design_fixtures/matches_chat_surface_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';

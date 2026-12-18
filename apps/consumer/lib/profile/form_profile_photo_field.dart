@@ -119,22 +119,12 @@ class _FormProfilePhotoSelectionFieldState
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      AspectRatio(
-        aspectRatio: 4 / 5,
-        // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-        child: Image(
-          image: _image,
-          fit: BoxFit.contain,
-          semanticLabel: widget.label,
-          frameBuilder: (_, child, frame, synchronous) {
-            if (frame != null || synchronous) _resolved(true);
-            return child;
-          },
-          errorBuilder: (_, _, _) {
-            _resolved(false);
-            return const CatchImageFallbackSurface();
-          },
-        ),
+      CatchNetworkImage.memory(
+        _image,
+        aspect: 4 / 5,
+        fit: BoxFit.contain,
+        semanticLabel: widget.label,
+        onResolved: _resolved,
       ),
       if (_failed)
         CatchButton(

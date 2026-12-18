@@ -2,7 +2,7 @@ import 'package:catch_dating_app/contexts/audience/domain/crm/host_campaign.dart
 import 'package:catch_dating_app/contexts/audience/domain/crm/host_manual_send_task.dart';
 import 'package:catch_dating_app/contexts/audience/domain/crm/host_messaging_setup.dart';
 import 'package:catch_dating_app/contexts/audience/domain/crm/host_send_summary.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:flutter/foundation.dart';
 

@@ -235,3 +235,22 @@ it("shows Private details on the Overview for the team, and finished steps under
   expect(screen.queryByText("Private details")).toBeNull();
   expect(screen.getByRole("tab", {name: /History/u})).toBeTruthy();
 });
+
+it("says what each host has done with us, and a verified host reads as claimed", () => {
+  const rows = [
+    {organizerId: "harbor", name: "Harbor", researchStatus: "qualified" as const, lifecycle: {stage: "paid_booking" as const, since: null}},
+    {organizerId: "quay", name: "Quay", researchStatus: "new" as const, lifecycle: null},
+  ];
+  render(<SalesHostsScreen model={{...model({suggestions: [], rows}), host: null}} selectedOrganizerId={null} onSelect={noop} onOpenFit={noop}
+    onOpenFitQueue={noop} onOpenPrivacy={noop} onOpenDemo={noop} onAddHost={noop} onOpenOrganizer={noop} />);
+  expect(screen.getByText("Took a paid booking")).toBeTruthy();
+  cleanup();
+  const verified = {...host(1), organizerSummary: {name: "Harbor", claimStatus: "verified", appVisibility: "discoverable"}} as unknown as SalesAccountDetail;
+  const drawn = render(screenFor(model({host: verified})));
+  expect(screen.getByText("Claimed")).toBeTruthy();
+  expect(screen.queryByText("Listed")).toBeNull();
+  drawn.unmount();
+  const facts = {...verified, organizerSummary: {...verified.organizerSummary, lifecycle: {stage: "hosted_event", since: "2026-11-20T10:00:00.000Z"}}} as unknown as SalesAccountDetail;
+  render(screenFor(model({host: facts})));
+  expect(screen.getByText(/^Hosted an event, 20 Nov/u)).toBeTruthy();
+});

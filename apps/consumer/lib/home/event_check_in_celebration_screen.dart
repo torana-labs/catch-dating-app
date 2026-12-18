@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
 import 'package:catch_dating_app/pages/celebration/celebration_effects_controller.dart';
 import 'package:catch_dating_app/pages/celebration/celebration_screen.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,7 +47,7 @@ class EventCheckInCelebrationScreen extends StatelessWidget {
       primaryAction: CelebrationAction(
         label: context.l10n.eventsEventCheckInCelebrationScreenLabelViewEvent,
         onPressed: onViewEvent,
-        icon: Icon(CatchIcons.activity),
+        icon: CatchIcons.activity,
       ),
       secondaryAction: CelebrationAction(
         label: context.l10n.eventsEventCheckInCelebrationScreenLabelBackToHome,

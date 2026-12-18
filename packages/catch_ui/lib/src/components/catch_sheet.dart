@@ -79,7 +79,8 @@ class CatchSheet extends StatelessWidget {
        kicker = null,
        tone = CatchSheetTone.standard,
        scrim = true,
-       _contained = false;
+       _contained = false,
+       _page = false;
 
   /// Bounded, keyboard-safe sheet with one scroll owner and fixed geometry.
   /// Supply natural-height content; the sheet owns vertical scrolling.
@@ -104,7 +105,8 @@ class CatchSheet extends StatelessWidget {
        kicker = null,
        tone = CatchSheetTone.standard,
        scrim = true,
-       _contained = false;
+       _contained = false,
+       _page = false;
 
   /// Immediate filters have no instructional subtitle or commit action.
   /// The shell owns the persistent, secondary Close action.
@@ -131,7 +133,8 @@ class CatchSheet extends StatelessWidget {
        kicker = null,
        tone = CatchSheetTone.standard,
        scrim = true,
-       _contained = false;
+       _contained = false,
+       _page = false;
 
   /// The system Sheet drawn in place at the foot of its screen (the screen's
   /// overlay slot) rather than pushed as a route: a [kicker] over a
@@ -161,7 +164,37 @@ class CatchSheet extends StatelessWidget {
        keyboardSafe = false,
        mode = CatchSheetMode.content,
        padding = null,
-       _contained = true;
+       _contained = true,
+       _page = false;
+
+  /// A tall sheet on the screen's ground for a whole record that scrolls
+  /// itself, such as a profile: a grabber over the [title] and its
+  /// [trailing] action, the [child] filling the height between, and the
+  /// [footer] pinned above the bottom safe area. The [child] owns its
+  /// scrolling.
+  const CatchSheet.page({
+    super.key,
+    required String this.title,
+    required this.child,
+    this.trailing,
+    this.footer,
+  }) : _filterCloseLabel = null,
+       _onFilterClose = null,
+       _standard = false,
+       pinFooter = true,
+       subtitle = null,
+       glyph = null,
+       badge = null,
+       badgeTone = CatchBadgeTone.neutral,
+       grabber = true,
+       keyboardSafe = false,
+       mode = CatchSheetMode.content,
+       padding = null,
+       kicker = null,
+       tone = CatchSheetTone.standard,
+       scrim = true,
+       _contained = false,
+       _page = true;
 
   /// Contained only: the line over the title, such as "Checked in".
   final String? kicker;
@@ -170,6 +203,10 @@ class CatchSheet extends StatelessWidget {
   /// Contained only: dims the screen and docks to the edge.
   final bool scrim;
   final bool _contained;
+  final bool _page;
+
+  /// How much of the screen a page sheet covers.
+  static const double _pageHeightFraction = 0.94;
 
   final String? _filterCloseLabel;
   final VoidCallback? _onFilterClose;
@@ -203,6 +240,63 @@ class CatchSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (_contained) return _containedSheet(context);
+    if (_page) {
+      final footer = this.footer;
+      final trailing = this.trailing;
+      return FractionallySizedBox(
+        heightFactor: _pageHeightFraction,
+        child: ClipRRect(
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(CatchLayout.sheetTopRadius),
+          ),
+          child: ColoredBox(
+            color: CatchTokens.of(context).bg,
+            child: Column(
+              children: [
+                Padding(
+                  padding: CatchInsets.pageHorizontal.copyWith(
+                    top: CatchSpacing.s2,
+                    bottom: CatchSpacing.s2,
+                  ),
+                  child: Column(
+                    children: [
+                      const CatchSheetDragIndicator(),
+                      gapH8,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Semantics(
+                              header: true,
+                              child: CatchText(
+                                title!,
+                                variant: CatchTextVariant.titleBar,
+                                tone: CatchTextTone.primary,
+                              ),
+                            ),
+                          ),
+                          ?trailing,
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(child: child),
+                if (footer != null)
+                  SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: CatchInsets.pageBody.copyWith(
+                        top: CatchSpacing.s2,
+                      ),
+                      child: footer,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     final footer = _filterCloseLabel == null
         ? this.footer
         : CatchButton.sheet(

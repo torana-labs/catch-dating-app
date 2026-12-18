@@ -22,7 +22,7 @@ void _registerProfileEditingPromptsTests() {
         child: MaterialApp(
           theme: AppTheme.light,
           home: Scaffold(
-            body: ProfileTabBody(
+            body: ProfileEditor(
               user: user,
               uploadState: const PhotoUploadState(),
               builder: (context, children) => ListView(
@@ -43,7 +43,9 @@ void _registerProfileEditingPromptsTests() {
     expect(find.textContaining('PHOTOS', findRichText: true), findsOneWidget);
     expect(find.textContaining('PROMPTS', findRichText: true), findsOneWidget);
     expect(find.text('ABOUT YOU'), findsOneWidget);
-    expect(find.text('ACTIVITY PREFERENCES'), findsOneWidget);
+    // Running preferences are not part of the profile.
+    expect(find.text('ACTIVITY PREFERENCES'), findsNothing);
+    expect(_profileInfoTile('Pace range'), findsNothing);
     expect(find.text('LIFESTYLE'), findsOneWidget);
     expect(_profileInfoTile(_perfectRunPromptTitle), findsOneWidget);
 
@@ -308,6 +310,8 @@ void _registerProfileEditingPromptsTests() {
 
     final heightTile = _profileInfoTile('Height');
     await _dragProfileTabUntilVisible(tester, heightTile);
+    // Let the drag's scroll come to rest before measuring the tile.
+    await pumpFeatureUi(tester);
     final collapsedTop = tester.getTopLeft(heightTile).dy;
     final collapsedHeight = tester.getSize(heightTile).height;
     await tester.tap(heightTile);
@@ -366,6 +370,7 @@ void _registerProfileEditingPromptsTests() {
       _profileWidgetHarness(
         StatefulBuilder(
           builder: (context, setState) => ProfileMultiEnumRow<Language>(
+            saver: _unusedProfileSaver,
             icon: CatchIcons.web,
             label: 'Languages',
             contract: CatchContractConstraints.updateUserProfilePatchLanguages,
@@ -412,6 +417,7 @@ void _registerProfileEditingPromptsTests() {
           builder: (context, setState) {
             rebuild = setState;
             return ProfileMultiEnumRow<Language>(
+              saver: _unusedProfileSaver,
               icon: CatchIcons.web,
               label: 'Languages',
               contract:
@@ -456,69 +462,6 @@ void _registerProfileEditingPromptsTests() {
     expect(find.text('Interested in'), findsNothing);
     expect(find.text('Age range'), findsNothing);
     expect(find.textContaining('18 – 60+'), findsNothing);
-  });
-
-  testWidgets(
-    'ProfileTab keeps activity preferences optional and collapsed before setup',
-    (tester) async {
-      final user = buildUser(name: 'Suvrat Garg', runPreferencesVersion: 0);
-      await _pumpProfileTab(tester, user);
-
-      expect(find.text('ACTIVITY PREFERENCES'), findsOneWidget);
-      expect(_profileInfoTile('Pace range'), findsNothing);
-      await _openRunningPreferences(tester);
-      expect(_profileInfoTile('Pace range'), findsOneWidget);
-    },
-  );
-
-  testWidgets('Pace range expands inline with shared RangeSlider', (
-    tester,
-  ) async {
-    final user = buildUser(name: 'Suvrat Garg');
-    await _pumpProfileTab(tester, user);
-
-    await _openRunningPreferences(tester);
-
-    // Scroll to and tap the pace range row.
-    final paceTile = _profileInfoTile('Pace range');
-    await _dragProfileTabUntilTappable(tester, paceTile);
-    await tester.tap(paceTile);
-    await _pumpProfileSheet(tester);
-
-    // Inline editor is open with the shared range slider and Done button.
-    expect(find.byType(CatchRangeInput), findsOneWidget);
-    expect(find.byType(RangeSlider), findsOneWidget);
-    expect(find.text('5:00/km - 7:00/km'), findsOneWidget);
-    final catchRangeSlider = tester.widget<CatchRangeInput>(
-      find.byType(CatchRangeInput),
-    );
-    expect(catchRangeSlider.minLabel, isNull);
-    expect(catchRangeSlider.maxLabel, isNull);
-    final rangeSlider = tester.widget<RangeSlider>(find.byType(RangeSlider));
-    expect(rangeSlider.labels, isNull);
-    rangeSlider.onChanged!(const RangeValues(270, 540));
-    await tester.pump();
-    expect(find.text('4:30/km - 9:00/km'), findsOneWidget);
-    expect(
-      tester
-          .widget<SliderTheme>(
-            find.ancestor(
-              of: find.byType(RangeSlider),
-              matching: find.byType(SliderTheme),
-            ),
-          )
-          .data
-          .inactiveTickMarkColor,
-      Colors.transparent,
-    );
-    expect(find.text('Done'), findsOneWidget);
-
-    // Dismiss with Done button.
-    await tester.tap(find.text('Done'));
-    await _pumpProfileSheet(tester);
-
-    // Sheet closed, no exceptions.
-    expect(tester.takeException(), isNull);
   });
 
   testWidgets('prompt card separates explicit question and blur-save answer', (

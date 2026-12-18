@@ -3,6 +3,8 @@
 // organizers/{organizerId} (issue #2451).
 import {dispatchTrigger} from
   "../../platform/dispatch/runtime";
+import {salesOrganizerProjections} from
+  "../../admin/sales/organizerSync";
 import {eventGuestEntryProjections} from
   "../../guestEvents/triggers";
 import {organizerAttentionProjections} from
@@ -40,6 +42,7 @@ export const dispatchOrganizers = dispatchTrigger(
   "organizers",
   "organizers/{organizerId}",
   [
+    salesOrganizerProjections,
     eventGuestEntryProjections,
     organizerAttentionProjections,
     hostDirectoryActivationProjections,

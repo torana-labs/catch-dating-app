@@ -90,7 +90,7 @@
       ],
       "sharedDependencies": [
         {
-          "path": "lib/contexts/events/data/event_repository.dart",
+          "path": "packages/catch_events/lib/data/event_repository.dart",
           "reason": "Shared canonical event reads; Today owns only its bounded projection."
         },
         {
@@ -211,7 +211,7 @@
       ],
       "sharedDependencies": [
         {
-          "path": "lib/contexts/events/data/event_repository.dart",
+          "path": "packages/catch_events/lib/data/event_repository.dart",
           "reason": "The shared repository owns canonical event queries; Events owns inventory pagination and display policy."
         },
         {
@@ -606,7 +606,7 @@
           "reason": "Owns reusable audience definitions, filter options, membership resolution, and previews."
         },
         {
-          "path": "lib/contexts/forms/data/host_forms_repository.dart",
+          "path": "packages/catch_forms/lib/data/host_forms_repository.dart",
           "reason": "Current shared Host data seam for forms, responses, exports, and automations until A3 relocates it."
         },
         {
@@ -931,7 +931,7 @@
       ],
       "sharedDependencies": [
         {
-          "path": "lib/contexts/organizers/data/organizers_repository.dart",
+          "path": "packages/catch_organizers/lib/data/organizers_repository.dart",
           "reason": "Transitional Organizer repository alias remains the canonical Flutter read/write seam during the domain cutover."
         },
         {

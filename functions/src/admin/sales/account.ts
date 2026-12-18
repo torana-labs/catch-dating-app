@@ -8,18 +8,17 @@ function text(value: unknown, maximum: number): string | null {
     null;
 }
 
-/** Creates a private companion for a verified canonical organizer. */
-export function newSalesAccount(
-  organizerId: string,
-  organizer: Record<string, unknown>,
-  actorUid: string,
-  now: string,
-  researchStatus: SalesAccount["researchStatus"] = "new",
-): SalesAccount {
+/**
+ * The organizer facts a Sales account copies for its list and search: the
+ * name, city and market, and search tokens made from them. Read from the
+ * organizer each time it changes (organizerSync.ts), never edited by Sales.
+ */
+export function salesAccountIdentity(organizerId: string,
+  organizer: Record<string, unknown>): Pick<SalesAccount,
+  "name" | "city" | "market" | "searchTokens"> {
   const name = text(organizer.name, 160) ?? organizerId;
   const city = text(organizer.cityName, 160);
   const market = text(organizer.locationMarketId, 96);
-  const eventTypes: string[] = [];
   const searchTokens = [
     ...new Set(
       [name, city, market, organizerId]
@@ -33,6 +32,20 @@ export function newSalesAccount(
         ),
     ),
   ].slice(0, 40);
+  return {name, city, market, searchTokens};
+}
+
+/** Creates a private companion for a verified canonical organizer. */
+export function newSalesAccount(
+  organizerId: string,
+  organizer: Record<string, unknown>,
+  actorUid: string,
+  now: string,
+  researchStatus: SalesAccount["researchStatus"] = "new",
+): SalesAccount {
+  const {name, city, market, searchTokens} =
+    salesAccountIdentity(organizerId, organizer);
+  const eventTypes: string[] = [];
   return {
     schemaVersion: 1,
     classification: "sales_private",

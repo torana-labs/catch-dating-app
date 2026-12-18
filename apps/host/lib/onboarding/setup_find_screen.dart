@@ -1,11 +1,11 @@
-import 'package:catch_dating_app/contexts/organizers/domain/claimable_organizer.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_draft.dart';
 import 'package:catch_host_app/onboarding/onboarding_controller.dart';
 import 'package:catch_host_app/onboarding/setup_claim_body.dart';
 import 'package:catch_host_app/onboarding/setup_find_body.dart';
 import 'package:catch_host_app/onboarding/setup_state.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/domain/claimable_organizer.dart';
+import 'package:catch_organizers/domain/organizer_draft.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';

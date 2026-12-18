@@ -1,8 +1,8 @@
 import 'package:catch_consumer_app/payments/payment_history_body.dart';
 import 'package:catch_consumer_app/payments/payment_history_screen.dart';
 import 'package:catch_consumer_app/payments/payment_history_state.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_payments/domain/payment.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;

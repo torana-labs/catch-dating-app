@@ -1,6 +1,6 @@
 import 'package:catch_dating_app/contexts/audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_dating_app/contexts/audience/domain/crm/host_audience_query.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:flutter/foundation.dart';
 
 /// Whose People tab this is: still resolving, signed out, no organizer to

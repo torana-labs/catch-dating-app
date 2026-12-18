@@ -3443,7 +3443,7 @@ const DART_CALLABLE_REQUEST_OUTPUT_DIR =
 // These DTOs carry a context's domain types, so they live with that context: the
 // platform layer imports nothing above it, and its barrel does not re-export them.
 const DART_CONTEXT_OWNED_CALLABLE_REQUESTS = new Map([
-  ["CreateEventCallableRequest", "lib/contexts/events/data/generated"],
+  ["CreateEventCallableRequest", "packages/catch_events/lib/data/generated"],
   ["UpdateUserProfilePatch", "packages/catch_profiles/lib/data/generated"],
 ]);
 
@@ -3453,7 +3453,7 @@ const DART_CALLABLE_FIELD_OVERRIDES = new Map([
     {
       dartType: "OrganizerHostDefaults",
       imports: [
-        "import 'package:catch_dating_app/contexts/organizers/domain/organizer_host_defaults.dart';",
+        "import 'package:catch_organizers/domain/organizer_host_defaults.dart';",
       ],
       jsonExpression: (name) => `${name}.toJson()`,
       nullableJsonExpression: (name) => `${name}?.toJson()`,
@@ -3464,7 +3464,7 @@ const DART_CALLABLE_FIELD_OVERRIDES = new Map([
     {
       dartType: "EventMeetingLocation",
       imports: [
-        "import 'package:catch_dating_app/contexts/events/domain/event_meeting_location.dart';",
+        "import 'package:catch_events/domain/event_meeting_location.dart';",
       ],
       jsonExpression: (name) => `${name}.toJson()`,
       nullableJsonExpression: (name) => `${name}?.toJson()`,
@@ -3475,7 +3475,7 @@ const DART_CALLABLE_FIELD_OVERRIDES = new Map([
     {
       dartType: "EventPolicyBundle",
       imports: [
-        "import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';",
+        "import 'package:catch_events/domain/event_policy.dart';",
       ],
       jsonExpression: (name) => `${name}.toJson()`,
       nullableJsonExpression: (name) => `${name}?.toJson()`,
@@ -3516,7 +3516,7 @@ const DART_CALLABLE_FIELD_OVERRIDES = new Map([
     {
       dartType: "EventConstraints",
       imports: [
-        "import 'package:catch_dating_app/contexts/events/domain/event_constraints.dart';",
+        "import 'package:catch_events/domain/event_constraints.dart';",
       ],
       jsonExpression: (name) => `${name}.toJson()`,
       nullableJsonExpression: (name) => `${name}?.toJson()`,
@@ -3830,7 +3830,7 @@ function dartPatchClassConfig(specName) {
         includeTimestampJsonHelper: false,
         imports: [
           "import 'package:catch_kernel/sentinels.dart';",
-          "import 'package:catch_dating_app/contexts/organizers/domain/organizer_host_defaults.dart';",
+          "import 'package:catch_organizers/domain/organizer_host_defaults.dart';",
         ],
         objectFields: new Map([["hostDefaults", "OrganizerHostDefaults"]]),
         listObjectFields: new Map(),

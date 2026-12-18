@@ -1,0 +1,113 @@
+import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+const _photo = 'assets/branding/catch_icon.png';
+
+Future<void> _pump(WidgetTester tester, CatchPhotoGridTile tile) =>
+    tester.pumpWidget(
+      MaterialApp(
+        theme: CatchTheme.light,
+        home: Center(child: SizedBox(width: 168, height: 224, child: tile)),
+      ),
+    );
+
+bool _dashed(WidgetTester tester) => tester
+    .widgetList<CustomPaint>(find.byType(CustomPaint))
+    .any((paint) => paint.foregroundPainter is CatchDashedOutlinePainter);
+
+void main() {
+  testWidgets('an empty tile is a dashed button that adds a photo', (
+    tester,
+  ) async {
+    var pressed = 0;
+    await _pump(
+      tester,
+      CatchPhotoGridTile(label: 'Add photo 2', onPress: () => pressed++),
+    );
+
+    expect(_dashed(tester), isTrue);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Add photo 2')),
+      isSemantics(
+        label: 'Add photo 2',
+        isButton: true,
+        hasEnabledState: true,
+        isEnabled: true,
+      ),
+    );
+    await tester.tap(find.byType(CatchPhotoGridTile));
+    expect(pressed, 1);
+  });
+
+  testWidgets('an uploading tile shows its stripes label and takes no press', (
+    tester,
+  ) async {
+    var pressed = 0;
+    await _pump(
+      tester,
+      CatchPhotoGridTile(
+        label: 'Photo 3 uploading',
+        loading: true,
+        placeholderLabel: 'PHOTO 03',
+        onPress: () => pressed++,
+        onDelete: () {},
+      ),
+    );
+
+    expect(find.text('PHOTO 03'), findsOneWidget);
+    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    expect(find.byType(CatchIconAction), findsNothing);
+    await tester.tap(find.byType(CatchPhotoGridTile), warnIfMissed: false);
+    expect(pressed, 0);
+  });
+
+  testWidgets('a photo tile shows its badge, caption, edit mark and delete', (
+    tester,
+  ) async {
+    var deleted = 0;
+    const deleteKey = ValueKey('delete');
+    await _pump(
+      tester,
+      CatchPhotoGridTile(
+        label: 'Edit photo 1',
+        photoUrl: _photo,
+        onPress: () {},
+        badge: ' MAIN ',
+        caption: 'My Sunday long run',
+        onDelete: () => deleted++,
+        deleteLabel: 'Delete photo 1',
+        deleteKey: deleteKey,
+      ),
+    );
+
+    expect(_dashed(tester), isFalse);
+    expect(find.text('MAIN'), findsOneWidget);
+    expect(find.text('My Sunday long run'), findsOneWidget);
+    expect(find.byType(CatchIconTile), findsOneWidget);
+    await tester.tap(find.byKey(deleteKey));
+    expect(deleted, 1);
+  });
+
+  testWidgets('a reorder target draws the selected edge', (tester) async {
+    await _pump(
+      tester,
+      CatchPhotoGridTile(
+        label: 'Edit photo 2',
+        photoUrl: _photo,
+        onPress: () {},
+        reorderTarget: true,
+      ),
+    );
+
+    final edges = tester
+        .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+        .map((box) => box.decoration)
+        .whereType<BoxDecoration>()
+        .map((decoration) => decoration.border)
+        .whereType<Border>()
+        .map((border) => border.top.width);
+    expect(edges, contains(CatchStroke.selected));
+  });
+}

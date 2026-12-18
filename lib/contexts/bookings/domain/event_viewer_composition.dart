@@ -1,7 +1,7 @@
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_signup_decision.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_state.dart';
-import 'package:catch_dating_app/contexts/events/events.dart';
+import 'package:catch_events/events.dart';
 import 'package:catch_payments/payments.dart';
 import 'package:catch_profiles/profiles.dart';
 
@@ -153,6 +153,7 @@ EventViewerState composeEventViewerState(EventViewerSources sources) {
   final memberPlanId = sources.hostMembership?.planId;
   final entitlement = evaluateHostMembershipEntitlement(
     listPriceInPaise: listPrice,
+    eventCurrency: event.currency.toUpperCase(),
     rules: sources.membershipRules,
     membership: sources.hostMembership,
     plan: sources.publishedPlans

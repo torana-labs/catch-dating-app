@@ -55,7 +55,7 @@
         "symbol": "eventRecapViewModel"
       },
       {
-        "file": "lib/contexts/events/data/event_repository.dart",
+        "file": "packages/catch_events/lib/data/event_repository.dart",
         "symbol": "watchEvent"
       },
       {
@@ -77,7 +77,7 @@
         "symbol": "EventRecapController"
       },
       {
-        "file": "lib/contexts/organizers/actions/organizer_follow_controller.dart",
+        "file": "packages/catch_organizers/lib/actions/organizer_follow_controller.dart",
         "symbol": "OrganizerFollowController"
       }
     ],

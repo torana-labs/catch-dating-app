@@ -35,14 +35,14 @@
     }
   ],
   "source": {
-    "file": "apps/host/lib/create/edit_event_screen.dart",
+    "file": "apps/host/lib/create/edit_event_route_screen.dart",
     "symbol": "EditEventRouteScreen"
   },
   "stateController": {
     "primary": "EditEventRouteScreen + uidProvider + fetchOrganizerProvider + watchEventProvider + EditEventScreen + EventBookingController",
     "files": [
       {
-        "file": "apps/host/lib/create/edit_event_screen.dart",
+        "file": "apps/host/lib/create/edit_event_route_screen.dart",
         "symbol": "EditEventRouteScreen"
       },
       {
@@ -58,11 +58,11 @@
         "symbol": "EditEventSaveRequest"
       },
       {
-        "file": "lib/contexts/organizers/data/organizers_repository.dart",
+        "file": "packages/catch_organizers/lib/data/organizers_repository.dart",
         "symbol": "fetchOrganizer"
       },
       {
-        "file": "lib/contexts/events/data/event_repository.dart",
+        "file": "packages/catch_events/lib/data/event_repository.dart",
         "symbol": "watchEvent"
       },
       {
@@ -80,7 +80,7 @@
         "symbol": "EventBookingController"
       },
       {
-        "file": "lib/contexts/events/data/event_repository.dart",
+        "file": "packages/catch_events/lib/data/event_repository.dart",
         "symbol": "EventRepository"
       }
     ],
@@ -499,7 +499,7 @@
           "EditEventRouteState"
         ],
         "flutter": {
-          "file": "apps/host/lib/create/edit_event_screen.dart",
+          "file": "apps/host/lib/create/edit_event_route_screen.dart",
           "symbol": "EditEventRouteScreen"
         },
         "currentOwner": "EditEventRouteScreen + EditEventRouteState",

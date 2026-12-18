@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_consumer_app/companion/event_success_companion_launcher.dart';
+import 'package:catch_consumer_app/companion/event_success_companion_launch_service.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_screen.dart'
     show showEventVenueSessionScanner;
 import 'package:catch_consumer_app/home/dashboard_event_focus_controller.dart';
@@ -10,14 +10,14 @@ import 'package:catch_consumer_app/home/event_check_in_celebration_screen.dart';
 import 'package:catch_dating_app/contexts/bookings/data/guest_event_cards_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/data/event_discovery_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/data/explore_recommendations_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_location_links.dart';
-import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
 import 'package:catch_dating_app/contexts/messaging/data/activity_notification_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizer_follow_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizer_name_lookup.dart';
 import 'package:catch_dating_app/pages/reviews/write_review_sheet.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_location_links.dart';
+import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/data/organizer_follow_repository.dart';
+import 'package:catch_organizers/data/organizer_name_lookup.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -367,12 +367,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         // one event checked in to, not the list.
         final event = await controller.readCheckedInEvent(tx, card.eventId);
         if (event == null || !mounted) return;
-        final launchResult = await launchEventSuccessCompanionIfAvailable(
-          context: context,
-          ref: ref,
-          uid: user.uid,
-          event: event,
-        );
+        final launchResult = await ref
+            .read(eventSuccessCompanionLaunchServiceProvider)
+            .launchIfAvailable(context: context, uid: user.uid, event: event);
         if (!mounted ||
             launchResult != EventSuccessCompanionLaunchResult.unavailable) {
           return;

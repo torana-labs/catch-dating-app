@@ -4,7 +4,7 @@
   "rulesMatch": "/organizerSalesAccounts/{privateDocument=**}",
   "typescriptInterface": "OrganizerSalesAccountDocument",
   "rulesTestFile": "functions/test/salesPrivate.rules.test.cjs",
-  "owner": "private Sales account service",
+  "owner": "private Sales account service; dispatchOrganizers keeps its name, city and market copy current and opens a claimed cohort organizer's account",
   "writerContext": "sales",
   "read": "server only",
   "write": "server only"

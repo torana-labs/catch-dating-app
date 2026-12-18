@@ -37,9 +37,9 @@ import 'package:catch_consumer_app/onboarding/onboarding_screen.dart';
 import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_consumer_app/payments/payment_history_screen.dart';
 import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
+import 'package:catch_consumer_app/profile/profile_editor.dart';
 import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
-import 'package:catch_consumer_app/profile/widgets/profile_tab_body.dart';
 import 'package:catch_consumer_app/public_profile/public_profile_controller.dart';
 import 'package:catch_consumer_app/public_profile/public_profile_screen.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
@@ -65,11 +65,6 @@ import 'package:catch_dating_app/contexts/discovery/data/explore_recommendations
 import 'package:catch_dating_app/contexts/discovery/data/saved_event_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/domain/explore_event_recommendation.dart';
 import 'package:catch_dating_app/contexts/discovery/domain/saved_event.dart';
-import 'package:catch_dating_app/contexts/events/data/event_host_photos_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_host_photos.dart';
-import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
 import 'package:catch_dating_app/contexts/insights/data/user_analytics_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_companion_clock.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
@@ -83,12 +78,6 @@ import 'package:catch_dating_app/contexts/messaging/data/suvbot_repository.dart'
 import 'package:catch_dating_app/contexts/messaging/domain/activity_notification.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/chat_message.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/event_chat.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizer_follow_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizer_name_lookup.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_follow.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_dating_app/pages/account/auth_session_controller.dart';
 import 'package:catch_dating_app/pages/account/settings_controller.dart';
 import 'package:catch_dating_app/pages/celebration/celebration_effects_controller.dart';
@@ -110,11 +99,22 @@ import 'package:catch_dating_app/pages/organizer/organizer_detail_view_model.dar
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_detail_body.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_form_keys.dart';
+import 'package:catch_events/data/event_host_photos_repository.dart';
+import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_host_photos.dart';
+import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_formats/domain/event_success_playbooks/modules.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/city_data.dart';
 import 'package:catch_kernel/location_coordinate.dart';
+import 'package:catch_organizers/data/organizer_follow_repository.dart';
+import 'package:catch_organizers/data/organizer_name_lookup.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_follow.dart';
+import 'package:catch_organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
 import 'package:catch_payments/data/payment_repository.dart';
@@ -1527,7 +1527,7 @@ Widget _selfProfileCapture() => const ProfileScreen();
 
 Widget _selfProfileEditCapture() => const ProfileEditScreen();
 
-Widget _editableSelfProfileCapture() => ProfileTabBody(
+Widget _editableSelfProfileCapture() => ProfileEditor(
   user: ProfileSurfaceFixtures.viewer,
   uploadState: const PhotoUploadState(),
   builder: (context, children) => ListView(
@@ -3888,11 +3888,38 @@ Future<void> _driveEventLocationDirections(WidgetTester tester) async {
   await tester.pump();
 }
 
-Future<void> _driveSettingsHostApp(WidgetTester tester) async {
-  await tester.ensureVisible(find.byKey(SettingsKeys.hostAppRow));
+Future<void> _driveSettingsHelp(WidgetTester tester) async {
+  await tester.ensureVisible(find.byKey(SettingsKeys.helpSupportRow));
   await tester.pump();
-  await tester.tap(find.byKey(SettingsKeys.hostAppRow));
+  await tester.tap(find.byKey(SettingsKeys.helpSupportRow));
   await tester.pump();
+}
+
+Future<void> _resetSettingsHelpLink(WidgetTester tester) async =>
+    AppConfig.resetLegalUrlDefinesOverrideForTesting();
+
+/// Settings with a help page configured, as the release builds have, so the
+/// external-link captures can open it.
+class _SettingsWithHelpLinkCapture extends StatefulWidget {
+  const _SettingsWithHelpLinkCapture();
+
+  @override
+  State<_SettingsWithHelpLinkCapture> createState() =>
+      _SettingsWithHelpLinkCaptureState();
+}
+
+class _SettingsWithHelpLinkCaptureState
+    extends State<_SettingsWithHelpLinkCapture> {
+  @override
+  void initState() {
+    super.initState();
+    AppConfig.overrideLegalUrlDefinesForTesting(const {
+      'CATCH_HELP_URL': 'https://example.com/help/',
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SettingsScreen();
 }
 
 enum _SettingsMutationCaptureMode {
@@ -9025,8 +9052,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         _capturePendingExternalLauncher,
       ),
     ],
-    drive: _driveSettingsHostApp,
-    builder: (context) => const SettingsScreen(),
+    drive: _driveSettingsHelp,
+    cleanup: _resetSettingsHelpLink,
+    builder: (context) => const _SettingsWithHelpLinkCapture(),
   ),
   ScreenCaptureEntry(
     id: 'settings_external_link_failure',
@@ -9039,8 +9067,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         _captureFailedExternalLauncher,
       ),
     ],
-    drive: _driveSettingsHostApp,
-    builder: (context) => const SettingsScreen(),
+    drive: _driveSettingsHelp,
+    cleanup: _resetSettingsHelpLink,
+    builder: (context) => const _SettingsWithHelpLinkCapture(),
   ),
   ScreenCaptureEntry(
     id: 'settings_preference_pending',
@@ -9440,22 +9469,6 @@ final _profileFixture = ProfileView(
         'prompt-1',
         SwipeReactionTargetType.profilePrompt,
         'A perfect Sunday',
-      ),
-    ),
-    ProfileRunningSectionData(
-      pace: '5:20-6:00 /km',
-      distance: '5K, 10K',
-      reasons: const <String>['Headspace miles'],
-      times: const <String>['Dawn'],
-      tags: const <String>[
-        'Morning regular',
-        'Social miles',
-        'Long-run person',
-      ],
-      reaction: _target(
-        'running',
-        SwipeReactionTargetType.running,
-        'Running rhythm',
       ),
     ),
     ProfilePhotoSectionData(

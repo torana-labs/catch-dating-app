@@ -1,9 +1,8 @@
 import 'dart:async';
 
 import 'package:catch_dating_app/contexts/bookings/data/event_attendee_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/live/formats/formats_crawl_body.dart';
 import 'package:catch_host_app/live/formats/formats_crawl_commands_controller.dart';
 import 'package:catch_host_app/live/formats/formats_crawl_controller.dart';
@@ -17,6 +16,7 @@ import 'package:catch_host_app/live/live_tools_screen.dart';
 import 'package:catch_host_app/people/compose_controller.dart';
 import 'package:catch_host_app/people/compose_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';

@@ -1,6 +1,6 @@
 import 'package:catch_dating_app/contexts/audience/parts/host_event_guest_row.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/parts/event_catch_format.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_host_app/events/event_guests_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
