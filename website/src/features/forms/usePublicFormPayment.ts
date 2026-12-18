@@ -1,3 +1,4 @@
+import {canPay, hostedPaymentPage, openHostedPaymentPage} from "../../shared/payments/nextAction";
 import {useCallback, useEffect, useRef, useState} from "react";
 import {useMutation} from "@tanstack/react-query";
 import {findOrganizerFormPayment, getOrganizerFormPayment, prepareOrganizerFormPayment,
@@ -168,7 +169,13 @@ export function usePublicFormPayment(publicFormId: string,
     // Refresh before opening: another tab may have paid or the order expired.
     const latest = await getOrganizerFormPayment({paymentId: current.paymentId,
       callback: null});
-    if (!apply(latest, current, epoch) || !latest.checkout || latest.receipt) return;
+    if (!apply(latest, current, epoch) || !canPay(latest) || latest.receipt) return;
+    const hosted = hostedPaymentPage(latest);
+    if (hosted) {
+      openHostedPaymentPage(hosted);
+      return;
+    }
+    if (!latest.checkout) return;
     checkoutRef.current?.abort();
     const abort = new AbortController();
     checkoutRef.current = abort;

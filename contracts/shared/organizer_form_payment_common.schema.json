@@ -61,6 +61,10 @@
           "type": "integer",
           "minimum": 0
         },
+        "nextAction": {
+          "description": "What the client does next to pay. Absent (older servers) means razorpayCheckout when checkout is present.",
+          "$ref": "payment_next_action.schema.json#/definitions/paymentNextAction"
+        },
         "checkout": {
           "anyOf": [
             {

@@ -1,3 +1,4 @@
+import {canPay, hostedPaymentPage, openHostedPaymentPage} from "../../shared/payments/nextAction";
 import {
   useCallback,
   useEffect,
@@ -304,7 +305,7 @@ export function usePublicCheckoutController(
   }, [payment]);
   const pay = () =>
     run(async (epoch) => {
-      if (!user || admission || (!quote && !payment?.checkout)) return;
+      if (!user || admission || (!quote && !canPay(payment))) return;
       let result;
       if (payment)
         result = apply(
@@ -411,9 +412,14 @@ export function usePublicCheckoutController(
         if (current(epoch) && (result?.payment || result?.admission))
           clearJournal(key);
       }
-      if (!current(epoch) || !result?.payment?.checkout) return;
+      if (!current(epoch) || !result?.payment || !canPay(result.payment)) return;
       const ready = result.payment;
       trackCheckoutOpened(adBooking(ready));
+      const hosted = hostedPaymentPage(ready);
+      if (hosted) {
+        openHostedPaymentPage(hosted);
+        return;
+      }
       checkout.current = new AbortController();
       const callback = await openRazorpayCheckout(
         ready.checkout!,
