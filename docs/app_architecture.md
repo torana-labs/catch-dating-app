@@ -2077,6 +2077,38 @@ primary content alive with a section skeleton or inline retry, while
 comprehension-critical enrichment may gate its section, but only a successfully
 resolved missing record may use missing-resource copy or a domain fallback.
 
+### Composing several reads
+
+A view model that composes several reads (a `build` method or an `@riverpod`
+function) converts each one with `catchAsyncStateFromAsyncValue` before using
+it. It never reads `.value`, `.asData` or `.requireValue` on a Riverpod
+`AsyncValue` directly. Those reads turn loading and failure into null or empty
+data, and a screen then states an answer it does not have, such as "No plan
+yet" while the plan is still loading.
+
+- A read whose section shows an answer, such as a ready-for-tonight row or a
+  count, becomes a `CatchAsyncState<T>` field of the screen state. Use
+  `whenData` to derive the section's value without dropping its phase. The
+  section renders its own loading row, and its own failed row with Try again.
+- A read that only adds a detail, such as a poster's avatars, may use the
+  converted state's `value`. The detail stays hidden until the read answers,
+  and the field's doc comment says so.
+- Retry re-runs every read the screen composes, or exactly the failed ones
+  through `ref.retryFailedReads`. A healthy read that gets invalidated keeps
+  showing its value while it reloads.
+
+#### Phase: no raw composed reads
+
+`dart run tool/architecture/check_async_value_reads.dart --check`
+(`audit:async-value-reads`, blocking in Flutter CI) uses analyzer types to
+count these raw reads per file against
+`tool/architecture/async_value_reads_baseline.json`. Counts may only shrink,
+and the phase ends when the baseline lists no file.
+After removing reads, run the tool with `--write`. The tool also reports, but
+does not yet ratchet, raw reads in actions and event handlers, where a value
+read once is often correct. The Host event workspace
+(`apps/host/lib/events/event_workspace_controller.dart`) is the worked example.
+
 ## Error Handling Contract
 
 This section is the current error architecture contract. Historical migration

@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/manage_organizer_khalti_connection_response.schema.json",
+  "title": "ManageOrganizerKhaltiConnectionCallableResponse",
+  "description": "The organizer's Khalti connections, newest first. Never carries the key.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["connections"],
+  "properties": {
+    "connections": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["connectionId", "status", "mode", "lastErrorCode"],
+        "properties": {
+          "connectionId": {"type": "string", "pattern": "^kpc_[a-f0-9]{32}$"},
+          "status": {"type": "string", "enum": ["connecting", "ready", "needsAttention", "disconnected"]},
+          "mode": {"type": "string", "enum": ["test", "live"]},
+          "lastErrorCode": {"anyOf": [{"type": "string", "minLength": 1, "maxLength": 80}, {"type": "null"}]}
+        }
+      }
+    }
+  }
+}

@@ -68,4 +68,29 @@ class CatchAsyncState<T> {
   bool get isRefreshing => phase == CatchAsyncPhase.refreshing;
   bool get hasStaleError => phase == CatchAsyncPhase.staleDataWithError;
   bool get isTerminalError => phase == CatchAsyncPhase.terminalError;
+
+  /// The same state with its value transformed, so a view model derives a
+  /// section's value from a read without dropping its loading or failure.
+  CatchAsyncState<R> whenData<R>(R Function(T value) transform) =>
+      switch (phase) {
+        CatchAsyncPhase.initialLoading => CatchAsyncState<R>.loading(),
+        CatchAsyncPhase.retrying => CatchAsyncState<R>.retrying(
+          error,
+          stackTrace,
+        ),
+        CatchAsyncPhase.data => CatchAsyncState<R>.data(transform(value as T)),
+        CatchAsyncPhase.refreshing => CatchAsyncState<R>.refreshing(
+          transform(value as T),
+        ),
+        CatchAsyncPhase.staleDataWithError => CatchAsyncState<R>.staleData(
+          transform(value as T),
+          error,
+          stackTrace,
+          retrying,
+        ),
+        CatchAsyncPhase.terminalError => CatchAsyncState<R>.error(
+          error,
+          stackTrace,
+        ),
+      };
 }

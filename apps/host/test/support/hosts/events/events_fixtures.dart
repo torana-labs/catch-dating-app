@@ -17,6 +17,7 @@ import 'package:catch_host_app/events/event_workspace_state.dart';
 import 'package:catch_host_app/events/events_state.dart';
 import 'package:catch_host_app/events/rehearsal_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 
 /// The fixture night: Tuesday 27 October 2026, the afternoon before doors.
@@ -141,9 +142,8 @@ HostEventWorkspaceState workspaceReady({bool door = true}) =>
       event: tonightEvent,
       newFaces: 9,
       people: const ['Aanya Mehta', 'Kabir Rao'],
-      planSteps: 5,
-      door: door ? const ['Kabir Rao'] : const [],
-      doorChecked: true,
+      plan: const CatchAsyncState.data(5),
+      door: CatchAsyncState.data(door ? const ['Kabir Rao'] : const []),
       ticketSalesMinor: 1297400,
     );
 

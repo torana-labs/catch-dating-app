@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/manage_organizer_khalti_connection_payload.schema.json",
+  "title": "ManageOrganizerKhaltiConnectionCallablePayload",
+  "description": "Manager-only Khalti merchant connection: connect with the organizer's secret key (checked with Khalti, stored only in Secret Manager), list, re-check or disconnect.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["organizerId", "action", "connectionId", "secretKey"],
+  "properties": {
+    "organizerId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+    "action": {"type": "string", "enum": ["connect", "list", "check", "disconnect"]},
+    "connectionId": {"anyOf": [{"type": "string", "pattern": "^kpc_[a-f0-9]{32}$"}, {"type": "null"}]},
+    "secretKey": {
+      "description": "The organizer's Khalti secret key. Sent only with connect; never stored in Firestore or returned.",
+      "anyOf": [{"type": "string", "pattern": "^[A-Za-z0-9_-]{8,200}$"}, {"type": "null"}]
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"action": {"const": "connect"}}},
+      "then": {"properties": {"connectionId": {"type": "null"}, "secretKey": {"type": "string"}}}
+    },
+    {
+      "if": {"properties": {"action": {"enum": ["check", "disconnect"]}}},
+      "then": {"properties": {"connectionId": {"type": "string"}, "secretKey": {"type": "null"}}}
+    },
+    {
+      "if": {"properties": {"action": {"const": "list"}}},
+      "then": {"properties": {"connectionId": {"type": "null"}, "secretKey": {"type": "null"}}}
+    }
+  ]
+}

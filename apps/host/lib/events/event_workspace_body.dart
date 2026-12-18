@@ -4,6 +4,7 @@ import 'package:catch_events/parts/host_event_poster.dart';
 import 'package:catch_host_app/events/event_workspace_state.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -88,7 +89,37 @@ class HostEventWorkspaceBody extends StatelessWidget {
       tone: CatchMarkerTone.success,
     );
     const todo = CatchMarker(variant: CatchMarkerVariant.ring);
-    final door = state.door;
+    final door = state.doorNames;
+    final plan = _readyRowText(
+      read: state.plan,
+      title: state.planSet
+          ? l10n.hostEventsReadyPlanSet
+          : l10n.hostEventsReadyPlanMissing,
+      subtitle: state.planSet
+          ? l10n.hostEventsReadyPlanSteps(
+              count: state.plan.value!,
+              time: EventFormatters.time(event.startTime),
+            )
+          : l10n.hostEventsReadyPlanMissingBody,
+      loadingTitle: l10n.hostEventsLinkPlan,
+      loadingSubtitle: l10n.hostEventsStillLoading,
+      failedTitle: l10n.hostEventsLinkPlan,
+      l10n: l10n,
+      onRetry: onRetry,
+    );
+    final team = _readyRowText(
+      read: state.door,
+      title: door.isNotEmpty
+          ? l10n.hostEventsReadyDoor(name: _firstName(door.first))
+          : l10n.hostEventsReadyDoorNobody,
+      subtitle: door.isNotEmpty
+          ? l10n.hostEventsReadyDoorBody
+          : l10n.hostEventsReadyDoorNobodyBody,
+      loadingTitle: l10n.hostEventsReadyDoorChecking,
+      failedTitle: l10n.hostEventsTeam,
+      l10n: l10n,
+      onRetry: onRetry,
+    );
     final ready = CatchSection(
       title: l10n.hostEventsReadyTitle,
       note: l10n.hostEventsReadyNote(
@@ -98,30 +129,23 @@ class HostEventWorkspaceBody extends StatelessWidget {
       children: [
         CatchIndexRow(
           key: const ValueKey<String>('host-event-ready-plan'),
-          title: state.planSet
-              ? l10n.hostEventsReadyPlanSet
-              : l10n.hostEventsReadyPlanMissing,
-          subtitle: state.planSet
-              ? l10n.hostEventsReadyPlanSteps(
-                  count: state.planSteps!,
-                  time: EventFormatters.time(event.startTime),
-                )
-              : l10n.hostEventsReadyPlanMissingBody,
-          leading: state.planSet ? done : todo,
-          onTap: () => onAction(HostEventWorkspaceAction.plan),
+          title: plan.title,
+          subtitle: plan.subtitle,
+          leading: plan.answered && state.planSet ? done : todo,
+          onTap: plan.retry == null
+              ? () => onAction(HostEventWorkspaceAction.plan)
+              : null,
+          action: plan.retry,
         ),
         CatchIndexRow(
           key: const ValueKey<String>('host-event-ready-door'),
-          title: door.isNotEmpty
-              ? l10n.hostEventsReadyDoor(name: _firstName(door.first))
-              : state.doorChecked
-              ? l10n.hostEventsReadyDoorNobody
-              : l10n.hostEventsReadyDoorChecking,
-          subtitle: door.isNotEmpty
-              ? l10n.hostEventsReadyDoorBody
-              : l10n.hostEventsReadyDoorNobodyBody,
-          leading: door.isNotEmpty ? done : todo,
-          onTap: () => onAction(HostEventWorkspaceAction.team),
+          title: team.title,
+          subtitle: team.subtitle,
+          leading: team.answered && door.isNotEmpty ? done : todo,
+          onTap: team.retry == null
+              ? () => onAction(HostEventWorkspaceAction.team)
+              : null,
+          action: team.retry,
         ),
         if (state.arrivalReady != null)
           CatchIndexRow(
@@ -147,7 +171,7 @@ class HostEventWorkspaceBody extends StatelessWidget {
       ],
     );
 
-    final steps = state.planSteps;
+    final steps = state.plan.value;
     final links = CatchSection(
       children: [
         CatchIndexRow(
@@ -292,6 +316,42 @@ class HostEventWorkspaceBody extends StatelessWidget {
       ),
     );
   }
+}
+
+/// What a ready-for-tonight row says over its own read: the answer once the
+/// read has one, a loading line before, and a failure with Try again after
+/// it failed, so a read that has not answered never states an answer.
+({String title, String? subtitle, bool answered, CatchIndexRowAction? retry})
+_readyRowText<T>({
+  required CatchAsyncState<T> read,
+  required String title,
+  required String subtitle,
+  required String loadingTitle,
+  String? loadingSubtitle,
+  required String failedTitle,
+  required AppLocalizations l10n,
+  required VoidCallback onRetry,
+}) {
+  if (read.hasData) {
+    return (title: title, subtitle: subtitle, answered: true, retry: null);
+  }
+  if (read.hasError) {
+    return (
+      title: failedTitle,
+      subtitle: l10n.hostEventsErrorBody,
+      answered: false,
+      retry: CatchIndexRowAction(
+        label: l10n.hostEventsRetry,
+        onPressed: onRetry,
+      ),
+    );
+  }
+  return (
+    title: loadingTitle,
+    subtitle: loadingSubtitle,
+    answered: false,
+    retry: null,
+  );
 }
 
 String _firstName(String name) {

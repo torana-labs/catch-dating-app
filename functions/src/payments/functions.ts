@@ -12,6 +12,7 @@ export {prepareOrganizerFormPayment, getOrganizerFormPayment,
 export {organizerFormPaymentOauthCallback, organizerFormPaymentWebhook,
   onOrganizerFormPaymentWebhook, reconcileOrganizerFormPayments} from
   "./formPayments/formPaymentTriggers";
+export {manageOrganizerKhaltiConnection} from "./khalti/khaltiConnection";
 export {refreshOrganizerFormPaymentTokens} from
   "./formPayments/formPaymentTokenRefresh";
 export {organizerRazorpayPartnerWebhook} from

@@ -20,6 +20,14 @@ enum ActivityNotificationType {
   crossPathsInvitationAccepted,
   crossPathsInvitationDeclined,
   crossPathsPlanCancelled,
+
+  /// An organizer form automation fired. Sent to the organizer's managers;
+  /// it belongs to Host, so a guest's Activity leaves it out.
+  formResponse,
+
+  /// A type this build does not know: a newer backend wrote it. Decoding
+  /// maps it here instead of failing the whole list, and Activity skips it.
+  unknown,
 }
 
 @freezed
@@ -29,6 +37,7 @@ abstract class ActivityNotification with _$ActivityNotification {
   const factory ActivityNotification({
     @JsonKey(includeToJson: false) required String id,
     required String uid,
+    @JsonKey(unknownEnumValue: ActivityNotificationType.unknown)
     required ActivityNotificationType type,
     required String title,
     required String body,
@@ -48,5 +57,12 @@ abstract class ActivityNotification with _$ActivityNotification {
 
   bool get isUnread => readAt == null;
 
-  bool get isVisibleInActivity => type != ActivityNotificationType.message;
+  /// Whether a guest's Activity lists it: chat messages have their own inbox,
+  /// form automations belong to Host, and an unknown type has no row to draw.
+  bool get isVisibleInActivity => switch (type) {
+    ActivityNotificationType.message ||
+    ActivityNotificationType.formResponse ||
+    ActivityNotificationType.unknown => false,
+    _ => true,
+  };
 }

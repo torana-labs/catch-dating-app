@@ -842,6 +842,25 @@
       "recordReferences": true
     },
     {
+      "id": "functions.reference.payment-khalti-keys",
+      "sourcePaths": [
+        "functions/src/payments/khalti/khaltiCredentialVault.ts"
+      ],
+      "owner": "payments",
+      "credentialClass": "provider-key",
+      "consumers": [
+        "manageOrganizerKhaltiConnection"
+      ],
+      "binding": {
+        "kind": "record",
+        "exactReference": "same-project-numeric",
+        "identity": "observed-function-service-account"
+      },
+      "activationPolicy": "per-record-runtime-authority",
+      "rotationCompatibility": "historical-payments",
+      "recordReferences": true
+    },
+    {
       "id": "functions.reference.guest-keyring",
       "sourcePaths": [
         "functions/src/platform/guestLinkKeyStore.ts"

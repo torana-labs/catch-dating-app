@@ -1,0 +1,43 @@
+// Reads that tool/architecture/check_async_value_reads.dart must classify.
+// The scanner tests name each read by the variable it reads.
+import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Stands in for riverpod_annotation's `@riverpod`, which would need a
+/// generated part in a fixture.
+const riverpod = _ProviderMarker();
+
+class _ProviderMarker {
+  const _ProviderMarker();
+}
+
+@riverpod
+int composedCount(AsyncValue<List<int>> collapsedRead, AsyncData<int> settled) {
+  final converted = catchAsyncStateFromAsyncValue(collapsedRead);
+  final fromState = converted.value?.length ?? 0;
+  return (collapsedRead.value?.length ?? 0) + settled.value + fromState;
+}
+
+int helperOutsideComposition(AsyncValue<int> actionRead) =>
+    actionRead.value ?? 0;
+
+class FixtureView extends StatelessWidget {
+  const FixtureView({
+    super.key,
+    required this.widgetRead,
+    required this.notifier,
+    required this.state,
+  });
+
+  final AsyncValue<String> widgetRead;
+  final ValueNotifier<String> notifier;
+  final CatchAsyncState<String> state;
+
+  @override
+  Widget build(BuildContext context) =>
+      Text('${widgetRead.asData?.value} ${notifier.value} ${state.value}');
+
+  String onTap() => widgetRead.requireValue;
+}
