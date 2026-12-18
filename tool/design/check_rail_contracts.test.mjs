@@ -12,8 +12,10 @@ test("flags old rail chrome zeroing in production code", () => {
   const result = scanSourceForRailContracts({
     relativePath: "lib/dashboard/presentation/widgets/dashboard_full.dart",
     source: `
-      Widget build(context) => OrganizerAvatarRail(
-        clubs: clubs,
+      Widget build(context) => CatchSection.horizontal(
+        title: 'Your clubs',
+        itemCount: 2,
+        itemBuilder: itemBuilder,
         showDivider: false,
         headerPadding: EdgeInsets.zero,
         listPadding: EdgeInsets.zero,
@@ -28,7 +30,8 @@ test("flags old rail chrome zeroing in production code", () => {
 test("allows embedded rail defaults", () => {
   const result = scanSourceForRailContracts({
     relativePath: "lib/dashboard/presentation/widgets/dashboard_full.dart",
-    source: "Widget build(context) => OrganizerAvatarRail(clubs: clubs);",
+    source:
+      "Widget build(context) => CatchSection.horizontal(title: 'Your clubs', itemCount: 2, itemBuilder: itemBuilder);",
   });
 
   assert.equal(result.findings.length, 0);
@@ -38,7 +41,7 @@ test("allows full-bleed rail opt-in", () => {
   const result = scanSourceForRailContracts({
     relativePath: "lib/explore/presentation/widgets/explore_body.dart",
     source:
-      "Widget build(context) => OrganizerAvatarRail(clubs: clubs, fullBleed: true);",
+      "Widget build(context) => CatchSection.horizontal(title: 'Your clubs', itemCount: 2, itemBuilder: itemBuilder, fullBleed: true);",
   });
 
   assert.equal(result.findings.length, 0);
@@ -64,7 +67,7 @@ test("reports redundant showDivider false without failing high", () => {
 
 test("ignores canonical rail implementations", () => {
   const result = scanSourceForRailContracts({
-    relativePath: "lib/organizers/presentation/discovery/widgets/organizer_avatar_rail.dart",
+    relativePath: "packages/catch_ui/lib/src/components/catch_section.dart",
     source: `
       Widget build(context) => CatchSection.horizontal(
         title: 'Your clubs',
@@ -92,8 +95,9 @@ test("scanRailContracts covers app and shared-package production sources", () =>
     root,
     "lib/dashboard/presentation/widgets/dashboard_full.dart",
     `
-      Widget build(context) => OrganizerAvatarRail(
-        clubs: clubs,
+      Widget build(context) => CatchSection.horizontal(
+        itemCount: 2,
+        itemBuilder: itemBuilder,
         showDivider: false,
         headerPadding: EdgeInsets.zero,
       );
@@ -101,10 +105,11 @@ test("scanRailContracts covers app and shared-package production sources", () =>
   );
   writeFile(
     root,
-    "widgetbook/lib/organizers/catalog/discovery.dart",
+    "widgetbook/lib/organizers/catalog/rails.dart",
     `
-      Widget build(context) => OrganizerAvatarRail(
-        clubs: clubs,
+      Widget build(context) => CatchSection.horizontal(
+        itemCount: 2,
+        itemBuilder: itemBuilder,
         showDivider: false,
         headerPadding: EdgeInsets.zero,
       );

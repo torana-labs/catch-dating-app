@@ -1635,7 +1635,6 @@ function buildCandidates() {
         "CatchAvatarRow",
         "EventHypeAvatarRow",
         "HostTodayAvatarStack",
-        "OrganizerAvatarRail",
       ],
     },
     {

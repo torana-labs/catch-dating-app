@@ -9,9 +9,8 @@ const designPackageRoot = "packages/catch_ui/lib";
 const generatedSuffixes = [".g.dart", ".freezed.dart", ".mocks.dart"];
 const canonicalImplementationPaths = new Set([
   "packages/catch_ui/lib/src/components/catch_section.dart",
-  "apps/consumer/lib/explore/widgets/organizer_avatar_rail.dart",
 ]);
-const railCallPattern = /\b(CatchSection\s*\.\s*horizontal|OrganizerAvatarRail)\s*\(/gu;
+const railCallPattern = /\b(CatchSection\s*\.\s*horizontal)\s*\(/gu;
 const zeroPaddingPattern =
   /\b(?:headerPadding|listPadding)\s*:\s*EdgeInsets\.zero\b/u;
 const showDividerFalsePattern = /\bshowDivider\s*:\s*false\b/u;
@@ -186,7 +185,7 @@ function printHelp() {
   node tool/design/check_rail_contracts.mjs --json
 
 Reports rail callers that manually zero divider/header/list chrome instead of
-using the CatchSection.horizontal/OrganizerAvatarRail embedded-default vs fullBleed
+using the CatchSection.horizontal embedded-default vs fullBleed
 contract.
 `);
 }
