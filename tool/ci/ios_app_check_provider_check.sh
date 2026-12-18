@@ -95,7 +95,40 @@ cleanup() {
 trap cleanup EXIT
 xcrun simctl bootstatus "$udid" -b >/dev/null
 
+# The build, install and test, with a deadline: a hung run fails here with the
+# app's own log instead of using up the job.
+deadline_seconds="${CATCH_PROVIDER_CHECK_DEADLINE_SECONDS:-1200}"
 echo "App Check provider check: $role ($environment, scheme $scheme) on simulator $udid."
 "$repo_root/tool/flutter_with_env.sh" "$environment" --role "$role" \
   test integration_test/app_check_provider_test.dart \
-  -d "$udid" --flavor "$scheme"
+  -d "$udid" --flavor "$scheme" --reporter expanded &
+test_pid=$!
+waited=0
+while kill -0 "$test_pid" 2>/dev/null && ((waited < deadline_seconds)); do
+  sleep 5
+  waited=$((waited + 5))
+done
+status=0
+if kill -0 "$test_pid" 2>/dev/null; then
+  echo "The App Check provider check did not finish within ${deadline_seconds}s; stopping it." >&2
+  pkill -TERM -P "$test_pid" 2>/dev/null || true
+  kill -TERM "$test_pid" 2>/dev/null || true
+  sleep 5
+  pkill -KILL -P "$test_pid" 2>/dev/null || true
+  kill -KILL "$test_pid" 2>/dev/null || true
+  status=124
+else
+  wait "$test_pid" || status=$?
+fi
+
+if ((status != 0)); then
+  # The app's native log since the check started, for the failure: Firebase
+  # App Check, Flutter and the app's own lines. Lines naming a token are left
+  # out, so no debug token is ever printed.
+  echo "::group::App log on simulator $udid during the check (token lines omitted)"
+  xcrun simctl spawn "$udid" log show --style compact --last "$((waited / 60 + 2))m" \
+    --predicate 'processImagePath CONTAINS "/Containers/Bundle/Application/"' 2>/dev/null |
+    grep -v -i 'token' | tail -n 300 || true
+  echo "::endgroup::"
+fi
+exit "$status"
