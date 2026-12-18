@@ -90,8 +90,6 @@
     {"path": "lib/pages/frame/app_bootstrap.dart", "from": "lib/app_bootstrap.dart"},
 
 
-    {"path": "lib/pages/frame/force_update/update_required_screen.dart", "from": "lib/force_update/presentation/update_required_screen.dart"},
-
     {"path": "lib/pages/frame/routing/router_frame.dart", "from": "lib/routing/router_frame.dart"},
 
     {"path": "lib/pages/frame/routing/shell/shell_chrome.dart", "from": "lib/routing/shell/shell_chrome.dart"},
