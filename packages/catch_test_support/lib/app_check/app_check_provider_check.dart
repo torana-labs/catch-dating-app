@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:catch_dating_app/pages/frame/app_bootstrap.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/foundation.dart';
