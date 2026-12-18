@@ -5,8 +5,8 @@ import {
   syncHostProfileProjectionsHandler,
   syncUserProfileProjectionsHandler,
 } from "./syncPublicProfile";
-import {removeOrganizerManagerHandler, transferOrganizerOwnershipHandler} from
-  "../organizers/manageOrganizerTeam";
+import {addOrganizerManagerHandler, removeOrganizerManagerHandler,
+  transferOrganizerOwnershipHandler} from "../organizers/manageOrganizerTeam";
 import {getManagerEventSetupDefaults} from
   "../organizers/eventSetupDefaults/service";
 import {eventSetupDefaultsDependencies} from
@@ -656,4 +656,53 @@ test("sync filters stale display entries without changing team authority",
       {uid: "owner", displayName: "Updated", avatarUrl: null, role: "owner"},
     ]);
     assert.deepEqual(db.get("organizers/org-1")?.hostUserIds, ["owner"]);
+  });
+
+/** A guest-app account with a private guest profile and no host profile. */
+function withGuest(db: FakeFirestore) {
+  db.set("users/guest", {name: "Private Guest Name",
+    photoUrls: ["https://example.test/guest.jpg"]});
+  return db;
+}
+
+test("adding a guest to a team never copies their guest profile",
+  async () => {
+    const db = withGuest(teamFirestore());
+    await addOrganizerManagerHandler(teamRequest("owner", "guest"),
+      teamDeps(db));
+    const organizer = db.get("organizers/org-1")!;
+    assert.deepEqual(organizer.hostUserIds, ["owner", "manager", "guest"]);
+    assert.deepEqual((organizer.hostProfiles as Array<unknown>).at(-1), {
+      uid: "guest", displayName: BRAND.stores.hostAppName, avatarUrl: null,
+      role: "host"});
+    // No host profile is made for them: Host asks for the name instead.
+    assert.equal(db.get("hostProfiles/guest"), undefined);
+    assert.equal(db.get("organizerTeamMemberships/org-1_guest")?.status,
+      "active");
+  });
+
+test("adding a member with a host profile shows that profile", async () => {
+  const db = withGuest(teamFirestore());
+  db.set("hostProfiles/guest", {displayName: "Asha from the desk",
+    avatarUrl: null});
+  await addOrganizerManagerHandler(teamRequest("owner", "guest"),
+    teamDeps(db));
+  assert.deepEqual(
+    (db.get("organizers/org-1")!.hostProfiles as Array<unknown>).at(-1),
+    {uid: "guest", displayName: "Asha from the desk", avatarUrl: null,
+      role: "host"});
+});
+
+test("transfer to a member with no host profile never publishes guest data",
+  async () => {
+    const db = withGuest(teamFirestore());
+    await addOrganizerManagerHandler(teamRequest("owner", "guest"),
+      teamDeps(db));
+    await transferOrganizerOwnershipHandler(teamRequest("owner", "guest"),
+      teamDeps(db));
+    const organizer = db.get("organizers/org-1")!;
+    assert.equal(organizer.ownerUserId, "guest");
+    assert.equal(organizer.hostName, BRAND.stores.hostAppName);
+    assert.equal(organizer.hostAvatarUrl, null);
+    assert.equal(db.get("hostProfiles/guest"), undefined);
   });

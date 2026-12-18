@@ -27691,5 +27691,26 @@
   "hostStartJoinShareText": "Please add me to your team on Outmore Host: {number}",
   "@hostStartJoinShareText": {"description": "Text shared with an organizer so they can add the person to their team.", "placeholders": {"number": {"type": "String", "example": "+91 98200 00000"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
   "hostStartNotNow": "Not now",
-  "@hostStartNotNow": {"description": "Top bar action on How will you host? that leaves for Today.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"}
+  "@hostStartNotNow": {"description": "Top bar action on How will you host? that leaves for Today.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
+  "hostTodayAddNameTitle": "Add the name your team sees",
+  "@hostTodayAddNameTitle": {
+    "description": "Today's Needs you row for a team member with no host profile yet.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.today"
+  },
+  "hostTodayAddNameBody": "Until you add it, your team sees a placeholder.",
+  "@hostTodayAddNameBody": {
+    "description": "Why the add-name row matters: the team list shows a placeholder until the member names themselves.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.today"
+  },
+  "hostTodayAddNameAction": "Add name",
+  "@hostTodayAddNameAction": {
+    "description": "Button on the add-name row that opens the name sheet.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.today"
+  }
 }
