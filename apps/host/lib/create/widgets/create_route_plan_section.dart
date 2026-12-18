@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/events/domain/route_event_plan.dart';
 import 'package:catch_dating_app/pages/event/event_route_labels.dart';
+import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_host_app/create/create_event_form_keys.dart';
 import 'package:catch_host_app/create/create_route_path_screen.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';

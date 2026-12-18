@@ -1,9 +1,9 @@
 import 'package:catch_consumer_app/explore/explore_discovery_window_controller.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/viewer_event_availability.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/external_event.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/pages/event/tiles/event_tile_data.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/external_event.dart';
 
 /// What Explore lists for the selected city, window and format: Catch
 /// events and events hosted elsewhere, both in start order.

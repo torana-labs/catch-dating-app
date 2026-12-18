@@ -77,7 +77,7 @@ node tool/contracts/generate_schema_contracts.mjs
 flutter analyze --fatal-infos \
   packages/platform/lib/schema_contracts/generated/callable_request_dtos.g.dart \
   packages/platform/lib/schema_contracts/generated/callables \
-  lib/contexts/events/data/generated \
+  packages/catch_events/lib/data/generated \
   packages/catch_profiles/lib/data/generated \
   lib/contexts/organizers/data/organizers_repository.dart \
   lib/contexts/organizers/data/organizer_callable_responses.dart \
@@ -87,18 +87,18 @@ flutter analyze --fatal-infos \
   packages/catch_reviews/lib/data/reviews_repository.dart \
   packages/catch_reviews/lib/data/review_callable_adapters.dart \
   lib/pages/reviews/reviews_section.dart \
-  lib/contexts/events/data/event_repository.dart \
-  lib/contexts/events/data/event_callable_adapters.dart \
-  lib/contexts/events/data/event_callable_responses.dart \
+  packages/catch_events/lib/data/event_repository.dart \
+  packages/catch_events/lib/data/event_callable_adapters.dart \
+  packages/catch_events/lib/data/event_callable_responses.dart \
   packages/catch_profiles/lib/data/user_profile_repository.dart \
   packages/catch_safety/lib/data/safety_repository.dart \
   packages/catch_payments/lib/data/payment_repository.dart \
   packages/catch_payments/lib/data/payment_history_repository.dart \
   packages/catch_payments/lib/data/payment_callable_requests.dart \
   packages/catch_payments/lib/data/payment_callable_responses.dart \
-  lib/contexts/events/data/places_repository.dart \
-  lib/contexts/events/data/places_callable_requests.dart \
-  lib/contexts/events/data/places_callable_responses.dart \
+  packages/catch_events/lib/data/places_repository.dart \
+  packages/catch_events/lib/data/places_callable_requests.dart \
+  packages/catch_events/lib/data/places_callable_responses.dart \
   lib/contexts/connections/data/match_repository.dart \
   lib/contexts/live/data/event_success_callable_responses.dart \
   lib/contexts/live/data/event_success_repository.dart \

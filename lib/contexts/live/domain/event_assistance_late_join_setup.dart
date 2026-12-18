@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/events/events.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_joining_option.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_observation.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_parsing.dart';
+import 'package:catch_events/events.dart';
 
 /// The current, bounded joining choices bound to a settings review source.
 final class LateJoinSettingSetup {

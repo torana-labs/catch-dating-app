@@ -3,11 +3,11 @@ import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_state.dart';
 import 'package:catch_dating_app/contexts/bookings/bookings.dart'
     show watchOwnEventCardsForEventsProvider;
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
 import 'package:catch_dating_app/pages/reviews/reviews_section.dart';
 import 'package:catch_dating_app/pages/reviews/star_rating_row.dart';
 import 'package:catch_dating_app/pages/reviews/write_review_sheet.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';

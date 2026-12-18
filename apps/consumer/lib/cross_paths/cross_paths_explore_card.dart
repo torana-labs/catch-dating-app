@@ -4,10 +4,10 @@ import 'package:catch_consumer_app/cross_paths/cross_paths_invitation_controller
 import 'package:catch_dating_app/contexts/connections/data/cross_paths_repository.dart';
 import 'package:catch_dating_app/contexts/connections/domain/cross_paths_invitation.dart';
 import 'package:catch_dating_app/contexts/connections/domain/cross_paths_suggestion.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
-import 'package:catch_dating_app/contexts/events/parts/event_activity_badge.dart';
-import 'package:catch_dating_app/contexts/events/parts/event_activity_visuals.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_events/parts/event_activity_badge.dart';
+import 'package:catch_events/parts/event_activity_visuals.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/errors/app_error_message.dart';

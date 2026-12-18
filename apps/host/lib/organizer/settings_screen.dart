@@ -85,13 +85,10 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
     } else {
       final profile = ref.watch(watchUserProfileProvider).value;
       final hostProfile = ref.watch(watchHostProfileProvider(scope.uid)).value;
+      // The name the team sees: the host profile's, never the guest
+      // profile's.
       final hostName = hostProfile?.displayName.trim();
-      final firstName = profile?.firstName.trim();
-      final name = hostName != null && hostName.isNotEmpty
-          ? hostName
-          : firstName != null && firstName.isNotEmpty
-          ? firstName
-          : null;
+      final name = hostName != null && hostName.isNotEmpty ? hostName : null;
       final state = OrganizerSettingsState(
         name: name,
         phone: settingsMaskedPhone(profile?.phoneNumber),
@@ -157,7 +154,7 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
   ) async {
     switch (action) {
       case OrganizerSettingsAction.editName:
-        await _editName(hostProfile, state.name);
+        await _editName(hostProfile);
       case OrganizerSettingsAction.previewProfile:
         if (hostProfile == null) return;
         await showCatchBottomSheet<void>(
@@ -197,35 +194,18 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
     }
   }
 
-  Future<void> _editName(HostProfile? hostProfile, String? name) async {
-    final draft = await showCatchBottomSheet<_HostProfileDraft>(
+  Future<void> _editName(HostProfile? hostProfile) async {
+    final draft = await showHostProfileSheet(
       context: context,
-      builder: (_) => _HostProfileSheet(
-        initial: _HostProfileDraft(
-          name: hostProfile?.displayName ?? name ?? '',
-          role: hostProfile?.roleTitle ?? '',
-          bio: hostProfile?.bio ?? '',
-        ),
-      ),
+      hostProfile: hostProfile,
     );
     if (draft == null || !mounted) return;
-    final controller = hostProfileControllerProvider.notifier;
     try {
-      if (hostProfile == null) {
-        await HostProfileController.ensureProfileMutation.run(
-          ref,
-          (tx) => tx.get(controller).ensureProfile(displayName: draft.name),
-        );
-      }
       await HostProfileController.saveProfileMutation.run(
         ref,
         (tx) => tx
-            .get(controller)
-            .saveProfile(
-              displayName: draft.name,
-              roleTitle: draft.role.isEmpty ? null : draft.role,
-              bio: draft.bio.isEmpty ? null : draft.bio,
-            ),
+            .get(hostProfileControllerProvider.notifier)
+            .saveDraft(draft, hasProfile: hostProfile != null),
       );
     } on Object {
       // The mutation listener shows the error.
@@ -289,32 +269,36 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
   }
 }
 
-/// The host profile fields the name sheet edits.
-@immutable
-class _HostProfileDraft {
-  const _HostProfileDraft({
-    required this.name,
-    required this.role,
-    required this.bio,
-  });
-
-  final String name;
-  final String role;
-  final String bio;
-}
+/// Opens the sheet for the name, role and bio the team and guests see, and
+/// returns what the person saved, or null when they closed it. A person with
+/// no host profile starts from an empty name: it is never filled from their
+/// guest profile.
+Future<HostProfileDraft?> showHostProfileSheet({
+  required BuildContext context,
+  required HostProfile? hostProfile,
+}) => showCatchBottomSheet<HostProfileDraft>(
+  context: context,
+  builder: (_) => _HostProfileSheet(
+    initial: HostProfileDraft(
+      name: hostProfile?.displayName ?? '',
+      role: hostProfile?.roleTitle ?? '',
+      bio: hostProfile?.bio ?? '',
+    ),
+  ),
+);
 
 /// The name, role and bio guests see on the host's profile, with Save.
 class _HostProfileSheet extends StatefulWidget {
   const _HostProfileSheet({required this.initial});
 
-  final _HostProfileDraft initial;
+  final HostProfileDraft initial;
 
   @override
   State<_HostProfileSheet> createState() => _HostProfileSheetState();
 }
 
 class _HostProfileSheetState extends State<_HostProfileSheet> {
-  late _HostProfileDraft _draft = widget.initial;
+  late HostProfileDraft _draft = widget.initial;
 
   @override
   Widget build(BuildContext context) {
@@ -329,7 +313,7 @@ class _HostProfileSheetState extends State<_HostProfileSheet> {
         onPressed: _draft.name.trim().isEmpty
             ? null
             : () => Navigator.of(context).pop(
-                _HostProfileDraft(
+                HostProfileDraft(
                   name: _draft.name.trim(),
                   role: _draft.role.trim(),
                   bio: _draft.bio.trim(),
@@ -345,7 +329,7 @@ class _HostProfileSheetState extends State<_HostProfileSheet> {
             contract: CatchContractConstraints.hostProfileDocumentDisplayName,
             initialValue: _draft.name,
             onChanged: (value) => setState(
-              () => _draft = _HostProfileDraft(
+              () => _draft = HostProfileDraft(
                 name: value,
                 role: _draft.role,
                 bio: _draft.bio,
@@ -357,7 +341,7 @@ class _HostProfileSheetState extends State<_HostProfileSheet> {
             title: l10n.hostOrganizerProfileRole,
             contract: CatchContractConstraints.hostProfileDocumentRoleTitle,
             initialValue: _draft.role,
-            onChanged: (value) => _draft = _HostProfileDraft(
+            onChanged: (value) => _draft = HostProfileDraft(
               name: _draft.name,
               role: value,
               bio: _draft.bio,
@@ -372,7 +356,7 @@ class _HostProfileSheetState extends State<_HostProfileSheet> {
             // TextField's assertion when the sheet opens.
             minLines: 3,
             maxLines: 6,
-            onChanged: (value) => _draft = _HostProfileDraft(
+            onChanged: (value) => _draft = HostProfileDraft(
               name: _draft.name,
               role: _draft.role,
               bio: value,

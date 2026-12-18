@@ -3,7 +3,7 @@
   "path": "hostEventSetupDefaultViews/{organizerId}",
   "rulesMatch": "/hostEventSetupDefaultViews/{organizerId}",
   "typescriptInterface": "HostEventSetupDefaultViewDocument",
-  "dartModel": "lib/contexts/events/data/manager_event_setup_defaults_view.dart",
+  "dartModel": "packages/catch_events/lib/data/manager_event_setup_defaults_view.dart",
   "rulesTestFile": "functions/test/rules/organizers.rules.test.cjs",
   "rulesTestNames": [
     "lets active managers get their setup defaults view and nothing else"

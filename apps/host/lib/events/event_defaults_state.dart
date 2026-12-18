@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/events/domain/manager_event_setup_preferences.dart';
+import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where event defaults are: reading, showing them, not written by the

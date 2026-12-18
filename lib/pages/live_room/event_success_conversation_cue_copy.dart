@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_conversation_cue.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_formats/domain/event_success_activity_profile.dart';
 import 'package:catch_formats/domain/event_success_models.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';

@@ -1,10 +1,10 @@
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_draft.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_itinerary.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_public_details.dart';
-import 'package:catch_dating_app/contexts/events/domain/route_event_plan.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_draft.dart';
+import 'package:catch_events/domain/event_itinerary.dart';
+import 'package:catch_events/domain/event_policy.dart';
+import 'package:catch_events/domain/event_public_details.dart';
+import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_host_app/create/create_event_policy_state.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/edit_event_state.dart';

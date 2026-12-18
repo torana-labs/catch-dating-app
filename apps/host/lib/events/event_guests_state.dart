@@ -1,5 +1,5 @@
 import 'package:catch_dating_app/contexts/audience/domain/crm/host_event_roster_insights.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where the guests screen is: reading, showing the lists, or unable to.

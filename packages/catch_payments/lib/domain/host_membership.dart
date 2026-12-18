@@ -41,6 +41,7 @@ class HostMembership {
     required this.interval,
     required this.status,
     required this.priceInPaise,
+    required this.currency,
     required this.currentPeriodEnd,
     required this.trialEndsAt,
     required this.cancelAtPeriodEnd,
@@ -66,6 +67,7 @@ class HostMembership {
       ),
       status: HostMembershipStatus.fromWire(membershipString(map, 'status')),
       priceInPaise: membershipInt(map, 'priceInPaise'),
+      currency: membershipString(map, 'currency'),
       currentPeriodEnd: membershipDateTime(map, 'currentPeriodEndMillis'),
       trialEndsAt: membershipDateTime(map, 'trialEndsAtMillis'),
       cancelAtPeriodEnd: membershipBool(map, 'cancelAtPeriodEnd'),
@@ -99,6 +101,10 @@ class HostMembership {
   final HostMembershipInterval interval;
   final HostMembershipStatus status;
   final int priceInPaise;
+
+  /// The currency the plan bills in. Member prices are amounts in it, so
+  /// they apply only to events priced in the same currency.
+  final String currency;
   final DateTime? currentPeriodEnd;
   final DateTime? trialEndsAt;
   final bool cancelAtPeriodEnd;

@@ -1,11 +1,7 @@
-import 'dart:async';
-
-import 'package:catch_consumer_app/profile/profile_edit_controller.dart';
 import 'package:catch_consumer_app/profile/self_profile_edit_tab_state.dart';
 import 'package:catch_consumer_app/profile/self_profile_photo_intent_factory.dart';
 import 'package:catch_consumer_app/profile/shared/photo_grid.dart';
-import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
-import 'package:catch_consumer_app/profile/shared/profile_photo_editor_screen.dart';
+import 'package:catch_consumer_app/profile/widgets/inline_editor_save.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_inline_choice_editor.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_inline_prompt_entry_editor.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_inline_range_editor.dart';
@@ -19,7 +15,6 @@ import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 export 'package:catch_consumer_app/profile/widgets/profile_tab_skeleton.dart';
@@ -27,23 +22,33 @@ export 'package:catch_consumer_app/profile/widgets/profile_tab_skeleton.dart';
 typedef ProfileTabBodyBuilder =
     Widget Function(BuildContext context, List<Widget> children);
 
-class ProfileTabBody extends ConsumerStatefulWidget {
+/// The guest's own profile as editable sections. It takes the saves and photo
+/// actions as callbacks; `ProfileEditor` wires them to the controllers.
+class ProfileTabBody extends StatefulWidget {
   const ProfileTabBody({
     super.key,
     required this.user,
     required this.uploadState,
     required this.builder,
+    required this.saver,
+    required this.onEditPhoto,
+    required this.onDeletePhoto,
+    required this.onReorderPhoto,
   });
 
   final UserProfile user;
   final PhotoUploadState uploadState;
   final ProfileTabBodyBuilder builder;
+  final ProfileFieldSaver saver;
+  final ValueChanged<SelfProfilePhotoEditorRequest> onEditPhoto;
+  final ValueChanged<SelfProfilePhotoDeleteIntent> onDeletePhoto;
+  final ValueChanged<SelfProfilePhotoReorderIntent> onReorderPhoto;
 
   @override
-  ConsumerState<ProfileTabBody> createState() => _ProfileTabBodyState();
+  State<ProfileTabBody> createState() => _ProfileTabBodyState();
 }
 
-class _ProfileTabBodyState extends ConsumerState<ProfileTabBody> {
+class _ProfileTabBodyState extends State<ProfileTabBody> {
   static const _firstPromptPadding = EdgeInsets.only(top: CatchSpacing.s3);
   static const _promptCardPadding = EdgeInsets.only(top: CatchSpacing.micro10);
   static const _promptAddPadding = EdgeInsets.only(top: CatchSpacing.s1);
@@ -62,11 +67,7 @@ class _ProfileTabBodyState extends ConsumerState<ProfileTabBody> {
   }
 
   Future<bool> _saveAboutPatch(UpdateUserProfilePatch patch) async {
-    await ProfileEditController.saveFieldsMutation.run(
-      ref,
-      (tx) async =>
-          tx.get(profileEditControllerProvider.notifier).saveFields(patch),
-    );
+    await widget.saver.saveFields(patch);
     return true;
   }
 
@@ -109,6 +110,7 @@ class _ProfileTabBodyState extends ConsumerState<ProfileTabBody> {
           onTap: () => _fieldAccordion.toggle(slot.fieldName),
           onSaved: _fieldAccordion.collapse,
           onCancel: _fieldAccordion.collapse,
+          saver: widget.saver,
         ),
     ];
 
@@ -133,51 +135,20 @@ class _ProfileTabBodyState extends ConsumerState<ProfileTabBody> {
             child: ProfilePhotosSection(
               first: true,
               state: editState.photoGrid,
-              onSlotTapped: (index) {
-                final request = photoActions.editorRequest(
+              onSlotTapped: (index) => widget.onEditPhoto(
+                photoActions.editorRequest(
                   state: editState.photoGrid,
                   index: index,
-                );
-                unawaited(
-                  openProfilePhotoEditor(
-                    context: context,
-                    ref: ref,
-                    index: request.index,
-                    photo: request.photo,
-                    canDelete: request.canDelete,
-                  ),
-                );
-              },
-              onDeletePhoto: (index) {
-                final intent = photoActions.deleteIntent(index);
-                unawaited(
-                  PhotoUploadController.uploadPhotoMutation.run(ref, (
-                    tx,
-                  ) async {
-                    await tx
-                        .get(photoUploadControllerProvider.notifier)
-                        .deletePhoto(intent.index);
-                  }),
-                );
-              },
-              onReorderPhoto: (fromIndex, toIndex) {
-                final intent = photoActions.reorderIntent(
+                ),
+              ),
+              onDeletePhoto: (index) =>
+                  widget.onDeletePhoto(photoActions.deleteIntent(index)),
+              onReorderPhoto: (fromIndex, toIndex) => widget.onReorderPhoto(
+                photoActions.reorderIntent(
                   fromIndex: fromIndex,
                   toIndex: toIndex,
-                );
-                unawaited(
-                  PhotoUploadController.uploadPhotoMutation.run(ref, (
-                    tx,
-                  ) async {
-                    await tx
-                        .get(photoUploadControllerProvider.notifier)
-                        .reorderPhoto(
-                          fromIndex: intent.fromIndex,
-                          toIndex: intent.toIndex,
-                        );
-                  }),
-                );
-              },
+                ),
+              ),
             ),
           ),
           CatchPageBody(
@@ -223,6 +194,7 @@ class _ProfileTabBodyState extends ConsumerState<ProfileTabBody> {
                     onToggle: _fieldAccordion.toggle,
                     onSaved: _fieldAccordion.collapse,
                     onCancel: _fieldAccordion.collapse,
+                    saver: widget.saver,
                   ),
               ],
             ),
@@ -252,6 +224,7 @@ class _ProfileTabBodyState extends ConsumerState<ProfileTabBody> {
                           onToggle: _fieldAccordion.toggle,
                           onSaved: _fieldAccordion.collapse,
                           onCancel: _fieldAccordion.collapse,
+                          saver: widget.saver,
                         ),
                     ],
                   ),
@@ -274,6 +247,7 @@ class ProfileFieldRow extends StatelessWidget {
     required this.onToggle,
     required this.onSaved,
     required this.onCancel,
+    required this.saver,
   });
 
   final SelfProfileFieldRowDescriptor descriptor;
@@ -281,6 +255,7 @@ class ProfileFieldRow extends StatelessWidget {
   final ValueChanged<String> onToggle;
   final VoidCallback onSaved;
   final VoidCallback onCancel;
+  final ProfileFieldSaver saver;
 
   @override
   Widget build(BuildContext context) {
@@ -301,6 +276,7 @@ class ProfileFieldRow extends StatelessWidget {
         onTap: () => onToggle(descriptor.fieldName),
         onSaved: onSaved,
         onCancel: onCancel,
+        saver: saver,
       ),
       multiChoice: <T extends Labelled>(descriptor) => ProfileMultiEnumRow<T>(
         icon: descriptor.icon,
@@ -320,6 +296,7 @@ class ProfileFieldRow extends StatelessWidget {
         onSaved: onSaved,
         onCancel: onCancel,
         isAddAffordanceWhenEmpty: descriptor.isAddAffordanceWhenEmpty,
+        saver: saver,
       ),
       range: (descriptor) => ProfileInlineRangeEditor(
         key: ValueKey('inline-${descriptor.id}-editor'),
@@ -342,6 +319,7 @@ class ProfileFieldRow extends StatelessWidget {
         maximumContract: descriptor.maximumContract,
         onSaved: onSaved,
         onCancel: onCancel,
+        saver: saver,
       ),
     );
   }
@@ -361,6 +339,7 @@ class ProfileSingleEnumRow<T extends Labelled> extends StatelessWidget {
     required this.onTap,
     required this.onSaved,
     required this.onCancel,
+    required this.saver,
     this.value,
     this.emptyValueText,
     this.allowEmptySelection = true,
@@ -382,6 +361,7 @@ class ProfileSingleEnumRow<T extends Labelled> extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onSaved;
   final VoidCallback onCancel;
+  final ProfileFieldSaver saver;
 
   @override
   Widget build(BuildContext context) {
@@ -398,6 +378,7 @@ class ProfileSingleEnumRow<T extends Labelled> extends StatelessWidget {
       contract: contract,
       contractValue: contractValue,
       patchForValue: patchForValue,
+      saver: saver,
       isExpanded: isExpanded,
       isAddAffordance: value == null,
       onTap: onTap,
@@ -422,6 +403,7 @@ class ProfileMultiEnumRow<T extends Labelled> extends StatelessWidget {
     required this.onTap,
     required this.onSaved,
     required this.onCancel,
+    required this.saver,
     this.patchForLatestProfile,
     this.emptyValueText,
     this.isAddAffordanceWhenEmpty = true,
@@ -447,6 +429,7 @@ class ProfileMultiEnumRow<T extends Labelled> extends StatelessWidget {
   final bool isAddAffordanceWhenEmpty;
   final bool allowEmptySelection;
   final bool showOptionalLabel;
+  final ProfileFieldSaver saver;
 
   @override
   Widget build(BuildContext context) {
@@ -463,6 +446,7 @@ class ProfileMultiEnumRow<T extends Labelled> extends StatelessWidget {
       contractValue: contractValue,
       patchForValues: patchForValues,
       patchForLatestProfile: patchForLatestProfile,
+      saver: saver,
       isExpanded: isExpanded,
       isAddAffordance: isEmpty && isAddAffordanceWhenEmpty,
       allowEmptySelection: allowEmptySelection,
@@ -483,6 +467,7 @@ class ProfilePromptRow extends StatelessWidget {
     required this.onTap,
     required this.onSaved,
     required this.onCancel,
+    required this.saver,
   });
 
   final UserProfile user;
@@ -491,6 +476,7 @@ class ProfilePromptRow extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onSaved;
   final VoidCallback onCancel;
+  final ProfileFieldSaver saver;
 
   @override
   Widget build(BuildContext context) {
@@ -510,6 +496,7 @@ class ProfilePromptRow extends StatelessWidget {
       onTap: onTap,
       onSaved: onSaved,
       onCancel: onCancel,
+      saver: saver,
     );
   }
 }

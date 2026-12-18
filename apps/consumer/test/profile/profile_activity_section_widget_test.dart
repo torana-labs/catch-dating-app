@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:catch_consumer_app/profile/widgets/profile_tab_body.dart';
+import 'package:catch_consumer_app/profile/profile_editor.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/domain/photo_upload_state.dart';
@@ -42,7 +42,7 @@ void main() {
                   child: child!,
                 ),
                 home: Scaffold(
-                  body: ProfileTabBody(
+                  body: ProfileEditor(
                     user: buildUser(name: 'Sara Demo'),
                     uploadState: const PhotoUploadState(),
                     builder: (context, children) => ListView(

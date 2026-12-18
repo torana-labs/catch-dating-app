@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'package:catch_dating_app/contexts/events/data/manager_event_setup_defaults_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/private_event_preferences_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_dating_app/contexts/forms/data/event_offer_preferences_repository.dart';
+import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
+import 'package:catch_events/data/private_event_preferences_repository.dart';
+import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_test_support/ui_captures/support/capture_pump.dart';

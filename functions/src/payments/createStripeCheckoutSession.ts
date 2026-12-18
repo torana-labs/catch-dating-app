@@ -244,9 +244,11 @@ export async function createStripeCheckoutSessionHandler(
   }
   // Paid host-membership gates (members-only, early access) apply here as on
   // the free and website paths, through the same evaluator. The charge stays
-  // at list price: memberships and their member prices are INR, and Stripe
-  // only takes non-INR events (D-9 in the host memberships spec). Pair holds
-  // and accepted waitlist offers keep their own access, as on the free path.
+  // at list price: member prices apply only in the membership's currency
+  // (D-9 in the host memberships spec), memberships bill only through
+  // Razorpay today, and Stripe refuses the Razorpay currency above. Pair
+  // holds and accepted waitlist offers keep their own access, as on the
+  // free path.
   if (!pairHold && !hasWaitlistOfferAccess) {
     const nowMillis = (deps.nowMillis ?? Date.now)();
     const readMembershipContext = deps.readMembershipContext ??
@@ -256,7 +258,8 @@ export async function createStripeCheckoutSessionHandler(
         db, organizerId: event.organizerId, uid, eventId, nowMillis,
       }),
       amountMinor,
-      nowMillis
+      nowMillis,
+      event
     );
     if (!admission.allowed) {
       throw new HttpsError("failed-precondition",

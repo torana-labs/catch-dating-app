@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:catch_dating_app/contexts/bookings/data/event_attendee_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/route_event_plan.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_runtime.dart';
 import 'package:catch_dating_app/pages/live_room/event_success_conversation_cue_copy.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_live_delivery_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_live_groups_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_live_help_section.dart';

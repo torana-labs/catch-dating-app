@@ -12,11 +12,11 @@ import 'dart:convert';
 
 import 'package:catch_dating_app/contexts/connections/domain/match.dart';
 import 'package:catch_dating_app/contexts/connections/domain/swipe.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_constraints.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer_follow.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_constraints.dart';
+import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_payments/domain/payment.dart';
 import 'package:catch_profiles/domain/profile_photo.dart';

@@ -1,5 +1,5 @@
+import 'package:catch_consumer_app/profile/profile_editor.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_inline_prompt_entry_editor.dart';
-import 'package:catch_consumer_app/profile/widgets/profile_tab_body.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/domain/photo_upload_state.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
@@ -28,7 +28,7 @@ void main() {
             child: MaterialApp(
               theme: AppTheme.light,
               home: Scaffold(
-                body: ProfileTabBody(
+                body: ProfileEditor(
                   user: _profileWithCompletedPrompts(completedCount),
                   uploadState: const PhotoUploadState(),
                   builder: (context, children) => ListView(

@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/events/events.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_observation.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_parsing.dart';
+import 'package:catch_events/events.dart';
 
 /// A named option from verified event setup, never an observation of movement.
 typedef AssistanceJoiningOption = ({

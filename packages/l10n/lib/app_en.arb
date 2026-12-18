@@ -10477,112 +10477,112 @@
   },
   "coreEventActivityVisualsLabelSocialRun": "Social run",
   "@coreEventActivityVisualsLabelSocialRun": {
-    "description": "Product copy used by lib/contexts/events/parts/event_activity_visuals.dart (label).",
+    "description": "Product copy used by packages/catch_events/lib/parts/event_activity_visuals.dart (label).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.event_activity_visuals"
   },
   "coreEventActivityVisualsLabelRunning": "Running",
   "@coreEventActivityVisualsLabelRunning": {
-    "description": "Product copy used by lib/contexts/events/parts/event_activity_visuals.dart (label).",
+    "description": "Product copy used by packages/catch_events/lib/parts/event_activity_visuals.dart (label).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.event_activity_visuals"
   },
   "coreEventActivityVisualsLabelWalking": "Walking",
   "@coreEventActivityVisualsLabelWalking": {
-    "description": "Product copy used by lib/contexts/events/parts/event_activity_visuals.dart (label).",
+    "description": "Product copy used by packages/catch_events/lib/parts/event_activity_visuals.dart (label).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.event_activity_visuals"
   },
   "coreEventActivityVisualsLabelPickleball": "Pickleball",
   "@coreEventActivityVisualsLabelPickleball": {
-    "description": "Product copy used by lib/contexts/events/parts/event_activity_visuals.dart (label).",
+    "description": "Product copy used by packages/catch_events/lib/parts/event_activity_visuals.dart (label).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.event_activity_visuals"
   },
   "coreEventActivityVisualsLabelPadel": "Padel",
   "@coreEventActivityVisualsLabelPadel": {
-    "description": "Product copy used by lib/contexts/events/parts/event_activity_visuals.dart (label).",
+    "description": "Product copy used by packages/catch_events/lib/parts/event_activity_visuals.dart (label).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.event_activity_visuals"
   },
   "coreEventActivityVisualsLabelTennis": "Tennis",
   "@coreEventActivityVisualsLabelTennis": {
-    "description": "Product copy used by lib/contexts/events/parts/event_activity_visuals.dart (label).",
+    "description": "Product copy used by packages/catch_events/lib/parts/event_activity_visuals.dart (label).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.event_activity_visuals"
   },
   "coreEventActivityVisualsLabelBadminton": "Badminton",
   "@coreEventActivityVisualsLabelBadminton": {
-    "description": "Product copy used by lib/contexts/events/parts/event_activity_visuals.dart (label).",
+    "description": "Product copy used by packages/catch_events/lib/parts/event_activity_visuals.dart (label).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.event_activity_visuals"
   },
   "coreEventActivityVisualsLabelCycling": "Cycling",
   "@coreEventActivityVisualsLabelCycling": {
-    "description": "Product copy used by lib/contexts/events/parts/event_activity_visuals.dart (label).",
+    "description": "Product copy used by packages/catch_events/lib/parts/event_activity_visuals.dart (label).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.event_activity_visuals"
   },
   "coreEventActivityVisualsLabelSpinClass": "Spin class",
   "@coreEventActivityVisualsLabelSpinClass": {
-    "description": "Product copy used by lib/contexts/events/parts/event_activity_visuals.dart (label).",
+    "description": "Product copy used by packages/catch_events/lib/parts/event_activity_visuals.dart (label).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.event_activity_visuals"
   },
   "coreEventActivityVisualsLabelYoga": "Yoga",
   "@coreEventActivityVisualsLabelYoga": {
-    "description": "Product copy used by lib/contexts/events/parts/event_activity_visuals.dart (label).",
+    "description": "Product copy used by packages/catch_events/lib/parts/event_activity_visuals.dart (label).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.event_activity_visuals"
   },
   "coreEventActivityVisualsLabelStrength": "Strength",
   "@coreEventActivityVisualsLabelStrength": {
-    "description": "Product copy used by lib/contexts/events/parts/event_activity_visuals.dart (label).",
+    "description": "Product copy used by packages/catch_events/lib/parts/event_activity_visuals.dart (label).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.event_activity_visuals"
   },
   "coreEventActivityVisualsLabelDinner": "Dinner",
   "@coreEventActivityVisualsLabelDinner": {
-    "description": "Product copy used by lib/contexts/events/parts/event_activity_visuals.dart (label).",
+    "description": "Product copy used by packages/catch_events/lib/parts/event_activity_visuals.dart (label).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.event_activity_visuals"
   },
   "coreEventActivityVisualsLabelPubQuiz": "Pub quiz",
   "@coreEventActivityVisualsLabelPubQuiz": {
-    "description": "Product copy used by lib/contexts/events/parts/event_activity_visuals.dart (label).",
+    "description": "Product copy used by packages/catch_events/lib/parts/event_activity_visuals.dart (label).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.event_activity_visuals"
   },
   "coreEventActivityVisualsLabelBarCrawl": "Bar crawl",
   "@coreEventActivityVisualsLabelBarCrawl": {
-    "description": "Product copy used by lib/contexts/events/parts/event_activity_visuals.dart (label).",
+    "description": "Product copy used by packages/catch_events/lib/parts/event_activity_visuals.dart (label).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.event_activity_visuals"
   },
   "coreEventActivityVisualsLabelSinglesMixer": "Singles mixer",
   "@coreEventActivityVisualsLabelSinglesMixer": {
-    "description": "Product copy used by lib/contexts/events/parts/event_activity_visuals.dart (label).",
+    "description": "Product copy used by packages/catch_events/lib/parts/event_activity_visuals.dart (label).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.event_activity_visuals"
   },
   "coreEventActivityVisualsLabelOpenFormat": "Open format",
   "@coreEventActivityVisualsLabelOpenFormat": {
-    "description": "Product copy used by lib/contexts/events/parts/event_activity_visuals.dart (label).",
+    "description": "Product copy used by packages/catch_events/lib/parts/event_activity_visuals.dart (label).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.event_activity_visuals"
@@ -27691,5 +27691,26 @@
   "hostStartJoinShareText": "Please add me to your team on Outmore Host: {number}",
   "@hostStartJoinShareText": {"description": "Text shared with an organizer so they can add the person to their team.", "placeholders": {"number": {"type": "String", "example": "+91 98200 00000"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
   "hostStartNotNow": "Not now",
-  "@hostStartNotNow": {"description": "Top bar action on How will you host? that leaves for Today.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"}
+  "@hostStartNotNow": {"description": "Top bar action on How will you host? that leaves for Today.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
+  "hostTodayAddNameTitle": "Add the name your team sees",
+  "@hostTodayAddNameTitle": {
+    "description": "Today's Needs you row for a team member with no host profile yet.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.today"
+  },
+  "hostTodayAddNameBody": "Until you add it, your team sees a placeholder.",
+  "@hostTodayAddNameBody": {
+    "description": "Why the add-name row matters: the team list shows a placeholder until the member names themselves.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.today"
+  },
+  "hostTodayAddNameAction": "Add name",
+  "@hostTodayAddNameAction": {
+    "description": "Button on the add-name row that opens the name sheet.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.today"
+  }
 }

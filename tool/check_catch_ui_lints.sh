@@ -691,8 +691,8 @@ expect_code_count \
 # backdrop. The rule covers the page's event_detail_ files.
 probe_path="$probe_root/lib/pages/event/event_detail_photo_lint_probe.dart"
 stage_probe "event detail backdrop image" <<'DART'
-import 'package:catch_dating_app/contexts/events/parts/event_activity_visuals.dart';
-import 'package:catch_dating_app/contexts/events/parts/event_backdrop_image.dart';
+import 'package:catch_events/parts/event_activity_visuals.dart';
+import 'package:catch_events/parts/event_backdrop_image.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:flutter/widgets.dart';
 
@@ -1414,6 +1414,13 @@ packages/catch_profiles/lib/domain/profile_time.dart|catch_arch_domain_clock_acc
 packages/catch_profiles/lib/data/profile_events.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/events/events.dart';
 packages/catch_profiles/lib/data/profile_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 lib/contexts/events/domain/event_profile.dart|catch_arch_context_barrel_bypass|import 'package:catch_profiles/domain/user_profile.dart';
+packages/catch_events/lib/domain/event_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
+packages/catch_events/lib/domain/event_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
+packages/catch_events/lib/domain/event_clock.dart|catch_arch_domain_clock_access|bool begun(DateTime at) => at.isBefore(DateTime.now());
+packages/catch_events/lib/data/event_organizers.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/organizers/organizers.dart';
+packages/catch_events/lib/data/event_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_events/lib/parts/event_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
+lib/contexts/organizers/domain/organizer_event.dart|catch_arch_context_barrel_bypass|import 'package:catch_events/domain/event.dart';
 ARCH
 
 # A context promoted to its own package is still a context: another context's
@@ -1539,6 +1546,39 @@ expect_probe exact catch_arch_context_barrel_bypass 0
 probe_path="$probe_root/arch/lib/contexts/events/domain/event_profile_barrel.dart"
 stage_probe "profiles package barrel import" <<'DART'
 import 'package:catch_profiles/profiles.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+# Events sits after account, formats and profiles in the map: its data layer
+# reads profiles through packages/catch_profiles/lib/profiles.dart, its parts/
+# draw with Material, and organizers reads events through
+# packages/catch_events/lib/events.dart.
+probe_path="$probe_root/arch/packages/catch_events/lib/data/event_profiles.dart"
+stage_probe "events package reads profiles through its barrel" <<'DART'
+import 'package:catch_profiles/profiles.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+probe_path="$probe_root/arch/packages/catch_events/lib/parts/event_pill.dart"
+stage_probe "events package parts draw with Material" <<'DART'
+import 'package:material_ui/material_ui.dart';
+
+class EventPill extends StatelessWidget {
+  const EventPill({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+DART
+expect_probe exact catch_arch_domain_framework_import 0
+expect_probe exact catch_arch_parts_provider_coupling 0
+expect_probe exact catch_arch_upward_layer_import 0
+
+probe_path="$probe_root/arch/lib/contexts/organizers/domain/organizer_event_barrel.dart"
+stage_probe "events package barrel import" <<'DART'
+import 'package:catch_events/events.dart';
 DART
 expect_probe exact catch_arch_context_barrel_bypass 0
 expect_probe exact catch_arch_context_order_import 0

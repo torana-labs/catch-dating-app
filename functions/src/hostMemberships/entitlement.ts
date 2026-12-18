@@ -16,7 +16,7 @@ export type MemberPriceOverride =
 
 export type MembershipFacts = Pick<HostMembershipDocument,
   "status" | "pause" | "currentPeriodEndMillis" | "trialEndsAtMillis" |
-  "planId">;
+  "planId" | "currency">;
 export type PlanFacts = Pick<HostMembershipPlanDocument,
   "name" | "status" | "prices" | "memberCap" | "benefits" | "limits" |
   "activeMemberCount"> & {planId: string};
@@ -164,9 +164,15 @@ function monthlyEquivalent(price: {interval: string; amount: number}): number {
  * Single owner of paid-membership checkout semantics. Every server path
  * (viewer state, free booking, public checkout) calls this; clients never
  * compute it.
+ *
+ * Price benefits (the plan discount and the event's member price overrides)
+ * are amounts in the membership's currency, so they apply only to an event
+ * priced in that same currency. Any other event keeps its list price; the
+ * members-only and early-access gates apply whatever the currency.
  */
 export function evaluateHostMembershipEntitlement(params: {
   listPriceInPaise: number;
+  eventCurrency: string;
   rules: RulesFacts | null;
   membership: MembershipFacts | null;
   plan: PlanFacts | null;
@@ -186,7 +192,7 @@ export function evaluateHostMembershipEntitlement(params: {
   let memberPriceApplied = false;
   let memberPriceBlockedReason: HostMembershipEntitlement[
     "memberPriceBlockedReason"] = null;
-  if (entitled && plan) {
+  if (entitled && plan && membership?.currency === params.eventCurrency) {
     const memberPrice = planPriceForEvent({listPriceInPaise: list, plan,
       rules});
     const cap = plan.limits.maxUpcomingMemberPricedBookings;

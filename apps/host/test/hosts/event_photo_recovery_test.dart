@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/events/data/event_photo_recovery_journal.dart';
-import 'package:catch_dating_app/contexts/events/data/event_photo_recovery_service.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_photo_recovery.dart';
+import 'package:catch_events/data/event_photo_recovery_journal.dart';
+import 'package:catch_events/data/event_photo_recovery_service.dart';
+import 'package:catch_events/domain/event_photo_recovery.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';

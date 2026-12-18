@@ -1,5 +1,5 @@
 import 'package:catch_dating_app/contexts/discovery/data/event_discovery_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';

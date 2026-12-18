@@ -1,5 +1,5 @@
 import 'package:catch_dating_app/contexts/audience/parts/host_door_guest_row.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:flutter/foundation.dart';
 
 /// Which guests the door shows: still to come, in, waiting, or asking.
