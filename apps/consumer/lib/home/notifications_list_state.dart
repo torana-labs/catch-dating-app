@@ -1,7 +1,5 @@
 import 'package:catch_dating_app/contexts/messaging/domain/activity_notification.dart';
 import 'package:catch_l10n/l10n.dart';
-// ignore: catch_ui_lints/catch_arch_provider_free_boundary -- deep-link path strings only; no navigation happens here
-import 'package:catch_platform/routing/route_contract.dart';
 import 'package:material_ui/material_ui.dart';
 
 sealed class NotificationsListState {
@@ -102,6 +100,7 @@ List<NotificationRowDisplay> notificationRowsFromNotifications(
   Iterable<ActivityNotification> notifications, {
   required DateTime now,
   required AppLocalizations l10n,
+  required String? Function(ActivityNotification notification) routeFor,
 }) {
   return notifications
       .where((notification) => notification.isVisibleInActivity)
@@ -111,7 +110,7 @@ List<NotificationRowDisplay> notificationRowsFromNotifications(
           title: notification.title,
           subtitle: notification.body,
           createdAt: notification.createdAt,
-          route: notificationRoute(notification),
+          route: routeFor(notification),
           timeLabel: relativeNotificationTime(
             notification.createdAt,
             now,
@@ -172,31 +171,6 @@ List<NotificationDayGroup> groupNotificationRows(
         rows: earlier,
       ),
   ];
-}
-
-String? notificationRoute(ActivityNotification notification) {
-  if (notification.matchId case final matchId?) {
-    return Routes.chatScreen.path.replaceFirst(':matchId', matchId);
-  }
-  if (notification.invitationId case final invitationId?) {
-    return Routes.crossPathsInvitationScreen.path.replaceFirst(
-      ':invitationId',
-      invitationId,
-    );
-  }
-  final organizerId = notification.organizerId;
-  if (notification.eventId case final eventId? when organizerId != null) {
-    return Routes.eventDetailScreen.path
-        .replaceFirst(':organizerId', organizerId)
-        .replaceFirst(':eventId', eventId);
-  }
-  if (organizerId != null) {
-    return Routes.organizerDetailScreen.path.replaceFirst(
-      ':organizerId',
-      organizerId,
-    );
-  }
-  return null;
 }
 
 String relativeNotificationTime(

@@ -108,7 +108,6 @@ class OnboardingPhotosStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final continueHint = state.continueHint(context.l10n);
 
     return SetupStepScreen(
@@ -147,11 +146,7 @@ class OnboardingPhotosStep extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    CatchIcons.instant,
-                    size: CatchIconSize.xs,
-                    color: t.accent,
-                  ),
+                  CatchIcon(CatchIcons.instant, size: CatchIconSize.xs),
                   gapW8,
                   Expanded(
                     child: CatchText(

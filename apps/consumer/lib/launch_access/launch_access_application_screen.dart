@@ -150,11 +150,13 @@ class LaunchAccessChoiceSkeleton extends StatelessWidget {
             spacing: CatchSpacing.s2,
             runSpacing: CatchSpacing.s2,
             children: [
-              for (var index = 0; index < 3; index++)
+              for (final width in const [
+                CatchLayout.skeletonTextShortWidth,
+                CatchLayout.skeletonTextTitleWidth,
+                CatchLayout.skeletonTextShortWidth,
+              ])
                 CatchSkeleton.box(
-                  width: index == 1
-                      ? CatchLayout.skeletonTextTitleWidth
-                      : CatchLayout.skeletonTextShortWidth,
+                  width: width,
                   height: CatchSpacing.s8,
                   radius: CatchRadius.pill,
                 ),
@@ -276,7 +278,7 @@ class _LaunchAccessApplicationFormState
               hintText: context
                   .l10n
                   .launchAccessLaunchAccessApplicationScreenHinttextSelectCity,
-              leading: Icon(CatchIcons.city),
+              leading: CatchIcon(CatchIcons.city, size: CatchIconSize.md),
               onValidate: (_) => draft.city.trim().isEmpty
                   ? context.l10n.launchAccessValidationChooseCity
                   : null,
@@ -381,7 +383,7 @@ class _LaunchAccessApplicationFormState
               labelMode: CatchFieldLabelTextMode.optional,
               controller: _inviteCodeController,
               textCapitalization: TextCapitalization.characters,
-              leading: Icon(CatchIcons.ticket),
+              leading: CatchIcon(CatchIcons.ticket, size: CatchIconSize.md),
               onChanged: (value) {
                 LaunchAccessController.submitMutation.reset(ref);
                 ref
