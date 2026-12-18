@@ -25,6 +25,7 @@ Widget profileInlineRangeEditorStates(BuildContext context) {
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.stateViewportHeight,
           child: ProfileInlineRangeEditor(
+            saver: widgetbookProfileFieldSaver,
             icon: CatchIcons.activity,
             title: 'Pace',
             minimumContract: CatchContractConstraints

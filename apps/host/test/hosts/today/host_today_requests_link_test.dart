@@ -1,12 +1,12 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/host_requests_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/host_request.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
 import 'package:catch_host_app/today/host_today_controller.dart';
 import 'package:catch_host_app/today/host_today_screen.dart';
 import 'package:catch_host_app/today/host_today_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';

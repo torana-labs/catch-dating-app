@@ -1,11 +1,11 @@
-import 'package:catch_dating_app/contexts/organizers/data/organizer_claims_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/claimable_organizer.dart';
 import 'package:catch_host_app/onboarding/onboarding_controller.dart';
 import 'package:catch_host_app/onboarding/setup_claim_body.dart';
 import 'package:catch_host_app/onboarding/setup_screen.dart';
 import 'package:catch_host_app/onboarding/setup_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/data/organizer_claims_repository.dart';
+import 'package:catch_organizers/domain/claimable_organizer.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

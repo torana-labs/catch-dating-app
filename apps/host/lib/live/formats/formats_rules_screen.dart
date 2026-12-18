@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/live/actions/event_success_controller.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_assignment_features.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/live/formats/formats_rules_body.dart';
 import 'package:catch_host_app/live/formats/formats_rules_controller.dart';
 import 'package:catch_host_app/live/formats/formats_rules_state.dart';

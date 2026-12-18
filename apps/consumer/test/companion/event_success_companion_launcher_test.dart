@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:catch_consumer_app/companion/event_success_companion_launcher.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
-import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
+import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_formats/domain/event_success_playbooks.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_test_support/events_test_helpers.dart'
     show buildEvent, buildEventParticipation;

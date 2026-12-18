@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/pages/chat/chat_conversation_context.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 
 const chatContextFallbackStamp = 'You met at an event';

@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
 import 'package:catch_dating_app/contexts/insights/parts/host_analytics_metric_tile.dart';
 import 'package:catch_dating_app/contexts/insights/parts/host_event_review_row.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_host_app/insights/host_event_coach_section.dart';
 import 'package:catch_host_app/insights/host_event_report_state.dart';
 import 'package:catch_l10n/l10n.dart';

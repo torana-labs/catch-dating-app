@@ -1,6 +1,6 @@
 import 'package:catch_consumer_app/profile/profile_quality_copy.dart';
 import 'package:catch_consumer_app/profile/you_state.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';

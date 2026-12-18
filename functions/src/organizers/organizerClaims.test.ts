@@ -27,9 +27,16 @@ function fixture(visibility: "hidden" | "discoverable" | undefined) {
       profileComplete: false}],
   ]);
   let id = 0;
+  // Equality queries over one top-level collection, as the claim reads them.
+  const query = (path: string, field: string, value: unknown) => ({
+    query: {path, field, value},
+    limit: () => query(path, field, value),
+  });
   const db = {
     collection: (path: string) => ({doc: (key = `auto-${++id}`) =>
-      new Ref(`${path}/${key}`)}),
+      new Ref(`${path}/${key}`),
+    where: (field: string, _op: string, value: unknown) =>
+      query(path, field, value)}),
     runTransaction: async <T>(run: (tx: unknown) => Promise<T>) => {
       const pending: Array<() => void> = [];
       const set = (ref: Ref, value: Data, options?: {merge?: boolean}) => {
@@ -37,9 +44,18 @@ function fixture(visibility: "hidden" | "discoverable" | undefined) {
           {...docs.get(ref.path), ...value} : value)));
       };
       const result = await run({
-        get: async (ref: Ref) => {
+        get: async (ref: Ref | ReturnType<typeof query>) => {
           assert.equal(pending.length, 0,
             "Firestore reads must precede writes");
+          if ("query" in ref) {
+            const {path, field, value} = ref.query;
+            const matches = [...docs.entries()].filter(([key, row]) =>
+              key.startsWith(`${path}/`) && key.split("/").length === 2 &&
+              row[field] === value);
+            return {empty: matches.length === 0, docs: matches.map(
+              ([key, row]) => ({id: key.split("/")[1], ref: new Ref(key),
+                data: () => structuredClone(row)}))};
+          }
           return {exists: docs.has(ref.path), data: () =>
             structuredClone(docs.get(ref.path))};
         },
@@ -130,6 +146,30 @@ test("claim retries and approval project one private follow-up", async () => {
   assert.equal(salesRows("salesActivities/").length, 2);
   assert.equal(salesRows("salesTasks/")[0].revision, 2);
 });
+
+test("an approved claim completes the listing's invite to claim",
+  async () => {
+    const {docs, deps, request} = fixture("hidden");
+    docs.set("organizerSalesAccounts/example-host", {
+      classification: "sales_private", organizerId: "example-host",
+      assignedOwnerUid: "sales-employee"});
+    const invite = {classification: "sales_private",
+      taskId: "approval-1_claim", organizerId: "example-host",
+      kind: "follow_up", status: "open", revision: 1,
+      title: "Invite Example Host to claim their page"};
+    docs.set("salesTasks/approval-1_claim", invite);
+    docs.set("salesTasks/approval-1_review", {...invite,
+      taskId: "approval-1_review", kind: "research"});
+    docs.set("salesTasks/other-host_claim", {...invite,
+      organizerId: "other-host"});
+    await adminDecideOrganizerClaimHandler(request, deps);
+    const claimTask = docs.get("salesTasks/approval-1_claim")!;
+    assert.equal(claimTask.status, "completed");
+    assert.equal(claimTask.revision, 2);
+    assert.equal(claimTask.updatedBy, "reviewer");
+    assert.equal(docs.get("salesTasks/approval-1_review")?.status, "open");
+    assert.equal(docs.get("salesTasks/other-host_claim")?.status, "open");
+  });
 
 test("claim rejection records outcome without ownership", async () => {
   const {docs, deps, request} = fixture("hidden");

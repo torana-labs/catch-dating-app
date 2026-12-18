@@ -153,7 +153,7 @@ export async function signUpForFreeEventHandler(
       nowMillis});
   const membershipEntitlement = membershipContext ?
     evaluateHostMembershipContext(membershipContext, listPriceInPaise,
-      nowMillis) : null;
+      nowMillis, event) : null;
   if (membershipEntitlement && !membershipEntitlement.admission.allowed &&
       !hasWaitlistOfferAccess) {
     throw new HttpsError("failed-precondition",

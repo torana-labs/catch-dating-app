@@ -4,6 +4,8 @@ import {Timestamp, type Firestore} from "firebase-admin/firestore";
 import type {BigQueryClient} from "../shared/bigQuery";
 import {
   applyMilestones,
+  leadDecidesChannel,
+  linkedLeadChannel,
   listingChannel,
   newGrowthFacts,
   paidCampaign,
@@ -278,4 +280,37 @@ test("a failed BigQuery insert never fails the step", async () => {
   assert.deepEqual(await recordOrganizerMilestones({db: fakeDb(rows),
     bigQuery: failing}, "org", {listedAt: at(5)}), ["listedAt"]);
   assert.ok(rows.has("organizerGrowthFacts/org"));
+});
+
+test("a linked enquiry decides the channel as a listing's enquiry would",
+  () => {
+    const at = new Date("2026-09-10T00:00:00.000Z");
+    assert.deepEqual(linkedLeadChannel("lead-1", {source: "meta_lead_ad"}, at,
+      "userCreated"), {channel: "ads", nominator: null, channelSource: {
+      kind: "provenance", requestId: "lead-1", originKind: "userCreated",
+      campaign: "meta_lead_ads"}});
+    const referral = linkedLeadChannel("lead-2", {source: "website",
+      leadKind: "referral", lead: {referralCredit: {
+        status: "referrer_account", referrerUid: "guest-1",
+        referrerRole: "guest"}}}, at, null);
+    assert.deepEqual([referral.channel, referral.nominator],
+      ["guest", {uid: "guest-1", role: "guest", nominatedAt: at}]);
+    assert.equal(linkedLeadChannel("lead-3", {source: "website"}, at,
+      null).channel, "came_to_us");
+  });
+
+test("only an enquiry older than the organizer, on a channel nothing " +
+  "decided, sets it", () => {
+  const before = new Date("2026-09-10T00:00:00.000Z");
+  const created = new Date("2026-09-20T00:00:00.000Z");
+  const provenance = {channelSource: {kind: "provenance", requestId: null},
+    nominator: null} as never;
+  assert.equal(leadDecidesChannel(undefined, before, created), true);
+  assert.equal(leadDecidesChannel(provenance, before, created), true);
+  assert.equal(leadDecidesChannel(undefined, created, before), false);
+  assert.equal(leadDecidesChannel(undefined, null, created), false);
+  assert.equal(leadDecidesChannel({channelSource: {kind: "supply_intake",
+    requestId: "req-1"}, nominator: null} as never, before, created), false);
+  assert.equal(leadDecidesChannel({channelSource: {kind: "provenance",
+    requestId: "lead-1"}, nominator: null} as never, before, created), false);
 });

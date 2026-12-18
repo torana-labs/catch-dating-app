@@ -92,8 +92,8 @@ const SPECS = [
   "className": "EventMeetingLocation",
   "schema": "shared/event_common.schema.json",
   "pointer": "/definitions/eventMeetingLocation",
-  "output": "lib/contexts/events/domain/event_meeting_location.dart",
-  "extensionFile": "lib/contexts/events/domain/event_meeting_location_extensions.dart",
+  "output": "packages/catch_events/lib/domain/event_meeting_location.dart",
+  "extensionFile": "packages/catch_events/lib/domain/event_meeting_location_extensions.dart",
   "classes": [
     {
       "name": "EventMeetingLocation",
@@ -130,10 +130,10 @@ const SPECS = [
   "className": "EventItineraryItem",
   "schema": "shared/event_common.schema.json",
   "pointer": "/definitions/eventItineraryItem",
-  "output": "lib/contexts/events/domain/event_itinerary.dart",
-  "extensionFile": "lib/contexts/events/domain/event_itinerary_extensions.dart",
+  "output": "packages/catch_events/lib/domain/event_itinerary.dart",
+  "extensionFile": "packages/catch_events/lib/domain/event_itinerary_extensions.dart",
   "imports": [
-    "import 'package:catch_dating_app/contexts/events/domain/event_meeting_location.dart';"
+    "import 'package:catch_events/domain/event_meeting_location.dart';"
   ],
   "enums": [
     {
@@ -189,19 +189,19 @@ const SPECS = [
   {
   "className": "Event",
   "schema": "firestore/events.schema.json",
-  "output": "lib/contexts/events/domain/event.dart",
+  "output": "packages/catch_events/lib/domain/event.dart",
   "imports": [
     "import 'package:catch_kernel/activity_taxonomy.dart';",
     "import 'package:catch_kernel/country_markets.dart';",
     "import 'package:catch_platform/firebase/firestore_converters.dart';",
     "import 'package:catch_platform/media/uploaded_photo.dart';",
-    "import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';",
-    "import 'package:catch_dating_app/contexts/events/domain/event_constraints.dart';",
-    "import 'package:catch_dating_app/contexts/events/domain/event_itinerary.dart';",
-    "import 'package:catch_dating_app/contexts/events/domain/event_meeting_location.dart';",
-    "import 'package:catch_dating_app/contexts/events/domain/event_types.dart';"
+    "import 'package:catch_events/domain/event_policy.dart';",
+    "import 'package:catch_events/domain/event_constraints.dart';",
+    "import 'package:catch_events/domain/event_itinerary.dart';",
+    "import 'package:catch_events/domain/event_meeting_location.dart';",
+    "import 'package:catch_events/domain/event_types.dart';"
   ],
-  "extensionFile": "lib/contexts/events/domain/event_extensions.dart",
+  "extensionFile": "packages/catch_events/lib/domain/event_extensions.dart",
   "exports": [
     "event_types.dart",
     "event_meeting_location.dart"
@@ -740,9 +740,9 @@ const SPECS = [
   {
     className: "OrganizerFollow",
     schema: "firestore/organizer_follows.schema.json",
-    output: "lib/contexts/organizers/domain/organizer_follow.dart",
+    output: "packages/catch_organizers/lib/domain/organizer_follow.dart",
     imports: [IMPORT_CONVERTERS],
-    extensionFile: "lib/contexts/organizers/domain/organizer_follow_extensions.dart",
+    extensionFile: "packages/catch_organizers/lib/domain/organizer_follow_extensions.dart",
     enums: [
       {name: "OrganizerFollowStatus", schemaPointer: "/properties/status"},
     ],
@@ -813,10 +813,10 @@ const SPECS = [
     className: "EventConstraints",
     schema: "shared/event_common.schema.json",
     pointer: "/definitions/eventConstraints",
-    output: "lib/contexts/events/domain/event_constraints.dart",
+    output: "packages/catch_events/lib/domain/event_constraints.dart",
     // No extra imports: the generated class is pure scalars. Gender (used by
     // the extension's maxForGender) is imported only by the extension file.
-    extensionFile: "lib/contexts/events/domain/event_constraints_extensions.dart",
+    extensionFile: "packages/catch_events/lib/domain/event_constraints_extensions.dart",
     classes: [
       {
         name: "EventConstraints",
@@ -1277,7 +1277,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
 //     Hand-rolled non-freezed value objects with enum-fallback fromJson and
 //     bespoke equality; out of scope for a json_serializable projection.
 //
-//   Organizer / OrganizerHostProfile (lib/contexts/organizers/domain/organizer.dart)
+//   Organizer / OrganizerHostProfile (packages/catch_organizers/lib/domain/organizer.dart)
 //     Organizer carries derived getters (isOwnedBy/isHostedBy/displayHostProfiles)
 //     and is a curated projection of a schema with ~20 extra fields
 //     (entityKind, ownership, claim, publicPage, verifiedReviewCount, ...).

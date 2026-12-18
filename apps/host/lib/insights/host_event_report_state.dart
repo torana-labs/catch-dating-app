@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_formats/domain/event_success_models.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_tokens/catch_tokens.dart';

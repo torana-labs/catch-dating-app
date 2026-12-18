@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/events/data/manager_event_setup_defaults_view.dart';
-import 'package:catch_dating_app/contexts/events/data/read_models/host_event_setup_default_view_reads.dart';
+import 'package:catch_events/data/manager_event_setup_defaults_view.dart';
+import 'package:catch_events/data/read_models/host_event_setup_default_view_reads.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

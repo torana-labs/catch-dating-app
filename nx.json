@@ -110,7 +110,9 @@
                   "{workspaceRoot}/functions/src/**/*",
                   "{workspaceRoot}/lib/**/*",
                   "{workspaceRoot}/packages/catch_account/lib/**/*",
+                  "{workspaceRoot}/packages/catch_events/lib/**/*",
                   "{workspaceRoot}/packages/catch_formats/lib/**/*",
+                  "{workspaceRoot}/packages/catch_organizers/lib/**/*",
                   "{workspaceRoot}/packages/catch_payments/lib/**/*",
                   "{workspaceRoot}/packages/catch_profiles/lib/**/*",
                   "{workspaceRoot}/packages/catch_reviews/lib/**/*",
@@ -132,7 +134,9 @@
                   "{workspaceRoot}/functions/package-lock.json",
                   "{workspaceRoot}/lib/**/*",
                   "{workspaceRoot}/packages/catch_account/lib/**/*",
+                  "{workspaceRoot}/packages/catch_events/lib/**/*",
                   "{workspaceRoot}/packages/catch_formats/lib/**/*",
+                  "{workspaceRoot}/packages/catch_organizers/lib/**/*",
                   "{workspaceRoot}/packages/catch_payments/lib/**/*",
                   "{workspaceRoot}/packages/catch_profiles/lib/**/*",
                   "{workspaceRoot}/packages/catch_reviews/lib/**/*",
@@ -582,7 +586,7 @@
                   "{workspaceRoot}/design/admin/**/*",
                   "{workspaceRoot}/packages/catch_ui/lib/**/*",
                   "{workspaceRoot}/packages/catch_tokens/lib/**/*",
-                  "{workspaceRoot}/lib/contexts/events/parts/**/*",
+                  "{workspaceRoot}/packages/catch_events/lib/parts/**/*",
                   "{workspaceRoot}/lib/pages/event/location/**/*",
                   "{workspaceRoot}/widgetbook/lib/primitives/**/*"
                 ]

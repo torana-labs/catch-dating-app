@@ -97,6 +97,34 @@ export const packageGraphPolicy = Object.freeze({
     forbiddenPlugins: [],
     boundary: "profiles context",
   },
+  // Events, their drafts, host photos and live positions: domain and data
+  // over Firestore, the event callables, location and the image picker, and
+  // the cards, rows and posters in parts/, drawn with Material and catch_ui.
+  // The Host app draws these, so the consumer app's plugins stay out.
+  catch_events: {
+    context: "events",
+    projectRoot: "packages/catch_events",
+    requiredPackages: ["catch_account", "catch_formats", "catch_platform", "catch_profiles", "flutter"],
+    allowedPackages: ["catch_account", "catch_formats", "catch_kernel", "catch_l10n", "catch_platform", "catch_profiles", "catch_tokens", "catch_ui", "cloud_firestore", "cloud_functions", "collection", "flutter", "flutter_riverpod", "freezed_annotation", "geolocator", "image_picker", "intl", "json_annotation", "material_ui", "meta", "riverpod_annotation", "shared_preferences"],
+    forbiddenPackages: ["health", "razorpay_flutter"],
+    requiredPlugins: [],
+    forbiddenPlugins: ["health", "razorpay_flutter"],
+    boundary: "events context",
+  },
+  // Organizers, their team and roles, organizer pages, follows and claims:
+  // domain and data over Firestore and the organizer callables, and the page
+  // tile and team row in parts/, drawn with widgets and catch_ui. The Host
+  // app draws these, so the consumer app's plugins stay out.
+  catch_organizers: {
+    context: "organizers",
+    projectRoot: "packages/catch_organizers",
+    requiredPackages: ["catch_account", "catch_events", "catch_formats", "catch_platform", "flutter"],
+    allowedPackages: ["catch_account", "catch_events", "catch_formats", "catch_kernel", "catch_l10n", "catch_platform", "catch_ui", "cloud_firestore", "cloud_functions", "collection", "flutter", "flutter_riverpod", "freezed_annotation", "json_annotation", "meta", "riverpod_annotation", "shared_preferences"],
+    forbiddenPackages: ["health", "razorpay_flutter"],
+    requiredPlugins: [],
+    forbiddenPlugins: ["health", "razorpay_flutter"],
+    boundary: "organizers context",
+  },
   catch_l10n: {
     projectRoot: "packages/l10n",
     requiredPackages: ["flutter", "flutter_localizations", "intl"],

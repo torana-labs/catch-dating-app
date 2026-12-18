@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/organizers/domain/claimable_organizer.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_draft.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_organizers/domain/claimable_organizer.dart';
+import 'package:catch_organizers/domain/organizer_draft.dart';
+import 'package:catch_organizers/domain/organizer_host_defaults.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where organiser setup is: start the page, check its details, offer

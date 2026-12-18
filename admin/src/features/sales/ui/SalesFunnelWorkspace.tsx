@@ -1,6 +1,7 @@
+import {brand} from "@catch/brand";
 import {CatchButton, CatchEmptyState, CatchGap, CatchSection, CatchTable, CatchLegacyText, type CatchTableColumn} from "@catch/web-ui";
 import {dataMode} from "../../../shared/api/dataMode";
-import {stageLabel} from "../controllers/salesLabels";
+import {lifecycleLabels, stageLabel} from "../controllers/salesLabels";
 import {useSalesFunnelController} from "../controllers/useSalesFunnelController";
 
 interface StageRow {
@@ -16,6 +17,18 @@ const columns: CatchTableColumn<StageRow>[] = [
   {key: "opportunities", label: "Deals now", width: "120px"},
   {key: "hosts", label: "Hosts now", width: "120px"},
   {key: "entered", label: "Hosts entering in the window", width: "220px"},
+];
+
+interface LifecycleRow {
+  key: string;
+  stage: string;
+  hosts: string;
+}
+
+/** What hosts have done, whatever Sales is doing with them. */
+const lifecycleColumns: CatchTableColumn<LifecycleRow>[] = [
+  {key: "stage", label: `On ${brand.name}`, kind: "title"},
+  {key: "hosts", label: "Hosts now", width: "120px"},
 ];
 
 export function renderSalesFunnelWorkspace(actorUid: string) {
@@ -45,6 +58,8 @@ function SalesFunnelWorkspace({actorUid}: {actorUid: string}) {
           <CatchLegacyText as="p" variant="supporting">A host can have several opportunities and appear in several stages.
         Stage entries since {new Date(value.since).toLocaleDateString()} describe recorded movement, including reopens; these are
         not conversion rates. Revenue is verified separately, under each deal's payment.</CatchLegacyText>
+          {value.lifecycle ? <CatchTable columns={lifecycleColumns} label={`Hosts on ${brand.name}`} rowKey="key" density="compact"
+            rows={value.lifecycle.map((row) => ({key: row.stage, stage: lifecycleLabels[row.stage], hosts: String(row.hosts)}))} /> : null}
           <CatchLegacyText as="p" variant="supporting">{value.heldHosts} hosts on hold · {value.duplicateReviewHosts} identity reviews · {value.excludedArchivedOrRestrictedHosts} archived or restricted hosts excluded.</CatchLegacyText>
                 <CatchButton label="Refresh totals" variant="secondary" size="sm" onPressed={report.isFetching ? null : () => void report.refetch()} />
         </> : null}

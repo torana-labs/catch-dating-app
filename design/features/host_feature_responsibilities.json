@@ -90,7 +90,7 @@
       ],
       "sharedDependencies": [
         {
-          "path": "lib/contexts/events/data/event_repository.dart",
+          "path": "packages/catch_events/lib/data/event_repository.dart",
           "reason": "Shared canonical event reads; Today owns only its bounded projection."
         },
         {
@@ -211,7 +211,7 @@
       ],
       "sharedDependencies": [
         {
-          "path": "lib/contexts/events/data/event_repository.dart",
+          "path": "packages/catch_events/lib/data/event_repository.dart",
           "reason": "The shared repository owns canonical event queries; Events owns inventory pagination and display policy."
         },
         {
@@ -931,7 +931,7 @@
       ],
       "sharedDependencies": [
         {
-          "path": "lib/contexts/organizers/data/organizers_repository.dart",
+          "path": "packages/catch_organizers/lib/data/organizers_repository.dart",
           "reason": "Transitional Organizer repository alias remains the canonical Flutter read/write seam during the domain cutover."
         },
         {

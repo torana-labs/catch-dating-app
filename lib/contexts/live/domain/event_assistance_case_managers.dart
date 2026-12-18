@@ -1,5 +1,5 @@
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_parsing.dart';
-import 'package:catch_dating_app/contexts/organizers/organizers.dart';
+import 'package:catch_organizers/organizers.dart';
 
 final class AssistanceCaseManager {
   const AssistanceCaseManager._(this.uid, this.displayName);

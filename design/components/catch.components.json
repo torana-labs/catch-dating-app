@@ -16843,7 +16843,7 @@
           {
             "id": "catch.event_card.ticket",
             "symbol": "EventCard",
-            "file": "lib/contexts/events/parts/event_card.dart",
+            "file": "packages/catch_events/lib/parts/event_card.dart",
             "summary": "The app's event ticket binding: event media and metadata in the CatchTicket card recipe, with ActivityKind artwork, the clock and the ticket status. It keeps the ticket rows until the system cover and compact variants arrive with their first screens.",
             "states": [
               "ticket",
@@ -16863,7 +16863,7 @@
           {
             "id": "catch.event_card.thumbnail",
             "symbol": "EventThumbnail",
-            "file": "lib/contexts/events/parts/event_thumbnail.dart",
+            "file": "packages/catch_events/lib/parts/event_thumbnail.dart",
             "summary": "Event media member that renders uploaded event imagery with the global photo grade or falls back to activity artwork and configurable scrims.",
             "states": [
               "photo",
@@ -16885,7 +16885,7 @@
           {
             "id": "catch.event_card.activity_backdrop",
             "symbol": "EventBackdropImage",
-            "file": "lib/contexts/events/parts/event_backdrop_image.dart",
+            "file": "packages/catch_events/lib/parts/event_backdrop_image.dart",
             "summary": "Shared activity artwork backdrop used by event cards, thumbnails, and no-photo event media states.",
             "states": [
               "dense",
@@ -16905,7 +16905,7 @@
           {
             "id": "catch.event_card.activity_stamp",
             "symbol": "EventActivityBadge",
-            "file": "lib/contexts/events/parts/event_activity_badge.dart",
+            "file": "packages/catch_events/lib/parts/event_activity_badge.dart",
             "summary": "Circular activity glyph stamp used by event cards, agenda rows, and ticket compositions.",
             "states": [
               "default",
@@ -16994,7 +16994,7 @@
           {
             "id": "catch.event_card.event_thumbnail.activity_fallback",
             "symbol": "EventFallbackThumbnail",
-            "file": "lib/contexts/events/parts/event_thumbnail.dart",
+            "file": "packages/catch_events/lib/parts/event_thumbnail.dart",
             "summary": "Direct event-thumbnail activity fallback renderer for no-photo states.",
             "states": [
               "run",
@@ -17464,7 +17464,7 @@
       "summary": "Canonical activity-colored map pin for resting and selected map marks with optional uppercased selected-state flag text.",
       "dart": {
         "symbol": "ActivityMapPin",
-        "file": "lib/contexts/events/parts/activity_map_pin.dart",
+        "file": "packages/catch_events/lib/parts/activity_map_pin.dart",
         "constructors": [
           "ActivityMapPin"
         ]
@@ -17918,7 +17918,7 @@
           {
             "id": "catch.event_detail_sections.booking_dock",
             "symbol": "EventBookingDock",
-            "file": "lib/pages/event/widgets/event_detail_dock.dart",
+            "file": "lib/pages/event/widgets/event_booking_dock.dart",
             "summary": "Provider-free booking dock renderer for eligible, paid, booked, waitlist, waitlist-offer, attended, past, disabled, pending, and error states.",
             "states": [
               "eligible",

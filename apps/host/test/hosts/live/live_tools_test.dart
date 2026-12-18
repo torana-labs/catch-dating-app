@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/events/domain/route_event_plan.dart';
+import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_host_app/live/formats/formats_run_body.dart';
 import 'package:catch_host_app/live/formats/formats_run_state.dart';
 import 'package:catch_host_app/live/live_body.dart';

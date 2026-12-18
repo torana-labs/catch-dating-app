@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/events/domain/route_event_plan.dart';
+import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:flutter_test/flutter_test.dart';
 

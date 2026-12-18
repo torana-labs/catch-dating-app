@@ -3,7 +3,7 @@
   "path": "organizerEventVenues/{venueDocumentId}",
   "rulesMatch": "/organizerEventVenues/{venueDocumentId}",
   "typescriptInterface": "OrganizerEventVenueDocument",
-  "dartModel": "lib/contexts/events/domain/organizer_event_venue.dart",
+  "dartModel": "packages/catch_events/lib/domain/organizer_event_venue.dart",
   "rulesTestFile": "functions/test/rules/organizers.rules.test.cjs",
   "owner": "organizer managers through upsertOrganizerEventVenue",
   "writerContext": "events",

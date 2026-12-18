@@ -74,11 +74,11 @@
         "symbol": "watchConversationMessages"
       },
       {
-        "file": "lib/contexts/events/data/event_repository.dart",
+        "file": "packages/catch_events/lib/data/event_repository.dart",
         "symbol": "watchEvent"
       },
       {
-        "file": "lib/contexts/organizers/data/organizers_repository.dart",
+        "file": "packages/catch_organizers/lib/data/organizers_repository.dart",
         "symbol": "watchOrganizer"
       },
       {

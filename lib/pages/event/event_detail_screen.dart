@@ -4,18 +4,16 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/actions/event_booking_controller.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/connections/data/cross_paths_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/event_calendar_links.dart';
-import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_profile_requirements.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/pages/event/attendee_event_share_controller.dart';
 import 'package:catch_dating_app/pages/event/cross_paths_event_consent_controller.dart';
 import 'package:catch_dating_app/pages/event/cross_paths_event_consent_section.dart';
 import 'package:catch_dating_app/pages/event/cross_paths_event_consent_state.dart';
+import 'package:catch_dating_app/pages/event/event_chat_entry_section.dart'
+    show EventChatEntrySection;
 import 'package:catch_dating_app/pages/event/event_detail_body.dart';
 import 'package:catch_dating_app/pages/event/event_detail_controller.dart';
 import 'package:catch_dating_app/pages/event/event_detail_display_state.dart';
+import 'package:catch_dating_app/pages/event/event_detail_dock.dart';
 import 'package:catch_dating_app/pages/event/event_detail_route_transition.dart';
 import 'package:catch_dating_app/pages/event/event_detail_screen_state.dart';
 import 'package:catch_dating_app/pages/event/event_detail_view_model.dart';
@@ -23,15 +21,18 @@ import 'package:catch_dating_app/pages/event/event_page_state.dart';
 import 'package:catch_dating_app/pages/event/event_share_card.dart';
 import 'package:catch_dating_app/pages/event/messages/event_message_preferences_navigation_section.dart'
     show EventMessagePreferencesNavigationSection;
-import 'package:catch_dating_app/pages/event/widgets/event_chat_entry_section.dart'
-    show EventChatEntrySection;
-import 'package:catch_dating_app/pages/event/widgets/event_detail_dock.dart';
+import 'package:catch_dating_app/pages/event/widgets/event_booking_dock.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_host_contact_controller.dart';
 import 'package:catch_dating_app/pages/reviews/reviews_section.dart'
     show showReviewResponseSheet;
 import 'package:catch_dating_app/pages/reviews/write_review_sheet.dart';
+import 'package:catch_events/data/event_calendar_links.dart';
+import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_profile_requirements.dart';
 import 'package:catch_kernel/organizer_supply_capabilities.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/cache/app_clock.dart';

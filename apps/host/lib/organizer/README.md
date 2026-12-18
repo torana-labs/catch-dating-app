@@ -75,7 +75,7 @@ Typed handoffs:
 
 ## Shared dependencies
 
-- `lib/contexts/organizers/data/organizers_repository.dart` — Transitional Organizer repository alias remains the canonical Flutter read/write seam during the domain cutover.
+- `packages/catch_organizers/lib/data/organizers_repository.dart` — Transitional Organizer repository alias remains the canonical Flutter read/write seam during the domain cutover.
 - `packages/catch_payments/lib/data/host_payment_account_repository.dart` — Provider-neutral payout account persistence and callable orchestration.
 - `apps/host/lib/routing/shell/host_shell_screen.dart` — The shell owns global destination navigation and organizer scope.
 

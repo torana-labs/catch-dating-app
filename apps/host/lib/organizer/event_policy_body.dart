@@ -1,5 +1,4 @@
-import 'package:catch_dating_app/contexts/events/domain/event_policy_defaults.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_host_defaults.dart';
+import 'package:catch_events/domain/event_policy_defaults.dart';
 import 'package:catch_host_app/organizer/edit/host_organizer_defaults_saver.dart'
     show OrganizerHostDefaultsUpdate;
 import 'package:catch_host_app/organizer/edit/organizer_host_defaults_step.dart'
@@ -7,6 +6,7 @@ import 'package:catch_host_app/organizer/edit/organizer_host_defaults_step.dart'
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';

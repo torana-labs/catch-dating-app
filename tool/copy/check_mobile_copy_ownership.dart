@@ -565,9 +565,11 @@ bool _isCandidate(String path, String root) {
       'packages/catch_formats/lib/domain/event_success_coach.dart') {
     return false;
   }
-  if (relative == 'lib/contexts/events/domain/event_policy/cancellation.dart' ||
-      relative == 'lib/contexts/events/domain/event_policy/cohort.dart' ||
-      relative == 'lib/contexts/events/domain/event_policy/settlement.dart') {
+  if (relative ==
+          'packages/catch_events/lib/domain/event_policy/cancellation.dart' ||
+      relative == 'packages/catch_events/lib/domain/event_policy/cohort.dart' ||
+      relative ==
+          'packages/catch_events/lib/domain/event_policy/settlement.dart') {
     return false;
   }
   if (relative.startsWith('packages/l10n/lib/') ||

@@ -1,10 +1,9 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/live/actions/event_success_controller.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_case_scope.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_delivery_scope.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_formats/domain/event_success_activity_profile.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_delivery_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_help_sheet.dart';
@@ -23,6 +22,7 @@ import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_host_app/live/live_step_controller.dart';
 import 'package:catch_host_app/live/live_tools_screen.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';

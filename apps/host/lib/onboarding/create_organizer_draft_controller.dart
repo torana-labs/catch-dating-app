@@ -1,6 +1,6 @@
 import 'package:catch_account/data/require_signed_in_uid.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizer_draft_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_draft.dart';
+import 'package:catch_organizers/data/organizer_draft_repository.dart';
+import 'package:catch_organizers/domain/organizer_draft.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

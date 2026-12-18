@@ -1,5 +1,5 @@
 import 'package:catch_account/account.dart';
-import 'package:catch_dating_app/contexts/events/events.dart';
+import 'package:catch_events/events.dart';
 import 'package:catch_payments/payments.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_profiles/profiles.dart';

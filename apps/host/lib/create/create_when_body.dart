@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
 import 'package:catch_dating_app/pages/event/location/map_preview.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_host_app/create/create_event_form_keys.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_kernel/location_coordinate.dart';

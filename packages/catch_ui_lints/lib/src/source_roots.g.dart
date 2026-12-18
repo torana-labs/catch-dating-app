@@ -31,6 +31,8 @@ const generatedContextPackages = <String, String>{
   'profiles': 'catch_profiles',
   'safety': 'catch_safety',
   'formats': 'catch_formats',
+  'events': 'catch_events',
+  'organizers': 'catch_organizers',
   'payments': 'catch_payments',
   'reviews': 'catch_reviews',
 };

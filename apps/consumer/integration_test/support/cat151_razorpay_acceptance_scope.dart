@@ -1,5 +1,5 @@
 import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_state.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
+import 'package:catch_events/domain/event.dart';
 
 /// Immutable inputs to the destructive boundary of the CAT-151 native
 /// checkout acceptance harness.

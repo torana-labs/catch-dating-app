@@ -14,7 +14,8 @@ import {planFacts} from "../hostMemberships/entitlementReader";
 const cases = contractFile("parity/event_booking_viewer_cases.json") as {
   signup: Array<SignupPolicyInput & {name: string; expected: any}>;
   entitlement: Array<{name: string; nowMillis: number;
-    listPriceInPaise: number; rules: any; membership: any;
+    listPriceInPaise: number; eventCurrency: string; rules: any;
+    membership: any;
     plans: Array<{planId: string; doc: any}>;
     upcomingMemberPricedBookings: number; expected: any}>;
 };
@@ -34,7 +35,8 @@ for (const c of cases.entitlement) {
   test(`membership parity: ${c.name}`, () => {
     const plans = c.plans.map(({planId, doc}) => planFacts(planId, doc));
     const result = evaluateHostMembershipEntitlement({
-      listPriceInPaise: c.listPriceInPaise, rules: c.rules,
+      listPriceInPaise: c.listPriceInPaise,
+      eventCurrency: c.eventCurrency, rules: c.rules,
       membership: c.membership,
       plan: c.membership ? plans.find((plan) =>
         plan.planId === c.membership.planId) ?? null : null,

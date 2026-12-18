@@ -22,7 +22,7 @@ void _registerProfileEditingPromptsTests() {
         child: MaterialApp(
           theme: AppTheme.light,
           home: Scaffold(
-            body: ProfileTabBody(
+            body: ProfileEditor(
               user: user,
               uploadState: const PhotoUploadState(),
               builder: (context, children) => ListView(
@@ -366,6 +366,7 @@ void _registerProfileEditingPromptsTests() {
       _profileWidgetHarness(
         StatefulBuilder(
           builder: (context, setState) => ProfileMultiEnumRow<Language>(
+            saver: _unusedProfileSaver,
             icon: CatchIcons.web,
             label: 'Languages',
             contract: CatchContractConstraints.updateUserProfilePatchLanguages,
@@ -412,6 +413,7 @@ void _registerProfileEditingPromptsTests() {
           builder: (context, setState) {
             rebuild = setState;
             return ProfileMultiEnumRow<Language>(
+              saver: _unusedProfileSaver,
               icon: CatchIcons.web,
               label: 'Languages',
               contract:

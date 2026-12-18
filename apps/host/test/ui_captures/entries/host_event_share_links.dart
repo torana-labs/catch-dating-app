@@ -1,10 +1,10 @@
 // Marketing capture `host_event_share_links`. One file per marketing capture keeps each
 // capture's inputs to its own imports; see docs/marketing_app_media_pipeline.md.
 
-import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_invite_link.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_private_access.dart';
+import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_invite_link.dart';
+import 'package:catch_events/domain/event_private_access.dart';
 import 'package:catch_host_app/events/access/event_share_screen.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';

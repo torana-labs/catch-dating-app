@@ -19,6 +19,18 @@ final widgetbookProfileOwnProfile = ProfileSurfaceFixtures.ownPublicProfile;
 
 const widgetbookProfileIdlePhotoUploadState = PhotoUploadState();
 
+/// Previews draw the editors without saving anywhere.
+const widgetbookProfileFieldSaver = ProfileFieldSaver(
+  saveFields: _previewSave,
+  saveFieldsFromLatest: _previewLatestSave,
+);
+
+Future<void> _previewSave(UpdateUserProfilePatch patch) async {}
+
+Future<void> _previewLatestSave(
+  UpdateUserProfilePatch Function(UserProfile latest) buildPatch,
+) async {}
+
 class ProfileInlineRelationshipGoalChoiceEntryEditor extends StatelessWidget {
   const ProfileInlineRelationshipGoalChoiceEntryEditor({super.key});
 
@@ -37,6 +49,7 @@ class ProfileInlineRelationshipGoalChoiceEntryEditor extends StatelessWidget {
       onSaved: () {},
       onCancel: () {},
       patchForValue: (value) => UpdateUserProfilePatch(relationshipGoal: value),
+      saver: widgetbookProfileFieldSaver,
     );
   }
 }
@@ -59,6 +72,7 @@ class ProfileInlineLanguageMultiChoiceEntryEditor extends StatelessWidget {
       onSaved: () {},
       onCancel: () {},
       patchForValues: (values) => UpdateUserProfilePatch(languages: values),
+      saver: widgetbookProfileFieldSaver,
     );
   }
 }

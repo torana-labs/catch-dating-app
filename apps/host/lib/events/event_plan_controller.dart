@@ -1,9 +1,9 @@
-import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/parts/event_catch_format.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_runtime.dart';
+import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_host_app/events/event_plan_state.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
