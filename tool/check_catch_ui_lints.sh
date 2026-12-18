@@ -1394,6 +1394,13 @@ packages/catch_reviews/lib/domain/review_time.dart|catch_arch_domain_clock_acces
 packages/catch_reviews/lib/data/review_audience.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/audience/audience.dart';
 packages/catch_reviews/lib/data/review_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 lib/contexts/audience/domain/audience_review.dart|catch_arch_context_barrel_bypass|import 'package:catch_reviews/domain/review.dart';
+packages/catch_safety/lib/domain/safety_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
+packages/catch_safety/lib/domain/safety_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
+packages/catch_safety/lib/domain/safety_time.dart|catch_arch_domain_clock_access|bool lapsed(DateTime at) => at.isBefore(DateTime.now());
+packages/catch_safety/lib/data/safety_events.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/events/events.dart';
+packages/catch_safety/lib/data/safety_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_safety/lib/parts/block_row.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
+lib/contexts/events/domain/event_safety.dart|catch_arch_context_barrel_bypass|import 'package:catch_safety/domain/blocked_user.dart';
 ARCH
 
 # A context promoted to its own package is still a context: another context's
@@ -1437,6 +1444,31 @@ expect_probe exact catch_arch_context_order_import 0
 probe_path="$probe_root/arch/lib/contexts/audience/domain/audience_review_barrel.dart"
 stage_probe "reviews package barrel import" <<'DART'
 import 'package:catch_reviews/reviews.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+# Safety is the first context package with a parts/ layer: its widgets draw
+# with Material there without a domain finding, and a later context reads
+# safety through packages/catch_safety/lib/safety.dart.
+probe_path="$probe_root/arch/packages/catch_safety/lib/parts/block_badge.dart"
+stage_probe "context package parts draw with Material" <<'DART'
+import 'package:material_ui/material_ui.dart';
+
+class BlockBadge extends StatelessWidget {
+  const BlockBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+DART
+expect_probe exact catch_arch_domain_framework_import 0
+expect_probe exact catch_arch_parts_provider_coupling 0
+expect_probe exact catch_arch_upward_layer_import 0
+
+probe_path="$probe_root/arch/lib/contexts/events/domain/event_safety_barrel.dart"
+stage_probe "safety package barrel import" <<'DART'
+import 'package:catch_safety/safety.dart';
 DART
 expect_probe exact catch_arch_context_barrel_bypass 0
 expect_probe exact catch_arch_context_order_import 0
