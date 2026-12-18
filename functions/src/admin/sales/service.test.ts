@@ -5,6 +5,7 @@ import path from "node:path";
 import Ajv from "ajv";
 import addFormats from "ajv-formats";
 import test from "node:test";
+import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
 import {assertSalesFinanceAuthority, executeSalesAction,
   executeSalesRead} from "./service";
@@ -103,6 +104,17 @@ class FakeDb {
     return result;
   }
 }
+// Copies a stored document as Firestore would return it: Timestamps stay
+// Timestamps, which structuredClone alone would flatten.
+function cloneDoc<T>(value: T): T {
+  if (value instanceof Timestamp) return value;
+  if (Array.isArray(value)) return value.map(cloneDoc) as T;
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value)
+      .map(([key, entry]) => [key, cloneDoc(entry)])) as T;
+  }
+  return value;
+}
 class FakeTx {
   private writes: Array<() => void> = [];
   constructor(readonly db: FakeDb) {}
@@ -110,7 +122,7 @@ class FakeTx {
     if (this.writes.length > 0) throw new Error("Firestore read after write");
     if (ref instanceof FakeQuery) return ref.get();
     const data = this.db.docs.get(ref.path);
-    return {ref, exists: data !== undefined, data: () => structuredClone(data)};
+    return {ref, exists: data !== undefined, data: () => cloneDoc(data)};
   }
   update(ref: FakeRef, patch: Doc) {
     this.writes.push(() => this.db.docs.set(ref.path, {
@@ -464,6 +476,67 @@ test("intent link creates private follow-up", async () => {
     true,
   );
 });
+
+test("linking an earlier partner enquiry credits its partner once",
+  async () => {
+    const {db, deps} = fixture();
+    const at = (iso: string) => Timestamp.fromDate(new Date(iso));
+    db.docs.set("organizers/org-1", {name: "Example Host",
+      cityName: "Delhi", locationMarketId: "delhi",
+      provenance: {origin: "userCreated"},
+      createdAt: at("2026-09-20T00:00:00.000Z")});
+    const intent = (id: string, createdAt: string, partnerUid: string) => ({
+      schemaVersion: 1, classification: "sales_private", revision: 1,
+      status: "needs_identity_review", organizerId: null, intentId: id,
+      source: "partner", partnerUid, createdAt: at(createdAt)});
+    db.docs.set("salesInboundIntents/early",
+      intent("early", "2026-09-10T00:00:00.000Z", "partner-early"));
+    db.docs.set("salesInboundIntents/second",
+      intent("second", "2026-09-12T00:00:00.000Z", "partner-second"));
+    const link = (intentId: string, requestId: string) => executeSalesAction(
+      employee, "intents.link", {intentId, organizerId: "org-1", requestId,
+        expectedRevision: 1}, deps);
+    await link("early", "req-link-early1");
+    const facts = db.docs.get("organizerGrowthFacts/org-1")!;
+    assert.equal(facts.channel, "partner");
+    assert.deepEqual((facts.nominator as Doc).uid, "partner-early");
+    assert.deepEqual(facts.channelSource, {kind: "provenance",
+      requestId: "early", originKind: "userCreated", campaign: null},
+    "a self-set-up organizer still counts as one");
+    assert.equal(facts.marketId, "delhi");
+    // The first link wins.
+    await link("second", "req-link-second");
+    assert.equal(((db.docs.get("organizerGrowthFacts/org-1")!)
+      .nominator as Doc).uid, "partner-early");
+  });
+
+test("a later enquiry or a listing's channel is not replaced by a link",
+  async () => {
+    const {db, deps} = fixture();
+    const at = (iso: string) => Timestamp.fromDate(new Date(iso));
+    db.docs.set("organizers/org-1", {name: "Example Host",
+      createdAt: at("2026-09-20T00:00:00.000Z")});
+    db.docs.set("organizers/org-2", {name: "Listed Host",
+      createdAt: at("2026-09-20T00:00:00.000Z")});
+    const listed = {organizerId: "org-2", channel: "imported",
+      channelSource: {kind: "supply_intake", requestId: "req-1",
+        originKind: "discovery_run", campaign: null}, nominator: null};
+    db.docs.set("organizerGrowthFacts/org-2", listed);
+    for (const [id, organizerId, createdAt] of [
+      ["late", "org-1", "2026-09-25T00:00:00.000Z"],
+      ["early", "org-2", "2026-09-10T00:00:00.000Z"]]) {
+      db.docs.set(`salesInboundIntents/${id}`, {schemaVersion: 1,
+        classification: "sales_private", revision: 1,
+        status: "needs_identity_review", organizerId: null, intentId: id,
+        source: "partner", partnerUid: "partner-1", createdAt: at(createdAt)});
+      await executeSalesAction(employee, "intents.link", {intentId: id,
+        organizerId, requestId: `req-link-${id}00`, expectedRevision: 1},
+      deps);
+    }
+    assert.equal(db.docs.has("organizerGrowthFacts/org-1"), false,
+      "an organizer already in the pipeline credits nobody");
+    assert.deepEqual(db.docs.get("organizerGrowthFacts/org-2"), listed);
+  });
 
 test("create is private, idempotent and strict", async () => {
   const {db, deps} = fixture();

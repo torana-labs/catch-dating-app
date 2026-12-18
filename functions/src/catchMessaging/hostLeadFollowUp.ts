@@ -149,6 +149,14 @@ export async function sendHostLeadFollowUp(request: CallableRequest<unknown>,
   if (intent.status !== "needs_identity_review") {
     throw failed("This lead is already linked or dismissed.");
   }
+  // Someone who has since set up an organizer is past the enquiry, and
+  // asking whether they're still interested would read as a mistake.
+  const runs = await organizerRunBy(db, deps.findUidByPhone, phone);
+  if (runs) {
+    throw new HttpsError("failed-precondition", "This person already runs " +
+      `${runs.name} on ${BRAND.name}. Link the lead to that organizer ` +
+      "instead of following up.", {organizerId: runs.organizerId});
+  }
 
   let send: CatchTemplateSender | null;
   try {
@@ -223,6 +231,28 @@ export async function sendHostLeadFollowUp(request: CallableRequest<unknown>,
   }
   return result(claimed.conversationId, messageId, outcome.providerMessageId,
     outcome.deliveryState, false);
+}
+
+/**
+ * The organizer the account with this phone already runs, if any.
+ * @param {Firestore} db Firestore.
+ * @param {Function} findUidByPhone Account lookup by verified phone.
+ * @param {string} phone The lead's E.164 number.
+ * @return {Promise<object|null>} The organizer's id and name, or null.
+ */
+export async function organizerRunBy(db: Firestore,
+  findUidByPhone: HostLeadFollowUpDeps["findUidByPhone"], phone: string):
+  Promise<{organizerId: string; name: string} | null> {
+  const uid = await findUidByPhone(phone);
+  if (!uid) return null;
+  const managed = await db.collection("organizers")
+    .where("hostUserIds", "array-contains", uid).limit(1).get();
+  const organizer = managed.docs[0];
+  if (!organizer) return null;
+  const name = organizer.data().name;
+  return {organizerId: organizer.id,
+    name: typeof name === "string" && name.trim() ?
+      name.trim().slice(0, 120) : "an organizer"};
 }
 
 /**

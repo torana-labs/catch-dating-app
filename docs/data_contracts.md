@@ -3781,7 +3781,9 @@ From an open host lead (any website lead but
 approved `host_lead_follow_up` template ("Hi {{1}}", the first word of the
 name or "there") through `adminSendCatchWhatsappReply` with
 `purpose: "hostLeadFollowUp"`: only when the person has not written in the
-last 24 hours, never after STOP, and at most once per WhatsApp number in any
+last 24 hours, never after STOP, never once the account with that number
+manages an organizer (the refusal names it in `details.organizerId`, so staff
+link the lead there instead), and at most once per WhatsApp number in any
 7 days (every attempt WhatsApp did not refuse counts). It is recorded in their
 Support thread, which it starts when they have none, and in the audit log;
 an earlier welcome does not count toward its limit. A reply to any of these
@@ -6542,7 +6544,15 @@ channel, decided from the Supply Intake request (associate, partner, discovery,
 the organizer's own submission, a partner or website enquiry, and paid campaign
 attribution on a website enquiry), and the first nominator. Organizers made any
 other way get a channel from provenance (`came_to_us` for user-created, else
-`imported`) when their first step is recorded. The channel is never edited.
+`imported`) when their first step is recorded. When staff link an enquiry to an
+existing organizer (Sales `intents.link`) and the enquiry arrived before the
+organizer was created, the enquiry decides the channel and the first nominator
+by the same rules as a listing's linked enquiry, provided provenance alone
+decided it so far (`channelSource.requestId` is null and there is no
+nominator). The facts keep `channelSource.kind: "provenance"` and the
+organizer's own `originKind`, and record the enquiry id as `requestId`; the
+first link wins. An organizer created before the enquiry arrived credits
+nobody. Otherwise the channel is never edited.
 The `onOrganizerGrowth*` triggers set the dated steps (`listedAt`,
 `claimRequestedAt`, `claimedAt`, `firstEventAt`, `firstPaidBookingAt`), each to
 the earliest time observed, and stream them, with paid bookings and refunds, to
@@ -6824,7 +6834,9 @@ lead intake records `lead.referralCredit` naming the signed-in referrer
 approving the listing it seeds (`adminApproveOrganizerListing`) or by linking
 it to an existing organizer in Sales after identity review.
 Either way the lead gets `status: linked` and `organizerId`, which is the only
-link a referral reads. A referral attaches when the referred organizer has an
+link a referral reads. A lead already linked to one organizer cannot seed a
+second: approving its listing is refused with `failed-precondition`
+(`details.reason: intent_linked`, `details.organizerId`). A referral attaches when the referred organizer has an
 owner: from `onFoundingHostOrganizerWritten` when it gains one, and from
 `generateOrganizerCycleBillsDaily`, which first retries organizers claimed or
 linked to a referral lead in the last three days. The rules:
@@ -8025,6 +8037,11 @@ collections. Neither `appVisibility: hidden` nor an unclaimed organizer makes
 an organizer document private. Strategy, prospect research, scores, contact
 endpoints and commercial terms must never be written into public organizer
 projections.
+
+A claim records `claim_requested`, `claim_approved` or `claim_rejected` on an
+existing Sales account, and an approved claim completes the open
+`{approvalId}_claim` task ("Invite … to claim their page") that listing
+approval opened.
 
 `salesProviderAttempts` holds private internal writing-preparation intent and
 validated canonical selection/cache receipts. Its immutable job/stage identity

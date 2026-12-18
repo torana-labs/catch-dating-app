@@ -189,6 +189,15 @@ export async function approveListing(deps: ListingApprovalDeps, approver: Listin
     const intentRef = origin?.kind === "sales_inbound_intent" ?
       db.collection("salesInboundIntents").doc(origin.id) : null;
     const intentSnap = intentRef ? await tx.get(intentRef) : null;
+    // Staff already linked this enquiry to an organizer: approving the
+    // listing would make a second one and credit its nominator there.
+    const linkedTo = intentSnap?.data()?.status === "linked" ?
+      intentSnap.data()?.organizerId : null;
+    if (typeof linkedTo === "string" && linkedTo) {
+      throw new HttpsError("failed-precondition", "This enquiry is already " +
+        `linked to organizer ${linkedTo}. Update that organizer instead of ` +
+        "approving a second one.", {reason: "intent_linked", organizerId: linkedTo});
+    }
     organizerId = allocatedOrganizerRef.id;
     const organizerRef = db.collection("organizers").doc(organizerId);
     if ((await tx.get(organizerRef)).exists) {

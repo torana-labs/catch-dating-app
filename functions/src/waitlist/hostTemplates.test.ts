@@ -330,6 +330,26 @@ test("the follow-up is refused for other leads, after STOP, when off, and " +
     referral.sent.length, 0);
 });
 
+test("the follow-up is refused once that phone runs an organizer", async () => {
+  const h = harness();
+  h.db.setDoc("organizers/org-signed-up", {name: "Riverbend Socials",
+    hostUserIds: ["host-uid"]});
+  const followUp = {...h.followUp, findUidByPhone: async (phone: string) =>
+    phone === PHONE ? "host-uid" : null};
+  await assert.rejects(sendHostLeadFollowUp(followUpRequest(), followUp),
+    (error: unknown) => error instanceof HttpsError &&
+      /already runs Riverbend Socials/.test(error.message) &&
+      (error.details as {organizerId?: string}).organizerId ===
+        "org-signed-up");
+  assert.equal(h.sent.length, 0);
+
+  // An account with that phone and no organizer is still a lead.
+  const guest = harness();
+  await sendHostLeadFollowUp(followUpRequest(), {...guest.followUp,
+    findUidByPhone: async () => "guest-uid"});
+  assert.equal(guest.sent.length, 1);
+});
+
 test("a first name is the first word of the name, or there", () => {
   assert.equal(leadFirstName("Ira Fernhill"), "Ira");
   assert.equal(leadFirstName("  asha,  K "), "asha");

@@ -203,6 +203,20 @@ test("a partner's or organizer's enquiry is linked to the organizer it became", 
     ["sales_inbound_intent", true]);
 });
 
+test("an enquiry staff already linked to an organizer cannot become a second one", async () => {
+  const intentId = "8".repeat(64);
+  const intent = {schemaVersion: 1, revision: 4, classification: "sales_private", intentId,
+    source: "partner", submissionId: "sub-8", requestHash: "b".repeat(64), waitlistId: "wl-8",
+    status: "linked", organizerId: "org-existing", evidenceStatus: "self_reported", fullName: "Asha Rao",
+    email: null, city: "Mumbai", entryRoute: "/partners/", alreadyJoined: false,
+    hostApplication: null, createdAt: SERVER_TIME, updatedAt: SERVER_TIME, partnerUid: "partner-8"};
+  const h = await harness({submittedBy: {role: "partner", uid: "partner-8", partnerId: "partner-8"},
+    origin: {kind: "sales_inbound_intent", id: intentId}, intent});
+  await assert.rejects(h.call(h.payload()), /already linked to organizer org-existing/);
+  assert.equal(h.db.read(`salesInboundIntents/${intentId}`)?.organizerId, "org-existing");
+  assert.equal(h.db.read(`${supplyIntakeCollections.requests}/nom-moonmoth-1`)?.approval, null);
+});
+
 test("approval is refused for a stale review, a closed market, an unchecked item or a non-ops role", async () => {
   const h = await harness();
   await assert.rejects(h.call(h.payload({contentHash: "f".repeat(64)})), /rebuilt after you reviewed it/);
