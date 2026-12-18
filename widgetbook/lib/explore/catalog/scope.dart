@@ -3,7 +3,7 @@ import 'package:catch_consumer_app/cross_paths/cross_paths.dart';
 import 'package:catch_consumer_app/explore/explore_feed_providers.dart';
 import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
 import 'package:catch_consumer_app/explore/explore_view_model.dart';
-import 'package:catch_dating_app/contexts/discovery/data/city_repository.dart';
+import 'package:catch_discovery/data/city_repository.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_data.dart';
 import 'package:catch_kernel/location_coordinate.dart';

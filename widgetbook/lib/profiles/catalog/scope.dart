@@ -10,9 +10,9 @@ import 'package:catch_consumer_app/public_profile/public_profile_controller.dart
 import 'package:catch_consumer_app/public_profile/public_profile_screen.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
-import 'package:catch_dating_app/contexts/discovery/data/saved_event_repository.dart';
-import 'package:catch_dating_app/contexts/discovery/domain/saved_event.dart';
 import 'package:catch_dating_app/contexts/insights/data/user_analytics_repository.dart';
+import 'package:catch_discovery/data/saved_event_repository.dart';
+import 'package:catch_discovery/domain/saved_event.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';

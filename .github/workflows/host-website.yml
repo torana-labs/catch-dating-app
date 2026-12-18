@@ -22,6 +22,7 @@ on:
       # The packages the Host build depends on. Other packages stay out, so a web or
       # lint change doesn't deploy Host to production.
       - "packages/catch_account/**"
+      - "packages/catch_discovery/**"
       - "packages/catch_events/**"
       - "packages/catch_formats/**"
       - "packages/catch_forms/**"

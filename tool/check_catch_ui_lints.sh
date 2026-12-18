@@ -1431,10 +1431,16 @@ lib/contexts/bookings/domain/booking_organizer.dart|catch_arch_context_barrel_by
 packages/catch_forms/lib/domain/form_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_forms/lib/domain/form_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_forms/lib/domain/form_clock.dart|catch_arch_domain_clock_access|bool closed(DateTime at) => at.isBefore(DateTime.now());
-packages/catch_forms/lib/data/form_discovery.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/discovery/discovery.dart';
+packages/catch_forms/lib/data/form_discovery.dart|catch_arch_context_order_import|import 'package:catch_discovery/discovery.dart';
 packages/catch_forms/lib/data/form_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 packages/catch_forms/lib/parts/form_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
-lib/contexts/discovery/domain/discovery_form.dart|catch_arch_context_barrel_bypass|import 'package:catch_forms/domain/forms/host_form_definition.dart';
+packages/catch_discovery/lib/domain/discovery_form.dart|catch_arch_context_barrel_bypass|import 'package:catch_forms/domain/forms/host_form_definition.dart';
+packages/catch_discovery/lib/domain/discovery_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
+packages/catch_discovery/lib/domain/discovery_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
+packages/catch_discovery/lib/domain/discovery_clock.dart|catch_arch_domain_clock_access|bool upcoming(DateTime at) => at.isAfter(DateTime.now());
+packages/catch_discovery/lib/data/discovery_connections.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/connections/connections.dart';
+packages/catch_discovery/lib/data/discovery_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+lib/contexts/connections/domain/connection_saved_event.dart|catch_arch_context_barrel_bypass|import 'package:catch_discovery/domain/saved_event.dart';
 ARCH
 
 # A context promoted to its own package is still a context: another context's
@@ -1658,9 +1664,27 @@ expect_probe exact catch_arch_domain_framework_import 0
 expect_probe exact catch_arch_parts_provider_coupling 0
 expect_probe exact catch_arch_upward_layer_import 0
 
-probe_path="$probe_root/arch/lib/contexts/discovery/domain/discovery_form_barrel.dart"
+probe_path="$probe_root/arch/packages/catch_discovery/lib/domain/discovery_form_barrel.dart"
 stage_probe "forms package barrel import" <<'DART'
 import 'package:catch_forms/forms.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+# Discovery sits after events, profiles and forms in the map: its data layer
+# reads events and profiles through their barrels, and connections reads
+# discovery through packages/catch_discovery/lib/discovery.dart.
+probe_path="$probe_root/arch/packages/catch_discovery/lib/data/discovery_events.dart"
+stage_probe "discovery package reads events and profiles through their barrels" <<'DART'
+import 'package:catch_events/events.dart';
+import 'package:catch_profiles/profiles.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+probe_path="$probe_root/arch/lib/contexts/connections/domain/connection_discovery_barrel.dart"
+stage_probe "discovery package barrel import" <<'DART'
+import 'package:catch_discovery/discovery.dart';
 DART
 expect_probe exact catch_arch_context_barrel_bypass 0
 expect_probe exact catch_arch_context_order_import 0

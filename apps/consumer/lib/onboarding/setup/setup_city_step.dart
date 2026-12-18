@@ -1,8 +1,8 @@
 import 'package:catch_consumer_app/onboarding/onboarding_form_keys.dart';
 import 'package:catch_consumer_app/onboarding/setup/setup_city_step_state.dart';
 import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
-import 'package:catch_dating_app/contexts/discovery/data/city_repository.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
+import 'package:catch_discovery/data/city_repository.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';

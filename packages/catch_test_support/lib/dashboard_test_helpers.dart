@@ -1,7 +1,7 @@
 import 'package:catch_dating_app/contexts/bookings/domain/weekly_activity_summary.dart';
-import 'package:catch_dating_app/contexts/discovery/data/explore_recommendations_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/data/activity_notification_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/activity_notification.dart';
+import 'package:catch_discovery/data/explore_recommendations_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_organizers/data/organizer_follow_repository.dart';
 import 'package:catch_organizers/domain/organizer_follow.dart';

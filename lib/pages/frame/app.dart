@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:catch_account/data/app_version_config_provider.dart';
 import 'package:catch_account/data/force_update_provider.dart';
-import 'package:catch_dating_app/contexts/discovery/actions/profile_location_initializer.dart';
 import 'package:catch_dating_app/pages/frame/force_update/force_update_diagnostics.dart';
 import 'package:catch_dating_app/pages/frame/force_update/update_required_screen.dart';
 import 'package:catch_dating_app/pages/frame/notifications/foreground_notification_listener.dart';
 import 'package:catch_dating_app/pages/startup/splash_screen.dart';
+import 'package:catch_discovery/actions/profile_location_initializer.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/connectivity_service.dart';

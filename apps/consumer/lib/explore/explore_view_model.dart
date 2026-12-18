@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_consumer_app/explore/explore_filter_logic.dart';
-import 'package:catch_dating_app/contexts/discovery/data/explore_search_repository.dart';
+import 'package:catch_discovery/data/explore_search_repository.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/city_data.dart';
 import 'package:catch_kernel/sentinels.dart';
