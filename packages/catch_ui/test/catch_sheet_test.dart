@@ -308,4 +308,53 @@ void main() {
     expect(tester.getRect(footer), footerBefore);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('page sheet fills most of the screen and pins its footer', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(440, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: CatchTheme.light,
+        home: Scaffold(
+          body: SizedBox.expand(
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: CatchSheet.page(
+                title: 'Profile',
+                trailing: const SizedBox(key: Key('trailing')),
+                footer: CatchButton(label: 'Say hello', onPressed: () {}),
+                child: ListView.builder(
+                  controller: controller,
+                  itemCount: 40,
+                  itemExtent: 48,
+                  itemBuilder: (_, index) => Text('Line $index'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final sheet = tester.getRect(find.byType(CatchSheet));
+    expect(sheet.height, closeTo(800 * 0.94, 0.5));
+    expect(find.byKey(const Key('trailing')), findsOneWidget);
+    expect(
+      tester.getSemantics(find.text('Profile')),
+      matchesSemantics(label: 'Profile', isHeader: true),
+    );
+    final footer = find.widgetWithText(CatchButton, 'Say hello');
+    final footerBefore = tester.getRect(footer);
+    expect(footerBefore.bottom, lessThanOrEqualTo(sheet.bottom));
+    await tester.drag(find.byType(ListView), const Offset(0, -1000));
+    await tester.pumpAndSettle();
+    expect(controller.offset, greaterThan(0));
+    expect(tester.getRect(footer), footerBefore);
+    expect(tester.takeException(), isNull);
+  });
 }

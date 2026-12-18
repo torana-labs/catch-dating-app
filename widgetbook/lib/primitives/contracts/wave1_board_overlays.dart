@@ -165,6 +165,38 @@ Widget catchSheetBoardStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
+  name: 'Page',
+  type: CatchSheet,
+  path: '[Core primitives]/Overlays',
+)
+Widget catchSheetPage(BuildContext context) {
+  return SizedBox(
+    height: WidgetbookPreviewLayout.wideContractWidth * 2,
+    child: CatchSheet.page(
+      title: 'Profile',
+      trailing: CatchIconAction.icon(
+        icon: CatchIcons.close,
+        variant: CatchIconActionVariant.plain,
+        tooltip: 'Close',
+        onPressed: widgetbookNoop,
+      ),
+      footer: const CatchButton(
+        label: 'Say hello',
+        onPressed: widgetbookNoop,
+        fullWidth: true,
+      ),
+      child: ListView(
+        padding: CatchInsets.pageHorizontal,
+        children: const [
+          CatchText('Dev Patel, 31', variant: CatchTextVariant.displaySm),
+          CatchText('Sunday runs, long breakfasts and a slow second lap.'),
+        ],
+      ),
+    ),
+  );
+}
+
+@widgetbook.UseCase(
   name: 'Board states',
   type: CatchNotice,
   path: '[Core primitives]/Feedback',
