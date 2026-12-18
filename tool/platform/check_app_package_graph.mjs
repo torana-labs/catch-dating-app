@@ -111,6 +111,19 @@ export const packageGraphPolicy = Object.freeze({
     forbiddenPlugins: ["health", "razorpay_flutter"],
     boundary: "events context",
   },
+  // Discovery: cities, event search and recommendations, saved events and
+  // the profile's starting location, over Firestore and the explore
+  // callables. It draws nothing, so no UI library may join it.
+  catch_discovery: {
+    context: "discovery",
+    projectRoot: "packages/catch_discovery",
+    requiredPackages: ["catch_events", "catch_platform", "catch_profiles", "flutter"],
+    allowedPackages: ["catch_events", "catch_kernel", "catch_platform", "catch_profiles", "cloud_firestore", "cloud_functions", "flutter", "freezed_annotation", "json_annotation", "riverpod_annotation"],
+    forbiddenPackages: ["catch_ui", "cupertino_ui", "flutter_riverpod", "material_ui"],
+    requiredPlugins: [],
+    forbiddenPlugins: [],
+    boundary: "discovery context",
+  },
   // Host forms, their responses, applications and event offers: domain and
   // data over Firestore and the form callables, and the form rows, labels and
   // question tiles in parts/, drawn with widgets and catch_ui. The Host app
