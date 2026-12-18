@@ -104,6 +104,12 @@ export function currencyForMarket(value: string | null | undefined):
   return marketForIdOrAlias(value)?.currencyCode ?? null;
 }
 
+/** The currency of a country with at least one market, or null. */
+export function currencyForCountry(countryIsoCode: string): string | null {
+  return canonicalMarkets.find((market) =>
+    market.countryIsoCode === countryIsoCode)?.currencyCode ?? null;
+}
+
 /**
  * The currency a record is priced in: its own, else its market's, else the
  * home currency. Records written before currencies were stored carry none.
