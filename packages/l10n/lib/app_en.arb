@@ -5767,55 +5767,6 @@
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
-  "safetySettingsScreenTitleEmail": "Email",
-  "@safetySettingsScreenTitleEmail": {
-    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "safety.presentation.settings_screen"
-  },
-  "safetySettingsScreenTitleReviewHistory": "Review history",
-  "@safetySettingsScreenTitleReviewHistory": {
-    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "safety.presentation.settings_screen"
-  },
-  "safetySettingsScreenBodyEventsYouReviewed": "Events you reviewed",
-  "@safetySettingsScreenBodyEventsYouReviewed": {
-    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (body).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "safety.presentation.settings_screen"
-  },
-  "safetySettingsScreenTitlePaymentHistory": "Payments and refunds",
-  "@safetySettingsScreenTitlePaymentHistory": {
-    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "safety.presentation.settings_screen"
-  },
-  "safetySettingsScreenBodyBookingsAndReceipts": "Bookings and receipts",
-  "@safetySettingsScreenBodyBookingsAndReceipts": {
-    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (body).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "safety.presentation.settings_screen"
-  },
-  "safetySettingsScreenTitleCatchHost": "Outmore Host",
-  "@safetySettingsScreenTitleCatchHost": {
-    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "safety.presentation.settings_screen"
-  },
-  "safetySettingsScreenBodyManageEventsAndOrganizers": "Manage events and organizers",
-  "@safetySettingsScreenBodyManageEventsAndOrganizers": {
-    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (body).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "safety.presentation.settings_screen"
-  },
   "safetySettingsScreenTitlePushNotifications": "Push notifications",
   "@safetySettingsScreenTitlePushNotifications": {
     "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
@@ -5874,13 +5825,6 @@
   },
   "safetySettingsScreenTitleBlockedUsers": "Blocked users",
   "@safetySettingsScreenTitleBlockedUsers": {
-    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "safety.presentation.settings_screen"
-  },
-  "safetySettingsScreenTitleWhoCanSeeYou": "Who can see you",
-  "@safetySettingsScreenTitleWhoCanSeeYou": {
     "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
@@ -6133,13 +6077,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "cross_paths.presentation.invitation_detail"
-  },
-  "safetySettingsScreenBodyRunnersOnMyEvents": "Runners on my events",
-  "@safetySettingsScreenBodyRunnersOnMyEvents": {
-    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (body).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitleShowMeOnMap": "Show me on map",
   "@safetySettingsScreenTitleShowMeOnMap": {
@@ -10130,13 +10067,6 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
-  "userProfileSelfProfileEditTabStateLabelPhone": "Phone",
-  "@userProfileSelfProfileEditTabStateLabelPhone": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
   "userProfileSelfProfileEditTabStateLabelEmail": "Email",
   "@userProfileSelfProfileEditTabStateLabelEmail": {
     "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
@@ -10877,6 +10807,10 @@
     "x-owner": "product",
     "x-surface": "reviews.presentation.reviews_history_view_model"
   },
+  "reviewsHistoryContextEvent": "Event review",
+  "@reviewsHistoryContextEvent": {"description": "Review history row subtitle when the reviewed event could not be loaded.", "x-audience": "consumer", "x-owner": "product", "x-surface": "reviews.presentation.reviews_history_screen"},
+  "reviewsHistoryContextOrganizer": "Organizer review",
+  "@reviewsHistoryContextOrganizer": {"description": "Review history row subtitle for an older review of an organizer rather than of one event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "reviews.presentation.reviews_history_screen"},
   "reviewsReviewsHistoryViewModelMessageAfterYouReviewA": "After you review a completed event, it will appear here.",
   "@reviewsReviewsHistoryViewModelMessageAfterYouReviewA": {
     "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_view_model.dart (message).",
@@ -21301,16 +21235,14 @@
   "@youPlansTitle": {"description": "You tab row to the guest's booked plans.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youPlansSubtitle": "{count, plural, =0{Nothing booked yet} =1{1 coming up} other{{count} coming up}}",
   "@youPlansSubtitle": {"description": "You tab row subtitle: how many booked plans are coming up.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youPlansSavedCount": "{count, plural, =1{1 saved} other{{count} saved}}",
+  "@youPlansSavedCount": {"description": "You tab Plans row: how many events the guest saved, after the booked count. Saved events are listed in Your plans.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youStrengthTitle": "Profile strength",
   "@youStrengthTitle": {"description": "You tab tile title: how complete the guest's profile is.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youStrengthScore": "{score}%",
   "@youStrengthScore": {"description": "You tab profile strength score as a percentage.", "placeholders": {"score": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youStrengthDone": "{done} of {total} done",
   "@youStrengthDone": {"description": "You tab profile strength line: how many profile items are complete.", "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
-  "youSavedTitle": "Saved",
-  "@youSavedTitle": {"description": "You tab row to saved events.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
-  "youSavedSubtitle": "{count, plural, =0{Nothing saved yet} =1{1 event you’re thinking about} other{{count} events you’re thinking about}}",
-  "@youSavedSubtitle": {"description": "You tab row subtitle: how many events the guest saved.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youFormsTitle": "Your forms",
   "@youFormsTitle": {"description": "You tab row to the forms the guest has filled in for organisers.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youFormsSubtitle": "What you’ve shared with organisers",
@@ -23353,8 +23285,6 @@
   "@membershipsBenefitMembersOnly": {"description": "Plan benefit: access to members-only events.", "x-audience": "shared", "x-owner": "product", "x-surface": "host_memberships.presentation"},
   "membershipsBadgeMember": "Member",
   "@membershipsBadgeMember": {"description": "Badge for a paid member of an organizer.", "x-audience": "shared", "x-owner": "product", "x-surface": "host_memberships.presentation"},
-  "membershipsBadgeMemberOf": "Member · {planName}",
-  "@membershipsBadgeMemberOf": {"description": "Badge naming the member's plan.", "x-audience": "shared", "x-owner": "product", "x-surface": "host_memberships.presentation", "placeholders": {"planName": {"type": "String"}}},
   "membershipsEventGeneralSaleOpens": "Members only until {date}, {time}",
   "@membershipsEventGeneralSaleOpens": {"description": "Event dock label while only members can book during early access.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.presentation.event_detail_screen_state", "placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}},
   "membershipsEventMembersOnly": "Members only",

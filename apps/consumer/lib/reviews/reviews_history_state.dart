@@ -1,5 +1,6 @@
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/domain/review.dart';
 
@@ -66,12 +67,13 @@ final class ReviewsHistoryRow {
 }
 
 String reviewHistoryContextLabel({
+  required AppLocalizations l10n,
   required Review review,
   GuestEventCard? event,
 }) {
   if (event != null) {
     return '${event.longDateLabel} · ${event.timeRangeLabel}';
   }
-  if (review.eventId != null) return 'Event review';
-  return 'Legacy club review';
+  if (review.eventId != null) return l10n.reviewsHistoryContextEvent;
+  return l10n.reviewsHistoryContextOrganizer;
 }

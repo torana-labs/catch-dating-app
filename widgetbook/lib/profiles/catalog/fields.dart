@@ -1,4 +1,5 @@
 import 'package:catch_consumer_app/profile/self_profile_edit_tab_state.dart';
+import 'package:catch_consumer_app/profile/widgets/profile_answer_visibility_section.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_tab_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -363,4 +364,38 @@ class _ProfileFieldRowCatalogState extends State<_ProfileFieldRowCatalog> {
     if (_expandedField == null) return;
     setState(() => _expandedField = null);
   }
+}
+
+@widgetbook.UseCase(
+  name: 'Profile answers guests see',
+  type: ProfileAnswerVisibilitySection,
+  path: '[P1 product surfaces]/Profiles/Sections',
+)
+Widget profileAnswerVisibilitySectionStates(BuildContext context) {
+  return WidgetbookProfileProfileCatalog(
+    title: 'ProfileAnswerVisibilitySection',
+    contractId: 'screen.profile.edit_tab.answer_visibility',
+    children: [
+      for (final (label, user) in [
+        ('defaults: religion hidden', widgetbookProfileViewer),
+        (
+          'everything hidden',
+          widgetbookProfileViewer.copyWith(
+            prefsHideReligion: true,
+            prefsHideRelationshipGoal: true,
+            prefsHideDrinking: true,
+            prefsHideSmoking: true,
+            prefsHideChildren: true,
+          ),
+        ),
+      ])
+        WidgetbookProfileStateCard(
+          label: label,
+          child: ProfileAnswerVisibilitySection(
+            user: user,
+            saver: widgetbookProfileFieldSaver,
+          ),
+        ),
+    ],
+  );
 }

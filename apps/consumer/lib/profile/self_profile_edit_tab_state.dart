@@ -299,14 +299,8 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _basicRows({
         label: l10n.userProfileSelfProfileEditTabStateLabelGender,
         body: gender.label,
       ),
-    // Phone is the OTP identity credential; editing requires Auth
-    // re-verification before Firestore can safely change.
-    CatchFormReadRow<UpdateUserProfilePatch>(
-      id: 'phoneNumber',
-      icon: CatchIcons.phone,
-      label: l10n.userProfileSelfProfileEditTabStateLabelPhone,
-      body: user.phoneNumber,
-    ),
+    // The phone number is the sign-in identity, so it shows under Settings,
+    // Account, and not here: changing it needs Auth re-verification.
     CatchFormTextRow<UpdateUserProfilePatch>(
       validationCopy: catchFormValidationCopy(l10n),
       id: 'email',

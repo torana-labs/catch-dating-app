@@ -1,5 +1,3 @@
-import 'package:catch_consumer_app/memberships/host_membership_badge.dart';
-import 'package:catch_consumer_app/memberships/host_membership_profile_section.dart';
 import 'package:catch_consumer_app/memberships/host_membership_section.dart';
 import 'package:catch_consumer_app/memberships/my_memberships_screen.dart';
 import 'package:catch_dating_app/pages/memberships/host_membership_plan_sheet.dart';
@@ -17,13 +15,11 @@ import 'package:widgetbook_workspace/hosts/host_membership_admin_use_cases.dart'
 // Each case renders offline: stateful owners read only their preview overrides.
 void main() {
   final cases = <(WidgetBuilder, Type, int)>[
-    (hostMembershipBadgeStates, HostMembershipBadge, 7),
     (hostMembershipUpsellBannerStates, HostMembershipUpsellBanner, 3),
     (hostMembershipPlansListStates, HostMembershipPlansList, 2),
     (hostMembershipPlansSectionStates, HostMembershipPlansList, 1),
     (hostMembershipJoinSheetStates, HostMembershipJoinSheet, 2),
     (hostMembershipPlanSheetStates, HostMembershipJoinSheet, 1),
-    (hostMembershipProfileSectionStates, HostMembershipProfileSection, 2),
     (hostMembershipSectionStates, HostMembershipSection, 6),
     (myMembershipsListStates, MyMembershipsList, 2),
     (myMembershipsBodyStates, MyMembershipsList, 1),

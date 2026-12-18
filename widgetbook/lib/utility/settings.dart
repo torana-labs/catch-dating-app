@@ -44,14 +44,6 @@ Widget settingsNotificationsSectionStates(BuildContext context) =>
     settingsScreenStates(context);
 
 @widgetbook.UseCase(
-  name: 'Profile answers other guests see',
-  type: SettingsProfileAnswersSection,
-  path: '[P3 utility surfaces]/Settings',
-)
-Widget settingsProfileAnswersSectionStates(BuildContext context) =>
-    settingsScreenStates(context);
-
-@widgetbook.UseCase(
   name: 'Account profile states',
   type: SettingsAccountSection,
   path: '[P3 utility surfaces]/Settings',
@@ -103,10 +95,7 @@ Widget settingsAccountSectionStates(BuildContext context) {
               profile: profile,
               onRetryProfile: () {},
               onReviewForms: () {},
-              onPayments: () {},
-              onReviews: () {},
               onLaunchAccess: () {},
-              onHostApp: () {},
             ),
           ),
         ),
