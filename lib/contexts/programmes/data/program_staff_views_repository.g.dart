@@ -58,12 +58,12 @@ final class ProgramStaffViewsRepositoryProvider
 String _$programStaffViewsRepositoryHash() =>
     r'02a81520c025d031ff010e01b34b9c4f7622d454';
 
-/// The programme's staff, live.
+/// The program's staff, live.
 
 @ProviderFor(programStaffStream)
 final programStaffStreamProvider = ProgramStaffStreamFamily._();
 
-/// The programme's staff, live.
+/// The program's staff, live.
 
 final class ProgramStaffStreamProvider
     extends
@@ -73,7 +73,7 @@ final class ProgramStaffStreamProvider
           Stream<ProgramStaffList>
         >
     with $FutureModifier<ProgramStaffList>, $StreamProvider<ProgramStaffList> {
-  /// The programme's staff, live.
+  /// The program's staff, live.
   ProgramStaffStreamProvider._({
     required ProgramStaffStreamFamily super.from,
     required String super.argument,
@@ -121,7 +121,7 @@ final class ProgramStaffStreamProvider
 String _$programStaffStreamHash() =>
     r'124f296083063033af0a31f227ecf1b40aea6c83';
 
-/// The programme's staff, live.
+/// The program's staff, live.
 
 final class ProgramStaffStreamFamily extends $Family
     with $FunctionalFamilyOverride<Stream<ProgramStaffList>, String> {
@@ -134,7 +134,7 @@ final class ProgramStaffStreamFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The programme's staff, live.
+  /// The program's staff, live.
 
   ProgramStaffStreamProvider call(String programId) =>
       ProgramStaffStreamProvider._(argument: programId, from: this);

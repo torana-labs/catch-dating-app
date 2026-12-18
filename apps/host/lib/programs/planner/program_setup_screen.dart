@@ -1,0 +1,198 @@
+import 'dart:async';
+
+import 'package:catch_dating_app/contexts/programmes/data/program_transport_views_repository.dart';
+import 'package:catch_host_app/programs/planner/program_commands.dart';
+import 'package:catch_host_app/programs/planner/program_controller.dart';
+import 'package:catch_host_app/programs/planner/program_setup_body.dart';
+import 'package:catch_host_app/programs/planner/program_setup_state.dart';
+import 'package:catch_host_app/programs/planner/program_state.dart';
+import 'package:catch_host_app/programs/planner/program_vendor_controller.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
+import 'package:catch_l10n/l10n.dart';
+import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+/// A hotel (RbProgHotelSetup), pickup point (RbProgPickupSetup) or car
+/// vendor (RbProgVendorSetup) form.
+///
+/// Save runs `upsertProgramHotel`, `upsertProgramPickupPoint` (both fenced
+/// by the record revision when editing) or `upsertTransportVendor` (a new
+/// vendor bound to this program), then goes back.
+class HostProgramSetupScreen extends ConsumerStatefulWidget {
+  const HostProgramSetupScreen({
+    super.key,
+    required this.programId,
+    required this.kind,
+    this.id,
+  });
+
+  final String programId;
+  final HostProgramSetupKind kind;
+
+  /// The hotel or pickup point being edited; null adds one.
+  final String? id;
+
+  @override
+  ConsumerState<HostProgramSetupScreen> createState() =>
+      _HostProgramSetupScreenState();
+}
+
+class _HostProgramSetupScreenState
+    extends ConsumerState<HostProgramSetupScreen> {
+  HostProgramSetupDraft _draft = const HostProgramSetupDraft();
+  int _revision = 0;
+  bool _loaded = false;
+  bool _saving = false;
+
+  void _load(HostProgramState state) {
+    if (_loaded || state.status != HostProgramStatus.ready) return;
+    _loaded = true;
+    final detail = state.detail!;
+    final id = widget.id;
+    if (id == null) return;
+    switch (widget.kind) {
+      case HostProgramSetupKind.hotel:
+        final hotel = detail.hotels.where((h) => h.hotelId == id).firstOrNull;
+        if (hotel == null) return;
+        _draft = HostProgramSetupDraft(
+          name: hotel.name,
+          address: hotel.address ?? '',
+          contact: hotel.receptionContact ?? '',
+        );
+      case HostProgramSetupKind.pickup:
+        final point = detail.pickupPoints
+            .where((p) => p.pickupPointId == id)
+            .firstOrNull;
+        if (point == null) return;
+        _draft = HostProgramSetupDraft(
+          name: point.label,
+          pickupKind:
+              HostProgramPickupKind.values
+                  .where((kind) => kind.name == point.kind)
+                  .firstOrNull ??
+              HostProgramPickupKind.other,
+          code: point.iataCode ?? '',
+          terminal: point.terminal ?? '',
+          meetingZone: point.meetingZone ?? '',
+          instructions: point.instructions ?? '',
+        );
+      case HostProgramSetupKind.vendor:
+        return;
+    }
+    _revision++;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final state = ref.watch(hostProgramControllerProvider(widget.programId));
+    _load(state);
+    final program = state.program;
+    final vendors =
+        widget.kind == HostProgramSetupKind.vendor && program != null
+        ? ref.watch(programVendorsStreamProvider(widget.programId)).value ??
+              const []
+        : const <Never>[];
+    final title = switch (widget.kind) {
+      HostProgramSetupKind.hotel => l10n.hostProgramSetupHotel,
+      HostProgramSetupKind.pickup => l10n.hostProgramSetupPickupTitle,
+      HostProgramSetupKind.vendor => l10n.hostProgramSetupVendorTitle,
+    };
+    return CatchRoot(
+      format: CatchFormat.nightsOut,
+      child: CatchScreen(
+        key: ValueKey<String>('host-programme-setup-${widget.kind.name}'),
+        bodyScrolls: false,
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          back: CatchTopBarBack(label: l10n.hostProgramBackToProgram),
+          kicker: program?.title,
+          title: title,
+          action: CatchTopBarAction(
+            label: l10n.hostProgramSave,
+            onPressed: _saving || !_draft.ready || program == null
+                ? null
+                : () => unawaited(_save(state)),
+          ),
+        ),
+        body: state.status == HostProgramStatus.ready
+            ? HostProgramSetupBody(
+                kind: widget.kind,
+                draft: _draft,
+                revision: _revision,
+                vendors: vendors,
+                onChanged: (draft) => setState(() => _draft = draft),
+              )
+            : HostProgramStateBody(
+                status: state.status,
+                onRetry: () => ref
+                    .read(hostProgramReadActionsProvider)
+                    .refresh(hostProgramReads(widget.programId)),
+              ),
+      ),
+    );
+  }
+
+  String? _text(String value) => value.trim().isEmpty ? null : value.trim();
+
+  Future<void> _save(HostProgramState state) async {
+    final detail = state.detail;
+    if (detail == null) return;
+    final draft = _draft;
+    final id = widget.id;
+    final programId = widget.programId;
+    setState(() => _saving = true);
+    final saved = await runHostProgramCommand(
+      context,
+      programId: programId,
+      reason: 'save programme ${widget.kind.name} setup',
+      done: context.l10n.hostProgramSetupSaved,
+      run: (controller) => switch (widget.kind) {
+        HostProgramSetupKind.hotel => controller.upsertHotel(
+          programId: programId,
+          hotelId: id,
+          expectedRevision: detail.hotels
+              .where((h) => h.hotelId == id)
+              .firstOrNull
+              ?.revision,
+          name: draft.name.trim(),
+          address: _text(draft.address),
+          receptionContact: _text(draft.contact),
+        ),
+        HostProgramSetupKind.pickup => controller.upsertPickupPoint(
+          programId: programId,
+          pickupPointId: id,
+          expectedRevision: detail.pickupPoints
+              .where((p) => p.pickupPointId == id)
+              .firstOrNull
+              ?.revision,
+          kind: draft.pickupKind.name,
+          label: draft.name.trim(),
+          iataCode: draft.pickupKind == HostProgramPickupKind.airport
+              ? _text(draft.code)?.toUpperCase()
+              : null,
+          terminal: _text(draft.terminal),
+          meetingZone: _text(draft.meetingZone),
+          instructions: _text(draft.instructions),
+        ),
+        HostProgramSetupKind.vendor =>
+          ref
+              .read(hostProgramVendorCommandsProvider.notifier)
+              .addVendor(
+                organizerId: detail.program.organizerId,
+                programId: programId,
+                name: draft.name.trim(),
+                contactName: _text(draft.contact),
+                phoneE164: _text(draft.phone),
+              ),
+      },
+    );
+    if (!mounted) return;
+    setState(() => _saving = false);
+    // The vendor list is a listener and delivers the saved vendor itself.
+    if (saved && context.canPop()) context.pop();
+  }
+}

@@ -4,9 +4,9 @@
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 
-import '../../support/hosts/programmes/planner_captures.dart';
+import '../../support/hosts/programs/planner_captures.dart';
 
-final hostProgrammeInboxPhoneCapture = ScreenCaptureEntry(
+final hostProgramInboxPhoneCapture = ScreenCaptureEntry(
   id: 'host_programme_inbox_phone',
   routeIds: const <String>['hostProgramWorkspaceScreen'],
   device: CaptureDevice.claudePhone390,

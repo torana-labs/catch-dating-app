@@ -58,13 +58,13 @@ final class ProgramPhotoViewsRepositoryProvider
 String _$programPhotoViewsRepositoryHash() =>
     r'97606c0ce26e3cfe7b87bf16823d000bd494264b';
 
-/// The programme's functions, soonest first, live, for the album names.
+/// The program's functions, soonest first, live, for the album names.
 
 @ProviderFor(programPhotoFunctionsStream)
 final programPhotoFunctionsStreamProvider =
     ProgramPhotoFunctionsStreamFamily._();
 
-/// The programme's functions, soonest first, live, for the album names.
+/// The program's functions, soonest first, live, for the album names.
 
 final class ProgramPhotoFunctionsStreamProvider
     extends
@@ -76,7 +76,7 @@ final class ProgramPhotoFunctionsStreamProvider
     with
         $FutureModifier<List<ProgramFunction>>,
         $StreamProvider<List<ProgramFunction>> {
-  /// The programme's functions, soonest first, live, for the album names.
+  /// The program's functions, soonest first, live, for the album names.
   ProgramPhotoFunctionsStreamProvider._({
     required ProgramPhotoFunctionsStreamFamily super.from,
     required String super.argument,
@@ -125,7 +125,7 @@ final class ProgramPhotoFunctionsStreamProvider
 String _$programPhotoFunctionsStreamHash() =>
     r'eb621c700c3ea8787d11d2ce84e4229f746522f3';
 
-/// The programme's functions, soonest first, live, for the album names.
+/// The program's functions, soonest first, live, for the album names.
 
 final class ProgramPhotoFunctionsStreamFamily extends $Family
     with $FunctionalFamilyOverride<Stream<List<ProgramFunction>>, String> {
@@ -138,7 +138,7 @@ final class ProgramPhotoFunctionsStreamFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The programme's functions, soonest first, live, for the album names.
+  /// The program's functions, soonest first, live, for the album names.
 
   ProgramPhotoFunctionsStreamProvider call(String programId) =>
       ProgramPhotoFunctionsStreamProvider._(argument: programId, from: this);
@@ -147,12 +147,12 @@ final class ProgramPhotoFunctionsStreamFamily extends $Family
   String toString() => r'programPhotoFunctionsStreamProvider';
 }
 
-/// The programme's photo records, newest first, live.
+/// The program's photo records, newest first, live.
 
 @ProviderFor(programPhotoRowsStream)
 final programPhotoRowsStreamProvider = ProgramPhotoRowsStreamFamily._();
 
-/// The programme's photo records, newest first, live.
+/// The program's photo records, newest first, live.
 
 final class ProgramPhotoRowsStreamProvider
     extends
@@ -164,7 +164,7 @@ final class ProgramPhotoRowsStreamProvider
     with
         $FutureModifier<List<Map<Object?, Object?>>>,
         $StreamProvider<List<Map<Object?, Object?>>> {
-  /// The programme's photo records, newest first, live.
+  /// The program's photo records, newest first, live.
   ProgramPhotoRowsStreamProvider._({
     required ProgramPhotoRowsStreamFamily super.from,
     required String super.argument,
@@ -213,7 +213,7 @@ final class ProgramPhotoRowsStreamProvider
 String _$programPhotoRowsStreamHash() =>
     r'b27d97eb0791c9069bd9e87b31b6798f44e824a2';
 
-/// The programme's photo records, newest first, live.
+/// The program's photo records, newest first, live.
 
 final class ProgramPhotoRowsStreamFamily extends $Family
     with
@@ -227,7 +227,7 @@ final class ProgramPhotoRowsStreamFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The programme's photo records, newest first, live.
+  /// The program's photo records, newest first, live.
 
   ProgramPhotoRowsStreamProvider call(String programId) =>
       ProgramPhotoRowsStreamProvider._(argument: programId, from: this);

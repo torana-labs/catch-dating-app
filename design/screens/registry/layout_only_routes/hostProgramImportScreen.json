@@ -4,8 +4,8 @@
       "routes": [
         "hostProgramImportScreen"
       ],
-      "file": "apps/host/lib/programmes/planner/programme_import_screen.dart",
-      "symbol": "_HostProgrammeImportScreenState",
+      "file": "apps/host/lib/programs/planner/program_import_screen.dart",
+      "symbol": "_HostProgramImportScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
       "bodyGeometry": "standard",

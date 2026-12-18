@@ -5,7 +5,7 @@
   "description": "Shape of contracts/catalogs/payments.json: payment providers and their abilities, the ways organizers charge (formats) and what each needs, and the formats each organizer type usually wants. tool/contracts/generate_payments_catalog.mjs validates it, checks the cross-record rules a schema cannot express (provider countries exist in markets.json, needs name real ability values, recommendations name real formats) and generates the copies.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "kind", "description", "providers", "formats", "organizerTypes"],
+  "required": ["schemaVersion", "kind", "description", "providers", "formats", "transferRails", "organizerTypes"],
   "properties": {
     "schemaVersion": {"const": 1},
     "kind": {"const": "paymentsCatalog"},
@@ -20,6 +20,12 @@
       "propertyNames": {"pattern": "^[a-z][A-Za-z]*$"},
       "additionalProperties": {"$ref": "#/definitions/format"}
     },
+    "transferRails": {
+      "description": "Local bank-transfer schemes a guest can pay an organizer through directly, outside any provider: what the organizer gives guests (payee), the reference a guest sends back, and how a QR code is made. The organizer confirms receipt (host-attested). Each rail names the markets.json countries it runs in.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][A-Za-z]*$"},
+      "additionalProperties": {"$ref": "#/definitions/transferRail"}
+    },
     "organizerTypes": {
       "description": "Formats each organizer type usually wants, most important first. A recommendation, never a restriction. Keys are exactly the organizerType values in event_common.schema.json.",
       "type": "object",
@@ -31,6 +37,46 @@
     }
   },
   "definitions": {
+    "transferRail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "countries", "payee", "reference", "qr"],
+      "properties": {
+        "label": {"type": "string", "minLength": 1, "maxLength": 40},
+        "countries": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^[A-Z]{2}$"}},
+        "payee": {
+          "description": "What the organizer enters so guests can pay them (a UPI ID, a PayID). Null when the organizer shares an uploaded QR instead.",
+          "anyOf": [{"type": "null"}, {
+            "type": "object", "additionalProperties": false,
+            "required": ["label", "pattern", "example"],
+            "properties": {
+              "label": {"type": "string", "minLength": 1, "maxLength": 40},
+              "pattern": {"type": "string", "minLength": 1},
+              "example": {"type": "string", "minLength": 1, "maxLength": 80}
+            }
+          }]
+        },
+        "reference": {
+          "description": "The reference a guest sends after paying. The pattern is a soft check: screens warn on a mismatch, and the server accepts any reference the payment record allows, because apps show different identifiers.",
+          "type": "object", "additionalProperties": false,
+          "required": ["label", "pattern", "hint"],
+          "properties": {
+            "label": {"type": "string", "minLength": 1, "maxLength": 40},
+            "pattern": {"type": ["string", "null"], "minLength": 1},
+            "hint": {"type": "string", "minLength": 1, "maxLength": 120}
+          }
+        },
+        "qr": {
+          "description": "generated: Catch builds the QR from the payee with uriTemplate (placeholders {payee}, {payeeName}, {amount} in major units, {currency}, {note}). uploaded: the organizer uploads their own QR image. none: the rail has no QR.",
+          "oneOf": [
+            {"type": "object", "additionalProperties": false, "required": ["kind", "uriTemplate"],
+              "properties": {"kind": {"const": "generated"}, "uriTemplate": {"type": "string", "minLength": 1, "maxLength": 300}}},
+            {"type": "object", "additionalProperties": false, "required": ["kind"],
+              "properties": {"kind": {"enum": ["uploaded", "none"]}}}
+          ]
+        }
+      }
+    },
     "provider": {
       "type": "object",
       "additionalProperties": false,

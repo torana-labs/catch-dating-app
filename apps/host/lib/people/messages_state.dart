@@ -55,22 +55,22 @@ class HostMessageThread {
 }
 
 /// What the scope menu offers: the organizer's events (live, then
-/// upcoming, then past), their programmes and General inquiries.
+/// upcoming, then past), their programs and General inquiries.
 @immutable
 class HostMessagesScopes {
   const HostMessagesScopes({
     this.events = const <Event>[],
-    this.programmes = const <OrganizerProgramSummary>[],
+    this.programs = const <OrganizerProgramSummary>[],
   });
 
   final List<Event> events;
-  final List<OrganizerProgramSummary> programmes;
+  final List<OrganizerProgramSummary> programs;
 }
 
-/// A programme scope: its verified title, or why it cannot be shown.
+/// A program scope: its verified title, or why it cannot be shown.
 @immutable
-class HostMessagesProgramme {
-  const HostMessagesProgramme({this.title, this.loading = false, this.error});
+class HostMessagesProgram {
+  const HostMessagesProgram({this.title, this.loading = false, this.error});
 
   final String? title;
   final bool loading;
@@ -99,7 +99,7 @@ class HostMessagesState {
     this.partialFailed = false,
     this.moreCatch = HostMessagesMore.none,
     this.moreWhatsapp = HostMessagesMore.none,
-    this.programme,
+    this.program,
   });
 
   const HostMessagesState.loading({
@@ -123,7 +123,7 @@ class HostMessagesState {
   final int? automationsSent;
   final Object? error;
 
-  /// The event, programme or General inquiries the list is narrowed to;
+  /// The event, program or General inquiries the list is narrowed to;
   /// null lists every conversation.
   final HostInboxScope? scope;
 
@@ -151,8 +151,8 @@ class HostMessagesState {
   final HostMessagesMore moreCatch;
   final HostMessagesMore moreWhatsapp;
 
-  /// Set in a programme scope.
-  final HostMessagesProgramme? programme;
+  /// Set in a program scope.
+  final HostMessagesProgram? program;
 }
 
 /// Whether a source has older conversations to load: none, more, loading

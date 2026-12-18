@@ -72,26 +72,26 @@ import 'package:catch_host_app/people/people_screen.dart';
 import 'package:catch_host_app/people/person_screen.dart';
 import 'package:catch_host_app/people/saved_group_screen.dart';
 import 'package:catch_host_app/people/sends/sends_screen.dart';
-import 'package:catch_host_app/programmes/phone_import/phone_import_screen.dart';
-import 'package:catch_host_app/programmes/planner/programme_attendance_screen.dart';
-import 'package:catch_host_app/programmes/planner/programme_create_screen.dart';
-import 'package:catch_host_app/programmes/planner/programme_import_screen.dart';
-import 'package:catch_host_app/programmes/planner/programme_rooms_screen.dart';
-import 'package:catch_host_app/programmes/planner/programme_routes.dart';
-import 'package:catch_host_app/programmes/planner/programme_share_screen.dart';
-import 'package:catch_host_app/programmes/planner/programme_trips_screen.dart';
-import 'package:catch_host_app/programmes/planner/programmes_home_screen.dart';
-import 'package:catch_host_app/programmes/programs/presentation/program_hotel_rooms_screen.dart';
-import 'package:catch_host_app/programmes/staff/staff_alerts_screen.dart';
-import 'package:catch_host_app/programmes/staff/staff_arrivals_screen.dart';
-import 'package:catch_host_app/programmes/staff/staff_assignments_screen.dart';
-import 'package:catch_host_app/programmes/staff/staff_departures_screen.dart';
-import 'package:catch_host_app/programmes/staff/staff_dispatch_screen.dart';
-import 'package:catch_host_app/programmes/staff/staff_door_screen.dart';
-import 'package:catch_host_app/programmes/staff/staff_event_screen.dart';
-import 'package:catch_host_app/programmes/staff/staff_guests_screen.dart';
-import 'package:catch_host_app/programmes/staff/staff_jobs_screen.dart';
-import 'package:catch_host_app/programmes/staff/staff_lead_screen.dart';
+import 'package:catch_host_app/programs/phone_import/phone_import_screen.dart';
+import 'package:catch_host_app/programs/planner/program_attendance_screen.dart';
+import 'package:catch_host_app/programs/planner/program_create_screen.dart';
+import 'package:catch_host_app/programs/planner/program_import_screen.dart';
+import 'package:catch_host_app/programs/planner/program_rooms_screen.dart';
+import 'package:catch_host_app/programs/planner/program_routes.dart';
+import 'package:catch_host_app/programs/planner/program_share_screen.dart';
+import 'package:catch_host_app/programs/planner/program_trips_screen.dart';
+import 'package:catch_host_app/programs/planner/programs_home_screen.dart';
+import 'package:catch_host_app/programs/programs/presentation/program_hotel_rooms_screen.dart';
+import 'package:catch_host_app/programs/staff/staff_alerts_screen.dart';
+import 'package:catch_host_app/programs/staff/staff_arrivals_screen.dart';
+import 'package:catch_host_app/programs/staff/staff_assignments_screen.dart';
+import 'package:catch_host_app/programs/staff/staff_departures_screen.dart';
+import 'package:catch_host_app/programs/staff/staff_dispatch_screen.dart';
+import 'package:catch_host_app/programs/staff/staff_door_screen.dart';
+import 'package:catch_host_app/programs/staff/staff_event_screen.dart';
+import 'package:catch_host_app/programs/staff/staff_guests_screen.dart';
+import 'package:catch_host_app/programs/staff/staff_jobs_screen.dart';
+import 'package:catch_host_app/programs/staff/staff_lead_screen.dart';
 import 'package:catch_host_app/routing/host_legacy_redirects.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_host_app/routing/shell/host_shell_screen.dart';
@@ -114,7 +114,7 @@ part 'host_workspace_index_screen.dart';
 @visibleForTesting
 /// The organiser whose planner home `/host/programs?view=home` opens, or
 /// null for a legacy Programs link (which redirects to Events).
-String? hostProgrammesHomeOrganizer(Uri uri) {
+String? hostProgramsHomeOrganizer(Uri uri) {
   final organizerId = uri.queryParameters['organizerId'];
   return uri.queryParameters['view'] == 'home' &&
           organizerId != null &&
@@ -593,7 +593,7 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     path: Routes.hostWorkTripsScreen.path,
     name: Routes.hostWorkTripsScreen.name,
     builder: (context, state) =>
-        HostProgrammeTripsScreen(programId: state.pathParameters['programId']!),
+        HostProgramTripsScreen(programId: state.pathParameters['programId']!),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.today,
@@ -616,16 +616,15 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     parent: Routes.hostWorkProgramScreen,
     path: Routes.hostWorkImportScreen.path,
     name: Routes.hostWorkImportScreen.name,
-    builder: (context, state) => HostProgrammeImportScreen(
-      programId: state.pathParameters['programId']!,
-    ),
+    builder: (context, state) =>
+        HostProgramImportScreen(programId: state.pathParameters['programId']!),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.today,
     parent: Routes.hostWorkProgramScreen,
     path: Routes.hostWorkAttendanceReportScreen.path,
     name: Routes.hostWorkAttendanceReportScreen.name,
-    builder: (context, state) => HostProgrammeAttendanceScreen(
+    builder: (context, state) => HostProgramAttendanceScreen(
       programId: state.pathParameters['programId']!,
     ),
   ),
@@ -635,24 +634,24 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     path: Routes.hostWorkCountsScreen.path,
     name: Routes.hostWorkCountsScreen.name,
     builder: (context, state) =>
-        HostProgrammeShareScreen(programId: state.pathParameters['programId']!),
+        HostProgramShareScreen(programId: state.pathParameters['programId']!),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.events,
     path: Routes.hostProgramsScreen.path,
     name: Routes.hostProgramsScreen.name,
-    redirect: (context, state) => hostProgrammesHomeOrganizer(state.uri) == null
+    redirect: (context, state) => hostProgramsHomeOrganizer(state.uri) == null
         ? hostProgramsLegacyRedirect(state.uri)
         : null,
-    builder: (context, state) => HostProgrammesHomeScreen(
-      organizerId: hostProgrammesHomeOrganizer(state.uri)!,
+    builder: (context, state) => HostProgramsHomeScreen(
+      organizerId: hostProgramsHomeOrganizer(state.uri)!,
     ),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.events,
     path: Routes.hostCreateProgramScreen.path,
     name: Routes.hostCreateProgramScreen.name,
-    builder: (context, state) => HostProgrammeCreateScreen(
+    builder: (context, state) => HostProgramCreateScreen(
       organizerId: state.pathParameters['organizerId']!,
     ),
   ),
@@ -662,16 +661,14 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     path: Routes.hostProgramLodgingScreen.path,
     name: Routes.hostProgramLodgingScreen.name,
     builder: (context, state) =>
-        HostProgrammeRoomsScreen(programId: state.pathParameters['programId']!),
+        HostProgramRoomsScreen(programId: state.pathParameters['programId']!),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.events,
     path: Routes.hostProgramWorkspaceScreen.path,
     name: Routes.hostProgramWorkspaceScreen.name,
-    builder: (context, state) => hostProgrammeScreenForUri(
-      state.pathParameters['programId']!,
-      state.uri,
-    ),
+    builder: (context, state) =>
+        hostProgramScreenForUri(state.pathParameters['programId']!, state.uri),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.events,
@@ -679,7 +676,7 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     path: Routes.hostProgramGuestsScreen.path,
     name: Routes.hostProgramGuestsScreen.name,
     redirect: (context, state) =>
-        hostProgrammeViewRedirect(state, HostProgrammeView.guests),
+        hostProgramViewRedirect(state, HostProgramView.guests),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.events,
@@ -687,16 +684,15 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     path: Routes.hostProgramTeamScreen.path,
     name: Routes.hostProgramTeamScreen.name,
     redirect: (context, state) =>
-        hostProgrammeViewRedirect(state, HostProgrammeView.team),
+        hostProgramViewRedirect(state, HostProgramView.team),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.events,
     parent: Routes.hostProgramWorkspaceScreen,
     path: Routes.hostProgramImportScreen.path,
     name: Routes.hostProgramImportScreen.name,
-    builder: (context, state) => HostProgrammeImportScreen(
-      programId: state.pathParameters['programId']!,
-    ),
+    builder: (context, state) =>
+        HostProgramImportScreen(programId: state.pathParameters['programId']!),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.events,

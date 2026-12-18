@@ -38,8 +38,8 @@ declare(`${ui}components/catch_banner.dart`, `${ui}components/catch_banner.dart`
   "CatchBanner", ["_buildBodyFeedback"], ["Widget"]);
 // Typed factories return the canonical component itself, preventing an outer
 // GestureDetector, inset, or alternate interaction shell around their result.
-declare("apps/host/lib/programmes/programs/presentation/program_events_row.dart",
-  "apps/host/lib/programmes/programs/presentation/program_events_row.dart", null,
+declare("apps/host/lib/programs/programs/presentation/program_events_row.dart",
+  "apps/host/lib/programs/programs/presentation/program_events_row.dart", null,
   ["programEventsField"], ["CatchField"]);
 declare("apps/consumer/lib/memberships/host_membership_profile_section.dart",
   "apps/consumer/lib/memberships/host_membership_profile_section.dart", null,

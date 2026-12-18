@@ -168,7 +168,7 @@ void main() {
         (await repository(desk).watchFirstPage('p1', 'u1').first).guests,
         hasLength(2),
       );
-      // A guest relations duty scoped to one hotel is not the whole programme.
+      // A guest relations duty scoped to one hotel is not the whole program.
       final scoped = await seeded(access(duties: {'guestRelations': hour}));
       await expectLater(
         repository(scoped).watchFirstPage('p1', 'u1'),

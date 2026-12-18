@@ -23,7 +23,7 @@ List<ProgramFunction> programFunctionsFromResourceViews(
 ]..sort((a, b) => a.startsAt.compareTo(b.startsAt));
 
 /// Builds what `getProgramWorkAccess` used to return from the three
-/// listener-backed sources: the account's access view, the programme's work
+/// listener-backed sources: the account's access view, the program's work
 /// summary and the resource labels its work lists reach. Each source holds
 /// exactly the fields the callable returned, so the shell and every policy
 /// on [ProgramWorkAccess] behave as before.

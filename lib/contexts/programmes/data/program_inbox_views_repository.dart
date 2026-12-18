@@ -69,7 +69,7 @@ class ProgramInboxViewsRepository {
     data: (state) => data(),
   );
 
-  /// Every thread of the programme, newest message first, as raw rows.
+  /// Every thread of the program, newest message first, as raw rows.
   /// The inbox is a short list, so each next page opens as soon as the one
   /// before it has arrived.
   Stream<List<Map<Object?, Object?>>> watchThreadRows(
@@ -139,7 +139,7 @@ class ProgramInboxViewsRepository {
         .map((built) => built.value);
   }
 
-  /// The thread's view row. A thread of another programme is not a
+  /// The thread's view row. A thread of another program is not a
   /// conversation of this one, even for an account on both staffs (#1053).
   Stream<Map<Object?, Object?>> _threadRow(String programId, String threadId) =>
       withBackendErrorStream(
@@ -173,7 +173,7 @@ class ProgramInboxViewsRepository {
     context: _threadContext,
   );
 
-  /// The programme's saved replies, live.
+  /// The program's saved replies, live.
   Stream<List<ProgramCannedReply>> watchCannedReplies(
     String programId,
     String uid,
@@ -239,7 +239,7 @@ String _signedInUid(Ref ref, String action) {
   return uid;
 }
 
-/// Every thread row of the programme, live.
+/// Every thread row of the program, live.
 @riverpod
 Stream<List<Map<Object?, Object?>>> programWhatsappThreadRowsStream(
   Ref ref,
@@ -262,7 +262,7 @@ Stream<ProgramWhatsappThread> programWhatsappThreadStream(
       _signedInUid(ref, 'view the conversation'),
     );
 
-/// The programme's saved replies, live.
+/// The program's saved replies, live.
 @riverpod
 Stream<List<ProgramCannedReply>> programCannedRepliesStream(
   Ref ref,

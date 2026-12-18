@@ -83,7 +83,7 @@ void main() {
     });
 
     test('the guest directory needs one whole-programme assignment', () {
-      // Every hotel from one assignment is not the whole programme.
+      // Every hotel from one assignment is not the whole program.
       final split = view(
         raw(
           duties: {'guestRelations': ms(at(30))},
@@ -131,7 +131,7 @@ void main() {
       expect(setupOnly.denialAt(at(1)), ProgramAccessDenial.notGranted);
       // Views written before the flag read as no organizer management.
       expect(view().organizerManager, isFalse);
-      // A programme administration duty opens the detail but lists nothing.
+      // A program administration duty opens the detail but lists nothing.
       final admin = view(raw(duties: {'programAdmin': ms(at(60))}));
       expect(admin.holdsSetup(at(59)), isTrue);
       expect(admin.holdsSetup(at(60)), isFalse);

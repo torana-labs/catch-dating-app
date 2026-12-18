@@ -353,7 +353,7 @@ void main() {
         );
         final rows = await repository(
           firestore,
-        ).watchProgrammes('o1', 'u1').first;
+        ).watchPrograms('o1', 'u1').first;
         expect(rows.map((row) => row['programId']), ['b', 'a']);
         final summary = organizerProgramSummaryFromView(rows.first);
         expect(summary.status, ProgramStatus.active);
@@ -378,17 +378,11 @@ void main() {
         firestore,
         access('staff', {'communications': hour}, programId: 'c'),
       );
-      final programmes = repository(firestore);
-      expect(
-        (await programmes.watchProgramme('a', 'u1').first)['programId'],
-        'a',
-      );
-      expect(
-        (await programmes.watchProgramme('b', 'u1').first)['programId'],
-        'b',
-      );
+      final programs = repository(firestore);
+      expect((await programs.watchProgram('a', 'u1').first)['programId'], 'a');
+      expect((await programs.watchProgram('b', 'u1').first)['programId'], 'b');
       await expectLater(
-        programmes.watchProgramme('c', 'u1'),
+        programs.watchProgram('c', 'u1'),
         emitsError(isA<PermissionException>()),
       );
     });
@@ -397,7 +391,7 @@ void main() {
       final firestore = FakeFirebaseFirestore();
       await seedAccess(firestore, access('manager', {}, programId: 'nope'));
       await expectLater(
-        repository(firestore).watchProgramme('nope', 'u1'),
+        repository(firestore).watchProgram('nope', 'u1'),
         emitsError(isA<DocumentNotFoundException>()),
       );
     });

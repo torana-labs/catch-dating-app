@@ -125,8 +125,8 @@ void main() {
       'apps/host/lib/organizer/organizer_body.dart',
       'apps/host/lib/people/people_body.dart',
       'apps/host/lib/forms/forms_body.dart',
-      'apps/host/lib/programmes/staff/staff_door_body.dart',
-      'apps/host/lib/programmes/planner/programme_body.dart',
+      'apps/host/lib/programs/staff/staff_door_body.dart',
+      'apps/host/lib/programs/planner/program_body.dart',
       'tool/catch_ui_lints_probe/run.x/1/apps/host/lib/a.dart',
       'tool/catch_ui_lints_probe/run.x/1/arch/lib/pages/a/a.dart',
     ]) {
