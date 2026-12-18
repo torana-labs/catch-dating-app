@@ -4,11 +4,11 @@ import 'package:catch_dating_app/contexts/audience/data/crm/host_whatsapp_reposi
 import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation_roster.dart';
 import 'package:catch_dating_app/contexts/messaging/data/host_whatsapp_embedded_signup.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizer_posts_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/sends/sends_state.dart';
+import 'package:catch_organizers/data/organizer_posts_repository.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter/foundation.dart';

@@ -3,6 +3,7 @@ import * as admin from "firebase-admin";
 import {createHash} from "node:crypto";
 import {HttpsError} from "firebase-functions/v2/https";
 import {newSalesAccount} from "./account";
+import {prepareLinkedLeadChannel} from "../../growth/organizerGrowthFacts";
 import type {SalesActivity, SalesPrincipal, SalesTask} from "./types";
 
 export interface LinkInput {
@@ -66,6 +67,11 @@ export async function linkSalesInboundIntent(
   if (intent.revision !== input.expectedRevision) {
     throw new HttpsError("aborted", "Inbound intent changed since review.");
   }
+  // The enquiry is the organizer's first touch when it came first, so its
+  // partner, referrer or ad is credited as it would be through a listing.
+  const stageChannel = await prepareLinkedLeadChannel(tx, db, {
+    intentId: input.intentId, intent, organizerId: input.organizerId,
+    organizer: organizerSnap.data() ?? {}, now: new Date(now)});
   if (!accountSnap.exists) {
     tx.create(
       accountRef,
@@ -132,6 +138,7 @@ export async function linkSalesInboundIntent(
     updatedAt: admin.firestore.Timestamp.fromDate(new Date(now)),
   };
   tx.set(intentRef, linked);
+  stageChannel();
   tx.create(db.collection("salesTasks").doc(taskId), task);
   tx.create(db.collection("salesActivities").doc(activityId), activity);
   return {

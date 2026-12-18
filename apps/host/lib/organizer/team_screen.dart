@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/organizer/team/host_team_management_controller.dart';
@@ -8,6 +7,7 @@ import 'package:catch_host_app/organizer/team_body.dart';
 import 'package:catch_host_app/organizer/team_state.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';

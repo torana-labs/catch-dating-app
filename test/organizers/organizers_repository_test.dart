@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_signup_source.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/update_organizer_patch.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_signup_source.dart';
+import 'package:catch_organizers/domain/update_organizer_patch.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';

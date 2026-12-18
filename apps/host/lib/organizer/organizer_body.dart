@@ -1,7 +1,7 @@
 import 'package:catch_dating_app/contexts/insights/parts/host_analytics_metric_tile.dart';
-import 'package:catch_dating_app/contexts/organizers/parts/organizer_page_tile.dart';
 import 'package:catch_host_app/organizer/organizer_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/parts/organizer_page_tile.dart';
 import 'package:catch_payments/parts/host_organizer_bill_row.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';

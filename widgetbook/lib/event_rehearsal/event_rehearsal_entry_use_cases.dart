@@ -1,6 +1,5 @@
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_configuration.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_copy.dart';
 import 'package:catch_host_app/live/rehearsal/host_event_rehearsal_start_screen.dart';
@@ -11,6 +10,7 @@ import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_entry_scaf
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_source_sheet.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;

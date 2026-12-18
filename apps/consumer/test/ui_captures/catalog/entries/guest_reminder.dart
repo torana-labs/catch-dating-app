@@ -9,8 +9,8 @@ import 'package:catch_dating_app/contexts/bookings/domain/weekly_activity_summar
 import 'package:catch_dating_app/contexts/discovery/data/explore_recommendations_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/data/activity_notification_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/activity_notification.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizer_follow_repository.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
+import 'package:catch_organizers/data/organizer_follow_repository.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';

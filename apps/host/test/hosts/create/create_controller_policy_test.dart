@@ -1,4 +1,3 @@
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
 import 'package:catch_events/data/private_event_details_repository.dart';
@@ -19,6 +18,7 @@ import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_host_app/create/event_publication_controller.dart';
 import 'package:catch_host_app/create/private_event_details_controller.dart';
 import 'package:catch_host_app/create/private_event_preferences_controller.dart';
+import 'package:catch_organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_test_support/events_test_helpers.dart' as events;
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';

@@ -1,4 +1,3 @@
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_signup_source.dart';
 import 'package:catch_host_app/onboarding/setup_details_body.dart';
 import 'package:catch_host_app/onboarding/setup_done_body.dart';
 import 'package:catch_host_app/onboarding/setup_find_body.dart';
@@ -6,6 +5,7 @@ import 'package:catch_host_app/onboarding/setup_payments_body.dart';
 import 'package:catch_host_app/onboarding/setup_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_kernel/city_catalog.dart';
+import 'package:catch_organizers/domain/organizer_signup_source.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

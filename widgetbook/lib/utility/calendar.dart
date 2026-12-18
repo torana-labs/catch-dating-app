@@ -5,9 +5,9 @@ import 'package:catch_dating_app/contexts/bookings/bookings.dart'
         watchAttendedEventCardsProvider,
         watchSavedEventCardsProvider,
         watchSignedUpEventCardsProvider;
-import 'package:catch_dating_app/contexts/organizers/data/organizer_name_lookup.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
+import 'package:catch_organizers/data/organizer_name_lookup.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

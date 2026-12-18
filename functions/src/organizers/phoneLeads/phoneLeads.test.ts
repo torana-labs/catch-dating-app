@@ -23,10 +23,13 @@ const hash = async (phone: string) => e164(phone) ? `lead-${e164(phone)?.slice(1
 const db = (seed = {}) => new FakeFirestore(seed) as unknown as FirebaseFirestore.Firestore;
 const NOW = new Date("2026-11-20T12:00:00.000Z");
 
-test("everything ships switched off", () => {
-  assert.equal(SHADOW_PROFILE_POLICY.enabled, false);
-  assert.ok(Object.values(SHADOW_PROFILE_POLICY.sources).every((on) => on === false));
-  assert.equal(anySourceEnabled(), false);
+test("only the Sales contact phones are on, under the owner's decision", () => {
+  assert.equal(SHADOW_PROFILE_POLICY.enabled, true);
+  assert.ok(SHADOW_PROFILE_POLICY.decisionId);
+  assert.deepEqual(SHADOW_PROFILE_POLICY.sources, {self_verified_submitter: false,
+    sales_crm_verified: true, public_page: false, staff_entered: true});
+  assert.equal(anySourceEnabled(), true);
+  assert.equal(anySourceEnabled({...ON, enabled: false}), false);
   assert.throws(() => sourceEnabled("public_page", {...ON, decisionId: null}),
     /shadow_profile_policy_not_ready/);
 });
@@ -56,7 +59,8 @@ test("sync writes nothing while off, then adds and removes entries", async () =>
     {kind: "phone", value: "+919000000001", verificationStatus: "verified"}]});
   const after = salesRelationshipPhones({organizerId: "org-lantern", endpoints: [
     {kind: "phone", value: "+919000000009", verificationStatus: "verified"}]});
-  assert.equal(await syncObservations(store, [], before, NOW, {hash}), 0);
+  assert.equal(await syncObservations(store, [], before, NOW,
+    {hash, policy: {...ON, enabled: false}}), 0);
   assert.equal(await syncObservations(store, [], before, NOW, {hash, policy: ON}), 1);
   const first = (await store.collection("organizerPhoneLeads").doc("lead-919000000001").get()).data();
   assert.deepEqual(first?.entries[entryKey("org-lantern", "sales_crm_verified")],
@@ -142,7 +146,7 @@ const leadSeed = {
 
 test("find answers off, then only claimable organizers with a prefill", async () => {
   const off = await findClaimableOrganizersHandler(request("+919000000001"),
-    {firestore: () => db(leadSeed)});
+    {firestore: () => db(leadSeed), policy: {...ON, enabled: false}});
   assert.deepEqual(off, {enabled: false, candidates: []});
   await assert.rejects(findClaimableOrganizersHandler(request(null),
     {firestore: () => db(leadSeed), policy: ON}), /Confirm your phone/);
