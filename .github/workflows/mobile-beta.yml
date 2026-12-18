@@ -170,7 +170,7 @@ jobs:
   ios:
     name: iOS ${{ matrix.role }}
     needs: plan
-    if: ${{ needs.plan.outputs.ios == 'true' }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.ios == 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -293,7 +293,7 @@ jobs:
   android:
     name: Android ${{ matrix.role }}
     needs: plan
-    if: ${{ needs.plan.outputs.android == 'true' }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.android == 'true' }}
     strategy:
       fail-fast: false
       matrix:
