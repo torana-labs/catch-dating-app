@@ -1,5 +1,6 @@
 import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
+import {assertAccountMayBook} from "../../safety/accountStanding";
 import {updateEventBookingCounters} from
   "../../domain/events/eventDocumentWrites";
 import type {OrganizerFormAdmissionReceiptDocument as Receipt} from
@@ -108,6 +109,8 @@ export async function finalizeCapturedOfferPayment(params: {
             canonicalJson(payment.paymentSnapshot) ||
           source.offer.manualPayment.status !== "none") unavailable();
       assertUnpartitionedAdmission(source.event);
+      // Blocked or suspended since paying: refunded below, never admitted.
+      await assertAccountMayBook(tx, db, uid, organizerId, nowMillis);
       const legacy = await tx.get(db
         .collection("organizerFormConversionReceipts")
         .doc(formConversionReceiptId(responseId, "eventAttendeeProposal",

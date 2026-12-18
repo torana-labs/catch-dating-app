@@ -4,6 +4,7 @@ import {offerCancellationPolicy, assertReviewedCancellationPolicy,
 import {assertUnpartitionedAdmission} from
   "../../domain/events/admissionEligibility";
 import {createHash} from "node:crypto";
+import {assertAccountMayBook} from "../../safety/accountStanding";
 import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {OrganizerEventOfferPaymentDocument as Payment} from
@@ -126,6 +127,9 @@ export async function reserveOfferPayment(params: {
     // let an approved form bypass them while that shared integration is absent.
     const event = source.event;
     assertUnpartitionedAdmission(event);
+    // A suspended account, or a guest this organizer blocked, is never
+    // charged: the same check every other booking path runs.
+    await assertAccountMayBook(tx, db, uid, organizerId, nowMillis);
     const cancellationPolicy = offerCancellationPolicy(event);
     assertReviewedCancellationPolicy(params.cancellationPolicy,
       cancellationPolicy);

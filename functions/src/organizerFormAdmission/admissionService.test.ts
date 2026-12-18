@@ -729,3 +729,30 @@ test("canonical capacity overrides a stale booked-count projection",
     assert.equal(store.get(`eventSeatLedgers/${eventId}`)!.occupied, 1);
     assert.equal(store.get(`events/${eventId}`)!.bookedCount, 1);
   });
+
+test("a guest the organizer blocked or a suspended account is never admitted",
+  async () => {
+    const uid = "respondent1";
+    const phone = "+919999999999";
+    for (const block of ["organizer", "suspended"] as const) {
+      const {store, commit} = fixture();
+      const response = store.get(`organizerFormResponses/${responseId}`)!;
+      response.identityKind = "phoneVerified";
+      response.respondentUid = uid;
+      response.identity = {displayName: "Ada Guest", email: null,
+        phoneE164: phone, searchName: "ada guest",
+        origin: "respondentGranted"};
+      store.get(`organizerContacts/${contactId}`)!.phoneE164 = phone;
+      if (block === "organizer") {
+        store.put(`organizerGuestBlocks/${org}__${uid}`,
+          {organizerId: org, uid});
+      } else {
+        store.put(`accountSafetyStates/${uid}`, {uid,
+          booking: {held: true, until: null}});
+      }
+      const before = store.writes.length;
+      await assert.rejects(commit(), (error: unknown) =>
+        error instanceof HttpsError && error.code === "permission-denied");
+      assert.equal(store.writes.length, before);
+    }
+  });
