@@ -47,7 +47,7 @@ class EventCheckInCelebrationScreen extends StatelessWidget {
       primaryAction: CelebrationAction(
         label: context.l10n.eventsEventCheckInCelebrationScreenLabelViewEvent,
         onPressed: onViewEvent,
-        icon: Icon(CatchIcons.activity),
+        icon: CatchIcons.activity,
       ),
       secondaryAction: CelebrationAction(
         label: context.l10n.eventsEventCheckInCelebrationScreenLabelBackToHome,

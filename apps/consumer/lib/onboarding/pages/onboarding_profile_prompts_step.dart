@@ -8,7 +8,6 @@ import 'package:catch_platform/schema_contracts/generated/field_constraints.g.da
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_profiles/domain/profile_validation.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -147,14 +146,14 @@ class OnboardingProfilePromptsStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-
     return SetupStepScreen(
       frame: frame,
       dock: CatchDock(
-        summary: Text(
+        summary: CatchText(
           state.progressLabel,
-          style: CatchTextStyles.monoLabel(context, color: t.ink3),
+          variant: CatchTextVariant.labelKicker,
+          tone: CatchTextTone.tertiary,
+          numeric: true,
         ),
         primary: CatchDockAction(
           label: context.l10n.onboardingProfilePromptsPageLabelContinue,

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_consumer_app/companion/event_success_companion_launcher.dart';
+import 'package:catch_consumer_app/companion/event_success_companion_launch_service.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_screen.dart'
     show showEventVenueSessionScanner;
 import 'package:catch_consumer_app/home/dashboard_event_focus_controller.dart';
@@ -367,12 +367,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         // one event checked in to, not the list.
         final event = await controller.readCheckedInEvent(tx, card.eventId);
         if (event == null || !mounted) return;
-        final launchResult = await launchEventSuccessCompanionIfAvailable(
-          context: context,
-          ref: ref,
-          uid: user.uid,
-          event: event,
-        );
+        final launchResult = await ref
+            .read(eventSuccessCompanionLaunchServiceProvider)
+            .launchIfAvailable(context: context, uid: user.uid, event: event);
         if (!mounted ||
             launchResult != EventSuccessCompanionLaunchResult.unavailable) {
           return;
