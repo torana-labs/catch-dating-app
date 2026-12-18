@@ -20,7 +20,6 @@ import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'door_controller.g.dart';
@@ -426,15 +425,26 @@ List<String> doorTeam({
     if (row.uid != selfUid && row.isCurrentAt(now)) row.displayName,
 ];
 
-/// Starts the door's listeners again after the guest list failed.
-void retryDoorReads(WidgetRef ref, String eventId, {bool manage = true}) {
-  ref.invalidate(watchEventAttendeesProvider(eventId));
-  if (!manage) return;
-  if (ref.read(watchEventParticipationsForEventProvider(eventId)).hasError) {
-    ref.invalidate(watchEventParticipationsForEventProvider(eventId));
-  }
-  if (ref.read(hostEventRosterInsightsProvider(eventId)).hasError) {
-    ref.invalidate(hostEventRosterInsightsProvider(eventId));
+/// The command that starts the door's reads again.
+@riverpod
+HostDoorReadActions hostDoorReadActions(Ref ref) => HostDoorReadActions(ref);
+
+/// Starts the door's reads again after one failed.
+class HostDoorReadActions {
+  HostDoorReadActions(this._ref);
+
+  final Ref _ref;
+
+  /// Starts the door's listeners again after the guest list failed.
+  void retryDoorReads(String eventId, {bool manage = true}) {
+    _ref.invalidate(watchEventAttendeesProvider(eventId));
+    if (!manage) return;
+    if (_ref.read(watchEventParticipationsForEventProvider(eventId)).hasError) {
+      _ref.invalidate(watchEventParticipationsForEventProvider(eventId));
+    }
+    if (_ref.read(hostEventRosterInsightsProvider(eventId)).hasError) {
+      _ref.invalidate(hostEventRosterInsightsProvider(eventId));
+    }
   }
 }
 
