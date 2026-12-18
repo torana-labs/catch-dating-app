@@ -205,7 +205,7 @@ class ProgramSetupRepository {
     parse: OrganizerProgramDetail.fromCallableData,
   );
 
-  /// `listProgramGuestGroups`: every group in the programme, including those
+  /// `listProgramGuestGroups`: every group in the program, including those
   /// with no members, in the server's order (dimension, sort order, label).
   /// The server returns the whole inventory in one response (capped at 500),
   /// so there is no page to follow.
@@ -222,7 +222,7 @@ class ProgramSetupRepository {
     },
   );
 
-  /// `listProgramHouseholds`: every household in the programme, including
+  /// `listProgramHouseholds`: every household in the program, including
   /// those with no members, in label order (the server returns them
   /// unordered, in one response capped at 500).
   Future<List<ProgramHouseholdRow>> listHouseholds(String programId) => _call(
@@ -616,17 +616,17 @@ class ProgramSetupRepository {
 ProgramSetupRepository programSetupRepository(Ref ref) =>
     ProgramSetupRepository(ref.watch(firebaseFunctionsProvider));
 
-/// The organiser's programmes, live from `organizerProgramViews` (#1339).
+/// The organiser's programs, live from `organizerProgramViews` (#1339).
 @riverpod
 Future<List<OrganizerProgramSummary>> organizerProgramList(
   Ref ref,
   String organizerId,
 ) => ref.watch(organizerProgramSummariesStreamProvider(organizerId).future);
 
-/// One programme's settings, schedule and setup lists live from
+/// One program's settings, schedule and setup lists live from
 /// `organizerProgramViews` (#1339), with the guest, household, journey and
 /// staff counts the server rolls up. Without the counts (offline, or the
-/// callable failing) the programme still shows, with none.
+/// callable failing) the program still shows, with none.
 @riverpod
 Future<OrganizerProgramDetail> organizerProgramDetail(
   Ref ref,
@@ -646,7 +646,7 @@ Future<OrganizerProgramDetail> organizerProgramDetail(
   return organizerProgramDetailFromView(view, counts);
 }
 
-/// The programme's first guest page with its households, function rows and
+/// The program's first guest page with its households, function rows and
 /// groups, from the trigger-kept guest directory (#2306) rather than the
 /// `listProgramGuests` callable. It follows the live rows, so a guest or RSVP
 /// write shows once its trigger rewrites the row.
@@ -654,7 +654,7 @@ Future<OrganizerProgramDetail> organizerProgramDetail(
 Future<ProgramGuestListPage> programGuestList(Ref ref, String programId) =>
     ref.watch(programGuestDirectoryStreamProvider(programId).future);
 
-/// Every guest group in the programme, empty ones included, for the guest
+/// Every guest group in the program, empty ones included, for the guest
 /// editor's picker and the groups section. Coordinator-only on the server
 /// (`programCoordinator` or manager), like the group writes.
 @riverpod
@@ -663,7 +663,7 @@ Future<List<ProgramGuestGroupRow>> programGuestGroupList(
   String programId,
 ) => ref.watch(programSetupRepositoryProvider).listGuestGroups(programId);
 
-/// Every household in the programme, empty ones included, for the guest
+/// Every household in the program, empty ones included, for the guest
 /// editor's picker. The first guest page only names households with a member
 /// on that page.
 @riverpod

@@ -105,7 +105,7 @@ ProgramWhatsappThread programWhatsappThreadFromViews({
   );
 }
 
-/// The programme's saved replies from `programWhatsappCannedReplies`, by
+/// The program's saved replies from `programWhatsappCannedReplies`, by
 /// sort order, without the archived ones, as the callable listed them.
 List<ProgramCannedReply> programCannedRepliesFromViews(
   List<Map<Object?, Object?>> rows,

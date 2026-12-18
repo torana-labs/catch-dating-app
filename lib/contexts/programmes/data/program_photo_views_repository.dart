@@ -15,7 +15,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'program_photo_views_repository.g.dart';
 
-/// The programme's photo records, read through a listener (#1339) from
+/// The program's photo records, read through a listener (#1339) from
 /// `programPhotos` instead of `listProgramPhotos`, and the function labels
 /// that name the albums from `programResourceViews`. Both reads are gated on
 /// the communications duty (the owner holds it), so cached rows stop at the
@@ -59,7 +59,7 @@ class ProgramPhotoViewsRepository {
         data: (state) => _pages(programId),
       );
 
-  /// Every function of the programme, soonest first, for the album names.
+  /// Every function of the program, soonest first, for the album names.
   Stream<List<ProgramFunction>> watchFunctions(String programId, String uid) =>
       _access.gated<List<ProgramFunction>>(
         programId,
@@ -68,7 +68,7 @@ class ProgramPhotoViewsRepository {
         allows: _holdsCommunications,
         scopeOf: (state) => 'photoFunctions',
         data: (state) => withBackendErrorStream(
-          // A programme's functions are a small set.
+          // A program's functions are a small set.
           () => _firestore
               .collection('programResourceViews')
               .where('programId', isEqualTo: programId)
@@ -122,7 +122,7 @@ ProgramPhotoViewsRepository programPhotoViewsRepository(Ref ref) =>
       ref.watch(programAccessRepositoryProvider),
     );
 
-/// The programme's functions, soonest first, live, for the album names.
+/// The program's functions, soonest first, live, for the album names.
 @riverpod
 Stream<List<ProgramFunction>> programPhotoFunctionsStream(
   Ref ref,
@@ -137,7 +137,7 @@ Stream<List<ProgramFunction>> programPhotoFunctionsStream(
       .watchFunctions(programId, uid);
 }
 
-/// The programme's photo records, newest first, live.
+/// The program's photo records, newest first, live.
 @riverpod
 Stream<List<Map<Object?, Object?>>> programPhotoRowsStream(
   Ref ref,

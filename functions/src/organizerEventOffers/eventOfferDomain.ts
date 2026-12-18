@@ -1,5 +1,5 @@
+import {isOrganizerPaymentLink} from "../platform/paymentLink";
 import {createHash} from "node:crypto";
-import {publicWebhookUrl} from "../organizers/organizerAutomationWebhook";
 import type {CollectionPreference, OfferPaymentSnapshot} from
   "../domain/formats/eventSetupPreferences/types";
 
@@ -210,16 +210,8 @@ function validatedTerms(terms: Terms, now: number,
     terms.expiresAtMillis <= eventStartsAtMillis,
   "Offer expiry must precede the event.");
   if (terms.organizerPaymentLink === null) return terms;
-  requireValid(terms.organizerPaymentLink.length <= 2048,
-    "Payment link is too long.");
-  try {
-    // Reuse the existing public HTTPS URL policy. It never performs a fetch.
-    const url = publicWebhookUrl(terms.organizerPaymentLink);
-    requireValid(url.toString() === terms.organizerPaymentLink,
-      "Use a canonical public HTTPS payment link.");
-  } catch {
-    throw new OfferDomainError("invalid", "Use a public HTTPS payment link.");
-  }
+  requireValid(isOrganizerPaymentLink(terms.organizerPaymentLink),
+    "Use a public HTTPS payment link.");
   return terms;
 }
 

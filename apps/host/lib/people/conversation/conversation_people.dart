@@ -45,7 +45,7 @@ class HostInboxScope {
 }
 
 /// The audience a program scope can prove belongs to it: guest contactIds
-/// from the programme guest directory plus the app uids those contacts are
+/// from the program guest directory plus the app uids those contacts are
 /// linked to on WhatsApp thread summaries. Nothing is inferred from phone
 /// numbers.
 @immutable

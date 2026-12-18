@@ -253,7 +253,7 @@ class ProgramTransportViewsRepository {
         ),
       );
 
-  /// The vendors bound to the programme, for the dispatch sheet and the
+  /// The vendors bound to the program, for the dispatch sheet and the
   /// planner's vendor page.
   Stream<List<ProgramVendorOption>> watchVendors(
     String programId,
@@ -443,7 +443,7 @@ Stream<ProgramHotelInbound> programHotelInboundStream(
       _signedInUid(ref, 'view the hotel desk'),
     );
 
-/// The vendors bound to a programme, live.
+/// The vendors bound to a program, live.
 @riverpod
 Stream<List<ProgramVendorOption>> programVendorsStream(
   Ref ref,

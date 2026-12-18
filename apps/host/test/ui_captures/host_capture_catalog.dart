@@ -167,8 +167,8 @@ import '../support/hosts/live/formats_captures.dart';
 import '../support/hosts/organizer/organizer_fixtures.dart';
 import '../support/hosts/people/people_captures.dart';
 import '../support/hosts/people/people_fixtures.dart';
-import '../support/hosts/programmes/planner_captures.dart';
-import '../support/hosts/programmes/staff_captures.dart';
+import '../support/hosts/programs/planner_captures.dart';
+import '../support/hosts/programs/staff_captures.dart';
 import 'entries/host_application_detail.dart';
 import 'entries/host_automations_phone.dart';
 import 'entries/host_create_colleges.dart';
@@ -618,7 +618,7 @@ Widget _hostTodayCapture() => HostRoutedShellCapture(
 );
 
 // The Events tab the afternoon before Tuesday trivia: tonight and three more
-// coming nights, a draft, last Sunday's run and a wedding programme, through
+// coming nights, a draft, last Sunday's run and a wedding program, through
 // the real Host shell with Events selected.
 final _hostEventsOrganizer = HostOperationsFixtures.primaryOrganizer;
 
@@ -2417,14 +2417,12 @@ final _hostWaitlistedIds = [
 /// Marketing captures by catalog id. Each is built only when requested, so a
 /// marketing render never evaluates another capture's fixtures.
 final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
-  'host_programme_guests_desktop': () => hostProgrammeGuestsDesktopCapture,
-  'host_programme_rooms_desktop': () => hostProgrammeRoomsDesktopCapture,
-  'host_programme_message_phone': () => hostProgrammeMessagePhoneCapture,
-  'host_programme_live_board_desktop': () =>
-      hostProgrammeLiveBoardDesktopCapture,
-  'host_programme_reconcile_desktop': () =>
-      hostProgrammeReconcileDesktopCapture,
-  'host_programme_inbox_phone': () => hostProgrammeInboxPhoneCapture,
+  'host_programme_guests_desktop': () => hostProgramGuestsDesktopCapture,
+  'host_programme_rooms_desktop': () => hostProgramRoomsDesktopCapture,
+  'host_programme_message_phone': () => hostProgramMessagePhoneCapture,
+  'host_programme_live_board_desktop': () => hostProgramLiveBoardDesktopCapture,
+  'host_programme_reconcile_desktop': () => hostProgramReconcileDesktopCapture,
+  'host_programme_inbox_phone': () => hostProgramInboxPhoneCapture,
   'host_staff_door_phone': () => hostStaffDoorPhoneCapture,
   'host_staff_departures_phone': () => hostStaffDeparturesPhoneCapture,
   'host_home_dashboard': () => hostHomeDashboardCapture,
@@ -2515,7 +2513,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostProgramWorkspaceScreen'],
     device: CaptureDevice.claudePhone390,
     providerOverrides: plannerCaptureOverrides(),
-    builder: (context) => plannerProgrammeCapture(),
+    builder: (context) => plannerProgramCapture(),
   ),
   ScreenCaptureEntry(
     id: 'host_programme_function_phone',
@@ -2531,7 +2529,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: plannerCaptureOverrides(),
     builder: (context) => plannerGuestsCapture(),
   ),
-  hostProgrammeGuestsDesktopCapture,
+  hostProgramGuestsDesktopCapture,
   ScreenCaptureEntry(
     id: 'host_programme_household_phone',
     routeIds: const <String>['hostProgramWorkspaceScreen'],
@@ -2546,7 +2544,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: plannerCaptureOverrides(),
     builder: (context) => plannerTravelCapture(),
   ),
-  hostProgrammeRoomsDesktopCapture,
+  hostProgramRoomsDesktopCapture,
   ScreenCaptureEntry(
     id: 'host_programme_trips_desktop',
     routeIds: const <String>['hostWorkTripsScreen'],
@@ -2568,7 +2566,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: plannerCaptureOverrides(),
     builder: (context) => plannerMessagesCapture(),
   ),
-  hostProgrammeMessagePhoneCapture,
+  hostProgramMessagePhoneCapture,
   ScreenCaptureEntry(
     id: 'host_programme_live_board_phone',
     routeIds: const <String>['hostProgramWorkspaceScreen'],
@@ -2576,7 +2574,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: plannerCaptureOverrides(),
     builder: (context) => plannerLiveBoardCapture(),
   ),
-  hostProgrammeLiveBoardDesktopCapture,
+  hostProgramLiveBoardDesktopCapture,
   ScreenCaptureEntry(
     id: 'host_programme_branding_phone',
     routeIds: const <String>['hostProgramWorkspaceScreen'],
@@ -2591,7 +2589,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: plannerCaptureOverrides(),
     builder: (context) => plannerIdTrackerCapture(),
   ),
-  hostProgrammeReconcileDesktopCapture,
+  hostProgramReconcileDesktopCapture,
   ScreenCaptureEntry(
     id: 'host_programme_photos_phone',
     routeIds: const <String>['hostProgramWorkspaceScreen'],
@@ -2606,7 +2604,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: plannerCaptureOverrides(),
     builder: (context) => plannerInboxCapture(),
   ),
-  hostProgrammeInboxPhoneCapture,
+  hostProgramInboxPhoneCapture,
   ScreenCaptureEntry(
     id: 'host_programme_assistant_phone',
     routeIds: const <String>['hostProgramWorkspaceScreen'],

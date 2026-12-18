@@ -43,7 +43,7 @@ Widget hostPeopleScreenForUri(Uri uri) {
   );
 }
 
-/// A plain inbox link, or one for a programme's conversations, opens the
+/// A plain inbox link, or one for a program's conversations, opens the
 /// People tab's Messages view on the audience route; conversation, Sends
 /// and compose links stay on the inbox route.
 String? hostInboxRedirect(Uri uri) {
@@ -63,7 +63,7 @@ String? hostInboxRedirect(Uri uri) {
 }
 
 /// The inbox route: Messages with a conversation open (`threadId`, read in
-/// the scope the link names), Messages on a programme (`programId`), the
+/// the scope the link names), Messages on a program (`programId`), the
 /// compose screen for an event (`eventId`), Sends (`workspace=campaigns`),
 /// or Messages.
 @visibleForTesting

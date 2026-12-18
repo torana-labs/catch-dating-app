@@ -57,15 +57,15 @@ final class ProgramAccessRepositoryProvider
 String _$programAccessRepositoryHash() =>
     r'04d700d93f3845afb0b2a8edde571c55bd84cf57';
 
-/// The signed-in account's authority over a programme, rebuilt at each
-/// approval or expiry. Programme listeners read through this so cached rows
+/// The signed-in account's authority over a program, rebuilt at each
+/// approval or expiry. Program listeners read through this so cached rows
 /// stop at the instant the grant does.
 
 @ProviderFor(programAccessState)
 final programAccessStateProvider = ProgramAccessStateFamily._();
 
-/// The signed-in account's authority over a programme, rebuilt at each
-/// approval or expiry. Programme listeners read through this so cached rows
+/// The signed-in account's authority over a program, rebuilt at each
+/// approval or expiry. Program listeners read through this so cached rows
 /// stop at the instant the grant does.
 
 final class ProgramAccessStateProvider
@@ -78,8 +78,8 @@ final class ProgramAccessStateProvider
     with
         $FutureModifier<ProgramAccessState>,
         $StreamProvider<ProgramAccessState> {
-  /// The signed-in account's authority over a programme, rebuilt at each
-  /// approval or expiry. Programme listeners read through this so cached rows
+  /// The signed-in account's authority over a program, rebuilt at each
+  /// approval or expiry. Program listeners read through this so cached rows
   /// stop at the instant the grant does.
   ProgramAccessStateProvider._({
     required ProgramAccessStateFamily super.from,
@@ -128,8 +128,8 @@ final class ProgramAccessStateProvider
 String _$programAccessStateHash() =>
     r'85090f333b9271a776fb049a25079e7c8b6a2265';
 
-/// The signed-in account's authority over a programme, rebuilt at each
-/// approval or expiry. Programme listeners read through this so cached rows
+/// The signed-in account's authority over a program, rebuilt at each
+/// approval or expiry. Program listeners read through this so cached rows
 /// stop at the instant the grant does.
 
 final class ProgramAccessStateFamily extends $Family
@@ -143,8 +143,8 @@ final class ProgramAccessStateFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The signed-in account's authority over a programme, rebuilt at each
-  /// approval or expiry. Programme listeners read through this so cached rows
+  /// The signed-in account's authority over a program, rebuilt at each
+  /// approval or expiry. Program listeners read through this so cached rows
   /// stop at the instant the grant does.
 
   ProgramAccessStateProvider call(String programId) =>

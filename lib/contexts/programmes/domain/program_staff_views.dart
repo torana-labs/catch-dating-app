@@ -25,7 +25,7 @@ ProgramStaffMember programStaffMemberFromView(
   DateTime now,
 ) => ProgramStaffMember(
   uid: requiredString(row, 'uid'),
-  // Both are null once the programme's archive anonymized the grant.
+  // Both are null once the program's archive anonymized the grant.
   displayName: row['displayName'] as String? ?? '',
   phoneLastFour: row['phoneLastFour'] as String? ?? '',
   duties: mapList(

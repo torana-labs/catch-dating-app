@@ -4,8 +4,8 @@
       "routes": [
         "hostProgramsScreen"
       ],
-      "file": "apps/host/lib/programmes/planner/programmes_home_screen.dart",
-      "symbol": "HostProgrammesHomeScreen",
+      "file": "apps/host/lib/programs/planner/programs_home_screen.dart",
+      "symbol": "HostProgramsHomeScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",
       "bodyGeometry": "standard",

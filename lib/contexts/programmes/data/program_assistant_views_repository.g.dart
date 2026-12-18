@@ -60,12 +60,12 @@ final class ProgramAssistantViewsRepositoryProvider
 String _$programAssistantViewsRepositoryHash() =>
     r'a01af76447260339abc3322cbf5101fde7205c12';
 
-/// The programme's sender view, live.
+/// The program's sender view, live.
 
 @ProviderFor(programSenderViewStream)
 final programSenderViewStreamProvider = ProgramSenderViewStreamFamily._();
 
-/// The programme's sender view, live.
+/// The program's sender view, live.
 
 final class ProgramSenderViewStreamProvider
     extends
@@ -77,7 +77,7 @@ final class ProgramSenderViewStreamProvider
     with
         $FutureModifier<Map<Object?, Object?>?>,
         $StreamProvider<Map<Object?, Object?>?> {
-  /// The programme's sender view, live.
+  /// The program's sender view, live.
   ProgramSenderViewStreamProvider._({
     required ProgramSenderViewStreamFamily super.from,
     required String super.argument,
@@ -126,7 +126,7 @@ final class ProgramSenderViewStreamProvider
 String _$programSenderViewStreamHash() =>
     r'b15c906987d0816929c4f629ce4fa3ed459da0d6';
 
-/// The programme's sender view, live.
+/// The program's sender view, live.
 
 final class ProgramSenderViewStreamFamily extends $Family
     with $FunctionalFamilyOverride<Stream<Map<Object?, Object?>?>, String> {
@@ -139,7 +139,7 @@ final class ProgramSenderViewStreamFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The programme's sender view, live.
+  /// The program's sender view, live.
 
   ProgramSenderViewStreamProvider call(String programId) =>
       ProgramSenderViewStreamProvider._(argument: programId, from: this);

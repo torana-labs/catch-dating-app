@@ -115,7 +115,7 @@ void main() {
     expect(sender.connectionId, 'conn-bound');
     expect(sender.displayPhoneNumber, '+91 98765 00000');
     expect(sender.connected, isTrue);
-    expect(sender.boundToProgramme, isTrue);
+    expect(sender.boundToProgram, isTrue);
     // New planned messages keep listOrganizerMoments' choice.
     expect(programMessageSenderFromView(view), 'conn-first');
     expect(programWhatsappSenderFromView(null), isNull);

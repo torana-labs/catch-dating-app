@@ -4,8 +4,8 @@
       "routes": [
         "hostWorkTripsScreen"
       ],
-      "file": "apps/host/lib/programmes/planner/programme_trips_screen.dart",
-      "symbol": "_HostProgrammeTripsScreenState",
+      "file": "apps/host/lib/programs/planner/program_trips_screen.dart",
+      "symbol": "_HostProgramTripsScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
       "bodyGeometry": "standard",

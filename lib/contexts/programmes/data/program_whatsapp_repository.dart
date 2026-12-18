@@ -130,7 +130,7 @@ extension ProgramAssistantPreviewApi on ProgramWorkRepository {
 /// The guest inbox and assistant settings commands, so presentation code
 /// never reaches into the repository provider itself.
 @riverpod
-ProgramWorkRepository programmeInboxCommands(Ref ref) =>
+ProgramWorkRepository programInboxCommands(Ref ref) =>
     ref.watch(programWorkRepositoryProvider);
 
 /// One inbox segment, live from `programWhatsappThreadViews` (#1339). The
@@ -188,7 +188,7 @@ Future<ProgramReadView<ProgramWhatsappThread>> programWhatsappThread(
   snapshotExpiresAt: null,
 );
 
-/// The programme's saved replies, live.
+/// The program's saved replies, live.
 @riverpod
 Future<ProgramReadView<List<ProgramCannedReply>>> programCannedReplies(
   Ref ref,

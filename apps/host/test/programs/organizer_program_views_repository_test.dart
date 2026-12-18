@@ -102,7 +102,7 @@ void main() {
         access('theirs'),
       );
       final rows = StreamIterator(
-        repository(firestore).watchProgrammes('o1', 'u1'),
+        repository(firestore).watchPrograms('o1', 'u1'),
       );
       expect(await rows.moveNext(), isTrue);
       expect(rows.current.map((row) => row['programId']), ['mine']);
@@ -182,7 +182,7 @@ void main() {
       );
       final created = repository(
         firestore,
-      ).createdProgramme(organizerId: 'o1', uid: 'u1', programId: 'new');
+      ).createdProgram(organizerId: 'o1', uid: 'u1', programId: 'new');
       await Future<void>.delayed(const Duration(milliseconds: 5));
       await seed(firestore, 'organizerProgramViews', 'new', view('new'));
       expect((await created)?['programId'], 'new');
@@ -197,7 +197,7 @@ void main() {
         view('new', createdBy: 'u2'),
       );
       expect(
-        await repository(firestore).createdProgramme(
+        await repository(firestore).createdProgram(
           organizerId: 'o1',
           uid: 'u1',
           programId: 'new',

@@ -4,7 +4,7 @@ import 'package:catch_dating_app/contexts/programmes/data/phone_contact_picker.d
 import 'package:catch_dating_app/contexts/programmes/domain/phone_contact.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/phone_contact_reference.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/phone_import_draft.dart';
-import 'package:catch_host_app/programmes/phone_import/phone_import_controller.dart';
+import 'package:catch_host_app/programs/phone_import/phone_import_controller.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

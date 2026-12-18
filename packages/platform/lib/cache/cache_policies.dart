@@ -31,7 +31,7 @@ abstract final class CachePolicies {
   static const defaultRefresh = Duration(seconds: 10);
 
   /// Host reports and counts: analytics, form analytics, attendance report,
-  /// roster insights, CRM and programme counts (question 1).
+  /// roster insights, CRM and program counts (question 1).
   /// Reports aggregate a period server-side, so they may take 20 seconds.
   static const hostReports = CachePolicy(
     retain: Duration(minutes: 10),
@@ -93,7 +93,7 @@ abstract final class CachePolicies {
   );
 
   /// Per-account reference data: operable organizers, form templates,
-  /// programme list, messaging setup, tracking settings (question 8). Kept
+  /// program list, messaging setup, tracking settings (question 8). Kept
   /// for the session, refetched in the background when older than an hour.
   static const accountReference = CachePolicy(
     retain: null,

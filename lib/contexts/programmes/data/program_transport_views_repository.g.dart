@@ -429,12 +429,12 @@ final class ProgramHotelInboundStreamFamily extends $Family
   String toString() => r'programHotelInboundStreamProvider';
 }
 
-/// The vendors bound to a programme, live.
+/// The vendors bound to a program, live.
 
 @ProviderFor(programVendorsStream)
 final programVendorsStreamProvider = ProgramVendorsStreamFamily._();
 
-/// The vendors bound to a programme, live.
+/// The vendors bound to a program, live.
 
 final class ProgramVendorsStreamProvider
     extends
@@ -446,7 +446,7 @@ final class ProgramVendorsStreamProvider
     with
         $FutureModifier<List<ProgramVendorOption>>,
         $StreamProvider<List<ProgramVendorOption>> {
-  /// The vendors bound to a programme, live.
+  /// The vendors bound to a program, live.
   ProgramVendorsStreamProvider._({
     required ProgramVendorsStreamFamily super.from,
     required String super.argument,
@@ -494,7 +494,7 @@ final class ProgramVendorsStreamProvider
 String _$programVendorsStreamHash() =>
     r'db6c7b248efc5bdfe1632151c6d23a9fc442a254';
 
-/// The vendors bound to a programme, live.
+/// The vendors bound to a program, live.
 
 final class ProgramVendorsStreamFamily extends $Family
     with $FunctionalFamilyOverride<Stream<List<ProgramVendorOption>>, String> {
@@ -507,7 +507,7 @@ final class ProgramVendorsStreamFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The vendors bound to a programme, live.
+  /// The vendors bound to a program, live.
 
   ProgramVendorsStreamProvider call(String programId) =>
       ProgramVendorsStreamProvider._(argument: programId, from: this);

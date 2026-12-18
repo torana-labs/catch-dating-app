@@ -5,8 +5,8 @@ import 'package:catch_dating_app/contexts/programmes/data/program_transport_view
 import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/travel_leg_revision.dart';
-import 'package:catch_host_app/programmes/programs/presentation/program_operations_controller.dart';
-import 'package:catch_host_app/programmes/programs/presentation/program_operations_notice.dart';
+import 'package:catch_host_app/programs/programs/presentation/program_operations_controller.dart';
+import 'package:catch_host_app/programs/programs/presentation/program_operations_notice.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -36,7 +36,7 @@ class HostEventsState {
     this.upcoming = const <Event>[],
     this.drafts = const <PrivateEventSetupInventoryItem>[],
     this.past = const <Event>[],
-    this.programmes = const <OrganizerProgramListRow>[],
+    this.programs = const <OrganizerProgramListRow>[],
     this.historyLoading = false,
     this.historyFailed = false,
     this.error,
@@ -55,9 +55,9 @@ class HostEventsState {
   /// Events that have ended or were cancelled, the latest first.
   final List<Event> past;
 
-  /// The organizer's programmes; empty when it has none, and then the tab
-  /// shows no Programmes section.
-  final List<OrganizerProgramListRow> programmes;
+  /// The organizer's programs; empty when it has none, and then the tab
+  /// shows no Programs section.
+  final List<OrganizerProgramListRow> programs;
 
   /// Drafts and past events are still being read.
   final bool historyLoading;

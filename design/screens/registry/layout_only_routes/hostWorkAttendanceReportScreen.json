@@ -4,8 +4,8 @@
       "routes": [
         "hostWorkAttendanceReportScreen"
       ],
-      "file": "apps/host/lib/programmes/planner/programme_attendance_screen.dart",
-      "symbol": "_HostProgrammeAttendanceScreenState",
+      "file": "apps/host/lib/programs/planner/program_attendance_screen.dart",
+      "symbol": "_HostProgramAttendanceScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
       "bodyGeometry": "standard",

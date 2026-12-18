@@ -13,15 +13,15 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'program_asset_upload.g.dart';
 
-/// What a programme file is for. Guest IDs and porter hamper photos are
+/// What a program file is for. Guest IDs and porter hamper photos are
 /// uploaded from the web pages (P4.10); the app uploads function photos and
 /// the guest page cover.
 enum ProgramAssetKind { photo, cover }
 
-/// An uploaded programme file, ready to pass to the command that uses it.
+/// An uploaded program file, ready to pass to the command that uses it.
 typedef ProgramUploadedAsset = ({String assetId, String storagePath});
 
-/// Picks an image and uploads it to private programme Storage through a
+/// Picks an image and uploads it to private program Storage through a
 /// backend-signed POST policy (`createProgramAssetUpload`). Storage rules
 /// deny direct SDK access to these paths.
 class ProgramAssetUploader {

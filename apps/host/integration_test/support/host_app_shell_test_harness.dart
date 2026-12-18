@@ -176,10 +176,10 @@ class HostShellBackend {
   /// Writes a published event as the backend's publication command leaves it
   /// (`publicationState` is backend-owned and absent from [Event.toJson]),
   /// and the roster label view its evaluator writes before any attendee.
-  /// A programme of [organizerId] that this Host manages, as the programme
+  /// A program of [organizerId] that this Host manages, as the program
   /// triggers leave it: its `organizerProgramViews` row and the Host's own
   /// `programAccessViews` grant, which together list it on Events.
-  Future<void> seedManagedProgramme({
+  Future<void> seedManagedProgram({
     required String organizerId,
     required String programId,
     required String title,

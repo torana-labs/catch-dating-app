@@ -104,4 +104,21 @@ test("widgets a recorded screen move or context promotion carried leave the gate
   const added = run();
   assert.equal(added.status, 1);
   assert.deepEqual(JSON.parse(added.stdout).addedWidgets.map(({name}) => name), ["_Badge"]);
+
+  // A mechanical rename carries the same declarations under new names once
+  // the record lists them; an unlisted rename is new UI.
+  const renamedSource = source.replaceAll("RoomMap", "RoomPlan").replaceAll("_Legend", "_Key")
+    .replace("legend()", "key()");
+  write(moved, renamedSource);
+  const unlisted = run();
+  assert.equal(unlisted.status, 1);
+  write("tool/architecture/screen_moves/page-live-room.json", JSON.stringify({
+    version: 1, group: "page-live-room", sequence: 1, entries: [], moves: {[legacy]: moved}, folders: {},
+    renames: {RoomMap: "RoomPlan", _Legend: "_Key", legend: "key"},
+  }));
+  const renamed = run();
+  assert.equal(renamed.status, 0, renamed.stdout + renamed.stderr);
+  const renamedReport = JSON.parse(renamed.stdout);
+  assert.equal(renamedReport.summary.screenMovedWidgetClasses, 2);
+  assert.equal(renamedReport.summary.screenMovedWidgetReturningHelpers, 1);
 });

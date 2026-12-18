@@ -16,7 +16,7 @@ import 'package:catch_host_app/people/automations_controller.dart';
 import 'package:catch_host_app/people/automations_state.dart';
 import 'package:catch_host_app/people/conversation/conversation_pages_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
-import 'package:catch_host_app/people/conversation/conversation_programme_controller.dart';
+import 'package:catch_host_app/people/conversation/conversation_program_controller.dart';
 import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -65,13 +65,13 @@ class HostMessagesRequest {
       Object.hash(organizerId, day, filter, scope, segment, query);
 }
 
-// provider-graph: high-fan-out:hostMessagesControllerProvider accepted -- One route read model for the Messages list: the account, the live Catch conversations and their older pages, the WhatsApp thread pages, the organizer's events and programmes for the scope menu, the chosen event's bookings for Booked and Prospective, a programme's verified identity, and the Automatic messages summary. Each source answers one visible part of the same list, and splitting them would let the scope, counts and partial notice disagree.
+// provider-graph: high-fan-out:hostMessagesControllerProvider accepted -- One route read model for the Messages list: the account, the live Catch conversations and their older pages, the WhatsApp thread pages, the organizer's events and programs for the scope menu, the chosen event's bookings for Booked and Prospective, a program's verified identity, and the Automatic messages summary. Each source answers one visible part of the same list, and splitting them would let the scope, counts and partial notice disagree.
 /// Messages, composed from the Catch conversations listener and its older
 /// pages, the WhatsApp threads listener and its pages, the organizer's
-/// events (for Tonight and the scope menu), their programmes, the chosen
+/// events (for Tonight and the scope menu), their programs, the chosen
 /// event's bookings (for Booked and Prospective) and Automatic messages
-/// (for its row). A programme scope reads only that programme's verified
-/// identity: no source carries per-message programme provenance.
+/// (for its row). A program scope reads only that program's verified
+/// identity: no source carries per-message program provenance.
 @riverpod
 HostMessagesState hostMessagesController(Ref ref, HostMessagesRequest request) {
   final organizerId = request.organizerId;
@@ -89,7 +89,7 @@ HostMessagesState hostMessagesController(Ref ref, HostMessagesRequest request) {
   final events = catchAsyncStateFromAsyncValue(
     ref.watch(watchEventsForOrganizerProvider(organizerId)),
   ).value;
-  final programmes =
+  final programs =
       catchAsyncStateFromAsyncValue(
         ref.watch(organizerProgramListProvider(organizerId)),
       ).value ??
@@ -108,14 +108,14 @@ HostMessagesState hostMessagesController(Ref ref, HostMessagesRequest request) {
       events ?? const <Event>[],
       now: ref.read(appClockProvider).now(),
     ),
-    programmes: programmes,
+    programs: programs,
   );
 
   if (scope?.programId case final programId?) {
-    final programme = catchAsyncStateFromAsyncValue(
+    final program = catchAsyncStateFromAsyncValue(
       ref.watch(hostInboxProgramAudiencePagesProvider(organizerId, programId)),
     );
-    final page = programme.value;
+    final page = program.value;
     return HostMessagesState(
       status: HostMessagesStatus.ready,
       filter: request.filter,
@@ -123,21 +123,19 @@ HostMessagesState hostMessagesController(Ref ref, HostMessagesRequest request) {
       query: request.query,
       scopes: HostMessagesScopes(
         events: scopes.events,
-        programmes: [
-          ...programmes,
+        programs: [
+          ...programs,
           if (page != null &&
-              !programmes.any((p) => p.programId == page.program.programId))
+              !programs.any((p) => p.programId == page.program.programId))
             page.program,
         ],
       ),
       automationsOn: automationsOn,
       automationsSent: automationsSent,
-      programme: HostMessagesProgramme(
+      program: HostMessagesProgram(
         title: page?.program.title,
-        loading: page == null && !programme.hasError,
-        error: programme.hasError || programme.hasStaleError
-            ? programme.error
-            : null,
+        loading: page == null && !program.hasError,
+        error: program.hasError || program.hasStaleError ? program.error : null,
       ),
     );
   }

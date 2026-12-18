@@ -112,8 +112,8 @@ final class HostPersonWhatsappDetailFamily extends $Family
 /// account, the organizer's events, the Catch conversations listener and
 /// its older pages, the WhatsApp threads listener and, per source, the
 /// conversation document, its messages and older history, or the live
-/// WhatsApp thread. A programme scope reads only that programme's verified
-/// identity: no source carries per-message programme provenance, so no
+/// WhatsApp thread. A program scope reads only that program's verified
+/// identity: no source carries per-message program provenance, so no
 /// person is resolved there.
 
 @ProviderFor(hostConversationController)
@@ -123,8 +123,8 @@ final hostConversationControllerProvider = HostConversationControllerFamily._();
 /// account, the organizer's events, the Catch conversations listener and
 /// its older pages, the WhatsApp threads listener and, per source, the
 /// conversation document, its messages and older history, or the live
-/// WhatsApp thread. A programme scope reads only that programme's verified
-/// identity: no source carries per-message programme provenance, so no
+/// WhatsApp thread. A program scope reads only that program's verified
+/// identity: no source carries per-message program provenance, so no
 /// person is resolved there.
 
 final class HostConversationControllerProvider
@@ -139,8 +139,8 @@ final class HostConversationControllerProvider
   /// account, the organizer's events, the Catch conversations listener and
   /// its older pages, the WhatsApp threads listener and, per source, the
   /// conversation document, its messages and older history, or the live
-  /// WhatsApp thread. A programme scope reads only that programme's verified
-  /// identity: no source carries per-message programme provenance, so no
+  /// WhatsApp thread. A program scope reads only that program's verified
+  /// identity: no source carries per-message program provenance, so no
   /// person is resolved there.
   HostConversationControllerProvider._({
     required HostConversationControllerFamily super.from,
@@ -196,14 +196,14 @@ final class HostConversationControllerProvider
 }
 
 String _$hostConversationControllerHash() =>
-    r'd4997288771fa1ef659a812c5613f323dc2783bc';
+    r'86be66e8f46df50427f1e2e6dc279e4132755503';
 
 /// One person's conversation with the organizer, composed from the
 /// account, the organizer's events, the Catch conversations listener and
 /// its older pages, the WhatsApp threads listener and, per source, the
 /// conversation document, its messages and older history, or the live
-/// WhatsApp thread. A programme scope reads only that programme's verified
-/// identity: no source carries per-message programme provenance, so no
+/// WhatsApp thread. A program scope reads only that program's verified
+/// identity: no source carries per-message program provenance, so no
 /// person is resolved there.
 
 final class HostConversationControllerFamily extends $Family
@@ -225,8 +225,8 @@ final class HostConversationControllerFamily extends $Family
   /// account, the organizer's events, the Catch conversations listener and
   /// its older pages, the WhatsApp threads listener and, per source, the
   /// conversation document, its messages and older history, or the live
-  /// WhatsApp thread. A programme scope reads only that programme's verified
-  /// identity: no source carries per-message programme provenance, so no
+  /// WhatsApp thread. A program scope reads only that program's verified
+  /// identity: no source carries per-message program provenance, so no
   /// person is resolved there.
 
   HostConversationControllerProvider call(HostConversationRequest request) =>

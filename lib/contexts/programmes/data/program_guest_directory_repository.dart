@@ -13,14 +13,14 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'program_guest_directory_repository.g.dart';
 
-/// The programme guest directory read from `programGuestDirectoryViews`
+/// The program guest directory read from `programGuestDirectoryViews`
 /// (#2306) instead of the `listProgramGuests` callable: one row per guest
 /// (its fields and function rows), household and group, kept by triggers.
 /// The trigger resolves names, phones and emails from the workspace field
 /// assertions, so the phone never holds that evidence.
 ///
-/// Rules admit the programme owner and a guest relations duty from one
-/// assignment covering the whole programme. Offline the listener is gated on
+/// Rules admit the program owner and a guest relations duty from one
+/// assignment covering the whole program. Offline the listener is gated on
 /// the account's access view by the same instants
 /// ([ProgramAccessView.holdsGuestDirectory]), so cached rows stop when the
 /// duty does. Guest, household and RSVP writes stay callables fenced by the
@@ -35,7 +35,7 @@ class ProgramGuestDirectoryRepository {
   /// page size).
   static const pageSize = 200;
 
-  /// The programme's households and groups, each listed whole up to this
+  /// The program's households and groups, each listed whole up to this
   /// many (the callables' inventory caps).
   static const maxJoinRows = 500;
 
@@ -84,7 +84,7 @@ class ProgramGuestDirectoryRepository {
     );
   }
 
-  /// One page of guests in name order, read once, for the programme inbox
+  /// One page of guests in name order, read once, for the program inbox
   /// audience. [cursor] is the previous page's [CursorPage.nextCursor]: the
   /// last guest's name and id, so a page resumes even if that guest has since
   /// gone.
@@ -132,7 +132,7 @@ class ProgramGuestDirectoryRepository {
       .orderBy('guest.displayName')
       .orderBy('sourceId');
 
-  /// Every household or group row of the programme; equality filters only,
+  /// Every household or group row of the program; equality filters only,
   /// so no composite index.
   Query<Map<String, dynamic>> _kind(String programId, String kind) => _firestore
       .collection(collection)
@@ -158,7 +158,7 @@ ProgramGuestDirectoryRepository programGuestDirectoryRepository(Ref ref) =>
       ref.watch(programAccessRepositoryProvider),
     );
 
-/// The programme's first guest page with its households, function rows and
+/// The program's first guest page with its households, function rows and
 /// groups, live. `programGuestListProvider` reads it for the guest list, the
 /// guest desk and the planner.
 @riverpod
