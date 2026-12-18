@@ -1,5 +1,6 @@
 import 'package:catch_dating_app/contexts/forms/domain/forms/form_definition_fields.dart';
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_payment.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:meta/meta.dart';
 
 enum HostFormPaymentStatus {
@@ -54,6 +55,7 @@ class HostFormPaymentRecord {
     required this.mode,
     required this.amountPaise,
     required this.refundedAmountPaise,
+    this.currency = defaultCurrencyCode,
     required this.createdAt,
     required this.updatedAt,
     required this.receipt,
@@ -68,7 +70,8 @@ class HostFormPaymentRecord {
   factory HostFormPaymentRecord.fromMap(Map<Object?, Object?> map) {
     final amount = map['amountPaise'];
     final refunded = map['refundedAmountPaise'];
-    if (map['currency'] != 'INR' ||
+    final currency = map['currency'];
+    if (!isPaymentCurrencyCode(currency) ||
         amount is! int ||
         amount < 100 ||
         amount > 10000000 ||
@@ -91,6 +94,7 @@ class HostFormPaymentRecord {
       ),
       amountPaise: amount,
       refundedAmountPaise: refunded,
+      currency: currency! as String,
       createdAt: formDefinitionDateTimeFromMillis(map, 'createdAtMillis'),
       updatedAt: formDefinitionDateTimeFromMillis(map, 'updatedAtMillis'),
       capturedAt: formDefinitionNullableDateTimeFromMillis(
@@ -109,8 +113,13 @@ class HostFormPaymentRecord {
   final String paymentId;
   final HostFormPaymentStatus status;
   final HostFormPaymentMode mode;
+
+  /// In [currency]'s minor units, whatever the name says.
   final int amountPaise;
   final int refundedAmountPaise;
+
+  /// The ISO 4217 code the payment was made in.
+  final String currency;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? capturedAt;

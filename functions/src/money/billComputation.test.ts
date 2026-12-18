@@ -238,3 +238,43 @@ test("a tools-only cycle bills the flat fee and never commission too", () => {
   assert.equal(withGst.gst.amountMinor, 90_000);
   assert.equal(withGst.totalMinor, 590_000);
 });
+
+test("withheld and invoiced commission share one cap", () => {
+  // ₹10,000 cap. ₹4,000 withheld at source leaves ₹6,000 to invoice.
+  const split = (withheldMinor: number, overrides: Partial<
+    BillablePayment> = {}) => payment({moneyFlow: "platformSplit",
+    amountMinor: withheldMinor * 20, withheldMinor, ...overrides});
+  const shared = bill([split(400_000), payment({amountMinor: 20_000_000})]);
+  assert.equal(shared.commission.withheldMinor, 400_000);
+  assert.equal(shared.commission.amountMinor, 600_000);
+  assert.equal(shared.commission.capped, true);
+  assert.equal(shared.commission.overCapWithheldMinor, 0);
+  // Withholding over the cap invoices nothing and is owed back.
+  const over = bill([split(700_000), split(500_000), payment()]);
+  assert.equal(over.commission.amountMinor, 0);
+  assert.equal(over.commission.overCapWithheldMinor, 200_000);
+  assert.equal(over.totalMinor, 0);
+  // A fully refunded Route payment returned Catch's fee with it.
+  const refunded = bill([split(700_000, {refundedMinor: 14_000_000}),
+    payment()]);
+  assert.equal(refunded.commission.withheldMinor, undefined);
+  assert.equal(refunded.commission.amountMinor, 5_000);
+  // An uncapped organizer is never owed withholding back.
+  const uncapped = bill([split(2_000_000)], {capMinor: null});
+  assert.equal(uncapped.commission.overCapWithheldMinor, 0);
+});
+
+test("withheld fees come from the routing transfer and membership fee", () => {
+  const captured = Timestamp.fromMillis(october.startMillis + 5);
+  assert.equal(checkoutBillable({organizerId: "org", capturedAt: captured,
+    amountPaise: 100_000, routing: {selection: {route: "razorpayRoute"},
+      amountMinor: 100_000, transferAmountMinor: 95_000}},
+  "eventAdmission")?.payment.withheldMinor, 5_000);
+  assert.equal(checkoutBillable({organizerId: "org", capturedAt: captured,
+    amountPaise: 100_000, routing: {selection: {route: "razorpayOAuth"},
+      amountMinor: 100_000, transferAmountMinor: null}},
+  "eventAdmission")?.payment.withheldMinor, undefined);
+  assert.equal(membershipBillable({organizerId: "org", createdAtMillis: 5,
+    amountPaise: 50_000, feePaise: 2_500, moneyFlow: "platformSplit"})
+    ?.payment.withheldMinor, 2_500);
+});

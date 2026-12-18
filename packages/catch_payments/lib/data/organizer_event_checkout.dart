@@ -1,7 +1,12 @@
 /// Wire types for `managePublicEventCheckout`, the organizer-routed paid
-/// admission. Guests pay the organizer's own Razorpay account; Catch only
-/// verifies, admits and refunds through the organizer's connection.
+/// admission. Guests pay the organizer's own provider account (Razorpay,
+/// Khalti, eSewa or Stripe); Catch only verifies, admits and refunds through
+/// the organizer's connection.
 library;
+
+import 'package:catch_payments/data/payment_next_action.dart';
+
+export 'package:catch_payments/data/payment_next_action.dart';
 
 /// Payment ledger ids of organizer-routed admissions. A Consumer booking with
 /// such a `paymentId` is cancelled and refunded through the organizer.
@@ -33,15 +38,29 @@ final class OrganizerCheckoutPayment {
     required this.amountPaise,
     required this.currency,
     this.checkout,
+    PaymentNextAction? nextAction,
+    this.expiresAtMillis,
     this.refundQuotePaise,
     this.refundDeadlineMillis,
-  });
+  }) : // Absent means the legacy rule; the public getter applies it.
+       // ignore: prefer_initializing_formals
+       _nextAction = nextAction;
 
   final String paymentId;
   final String status;
   final int amountPaise;
   final String currency;
   final OrganizerCheckout? checkout;
+
+  final PaymentNextAction? _nextAction;
+
+  /// What the app opens to pay, or null when there is nothing to open. A
+  /// payment without one is read as an older server means it.
+  PaymentNextAction? get nextAction =>
+      _nextAction ?? PaymentNextAction.legacy(hasCheckout: checkout != null);
+
+  /// When this payment's checkout or hosted page stops taking the payment.
+  final int? expiresAtMillis;
 
   /// Server-quoted guest refund; null when the guest can no longer cancel.
   final int? refundQuotePaise;
@@ -87,7 +106,7 @@ final class OrganizerCheckoutResponse {
     if (rawQuote != null) {
       if (rawQuote is! Map ||
           rawQuote['eventId'] != eventId ||
-          rawQuote['currency'] != 'INR' ||
+          !_currencyCode(rawQuote['currency']) ||
           _int(rawQuote['amountPaise']) == null) {
         invalid();
       }
@@ -109,7 +128,8 @@ final class OrganizerCheckoutResponse {
           !isOrganizerPaymentId(id) ||
           status is! String ||
           amount == null ||
-          currency is! String) {
+          currency is! String ||
+          !_currencyCode(currency)) {
         invalid();
       }
       final rawCheckout = rawPayment['checkout'];
@@ -140,6 +160,20 @@ final class OrganizerCheckoutResponse {
           expiresAtMillis: expires,
         );
       }
+      // Absent on older servers, which only offer Razorpay's checkout.
+      final PaymentNextAction? nextAction;
+      if (rawPayment.containsKey('nextAction')) {
+        nextAction = PaymentNextAction.tryParse(
+          rawPayment['nextAction'],
+          hasCheckout: checkout != null,
+        );
+        if (nextAction == null ||
+            !const {'checkoutReady', 'failed'}.contains(status)) {
+          invalid();
+        }
+      } else {
+        nextAction = PaymentNextAction.legacy(hasCheckout: checkout != null);
+      }
       final cancellationQuote = rawPayment['cancellationQuote'];
       final cancellationPolicy = rawPayment['cancellationPolicy'];
       payment = OrganizerCheckoutPayment(
@@ -148,6 +182,8 @@ final class OrganizerCheckoutResponse {
         amountPaise: amount,
         currency: currency,
         checkout: checkout,
+        nextAction: nextAction,
+        expiresAtMillis: _int(rawPayment['expiresAtMillis']),
         refundQuotePaise: cancellationQuote is Map
             ? _int(cancellationQuote['refundAmountPaise'])
             : null,
@@ -183,8 +219,9 @@ final class OrganizerCheckoutSession {
   final bool admitted;
 }
 
-/// The method a guest picks on Catch's payment page. Razorpay's secure
-/// checkout then opens on that method alone; card details never touch Catch.
+/// The method a guest picks on Catch's payment page before Razorpay's
+/// checkout. Razorpay's secure checkout then opens on that method alone; card
+/// details never touch Catch. Hosted provider pages offer their own methods.
 enum OrganizerPaymentMethod {
   googlePay('upi', 'google_pay'),
   phonePe('upi', 'phonepe'),
@@ -225,6 +262,11 @@ enum OrganizerPaymentMethod {
 final class OrganizerCheckoutFormatException implements Exception {
   const OrganizerCheckoutFormatException();
 }
+
+/// An ISO 4217 code, as `paymentCurrency` in the contracts. The market
+/// catalog, not the client, decides which currencies a payment may use.
+bool _currencyCode(Object? value) =>
+    value is String && RegExp(r'^[A-Z]{3}$').hasMatch(value);
 
 int? _int(Object? value) =>
     value is num && value == value.truncate() ? value.toInt() : null;

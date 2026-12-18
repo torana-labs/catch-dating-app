@@ -4,6 +4,20 @@
   "description": "The one source of truth for the countries and cities Catch serves. tool/contracts/generate_market_catalog.mjs generates every consumer copy from this file and fails CI when a copy drifts. Edit this file, then run that generator.",
   "configCitiesVersion": 3,
   "defaultCountryIsoCode": "IN",
+  "currencies": [
+    {"code": "INR", "symbol": "₹", "minorUnitExponent": 2},
+    {"code": "NPR", "symbol": "Rs ", "minorUnitExponent": 2},
+    {"code": "AUD", "symbol": "A$", "minorUnitExponent": 2},
+    {"code": "USD", "symbol": "$", "minorUnitExponent": 2},
+    {"code": "CAD", "symbol": "C$", "minorUnitExponent": 2},
+    {"code": "NZD", "symbol": "NZ$", "minorUnitExponent": 2},
+    {"code": "SGD", "symbol": "S$", "minorUnitExponent": 2},
+    {"code": "GBP", "symbol": "£", "minorUnitExponent": 2},
+    {"code": "EUR", "symbol": "€", "minorUnitExponent": 2},
+    {"code": "AED", "symbol": "د.إ ", "minorUnitExponent": 2},
+    {"code": "JPY", "symbol": "¥", "minorUnitExponent": 0},
+    {"code": "KRW", "symbol": "₩", "minorUnitExponent": 0}
+  ],
   "countries": [
     {
       "isoCode": "IN",

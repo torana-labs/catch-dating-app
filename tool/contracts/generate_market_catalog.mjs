@@ -24,6 +24,7 @@ import {createFunctionsRequire} from "../lib/repo_paths.mjs";
 import {
   canonicalMarketsFromCatalog,
   countryRecordsFromCatalog,
+  currencyRecordsFromCatalog,
   marketCatalogErrors,
   marketCatalogPath,
   marketCatalogSchemaPath,
@@ -80,6 +81,9 @@ export const marketCatalogConfigCitiesVersion = ${catalog.configCitiesVersion};
 /** The home country's currency: Catch keeps its own books and bills in it. */
 export const marketCatalogDefaultCurrencyCode = ${JSON.stringify(defaultCountry.currencyCode)};
 
+/** Every currency Catch prices or formats in, with its decimal places. */
+export const marketCatalogCurrencies: ReadonlyArray<{code: string; symbol: string; minorUnitExponent: number}> = ${JSON.stringify(currencyRecordsFromCatalog(catalog), null, 2)};
+
 export const canonicalMarketRecords: CanonicalMarket[] = ${JSON.stringify(records, null, 2)};
 `;
 }
@@ -119,6 +123,9 @@ export const generatedMarketCities = ${JSON.stringify(cities, null, 2)} as const
 
 /** Countries Catch serves. */
 export const generatedMarketCountries = ${JSON.stringify(countryRecordsFromCatalog(catalog), null, 2)} as const;
+
+/** Every currency Catch prices or formats in, with its decimal places. */
+export const generatedCurrencies = ${JSON.stringify(currencyRecordsFromCatalog(catalog), null, 2)} as const;
 `;
 }
 
@@ -168,8 +175,17 @@ export const generatedWebsiteCountries = ${JSON.stringify(countryRecordsFromCata
 
 /** Cities the website lists, in display order, with their lifecycle as status. */
 export const generatedWebsiteCities = ${JSON.stringify(websiteCitiesFromCatalog(catalog), null, 2)} as const;
+
+/** Every currency Catch prices or formats in, with its decimal places. */
+export const generatedCurrencies = ${JSON.stringify(currencyRecordsFromCatalog(catalog), null, 2)} as const;
 `;
 }
+
+// CurrencyDefinition defaults to two decimal places; the lints refuse a
+// redundant default argument.
+const dartMinorUnitExponent = (currency) =>
+  currency.minorUnitExponent === 2 ? "" :
+    `, minorUnitExponent: ${currency.minorUnitExponent}`;
 
 const dartString = (value) =>
   `'${value.replace(/\\/gu, "\\\\").replace(/'/gu, "\\'").replace(/\$/gu, "\\$")}'`;
@@ -264,6 +280,10 @@ const generatedDefaultCurrencyCode = ${dartString(defaultCountry.currencyCode)};
 const generatedDefaultTimeZone = ${dartString(defaultCountry.timeZone)};
 
 const generatedCountryPickerFavorites = ${favorites};
+
+const generatedCurrencyDefinitions = [
+${catalog.currencies.map((currency) => `  CurrencyDefinition(code: ${dartString(currency.code)}, symbol: ${dartString(currency.symbol)}${dartMinorUnitExponent(currency)}),`).join("\n")}
+];
 
 const generatedDefaultCountryMarket = ${countryMarket(defaultCountry)};
 

@@ -1,3 +1,4 @@
+import {isRazorpayConnection} from "./razorpayConnections";
 import {Timestamp} from "firebase-admin/firestore";
 import {onSchedule} from "firebase-functions/v2/scheduler";
 import * as logger from "firebase-functions/logger";
@@ -33,9 +34,11 @@ export async function refreshOrganizerFormPaymentTokensHandler(deps: {
   for (; cursor < due.docs.length && clock() < deadline; cursor++) {
     const snap = due.docs[cursor];
     const value = snap.data() as Partial<Connection>;
-    // The partner client refreshes only its own mode's merchants. Unbound,
-    // disconnected or flagged records need the Host, not another refresh.
-    if (value.status !== "ready" || value.mode !== deps.mode ||
+    // The partner client refreshes only its own mode's Razorpay merchants.
+    // Unbound, disconnected or flagged records need the Host, not another
+    // refresh. Other providers' keys never expire.
+    if (!isRazorpayConnection(value) ||
+        value.status !== "ready" || value.mode !== deps.mode ||
         !value.organizerId || !value.accountId ||
         !value.secretVersionResource || value.disconnectedAt ||
         value.lastErrorCode === "refreshOutcomeUnknown" ||

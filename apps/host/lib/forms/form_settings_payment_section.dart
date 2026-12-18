@@ -4,6 +4,7 @@ import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_configura
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_definition.dart';
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_payment.dart';
 import 'package:catch_host_app/forms/host_form_payment_controller.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -129,7 +130,7 @@ class HostFormFeeSection extends StatelessWidget {
           key: const ValueKey<String>('host-form-fee'),
           title: fee == null
               ? l10n.hostFormPaymentFree
-              : '₹${fee.rupees} · ${fee.description}',
+              : '${fee.amountText} · ${fee.description}',
           titleMaxLines: 3,
           subtitle: fee?.refundPolicy,
           onTap: null,
@@ -379,6 +380,7 @@ class _HostFormFeeSheetState extends State<HostFormFeeSheet> {
                 HostFormPayment(
                   connectionId: _connectionId,
                   amountPaise: amount,
+                  currency: widget.payment?.currency ?? defaultCurrencyCode,
                   description: description,
                   refundPolicy: refund,
                 ),

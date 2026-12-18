@@ -343,7 +343,7 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
       unawaited(
         EventBookingController.bookMutation.run(ref, (tx) async {
           // Paid seats in an organizer-collected event go to the organizer's
-          // own Razorpay account; free seats keep the native booking path.
+          // own provider account; free seats keep the native booking path.
           if (priceInPaise > 0 && usesOrganizerCheckout(event)) {
             final checkout = tx.get(
               organizerEventCheckoutControllerProvider.notifier,
@@ -354,19 +354,24 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
             );
             if (!session.admitted) {
               if (!navigator.mounted) return;
-              // Catch's payment page uses the server quote, not a local price.
-              final deadlineMillis = session.payment.refundDeadlineMillis;
-              final method = await showCatchBottomSheet<OrganizerPaymentMethod>(
-                context: navigator.context,
-                builder: (_) => OrganizerPaymentMethodSheet(
-                  amountPaise: session.payment.amountPaise,
-                  currency: session.payment.currency,
-                  refundDeadline: deadlineMillis == null
-                      ? null
-                      : DateTime.fromMillisecondsSinceEpoch(deadlineMillis),
-                ),
-              );
-              if (method == null) return;
+              // Razorpay opens on the method picked on Catch's payment page,
+              // which shows the server quote, not a local price. A provider's
+              // hosted page offers its own methods, so it opens directly.
+              OrganizerPaymentMethod? method;
+              if (session.payment.nextAction is RazorpayCheckoutAction) {
+                final deadlineMillis = session.payment.refundDeadlineMillis;
+                method = await showCatchBottomSheet<OrganizerPaymentMethod>(
+                  context: navigator.context,
+                  builder: (_) => OrganizerPaymentMethodSheet(
+                    amountPaise: session.payment.amountPaise,
+                    currency: session.payment.currency,
+                    refundDeadline: deadlineMillis == null
+                        ? null
+                        : DateTime.fromMillisecondsSinceEpoch(deadlineMillis),
+                  ),
+                );
+                if (method == null) return;
+              }
               final paid = await checkout.pay(
                 event: event,
                 user: userProfile,

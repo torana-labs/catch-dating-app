@@ -221,3 +221,56 @@ final class HostTodayControllerFamily extends $Family
   @override
   String toString() => r'hostTodayControllerProvider';
 }
+
+/// The command that starts Today's reads again.
+
+@ProviderFor(hostTodayReadActions)
+final hostTodayReadActionsProvider = HostTodayReadActionsProvider._();
+
+/// The command that starts Today's reads again.
+
+final class HostTodayReadActionsProvider
+    extends
+        $FunctionalProvider<
+          HostTodayReadActions,
+          HostTodayReadActions,
+          HostTodayReadActions
+        >
+    with $Provider<HostTodayReadActions> {
+  /// The command that starts Today's reads again.
+  HostTodayReadActionsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'hostTodayReadActionsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostTodayReadActionsHash();
+
+  @$internal
+  @override
+  $ProviderElement<HostTodayReadActions> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  HostTodayReadActions create(Ref ref) {
+    return hostTodayReadActions(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(HostTodayReadActions value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<HostTodayReadActions>(value),
+    );
+  }
+}
+
+String _$hostTodayReadActionsHash() =>
+    r'662f32acb43708b6fa247584c58e32e8d63366a7';

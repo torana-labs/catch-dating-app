@@ -112,3 +112,57 @@ test("policies stored before memberships read as membership-off",
     await assert.rejects(readPaymentRoute({db, organizerId: "org",
       purpose: "hostMembership"}), /disabled/);
   });
+
+test("a market policy replaces the app default in its country", async () => {
+  const {store, db, deps} = fixture();
+  await manage(request(change), deps);
+  const nepal = {route: "nepalDirect", mode: "test", currency: "NPR",
+    merchantCountry: "NP"};
+  const market = {...change, countryIsoCode: "NP", formFee: nepal};
+  const saved = await manage(request(market), deps);
+  assert.equal(saved.policyId, "market_NP");
+  assert.equal(saved.countryIsoCode, "NP");
+  assert.equal(store.records.get("paymentRoutingPolicies/market_NP")?.scope,
+    "market");
+  // Reading the market policy returns it, not the app policy.
+  assert.equal((await manage(request({...read, countryIsoCode: "NP"}), deps))
+    .formFee?.route, "nepalDirect");
+
+  store.records.set("organizers/kathmandu", {
+    locationMarketId: "np-p3-kathmandu"});
+  const nepali = await readPaymentRoute({db, organizerId: "kathmandu",
+    purpose: "formFee"});
+  assert.equal(nepali.selection.route, "nepalDirect");
+  assert.equal(nepali.policySource, "market");
+  assert.equal(nepali.appRevision, 1);
+
+  store.records.set("organizers/mumbai", {locationMarketId: "in-mh-mumbai"});
+  assert.equal((await readPaymentRoute({db, organizerId: "mumbai",
+    purpose: "formFee"})).policySource, "app");
+
+  // A market policy's null purpose disables it; it never falls back to the
+  // app default's Indian route.
+  await assert.rejects(readPaymentRoute({db, organizerId: "kathmandu",
+    purpose: "eventAdmission"}), /disabled/);
+});
+
+test("a default never applies to an organizer in another country",
+  async () => {
+    const {store, db, deps} = fixture();
+    await manage(request(change), deps);
+    store.records.set("organizers/sydney", {locationMarketId: "au-nsw-sydney"});
+    await assert.rejects(readPaymentRoute({db, organizerId: "sydney",
+      purpose: "formFee"}), /not available in this organizer's country/);
+    // An operator's override for that organizer still stands.
+    await manage(request({...change, organizerId: "sydney"}), deps);
+    assert.equal((await readPaymentRoute({db, organizerId: "sydney",
+      purpose: "formFee"})).policySource, "organizer");
+  });
+
+test("market policies name a catalog country and no organizer", async () => {
+  const {deps} = fixture();
+  await assert.rejects(manage(request({...change, countryIsoCode: "ZZ"}),
+    deps), /Invalid payment policy market/);
+  await assert.rejects(manage(request({...change, organizerId: "org",
+    countryIsoCode: "NP"}), deps), /Invalid payment policy market/);
+});

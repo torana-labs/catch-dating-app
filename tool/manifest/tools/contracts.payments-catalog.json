@@ -1,0 +1,32 @@
+{
+  "id": "contracts:payments-catalog",
+  "category": "contracts",
+  "path": "tool/contracts/generate_payments_catalog.mjs",
+  "command": "node tool/contracts/generate_payments_catalog.mjs --check",
+  "surface": "local-writes-repo",
+  "status": "active",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node",
+      "functions-npm"
+    ]
+  },
+  "impactPaths": [
+    "contracts/catalogs/payments.json",
+    "contracts/shared/payments_catalog.schema.json",
+    "contracts/catalogs/markets.json",
+    "contracts/shared/event_common.schema.json",
+    "tool/contracts/generate_payments_catalog.mjs",
+    "tool/contracts/generate_payments_catalog.test.mjs",
+    "tool/lib/payments_catalog.mjs",
+    "functions/src/shared/generated/paymentsCatalog.ts"
+  ],
+  "role": "gate",
+  "description": "Keeps contracts/catalogs/payments.json the one source of payment providers, formats and organizer-type recommendations: validates it against contracts/shared/payments_catalog.schema.json and its cross-record rules (provider countries come from markets.json, organizer types from the organizer contract) and fails when the generated Functions copy is stale.",
+  "checks": [
+    "node --check tool/contracts/generate_payments_catalog.mjs",
+    "node --test tool/contracts/generate_payments_catalog.test.mjs",
+    "node tool/contracts/generate_payments_catalog.mjs --check"
+  ]
+}
