@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/shared/payments_catalog.schema.json",
+  "title": "Payments Catalog",
+  "description": "Shape of contracts/catalogs/payments.json: payment providers and their abilities, the ways organizers charge (formats) and what each needs, and the formats each organizer type usually wants. tool/contracts/generate_payments_catalog.mjs validates it, checks the cross-record rules a schema cannot express (provider countries exist in markets.json, needs name real ability values, recommendations name real formats) and generates the copies.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "kind", "description", "providers", "formats", "organizerTypes"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "kind": {"const": "paymentsCatalog"},
+    "description": {"type": "string", "minLength": 1},
+    "providers": {
+      "type": "object",
+      "propertyNames": {"enum": ["razorpay", "stripe", "khalti", "esewa"]},
+      "additionalProperties": {"$ref": "#/definitions/provider"}
+    },
+    "formats": {
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][A-Za-z]*$"},
+      "additionalProperties": {"$ref": "#/definitions/format"}
+    },
+    "organizerTypes": {
+      "description": "Formats each organizer type usually wants, most important first. A recommendation, never a restriction. Keys are exactly the organizerType values in event_common.schema.json.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][A-Za-z]*$"},
+      "additionalProperties": {
+        "type": "array", "minItems": 1, "uniqueItems": true,
+        "items": {"type": "string"}
+      }
+    }
+  },
+  "definitions": {
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "countries", "abilities"],
+      "properties": {
+        "label": {"type": "string", "minLength": 1, "maxLength": 40},
+        "countries": {
+          "description": "ISO countries the provider serves merchants in; each must be a markets.json country.",
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^[A-Z]{2}$"}
+        },
+        "abilities": {"$ref": "#/definitions/abilities"}
+      }
+    },
+    "abilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["confirmation", "capture", "refund", "partialRefund", "recurring", "guestAction", "accountConnection", "split", "minimumAmountMinor"],
+      "properties": {
+        "confirmation": {"description": "How a payment's outcome is learned. Truth always comes from a lookup; lookupOnly providers send no webhook, so reconciliation polls.", "enum": ["webhookThenLookup", "lookupOnly"]},
+        "capture": {"description": "manual: an authorized payment must be captured by the processor.", "enum": ["manual", "automatic"]},
+        "refund": {"description": "manual: the organizer refunds in their own dashboard and confirms in Catch.", "enum": ["api", "manual"]},
+        "partialRefund": {"type": "boolean"},
+        "recurring": {"description": "native: the provider charges each period. prepaid: each period is a one-off payment with renewal reminders.", "enum": ["native", "prepaid"]},
+        "guestAction": {"description": "What the guest's client does to pay; matches the checkout nextAction.", "enum": ["sdk", "redirect", "formPost"]},
+        "accountConnection": {"description": "How an organizer's own account is connected.", "enum": ["oauth", "hostedOnboarding", "apiKeys"]},
+        "split": {"description": "Whether Catch can take its fee at source and settle the rest to the organizer (a marketplace split).", "type": "boolean"},
+        "minimumAmountMinor": {"description": "The smallest charge, in the merchant currency's minor units.", "type": "integer", "minimum": 1}
+      }
+    },
+    "format": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "purpose", "built", "needs"],
+      "properties": {
+        "label": {"type": "string", "minLength": 1, "maxLength": 40},
+        "purpose": {"description": "The payment purpose the format charges under; null for a format not built yet.", "enum": ["eventAdmission", "formFee", "hostMembership", null]},
+        "built": {"type": "boolean"},
+        "needs": {
+          "description": "Ability values the format works with, best first. A provider with the first value supports it fully; with a later one, in a limited way; with none of them, not at all.",
+          "type": "object",
+          "propertyNames": {"enum": ["confirmation", "capture", "refund", "recurring", "guestAction", "accountConnection"]},
+          "additionalProperties": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}}
+        }
+      }
+    }
+  }
+}

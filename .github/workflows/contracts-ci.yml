@@ -39,6 +39,11 @@ jobs:
           node --test tool/contracts/generate_market_catalog.test.mjs
           node tool/contracts/generate_market_catalog.mjs --check
 
+      - name: Check the payments catalog and its generated copy
+        run: |
+          node --test tool/contracts/generate_payments_catalog.test.mjs
+          node tool/contracts/generate_payments_catalog.mjs --check
+
       - name: Generated schema contract tests
         run: |
           node --test tool/contracts/generate_flutter_form_contract_inventory.test.mjs
