@@ -28,7 +28,7 @@ export async function publicHostMembershipQuoteTerms(params: {
     tx: params.tx, organizerId: event.organizerId,
     uid: params.uid, eventId: params.eventId, nowMillis});
   const entitlement = evaluateHostMembershipContext(context,
-    event.priceInPaise ?? 0, nowMillis);
+    event.priceInPaise ?? 0, nowMillis, event);
   if (!entitlement.admission.allowed) {
     throw new HttpsError("failed-precondition",
       hostMembershipRestrictionCopy[entitlement.admission.reason]);

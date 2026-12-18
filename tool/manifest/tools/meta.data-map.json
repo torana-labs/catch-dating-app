@@ -1,0 +1,20 @@
+{
+  "id": "meta:data-map",
+  "category": "meta",
+  "path": "tool/data_map/build_data_map.mjs",
+  "command": "node tool/data_map/build_data_map.mjs",
+  "surface": "local-writes-scratch",
+  "status": "active",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  },
+  "role": "finder",
+  "description": "Maps every Firestore collection with its fields, the vocabularies they use, which collections point at which and which Functions write each, grouped by product area. Lists suspected duplicate sources of truth for triage: a vocabulary declared more than once in the contracts or hand-written again in TypeScript, Dart or rules; vocabularies that overlap without being equal; the same field stored in four or more collections; currency codes written as literals. --json writes the full map, --report a Markdown summary. It reads files only.",
+  "checks": [
+    "node --check tool/data_map/build_data_map.mjs",
+    "node --test tool/data_map/build_data_map.test.mjs"
+  ]
+}

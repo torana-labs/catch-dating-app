@@ -89,8 +89,8 @@ These are deferred to phase 2 or later:
   cancelling and joining again.
 - Showing membership on the public dating profile (`publicProfiles/{uid}`). See
   [D-11](#decisions).
-- Member pricing on non-INR (Stripe) events and on paid waitlist offers. Those
-  paths keep list price; see [D-9](#decisions).
+- Member pricing on events priced in a currency other than the membership's,
+  and on paid waitlist offers. Those keep list price; see [D-9](#decisions).
 - Native in-app Razorpay subscription checkout. The MVP uses the Razorpay-hosted
   subscription authorization link; see [D-4](#decisions).
 - Website upsell. The upsell ships in the Consumer app's event dock first.
@@ -956,11 +956,19 @@ review.
   at least ₹1. A member whose price is 0 books through the app's free path, and
   the website tells them so. Discounted members (₹1 or more) pay the member
   price on the website.
-- **D-9 Non-INR and waitlist offers stay at list price.** Memberships are INR
-  only. The waitlist-offer accept path (`waitlistOffers.ts`) keeps list price in
-  the MVP, to avoid changing offer pricing semantics. Members-only and
-  early-access restrictions still apply on the paths that call
-  `signupPolicyDecision`.
+- **D-9 Price benefits apply only in the plan's currency; waitlist offers stay
+  at list price.** A plan's `eventDiscount` and an event's
+  `memberPriceOverrides` (including a fixed `priceInPaise`) are amounts in the
+  currency the membership bills in, recorded as `currency` on the membership.
+  The evaluator applies them only when the event's currency (its own, else
+  its market's) equals that currency; it compares the two codes and assumes
+  no particular one. On any other event the member pays list price, and the
+  members-only and early-access gates still apply. Every caller (the free
+  path, website checkout, Stripe checkout and the app's event screen) gets
+  this from the evaluator. The waitlist-offer accept path (`waitlistOffers.ts`)
+  keeps list price in the MVP, to avoid changing offer pricing semantics.
+  Members-only and early-access restrictions still apply on the paths that
+  call `signupPolicyDecision`.
 - **D-10 Halted means expired.** After Razorpay exhausts retries (`halted`),
   access ends with `expired` and reason `paymentFailed`. If the same
   subscription later reports `active`, it is revived and tenure resumes.

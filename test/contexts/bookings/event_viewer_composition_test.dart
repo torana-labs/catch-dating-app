@@ -166,6 +166,31 @@ void main() {
     expect(viewer.hostMembership?.memberPlanName, 'Sunday Runners');
   });
 
+  test('a member pays list price for an event in another currency', () {
+    // The plan's member price is in the membership's currency (INR), so an
+    // NPR event keeps its list price; the early-access gate still opens.
+    final rules = EventMembershipRules.fromMap({
+      'memberPriceOverrides': <Object?>[],
+      'earlyAccess': {
+        'hours': 24,
+        'anchorMillis': now.millisecondsSinceEpoch,
+        'generalSaleOpensAtMillis': now
+            .add(const Duration(days: 1))
+            .millisecondsSinceEpoch,
+      },
+      'membersOnly': false,
+    });
+    final viewer = compose(
+      event(price: 50000).copyWith(currency: 'NPR'),
+      member: true,
+      rules: rules,
+    );
+    expect(viewer.restriction, isNull);
+    expect(viewer.quotedPriceInPaise, 50000);
+    expect(viewer.route, EventViewerRoute.catchCheckout);
+    expect(viewer.hostMembership?.memberPriceApplied, isFalse);
+  });
+
   test('members-only rules block non-members with an unlocking offer', () {
     final rules = EventMembershipRules.fromMap({
       'memberPriceOverrides': <Object?>[],
