@@ -826,7 +826,7 @@
         {
           "id": "organizer_scope",
           "file": "apps/host/lib/organizer/organizer_controller.dart",
-          "symbol": "watchHostOrganizerScope",
+          "symbol": "hostOrganizerScope",
           "role": "Actions: retry_organizer_setting."
         },
         {

@@ -58,7 +58,7 @@ Typed handoffs:
 | `OrganizerPageEditScreen` | `apps/host/lib/organizer/page_edit_screen.dart` | Actions: update_organizer, update_organizer_media. |
 | `OrganizerSettingsScreen` | `apps/host/lib/organizer/settings_screen.dart` | Actions: save_host_profile, open_legal_link, request_account_deletion, sign_out. |
 | `HostOrganizerEditController` | `apps/host/lib/organizer/edit/host_organizer_edit_controller.dart` | Actions: update_organizer, update_organizer_media. |
-| `watchHostOrganizerScope` | `apps/host/lib/organizer/organizer_controller.dart` | Actions: retry_organizer_setting. |
+| `hostOrganizerScope` | `apps/host/lib/organizer/organizer_controller.dart` | Actions: retry_organizer_setting. |
 | `HostOrganizerDefaultsSaver` | `apps/host/lib/organizer/edit/host_organizer_defaults_saver.dart` | Actions: save_event_defaults. |
 | `HostInsightsScreen` | `apps/host/lib/insights/host_insights_screen.dart` | Actions: retry_insights, select_insights_range, open_insights_event_report. |
 | `HostEventReportScreen` | `apps/host/lib/insights/host_event_report_screen.dart` | Actions: share_event_report, open_event_reviews, invite_event_guests, choose_event_guests, download_event_csv. |
