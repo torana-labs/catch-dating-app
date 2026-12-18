@@ -244,7 +244,7 @@ void main() {
       find.descendant(of: strength, matching: find.byType(CatchMeter)),
       findsOneWidget,
     );
-    expect(find.textContaining('of 6 done'), findsOneWidget);
+    expect(find.textContaining('of 5 done'), findsOneWidget);
     expect(find.textContaining('looking for'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -276,8 +276,8 @@ void main() {
               user: user,
               quality: const ProfileQualitySummary(
                 score: 100,
-                completedItems: 6,
-                totalItems: 6,
+                completedItems: 5,
+                totalItems: 5,
                 suggestions: [],
               ),
             ),
