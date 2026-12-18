@@ -17,6 +17,7 @@ import 'package:catch_host_app/events/rehearsal_body.dart';
 import 'package:catch_host_app/events/rehearsal_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -153,9 +154,8 @@ void main() {
         HostEventWorkspaceState(
           status: ready.status,
           event: ready.event,
-          planSteps: ready.planSteps,
+          plan: ready.plan,
           door: ready.door,
-          doorChecked: true,
           ticketSalesMinor: 49900,
           ticketsSold: 1,
           arrivalReady: true,
@@ -195,6 +195,46 @@ void main() {
       await pumpWorkspace(tester, workspaceReady(door: false));
       expect(find.text('Nobody is on the door yet'), findsOneWidget);
       expect(find.text('1 of 3 done'), findsOneWidget);
+    });
+
+    testWidgets('a plan or team that has not answered never reads as none', (
+      tester,
+    ) async {
+      final ready = workspaceReady();
+      await pumpWorkspace(
+        tester,
+        HostEventWorkspaceState(status: ready.status, event: ready.event),
+      );
+      expect(find.text('No plan yet'), findsNothing);
+      expect(find.text('Plan for the night'), findsWidgets);
+      expect(find.text('Still loading'), findsOneWidget);
+      expect(find.text('Checking your team'), findsOneWidget);
+      expect(find.text('Nobody is on the door yet'), findsNothing);
+
+      final calls = await pumpWorkspace(
+        tester,
+        HostEventWorkspaceState(
+          status: ready.status,
+          event: ready.event,
+          plan: CatchAsyncState.error(StateError('plan')),
+          door: CatchAsyncState.error(StateError('team')),
+        ),
+      );
+      expect(find.text('No plan yet'), findsNothing);
+      expect(find.text('Nobody is on the door yet'), findsNothing);
+      expect(find.text('Your team tonight'), findsWidgets);
+      expect(
+        find.text('Check your connection and try again.'),
+        findsNWidgets(2),
+      );
+      expect(find.text('0 of 3 done'), findsOneWidget);
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('host-event-ready-plan')),
+          matching: find.text('Try again'),
+        ),
+      );
+      expect(calls, ['retry']);
     });
 
     testWidgets('missing and error', (tester) async {

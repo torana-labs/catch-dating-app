@@ -134,4 +134,26 @@ void main() {
       CatchAsyncBoundaryStatus.data,
     );
   });
+
+  test('whenData transforms the value and keeps every phase', () {
+    final failure = StateError('failed');
+    int length(String value) => value.length;
+    final states = [
+      const CatchAsyncState<String>.loading(),
+      CatchAsyncState<String>.retrying(failure),
+      const CatchAsyncState<String>.data('four'),
+      const CatchAsyncState<String>.refreshing('four'),
+      CatchAsyncState<String>.staleData('four', failure, null, true),
+      CatchAsyncState<String>.error(failure),
+    ];
+
+    for (final state in states) {
+      final mapped = state.whenData(length);
+      expect(mapped.phase, state.phase);
+      expect(mapped.status, state.status);
+      expect(mapped.error, state.error);
+      expect(mapped.retrying, state.retrying);
+      expect(mapped.value, state.value == null ? isNull : 4);
+    }
+  });
 }

@@ -1,0 +1,45 @@
+{
+  "id": "audit:async-value-reads",
+  "category": "audit",
+  "path": "tool/architecture/check_async_value_reads.dart",
+  "command": "dart run tool/architecture/check_async_value_reads.dart --check",
+  "surface": "local-read",
+  "status": "active",
+  "description": "Uses analyzer types to count raw reads of Riverpod AsyncValue (.value, .asData, .requireValue) inside build methods and @riverpod functions, where a collapsed read turns loading and failure into empty data. Counts per file may only shrink against tool/architecture/async_value_reads_baseline.json.",
+  "checks": [
+    "dart format --output=none --set-exit-if-changed tool/architecture/check_async_value_reads.dart test/tool/async_value_reads_test.dart test/tool/fixtures/async_value_reads_fixture.dart",
+    "dart test test/tool/async_value_reads_test.dart",
+    "dart run tool/architecture/check_async_value_reads.dart --check"
+  ],
+  "role": "gate",
+  "rules": [
+    {
+      "id": "ASYNC-READ-001",
+      "title": "Composed reads keep their loading and failure",
+      "appliesTo": [
+        "lib/**",
+        "apps/*/lib/**",
+        "packages/*/lib/**",
+        "tool/architecture/check_async_value_reads.dart"
+      ],
+      "instruction": "In a build method or @riverpod function, convert each AsyncValue with catchAsyncStateFromAsyncValue and give the screen state a CatchAsyncState field per read it shows, so a section can render its own loading and failure. Do not read .value, .asData or .requireValue there: they turn loading and failure into empty data. The retry action re-runs every read that failed (ref.retryFailedReads). Counts may only shrink; after removing reads run `dart run tool/architecture/check_async_value_reads.dart --write`."
+    }
+  ],
+  "impactPaths": [
+    "tool/architecture/check_async_value_reads.dart",
+    "tool/architecture/async_value_reads_baseline.json",
+    "test/tool/async_value_reads_test.dart",
+    "test/tool/fixtures/async_value_reads_fixture.dart",
+    "lib/**",
+    "apps/host/lib/**",
+    "apps/consumer/lib/**",
+    "packages/*/lib/**"
+  ],
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node",
+      "flutter"
+    ]
+  }
+}
