@@ -676,6 +676,60 @@ if [[ $supports_dart_defines -eq 1 ]]; then
   fi
 fi
 
+# Apple builds run the entrypoint this command names. Each flavored Runner
+# configuration (ios/ and macos/ project.pbxproj) sets FLUTTER_TARGET to its
+# lib/main_<env>.dart, which wins over the -t Flutter writes to
+# Generated.xcconfig: without this, `-t integration_test/x.dart` on a flavored
+# iOS or macOS build silently builds and runs the normal app. Xcode applies an
+# xcconfig named by XCODE_XCCONFIG_FILE over every project setting, so naming
+# the target there makes the command's own target win. A caller's own
+# XCODE_XCCONFIG_FILE is kept through #include. Other platforms ignore it.
+apple_flutter_target=""
+if [[ ${#flutter_args[@]} -ge 1 ]]; then
+  case "${flutter_args[0]}" in
+    run|build|drive)
+      for ((i = 0; i < ${#flutter_args[@]}; i++)); do
+        case "${flutter_args[$i]}" in
+          -t|--target)
+            apple_flutter_target="${flutter_args[$((i + 1))]}"
+            ;;
+          --target=*)
+            apple_flutter_target="${flutter_args[$i]#--target=}"
+            ;;
+        esac
+      done
+      ;;
+    test)
+      # Device integration tests build one app per file; only a single file
+      # can be named. Unit tests (test/) never build an Apple app.
+      integration_files=()
+      for arg in "${flutter_args[@]:1}"; do
+        if [[ "$arg" == integration_test/*.dart || "$arg" == */integration_test/*.dart ]]; then
+          integration_files+=("$arg")
+        fi
+      done
+      if [[ ${#integration_files[@]} -eq 1 ]]; then
+        apple_flutter_target="${integration_files[0]}"
+      fi
+      ;;
+  esac
+fi
+if [[ -n "$apple_flutter_target" ]]; then
+  if [[ "$apple_flutter_target" != /* ]]; then
+    apple_flutter_target="$app_project_root/$apple_flutter_target"
+  fi
+  apple_target_xcconfig="$app_project_root/build/flutter_target_override.xcconfig"
+  mkdir -p "$app_project_root/build"
+  {
+    echo "// Written by tool/flutter_with_env.sh for its latest command."
+    if [[ -n "${XCODE_XCCONFIG_FILE:-}" && "$XCODE_XCCONFIG_FILE" != "$apple_target_xcconfig" ]]; then
+      printf '#include "%s"\n' "$XCODE_XCCONFIG_FILE"
+    fi
+    printf 'FLUTTER_TARGET = %s\n' "$apple_flutter_target"
+  } >"$apple_target_xcconfig"
+  export XCODE_XCCONFIG_FILE="$apple_target_xcconfig"
+fi
+
 cd "$app_project_root"
 if [[ ( "${CI:-}" == "true" || "${GITHUB_ACTIONS:-}" == "true" ) &&
   ${#flutter_args[@]} -ge 2 &&

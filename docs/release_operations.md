@@ -1015,14 +1015,11 @@ debug token, and after that the SDK's backoff keeps the cached refresh from
 reaching the provider; the limited-use request still reaches it (1 to 2 on
 both apps). It fails when the factory line goes, or when a Flutter or Firebase
 upgrade makes the App Check instance before it: the count then stays at zero
-(0 to 0 on both apps with the line removed). It does not use
-`flutter test` or a plain `-t`: each Runner configuration sets
-`FLUTTER_TARGET` to its `main_<env>.dart`, which wins over Flutter's `-t`, so
-both silently built the normal app (the test waited forever for a test that was
-not there). The script names the probe in an xcconfig passed through
-`XCODE_XCCONFIG_FILE`, which wins over the project for that one build.
-`tool/flutter_with_env.sh` lets this one target build only as a debug
-simulator app.
+(0 to 0 on both apps with the line removed). It does not use `flutter test`,
+which on CI waited forever for a debug connection. `tool/flutter_with_env.sh`
+lets this one target build only as a debug simulator app, and the check fails
+with "did not run the probe target" when the app it built ran another
+entrypoint.
 
 `Mobile Beta` runs it with the prod configuration in each iOS job before the
 fastlane lane, so such a build is never uploaded to TestFlight. The App Build
@@ -1043,6 +1040,26 @@ week with some opens the issue "Prod iOS apps are not getting App Check tokens
 from App Attest", comments on it while it lasts and closes it on a clean day.
 Builds made before #3004 keep calling DeviceCheck until testers update, so
 check which build is in use first. It never reads or prints a token.
+
+### Apple builds run the target they name
+
+Each flavored Runner configuration in the iOS and macOS projects
+(`Debug|Profile|Release-dev|prod`) sets `FLUTTER_TARGET` to its
+`lib/main_<env>.dart`. That project setting wins over the `-t` Flutter writes
+to `Generated.xcconfig`, so a flavored `flutter run`, `build` or `test` with
+another target used to build and run the normal app without a word: the App
+Check probe first, and the Consumer's native-prod payment acceptance run
+(`-t integration_test/cat151_razorpay_acceptance_harness.dart`, whose
+`Profile-prod` build resolved `FLUTTER_TARGET` to `lib/main_prod.dart`).
+`tool/flutter_with_env.sh` now writes the command's own target (the `-t` it
+passes, or a single device integration-test file) to
+`<app>/build/flutter_target_override.xcconfig` and exports it as
+`XCODE_XCCONFIG_FILE`, which Xcode applies over every project setting; a
+caller's own `XCODE_XCCONFIG_FILE` is kept through `#include`. Other platforms
+ignore it. `tool/flutter_with_env.test.sh` pins the file's contents, and the
+iOS App Check provider check proves on a simulator that the built app runs the
+target it named. Run flavored Apple builds through the wrapper, not bare
+`flutter`.
 
 ### Dependency maintenance
 

@@ -50,6 +50,7 @@ printf '%s\n' \
   'count=$((count + 1))' \
   'printf "%s\n" "$count" >"$counter_file"' \
   'if [[ -n "${FLUTTER_STUB_ARGS_FILE:-}" ]]; then printf "%s\n" "$@" >"$FLUTTER_STUB_ARGS_FILE"; fi' \
+  'if [[ -n "${FLUTTER_STUB_XCCONFIG_COPY:-}" ]]; then if [[ -n "${XCODE_XCCONFIG_FILE:-}" ]]; then cp "$XCODE_XCCONFIG_FILE" "$FLUTTER_STUB_XCCONFIG_COPY"; else : >"$FLUTTER_STUB_XCCONFIG_COPY"; fi; fi' \
   'case "${FLUTTER_STUB_MODE:-success}" in' \
   '  tls-once)' \
   '    if [[ "$count" == "1" ]]; then' \
@@ -220,6 +221,55 @@ if [[ "$(<"$probe_counter")" != "1" ]] ||
   echo "Expected the App Check provider probe to build as a debug simulator app with the target's flavor and defines." >&2
   exit 1
 fi
+
+# Flavored Runner configurations pin FLUTTER_TARGET to main_<env>.dart; the
+# wrapper names the command's own target in XCODE_XCCONFIG_FILE so it wins.
+xcconfig_copy="$state_dir/xcconfig-copy"
+run_for_xcconfig() {
+  rm -f "$xcconfig_copy"
+  env -u XCODE_XCCONFIG_FILE PATH="$stub_dir:$PATH" \
+    FLUTTER_STUB_COUNT_FILE="$state_dir/xcconfig-count" \
+    FLUTTER_STUB_XCCONFIG_COPY="$xcconfig_copy" \
+    "$@" >/dev/null
+}
+expect_xcconfig_target() {
+  local expected="$1" label="$2"
+  if ! grep -Fxq "FLUTTER_TARGET = $expected" "$xcconfig_copy"; then
+    echo "Expected $label to name FLUTTER_TARGET $expected, got:" >&2
+    cat "$xcconfig_copy" >&2
+    exit 1
+  fi
+}
+run_for_xcconfig /bin/bash "$repo_root/tool/flutter_with_env.sh" \
+  prod --role consumer --platform ios run -d ios --profile -t "$acceptance_target"
+expect_xcconfig_target "$repo_root/apps/consumer/$acceptance_target" \
+  "the native-prod acceptance run"
+run_for_xcconfig /bin/bash "$repo_root/tool/flutter_with_env.sh" \
+  dev --role consumer build ios --debug --simulator --no-codesign
+expect_xcconfig_target "$repo_root/apps/consumer/lib/main_dev.dart" \
+  "a build with the default entrypoint"
+run_for_xcconfig /bin/bash "$repo_root/tool/flutter_with_env.sh" \
+  dev --role consumer test integration_test/example_test.dart -d ios
+expect_xcconfig_target "$repo_root/apps/consumer/integration_test/example_test.dart" \
+  "a single-file device integration test"
+run_for_xcconfig /bin/bash "$repo_root/tool/flutter_with_env.sh" \
+  dev --role consumer test test/example_test.dart
+if [[ -s "$xcconfig_copy" ]]; then
+  echo "Expected a unit test run to leave XCODE_XCCONFIG_FILE alone." >&2
+  exit 1
+fi
+caller_xcconfig="$state_dir/caller.xcconfig"
+printf 'OTHER_SETTING = kept\n' >"$caller_xcconfig"
+run_for_xcconfig env XCODE_XCCONFIG_FILE="$caller_xcconfig" \
+  /bin/bash "$repo_root/tool/flutter_with_env.sh" \
+  dev --role consumer build ios --debug --simulator --no-codesign
+if ! grep -Fxq "#include \"$caller_xcconfig\"" "$xcconfig_copy"; then
+  echo "Expected the wrapper to keep a caller's XCODE_XCCONFIG_FILE through #include." >&2
+  cat "$xcconfig_copy" >&2
+  exit 1
+fi
+expect_xcconfig_target "$repo_root/apps/consumer/lib/main_dev.dart" \
+  "a build under a caller's xcconfig"
 
 targeted_test_counter="$state_dir/targeted-test-count"
 targeted_test_args="$state_dir/targeted-test-args"
