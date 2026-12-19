@@ -1,5 +1,5 @@
 import 'package:catch_dating_app/pages/reviews/review_keys.dart';
-import 'package:catch_dating_app/pages/reviews/star_rating_row.dart';
+import 'package:catch_dating_app/pages/reviews/review_star_copy.dart';
 import 'package:catch_dating_app/pages/reviews/write_review_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
@@ -182,10 +182,14 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            StarRatingPicker(
-              rating: _rating,
+            CatchRating.input(
+              value: _rating,
               onChanged: (r) => setState(() => _rating = r),
-              keyBuilder: ReviewKeys.ratingStar,
+              optionLabelBuilder: (stars) =>
+                  reviewStarOptionLabel(context.l10n, stars),
+              optionHintBuilder: (stars) =>
+                  reviewStarOptionHint(context.l10n, stars),
+              optionKeyBuilder: ReviewKeys.ratingStar,
               enabled: !submitting,
             ),
             gapH16,
