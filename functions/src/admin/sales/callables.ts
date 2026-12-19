@@ -83,7 +83,8 @@ export async function currentSalesEmployee(
   return principal;
 }
 
-async function handleRead(
+/** Resolves the current Sales principal and runs a read. */
+export async function handleRead(
   action: SalesReadAction,
   request: CallableRequest<unknown>,
 ): Promise<Record<string, unknown>> {
@@ -126,7 +127,8 @@ async function handleRead(
   return executeSalesRead(principal, action, request.data, deps);
 }
 
-async function handleAction(
+/** Resolves the current Sales principal and runs an action. */
+export async function handleAction(
   action: SalesMutationAction,
   request: CallableRequest<unknown>,
 ): Promise<Record<string, unknown>> {

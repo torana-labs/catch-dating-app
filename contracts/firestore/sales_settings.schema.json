@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/sales_settings.schema.json",
   "title": "SalesSettingDocument",
-  "description": "Private runtime configuration; qualification rule values are not embedded in public source.",
+  "description": "Private runtime configuration; qualification rule values are not embedded in public source. The outreach policy (salesSettings/outreachPolicy) holds the daily new-conversation ramp and follow-up delay.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "salesSettings",
@@ -138,6 +138,59 @@
       "type": "string",
       "format": "date-time",
       "maxLength": 48
+    },
+    "outreach": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "timeZone",
+        "rampStartsOn",
+        "startingDailyCap",
+        "weeklyIncrease",
+        "maximumDailyCap",
+        "followUpDays"
+      ],
+      "properties": {
+        "timeZone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "rampStartsOn": {
+          "type": "string",
+          "format": "date"
+        },
+        "startingDailyCap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "weeklyIncrease": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "maximumDailyCap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "followUpDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        }
+      }
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000000
+    },
+    "updatedBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
     }
   },
   "allOf": [
@@ -161,6 +214,21 @@
               {
                 "required": [
                   "updatedAt"
+                ]
+              },
+              {
+                "required": [
+                  "outreach"
+                ]
+              },
+              {
+                "required": [
+                  "revision"
+                ]
+              },
+              {
+                "required": [
+                  "updatedBy"
                 ]
               }
             ]
@@ -196,6 +264,63 @@
               {
                 "required": [
                   "rules"
+                ]
+              },
+              {
+                "required": [
+                  "outreach"
+                ]
+              },
+              {
+                "required": [
+                  "revision"
+                ]
+              },
+              {
+                "required": [
+                  "updatedBy"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "outreach",
+            "revision",
+            "updatedAt",
+            "updatedBy"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "status"
+                ]
+              },
+              {
+                "required": [
+                  "policyId"
+                ]
+              },
+              {
+                "required": [
+                  "version"
+                ]
+              },
+              {
+                "required": [
+                  "policyHash"
+                ]
+              },
+              {
+                "required": [
+                  "rules"
+                ]
+              },
+              {
+                "required": [
+                  "normalizedLabels"
                 ]
               }
             ]

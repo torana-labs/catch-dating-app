@@ -8131,6 +8131,25 @@ first; a match or an unavailable check rejects the rows. The job's account effec
 records `organizerCreated`, and growth facts start as `imported`. Neither import
 nor an assistant invents canonical IDs for existing organizers.
 
+The outreach queue (`salesOutreachQueue/{draftId}`) holds one entry per
+employee-approved outreach draft; partner drafts keep their own copy flow.
+- `sales.outreach.next` leases up to ten entries to the caller for 30 minutes,
+  one per organizer. Before each lease it rechecks the Sales account, the draft,
+  the contact review, privacy restrictions and the do-not-list. A message that
+  fails a check is held with a reason, not leased.
+- A message to an organizer never messaged before is a new conversation. New
+  conversations count against a daily cap in the policy's time zone; follow-ups
+  don't. The cap and its weekly ramp live in `salesSettings/outreachPolicy`,
+  which only the Admin Owner saves. With no policy, nothing is handed out.
+- Instagram DMs go to the organizer's own handle (`organizer_account`); email
+  goes to the reviewed contact's endpoint (`person`), and only to a caller who
+  may read endpoints.
+- `sales.outreach.confirm` comes from the lease holder. A send writes an
+  actor-attested `outreach_sent_manual` activity with `draftId` and
+  `recipientType`, opens a follow-up task, and moves a `new_enquiry` or
+  `ready_to_contact` opportunity to `contacted`. `not_sent` gives a new
+  conversation's place back.
+
 ### Reviewed demo setup
 
 Confirmed private-demo starts and completions project deterministic Sales

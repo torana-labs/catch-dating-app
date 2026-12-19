@@ -12,6 +12,9 @@ import {assertSalesFinanceAuthority, executeSalesAction,
 import {qualificationPolicyHash} from "./qualificationPolicy";
 import type {SalesServiceDeps} from "./service";
 import type {SalesPrincipal} from "./types";
+import {dailyNewThreadCap, localDate, queueEntryForApprovedDraft} from
+  "./outreach";
+import {salesRelationshipId} from "./records";
 
 type Doc = Record<string, unknown>;
 class FakeRef {
@@ -1434,4 +1437,231 @@ test("history promotion rechecks Owner, account state and replay scope",
       payload, deps), /Sales processing is restricted/u);
     assert.equal([...db.docs.keys()].filter((key) =>
       key.startsWith("salesImportHistoryRecords/")).length, 1);
+  });
+
+// The outreach queue (outreach.ts): leases under the private daily cap, and
+// confirmations that log the send and open the follow-up.
+const owner: SalesPrincipal = {uid: "owner-1", roles: ["adminOwner"]};
+const clearList = async () => ({state: "clear" as const});
+function outreachFixture(organizers = 3) {
+  const {db, deps} = fixture();
+  deps.now = () => new Date("2026-12-21T05:00:00.000Z");
+  deps.outreachSuppression = clearList;
+  for (let index = 1; index <= organizers; index++) {
+    const organizerId = `org-${index}`;
+    db.docs.set(`organizers/${organizerId}`, {name: `Lantern Club ${index}`,
+      instagramHandle: `lantern.club${index}`});
+    db.docs.set(`organizerSalesAccounts/${organizerId}`, {
+      classification: "sales_private", organizerId, revision: 1,
+      researchStatus: "qualified", suppressionStatus: "clear",
+      duplicateReviewRequired: false});
+    db.docs.set(`salesContactRelationships/${salesRelationshipId(organizerId,
+      "contact-1")}`, {classification: "sales_private", organizerId,
+      contactId: "contact-1", contactabilityStatus: "draft_reviewed",
+      draftReviewEvidenceId: `evidence-${index}`,
+      endpoints: [{kind: "email", value: `host${index}@example.com`,
+        verificationStatus: "unverified"}]});
+    db.docs.set(`salesEvidence/evidence-${index}`, {
+      classification: "sales_private", organizerId, contactId: "contact-1",
+      observedAt: "2026-12-01T00:00:00.000Z", validThrough: null});
+    db.docs.set(`salesOpportunities/opp-${index}`, {schemaVersion: 1,
+      classification: "sales_private", opportunityId: `opp-${index}`,
+      organizerId, revision: 1, motion: "host", stage: "ready_to_contact",
+      ownerUid: "admin-1", nextStep: null, nextStepAt: null,
+      stageEnteredAt: "2026-12-01T00:00:00.000Z",
+      createdAt: "2026-12-01T00:00:00.000Z",
+      updatedAt: "2026-12-01T00:00:00.000Z", updatedBy: "admin-1"});
+    const contentHash = String(index).repeat(64).slice(0, 64);
+    db.docs.set(`salesOutreachDrafts/draft-${index}`, {
+      classification: "sales_private", draftId: `draft-${index}`, organizerId,
+      status: "approved", draft: {channel: "message", subject: null,
+        text: `Hello from Outmore, club ${index}.`, contentHash}});
+    db.docs.set(`salesOutreachQueue/draft-${index}`,
+      queueEntryForApprovedDraft({draftId: `draft-${index}`, organizerId,
+        contactId: "contact-1", opportunityId: `opp-${index}`,
+        channel: "message", contentHash},
+      `2026-12-20T0${index}:00:00.000Z`) as unknown as Doc);
+  }
+  return {db, deps};
+}
+const policy = {timeZone: "Asia/Kolkata", rampStartsOn: "2026-12-14",
+  startingDailyCap: 1, weeklyIncrease: 1, maximumDailyCap: 5,
+  followUpDays: 3};
+
+test("the ramp grows weekly up to its maximum, and is zero before it starts",
+  () => {
+    assert.equal(dailyNewThreadCap(policy, "2026-12-13"), 0);
+    assert.equal(dailyNewThreadCap(policy, "2026-12-14"), 1);
+    assert.equal(dailyNewThreadCap(policy, "2026-12-21"), 2);
+    assert.equal(dailyNewThreadCap(policy, "2027-06-01"), 5);
+    assert.equal(localDate(new Date("2026-12-20T20:00:00.000Z"),
+      "Asia/Kolkata"), "2026-12-21");
+  });
+
+test("no policy, no messages; only the Admin Owner saves one", async () => {
+  const {db, deps} = outreachFixture();
+  await assert.rejects(executeSalesAction(employee, "outreach.next",
+    {requestId: "req-next-0001", limit: 5}, deps),
+  /outreach policy isn't set/u);
+  await assert.rejects(executeSalesAction(employee, "outreach.policy.save",
+    {requestId: "req-policy-01", expectedRevision: 0, policy}, deps),
+  /Admin Owner/u);
+  await assert.rejects(executeSalesAction({...owner, clientId: "cli",
+    delegationId: "d", allowedActions: ["outreach.policy.save"],
+    organizerIds: []}, "outreach.policy.save",
+  {requestId: "req-policy-02", expectedRevision: 0, policy}, deps),
+  /Admin Owner|delegation/u);
+  await executeSalesAction(owner, "outreach.policy.save",
+    {requestId: "req-policy-03", expectedRevision: 0, policy}, deps);
+  assert.equal((db.docs.get("salesSettings/outreachPolicy")?.outreach as
+    Doc).maximumDailyCap, 5);
+  await assert.rejects(executeSalesAction(owner, "outreach.policy.save",
+    {requestId: "req-policy-04", expectedRevision: 0, policy}, deps),
+  /changed since review/u);
+});
+
+test("next leases up to the cap of new conversations, one per organizer",
+  async () => {
+    const {db, deps} = outreachFixture();
+    await executeSalesAction(owner, "outreach.policy.save",
+      {requestId: "req-policy-01", expectedRevision: 0, policy}, deps);
+    const first = await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-0001", limit: 5}, deps);
+    const items = first.items as Doc[];
+    assert.deepEqual(items.map((item) => [item.draftId, item.channel,
+      item.instagramHandle, item.newThread]), [
+      ["draft-1", "instagram_dm", "lantern.club1", true],
+      ["draft-2", "instagram_dm", "lantern.club2", true],
+    ], "the cap on 21 Dec is two new conversations");
+    assert.equal(items[0].text, "Hello from Outmore, club 1.");
+    assert.deepEqual((first.held as Doc[]).map((row) => row.reason),
+      ["daily_cap_reached"]);
+    assert.deepEqual(first.quota, {date: "2026-12-21",
+      timeZone: "Asia/Kolkata", cap: 2, used: 2, left: 0});
+    assert.equal(db.docs.get("salesOutreachQueue/draft-1")?.state, "leased");
+
+    // A second agent sees nothing new: the leases hold and the cap is spent.
+    const other = await executeSalesAction({uid: "admin-2", roles: ["admin"]},
+      "outreach.next", {requestId: "req-next-0002", limit: 5}, deps);
+    assert.deepEqual(other.items, []);
+
+    // Replaying the same request returns the same lease, writing nothing.
+    const replay = await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-0001", limit: 5}, deps);
+    assert.deepEqual(replay.items, first.items);
+  });
+
+test("a send logs the activity, opens the follow-up and moves the stage",
+  async () => {
+    const {db, deps} = outreachFixture(1);
+    await executeSalesAction(owner, "outreach.policy.save",
+      {requestId: "req-policy-01", expectedRevision: 0, policy}, deps);
+    await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-0001", limit: 1}, deps);
+    await assert.rejects(executeSalesAction({uid: "admin-2", roles: ["admin"]},
+      "outreach.confirm", {requestId: "req-confirm-1", organizerId: "org-1",
+        draftId: "draft-1", outcome: "sent",
+        occurredAt: "2026-12-21T04:59:00.000Z"}, deps),
+    /isn't leased to you/u);
+    const result = await executeSalesAction(employee, "outreach.confirm",
+      {requestId: "req-confirm-2", organizerId: "org-1", draftId: "draft-1",
+        outcome: "sent", occurredAt: "2026-12-21T04:59:00.000Z"}, deps);
+    const message = result.message as Doc;
+    assert.equal(message.state, "sent");
+    assert.equal(message.opportunityStage, "contacted");
+    const activity = db.docs.get(`salesActivities/${message.activityId}`);
+    assert.deepEqual([activity?.type, activity?.channel, activity?.draftId,
+      activity?.recipientType, activity?.providerConfirmed], [
+      "outreach_sent_manual", "instagram_dm", "draft-1",
+      "organizer_account", false]);
+    const task = db.docs.get(`salesTasks/${message.followUpTaskId}`);
+    assert.deepEqual([task?.kind, task?.status, task?.dueAt], ["follow_up",
+      "open", "2026-12-24T04:59:00.000Z"]);
+    const opportunity = db.docs.get("salesOpportunities/opp-1");
+    assert.deepEqual([opportunity?.stage, opportunity?.nextStepAt],
+      ["contacted", "2026-12-24T04:59:00.000Z"]);
+    assert.equal([...db.docs.keys()].filter((key) =>
+      key.startsWith("salesOpportunityStageHistory/")).length, 1);
+    await assert.rejects(executeSalesAction(employee, "outreach.confirm",
+      {requestId: "req-confirm-3", organizerId: "org-1", draftId: "draft-1",
+        outcome: "sent", occurredAt: "2026-12-21T04:59:00.000Z"}, deps),
+    /isn't leased to you/u, "a message is confirmed once");
+
+    // A later draft to the same organizer is a follow-up, outside the cap.
+    db.docs.set("salesOutreachDrafts/draft-9", {
+      classification: "sales_private", draftId: "draft-9",
+      organizerId: "org-1", status: "approved", draft: {channel: "message",
+        subject: null, text: "A second note.", contentHash: "9".repeat(64)}});
+    db.docs.set("salesOutreachQueue/draft-9", queueEntryForApprovedDraft({
+      draftId: "draft-9", organizerId: "org-1", contactId: "contact-1",
+      opportunityId: "opp-1", channel: "message",
+      contentHash: "9".repeat(64)}, "2026-12-21T05:00:00.000Z") as unknown as
+      Doc);
+    const next = await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-0002", limit: 1}, deps);
+    assert.deepEqual((next.items as Doc[]).map((item) =>
+      [item.draftId, item.newThread]), [["draft-9", false]]);
+  });
+
+test("not sending gives the place back; expired leases return to the queue",
+  async () => {
+    const {db, deps} = outreachFixture(2);
+    await executeSalesAction(owner, "outreach.policy.save", {
+      requestId: "req-policy-01", expectedRevision: 0,
+      policy: {...policy, weeklyIncrease: 0}}, deps);
+    const first = await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-0001", limit: 5}, deps);
+    assert.deepEqual((first.items as Doc[]).map((item) => item.draftId),
+      ["draft-1"]);
+    await assert.rejects(executeSalesAction(employee, "outreach.confirm",
+      {requestId: "req-confirm-1", organizerId: "org-1", draftId: "draft-1",
+        outcome: "not_sent", occurredAt: "2026-12-21T04:59:00.000Z"}, deps),
+    /reason goes with not_sent/u);
+    await executeSalesAction(employee, "outreach.confirm",
+      {requestId: "req-confirm-2", organizerId: "org-1", draftId: "draft-1",
+        outcome: "not_sent", reason: "recipient_unavailable",
+        occurredAt: "2026-12-21T04:59:00.000Z"}, deps);
+    const second = await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-0002", limit: 5}, deps);
+    assert.deepEqual((second.items as Doc[]).map((item) => item.draftId),
+      ["draft-2"], "the place draft-1 gave back goes to draft-2");
+
+    deps.now = () => new Date("2026-12-21T06:00:00.000Z");
+    const later = await executeSalesAction({uid: "admin-2", roles: ["admin"]},
+      "outreach.next", {requestId: "req-next-0003", limit: 5}, deps);
+    assert.deepEqual((later.items as Doc[]).map((item) => item.draftId),
+      ["draft-2"], "an expired lease is handed out again");
+    assert.equal((db.docs.get("salesOutreachQueue/draft-2")?.lease as Doc)
+      .holderUid, "admin-2");
+  });
+
+test("a message is held, not leased, when anything about it changed",
+  async () => {
+    const {db, deps} = outreachFixture(5);
+    await executeSalesAction(owner, "outreach.policy.save", {
+      requestId: "req-policy-01", expectedRevision: 0,
+      policy: {...policy, startingDailyCap: 5}}, deps);
+    db.docs.set("organizerSalesAccounts/org-1", {
+      ...db.docs.get("organizerSalesAccounts/org-1"),
+      suppressionStatus: "held"});
+    db.docs.set("salesOutreachDrafts/draft-2", {
+      ...db.docs.get("salesOutreachDrafts/draft-2"), status: "pending_review"});
+    db.docs.set("organizers/org-3", {name: "Lantern Club 3"});
+    db.docs.set("salesPrivacyRestrictions/org-4", {organizerId: "org-4"});
+    deps.outreachSuppression = async (_reader, _db, organizer) =>
+      organizer.name === "Lantern Club 5" ?
+        {state: "suppressed", match: {caseId: "case-1", reason: "x",
+          ref: {} as FirebaseFirestore.DocumentReference, data: {}}} :
+        {state: "clear"};
+    const result = await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-0001", limit: 5}, deps);
+    assert.deepEqual(result.items, []);
+    assert.deepEqual((result.held as Doc[]).map((row) =>
+      [row.draftId, row.reason]), [
+      ["draft-1", "account_suppressed"],
+      ["draft-2", "draft_changed"],
+      ["draft-3", "no_recipient"],
+      ["draft-4", "privacy_restricted"],
+      ["draft-5", "listing_suppressed"],
+    ]);
   });

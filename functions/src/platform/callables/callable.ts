@@ -7,6 +7,7 @@ import {
 import {
   appCheckCallableOptions,
   appCheckCallableOptionsWithLimits,
+  appCheckCallableOptionsWithSecrets,
 } from "../../shared/callableOptions";
 import {validateCallableWithAjv} from "../../shared/validation";
 import type {CallablePolicy} from "./policies";
@@ -79,5 +80,22 @@ export function callableWithLimits<P, A, R>(limits: Pick<CallableOptions,
   "concurrency" | "maxInstances" | "memory" | "timeoutSeconds">,
 spec: CallableSpec<P, A, R>) {
   return onCall(appCheckCallableOptionsWithLimits(limits),
+    (request) => runCallable(spec, request));
+}
+
+/**
+ * The same, binding Secret Manager secrets the handler reads
+ * (`appCheckCallableOptionsWithSecrets`).
+ * @param {Array} secrets The secrets to bind.
+ * @param {object} limits Concurrency, instances and timeout.
+ * @param {CallableSpec} spec The callable.
+ * @return {object} The Function.
+ */
+export function callableWithSecrets<P, A, R>(
+  secrets: NonNullable<CallableOptions["secrets"]>,
+  limits: Pick<CallableOptions, "concurrency" | "maxInstances" |
+    "timeoutSeconds">,
+  spec: CallableSpec<P, A, R>) {
+  return onCall(appCheckCallableOptionsWithSecrets(secrets, limits),
     (request) => runCallable(spec, request));
 }

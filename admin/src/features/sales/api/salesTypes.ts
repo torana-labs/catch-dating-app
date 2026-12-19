@@ -60,7 +60,7 @@ export interface SalesActivity {
   type: SalesActivityType;
   occurredAt: string;
   note: string;
-  channel?: "email" | "whatsapp" | "other" | null;
+  channel?: "email" | "whatsapp" | "instagram_dm" | "other" | null;
   outcome?: "actor_attested_sent" | null;
   providerConfirmed?: boolean;
 }
@@ -353,7 +353,7 @@ export interface SalesRecordActivityInput {
   occurredAt: string;
   note: string;
   opportunityId?: string;
-  channel?: "email" | "whatsapp" | "other";
+  channel?: "email" | "whatsapp" | "instagram_dm" | "other";
   attestation?: "sent_elsewhere_by_actor";
 }
 

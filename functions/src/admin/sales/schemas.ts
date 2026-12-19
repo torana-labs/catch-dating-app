@@ -130,6 +130,7 @@ export const SALES_READ_SCHEMAS: Record<SalesReadAction, Schema> = {
   "tasks.list": page({ownerUid: id, status: taskStatus}),
   "opportunities.list": page({ownerUid: id, stage: opportunityStage}),
   "fields.list": strict([], {}),
+  "outreach.status": strict([], {}),
   "receipts.get": strict(["requestId"], {requestId}),
   "intents.list": page({
     status: {enum: ["needs_identity_review", "linked", "dismissed"]},
@@ -298,7 +299,7 @@ const baseActionSchemas = {
           "outreach_sent_manual",
         ],
       },
-      channel: {enum: ["email", "whatsapp", "other"]},
+      channel: {enum: ["email", "whatsapp", "instagram_dm", "other"]},
       attestation: {const: "sent_elsewhere_by_actor"},
       occurredAt: dateTime,
       note,
@@ -469,6 +470,34 @@ export const SALES_ACTION_SCHEMAS: Record<SalesMutationAction, Schema> = {
       expectedRevision: revision,
       decision: {enum: ["accept", "reject"]}, reason: note,
     }),
+  "outreach.next": strict(["requestId", "limit"], {
+    requestId,
+    limit: {type: "integer", minimum: 1, maximum: 10},
+    channel: {enum: ["email", "message"]},
+  }),
+  "outreach.confirm": strict(
+    ["requestId", "organizerId", "draftId", "outcome", "occurredAt"], {
+      requestId, organizerId: id, draftId: id,
+      outcome: {enum: ["sent", "not_sent"]},
+      occurredAt: dateTime,
+      reason: {enum: ["recipient_unavailable", "already_in_conversation",
+        "account_restricted", "wording_rejected", "other"]},
+      note,
+    }),
+  "outreach.policy.save": strict(["requestId", "expectedRevision", "policy"], {
+    requestId,
+    expectedRevision: revision,
+    policy: strict(["timeZone", "rampStartsOn", "startingDailyCap",
+      "weeklyIncrease", "maximumDailyCap", "followUpDays"], {
+      timeZone: {type: "string", minLength: 1, maxLength: 64,
+        pattern: "^[A-Za-z_]+(?:/[A-Za-z0-9_+-]+){0,2}$"},
+      rampStartsOn: {type: "string", format: "date"},
+      startingDailyCap: {type: "integer", minimum: 0, maximum: 200},
+      weeklyIncrease: {type: "integer", minimum: 0, maximum: 200},
+      maximumDailyCap: {type: "integer", minimum: 0, maximum: 200},
+      followUpDays: {type: "integer", minimum: 1, maximum: 30},
+    }),
+  }),
 };
 
 const ajv = new Ajv({allErrors: true, strict: true});
@@ -491,6 +520,16 @@ export function validateSalesRead(
   payload: unknown,
 ): void {
   assertValid(readValidators[action], payload);
+}
+
+/** The compiled payload validators, for callable() specs. */
+export function salesActionValidator(action: SalesMutationAction):
+  ValidateFunction {
+  return actionValidators[action];
+}
+export function salesReadValidator(action: SalesReadAction):
+  ValidateFunction {
+  return readValidators[action];
 }
 
 export function validateSalesAction(

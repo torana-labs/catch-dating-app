@@ -33,6 +33,7 @@ import {generatePartnerOutreachDraft, generateSalesOutreachDraft} from "./runtim
 import {buildOutreachInput, buildPartnerOutreachInput, recordPartnerOperationsDraft,
   getPartnerOutreachDraft, reviewPartnerOutreachDraft, copyPartnerOutreachDraft,
   recordPartnerManualSend, getPartnerPreparation, getIntelligenceCatalog, reviewIntelligenceClause,
+  reviewOutreachDraft,
   type DraftRequest, type IntelligenceDeps} from "./service";
 import {PARTNER_TERMS_VERSION, type PartnerDeps} from "../../partners/model";
 import {contractValidator} from "../../shared/contractTestValidators";
@@ -753,4 +754,28 @@ test("preparation drops evidence and contacts expiring during final authorizatio
     const tx = new MemoryTx(retry.db); const value = await callback(tx); tx.commit(); return value;
   };
   await assert.rejects(getPartnerPreparation(retry.partnerDeps, retry.principal, retry.target), {code: "permission-denied"});
+});
+
+test("an employee-approved draft enters the outreach queue; a partner's does not", async () => {
+  const f = partnerFixture();
+  await generateSalesOutreachDraft(f.deps, actor, sampleRequest);
+  const [, stored] = [...f.db.docs.entries()].find(([key]) => key.startsWith("salesOutreachDrafts/"))!;
+  const draftId = stored.draftId as string;
+  const contentHash = (stored.draft as {contentHash: string}).contentHash;
+  await reviewOutreachDraft(f.deps, actor, {requestId: "review-queue", draftId,
+    expectedContentHash: contentHash, factualValidity: "verified", tone: "approved",
+    channelReadiness: "manual_copy_only"});
+  const entry = f.db.docs.get(`salesOutreachQueue/${draftId}`);
+  assert.deepEqual([entry?.state, entry?.organizerId, entry?.contentHash, entry?.lease],
+    ["ready", stored.organizerId, contentHash, null]);
+  const request = sampleRequest.sourceRequest as DraftRequest;
+  const source = await buildPartnerOutreachInput(f.partnerDeps, f.principal, request, 2);
+  const saved = await recordPartnerOperationsDraft(f.partnerDeps, f.principal, "partner-queue",
+    request, 2, source.bundle as Record<string, unknown>, source.sourceHash as string,
+    stored.draft as never);
+  await reviewPartnerOutreachDraft(f.partnerDeps, f.principal, {organizerId: "org-one",
+    draftId: saved.draftId, expectedAssignmentRevision: 2, requestId: "review-partner",
+    expectedContentHash: saved.draft.contentHash, factualValidity: "verified", tone: "approved",
+    channelReadiness: "manual_copy_only"});
+  assert.equal(f.db.docs.has(`salesOutreachQueue/${saved.draftId}`), false);
 });

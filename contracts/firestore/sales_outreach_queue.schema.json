@@ -1,0 +1,249 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/sales_outreach_queue.schema.json",
+  "title": "SalesOutreachQueueEntryDocument",
+  "description": "Private outreach queue: one entry per approved outreach draft. outreach.next leases an entry to one sender for a short time under the private daily new-conversation cap; outreach.confirm records what the sender did. Sends happen outside Outmore and are actor-attested, never provider-confirmed.",
+  "x-firestore-collection": "salesOutreachQueue",
+  "x-firestore-path": "salesOutreachQueue/{draftId}",
+  "x-document-id-field": "draftId",
+  "x-owner": "private Sales outreach queue",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "classification",
+    "draftId",
+    "organizerId",
+    "contactId",
+    "opportunityId",
+    "draftChannel",
+    "contentHash",
+    "state",
+    "revision",
+    "readyAt",
+    "lease",
+    "newThreadDate",
+    "sentAt",
+    "activityId",
+    "followUpTaskId",
+    "notSentReason",
+    "closedAt",
+    "closedBy",
+    "updatedAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "classification": {
+      "const": "sales_private"
+    },
+    "draftId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "organizerId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "contactId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "opportunityId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "draftChannel": {
+      "enum": [
+        "email",
+        "message"
+      ]
+    },
+    "contentHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "state": {
+      "enum": [
+        "ready",
+        "leased",
+        "sent",
+        "not_sent"
+      ]
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000000
+    },
+    "readyAt": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 48
+    },
+    "lease": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "holderUid",
+            "requestId",
+            "leasedAt",
+            "expiresAt",
+            "channel",
+            "recipientType",
+            "newThread"
+          ],
+          "properties": {
+            "holderUid": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+            },
+            "requestId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+            },
+            "leasedAt": {
+              "type": "string",
+              "format": "date-time",
+              "maxLength": 48
+            },
+            "expiresAt": {
+              "type": "string",
+              "format": "date-time",
+              "maxLength": 48
+            },
+            "channel": {
+              "enum": [
+                "instagram_dm",
+                "email"
+              ]
+            },
+            "recipientType": {
+              "enum": [
+                "organizer_account",
+                "person"
+              ]
+            },
+            "newThread": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "newThreadDate": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Local date this message counts against the daily new-conversation cap while leased or sent; null when it doesn't count."
+    },
+    "sentAt": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 48
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "activityId": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "followUpTaskId": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "notSentReason": {
+      "anyOf": [
+        {
+          "enum": [
+            "recipient_unavailable",
+            "already_in_conversation",
+            "account_restricted",
+            "wording_rejected",
+            "other"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "closedAt": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 48
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "closedBy": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 48
+    }
+  }
+}

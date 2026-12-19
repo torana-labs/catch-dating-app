@@ -116,7 +116,7 @@ function tomorrowMorning(): string {
 
 function LogActivitySheet({model, onClose}: {model: SalesHostsModel; onClose: () => void}) {
   const [type, setType] = useState<typeof hostActivityTypes[number]["value"]>("note");
-  const [channel, setChannel] = useState<"email" | "whatsapp" | "other">("whatsapp");
+  const [channel, setChannel] = useState<"email" | "whatsapp" | "instagram_dm" | "other">("whatsapp");
   const [note, setNote] = useState("");
   const [when, setWhen] = useState(() => localInput(new Date()));
   const occurredAt = isoFrom(when);
@@ -131,8 +131,8 @@ function LogActivitySheet({model, onClose}: {model: SalesHostsModel; onClose: ()
         <CatchField recipe="select" title="What happened" value={type} values={hostActivityTypes.map((entry) => entry.value)}
           itemLabelBuilder={(value) => hostActivityTypes.find((entry) => entry.value === value)?.label ?? value}
           onChanged={(value) => setType((value ?? "note") as typeof type)} />
-        {manual ? <CatchField recipe="select" title="Where" value={channel} values={["whatsapp", "email", "other"]}
-          itemLabelBuilder={(value) => ({whatsapp: "WhatsApp", email: "Email", other: "Somewhere else"})[value] ?? value}
+        {manual ? <CatchField recipe="select" title="Where" value={channel} values={["whatsapp", "instagram_dm", "email", "other"]}
+          itemLabelBuilder={(value) => ({whatsapp: "WhatsApp", instagram_dm: "Instagram DM", email: "Email", other: "Somewhere else"})[value] ?? value}
           helperText={`You're saying you sent this outside ${brand.name}. ${brand.name} can't confirm it arrived.`}
           onChanged={(value) => setChannel((value ?? "whatsapp") as typeof channel)} /> : null}
         <CatchField recipe="input" title="When" value={when} onChanged={setWhen} keyboardType="datetime" />

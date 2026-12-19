@@ -48,6 +48,16 @@ import {
   type EvidenceInput,
 } from "./records";
 import {
+  confirmOutreach,
+  nextOutreach,
+  outreachStatus,
+  saveOutreachPolicy,
+  type OutreachConfirmInput,
+  type OutreachNextInput,
+  type OutreachPolicyInput,
+  type OutreachSuppressionCheck,
+} from "./outreach";
+import {
   setAccountSuppression,
   setContactability,
   hasCurrentDraftContact,
@@ -80,6 +90,8 @@ const maxScopedOrganizers = 30;
 export interface SalesServiceDeps {
   firestore: () => FirebaseFirestore.Firestore;
   now: () => Date;
+  /** The do-not-list check for outreach; tests stand in for the registry. */
+  outreachSuppression?: OutreachSuppressionCheck;
   authorizeInTransaction?: (
     tx: FirebaseFirestore.Transaction,
     db: FirebaseFirestore.Firestore,
@@ -179,7 +191,10 @@ type MutationPayload =
   | EvidenceInput
   | ReviewProposalInput
   | AccountSuppressionInput
-  | ContactabilityInput;
+  | ContactabilityInput
+  | OutreachNextInput
+  | OutreachConfirmInput
+  | OutreachPolicyInput;
 
 /** Required again with fresh Auth roles inside each transaction attempt. */
 export function assertSalesFinanceAuthority(
@@ -221,6 +236,11 @@ export async function executeSalesAction(
       (principal.clientId || !principal.roles.includes("adminOwner"))) {
     throw new HttpsError("permission-denied",
       "Current Admin Owner authority is required for compensation.");
+  }
+  if (action === "outreach.policy.save" &&
+      (principal.clientId || !principal.roles.includes("adminOwner"))) {
+    throw new HttpsError("permission-denied",
+      "Current Admin Owner authority is required for the outreach policy.");
   }
   requireDelegationHooks(principal, deps, true);
   const fieldId =
@@ -427,6 +447,18 @@ export async function executeSalesAction(
           timestamp,
       );
       break;
+    case "outreach.next":
+      result = await nextOutreach(tx, db, principal,
+        input as OutreachNextInput, timestamp, deps.outreachSuppression);
+      break;
+    case "outreach.confirm":
+      result = await confirmOutreach(tx, db, principal,
+        input as OutreachConfirmInput, timestamp);
+      break;
+    case "outreach.policy.save":
+      result = await saveOutreachPolicy(tx, db, principal,
+        input as OutreachPolicyInput, timestamp);
+      break;
     default:
       throw new HttpsError(
         "unimplemented",
@@ -571,6 +603,9 @@ export async function executeSalesRead(
     break;
   case "evidence.list":
     response = await listSalesEvidence(db, input);
+    break;
+  case "outreach.status":
+    response = await outreachStatus(db, principal, deps.now().toISOString());
     break;
   case "fields.list": {
     const snapshot = await db

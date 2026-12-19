@@ -2134,6 +2134,98 @@
           "status": "open"
         }
       }
+    },
+    {
+      "actionId": "sales.outreach.confirm",
+      "callable": "adminConfirmSalesOutreach",
+      "workflowIds": [
+        "sales"
+      ],
+      "guiPath": "/settings/sales",
+      "kind": "mutation",
+      "risk": "high",
+      "roles": [
+        "admin",
+        "adminOwner"
+      ],
+      "confirmation": "action-and-target",
+      "targetField": "organizerId",
+      "requestSchema": "contracts/callables/admin_sales_outreach_confirm_payload.schema.json",
+      "summary": "Report whether a leased outreach message was sent. A send logs the activity, opens the follow-up task and moves a new opportunity to contacted.",
+      "example": {
+        "requestId": "example-request-002",
+        "organizerId": "example-org",
+        "draftId": "example-draft",
+        "outcome": "sent",
+        "occurredAt": "2026-12-20T10:00:00.000Z"
+      }
+    },
+    {
+      "actionId": "sales.outreach.next",
+      "callable": "adminNextSalesOutreach",
+      "workflowIds": [
+        "sales"
+      ],
+      "guiPath": "/settings/sales",
+      "kind": "mutation",
+      "risk": "high",
+      "roles": [
+        "admin",
+        "adminOwner"
+      ],
+      "confirmation": "action",
+      "requestSchema": "contracts/callables/admin_sales_outreach_next_payload.schema.json",
+      "summary": "Lease the next approved outreach messages to the caller, under the private daily new-conversation cap. Each comes with its recipient and exact text; send it outside Outmore, then confirm it.",
+      "example": {
+        "requestId": "example-request-001",
+        "limit": 5,
+        "channel": "message"
+      }
+    },
+    {
+      "actionId": "sales.outreach.policy.save",
+      "callable": "adminSaveSalesOutreachPolicy",
+      "workflowIds": [
+        "sales"
+      ],
+      "guiPath": "/settings/sales",
+      "kind": "mutation",
+      "risk": "high",
+      "roles": [
+        "adminOwner"
+      ],
+      "confirmation": "action",
+      "requestSchema": "contracts/callables/admin_sales_outreach_policy_save_payload.schema.json",
+      "summary": "Save the private outreach policy: the daily new-conversation ramp and the follow-up delay.",
+      "example": {
+        "requestId": "example-request-003",
+        "expectedRevision": 0,
+        "policy": {
+          "timeZone": "Asia/Kolkata",
+          "rampStartsOn": "2026-12-21",
+          "startingDailyCap": 1,
+          "weeklyIncrease": 1,
+          "maximumDailyCap": 2,
+          "followUpDays": 3
+        }
+      }
+    },
+    {
+      "actionId": "sales.outreach.status",
+      "callable": "adminGetSalesOutreachStatus",
+      "workflowIds": [
+        "sales"
+      ],
+      "guiPath": "/settings/sales",
+      "kind": "read",
+      "risk": "sensitive-read",
+      "roles": [
+        "admin",
+        "adminOwner"
+      ],
+      "requestSchema": "contracts/callables/admin_sales_outreach_status_payload.schema.json",
+      "summary": "Read today's outreach cap and usage, and how many approved messages wait.",
+      "example": {}
     }
   ]
 }

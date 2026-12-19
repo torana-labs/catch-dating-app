@@ -1,4 +1,5 @@
 /* eslint-disable max-len */
+import {OUTREACH_QUEUE, queueEntryForApprovedDraft} from "../sales/outreach";
 import {assertSalesMaterialPrivacyOpen} from "../sales/privacyBoundary";
 import {assertSalesPrivacyOpen, assertSalesPrivacyOpenRead} from "../salesPrivacy/model";
 import {invalidateFitQueueInTransaction} from "../salesFitQueue/service";
@@ -1000,6 +1001,12 @@ export async function reviewOutreachDraft(deps: IntelligenceDeps,
       }
       tx.update(ref, {status: "approved", reviewedAt: now,
         reviewedBy: principal.uid});
+      // The approved message waits in the outreach queue (sales/outreach.ts).
+      // Partner drafts keep their own copy flow.
+      if (!stored.participantScope) {
+        tx.create(deps.db.collection(OUTREACH_QUEUE).doc(draftId),
+          queueEntryForApprovedDraft(stored.draft, now));
+      }
       return {draftId, exactContentHash: expectedContentHash,
         factualValidity: "verified", tone: "approved",
         channelReadiness: "manual_copy_only", sendAuthority: false,

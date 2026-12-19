@@ -13,7 +13,7 @@ test("ids are stable per source row and never collide across sources", () => {
 test("a row needs a city and an identity key; a name alone plans nothing", async () => {
   const {plans, refusals} = await planNewOrganizers("source-a", [
     {sourceRowId: "row-2", name: "Example Club", identity: {instagram: "@example.club", city: "Mumbai"}},
-    {sourceRowId: "row-3", name: "No City", identity: {instagram: "@no.city"}},
+    {sourceRowId: "row-3", name: "No City", identity: {instagram: "@lantern.nocity"}},
     {sourceRowId: "row-4", name: "Name Only", identity: {city: "Mumbai"}},
     {sourceRowId: "row-5", name: "Nothing", identity: null},
   ]);

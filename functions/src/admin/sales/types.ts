@@ -147,13 +147,16 @@ export interface SalesActivity {
     origin: "admin_nomination" | "sales_inbound_intent" |
       "message_nomination" | "discovery_run" | "none";
   };
-  channel: "email" | "whatsapp" | "other" | null;
+  channel: "email" | "whatsapp" | "instagram_dm" | "other" | null;
   outcome: "actor_attested_sent" | null;
   providerConfirmed: false;
   occurredAt: string;
   recordedAt: string;
   note: string;
   actorUid: string;
+  /** Set on a send confirmed from the outreach queue. */
+  draftId?: string;
+  recipientType?: "organizer_account" | "person";
 }
 
 export interface SalesCustomField {
@@ -189,7 +192,8 @@ export type SalesReadAction =
   | "imports.history.rows.list"
   | "contacts.list"
   | "evidence.list"
-  | "evidenceProposals.list";
+  | "evidenceProposals.list"
+  | "outreach.status";
 export type SalesMutationAction =
   | CommercialAction
   | "hosts.create"
@@ -208,7 +212,10 @@ export type SalesMutationAction =
   | "evidence.propose"
   | "evidence.reviewProposal"
   | "accounts.setSuppression"
-  | "contacts.setContactability";
+  | "contacts.setContactability"
+  | "outreach.next"
+  | "outreach.confirm"
+  | "outreach.policy.save";
 
 export interface SalesActionReceipt {
   schemaVersion: 1;
