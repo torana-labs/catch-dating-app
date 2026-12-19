@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {useState} from "react";
 import {expect, userEvent, within} from "storybook/test";
@@ -181,7 +182,7 @@ export const System: Story = {
     const set = <>
       <CatchButton href="#" label="Apply for a pilot" />
       <CatchButton href="#" label="Host an event" variant="secondary" />
-      <CatchButton href="#" label="See a night on Catch" variant="ghost" />
+      <CatchButton href="#" label={`See a night on ${brand.name}`} variant="ghost" />
       <CatchButton href="#" label="Make a page like this" size="sm" variant="quiet" />
     </>;
     return (

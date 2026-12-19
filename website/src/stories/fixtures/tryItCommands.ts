@@ -1,3 +1,4 @@
+import {brand} from "@content/brand";
 import type {TryItCaller} from "../../firebase";
 import type {TryItCall, TryItCommandClient, TryItCommandId, TryItMode, TryItProblem, TryItResponse} from "../../shared/api/tryItCommands";
 
@@ -21,7 +22,7 @@ export const workspaceFixtures = {
   previewNew: {
     commandId: "workspace.ensure", status: "previewed", previewHash: hash("1"),
     summary: {headline: "This creates your private organizer profile \"Driftwood Bay Runners\" in Mumbai.",
-      lines: ["Only you can see it until you publish it.", "Every tool you try adds to it, and Catch Host shows it when you sign in with this phone number."]},
+      lines: ["Only you can see it until you publish it.", `Every tool you try adds to it, and ${brand.stores.hostAppName} shows it when you sign in with this phone number.`]},
     effects: [], next: [], receiptId: null,
     result: {organizerId: fixtureOrganizerId, organizerName: "Driftwood Bay Runners", marketId: "in-mh-mumbai", exists: false, created: false,
       publishStatus: "draft", expiresAt: null},
@@ -85,7 +86,7 @@ export const organizerFixtures = {
   },
   listed: {
     ...organizerBase, status: "needs_input", previewHash: hash("7"),
-    summary: {headline: "\"Lantern Lane Supper Club\" is already on Catch.", lines: ["Claim it to manage it as your own."]},
+    summary: {headline: `"Lantern Lane Supper Club" is already on ${brand.name}.`, lines: ["Claim it to manage it as your own."]},
     result: {organizerId: fixtureOrganizerId, runId: fixtureRunId, link: instagramLink, proposal: null,
       match: {verdict: "match", candidates: [{organizerId: "orgLanternLane", name: "Lantern Lane Supper Club", claimable: true}]},
       reasons: ["existing_listing"], pollAfterMs: null},
