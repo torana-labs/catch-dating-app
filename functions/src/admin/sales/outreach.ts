@@ -8,6 +8,7 @@ import {
 } from "../../listingSuppressions/registry";
 import {appendOpportunityStageHistory} from "../salesCommercial/service";
 import {PRIVACY_RESTRICTIONS} from "../salesPrivacy/model";
+import {evaluateQualification} from "./qualificationPolicy";
 import {salesRelationshipId} from "./records";
 import {hasCurrentDraftContact} from "./suppression";
 import type {SalesActivity, SalesOpportunity, SalesPrincipal,
@@ -201,10 +202,12 @@ export async function nextOutreach(tx: FirebaseFirestore.Transaction,
 
   // Every read happens before any write.
   const reader = tx as unknown as SuppressionReader;
+  const qualificationPolicy = candidates.length ? (await tx.get(db
+    .collection("salesSettings").doc("qualificationPolicy"))).data() : null;
   for (const candidate of candidates) {
     const {entry} = candidate;
     const [account, draft, organizer, relationship, privacy, priorQueue,
-      priorActivity] = await Promise.all([
+      priorActivity, evidence] = await Promise.all([
       tx.get(db.collection("organizerSalesAccounts").doc(entry.organizerId)),
       tx.get(db.collection("salesOutreachDrafts").doc(entry.draftId)),
       tx.get(db.collection("organizers").doc(entry.organizerId)),
@@ -216,6 +219,8 @@ export async function nextOutreach(tx: FirebaseFirestore.Transaction,
       tx.get(db.collection("salesActivities")
         .where("organizerId", "==", entry.organizerId)
         .where("type", "==", "outreach_sent_manual").limit(1)),
+      tx.get(db.collection("salesEvidence")
+        .where("organizerId", "==", entry.organizerId).limit(51)),
     ]);
     const accountData = account.data();
     const stored = draft.data();
@@ -230,6 +235,9 @@ export async function nextOutreach(tx: FirebaseFirestore.Transaction,
         stored.organizerId !== entry.organizerId ||
         stored.draft?.contentHash !== entry.contentHash) {
       candidate.held = "draft_changed";
+    } else if (!qualifiedNow(qualificationPolicy, accountData,
+      entry.organizerId, evidence.docs.map((doc) => doc.data()), now)) {
+      candidate.held = "qualification_expired";
     } else if (!await hasCurrentDraftContact(db, entry.organizerId,
       entry.contactId, now, tx)) {
       candidate.held = "contact_not_reviewed";
@@ -306,6 +314,24 @@ export async function nextOutreach(tx: FirebaseFirestore.Transaction,
   }
   return {items, held, quota: {date: today, timeZone: policy.timeZone, cap,
     used, left: Math.max(0, cap - used)}, sendAuthority: false};
+}
+
+/**
+ * The account was qualified under the current policy, and its evidence still
+ * meets it now: activity seen too long ago no longer counts.
+ */
+function qualifiedNow(policy: FirebaseFirestore.DocumentData | null | undefined,
+  account: FirebaseFirestore.DocumentData | undefined, organizerId: string,
+  evidence: FirebaseFirestore.DocumentData[], now: string): boolean {
+  if (!policy || !account?.qualificationPolicy ||
+      account.qualificationPolicy.policyHash !== policy.policyHash) {
+    return false;
+  }
+  try {
+    return evaluateQualification(policy, organizerId, evidence, now).qualified;
+  } catch {
+    return false;
+  }
 }
 
 export interface OutreachConfirmInput {

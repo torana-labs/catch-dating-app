@@ -8131,12 +8131,26 @@ first; a match or an unavailable check rejects the rows. The job's account effec
 records `organizerCreated`, and growth facts start as `imported`. Neither import
 nor an assistant invents canonical IDs for existing organizers.
 
+Sales evidence (`salesEvidence`) may carry `basis`: `observed`, or `inferred`
+for a worked-out value such as an estimate. Absent means observed.
+- Qualification rules in `salesSettings/qualificationPolicy` may count only
+  certain `signalIds`, and only observed evidence (`observedOnly`). A rule's
+  `maxAgeDays` makes old evidence stop counting.
+- The same policy's `holds` name evidence that holds an account. Adding such
+  evidence sets the account to `held` and records a suppression decision with
+  its `evidenceId`. The account can't be cleared while current evidence still
+  meets a hold.
+- A Fit Queue refresh that fails qualification opens one `research` task for a
+  clear account, unless one is open already.
+- An outreach clause cites only observed evidence.
+
 The outreach queue (`salesOutreachQueue/{draftId}`) holds one entry per
 employee-approved outreach draft; partner drafts keep their own copy flow.
 - `sales.outreach.next` leases up to ten entries to the caller for 30 minutes,
   one per organizer. Before each lease it rechecks the Sales account, the draft,
-  the contact review, privacy restrictions and the do-not-list. A message that
-  fails a check is held with a reason, not leased.
+  the contact review, qualification against the current evidence, privacy
+  restrictions and the do-not-list. A message that fails a check is held with a
+  reason, not leased.
 - A message to an organizer never messaged before is a new conversation. New
   conversations count against a daily cap in the policy's time zone; follow-ups
   don't. The cap and its weekly ramp live in `salesSettings/outreachPolicy`,

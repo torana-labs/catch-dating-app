@@ -13,7 +13,7 @@ import {assertSalesStaffAccount, assertSalesStaffScope,
 import {requireAssignment} from "../../partners/service";
 import {expectRevision, type PartnerActor, type PartnerDeps} from "../../partners/model";
 import {Assessment, Clause, IntelligencePolicy, ScoreSnapshot,
-  currentReviewedEvidence, evaluateScore, fail, hash, id, iso, object, parsePolicy, requestId,
+  currentReviewedEvidence, currentClauseEvidence, evaluateScore, fail, hash, id, iso, object, parsePolicy, requestId,
   revision, text, uniqueIds} from "./model";
 
 export interface IntelligenceDeps {
@@ -328,7 +328,7 @@ export async function getIntelligenceCatalog(deps: IntelligenceDeps,
     const options = [];
     for (const evidenceId of uniqueIds(clause.evidenceIds, 8)) {
       const evidence = (await db.collection("salesEvidence").doc(evidenceId).get()).data();
-      if (!currentReviewedEvidence(evidence, organizerId, deps.now().toISOString())) continue;
+      if (!currentClauseEvidence(evidence, organizerId, deps.now().toISOString())) continue;
       try {
         const citation = publicPartnerCitation(evidence!, organizerId);
         options.push({...citation, sourceHash: hash(citation)});
@@ -465,7 +465,7 @@ export async function saveIntelligenceClause(deps: IntelligenceDeps,
       }
       for (const evidenceId of evidenceIds) {
         const evidence = (await tx.get(deps.db.collection("salesEvidence").doc(evidenceId))).data();
-        if (!currentReviewedEvidence(evidence, organizerId, now)) {
+        if (!currentClauseEvidence(evidence, organizerId, now)) {
           return fail("failed-precondition", "Clause source is not current reviewed evidence.");
         }
       }
@@ -532,7 +532,7 @@ export async function reviewIntelligenceClause(deps: IntelligenceDeps,
       const evidenceDeadlines = [];
       for (const evidenceId of prior.evidenceIds) {
         const evidence = (await tx.get(deps.db.collection("salesEvidence").doc(evidenceId))).data();
-        if (!currentReviewedEvidence(evidence, prior.organizerId, now)) {
+        if (!currentClauseEvidence(evidence, prior.organizerId, now)) {
           return fail("failed-precondition", "Reviewed clause source changed.");
         }
         if (evidence?.validThrough) evidenceDeadlines.push(Date.parse(evidence.validThrough));
@@ -686,7 +686,7 @@ async function buildOutreachInputCore(deps: Pick<IntelligenceDeps, "db" | "now">
     }
     for (const evidenceId of clause.evidenceIds) {
       const evidence = (await read(db.collection("salesEvidence").doc(evidenceId))).data();
-      if (!currentReviewedEvidence(evidence, organizerId, now)) {
+      if (!currentClauseEvidence(evidence, organizerId, now)) {
         return fail("failed-precondition", "Clause evidence is not current.");
       }
       sourceEvidence.push({evidenceId, claimKey: evidence?.claimKey,
@@ -1254,7 +1254,7 @@ export async function getPartnerPreparation(deps: PartnerDeps, actor: PartnerAct
       let eligible = true;
       for (const evidenceId of uniqueIds(row.evidenceIds, 8)) {
         const source = evidenceById.get(evidenceId);
-        if (!currentReviewedEvidence(source, organizerId, at)) {
+        if (!currentClauseEvidence(source, organizerId, at)) {
           eligible = false; break;
         }
         if (source!.validThrough) sourceDeadlines.push(Date.parse(source!.validThrough));

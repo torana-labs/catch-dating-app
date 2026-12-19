@@ -421,6 +421,7 @@ const baseActionSchemas = {
       confidence: {enum: ["high", "medium", "low"]},
       normalizedValue: nullableText(500),
       excerpt: nullableText(500),
+      basis: {enum: ["observed", "inferred"]},
     },
   ),
   "accounts.setSuppression": strict(

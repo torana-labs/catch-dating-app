@@ -231,3 +231,12 @@ export function currentReviewedEvidence(row: FirebaseFirestore.DocumentData | un
       (Number.isFinite(Date.parse(row.validThrough)) &&
         Date.parse(row.validThrough) > at));
 }
+
+/**
+ * A clause states its source as fact, so its evidence must be observed:
+ * inferred evidence (an estimate) can score an organizer but not back a clause.
+ */
+export function currentClauseEvidence(row: FirebaseFirestore.DocumentData | undefined,
+  organizerId: string, now: string): boolean {
+  return currentReviewedEvidence(row, organizerId, now) && row?.basis !== "inferred";
+}

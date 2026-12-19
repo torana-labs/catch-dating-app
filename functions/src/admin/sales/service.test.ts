@@ -9,7 +9,8 @@ import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
 import {assertSalesFinanceAuthority, executeSalesAction,
   executeSalesRead} from "./service";
-import {qualificationPolicyHash} from "./qualificationPolicy";
+import {evaluateQualification, matchingHold, qualificationPolicyHash} from
+  "./qualificationPolicy";
 import type {SalesServiceDeps} from "./service";
 import type {SalesPrincipal} from "./types";
 import {dailyNewThreadCap, localDate, queueEntryForApprovedDraft} from
@@ -1447,14 +1448,29 @@ function outreachFixture(organizers = 3) {
   const {db, deps} = fixture();
   deps.now = () => new Date("2026-12-21T05:00:00.000Z");
   deps.outreachSuppression = clearList;
+  const rules = [{ruleId: "activity", claimKey: "recurrence",
+    sourceTypes: ["public_web"], confidence: ["high"], minimumCount: 1,
+    distinctSignalIds: false, distinctSourceRoots: false, maxAgeDays: 30}];
+  const qualification = {policyId: "synthetic-outreach", version: "v1",
+    policyHash: qualificationPolicyHash({policyId: "synthetic-outreach",
+      version: "v1", rules})};
+  db.docs.set("salesSettings/qualificationPolicy", {schemaVersion: 1,
+    classification: "sales_private", status: "active", rules,
+    ...qualification});
   for (let index = 1; index <= organizers; index++) {
     const organizerId = `org-${index}`;
+    db.docs.set(`salesEvidence/activity-${index}`, {
+      classification: "sales_private", evidenceId: `activity-${index}`,
+      organizerId, contactId: null, claimKey: "recurrence",
+      sourceType: "public_web", sourceRef: "https://example.com/events",
+      confidence: "high", observedAt: "2026-12-15T00:00:00.000Z",
+      validThrough: null});
     db.docs.set(`organizers/${organizerId}`, {name: `Lantern Club ${index}`,
       instagramHandle: `lantern.club${index}`});
     db.docs.set(`organizerSalesAccounts/${organizerId}`, {
       classification: "sales_private", organizerId, revision: 1,
       researchStatus: "qualified", suppressionStatus: "clear",
-      duplicateReviewRequired: false});
+      duplicateReviewRequired: false, qualificationPolicy: qualification});
     db.docs.set(`salesContactRelationships/${salesRelationshipId(organizerId,
       "contact-1")}`, {classification: "sales_private", organizerId,
       contactId: "contact-1", contactabilityStatus: "draft_reviewed",
@@ -1664,4 +1680,94 @@ test("a message is held, not leased, when anything about it changed",
       ["draft-4", "privacy_restricted"],
       ["draft-5", "listing_suppressed"],
     ]);
+  });
+
+test("a message waits when its activity evidence has gone stale", async () => {
+  const {db, deps} = outreachFixture(2);
+  await executeSalesAction(owner, "outreach.policy.save", {
+    requestId: "req-policy-01", expectedRevision: 0,
+    policy: {...policy, startingDailyCap: 5}}, deps);
+  db.docs.set("salesEvidence/activity-1", {
+    ...db.docs.get("salesEvidence/activity-1"),
+    observedAt: "2026-10-01T00:00:00.000Z"});
+  const result = await executeSalesAction(employee, "outreach.next",
+    {requestId: "req-next-0001", limit: 5}, deps);
+  assert.deepEqual((result.items as Doc[]).map((row) => row.draftId),
+    ["draft-2"]);
+  assert.deepEqual((result.held as Doc[]).map((row) =>
+    [row.draftId, row.reason]), [["draft-1", "qualification_expired"]]);
+});
+
+const holdRules = [{ruleId: "activity", claimKey: "recurrence" as const,
+  sourceTypes: ["first_party", "public_web"], confidence: ["high", "medium"],
+  minimumCount: 1, distinctSignalIds: false, distinctSourceRoots: false,
+  maxAgeDays: 30, signalIds: ["event-seen"], observedOnly: true}];
+const holds = [{holdId: "adjacent", claimKey: "other",
+  signalIds: ["watch-a"], confidence: ["high", "medium"]}];
+const holdPolicy = {schemaVersion: 1, classification: "sales_private",
+  status: "active", policyId: "synthetic-holds", version: "v1",
+  rules: holdRules, holds, policyHash: qualificationPolicyHash({
+    policyId: "synthetic-holds", version: "v1", rules: holdRules, holds})};
+
+test("rules can count only some signals, and only observed evidence", () => {
+  const row = {classification: "sales_private", organizerId: "org-1",
+    contactId: null, claimKey: "recurrence", sourceType: "public_web",
+    sourceRef: "https://example.com/a", confidence: "high",
+    observedAt: "2026-12-10T00:00:00.000Z", validThrough: null};
+  const at = "2026-12-20T00:00:00.000Z";
+  const check = (rows: Doc[]) =>
+    evaluateQualification(holdPolicy, "org-1", rows, at).qualified;
+  assert.equal(check([{...row, signalId: "other-signal"}]), false);
+  assert.equal(check([{...row, signalId: "event-seen", basis: "inferred"}]),
+    false);
+  assert.equal(check([{...row, signalId: "event-seen"}]), true);
+  assert.equal(check([{...row, signalId: "event-seen",
+    observedAt: "2026-11-01T00:00:00.000Z"}]), false, "older than 30 days");
+  // A policy written before holds keeps its hash.
+  const {holds: _unused, ...withoutHolds} = holdPolicy;
+  void _unused;
+  assert.equal(qualificationPolicyHash(withoutHolds),
+    qualificationPolicyHash({policyId: "synthetic-holds", version: "v1",
+      rules: holdRules}));
+  assert.equal(matchingHold(holdPolicy, "org-1",
+    [{...row, claimKey: "other", signalId: "watch-a", evidenceId: "e-1"}], at)
+    ?.holdId, "adjacent");
+  assert.equal(matchingHold(holdPolicy, "org-1",
+    [{...row, claimKey: "other", signalId: "watch-a", confidence: "low"}], at),
+  null, "low confidence does not hold");
+});
+
+test("evidence that meets a hold holds the account until it is corrected",
+  async () => {
+    const {db, deps} = fixture();
+    await executeSalesAction(employee, "hosts.create", create, deps);
+    db.docs.set("salesSettings/qualificationPolicy", holdPolicy);
+    const evidence = {organizerId: "org-1", claimKey: "other",
+      sourceType: "public_web", sourceRef: "https://example.com/about",
+      observedAt: "2026-09-27T00:00:00.000Z", confidence: "high"};
+    const quiet = await executeSalesAction(employee, "evidence.add", {
+      ...evidence, requestId: "req-evidence-1", signalId: "unrelated"}, deps);
+    assert.equal(quiet.hold, undefined);
+    assert.equal(db.docs.get("organizerSalesAccounts/org-1")
+      ?.suppressionStatus, "clear");
+    const held = await executeSalesAction(employee, "evidence.add", {
+      ...evidence, requestId: "req-evidence-2", signalId: "watch-a"}, deps);
+    const account = db.docs.get("organizerSalesAccounts/org-1")!;
+    assert.equal(account.suppressionStatus, "held");
+    assert.equal(account.revision, 2);
+    const decision = db.docs.get(`salesSuppressionDecisions/${
+      (held.hold as Doc).decisionId}`)!;
+    assert.equal(decision.status, "held");
+    assert.equal(decision.evidenceId, (held.evidence as Doc).evidenceId);
+    await assert.rejects(executeSalesAction(employee,
+      "accounts.setSuppression", {organizerId: "org-1",
+        requestId: "req-clear-0001", expectedRevision: 2, status: "clear",
+        reason: "Reviewed"}, deps), /policy hold still applies/u);
+    // Correcting the evidence lifts the block on clearing it.
+    db.docs.set(`salesEvidence/${(held.evidence as Doc).evidenceId}`, {
+      ...db.docs.get(`salesEvidence/${(held.evidence as Doc).evidenceId}`),
+      validThrough: "2026-09-27T12:00:00.000Z"});
+    await executeSalesAction(employee, "accounts.setSuppression", {
+      organizerId: "org-1", requestId: "req-clear-0002", expectedRevision: 2,
+      status: "clear", reason: "Reviewed"}, deps);
   });

@@ -149,6 +149,12 @@
             "null"
           ],
           "maxLength": 500
+        },
+        "basis": {
+          "enum": [
+            "observed",
+            "inferred"
+          ]
         }
       }
     },

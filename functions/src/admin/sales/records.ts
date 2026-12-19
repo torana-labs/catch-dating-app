@@ -2,7 +2,8 @@ import {invalidateFitQueueInTransaction} from "../salesFitQueue/service";
 import * as admin from "firebase-admin";
 import {createHash} from "node:crypto";
 import {HttpsError} from "firebase-functions/v2/https";
-import type {SalesPrincipal} from "./types";
+import {currentHold} from "./qualificationPolicy";
+import type {SalesAccount, SalesPrincipal} from "./types";
 
 export interface ContactInput {
   organizerId: string;
@@ -37,6 +38,8 @@ export interface EvidenceInput {
   confidence: "high" | "medium" | "low";
   normalizedValue?: string | null;
   excerpt?: string | null;
+  /** Seen directly, or worked out (an estimate). Absent means observed. */
+  basis?: "observed" | "inferred";
 }
 
 function digest(value: string): string {
@@ -234,14 +237,35 @@ export async function addSalesEvidence(
     confidence: input.confidence,
     normalizedValue: input.normalizedValue ?? null,
     excerpt: input.excerpt ?? null,
+    ...(input.basis ? {basis: input.basis} : {}),
     reviewedAt: now,
     reviewerUid: principal.uid,
     createdAt: now,
     createdBy: principal.uid,
   };
+  // Evidence that meets a policy hold holds the account before anyone can
+  // contact the organizer. Reads finish before the writes below.
+  const account = accountSnap.data() as SalesAccount;
+  const hold = account.suppressionStatus === "clear" ?
+    await currentHold(tx, db, input.organizerId, now, [evidence]) : null;
   tx.create(db.collection("salesEvidence").doc(evidenceId), evidence);
   invalidateFitQueueInTransaction(tx, db, input.organizerId, now);
-  return {evidence};
+  if (!hold) return {evidence};
+  const reason = `Held by policy hold ${hold.holdId}.`;
+  const next: SalesAccount = {...account, suppressionStatus: "held",
+    suppressionReason: reason, suppressionAt: now, suppressionBy: principal.uid,
+    revision: account.revision + 1, updatedAt: now, updatedBy: principal.uid};
+  const decision = {schemaVersion: 1, classification: "sales_private",
+    decisionId: `suppression-${digest(`hold\u0000${evidenceKey}`)}`,
+    targetType: "account", organizerId: input.organizerId, contactId: null,
+    previousStatus: "clear", status: "held", reason, actorUid: principal.uid,
+    recordedAt: now, accountRevision: next.revision,
+    evidenceId: hold.evidenceId};
+  tx.set(db.collection("organizerSalesAccounts").doc(input.organizerId), next);
+  tx.create(db.collection("salesSuppressionDecisions")
+    .doc(decision.decisionId), decision);
+  return {evidence,
+    hold: {holdId: hold.holdId, decisionId: decision.decisionId}};
 }
 
 export async function listSalesContacts(

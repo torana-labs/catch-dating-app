@@ -22,6 +22,8 @@ const policyPath = "salesIntelligencePolicies/current";
 const qualificationPath = "salesSettings/qualificationPolicy";
 const metaPath = "salesFitQueueMeta/current";
 const maxEvidence = 50;
+// Research statuses where a failed gate needs no new research task.
+const researchClosed = new Set(["archived", "no_fit", "benchmark_only"]);
 const pageScan = 100;
 const receiptCommand = "adminRefreshSalesFitQueue";
 /** What a replay needs to prove the live entry is still the one it made. */
@@ -163,13 +165,38 @@ export async function refreshFitQueue(deps: FitQueueDeps,
     const entry = projectScore(account, policy, snapshot,
       assessments, evidence, currentQualificationHash(qualificationSnap.data()));
     const qualificationHash = currentQualificationHash(qualificationSnap.data());
+    let researchTaskRef: FirebaseFirestore.DocumentReference | null = null;
+    let failedRuleId: string | null = null;
     if (qualificationHash !== null) {
       const proof = evaluateQualification(qualificationSnap.data(),
         organizerId, evidence, now);
       entry.eligibleForOutreachReview = entry.eligibleForOutreachReview &&
         proof.qualified;
       entry.qualificationExpiresAt = proof.qualified ? proof.expiresAt : null;
+      failedRuleId = proof.failedRuleId;
+      // Missing or stale evidence (activity, say) opens one research task,
+      // so the organizer comes back once someone looks again.
+      if (!proof.qualified && account.suppressionStatus === "clear" &&
+          !researchClosed.has(account.researchStatus)) {
+        const open = await tx.get(deps.db.collection("salesTasks")
+          .where("organizerId", "==", organizerId)
+          .where("kind", "==", "research").where("status", "==", "open")
+          .limit(1));
+        if (open.docs.length === 0) {
+          researchTaskRef = deps.db.collection("salesTasks").doc(
+            `task-${hash(["research", organizerId, failedRuleId,
+              now.slice(0, 10)]).slice(0, 24)}`);
+        }
+      }
     } else entry.eligibleForOutreachReview = false;
+    if (researchTaskRef) {
+      tx.create(researchTaskRef, {schemaVersion: 1,
+        classification: "sales_private", taskId: researchTaskRef.id,
+        organizerId, contactId: null, revision: 1, kind: "research",
+        title: "Research needed before outreach", dueAt: now,
+        ownerUid: account.assignedOwnerUid ?? principal.uid, status: "open",
+        createdAt: now, updatedAt: now, updatedBy: principal.uid});
+    }
     const nextGeneration = generation(metaSnap.data()) + 1;
     tx.set(deps.db.collection("salesFitQueueEntries").doc(organizerId), entry);
     tx.set(deps.db.doc(metaPath), {schemaVersion: 1,
