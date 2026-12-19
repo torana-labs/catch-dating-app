@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_operations.dart';
+import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_programmes/domain/program_operations.dart';
 import 'package:flutter/foundation.dart';
 
 /// Which guests a function's door shows: still expected, in, or walk-ins.

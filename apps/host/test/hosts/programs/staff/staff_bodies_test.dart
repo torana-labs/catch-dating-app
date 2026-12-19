@@ -1,6 +1,3 @@
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_operations.dart';
-import 'package:catch_dating_app/contexts/programmes/parts/staff_arrival_row.dart';
 import 'package:catch_host_app/programs/staff/staff_alerts_body.dart';
 import 'package:catch_host_app/programs/staff/staff_arrivals_body.dart';
 import 'package:catch_host_app/programs/staff/staff_arrivals_state.dart';
@@ -16,6 +13,9 @@ import 'package:catch_host_app/programs/staff/staff_jobs_state.dart';
 import 'package:catch_host_app/programs/staff/staff_lead_body.dart';
 import 'package:catch_host_app/programs/staff/staff_lead_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_programmes/domain/program_operations.dart';
+import 'package:catch_programmes/parts/staff_arrival_row.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';

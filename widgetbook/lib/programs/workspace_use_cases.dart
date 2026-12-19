@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_host_app/programs/planner/parts/program_guest_groups_section.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_group_sheet.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_guest_sheet.dart';
+import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;

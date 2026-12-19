@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:catch_dating_app/contexts/programmes/data/program_lodging_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_read_snapshots.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_lodging_review.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_lodging_setup.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_programmes/data/program_lodging_repository.dart';
+import 'package:catch_programmes/data/program_read_snapshots.dart';
+import 'package:catch_programmes/domain/program_lodging_review.dart';
+import 'package:catch_programmes/domain/program_lodging_setup.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_test/flutter_test.dart';
 

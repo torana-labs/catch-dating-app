@@ -3,8 +3,6 @@ import 'dart:async';
 import 'package:catch_audience/data/host_roster_file_parser.dart';
 import 'package:catch_audience/data/host_roster_file_service.dart';
 import 'package:catch_audience/domain/host_roster_import.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_manifest_mapper.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_import_body.dart';
 import 'package:catch_host_app/programs/planner/program_import_detach_controller.dart';
@@ -12,6 +10,8 @@ import 'package:catch_host_app/programs/programs/presentation/program_workspace_
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_programmes/domain/program_manifest_mapper.dart';
+import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';

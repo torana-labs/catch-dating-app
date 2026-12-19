@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
+import 'package:catch_programmes/domain/program_models.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where the hotel desk is: reading, showing, or unable to read.

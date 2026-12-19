@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/programmes/domain/host_work_assignment.dart';
 import 'package:catch_host_app/onboarding/host_landing.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_memory.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
+import 'package:catch_programmes/domain/host_work_assignment.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

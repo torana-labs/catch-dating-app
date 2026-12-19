@@ -26,7 +26,7 @@
     {"id": "connections", "owns": "Staying in touch after an event: picks, mutual connections and cross paths.", "package": "catch_connections"},
     {"id": "messaging", "owns": "Chats, group chats, the inbox, broadcasts, scheduled messages and channels."},
     {"id": "live", "owns": "The live formats engine at runtime: rotations, pods, teams, grouping, assistance, the guest companion and rehearsal.", "package": "catch_live"},
-    {"id": "programmes", "owns": "Multi-day programs: functions, households, travel, stays, transport and crew."},
+    {"id": "programmes", "owns": "Multi-day programs: functions, households, travel, stays, transport and crew.", "package": "catch_programmes"},
     {"id": "insights", "owns": "Reports, stats and the alerts that need a host's attention.", "package": "catch_insights"}
   ],
   "legacy": [

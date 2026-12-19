@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_live_models.dart';
 import 'package:catch_host_app/programs/staff/staff_alert_actions.dart';
+import 'package:catch_programmes/data/program_work_repository.dart';
+import 'package:catch_programmes/domain/program_live_models.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'staff_alert_controller.g.dart';

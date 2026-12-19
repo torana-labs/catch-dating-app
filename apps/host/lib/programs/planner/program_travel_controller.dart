@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/programmes/data/program_transport_views_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_travel_state.dart';
+import 'package:catch_programmes/data/program_transport_views_repository.dart';
+import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'program_travel_controller.g.dart';

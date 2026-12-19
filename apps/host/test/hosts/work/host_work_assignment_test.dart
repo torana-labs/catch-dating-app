@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/programmes/domain/host_work_assignment.dart';
+import 'package:catch_programmes/domain/host_work_assignment.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _now = DateTime.utc(2026, 11, 20, 10);

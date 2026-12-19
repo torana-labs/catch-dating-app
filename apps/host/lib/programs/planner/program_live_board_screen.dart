@@ -1,8 +1,5 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/programmes/data/program_door_live_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_live_models.dart';
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_live_board_body.dart';
 import 'package:catch_host_app/programs/planner/program_routes.dart';
@@ -12,6 +9,9 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_programmes/data/program_door_live_repository.dart';
+import 'package:catch_programmes/data/program_work_repository.dart';
+import 'package:catch_programmes/domain/program_live_models.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';

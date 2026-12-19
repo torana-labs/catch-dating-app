@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
+import 'package:catch_programmes/domain/program_models.dart';
 import 'package:flutter/foundation.dart';
 
 /// Rooms at one hotel: the program (for its hotels) and the hotel's room

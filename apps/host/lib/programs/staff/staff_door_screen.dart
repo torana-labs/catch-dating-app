@@ -1,8 +1,5 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/programmes/data/program_door_live_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_host_app/programs/staff/staff_door_body.dart';
 import 'package:catch_host_app/programs/staff/staff_door_state.dart';
 import 'package:catch_host_app/programs/staff/staff_operations.dart';
@@ -13,6 +10,9 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/time/time_formatters.dart';
+import 'package:catch_programmes/data/program_door_live_repository.dart';
+import 'package:catch_programmes/data/program_work_repository.dart';
+import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';

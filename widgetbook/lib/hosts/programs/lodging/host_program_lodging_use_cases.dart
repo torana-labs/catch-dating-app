@@ -1,10 +1,4 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_lodging_providers.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_lodging_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_read_snapshots.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_lodging_board.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_lodging_review.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_lodging_setup.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_body.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_grid.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_membership_body.dart';
@@ -12,6 +6,12 @@ import 'package:catch_host_app/programs/planner/lodging/program_lodging_screen.d
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_setup_body.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_state.dart';
 import 'package:catch_live/domain/event_success_layout.dart';
+import 'package:catch_programmes/data/program_lodging_providers.dart';
+import 'package:catch_programmes/data/program_lodging_repository.dart';
+import 'package:catch_programmes/data/program_read_snapshots.dart';
+import 'package:catch_programmes/domain/program_lodging_board.dart';
+import 'package:catch_programmes/domain/program_lodging_review.dart';
+import 'package:catch_programmes/domain/program_lodging_setup.dart';
 import 'package:catch_test_support/programs/program_operations_fixture.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';

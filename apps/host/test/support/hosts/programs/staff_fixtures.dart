@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/programmes/domain/host_work_assignment.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
+import 'package:catch_programmes/domain/host_work_assignment.dart';
+import 'package:catch_programmes/domain/program_models.dart';
 
 /// The boards' wedding weekend: Aditi and Kabir's wedding in Udaipur, the
 /// airport pickup, the Haveli desk, the Sangeet door and its lead.

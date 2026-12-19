@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/programmes/domain/program_whatsapp_models.dart';
 import 'package:catch_host_app/programs/planner/inbox/program_inbox_body.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
+import 'package:catch_programmes/domain/program_whatsapp_models.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:flutter/widgets.dart';

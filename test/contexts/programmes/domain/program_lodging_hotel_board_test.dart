@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/programmes/domain/program_lodging_hotel_board.dart';
+import 'package:catch_programmes/domain/program_lodging_hotel_board.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<Object?, Object?> _row({

@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_host_app/programs/planner/program_reports_state.dart';
 import 'package:catch_host_app/programs/planner/program_rooms_state.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/program_travel_state.dart';
+import 'package:catch_programmes/domain/program_models.dart';
 
 /// The boards' wedding: Aditi and Kabir in Udaipur, 12 to 14 December,
 /// seen on 28 October.

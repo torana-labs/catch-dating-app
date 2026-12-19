@@ -1,9 +1,9 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_projection_lifetime.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_room_views_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_host_app/programs/programs/presentation/program_hotel_rooms_screen.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
+import 'package:catch_programmes/data/program_projection_lifetime.dart';
+import 'package:catch_programmes/data/program_room_views_repository.dart';
+import 'package:catch_programmes/domain/program_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';

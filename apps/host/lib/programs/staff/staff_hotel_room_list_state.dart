@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/programmes/domain/program_lodging_hotel_board.dart';
+import 'package:catch_programmes/domain/program_lodging_hotel_board.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where the room list is: reading, showing, or unable to read.

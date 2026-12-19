@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/programmes/data/program_access_gate.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_access_view.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/streams/clocked_listener.dart';
+import 'package:catch_programmes/data/program_access_gate.dart';
+import 'package:catch_programmes/domain/program_access_view.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 

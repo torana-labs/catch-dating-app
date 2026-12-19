@@ -1,4 +1,3 @@
-import 'package:catch_dating_app/contexts/programmes/domain/phone_contact.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_controller.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_submission_controller.dart';
 import 'package:catch_host_app/programs/phone_import/widgets/phone_import_guest_section.dart';
@@ -6,6 +5,7 @@ import 'package:catch_host_app/programs/phone_import/widgets/phone_import_saved_
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_programmes/domain/phone_contact.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
