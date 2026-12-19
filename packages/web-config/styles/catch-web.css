@@ -19,7 +19,16 @@ html {
   text-size-adjust: 100%;
 }
 
+/*
+ * The site frame. Page parts step to their phone and tablet layouts on its
+ * width (`@container catch-site`), not the window's, so a story that draws a
+ * page in a 390px frame lays out as that page does on a 390px phone. The
+ * frame declares the same container name and wins as the nearer one. A fixed
+ * part still sits on the window: an inline-size container is not a
+ * containing block.
+ */
 body {
+  container: catch-site / inline-size;
   min-width: 320px;
   margin: 0;
 }

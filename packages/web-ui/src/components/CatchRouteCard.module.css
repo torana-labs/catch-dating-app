@@ -75,7 +75,7 @@
   outline-offset: var(--catch-space-micro2);
 }
 
-@media (max-width: 839px) {
+@container catch-site (width < 840px) {
   .card,
   .card[data-kind="button"] { min-height: 0; }
 }

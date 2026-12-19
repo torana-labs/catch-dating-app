@@ -21,7 +21,7 @@ type Story = StoryObj<typeof meta>;
 
 /** The page at the board's widths: the bands' container queries read the frame. */
 function Width({children, width}: {children: ReactNode; width: 390 | 1280}) {
-  return <div style={{margin: "0 auto", width}}>{children}</div>;
+  return <div style={{container: "catch-site / inline-size", margin: "0 auto", width}}>{children}</div>;
 }
 
 // Storybook has no server: city changes stay on the story.

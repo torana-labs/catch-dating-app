@@ -38,7 +38,7 @@
 
 .flush .media { align-items: flex-end; }
 
-@media (max-width: 599px) {
+@container catch-site (width < 600px) {
   .flush { padding-top: var(--catch-space-s10); }
   .flush .text { padding-bottom: var(--catch-space-s2); }
 }

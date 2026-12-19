@@ -37,7 +37,7 @@ const quick = {wait: async () => undefined};
 
 function FormsAt({width, deps}: {width: 390 | 1280; deps: TryItToolDeps}) {
   return (
-    <div style={{margin: "0 auto", width}}>
+    <div style={{container: "catch-site / inline-size", margin: "0 auto", width}}>
       <PageShell>
         {provideTryItDeps(deps, <PlaybookPage captures={marketingCaptures} leadForms={slots} page={page} />)}
       </PageShell>

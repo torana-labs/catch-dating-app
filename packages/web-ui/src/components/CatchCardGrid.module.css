@@ -288,7 +288,7 @@
   .grid[data-layout="rail"] > .cell { scroll-snap-align: start; }
 }
 
-@media (max-width: 599px) {
+@container catch-site (width < 600px) {
   .grid[data-layout="rail"] {
     margin-top: 0;
     margin-right: calc(-1 * var(--catch-website-content-compact-gutter));
@@ -301,7 +301,7 @@
   }
 }
 
-@media (max-width: 599px) {
+@container catch-site (width < 600px) {
   .grid[data-kind="entry"] { --catch-card-grid-gap: var(--catch-space-micro10); }
 
   .entry {

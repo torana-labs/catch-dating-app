@@ -97,7 +97,7 @@
 
 .fine.fine { margin: var(--catch-space-s2) 0 0; }
 
-@media (max-width: 599px) {
+@container catch-site (width < 600px) {
   .value.value { font-size: var(--catch-website-calculator-compact-value-size); }
   .tiles { grid-template-columns: 1fr; }
 }

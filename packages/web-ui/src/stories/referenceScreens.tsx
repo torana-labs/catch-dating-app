@@ -86,8 +86,9 @@ export function ReferenceCrop({region, label}: {region: ReferenceRegion; label: 
 
 /**
  * A page of the given width. It declares the `catch-page` container that the
- * Website v2 layouts query, and it contains fixed-position descendants, so a
- * 390px frame inside a wide story shows the phone arrangement.
+ * Website v2 layouts query and the `catch-site` frame that page parts' phone
+ * rules read, and it contains fixed-position descendants, so a 390px frame
+ * inside a wide story shows the phone arrangement.
  */
 export function PageFrame({children, width}: {children: ReactNode; width: number | "fill"}) {
   return (
@@ -95,7 +96,7 @@ export function PageFrame({children, width}: {children: ReactNode; width: number
       style={{
         background: "var(--catch-palette-white)",
         color: "var(--catch-palette-ink)",
-        container: "catch-page / inline-size",
+        container: "catch-page catch-site / inline-size",
         flex: "none",
         outline: "var(--catch-stroke-hairline) solid var(--catch-theme-line2)",
         position: "relative",

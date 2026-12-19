@@ -289,7 +289,7 @@
  * the contact label fold into the menu there, as on phones, while the row
  * keeps its 68px height until the phone size.
  */
-@media (max-width: 839px) {
+@container catch-site (width < 840px) {
   .links,
   .account,
   .contactLabel,
@@ -328,7 +328,7 @@
   background: currentColor;
 }
 
-@media (max-width: 599px) {
+@container catch-site (width < 600px) {
   .bar[data-variant="site"] {
     height: var(--catch-website-header-compact-height);
     padding-inline: var(--catch-website-content-compact-gutter);

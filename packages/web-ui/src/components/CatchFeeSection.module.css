@@ -79,7 +79,7 @@
   border-top: var(--catch-stroke-hairline) solid var(--catch-website-color-line-on-ink);
 }
 
-@media (max-width: 839px) {
+@container catch-site (width < 840px) {
   .columns {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--catch-space-s7);

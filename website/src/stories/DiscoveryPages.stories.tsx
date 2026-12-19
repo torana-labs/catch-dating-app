@@ -30,7 +30,7 @@ type Story = StoryObj<typeof meta>;
 
 /** The page at the board's widths: the bands' container queries read the frame. */
 function Width({children, width}: {children: ReactNode; width: 390 | 1280}) {
-  return <div style={{margin: "0 auto", width}}>{children}</div>;
+  return <div style={{container: "catch-site / inline-size", margin: "0 auto", width}}>{children}</div>;
 }
 
 const cityFormat = (catalog: HomeCatalog, format: DiscoveryFormatKey, url: string, width: 390 | 1280 = 1280) => (

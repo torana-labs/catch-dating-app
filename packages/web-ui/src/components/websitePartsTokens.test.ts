@@ -102,7 +102,10 @@ describe("Website v2 part tokens", () => {
     for (const [name, css] of Object.entries(sheets)) {
       for (const query of css.matchAll(/@container\s+([\w-]+)\s*\(([^)]*)\)/g)) {
         if (ownStep(css, query[1], query[2].trim())) continue;
-        expect(`${query[1]} ${query[2].trim()}`, name).toBe(name === "CatchSiteFooter"
+        const step = `${query[1]} ${query[2].trim()}`;
+        // A phone rule reads the site frame (the page, or a story's frame) below the medium size.
+        if (step === `catch-site width < ${medium}px`) continue;
+        expect(step, name).toBe(name === "CatchSiteFooter"
           ? `catch-site-footer width <= ${medium}px`
           : `catch-page width < ${expanded}px`);
       }

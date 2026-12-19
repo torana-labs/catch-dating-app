@@ -20,7 +20,9 @@ const layoutVariables = new Set(Object.values(sheets).flatMap((css) => [...decla
 
 /**
  * A part steps either on the page (`catch-page width < 840px`, the expanded
- * window size) or on its own width: a container it declares in the same
+ * window size), on the site frame (`catch-site width < 600px`, the medium
+ * window size: the phone rule, which a band cannot read from its own
+ * container) or on its own width: a container it declares in the same
  * sheet (`container: <name> / inline-size`), queried with `width >= Npx`,
  * where N follows from the part's minimum item width.
  */
@@ -38,15 +40,39 @@ describe("Website v2 layout tokens", () => {
 
   it("switches at the expanded window size, which a container query cannot read", () => {
     const expanded = tokens.match(/--catch-window-size-expanded-min-width:\s*(\d+)px/)?.[1];
+    const medium = tokens.match(/--catch-window-size-medium-min-width:\s*(\d+)px/)?.[1];
     expect(expanded).toBe("840");
+    expect(medium).toBe("600");
     for (const css of Object.values(sheets)) {
+      expect(css).not.toMatch(/@media\s*\([^)]*width/);
       for (const query of css.matchAll(/@container\s+([\w-]+)\s*\(([^)]*)\)/g)) {
         if (ownStep(css, query[1], query[2].trim())) continue;
-        expect(query[1]).toBe("catch-page");
-        expect(query[2].trim()).toBe(`width < ${expanded}px`);
+        const condition = query[2].trim();
+        if (query[1] === "catch-site") expect(condition).toBe(`width < ${medium}px`);
+        else {
+          expect(query[1]).toBe("catch-page");
+          expect(condition).toBe(`width < ${expanded}px`);
+        }
       }
     }
     expect(sheets.CatchBand).toContain("container: catch-page / inline-size");
+  });
+
+  it("steps page parts on the site frame, never the window", () => {
+    // The base sheet makes the page the `catch-site` frame; a story's frame
+    // declares the same name, so a 390px page in a wide preview is a phone page.
+    expect(read("../../../web-config/styles/catch-web.css")).toMatch(/body\s*\{[^}]*container:\s*catch-site\s*\/\s*inline-size/);
+    // These read the window itself: the dialog and the consent banner are
+    // fixed to the window, the nav menu's phone rule pairs with its
+    // matchMedia read, and the pane layout's inspector widens with the admin
+    // window.
+    const windowParts = new Set(["CatchConsentBanner", "CatchDialog", "CatchNavMenu", "CatchPaneLayout"]);
+    const directory = fileURLToPath(new URL(".", import.meta.url));
+    const widthMedia = fs.readdirSync(directory)
+      .filter((file) => file.endsWith(".module.css"))
+      .filter((file) => /@media\s*\([^)]*width/.test(read(`./${file}`)))
+      .map((file) => file.replace(".module.css", ""));
+    expect(widthMedia.filter((name) => !windowParts.has(name))).toEqual([]);
   });
 
   it("styles every palette ground and no other", () => {

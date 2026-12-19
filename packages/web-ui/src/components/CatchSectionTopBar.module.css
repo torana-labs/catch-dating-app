@@ -98,16 +98,16 @@
   align-items: center;
 }
 
-@media (min-width: 600px) {
+@container catch-site (width >= 600px) {
   .bar { --catch-site-gutter: var(--catch-layout-gutter-medium); }
 }
 
-@media (min-width: 840px) {
+@container catch-site (width >= 840px) {
   .bar { --catch-site-gutter: var(--catch-layout-gutter-expanded); }
 }
 
 /* Phones: one menu named after the section you are in. */
-@media (max-width: 599px) {
+@container catch-site (width < 600px) {
   .row { min-height: var(--catch-website-header-compact-height); }
   .links { display: none; }
   .menu { display: inline-flex; }
