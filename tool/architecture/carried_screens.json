@@ -19,11 +19,6 @@
 
     {"path": "lib/pages/frame/app.dart", "from": "lib/app.dart"},
 
-    {"path": "lib/pages/frame/app_bootstrap.dart", "from": "lib/app_bootstrap.dart"},
-
-
-    {"path": "lib/pages/frame/routing/router_frame.dart", "from": "lib/routing/router_frame.dart"},
-
     {"path": "lib/pages/frame/routing/shell/shell_chrome.dart", "from": "lib/routing/shell/shell_chrome.dart"},
 
     {"path": "lib/pages/live_room/event_success_attendee_spatial_row.dart", "from": "lib/event_success/presentation/event_success_attendee_spatial_row.dart"},
@@ -34,12 +29,7 @@
 
     {"path": "lib/pages/reviews/star_rating_row.dart", "from": "lib/reviews/shared/star_rating_row.dart"},
 
-    {"path": "lib/pages/sign_in/auth_step_screen.dart", "from": "lib/auth/presentation/auth_step_screen.dart"},
+    {"path": "lib/pages/sign_in/phone_step.dart", "from": "lib/auth/presentation/phone_step.dart"}
 
-    {"path": "lib/pages/sign_in/phone_step.dart", "from": "lib/auth/presentation/phone_step.dart"},
-
-
-
-    {"path": "lib/pages/startup/splash_screen.dart", "from": "lib/pages/startup/splash_screen.dart"}
   ]
 }

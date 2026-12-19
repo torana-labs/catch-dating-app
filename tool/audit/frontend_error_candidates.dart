@@ -748,9 +748,10 @@ CandidateDisposition _dispositionFor({
         reason: 'debug-only assert(() {...}) diagnostic, swallowed in release',
       );
     }
-    if (path == 'lib/pages/frame/app_bootstrap.dart') {
-      // Bootstrap runs before ErrorLogger is constructed; best-effort warmup
-      // diagnostics can only go to the console at this point.
+    if (path == 'packages/platform/lib/startup/startup_services.dart') {
+      // The bootstrap's startup services run before ErrorLogger is
+      // constructed; best-effort warmup diagnostics can only go to the
+      // console at this point.
       return const CandidateDisposition(
         status: CandidateStatus.intentional,
         reason: 'pre-logger bootstrap diagnostic (ErrorLogger not yet built)',

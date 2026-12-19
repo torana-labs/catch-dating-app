@@ -69,6 +69,11 @@ class CatchAsyncState<T> {
   bool get hasStaleError => phase == CatchAsyncPhase.staleDataWithError;
   bool get isTerminalError => phase == CatchAsyncPhase.terminalError;
 
+  /// Whether a read is in flight: a first load, a retry, or a refresh behind
+  /// data, with or without an earlier error. This is the source's own loading
+  /// flag, which [isLoading] narrows to the states with nothing to show.
+  bool get isFetching => isLoading || isRefreshing || retrying;
+
   /// The same state with its value transformed, so a view model derives a
   /// section's value from a read without dropping its loading or failure.
   CatchAsyncState<R> whenData<R>(R Function(T value) transform) =>

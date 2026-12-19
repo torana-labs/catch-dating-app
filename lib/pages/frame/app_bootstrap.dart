@@ -19,19 +19,17 @@ import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/riverpod_ui/pending_write_observer.dart';
 import 'package:catch_platform/startup/native_splash.dart';
 import 'package:catch_platform/startup/startup_animation_scope.dart';
+import 'package:catch_platform/startup/startup_services.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:cloud_functions/cloud_functions.dart';
-import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 
 Future<void> runCatchApp({
   required AppRole appRole,
@@ -65,7 +63,7 @@ Future<void> runCatchApp({
     // on the launch error screen with its retry.
     await Future.any<void>([
       firebaseCore.then<void>((_) {}, onError: (Object _, StackTrace _) {}),
-      Future<void>.delayed(_firebaseCoreHold),
+      Future<void>.delayed(startupFirebaseCoreHold),
     ]);
     final container = createCatchAppContainer(overrides: rootOverrides);
     _AppPackageInfo? appPackageInfo;
@@ -181,11 +179,6 @@ AsyncErrorLogger _asyncErrorLogger() {
 
 typedef _AppPackageInfo = ({String version, String buildNumber});
 
-/// How long the animated launch holds its first frame for Firebase and App
-/// Check. Past this the boot screen starts anyway and startup waits for them
-/// under its own cap.
-const _firebaseCoreHold = Duration(seconds: 5);
-
 Future<_AppPackageInfo?> _initializeCatchServices({
   required ProviderContainer container,
   required Future<void> firebaseCore,
@@ -211,12 +204,7 @@ Future<_AppPackageInfo?> _initializeCatchServices({
 
   _registerErrorHandlers(errorLogger);
 
-  final packageInfo = preloadAppPackageInfo
-      ? await PackageInfo.fromPlatform()
-      : null;
-  return packageInfo == null
-      ? null
-      : (version: packageInfo.version, buildNumber: packageInfo.buildNumber);
+  return preloadAppPackageInfo ? await readAppPackageInfo() : null;
 }
 
 class _CatchProviderContainerOwner extends StatefulWidget {
@@ -327,13 +315,13 @@ Future<void> _startFirebaseWithAppCheckOnce() async {
       region: firebaseFunctionsRegion,
     ).useFunctionsEmulator(host, 5001);
   }
-  await _activateFirebaseAppCheck();
+  await activateFirebaseAppCheck();
 }
 
 /// Finishes Firebase startup once [firebaseCore] (from
 /// [_startFirebaseWithAppCheck]) has completed. Returns the Remote Config
 /// fetch failure (error, stack) when the initial fetch fails, or null. See
-/// [_initializeRemoteConfig].
+/// [initializeRemoteConfig].
 Future<(Object, StackTrace)?> _initializeFirebaseServices(
   Future<void> firebaseCore,
 ) async {
@@ -343,7 +331,9 @@ Future<(Object, StackTrace)?> _initializeFirebaseServices(
 
   enableFirestoreOfflinePersistence();
 
-  final remoteConfigError = await _initializeRemoteConfig();
+  final remoteConfigError = await initializeRemoteConfig(
+    kAppVersionConfigDefaults,
+  );
 
   if (AppConfig.supportsPushMessagingOnCurrentPlatform) {
     registerFirebaseMessagingBackgroundHandler();
@@ -425,111 +415,6 @@ Future<void> _debugSignOutOnStartIfRequested() async {
   }
   debugPrint('Firebase Auth debug sign-out requested at startup.');
   await FirebaseAuth.instance.signOut();
-}
-
-/// Returns the fetch failure (error, stack) when the initial Remote Config
-/// fetch fails, or null on success. The caller logs it once [ErrorLogger] is
-/// ready — the app still boots on bundled defaults either way.
-Future<(Object, StackTrace)?> _initializeRemoteConfig() async {
-  final remoteConfig = FirebaseRemoteConfig.instance;
-  await remoteConfig.setConfigSettings(
-    RemoteConfigSettings(
-      fetchTimeout: const Duration(seconds: 10),
-      minimumFetchInterval: AppConfig.remoteConfigMinimumFetchInterval,
-    ),
-  );
-  await remoteConfig.setDefaults(kAppVersionConfigDefaults);
-  if (AppConfig.useFirebaseEmulators) return null;
-  try {
-    await remoteConfig.fetchAndActivate();
-    return null;
-  } catch (error, stackTrace) {
-    // Fetch failed — bundled defaults serve the force-update gate. Return the
-    // failure so a real misconfig (bad RC template, App Check block, project
-    // mismatch) is visible in Crashlytics instead of silently swallowed.
-    return (error, stackTrace);
-  }
-}
-
-Future<void> _activateFirebaseAppCheck() async {
-  if (AppConfig.useFirebaseEmulators &&
-      AppConfig.firebaseEmulatorProjectId.isNotEmpty) {
-    return;
-  }
-  final debugToken = AppConfig.firebaseAppCheckDebugToken.trim();
-  final debugTokenOrNull = debugToken.isEmpty ? null : debugToken;
-  final useDebugProvider =
-      AppConfig.useFirebaseAppCheckDebugProvider ||
-      AppConfig.useFirebaseEmulators;
-  final useWebDebugProvider = kDebugMode || useDebugProvider;
-  final useAndroidDebugProvider = kDebugMode || useDebugProvider;
-  final useAppleDebugProvider = useDebugProvider;
-
-  debugPrint('── App Check init ──');
-  debugPrint('  kDebugMode: $kDebugMode');
-  debugPrint('  debugToken configured: ${debugToken.isNotEmpty}');
-  debugPrint('  forceDebugProvider: $useDebugProvider');
-  debugPrint('  useAppleDebugProvider: $useAppleDebugProvider');
-
-  if (kIsWeb) {
-    final siteKey = AppConfig.firebaseAppCheckWebRecaptchaEnterpriseSiteKey
-        .trim();
-    if (useWebDebugProvider) {
-      debugPrint(
-        debugToken.isEmpty
-            ? 'WARNING: Debug provider active but no FIREBASE_APP_CHECK_DEBUG_TOKEN set.'
-            : 'Using WebDebugProvider with configured token.',
-      );
-      await FirebaseAppCheck.instance.activate(
-        providerWeb: WebDebugProvider(debugToken: debugTokenOrNull),
-      );
-    } else if (siteKey.isNotEmpty) {
-      await FirebaseAppCheck.instance.activate(
-        providerWeb: ReCaptchaEnterpriseProvider(siteKey),
-      );
-    } else {
-      debugPrint(
-        'WARNING: Web App Check has no debug token and no ReCaptcha site key '
-        'configured. App Check enforcement is silently disabled — all '
-        'App Check-protected services (Firestore, Auth, Functions) are '
-        'unprotected on web.',
-      );
-    }
-    return;
-  }
-
-  if ((useAndroidDebugProvider || useAppleDebugProvider) &&
-      debugToken.isEmpty) {
-    debugPrint(
-      'WARNING: Debug App Check provider active on iOS/Android but no '
-      'FIREBASE_APP_CHECK_DEBUG_TOKEN env var is set. A random token will be '
-      'generated and printed. It must be registered in Firebase Console '
-      '(App Check > Manage debug tokens) and re-exported, or all App Check-'
-      'protected services (Firestore, Auth, Functions) will fail with 403.',
-    );
-  }
-
-  await FirebaseAppCheck.instance.activate(
-    providerAndroid: useAndroidDebugProvider
-        ? AndroidDebugProvider(debugToken: debugTokenOrNull)
-        : const AndroidPlayIntegrityProvider(),
-    providerApple: useAppleDebugProvider
-        ? AppleDebugProvider(debugToken: debugTokenOrNull)
-        : const AppleAppAttestProvider(),
-  );
-  if (useDebugProvider) {
-    unawaited(_warmUpFirebaseAppCheckDebugToken());
-  }
-}
-
-Future<void> _warmUpFirebaseAppCheckDebugToken() async {
-  try {
-    await FirebaseAppCheck.instance
-        .getToken(true)
-        .timeout(const Duration(seconds: 8));
-  } catch (error) {
-    debugPrint('Firebase App Check debug token warmup failed: $error');
-  }
 }
 
 /// Hooks into Flutter's error reporting pipeline so uncaught errors are

@@ -1933,8 +1933,8 @@ expect_probe exact catch_no_raw_ui_spacing 0
 expect_probe exact catch_no_allow_debt 0
 expect_probe exact catch_no_raw_surface_shell 0
 
-# The splash screen predates D24 and is carried as its own path
-# (tool/architecture/carried_screens.json): it keeps what lib/ tolerates until
+# A screen that predates D24 is carried as its own path (this run's
+# carried_screens.json, below, names it so): it keeps what lib/ tolerates until
 # its redraw, and nothing else under lib/pages does. The scan runs on it: of
 # everything it checks, only what it found there when it first ran is held.
 probe_path="$probe_root/lib/pages/startup/splash_screen.dart"
@@ -1978,6 +1978,7 @@ expect_probe exact catch_no_raw_alpha 1
 # place the fixtures too, so both rule sets run in shadow.
 cat >"$probe_root/carried_screens.json" <<'JSON'
 {"carried": [
+  {"path": "lib/pages/startup/splash_screen.dart", "from": "lib/pages/startup/splash_screen.dart"},
   {"path": "apps/host/lib/carried/stale_screen.dart", "from": "lib/hosts/presentation/stale_screen.dart"},
   {"path": "apps/host/lib/carried/drawn_screen.dart", "from": "lib/hosts/presentation/drawn_screen.dart"},
   {"path": "apps/host/lib/carried/themed_screen.dart", "from": "lib/hosts/presentation/themed_screen.dart"},
