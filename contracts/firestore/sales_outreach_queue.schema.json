@@ -97,6 +97,7 @@
           "additionalProperties": false,
           "required": [
             "holderUid",
+            "holderClientId",
             "requestId",
             "leasedAt",
             "expiresAt",
@@ -110,6 +111,20 @@
               "minLength": 1,
               "maxLength": 180,
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+            },
+            "holderClientId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 180,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The assistant client that took the lease; null for an employee."
             },
             "requestId": {
               "type": "string",

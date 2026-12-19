@@ -602,3 +602,40 @@ Promise<{proposal: SalesEvidenceProposal; receipt: MutationReceipt}> {
     return {proposal: structuredClone(proposal), receipt: {requestId: input.requestId, revision: proposal.revision}};
   });
 }
+
+// The outreach queue. Agents work it through the Admin action CLI or the
+// Sales assistant API; Admin reads its status and saves its policy.
+export type SalesOutreachStatus = {
+  policy: (SalesOutreachPolicy & {revision: number}) | null;
+  quota: {date: string; timeZone: string; cap: number; used: number; left: number} | null;
+  waiting: number;
+  leased: number;
+};
+export type SalesOutreachPolicy = {
+  timeZone: string; rampStartsOn: string; startingDailyCap: number;
+  weeklyIncrease: number; maximumDailyCap: number; followUpDays: number;
+};
+
+export async function getSalesOutreachStatus(): Promise<SalesOutreachStatus> {
+  if (dataMode() !== "sample") return call("adminGetSalesOutreachStatus", {});
+  return {policy: null, quota: null, waiting: 0, leased: 0};
+}
+
+export async function nextSalesOutreach(input: {requestId: string; limit: number;
+  channel?: "email" | "message"}): Promise<Record<string, unknown>> {
+  if (dataMode() !== "sample") return call("adminNextSalesOutreach", input);
+  return {items: [], held: [], quota: null, sendAuthority: false};
+}
+
+export async function confirmSalesOutreach(input: {requestId: string; organizerId: string;
+  draftId: string; outcome: "sent" | "not_sent"; occurredAt: string; reason?: string;
+  note?: string}): Promise<Record<string, unknown>> {
+  if (dataMode() !== "sample") return call("adminConfirmSalesOutreach", input);
+  throw new Error("The outreach queue isn't available with sample data.");
+}
+
+export async function saveSalesOutreachPolicy(input: {requestId: string;
+  expectedRevision: number; policy: SalesOutreachPolicy}): Promise<Record<string, unknown>> {
+  if (dataMode() !== "sample") return call("adminSaveSalesOutreachPolicy", input);
+  throw new Error("The outreach policy isn't available with sample data.");
+}

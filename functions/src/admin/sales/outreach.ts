@@ -24,6 +24,13 @@ import type {SalesActivity, SalesOpportunity, SalesPrincipal,
  * lives in source. Without a policy, nothing is handed out.
  */
 export const OUTREACH_QUEUE = "salesOutreachQueue";
+/**
+ * The outreach queue spans organizers, so a delegated client holding only
+ * these actions may cover the whole queue. Each message is still one an
+ * employee approved.
+ */
+export const OUTREACH_QUEUE_ACTIONS: readonly string[] =
+  ["outreach.status", "outreach.next", "outreach.confirm"];
 export const OUTREACH_POLICY = {collection: "salesSettings",
   id: "outreachPolicy"} as const;
 const LEASE_MINUTES = 30;
@@ -45,6 +52,8 @@ export interface OutreachPolicy {
 
 export interface OutreachLease {
   holderUid: string;
+  /** The assistant client that took the lease, or null for an employee. */
+  holderClientId: string | null;
   requestId: string;
   leasedAt: string;
   expiresAt: string;
@@ -146,7 +155,7 @@ const liveLease = (entry: OutreachQueueEntry, now: string) =>
   entry.state === "leased" && !!entry.lease && entry.lease.expiresAt > now;
 
 const inScope = (principal: SalesPrincipal, organizerId: string) =>
-  !Array.isArray(principal.organizerIds) ||
+  principal.queueWide === true || !Array.isArray(principal.organizerIds) ||
   principal.organizerIds.includes(organizerId);
 
 export interface OutreachNextInput {
@@ -303,6 +312,7 @@ export async function nextOutreach(tx: FirebaseFirestore.Transaction,
     }
     if (candidate.newThread) used++;
     const lease: OutreachLease = {holderUid: principal.uid,
+      holderClientId: principal.clientId ?? null,
       requestId: input.requestId, leasedAt: now, expiresAt,
       channel: candidate.item.channel as OutreachSendChannel,
       recipientType: candidate.item.recipientType as OutreachRecipientType,
@@ -364,7 +374,8 @@ export async function confirmOutreach(tx: FirebaseFirestore.Transaction,
   if (!entry || entry.organizerId !== input.organizerId) {
     throw new HttpsError("not-found", "Outreach message not found.");
   }
-  if (entry.state !== "leased" || entry.lease?.holderUid !== principal.uid) {
+  if (entry.state !== "leased" || entry.lease?.holderUid !== principal.uid ||
+      (entry.lease.holderClientId ?? null) !== (principal.clientId ?? null)) {
     throw new HttpsError("failed-precondition",
       "This message isn't leased to you. Ask for the next messages again.");
   }

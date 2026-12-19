@@ -41,6 +41,8 @@ export interface SalesPrincipal {
   allowedActions?: readonly string[];
   fieldIds?: readonly string[];
   readEndpoints?: boolean;
+  /** A delegated client limited to the outreach queue, across organizers. */
+  queueWide?: boolean;
 }
 
 export interface SalesAccount {

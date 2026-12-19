@@ -8158,6 +8158,11 @@ employee-approved outreach draft; partner drafts keep their own copy flow.
 - Instagram DMs go to the organizer's own handle (`organizer_account`); email
   goes to the reviewed contact's endpoint (`person`), and only to a caller who
   may read endpoints.
+- Agents reach the queue through the Sales assistant API
+  (`functions/src/salesAssistant`) as their own client accounts. A delegation
+  holding only `outreach.status`, `outreach.next` and `outreach.confirm` may
+  leave `organizerIds` empty and then covers the whole queue. A lease records
+  `holderClientId`, so one client can't confirm another's message.
 - `sales.outreach.confirm` comes from the lease holder. A send writes an
   actor-attested `outreach_sent_manual` activity with `draftId` and
   `recipientType`, opens a follow-up task, and moves a `new_enquiry` or

@@ -47,7 +47,7 @@ import {
   type ContactInput,
   type EvidenceInput,
 } from "./records";
-import {
+import {OUTREACH_QUEUE_ACTIONS,
   confirmOutreach,
   nextOutreach,
   outreachStatus,
@@ -1563,9 +1563,17 @@ function authorize(
       );
     }
   }
+  // A queue-wide client reaches only the outreach queue, whose messages an
+  // employee has already approved one by one.
+  if (principal.queueWide &&
+      (!principal.clientId || !OUTREACH_QUEUE_ACTIONS.includes(action))) {
+    throw new HttpsError("permission-denied",
+      "A queue delegation covers only the outreach queue.");
+  }
   if (
     principal.organizerIds &&
     organizerId &&
+    !principal.queueWide &&
     !principal.organizerIds.includes(organizerId)
   ) {
     throw new HttpsError(

@@ -1771,3 +1771,49 @@ test("evidence that meets a hold holds the account until it is corrected",
       organizerId: "org-1", requestId: "req-clear-0002", expectedRevision: 2,
       status: "clear", reason: "Reviewed"}, deps);
   });
+
+const queueAgent: SalesPrincipal = {uid: "admin-1", roles: ["admin"],
+  clientId: "agent-a", clientAuthUid: "agent-a-uid", delegationId: "queue-a",
+  allowedActions: ["outreach.status", "outreach.next", "outreach.confirm"],
+  organizerIds: [], queueWide: true, readEndpoints: false};
+
+test("a queue-wide agent works the whole queue, and only the queue",
+  async () => {
+    const {deps} = outreachFixture(2);
+    // The gateway's live delegation check, which the service requires.
+    const checked: string[] = [];
+    deps.authorizeInTransaction = async (_tx, _db, principal, action) => {
+      checked.push(`${principal.clientId}:${action}`);
+    };
+    deps.authorizeRead = async () => undefined;
+    await executeSalesAction(owner, "outreach.policy.save", {
+      requestId: "req-policy-01", expectedRevision: 0,
+      policy: {...policy, startingDailyCap: 5}}, deps);
+    const leased = await executeSalesAction(queueAgent, "outreach.next",
+      {requestId: "req-next-0001", limit: 5}, deps);
+    assert.deepEqual((leased.items as Doc[]).map((row) =>
+      [row.draftId, row.channel]), [["draft-1", "instagram_dm"],
+      ["draft-2", "instagram_dm"]]);
+    // Another agent acting for the same employee holds no lease.
+    await assert.rejects(executeSalesAction({...queueAgent,
+      clientId: "agent-b", delegationId: "queue-b"}, "outreach.confirm",
+    {requestId: "req-confirm-1", organizerId: "org-1", draftId: "draft-1",
+      outcome: "sent", occurredAt: "2026-12-21T04:59:00.000Z"}, deps),
+    /isn't leased to you/u);
+    await assert.rejects(executeSalesAction(employee, "outreach.confirm",
+      {requestId: "req-confirm-2", organizerId: "org-1", draftId: "draft-1",
+        outcome: "sent", occurredAt: "2026-12-21T04:59:00.000Z"}, deps),
+    /isn't leased to you/u, "nor does the employee's own session");
+    const sent = await executeSalesAction(queueAgent, "outreach.confirm",
+      {requestId: "req-confirm-3", organizerId: "org-1", draftId: "draft-1",
+        outcome: "sent", occurredAt: "2026-12-21T04:59:00.000Z"}, deps);
+    assert.equal((sent.message as Doc).state, "sent");
+    assert.ok(checked.includes("agent-a:outreach.next"));
+    await assert.rejects(executeSalesAction({...queueAgent,
+      allowedActions: [...queueAgent.allowedActions!, "tasks.upsert"]},
+    "tasks.upsert", {organizerId: "org-1", requestId: "req-task-0001",
+      expectedRevision: 0, task: {kind: "research", title: "Look again",
+        dueAt: "2026-12-22T00:00:00.000Z", status: "open",
+        ownerUid: "admin-1"}}, deps),
+    /covers only the outreach queue/u);
+  });

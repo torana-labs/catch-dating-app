@@ -44,3 +44,20 @@ Budget documents include `expiresAt` for the same TTL maintenance process used
 by rate-limit counters.
 No assistant route can send, publish, approve claims, change payment state,
 merge identities, or export a contact list.
+
+The outreach queue actions (`outreach.status`, `outreach.next`,
+`outreach.confirm`) hand out and confirm messages an employee has already
+approved; the assistant sends them itself and reports the result. A
+delegation that holds only those actions may give an empty `organizerIds`,
+and then covers the whole queue; any other action needs named organizers. A
+lease records the client that took it, and only that client can confirm it.
+Delegated clients never read contact endpoints, so they get Instagram
+messages to an organizer's own handle, not emails. The function binds the
+do-not-list key for `outreach.next`.
+
+`catch-admin run <sales action> --assistant-client <id>
+--assistant-delegation <id>` calls this API as a registered client. Its ID
+token comes from `CATCH_ADMIN_ASSISTANT_ID_TOKEN`, which
+`tool/firebase/assistant_id_token.mjs` prints: the script signs in as the
+client's own Firebase account through the Admin SDK and refuses an account
+that holds any role.

@@ -12,7 +12,8 @@ const actionPaths = Object.fromEntries(ASSISTANT_ACTIONS.map((action) => {
     operationId: action.replace(".", "_"),
     security: [{clientBearer: []}],
     description: "Requires a live delegation containing the exact action, " +
-      "explicit host IDs, optional private field IDs, expiry, and budgets. " +
+      "explicit host IDs (or, for outreach queue actions alone, the whole " +
+      "queue), optional private field IDs, expiry, and budgets. " +
       "Mutations require a stable requestId for receipt replay.",
     parameters: [
       {in: "header", name: "X-Assistant-Client-ID", required: true,
@@ -83,8 +84,10 @@ export const SALES_ASSISTANT_OPENAPI = {
           clientId: {type: "string"},
           allowedActions: {type: "array", uniqueItems: true,
             items: {type: "string", enum: ASSISTANT_ACTIONS}},
-          organizerIds: {type: "array", minItems: 1, maxItems: 30,
-            uniqueItems: true, items: {type: "string"}},
+          organizerIds: {type: "array", minItems: 0, maxItems: 30,
+            uniqueItems: true, items: {type: "string"},
+            description: "Empty only for a delegation holding outreach " +
+              "queue actions alone; it then covers the whole queue."},
           fieldIds: {type: "array", maxItems: 50, uniqueItems: true,
             items: {type: "string", pattern: "^sales\\."}},
           expiresAt: {type: "string", format: "date-time"},

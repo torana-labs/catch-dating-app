@@ -5,7 +5,8 @@ import {HttpsError} from "firebase-functions/v2/https";
 import {adminRolesFromToken} from "../platform/adminAuth";
 import {createAdminAuditLogInTransaction} from "../platform/adminAudit";
 import type {SalesPrincipal} from "../admin/sales/types";
-import {ASSISTANT_ACTIONS, READ_ACTIONS, WRITE_ACTIONS} from "./actions";
+import {ASSISTANT_ACTIONS, QUEUE_ACTIONS, READ_ACTIONS, WRITE_ACTIONS} from
+  "./actions";
 import {SALES_ASSISTANT_OPENAPI} from "./openapi";
 
 const ID = /^[A-Za-z0-9_-]{3,128}$/u;
@@ -22,6 +23,7 @@ export interface AssistantPrincipal {
   allowedActions: readonly string[];
   fieldIds: readonly string[];
   readEndpoints: false;
+  queueWide?: boolean;
 }
 
 export interface AssistantAuthorization {
@@ -129,6 +131,23 @@ function actions(value: unknown): string[] {
     throw new GatewayError(403, "Delegation actions are invalid.");
   }
   return [...new Set(value as string[])];
+}
+
+/**
+ * A delegation names its organizers, or names none and holds only outreach
+ * queue actions, which then reach every approved message in the queue.
+ */
+function organizerScope(organizerIds: unknown,
+  allowedActions: readonly string[]):
+  {queueWide: boolean; organizerIds: string[]} {
+  if (Array.isArray(organizerIds) && organizerIds.length === 0) {
+    if (!allowedActions.every((action) => QUEUE_ACTIONS.includes(action))) {
+      throw new GatewayError(403,
+        "Only an outreach queue delegation may leave out its organizers.");
+    }
+    return {queueWide: true, organizerIds: []};
+  }
+  return {queueWide: false, organizerIds: strings(organizerIds, 30)};
 }
 
 function sameScope(a: readonly string[], b: readonly string[]): boolean {
@@ -322,7 +341,7 @@ async function manageDelegation(req: Request, deps: AssistantGatewayDeps):
     const actorUid = id(body.actorUid);
     const clientId = id(body.clientId);
     const allowedActions = actions(body.allowedActions);
-    const organizerIds = strings(body.organizerIds, 30);
+    const {organizerIds} = organizerScope(body.organizerIds, allowedActions);
     const fieldIds = fieldScope(body.fieldIds);
     const expiresAt = expiry(body.expiresAt);
     const maxRequestsPerMinute = positiveInteger(
@@ -413,8 +432,8 @@ function assertPayload(action: string, payload: Record<string, unknown>,
   }
   const requestedOrg = payload.organizerId;
   if (requestedOrg !== undefined &&
-      (typeof requestedOrg !== "string" ||
-       !principal.organizerIds.includes(requestedOrg))) {
+      (typeof requestedOrg !== "string" || (!principal.queueWide &&
+       !principal.organizerIds.includes(requestedOrg)))) {
     throw new GatewayError(403, "Host is outside delegation.");
   }
   if (action === "hosts.search" && payload.limit !== undefined &&
@@ -476,6 +495,8 @@ export function createSalesAssistantAuthorization(
       deps.getUser(principal.uid), deps.getUser(principal.clientAuthUid),
     ]);
     const currentRoles = adminRolesFromToken(currentEmployee.customClaims);
+    const liveActions = actions(liveDelegation?.allowedActions);
+    const liveScope = organizerScope(liveDelegation?.organizerIds, liveActions);
     if (!liveClient || liveClient.active !== true ||
         liveClient.authUid !== principal.clientAuthUid || !liveDelegation ||
         liveDelegation.revoked === true ||
@@ -486,15 +507,14 @@ export function createSalesAssistantAuthorization(
         adminRolesFromToken(currentClientUser.customClaims).length > 0 ||
         !currentRoles.some((role) =>
           role === "admin" || role === "adminOwner") ||
-        !sameScope(principal.allowedActions ?? [],
-          actions(liveDelegation.allowedActions)) ||
-        !sameScope(principal.organizerIds ?? [],
-          strings(liveDelegation.organizerIds, 30)) ||
+        !sameScope(principal.allowedActions ?? [], liveActions) ||
+        (principal.queueWide === true) !== liveScope.queueWide ||
+        !sameScope(principal.organizerIds ?? [], liveScope.organizerIds) ||
         !sameScope(principal.fieldIds ?? [],
           fieldScope(liveDelegation.fieldIds)) ||
-        !actions(liveDelegation.allowedActions).includes(action) ||
-        (organizerId !== null &&
-          !strings(liveDelegation.organizerIds, 30).includes(organizerId)) ||
+        !liveActions.includes(action) ||
+        (organizerId !== null && !liveScope.queueWide &&
+          !liveScope.organizerIds.includes(organizerId)) ||
         (fieldId !== null && fieldId !== undefined &&
           !fieldScope(liveDelegation.fieldIds).includes(fieldId))) {
       throw new GatewayError(403, "Delegation changed before execution.");
@@ -552,12 +572,14 @@ async function principalFor(req: Request, deps: AssistantGatewayDeps,
   if (!allowedActions.includes(action)) {
     throw new GatewayError(403, "Action is outside delegation.");
   }
-  const organizerIds = strings(delegation.organizerIds, 30);
+  const {queueWide, organizerIds} =
+    organizerScope(delegation.organizerIds, allowedActions);
   const fieldIds = fieldScope(delegation.fieldIds);
   return {
     principal: {uid: employeeUid, roles, clientId, clientAuthUid: clientUid,
       delegationId,
       organizerIds, allowedActions, fieldIds, readEndpoints: false,
+      ...(queueWide ? {queueWide} : {}),
     },
     perMinute: positiveInteger(delegation.maxRequestsPerMinute, 60),
     perDay: positiveInteger(delegation.maxRequestsPerDay, 1000),
