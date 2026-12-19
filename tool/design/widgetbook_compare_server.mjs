@@ -1841,7 +1841,6 @@ function buildCandidates() {
       tags: ["card", "events"],
       names: [
         "EventActionCard",
-        "EventDateRailCard",
         "EventCompactRow",
         "EventAgendaTile",
         "EventFocusRail",

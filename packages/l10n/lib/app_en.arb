@@ -7183,23 +7183,6 @@
     "x-owner": "product",
     "x-surface": "core.widgets.ordered_photo_picker"
   },
-  "eventsEventDateRailCardTextDay": "{day}",
-  "@eventsEventDateRailCardTextDay": {
-    "description": "Product copy used by lib/pages/event/tiles/event_date_rail_card.dart (Text).",
-    "placeholders": {
-      "day": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.shared.event_tiles.event_date_rail_card"
-  },
-  "eventsEventDateRailCardSemanticsOpensEventDetails": "Opens event details",
-  "@eventsEventDateRailCardSemanticsOpensEventDetails": {
-    "description": "Accessible hint for tappable condensed event tickets.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.shared.event_tiles.event_date_rail_card"
-  },
   "imageUploadsPhotoSlotLabelPhotoValue1Uploading": "Photo {value1} uploading",
   "@imageUploadsPhotoSlotLabelPhotoValue1Uploading": {
     "description": "Product copy used by apps/consumer/lib/profile/shared/photo_slot.dart (label).",
