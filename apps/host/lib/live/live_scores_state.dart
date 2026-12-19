@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/live/domain/event_success_standings.dart';
+import 'package:catch_live/domain/event_success_standings.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where the scores screen is: still reading, entering the next round,

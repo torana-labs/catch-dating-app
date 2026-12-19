@@ -3,10 +3,6 @@ import 'dart:convert';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
-import 'package:catch_dating_app/contexts/live/data/event_rehearsal_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_assistance_command.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_runtime.dart';
 import 'package:catch_host_app/events/rehearsal_practice_tools_screen.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_group_roster_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_membership_section.dart';
@@ -16,6 +12,10 @@ import 'package:catch_host_app/live/rehearsal/event_rehearsal_practice_role_cont
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_practice_role_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_runtime_adapter.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/data/event_rehearsal_repository.dart';
+import 'package:catch_live/domain/event_rehearsal.dart';
+import 'package:catch_live/domain/event_rehearsal_assistance_command.dart';
+import 'package:catch_live/domain/event_success_runtime.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_accountability_fixtures.dart';

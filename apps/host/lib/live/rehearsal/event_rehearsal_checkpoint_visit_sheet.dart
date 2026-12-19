@@ -1,8 +1,5 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_accountability.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_movement.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_movement_command.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_visit_section.dart'
     show
         EventAssistanceVisitSection,
@@ -11,6 +8,9 @@ import 'package:catch_host_app/live/assistance/event_assistance_visit_section.da
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_movement_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_movement_view_model.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_assistance_accountability.dart';
+import 'package:catch_live/domain/event_rehearsal_movement.dart';
+import 'package:catch_live/domain/event_rehearsal_movement_command.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';

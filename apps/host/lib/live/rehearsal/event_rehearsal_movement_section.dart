@@ -1,10 +1,10 @@
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_movement.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_movement_section.dart'
     show EventAssistanceMovementSection;
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_departure_history_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_departure_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_movement_view_model.dart';
+import 'package:catch_live/domain/event_rehearsal.dart';
+import 'package:catch_live/domain/event_rehearsal_movement.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';

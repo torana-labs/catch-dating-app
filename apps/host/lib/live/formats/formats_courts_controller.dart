@@ -3,13 +3,13 @@ import 'dart:math' as math;
 import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/data/event_participation_repository.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
-import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_formats/domain/event_success_structure.dart';
 import 'package:catch_host_app/live/formats/formats_courts_setup_state.dart';
 import 'package:catch_host_app/live/formats/formats_courts_state.dart';
+import 'package:catch_live/data/event_success_repository.dart';
+import 'package:catch_live/domain/event_success_assignment.dart';
+import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

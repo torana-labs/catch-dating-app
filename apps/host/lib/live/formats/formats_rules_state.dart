@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/live/domain/event_success_assignment_features.dart';
+import 'package:catch_live/domain/event_success_assignment_features.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where grouping is: still reading, ready, or unable to read the rules.

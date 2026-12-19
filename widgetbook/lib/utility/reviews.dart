@@ -4,7 +4,6 @@ import 'package:catch_bookings/bookings.dart'
 import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_state.dart';
 import 'package:catch_dating_app/pages/reviews/reviews_section.dart';
-import 'package:catch_dating_app/pages/reviews/star_rating_row.dart';
 import 'package:catch_dating_app/pages/reviews/write_review_sheet.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
@@ -391,55 +390,6 @@ Widget reviewResponseSheetStates(BuildContext context) {
           child: IgnorePointer(
             child: ReviewResponseSheet(review: responseReview),
           ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Rating states',
-  type: StarRatingRow,
-  path: '[P3 utility surfaces]/Reviews history',
-)
-Widget starRatingStates(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'StarRatingRow',
-    contractId: 'component.reviews.star_rating',
-    children: const [
-      WidgetbookPageStateCard(label: 'empty', child: StarRatingRow(rating: 0)),
-      WidgetbookPageStateCard(
-        label: 'three stars',
-        child: StarRatingRow(rating: 3),
-      ),
-      WidgetbookPageStateCard(
-        label: 'five stars',
-        child: StarRatingRow(rating: 5),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Picker states',
-  type: StarRatingPicker,
-  path: '[P3 utility surfaces]/Reviews history',
-)
-Widget starRatingPickerStates(BuildContext context) {
-  var rating = 3;
-  return WidgetbookPageCatalogFrame(
-    title: 'StarRatingPicker',
-    contractId: 'component.reviews.star_rating_picker',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'interactive picker',
-        child: StatefulBuilder(
-          builder: (context, setState) {
-            return StarRatingPicker(
-              rating: rating,
-              onChanged: (value) => setState(() => rating = value),
-            );
-          },
         ),
       ),
     ],

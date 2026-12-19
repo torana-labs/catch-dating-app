@@ -500,7 +500,7 @@ Insights: apps/host/lib/presentation/host_operations/**, apps/host/lib/presentat
 
 ```bash
 grep -n "ref\.\(watch\|read\|listen\|invalidate\)" apps/host/lib/today/presentation/host_today_screen.dart
-grep -rn "httpsCallable\|\.snapshots()\|\.get(" lib/contexts/live/data packages/catch_events/lib/data packages/catch_bookings/lib/data
+grep -rn "httpsCallable\|\.snapshots()\|\.get(" packages/catch_live/lib/data packages/catch_events/lib/data packages/catch_bookings/lib/data
 grep -rln -i "insight\|report" apps/host/lib --include='*.dart'
 ```
 

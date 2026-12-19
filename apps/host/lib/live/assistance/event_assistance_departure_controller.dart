@@ -1,11 +1,11 @@
 import 'dart:math';
 
-import 'package:catch_dating_app/contexts/live/data/event_assistance_departure_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_departure.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_group_progress.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_observation.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_route_change.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_provider.dart';
+import 'package:catch_live/data/event_assistance_departure_repository.dart';
+import 'package:catch_live/domain/event_assistance_departure.dart';
+import 'package:catch_live/domain/event_assistance_group_progress.dart';
+import 'package:catch_live/domain/event_assistance_observation.dart';
+import 'package:catch_live/domain/event_assistance_route_change.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

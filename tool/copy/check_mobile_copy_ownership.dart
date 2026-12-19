@@ -452,7 +452,7 @@ class _CopyVisitor extends RecursiveAstVisitor<void> {
             continue;
           }
         } else if (invocation is EnumConstantArguments &&
-            (file.startsWith('lib/contexts/live/domain/') ||
+            (file.startsWith('packages/catch_live/lib/domain/') ||
                 file.startsWith('packages/catch_formats/lib/domain/')) &&
             _looksLikeEnumDisplayCopy(text)) {
           return 'enum:display-argument';

@@ -1,10 +1,10 @@
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_group_staff.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_group_staff_change.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_group_staff_copy.dart'
     show assistanceGroupDutyLabel, assistanceGroupDutyBody;
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_staff_controller.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_assistance_group_staff.dart';
+import 'package:catch_live/domain/event_assistance_group_staff_change.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';

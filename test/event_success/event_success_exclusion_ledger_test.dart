@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_exclusion_ledger.dart';
+import 'package:catch_live/domain/event_success_assignment.dart';
+import 'package:catch_live/domain/event_success_exclusion_ledger.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

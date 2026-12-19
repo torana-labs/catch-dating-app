@@ -1,7 +1,4 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_assistance_late_join_setting_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_late_join_rules.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_late_join_setting.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_late_join_destination_field.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_late_join_rules_section.dart';
@@ -9,6 +6,9 @@ import 'package:catch_host_app/live/assistance/event_assistance_late_join_sectio
 import 'package:catch_host_app/live/assistance/event_assistance_late_join_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_live_settings_section.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/data/event_assistance_late_join_setting_repository.dart';
+import 'package:catch_live/domain/event_assistance_late_join_rules.dart';
+import 'package:catch_live/domain/event_assistance_late_join_setting.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

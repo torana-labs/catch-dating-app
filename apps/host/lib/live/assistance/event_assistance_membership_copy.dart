@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_membership.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_assistance_membership.dart';
 
 String assistanceMembershipActionLabel(
   AppLocalizations l10n,

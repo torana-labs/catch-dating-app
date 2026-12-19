@@ -8,9 +8,9 @@ import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:catch_consumer_app/companion/event_success_motion_contract.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_runtime.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_success_plan.dart';
+import 'package:catch_live/domain/event_success_runtime.dart';
 import 'package:catch_platform/schema_contracts/generated/event_success_moment_presentations.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';

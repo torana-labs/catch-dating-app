@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/live/parts/formats_court_row.dart';
-import 'package:catch_dating_app/contexts/live/parts/formats_person_row.dart';
 import 'package:catch_host_app/live/formats/formats_clock.dart';
 import 'package:catch_host_app/live/formats/formats_courts_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/parts/formats_court_row.dart';
+import 'package:catch_live/parts/formats_person_row.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';

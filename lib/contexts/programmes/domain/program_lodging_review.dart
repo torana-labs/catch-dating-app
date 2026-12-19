@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:catch_dating_app/contexts/live/live.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_lodging_board.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
+import 'package:catch_live/live.dart';
 
 /// Immutable server evidence. Editing a placement creates a new proposal;
 /// neither labels nor client coordinates can establish room identity.

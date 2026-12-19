@@ -1,9 +1,9 @@
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_configuration.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_operations.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_formats/domain/event_success_activity_profile.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
+import 'package:catch_live/domain/event_rehearsal.dart';
+import 'package:catch_live/domain/event_rehearsal_configuration.dart';
+import 'package:catch_live/domain/event_rehearsal_operations.dart';
 
 EventRehearsalSetup eventRehearsalConfigurationSetup(
   AppLocalizations l10n,

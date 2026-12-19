@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_settings.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_settings_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_settings_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_rehearsal_settings.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_action_plan.dart';
+import 'package:catch_live/domain/event_assistance_action_plan.dart';
 import 'package:catch_platform/schema_contracts/generated/event_assistance_kinds.g.dart';
 import 'package:flutter_test/flutter_test.dart';
 

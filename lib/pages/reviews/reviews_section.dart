@@ -1,5 +1,4 @@
 import 'package:catch_dating_app/pages/reviews/review_keys.dart';
-import 'package:catch_dating_app/pages/reviews/star_rating_row.dart';
 import 'package:catch_dating_app/pages/reviews/write_review_controller.dart';
 import 'package:catch_dating_app/pages/reviews/write_review_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -223,10 +222,7 @@ class ReviewsPreviewSection extends StatelessWidget {
                 ),
               ),
               if (avgRating != null) ...[
-                StarRatingRow(
-                  rating: avgRating.round(),
-                  size: CatchIconSize.rating,
-                ),
+                CatchRating(value: avgRating.round()),
                 gapW4,
                 CatchText(
                   context.l10n.reviewsReviewsSectionTextTostringasfixedLength(
@@ -345,10 +341,7 @@ class ReviewCard extends StatelessWidget {
                       variant: CatchTextVariant.titleRow,
                       tone: CatchTextTone.primary,
                     ),
-                    StarRatingRow(
-                      rating: review.rating,
-                      size: CatchIconSize.rating,
-                    ),
+                    CatchRating(value: review.rating),
                   ],
                 ),
               ),

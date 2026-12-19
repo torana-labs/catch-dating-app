@@ -1,10 +1,10 @@
 import 'dart:convert';
 
 import 'package:catch_bookings/bookings.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_presence.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_presence_derivation.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_presence_policy.dart';
+import 'package:catch_live/domain/event_success_assignment.dart';
+import 'package:catch_live/domain/event_success_presence.dart';
+import 'package:catch_live/domain/event_success_presence_derivation.dart';
+import 'package:catch_live/domain/event_success_presence_policy.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:flutter_test/flutter_test.dart';
 

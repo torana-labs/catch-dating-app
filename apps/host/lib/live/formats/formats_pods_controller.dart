@@ -1,11 +1,11 @@
 import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_membership.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_participation.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_membership_provider.dart';
 import 'package:catch_host_app/live/formats/formats_pods_state.dart';
+import 'package:catch_live/domain/event_assistance_membership.dart';
+import 'package:catch_live/domain/event_assistance_participation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'formats_pods_controller.g.dart';
