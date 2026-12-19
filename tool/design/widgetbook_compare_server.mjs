@@ -1635,7 +1635,6 @@ function buildCandidates() {
         "CatchAvatarRow",
         "EventHypeAvatarRow",
         "HostTodayAvatarStack",
-        "OrganizerAvatarRail",
       ],
     },
     {
@@ -1892,7 +1891,6 @@ function buildCandidates() {
       tags: ["tiles", "rows"],
       names: [
         "CatchIconTile",
-        "OrganizerListTile",
         "CatchPersonRow",
         "MapPinTile",
         "PublicProfileReportReasonTile",

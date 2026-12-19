@@ -2433,13 +2433,6 @@
     "x-owner": "product",
     "x-surface": "organizers.presentation.detail.widgets.organizer_hero_app_bar"
   },
-  "organizersOrganizerAvatarRailTitleYourOrganizers": "Your organizers",
-  "@organizersOrganizerAvatarRailTitleYourOrganizers": {
-    "description": "Product copy used by apps/consumer/lib/explore/widgets/organizer_avatar_rail.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.discovery.widgets.organizer_avatar_rail"
-  },
   "coreCatchAdaptivePickerTextCancel": "Cancel",
   "@coreCatchAdaptivePickerTextCancel": {
     "description": "Product copy used by lib/core/widgets/catch_adaptive_picker.dart (Text).",
@@ -7595,47 +7588,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.widgets.profile_tab_skeleton"
-  },
-  "organizersAvatarChipLabelOpenNameOrganizer": "Open {name} organizer",
-  "@organizersAvatarChipLabelOpenNameOrganizer": {
-    "description": "Product copy used by apps/consumer/lib/explore/widgets/organizer_list_tile_parts/avatar_chip.dart (label).",
-    "placeholders": {
-      "name": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.discovery.widgets.organizer_list_tile_parts.avatar_chip"
-  },
-  "organizersAvatarChipTextEventSoon": "Event soon",
-  "@organizersAvatarChipTextEventSoon": {
-    "description": "Product copy used by apps/consumer/lib/explore/widgets/organizer_list_tile_parts/avatar_chip.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.discovery.widgets.organizer_list_tile_parts.avatar_chip"
-  },
-  "organizersDirectoryCardLabelOpenNameOrganizer": "Open {name} organizer",
-  "@organizersDirectoryCardLabelOpenNameOrganizer": {
-    "description": "Product copy used by apps/consumer/lib/explore/widgets/organizer_list_tile_parts/directory_card.dart (label).",
-    "placeholders": {
-      "name": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.discovery.widgets.organizer_list_tile_parts.directory_card"
-  },
-  "organizersDirectoryCardLabelJoined": "Following",
-  "@organizersDirectoryCardLabelJoined": {
-    "description": "Product copy used by apps/consumer/lib/explore/widgets/organizer_list_tile_parts/directory_card.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.discovery.widgets.organizer_list_tile_parts.directory_card"
-  },
-  "organizersDirectoryCardLabelJoin": "Follow",
-  "@organizersDirectoryCardLabelJoin": {
-    "description": "Product copy used by apps/consumer/lib/explore/widgets/organizer_list_tile_parts/directory_card.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.discovery.widgets.organizer_list_tile_parts.directory_card"
   },
   "eventSuccessEventSuccessCompanionAfterglowLabelPrivateAfterglow": "Your recap",
   "@eventSuccessEventSuccessCompanionAfterglowLabelPrivateAfterglow": {
