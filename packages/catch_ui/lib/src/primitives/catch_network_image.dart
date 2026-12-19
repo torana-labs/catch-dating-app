@@ -76,16 +76,17 @@ class CatchNetworkImage extends StatelessWidget {
        maxZoom = null,
        captureKey = null;
 
-  /// A picture already in memory, such as one the guest just picked or a
-  /// private preview that must never touch a URL cache. The caller owns
-  /// [image] and evicts it when it leaves. [onResolved] reports once whether
-  /// the picture decoded (true) or failed (false), so a choice can wait for
-  /// the real picture. With [maxZoom] the guest can pinch the picture up to
+  /// A picture the caller already holds as an image, such as one the guest
+  /// just picked, a private preview that must never touch a URL cache, or an
+  /// owned photo the caller must see decode before it can be shared. The
+  /// caller owns [image] and evicts it when it leaves. [onResolved] reports
+  /// once whether the picture decoded (true) or failed (false), so a choice
+  /// can wait for the real picture. With [maxZoom] the guest can pinch the picture up to
   /// that scale and pan it a little past its edges, to frame a crop;
   /// [captureKey] marks the picture as framed, inside its [corner], so the
   /// caller can capture the crop as a square-cornered image.
   const CatchNetworkImage.memory(
-    MemoryImage image, {
+    ImageProvider image, {
     super.key,
     this.fit = BoxFit.cover,
     this.semanticLabel,
@@ -106,7 +107,7 @@ class CatchNetworkImage extends StatelessWidget {
        cacheWidth = null,
        cacheHeight = null;
 
-  final MemoryImage? _memory;
+  final ImageProvider? _memory;
 
   /// Memory only: called with true when the picture first draws, false when
   /// it fails to decode.

@@ -60,19 +60,11 @@ class _EventProfilePhotoFieldState extends State<EventProfilePhotoField> {
     children: [
       SizedBox.square(
         dimension: CatchAvatarSize.xl.extent,
-        // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt: an owned photo must report its decode before it can be shared, and no library image component exposes that yet (CAT-227)
-        child: Image(
-          image: widget.image,
+        child: CatchNetworkImage.memory(
+          widget.image,
           fit: BoxFit.contain,
           semanticLabel: widget.label,
-          frameBuilder: (_, child, frame, sync) {
-            if (frame != null || sync) _resolved(true);
-            return child;
-          },
-          errorBuilder: (_, _, _) {
-            _resolved(false);
-            return const CatchImageFallbackSurface();
-          },
+          onResolved: _resolved,
         ),
       ),
       Expanded(

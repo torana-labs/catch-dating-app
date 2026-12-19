@@ -1,7 +1,7 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/force_update_provider.dart';
 import 'package:catch_consumer_app/routing/consumer_router.dart';
-import 'package:catch_dating_app/pages/frame/app.dart';
+import 'package:catch_dating_app/pages/frame/app_root.dart';
 import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
@@ -17,17 +17,17 @@ import 'preview.dart';
 
 @widgetbook.UseCase(
   name: 'Root shell',
-  type: MyApp,
+  type: AppRoot,
   path: '[P3 utility surfaces]/App root',
 )
 Widget myAppRootState(BuildContext context) {
   return const WidgetbookPageCatalogFrame(
-    title: 'MyApp',
+    title: 'AppRoot',
     contractId: 'app.root',
     children: [
       WidgetbookPageStateCard(
         label: 'router shell with force-update pass-through',
-        child: WidgetbookUtilityDeviceFrame(child: _MyAppScope()),
+        child: WidgetbookUtilityDeviceFrame(child: _AppRootScope()),
       ),
     ],
   );
@@ -62,14 +62,14 @@ Widget routeLoadingScreenState(BuildContext context) {
   );
 }
 
-class _MyAppScope extends StatefulWidget {
-  const _MyAppScope();
+class _AppRootScope extends StatefulWidget {
+  const _AppRootScope();
 
   @override
-  State<_MyAppScope> createState() => _MyAppScopeState();
+  State<_AppRootScope> createState() => _AppRootScopeState();
 }
 
-class _MyAppScopeState extends State<_MyAppScope> {
+class _AppRootScopeState extends State<_AppRootScope> {
   late final GoRouter _router = GoRouter(
     routes: [
       GoRoute(
@@ -104,7 +104,7 @@ class _MyAppScopeState extends State<_MyAppScope> {
           (ref) => Stream<UserProfile?>.value(null),
         ),
       ],
-      child: MyApp(routerProvider: consumerGoRouterProvider),
+      child: AppRoot(routerProvider: consumerGoRouterProvider),
     );
   }
 }
