@@ -13,6 +13,7 @@ import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/app_error_context.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/startup/native_splash.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -27,8 +28,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'app.g.dart';
 
 typedef ForceUpdateRefresh =
-    Future<void> Function(
-      WidgetRef ref, {
+    Future<void> Function({
       required bool invalidatePackageInfo,
       bool Function()? shouldInvalidate,
     });
@@ -37,7 +37,13 @@ typedef ForceUpdateRefresh =
 // by the app shell and test harness across startup route rebuilds.
 @visibleForTesting
 @Riverpod(keepAlive: true)
-ForceUpdateRefresh forceUpdateRefresh(Ref ref) => _refreshForceUpdateGate;
+ForceUpdateRefresh forceUpdateRefresh(Ref ref) =>
+    ({required invalidatePackageInfo, shouldInvalidate}) =>
+        _refreshForceUpdateGate(
+          ref,
+          invalidatePackageInfo: invalidatePackageInfo,
+          shouldInvalidate: shouldInvalidate,
+        );
 
 class MyApp extends ConsumerWidget {
   const MyApp({super.key, required this.routerProvider});
@@ -70,10 +76,7 @@ class MyApp extends ConsumerWidget {
           forceUpdate: forceUpdate,
           onRetry: () {
             unawaited(
-              ref.read(forceUpdateRefreshProvider)(
-                ref,
-                invalidatePackageInfo: true,
-              ),
+              ref.read(forceUpdateRefreshProvider)(invalidatePackageInfo: true),
             );
           },
           child: CatchNoticeOverlay(
@@ -161,7 +164,6 @@ class _ForceUpdateGateState extends ConsumerState<ForceUpdateGate>
 
     unawaited(
       ref.read(forceUpdateRefreshProvider)(
-        ref,
         invalidatePackageInfo: false,
         shouldInvalidate: () => mounted,
       ),
@@ -170,20 +172,17 @@ class _ForceUpdateGateState extends ConsumerState<ForceUpdateGate>
 
   @override
   Widget build(BuildContext context) {
-    final forceUpdate = widget.forceUpdate;
-    if (forceUpdate.hasValue) {
+    // A known answer wins, even mid-refresh or beside a newer error; then any
+    // error, a retry included; the splash holds only a first load.
+    final forceUpdate = catchAsyncStateFromAsyncValue(widget.forceUpdate);
+    if (forceUpdate.hasData) {
       _scheduleNativeSplashRemoval();
-      return forceUpdate.requireValue
-          ? const UpdateRequiredScreen()
-          : widget.child;
+      return forceUpdate.value! ? const UpdateRequiredScreen() : widget.child;
     }
 
-    if (forceUpdate.hasError) {
+    if (forceUpdate.error case final error?) {
       _scheduleNativeSplashRemoval();
-      return ForceUpdateCheckErrorScreen(
-        error: forceUpdate.error,
-        onRetry: widget.onRetry,
-      );
+      return ForceUpdateCheckErrorScreen(error: error, onRetry: widget.onRetry);
     }
 
     return const SplashScreen();
@@ -199,7 +198,7 @@ class _ForceUpdateGateState extends ConsumerState<ForceUpdateGate>
 }
 
 Future<void> _refreshForceUpdateGate(
-  WidgetRef ref, {
+  Ref ref, {
   required bool invalidatePackageInfo,
   bool Function()? shouldInvalidate,
 }) async {

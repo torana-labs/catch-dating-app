@@ -394,7 +394,7 @@ AppShellTestOverrides appShellTestOverrides({
           ).overrideWithValue(AsyncData(viewer)),
       forceUpdateRequiredProvider.overrideWithValue(const AsyncData(false)),
       forceUpdateRefreshProvider.overrideWithValue(
-        (ref, {required invalidatePackageInfo, shouldInvalidate}) async {},
+        ({required invalidatePackageInfo, shouldInvalidate}) async {},
       ),
       profileLocationInitializerProvider.overrideWith(
         _NoopProfileLocationInitializer.new,

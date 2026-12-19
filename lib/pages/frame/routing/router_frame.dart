@@ -7,6 +7,7 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/schema_contracts/generated/profile_requirements.g.dart';
@@ -109,12 +110,11 @@ class RouteLoadingScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     const loading = CatchStateViewport.loading(accountForBottomOverlay: false);
-    final uidAsync = ref.watch(uidProvider);
-    final needsProfile =
-        !isHostApp && !uidAsync.isLoading && uidAsync.value != null;
+    final auth = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
+    final needsProfile = !isHostApp && !auth.isFetching && auth.value != null;
     // Host holds its startup frame instead: the wordmark in the brand band on
     // white, where its startup screen draws it.
-    final holdHostBrand = isHostApp && uidAsync.isLoading;
+    final holdHostBrand = isHostApp && auth.isFetching;
     return CatchScreen(
       bodyScrolls: false,
       body: holdHostBrand
@@ -302,7 +302,8 @@ String? appRedirect({
         }
       : null;
 
-  final isWaitingOnAuth = uidAsync.isLoading;
+  final auth = catchAsyncStateFromAsyncValue(uidAsync);
+  final isWaitingOnAuth = auth.isFetching;
   // Owning an account is independent of dating/booking readiness. These exact
   // routes have their own loading and error states and must remain reachable
   // even before a form applicant has created a Consumer profile document.
@@ -330,7 +331,7 @@ String? appRedirect({
       retainedProfile != null && retainedProfile.uid == uidAsync.value;
   final isBlockedOnProfile =
       !isHostApp &&
-      uidAsync.hasValue &&
+      auth.hasData &&
       uidAsync.value != null &&
       ((userProfileAsync.isLoading && !holdsAccountProfile) ||
           (userProfileAsync.hasError && retainedProfile == null));

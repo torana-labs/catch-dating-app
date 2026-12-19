@@ -156,4 +156,27 @@ void main() {
       expect(mapped.value, state.value == null ? isNull : 4);
     }
   });
+
+  test('isFetching matches the source loading flag in every state', () {
+    final failure = StateError('failed');
+    final error = AsyncError<int>(failure, StackTrace.empty);
+    final staleError = error.copyWithPrevious(const AsyncData<int>(7));
+    final sources = <AsyncValue<int>>[
+      const AsyncLoading<int>(),
+      const AsyncData<int>(7),
+      error,
+      staleError,
+      const AsyncLoading<int>().copyWithPrevious(const AsyncData<int>(7)),
+      const AsyncLoading<int>().copyWithPrevious(error),
+      const AsyncLoading<int>().copyWithPrevious(staleError),
+    ];
+
+    for (final source in sources) {
+      expect(
+        catchAsyncStateFromAsyncValue(source).isFetching,
+        source.isLoading,
+        reason: '$source',
+      );
+    }
+  });
 }
