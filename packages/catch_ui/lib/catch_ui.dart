@@ -24,6 +24,7 @@ export 'src/components/catch_baseline_overhang_layout.dart';
 export 'src/components/catch_button.dart';
 export 'src/components/catch_button_content_row.dart';
 export 'src/components/catch_calendar.dart';
+export 'src/components/catch_celebration_overlay.dart';
 export 'src/components/catch_chat_bubble.dart';
 export 'src/components/catch_checkbox_input.dart';
 export 'src/components/catch_chip.dart';
