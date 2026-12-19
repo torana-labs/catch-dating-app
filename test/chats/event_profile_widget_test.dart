@@ -517,6 +517,38 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+  testWidgets('a shared photo that cannot decode falls back to initials', (
+    tester,
+  ) async {
+    await pumpProfile(
+      tester,
+      EventProfileIdentitySection(
+        profile: EventParticipantProfile(
+          eventId: 'event',
+          participantUid: 'sara',
+          displayName: 'Sara',
+          coreFields: const [],
+          cardFields: const [],
+          photo: FormProfilePhotoPreview(
+            bytes: pixel.sublist(0, 4),
+            width: 160,
+            height: 200,
+          ),
+        ),
+      ),
+    );
+    await tester.runAsync(flushTestEventQueue);
+    await pumpFeatureUi(tester);
+    expect(
+      find.descendant(
+        of: find.byType(EventProfileIdentitySection),
+        matching: find.byType(CatchAvatar),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(RawImage), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
   testWidgets('photo-only sharing does not claim only the name is shared', (
     tester,
   ) async {
