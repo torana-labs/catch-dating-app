@@ -5,8 +5,10 @@ import os from "node:os";
 import path from "node:path";
 import {
   collectPrimitiveContractUseCases,
+  deriveWidgetbookDirectories,
   parsePrimitiveContractUseCases,
   validateGeometrySpecimens,
+  validateComponentPreviews,
   validatePrimitiveContractUseCases,
 } from "./check_widgetbook_contract_refs.mjs";
 
@@ -101,4 +103,13 @@ test("a planned record needs no contract preview until it has code", () => {
   assert.deepEqual(validatePrimitiveContractUseCases(planned, none), []);
   const active = {components: [{...planned.components[0], status: "active", dart: {symbol: "CatchToast"}}]};
   assert.ok(validatePrimitiveContractUseCases(active, none).some((error) => error.includes("catch.toast")));
+});
+
+test("a generic widget's Widgetbook component counts under its declaring class", () => {
+  const widgetbook = deriveWidgetbookDirectories([
+    {builder: "twoStates", sourcePath: "two.dart", component: "CatchTwo<Object>", name: "States"},
+  ]);
+  const record = (symbol) => ({components: [{id: "catch.two", dart: {symbol}}]});
+  assert.deepEqual(validateComponentPreviews(record("CatchTwo"), widgetbook), []);
+  assert.ok(validateComponentPreviews(record("CatchThree"), widgetbook)[0].includes("CatchThree"));
 });

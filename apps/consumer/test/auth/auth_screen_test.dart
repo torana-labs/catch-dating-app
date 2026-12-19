@@ -46,7 +46,7 @@ Future<void> pumpAuthScreen(
             viewInsets: EdgeInsets.only(bottom: keyboardInset),
             disableAnimations: disableAnimations,
           ),
-          // As AppRoot does: the country picker still uses SDK Material.
+          // As AppRouterRoot does: the country picker still uses SDK Material.
           // ignore: deprecated_member_use
           child: MaterialUiCompatibilityBridge(child: child!),
         ),

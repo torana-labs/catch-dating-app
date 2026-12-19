@@ -45,7 +45,7 @@ final _lodhiSocials = organizer_helpers.buildOrganizer(
 );
 
 /// Signed-in Catch Host journeys through the real Host router
-/// (`apps/host` installs `AppRoot(routerProvider: hostGoRouterProvider)`).
+/// (`apps/host` installs `AppRouterRoot(routerProvider: hostGoRouterProvider)`).
 void main() {
   ensureAppShellTestBinding();
 

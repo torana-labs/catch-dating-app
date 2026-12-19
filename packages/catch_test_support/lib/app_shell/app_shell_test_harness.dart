@@ -21,7 +21,7 @@ import 'package:catch_dating_app/contexts/messaging/data/conversation_repository
 import 'package:catch_dating_app/contexts/messaging/data/event_chat_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/chat_message.dart';
 import 'package:catch_dating_app/pages/celebration/celebration_effects_controller.dart';
-import 'package:catch_dating_app/pages/frame/app_root.dart';
+import 'package:catch_dating_app/pages/frame/app_router_root.dart';
 import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 import 'package:catch_dating_app/pages/frame/routing/shell/app_shell_keys.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
@@ -108,7 +108,7 @@ Future<void> pumpAppShell(
         initialAppLocationProvider.overrideWithValue(initialRoute),
         ...overrides.cast(),
       ],
-      child: AppRoot(routerProvider: routerProvider),
+      child: AppRouterRoot(routerProvider: routerProvider),
     ),
   );
   await pumpAppShellFrames(tester);
@@ -295,7 +295,7 @@ Future<void> openAppTab(WidgetTester tester, String label) async {
 
 /// Canonical fake app backend for app-shell integration tests.
 ///
-/// New providers required to boot [AppRoot] should get a deterministic fake or
+/// New providers required to boot [AppRouterRoot] should get a deterministic fake or
 /// no-op default here so provider additions fail in this support file instead
 /// of in every feature-flow test.
 AppShellTestOverrides appShellTestOverrides({

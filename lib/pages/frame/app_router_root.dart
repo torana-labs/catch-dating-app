@@ -26,7 +26,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-part 'app_root.g.dart';
+part 'app_router_root.g.dart';
 
 typedef ForceUpdateRefresh =
     Future<void> Function({
@@ -46,8 +46,8 @@ ForceUpdateRefresh forceUpdateRefresh(Ref ref) =>
           shouldInvalidate: shouldInvalidate,
         );
 
-class AppRoot extends ConsumerWidget {
-  const AppRoot({super.key, required this.routerProvider});
+class AppRouterRoot extends ConsumerWidget {
+  const AppRouterRoot({super.key, required this.routerProvider});
 
   final ProviderListenable<GoRouter> routerProvider;
 

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'app_root.dart';
+part of 'app_router_root.dart';
 
 // **************************************************************************
 // RiverpodGenerator

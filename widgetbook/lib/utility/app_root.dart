@@ -1,7 +1,7 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/force_update_provider.dart';
 import 'package:catch_consumer_app/routing/consumer_router.dart';
-import 'package:catch_dating_app/pages/frame/app_root.dart';
+import 'package:catch_dating_app/pages/frame/app_router_root.dart';
 import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
@@ -17,17 +17,17 @@ import 'preview.dart';
 
 @widgetbook.UseCase(
   name: 'Root shell',
-  type: AppRoot,
+  type: AppRouterRoot,
   path: '[P3 utility surfaces]/App root',
 )
-Widget myAppRootState(BuildContext context) {
+Widget appRouterRootState(BuildContext context) {
   return const WidgetbookPageCatalogFrame(
-    title: 'AppRoot',
+    title: 'AppRouterRoot',
     contractId: 'app.root',
     children: [
       WidgetbookPageStateCard(
         label: 'router shell with force-update pass-through',
-        child: WidgetbookUtilityDeviceFrame(child: _AppRootScope()),
+        child: WidgetbookUtilityDeviceFrame(child: _AppRouterRootScope()),
       ),
     ],
   );
@@ -62,14 +62,14 @@ Widget routeLoadingScreenState(BuildContext context) {
   );
 }
 
-class _AppRootScope extends StatefulWidget {
-  const _AppRootScope();
+class _AppRouterRootScope extends StatefulWidget {
+  const _AppRouterRootScope();
 
   @override
-  State<_AppRootScope> createState() => _AppRootScopeState();
+  State<_AppRouterRootScope> createState() => _AppRouterRootScopeState();
 }
 
-class _AppRootScopeState extends State<_AppRootScope> {
+class _AppRouterRootScopeState extends State<_AppRouterRootScope> {
   late final GoRouter _router = GoRouter(
     routes: [
       GoRoute(
@@ -104,7 +104,7 @@ class _AppRootScopeState extends State<_AppRootScope> {
           (ref) => Stream<UserProfile?>.value(null),
         ),
       ],
-      child: AppRoot(routerProvider: consumerGoRouterProvider),
+      child: AppRouterRoot(routerProvider: consumerGoRouterProvider),
     );
   }
 }
