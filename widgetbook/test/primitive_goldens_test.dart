@@ -17,6 +17,13 @@ import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 import 'support/triage_inventory.dart';
 
 // These ids select generated use cases; they do not redeclare component states.
+/// Cases whose photos come from the bundled fixture, precached so the golden
+/// pins the picture rather than an unloaded frame.
+const _fixturePhotoCases = <String>{
+  'Core primitives/Media/CatchHeroImage/Contract states',
+  'Core primitives/Media/CatchPhotoGridTile/Contract states',
+};
+
 const _referenceCases = <String, String>{
   'Core catalog/Menus/CatchMenuRow/Catalog states': 'menu_row',
   'Core catalog/Typography/CatchMetadataText/Catalog states': 'mono_label',
@@ -314,8 +321,7 @@ class _CatchGoldenRenderer implements WidgetbookGoldenRenderer {
             'widgetbook/$stem${scale == 1 ? '' : '@2.0'}',
             size: Size(440, preservesReference ? 1000 : 1400),
             textScale: scale,
-            precache:
-                id == 'Core primitives/Media/CatchHeroImage/Contract states'
+            precache: _fixturePhotoCases.contains(id)
                 ? const [AssetImage('assets/fixtures/club_hero_portrait.jpg')]
                 : const [],
             fitContentKey: preservesReference
