@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/audience/data/host_roster_intake_repository.dart';
+import 'package:catch_audience/data/host_roster_intake_repository.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_audience_contact.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_audience_query.dart';
+import 'package:catch_audience/domain/crm/host_audience_contact.dart';
+import 'package:catch_audience/domain/crm/host_audience_query.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';

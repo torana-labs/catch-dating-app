@@ -1,5 +1,5 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_messaging_setup.dart';
+import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
 import 'package:catch_host_app/organizer/messaging_body.dart';
 import 'package:catch_host_app/organizer/messaging_screen.dart';
 import 'package:catch_host_app/organizer/messaging_state.dart';

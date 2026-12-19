@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/audience/data/host_roster_intake_repository.dart';
-import 'package:catch_dating_app/contexts/audience/domain/guest_list_import_preview.dart';
-import 'package:catch_dating_app/contexts/audience/domain/host_roster_import.dart';
+import 'package:catch_audience/data/host_roster_intake_repository.dart';
+import 'package:catch_audience/domain/guest_list_import_preview.dart';
+import 'package:catch_audience/domain/host_roster_import.dart';
 import 'package:catch_host_app/events/roster/host_guest_list_columns_sheet.dart';
 import 'package:catch_host_app/events/roster/host_roster_intake_review_sheet.dart';
 import 'package:catch_host_app/events/roster/host_roster_mapping_field.dart';

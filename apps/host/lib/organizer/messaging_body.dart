@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_messaging_setup.dart';
+import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
 import 'package:catch_host_app/organizer/messaging_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';

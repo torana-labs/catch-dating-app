@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/audience/data/crm/host_roster_insight_reads.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_event_roster_insights.dart';
+import 'package:catch_audience/data/crm/host_roster_insight_reads.dart';
+import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';

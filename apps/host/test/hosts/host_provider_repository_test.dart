@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/audience/data/host_provider_repository.dart';
+import 'package:catch_audience/data/host_provider_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:flutter_test/flutter_test.dart';
 

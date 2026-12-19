@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/audience/data/host_roster_intake_repository.dart';
-import 'package:catch_dating_app/contexts/audience/domain/host_roster_import.dart';
+import 'package:catch_audience/data/host_roster_intake_repository.dart';
+import 'package:catch_audience/domain/host_roster_import.dart';
 import 'package:catch_host_app/events/roster/host_roster_import_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';

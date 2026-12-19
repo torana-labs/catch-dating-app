@@ -3,7 +3,7 @@
   "path": "organizerManualSendTasks/{taskId}",
   "rulesMatch": "/organizerManualSendTasks/{taskId}",
   "typescriptInterface": "OrganizerManualSendTaskDocument",
-  "dartModel": "lib/contexts/audience/domain/crm/host_manual_send_task.dart",
+  "dartModel": "packages/catch_audience/lib/domain/crm/host_manual_send_task.dart",
   "rulesTestFile": "functions/test/rules/host_form_operation_reads.rules.test.cjs",
   "rulesTestNames": [
     "lets current managers list the by-hand queue and never write it"

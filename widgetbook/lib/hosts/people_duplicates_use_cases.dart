@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_contact_merge.dart';
+import 'package:catch_audience/domain/crm/host_contact_merge.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_body.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_controller.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_screen.dart';

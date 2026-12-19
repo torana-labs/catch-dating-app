@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/audience/data/host_provider_repository.dart';
+import 'package:catch_audience/data/host_provider_repository.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';

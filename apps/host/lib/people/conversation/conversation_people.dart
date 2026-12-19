@@ -1,7 +1,7 @@
 // architecture: provider-free
+import 'package:catch_audience/domain/crm/host_whatsapp_thread.dart';
 import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_bookings/domain/event_participation_roster.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_whatsapp_thread.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
 import 'package:catch_events/domain/event.dart';

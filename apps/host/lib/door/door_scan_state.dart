@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/audience/parts/host_door_guest_row.dart';
+import 'package:catch_audience/parts/host_door_guest_row.dart';
 import 'package:flutter/foundation.dart';
 
 /// What the last code the camera read was, when it checked nobody in.

@@ -1,9 +1,9 @@
 import 'dart:async';
 
+import 'package:catch_audience/parts/host_door_guest_row.dart';
 import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/data/event_staff_presence_repository.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
-import 'package:catch_dating_app/contexts/audience/parts/host_door_guest_row.dart';
 import 'package:catch_events/data/event_runtime_claim_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';

@@ -1,12 +1,12 @@
 import 'package:catch_account/data/require_signed_in_uid.dart';
+import 'package:catch_audience/data/host_provider_repository.dart';
+import 'package:catch_audience/data/host_roster_file_service.dart';
+import 'package:catch_audience/data/host_roster_intake_repository.dart';
+import 'package:catch_audience/domain/guest_list_import_preview.dart';
+import 'package:catch_audience/domain/host_roster_import.dart';
 import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/data/host_attendance_outbox.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
-import 'package:catch_dating_app/contexts/audience/data/host_provider_repository.dart';
-import 'package:catch_dating_app/contexts/audience/data/host_roster_file_service.dart';
-import 'package:catch_dating_app/contexts/audience/data/host_roster_intake_repository.dart';
-import 'package:catch_dating_app/contexts/audience/domain/guest_list_import_preview.dart';
-import 'package:catch_dating_app/contexts/audience/domain/host_roster_import.dart';
 import 'package:catch_dating_app/contexts/insights/domain/insights_tags.dart';
 import 'package:catch_events/data/event_runtime_claim_repository.dart';
 import 'package:catch_events/domain/event_runtime_claim_request.dart';

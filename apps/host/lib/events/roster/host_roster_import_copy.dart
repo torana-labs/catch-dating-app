@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/audience/domain/host_roster_import.dart';
+import 'package:catch_audience/domain/host_roster_import.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 

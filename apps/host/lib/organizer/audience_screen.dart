@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/audience/data/crm/host_contacts_repository.dart';
+import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event_extensions.dart';
 import 'package:catch_host_app/organizer/audience_body.dart';

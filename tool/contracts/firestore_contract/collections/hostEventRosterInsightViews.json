@@ -3,7 +3,7 @@
   "path": "hostEventRosterInsightViews/{eventId}",
   "rulesMatch": "/hostEventRosterInsightViews/{eventId}",
   "typescriptInterface": "HostEventRosterInsightViewDocument",
-  "dartModel": "lib/contexts/audience/domain/crm/host_event_roster_insights.dart",
+  "dartModel": "packages/catch_audience/lib/domain/crm/host_event_roster_insights.dart",
   "rulesTestFile": "functions/test/rules/organizers.rules.test.cjs",
   "rulesTestNames": [
     "lets managers get their door read models and nothing else"

@@ -208,6 +208,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  catch_audience:
+    dependency: "direct main"
+    description:
+      path: "../packages/catch_audience"
+      relative: true
+    source: path
+    version: "0.1.0"
   catch_bookings:
     dependency: "direct main"
     description:

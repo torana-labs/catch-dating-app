@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_crm_summary.dart';
+import 'package:catch_audience/domain/crm/host_crm_summary.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:flutter/foundation.dart';
 

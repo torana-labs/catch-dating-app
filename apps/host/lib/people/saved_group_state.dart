@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_saved_audience.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_saved_audience_definition.dart';
+import 'package:catch_audience/domain/crm/host_saved_audience.dart';
+import 'package:catch_audience/domain/crm/host_saved_audience_definition.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where a saved group is: still reading, ready to edit (or new), or unable

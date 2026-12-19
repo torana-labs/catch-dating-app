@@ -1,7 +1,7 @@
 import 'dart:async';
 
+import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
 import 'package:catch_connections/data/match_repository.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_audience_contact_detail.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_controller.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_screen.dart';
 import 'package:catch_host_app/people/person_body.dart';

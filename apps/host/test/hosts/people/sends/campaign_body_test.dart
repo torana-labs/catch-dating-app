@@ -1,9 +1,9 @@
-import 'package:catch_dating_app/contexts/audience/data/crm/host_saved_audience_repository.dart';
-import 'package:catch_dating_app/contexts/audience/data/crm/host_whatsapp_repository.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_audience_query.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_messaging_setup.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_saved_audience.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_saved_audience_definition.dart';
+import 'package:catch_audience/data/crm/host_saved_audience_repository.dart';
+import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
+import 'package:catch_audience/domain/crm/host_audience_query.dart';
+import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
+import 'package:catch_audience/domain/crm/host_saved_audience.dart';
+import 'package:catch_audience/domain/crm/host_saved_audience_definition.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/people/sends/campaign_screen.dart';

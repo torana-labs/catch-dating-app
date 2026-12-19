@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/audience/data/host_provider_repository.dart';
-import 'package:catch_dating_app/contexts/audience/data/host_provider_setup_reads.dart';
+import 'package:catch_audience/data/host_provider_repository.dart';
+import 'package:catch_audience/data/host_provider_setup_reads.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';

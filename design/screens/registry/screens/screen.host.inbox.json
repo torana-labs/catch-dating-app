@@ -54,7 +54,7 @@
         "symbol": "OrganizerMessagingScreen"
       },
       {
-        "file": "lib/contexts/audience/data/crm/host_whatsapp_repository.dart",
+        "file": "packages/catch_audience/lib/data/crm/host_whatsapp_repository.dart",
         "symbol": "hostMessagingSetup"
       },
       {

@@ -36,6 +36,7 @@ const generatedContextPackages = <String, String>{
   'payments': 'catch_payments',
   'bookings': 'catch_bookings',
   'reviews': 'catch_reviews',
+  'audience': 'catch_audience',
   'forms': 'catch_forms',
   'discovery': 'catch_discovery',
   'connections': 'catch_connections',

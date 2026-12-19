@@ -19538,7 +19538,7 @@
           {
             "id": "catch.index_row.host_event_guest",
             "symbol": "HostEventGuestRow",
-            "file": "lib/contexts/audience/parts/host_event_guest_row.dart",
+            "file": "packages/catch_audience/lib/parts/host_event_guest_row.dart",
             "summary": "One guest on an event's guest list as a compact system row: the avatar, the name, how many nights they have had with the organiser or the New badge, and the row's one action or a chevron.",
             "states": [
               "note",

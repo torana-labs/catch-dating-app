@@ -1,8 +1,8 @@
+import 'package:catch_audience/data/crm/host_campaign_repository.dart';
+import 'package:catch_audience/data/crm/host_communication_repository.dart';
+import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
 import 'package:catch_bookings/data/event_participation_repository.dart';
 import 'package:catch_bookings/domain/event_participation_roster.dart';
-import 'package:catch_dating_app/contexts/audience/data/crm/host_campaign_repository.dart';
-import 'package:catch_dating_app/contexts/audience/data/crm/host_communication_repository.dart';
-import 'package:catch_dating_app/contexts/audience/data/crm/host_whatsapp_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/data/host_whatsapp_embedded_signup.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';

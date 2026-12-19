@@ -3,7 +3,7 @@
   "path": "organizerWhatsappMessages/{messageId}",
   "rulesMatch": "/organizerWhatsappMessages/{messageId}",
   "typescriptInterface": "OrganizerWhatsappMessageDocument",
-  "dartModel": "lib/contexts/audience/domain/crm/host_whatsapp_thread.dart",
+  "dartModel": "packages/catch_audience/lib/domain/crm/host_whatsapp_thread.dart",
   "rulesTestFile": "functions/test/rules/host_summary_reads.rules.test.cjs",
   "owner": "organizer WhatsApp inbox and reply callables",
   "writerContext": "organizers",

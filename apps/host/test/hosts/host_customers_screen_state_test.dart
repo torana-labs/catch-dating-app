@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_audience_query.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_crm_summary.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_messaging_setup.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_saved_audience_definition.dart';
+import 'package:catch_audience/domain/crm/host_audience_query.dart';
+import 'package:catch_audience/domain/crm/host_crm_summary.dart';
+import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
+import 'package:catch_audience/domain/crm/host_saved_audience_definition.dart';
 import 'package:catch_host_app/people/host_customers_controller.dart';
 import 'package:catch_host_app/people/host_customers_screen_state.dart';
 import 'package:catch_platform/catch_async_state.dart';

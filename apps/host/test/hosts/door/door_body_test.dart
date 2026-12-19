@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/audience/parts/host_door_guest_row.dart';
+import 'package:catch_audience/parts/host_door_guest_row.dart';
 import 'package:catch_host_app/door/door_body.dart';
 import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_host_app/programs/staff/staff_event_screen.dart';

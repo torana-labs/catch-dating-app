@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/audience/data/crm/host_campaign_repository.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_campaign.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_send_summary.dart';
+import 'package:catch_audience/data/crm/host_campaign_repository.dart';
+import 'package:catch_audience/domain/crm/host_campaign.dart';
+import 'package:catch_audience/domain/crm/host_send_summary.dart';
 import 'package:catch_forms/data/host_forms_repository.dart';
 import 'package:catch_forms/data/read_models/host_form_automation_reads.dart';
 import 'package:catch_forms/domain/forms/host_form_analytics.dart';
