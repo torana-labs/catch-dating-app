@@ -1,5 +1,5 @@
 import {useId, type ReactNode} from "react";
-import {CatchStarRating} from "./CatchStarRating";
+import {CatchRating} from "./CatchRating";
 import {CatchLegacyText} from "./CatchLegacyText";
 import styles from "./CatchReviewItem.module.css";
 
@@ -56,7 +56,7 @@ export function CatchReviewItem({
   variant = "row",
 }: CatchReviewItemProps) {
   const nameId = useId();
-  const stars = <CatchStarRating label={ratingLabel} size={variant === "card" ? "m" : "s"} value={rating} />;
+  const stars = <CatchRating label={ratingLabel} size={variant === "card" ? "m" : "s"} value={rating} />;
   const metaLine = meta ? <CatchLegacyText as="span" color="ink2" variant="bodyS">{meta}</CatchLegacyText> : null;
   const reviewer = <CatchLegacyText as={nameElement} id={nameId} variant="sectionTitle">{name}</CatchLegacyText>;
   return (

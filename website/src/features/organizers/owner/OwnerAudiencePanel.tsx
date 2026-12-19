@@ -1,4 +1,4 @@
-import {CatchButton, CatchCheckboxInput, CatchField, CatchIndexRow, CatchSection, CatchStack, CatchStarRating, CatchText} from "@catch/web-ui";
+import {CatchButton, CatchCheckboxInput, CatchField, CatchIndexRow, CatchSection, CatchStack, CatchRating, CatchText} from "@catch/web-ui";
 import {organizerPageCopy} from "../../../content/organizerPage";
 import {ownerViewCopy} from "../../../content/ownerView";
 import {renderOwnerNotice} from "./OwnerInsightsPanel";
@@ -74,7 +74,7 @@ export function OwnerAudiencePanel({controller}: {controller: OwnerViewControlle
               status={review.verificationStatus === "verified" ? copy.reviews.verified : copy.reviews.unverified}
               statusTone={review.verificationStatus === "verified" ? "success" : "secondary"}
               title={review.reviewerName}
-              trailing={<CatchStarRating label={organizerPageCopy.ratingLabel(Math.round(review.rating))} value={review.rating} />}
+              trailing={<CatchRating label={organizerPageCopy.ratingLabel(Math.round(review.rating))} value={review.rating} />}
               wrap
             />
           ))}

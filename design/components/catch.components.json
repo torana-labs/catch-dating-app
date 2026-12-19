@@ -23547,8 +23547,6 @@
       "kind": "primitive",
       "tier": "T2",
       "aliases": [
-        "CatchStarRating",
-        "CatchStarInput",
         "CatchRatingSummary"
       ],
       "summary": "Stars out of five, to show a score or to give one: filled stars in ink, empty ones in the second line color.",
@@ -23559,6 +23557,29 @@
           "CatchRating",
           "CatchRating.input"
         ]
+      },
+      "react": {
+        "symbol": "CatchRating",
+        "file": "packages/web-ui/src/components/CatchRating.tsx",
+        "api": "styled",
+        "additionalSymbols": [
+          "CatchStarInput"
+        ],
+        "storybook": {
+          "status": "ready",
+          "story": "packages/web-ui/src/components/CatchRating.stories.tsx",
+          "exportName": "Ratings",
+          "states": [
+            "zero-to-five",
+            "small",
+            "medium",
+            "on-paper",
+            "on-ink",
+            "rounding",
+            "clamped"
+          ]
+        },
+        "notes": "CatchRating is the read-only score and CatchStarInput the input (CatchRating.input): five native radios drawn as stars in 44px targets, so arrow keys choose. React sizes are s and m for Flutter's sm and md."
       },
       "design": {
         "figma": {
@@ -23706,7 +23727,7 @@
           "Show a score with CatchRating; take one with CatchRating.input.",
           "Label a read-only score that stands alone; leave it unlabelled beside text that already reads the score.",
           "Stars are ink data: never tint them with an activity color.",
-          "React's CatchStarRating and CatchStarInput draw the same two recipes; the web port to one CatchRating is still to come."
+          "React's CatchRating and CatchStarInput draw the same two recipes; the web port to one CatchRating is still to come."
         ]
       },
       "governance": {

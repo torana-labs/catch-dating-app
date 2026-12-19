@@ -2,14 +2,14 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {StoryPage} from "../stories/websiteV2Story";
 import {CatchBand} from "./CatchBand";
 import {CatchGap} from "./CatchGap";
-import {CatchStarRating} from "./CatchStarRating";
+import {CatchRating} from "./CatchRating";
 import {CatchLegacyText} from "./CatchLegacyText";
 
 const meta = {
-  title: "Web UI/CatchStarRating",
-  component: CatchStarRating,
+  title: "Web UI/CatchRating",
+  component: CatchRating,
   args: {label: "4 out of 5", value: 4},
-} satisfies Meta<typeof CatchStarRating>;
+} satisfies Meta<typeof CatchRating>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -27,8 +27,8 @@ export const Ratings: Story = {
           <CatchGap size="related">
             {[0, 1, 2, 3, 4, 5].map((value) => (
               <CatchGap crossAxisAlignment="center" direction="horizontal" key={value} size="related">
-                <CatchStarRating label={`${value} out of 5`} value={value} />
-                <CatchStarRating label={`${value} out of 5`} size="m" value={value} />
+                <CatchRating label={`${value} out of 5`} value={value} />
+                <CatchRating label={`${value} out of 5`} size="m" value={value} />
                 <CatchLegacyText as="span" color="ink2" variant="bodyS">{`${value} out of 5`}</CatchLegacyText>
               </CatchGap>
             ))}
@@ -48,7 +48,7 @@ export const Rounding: Story = {
         <CatchGap size="related">
           {[4.4, 4.5, 6, -1].map((value) => (
             <CatchGap crossAxisAlignment="center" direction="horizontal" key={value} size="related">
-              <CatchStarRating label={`Rated ${value}`} value={value} />
+              <CatchRating label={`Rated ${value}`} value={value} />
               <CatchLegacyText as="span" color="ink2" variant="bodyS">{`value ${value}`}</CatchLegacyText>
             </CatchGap>
           ))}

@@ -24,7 +24,7 @@ enum CatchRatingSize {
 ///
 /// Stars are ink data, so they never take an activity color: a filled star
 /// is ink and an empty one is the second line color. React's
-/// `CatchStarRating` and `CatchStarInput` draw the same two recipes.
+/// `CatchRating` and `CatchStarInput` draw the same two recipes.
 class CatchRating extends StatelessWidget {
   /// A read-only score.
   const CatchRating({
