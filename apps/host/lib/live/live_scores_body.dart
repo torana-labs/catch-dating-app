@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/live/domain/event_success_standings.dart';
-import 'package:catch_dating_app/contexts/live/parts/live_score_row.dart';
 import 'package:catch_host_app/live/live_scores_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_success_standings.dart';
+import 'package:catch_live/parts/live_score_row.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';

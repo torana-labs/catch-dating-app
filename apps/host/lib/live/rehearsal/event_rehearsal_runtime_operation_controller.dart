@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:catch_account/data/authenticated_session.dart';
-import 'package:catch_dating_app/contexts/live/data/event_rehearsal_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_operation_change.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_operations.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_standings.dart';
+import 'package:catch_live/data/event_rehearsal_repository.dart';
+import 'package:catch_live/domain/event_rehearsal.dart';
+import 'package:catch_live/domain/event_rehearsal_operation_change.dart';
+import 'package:catch_live/domain/event_rehearsal_operations.dart';
+import 'package:catch_live/domain/event_success_standings.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

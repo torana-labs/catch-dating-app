@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_case.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_case_change.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_assistance_command.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_help_requests.dart';
+import 'package:catch_live/domain/event_assistance_case.dart';
+import 'package:catch_live/domain/event_assistance_case_change.dart';
+import 'package:catch_live/domain/event_rehearsal.dart';
+import 'package:catch_live/domain/event_rehearsal_assistance_command.dart';
+import 'package:catch_live/domain/event_rehearsal_help_requests.dart';
 import 'package:catch_test_support/contract_schemas.dart';
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_assistance_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';

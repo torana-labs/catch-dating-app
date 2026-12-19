@@ -1,7 +1,4 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_assistance_deliveries_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_rehearsal_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_delivery_scope.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_delivery_decision_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_delivery_entry_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_delivery_queue_section.dart';
@@ -11,6 +8,9 @@ import 'package:catch_host_app/live/assistance/event_assistance_live_delivery_se
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_delivery_queue_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_delivery_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_delivery_sheet.dart';
+import 'package:catch_live/data/event_assistance_deliveries_repository.dart';
+import 'package:catch_live/data/event_rehearsal_repository.dart';
+import 'package:catch_live/domain/event_assistance_delivery_scope.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';

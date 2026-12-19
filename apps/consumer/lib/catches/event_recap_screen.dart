@@ -9,14 +9,14 @@ import 'package:catch_consumer_app/catches/event_recap_host_photos_section.dart'
 import 'package:catch_consumer_app/catches/event_recap_screen_state.dart';
 import 'package:catch_consumer_app/catches/event_recap_view_model.dart';
 import 'package:catch_consumer_app/catches/swipe_keys.dart';
-import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/data/event_chat_repository.dart';
-import 'package:catch_dating_app/pages/reviews/star_rating_row.dart';
+import 'package:catch_dating_app/pages/reviews/review_star_copy.dart';
 import 'package:catch_events/data/event_host_photos_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_host_photos.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_organizers/actions/organizer_follow_controller.dart';
 import 'package:catch_organizers/data/organizer_follow_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
@@ -467,11 +467,14 @@ class EventRecapReadyBody extends StatelessWidget {
           children: [
             Semantics(
               label: l10n.afterEventRatingLabel,
-              child: StarRatingPicker(
-                rating: rating.rating,
+              child: CatchRating.input(
+                value: rating.rating,
                 enabled: rating.enabled && onRate != null,
                 onChanged: (value) => onRate?.call(value),
-                keyBuilder: SwipeKeys.afterEventRatingStar,
+                optionLabelBuilder: (stars) =>
+                    reviewStarOptionLabel(l10n, stars),
+                optionHintBuilder: (stars) => reviewStarOptionHint(l10n, stars),
+                optionKeyBuilder: SwipeKeys.afterEventRatingStar,
                 alignment: MainAxisAlignment.start,
               ),
             ),

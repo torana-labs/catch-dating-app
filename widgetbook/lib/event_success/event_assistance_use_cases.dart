@@ -1,11 +1,5 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
-import 'package:catch_dating_app/contexts/live/data/event_assistance_accountability_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_assistance_membership_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_rehearsal_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_accountability.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_group_progress.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_participation.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_group_roster_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_live_groups_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_membership_section.dart';
@@ -22,6 +16,12 @@ import 'package:catch_host_app/live/rehearsal/event_rehearsal_staff_edit_section
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_staff_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_sweep_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_visit_sheet.dart';
+import 'package:catch_live/data/event_assistance_accountability_repository.dart';
+import 'package:catch_live/data/event_assistance_membership_repository.dart';
+import 'package:catch_live/data/event_rehearsal_repository.dart';
+import 'package:catch_live/domain/event_assistance_accountability.dart';
+import 'package:catch_live/domain/event_assistance_group_progress.dart';
+import 'package:catch_live/domain/event_assistance_participation.dart';
 import 'package:catch_test_support/design_fixtures/event_success_companion_fixtures.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

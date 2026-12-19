@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/live/data/event_assistance_cases_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_case_change.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_case_scope.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_cases_page.dart';
+import 'package:catch_live/data/event_assistance_cases_repository.dart';
+import 'package:catch_live/domain/event_assistance_case_change.dart';
+import 'package:catch_live/domain/event_assistance_case_scope.dart';
+import 'package:catch_live/domain/event_assistance_cases_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// One listener the test drives: [complete] delivers a page, [completeError]

@@ -1,7 +1,3 @@
-import 'package:catch_dating_app/contexts/live/data/event_rehearsal_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_membership.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_membership.dart';
 import 'package:catch_host_app/events/rehearsal_practice_state.dart';
 import 'package:catch_host_app/live/formats/formats_crawl_controller.dart';
 import 'package:catch_host_app/live/formats/formats_moving_night.dart';
@@ -9,6 +5,10 @@ import 'package:catch_host_app/live/formats/formats_run_controller.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_controller.dart';
 import 'package:catch_host_app/live/live_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_runtime_adapter.dart';
+import 'package:catch_live/data/event_rehearsal_repository.dart';
+import 'package:catch_live/domain/event_assistance_membership.dart';
+import 'package:catch_live/domain/event_rehearsal.dart';
+import 'package:catch_live/domain/event_rehearsal_membership.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'rehearsal_practice_controller.g.dart';

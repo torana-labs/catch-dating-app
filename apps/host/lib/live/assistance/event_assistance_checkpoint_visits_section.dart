@@ -1,8 +1,8 @@
 import 'dart:math';
 
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_checkpoint.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_visit_section.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_assistance_checkpoint.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';

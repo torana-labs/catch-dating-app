@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_group_roster_section.dart'
     show EventAssistanceGroupRosterSection;
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_membership_sheet.dart';
+import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';

@@ -1,9 +1,9 @@
 import 'package:catch_account/data/require_signed_in_uid.dart';
 import 'package:catch_connections/data/swipe_repository.dart';
 import 'package:catch_connections/domain/swipe.dart';
-import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_live/data/event_success_repository.dart';
+import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

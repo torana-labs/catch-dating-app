@@ -1,8 +1,6 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_rehearsal_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_host_app/events/rehearsal_practice_controller.dart';
 import 'package:catch_host_app/events/rehearsal_practice_screen.dart';
 import 'package:catch_host_app/events/rehearsal_practice_state.dart';
@@ -11,6 +9,8 @@ import 'package:catch_host_app/live/live_body.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_guest_link_section.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_simulator_body.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/data/event_rehearsal_repository.dart';
+import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';

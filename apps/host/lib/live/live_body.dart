@@ -1,9 +1,9 @@
-import 'package:catch_dating_app/contexts/live/parts/live_need_row.dart';
-import 'package:catch_dating_app/contexts/live/parts/live_plan_step_row.dart';
-import 'package:catch_dating_app/contexts/live/parts/live_score_row.dart';
 import 'package:catch_host_app/live/live_night_alerts_state.dart';
 import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/parts/live_need_row.dart';
+import 'package:catch_live/parts/live_plan_step_row.dart';
+import 'package:catch_live/parts/live_score_row.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';

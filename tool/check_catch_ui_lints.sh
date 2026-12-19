@@ -1448,6 +1448,14 @@ packages/catch_insights/lib/domain/insights_clock.dart|catch_arch_domain_clock_a
 packages/catch_insights/lib/data/insights_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 packages/catch_insights/lib/parts/insights_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
 packages/catch_insights/lib/data/insights_bookings.dart|catch_arch_context_barrel_bypass|import 'package:catch_bookings/domain/event_attendee.dart';
+packages/catch_live/lib/domain/live_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
+packages/catch_live/lib/domain/live_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
+packages/catch_live/lib/domain/live_clock.dart|catch_arch_domain_clock_access|bool stale(DateTime at) => at.isBefore(DateTime.now());
+packages/catch_live/lib/data/live_programmes.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/programmes/programmes.dart';
+packages/catch_live/lib/data/live_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_live/lib/parts/live_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
+packages/catch_live/lib/data/live_events.dart|catch_arch_context_barrel_bypass|import 'package:catch_events/domain/event_draft.dart';
+lib/contexts/programmes/domain/program_live.dart|catch_arch_context_barrel_bypass|import 'package:catch_live/domain/event_success_layout.dart';
 packages/catch_forms/lib/domain/form_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_forms/lib/domain/form_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_forms/lib/domain/form_clock.dart|catch_arch_domain_clock_access|bool closed(DateTime at) => at.isBefore(DateTime.now());
@@ -1760,6 +1768,53 @@ DART
 expect_probe exact catch_arch_domain_framework_import 0
 expect_probe exact catch_arch_parts_provider_coupling 0
 expect_probe exact catch_arch_upward_layer_import 0
+
+# Live sits after messaging and before programmes and insights in the map:
+# its data layer reads earlier contexts through their barrels, actions/
+# drive Riverpod mutations, its parts/ draw with widgets and catch_ui, and
+# programmes reads live through packages/catch_live/lib/live.dart.
+probe_path="$probe_root/arch/packages/catch_live/lib/data/live_earlier.dart"
+stage_probe "live package reads earlier contexts through their barrels" <<'DART'
+import 'package:catch_bookings/bookings.dart';
+import 'package:catch_events/events.dart';
+import 'package:catch_formats/formats.dart';
+import 'package:catch_organizers/organizers.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+probe_path="$probe_root/arch/packages/catch_live/lib/actions/live_mutation.dart"
+stage_probe "live package actions drive Riverpod mutations" <<'DART'
+import 'package:flutter_riverpod/experimental/mutation.dart';
+
+final liveMutation = Mutation<void>();
+DART
+expect_probe exact catch_arch_domain_framework_import 0
+expect_probe exact catch_arch_parts_provider_coupling 0
+expect_probe exact catch_arch_upward_layer_import 0
+
+probe_path="$probe_root/arch/packages/catch_live/lib/parts/live_tile.dart"
+stage_probe "live package parts draw with widgets and catch_ui" <<'DART'
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+
+class LiveTile extends StatelessWidget {
+  const LiveTile({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+DART
+expect_probe exact catch_arch_domain_framework_import 0
+expect_probe exact catch_arch_parts_provider_coupling 0
+expect_probe exact catch_arch_upward_layer_import 0
+
+probe_path="$probe_root/arch/lib/contexts/programmes/domain/program_live_barrel.dart"
+stage_probe "live package barrel import" <<'DART'
+import 'package:catch_live/live.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
 
 # Forms sits after account and events in the map: its data layer reads
 # events through packages/catch_events/lib/events.dart, its parts/ draw

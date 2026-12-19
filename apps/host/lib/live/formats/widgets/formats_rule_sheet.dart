@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/live/domain/event_success_assignment_features.dart';
-import 'package:catch_dating_app/contexts/live/parts/formats_rule_row.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_success_assignment_features.dart';
+import 'package:catch_live/parts/formats_rule_row.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';

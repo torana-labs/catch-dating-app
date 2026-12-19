@@ -6,7 +6,6 @@ import 'package:catch_bookings/bookings.dart'
 import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
 import 'package:catch_dating_app/pages/reviews/review_keys.dart';
 import 'package:catch_dating_app/pages/reviews/reviews_section.dart';
-import 'package:catch_dating_app/pages/reviews/star_rating_row.dart';
 import 'package:catch_dating_app/pages/reviews/write_review_controller.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -225,7 +224,7 @@ void main() {
     await tester.pump();
 
     expect(
-      tester.widget<StarRatingPicker>(find.byType(StarRatingPicker)).enabled,
+      tester.widget<CatchRating>(find.byType(CatchRating)).enabled,
       isFalse,
     );
     expect(

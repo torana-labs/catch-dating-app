@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_copy.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';

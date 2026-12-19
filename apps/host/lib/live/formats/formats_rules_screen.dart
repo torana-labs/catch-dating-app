@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:catch_dating_app/contexts/live/actions/event_success_controller.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_assignment_features.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/live/formats/formats_rules_body.dart';
 import 'package:catch_host_app/live/formats/formats_rules_controller.dart';
@@ -10,6 +8,8 @@ import 'package:catch_host_app/live/formats/formats_rules_state.dart';
 import 'package:catch_host_app/live/formats/formats_top_bar.dart';
 import 'package:catch_host_app/live/formats/widgets/formats_rule_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/actions/event_success_controller.dart';
+import 'package:catch_live/domain/event_success_assignment_features.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_tokens/catch_tokens.dart';

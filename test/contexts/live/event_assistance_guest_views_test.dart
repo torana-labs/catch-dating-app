@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/live/data/event_assistance_guest_views.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_group_progress.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_participation.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_scope.dart';
+import 'package:catch_live/data/event_assistance_guest_views.dart';
+import 'package:catch_live/domain/event_assistance_group_progress.dart';
+import 'package:catch_live/domain/event_assistance_participation.dart';
+import 'package:catch_live/domain/event_assistance_runtime_scope.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

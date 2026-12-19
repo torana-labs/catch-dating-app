@@ -28,6 +28,8 @@ dependencies:
     path: ../catch_forms
   catch_insights:
     path: ../catch_insights
+  catch_live:
+    path: ../catch_live
   catch_organizers:
     path: ../catch_organizers
   catch_payments:

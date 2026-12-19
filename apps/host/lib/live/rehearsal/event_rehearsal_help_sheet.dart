@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_help_requests.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_help_decision_section.dart'
     show EventAssistanceHelpDecisionSection, EventAssistanceHelpPhase;
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_help_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_help_queue_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_rehearsal_help_requests.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';

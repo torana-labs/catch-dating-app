@@ -2044,7 +2044,6 @@ function buildCandidates() {
         "HostManageSectionPicker",
         "LocationPickerScreen",
         "DraftPickerSheet",
-        "StarRatingPicker",
       ],
     },
     {

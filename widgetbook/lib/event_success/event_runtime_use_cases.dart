@@ -1,16 +1,16 @@
 import 'dart:convert';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_assistance_runtime_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_configuration.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_draft.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_result.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_scope.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_setting.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_channels_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_limits_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_sheet.dart';
+import 'package:catch_live/data/event_assistance_runtime_repository.dart';
+import 'package:catch_live/domain/event_assistance_runtime_configuration.dart';
+import 'package:catch_live/domain/event_assistance_runtime_draft.dart';
+import 'package:catch_live/domain/event_assistance_runtime_result.dart';
+import 'package:catch_live/domain/event_assistance_runtime_scope.dart';
+import 'package:catch_live/domain/event_assistance_runtime_setting.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';

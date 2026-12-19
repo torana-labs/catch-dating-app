@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_layout.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_success_assignment.dart';
+import 'package:catch_live/domain/event_success_layout.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/responsive/component_breakpoints.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';

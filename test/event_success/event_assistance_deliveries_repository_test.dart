@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/live/data/event_assistance_deliveries_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_delivery.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_delivery_change.dart';
+import 'package:catch_live/data/event_assistance_deliveries_repository.dart';
+import 'package:catch_live/domain/event_assistance_delivery.dart';
+import 'package:catch_live/domain/event_assistance_delivery_change.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/event_success/event_assistance_deliveries_fixtures.dart';

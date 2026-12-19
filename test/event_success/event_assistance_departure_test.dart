@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_departure.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_group_progress.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_observation.dart';
+import 'package:catch_live/domain/event_assistance_departure.dart';
+import 'package:catch_live/domain/event_assistance_group_progress.dart';
+import 'package:catch_live/domain/event_assistance_observation.dart';
 import 'package:catch_platform/schema_contracts/generated/callables/confirm_event_assistance_departure_callable_request.g.dart';
 import 'package:catch_test_support/contract_schemas.dart';
 import 'package:catch_test_support/event_success/event_assistance_departure_fixtures.dart';

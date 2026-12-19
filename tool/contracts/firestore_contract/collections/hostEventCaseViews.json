@@ -3,7 +3,7 @@
   "path": "hostEventCaseViews/{caseId}",
   "rulesMatch": "/hostEventCaseViews/{caseId}",
   "typescriptInterface": "HostEventCaseViewDocument",
-  "dartModel": "lib/contexts/live/domain/event_assistance_cases_page.dart",
+  "dartModel": "packages/catch_live/lib/domain/event_assistance_cases_page.dart",
   "rulesTestFile": "functions/test/rules/organizers.rules.test.cjs",
   "rulesTestNames": [
     "lets managers list an event's help-request and delivery views"

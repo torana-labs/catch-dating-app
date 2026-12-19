@@ -8,11 +8,11 @@ import 'package:catch_consumer_app/companion/reveal/event_success_reveal_round_s
 import 'package:catch_consumer_app/companion/reveal/event_success_reveal_waiting_notice.dart';
 import 'package:catch_consumer_app/companion/reveal/event_success_rotation_row_list.dart';
 import 'package:catch_consumer_app/companion/reveal/event_success_standings_section.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_standings.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_success_assignment.dart';
+import 'package:catch_live/domain/event_success_plan.dart';
+import 'package:catch_live/domain/event_success_standings.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';

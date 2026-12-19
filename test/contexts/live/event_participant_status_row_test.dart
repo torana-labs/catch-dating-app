@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/live/data/event_participant_context_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_participant_context.dart';
+import 'package:catch_live/data/event_participant_context_repository.dart';
+import 'package:catch_live/domain/event_participant_context.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';

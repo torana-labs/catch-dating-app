@@ -1,7 +1,5 @@
 import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_runtime.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/private_event_setup_basics.dart';
@@ -17,6 +15,8 @@ import 'package:catch_host_app/events/event_workspace_state.dart';
 import 'package:catch_host_app/events/events_state.dart';
 import 'package:catch_host_app/events/rehearsal_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_live/domain/event_success_plan.dart';
+import 'package:catch_live/domain/event_success_runtime.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 

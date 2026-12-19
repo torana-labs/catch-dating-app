@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
+import 'package:catch_live/domain/event_success_assignment.dart';
+import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where team mixing is: still reading, no saved plan, running, or unable
