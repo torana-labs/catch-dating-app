@@ -690,6 +690,14 @@ modules import the generated callable types.
   over the committed app captures the check reads, and uploads
   `<surface>-visual-baselines-<run>`; the validate job imports freshly
   rendered app captures, so a baseline taken there would not match.
+  Website stories embed the committed app captures
+  (`website/public/assets/app-screenshots`, read through
+  `website/src/app/marketingCaptures.ts`). A pull request that refreshes
+  those captures, a Flutter change re-rendered by the capture pipeline
+  included, selects the marketing lane and fails `visuals` until the
+  website baselines that show them are refreshed: copy that run's
+  `website-visual-diagnostics` actuals into the Linux baselines and refresh
+  darwin locally, in the same pull request.
 - `web:admin-bundle-budget` reads the built Vite manifest and ratchets both the
   admin entry chunk and largest async chunk. Query/API controllers belong
   behind lazy route wrappers; importing one into `admin/src/app/App.tsx` is a
