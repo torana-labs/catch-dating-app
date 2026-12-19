@@ -47,7 +47,7 @@ function States() {
       </State>
       <State label="stacked: subtitle and footer, as a link">
         <CatchIndexRow
-          footer={<><StoryBadge label="On Catch" tone="catch" /><CatchLegacyText as="span" variant="supportingStrong">₹500</CatchLegacyText></>}
+          footer={<><StoryBadge label="On Outmore" tone="catch" /><CatchLegacyText as="span" variant="supportingStrong">₹500</CatchLegacyText></>}
           href="#long-run"
           leading={<CatchDateTile dateTime="2026-11-02" day="2" ground="pink" month="Nov" weekday="Sun" />}
           subtitle="6:30 AM · Carter Road jetty"
@@ -108,7 +108,7 @@ function EventRows() {
     <CatchIndexRow
       footer={
         <>
-          <StoryBadge label={source === "catch" ? "On Catch" : "Luma"} tone={source} />
+          <StoryBadge label={source === "catch" ? "On Outmore" : "Luma"} tone={source} />
           <CatchLegacyText as="span" variant="supportingStrong">{price}</CatchLegacyText>
           <CatchLegacyText as="span" color="ink2" variant="bodyS">{note}</CatchLegacyText>
         </>

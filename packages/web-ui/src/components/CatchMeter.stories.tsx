@@ -27,7 +27,7 @@ export const Contract: Story = {
       <CatchSurface block="plain" padding="lg">
         <CatchStack gap={24} style={{maxWidth: 480}}>
           <State label="progress"><CatchMeter label="Time in this step" value={60} /></State>
-          <State label="cap"><CatchMeter kind="cap" label="Catch fee this month" limit={80} value={55} /></State>
+          <State label="cap"><CatchMeter kind="cap" label="Outmore fee this month" limit={80} value={55} /></State>
           <State label="segments"><CatchMeter kind="segments" label="Step 1 of 3" max={3} thickness={4} value={1} /></State>
           <State label="stack">
             <CatchMeter kind="stack" label="Where bookings came from" parts={[

@@ -27,14 +27,14 @@ const claimed = {
   average: "4.8",
   countLabel: "186 reviews",
   distribution: rows([142, 32, 8, 3, 1]),
-  note: "Reviews from people who booked on Catch are marked verified. Anyone can review; the rest are labelled unverified.",
+  note: "Reviews from people who booked on Outmore are marked verified. Anyone can review; the rest are labelled unverified.",
 };
 
 const generated = {
   average: "4.5",
   countLabel: "2 reviews",
   distribution: rows([1, 1, 0, 0, 0]),
-  note: "Anyone can review this page. Reviews stay unverified until guests book through Catch.",
+  note: "Anyone can review this page. Reviews stay unverified until guests book through Outmore.",
 };
 
 /** A claimed page with many reviews, a generated page with two, and no note. */

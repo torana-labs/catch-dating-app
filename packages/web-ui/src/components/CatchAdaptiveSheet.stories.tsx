@@ -23,7 +23,7 @@ function SignIn({initiallyOpen = false}: {initiallyOpen?: boolean}) {
   const [phone, setPhone] = useState("");
   return (
     <CatchAdaptiveSheet closeLabel="Close" footer={<CatchText as="p" tone="secondary" variant="body-meta">We reply on WhatsApp.</CatchText>}
-      onClose={() => setOpen(false)} open={open} subtitle="One Catch account for your plans, follows and reviews." title="Sign in"
+      onClose={() => setOpen(false)} open={open} subtitle="One Outmore account for your plans, follows and reviews." title="Sign in"
       trigger={<CatchButton label="Sign in" onPressed={() => setOpen((value) => !value)} size="sm" variant="quiet" />} wide="dropdown" width={380}>
       <CatchGap size="formField">
         <CatchField autoComplete="tel" keyboardType="phone" onChanged={setPhone} recipe="input" title="Phone number" value={phone} />

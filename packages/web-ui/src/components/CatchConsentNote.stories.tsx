@@ -7,7 +7,7 @@ import {CatchStack} from "./CatchStack";
 const meta = {
   title: "Web UI/CatchConsentNote",
   component: CatchConsentNote,
-  args: {href: "/privacy/", linkLabel: "Privacy", text: "From Catch. Stop any time."},
+  args: {href: "/privacy/", linkLabel: "Privacy", text: "From Outmore. Stop any time."},
 } satisfies Meta<typeof CatchConsentNote>;
 
 export default meta;
@@ -23,12 +23,12 @@ export const States: Story = {
     <StoryPage>
       <CatchBand aria-label="On white" pb="compact" pt="compact">
         <CatchStack gap={8}>
-          <CatchConsentNote href="/privacy/" linkLabel="Privacy" text="One WhatsApp message from Catch when the app launches." />
-          <CatchConsentNote href="/privacy/" linkLabel="Privacy" text="Catch will reply on WhatsApp." />
+          <CatchConsentNote href="/privacy/" linkLabel="Privacy" text="One WhatsApp message from Outmore when the app launches." />
+          <CatchConsentNote href="/privacy/" linkLabel="Privacy" text="Outmore will reply on WhatsApp." />
         </CatchStack>
       </CatchBand>
       <CatchBand aria-label="On paper" ground="paper" pb="compact" pt="compact">
-        <CatchConsentNote href="/privacy/" linkLabel="Privacy" text="From Catch. Stop any time." />
+        <CatchConsentNote href="/privacy/" linkLabel="Privacy" text="From Outmore. Stop any time." />
       </CatchBand>
       <CatchBand aria-label="Long line" pb="compact" pt="compact">
         <CatchConsentNote href="/privacy/" linkLabel="Privacy"

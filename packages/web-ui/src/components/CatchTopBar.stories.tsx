@@ -47,22 +47,22 @@ export const Site: Story = {
     <CatchRoot size="expanded" theme="day">
       <CatchStack gap={24}>
         {/* A page holds one banner: each site header sits in its own labelled section. */}
-        <section aria-label="Catch site">
+        <section aria-label="Outmore site">
           <CatchTopBar
             actions={<><CatchButton label="Mumbai" onPressed={noop} size="sm" trailingIcon="expand" variant="secondary" /><CatchButton href="#" label="Get the app" size="sm" /></>}
             homeHref="#"
             links={[{label: "Explore", href: "#"}, {label: "Organisers", href: "#"}, {label: "For hosts", href: "#"}]}
-            title="Catch"
+            title="Outmore"
             variant="site"
           />
         </section>
-        <section aria-label="Catch for hosts site">
+        <section aria-label="Outmore for hosts site">
           <CatchTopBar
             actions={<CatchButton href="#" label="Apply for a pilot" size="sm" />}
             homeHref="#"
-            links={[{label: "On the night", href: "#"}, {label: "Ways to use Catch", href: "#"}, {label: "Pricing", href: "#"}]}
+            links={[{label: "On the night", href: "#"}, {label: "Ways to use Outmore", href: "#"}, {label: "Pricing", href: "#"}]}
             linksLabel="Hosts"
-            title="Catch for hosts"
+            title="Outmore for hosts"
             variant="site"
           />
         </section>

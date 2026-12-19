@@ -7,7 +7,7 @@ import {CatchSiteHeader, type CatchSiteHeaderProps} from "./CatchSiteHeader";
 const meta = {
   title: "Web UI/CatchSiteHeader",
   component: CatchSiteHeader,
-  args: {brandHref: "/", brandLabel: "Catch", links: [], navLabel: "Main"},
+  args: {brandHref: "/", brandLabel: "Outmore", links: [], navLabel: "Main"},
   parameters: {layout: "fullscreen"},
 } satisfies Meta<typeof CatchSiteHeader>;
 
@@ -21,7 +21,7 @@ const storyRoutes = ["home", "visitor_discovery"];
 const header: CatchSiteHeaderProps = {
   actions: <CatchButton label="Mumbai" onPressed={() => undefined} size="md" variant="secondary" />,
   brandHref: "/",
-  brandLabel: "Catch",
+  brandLabel: "Outmore",
   links: [
     {href: "/explore/", label: "Explore"},
     {href: "/organizers/", label: "Organisers"},

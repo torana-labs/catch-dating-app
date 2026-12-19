@@ -18,7 +18,7 @@ const view: SmsPreferenceView = {senderId: "fixture-sms", eventId: "fixture", at
   serverTime: 1000, revision: null, preference: "notSet", canEnable: true,
   availability: "ready", phoneLastFour: "9999", expiresAt: null,
   consent: {version: "catch-event-service-sms-v1",
-    text: "Receive text messages from Catch about joining, changes and follow-up for this event, until 24 hours after it ends. I can turn them off here."}};
+    text: "Receive text messages from Outmore about joining, changes and follow-up for this event, until 24 hours after it ends. I can turn them off here."}};
 const ready: Extract<SmsPreferenceState, {kind: "ready"}> = {kind: "ready", view,
   pending: false, uncertain: false, notice: "", earlier: false};
 
