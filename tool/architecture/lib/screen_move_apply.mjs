@@ -24,7 +24,6 @@ import {
 } from "./screen_move_plan.mjs";
 import {planTestMoves} from "./screen_move_tests.mjs";
 import {
-  carriedScreensPath,
   deleteAppExports,
   emptiedFolders,
   isMentionText,
@@ -41,12 +40,9 @@ import {
   runRegeneration,
   staleIgnoreFindings,
   staleReviewIds,
-  updateCarriedScreens,
   analyzerFindings,
-  carriedAfterMove,
-  dropStaleCarries,
+  legacyRuleMoves,
   newRootMatcher,
-  readCarried,
 } from "./screen_move_outputs.mjs";
 import {
   formatRecord,
@@ -103,8 +99,7 @@ export function buildGroupPlan({root, group, graph, files, packages, map, read =
   errors.push(...missingDependencies({moves, read, packages, dependenciesOf: dependencyReader(read)}));
   const suggestion = suggestClosure({graph, moves, errors: closure, map});
   errors.push(...readmeInputErrors({moves, read}));
-  const carried = carriedPreview({root, moves: source.moves, read});
-  if (carried.status === "invalid") errors.push({kind: "carried", file: carriedScreensPath, message: carried.reason});
+  errors.push(...legacyRuleErrors({moves: source.moves, read}));
   const folders = emptiedFolders({files, moves});
 
   const readAfter = (file) => {
@@ -179,7 +174,6 @@ export function buildGroupPlan({root, group, graph, files, packages, map, read =
     publicApi,
     regenerated: [...regenerated].sort(),
     regenerationSteps: regenerationSteps(),
-    carried,
     log,
   };
 }
@@ -212,24 +206,15 @@ function readmeInputErrors({moves, read}) {
   }));
 }
 
-// What --apply will carry, for the plan; the stale-carry pass runs only then.
-function carriedPreview({root, moves, read}) {
-  let json;
-  try {
-    json = readCarried(root);
-  } catch (error) {
-    return {status: "invalid", reason: `${carriedScreensPath} cannot be read: ${error.message}`, entries: []};
-  }
-  if (json == null) {
-    return {status: "skipped", reason: `${carriedScreensPath} is not on this branch; no carry entries are written.`, entries: []};
-  }
+// A file that moves from a legacy lib/ path into a new root must already meet
+// the new-root rules there: no list keeps it to its old path's rules.
+function legacyRuleErrors({moves, read}) {
   const isNewRoot = newRootMatcher(read("packages/catch_ui_lints/lib/src/migration_scope.dart"));
-  const {added} = carriedAfterMove({json, moves, isNewRoot});
-  return {
-    status: "carry",
-    reason: `${added.length} moved file(s) will be carried; --apply then drops every entry catch_arch_stale_carry reports that check_library_shims would not flag.`,
-    entries: added,
-  };
+  return legacyRuleMoves({moves, isNewRoot}).map(({from, to}) => ({
+    kind: "legacyRules",
+    file: from,
+    message: `${from} would move to ${to}, a new root, from a legacy path. Redraw it to the new-root rules (docs/app_architecture.md, D24) and move it to lib/pages or apps/<app>/lib by hand, or move it into lib/contexts.`,
+  }));
 }
 
 function writeFile(root, file, text) {
@@ -292,15 +277,8 @@ function applyOnCleanTree({root, plan, cleanupComments, external}) {
   })));
   written.add(record);
   if (external) sortDirectives(root, sortedPackageDirs);
-  const carried = updateCarriedScreens({root, moves: plan.moves});
   let removedComments = [];
   if (external) {
-    // The carried list changes which ignores are legal, so stale carries go
-    // first and the ignores are judged by a second analysis.
-    if (carried.status === "written") {
-      carried.dropped = dropStaleCarries({root, findings: analyzerFindings(root)});
-      written.add(carriedScreensPath);
-    }
     if (cleanupComments) {
       // A moved file, or one whose imports the move rewrote: an importer that
       // reached a legacy folder through a reasoned exception may now reach
@@ -316,8 +294,6 @@ function applyOnCleanTree({root, plan, cleanupComments, external}) {
         write: (file, text) => writeFile(root, file, text),
       });
     }
-  } else if (carried.status === "written") {
-    written.add(carriedScreensPath);
   }
   const regeneratedBefore = external ? runRegeneration(root, "before-commit") : [];
   const resorted = git(["diff", "--name-only", "--", "*.dart"], root).split("\n").filter(Boolean);
@@ -341,7 +317,6 @@ function applyOnCleanTree({root, plan, cleanupComments, external}) {
     commit: headSha(root),
     moved: plan.moves.size,
     prunedEntries: pruned.removed,
-    carried,
     removedComments: removedComments.length,
     regenerated: external ? [...regeneratedBefore] : [],
     unstaged: leftover === "" ? [] : leftover.split("\n"),

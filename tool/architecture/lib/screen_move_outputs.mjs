@@ -1,16 +1,9 @@
-// What a screen move regenerates instead of rewriting, the carried-screens
-// hook, and the comment cleanup that follows a move. Generated files are only
+// What a screen move regenerates instead of rewriting, the new-root check,
+// and the comment cleanup that follows a move. Generated files are only
 // ever written by their own generators.
 import fs from "node:fs";
 import path from "node:path";
 import {execFileSync, spawnSync} from "node:child_process";
-import {carriedScreensPath} from "./screen_move_rewrite.mjs";
-import {
-  newRootFindings,
-  registryLegacyMembers,
-  registryPath,
-  scanLibrary,
-} from "../../design/check_library_shims.mjs";
 
 const hostFeaturesPath = "design/features/host_feature_responsibilities.json";
 
@@ -76,11 +69,8 @@ export function runRegeneration(root, when) {
   return ran;
 }
 
-// tool/architecture/carried_screens.json (lane P2) lists files under the
-// new roots that keep the lint rules of the legacy path they came from:
-// {"description": ..., "carried": [{"path": <new path>, "from": <old path>}]}.
-// Only this codemod adds entries. The new roots are read from the lints'
-// own migration_scope.dart, so both sides agree on what is already drawn.
+// The new roots are read from the lints' own migration_scope.dart, so the
+// codemod and the lints agree on what is already drawn.
 const migrationScopePath = "packages/catch_ui_lints/lib/src/migration_scope.dart";
 
 // migration_scope.dart lists the roots one per line in _newRootPatterns, so
@@ -103,110 +93,15 @@ export function newRootMatcher(migrationScopeSource) {
   return (file) => pattern.test(file);
 }
 
-export function parseCarried(source) {
-  const json = JSON.parse(source);
-  if (json == null || typeof json !== "object" || !Array.isArray(json.carried)) {
-    throw new Error(`${carriedScreensPath} must be {"description": ..., "carried": [...]}.`);
-  }
-  return json;
-}
-
-// One entry per line with a blank line between entries, sorted by path, so
-// moves that carry or drop different files touch no shared line and their
-// pull requests merge cleanly.
-export function formatCarried(json) {
-  const {carried, ...rest} = json;
-  const entries = [...carried]
-    .map((entry) => ({path: entry.path, from: entry.from}))
-    // Code-unit order, as Dart's String.compareTo sorts: catch_new_root_scope_test
-    // holds the list to it, and localeCompare would put "_actions" before ".".
-    .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
-    .map((entry) => `    {"path": ${JSON.stringify(entry.path)}, "from": ${JSON.stringify(entry.from)}}`);
-  const head = Object.entries(rest).map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)},`);
-  return ["{", ...head, "  \"carried\": [", entries.join(",\n\n"), "  ]", "}", ""].join("\n");
-}
-
-// The carried list after a move: every moved handwritten Dart file whose old
-// path is not under a new root is carried at its new path, unless it moves
-// into lib/contexts (never carried) or out of the new roots; an entry whose
-// file moves again follows it and keeps its original `from`.
-export function carriedAfterMove({json, moves, isNewRoot, contextsRoot = "lib/contexts/"}) {
-  const byPath = new Map(json.carried.map((entry) => [entry.path, entry]));
-  const added = [];
-  for (const [from, to] of [...moves].sort()) {
-    if (!from.endsWith(".dart") || /\.(?:g|freezed)\.dart$/u.test(from)) continue;
-    const existing = byPath.get(from);
-    if (existing != null) {
-      byPath.delete(from);
-      if (!to.startsWith(contextsRoot) && isNewRoot(to)) byPath.set(to, {path: to, from: existing.from});
-      continue;
-    }
-    if (!from.startsWith("lib/") || isNewRoot(from) || to.startsWith(contextsRoot) || !isNewRoot(to)) continue;
-    byPath.set(to, {path: to, from});
-    added.push(to);
-  }
-  return {json: {...json, carried: [...byPath.values()]}, added};
-}
-
-export function readCarried(root) {
-  const file = path.join(root, carriedScreensPath);
-  return fs.existsSync(file) ? parseCarried(fs.readFileSync(file, "utf8")) : null;
-}
-
-// Writes the carry entries for a move. Without lane P2's file (an older
-// branch) nothing is carried.
-export function updateCarriedScreens({root, moves}) {
-  const json = readCarried(root);
-  if (json == null) {
-    return {status: "skipped", reason: `${carriedScreensPath} is not on this branch; no carry entries were written.`};
-  }
-  const isNewRoot = newRootMatcher(readText(root, migrationScopePath));
-  const result = carriedAfterMove({json, moves, isNewRoot});
-  fs.writeFileSync(path.join(root, carriedScreensPath), formatCarried(result.json));
-  return {status: "written", added: result.added.length, entries: result.json.carried.length};
-}
-
-// Drops every entry the analyzer reports as catch_arch_stale_carry: the file
-// already meets the new-root rules. catch_arch_stale_carry judges the lints
-// alone, and tool/design/check_library_shims.mjs also skips carried files, so
-// a library stays carried, with its parts, while that gate would flag any of
-// its files (a legacy or deprecated catch_ui symbol, or a silenced Catch lint).
-export function dropStaleCarries({root, findings, shimFlagged = (files) => shimFlaggedFiles(root, files)}) {
-  const json = readCarried(root);
-  if (json == null) return [];
-  const reported = new Set(findings
-    .filter((finding) => /catch_arch_stale_carry$/iu.test(finding.code))
-    .map((finding) => finding.file));
-  const candidates = json.carried.map((entry) => entry.path).filter((file) => reported.has(file));
-  const flagged = shimFlagged(candidates);
-  const blockedLibraries = new Set(candidates.filter((file) => flagged.has(file))
-    .map((file) => libraryOfFile(root, file)));
-  const stale = new Set(candidates.filter((file) => !blockedLibraries.has(libraryOfFile(root, file))));
-  const dropped = json.carried.filter((entry) => stale.has(entry.path)).map((entry) => entry.path);
-  if (dropped.length > 0) {
-    fs.writeFileSync(path.join(root, carriedScreensPath), formatCarried({
-      ...json,
-      carried: json.carried.filter((entry) => !stale.has(entry.path)),
-    }));
-  }
-  return dropped;
-}
-
-// The files check_library_shims.mjs would report once they are no longer
-// carried. A checkout without catch_ui has nothing to report.
-export function shimFlaggedFiles(root, files) {
-  if (files.length === 0 || readText(root, "packages/catch_ui/lib/catch_ui.dart") == null) return new Set();
-  const read = (file) => readText(root, file) ?? "";
-  const registrySource = readText(root, registryPath);
-  const {deprecated, legacy} = scanLibrary(read, registryLegacyMembers(
-    registrySource == null ? null : JSON.parse(registrySource)));
-  return new Set(files.filter((file) => newRootFindings(read(file), deprecated, legacy).length > 0));
-}
-
-// The library a Dart file belongs to: its `part of` target, or itself.
-function libraryOfFile(root, file) {
-  const partOf = /^part of '([^']+)';/mu.exec(readText(root, file) ?? "");
-  return partOf == null ? file : path.posix.normalize(path.posix.join(path.posix.dirname(file), partOf[1]));
+// The moves that would land a handwritten Dart file from a legacy lib/ path
+// under a new root. The carried list once kept such a file to its legacy
+// path's rules until its redraw; it is retired, so every file under a new root
+// meets the new-root rules and --plan refuses these moves instead.
+export function legacyRuleMoves({moves, isNewRoot, contextsRoot = "lib/contexts/"}) {
+  return [...moves].sort()
+    .filter(([from, to]) => from.endsWith(".dart") && !/\.(?:g|freezed)\.dart$/u.test(from) &&
+      from.startsWith("lib/") && !isNewRoot(from) && !to.startsWith(contextsRoot) && isNewRoot(to))
+    .map(([from, to]) => ({from, to}));
 }
 
 function readText(root, file) {

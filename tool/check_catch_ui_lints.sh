@@ -2097,12 +2097,11 @@ expect_probe exact catch_no_raw_ui_spacing 0
 expect_probe exact catch_no_allow_debt 0
 expect_probe exact catch_no_raw_surface_shell 0
 
-# A screen that predates D24 is carried as its own path (this run's
-# carried_screens.json, below, names it so): it keeps what lib/ tolerates until
-# its redraw, and nothing else under lib/pages does. The scan runs on it: of
-# everything it checks, only what it found there when it first ran is held.
+# Every file under lib/pages holds the new-root rules: no list keeps the rules
+# of a legacy path for it (the carried list is retired), so the two screens
+# that predated D24 take no drawing ignore and the scan holds them to all of it.
 probe_path="$probe_root/lib/pages/startup/splash_screen.dart"
-stage_probe "listed legacy file keeps the reasoned ignore" <<'DART'
+stage_probe "a pre-D24 screen takes no reasoned drawing ignore" <<'DART'
 import 'package:material_ui/material_ui.dart';
 
 Widget splash(BuildContext context) {
@@ -2111,20 +2110,17 @@ Widget splash(BuildContext context) {
   return ColoredBox(color: theme.cardColor);
 }
 DART
-expect_probe exact catch_no_allow_debt 0
-expect_probe exact catch_no_raw_surface_shell 0
-expect_probe exact catch_arch_stale_carry 0
-stage_probe "the scan runs on a listed file" <<'DART'
+expect_probe exact catch_no_allow_debt 1
+stage_probe "the scan holds a pre-D24 screen to every rule" <<'DART'
 import 'package:material_ui/material_ui.dart';
 
 Color fade(Color tone) => tone.withValues(alpha: 0.2);
 const glyph = IconButton(onPressed: null, iconSize: 30, icon: SizedBox.shrink());
 const label = Text('x');
 DART
-expect_probe exact catch_no_raw_alpha 0
-expect_probe exact catch_no_raw_icon_size 0
+expect_probe exact catch_no_raw_alpha 1
+expect_probe exact catch_no_raw_icon_size 1
 expect_probe exact catch_text_requires_style 1
-expect_probe exact catch_arch_stale_carry 0
 probe_path="$probe_root/lib/pages/celebration/celebration_screen.dart"
 stage_probe "the redrawn celebration folder holds at zero" <<'DART'
 import 'package:material_ui/material_ui.dart';
@@ -2135,29 +2131,10 @@ DART
 expect_probe exact catch_no_raw_surface_shell 1
 expect_probe exact catch_no_raw_alpha 1
 
-# Carried screens: a file the Phase 4 codemod moved keeps the rules of the legacy
-# path it came from, so its reasoned ignores and drawing stand, and
-# catch_arch_stale_carry reports it once it would be clean under the new-root
-# rules. This run carries what its own list names; arch/ lets the layer rules
-# place the fixtures too, so both rule sets run in shadow.
-cat >"$probe_root/carried_screens.json" <<'JSON'
-{"carried": [
-  {"path": "lib/pages/startup/splash_screen.dart", "from": "lib/pages/startup/splash_screen.dart"},
-  {"path": "apps/host/lib/carried/stale_screen.dart", "from": "lib/hosts/presentation/stale_screen.dart"},
-  {"path": "apps/host/lib/carried/drawn_screen.dart", "from": "lib/hosts/presentation/drawn_screen.dart"},
-  {"path": "apps/host/lib/carried/themed_screen.dart", "from": "lib/hosts/presentation/themed_screen.dart"},
-  {"path": "apps/host/lib/carried/shared_body.dart", "from": "lib/events/shared/shared_body.dart"},
-  {"path": "apps/host/lib/carried/seam_screen.dart", "from": "lib/dashboard/presentation/seam_screen.dart"},
-  {"path": "apps/host/lib/carried/legacy_member_screen.dart", "from": "lib/hosts/presentation/legacy_member_screen.dart"}
-]}
-JSON
-probe_path="$probe_root/arch/apps/host/lib/carried/stale_screen.dart"
-stage_probe "a carried file that meets the new-root rules is stale" <<'DART'
-const int seats = 1;
-DART
-expect_probe exact catch_arch_stale_carry 1
-probe_path="$probe_root/arch/apps/host/lib/carried/drawn_screen.dart"
-stage_probe "a carried file keeps its reasoned drawing ignore" <<'DART'
+# A file the Phase 4 codemod moved from a legacy path holds the rules of where
+# it is now; arch/ lets the layer rules place the fixtures too.
+probe_path="$probe_root/arch/apps/host/lib/moved/drawn_screen.dart"
+stage_probe "a moved file takes no reasoned drawing ignore" <<'DART'
 import 'package:material_ui/material_ui.dart';
 
 Widget panel(BuildContext context) {
@@ -2166,43 +2143,31 @@ Widget panel(BuildContext context) {
   return ColoredBox(color: theme.cardColor);
 }
 DART
-expect_probe exact catch_no_allow_debt 0
-expect_probe exact catch_no_raw_surface_shell 0
-expect_probe exact catch_arch_stale_carry 0
-probe_path="$probe_root/arch/apps/host/lib/carried/themed_screen.dart"
-stage_probe "the screen rules run in shadow" <<'DART'
+expect_probe exact catch_no_allow_debt 1
+probe_path="$probe_root/arch/apps/host/lib/moved/themed_screen.dart"
+stage_probe "a moved file holds the screen rules" <<'DART'
 import 'package:material_ui/material_ui.dart';
 
 Object read(BuildContext context) => Theme.of(context);
 DART
-expect_probe exact catch_no_raw_surface_shell 0
-expect_probe exact catch_arch_stale_carry 0
-probe_path="$probe_root/arch/apps/host/lib/carried/shared_body.dart"
-stage_probe "the layer rules run in shadow, and a carry adds none" <<'DART'
+expect_probe exact catch_no_raw_surface_shell 1
+probe_path="$probe_root/arch/apps/host/lib/moved/shared_body.dart"
+stage_probe "a moved body holds the layer and provider-free rules" <<'DART'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 int rows(WidgetRef ref) => 1;
 DART
-expect_probe exact catch_arch_provider_free_boundary 0
-expect_probe exact catch_arch_widget_ref_parameter 0
-expect_probe exact catch_arch_stale_carry 0
-probe_path="$probe_root/arch/apps/host/lib/carried/seam_screen.dart"
-stage_probe "a carried file keeps its reasoned layer exception" <<'DART'
+# One for the Riverpod import, one for the WidgetRef.
+expect_probe exact catch_arch_provider_free_boundary 2
+expect_probe exact catch_arch_widget_ref_parameter 1
+probe_path="$probe_root/arch/apps/host/lib/moved/seam_screen.dart"
+stage_probe "a moved file takes no reasoned layer exception" <<'DART'
 // ignore: catch_ui_lints/catch_arch_cross_feature_presentation_import -- seeded reason
 import 'package:catch_dating_app/explore/presentation/explore_screen.dart';
 
 const Type screen = ExploreScreen;
 DART
-expect_probe exact catch_arch_invalid_ignore 0
-expect_probe exact catch_arch_cross_feature_presentation_import 0
-expect_probe exact catch_arch_stale_carry 0
-probe_path="$probe_root/arch/apps/host/lib/carried/legacy_member_screen.dart"
-stage_probe "a carried file that uses a legacy catch_ui member stays carried for the shims gate" <<'DART'
-import 'package:catch_ui/catch_ui.dart';
-
-const Type text = CatchCountText;
-DART
-expect_probe exact catch_arch_stale_carry 0
+expect_probe exact catch_arch_invalid_ignore 2
 
 # Outside lib/ and apps/*/lib/ the rules place nothing.
 probe_path="$probe_root/arch/packages/catch_ui/lib/src/ignored.dart"

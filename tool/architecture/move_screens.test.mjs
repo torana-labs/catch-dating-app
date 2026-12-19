@@ -11,7 +11,7 @@ import {classify} from "./lib/screen_move_plan.mjs";
 import {applyGroupPlan, replayEntries, replayImports} from "./lib/screen_move_apply.mjs";
 import {rewriteMentions, isMentionText, staleFolderMentions} from "./lib/screen_move_rewrite.mjs";
 import {fixtureReads, goldenNames} from "./lib/screen_move_tests.mjs";
-import {carriedAfterMove, dropStaleCarries, newRootMatcher} from "./lib/screen_move_outputs.mjs";
+import {legacyRuleMoves, newRootMatcher} from "./lib/screen_move_outputs.mjs";
 import {fixtureGraph, fixtureRepo, git, mapSource, planFor} from "./lib/screen_move_test_fixtures.mjs";
 import {checkRepository, runCli} from "./move_screens.mjs";
 
@@ -445,70 +445,45 @@ test("--apply writes one commit and the group's move record, and --verify accept
     "import 'package:catch_host_app/today/today_screen.dart';\n");
   assert.doesNotMatch(fs.readFileSync(path.join(root, "tool/architecture/context_map.json"), "utf8"), /host-today/u);
   assert.equal(fs.readFileSync(path.join(root, "lib/hosts/hosts.dart"), "utf8"), "export 'door/door_screen.dart';\n");
-  assert.equal(result.carried.status, "skipped");
   assert.equal(runCli(["--verify", "--commit", "HEAD", "--root", root]), 0);
   assert.equal(runCli(["--check", "--root", root]), 0);
 });
 
 const migrationScope = "final _newRoot = RegExp(\n  r'^(?:apps/[^/]+/lib|lib/pages|lib/hosts/(?:today|create|insights|live|onboarding|door|organizer|forms|people|programmes|events(?!/presentation/)))/',\n);\n";
 
-function carriedFixture(carried) {
+function manageFixture({legacyScreen = true} = {}) {
   return fixtureRepo({
     "tool/architecture/context_map.json": mapSource([
       {path: "lib/hosts/", layer: "app"},
       {path: "lib/events/", layer: "app"},
-      {path: "lib/hosts/presentation/", layer: "app", moveTo: "apps/host/lib/events/manage/", group: "manage"},
+      ...(legacyScreen
+        ? [{path: "lib/hosts/presentation/", layer: "app", moveTo: "apps/host/lib/events/manage/", group: "manage"}]
+        : []),
       {path: "lib/hosts/today/", layer: "app", moveTo: "apps/host/lib/today/", group: "manage"},
       {path: "lib/events/presentation/event_query.dart", layer: "app", moveTo: "lib/contexts/events/data/event_query.dart", group: "manage"},
     ]),
     "packages/catch_ui_lints/lib/src/migration_scope.dart": migrationScope,
-    "tool/architecture/carried_screens.json": carried,
     "lib/hosts/presentation/host_event_screen.dart": "part 'host_event_screen.g.dart';\n\nclass HostEventScreen {}\n",
     "lib/hosts/presentation/host_event_screen.g.dart": "part of 'host_event_screen.dart';\n",
-    "lib/hosts/presentation/README.md": "# Manage\n",
     "lib/hosts/today/today_screen.dart": "class TodayScreen {}\n",
     "lib/hosts/hosts.dart": "// The host barrel stays.\n",
     "lib/events/presentation/event_query.dart": "class EventQuery {}\n",
     "lib/events/events.dart": "// The events barrel stays.\n",
-    "tool/nx/markdown_inputs.test.mjs": "export const markdownReaders = {};\n",
   });
 }
 
-test("--apply carries moved files from legacy paths, never generated files or context moves, and --verify accepts it", () => {
-  const description = "Files that keep the rules of their legacy path.";
-  const root = carriedFixture(`${JSON.stringify({description, carried: []}, null, 2)}\n`);
-  const {plan} = planFor(root, "manage");
-  assert.deepEqual(plan.errors.map((error) => error.kind), ["readmeInputs"]);
-  assert.deepEqual(plan.carried.entries, ["apps/host/lib/events/manage/host_event_screen.dart"]);
-  fs.mkdirSync(path.join(root, "tool/nx"), {recursive: true});
-  fs.writeFileSync(path.join(root, "tool/nx/markdown_inputs.test.mjs"),
-    "export const markdownReaders = {\"tool/design/build_host_feature_responsibilities.mjs\": {\"apps/host/lib/**/README.md\": [\"tools\"]}};\n");
-  git(root, "add", "-A");
-  git(root, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.com", "commit", "-q", "-m", "readme input");
-  const replanned = planFor(root, "manage").plan;
-  assert.deepEqual(replanned.errors.map((error) => error.message), []);
-  const result = applyGroupPlan({root, plan: replanned, external: false});
-  assert.equal(result.carried.status, "written");
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, "tool/architecture/carried_screens.json"), "utf8")), {
-    description,
-    carried: [{path: "apps/host/lib/events/manage/host_event_screen.dart", from: "lib/hosts/presentation/host_event_screen.dart"}],
-  });
+test("--plan refuses a move that would land a legacy file under a new root, never a generated file, a context move or a new-root source", () => {
+  const {plan} = planFor(manageFixture(), "manage");
+  const refused = plan.errors.filter((error) => error.kind === "legacyRules");
+  assert.deepEqual(refused.map((error) => error.file), ["lib/hosts/presentation/host_event_screen.dart"]);
+  assert.match(refused[0].message, /would move to apps\/host\/lib\/events\/manage\/host_event_screen\.dart, a new root, from a legacy path/u);
+  const clean = planFor(manageFixture({legacyScreen: false}), "manage").plan;
+  assert.deepEqual(clean.errors.map((error) => error.message), []);
+  const root = manageFixture({legacyScreen: false});
+  const result = applyGroupPlan({root, plan: planFor(root, "manage").plan, external: false});
+  assert.equal(result.moved, 2);
+  assert.ok(!fs.existsSync(path.join(root, "tool/architecture/carried_screens.json")));
   assert.equal(runCli(["--verify", "--commit", "HEAD", "--root", root]), 0);
-  // A carried entry for a file this move did not place is a hand edit.
-  const carried = JSON.parse(fs.readFileSync(path.join(root, "tool/architecture/carried_screens.json"), "utf8"));
-  carried.carried.push({path: "apps/host/lib/elsewhere.dart", from: "lib/hosts/elsewhere.dart"});
-  fs.writeFileSync(path.join(root, "tool/architecture/carried_screens.json"), `${JSON.stringify(carried, null, 2)}\n`);
-  git(root, "add", "-A");
-  git(root, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.com", "commit", "-q", "--amend", "--no-edit");
-  const errors = [];
-  const original = console.error;
-  console.error = (line) => errors.push(line);
-  try {
-    assert.equal(runCli(["--verify", "--commit", "HEAD", "--root", root]), 1);
-  } finally {
-    console.error = original;
-  }
-  assert.ok(errors.some((line) => line.includes("carries apps/host/lib/elsewhere.dart, which this move did not place")), errors.join("\n"));
 });
 
 test("newRootMatcher reads the per-line _newRootPatterns list exactly as the old single RegExp", () => {
@@ -531,61 +506,29 @@ test("newRootMatcher reads the per-line _newRootPatterns list exactly as the old
   assert.throws(() => newRootMatcher("const _newRootPatterns = <String>[\n];\n"), /lists no _newRootPatterns/u);
 });
 
-test("a carried file that moves again keeps its from; stale carries are dropped", () => {
+test("legacyRuleMoves names only handwritten Dart files from legacy lib/ paths into the new roots", () => {
   const isNewRoot = newRootMatcher(migrationScope);
-  const {json, added} = carriedAfterMove({
-    json: {description: "d", carried: [{path: "apps/host/lib/events/manage/x.dart", from: "lib/hosts/presentation/x.dart"}]},
+  assert.deepEqual(legacyRuleMoves({
     moves: new Map([
       ["apps/host/lib/events/manage/x.dart", "apps/host/lib/events/roster/x.dart"],
       ["lib/hosts/today/y.dart", "apps/host/lib/today/y.dart"],
       ["lib/hosts/presentation/z.g.dart", "apps/host/lib/events/manage/z.g.dart"],
+      ["lib/hosts/presentation/z.dart", "apps/host/lib/events/manage/z.dart"],
+      ["lib/hosts/presentation/q.dart", "lib/contexts/hosts/q.dart"],
+      ["lib/hosts/presentation/README.md", "apps/host/lib/events/manage/README.md"],
     ]),
     isNewRoot,
-  });
-  assert.deepEqual(added, []);
-  assert.deepEqual(json.carried, [{path: "apps/host/lib/events/roster/x.dart", from: "lib/hosts/presentation/x.dart"}]);
-  const root = carriedFixture(`${JSON.stringify({description: "d", carried: [
-    {path: "lib/pages/a.dart", from: "lib/pages/a.dart"},
-    {path: "lib/pages/b.dart", from: "lib/old/b.dart"},
-  ]}, null, 2)}\n`);
-  assert.deepEqual(dropStaleCarries({root, findings: [
-    {code: "CATCH_ARCH_STALE_CARRY", file: "lib/pages/b.dart", line: 1, message: "stale"},
-    {code: "CATCH_ARCH_INVALID_IGNORE", file: "lib/pages/a.dart", line: 1, message: "other"},
-  ]}), ["lib/pages/b.dart"]);
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, "tool/architecture/carried_screens.json"), "utf8")).carried,
-    [{path: "lib/pages/a.dart", from: "lib/pages/a.dart"}]);
-});
-
-test("a stale carry stays, with its library's parts, while check_library_shims would flag the library", () => {
-  const root = carriedFixture(`${JSON.stringify({description: "d", carried: [
-    {path: "lib/pages/sheet.dart", from: "lib/old/sheet.dart"},
-    {path: "lib/pages/sheet_part.dart", from: "lib/old/sheet_part.dart"},
-    {path: "lib/pages/clean.dart", from: "lib/old/clean.dart"},
-  ]}, null, 2)}\n`);
-  fs.mkdirSync(path.join(root, "packages/catch_ui/lib/src"), {recursive: true});
-  fs.writeFileSync(path.join(root, "packages/catch_ui/lib/catch_ui.dart"), "export 'src/text.dart';\n");
-  fs.writeFileSync(path.join(root, "packages/catch_ui/lib/src/text.dart"),
-    "class CatchText {}\n\n@Deprecated('Use CatchText.')\nclass CatchOldText extends CatchText {}\n");
-  fs.mkdirSync(path.join(root, "lib/pages"), {recursive: true});
-  fs.writeFileSync(path.join(root, "lib/pages/sheet.dart"),
-    "import 'package:catch_ui/catch_ui.dart';\n\npart 'sheet_part.dart';\n\nfinal text = CatchOldText();\n");
-  fs.writeFileSync(path.join(root, "lib/pages/sheet_part.dart"), "part of 'sheet.dart';\n\nfinal other = text;\n");
-  fs.writeFileSync(path.join(root, "lib/pages/clean.dart"), "import 'package:catch_ui/catch_ui.dart';\n\nfinal text = CatchText();\n");
-  const stale = (file) => ({code: "CATCH_ARCH_STALE_CARRY", file, line: 1, message: "stale"});
-  // The library names a deprecated catch_ui class, which the lints leave to
-  // deprecated_member_use and the shims gate reports; its clean part stays too.
-  assert.deepEqual(dropStaleCarries({root, findings: [
-    stale("lib/pages/sheet.dart"), stale("lib/pages/sheet_part.dart"), stale("lib/pages/clean.dart"),
-  ]}), ["lib/pages/clean.dart"]);
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, "tool/architecture/carried_screens.json"), "utf8")).carried
-    .map((entry) => entry.path).sort(), ["lib/pages/sheet.dart", "lib/pages/sheet_part.dart"]);
+  }), [{from: "lib/hosts/presentation/z.dart", to: "apps/host/lib/events/manage/z.dart"}]);
 });
 
 test("--apply refuses a dirty tree and rolls back its own work when a step fails", () => {
-  const root = carriedFixture("{not json\n");
-  fs.mkdirSync(path.join(root, "tool/nx"), {recursive: true});
+  const root = manageFixture({legacyScreen: false});
+  // A file where the group's move record goes, so writing the record fails
+  // after the moves have run.
+  fs.writeFileSync(path.join(root, "tool/architecture/screen_moves"), "not a folder\n");
+  git(root, "add", "-A");
+  git(root, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.com", "commit", "-q", "-m", "blocked record");
   const {plan} = planFor(root, "manage");
-  assert.ok(plan.errors.some((error) => error.kind === "carried"));
   const applicable = {...plan, errors: []};
   fs.writeFileSync(path.join(root, "docs.md"), "stray\n");
   assert.throws(() => applyGroupPlan({root, plan: applicable, external: false}), /clean working tree apart from/u);
@@ -595,7 +538,7 @@ test("--apply refuses a dirty tree and rolls back its own work when a step fails
   assert.throws(() => applyGroupPlan({root, plan: applicable, external: false}), /rolled back:/u);
   assert.equal(git(root, "status", "--porcelain").trim(), "M tool/architecture/context_map.json");
   assert.equal(fs.readFileSync(path.join(root, "tool/architecture/context_map.json"), "utf8"), mapEdit);
-  assert.ok(fs.existsSync(path.join(root, "lib/hosts/presentation/host_event_screen.dart")));
+  assert.ok(fs.existsSync(path.join(root, "lib/hosts/today/today_screen.dart")));
 });
 
 test("--verify rejects a hand edit in a move commit", () => {
