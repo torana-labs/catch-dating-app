@@ -1,0 +1,148 @@
+import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/foundations/catch_icons.g.dart';
+import 'package:catch_ui/src/primitives/catch_surface.dart';
+import 'package:catch_ui/src/primitives/catch_tooltip.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The star size of a read-only [CatchRating].
+enum CatchRatingSize {
+  /// 13: the stars beside a review or an average in a list row.
+  sm,
+
+  /// 16: a rating that stands on its own line.
+  md,
+}
+
+/// Stars out of five, to show a score or to give one.
+///
+/// [CatchRating] shows a score. Without a [label] the stars are decorative
+/// and hidden from screen readers, for a row that already reads the score
+/// aloud; with one they read as a single image, such as "4 out of 5".
+///
+/// [CatchRating.input] gives one: five stars a person taps, each a button
+/// named by [optionLabelBuilder]. The stars up to the chosen one fill.
+///
+/// Stars are ink data, so they never take an activity color: a filled star
+/// is ink and an empty one is the second line color. React's
+/// `CatchStarRating` and `CatchStarInput` draw the same two recipes.
+class CatchRating extends StatelessWidget {
+  /// A read-only score.
+  const CatchRating({
+    super.key,
+    required this.value,
+    this.label,
+    this.size = CatchRatingSize.sm,
+  }) : onChanged = null,
+       optionLabelBuilder = null,
+       optionHintBuilder = null,
+       optionKeyBuilder = null,
+       enabled = false,
+       alignment = MainAxisAlignment.start;
+
+  /// Five tappable stars for choosing a score.
+  const CatchRating.input({
+    super.key,
+    required this.value,
+    required ValueChanged<int> this.onChanged,
+    required String Function(int stars) this.optionLabelBuilder,
+    this.optionHintBuilder,
+    this.optionKeyBuilder,
+    this.enabled = true,
+    this.alignment = MainAxisAlignment.center,
+  }) : label = null,
+       size = CatchRatingSize.md;
+
+  /// How many stars a rating has.
+  static const int starCount = 5;
+
+  /// Filled stars, clamped to 0 to 5. An input shows 0 before a choice.
+  final int value;
+
+  /// The score read aloud, such as "4 out of 5". Null leaves a read-only
+  /// rating decorative.
+  final String? label;
+
+  /// The star size of a read-only rating. An input always draws large stars
+  /// for its tap targets.
+  final CatchRatingSize size;
+
+  /// Called with the chosen stars, 1 to 5. Null for a read-only rating.
+  final ValueChanged<int>? onChanged;
+
+  /// The accessible name of each choice, such as "Rate 4 stars".
+  final String Function(int stars)? optionLabelBuilder;
+
+  /// A short hint shown on hover or long press over each choice, such as
+  /// "4 stars". Null shows none.
+  final String Function(int stars)? optionHintBuilder;
+
+  /// A key for each choice, for tests and analytics.
+  final Key Function(int stars)? optionKeyBuilder;
+
+  /// Whether an input takes taps. A disabled input keeps its stars.
+  final bool enabled;
+
+  /// Where an input's stars sit on its line: centered in a sheet, or at the
+  /// leading edge under a title.
+  final MainAxisAlignment alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = CatchTokens.of(context);
+    final filled = value.clamp(0, starCount);
+
+    final labelFor = optionLabelBuilder;
+    final change = onChanged;
+    if (labelFor == null || change == null) {
+      final extent = switch (size) {
+        CatchRatingSize.sm => CatchIconSize.rating,
+        CatchRatingSize.md => CatchIconSize.xs,
+      };
+      final stars = ExcludeSemantics(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < starCount; i += 1)
+              Icon(
+                CatchIcons.rating,
+                size: extent,
+                color: i < filled ? t.ink : t.line2,
+              ),
+          ],
+        ),
+      );
+      final reading = label;
+      if (reading == null) return stars;
+      return Semantics(label: reading, image: true, child: stars);
+    }
+
+    return Row(
+      mainAxisAlignment: alignment,
+      children: [
+        for (var i = 0; i < starCount; i += 1)
+          CatchTooltip(
+            message: optionHintBuilder?.call(i + 1) ?? '',
+            child: Semantics(
+              button: true,
+              enabled: enabled,
+              label: labelFor(i + 1),
+              selected: filled == i + 1,
+              child: CatchSurface(
+                key: optionKeyBuilder?.call(i + 1),
+                block: CatchSurfaceBlock.plain,
+                onPress: enabled ? () => change(i + 1) : null,
+                child: Padding(
+                  padding: CatchInsets.inlineHorizontalTight,
+                  child: Icon(
+                    CatchIcons.rating,
+                    size: CatchSpacing.s10,
+                    color: i < filled ? t.ink : t.line2,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}

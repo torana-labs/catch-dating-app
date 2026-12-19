@@ -23540,14 +23540,26 @@
       "id": "catch.rating",
       "verification": {
         "vehicle": "widgetbook-contract",
-        "reason": "Planned: its Widgetbook contract arrives with the first code, and this check applies once the record has a Dart symbol."
+        "reason": "A score, a labelled score, an empty score, an input, a disabled input and night render in the generated Widgetbook contract; catch_rating_test pins the fills, the sizes, the semantics and the taps."
       },
       "name": "CatchRating",
-      "status": "planned",
+      "status": "active",
       "kind": "primitive",
       "tier": "T2",
-      "aliases": ["CatchStarRating", "CatchStarInput", "CatchRatingSummary"],
-      "summary": "Stars, to give a score or to show one.",
+      "aliases": [
+        "CatchStarRating",
+        "CatchStarInput",
+        "CatchRatingSummary"
+      ],
+      "summary": "Stars out of five, to show a score or to give one: filled stars in ink, empty ones in the second line color.",
+      "dart": {
+        "symbol": "CatchRating",
+        "file": "packages/catch_ui/lib/src/primitives/catch_rating.dart",
+        "constructors": [
+          "CatchRating",
+          "CatchRating.input"
+        ]
+      },
       "design": {
         "figma": {
           "status": "unmapped",
@@ -23565,11 +23577,114 @@
         }
       },
       "contract": {
-        "props": [],
-        "states": [],
+        "props": [
+          {
+            "name": "value",
+            "type": "number",
+            "required": true,
+            "dartType": "int",
+            "tsType": "number",
+            "notes": "Filled stars, clamped to 0 to 5; an input shows 0 before a choice."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "dartType": "String?",
+            "tsType": "string",
+            "notes": "The score read aloud, such as \"4 out of 5\". Null leaves a read-only rating decorative. Read-only only."
+          },
+          {
+            "name": "size",
+            "type": "enum",
+            "required": false,
+            "default": "sm",
+            "dartType": "CatchRatingSize",
+            "tsType": "CatchRatingSize",
+            "values": [
+              "sm",
+              "md"
+            ],
+            "notes": "sm is 13 beside a review in a list row; md is 16 on its own line. An input always draws 40 stars in 48 targets."
+          },
+          {
+            "name": "onChanged",
+            "type": "callback",
+            "required": false,
+            "dartType": "ValueChanged<int>?",
+            "tsType": "(value: number) => void",
+            "notes": "Required by CatchRating.input; called with the chosen stars, 1 to 5."
+          },
+          {
+            "name": "optionLabelBuilder",
+            "type": "callback",
+            "required": false,
+            "dartType": "String Function(int stars)?",
+            "tsType": "(stars: number) => string",
+            "notes": "Required by CatchRating.input: builds the accessible name of each choice, such as \"Rate 4 stars\"."
+          },
+          {
+            "name": "optionHintBuilder",
+            "type": "callback",
+            "required": false,
+            "dartType": "String Function(int stars)?",
+            "tsType": "(stars: number) => string",
+            "notes": "A hint shown on hover or long press over each choice, through CatchTooltip."
+          },
+          {
+            "name": "optionKeyBuilder",
+            "type": "callback",
+            "required": false,
+            "dartType": "Key Function(int stars)?",
+            "tsType": null,
+            "notes": "A key for each choice, for tests and analytics."
+          },
+          {
+            "name": "enabled",
+            "type": "bool",
+            "required": false,
+            "default": true,
+            "dartType": "bool",
+            "tsType": "boolean",
+            "notes": "Whether an input takes taps; a disabled input keeps its stars. React names the inverse disabled."
+          },
+          {
+            "name": "alignment",
+            "type": "enum",
+            "required": false,
+            "default": "center",
+            "dartType": "MainAxisAlignment",
+            "tsType": "\"start\" | \"center\"",
+            "values": [
+              "start",
+              "center"
+            ],
+            "notes": "Where an input's stars sit on its line: centered in a sheet, or at the leading edge under a title."
+          }
+        ],
+        "states": [
+          "score",
+          "labelled",
+          "empty",
+          "input",
+          "disabled",
+          "night"
+        ],
         "slots": [],
-        "tokens": [],
-        "dartRoles": [],
+        "tokens": [
+          "space.s1",
+          "space.s10",
+          "theme.light.color.ink",
+          "theme.light.color.line2",
+          "theme.dark.color.ink",
+          "theme.dark.color.line2"
+        ],
+        "dartRoles": [
+          "CatchRatingSize",
+          "CatchIcons.rating",
+          "CatchTooltip",
+          "CatchSurface"
+        ],
         "goldens": [],
         "accessibility": {
           "largeText": {
@@ -23588,7 +23703,10 @@
       "handoff": {
         "allowedChildren": [],
         "notes": [
-          "Port both frameworks; absorbs the three web star components."
+          "Show a score with CatchRating; take one with CatchRating.input.",
+          "Label a read-only score that stands alone; leave it unlabelled beside text that already reads the score.",
+          "Stars are ink data: never tint them with an activity color.",
+          "React's CatchStarRating and CatchStarInput draw the same two recipes; the web port to one CatchRating is still to come."
         ]
       },
       "governance": {
@@ -23603,6 +23721,16 @@
         "reviewPolicy": "contract-page-canonical",
         "conceptRole": "concept",
         "conceptId": "catch.rating"
+      },
+      "level": "L2",
+      "roleNoun": "Rating",
+      "naming": {
+        "useCase": "",
+        "comparedWith": [
+          "catch.meter",
+          "catch.icon"
+        ],
+        "reason": "Stars out of five that show or take a score. CatchMeter shows a share along a track; CatchIcon is a single mark with no score."
       },
       "system": {
         "name": "Rating",

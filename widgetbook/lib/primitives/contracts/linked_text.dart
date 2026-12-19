@@ -28,26 +28,21 @@ Widget catchLinkedTextContractStates(BuildContext context) {
         description:
             'Quiet supporting ink, with each link a step darker and '
             'underlined.',
-        child: CatchRoot(
-          theme: CatchThemeMode.day,
-          child: CatchLinkedText(parts: _termsLine(linked: true)),
-        ),
+        child: _Sample(child: CatchLinkedText(parts: _termsLine(linked: true))),
       ),
       WidgetbookContractStateCard(
         label: 'unlinked',
         description:
             'A link with nothing to open, such as a document with no '
             'address, reads as plain text.',
-        child: CatchRoot(
-          theme: CatchThemeMode.day,
+        child: _Sample(
           child: CatchLinkedText(parts: _termsLine(linked: false)),
         ),
       ),
       WidgetbookContractStateCard(
         label: 'centered',
         description: 'Under a centered form, the line centers with it.',
-        child: CatchRoot(
-          theme: CatchThemeMode.day,
+        child: _Sample(
           child: CatchLinkedText(
             parts: _termsLine(linked: true),
             align: TextAlign.center,
@@ -57,11 +52,33 @@ Widget catchLinkedTextContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'night',
         description: 'The ink steps invert with the theme.',
-        child: CatchRoot(
-          theme: CatchThemeMode.night,
+        child: _Sample(
+          night: true,
           child: CatchLinkedText(parts: _termsLine(linked: true)),
         ),
       ),
     ],
   );
+}
+
+/// A state sample in the catalog's theme, straight on its card. [night] pins
+/// the night theme on its own padded night ground, so the sample reads as a
+/// night surface in either catalog theme.
+class _Sample extends StatelessWidget {
+  const _Sample({this.night = false, required this.child});
+
+  final bool night;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => night
+      ? CatchRoot(
+          theme: CatchThemeMode.night,
+          child: CatchSurface(
+            block: CatchSurfaceBlock.plain,
+            padding: CatchSurfacePadding.sm,
+            child: child,
+          ),
+        )
+      : child;
 }

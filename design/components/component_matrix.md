@@ -32,7 +32,7 @@ symbol outside `catch_ui`.
 | Segmented | `catch.tab_rail` | T1 | `CatchPageTabBar` | `CatchPageTabBar` | align |
 | Stepper | `catch.number_stepper` | T2 | `CatchStepper` | `CatchStepper` | align |
 | Slider | `catch.range_slider` | T2 | `CatchRangeInput` | `CatchRangeInput` | align |
-| Rating | `catch.rating` | T2 | — | — | port both; absorbs: `CatchStarRating`, `CatchStarInput`, `CatchRatingSummary` |
+| Rating | `catch.rating` | T2 | `CatchRating` | — | port react; absorbs: `CatchStarRating`, `CatchStarInput`, `CatchRatingSummary` |
 | Calendar | `catch.calendar` | T2 | `CatchCalendar` | — | port react; absorbs: `CatchWheelPickerSheet` |
 | Meter | `catch.meter` | T2 | `CatchMeter` | `CatchMeter` | align; absorbs: `CatchBarIndicator` |
 | BarChart | `catch.mini_bar_chart` | T2 | `CatchBarIndicator` | `CatchBarIndicator` | align |

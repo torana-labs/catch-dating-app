@@ -3378,7 +3378,7 @@ same role (`CatchLegacySheet` beside `CatchSheet`, say). A legacy member skips
   Overlay, Viewport, Layout, Action, Menu, Surface, Input, Text, Image, Scope,
   AsyncBoundary, Table, Card, Body, List, Step, Editor, Rail, Picker, Grid,
   Preview, Dock, Map, Pin, Thumbnail, Bubble, Form, Listener, Transition, Root,
-  Stack, AppShell, Screen, Identity, Marker, Meter, Calendar, Tooltip, Wordmark, Reel.
+  Stack, AppShell, Screen, Identity, Marker, Meter, Calendar, Tooltip, Wordmark, Reel, Rating.
 - **Predicted names (ratified 2026-10-17, blueprint D15).** Among accurate
   names, use the one an agent that has never seen the component would most
   likely write. The role-noun list follows the nouns agents actually use: a
