@@ -3698,7 +3698,7 @@ Reference implementation:
 - `packages/l10n/lib/l10n.dart` — presentation access seam and isolated-preview fallback;
 - `lib/pages/frame/app.dart` — shared locale delegates, supported locales, and role-aware
   app title;
-- `apps/consumer/lib/routing/shell/app_shell.dart` and
+- `apps/consumer/lib/routing/shell/consumer_tab_layout.dart` and
   `apps/host/lib/routing/shell/host_shell_navigation.dart` (rendered by
   `host_shell_screen.dart`) — semantic navigation destinations localized at
   render time;

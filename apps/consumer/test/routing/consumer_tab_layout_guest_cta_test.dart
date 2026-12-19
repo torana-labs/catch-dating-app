@@ -7,7 +7,7 @@ import 'package:catch_consumer_app/chats/chat_inbox_screen.dart';
 import 'package:catch_consumer_app/chats/event_chat_directory_controller.dart';
 import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/routing/consumer_router.dart';
-import 'package:catch_consumer_app/routing/shell/app_shell.dart';
+import 'package:catch_consumer_app/routing/shell/consumer_tab_layout.dart';
 import 'package:catch_dating_app/contexts/messaging/data/event_chat_repository.dart';
 import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 import 'package:catch_dating_app/pages/frame/routing/shell/app_shell_keys.dart';
@@ -51,7 +51,7 @@ void main() {
         ),
         StatefulShellRoute.indexedStack(
           builder: (_, _, navigationShell) =>
-              AppShell(navigationShell: navigationShell),
+              ConsumerTabLayout(navigationShell: navigationShell),
           branches: [
             _branch(Routes.dashboardScreen.path, 'Home'),
             _branch(Routes.exploreScreen.path, 'Explore'),
@@ -105,7 +105,7 @@ void main() {
         ),
         StatefulShellRoute.indexedStack(
           builder: (_, _, navigationShell) =>
-              AppShell(navigationShell: navigationShell),
+              ConsumerTabLayout(navigationShell: navigationShell),
           branches: [
             _branch(Routes.dashboardScreen.path, 'Home'),
             _branch(Routes.exploreScreen.path, 'Explore'),
@@ -198,7 +198,7 @@ void main() {
       routes: [
         StatefulShellRoute.indexedStack(
           builder: (_, _, navigationShell) =>
-              AppShell(navigationShell: navigationShell),
+              ConsumerTabLayout(navigationShell: navigationShell),
           branches: [
             _branch(Routes.dashboardScreen.path, 'Home screen loaded'),
             _branch(Routes.exploreScreen.path, 'Explore screen loaded'),
@@ -309,7 +309,7 @@ void main() {
         routes: [
           StatefulShellRoute.indexedStack(
             builder: (_, _, navigationShell) =>
-                AppShell(navigationShell: navigationShell),
+                ConsumerTabLayout(navigationShell: navigationShell),
             branches: [
               _branch(Routes.dashboardScreen.path, 'Home screen loaded'),
               _branch(Routes.exploreScreen.path, 'Explore screen loaded'),
@@ -401,7 +401,7 @@ void main() {
         routes: [
           StatefulShellRoute.indexedStack(
             builder: (_, _, navigationShell) =>
-                AppShell(navigationShell: navigationShell),
+                ConsumerTabLayout(navigationShell: navigationShell),
             branches: [
               StatefulShellBranch(
                 routes: [
@@ -559,7 +559,7 @@ void main() {
         routes: [
           StatefulShellRoute.indexedStack(
             builder: (_, _, navigationShell) =>
-                AppShell(navigationShell: navigationShell),
+                ConsumerTabLayout(navigationShell: navigationShell),
             branches: [
               _branch(Routes.dashboardScreen.path, 'Home screen loaded'),
               _branch(Routes.exploreScreen.path, 'Explore screen loaded'),
