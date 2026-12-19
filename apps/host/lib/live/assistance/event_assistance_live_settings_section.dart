@@ -1,5 +1,3 @@
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_group_progress.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_scope.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_late_join_setting_provider.dart';
@@ -9,6 +7,8 @@ import 'package:catch_host_app/live/assistance/event_assistance_runtime_editor.d
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_provider.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_assistance_group_progress.dart';
+import 'package:catch_live/domain/event_assistance_runtime_scope.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';

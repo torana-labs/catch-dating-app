@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
+import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_platform/schema_contracts/generated/event_success_moment_presentations.g.dart';
 
 /// Portable visual assets shared by the Flutter and guest-web runtimes.

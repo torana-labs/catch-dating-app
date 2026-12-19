@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_membership_change.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_assistance_command.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_editor.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_membership_controller.dart';
+import 'package:catch_live/domain/event_assistance_membership_change.dart';
+import 'package:catch_live/domain/event_rehearsal.dart';
+import 'package:catch_live/domain/event_rehearsal_assistance_command.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_membership_fixtures.dart';
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_movement_fixtures.dart';

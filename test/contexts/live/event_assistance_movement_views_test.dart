@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/live/data/event_assistance_movement_views.dart';
-import 'package:catch_dating_app/contexts/live/data/event_assistance_view_support.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_checkpoint.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_departure_history.dart';
+import 'package:catch_live/data/event_assistance_movement_views.dart';
+import 'package:catch_live/data/event_assistance_view_support.dart';
+import 'package:catch_live/domain/event_assistance_checkpoint.dart';
+import 'package:catch_live/domain/event_assistance_departure_history.dart';
 import 'package:catch_test_support/event_success/event_assistance_checkpoint_fixtures.dart';
 import 'package:catch_test_support/event_success/event_assistance_checkpoint_request_fixtures.dart';
 import 'package:catch_test_support/event_success/event_assistance_departure_history_fixtures.dart';

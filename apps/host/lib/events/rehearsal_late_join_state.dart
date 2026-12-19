@@ -1,11 +1,11 @@
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_late_join_template.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_configuration.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_assistance_automation.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_delivery_outcome.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_movement.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_publication.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_runtime_draft.dart';
+import 'package:catch_live/domain/event_assistance_late_join_template.dart';
+import 'package:catch_live/domain/event_assistance_runtime_configuration.dart';
+import 'package:catch_live/domain/event_rehearsal.dart';
+import 'package:catch_live/domain/event_rehearsal_assistance_automation.dart';
+import 'package:catch_live/domain/event_rehearsal_delivery_outcome.dart';
+import 'package:catch_live/domain/event_rehearsal_movement.dart';
+import 'package:catch_live/domain/event_rehearsal_publication.dart';
+import 'package:catch_live/domain/event_rehearsal_runtime_draft.dart';
 import 'package:flutter/foundation.dart';
 
 /// How Catch helps one made-up late joiner: the template authority the

@@ -1,15 +1,15 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_rehearsal_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_checkpoint_change.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_checkpoint_request.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_movement.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_movement_command.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_movement_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_movement_view_model.dart';
+import 'package:catch_live/data/event_rehearsal_repository.dart';
+import 'package:catch_live/domain/event_assistance_checkpoint_change.dart';
+import 'package:catch_live/domain/event_assistance_checkpoint_request.dart';
+import 'package:catch_live/domain/event_rehearsal.dart';
+import 'package:catch_live/domain/event_rehearsal_movement.dart';
+import 'package:catch_live/domain/event_rehearsal_movement_command.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/provider_retry_policy.dart';
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_checkpoint_management_fixtures.dart';

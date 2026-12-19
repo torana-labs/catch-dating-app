@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/live/assistance/assignments/event_success_assignment_profiles.dart';
 import 'package:catch_host_app/live/assistance/assignments/event_success_group_override_draft.dart';
 import 'package:catch_host_app/live/assistance/assignments/event_success_group_override_round_section.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_profiles/domain/public_profile.dart';

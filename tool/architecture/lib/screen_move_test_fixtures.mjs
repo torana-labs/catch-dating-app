@@ -18,7 +18,7 @@ export const baseFiles = {
   "apps/host/lib/main.dart": "import 'package:catch_dating_app/routing/router.dart';\n\nvoid main() => hostRouter;\n",
   "apps/consumer/lib/main.dart": "import 'package:catch_dating_app/routing/router.dart';\n\nvoid main() => consumerRouter;\n",
   "packages/catch_events/lib/data/event_repository.dart": "class EventRepository {}\n",
-  "lib/contexts/live/data/live_repository.dart": "class LiveRepository {}\n",
+  "packages/catch_live/lib/data/live_repository.dart": "class LiveRepository {}\n",
   "lib/pages/frame/frame.dart": "class Frame {}\n",
   "tool/nx/markdown_inputs.test.mjs": "export const markdownReaders = {\"tool/design/build_host_feature_responsibilities.mjs\": {\"apps/host/lib/**/README.md\": [\"tools\"], \"apps/consumer/lib/**/README.md\": [\"tools\"]}};\n",
 };

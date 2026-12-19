@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_case.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_case_managers.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_case_scope.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_help_copy.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_assistance_case.dart';
+import 'package:catch_live/domain/event_assistance_case_managers.dart';
+import 'package:catch_live/domain/event_assistance_case_scope.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 

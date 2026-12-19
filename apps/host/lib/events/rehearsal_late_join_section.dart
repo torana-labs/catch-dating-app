@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_form.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 

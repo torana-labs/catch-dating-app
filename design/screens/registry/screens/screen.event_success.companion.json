@@ -50,7 +50,7 @@
         "symbol": "EventSuccessCompanionScreen"
       },
       {
-        "file": "lib/contexts/live/domain/event_success_runtime.dart",
+        "file": "packages/catch_live/lib/domain/event_success_runtime.dart",
         "symbol": "EventSuccessRuntime"
       },
       {
@@ -60,7 +60,7 @@
     ],
     "mutationOwners": [
       {
-        "file": "lib/contexts/live/actions/event_success_controller.dart",
+        "file": "packages/catch_live/lib/actions/event_success_controller.dart",
         "symbol": "EventSuccessController"
       },
       {

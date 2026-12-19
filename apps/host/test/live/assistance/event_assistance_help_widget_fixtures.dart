@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/live/data/event_assistance_cases_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_rehearsal_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_case_change.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_case_scope.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_cases_page.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_assistance_command.dart';
+import 'package:catch_live/data/event_assistance_cases_repository.dart';
+import 'package:catch_live/data/event_rehearsal_repository.dart';
+import 'package:catch_live/domain/event_assistance_case_change.dart';
+import 'package:catch_live/domain/event_assistance_case_scope.dart';
+import 'package:catch_live/domain/event_assistance_cases_page.dart';
+import 'package:catch_live/domain/event_rehearsal.dart';
+import 'package:catch_live/domain/event_rehearsal_assistance_command.dart';
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_help_queue_fixtures.dart';
 import 'package:catch_test_support/event_success/event_assistance_help_queue_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,11 +1,11 @@
 import 'package:catch_bookings/domain/event_attendee.dart';
-import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_standings.dart';
 import 'package:catch_formats/domain/event_success_compatibility_response.dart';
 import 'package:catch_formats/domain/event_success_feature_state.dart';
 import 'package:catch_formats/domain/event_success_playbooks.dart';
+import 'package:catch_live/data/event_success_repository.dart';
+import 'package:catch_live/domain/event_success_assignment.dart';
+import 'package:catch_live/domain/event_success_plan.dart';
+import 'package:catch_live/domain/event_success_standings.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/events_test_helpers.dart'
     show buildEvent, buildPublicProfile, buildUser;

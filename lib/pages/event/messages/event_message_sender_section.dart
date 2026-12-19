@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/live/domain/event_sender_preference.dart';
 import 'package:catch_dating_app/pages/event/messages/event_message_channel_accordion.dart';
 import 'package:catch_dating_app/pages/event/messages/event_message_preference_section.dart';
 import 'package:catch_dating_app/pages/event/messages/event_sender_preference_controller.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_sender_preference.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

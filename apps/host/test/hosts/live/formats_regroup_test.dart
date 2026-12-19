@@ -1,4 +1,3 @@
-import 'package:catch_dating_app/contexts/live/domain/event_success_preference.dart';
 import 'package:catch_host_app/live/assistance/host_components/event_success_compatibility_section.dart';
 import 'package:catch_host_app/live/formats/formats_courts_body.dart';
 import 'package:catch_host_app/live/formats/formats_courts_controller.dart';
@@ -6,6 +5,7 @@ import 'package:catch_host_app/live/formats/formats_mix_body.dart';
 import 'package:catch_host_app/live/formats/formats_mix_controller.dart';
 import 'package:catch_host_app/live/formats/formats_mix_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_success_preference.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';

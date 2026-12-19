@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_assistance_checkpoint_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_assistance_departure_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_checkpoint.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_checkpoint_request.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_group_progress.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_provider.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_request_controller.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_request_provider.dart';
+import 'package:catch_live/data/event_assistance_checkpoint_repository.dart';
+import 'package:catch_live/data/event_assistance_departure_repository.dart';
+import 'package:catch_live/domain/event_assistance_checkpoint.dart';
+import 'package:catch_live/domain/event_assistance_checkpoint_request.dart';
+import 'package:catch_live/domain/event_assistance_group_progress.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/event_success/event_assistance_checkpoint_fixtures.dart';
 import 'package:catch_test_support/event_success/event_assistance_checkpoint_request_fixtures.dart';

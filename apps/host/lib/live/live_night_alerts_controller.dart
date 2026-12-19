@@ -1,11 +1,11 @@
 import 'package:catch_bookings/data/event_participation_repository.dart';
 import 'package:catch_bookings/domain/event_participation_roster.dart';
-import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_exclusion_ledger.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_wingman_request.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/live/live_night_alerts_state.dart';
+import 'package:catch_live/data/event_success_repository.dart';
+import 'package:catch_live/domain/event_success_assignment.dart';
+import 'package:catch_live/domain/event_success_exclusion_ledger.dart';
+import 'package:catch_live/domain/event_success_wingman_request.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

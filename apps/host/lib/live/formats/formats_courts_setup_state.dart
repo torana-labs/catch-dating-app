@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_formats/domain/event_success_court_time_estimate.dart';
+import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where the court setup is: still reading, no saved plan, ready to edit,

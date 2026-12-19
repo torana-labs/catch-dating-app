@@ -3,7 +3,7 @@
   "path": "eventRehearsalHostViews/{sessionId}",
   "rulesMatch": "/eventRehearsalHostViews/{sessionId}",
   "typescriptInterface": "EventRehearsalHostViewDocument",
-  "dartModel": "lib/contexts/live/data/event_rehearsal_repository.dart",
+  "dartModel": "packages/catch_live/lib/data/event_rehearsal_repository.dart",
   "rulesTestFile": "functions/test/rules/organizers.rules.test.cjs",
   "rulesTestNames": [
     "lets the owning host get their rehearsal view and nothing else"

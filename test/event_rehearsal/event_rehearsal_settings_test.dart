@@ -1,12 +1,12 @@
 import 'dart:convert';
 
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_late_join_draft.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_late_join_rules.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_late_join_setting.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_configuration.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_assistance_automation.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_settings_change.dart';
+import 'package:catch_live/domain/event_assistance_late_join_draft.dart';
+import 'package:catch_live/domain/event_assistance_late_join_rules.dart';
+import 'package:catch_live/domain/event_assistance_late_join_setting.dart';
+import 'package:catch_live/domain/event_assistance_runtime_configuration.dart';
+import 'package:catch_live/domain/event_rehearsal.dart';
+import 'package:catch_live/domain/event_rehearsal_assistance_automation.dart';
+import 'package:catch_live/domain/event_rehearsal_settings_change.dart';
 import 'package:catch_test_support/contract_schemas.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:flutter_test/flutter_test.dart';

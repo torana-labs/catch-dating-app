@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.dart';
+import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 

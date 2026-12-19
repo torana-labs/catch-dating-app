@@ -1,11 +1,11 @@
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_case_scope.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_help_requests.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_help_queue_section.dart'
     show EventAssistanceHelpQueueSection, EventAssistanceHelpItem;
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_help_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_pending_help.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_assistance_case_scope.dart';
+import 'package:catch_live/domain/event_rehearsal_help_requests.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';

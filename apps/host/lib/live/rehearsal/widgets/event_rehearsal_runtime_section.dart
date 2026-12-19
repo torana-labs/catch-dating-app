@@ -1,12 +1,12 @@
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_assistance_automation.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_runtime_configuration.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_runtime_draft.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_settings_change.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_limits_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_settings_controller.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_runtime_preview_section.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_rehearsal.dart';
+import 'package:catch_live/domain/event_rehearsal_assistance_automation.dart';
+import 'package:catch_live/domain/event_rehearsal_runtime_configuration.dart';
+import 'package:catch_live/domain/event_rehearsal_runtime_draft.dart';
+import 'package:catch_live/domain/event_rehearsal_settings_change.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';

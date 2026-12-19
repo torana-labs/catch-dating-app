@@ -1,10 +1,10 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_assistance_late_join_setting_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_late_join_destination.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_late_join_setting.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_late_join_template.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_late_join_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/data/event_assistance_late_join_setting_repository.dart';
+import 'package:catch_live/domain/event_assistance_late_join_destination.dart';
+import 'package:catch_live/domain/event_assistance_late_join_setting.dart';
+import 'package:catch_live/domain/event_assistance_late_join_template.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';

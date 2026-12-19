@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_delivery_scope.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_deliveries_provider.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_delivery_entry_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_delivery_queue_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_pending_deliveries.dart';
+import 'package:catch_live/domain/event_assistance_delivery_scope.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';

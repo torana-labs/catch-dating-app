@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/live/parts/live_plan_step_row.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
+import 'package:catch_live/parts/live_plan_step_row.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where the crawl board is: still reading, a night with no stops on its

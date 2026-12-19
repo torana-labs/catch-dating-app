@@ -1,12 +1,12 @@
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_configuration.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_draft.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_sender.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_setting.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_late_join_copy.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_channels_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_copy.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_limits_section.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_assistance_runtime_configuration.dart';
+import 'package:catch_live/domain/event_assistance_runtime_draft.dart';
+import 'package:catch_live/domain/event_assistance_runtime_sender.dart';
+import 'package:catch_live/domain/event_assistance_runtime_setting.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
