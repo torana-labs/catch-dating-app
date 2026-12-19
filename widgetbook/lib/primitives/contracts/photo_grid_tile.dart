@@ -5,7 +5,9 @@ import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 const double _tileWidth = 168;
 const double _tileHeight = 224;
-const String _photo = 'assets/branding/catch_icon.png';
+
+/// The golden runner precaches this fixture, so the photo states draw it.
+const String _photo = 'assets/fixtures/club_hero_portrait.jpg';
 
 void _noop() {}
 
