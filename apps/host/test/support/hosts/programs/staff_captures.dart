@@ -1,12 +1,4 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/host_work_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_lodging_providers.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_room_views_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_transport_views_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_lodging_hotel_board.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_operations.dart';
 import 'package:catch_host_app/programs/programs/presentation/program_operations_controller.dart';
 import 'package:catch_host_app/programs/staff/staff_alerts_screen.dart';
 import 'package:catch_host_app/programs/staff/staff_arrivals_screen.dart';
@@ -19,6 +11,14 @@ import 'package:catch_host_app/programs/staff/staff_hotel_room_list_screen.dart'
 import 'package:catch_host_app/programs/staff/staff_jobs_screen.dart';
 import 'package:catch_host_app/programs/staff/staff_lead_screen.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
+import 'package:catch_programmes/data/host_work_repository.dart';
+import 'package:catch_programmes/data/program_lodging_providers.dart';
+import 'package:catch_programmes/data/program_room_views_repository.dart';
+import 'package:catch_programmes/data/program_transport_views_repository.dart';
+import 'package:catch_programmes/data/program_work_repository.dart';
+import 'package:catch_programmes/domain/program_lodging_hotel_board.dart';
+import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_programmes/domain/program_operations.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod/misc.dart' show Override;

@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/programmes/data/organizer_program_views_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_access_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/organizer_program_views.dart';
 import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_programmes/data/organizer_program_views_repository.dart';
+import 'package:catch_programmes/data/program_access_repository.dart';
+import 'package:catch_programmes/domain/organizer_program_views.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 

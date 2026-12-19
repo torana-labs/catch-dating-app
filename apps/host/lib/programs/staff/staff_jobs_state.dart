@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/programmes/domain/phone_import_access.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_access_policy.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
+import 'package:catch_programmes/domain/phone_import_access.dart';
+import 'package:catch_programmes/domain/program_access_policy.dart';
+import 'package:catch_programmes/domain/program_models.dart';
 import 'package:flutter/foundation.dart';
 
 /// The jobs a staff member does at a program.

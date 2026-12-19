@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_operations.dart';
 import 'package:catch_host_app/programs/programs/presentation/program_operations_controller.dart';
 import 'package:catch_host_app/programs/programs/presentation/program_operations_notice.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_programmes/domain/program_operations.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

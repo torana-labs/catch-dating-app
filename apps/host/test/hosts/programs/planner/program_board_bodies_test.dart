@@ -1,7 +1,3 @@
-import 'package:catch_dating_app/contexts/programmes/domain/program_live_models.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_message_models.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
-import 'package:catch_dating_app/contexts/programmes/parts/host_events_program_tile.dart';
 import 'package:catch_host_app/programs/planner/program_body.dart';
 import 'package:catch_host_app/programs/planner/program_branding_body.dart';
 import 'package:catch_host_app/programs/planner/program_live_board_body.dart';
@@ -9,6 +5,10 @@ import 'package:catch_host_app/programs/planner/program_message_body.dart';
 import 'package:catch_host_app/programs/planner/program_messages_body.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/programs_home_body.dart';
+import 'package:catch_programmes/domain/program_live_models.dart';
+import 'package:catch_programmes/domain/program_message_models.dart';
+import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_programmes/parts/host_events_program_tile.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/programmes/data/program_read_snapshots.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_snapshot_reader.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_access_policy.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_programmes/data/program_read_snapshots.dart';
+import 'package:catch_programmes/data/program_snapshot_reader.dart';
+import 'package:catch_programmes/domain/program_access_policy.dart';
+import 'package:catch_programmes/domain/program_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

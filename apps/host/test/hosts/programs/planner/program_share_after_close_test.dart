@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/programmes/data/program_planner_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
 import 'package:catch_host_app/programs/planner/program_planner_commands_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_programmes/data/program_planner_repository.dart';
+import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

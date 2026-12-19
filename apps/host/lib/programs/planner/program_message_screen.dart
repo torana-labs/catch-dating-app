@@ -1,10 +1,5 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/programmes/data/program_assistant_views_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_planner_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_transport_views_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_message_models.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_create_body.dart';
 import 'package:catch_host_app/programs/planner/program_message_body.dart';
@@ -14,6 +9,11 @@ import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart'
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_programmes/data/program_assistant_views_repository.dart';
+import 'package:catch_programmes/data/program_planner_repository.dart';
+import 'package:catch_programmes/data/program_transport_views_repository.dart';
+import 'package:catch_programmes/domain/program_message_models.dart';
+import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';

@@ -1,11 +1,11 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_access_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_inbox_views_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_inbox_views.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_whatsapp_models.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_programmes/data/program_access_repository.dart';
+import 'package:catch_programmes/data/program_inbox_views_repository.dart';
+import 'package:catch_programmes/domain/program_inbox_views.dart';
+import 'package:catch_programmes/domain/program_whatsapp_models.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

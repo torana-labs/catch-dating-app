@@ -44,13 +44,13 @@
         "symbol": "ProgramHotelRoomsScreen"
       },
       {
-        "file": "lib/contexts/programmes/data/program_room_views_repository.dart",
+        "file": "packages/catch_programmes/lib/data/program_room_views_repository.dart",
         "symbol": "programHotelRooms"
       }
     ],
     "mutationOwners": [
       {
-        "file": "lib/contexts/programmes/data/program_work_repository.dart",
+        "file": "packages/catch_programmes/lib/data/program_work_repository.dart",
         "symbol": "ProgramWorkRepository"
       }
     ],

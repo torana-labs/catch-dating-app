@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/host_work_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
 import 'package:catch_host_app/onboarding/host_landing.dart';
@@ -28,6 +27,7 @@ import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
+import 'package:catch_programmes/data/host_work_repository.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -1,8 +1,8 @@
 import 'package:catch_consumer_app/explore/explore_feed_providers.dart';
 import 'package:catch_consumer_app/home/dashboard_full_view_model.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_projection_lifetime.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_controller.dart';
 import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_programmes/data/program_projection_lifetime.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

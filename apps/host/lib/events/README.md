@@ -58,11 +58,11 @@ Typed handoffs:
 | `HostShellScreen` | `apps/host/lib/routing/shell/host_shell_screen.dart` | Actions: switch_organizer. |
 | `HostProgramCreateScreen` | `apps/host/lib/programs/planner/program_create_screen.dart` | Recoverable organizer-scoped Program creation route entered from Events. |
 | `ProgramCreate` | `apps/host/lib/programs/programs/presentation/program_create_controller.dart` | Generated notifier for one account and organizer's Program creation: draft recovery from the command journal, exact saved-row confirmation and actor fences. |
-| `HostEventsProgramTile` | `lib/contexts/programmes/parts/host_events_program_tile.dart` | Identifiable Program date-range, function-count, and lifecycle row inside Events. |
 
 ## Shared dependencies
 
 - `packages/catch_events/lib/data/event_repository.dart` — The shared repository owns canonical event queries; Events owns inventory pagination and display policy.
+- `packages/catch_programmes/lib/parts/host_events_program_tile.dart` — The programmes context's Program row, with its date range, function count and lifecycle, which the Events inventory draws.
 - `apps/host/lib/routing/shell/host_shell_screen.dart` — The shell owns global destination navigation and organizer scope.
 - `apps/host/lib/programs/programs` — The Program domain retains creation orchestration and existing workspace behavior while Events owns the consolidated inventory entry point.
 

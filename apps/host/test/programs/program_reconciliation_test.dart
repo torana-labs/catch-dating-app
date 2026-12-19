@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_trip_export.dart';
+import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_programmes/domain/program_trip_export.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _now = DateTime(2026, 10, 4, 12);

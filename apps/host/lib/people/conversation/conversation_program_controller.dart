@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/programmes/data/organizer_program_views_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_guest_directory_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/organizer_program_views.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
+import 'package:catch_programmes/data/organizer_program_views_repository.dart';
+import 'package:catch_programmes/data/program_guest_directory_repository.dart';
+import 'package:catch_programmes/domain/organizer_program_views.dart';
+import 'package:catch_programmes/domain/program_models.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'conversation_program_controller.g.dart';

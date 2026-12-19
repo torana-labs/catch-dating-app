@@ -7,7 +7,6 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/data/host_attendance_outbox.dart';
 import 'package:catch_bookings/data/host_requests_repository.dart';
 import 'package:catch_bookings/domain/host_request.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_events/data/event_draft_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
@@ -31,6 +30,7 @@ import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/schema_contracts/generated/host_attention_policies.g.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
+import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show AsyncData, AsyncError, AsyncLoading, AsyncValue;

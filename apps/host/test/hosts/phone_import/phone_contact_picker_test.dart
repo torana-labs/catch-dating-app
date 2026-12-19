@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/programmes/data/phone_contact_picker.dart';
+import 'package:catch_programmes/data/phone_contact_picker.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

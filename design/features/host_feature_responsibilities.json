@@ -188,12 +188,6 @@
           "file": "apps/host/lib/programs/programs/presentation/program_create_controller.dart",
           "symbol": "ProgramCreate",
           "role": "Generated notifier for one account and organizer's Program creation: draft recovery from the command journal, exact saved-row confirmation and actor fences."
-        },
-        {
-          "id": "program_inventory_row",
-          "file": "lib/contexts/programmes/parts/host_events_program_tile.dart",
-          "symbol": "HostEventsProgramTile",
-          "role": "Identifiable Program date-range, function-count, and lifecycle row inside Events."
         }
       ],
       "additionalDataContracts": [
@@ -209,6 +203,10 @@
         {
           "path": "packages/catch_events/lib/data/event_repository.dart",
           "reason": "The shared repository owns canonical event queries; Events owns inventory pagination and display policy."
+        },
+        {
+          "path": "packages/catch_programmes/lib/parts/host_events_program_tile.dart",
+          "reason": "The programmes context's Program row, with its date range, function count and lifecycle, which the Events inventory draws."
         },
         {
           "path": "apps/host/lib/routing/shell/host_shell_screen.dart",

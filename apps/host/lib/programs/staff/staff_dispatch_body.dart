@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
-import 'package:catch_dating_app/contexts/programmes/parts/staff_dispatch_car_card.dart';
 import 'package:catch_host_app/programs/staff/staff_dispatch_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_programmes/parts/staff_dispatch_car_card.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 

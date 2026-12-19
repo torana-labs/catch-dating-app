@@ -34,6 +34,7 @@ on:
       - "packages/catch_organizers/**"
       - "packages/catch_payments/**"
       - "packages/catch_profiles/**"
+      - "packages/catch_programmes/**"
       - "packages/catch_reviews/**"
       - "packages/catch_safety/**"
       - "packages/catch_tokens/**"

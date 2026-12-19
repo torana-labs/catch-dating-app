@@ -1,10 +1,10 @@
-import 'package:catch_dating_app/contexts/programmes/data/host_work_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/host_work_assignment.dart';
 import 'package:catch_host_app/programs/staff/staff_assignments_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_programmes/data/host_work_repository.dart';
+import 'package:catch_programmes/domain/host_work_assignment.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

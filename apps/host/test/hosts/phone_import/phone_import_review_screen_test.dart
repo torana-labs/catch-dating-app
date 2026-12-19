@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:catch_dating_app/contexts/programmes/data/phone_contact_picker.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/phone_contact.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/phone_import_draft.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_controller.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_review_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_programmes/data/phone_contact_picker.dart';
+import 'package:catch_programmes/domain/phone_contact.dart';
+import 'package:catch_programmes/domain/phone_import_draft.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';

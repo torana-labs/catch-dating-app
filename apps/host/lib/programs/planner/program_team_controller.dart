@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/programmes/data/program_staff_views_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_reports_state.dart';
+import 'package:catch_programmes/data/program_staff_views_repository.dart';
+import 'package:catch_programmes/domain/program_models.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'program_team_controller.g.dart';

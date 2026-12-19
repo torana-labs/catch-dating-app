@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/programmes/domain/program_whatsapp_models.dart';
+import 'package:catch_programmes/domain/program_whatsapp_models.dart';
 
 import 'planner_fixtures.dart';
 
