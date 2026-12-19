@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_departure_draft.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_section.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_assistance_departure_draft.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/event_success/event_assistance_departure_fixtures.dart';

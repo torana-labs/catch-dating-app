@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/live/live.dart';
+import 'package:catch_live/live.dart';
 
 /// Presentation-only projection for one dated, immutable lodging proposal.
 /// Parsing/authentication stays with the later generated callable adapter.

@@ -1,5 +1,4 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/event_workspace_screen.dart';
@@ -13,6 +12,7 @@ import 'package:catch_host_app/live/formats/formats_run_screen.dart';
 import 'package:catch_host_app/live/live_controller.dart';
 import 'package:catch_host_app/live/live_screen.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/catch_async_state.dart';

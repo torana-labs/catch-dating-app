@@ -1,10 +1,10 @@
-import 'package:catch_dating_app/contexts/live/data/event_assistance_runtime_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_parsing.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_configuration.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_result.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_sender.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_setting.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_live/data/event_assistance_runtime_repository.dart';
+import 'package:catch_live/domain/event_assistance_parsing.dart';
+import 'package:catch_live/domain/event_assistance_runtime_configuration.dart';
+import 'package:catch_live/domain/event_assistance_runtime_result.dart';
+import 'package:catch_live/domain/event_assistance_runtime_sender.dart';
+import 'package:catch_live/domain/event_assistance_runtime_setting.dart';
 import 'package:catch_test_support/contract_schemas.dart';
 import 'package:catch_test_support/event_success/event_assistance_runtime_fixtures.dart';
 import 'package:catch_test_support/event_success/event_assistance_runtime_sender_fixtures.dart';

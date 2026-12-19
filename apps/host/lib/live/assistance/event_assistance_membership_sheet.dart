@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_participation.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_membership_controller.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_membership_provider.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_membership_section.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_assistance_participation.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';

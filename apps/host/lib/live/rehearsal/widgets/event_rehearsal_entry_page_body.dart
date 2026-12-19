@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_configuration.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_copy.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_choice_tile.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_rehearsal_configuration.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';

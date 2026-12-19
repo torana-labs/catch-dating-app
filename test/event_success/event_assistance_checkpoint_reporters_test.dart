@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_checkpoint_request.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_movement.dart';
+import 'package:catch_live/domain/event_assistance_checkpoint_request.dart';
+import 'package:catch_live/domain/event_rehearsal.dart';
+import 'package:catch_live/domain/event_rehearsal_movement.dart';
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_checkpoint_management_fixtures.dart';
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_movement_fixtures.dart';
 import 'package:catch_test_support/event_success/event_assistance_checkpoint_fixtures.dart';

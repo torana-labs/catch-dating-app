@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_group_progress.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_late_join_setting.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_late_join_setting_result.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_observation.dart';
+import 'package:catch_live/domain/event_assistance_group_progress.dart';
+import 'package:catch_live/domain/event_assistance_late_join_setting.dart';
+import 'package:catch_live/domain/event_assistance_late_join_setting_result.dart';
+import 'package:catch_live/domain/event_assistance_observation.dart';
 import 'package:catch_test_support/contract_schemas.dart';
 import 'package:catch_test_support/event_success/event_assistance_late_join_setting_fixtures.dart';
 import 'package:catch_test_support/repo_file.dart';

@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/live/domain/event_success_conversation_cue.dart';
 import 'package:catch_dating_app/pages/live_room/event_success_conversation_cue_copy.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_success_conversation_cue.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 

@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:catch_dating_app/contexts/live/data/event_assistance_guest_views.dart';
-import 'package:catch_dating_app/contexts/live/data/event_assistance_membership_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_membership.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_participation.dart';
+import 'package:catch_live/data/event_assistance_guest_views.dart';
+import 'package:catch_live/data/event_assistance_membership_repository.dart';
+import 'package:catch_live/domain/event_assistance_membership.dart';
+import 'package:catch_live/domain/event_assistance_participation.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/event_success/event_assistance_membership_fixtures.dart';

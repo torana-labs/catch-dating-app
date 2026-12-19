@@ -16648,7 +16648,7 @@
           {
             "id": "catch.person_avatar.formats_players",
             "symbol": "FormatsPlayersRow",
-            "file": "lib/contexts/live/parts/formats_court_row.dart",
+            "file": "packages/catch_live/lib/parts/formats_court_row.dart",
             "summary": "The players on a court or in a team: the overlapping avatars and their first names on one line.",
             "states": [
               "pair",

@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/live/data/event_assistance_departure_history_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_assistance_movement_views.dart';
-import 'package:catch_dating_app/contexts/live/data/event_assistance_view_identity.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_checkpoint.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_departure_history.dart';
+import 'package:catch_live/data/event_assistance_departure_history_repository.dart';
+import 'package:catch_live/data/event_assistance_movement_views.dart';
+import 'package:catch_live/data/event_assistance_view_identity.dart';
+import 'package:catch_live/domain/event_assistance_checkpoint.dart';
+import 'package:catch_live/domain/event_assistance_departure_history.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/event_success/event_assistance_departure_fixtures.dart';

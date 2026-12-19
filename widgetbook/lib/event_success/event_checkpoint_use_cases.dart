@@ -1,10 +1,4 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_assistance_accountability_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_assistance_checkpoint_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_assistance_departure_history_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_assistance_departure_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_rehearsal_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_movement.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_request_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_request_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_roster_section.dart';
@@ -17,6 +11,12 @@ import 'package:catch_host_app/live/rehearsal/event_rehearsal_checkpoint_request
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_checkpoint_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_checkpoint_visit_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_departure_history_sheet.dart';
+import 'package:catch_live/data/event_assistance_accountability_repository.dart';
+import 'package:catch_live/data/event_assistance_checkpoint_repository.dart';
+import 'package:catch_live/data/event_assistance_departure_history_repository.dart';
+import 'package:catch_live/data/event_assistance_departure_repository.dart';
+import 'package:catch_live/data/event_rehearsal_repository.dart';
+import 'package:catch_live/domain/event_rehearsal_movement.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';

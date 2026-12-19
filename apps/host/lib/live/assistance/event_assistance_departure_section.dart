@@ -1,10 +1,10 @@
 import 'dart:math';
 
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_departure.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_departure_draft.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_observation.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_roster_section.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_assistance_departure.dart';
+import 'package:catch_live/domain/event_assistance_departure_draft.dart';
+import 'package:catch_live/domain/event_assistance_observation.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';

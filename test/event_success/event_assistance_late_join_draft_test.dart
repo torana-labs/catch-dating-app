@@ -1,10 +1,10 @@
 import 'dart:convert';
 
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_group_progress.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_late_join_destination.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_late_join_draft.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_late_join_setting.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_late_join_template.dart';
+import 'package:catch_live/domain/event_assistance_group_progress.dart';
+import 'package:catch_live/domain/event_assistance_late_join_destination.dart';
+import 'package:catch_live/domain/event_assistance_late_join_draft.dart';
+import 'package:catch_live/domain/event_assistance_late_join_setting.dart';
+import 'package:catch_live/domain/event_assistance_late_join_template.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:flutter_test/flutter_test.dart';
 

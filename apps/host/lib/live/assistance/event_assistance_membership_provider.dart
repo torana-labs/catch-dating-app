@@ -1,7 +1,7 @@
 import 'package:catch_account/data/authenticated_session.dart';
-import 'package:catch_dating_app/contexts/live/data/event_assistance_membership_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_membership.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_participation.dart';
+import 'package:catch_live/data/event_assistance_membership_repository.dart';
+import 'package:catch_live/domain/event_assistance_membership.dart';
+import 'package:catch_live/domain/event_assistance_participation.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/provider_retry_policy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';

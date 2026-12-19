@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_deliveries_page.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_delivery.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_delivery_scope.dart';
+import 'package:catch_live/domain/event_assistance_deliveries_page.dart';
+import 'package:catch_live/domain/event_assistance_delivery.dart';
+import 'package:catch_live/domain/event_assistance_delivery_scope.dart';
 import 'package:catch_platform/schema_contracts/generated/callables/repair_event_assistance_delivery_callable_request.g.dart';
 import 'package:catch_test_support/contract_schemas.dart';
 import 'package:catch_test_support/event_success/event_assistance_deliveries_fixtures.dart';

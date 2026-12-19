@@ -1,5 +1,3 @@
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_departure_history.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_group_progress.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_history_provider.dart';
@@ -8,6 +6,8 @@ import 'package:catch_host_app/live/assistance/event_assistance_departure_provid
 import 'package:catch_host_app/live/assistance/event_assistance_departure_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_movement_section.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_assistance_departure_history.dart';
+import 'package:catch_live/domain/event_assistance_group_progress.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';

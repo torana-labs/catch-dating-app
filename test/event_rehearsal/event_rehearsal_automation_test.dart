@@ -1,13 +1,13 @@
 import 'dart:convert';
 
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_case_change.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_observation.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_configuration.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_assistance_automation.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_assistance_command.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_assistance_plan.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_help_requests.dart';
+import 'package:catch_live/domain/event_assistance_case_change.dart';
+import 'package:catch_live/domain/event_assistance_observation.dart';
+import 'package:catch_live/domain/event_assistance_runtime_configuration.dart';
+import 'package:catch_live/domain/event_rehearsal.dart';
+import 'package:catch_live/domain/event_rehearsal_assistance_automation.dart';
+import 'package:catch_live/domain/event_rehearsal_assistance_command.dart';
+import 'package:catch_live/domain/event_rehearsal_assistance_plan.dart';
+import 'package:catch_live/domain/event_rehearsal_help_requests.dart';
 import 'package:catch_test_support/contract_schemas.dart';
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_accountability_fixtures.dart';
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_assistance_fixtures.dart';

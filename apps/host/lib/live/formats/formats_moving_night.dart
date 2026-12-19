@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_formats/domain/event_success_activity_profile.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_live/domain/event_success_plan.dart';
 
 /// Which rebuilt console a night that moves runs on.
 enum HostMovingNightView {
