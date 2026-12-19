@@ -214,7 +214,10 @@ test("a new-root file cannot silence the analyzer's checks, even the one that re
 
 test("the carried list is read from the one place it is written", () => {
   const list = fs.readFileSync(new URL("../../tool/architecture/carried_screens.json", import.meta.url), "utf8");
-  assert.ok(carriedFiles(list).has("lib/pages/startup/splash_screen.dart"));
+  // Entries leave as their files meet the new rules, so name none of them.
+  const files = [...carriedFiles(list)];
+  assert.ok(files.length > 0);
+  assert.ok(files.every((file) => /^(apps\/[^/]+\/)?lib\/.+\.dart$/u.test(file)), files.join(", "));
   assert.deepEqual([...carriedFiles(JSON.stringify({carried: [{path: "a.dart", from: "lib/a.dart"}]}))], ["a.dart"]);
   assert.throws(() => carriedFiles("{"), /carried_screens\.json/u);
   assert.throws(() => carriedFiles("{}"), /no carried list/u);

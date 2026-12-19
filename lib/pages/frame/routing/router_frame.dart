@@ -1,23 +1,21 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/pages/event/event_detail_route_transition.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
-import 'package:catch_dating_app/pages/startup/splash_screen.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/app_config.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/schema_contracts/generated/profile_requirements.g.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/profile_readiness.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
-import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+export 'package:catch_dating_app/pages/frame/routing/route_loading_screen.dart';
 
 part 'router_frame.g.dart';
 
@@ -98,47 +96,6 @@ EventDetailRouteExtra eventDetailRouteExtra(GoRouterState state) =>
       final Event event => EventDetailRouteExtra(initialEvent: event),
       _ => const EventDetailRouteExtra(),
     };
-
-/// The loading route: a plain loading state, or the guest profile read the
-/// redirect is waiting on, with its retry.
-class RouteLoadingScreen extends ConsumerWidget {
-  const RouteLoadingScreen({super.key, required this.isHostApp});
-
-  final bool isHostApp;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    const loading = CatchStateViewport.loading(accountForBottomOverlay: false);
-    final uidAsync = ref.watch(uidProvider);
-    final needsProfile =
-        !isHostApp && !uidAsync.isLoading && uidAsync.value != null;
-    // Host holds its startup frame instead: the wordmark in the brand band on
-    // white, where its startup screen draws it.
-    final holdHostBrand = isHostApp && uidAsync.isLoading;
-    return CatchScreen(
-      bodyScrolls: false,
-      body: holdHostBrand
-          ? const Align(
-              alignment: Alignment.topCenter,
-              child: StartupBrandHeader(appRole: AppRole.host),
-            )
-          : needsProfile
-          ? CatchStateViewport(
-              accountForBottomOverlay: false,
-              child: CatchAsyncBoundary<UserProfile?>(
-                value: ref.watch(watchUserProfileProvider),
-                errorContext: AppErrorContext.profile,
-                retainDataOn: const {},
-                onRetry: () => ref.invalidate(watchUserProfileProvider),
-                loadingBuilder: (_) => loading,
-                // The router refresh resumes the destination once resolved.
-                builder: (_, _) => loading,
-              ),
-            )
-          : loading,
-    );
-  }
-}
 
 const _fromQueryParam = routeFromQueryParam;
 const _onboardingIntentQueryParam = onboardingIntentQueryParam;
@@ -302,7 +259,8 @@ String? appRedirect({
         }
       : null;
 
-  final isWaitingOnAuth = uidAsync.isLoading;
+  final auth = catchAsyncStateFromAsyncValue(uidAsync);
+  final isWaitingOnAuth = auth.isFetching;
   // Owning an account is independent of dating/booking readiness. These exact
   // routes have their own loading and error states and must remain reachable
   // even before a form applicant has created a Consumer profile document.
@@ -330,7 +288,7 @@ String? appRedirect({
       retainedProfile != null && retainedProfile.uid == uidAsync.value;
   final isBlockedOnProfile =
       !isHostApp &&
-      uidAsync.hasValue &&
+      auth.hasData &&
       uidAsync.value != null &&
       ((userProfileAsync.isLoading && !holdsAccountProfile) ||
           (userProfileAsync.hasError && retainedProfile == null));

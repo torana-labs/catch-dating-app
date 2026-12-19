@@ -48,7 +48,7 @@ class StartupBrandHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final resolvedRole = appRole ?? AppConfig.appRole;
     final iconAsset = SplashScreen.iconAssetForBrightness(
-      Theme.of(context).brightness,
+      _brightnessOf(context),
       appRole: resolvedRole,
     );
 
@@ -69,9 +69,9 @@ class StartupBrandHeader extends StatelessWidget {
                 Positioned(
                   top: CatchStartupTokens.hostStartupLogoTopInset,
                   left: CatchStartupTokens.hostStartupLogoLeadingInset,
-                  // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-                  child: Image.asset(
+                  child: CatchNetworkImage(
                     iconAsset,
+                    fit: BoxFit.contain,
                     key: markKey,
                     width: CatchStartupTokens.hostStartupLogoExtent,
                     height: CatchStartupTokens.hostStartupLogoExtent,
@@ -94,9 +94,9 @@ class StartupBrandHeader extends StatelessWidget {
         ),
         child: Align(
           alignment: Alignment.topCenter,
-          // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-          child: Image.asset(
+          child: CatchNetworkImage(
             iconAsset,
+            fit: BoxFit.contain,
             key: markKey,
             width: CatchStartupTokens.startupLogoExtent,
             height: CatchStartupTokens.startupLogoExtent,
@@ -148,11 +148,9 @@ class _CatchStartupLoadingScreenState extends State<SplashScreen> {
             )
           else
             Center(
-              // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-              child: Image.asset(
-                SplashScreen.iconAssetForBrightness(
-                  Theme.of(context).brightness,
-                ),
+              child: CatchNetworkImage(
+                SplashScreen.iconAssetForBrightness(_brightnessOf(context)),
+                fit: BoxFit.contain,
                 key: StartupBrandHeader.markKey,
                 width: CatchStartupTokens.startupLogoExtent,
                 height: CatchStartupTokens.startupLogoExtent,
@@ -195,3 +193,9 @@ class _CatchStartupLoadingScreenState extends State<SplashScreen> {
     );
   }
 }
+
+/// The splash mark follows the theme the screen resolves to.
+Brightness _brightnessOf(BuildContext context) =>
+    CatchRootScope.groundOf(context).isNight
+    ? Brightness.dark
+    : Brightness.light;
