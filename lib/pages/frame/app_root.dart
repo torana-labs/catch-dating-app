@@ -25,7 +25,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-part 'app.g.dart';
+part 'app_root.g.dart';
 
 typedef ForceUpdateRefresh =
     Future<void> Function({
@@ -45,8 +45,8 @@ ForceUpdateRefresh forceUpdateRefresh(Ref ref) =>
           shouldInvalidate: shouldInvalidate,
         );
 
-class MyApp extends ConsumerWidget {
-  const MyApp({super.key, required this.routerProvider});
+class AppRoot extends ConsumerWidget {
+  const AppRoot({super.key, required this.routerProvider});
 
   final ProviderListenable<GoRouter> routerProvider;
 
@@ -72,7 +72,7 @@ class MyApp extends ConsumerWidget {
       darkTheme: AppTheme.dark,
       routerConfig: goRouter,
       builder: (context, child) {
-        final content = ForceUpdateGate(
+        final content = ForceUpdateAsyncBoundary(
           forceUpdate: forceUpdate,
           onRetry: () {
             unawaited(
@@ -122,8 +122,8 @@ class MyApp extends ConsumerWidget {
   }
 }
 
-class ForceUpdateGate extends ConsumerStatefulWidget {
-  const ForceUpdateGate({
+class ForceUpdateAsyncBoundary extends ConsumerStatefulWidget {
+  const ForceUpdateAsyncBoundary({
     super.key,
     required this.forceUpdate,
     required this.onRetry,
@@ -137,10 +137,12 @@ class ForceUpdateGate extends ConsumerStatefulWidget {
   final bool refreshOnResume;
 
   @override
-  ConsumerState<ForceUpdateGate> createState() => _ForceUpdateGateState();
+  ConsumerState<ForceUpdateAsyncBoundary> createState() =>
+      _ForceUpdateAsyncBoundaryState();
 }
 
-class _ForceUpdateGateState extends ConsumerState<ForceUpdateGate>
+class _ForceUpdateAsyncBoundaryState
+    extends ConsumerState<ForceUpdateAsyncBoundary>
     with WidgetsBindingObserver {
   bool _nativeSplashRemovalScheduled = false;
 

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_account/data/force_update_provider.dart';
-import 'package:catch_dating_app/pages/frame/app.dart';
+import 'package:catch_dating_app/pages/frame/app_root.dart';
 import 'package:catch_discovery/actions/profile_location_initializer.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -56,7 +56,7 @@ void main() {
               _NoLocationInitializer.new,
             ),
           ],
-          child: MyApp(routerProvider: routerProvider),
+          child: AppRoot(routerProvider: routerProvider),
         ),
       );
       await tester.pump();
