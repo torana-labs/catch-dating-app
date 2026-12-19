@@ -1,7 +1,7 @@
+import 'package:catch_connections/data/cross_paths_repository.dart';
+import 'package:catch_connections/domain/cross_paths_invitation.dart';
+import 'package:catch_connections/domain/cross_paths_pair_hold.dart';
 import 'package:catch_consumer_app/cross_paths/cross_paths_invitation_controller.dart';
-import 'package:catch_dating_app/contexts/connections/data/cross_paths_repository.dart';
-import 'package:catch_dating_app/contexts/connections/domain/cross_paths_invitation.dart';
-import 'package:catch_dating_app/contexts/connections/domain/cross_paths_pair_hold.dart';
 import 'package:catch_payments/data/payment_repository.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

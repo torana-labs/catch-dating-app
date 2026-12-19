@@ -1,7 +1,7 @@
 import 'dart:ui' show SemanticsAction, Tristate;
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/connections/data/match_repository.dart';
+import 'package:catch_connections/data/match_repository.dart';
 import 'package:catch_dating_app/pages/frame/routing/shell/app_shell_keys.dart';
 import 'package:catch_dating_app/pages/frame/routing/shell/shell_chrome.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';

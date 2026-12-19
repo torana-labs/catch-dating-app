@@ -1,10 +1,10 @@
+import 'package:catch_connections/domain/swipe.dart';
 import 'package:catch_consumer_app/catches/event_recap_screen.dart';
 import 'package:catch_consumer_app/catches/event_recap_screen_state.dart';
 import 'package:catch_consumer_app/catches/event_recap_view_model.dart';
 import 'package:catch_consumer_app/catches/shared/profile_surface/profile_card_content.dart';
 import 'package:catch_consumer_app/catches/shared/profile_surface/profile_view.dart';
 import 'package:catch_consumer_app/catches/shared/profile_surface/profile_view_mapper.dart';
-import 'package:catch_dating_app/contexts/connections/domain/swipe.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';

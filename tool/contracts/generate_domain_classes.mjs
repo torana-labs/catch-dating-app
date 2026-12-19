@@ -708,9 +708,9 @@ const SPECS = [
   {
     className: "Swipe",
     schema: "firestore/swipes.schema.json",
-    output: "lib/contexts/connections/domain/swipe.dart",
+    output: "packages/catch_connections/lib/domain/swipe.dart",
     imports: [IMPORT_CONVERTERS],
-    extensionFile: "lib/contexts/connections/domain/swipe_extensions.dart",
+    extensionFile: "packages/catch_connections/lib/domain/swipe_extensions.dart",
     enums: [
       {name: "SwipeDirection", schemaPointer: "/properties/direction"},
       {
@@ -1258,7 +1258,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
 //     legacy bio → profilePrompts and back-fills activityPreferences before
 //     decoding. Generating a plain fromJson would drop that migration.
 //
-//   Match (lib/contexts/connections/domain/match.dart)
+//   Match (packages/catch_connections/lib/domain/match.dart)
 //     eventIds uses @JsonKey(readValue: _readEventIds) to coalesce a legacy
 //     scalar eventId into the list. Schema also requires participantIds, which
 //     the curated client class deliberately does not carry.

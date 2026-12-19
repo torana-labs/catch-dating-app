@@ -111,6 +111,19 @@ export const packageGraphPolicy = Object.freeze({
     forbiddenPlugins: ["health", "razorpay_flutter"],
     boundary: "events context",
   },
+  // Connections: swipes, matches and Cross Paths suggestions, invitations
+  // and holds, over Firestore and the swipe callables. It is plain Dart and
+  // draws nothing, so no UI library may join it.
+  catch_connections: {
+    context: "connections",
+    projectRoot: "packages/catch_connections",
+    requiredPackages: ["catch_events", "catch_platform", "catch_profiles"],
+    allowedPackages: ["catch_events", "catch_kernel", "catch_platform", "catch_profiles", "cloud_firestore", "cloud_functions", "collection", "freezed_annotation", "json_annotation", "riverpod_annotation"],
+    forbiddenPackages: ["catch_ui", "cupertino_ui", "flutter_riverpod", "material_ui"],
+    requiredPlugins: [],
+    forbiddenPlugins: [],
+    boundary: "connections context",
+  },
   // Discovery: cities, event search and recommendations, saved events and
   // the profile's starting location, over Firestore and the explore
   // callables. It draws nothing, so no UI library may join it.

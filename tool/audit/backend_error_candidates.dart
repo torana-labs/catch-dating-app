@@ -407,7 +407,7 @@ CandidateDisposition _dispositionFor({
     );
   }
 
-  if (path == 'lib/contexts/connections/data/match_repository.dart' &&
+  if (path == 'packages/catch_connections/lib/data/match_repository.dart' &&
       rule.id == 'raw_firebase_exception_type') {
     return const CandidateDisposition(
       status: CandidateStatus.intentional,

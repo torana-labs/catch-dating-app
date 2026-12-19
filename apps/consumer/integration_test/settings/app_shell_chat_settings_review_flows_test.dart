@@ -1,5 +1,5 @@
+import 'package:catch_connections/domain/match.dart';
 import 'package:catch_consumer_app/settings/settings_keys.dart';
-import 'package:catch_dating_app/contexts/connections/domain/match.dart';
 import 'package:catch_dating_app/pages/chat/widgets/chat_input.dart';
 import 'package:catch_dating_app/pages/reviews/review_keys.dart';
 import 'package:catch_safety/data/safety_repository.dart';

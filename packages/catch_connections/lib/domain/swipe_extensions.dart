@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/connections/domain/swipe.dart';
+import 'package:catch_connections/domain/swipe.dart';
 
 /// Hand-written helpers and view-model types that accompany the generated
 /// [Swipe] data shape (emitted from `contracts/firestore/swipes.schema.json`

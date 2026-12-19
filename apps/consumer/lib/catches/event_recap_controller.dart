@@ -1,6 +1,6 @@
 import 'package:catch_account/data/require_signed_in_uid.dart';
-import 'package:catch_dating_app/contexts/connections/data/swipe_repository.dart';
-import 'package:catch_dating_app/contexts/connections/domain/swipe.dart';
+import 'package:catch_connections/data/swipe_repository.dart';
+import 'package:catch_connections/domain/swipe.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_events/domain/event.dart';

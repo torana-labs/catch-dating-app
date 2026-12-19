@@ -86,7 +86,7 @@
         "symbol": "ChatRetryController"
       },
       {
-        "file": "lib/contexts/connections/data/match_repository.dart",
+        "file": "packages/catch_connections/lib/data/match_repository.dart",
         "symbol": "matchStream"
       },
       {

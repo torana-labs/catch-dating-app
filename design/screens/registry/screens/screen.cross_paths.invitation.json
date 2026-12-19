@@ -47,7 +47,7 @@
         "symbol": "CrossPathsInvitationController"
       },
       {
-        "file": "lib/contexts/connections/data/cross_paths_repository.dart",
+        "file": "packages/catch_connections/lib/data/cross_paths_repository.dart",
         "symbol": "CrossPathsRepository"
       }
     ],

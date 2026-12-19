@@ -5,9 +5,9 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/connections/data/swipe_candidate_repository.dart';
-import 'package:catch_dating_app/contexts/connections/data/swipe_repository.dart';
-import 'package:catch_dating_app/contexts/connections/domain/swipe.dart';
+import 'package:catch_connections/data/swipe_candidate_repository.dart';
+import 'package:catch_connections/data/swipe_repository.dart';
+import 'package:catch_connections/domain/swipe.dart';
 import 'package:catch_dating_app/contexts/messaging/data/conversation_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/chat_message.dart';
 import 'package:catch_discovery/data/event_discovery_repository.dart';
