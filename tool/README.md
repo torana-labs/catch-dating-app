@@ -1106,6 +1106,12 @@ between Darwin and Linux. A mismatch writes both the rendered image and its
 diff under `artifacts/visual-actuals/<surface>/<platform>/` and
 `artifacts/visual-diffs/<surface>/<platform>/`.
 
+On some Macs the capture browser is killed about 31 seconds after launch, so a
+whole-surface local run dies partway. Run it in batches of about six
+`--component` filters per command; each batch starts a fresh browser. A
+batched `--update` does not delete stale baselines, so remove files for
+deleted stories by hand. Linux baselines come from the runner, not a Mac.
+
 A story that provably drifts a few tenths of a percent between identical
 builds can take a scoped waiver instead of forcing a global threshold raise.
 `tool/web/storybook_visual_thresholds.json` maps a built story id to its own
