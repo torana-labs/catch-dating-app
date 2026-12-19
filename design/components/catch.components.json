@@ -8950,7 +8950,7 @@
             "type": "enum",
             "required": false,
             "dartType": "TextAlign?",
-            "tsType": null,
+            "tsType": "\"start\" | \"center\" | \"end\"",
             "values": [
               "start",
               "center",
@@ -9001,7 +9001,7 @@
         ]
       },
       "governance": {
-        "role": "atom",
+        "role": "composition",
         "canonicalFamily": "catch.linked_text",
         "publicApi": true,
         "stateOwnership": "local-ui-only",
