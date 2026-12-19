@@ -114,6 +114,21 @@ test("checkMappedPaths fails on a root or legacy path that places no file", () =
   assert.equal(checkMappedPaths({map, files: lookalike}).length, 1);
 });
 
+test("checkMappedPaths needs a file under the contexts root only while a context sits there", () => {
+  const emptyRoot = [...fixtureFiles.filter((file) => !file.startsWith("lib/contexts/")),
+    "packages/catch_events/lib/events.dart", "packages/catch_bookings/lib/bookings.dart"];
+  assert.match(checkMappedPaths({map, files: emptyRoot})[0].reason,
+    /root contexts lib\/contexts\/ matches no tracked file/u);
+  const promoted = loadContextMap(JSON.stringify({
+    ...JSON.parse(fixtureMapSource),
+    contexts: [
+      {id: "events", owns: "Events.", package: "catch_events"},
+      {id: "bookings", owns: "Bookings.", package: "catch_bookings"},
+    ],
+  }));
+  assert.deepEqual(checkMappedPaths({map: promoted, files: emptyRoot}), []);
+});
+
 test("scanContextMap reports a spec table that drifts from the map", () => {
   const mirror = renderSourceRootsDart(JSON.parse(fixtureMapSource));
   const snapshot = (spec, dart = mirror) => ({
