@@ -12,7 +12,7 @@ const _colors = CatchPatternCoverColors(
 );
 
 void main() {
-  testWidgets('the cover fills its space and centres its child', (
+  testWidgets('the cover fills its space, clips to it and centers its child', (
     tester,
   ) async {
     const mark = ValueKey('mark');
@@ -35,6 +35,9 @@ void main() {
     final cover = find.byType(CatchPatternCover);
     expect(tester.getSize(cover), const Size(300, 200));
     expect(tester.getCenter(find.byKey(mark)), tester.getCenter(cover));
+    final clip = find.descendant(of: cover, matching: find.byType(ClipRect));
+    expect(clip, findsOneWidget);
+    expect(tester.getRect(clip.first), tester.getRect(cover));
     expect(tester.takeException(), isNull);
   });
 
