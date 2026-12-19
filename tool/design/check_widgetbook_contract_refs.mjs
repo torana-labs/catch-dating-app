@@ -7,8 +7,8 @@ import {extractCallBlocks} from "../lib/dart_call_blocks.mjs";
 import {isPlannedWithoutDart} from "./component_concepts.mjs";
 import {readScreenRegistry} from "./lib/screen_registries.mjs";
 import {readWidgetbookUseCases} from "./lib/widgetbook_use_cases.mjs";
+import {loadComponentRegistry, registryPath} from "./lib/component_registry.mjs";
 
-const componentRegistryPath = fromRepo("design/components/catch.components.json");
 const widgetbookPrimitiveContractsPath = fromRepo("widgetbook/lib/primitives/contracts");
 const requiredFoundationSpecimens = [
   {
@@ -103,7 +103,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
 }
 
 function checkRefs({summary = false} = {}) {
-  const componentRegistry = readJson(componentRegistryPath);
+  const componentRegistry = loadComponentRegistry();
   const screenContracts = readScreenRegistry();
   // build_runner's main.directories.g.dart isn't committed. The use cases come
   // from the annotations; node tool/design/lib/widgetbook_use_cases.mjs
@@ -190,7 +190,7 @@ export function validatePrimitiveContractUseCases(componentRegistry, primitiveCo
   for (const contractId of primitiveContracts.contractIds) {
     if (!componentIds.has(contractId)) {
       errors.push(
-        `${relativeToRepo(widgetbookPrimitiveContractsPath)}: contractId ${contractId} is not declared in ${relativeToRepo(componentRegistryPath)}.`
+        `${relativeToRepo(widgetbookPrimitiveContractsPath)}: contractId ${contractId} is not declared in ${registryPath}.`
       );
     }
   }
@@ -431,15 +431,6 @@ function parseStringList(value) {
 
 function matchString(source, pattern) {
   return pattern.exec(source)?.[1] ?? null;
-}
-
-function readJson(file) {
-  try {
-    return JSON.parse(fs.readFileSync(file, "utf8"));
-  } catch (error) {
-    console.error(`Failed to parse ${path.relative(repoRoot, file)}: ${error.message}`);
-    process.exit(1);
-  }
 }
 
 function slug(value) {

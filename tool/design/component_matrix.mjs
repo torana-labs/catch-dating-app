@@ -4,12 +4,12 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {repoRoot} from "../lib/repo_paths.mjs";
 import {systemComponents} from "./lib/system_components.mjs";
+import {loadComponentRegistry} from "./lib/component_registry.mjs";
 
 // Generates the redesign programme's component matrix: every system component,
 // its registry record, what each framework's public API exports today and what
 // is left to do, so the table cannot go stale.
 
-const registryPath = "design/components/catch.components.json";
 const reactBarrel = "packages/web-ui/src/index.ts";
 const dartBarrel = "packages/catch_ui/lib/catch_ui.dart";
 export const matrixPath = "design/components/component_matrix.md";
@@ -38,7 +38,7 @@ function runCli() {
 
 export function generateMatrix(root, table = systemComponents) {
   const read = (relative) => fs.readFileSync(path.join(root, relative), "utf8");
-  const registry = JSON.parse(read(registryPath));
+  const registry = loadComponentRegistry(root);
   return renderMatrix(buildRows({
     components: registry.components,
     reactExports: reactBarrelExports(read(reactBarrel)),

@@ -6,6 +6,7 @@ import {spawnSync} from "node:child_process";
 import {screenSourceRoots} from "../lib/flutter_source_roots.mjs";
 import {fromRepo, relativeToRepo} from "../lib/repo_paths.mjs";
 import {isAppSharedWidgetSource} from "./lib/component_naming.mjs";
+import {loadComponentRecords} from "./lib/component_registry.mjs";
 
 const JACCARD_STRONG = 0.55;
 const SMALL_WIDGET_MULTISET_JACCARD = 0.75;
@@ -116,8 +117,7 @@ function extractCurrentFingerprints() {
 
 function buildRegistry() {
   const fingerprints = readJson(fromRepo(fingerprintsPath));
-  const contracts =
-    readJson(fromRepo("design/components/catch.components.json")).components ?? [];
+  const contracts = loadComponentRecords();
   const decisions =
     readJson(fromRepo("docs/design_parity/widget_consolidation/decisions.json")).decisions ?? [];
   const decisionIndex = buildDecisionIndex(decisions);

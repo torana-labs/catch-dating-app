@@ -10,6 +10,7 @@ import {
   extractCatchSectionVariants,
   facadeUseWhen,
 } from "./generate_field_inventory.mjs";
+import {loadComponentRegistry} from "./lib/component_registry.mjs";
 
 const source = fs.readFileSync("packages/catch_ui/lib/src/components/catch_field.dart", "utf8");
 const sectionSource = fs.readFileSync(
@@ -18,9 +19,7 @@ const sectionSource = fs.readFileSync(
 );
 const statusPath = "packages/catch_ui/lib/src/components/catch_field_status.dart";
 const statusSource = fs.readFileSync(statusPath, "utf8");
-const {interactionContracts} = JSON.parse(
-  fs.readFileSync("design/components/catch.components.json", "utf8"),
-);
+const {interactionContracts} = loadComponentRegistry();
 
 test("builds the live inventory from the package-owned status enum", () => {
   const inventory = buildFromRepo();

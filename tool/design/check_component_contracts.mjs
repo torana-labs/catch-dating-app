@@ -18,14 +18,14 @@ import {
 import {declaredSystemNames, systemBlockProblems, systemTypesPath} from "./lib/system_components.mjs";
 
 import {checkHostSectionComposition} from './check_host_section_composition.mjs';
+import {loadComponentRegistry} from "./lib/component_registry.mjs";
 
-const registryPath = fromRepo("design/components/catch.components.json");
 const tokenPath = fromRepo("design/tokens/catch.tokens.json");
 const schemaPath = fromRepo("design/components/catch.components.schema.json");
 const decisionsPath = fromRepo("docs/design_parity/widget_consolidation/decisions.json");
 const patternFamiliesPath = fromRepo("docs/design_parity/widget_consolidation/pattern_families.json");
 
-const registry = readJson(registryPath);
+const registry = loadComponentRegistry();
 const tokens = readJson(tokenPath);
 const schema = readJson(schemaPath);
 const decisionIds = new Set((readJson(decisionsPath).decisions ?? []).map((entry) => entry.clusterId));

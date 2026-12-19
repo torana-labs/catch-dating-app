@@ -5,11 +5,11 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 
 import {fromRepo} from "../lib/repo_paths.mjs";
+import {loadComponentRegistry, registryPath} from "./lib/component_registry.mjs";
 
 const DEFAULT_SOURCE = "packages/catch_ui/lib/src/components/catch_field.dart";
 const DEFAULT_SECTION_SOURCE = "packages/catch_ui/lib/src/components/catch_section.dart";
 const DEFAULT_STATUS_SOURCE = "packages/catch_ui/lib/src/components/catch_field_status.dart";
-const DEFAULT_CONTRACTS = "design/components/catch.components.json";
 const DEFAULT_OUTPUT = "build/reports/field_facade_inventory.json";
 
 export const facadeUseWhen = Object.freeze({
@@ -290,7 +290,7 @@ export function buildFieldFacadeInventory({
       catchSectionApiSha256: sha256(JSON.stringify(section)),
       catchFieldStatus: statusSourcePath,
       catchFieldStatusApiSha256: sha256(JSON.stringify(saveStates)),
-      interactionContracts: DEFAULT_CONTRACTS,
+      interactionContracts: registryPath,
     },
     summary: {
       facadeCount: facades.length,
@@ -309,9 +309,7 @@ export function buildFromRepo({repoRoot = process.cwd()} = {}) {
   const fieldSource = fs.readFileSync(path.resolve(repoRoot, DEFAULT_SOURCE), "utf8");
   const sectionSource = fs.readFileSync(path.resolve(repoRoot, DEFAULT_SECTION_SOURCE), "utf8");
   const statusSource = fs.readFileSync(path.resolve(repoRoot, DEFAULT_STATUS_SOURCE), "utf8");
-  const componentContracts = JSON.parse(
-    fs.readFileSync(path.resolve(repoRoot, DEFAULT_CONTRACTS), "utf8"),
-  );
+  const componentContracts = loadComponentRegistry(repoRoot);
   return buildFieldFacadeInventory({
     fieldSource,
     sectionSource,

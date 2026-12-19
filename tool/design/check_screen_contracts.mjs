@@ -6,9 +6,9 @@ import {fromRepo, repoRoot} from "../lib/repo_paths.mjs";
 import {readCaptureCatalogSource} from "../ui_capture/lib/capture_catalog_sources.mjs";
 import {buildInventory} from "../ui_capture/check_route_inventory.mjs";
 import {readScreenRegistry} from "./lib/screen_registries.mjs";
+import {loadComponentRegistry} from "./lib/component_registry.mjs";
 
 const schemaPath = fromRepo("design/screens/catch.screens.schema.json");
-const componentRegistryPath = fromRepo("design/components/catch.components.json");
 
 const args = process.argv.slice(2);
 const command = args[0] ?? "--help";
@@ -30,7 +30,7 @@ function checkContracts({summary = false} = {}) {
   const registry = readScreenRegistry();
   const schema = readJson(schemaPath);
   const routeInventory = buildInventory();
-  const componentRegistry = readJson(componentRegistryPath);
+  const componentRegistry = loadComponentRegistry();
   const captureCatalog = parseCaptureCatalog(readCaptureCatalogSource());
 
   const errors = validateRegistry({

@@ -16,6 +16,7 @@
   "checks": [
     "node --check tool/design/component_concepts.mjs",
     "node --test tool/design/component_concepts.test.mjs",
+    "node --test tool/design/lib/component_registry.test.mjs",
     "node --check tool/design/check_component_contracts.mjs",
     "node --test tool/design/check_component_contracts.test.mjs",
     "node --test test/tool/host_section_composition_test.mjs",
@@ -24,6 +25,7 @@
   "role": "finder",
   "impactPaths": [
     "tool/design/check_component_contracts.test.mjs",
+    "tool/design/lib/component_registry.test.mjs",
     "design/components/README.md",
     "tool/design/lib/system_components.mjs",
     "design/components/system/**",

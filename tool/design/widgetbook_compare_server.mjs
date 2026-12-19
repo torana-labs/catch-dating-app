@@ -6,6 +6,7 @@ import {URL, fileURLToPath} from "node:url";
 import {buildWidgetClassification} from "./generate_widget_classification.mjs";
 import {isAppSharedWidgetSource} from "./lib/component_naming.mjs";
 import {buildWidgetVariantInventory} from "./generate_widget_variant_inventory.mjs";
+import {loadComponentRecords} from "./lib/component_registry.mjs";
 
 const repoRoot = process.cwd();
 const claudeRoot =
@@ -982,9 +983,7 @@ function slug(value) {
 
 function buildCandidates() {
   const manifest = readJson(fromClaude("_ds_manifest.json"));
-  const contracts = readJson(
-    fromRepo("design/components/catch.components.json"),
-  ).components;
+  const contracts = loadComponentRecords();
   const contractsByName = new Map(
     contracts.map((contract) => [contract.name, contract]),
   );

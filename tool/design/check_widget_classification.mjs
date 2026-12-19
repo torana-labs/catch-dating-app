@@ -1,8 +1,7 @@
 #!/usr/bin/env node
-import fs from "node:fs";
 import {fileURLToPath} from "node:url";
 
-import {fromRepo, repoRoot} from "../lib/repo_paths.mjs";
+import {repoRoot} from "../lib/repo_paths.mjs";
 import {
   buildWidgetClassification,
   collectProductionWidgetClassificationDeclarations,
@@ -14,6 +13,7 @@ import {
   productionWidgetGlobs,
 } from "./lib/production_widget_roots.mjs";
 import {widgetbookComponentNames} from "./lib/widgetbook_use_cases.mjs";
+import {loadComponentRecords} from "./lib/component_registry.mjs";
 
 const widgetKeys = [
   "name", "file", "classKind", "baseClass", "visibility", "role",
@@ -459,10 +459,6 @@ function isObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-function readJson(file) {
-  return JSON.parse(fs.readFileSync(file, "utf8"));
-}
-
 function readWidgetbookNames() {
   const names = new Set();
   for (const name of widgetbookComponentNames(repoRoot)) {
@@ -481,7 +477,7 @@ function collectSourceDeclarations() {
 function runCli() {
   const registry = buildWidgetClassification({repoRoot});
   const failures = validateWidgetClassification(registry, {
-    contracts: readJson(fromRepo("design/components/catch.components.json")).components ?? [],
+    contracts: loadComponentRecords(),
     widgetbookNames: readWidgetbookNames(),
     sourceDeclarations: collectSourceDeclarations(),
   });

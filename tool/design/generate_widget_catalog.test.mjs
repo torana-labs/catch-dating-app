@@ -13,6 +13,7 @@ import {
   renderCatalogInventory,
   runCatalog,
 } from "./generate_widget_catalog.mjs";
+import {writeComponentRegistry} from "./lib/component_registry.mjs";
 
 const file = "packages/catch_ui/lib/src/components/catch_menu.dart";
 const declaration = (overrides = {}) => ({
@@ -127,7 +128,7 @@ test("the inventory is derived from live source and written only to the ignored 
   const output = path.join(repoRoot, catalogOutputPath);
   const source = "/// One feature row.\nclass FeatureRow extends StatelessWidget {}\n";
   write("lib/example/feature_row.dart", source);
-  write("design/components/catch.components.json", JSON.stringify({components: []}));
+  writeComponentRegistry(repoRoot, {components: []});
   assert.equal(catalogOutputPath.startsWith("build/"), true);
   assert.deepEqual(runCatalog({repoRoot}), {count: 1, output: null});
   assert.equal(fs.existsSync(output), false, "check never writes");

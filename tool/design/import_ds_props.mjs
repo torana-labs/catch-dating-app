@@ -12,6 +12,7 @@ import {
   systemTypesPath,
   tableSystemNames,
 } from "./lib/system_components.mjs";
+import {registryPath} from "./lib/component_registry.mjs";
 
 // Imports the design source's component contract into the repo: the `system`
 // block of every registry record the table in lib/system_components.mjs assigns,
@@ -23,7 +24,6 @@ import {
 // CI has no design source. There --check compares props, slots and Flutter
 // sections against the committed copies, and reports what it could not compare.
 
-const registryPath = "design/components/catch.components.json";
 const flutterStart = "<!-- generated:flutter:start -->";
 const flutterEnd = "<!-- generated:flutter:end -->";
 const flutterPlaceholder = "@@flutter@@";

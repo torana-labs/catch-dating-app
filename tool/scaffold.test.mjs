@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import {after, before, describe, test} from "node:test";
 import {fromRepo, repoRoot} from "./lib/repo_paths.mjs";
+import {loadComponentRegistry, writeComponentRegistry} from "./design/lib/component_registry.mjs";
 
 const scaffold = fromRepo("tool/scaffold.mjs");
 const templates = fromRepo("tool/scaffold/templates");
@@ -306,6 +307,7 @@ describe("a real run in a temp copy of the tree", {skip: toolchainMissing && "fl
     // The tool under test may not be committed yet.
     fs.copyFileSync(scaffold, inTree("tool/scaffold.mjs"));
     fs.cpSync(fromRepo("tool/scaffold"), inTree("tool/scaffold"), {recursive: true});
+    fs.copyFileSync(fromRepo("tool/design/lib/component_registry.mjs"), inTree("tool/design/lib/component_registry.mjs"));
     fs.symlinkSync(fromRepo("node_modules"), inTree("node_modules"));
 
     for (const args of commands) {
@@ -442,15 +444,14 @@ describe("a real run in a temp copy of the tree", {skip: toolchainMissing && "fl
   });
 
   test("the printed registry records satisfy the registry's checks", () => {
-    const registryPath = inTree("design/components/catch.components.json");
-    const registry = JSON.parse(fs.readFileSync(registryPath, "utf8"));
+    const registry = loadComponentRegistry(tree);
     for (const command of ["component --name VenueProbeRow --tier T2", "component --name ProbeBadge --tier T4"]) {
       const stdout = outputs.get(command);
       const start = stdout.indexOf("{\n");
       const end = stdout.indexOf("\n}\n", start) + 2;
       registry.components.push(JSON.parse(stdout.slice(start, end)));
     }
-    fs.writeFileSync(registryPath, `${JSON.stringify(registry, null, 2)}\n`);
+    writeComponentRegistry(tree, registry);
     assertOk(run(process.execPath, ["tool/design/check_component_contracts.mjs"], tree), "component contracts");
     assertOk(run(process.execPath, ["tool/design/check_component_lexicon.mjs", "--surfaces-only"], tree), "component lexicon");
   });

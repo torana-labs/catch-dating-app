@@ -4,11 +4,11 @@ import {readFileSync} from "node:fs";
 import test from "node:test";
 import {readDesignRegistry} from "../lib/admin_registries.mjs";
 import {loadToolsManifest} from "../lib/tools_manifest.mjs";
+import {loadComponentRecords, loadComponentRegistry} from "./lib/component_registry.mjs";
 
 const run = (args, env = process.env) => spawnSync(process.execPath,
   ["tool/design/check_component_lexicon.mjs", ...args],
   {cwd: process.cwd(), encoding: "utf8", env});
-const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 
 test("component lexicon resolves Flutter, React and surface adapter records", () => {
   const result = run([]);
@@ -26,7 +26,7 @@ test("only a planned record may have no Dart implementation", () => {
   const result = run(["--known-bad-active-without-dart", "--surfaces-only"]);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /dart\.symbol 'undefined' is not declared/u);
-  const planned = readJson("design/components/catch.components.json").components
+  const planned = loadComponentRecords()
     .filter((component) => component.status === "planned");
   assert.ok(planned.length > 0);
   assert.ok(planned.every((component) => !component.dart));
@@ -48,7 +48,7 @@ test("component lexicon rejects a surface adapter of a Flutter-only contract", (
 
 test("one registry assigns identity and the retired web-ui registry stays deleted", () => {
   assert.throws(() => readFileSync("design/web-ui/components.json"), {code: "ENOENT"});
-  const registry = readJson("design/components/catch.components.json");
+  const registry = loadComponentRegistry();
   assert.equal(registry.components.some((component) => "surfaces" in component), false);
   for (const path of ["design/website/components.json", "design/admin/components.json"]) {
     const entries = readDesignRegistry(path).components;
@@ -57,7 +57,7 @@ test("one registry assigns identity and the retired web-ui registry stays delete
 });
 
 test("structural labels remain distinct from status badges on every stack", () => {
-  const registry = readJson("design/components/catch.components.json");
+  const registry = loadComponentRegistry();
   const byId = new Map(registry.components.map((component) => [component.id, component]));
   assert.equal(byId.get("catch.typography")?.react?.symbol, "UiLabel");
   assert.equal(byId.get("catch.badge")?.react?.symbol, "CatchBadge");
