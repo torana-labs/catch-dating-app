@@ -1,6 +1,6 @@
 import 'package:catch_account/data/app_version_config_provider.dart';
 import 'package:catch_account/domain/app_version_config.dart';
-import 'package:catch_dating_app/pages/frame/app.dart';
+import 'package:catch_dating_app/pages/frame/app_router_root.dart';
 import 'package:catch_dating_app/pages/frame/force_update/update_required_screen.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -25,18 +25,18 @@ const _forceUpdateConfig = AppVersionConfig(
 
 @widgetbook.UseCase(
   name: 'Gate states',
-  type: ForceUpdateGate,
+  type: ForceUpdateAsyncBoundary,
   path: '[P3 utility surfaces]/Force update',
 )
 Widget forceUpdateGateStates(BuildContext context) {
   return WidgetbookPageCatalogFrame(
-    title: 'ForceUpdateGate',
+    title: 'ForceUpdateAsyncBoundary',
     contractId: 'app.force_update.gate',
     children: [
       WidgetbookPageStateCard(
         label: 'remote config loading',
         child: const WidgetbookUtilityDeviceFrame(
-          child: ForceUpdateGate(
+          child: ForceUpdateAsyncBoundary(
             forceUpdate: AsyncLoading<bool>(),
             onRetry: widgetbookNoop,
             refreshOnResume: false,
@@ -47,7 +47,7 @@ Widget forceUpdateGateStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'remote config error',
         child: WidgetbookUtilityDeviceFrame(
-          child: ForceUpdateGate(
+          child: ForceUpdateAsyncBoundary(
             forceUpdate: AsyncError<bool>(
               StateError('Remote Config fetch failed'),
               StackTrace.empty,
@@ -62,7 +62,7 @@ Widget forceUpdateGateStates(BuildContext context) {
         label: 'update required',
         child: const WidgetbookUtilityDeviceFrame(
           child: _ForceUpdateStoreScope(
-            child: ForceUpdateGate(
+            child: ForceUpdateAsyncBoundary(
               forceUpdate: AsyncData<bool>(true),
               onRetry: widgetbookNoop,
               refreshOnResume: false,
@@ -74,7 +74,7 @@ Widget forceUpdateGateStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'app content allowed',
         child: const WidgetbookUtilityDeviceFrame(
-          child: ForceUpdateGate(
+          child: ForceUpdateAsyncBoundary(
             forceUpdate: AsyncData<bool>(false),
             onRetry: widgetbookNoop,
             refreshOnResume: false,

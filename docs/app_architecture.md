@@ -1163,7 +1163,7 @@ interaction verification remain separate responsibilities; see
 [the platform token boundary](design_language.md#52-native-reference-and-catch-adoption-boundary).
 
 Persistent context uses `CatchBannerStatus`, not queued notices.
-`MyApp` publishes honest connectivity context through `CatchBannerStatusScope`
+`AppRouterRoot` publishes honest connectivity context through `CatchBannerStatusScope`
 above the navigator for both apps, including pushed routes. A route may add
 local context by wrapping its screen in its own `CatchBannerStatusScope`
 (rehearsal before offline). `CatchScreen` consumes that scope once, shows the
@@ -1330,7 +1330,7 @@ Side navigation consumes horizontal layout space and therefore publishes
 `CatchTabViewportScopePlacement.none` with zero bottom obstruction. Root scroll
 owners continue to use `CatchScrollTerminalGap` or
 `CatchScrollTerminalGap.sliver`; they never special-case tablet or desktop
-navigation. `AppShellNavigationBar` remains the sole destination adapter, so
+navigation. Each shell builds one `CatchTabBar` and lets it place itself, so
 labels, selected icons, unread badges, semantics, haptics, and `goBranch`
 behavior cannot drift among bottom, rail, and sidebar chrome.
 
@@ -2388,7 +2388,7 @@ navigation policy. Inquiries resolve organizer manager membership on the server:
 customer-to-manager targets Host; manager-to-customer targets Consumer. Personal
 matches/messages target Consumer. Host replies use professional Host identity.
 
-One `CatchNoticeOverlay` is mounted in `MyApp` above the routed child, inside the
+One `CatchNoticeOverlay` is mounted in `AppRouterRoot` above the routed child, inside the
 force-update gate. It owns safe-area overlay placement, arrival motion, bounded
 FIFO/priority queue display, auto-dismiss and tap/swipe/keyboard/accessibility
 interaction. The overlay supplies the actual Flutter Overlay ancestor for notice
@@ -3696,7 +3696,7 @@ Reference implementation:
 - `packages/l10n/l10n.yaml` — deterministic `gen_l10n` configuration;
 - `packages/l10n/lib/app_en.arb` — canonical typed English Flutter catalog;
 - `packages/l10n/lib/l10n.dart` — presentation access seam and isolated-preview fallback;
-- `lib/pages/frame/app.dart` — shared locale delegates, supported locales, and role-aware
+- `lib/pages/frame/app_router_root.dart` — shared locale delegates, supported locales, and role-aware
   app title;
 - `apps/consumer/lib/routing/shell/consumer_tab_layout.dart` and
   `apps/host/lib/routing/shell/host_shell_navigation.dart` (rendered by
@@ -3785,7 +3785,7 @@ Rules:
 - Every installable entrypoint must install a role-specific app root:
   `apps/consumer` installs `ConsumerPlatformApp` and
   `consumerGoRouterProvider`, while `apps/host` installs `HostPlatformApp` and
-  `hostGoRouterProvider`. Shared bootstrap and `MyApp` receive the selected
+  `hostGoRouterProvider`. Shared bootstrap and `AppRouterRoot` receive the selected
   root/router as dependencies and must not infer a product from a bundle id.
 - `apps/consumer` and `apps/host` are independent Flutter/native package roots.
   Shared product code remains in `catch_dating_app`, but native SDKs belong to
@@ -3951,7 +3951,7 @@ and initialization complete.
   frame. Motion belongs inside the provider-free boot scene, not around
   independent application roots.
 - The bootstrap preloads package metadata and overrides
-  `appPackageInfoProvider` synchronously before mounting `ForceUpdateGate`.
+  `appPackageInfoProvider` synchronously before mounting `ForceUpdateAsyncBoundary`.
   This prevents a second startup-loader frame after the reel.
 - The boot screen records how it leaves the wordmark (stacked or joined) in a
   `StartupBrandHandoff`, which `StartupAnimationScope` carries into the app.
@@ -4205,7 +4205,7 @@ Each app declares its own route table in `lib/pages/frame/routing/`:
 initial location, the loading route's screen and the shared `state.extra`
 readers) and `shell/shell_chrome.dart` (Firebase Messaging start-up and the
 destination bar and rail). There is no role-selected router: app roots, tests
-and Widgetbook pass an app's router provider to `MyApp(routerProvider:)`. The
+and Widgetbook pass an app's router provider to `AppRouterRoot(routerProvider:)`. The
 Phase 4 split later moves each router into its app package. The route inventory reads the
 files `canonicalRouterFiles` in `tool/ui_capture/check_route_inventory.mjs`
 lists, and `test/routing/router_topology_test.dart` snapshots both routers'

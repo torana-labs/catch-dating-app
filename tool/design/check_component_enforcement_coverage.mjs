@@ -23,6 +23,11 @@ export function checkComponentEnforcementCoverage({
   today,
 }) {
   const failures = [];
+  // Widgetbook names a generic widget with its type arguments, such as
+  // CatchDragSurface<Object>; the registry names the declaring class.
+  const widgetbookSymbols = new Set(
+    [...widgetbookNames].map((name) => name.replace(/<.*>$/u, "")),
+  );
   const codeToComponents = new Map();
   let enforcementCount = 0;
   let verificationCount = 0;
@@ -48,7 +53,7 @@ export function checkComponentEnforcementCoverage({
       // The Widgetbook contract arrives with the planned component's first code.
       if (isPlannedWithoutDart(component)) continue;
       const symbol = component.dart?.symbol;
-      if (!symbol || !widgetbookNames.has(symbol)) {
+      if (!symbol || !widgetbookSymbols.has(symbol)) {
         failures.push(
           `${component.id}: verification requires generated Widgetbook contract ${symbol ?? "<missing Dart symbol>"}`,
         );

@@ -22,54 +22,22 @@ class OrganizerPlaceholderCover extends StatelessWidget {
       organizer,
     );
 
-    // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-    return DecoratedBox(
-      // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-      decoration: BoxDecoration(
-        // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [palette.start, palette.end],
-        ),
+    return CatchPatternCover(
+      colors: CatchPatternCoverColors(
+        start: palette.start,
+        end: palette.end,
+        line: palette.line,
+        block: palette.block,
+        accent: palette.accent,
       ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-          CustomPaint(painter: _OrganizerCoverPatternPainter(palette)),
-          Align(
-            child: CatchIconTile(
-              icon: CatchIcons.location,
-              iconColor: palette.icon,
-              backgroundColor: palette.iconFill,
-              borderColor: palette.iconBorder,
-              size: compact ? 42 : 62,
-              iconSize: compact ? 23 : 32,
-              radius: compact ? 16 : 22,
-            ),
-          ),
-          // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-          DecoratedBox(
-            // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-            decoration: BoxDecoration(
-              // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  CatchTokens.editorialWhite.withValues(
-                    alpha: CatchOpacity.organizerCoverHighlightOverlay,
-                  ),
-                  CatchTokens.editorialBlack.withValues(
-                    alpha: CatchOpacity.organizerCoverLowScrim,
-                  ),
-                ],
-              ),
-            ),
-            child: const SizedBox.expand(),
-          ),
-        ],
+      child: CatchIconTile(
+        icon: CatchIcons.location,
+        iconColor: palette.icon,
+        backgroundColor: palette.iconFill,
+        borderColor: palette.iconBorder,
+        size: compact ? 42 : 62,
+        iconSize: compact ? 23 : 32,
+        radius: compact ? 16 : 22,
       ),
     );
   }
@@ -151,109 +119,4 @@ class OrganizerCoverVisualPalette {
       text: t.ink2,
     );
   }
-}
-
-// ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-class _OrganizerCoverPatternPainter extends CustomPainter {
-  const _OrganizerCoverPatternPainter(this.palette);
-
-  final OrganizerCoverVisualPalette palette;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final blockPaint = Paint()
-      ..color = palette.block
-      ..style = PaintingStyle.fill;
-
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(
-          size.width * -0.08,
-          size.height * 0.52,
-          size.width * 0.72,
-          size.height * 0.56,
-        ),
-        // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-        Radius.circular(size.shortestSide * 0.18),
-      ),
-      blockPaint,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(
-          size.width * 0.50,
-          size.height * -0.12,
-          size.width * 0.62,
-          size.height * 0.42,
-        ),
-        // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-        Radius.circular(size.shortestSide * 0.16),
-      ),
-      blockPaint
-        ..color = palette.block.withValues(
-          alpha: CatchOpacity.organizerCoverPatternBlock,
-        ),
-    );
-
-    final gridPaint = Paint()
-      ..color = palette.line.withValues(
-        alpha: CatchOpacity.organizerCoverPatternLine,
-      )
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = CatchStroke.hairline;
-    final gap = size.shortestSide * 0.18;
-    for (var x = -size.height; x < size.width + size.height; x += gap) {
-      canvas.drawLine(
-        Offset(x, size.height),
-        Offset(x + size.height, 0),
-        gridPaint,
-      );
-    }
-
-    final routePaint = Paint()
-      ..color = palette.line
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = size.shortestSide * 0.026
-      ..strokeCap = StrokeCap.round;
-
-    final path = Path()
-      ..moveTo(size.width * -0.06, size.height * 0.70)
-      ..cubicTo(
-        size.width * 0.22,
-        size.height * 0.58,
-        size.width * 0.34,
-        size.height * 0.84,
-        size.width * 0.58,
-        size.height * 0.62,
-      )
-      ..cubicTo(
-        size.width * 0.75,
-        size.height * 0.46,
-        size.width * 0.90,
-        size.height * 0.58,
-        size.width * 1.08,
-        size.height * 0.42,
-      );
-
-    canvas.drawPath(path, routePaint);
-
-    final dotPaint = Paint()
-      ..color = palette.accent.withValues(
-        alpha: CatchOpacity.organizerCoverPatternDot,
-      );
-    canvas.drawCircle(
-      Offset(size.width * 0.18, size.height * 0.60),
-      size.shortestSide * 0.025,
-      dotPaint,
-    );
-    canvas.drawCircle(
-      Offset(size.width * 0.74, size.height * 0.54),
-      size.shortestSide * 0.022,
-      dotPaint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _OrganizerCoverPatternPainter oldDelegate) =>
-      oldDelegate.palette != palette;
 }

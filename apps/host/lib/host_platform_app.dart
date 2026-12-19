@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/pages/frame/app.dart';
+import 'package:catch_dating_app/pages/frame/app_router_root.dart';
 import 'package:catch_host_app/routing/host_router.dart';
 import 'package:flutter/widgets.dart';
 
@@ -8,6 +8,6 @@ class HostPlatformApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MyApp(routerProvider: hostGoRouterProvider);
+    return AppRouterRoot(routerProvider: hostGoRouterProvider);
   }
 }

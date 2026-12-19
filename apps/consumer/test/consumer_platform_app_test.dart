@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/consumer_platform_app.dart';
 import 'package:catch_consumer_app/routing/consumer_router.dart';
-import 'package:catch_dating_app/pages/frame/app.dart';
 import 'package:catch_dating_app/pages/frame/app_bootstrap.dart';
+import 'package:catch_dating_app/pages/frame/app_router_root.dart';
 import 'package:catch_payments/data/payment_repository.dart';
 import 'package:catch_payments/data/razorpay_checkout.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -22,8 +22,11 @@ void main() {
     () {
       final root = const ConsumerPlatformApp().build(_FakeBuildContext());
 
-      expect(root, isA<MyApp>());
-      expect((root as MyApp).routerProvider, same(consumerGoRouterProvider));
+      expect(root, isA<AppRouterRoot>());
+      expect(
+        (root as AppRouterRoot).routerProvider,
+        same(consumerGoRouterProvider),
+      );
     },
   );
 

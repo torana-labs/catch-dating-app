@@ -142,12 +142,15 @@ function checkRefs({summary = false} = {}) {
   }
 }
 
-function validateComponentPreviews(componentRegistry, widgetbook) {
+export function validateComponentPreviews(componentRegistry, widgetbook) {
   const errors = [];
+  // Widgetbook names a generic widget with its type arguments, such as
+  // CatchDragSurface<Object>; the registry names the declaring class.
+  const symbols = new Set([...widgetbook.componentNames].map((name) => name.replace(/<.*>$/u, "")));
   for (const component of componentRegistry.components ?? []) {
     const symbol = component.dart?.symbol;
     if (!symbol) continue;
-    if (!widgetbook.componentNames.has(symbol)) {
+    if (!symbols.has(symbol)) {
       errors.push(`${component.id}: missing Widgetbook component for Dart symbol ${symbol}.`);
     }
   }
