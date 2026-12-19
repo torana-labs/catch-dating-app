@@ -1404,10 +1404,10 @@ lib/contexts/events/domain/event_safety.dart|catch_arch_context_barrel_bypass|im
 packages/catch_payments/lib/domain/payment_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_payments/lib/domain/payment_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_payments/lib/domain/payment_time.dart|catch_arch_domain_clock_access|bool overdue(DateTime at) => at.isBefore(DateTime.now());
-packages/catch_payments/lib/data/payment_bookings.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/bookings/bookings.dart';
+packages/catch_payments/lib/data/payment_bookings.dart|catch_arch_context_order_import|import 'package:catch_bookings/bookings.dart';
 packages/catch_payments/lib/data/payment_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 packages/catch_payments/lib/parts/bill_badge.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
-lib/contexts/bookings/domain/booking_payment.dart|catch_arch_context_barrel_bypass|import 'package:catch_payments/domain/payment.dart';
+packages/catch_bookings/lib/domain/booking_payment.dart|catch_arch_context_barrel_bypass|import 'package:catch_payments/domain/payment.dart';
 packages/catch_profiles/lib/domain/profile_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_profiles/lib/domain/profile_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_profiles/lib/domain/profile_time.dart|catch_arch_domain_clock_access|bool stale(DateTime at) => at.isBefore(DateTime.now());
@@ -1424,10 +1424,17 @@ packages/catch_organizers/lib/domain/organizer_event.dart|catch_arch_context_bar
 packages/catch_organizers/lib/domain/organizer_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_organizers/lib/domain/organizer_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_organizers/lib/domain/organizer_clock.dart|catch_arch_domain_clock_access|bool lapsed(DateTime at) => at.isBefore(DateTime.now());
-packages/catch_organizers/lib/data/organizer_bookings.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/bookings/bookings.dart';
+packages/catch_organizers/lib/data/organizer_bookings.dart|catch_arch_context_order_import|import 'package:catch_bookings/bookings.dart';
 packages/catch_organizers/lib/data/organizer_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 packages/catch_organizers/lib/parts/organizer_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
-lib/contexts/bookings/domain/booking_organizer.dart|catch_arch_context_barrel_bypass|import 'package:catch_organizers/domain/organizer.dart';
+packages/catch_bookings/lib/domain/booking_organizer.dart|catch_arch_context_barrel_bypass|import 'package:catch_organizers/domain/organizer.dart';
+packages/catch_bookings/lib/domain/booking_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
+packages/catch_bookings/lib/domain/booking_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
+packages/catch_bookings/lib/domain/booking_clock.dart|catch_arch_domain_clock_access|bool started(DateTime at) => at.isBefore(DateTime.now());
+packages/catch_bookings/lib/data/booking_reviews.dart|catch_arch_context_order_import|import 'package:catch_reviews/reviews.dart';
+packages/catch_bookings/lib/data/booking_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_bookings/lib/parts/booking_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
+lib/contexts/audience/domain/audience_attendee.dart|catch_arch_context_barrel_bypass|import 'package:catch_bookings/domain/event_attendee.dart';
 packages/catch_forms/lib/domain/form_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_forms/lib/domain/form_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_forms/lib/domain/form_clock.dart|catch_arch_domain_clock_access|bool closed(DateTime at) => at.isBefore(DateTime.now());
@@ -1544,7 +1551,7 @@ expect_probe exact catch_arch_domain_framework_import 0
 expect_probe exact catch_arch_parts_provider_coupling 0
 expect_probe exact catch_arch_upward_layer_import 0
 
-probe_path="$probe_root/arch/lib/contexts/bookings/domain/booking_payment_barrel.dart"
+probe_path="$probe_root/arch/packages/catch_bookings/lib/domain/booking_payment_barrel.dart"
 stage_probe "payments package barrel import" <<'DART'
 import 'package:catch_payments/payments.dart';
 DART
@@ -1636,9 +1643,45 @@ expect_probe exact catch_arch_domain_framework_import 0
 expect_probe exact catch_arch_parts_provider_coupling 0
 expect_probe exact catch_arch_upward_layer_import 0
 
-probe_path="$probe_root/arch/lib/contexts/bookings/domain/booking_organizer_barrel.dart"
+probe_path="$probe_root/arch/packages/catch_bookings/lib/domain/booking_organizer_barrel.dart"
 stage_probe "organizers package barrel import" <<'DART'
 import 'package:catch_organizers/organizers.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+# Bookings sits after account, profiles, events, organizers and payments in
+# the map: its data layer reads payments through
+# packages/catch_payments/lib/payments.dart, its parts/ draw with widgets and
+# catch_ui, and audience reads bookings through
+# packages/catch_bookings/lib/bookings.dart.
+probe_path="$probe_root/arch/packages/catch_bookings/lib/data/booking_payments.dart"
+stage_probe "bookings package reads payments and events through their barrels" <<'DART'
+import 'package:catch_events/events.dart';
+import 'package:catch_payments/payments.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+probe_path="$probe_root/arch/packages/catch_bookings/lib/parts/booking_badge.dart"
+stage_probe "bookings package parts draw with widgets and catch_ui" <<'DART'
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+
+class BookingBadge extends StatelessWidget {
+  const BookingBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+DART
+expect_probe exact catch_arch_domain_framework_import 0
+expect_probe exact catch_arch_parts_provider_coupling 0
+expect_probe exact catch_arch_upward_layer_import 0
+
+probe_path="$probe_root/arch/lib/contexts/audience/domain/audience_bookings_barrel.dart"
+stage_probe "bookings package barrel import" <<'DART'
+import 'package:catch_bookings/bookings.dart';
 DART
 expect_probe exact catch_arch_context_barrel_bypass 0
 expect_probe exact catch_arch_context_order_import 0

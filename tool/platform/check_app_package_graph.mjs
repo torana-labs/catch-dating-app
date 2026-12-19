@@ -111,6 +111,21 @@ export const packageGraphPolicy = Object.freeze({
     forbiddenPlugins: ["health", "razorpay_flutter"],
     boundary: "events context",
   },
+  // Bookings: participation, attendees, check-in, arrival and attendance,
+  // over Firestore, the booking callables and location, and the close-out
+  // row in parts/, drawn with widgets and catch_ui. Both apps draw these;
+  // payments stay behind catch_payments, so the consumer app's plugins stay
+  // out.
+  catch_bookings: {
+    context: "bookings",
+    projectRoot: "packages/catch_bookings",
+    requiredPackages: ["catch_account", "catch_events", "catch_payments", "catch_platform", "catch_profiles", "flutter"],
+    allowedPackages: ["catch_account", "catch_events", "catch_kernel", "catch_l10n", "catch_payments", "catch_platform", "catch_profiles", "catch_tokens", "catch_ui", "cloud_firestore", "cloud_functions", "flutter", "flutter_riverpod", "freezed_annotation", "geolocator", "json_annotation", "riverpod_annotation", "shared_preferences"],
+    forbiddenPackages: ["health", "razorpay_flutter"],
+    requiredPlugins: [],
+    forbiddenPlugins: ["health", "razorpay_flutter"],
+    boundary: "bookings context",
+  },
   // Connections: swipes, matches and Cross Paths suggestions, invitations
   // and holds, over Firestore and the swipe callables. It is plain Dart and
   // draws nothing, so no UI library may join it.
