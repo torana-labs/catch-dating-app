@@ -27,8 +27,8 @@ import 'package:go_router/go_router.dart';
 //   2  Chats     (MatchesListScreen)
 //   3  Profile   (ProfileScreen)
 
-class ConsumerTabScaffold extends ConsumerWidget {
-  const ConsumerTabScaffold({super.key, required this.navigationShell});
+class ConsumerTabLayout extends ConsumerWidget {
+  const ConsumerTabLayout({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 

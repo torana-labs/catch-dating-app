@@ -21641,8 +21641,8 @@
           },
           {
             "id": "catch.app_shell.consumer_route_shell",
-            "symbol": "ConsumerTabScaffold",
-            "file": "apps/consumer/lib/routing/shell/consumer_tab_scaffold.dart",
+            "symbol": "ConsumerTabLayout",
+            "file": "apps/consumer/lib/routing/shell/consumer_tab_layout.dart",
             "summary": "The consumer app's route shell: the StatefulShellRoute builder drawn on CatchAppShell, with the guest app's tab bar once signed in and the sign-in dock in its place before.",
             "states": [
               "signed-in",

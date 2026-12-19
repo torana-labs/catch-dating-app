@@ -22,7 +22,7 @@ import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
 import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/public_profile/public_profile_screen.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
-import 'package:catch_consumer_app/routing/shell/consumer_tab_scaffold.dart';
+import 'package:catch_consumer_app/routing/shell/consumer_tab_layout.dart';
 import 'package:catch_consumer_app/settings/messaging_permissions_screen.dart';
 import 'package:catch_consumer_app/settings/settings_screen.dart';
 import 'package:catch_dating_app/pages/chat/chat_screen.dart';
@@ -198,7 +198,7 @@ GoRouter consumerGoRouter(Ref ref) {
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
-            ConsumerTabScaffold(navigationShell: navigationShell),
+            ConsumerTabLayout(navigationShell: navigationShell),
         branches: [
           // ── Branch 0: Home / Dashboard ───────────────────────────────────
           StatefulShellBranch(
