@@ -492,7 +492,7 @@
         "packages/web-ui/src/components/CatchEventCard.module.css",
         "packages/web-ui/src/components/CatchRail.module.css",
         "packages/web-ui/src/components/CatchOrganizerCard.module.css",
-        "packages/web-ui/src/components/CatchStarRating.module.css",
+        "packages/web-ui/src/components/CatchRating.module.css",
         "packages/web-ui/src/components/CatchMarker.module.css",
         "packages/web-ui/src/components/CatchHeroImage.module.css",
         "packages/web-ui/src/components/MapPreview.module.css"
@@ -1018,7 +1018,7 @@
         "packages/web-ui/src/components/CatchSection.module.css",
         "packages/web-ui/src/components/CatchField.module.css",
         "packages/web-ui/src/components/CatchIndexRow.module.css",
-        "packages/web-ui/src/components/CatchStarRating.module.css",
+        "packages/web-ui/src/components/CatchRating.module.css",
         "packages/web-ui/src/components/CatchButton.module.css",
         "packages/web-ui/src/components/CatchText.module.css",
         "packages/web-ui/src/components/CatchStack.module.css"
@@ -4888,9 +4888,10 @@
         "catch.index_row",
         "catch.meta_row",
         "catch.option_card",
+        "catch.rating",
         "catch.text"
       ],
-      "comparisonReason": "One review as an article named by the reviewer: stars, a verification badge slot, the text, the organiser's reply and a footer slot. It sets its lines in CatchLegacyText and implements no text contract itself. Its name shares the item role noun with catch.index_row, catch.analytics_metric, catch.event_card, catch.icon_tile, catch.meta_row and catch.option_card, but it is one reviewer's article: no list row's leading and trailing slots, no metric, event, icon tile, meta line or selectable option.",
+      "comparisonReason": "One review as an article named by the reviewer: stars, a verification badge slot, the text, the organiser's reply and a footer slot. Its stars are a catch.rating it renders, not a rating it draws. It sets its lines in CatchLegacyText and implements no text contract itself. Its name shares the item role noun with catch.index_row, catch.analytics_metric, catch.event_card, catch.icon_tile, catch.meta_row and catch.option_card, but it is one reviewer's article: no list row's leading and trailing slots, no metric, event, icon tile, meta line or selectable option.",
       "css": [
         "packages/web-ui/src/components/CatchReviewItem.module.css"
       ],
@@ -4913,76 +4914,6 @@
         ]
       },
       "notes": "Website T4 under D18 (CAT-249). One review as an article named by the reviewer: stars, a verification badge slot (Booked on Catch or Unverified), the text, the organiser's reply and a footer slot for Reply. The row recipe is the organiser page's hairline list; the card recipe is the event page's paper card."
-    },
-    {
-      "id": "shared_star_input",
-      "kind": "supporting-component",
-      "routeIds": [
-        "organizer_listing_canonical"
-      ],
-      "owner": "shared/parts",
-      "source": "packages/web-ui/src/components/CatchStarInput.tsx",
-      "exportName": "CatchStarInput",
-      "aliases": [
-        "RatingInput",
-        "StarPicker",
-        "RatingPicker",
-        "StarSelector",
-        "RateControl"
-      ],
-      "css": [
-        "packages/web-ui/src/components/CatchStarInput.module.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "packages/web-ui/src/components/CatchStarInput.stories.tsx",
-        "exportName": "States",
-        "states": [
-          "unrated",
-          "rated",
-          "disabled",
-          "on-paper",
-          "keyboard",
-          "pointer"
-        ]
-      },
-      "notes": "Website T4 under D18 (CAT-249). Five native radios drawn as stars in 44px targets, so arrow keys choose; stars fill to the hovered or chosen value. Named by visible text or a label."
-    },
-    {
-      "id": "shared_star_rating",
-      "kind": "supporting-component",
-      "routeIds": [
-        "organizer_listing_canonical",
-        "event_detail_canonical"
-      ],
-      "owner": "shared/parts",
-      "source": "packages/web-ui/src/components/CatchStarRating.tsx",
-      "exportName": "CatchStarRating",
-      "aliases": [
-        "Stars",
-        "StarDisplay",
-        "RatingStars",
-        "StarScore",
-        "Rating"
-      ],
-      "css": [
-        "packages/web-ui/src/components/CatchStarRating.module.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "packages/web-ui/src/components/CatchStarRating.stories.tsx",
-        "exportName": "Ratings",
-        "states": [
-          "zero-to-five",
-          "small",
-          "medium",
-          "on-paper",
-          "on-ink",
-          "rounding",
-          "clamped"
-        ]
-      },
-      "notes": "Website T4 under D18 (CAT-249). A read-only rating out of five in coral deep, read as one image with the caller's label; values round to whole stars."
     },
     {
       "id": "shared_photo_tile",
@@ -5801,7 +5732,7 @@
         "packages/web-ui/src/components/CatchSection.module.css",
         "packages/web-ui/src/components/CatchSheet.module.css",
         "packages/web-ui/src/components/CatchQrCode.module.css",
-        "packages/web-ui/src/components/CatchStarRating.module.css",
+        "packages/web-ui/src/components/CatchRating.module.css",
         "packages/web-ui/src/components/CatchStack.module.css",
         "packages/web-ui/src/components/CatchText.module.css"
       ],

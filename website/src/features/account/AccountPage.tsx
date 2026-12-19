@@ -13,7 +13,7 @@ import {
   CatchRoot,
   CatchSection,
   CatchStack,
-  CatchStarRating,
+  CatchRating,
   CatchText,
 } from "@catch/web-ui";
 import type {ReactNode} from "react";
@@ -213,7 +213,7 @@ function ReviewsTab({account}: AccountPageViewProps) {
           <CatchIndexRow
             body={review.comment}
             density="regular"
-            footer={<CatchStarRating label={fill(copy.reviews.rating, {rating: review.rating})} value={review.rating} />}
+            footer={<CatchRating label={fill(copy.reviews.rating, {rating: review.rating})} value={review.rating} />}
             key={review.reviewId}
             meta={review.ownerResponse ? `${copy.reviews.reply}: ${review.ownerResponse}` : shortDateLabel(review.createdAt)}
             status={review.moderationStatus === "pending" ? copy.reviews.pending :
