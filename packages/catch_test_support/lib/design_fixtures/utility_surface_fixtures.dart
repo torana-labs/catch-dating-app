@@ -1,8 +1,8 @@
 // copy:allow-file(Widgetbook and capture-only deterministic fixture data)
-import 'package:catch_dating_app/contexts/messaging/domain/activity_notification.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_messaging/domain/activity_notification.dart';
 import 'package:catch_payments/domain/payment.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_profiles/domain/user_profile.dart';

@@ -218,11 +218,17 @@ export function checkSpecTable({source, map}) {
 
 // Every root and legacy entry must still place at least one tracked file. A
 // folder that moved or was deleted leaves an entry that silently places
-// nothing, so a stale map reads as a live one.
+// nothing, so a stale map reads as a live one. The contexts root is where a
+// context without a package lives; once every context names its package it
+// places nothing by design, and the promotion tool and lints still read it
+// for the next new context, so it must place a file only while a context
+// sits there.
 export function checkMappedPaths({map, files}) {
+  const contextsRootHoldsContexts = map.contexts.some((context) => context.package == null);
   const entries = [
-    ...Object.entries(map.roots).map(([root, rootPath]) =>
-      ({path: rootPath, label: `root ${root}`})),
+    ...Object.entries(map.roots)
+      .filter(([root]) => root !== "contexts" || contextsRootHoldsContexts)
+      .map(([root, rootPath]) => ({path: rootPath, label: `root ${root}`})),
     ...map.legacy.map((entry) => ({path: entry.path, label: "legacy entry"})),
   ];
   return entries

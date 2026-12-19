@@ -1,5 +1,5 @@
 import 'package:catch_account/data/authenticated_session.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/foreground_notification.dart';
+import 'package:catch_messaging/domain/foreground_notification.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';

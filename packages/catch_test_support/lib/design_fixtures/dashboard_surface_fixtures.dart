@@ -1,9 +1,9 @@
 // copy:allow-file(Widgetbook and capture-only deterministic fixture data)
 import 'package:catch_bookings/domain/runner_activity.dart';
 import 'package:catch_bookings/domain/weekly_activity_summary.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/activity_notification.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_messaging/domain/activity_notification.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_follow.dart';
 import 'package:catch_profiles/domain/user_profile.dart';

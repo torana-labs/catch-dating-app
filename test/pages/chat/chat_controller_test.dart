@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/messaging/data/conversation_repository.dart';
 import 'package:catch_dating_app/pages/chat/chat_controller.dart';
+import 'package:catch_messaging/data/conversation_repository.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

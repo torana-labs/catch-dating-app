@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/messaging/data/conversation_repository.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/chat_message.dart';
 import 'package:catch_dating_app/pages/chat/chat_read_marker_state.dart';
+import 'package:catch_messaging/data/conversation_repository.dart';
+import 'package:catch_messaging/domain/chat_message.dart';
 import 'package:flutter_riverpod/misc.dart';
 
 typedef ChatReadMarkerProviderReader =

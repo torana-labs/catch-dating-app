@@ -1,6 +1,6 @@
 import 'package:catch_audience/domain/crm/host_whatsapp_thread.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/chat_message.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
+import 'package:catch_messaging/domain/chat_message.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where a conversation is: still reading, showing the person, the person

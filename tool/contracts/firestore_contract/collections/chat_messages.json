@@ -3,7 +3,7 @@
   "path": "matches/{matchId}/messages/{messageId}",
   "rulesMatch": "/matches/{matchId}/messages/{messageId}",
   "typescriptInterface": "ChatMessageDocument",
-  "dartModel": "lib/contexts/messaging/domain/chat_message.dart",
+  "dartModel": "packages/catch_messaging/lib/domain/chat_message.dart",
   "rulesTestFile": "functions/test/rules/chat_and_match_writes.rules.test.cjs",
   "owner": "active match participant creates message; triggers own derived match preview/unread/moderation",
   "writerContext": "safety",

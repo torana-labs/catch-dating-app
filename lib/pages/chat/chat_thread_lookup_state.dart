@@ -1,5 +1,5 @@
 import 'package:catch_connections/domain/match.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/suvbot_identity.dart';
+import 'package:catch_messaging/domain/suvbot_identity.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 

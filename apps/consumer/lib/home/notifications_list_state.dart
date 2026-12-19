@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/messaging/domain/activity_notification.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_messaging/domain/activity_notification.dart';
 import 'package:material_ui/material_ui.dart';
 
 sealed class NotificationsListState {

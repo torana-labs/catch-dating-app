@@ -1,10 +1,10 @@
 import 'package:catch_connections/domain/match.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/chat_message.dart';
 import 'package:catch_dating_app/pages/chat/widgets/chat_share_card.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
 import 'package:catch_dating_app/pages/inbox/match_celebration_dialog.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_messaging/domain/chat_message.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_external_share_sheet.dart';

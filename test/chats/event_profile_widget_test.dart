@@ -3,8 +3,6 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/messaging/data/event_chat_repository.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/event_chat_profile.dart';
 import 'package:catch_dating_app/pages/chat/event_profile_controller.dart';
 import 'package:catch_dating_app/pages/chat/event_profile_screen.dart';
 import 'package:catch_dating_app/pages/chat/widgets/event_chat_message_tile.dart';
@@ -13,6 +11,8 @@ import 'package:catch_dating_app/pages/chat/widgets/event_profile_editor_section
 import 'package:catch_dating_app/pages/chat/widgets/event_profile_identity_section.dart';
 import 'package:catch_dating_app/pages/chat/widgets/event_profile_photo_field.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_messaging/data/event_chat_repository.dart';
+import 'package:catch_messaging/domain/event_chat_profile.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/form_profile_repository.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';

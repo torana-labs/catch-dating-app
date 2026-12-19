@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/messaging/data/conversation_repository.dart';
+import 'package:catch_messaging/data/conversation_repository.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';

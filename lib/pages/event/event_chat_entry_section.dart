@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/messaging/data/event_chat_repository.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/event_chat.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_messaging/data/event_chat_repository.dart';
+import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
