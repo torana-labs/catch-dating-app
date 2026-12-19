@@ -1,105 +1,102 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:country_code_picker/country_code_picker.dart';
+// The SDK Material the adapted picker asserts.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as legacy show Material;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _picker = ValueKey('picker');
+const _field = ValueKey('field');
+
+// Stands in for the third-party picker catch_platform adapts: it draws the
+// look's chip when embedded, and its own text otherwise.
+Widget _picker(BuildContext context, CatchFieldCountryCodePickerLook look) =>
+    look.chip?.call('+91') ?? Text('India', style: look.textStyle);
 
 Widget _host({
-  required List<String> picked,
   bool embedded = true,
   bool enabled = true,
-  String dialCode = '+91',
-  String countryIso = 'IN',
+  void Function(CatchFieldCountryCodePickerLook look)? onLook,
 }) => MaterialApp(
   theme: CatchTheme.light,
-  // As AppRouterRoot does: country_code_picker still uses SDK Material.
-  // ignore: deprecated_member_use
-  builder: (context, child) => MaterialUiCompatibilityBridge(child: child!),
   home: Scaffold(
     body: Align(
       alignment: Alignment.topLeft,
       child: CatchFieldCountryCodePicker(
-        key: _picker,
-        dialCode: dialCode,
-        countryIso: countryIso,
+        key: _field,
         searchHint: 'Search countries',
-        favorites: const ['IN', 'NP'],
         enabled: enabled,
         embedded: embedded,
-        onChanged: picked.add,
+        pickerBuilder: (context, look) {
+          onLook?.call(look);
+          return _picker(context, look);
+        },
       ),
     ),
   ),
 );
 
 void main() {
-  testWidgets('embedded, the chip shows the chosen dial code and a chevron', (
+  testWidgets('embedded, the look draws the dial-code chip with a chevron', (
     tester,
   ) async {
-    await tester.pumpWidget(_host(picked: []));
+    await tester.pumpWidget(_host());
 
     expect(find.text('+91'), findsOneWidget);
     expect(find.byIcon(CatchIcons.expand), findsOneWidget);
     expect(find.byType(CatchControlSurface), findsNothing);
     expect(
-      tester.getSize(find.byKey(_picker)).height,
+      tester.getSize(find.byKey(_field)).height,
       greaterThanOrEqualTo(CatchField.mdControlHeight),
     );
   });
 
-  testWidgets('the country follows the ISO code, not the dial code', (
-    tester,
-  ) async {
+  testWidgets('standing alone, the picker sits on a control surface a name '
+      'wide, and the look has no chip', (tester) async {
+    CatchFieldCountryCodePickerLook? look;
     await tester.pumpWidget(
-      _host(picked: [], dialCode: '+1', countryIso: 'CA'),
+      _host(embedded: false, onLook: (resolved) => look = resolved),
     );
 
-    final picker = tester.widget<CountryCodePicker>(
-      find.byType(CountryCodePicker),
-    );
-    expect(picker.initialSelection, 'CA');
-    expect(picker.favorite, ['IN', 'NP']);
-  });
-
-  testWidgets('standing alone, it sits on a control surface a name wide', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_host(picked: [], embedded: false));
-
+    expect(look!.chip, isNull);
+    expect(find.text('India'), findsOneWidget);
     expect(find.byType(CatchControlSurface), findsOneWidget);
-    expect(find.byIcon(CatchIcons.expand), findsNothing);
     expect(
-      tester.getSize(find.byKey(_picker)).width,
+      tester.getSize(find.byKey(_field)).width,
       greaterThanOrEqualTo(CatchLayout.countryCodeSelectorWidth),
     );
   });
 
-  testWidgets('a tap opens the list with its search line and favorites, and a '
-      'pick reports its dial code', (tester) async {
-    final picked = <String>[];
-    await tester.pumpWidget(_host(picked: picked));
+  testWidgets('the look carries the search line and the theme', (tester) async {
+    CatchFieldCountryCodePickerLook? look;
+    await tester.pumpWidget(_host(onLook: (resolved) => look = resolved));
 
-    await tester.tap(find.byKey(_picker));
-    await tester.pumpAndSettle();
-    expect(find.text('Search countries'), findsOneWidget);
-
-    // Favorites lead the list; with no country localizations it names each
-    // country in its own language, so pick by dial code.
-    await tester.tap(find.textContaining('+977'));
-    await tester.pumpAndSettle();
-
-    expect(picked, ['+977']);
-    expect(find.text('+977'), findsOneWidget);
+    final t = CatchTokens.of(tester.element(find.byKey(_field)));
+    expect(look!.searchDecoration.hintText, 'Search countries');
+    expect(look!.dialogBackgroundColor, t.surface);
+    expect(look!.textStyle.color, t.ink);
   });
 
-  testWidgets('disabled, a tap opens nothing', (tester) async {
-    await tester.pumpWidget(_host(picked: [], enabled: false));
+  testWidgets('the picker gets the SDK Material ancestor it needs', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_host());
 
-    await tester.tap(find.byKey(_picker), warnIfMissed: false);
-    await tester.pumpAndSettle();
+    expect(
+      find.ancestor(
+        of: find.text('+91'),
+        matching: find.byType(legacy.Material),
+      ),
+      findsWidgets,
+    );
+  });
 
-    expect(find.text('Search countries'), findsNothing);
+  testWidgets('disabled and embedded, the chip ignores taps', (tester) async {
+    await tester.pumpWidget(_host(enabled: false));
+
+    final ignoring = tester.widgetList<IgnorePointer>(
+      find.ancestor(of: find.text('+91'), matching: find.byType(IgnorePointer)),
+    );
+    expect(ignoring.any((widget) => widget.ignoring), isTrue);
   });
 }

@@ -1,3 +1,4 @@
+import 'package:catch_platform/phone/country_dial_code_picker.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -18,7 +19,8 @@ Widget catchFieldCountryCodePickerContractStates(BuildContext context) {
     bool enabled = true,
   }) => Align(
     alignment: AlignmentDirectional.centerStart,
-    child: CatchFieldCountryCodePicker(
+    // The field draws; the platform adapter supplies the country list.
+    child: CountryDialCodePicker(
       dialCode: dialCode,
       countryIso: countryIso,
       searchHint: 'Search countries',

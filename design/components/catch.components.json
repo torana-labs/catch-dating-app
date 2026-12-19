@@ -4886,7 +4886,7 @@
           {
             "id": "catch.field.country_code_picker",
             "symbol": "CatchFieldCountryCodePicker",
-            "summary": "The dial code of a phone field: the chosen country's dial code in a grey chip inside the field (the website's CatchFieldPhone chip), or alone on a control surface, opening the searchable country list with caller-pinned favorites. It adapts country_code_picker, which still draws with SDK Material, so its decorations and Material bridge stay inside catch_ui; the caller resolves the starting country, favorites and search line.",
+            "summary": "The dial code of a phone field: the chosen country's dial code in a grey chip inside the field (the website's CatchFieldPhone chip), or alone on a control surface, opening the searchable country list. The country list is a third-party picker that catch_platform adapts (CountryDialCodePicker) through the picker slot, so catch_ui takes no dependency on it; the field resolves every color, text style, decoration and size the picker draws with into a CatchFieldCountryCodePickerLook, and gives it the SDK Material ancestor it still needs.",
             "states": [
               "embedded",
               "standalone",

@@ -8,6 +8,7 @@ import 'package:catch_dating_app/pages/sign_in/phone_step.dart';
 import 'package:catch_dating_app/pages/sign_in/sign_in_body.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/phone/country_dial_code_picker.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
@@ -129,6 +130,51 @@ Widget countryCodeSelectorStates(BuildContext context) {
           alignment: Alignment.centerLeft,
           child: PhoneCountryCodePicker(
             countryCode: '+1',
+            onChanged: widgetbookIgnoreString,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Adapter states',
+  type: CountryDialCodePicker,
+  path: '[P3 utility surfaces]/Auth',
+)
+Widget countryDialCodePickerStates(BuildContext context) {
+  return const WidgetbookPageCatalogFrame(
+    title: 'CountryDialCodePicker',
+    contractId: 'catch.field.country_code_picker',
+    children: [
+      WidgetbookPageStateCard(
+        label: 'embedded',
+        description:
+            'The platform adapter hands the field look to the country list; '
+            'the field draws the chip.',
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: CountryDialCodePicker(
+            dialCode: '+91',
+            countryIso: 'IN',
+            searchHint: 'Search countries',
+            embedded: true,
+            onChanged: widgetbookIgnoreString,
+          ),
+        ),
+      ),
+      WidgetbookPageStateCard(
+        label: 'standalone',
+        description:
+            'Standing alone, the country list draws its own closed '
+            'state on the field surface.',
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: CountryDialCodePicker(
+            dialCode: '+61',
+            countryIso: 'AU',
+            searchHint: 'Search countries',
             onChanged: widgetbookIgnoreString,
           ),
         ),
