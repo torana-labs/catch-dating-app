@@ -112,7 +112,7 @@ export interface SalesContact {
     contactabilityReason?: string | null;
     draftReviewEvidenceId?: string | null;
     sendAuthority: false;
-    endpoints?: Array<{kind: "email" | "phone"; value: string;
+    endpoints?: Array<{kind: "email" | "phone" | "instagram" | "website"; value: string;
       verificationStatus: "unverified" | "verified"; evidenceId?: string | null}>;
   };
 }
