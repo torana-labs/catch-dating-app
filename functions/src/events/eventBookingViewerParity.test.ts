@@ -8,8 +8,8 @@ import {evaluateHostMembershipEntitlement} from
 import {planFacts} from "../hostMemberships/entitlementReader";
 
 // The Consumer app shows booking state from direct reads by mirroring these
-// rules (packages/catch_bookings/lib and packages/catch_payments/lib). Functions owns
-// them; these shared cases keep the mirror honest.
+// rules (packages/catch_bookings/lib and packages/catch_payments/lib).
+// Functions owns them; these shared cases keep the mirror honest.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const cases = contractFile("parity/event_booking_viewer_cases.json") as {
   signup: Array<SignupPolicyInput & {name: string; expected: any}>;
