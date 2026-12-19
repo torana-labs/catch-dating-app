@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/audience/data/crm/host_contacts_repository.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_audience_contact_detail.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_customer_memory.dart';
+import 'package:catch_audience/data/crm/host_contacts_repository.dart';
+import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
+import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';

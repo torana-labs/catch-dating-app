@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_audience_contact.dart';
+import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_host_app/people/add_person_screen.dart';
 import 'package:catch_host_app/people/host_customers_controller.dart';
 import 'package:catch_platform/app_config.dart';

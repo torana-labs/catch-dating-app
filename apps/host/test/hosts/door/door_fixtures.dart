@@ -1,7 +1,7 @@
+import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
+import 'package:catch_audience/parts/host_door_guest_row.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_bookings/domain/event_participation.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_event_roster_insights.dart';
-import 'package:catch_dating_app/contexts/audience/parts/host_door_guest_row.dart';
 import 'package:catch_host_app/door/door_state.dart';
 
 /// Doors open on a Tuesday trivia night.

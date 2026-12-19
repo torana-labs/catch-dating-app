@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_audience_contact_detail.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_contact_merge.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_customer_revenue.dart';
+import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
+import 'package:catch_audience/domain/crm/host_contact_merge.dart';
+import 'package:catch_audience/domain/crm/host_customer_revenue.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where a person's page is: still reading, showing them, or unable to read

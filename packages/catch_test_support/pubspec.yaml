@@ -14,6 +14,8 @@ environment:
 dependencies:
   catch_account:
     path: ../catch_account
+  catch_audience:
+    path: ../catch_audience
   catch_bookings:
     path: ../catch_bookings
   catch_connections:

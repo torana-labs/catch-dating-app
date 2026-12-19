@@ -3,7 +3,7 @@
   "path": "hostProviderConnectionViews/{organizerId}",
   "rulesMatch": "/hostProviderConnectionViews/{organizerId}",
   "typescriptInterface": "HostProviderConnectionViewDocument",
-  "dartModel": "lib/contexts/audience/data/host_provider_setup_reads.dart",
+  "dartModel": "packages/catch_audience/lib/data/host_provider_setup_reads.dart",
   "rulesTestFile": "functions/test/rules/organizers.rules.test.cjs",
   "rulesTestNames": [
     "lets managers get their door read models and nothing else"

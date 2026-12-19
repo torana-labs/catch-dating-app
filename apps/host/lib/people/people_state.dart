@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_audience_contact.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_audience_query.dart';
+import 'package:catch_audience/domain/crm/host_audience_contact.dart';
+import 'package:catch_audience/domain/crm/host_audience_query.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:flutter/foundation.dart';
 

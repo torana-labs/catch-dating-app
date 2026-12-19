@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_contact_merge.dart';
+import 'package:catch_audience/domain/crm/host_contact_merge.dart';
 import 'package:flutter/foundation.dart';
 
 /// The duplicate review's two lists: pairs waiting for a decision, and

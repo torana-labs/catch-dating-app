@@ -1,6 +1,6 @@
 import 'package:catch_account/account.dart';
-import 'package:catch_dating_app/contexts/audience/data/crm/host_contacts_repository.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_audience_contact_detail.dart';
+import 'package:catch_audience/data/crm/host_contacts_repository.dart';
+import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_controller.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_state.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/audience/data/crm/host_whatsapp_repository.dart';
+import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
 import 'package:catch_host_app/people/conversation/conversation_body.dart';
 import 'package:catch_host_app/people/conversation/conversation_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_drafts.dart';

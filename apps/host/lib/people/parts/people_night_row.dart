@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_customer_revenue.dart';
+import 'package:catch_audience/domain/crm/host_customer_revenue.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';

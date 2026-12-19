@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/audience/data/crm/host_contacts_repository.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_contact_merge.dart';
+import 'package:catch_audience/data/crm/host_contacts_repository.dart';
+import 'package:catch_audience/domain/crm/host_contact_merge.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 

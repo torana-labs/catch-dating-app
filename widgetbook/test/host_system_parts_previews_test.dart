@@ -1,5 +1,5 @@
+import 'package:catch_audience/parts/host_event_guest_row.dart';
 import 'package:catch_bookings/parts/host_event_close_out_row.dart';
-import 'package:catch_dating_app/contexts/audience/parts/host_event_guest_row.dart';
 import 'package:catch_dating_app/contexts/live/parts/formats_court_row.dart';
 import 'package:catch_dating_app/contexts/programmes/parts/host_events_program_tile.dart';
 import 'package:catch_dating_app/contexts/programmes/parts/staff_dispatch_car_card.dart';

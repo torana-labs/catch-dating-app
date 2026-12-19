@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_saved_audience.dart';
+import 'package:catch_audience/domain/crm/host_saved_audience.dart';
 import 'package:catch_host_app/people/saved_group_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';

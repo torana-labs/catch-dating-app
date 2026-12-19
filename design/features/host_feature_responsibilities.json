@@ -598,11 +598,11 @@
       ],
       "sharedDependencies": [
         {
-          "path": "lib/contexts/audience/data/crm/host_contacts_repository.dart",
+          "path": "packages/catch_audience/lib/data/crm/host_contacts_repository.dart",
           "reason": "Owns organizer contacts, customer context, notes, and merge review."
         },
         {
-          "path": "lib/contexts/audience/data/crm/host_saved_audience_repository.dart",
+          "path": "packages/catch_audience/lib/data/crm/host_saved_audience_repository.dart",
           "reason": "Owns reusable audience definitions, filter options, membership resolution, and previews."
         },
         {

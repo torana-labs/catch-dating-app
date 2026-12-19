@@ -1391,9 +1391,9 @@ lib/contexts/profiles/domain/profile_account.dart|catch_arch_context_barrel_bypa
 packages/catch_reviews/lib/domain/review_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_reviews/lib/domain/review_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_reviews/lib/domain/review_time.dart|catch_arch_domain_clock_access|bool late(DateTime at) => at.isBefore(DateTime.now());
-packages/catch_reviews/lib/data/review_audience.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/audience/audience.dart';
+packages/catch_reviews/lib/data/review_audience.dart|catch_arch_context_order_import|import 'package:catch_audience/audience.dart';
 packages/catch_reviews/lib/data/review_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
-lib/contexts/audience/domain/audience_review.dart|catch_arch_context_barrel_bypass|import 'package:catch_reviews/domain/review.dart';
+packages/catch_audience/lib/domain/audience_review.dart|catch_arch_context_barrel_bypass|import 'package:catch_reviews/domain/review.dart';
 packages/catch_safety/lib/domain/safety_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_safety/lib/domain/safety_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_safety/lib/domain/safety_time.dart|catch_arch_domain_clock_access|bool lapsed(DateTime at) => at.isBefore(DateTime.now());
@@ -1434,7 +1434,14 @@ packages/catch_bookings/lib/domain/booking_clock.dart|catch_arch_domain_clock_ac
 packages/catch_bookings/lib/data/booking_reviews.dart|catch_arch_context_order_import|import 'package:catch_reviews/reviews.dart';
 packages/catch_bookings/lib/data/booking_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 packages/catch_bookings/lib/parts/booking_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
-lib/contexts/audience/domain/audience_attendee.dart|catch_arch_context_barrel_bypass|import 'package:catch_bookings/domain/event_attendee.dart';
+packages/catch_audience/lib/domain/audience_attendee.dart|catch_arch_context_barrel_bypass|import 'package:catch_bookings/domain/event_attendee.dart';
+packages/catch_audience/lib/domain/audience_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
+packages/catch_audience/lib/domain/audience_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
+packages/catch_audience/lib/domain/audience_clock.dart|catch_arch_domain_clock_access|bool stale(DateTime at) => at.isBefore(DateTime.now());
+packages/catch_audience/lib/data/audience_forms.dart|catch_arch_context_order_import|import 'package:catch_forms/forms.dart';
+packages/catch_audience/lib/data/audience_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_audience/lib/parts/audience_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
+lib/contexts/messaging/domain/conversation_audience.dart|catch_arch_context_barrel_bypass|import 'package:catch_audience/domain/audience_tags.dart';
 packages/catch_forms/lib/domain/form_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_forms/lib/domain/form_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_forms/lib/domain/form_clock.dart|catch_arch_domain_clock_access|bool closed(DateTime at) => at.isBefore(DateTime.now());
@@ -1494,7 +1501,7 @@ DART
 expect_probe exact catch_arch_context_barrel_bypass 0
 expect_probe exact catch_arch_context_order_import 0
 
-probe_path="$probe_root/arch/lib/contexts/audience/domain/audience_review_barrel.dart"
+probe_path="$probe_root/arch/packages/catch_audience/lib/domain/audience_review_barrel.dart"
 stage_probe "reviews package barrel import" <<'DART'
 import 'package:catch_reviews/reviews.dart';
 DART
@@ -1679,9 +1686,43 @@ expect_probe exact catch_arch_domain_framework_import 0
 expect_probe exact catch_arch_parts_provider_coupling 0
 expect_probe exact catch_arch_upward_layer_import 0
 
-probe_path="$probe_root/arch/lib/contexts/audience/domain/audience_bookings_barrel.dart"
+probe_path="$probe_root/arch/packages/catch_audience/lib/domain/audience_bookings_barrel.dart"
 stage_probe "bookings package barrel import" <<'DART'
 import 'package:catch_bookings/bookings.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+# Audience sits after account, events, payments, bookings and reviews in the
+# map: its data layer reads bookings and events through their barrels, its
+# parts/ draw with Material, and messaging reads audience through
+# packages/catch_audience/lib/audience.dart.
+probe_path="$probe_root/arch/packages/catch_audience/lib/data/audience_events.dart"
+stage_probe "audience package reads bookings and events through their barrels" <<'DART'
+import 'package:catch_bookings/bookings.dart';
+import 'package:catch_events/events.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+probe_path="$probe_root/arch/packages/catch_audience/lib/parts/audience_pill.dart"
+stage_probe "audience package parts draw with Material" <<'DART'
+import 'package:material_ui/material_ui.dart';
+
+class AudiencePill extends StatelessWidget {
+  const AudiencePill({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+DART
+expect_probe exact catch_arch_domain_framework_import 0
+expect_probe exact catch_arch_parts_provider_coupling 0
+expect_probe exact catch_arch_upward_layer_import 0
+
+probe_path="$probe_root/arch/lib/contexts/messaging/domain/conversation_audience_barrel.dart"
+stage_probe "audience package barrel import" <<'DART'
+import 'package:catch_audience/audience.dart';
 DART
 expect_probe exact catch_arch_context_barrel_bypass 0
 expect_probe exact catch_arch_context_order_import 0

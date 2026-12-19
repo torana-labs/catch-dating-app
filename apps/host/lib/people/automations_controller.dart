@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/audience/data/crm/host_whatsapp_repository.dart';
+import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
 import 'package:catch_forms/data/host_forms_repository.dart';
 import 'package:catch_forms/data/read_models/host_form_automation_reads.dart';
 import 'package:catch_forms/domain/forms/host_form_automation.dart';

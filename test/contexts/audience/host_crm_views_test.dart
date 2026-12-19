@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/audience/data/crm/host_contacts_repository.dart';
-import 'package:catch_dating_app/contexts/audience/data/crm/host_saved_audience_repository.dart';
-import 'package:catch_dating_app/contexts/audience/data/read_models/host_contact_summary_reads.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_contact_merge.dart';
+import 'package:catch_audience/data/crm/host_contacts_repository.dart';
+import 'package:catch_audience/data/crm/host_saved_audience_repository.dart';
+import 'package:catch_audience/data/read_models/host_contact_summary_reads.dart';
+import 'package:catch_audience/domain/crm/host_contact_merge.dart';
 import 'package:catch_kernel/read_model_family.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/firebase/scoped_read_models.dart';

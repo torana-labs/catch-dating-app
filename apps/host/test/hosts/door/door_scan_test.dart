@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/audience/parts/host_door_guest_row.dart';
+import 'package:catch_audience/parts/host_door_guest_row.dart';
 import 'package:catch_dating_app/pages/check_in/event_check_in_qr_scanner.dart';
 import 'package:catch_host_app/door/door_scan_body.dart';
 import 'package:catch_host_app/door/door_scan_screen.dart';

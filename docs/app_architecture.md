@@ -4581,8 +4581,8 @@ Reference files:
 
 - `functions/src/communications/organizerCommunicationPlan.ts`
 - `functions/src/organizers/organizerManualSendTasks.ts`
-- `lib/contexts/audience/domain/crm/host_communication_plan.dart`
-- `lib/contexts/audience/data/crm/host_communication_repository.dart`
+- `packages/catch_audience/lib/domain/crm/host_communication_plan.dart`
+- `packages/catch_audience/lib/data/crm/host_communication_repository.dart`
 - `apps/host/lib/people/person_screen.dart`
 
 The server resolves a named communication intent against current identity,
@@ -4638,8 +4638,8 @@ Reference files:
 
 - `contracts/firestore/organizer_manual_send_tasks.schema.json`
 - `functions/src/organizers/organizerManualSendTasks.ts`
-- `lib/contexts/audience/domain/crm/host_manual_send_task.dart`
-- `lib/contexts/audience/data/crm/host_communication_repository.dart`
+- `packages/catch_audience/lib/domain/crm/host_manual_send_task.dart`
+- `packages/catch_audience/lib/data/crm/host_communication_repository.dart`
 - `apps/host/lib/people/person_screen.dart`
 - `apps/host/lib/people/sends/sends_sheets_body.dart`
 - `apps/host/test/hosts/host_crm_repository_test.dart`
@@ -4702,8 +4702,8 @@ Reference files:
 - `contracts/firestore/organizer_saved_audiences.schema.json`
 - `functions/src/organizers/organizerSavedAudiences.ts`
 - `functions/src/organizers/organizerCampaigns.ts`
-- `lib/contexts/audience/domain/crm/host_saved_audience.dart`
-- `lib/contexts/audience/data/crm/host_saved_audience_repository.dart`
+- `packages/catch_audience/lib/domain/crm/host_saved_audience.dart`
+- `packages/catch_audience/lib/data/crm/host_saved_audience_repository.dart`
 - `apps/host/lib/people/people_screen.dart`
 - `apps/host/lib/people/saved_group_screen.dart`
 - `apps/host/lib/people/sends/campaign_screen.dart`

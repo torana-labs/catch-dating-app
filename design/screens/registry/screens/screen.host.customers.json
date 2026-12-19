@@ -115,7 +115,7 @@
         "symbol": "HostCustomersDirectoryState"
       },
       {
-        "file": "lib/contexts/audience/data/crm/host_contacts_repository.dart",
+        "file": "packages/catch_audience/lib/data/crm/host_contacts_repository.dart",
         "symbol": "hostContactDetailFacts"
       },
       {

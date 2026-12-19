@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_saved_audience_filter_options.dart';
+import 'package:catch_audience/domain/crm/host_saved_audience_filter_options.dart';
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_host_app/forms/form_automation_action_section.dart';

@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:catch_audience/data/host_roster_file_parser.dart';
+import 'package:catch_audience/domain/host_roster_import.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
-import 'package:catch_dating_app/contexts/audience/data/host_roster_file_parser.dart';
-import 'package:catch_dating_app/contexts/audience/domain/host_roster_import.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:flutter_test/flutter_test.dart';
 

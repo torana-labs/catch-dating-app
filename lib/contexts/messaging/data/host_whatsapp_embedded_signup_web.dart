@@ -1,6 +1,6 @@
 import 'dart:js_interop';
 
-import 'package:catch_dating_app/contexts/audience/audience.dart';
+import 'package:catch_audience/audience.dart';
 
 bool get hostWhatsappEmbeddedSignupSupported => true;
 
