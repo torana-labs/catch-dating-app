@@ -85,12 +85,13 @@ const {active: activeOverrides, stale: staleOverrides} = splitThresholdOverrides
 thresholdOverrides = activeOverrides;
 if (staleOverrides.length > 0) console.warn(staleOverridesNotice(staleOverrides));
 // Report mode lists changed, missing and stale baselines instead of failing;
-// a story that cannot render still fails.
+// a story that cannot render still fails. Check mode fails on them, and lists
+// them in the job summary too.
 const failures = [];
 const changes = [];
 const recordChange = (capture, detail, message = `${capture}: ${detail}`) => {
-  if (args.report) changes.push({capture, detail});
-  else failures.push(message);
+  changes.push({capture, detail});
+  if (!args.report) failures.push(message);
 };
 const expiredOverrides = expiredThresholdOverrides(thresholdOverrides, currentDateKey());
 if (expiredOverrides.length > 0) {
@@ -245,11 +246,15 @@ if (args.report) {
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${report}\n`);
   // Only ever set true, so a later surface in the same step cannot clear it.
   if (process.env.GITHUB_OUTPUT && changes.length > 0) fs.appendFileSync(process.env.GITHUB_OUTPUT, "has_changes=true\n");
+} else if (!args.update && changes.length > 0 && process.env.GITHUB_STEP_SUMMARY) {
+  const summary = visualReportMarkdown(args.surface, changes, jobs.length, staleOverrides, {blocking: true});
+  fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`);
 }
 
 if (failures.length > 0) {
   console.error(`Storybook visual check failed (${failures.length}/${jobs.length} capture(s)):`);
   failures.forEach((failure) => console.error(`- ${failure}`));
+  if (changes.length > 0) console.error(acceptChangesHint(args.surface, capturePlatform));
   process.exit(1);
 }
 
@@ -543,7 +548,7 @@ function comparePng(expectedBuffer, actualBuffer, ratioThreshold) {
   return {matches: ratio <= ratioThreshold, ratio, diff: PNG.sync.write(diff)};
 }
 
-function visualReportMarkdown(surface, changes, captureCount, staleOverrides = []) {
+function visualReportMarkdown(surface, changes, captureCount, staleOverrides = [], {blocking = false} = {}) {
   const heading = `### Storybook visual changes: ${surface}`;
   const notice = staleOverrides.length > 0 ? `${staleOverridesNotice(staleOverrides)}\n\n` : "";
   if (changes.length === 0) return `${heading}\n\n${notice}No visual changes across ${captureCount} capture(s).\n`;
@@ -553,13 +558,27 @@ function visualReportMarkdown(surface, changes, captureCount, staleOverrides = [
     "",
     ...(notice ? [notice.trimEnd(), ""] : []),
     `${changes.length} of ${captureCount} capture(s) differ from their baselines. ` +
-      "Report only: nothing here blocks the merge. Diff images are in this run's visual diagnostics artifact.",
+      (blocking
+        ? "This check fails until the baselines match. Actual and diff images are in this run's visual diagnostics artifact."
+        : "Report only: nothing here blocks the merge. Diff images are in this run's visual diagnostics artifact."),
     "",
+    ...(blocking ? [acceptChangesHint(surface, "linux"), ""] : []),
     "| Capture | Change |",
     "|---|---|",
     ...changes.map(({capture, detail}) => `| \`${escape(capture)}\` | ${escape(detail)} |`),
     "",
   ].join("\n");
+}
+
+// How to accept an intended change. The checker writes each changed or missing
+// capture to the actuals folder exactly as --update would write it, so those
+// files are the new baselines; a stale baseline is deleted.
+function acceptChangesHint(surface, platform) {
+  const actuals = platformCapturePath("artifacts/visual-actuals", surface, platform);
+  const baselines = platformCapturePath("design/visual_baselines", surface, platform);
+  return `If the change is intended, copy the .png files from ${actuals} (in CI, this run's ` +
+    `${surface}-visual-diagnostics artifact) into ${baselines}, and delete any stale baseline. ` +
+    `Refresh the other platform with node tool/web/check_storybook_visuals.mjs --surface ${surface} --update on it.`;
 }
 
 async function runPool(items, concurrency, worker) {
@@ -877,6 +896,11 @@ async function runSelfTest() {
   assert.match(report, /2 of 182 capture\(s\) differ from their baselines\. Report only/u);
   assert.match(report, /^\| `story-a \(mobile\)` \| 0\.349% pixels changed \(threshold 0\.100%\) \|$/mu);
   assert.match(report, /^\| `a\\\|b\.desktop\.png` \| stale baseline \|$/mu);
+  const blocking = visualReportMarkdown("webui", [{capture: "story-b (desktop)", detail: "missing baseline"}], 4, [],
+    {blocking: true});
+  assert.match(blocking, /1 of 4 capture\(s\) differ from their baselines\. This check fails until the baselines match\./u);
+  assert.doesNotMatch(blocking, /Report only/u);
+  assert.match(blocking, /copy the \.png files from artifacts\/visual-actuals\/webui\/linux .* into design\/visual_baselines\/webui\/linux/u);
   assert.equal(parseArgs(["--surface", "admin"]).concurrency, 2);
   assert.equal(parseArgs(["--surface", "website"]).concurrency, 1);
   assert.equal(parseArgs(["--surface", "webui"]).concurrency, 1);

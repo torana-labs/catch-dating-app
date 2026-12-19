@@ -617,7 +617,10 @@
                 "cache": false,
                 "inputs": [
                   "{workspaceRoot}/design/components/**/*",
-                  "{workspaceRoot}/design/website/**/*"
+                  "{workspaceRoot}/design/website/**/*",
+                  "{workspaceRoot}/design/visual_baselines/website/**/*",
+                  "{workspaceRoot}/design/visual_baselines/webui/**/*",
+                  "{workspaceRoot}/tool/web/storybook_visual_thresholds.json"
                 ]
               }
             }
