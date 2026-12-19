@@ -1,3 +1,4 @@
+import {brand} from "@content/brand";
 import {buildPublicEventDetailRecords, type EventDetailRecord} from "../../features/events/eventDetailModel";
 import {projectLivePublicCatchEvent} from "../../features/organizers/publicCatchEventProjection";
 import type {HostListing} from "../../features/organizers/types";
@@ -44,14 +45,14 @@ export function organizerListingAt(moment: DemoMoment): HostListing {
     path,
     headline: `${organizer.name} in ${city}`,
     description: organizer.description,
-    sourceSummary: `${organizer.name} is a first-party Outmore demo organiser with app-created events.`,
+    sourceSummary: `${organizer.name} is a first-party ${brand.name} demo organiser with app-created events.`,
     logo: {...policy.logo, text: organizer.name.split(/\s+/u).map((word) => word[0]).join("").slice(0, 2)},
     formats,
     facts: [
       {label: "Location", value: `${organizer.area}, ${city}`},
       {label: "Host", value: world.host.displayName},
       ...(next ? [{label: "Next event", value: next.date}] : []),
-      {label: "Built in Outmore", value: "App-created club"},
+      {label: `Built in ${brand.name}`, value: "App-created club"},
     ],
     metrics: {nextEventAt: next?.startTime ?? null, nextEventLabel: next?.title ?? null},
     host: {name: world.host.displayName, role: "Owner", avatarUrl: null},
@@ -59,7 +60,7 @@ export function organizerListingAt(moment: DemoMoment): HostListing {
     externalEvents: [],
     eventEvidence: [],
     reviews: [],
-    sources: [{type: "catch_demo", label: "Outmore demo world", detail: `Demo world ${world.id}.`, confidence: "high"}],
+    sources: [{type: "catch_demo", label: `${brand.name} demo world`, detail: `Demo world ${world.id}.`, confidence: "high"}],
     claim: {href: `${path}#events`, label: "View events"},
     searchText: [organizer.name, city, organizer.area, world.host.displayName, ...formats,
       ...events.map((event) => event.title)].join(" ").toLowerCase(),

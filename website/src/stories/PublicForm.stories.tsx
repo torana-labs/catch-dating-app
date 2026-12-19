@@ -1,3 +1,4 @@
+import {brand} from "@content/brand";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {expect, within} from "storybook/test";
 import {publicFormsCopy} from "../content/forms";
@@ -36,7 +37,7 @@ const answers = {name: "Tara Menon", pace: "steady", note: "Coming back from a k
 const form = {
   publicFormId: "preview-form", organizer: {name: demoOrganizerName, logoUrl: null}, definition, cityOptions: [],
   messagingOffer: {termsVersion: "form-whatsapp-v1", organizerWhatsapp: `New dates from ${demoOrganizerName} on WhatsApp`,
-    catchWhatsapp: "Things to do in your city from Outmore on WhatsApp"},
+    catchWhatsapp: `Things to do in your city from ${brand.name} on WhatsApp`},
 };
 const controller = {
   embed: false, stage: "form", form, activeSection: section, visibleSections: [section], sectionIndex: 0,

@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {ReferenceComparison, referenceScreenUrl} from "../stories/referenceScreens";
 import {StoryPage} from "../stories/websiteV2Story";
@@ -21,7 +22,7 @@ const storyRoutes = ["home"];
 const showcase: CatchHeroShowcaseProps = {
   device: (
     <CatchDeviceFrame kind="phone" tilt="left">
-      <img alt="An organiser's page on Outmore" src={referenceScreenUrl("organizer/guest/390")} />
+      <img alt={`An organiser's page on ${brand.name}`} src={referenceScreenUrl("organizer/guest/390")} />
     </CatchDeviceFrame>
   ),
   ground: "pink",

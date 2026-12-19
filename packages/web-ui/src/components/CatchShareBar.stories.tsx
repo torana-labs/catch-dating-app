@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryPage} from "../stories/websiteV2Story";
@@ -32,7 +33,7 @@ export const States: Story = {
       <CatchBand aria-label="Shares" pb="compact" pt="compact">
         <CatchGap size="section">
           <CatchShareBar label="Where visitors came from" segments={sources} />
-          <CatchShareBar label="Bookings by source" segments={[{ground: "coral", label: "Outmore", value: 50, valueLabel: "half"}, {ground: "indigo", label: "Luma", value: 50, valueLabel: "half"}]} />
+          <CatchShareBar label="Bookings by source" segments={[{ground: "coral", label: brand.name, value: 50, valueLabel: "half"}, {ground: "indigo", label: "Luma", value: 50, valueLabel: "half"}]} />
           <CatchShareBar label="Ticket types" segments={[{ground: "mint", label: "General", value: 40, valueLabel: "100%"}]} />
           <CatchShareBar label="No visits yet" segments={[{ground: "pink", label: "Instagram bio", value: 0, valueLabel: "0%"}]} />
         </CatchGap>

@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import type {ReactNode} from "react";
 import {expect, userEvent, within} from "storybook/test";
@@ -46,9 +47,9 @@ const notices: {label: string; notice: CatchNoticeData; dismiss?: boolean}[] = [
 
 // Flutter `CatchNotice.inline`: the Widgetbook board states, in fictional copy.
 const inlineNotices: {label: string; notice: CatchNoticeInlineProps}[] = [
-  {label: "inline-info", notice: {body: "Guests pay into your own payout account. After 30 days free, Outmore bills you 5% of ticket sales.", recipe: "inline"}},
+  {label: "inline-info", notice: {body: `Guests pay into your own payout account. After 30 days free, ${brand.name} bills you 5% of ticket sales.`, recipe: "inline"}},
   {label: "inline-success", notice: {body: "Last scan · 7:41 PM · 1 place · paid", recipe: "inline", title: "Kabir Rao is in", tone: "success"}},
-  {label: "inline-neutral", notice: {body: "About 62 rupees to send, at messaging rates. It goes on your Outmore bill.", recipe: "inline", tone: "neutral"}},
+  {label: "inline-neutral", notice: {body: `About 62 rupees to send, at messaging rates. It goes on your ${brand.name} bill.`, recipe: "inline", tone: "neutral"}},
   {label: "inline-action", notice: {action: {label: "Offer places", onPressed: noop}, body: "Pick several to offer places at once.", recipe: "inline", tone: "neutral"}},
   {
     label: "inline-footer",

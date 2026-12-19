@@ -323,14 +323,8 @@
       "CatchBand",
       "CatchGrid"
     ],
-    "website/src/stories/MarketingRoutes.stories.tsx": [
-      "CatchGap"
-    ],
     "website/src/stories/OrganizerPage.stories.tsx": [
       "CatchBand"
-    ],
-    "website/src/stories/WebCaptures.stories.tsx": [
-      "CatchGap"
     ]
   }
 }
