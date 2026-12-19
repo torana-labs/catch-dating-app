@@ -5,7 +5,10 @@ import {
   onCall,
 } from "firebase-functions/v2/https";
 import {adminRolesFromToken, requireAdminRole} from "../../platform/adminAuth";
-import {appCheckCallableOptionsWithLimits} from "../../shared/callableOptions";
+import {listingSuppressionHmacKey} from "../../listingSuppressions/registry";
+import {
+  appCheckCallableOptionsWithLimits, appCheckCallableOptionsWithSecrets,
+} from "../../shared/callableOptions";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {
   assertSalesFinanceAuthority,
@@ -159,6 +162,9 @@ const read = (action: SalesReadAction) =>
 const write = (action: SalesMutationAction) =>
   onCall(appCheckCallableOptionsWithLimits(callableLimits),
     (request) => handleAction(action, request));
+// Import preview and apply hash identity keys to read the identity-lead index,
+// so they alone bind the do-not-list key (docs/shadow_profiles.md). Memory is
+// the 256 MiB default the other Sales callables name.
 
 export const adminListSalesAccounts = read("hosts.search");
 export const adminGetSalesAccount = read("hosts.get");
@@ -169,7 +175,10 @@ export const adminGetSalesReceipt = read("receipts.get");
 export const adminListSalesInboundIntents = read("intents.list");
 export const adminListSalesImports = read("imports.list");
 export const adminListSalesImportHosts = read("imports.hosts");
-export const adminPreviewSalesImport = read("imports.preview");
+export const adminPreviewSalesImport = onCall(
+  appCheckCallableOptionsWithSecrets([listingSuppressionHmacKey],
+    {concurrency: 20, maxInstances: 10, timeoutSeconds: 30}),
+  (request) => handleRead("imports.preview", request));
 export const adminPreviewSalesImportCompensation =
   read("imports.compensation.preview");
 export const adminListSalesContacts = read("contacts.list");
@@ -183,7 +192,10 @@ export const adminRecordSalesActivity = write("activities.log");
 export const adminCreateSalesCustomField = write("fields.create");
 export const adminSetSalesCustomFieldValue = write("fields.setValue");
 export const adminLinkSalesInboundIntent = write("intents.link");
-export const adminApplySalesImport = write("imports.apply");
+export const adminApplySalesImport = onCall(
+  appCheckCallableOptionsWithSecrets([listingSuppressionHmacKey],
+    {concurrency: 20, maxInstances: 10, timeoutSeconds: 30}),
+  (request) => handleAction("imports.apply", request));
 export const adminApplySalesImportCompensation =
   write("imports.compensation.apply");
 export const adminUpsertSalesContact = write("contacts.upsert");

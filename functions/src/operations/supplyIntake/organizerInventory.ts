@@ -36,6 +36,13 @@ export async function loadOrganizerInventory(db: Firestore, request: SupplyIntak
   toReference: (organizerId: string, document: unknown) => OrganizerReference,
   limit = ORGANIZER_INVENTORY_LIMIT): Promise<OrganizerInventory | null> {
   if (request.kind === "event_refresh") return null;
+  return readOrganizerInventory(db, toReference, limit);
+}
+
+/** The same bounded, identity-only read for any trusted caller (Sales import matching). */
+export async function readOrganizerInventory(db: Firestore,
+  toReference: (organizerId: string, document: unknown) => OrganizerReference,
+  limit = ORGANIZER_INVENTORY_LIMIT): Promise<OrganizerInventory> {
   // One past the cap tells a complete read from a truncated one.
   const snapshot = await db.collection("organizers").select(...ORGANIZER_INVENTORY_FIELDS).limit(limit + 1).get();
   const docs = snapshot.docs.slice(0, limit).filter((doc) => !retired(doc.data()));

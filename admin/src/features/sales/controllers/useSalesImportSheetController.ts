@@ -7,13 +7,21 @@ import {salesImportName, salesImportSourceId} from "./salesImports";
 
 export const salesImportBatchSize = 25;
 
-const unmapped: SalesCsvMapping = {organizerId: -1, name: -1, researchStatus: -1, summary: -1};
+const unmapped: SalesCsvMapping = {organizerId: -1, name: -1, researchStatus: -1, summary: -1,
+  instagram: -1, website: -1, email: -1, phone: -1, city: -1, contact: -1};
 
 function guessMapping(headers: string[]): SalesCsvMapping {
   const find = (names: string[]) => headers.findIndex((header) =>
     names.includes(header.trim().toLowerCase().replaceAll(/[^a-z0-9]/gu, "")));
-  return {organizerId: find(["organizerid", "hostid", "catchhostid", "id"]), name: find(["name", "hostname", "organizername"]),
-    researchStatus: find(["researchstatus", "status"]), summary: find(["summary", "notes"])};
+  return {organizerId: find(["organizerid", "hostid", "catchhostid", "id"]),
+    name: find(["name", "hostname", "organizername", "organisername", "organization", "organisation", "organizer", "organiser"]),
+    researchStatus: find(["researchstatus", "status"]), summary: find(["summary", "notes"]),
+    instagram: find(["instagram", "instagramhandle", "instagramurl", "ig", "socialprofile"]),
+    website: find(["website", "officialurl", "url", "site"]),
+    email: find(["email", "emailaddress"]),
+    phone: find(["phone", "phonenumber", "phonewhatsapp", "whatsapp", "mobile"]),
+    city: find(["city", "citymarket", "market"]),
+    contact: find(["contact", "contactroute", "contactrouteaspublished", "usablecontactroute", "bestpubliccontactroute"])};
 }
 
 /** The CSV review sheet: one file, its column choices, and a server preview of the batch on show. */

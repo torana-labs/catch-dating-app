@@ -167,14 +167,26 @@ export interface SalesImportPacket {
   rows: Array<{sourceRowId: string; organizerId: string | null;
     name: string; researchStatus: SalesResearchStatus; summary?: string | null;
     originalScore?: Record<string, string | number | boolean | null> | null;
-    originalCells?: Array<{column: string; value: string}>}>;
+    originalCells?: Array<{column: string; value: string}>;
+    identity?: SalesImportIdentity | null}>;
+}
+
+/** Identity cells for a row with no host ID; the server matches them to a host. */
+export interface SalesImportIdentity {
+  instagram?: string | null;
+  website?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  city?: string | null;
+  contact?: string | null;
 }
 
 export interface SalesImportPreview {
   previewHash: string;
   rows: Array<{sourceRowId: string; organizerId: string | null;
     disposition: "created" | "matched" | "duplicate" | "unresolved" | "rejected";
-    reason: string; accountRevision: number | null}>;
+    reason: string; accountRevision: number | null;
+    identityMethod?: "lead_index" | "organizer_match"; candidateIds?: string[]}>;
   counts: Record<string, number>;
   effectsApplied: false;
 }

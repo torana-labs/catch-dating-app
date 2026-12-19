@@ -87,7 +87,7 @@ it("shows skipped rows from the preview and keeps every row reachable", async ()
   const file = new File([csv], "hosts.csv", {type: "text/csv"});
   Object.defineProperties(file, {text: {value: async () => csv}, arrayBuffer: {value: async () => new TextEncoder().encode(csv).buffer}});
   fireEvent.change(screen.getByLabelText("Choose CSV"), {target: {files: [file]}});
-  expect(await screen.findByText(`Row 3: no ${brand.name} host ID, so it waits for identity review`)).toBeTruthy();
+  expect(await screen.findByText(`Row 3: no ${brand.name} host matches it yet, so it waits for identity review`)).toBeTruthy();
   const apply = screen.getByRole("button", {name: "Apply batch 1: add 1, update 0"}) as HTMLButtonElement;
   expect(apply.disabled).toBe(true);
   fireEvent.click(screen.getByRole("button", {name: "See all 2 rows in this batch"}));

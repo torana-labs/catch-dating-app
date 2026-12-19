@@ -8105,8 +8105,16 @@ receipt replay and at transaction execution; stage history retains its finance
 proof. Loss and reopening require a reason, and reopening needs a dated next step.
 
 Sales imports retain every reviewed cohort/source-row relationship and union cohort IDs
-once per account, fenced by the preview's account revision. Unresolved identities
-remain in offline review; neither import nor an assistant invents canonical IDs.
+once per account, fenced by the preview's account revision. A row with no
+organizer ID may carry identity cells (Instagram, site, email, phone, city,
+contact text). Preview and apply resolve it to an existing organizer through
+the identity-lead index (phone and email, keyed hashes only) or through Supply
+Intake's organizer matcher, when the matcher's single strong candidate shares an
+identity key with the row. The two must agree. A name alone never resolves a
+row. The row lineage records the method in `identityMethod`, and the preview
+hash proves apply resolved every row as the reviewed preview did. Rows that match
+no organizer, or more than one (`identity_ambiguous`, with candidates), remain in
+review. Neither import nor an assistant invents canonical IDs.
 
 ### Reviewed demo setup
 

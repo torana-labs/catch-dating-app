@@ -2,6 +2,10 @@ import {createHash} from "node:crypto";
 import {HttpsError} from "firebase-functions/v2/https";
 import {newSalesAccount} from "./account";
 import {invalidateFitQueueInTransaction} from "../salesFitQueue/service";
+import {
+  firestoreIdentityLookup, needsIdentityLookup, resolveImportIdentity,
+  type IdentityLookup, type IdentityMethod, type ImportIdentityHints,
+} from "./importIdentity";
 import type {SalesPrincipal} from "./types";
 
 export interface ImportRow {
@@ -13,6 +17,8 @@ export interface ImportRow {
   originalScore?: Record<string, string | number | boolean | null> | null;
   originalCells?: Array<{column: string; value: string}>;
   cohortIds?: string[];
+  /** Identity cells (Instagram, site, email, phone, city, contact text). */
+  identity?: ImportIdentityHints | null;
 }
 export interface ImportPacket {
   sourceId: string;
@@ -30,6 +36,10 @@ interface RowDecision {
   disposition: "created" | "matched" | "duplicate" | "unresolved" | "rejected";
   reason: string;
   accountRevision: number | null;
+  /** How a row with no organizer id found one; absent when the row named it. */
+  identityMethod?: Exclude<IdentityMethod, "row">;
+  /** Organizers to compare an ambiguous row with. */
+  candidateIds?: string[];
 }
 
 /** Immutable proof for a future, bounded compensating Sales action. */
@@ -192,6 +202,59 @@ async function evaluateRows(
   return decisions;
 }
 
+/**
+ * Fills the organizer id of each row the identity lookup resolves, and notes
+ * how, so evaluateRows sees the organizer the row describes. Rows that name
+ * their organizer, and rows with nothing to look up, pass through unchanged.
+ */
+type IdentityNote = Pick<RowDecision, "identityMethod" | "candidateIds">;
+
+async function resolveRows(rows: ImportRow[], lookup: IdentityLookup):
+  Promise<{rows: ImportRow[]; notes: Array<IdentityNote | null>}> {
+  const resolved: ImportRow[] = [];
+  const notes: Array<IdentityNote | null> = [];
+  for (const row of rows) {
+    if (!needsIdentityLookup(row)) {
+      resolved.push(row);
+      notes.push(null);
+      continue;
+    }
+    const resolution = await resolveImportIdentity(row, lookup);
+    if (resolution.verdict === "matched" && resolution.organizerId &&
+      resolution.method && resolution.method !== "row") {
+      resolved.push({...row, organizerId: resolution.organizerId});
+      notes.push({identityMethod: resolution.method});
+    } else {
+      resolved.push(row);
+      notes.push(resolution.verdict === "ambiguous" ?
+        {candidateIds: resolution.candidateIds} : null);
+    }
+  }
+  return {rows: resolved, notes};
+}
+
+async function evaluatePacket(
+  db: FirebaseFirestore.Firestore,
+  packet: ImportPacket,
+  get: (
+    ref: FirebaseFirestore.DocumentReference,
+  ) => Promise<FirebaseFirestore.DocumentSnapshot>,
+  lookup: IdentityLookup,
+): Promise<{rows: ImportRow[]; decisions: RowDecision[]}> {
+  const {rows, notes} = await resolveRows(packet.rows, lookup);
+  const decisions = await evaluateRows(db, {...packet, rows}, get);
+  return {rows, decisions: decisions.map((decision, index) => {
+    const note = notes[index];
+    if (!note) return decision;
+    if (note.candidateIds && decision.disposition === "unresolved") {
+      return {...decision, reason: "identity_ambiguous",
+        candidateIds: note.candidateIds};
+    }
+    return note.identityMethod ?
+      {...decision, identityMethod: note.identityMethod} : decision;
+  })};
+}
+
 function previewHash(packet: ImportPacket, decisions: RowDecision[]): string {
   return sha(canonical({packet, decisions}));
 }
@@ -201,10 +264,12 @@ export async function previewSalesImport(
   db: FirebaseFirestore.Firestore,
   principal: SalesPrincipal,
   packet: ImportPacket,
+  lookup: IdentityLookup = firestoreIdentityLookup(db),
 ): Promise<Record<string, unknown>> {
   assertEmployee(principal);
   assertPacketSize(packet);
-  const decisions = await evaluateRows(db, packet, (ref) => ref.get());
+  const {decisions} = await evaluatePacket(db, packet, (ref) => ref.get(),
+    lookup);
   return {
     previewHash: previewHash(packet, decisions),
     rows: decisions,
@@ -221,6 +286,7 @@ export async function applySalesImport(
   principal: SalesPrincipal,
   input: ImportApply,
   now: string,
+  lookup: IdentityLookup = firestoreIdentityLookup(db),
 ): Promise<Record<string, unknown>> {
   assertEmployee(principal);
   const packet: ImportPacket = {
@@ -230,7 +296,12 @@ export async function applySalesImport(
     rows: input.rows,
   };
   assertPacketSize(packet);
-  const decisions = await evaluateRows(db, packet, (ref) => tx.get(ref));
+  // Identity is resolved with plain reads: the preview hash below proves the
+  // apply resolved every row exactly as the reviewed preview did.
+  const evaluated = await evaluatePacket(db, packet, (ref) => tx.get(ref),
+    lookup);
+  const decisions = evaluated.decisions;
+  const rows = evaluated.rows;
   if (previewHash(packet, decisions) !== input.previewHash) {
     throw new HttpsError(
       "aborted",
@@ -271,7 +342,7 @@ export async function applySalesImport(
       .doc(id))] as const));
   const accountById = new Map(accountSnapshots);
   const cohortsById = new Map<string, Set<string>>();
-  input.rows.forEach((row, index) => {
+  rows.forEach((row, index) => {
     if (!row.organizerId ||
       !["created", "matched"].includes(decisions[index].disposition)) return;
     const cohorts = cohortsById.get(row.organizerId) ?? new Set<string>();
@@ -291,7 +362,7 @@ export async function applySalesImport(
         "Sales account cohort limit exceeded.");
     }
     const accountSnap = accountById.get(organizerId);
-    const sourceRowIds = input.rows.filter((row, index) =>
+    const sourceRowIds = rows.filter((row, index) =>
       row.organizerId === organizerId &&
       ["created", "matched"].includes(decisions[index].disposition))
       .map((row) => row.sourceRowId);
@@ -353,8 +424,8 @@ export async function applySalesImport(
       revision: update.revision, updatedAt: now, updatedBy: principal.uid});
     invalidateFitQueueInTransaction(tx, db, update.ref.id, now);
   }
-  for (let index = 0; index < input.rows.length; index += 1) {
-    const row = input.rows[index];
+  for (let index = 0; index < rows.length; index += 1) {
+    const row = rows[index];
     const decision = decisions[index];
     const lineage = {
       schemaVersion: 1,
@@ -367,6 +438,8 @@ export async function applySalesImport(
       organizerId: row.organizerId,
       disposition: decision.disposition,
       reason: decision.reason,
+      ...(decision.identityMethod ?
+        {identityMethod: decision.identityMethod} : {}),
       originalScore: row.originalScore ?? null,
       originalResearchStatus: row.researchStatus,
       originalSummary: row.summary ?? null,

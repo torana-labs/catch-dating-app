@@ -7,8 +7,12 @@ import type {SalesImportPacket} from "../api/salesTypes";
 import {salesErrorMessage, selectChoices} from "../controllers/salesLabels";
 import {salesImportRowProblem, salesImportSkipped} from "../controllers/salesImports";
 import {salesImportBatchSize, useSalesImportSheetController} from "../controllers/useSalesImportSheetController";
+import {salesCsvIdentityColumns} from "./salesCsv";
 
 const dispositionLabels: Record<string, string> = {created: "New host", matched: "Updates a host"};
+const identityLabels: Record<string, string> = {lead_index: "matched by phone or email", organizer_match: "matched by Instagram or site"};
+const identityColumnTitles = {instagram: "Instagram", website: "Website", email: "Email", phone: "Phone",
+  city: "City", contact: "Contact details (free text)"} as const;
 
 const rowLabel = (sourceRowId: string) => sourceRowId.replace(/^row-/u, "Row ");
 
@@ -27,8 +31,8 @@ export function SalesImportSheetWorkspace({applyImport, isSaving, onClose}: {
   const headers = c.rows[0] ?? [];
   const columns = [{value: "-1", label: "None"},
     ...headers.map((header, index) => ({value: String(index), label: header || `Column ${index + 1}`}))];
-  const column = (title: string, key: keyof typeof c.mapping) => <CatchField recipe="select" title={title}
-    value={String(c.mapping[key])} inputMode={isSaving ? "inactive" : "editable"}
+  const column = (title: string, key: keyof typeof c.mapping) => <CatchField key={key} recipe="select" title={title}
+    value={String(c.mapping[key] ?? -1)} inputMode={isSaving ? "inactive" : "editable"}
     onChanged={(value) => c.setMapping({[key]: Number(value ?? -1)})} {...selectChoices(columns)} />;
   const allDone = c.batchCount > 0 && c.applied.length === c.batchCount;
   return (
@@ -54,9 +58,15 @@ export function SalesImportSheetWorkspace({applyImport, isSaving, onClose}: {
           {column("Summary column", "summary")}
           {column(`${brand.name} host ID (optional)`, "organizerId")}
           {column("Past research (optional)", "researchStatus")}
+          <CatchSection title="Identity columns (optional)">
+            <CatchGap size="formField">
+              {salesCsvIdentityColumns.map((key) => column(identityColumnTitles[key], key))}
+            </CatchGap>
+          </CatchSection>
           <CatchLegacyText as="p" variant="supporting">
-            Rows without a {brand.name} host ID wait for identity review. New hosts start as Needs research; past research is kept
-            as history and doesn't qualify anyone. Every column is kept privately, mapped or not.
+            A row without a {brand.name} host ID is matched by its phone, email, Instagram or site. A row that matches no host, or
+            could be more than one, waits for identity review. A name alone never matches. New hosts start as Needs research; past
+            research is kept as history and doesn't qualify anyone. Every column is kept privately, mapped or not.
           </CatchLegacyText>
           {c.batchCount > 1 ? <CatchField recipe="select" title="Batch to review" value={String(c.batch)}
             inputMode={isSaving ? "inactive" : "editable"} onChanged={(value) => c.setBatch(Number(value ?? 0))}
@@ -87,7 +97,10 @@ export function SalesImportSheetWorkspace({applyImport, isSaving, onClose}: {
           {c.showAllRows ? <CatchSection title="This batch" count={preview.rows.length}>
             {preview.rows.map((row) => <CatchIndexRow key={row.sourceRowId} titleVariant="bodyM"
               title={`${rowLabel(row.sourceRowId)}: ${names.get(row.sourceRowId) ?? "Unnamed"}`}
-              subtitle={dispositionLabels[row.disposition] ?? `Skipped: ${salesImportRowProblem(row.reason)}`} />)}
+              subtitle={dispositionLabels[row.disposition] ?
+                [dispositionLabels[row.disposition], row.identityMethod ? identityLabels[row.identityMethod] : null]
+                  .filter(Boolean).join(", ") :
+                `Skipped: ${salesImportRowProblem(row.reason)}`} />)}
           </CatchSection> : null}
           <CatchCheckboxInput label="I reviewed every row in this batch" value={c.reviewed}
             onChanged={isSaving ? null : c.setReviewed} />

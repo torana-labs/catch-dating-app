@@ -58,7 +58,8 @@ export function salesImportSummary(group: SalesImportGroup, currentUserUid: stri
 }
 
 const skipReasons: Record<string, string> = {
-  identity_unresolved: `no ${brand.name} host ID, so it waits for identity review`,
+  identity_unresolved: `no ${brand.name} host matches it yet, so it waits for identity review`,
+  identity_ambiguous: `more than one ${brand.name} host could be this one, so it waits for identity review`,
   repeated_source_row: "the same row appears twice",
   source_row_imported: "already imported",
   source_content_conflict: "already imported with different content",

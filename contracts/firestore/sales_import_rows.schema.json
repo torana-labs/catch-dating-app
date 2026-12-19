@@ -87,6 +87,13 @@
       "minLength": 1,
       "maxLength": 160
     },
+    "identityMethod": {
+      "enum": [
+        "lead_index",
+        "organizer_match"
+      ],
+      "description": "How a row with no organizer id was matched to one: a phone or email Sales already holds for the organizer (lead_index), or an Instagram, site or link key the organizer matcher shares with the row (organizer_match). Absent when the row named its organizer."
+    },
     "originalScore": {
       "anyOf": [
         {

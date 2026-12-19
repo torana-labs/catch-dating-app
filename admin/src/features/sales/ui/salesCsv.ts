@@ -1,4 +1,4 @@
-import type {SalesImportPacket, SalesResearchStatus} from "../api/salesTypes";
+import type {SalesImportIdentity, SalesImportPacket, SalesResearchStatus} from "../api/salesTypes";
 
 const statuses = new Set<SalesResearchStatus>([
   "new", "needs_research", "ready_for_review", "qualified", "benchmark_only",
@@ -50,6 +50,26 @@ export interface SalesCsvMapping {
   name: number;
   researchStatus: number;
   summary: number;
+  /** Identity columns; a missing one counts as unmapped. */
+  instagram?: number;
+  website?: number;
+  email?: number;
+  phone?: number;
+  city?: number;
+  contact?: number;
+}
+
+/** The identity columns, in the order the sheet offers them. */
+export const salesCsvIdentityColumns = ["instagram", "website", "email", "phone", "city", "contact"] as const;
+
+function identityCells(cells: string[], mapping: SalesCsvMapping): SalesImportIdentity | null {
+  const identity: SalesImportIdentity = {};
+  for (const key of salesCsvIdentityColumns) {
+    const index = mapping[key] ?? -1;
+    const value = index < 0 ? "" : (cells[index]?.trim() ?? "");
+    if (value) identity[key] = value.slice(0, key === "contact" ? 2000 : key === "phone" ? 200 : key === "city" ? 160 : 500);
+  }
+  return Object.keys(identity).length ? identity : null;
 }
 
 export function salesImportPacket(rows: string[][], mapping: SalesCsvMapping,
@@ -74,10 +94,14 @@ export function salesImportPacket(rows: string[][], mapping: SalesCsvMapping,
       (cells[mapping.organizerId]?.trim() || null);
     const summary = mapping.summary < 0 ? undefined :
       (cells[mapping.summary]?.trim() || null);
+    // A row that names its host needs no identity lookup.
+    const identity = organizerId ? null : identityCells(cells, mapping);
     return {sourceRowId: `row-${line}`, organizerId, name,
       researchStatus: status, ...(summary === undefined ? {} : {summary}),
+      ...(identity ? {identity} : {}),
       originalCells: cells.map((value, column) => ({column: rows[0][column], value}))};
   });
-  return {sourceId: sourceId.trim(), contentHash, mappingVersion: "csv-v1",
+  const hasIdentity = salesCsvIdentityColumns.some((key) => (mapping[key] ?? -1) >= 0);
+  return {sourceId: sourceId.trim(), contentHash, mappingVersion: hasIdentity ? "csv-v2" : "csv-v1",
     rows: mapped};
 }

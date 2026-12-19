@@ -170,6 +170,18 @@ export const SALES_READ_SCHEMAS: Record<SalesReadAction, Schema> = {
             name: shortText,
             researchStatus,
             summary: nullableText(1200),
+            identity: {anyOf: [{type: "null"}, {
+              type: "object",
+              additionalProperties: false,
+              properties: {
+                instagram: nullableText(500),
+                website: nullableText(500),
+                email: nullableText(500),
+                phone: nullableText(200),
+                city: nullableText(160),
+                contact: nullableText(2000),
+              },
+            }]},
             originalCells: {type: "array", maxItems: 60,
               items: strict(["column", "value"], {
                 column: {type: "string", maxLength: 160},
