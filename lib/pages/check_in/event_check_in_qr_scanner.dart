@@ -1,6 +1,6 @@
 import 'package:catch_dating_app/contexts/bookings/domain/event_check_in_qr_payload.dart';
+import 'package:catch_platform/device/qr_camera_viewport.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
 
 enum EventCheckInQrScanResult {
   ignored,
@@ -76,9 +76,6 @@ class EventCheckInQrScanner extends StatefulWidget {
 }
 
 class _EventCheckInQrScannerState extends State<EventCheckInQrScanner> {
-  late final MobileScannerController _controller = MobileScannerController(
-    formats: const [BarcodeFormat.qrCode],
-  );
   bool _matched = false;
 
   /// The last ticket read, so a code held in front of the camera is handed
@@ -86,33 +83,19 @@ class _EventCheckInQrScannerState extends State<EventCheckInQrScanner> {
   String? _lastTicketCode;
 
   @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+  Widget build(BuildContext context) => QrCameraViewport(onCode: _handleCode);
 
-  @override
-  Widget build(BuildContext context) {
-    return MobileScanner(controller: _controller, onDetect: _handleCapture);
-  }
-
-  void _handleCapture(BarcodeCapture capture) {
+  void _handleCode(String rawValue) {
     if (_matched) return;
-    for (final barcode in capture.barcodes) {
-      final scan = parseEventCheckInQrCode(
-        barcode.rawValue,
-        eventId: widget.eventId,
-      );
-      if (scan.result == EventCheckInQrScanResult.ignored) continue;
-      if (scan.result == EventCheckInQrScanResult.matchedTicket) {
-        if (scan.ticketCode == _lastTicketCode) continue;
-        _lastTicketCode = scan.ticketCode;
-      }
-      if (scan.result == EventCheckInQrScanResult.matchedVenueSession) {
-        _matched = true;
-      }
-      widget.onResult(scan);
-      if (_matched) return;
+    final scan = parseEventCheckInQrCode(rawValue, eventId: widget.eventId);
+    if (scan.result == EventCheckInQrScanResult.ignored) return;
+    if (scan.result == EventCheckInQrScanResult.matchedTicket) {
+      if (scan.ticketCode == _lastTicketCode) return;
+      _lastTicketCode = scan.ticketCode;
     }
+    if (scan.result == EventCheckInQrScanResult.matchedVenueSession) {
+      _matched = true;
+    }
+    widget.onResult(scan);
   }
 }

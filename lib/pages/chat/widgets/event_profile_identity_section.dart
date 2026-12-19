@@ -19,6 +19,9 @@ class EventProfileIdentitySection extends StatefulWidget {
 class _EventProfileIdentitySectionState
     extends State<EventProfileIdentitySection> {
   MemoryImage? _image;
+
+  /// The photo failed to decode, so the name's initials stand in for it.
+  bool _failed = false;
   @override
   void initState() {
     super.initState();
@@ -30,6 +33,15 @@ class _EventProfileIdentitySectionState
     if (old != null) unawaited(old.evict());
     final photo = widget.profile.photo;
     _image = photo == null ? null : MemoryImage(photo.bytes);
+    _failed = false;
+  }
+
+  void _resolved(bool success) {
+    if (success || _failed) return;
+    final image = _image;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && identical(image, _image)) setState(() => _failed = true);
+    });
   }
 
   @override
@@ -66,22 +78,19 @@ class _EventProfileIdentitySectionState
               gap: CatchStackGap.g16,
               children: [
                 if (_image case final image?)
-                  SizedBox.square(
-                    dimension: CatchAvatarSize.xl.extent,
-                    // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt: protected in-memory bytes have no library image component yet (CAT-227)
-                    child: ClipOval(
-                      // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt: protected in-memory bytes have no library image component yet (CAT-227)
-                      child: Image(
-                        image: image,
-                        fit: BoxFit.cover,
-                        semanticLabel: profile.displayName,
-                        errorBuilder: (_, _, _) => CatchAvatar.system(
+                  _failed
+                      ? CatchAvatar.system(
                           size: CatchAvatarSize.xl,
                           name: profile.displayName,
+                        )
+                      : CatchAvatarViewport(
+                          size: CatchAvatarSize.xl.extent,
+                          child: CatchNetworkImage.memory(
+                            image,
+                            semanticLabel: profile.displayName,
+                            onResolved: _resolved,
+                          ),
                         ),
-                      ),
-                    ),
-                  ),
                 Expanded(
                   child: CatchText(
                     profile.displayName,
