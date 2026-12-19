@@ -101,44 +101,6 @@ Widget guestAuthCtaDockState(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Navigation bar',
-  type: AppShellNavigationBar,
-  path: '[App shell]',
-)
-Widget appShellNavigationBarState(BuildContext context) {
-  return _ShellCatalog(
-    title: 'AppShellNavigationBar',
-    contractId: 'component.app_shell.navigation_bar',
-    child: AppShellNavigationBar(
-      currentIndex: 2,
-      unreadCount: 12,
-      items: consumerAppShellNavigationItems(),
-      onDestinationSelected: (_) {},
-    ),
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Labelled rail',
-  type: AppShellSideNavigation,
-  path: '[App shell]',
-)
-Widget appShellSideNavigationState(BuildContext context) {
-  return _ShellCatalog(
-    title: 'AppShellSideNavigation',
-    contractId: 'component.app_shell.side_navigation',
-    child: SizedBox(
-      height: WidgetbookPreviewLayout.routeViewportHeight,
-      child: AppShellSideNavigation(
-        active: 1,
-        items: _hostNavigationPreviewItems,
-        onChanged: (_) {},
-      ),
-    ),
-  );
-}
-
-@widgetbook.UseCase(
   name: 'Selected destination',
   type: CatchNavigationButton,
   path: '[App shell]',
