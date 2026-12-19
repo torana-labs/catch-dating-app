@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/insights/domain/host_attention_item.dart';
+import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 

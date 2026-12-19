@@ -1,5 +1,4 @@
 import 'package:catch_consumer_app/explore/event_map_screen.dart';
-import 'package:catch_dating_app/pages/event/location/location_map.dart';
 import 'package:catch_dating_app/pages/event/tiles/event_tile_data.dart';
 import 'package:catch_dating_app/pages/event_map/event_location_map_screen.dart';
 import 'package:catch_dating_app/pages/event_map/event_map_view_model.dart';
@@ -11,6 +10,7 @@ import 'package:catch_events/domain/place.dart';
 import 'package:catch_host_app/events/location_picker_screen.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_platform/device/device_location.dart';
+import 'package:catch_platform/maps/location_map.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

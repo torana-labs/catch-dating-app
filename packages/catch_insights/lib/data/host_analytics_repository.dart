@@ -1,6 +1,6 @@
 import 'package:catch_account/account.dart';
-import 'package:catch_dating_app/contexts/insights/data/host_event_coach.dart';
-import 'package:catch_dating_app/contexts/insights/domain/insights_tags.dart';
+import 'package:catch_insights/data/host_event_coach.dart';
+import 'package:catch_insights/domain/insights_tags.dart';
 import 'package:catch_platform/cache/cache_policy.dart';
 import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/cache/callable_read.dart';

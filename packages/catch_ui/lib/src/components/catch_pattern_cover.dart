@@ -40,7 +40,7 @@ class CatchPatternCoverColors {
 /// The caller picks the [colors], usually from a stable seed so the same
 /// subject always gets the same cover. An optional [child] sits in the
 /// middle, under the scrim, such as an icon tile. The cover fills the space
-/// it is given.
+/// it is given and clips its pattern to that space, so no parent has to.
 class CatchPatternCover extends StatelessWidget {
   const CatchPatternCover({super.key, required this.colors, this.child});
 
@@ -52,37 +52,39 @@ class CatchPatternCover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final child = this.child;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [colors.start, colors.end],
-        ),
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          CustomPaint(painter: _CatchPatternCoverPainter(colors)),
-          if (child != null) Align(child: child),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  CatchTokens.editorialWhite.withValues(
-                    alpha: CatchOpacity.organizerCoverHighlightOverlay,
-                  ),
-                  CatchTokens.editorialBlack.withValues(
-                    alpha: CatchOpacity.organizerCoverLowScrim,
-                  ),
-                ],
-              ),
-            ),
-            child: const SizedBox.expand(),
+    return ClipRect(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [colors.start, colors.end],
           ),
-        ],
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            CustomPaint(painter: _CatchPatternCoverPainter(colors)),
+            if (child != null) Align(child: child),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    CatchTokens.editorialWhite.withValues(
+                      alpha: CatchOpacity.organizerCoverHighlightOverlay,
+                    ),
+                    CatchTokens.editorialBlack.withValues(
+                      alpha: CatchOpacity.organizerCoverLowScrim,
+                    ),
+                  ],
+                ),
+              ),
+              child: const SizedBox.expand(),
+            ),
+          ],
+        ),
       ),
     );
   }

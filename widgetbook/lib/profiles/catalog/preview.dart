@@ -1,5 +1,5 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/insights/data/user_analytics_repository.dart';
+import 'package:catch_insights/data/user_analytics_repository.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
