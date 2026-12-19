@@ -34,8 +34,6 @@
     "design/components/catch.components.json",
     "design/components/catch.components.schema.json",
     "design/tokens/catch.tokens.json",
-    "docs/design_parity/widget_consolidation/decisions.json",
-    "docs/design_parity/widget_consolidation/pattern_families.json",
     "tool/design/component_concepts.mjs",
     "tool/design/component_concepts.test.mjs",
     "tool/design/lib/component_source_path.mjs"
