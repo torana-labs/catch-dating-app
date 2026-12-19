@@ -1441,7 +1441,7 @@ packages/catch_audience/lib/domain/audience_clock.dart|catch_arch_domain_clock_a
 packages/catch_audience/lib/data/audience_forms.dart|catch_arch_context_order_import|import 'package:catch_forms/forms.dart';
 packages/catch_audience/lib/data/audience_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 packages/catch_audience/lib/parts/audience_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
-lib/contexts/messaging/domain/conversation_audience.dart|catch_arch_context_barrel_bypass|import 'package:catch_audience/domain/audience_tags.dart';
+packages/catch_messaging/lib/domain/conversation_audience.dart|catch_arch_context_barrel_bypass|import 'package:catch_audience/domain/audience_tags.dart';
 packages/catch_insights/lib/domain/insights_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_insights/lib/domain/insights_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_insights/lib/domain/insights_clock.dart|catch_arch_domain_clock_access|bool stale(DateTime at) => at.isBefore(DateTime.now());
@@ -1463,6 +1463,13 @@ packages/catch_programmes/lib/data/program_insights.dart|catch_arch_context_orde
 packages/catch_programmes/lib/data/program_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 packages/catch_programmes/lib/parts/program_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
 packages/catch_insights/lib/data/insights_programmes.dart|catch_arch_context_barrel_bypass|import 'package:catch_programmes/domain/program_models.dart';
+packages/catch_messaging/lib/domain/message_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
+packages/catch_messaging/lib/domain/message_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
+packages/catch_messaging/lib/domain/message_clock.dart|catch_arch_domain_clock_access|bool sent(DateTime at) => at.isBefore(DateTime.now());
+packages/catch_messaging/lib/data/message_live.dart|catch_arch_context_order_import|import 'package:catch_live/live.dart';
+packages/catch_messaging/lib/data/message_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_messaging/lib/parts/message_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
+packages/catch_live/lib/data/live_messaging.dart|catch_arch_context_barrel_bypass|import 'package:catch_messaging/domain/chat_message.dart';
 packages/catch_forms/lib/domain/form_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_forms/lib/domain/form_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_forms/lib/domain/form_clock.dart|catch_arch_domain_clock_access|bool closed(DateTime at) => at.isBefore(DateTime.now());
@@ -1479,9 +1486,9 @@ packages/catch_connections/lib/domain/connection_saved_event.dart|catch_arch_con
 packages/catch_connections/lib/domain/match_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_connections/lib/domain/match_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_connections/lib/domain/match_clock.dart|catch_arch_domain_clock_access|bool expired(DateTime at) => at.isBefore(DateTime.now());
-packages/catch_connections/lib/data/match_messaging.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/messaging/messaging.dart';
+packages/catch_connections/lib/data/match_messaging.dart|catch_arch_context_order_import|import 'package:catch_messaging/messaging.dart';
 packages/catch_connections/lib/data/match_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
-lib/contexts/messaging/domain/conversation_match.dart|catch_arch_context_barrel_bypass|import 'package:catch_connections/domain/match.dart';
+packages/catch_messaging/lib/domain/conversation_match.dart|catch_arch_context_barrel_bypass|import 'package:catch_connections/domain/match.dart';
 ARCH
 
 # A context promoted to its own package is still a context: another context's
@@ -1741,7 +1748,7 @@ expect_probe exact catch_arch_domain_framework_import 0
 expect_probe exact catch_arch_parts_provider_coupling 0
 expect_probe exact catch_arch_upward_layer_import 0
 
-probe_path="$probe_root/arch/lib/contexts/messaging/domain/conversation_audience_barrel.dart"
+probe_path="$probe_root/arch/packages/catch_messaging/lib/domain/conversation_audience_barrel.dart"
 stage_probe "audience package barrel import" <<'DART'
 import 'package:catch_audience/audience.dart';
 DART
@@ -1850,6 +1857,33 @@ DART
 expect_probe exact catch_arch_context_barrel_bypass 0
 expect_probe exact catch_arch_context_order_import 0
 
+# Messaging sits after audience and connections and before live in the map:
+# it reads audience and connections through their barrels (above), its
+# parts/ draw with widgets and catch_ui, and live reads messaging through
+# packages/catch_messaging/lib/messaging.dart.
+probe_path="$probe_root/arch/packages/catch_messaging/lib/parts/message_tile.dart"
+stage_probe "messaging package parts draw with widgets and catch_ui" <<'DART'
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+
+class MessageTile extends StatelessWidget {
+  const MessageTile({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+DART
+expect_probe exact catch_arch_domain_framework_import 0
+expect_probe exact catch_arch_parts_provider_coupling 0
+expect_probe exact catch_arch_upward_layer_import 0
+
+probe_path="$probe_root/arch/packages/catch_live/lib/data/live_messaging_barrel.dart"
+stage_probe "messaging package barrel import" <<'DART'
+import 'package:catch_messaging/messaging.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
 # Forms sits after account and events in the map: its data layer reads
 # events through packages/catch_events/lib/events.dart, its parts/ draw
 # with widgets and catch_ui, and discovery reads forms through
@@ -1913,7 +1947,7 @@ DART
 expect_probe exact catch_arch_context_barrel_bypass 0
 expect_probe exact catch_arch_context_order_import 0
 
-probe_path="$probe_root/arch/lib/contexts/messaging/domain/conversation_connections_barrel.dart"
+probe_path="$probe_root/arch/packages/catch_messaging/lib/domain/conversation_connections_barrel.dart"
 stage_probe "connections package barrel import" <<'DART'
 import 'package:catch_connections/connections.dart';
 DART

@@ -111,6 +111,23 @@ export const packageGraphPolicy = Object.freeze({
     forbiddenPlugins: ["health", "razorpay_flutter"],
     boundary: "events context",
   },
+  // Messaging: chats, event chats and their directory, activity
+  // notifications, conversations, the WhatsApp embedded signup and the
+  // assistant thread, over Firestore and the messaging callables, with the
+  // thread and switch rows in parts/, drawn with widgets and catch_ui.
+  // Messaging reads audience, connections and profiles through their
+  // barrels. Both apps draw these; neither app's payment or health plugin
+  // belongs here.
+  catch_messaging: {
+    context: "messaging",
+    projectRoot: "packages/catch_messaging",
+    requiredPackages: ["catch_account", "catch_audience", "catch_connections", "catch_platform", "catch_profiles", "flutter"],
+    allowedPackages: ["catch_account", "catch_audience", "catch_connections", "catch_platform", "catch_profiles", "catch_ui", "cloud_firestore", "cloud_functions", "flutter", "freezed_annotation", "json_annotation", "meta", "riverpod_annotation"],
+    forbiddenPackages: ["health", "razorpay_flutter"],
+    requiredPlugins: [],
+    forbiddenPlugins: ["health", "razorpay_flutter"],
+    boundary: "messaging context",
+  },
   // Programmes: multi-day programs, with their functions, households,
   // travel, stays, transport, crew, phone contact imports and photo
   // uploads, over Firestore, the programme callables, HTTP and the image
