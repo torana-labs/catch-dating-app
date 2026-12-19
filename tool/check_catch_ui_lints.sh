@@ -1442,6 +1442,12 @@ packages/catch_audience/lib/data/audience_forms.dart|catch_arch_context_order_im
 packages/catch_audience/lib/data/audience_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 packages/catch_audience/lib/parts/audience_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
 lib/contexts/messaging/domain/conversation_audience.dart|catch_arch_context_barrel_bypass|import 'package:catch_audience/domain/audience_tags.dart';
+packages/catch_insights/lib/domain/insights_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
+packages/catch_insights/lib/domain/insights_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
+packages/catch_insights/lib/domain/insights_clock.dart|catch_arch_domain_clock_access|bool stale(DateTime at) => at.isBefore(DateTime.now());
+packages/catch_insights/lib/data/insights_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_insights/lib/parts/insights_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
+packages/catch_insights/lib/data/insights_bookings.dart|catch_arch_context_barrel_bypass|import 'package:catch_bookings/domain/event_attendee.dart';
 packages/catch_forms/lib/domain/form_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_forms/lib/domain/form_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_forms/lib/domain/form_clock.dart|catch_arch_domain_clock_access|bool closed(DateTime at) => at.isBefore(DateTime.now());
@@ -1726,6 +1732,34 @@ import 'package:catch_audience/audience.dart';
 DART
 expect_probe exact catch_arch_context_barrel_bypass 0
 expect_probe exact catch_arch_context_order_import 0
+
+# Insights sits last in the map: its data layer reads every earlier context
+# it needs through that context's barrel, and its parts/ draw with widgets
+# and catch_ui. No context comes after it, so none may import it.
+probe_path="$probe_root/arch/packages/catch_insights/lib/data/insights_earlier.dart"
+stage_probe "insights package reads earlier contexts through their barrels" <<'DART'
+import 'package:catch_account/account.dart';
+import 'package:catch_bookings/bookings.dart';
+import 'package:catch_events/events.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+probe_path="$probe_root/arch/packages/catch_insights/lib/parts/insights_tile.dart"
+stage_probe "insights package parts draw with widgets and catch_ui" <<'DART'
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+
+class InsightsTile extends StatelessWidget {
+  const InsightsTile({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+DART
+expect_probe exact catch_arch_domain_framework_import 0
+expect_probe exact catch_arch_parts_provider_coupling 0
+expect_probe exact catch_arch_upward_layer_import 0
 
 # Forms sits after account and events in the map: its data layer reads
 # events through packages/catch_events/lib/events.dart, its parts/ draw

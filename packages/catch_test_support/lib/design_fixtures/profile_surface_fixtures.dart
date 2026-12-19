@@ -1,5 +1,5 @@
 // copy:allow-file(Widgetbook and capture-only deterministic fixture data)
-import 'package:catch_dating_app/contexts/insights/data/user_analytics_repository.dart';
+import 'package:catch_insights/data/user_analytics_repository.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';

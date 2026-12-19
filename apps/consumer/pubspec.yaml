@@ -22,6 +22,8 @@ dependencies:
     path: ../../packages/catch_discovery
   catch_events:
     path: ../../packages/catch_events
+  catch_insights:
+    path: ../../packages/catch_insights
   catch_organizers:
     path: ../../packages/catch_organizers
   catch_payments:

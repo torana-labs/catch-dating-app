@@ -97,7 +97,7 @@ export function laneForTask(taskId, tags = []) {
 
 // Directories the contracts scans read outside contracts/ (contracts:check
 // and :conformance inputs in nx.json). lane_inputs.test.mjs keeps it in step.
-export const contractsConsumerScanPrefixes = ["functions/src/", "lib/", "packages/catch_account/lib/", "packages/catch_audience/lib/", "packages/catch_bookings/lib/", "packages/catch_connections/lib/", "packages/catch_discovery/lib/", "packages/catch_events/lib/", "packages/catch_formats/lib/", "packages/catch_forms/lib/", "packages/catch_organizers/lib/", "packages/catch_payments/lib/", "packages/catch_profiles/lib/", "packages/catch_reviews/lib/", "packages/catch_safety/lib/", "packages/kernel/lib/", "packages/platform/lib/",
+export const contractsConsumerScanPrefixes = ["functions/src/", "lib/", "packages/catch_account/lib/", "packages/catch_audience/lib/", "packages/catch_bookings/lib/", "packages/catch_connections/lib/", "packages/catch_discovery/lib/", "packages/catch_events/lib/", "packages/catch_formats/lib/", "packages/catch_forms/lib/", "packages/catch_insights/lib/", "packages/catch_organizers/lib/", "packages/catch_payments/lib/", "packages/catch_profiles/lib/", "packages/catch_reviews/lib/", "packages/catch_safety/lib/", "packages/kernel/lib/", "packages/platform/lib/",
   "tool/contracts/"];
 
 /**

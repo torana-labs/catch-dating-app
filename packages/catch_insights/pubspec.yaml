@@ -1,0 +1,43 @@
+name: catch_insights
+description: "The insights bounded context. Reports, stats and the alerts that need a host's attention."
+version: 0.1.0
+publish_to: 'none'
+resolution: workspace
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  catch_account:
+    path: ../catch_account
+  catch_bookings:
+    path: ../catch_bookings
+  catch_events:
+    path: ../catch_events
+  catch_formats:
+    path: ../catch_formats
+  catch_l10n:
+    path: ../l10n
+  catch_platform:
+    path: ../platform
+  catch_tokens:
+    path: ../catch_tokens
+  catch_ui:
+    path: ../catch_ui
+  cloud_firestore: ^6.10.2
+  cloud_functions: ^6.5.1
+  flutter_timezone: ^5.1.1
+  intl: ^0.20.2
+  material_ui: ^1.14.0
+  meta: ^1.18.0
+  riverpod_annotation: ^4.0.8
+  shared_preferences: ^2.5.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  build_runner: ^2.17.2
+  flutter_lints: ^6.0.0
+  riverpod_generator: ^4.0.10
