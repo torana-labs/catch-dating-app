@@ -1,7 +1,8 @@
 import 'dart:typed_data';
 
-import 'package:catch_dating_app/pages/event/location/google_maps_coordinate_adapter.dart';
 import 'package:catch_kernel/location_coordinate.dart';
+import 'package:catch_platform/maps/google_maps_coordinates.dart';
+import 'package:catch_ui/catch_ui.dart' show CatchRootScope;
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gmaps;
@@ -102,7 +103,7 @@ class MapCircle {
     required this.radiusMeters,
     required this.strokeWidth,
     required this.strokeColor,
-    required this.fillColor,
+    this.fillColor,
     this.consumeTapEvents = false,
     this.onTap,
   });
@@ -112,7 +113,9 @@ class MapCircle {
   final double radiusMeters;
   final int strokeWidth;
   final Color strokeColor;
-  final Color fillColor;
+
+  /// The disc's fill; null leaves it unfilled, a ring only.
+  final Color? fillColor;
   final bool consumeTapEvents;
   final VoidCallback? onTap;
 }
@@ -271,7 +274,11 @@ class LocationMap extends StatelessWidget {
       liteModeEnabled: liteModeEnabled,
       padding: padding,
       style: useCatchStyle
-          ? LocationMapStyle.forBrightness(Theme.of(context).brightness)
+          ? LocationMapStyle.forBrightness(
+              CatchRootScope.groundOf(context).isNight
+                  ? Brightness.dark
+                  : Brightness.light,
+            )
           : null,
       mapType: _googleMapType(mapType),
       onMapCreated: onMapCreated == null
@@ -326,7 +333,7 @@ gmaps.Circle _googleCircle(MapCircle circle) {
     radius: circle.radiusMeters,
     strokeWidth: circle.strokeWidth,
     strokeColor: circle.strokeColor,
-    fillColor: circle.fillColor,
+    fillColor: circle.fillColor ?? const Color(0x00000000),
     consumeTapEvents: circle.consumeTapEvents,
     onTap: circle.onTap,
   );

@@ -1,8 +1,10 @@
-import 'package:catch_dating_app/pages/event/location/location_map.dart';
 import 'package:catch_kernel/location_coordinate.dart';
+import 'package:catch_platform/maps/location_map.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
+import 'package:flutter/widgets.dart';
 
 /// A read-only, attribution-safe Google Maps viewport for compact previews.
 ///
@@ -87,7 +89,7 @@ class MapPreview extends StatelessWidget {
           scrollGesturesEnabled: false,
           zoomGesturesEnabled: false,
           tiltGesturesEnabled: false,
-          liteModeEnabled: Theme.of(context).platform == TargetPlatform.android,
+          liteModeEnabled: defaultTargetPlatform == TargetPlatform.android,
           // Keep Google's attribution clear of the preview caption, which is
           // rendered outside this viewport by the owning surface.
           padding: const EdgeInsets.only(bottom: CatchSpacing.s2),

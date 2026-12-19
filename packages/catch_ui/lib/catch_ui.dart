@@ -245,6 +245,7 @@ export 'src/primitives/catch_brand_reel.dart';
 export 'src/primitives/catch_clock_indicator.dart';
 export 'src/primitives/catch_code_caret_indicator.dart';
 export 'src/primitives/catch_code_digit_surface.dart';
+export 'src/primitives/catch_map_marker.dart';
 export 'src/primitives/catch_code_input_status.dart';
 export 'src/primitives/catch_control_surface.dart';
 export 'src/primitives/catch_dashed_outline_painter.dart';
