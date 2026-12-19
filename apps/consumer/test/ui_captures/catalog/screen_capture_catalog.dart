@@ -56,7 +56,7 @@ import 'package:catch_consumer_app/public_profile/public_profile_controller.dart
 import 'package:catch_consumer_app/public_profile/public_profile_screen.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_state.dart';
-import 'package:catch_consumer_app/routing/shell/app_shell.dart';
+import 'package:catch_consumer_app/routing/shell/consumer_tab_layout.dart';
 import 'package:catch_consumer_app/settings/settings_keys.dart';
 import 'package:catch_consumer_app/settings/settings_screen.dart';
 import 'package:catch_dating_app/contexts/insights/data/user_analytics_repository.dart';
