@@ -111,6 +111,21 @@ export const packageGraphPolicy = Object.freeze({
     forbiddenPlugins: ["health", "razorpay_flutter"],
     boundary: "events context",
   },
+  // Audience: the Host's guest lists, CRM, tags, roster imports and exports,
+  // over Firestore, the audience callables, the file picker and the archive
+  // and XML readers, and the door guest row in parts/, drawn with Material
+  // and catch_ui. The Host app draws these, so the consumer app's plugins
+  // stay out.
+  catch_audience: {
+    context: "audience",
+    projectRoot: "packages/catch_audience",
+    requiredPackages: ["catch_account", "catch_bookings", "catch_events", "catch_platform", "flutter"],
+    allowedPackages: ["archive", "catch_account", "catch_bookings", "catch_events", "catch_kernel", "catch_l10n", "catch_payments", "catch_platform", "catch_tokens", "catch_ui", "cloud_firestore", "cloud_functions", "collection", "crypto", "file_picker", "flutter", "material_ui", "riverpod_annotation", "shared_preferences", "xml"],
+    forbiddenPackages: ["health", "razorpay_flutter"],
+    requiredPlugins: [],
+    forbiddenPlugins: ["health", "razorpay_flutter"],
+    boundary: "audience context",
+  },
   // Bookings: participation, attendees, check-in, arrival and attendance,
   // over Firestore, the booking callables and location, and the close-out
   // row in parts/, drawn with widgets and catch_ui. Both apps draw these;
