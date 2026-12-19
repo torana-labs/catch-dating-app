@@ -598,7 +598,7 @@
                   "{workspaceRoot}/packages/catch_ui/lib/**/*",
                   "{workspaceRoot}/packages/catch_tokens/lib/**/*",
                   "{workspaceRoot}/packages/catch_events/lib/parts/**/*",
-                  "{workspaceRoot}/lib/pages/event/location/**/*",
+                  "{workspaceRoot}/packages/platform/lib/maps/**/*",
                   "{workspaceRoot}/widgetbook/lib/primitives/**/*"
                 ]
               }
