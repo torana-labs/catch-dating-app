@@ -16,7 +16,7 @@ void main() {
     await _pump(
       tester,
       CatchCelebrationOverlay(
-        marks: (size) {
+        marksBuilder: (size) {
           sizes.add(size);
           return [
             CatchCelebrationMark.dot(
@@ -58,7 +58,7 @@ void main() {
                 semanticLabel: 'Shared reveal',
                 vignette: 0.5,
                 flash: 1,
-                marks: (_) => const [],
+                marksBuilder: (_) => const [],
               ),
             ),
           ],
@@ -72,7 +72,7 @@ void main() {
   });
 
   testWidgets('a zero vignette and flash draw neither layer', (tester) async {
-    await _pump(tester, CatchCelebrationOverlay(marks: (_) => const []));
+    await _pump(tester, CatchCelebrationOverlay(marksBuilder: (_) => const []));
 
     expect(find.byType(ShaderMask), findsNothing);
     expect(

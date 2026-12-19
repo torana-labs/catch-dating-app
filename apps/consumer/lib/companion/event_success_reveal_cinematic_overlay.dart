@@ -198,7 +198,7 @@ class EventSuccessMarqueeImage extends StatelessWidget {
       semanticLabel:
           '${context.l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopySharedReveal} '
           '${frame.phase.name}',
-      backdrop: ColorFiltered(
+      media: ColorFiltered(
         colorFilter: ColorFilter.mode(
           accent.withValues(alpha: CatchOpacity.revealCinematicAssetTint),
           BlendMode.srcIn,
@@ -212,7 +212,7 @@ class EventSuccessMarqueeImage extends StatelessWidget {
       ),
       vignette: vignetteStrength,
       flash: climax ? math.max(0.0, 1 - frame.phaseProgress * 5) : 0,
-      marks: _marks,
+      marksBuilder: _marks,
     );
   }
 

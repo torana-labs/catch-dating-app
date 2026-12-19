@@ -67,7 +67,7 @@ Widget catchCelebrationOverlayContractStates(BuildContext context) {
         child: _scene(
           CatchCelebrationOverlay(
             semanticLabel: 'Shared reveal',
-            marks: (_) => const [],
+            marksBuilder: (_) => const [],
           ),
         ),
       ),
@@ -77,7 +77,7 @@ Widget catchCelebrationOverlayContractStates(BuildContext context) {
           const CatchCelebrationOverlay(
             semanticLabel: 'Shared reveal',
             vignette: 0.5,
-            marks: _marks,
+            marksBuilder: _marks,
           ),
         ),
       ),
@@ -88,7 +88,7 @@ Widget catchCelebrationOverlayContractStates(BuildContext context) {
             semanticLabel: 'Shared reveal',
             vignette: 0.3,
             flash: 0.6,
-            marks: _marks,
+            marksBuilder: _marks,
           ),
         ),
       ),

@@ -47,26 +47,26 @@ class CatchCelebrationMark {
   int get hashCode => Object.hash(origin, angle, length, width, color, _spoke);
 }
 
-/// A full-bleed celebration scene that never takes input: a backdrop, an edge
+/// A full-bleed celebration scene that never takes input: its media, an edge
 /// vignette, the caller's marks and a white flash, drawn in that order.
 ///
-/// The caller owns the choreography. It lays out [marks] for the size the
+/// The caller owns the choreography. [marksBuilder] lays out the marks for the size the
 /// scene receives and passes the current [vignette] and [flash] strengths.
 class CatchCelebrationOverlay extends StatelessWidget {
   const CatchCelebrationOverlay({
     super.key,
-    required this.marks,
-    this.backdrop,
+    required this.marksBuilder,
+    this.media,
     this.vignette = 0,
     this.flash = 0,
     this.semanticLabel,
   });
 
   /// Lays out the marks for the scene's size.
-  final List<CatchCelebrationMark> Function(Size size) marks;
+  final List<CatchCelebrationMark> Function(Size size) marksBuilder;
 
   /// Drawn first and stretched to fill the scene, such as an animation.
-  final Widget? backdrop;
+  final Widget? media;
 
   /// How dark the edges get, from 0 (none) to 1.
   final double vignette;
@@ -89,7 +89,7 @@ class CatchCelebrationOverlay extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            ?backdrop,
+            ?media,
             if (vignetteAlpha > 0)
               ShaderMask(
                 blendMode: BlendMode.srcIn,
@@ -106,7 +106,7 @@ class CatchCelebrationOverlay extends StatelessWidget {
                 ).createShader(bounds),
                 child: const ColoredBox(color: CatchTokens.editorialBlack),
               ),
-            CustomPaint(painter: _CatchCelebrationMarksPainter(marks)),
+            CustomPaint(painter: _CatchCelebrationMarksPainter(marksBuilder)),
             if (flashAlpha > 0)
               ColoredBox(
                 color: CatchTokens.editorialWhite.withValues(
@@ -121,14 +121,14 @@ class CatchCelebrationOverlay extends StatelessWidget {
 }
 
 class _CatchCelebrationMarksPainter extends CustomPainter {
-  _CatchCelebrationMarksPainter(this.marks);
+  _CatchCelebrationMarksPainter(this.marksBuilder);
 
-  final List<CatchCelebrationMark> Function(Size size) marks;
+  final List<CatchCelebrationMark> Function(Size size) marksBuilder;
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint();
-    for (final mark in marks(size)) {
+    for (final mark in marksBuilder(size)) {
       paint.color = mark.color;
       if (!mark._spoke) {
         canvas.drawOval(
@@ -155,5 +155,5 @@ class _CatchCelebrationMarksPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CatchCelebrationMarksPainter oldDelegate) =>
-      oldDelegate.marks != marks;
+      oldDelegate.marksBuilder != marksBuilder;
 }

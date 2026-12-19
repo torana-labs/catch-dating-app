@@ -25390,7 +25390,7 @@
         "MarqueeImage",
         "CelebrationScene"
       ],
-      "summary": "A full-bleed celebration scene that never takes input: an optional backdrop such as an animation, an edge vignette, the caller's dots and spokes, and a white flash, drawn in that order. The caller lays out the marks for the scene's size and sets the vignette and flash strengths for each frame.",
+      "summary": "A full-bleed celebration scene that never takes input: optional media such as an animation, an edge vignette, the caller's dots and spokes, and a white flash, drawn in that order. The caller lays out the marks for the scene's size and sets the vignette and flash strengths for each frame.",
       "design": {
         "figma": {
           "status": "unmapped",
@@ -25410,14 +25410,14 @@
       "contract": {
         "props": [
           {
-            "name": "marks",
+            "name": "marksBuilder",
             "type": "callback",
             "required": true,
             "dartType": "List<CatchCelebrationMark> Function(Size size)",
             "notes": "Lays out the dots and spokes for the size the scene receives. CatchCelebrationMark.dot is an oval on a point; CatchCelebrationMark.spoke swings a thin oval out from a point."
           },
           {
-            "name": "backdrop",
+            "name": "media",
             "type": "widget",
             "required": false,
             "dartType": "Widget?",
@@ -25453,7 +25453,7 @@
           "flash"
         ],
         "slots": [
-          "backdrop"
+          "media"
         ],
         "tokens": [
           "theme.light.color.ink",
