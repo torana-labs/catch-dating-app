@@ -1,5 +1,5 @@
+import 'package:catch_bookings/data/guest_event_cards_repository.dart';
 import 'package:catch_consumer_app/home/your_plans_state.dart';
-import 'package:catch_dating_app/contexts/bookings/data/guest_event_cards_repository.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

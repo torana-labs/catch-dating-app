@@ -1,5 +1,5 @@
+import 'package:catch_bookings/domain/viewer_event_availability.dart';
 import 'package:catch_consumer_app/explore/explore_discovery_window_controller.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/viewer_event_availability.dart';
 import 'package:catch_dating_app/pages/event/tiles/event_tile_data.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/external_event.dart';

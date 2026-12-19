@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/bookings/data/event_ticket_code_repository.dart';
+import 'package:catch_bookings/data/event_ticket_code_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/parts/event_catch_format.dart';

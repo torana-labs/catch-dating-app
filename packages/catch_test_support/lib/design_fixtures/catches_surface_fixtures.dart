@@ -1,5 +1,5 @@
 // copy:allow-file(Widgetbook and capture-only deterministic fixture data)
-import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
+import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_profiles/domain/public_profile.dart';

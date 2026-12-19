@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:catch_dating_app/contexts/bookings/domain/event_attendee.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_participation_roster.dart';
+import 'package:catch_bookings/domain/event_attendee.dart';
+import 'package:catch_bookings/domain/event_participation_roster.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_accountability.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_accountability.dart';

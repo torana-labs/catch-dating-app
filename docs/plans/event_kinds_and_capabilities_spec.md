@@ -69,7 +69,7 @@ capabilities decided in more than one place, with different answers:
 1. **Can a guest book on Catch?** Four rules. Native callables and the app
    require `eventOrigin.bookingAuthority == catch`
    (`functions/src/events/eventOrigin.ts`,
-   `lib/contexts/bookings/domain/event_viewer_composition.dart`). Public
+   `packages/catch_bookings/lib/domain/event_viewer_composition.dart`). Public
    registration ignores `eventOrigin` and checks `externalBooking` and the
    registration mode. The website projection ignores both in places;
    `website/src/features/events/eventDetailModel.ts` ignores `externalBooking`

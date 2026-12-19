@@ -1,7 +1,7 @@
+import 'package:catch_bookings/data/event_ticket_code_repository.dart';
+import 'package:catch_bookings/domain/event_check_in_qr_payload.dart';
 import 'package:catch_consumer_app/payments/payment_confirmation_keys.dart';
 import 'package:catch_consumer_app/payments/payment_confirmation_screen.dart';
-import 'package:catch_dating_app/contexts/bookings/data/event_ticket_code_repository.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_check_in_qr_payload.dart';
 import 'package:catch_dating_app/pages/event/attendee_event_share_controller.dart';
 import 'package:catch_dating_app/pages/event/event_joined_celebration_screen.dart';
 import 'package:catch_dating_app/pages/event/event_share_card.dart';

@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/bookings/domain/event_attendee.dart';
+import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_dating_app/pages/frame/routing/shell/app_shell_keys.dart';
 import 'package:catch_host_app/create/create_basics_screen.dart';
 import 'package:catch_host_app/create/create_tickets_screen.dart';

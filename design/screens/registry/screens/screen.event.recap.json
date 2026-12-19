@@ -59,7 +59,7 @@
         "symbol": "watchEvent"
       },
       {
-        "file": "lib/contexts/bookings/data/event_participation_repository.dart",
+        "file": "packages/catch_bookings/lib/data/event_participation_repository.dart",
         "symbol": "watchEventParticipationsForEvent"
       },
       {

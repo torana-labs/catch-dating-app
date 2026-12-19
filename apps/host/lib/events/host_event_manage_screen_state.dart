@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/bookings/domain/event_participation_roster.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/host_attendance_window.dart';
+import 'package:catch_bookings/domain/event_participation_roster.dart';
+import 'package:catch_bookings/domain/host_attendance_window.dart';
 import 'package:catch_events/domain/event.dart';
 
 /// The part of an event an event link asks for; `hostEventRouteDestination`

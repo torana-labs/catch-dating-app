@@ -1,5 +1,5 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_attendee.dart';
+import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_dating_app/contexts/live/data/event_assistance_accountability_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_assistance_membership_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_rehearsal_repository.dart';

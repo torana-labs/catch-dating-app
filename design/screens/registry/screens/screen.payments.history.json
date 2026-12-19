@@ -58,7 +58,7 @@
         "symbol": "paymentHistoryViewModel"
       },
       {
-        "file": "lib/contexts/bookings/data/guest_event_cards_repository.dart",
+        "file": "packages/catch_bookings/lib/data/guest_event_cards_repository.dart",
         "symbol": "watchOwnEventCardsForEvents"
       },
       {

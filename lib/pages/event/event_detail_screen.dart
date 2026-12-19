@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_bookings/actions/event_booking_controller.dart';
+import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_connections/data/cross_paths_repository.dart';
-import 'package:catch_dating_app/contexts/bookings/actions/event_booking_controller.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/pages/event/attendee_event_share_controller.dart';
 import 'package:catch_dating_app/pages/event/cross_paths_event_consent_controller.dart';
 import 'package:catch_dating_app/pages/event/cross_paths_event_consent_section.dart';

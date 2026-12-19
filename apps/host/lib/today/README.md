@@ -60,7 +60,7 @@ Typed handoffs:
 ## Shared dependencies
 
 - `packages/catch_events/lib/data/event_repository.dart` — Shared canonical event reads; Today owns only its bounded projection.
-- `lib/contexts/bookings/data/host_attendance_outbox.dart` — Device-local absolute attendance operations are intentionally merged after the server projection.
+- `packages/catch_bookings/lib/data/host_attendance_outbox.dart` — Device-local absolute attendance operations are intentionally merged after the server projection.
 - `apps/host/lib/routing/shell/host_shell_screen.dart` — The shell owns global destination navigation and organizer scope.
 
 ## Data contracts

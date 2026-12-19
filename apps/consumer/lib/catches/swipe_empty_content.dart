@@ -1,5 +1,5 @@
+import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_connections/domain/swipe_window.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_profiles/domain/user_profile.dart';

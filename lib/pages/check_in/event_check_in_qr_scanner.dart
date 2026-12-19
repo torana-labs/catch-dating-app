@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/bookings/domain/event_check_in_qr_payload.dart';
+import 'package:catch_bookings/domain/event_check_in_qr_payload.dart';
 import 'package:catch_platform/device/qr_camera_viewport.dart';
 import 'package:material_ui/material_ui.dart';
 

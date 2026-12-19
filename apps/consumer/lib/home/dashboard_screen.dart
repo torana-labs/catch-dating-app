@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_bookings/data/guest_event_cards_repository.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_launch_service.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_screen.dart'
     show showEventVenueSessionScanner;
@@ -7,7 +8,6 @@ import 'package:catch_consumer_app/home/dashboard_event_focus_controller.dart';
 import 'package:catch_consumer_app/home/dashboard_full_view_model.dart';
 import 'package:catch_consumer_app/home/dashboard_home_body.dart';
 import 'package:catch_consumer_app/home/event_check_in_celebration_screen.dart';
-import 'package:catch_dating_app/contexts/bookings/data/guest_event_cards_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/data/activity_notification_repository.dart';
 import 'package:catch_dating_app/pages/reviews/write_review_sheet.dart';
 import 'package:catch_discovery/data/event_discovery_repository.dart';

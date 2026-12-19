@@ -25,6 +25,7 @@ workspace:
   - apps/consumer
   - apps/host
   - packages/catch_account
+  - packages/catch_bookings
   - packages/catch_connections
   - packages/catch_discovery
   - packages/catch_events
@@ -51,6 +52,8 @@ workspace:
 dependencies:
   catch_account:
     path: packages/catch_account
+  catch_bookings:
+    path: packages/catch_bookings
   catch_connections:
     path: packages/catch_connections
   catch_discovery:
