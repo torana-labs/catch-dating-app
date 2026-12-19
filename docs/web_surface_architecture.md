@@ -667,14 +667,29 @@ modules import the generated callable types.
   updates while another surface refactor is dirty. Platform ownership is part
   of the contract because `system-ui` is intentionally stack-native: Darwin
   and Linux captures never compare against one another. React CI pins the
-  Linux capture to Ubuntu 24.04 and runs `--report` in the CI nightly only,
-  scheduled or re-run by the watchdog (owner decision, 23 Nov 2026; never in the
-  merge queue): changed, missing and stale
-  baselines are listed in the job summary with actual plus diff images in the
-  diagnostics artifact, and never fail the run, because the product is still
-  changing visually on purpose. A ready story that cannot render still fails.
-  Plain `--check` (`npm run test:visual`) stays strict for local review.
-  Manual baseline-capture runs upload review artifacts before commit.
+  Linux capture to Ubuntu 24.04. The website and shared web-ui captures are a
+  gate: the marketing lane's parallel `visuals` job runs plain `--check` for
+  each surface on every pull request that selects the lane (the Nx inputs of
+  `catch-marketing`, its web-ui and web-config dependencies and
+  `lane-marketing-design`, which include `design/visual_baselines/website`
+  and `webui`) and in the CI nightly, where a failure means main drifted
+  between two green pull requests. A capture over its threshold, a missing
+  baseline or a stale one fails the lane and the required CI result. It
+  stays out of the merge queue and main pushes (owner decision, 23 Nov 2026).
+  To accept an intended change, copy the failed run's actual captures from
+  its `<surface>-visual-diagnostics` artifact
+  (`artifacts/visual-actuals/<surface>/linux`) into the Linux baselines, and
+  refresh the darwin ones with a local `--update`. The admin captures still
+  run `--report` in the CI nightly only: changed, missing and stale baselines
+  are listed in the job summary with actual plus diff images in the
+  diagnostics artifact, and never fail the run. A ready story that cannot
+  render fails on every surface. Plain `--check` (`npm run test:visual`) is
+  the same strict comparison locally.
+  Manual baseline-capture runs upload review artifacts before commit. The
+  marketing one (`update_visual_baselines`) captures in the `visuals` job,
+  over the committed app captures the check reads, and uploads
+  `<surface>-visual-baselines-<run>`; the validate job imports freshly
+  rendered app captures, so a baseline taken there would not match.
 - `web:admin-bundle-budget` reads the built Vite manifest and ratchets both the
   admin entry chunk and largest async chunk. Query/API controllers belong
   behind lazy route wrappers; importing one into `admin/src/app/App.tsx` is a
