@@ -125,37 +125,88 @@ one. With per-component files alone, those lanes would still collide.
     and shows that only their order changed.
   - `import_ds_props` and `scaffold` then write or print a single record file.
 
-### Barrel: generated and not tracked
+### Barrel: a tracked stub over a generated export list
 
-Dart has no glob export, so any tracked barrel is a common file. The barrel
-becomes a generated output, like `widgetbook/lib/main.directories.g.dart` and
-the schema contract Dart. `tool/design/generate_catch_ui_barrel.mjs` writes
-`packages/catch_ui/lib/catch_ui.dart`. It exports every library under
-`packages/catch_ui/lib/src/`, sorted, except:
+Dart has no glob export, so any tracked list of exports is a common file. The
+public barrel `packages/catch_ui/lib/catch_ui.dart` stays tracked, but shrinks
+to a stub that no lane edits:
+
+```dart
+/// Catch shared presentation foundations, primitives, and components.
+/// If the export below is missing or stale, run:
+///   node tool/design/generate_catch_ui_barrel.mjs
+library;
+
+export 'src/generated/catch_ui_exports.dart';
+```
+
+`tool/design/generate_catch_ui_barrel.mjs` writes the untracked
+`packages/catch_ui/lib/src/generated/catch_ui_exports.dart`. It exports every
+library under `packages/catch_ui/lib/src/`, sorted, except:
 
 - `part of` files (22 of today's 33 unexported files);
 - libraries whose first line is `// catch_ui: internal` (the other 11);
 - a library with `// catch_ui: export show A, B` (or `hide x`) on its first
   line, which is exported with that clause. Four exports need this today.
 
-Each file then declares for itself whether it is public. The generator runs
-wherever the schema contract outputs are generated:
+Each file then declares for itself whether it is public. The generator skips
+`lib/src/generated/` itself. The output is not named `.g.dart`, so it stays
+apart from build_runner outputs, which this repository tracks. `--check` fails if the file is missing
+or differs from a fresh run. The readers call the generator in memory instead
+of reading the file.
 
-- `bootstrap_worktree.sh`;
-- the pre-commit hook (`tool/git/pre_commit_generated_artifacts.mjs`);
-- both `generate-contracts` actions, with `packages/catch_ui/lib/src/**` added
-  to the cache key.
+**A missing or stale file fails fast.**
 
-`--check` fails if the barrel differs from a fresh run. The readers call the
-generator in memory instead of reading the file.
+- A missing file gives one "Target of URI doesn't exist" error, on the stub's
+  export line, directly under the comment that names the command.
+- The repository's own Flutter entry points run `--check` first, and exit with
+  that command instead of a wall of "undefined name" errors:
+  `tool/test/run_flutter_tests.mjs`,
+  `tool/ci/check_flutter_workspace_analysis.mjs`, and `tool/run.mjs` for
+  checks that run Dart.
+- Repository hooks regenerate the file. The pre-commit hook does so when a
+  `lib/src` file is staged, and new `post-merge`, `post-checkout` and
+  `post-rewrite` hooks do so after every pull. The generator has no
+  dependencies and runs in milliseconds.
 
-- **Conflict and guard cost:** none, because no lane writes the barrel.
-- **Risk:** a checkout that skips generation cannot analyze anything. The same
-  is already true of the contract outputs, and every Flutter workflow already
-  runs that step. The first PR keeps the tracked barrel and adds `--check`, to
-  prove that generation reproduces it byte for byte. The second PR untracks it.
-- **Rejected:** a tracked barrel written by a generator. It merges cleanly most
-  of the time, but every lane still writes and claims it.
+**Where generation runs** (audited on `53333f5c2a`, 19 Dec 2026). Every CI job
+that analyzes, tests or builds Flutter already generates the schema contract
+outputs before its first Dart step, because the app does not compile without
+them. A plain clone followed by `flutter pub get` already cannot analyze, for
+the same reason. The barrel generator joins that step:
+
+| Entry point | Today | Change |
+|---|---|---|
+| `bootstrap_worktree.sh` (local, Codex cloud VM) | generates contracts | add the barrel |
+| Pre-commit hook | regenerates staged generator families | add the barrel family |
+| `generate-contracts` and `generate-contracts-cached` actions | used by every job below | run the barrel generator after the cache restore, uncached |
+| `flutter-ci.yml`: analysis-gates, app-package-tests, flutter-test-shards, generated-outputs, pr-headless-journeys | action | none |
+| `mobile-beta.yml` android and ios (fastlane beta builds) | action | none |
+| `app-build-matrix.yml` android, ios and web | action | none |
+| `visual-integration-ci.yml` goldens, native-smoke (macOS) and headless-journeys | action | none |
+| `widgetbook-golden-baselines.yml` render (macOS) | action | none |
+| `marketing-captures.yml`, `marketing-captures-drift.yml` (macOS) | action | none |
+| `ui-capture-render.yml` (macOS) | runs `generate_schema_contracts.mjs` directly | add the barrel line |
+| `package-golden-baselines.yml` (macOS, `catch_ui` goldens) | no generation | add the barrel step |
+| `ci.yml` source-preflight, `_web-hosting-build`, `host-website`, `react-surface-validation`, `release-readiness`, `test-read-map`, `tools-ci` | action | none |
+| `mobile-production.yml`, `store-listing.yml` | promote existing builds and upload metadata; no Flutter compile | none |
+| `app-check-watch.yml` (App Check provider probe) | no Flutter | none |
+
+No entry point is left that cannot run generation, so the fallback is not
+needed. The fallback would be a tracked generated barrel with a byte-for-byte
+check: every lane would still write and claim it, and regenerate it after each
+merge.
+
+- **Conflict and guard cost:** none. No lane writes the stub or the generated
+  file.
+- **Residual:** a clone without the repository hooks shows "undefined name"
+  for a component added upstream until generation runs. The same holds today
+  for a contract change after a pull.
+- **Migration:** two PRs. The first adds the generator, writing the tracked
+  barrel, and `--check` proves it reproduces today's file byte for byte. The
+  second adds the stub, untracks the export list, and wires every entry point
+  in the table. Its PR body lists each entry point with the CI run that proves
+  it.
 
 ### Golden pin: replace the count with a baseline check
 
