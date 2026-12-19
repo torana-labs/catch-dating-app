@@ -191,7 +191,7 @@
 .band:not([data-ground="white"]) > .inner[data-pt="regular"] { padding-top: var(--catch-website-panel-pad-block); }
 .band:not([data-ground="white"]) > .inner[data-pb="regular"] { padding-bottom: var(--catch-website-panel-pad-block); }
 
-@media (max-width: 599px) {
+@container catch-site (width < 600px) {
   .band:not([data-ground="white"]) {
     margin: var(--catch-space-s2) var(--catch-space-s2) 0;
     border-radius: var(--catch-radius-mat);

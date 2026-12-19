@@ -35,7 +35,7 @@
 .header .title[data-display="profile"] { font-size: var(--catch-website-type-profile-section-size); }
 .header .title[data-display="small"] { font-size: var(--catch-typography-role-display-section-size); }
 
-@media (max-width: 599px) {
+@container catch-site (width < 600px) {
   .header .title[data-display="hero"] { font-size: var(--catch-website-type-hero-compact-size); }
   .header .title[data-display="section"] { font-size: var(--catch-website-type-section-compact-size); }
   .header .title[data-display="feature"] { font-size: var(--catch-website-type-feature-compact-size); }

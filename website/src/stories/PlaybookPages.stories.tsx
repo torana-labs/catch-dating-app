@@ -71,7 +71,7 @@ const formsPage = livePlaybookPage(applyBrand(validatedPlaybookPage(forms)));
 /** A playbook page at one of its board's widths: the bands' container queries read the frame. */
 function PlaybookAt({width, page = runClubsPage}: {width: 390 | 1280; page?: PlaybookPageDocument}) {
   return (
-    <div style={{margin: "0 auto", width}}>
+    <div style={{container: "catch-site / inline-size", margin: "0 auto", width}}>
       <PageShell>
         <PlaybookPage captures={marketingCaptures} page={page} />
       </PageShell>

@@ -33,7 +33,7 @@ const fallback = <p>The page’s request form stands here.</p>;
 
 function BookingAt({width, deps}: {width: 360 | 560; deps: () => WalkthroughDeps}) {
   return (
-    <div style={{margin: "0 auto", width}}>
+    <div style={{container: "catch-site / inline-size", margin: "0 auto", width}}>
       <PageShell>
         {provideWalkthroughDeps(deps(), walkthroughBookingNode({form, pageId: "host_walkthrough", sectionId: "book", fallback}))}
       </PageShell>
@@ -116,7 +116,7 @@ const manageRoute = {catchRoute: {id: "walkthrough_manage", path: "/start/walkth
 
 function ManageAt({width, deps, hash = `#t=${walkthroughFixtureToken}`}: {width: 360 | 1280; deps: () => WalkthroughDeps; hash?: string}) {
   return (
-    <div style={{margin: "0 auto", width}}>
+    <div style={{container: "catch-site / inline-size", margin: "0 auto", width}}>
       {provideWalkthroughDeps(deps(), <WalkthroughManagePage hash={hash} search={`?booking=${walkthroughFixtureBookingId}`} />)}
     </div>
   );

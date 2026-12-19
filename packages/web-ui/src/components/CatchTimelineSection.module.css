@@ -117,14 +117,14 @@ button.row:focus-visible {
   min-width: 0;
 }
 
-@media (max-width: 839px) {
+@container catch-site (width < 840px) {
   .columns {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--catch-space-s7);
   }
 }
 
-@media (max-width: 599px) {
+@container catch-site (width < 600px) {
   .columns[data-flush] { padding-top: var(--catch-space-s10); }
   .columns[data-flush] .text { padding-bottom: var(--catch-space-s2); }
 }

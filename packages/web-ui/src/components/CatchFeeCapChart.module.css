@@ -41,6 +41,6 @@
 
 .examples { margin-top: var(--catch-space-s4); }
 
-@media (max-width: 599px) {
+@container catch-site (width < 600px) {
   .part { padding-block: var(--catch-space-s2); }
 }
