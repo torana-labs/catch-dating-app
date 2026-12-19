@@ -18,13 +18,13 @@
   height: var(--catch-interaction-ios-minimum-extent);
   border-radius: var(--catch-radius-pill);
   background: var(--catch-palette-white);
-  color: var(--catch-palette-coral-deep);
+  color: var(--catch-theme-ink);
   cursor: pointer;
   transition: background-color var(--catch-motion-fast) var(--catch-motion-standard-curve);
 }
 
 @media (hover: hover) {
-  .choice:hover { background: color-mix(in srgb, var(--catch-palette-coral) 14%, var(--catch-palette-white)); }
+  .choice:hover { background: color-mix(in srgb, var(--catch-theme-ink) calc(var(--catch-opacity-hover) * 100%), var(--catch-palette-white)); }
 }
 
 .radio {
@@ -46,13 +46,16 @@
   width: 24px;
   height: 24px;
   fill: none;
-  stroke: currentColor;
+  stroke: var(--catch-theme-line2);
   stroke-linejoin: round;
   stroke-width: 1.75;
   pointer-events: none;
 }
 
-.star[data-filled] { fill: currentColor; }
+.star[data-filled] {
+  fill: currentColor;
+  stroke: currentColor;
+}
 
 .input[data-disabled] .choice {
   cursor: not-allowed;
