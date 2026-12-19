@@ -1,4 +1,3 @@
-import 'package:catch_dating_app/pages/frame/routing/shell/shell_chrome.dart';
 import 'package:catch_host_app/forms/offer_settings_screen.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_host_app/routing/host_router.dart';
@@ -49,12 +48,12 @@ Widget workspacePaneScaffold(BuildContext context) =>
       child: CatchWorkspaceHeaderLayout(
         child: Row(
           children: [
-            AppShellSideNavigation(
+            CatchTabBar<int>(
+              layout: CatchTabBarPlacement.sidebar,
               active: 0,
-              expanded: true,
-              title: 'Catch Host',
               items: const [],
               onChanged: (_) {},
+              header: const CatchTabBarIdentity(name: 'Catch Host'),
             ),
             Expanded(
               child: CatchNavigationViewport(

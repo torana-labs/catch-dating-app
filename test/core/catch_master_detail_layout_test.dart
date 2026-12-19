@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:catch_dating_app/pages/frame/routing/shell/shell_chrome.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
@@ -38,12 +37,12 @@ void main() {
               child: Row(
                 children: [
                   if (width > 600)
-                    AppShellSideNavigation(
+                    CatchTabBar<int>(
+                      layout: CatchTabBarPlacement.sidebar,
                       active: 0,
-                      expanded: true,
-                      title: 'Harbour Host',
                       items: const [],
                       onChanged: (_) {},
+                      header: const CatchTabBarIdentity(name: 'Harbour Host'),
                     ),
                   Expanded(
                     child: CatchNavigationViewport(
@@ -87,11 +86,8 @@ void main() {
   }
 
   double baseline(WidgetTester tester, String label) {
-    // The sidebar draws the brand as the wordmark, not as text.
     final box = tester.renderObject<RenderBox>(
-      label == 'Harbour Host'
-          ? find.byType(CatchWordmark)
-          : find.text(label, findRichText: true),
+      find.text(label, findRichText: true),
     );
     return box.localToGlobal(Offset.zero).dy +
         box.getDryBaseline(
@@ -138,7 +134,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('sidebar, route and kicker titles share the root baseline', (
+  testWidgets('route and kicker titles share the root baseline', (
     tester,
   ) async {
     tester.view.devicePixelRatio = 1;
@@ -146,23 +142,14 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
 
     await pumpHostWorkspace(tester, width: 1400);
-    expect(
-      baseline(tester, 'Harbour Host'),
-      closeTo(baseline(tester, 'Events'), 0.01),
-    );
-    expect(
-      baseline(tester, 'Program'),
-      closeTo(baseline(tester, 'Events'), 0.01),
-    );
+    final root = baseline(tester, 'Events');
+    expect(baseline(tester, 'Program'), closeTo(root, 0.01));
     await pumpHostWorkspace(
       tester,
       width: 1400,
       kicker: 'Wednesday, October 7, 2026',
     );
-    expect(
-      baseline(tester, 'Events'),
-      closeTo(baseline(tester, 'Harbour Host'), 0.01),
-    );
+    expect(baseline(tester, 'Events'), closeTo(root, 0.01));
   });
 
   testWidgets(

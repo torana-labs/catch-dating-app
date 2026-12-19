@@ -1,4 +1,5 @@
 import 'package:catch_consumer_app/routing/shell/consumer_tab_layout.dart';
+import 'package:catch_dating_app/pages/frame/routing/shell/app_shell_keys.dart';
 import 'package:catch_dating_app/pages/frame/routing/shell/shell_chrome.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
@@ -92,11 +93,11 @@ void main() {
             ),
             child: Scaffold(
               body: const SizedBox.expand(),
-              bottomNavigationBar: AppShellNavigationBar(
-                currentIndex: 0,
+              bottomNavigationBar: _ConsumerTabBar(
+                active: 0,
                 unreadCount: 3,
                 items: consumerAppShellNavigationItems(),
-                onDestinationSelected: (index) => tappedIndex = index,
+                onChanged: (index) => tappedIndex = index,
               ),
             ),
           ),
@@ -207,11 +208,11 @@ void main() {
             ),
             child: Scaffold(
               body: const SizedBox.expand(),
-              bottomNavigationBar: AppShellNavigationBar(
-                currentIndex: 3,
+              bottomNavigationBar: _ConsumerTabBar(
+                active: 3,
                 unreadCount: 0,
                 items: consumerAppShellNavigationItems(),
-                onDestinationSelected: _noopTabSelection,
+                onChanged: _noopTabSelection,
               ),
             ),
           ),
@@ -240,8 +241,8 @@ void main() {
         theme: AppTheme.light,
         home: Scaffold(
           body: const SizedBox.expand(),
-          bottomNavigationBar: AppShellNavigationBar(
-            currentIndex: 1,
+          bottomNavigationBar: _ConsumerTabBar(
+            active: 1,
             unreadCount: 4,
             items: [
               AppShellNavigationItem(
@@ -267,7 +268,7 @@ void main() {
                 cupertinoSelectedIcon: CatchIcons.organizer,
               ),
             ],
-            onDestinationSelected: (index) => tappedIndex = index,
+            onChanged: (index) => tappedIndex = index,
           ),
         ),
       ),
@@ -307,11 +308,11 @@ void main() {
         theme: AppTheme.light,
         home: Scaffold(
           body: const SizedBox.expand(),
-          bottomNavigationBar: AppShellNavigationBar(
-            currentIndex: 0,
+          bottomNavigationBar: _ConsumerTabBar(
+            active: 0,
             unreadCount: 0,
             items: consumerAppShellNavigationItems(),
-            onDestinationSelected: (_) {},
+            onChanged: (_) {},
           ),
         ),
       ),
@@ -427,3 +428,30 @@ void main() {
 }
 
 void _noopTabSelection(int _) {}
+
+/// The tab bar the guest shell builds from its destinations.
+class _ConsumerTabBar extends StatelessWidget {
+  const _ConsumerTabBar({
+    required this.active,
+    required this.unreadCount,
+    required this.items,
+    required this.onChanged,
+  });
+
+  final int active;
+  final int unreadCount;
+  final List<AppShellNavigationItem> items;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) => CatchTabBar<int>(
+    key: AppShellKeys.navigationBar,
+    active: active,
+    onChanged: onChanged,
+    items: consumerAppShellTabBarItems(
+      context,
+      items: items,
+      unreadCount: unreadCount,
+    ),
+  );
+}
