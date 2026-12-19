@@ -1,7 +1,7 @@
 import 'package:catch_consumer_app/home/activity_screen.dart';
 import 'package:catch_consumer_app/home/notifications_list_state.dart';
 import 'package:catch_consumer_app/home/widgets/activity_section.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/activity_notification.dart';
+import 'package:catch_messaging/domain/activity_notification.dart';
 import 'package:catch_test_support/design_fixtures/dashboard_surface_fixtures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;

@@ -25,6 +25,8 @@ dependencies:
     path: ../packages/catch_insights
   catch_live:
     path: ../packages/catch_live
+  catch_messaging:
+    path: ../packages/catch_messaging
   catch_organizers:
     path: ../packages/catch_organizers
   catch_payments:

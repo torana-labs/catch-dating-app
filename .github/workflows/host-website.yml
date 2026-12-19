@@ -31,6 +31,7 @@ on:
       - "packages/catch_forms/**"
       - "packages/catch_insights/**"
       - "packages/catch_live/**"
+      - "packages/catch_messaging/**"
       - "packages/catch_organizers/**"
       - "packages/catch_payments/**"
       - "packages/catch_profiles/**"

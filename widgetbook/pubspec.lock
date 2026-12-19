@@ -306,6 +306,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  catch_messaging:
+    dependency: "direct main"
+    description:
+      path: "../packages/catch_messaging"
+      relative: true
+    source: path
+    version: "0.1.0"
   catch_organizers:
     dependency: "direct main"
     description:

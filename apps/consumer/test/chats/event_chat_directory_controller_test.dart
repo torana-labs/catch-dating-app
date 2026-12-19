@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/chats/event_chat_directory_controller.dart';
-import 'package:catch_dating_app/contexts/messaging/data/event_chat_directory_repository.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/event_chat.dart';
+import 'package:catch_messaging/data/event_chat_directory_repository.dart';
+import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

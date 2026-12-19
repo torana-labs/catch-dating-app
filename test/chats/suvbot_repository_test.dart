@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/messaging/data/suvbot_repository.dart';
+import 'package:catch_messaging/data/suvbot_repository.dart';
 import 'package:catch_test_support/contract_schemas.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_test/flutter_test.dart';

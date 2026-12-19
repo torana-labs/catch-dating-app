@@ -3,7 +3,7 @@
   "path": "notifications/{uid}/items/{notificationId}",
   "rulesMatch": "/notifications/{uid}/items/{notificationId}",
   "typescriptInterface": "ActivityNotificationDocument",
-  "dartModel": "lib/contexts/messaging/domain/activity_notification.dart",
+  "dartModel": "packages/catch_messaging/lib/domain/activity_notification.dart",
   "rulesTestFile": "functions/test/rules/activity_notifications.rules.test.cjs",
   "owner": "notification fan-out Cloud Functions and booking callables",
   "writerContext": "platform",

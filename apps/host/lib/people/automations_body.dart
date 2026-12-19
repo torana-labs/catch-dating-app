@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/messaging/parts/messaging_switch_row.dart';
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_host_app/people/automations_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_messaging/parts/messaging_switch_row.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';

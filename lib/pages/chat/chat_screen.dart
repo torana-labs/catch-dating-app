@@ -1,10 +1,6 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/messaging/data/conversation_repository.dart';
-import 'package:catch_dating_app/contexts/messaging/data/suvbot_repository.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/chat_message.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/suvbot_action_item.dart';
 import 'package:catch_dating_app/pages/chat/chat_controller.dart';
 import 'package:catch_dating_app/pages/chat/chat_conversation_context.dart';
 import 'package:catch_dating_app/pages/chat/chat_read_marker_controller.dart';
@@ -20,6 +16,10 @@ import 'package:catch_dating_app/pages/chat/widgets/chat_share_card.dart';
 import 'package:catch_dating_app/pages/chat/widgets/suvbot_dock.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_messaging/data/conversation_repository.dart';
+import 'package:catch_messaging/data/suvbot_repository.dart';
+import 'package:catch_messaging/domain/chat_message.dart';
+import 'package:catch_messaging/domain/suvbot_action_item.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';

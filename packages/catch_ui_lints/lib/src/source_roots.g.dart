@@ -40,6 +40,7 @@ const generatedContextPackages = <String, String>{
   'forms': 'catch_forms',
   'discovery': 'catch_discovery',
   'connections': 'catch_connections',
+  'messaging': 'catch_messaging',
   'live': 'catch_live',
   'programmes': 'catch_programmes',
   'insights': 'catch_insights',

@@ -70,7 +70,7 @@
         "symbol": "matchStream"
       },
       {
-        "file": "lib/contexts/messaging/data/conversation_repository.dart",
+        "file": "packages/catch_messaging/lib/data/conversation_repository.dart",
         "symbol": "watchConversationMessages"
       },
       {
@@ -112,7 +112,7 @@
         "symbol": "ChatController"
       },
       {
-        "file": "lib/contexts/messaging/data/conversation_repository.dart",
+        "file": "packages/catch_messaging/lib/data/conversation_repository.dart",
         "symbol": "ConversationRepository"
       }
     ],

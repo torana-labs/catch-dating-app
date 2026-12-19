@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/messaging/domain/suvbot_action_item.dart';
+import 'package:catch_messaging/domain/suvbot_action_item.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
@@ -7,7 +7,7 @@ import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-export 'package:catch_dating_app/contexts/messaging/domain/suvbot_identity.dart';
+export 'package:catch_messaging/domain/suvbot_identity.dart';
 
 part 'suvbot_repository.g.dart';
 

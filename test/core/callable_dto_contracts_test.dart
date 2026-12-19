@@ -1,8 +1,6 @@
 import 'dart:convert';
 
 import 'package:catch_connections/data/swipe_candidate_callable_response.dart';
-import 'package:catch_dating_app/contexts/messaging/data/suvbot_repository.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/suvbot_action_item.dart';
 import 'package:catch_discovery/data/explore_search_repository.dart';
 import 'package:catch_events/data/event_callable_responses.dart';
 import 'package:catch_events/data/generated/create_event_callable_request.g.dart'
@@ -17,6 +15,8 @@ import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_live/data/event_success_callable_responses.dart';
+import 'package:catch_messaging/data/suvbot_repository.dart';
+import 'package:catch_messaging/domain/suvbot_action_item.dart';
 import 'package:catch_organizers/data/organizer_callable_responses.dart';
 import 'package:catch_organizers/domain/update_organizer_patch.dart';
 import 'package:catch_payments/data/payment_callable_requests.dart';

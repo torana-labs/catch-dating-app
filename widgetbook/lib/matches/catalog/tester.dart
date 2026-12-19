@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/messaging/domain/suvbot_action_item.dart';
 import 'package:catch_dating_app/pages/chat/widgets/suvbot_dock.dart';
+import 'package:catch_messaging/domain/suvbot_action_item.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_test_support/design_fixtures/matches_chat_surface_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
