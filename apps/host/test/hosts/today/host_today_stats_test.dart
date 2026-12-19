@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/insights/parts/host_analytics_metric_tile.dart';
 import 'package:catch_host_app/today/host_today_body.dart';
 import 'package:catch_host_app/today/host_today_state.dart';
+import 'package:catch_insights/parts/host_analytics_metric_tile.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _all = [

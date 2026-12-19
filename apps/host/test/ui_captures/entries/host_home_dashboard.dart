@@ -1,9 +1,9 @@
 // Marketing capture `host_home_dashboard`. One file per marketing capture keeps each
 // capture's inputs to its own imports; see docs/marketing_app_media_pipeline.md.
 
-import 'package:catch_dating_app/contexts/insights/domain/host_attention_item.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/today/host_today_screen.dart';
+import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';

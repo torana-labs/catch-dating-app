@@ -1,6 +1,6 @@
 import 'package:catch_consumer_app/profile/activity/you_activity_body.dart';
 import 'package:catch_consumer_app/profile/activity/you_activity_state.dart';
-import 'package:catch_dating_app/contexts/insights/data/user_analytics_repository.dart';
+import 'package:catch_insights/data/user_analytics_repository.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_ui/catch_ui.dart';

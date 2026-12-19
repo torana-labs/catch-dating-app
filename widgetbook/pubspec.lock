@@ -278,6 +278,13 @@ packages:
       relative: true
     source: path
     version: "1.0.8+10"
+  catch_insights:
+    dependency: "direct main"
+    description:
+      path: "../packages/catch_insights"
+      relative: true
+    source: path
+    version: "0.1.0"
   catch_kernel:
     dependency: "direct main"
     description:

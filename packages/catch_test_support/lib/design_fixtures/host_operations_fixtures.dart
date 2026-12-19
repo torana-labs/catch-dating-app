@@ -3,13 +3,13 @@ import 'dart:async';
 
 import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_bookings/domain/event_participation_roster.dart';
-import 'package:catch_dating_app/contexts/insights/data/host_analytics_repository.dart';
 import 'package:catch_events/data/event_draft_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/domain/event_invite_link.dart';
 import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_events/domain/event_private_access.dart';
+import 'package:catch_insights/data/host_analytics_repository.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_organizers/domain/host_profile.dart';
 import 'package:catch_organizers/domain/organizer.dart';

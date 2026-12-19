@@ -52,8 +52,8 @@ Typed handoffs:
 |---|---|---|
 | `HostTodayScreen` | `apps/host/lib/today/host_today_screen.dart` | Actions: sign_in, open_operational_event, open_attention_task, open_door, message_guests, open_live_console. |
 | `HostTodayBody` | `apps/host/lib/today/host_today_body.dart` | Structural owner. |
-| `HostAttentionProjection` | `lib/contexts/insights/domain/host_attention_item.dart` | Structural owner. |
-| `HostAttentionRepository` | `lib/contexts/insights/data/host_attention_repository.dart` | Structural owner. |
+| `HostAttentionProjection` | `packages/catch_insights/lib/domain/host_attention_item.dart` | Structural owner. |
+| `HostAttentionRepository` | `packages/catch_insights/lib/data/host_attention_repository.dart` | Structural owner. |
 | `hostTodayController` | `apps/host/lib/today/host_today_controller.dart` | Structural owner. |
 | `HostShellScreen` | `apps/host/lib/routing/shell/host_shell_screen.dart` | Actions: switch_organizer. |
 

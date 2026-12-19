@@ -1,6 +1,6 @@
 import 'package:catch_bookings/domain/host_request.dart';
-import 'package:catch_dating_app/contexts/insights/domain/host_attention_item.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 
