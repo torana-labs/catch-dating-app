@@ -5,11 +5,7 @@
 
     {"path": "apps/consumer/lib/routing/shell/app_shell.dart", "from": "lib/routing/shell/app_shell.dart"},
 
-    {"path": "lib/pages/chat/widgets/event_profile_identity_section.dart", "from": "lib/chats/presentation/widgets/event_profile_identity_section.dart"},
-
     {"path": "lib/pages/chat/widgets/event_profile_photo_field.dart", "from": "lib/chats/presentation/widgets/event_profile_photo_field.dart"},
-
-    {"path": "lib/pages/check_in/event_check_in_qr_scanner.dart", "from": "lib/events/shared/event_check_in_qr_scanner.dart"},
 
     {"path": "lib/pages/event/location/google_maps_coordinate_adapter.dart", "from": "lib/locations/shared/google_maps_coordinate_adapter.dart"},
 
