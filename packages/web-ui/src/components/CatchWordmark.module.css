@@ -85,7 +85,7 @@ a.wordmark:focus-visible {
  * Phones: a sub-brand steps under the brand as a small second line, so
  * "outmore for weddings" and the page's primary action share one bar.
  */
-@media (max-width: 599px) {
+@container catch-site (width < 600px) {
   .wordmark[data-size="bar"] .sub {
     display: block;
     margin-left: 0;

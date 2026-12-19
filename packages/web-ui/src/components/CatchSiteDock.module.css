@@ -11,12 +11,8 @@
   display: none;
 }
 
-@media (max-width: 599px) {
-  .dock { display: flex; }
-}
-
-/* In a phone-width frame (a story's PageFrame) the frame's width decides. */
-@container catch-page (width < 600px) {
+/* The site frame decides: the page on a phone, a story's 390px frame in a wide preview. */
+@container catch-site (width < 600px) {
   .dock { display: flex; }
 }
 
