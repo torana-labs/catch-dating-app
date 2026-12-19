@@ -72,7 +72,21 @@ class WidgetbookViewportFrame extends StatelessWidget {
     required this.size,
     required this.child,
   }) : _sheet = false,
-       _constrainWidth = false;
+       _constrainWidth = false,
+       _scaled = false;
+
+  /// Lays the child out as a window of [size], then scales the whole frame
+  /// down to fit the canvas.
+  ///
+  /// The child reads [size] from its MediaQuery, so a desktop layout keeps
+  /// its expanded form even when the catalog canvas is phone-wide.
+  const WidgetbookViewportFrame.scaledDevice({
+    super.key,
+    required this.size,
+    required this.child,
+  }) : _sheet = false,
+       _constrainWidth = false,
+       _scaled = true;
 
   /// Uses the requested width as an upper bound while retaining fixed height.
   const WidgetbookViewportFrame.constrainedDevice({
@@ -80,14 +94,16 @@ class WidgetbookViewportFrame extends StatelessWidget {
     required this.size,
     required this.child,
   }) : _sheet = false,
-       _constrainWidth = true;
+       _constrainWidth = true,
+       _scaled = false;
 
   const WidgetbookViewportFrame.sheet({
     super.key,
     required this.size,
     required this.child,
   }) : _sheet = true,
-       _constrainWidth = false;
+       _constrainWidth = false,
+       _scaled = false;
 
   /// Bottom-aligns a sheet while allowing the preview to use its natural width.
   const WidgetbookViewportFrame.constrainedSheet({
@@ -95,12 +111,14 @@ class WidgetbookViewportFrame extends StatelessWidget {
     required this.size,
     required this.child,
   }) : _sheet = true,
-       _constrainWidth = true;
+       _constrainWidth = true,
+       _scaled = false;
 
   final Size size;
   final Widget child;
   final bool _sheet;
   final bool _constrainWidth;
+  final bool _scaled;
 
   @override
   Widget build(BuildContext context) {
@@ -119,10 +137,25 @@ class WidgetbookViewportFrame extends StatelessWidget {
           height: size.height,
           child: _sheet
               ? Align(alignment: Alignment.bottomCenter, child: child)
+              : _scaled
+              ? MediaQuery(
+                  data: MediaQuery.of(context).copyWith(size: size),
+                  child: child,
+                )
               : child,
         ),
       ),
     );
+    if (_scaled) {
+      // Sized to the scaled frame, so the canvas keeps no empty band.
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: CatchSpacing.s5),
+        child: Center(
+          heightFactor: 1,
+          child: FittedBox(fit: BoxFit.scaleDown, child: frame),
+        ),
+      );
+    }
     return Center(
       child: _constrainWidth
           ? ConstrainedBox(

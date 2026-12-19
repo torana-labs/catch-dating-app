@@ -43,8 +43,10 @@ Widget hostNavigationWorkspace(BuildContext context) =>
   path: '[Core patterns]/Viewport',
 )
 Widget workspacePaneScaffold(BuildContext context) =>
-    WidgetbookViewportFrame.device(
-      size: const Size(1400, 800),
+    // Laid out as an expanded Host window, then scaled to the canvas, so the
+    // sidebar sits beside the 56 px pane bars it ships with.
+    WidgetbookViewportFrame.scaledDevice(
+      size: const Size(1180, 800),
       child: CatchWorkspaceHeaderLayout(
         child: Row(
           children: [
