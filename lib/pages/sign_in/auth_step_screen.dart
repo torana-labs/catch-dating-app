@@ -6,7 +6,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -159,7 +158,7 @@ class _AuthPhoneNumberFieldState extends State<AuthPhoneNumberField> {
 
 /// The one terms line under the phone field, with Terms and Privacy policy
 /// linked inline. A document with no configured address reads as plain text.
-class AuthLegalText extends StatefulWidget {
+class AuthLegalText extends StatelessWidget {
   const AuthLegalText({
     super.key,
     required this.termsUri,
@@ -171,68 +170,27 @@ class AuthLegalText extends StatefulWidget {
   final Uri? privacyUri;
   final ValueChanged<Uri> onOpen;
 
-  @override
-  State<AuthLegalText> createState() => _AuthLegalTextState();
-}
-
-class _AuthLegalTextState extends State<AuthLegalText> {
   // Private-use characters stand in for the links while the localized line
   // is split around them.
   static const _termsMark = '\u{E000}';
   static const _privacyMark = '\u{E001}';
 
-  final _termsTap = TapGestureRecognizer();
-  final _privacyTap = TapGestureRecognizer();
-
-  @override
-  void dispose() {
-    _termsTap.dispose();
-    _privacyTap.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final l10n = context.l10n;
-    final linkStyle = CatchTextStyles.supporting(
-      context,
-      color: t.ink2,
-    ).copyWith(decoration: TextDecoration.underline, decorationColor: t.ink3);
-    final line = l10n.authLegalAgreementLinked(
-      terms: _termsMark,
-      privacy: _privacyMark,
-    );
-
-    InlineSpan link(String label, Uri? uri, TapGestureRecognizer tap) {
-      if (uri == null) return TextSpan(text: label);
-      tap.onTap = () => widget.onOpen(uri);
-      return TextSpan(text: label, style: linkStyle, recognizer: tap);
-    }
-
-    final spans = <InlineSpan>[];
-    final buffer = StringBuffer();
-    for (final rune in line.runes) {
-      final char = String.fromCharCode(rune);
-      if (char != _termsMark && char != _privacyMark) {
-        buffer.write(char);
-        continue;
-      }
-      if (buffer.isNotEmpty) {
-        spans.add(TextSpan(text: buffer.toString()));
-        buffer.clear();
-      }
-      spans.add(
-        char == _termsMark
-            ? link(l10n.authLegalTermsLink, widget.termsUri, _termsTap)
-            : link(l10n.authLegalPrivacyLink, widget.privacyUri, _privacyTap),
-      );
-    }
-    if (buffer.isNotEmpty) spans.add(TextSpan(text: buffer.toString()));
-
-    return Text.rich(
-      TextSpan(children: spans),
-      style: CatchTextStyles.supporting(context, color: t.ink3),
+    CatchLinkedTextPart link(String label, Uri? uri) =>
+        CatchLinkedTextPart.link(
+          label,
+          onTap: uri == null ? null : () => onOpen(uri),
+        );
+    return CatchLinkedText(
+      parts: CatchLinkedTextPart.fill(
+        l10n.authLegalAgreementLinked(terms: _termsMark, privacy: _privacyMark),
+        {
+          _termsMark: link(l10n.authLegalTermsLink, termsUri),
+          _privacyMark: link(l10n.authLegalPrivacyLink, privacyUri),
+        },
+      ),
     );
   }
 }
