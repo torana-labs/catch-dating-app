@@ -98,6 +98,7 @@ export 'src/components/catch_hero_image.dart';
 export 'src/components/catch_horizontal_scroll_view.dart';
 export 'src/components/catch_icon_action.dart';
 export 'src/components/catch_index_row.dart';
+export 'src/components/catch_linked_text.dart';
 export 'src/components/catch_list_section.dart';
 export 'src/components/catch_map.dart';
 export 'src/components/catch_map_pin.dart';
