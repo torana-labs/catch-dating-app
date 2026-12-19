@@ -1,4 +1,3 @@
-import 'package:catch_dating_app/contexts/live/domain/event_success_conversation_cue.dart';
 import 'package:catch_formats/domain/event_success_compatibility_response.dart';
 import 'package:catch_formats/domain/event_success_defaults.dart';
 import 'package:catch_formats/domain/event_success_feature_state.dart';
@@ -10,6 +9,7 @@ import 'package:catch_host_app/live/assistance/event_success_questionnaire_confi
 import 'package:catch_host_app/live/assistance/event_success_setup_body.dart';
 import 'package:catch_host_app/live/assistance/event_success_structure_config_editor.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_live/domain/event_success_conversation_cue.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';

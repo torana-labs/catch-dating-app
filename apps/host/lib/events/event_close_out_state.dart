@@ -1,6 +1,6 @@
 import 'package:catch_bookings/domain/event_attendee.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_attendance_report.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_close_out.dart';
+import 'package:catch_live/domain/event_attendance_report.dart';
+import 'package:catch_live/domain/event_close_out.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where close-out is: reading the guest list, showing it, or unable to.

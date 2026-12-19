@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_late_join_rules.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_late_join_setup.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_late_join_copy.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_late_join_destination_field.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_assistance_late_join_rules.dart';
+import 'package:catch_live/domain/event_assistance_late_join_setup.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';

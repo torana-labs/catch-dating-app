@@ -3,12 +3,12 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_assistance_deliveries_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_rehearsal_repository.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_delivery_decision_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_live_delivery_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_delivery_section.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/data/event_assistance_deliveries_repository.dart';
+import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';

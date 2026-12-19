@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_formats/domain/event_success_models.dart';
 import 'package:catch_formats/domain/event_success_structure.dart';
+import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:flutter/foundation.dart';
 

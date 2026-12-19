@@ -3,7 +3,7 @@
   "path": "eventRehearsalMilestones/{organizerId}",
   "rulesMatch": "/eventRehearsalMilestones/{organizerId}",
   "typescriptInterface": "EventRehearsalMilestoneDocument",
-  "dartModel": "lib/contexts/live/data/event_rehearsal_repository.dart",
+  "dartModel": "packages/catch_live/lib/data/event_rehearsal_repository.dart",
   "rulesTestFile": "functions/test/rules/organizers.rules.test.cjs",
   "rulesTestNames": [
     "lets managers get their rehearsal milestone and nothing else"

@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_assistance_accountability_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_accountability.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_accountability_change.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_group_progress.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_accountability_controller.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_accountability_provider.dart';
+import 'package:catch_live/data/event_assistance_accountability_repository.dart';
+import 'package:catch_live/domain/event_assistance_accountability.dart';
+import 'package:catch_live/domain/event_assistance_accountability_change.dart';
+import 'package:catch_live/domain/event_assistance_group_progress.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/event_success/event_assistance_accountability_fixtures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

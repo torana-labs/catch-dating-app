@@ -1,9 +1,9 @@
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/live/formats/formats_crawl_state.dart';
 import 'package:catch_host_app/live/formats/formats_run_state.dart';
 import 'package:catch_host_app/live/live_scores_state.dart';
 import 'package:catch_host_app/live/live_state.dart';
+import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where the practice console is: reading the rehearsal, practising, or

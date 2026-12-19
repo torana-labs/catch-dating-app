@@ -299,6 +299,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  catch_live:
+    dependency: "direct main"
+    description:
+      path: "../packages/catch_live"
+      relative: true
+    source: path
+    version: "0.1.0"
   catch_organizers:
     dependency: "direct main"
     description:

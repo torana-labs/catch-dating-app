@@ -1,9 +1,5 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/live/data/event_rehearsal_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_configuration.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_operations.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_host_app/events/rehearsal_practice_controller.dart';
@@ -20,6 +16,10 @@ import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_setup_sect
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_simulator_body.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/data/event_rehearsal_repository.dart';
+import 'package:catch_live/domain/event_rehearsal.dart';
+import 'package:catch_live/domain/event_rehearsal_configuration.dart';
+import 'package:catch_live/domain/event_rehearsal_operations.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';

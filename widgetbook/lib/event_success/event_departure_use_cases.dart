@@ -1,9 +1,5 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/data/event_attendee_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_assistance_departure_history_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_assistance_departure_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_rehearsal_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_group_progress.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_roster_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_sheet.dart';
@@ -12,6 +8,10 @@ import 'package:catch_host_app/live/assistance/event_assistance_movement_section
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_departure_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_movement_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_runtime_adapter.dart';
+import 'package:catch_live/data/event_assistance_departure_history_repository.dart';
+import 'package:catch_live/data/event_assistance_departure_repository.dart';
+import 'package:catch_live/data/event_rehearsal_repository.dart';
+import 'package:catch_live/domain/event_assistance_group_progress.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';

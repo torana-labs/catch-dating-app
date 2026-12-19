@@ -1,10 +1,5 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_configuration.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_assistance_command.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_movement.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_publication.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_form.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_state.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_limits_section.dart'
@@ -15,6 +10,11 @@ import 'package:catch_host_app/live/rehearsal/event_rehearsal_movement_view_mode
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_settings_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_settings_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_assistance_runtime_configuration.dart';
+import 'package:catch_live/domain/event_rehearsal.dart';
+import 'package:catch_live/domain/event_rehearsal_assistance_command.dart';
+import 'package:catch_live/domain/event_rehearsal_movement.dart';
+import 'package:catch_live/domain/event_rehearsal_publication.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';

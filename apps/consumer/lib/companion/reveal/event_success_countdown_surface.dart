@@ -3,8 +3,8 @@ import 'package:catch_consumer_app/companion/reveal/event_success_countdown_noti
 import 'package:catch_consumer_app/companion/reveal/event_success_countdown_stepper.dart';
 import 'package:catch_consumer_app/companion/reveal/event_success_reveal_assignment_kind.dart';
 import 'package:catch_consumer_app/companion/reveal/event_success_reveal_copy.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 

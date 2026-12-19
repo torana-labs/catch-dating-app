@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:catch_dating_app/contexts/live/data/event_assistance_departure_history_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_departure_history.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_group_progress.dart';
+import 'package:catch_live/data/event_assistance_departure_history_repository.dart';
+import 'package:catch_live/domain/event_assistance_departure_history.dart';
+import 'package:catch_live/domain/event_assistance_group_progress.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:flutter_test/flutter_test.dart';
 

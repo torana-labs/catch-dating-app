@@ -44,7 +44,7 @@
     "primary": "eventRehearsalProvider + EventRehearsalController",
     "files": [
       {
-        "file": "lib/contexts/live/data/event_rehearsal_repository.dart",
+        "file": "packages/catch_live/lib/data/event_rehearsal_repository.dart",
         "symbol": "eventRehearsal"
       },
       {

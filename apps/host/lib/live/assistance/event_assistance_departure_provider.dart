@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/live/data/event_assistance_departure_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_group_progress.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_account.dart';
+import 'package:catch_live/data/event_assistance_departure_repository.dart';
+import 'package:catch_live/domain/event_assistance_group_progress.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/provider_retry_policy.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

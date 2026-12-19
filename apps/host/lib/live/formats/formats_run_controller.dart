@@ -1,16 +1,16 @@
 import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
-import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_membership.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_participation.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_runtime.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_membership_provider.dart';
 import 'package:catch_host_app/live/formats/formats_run_state.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_controller.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_state.dart';
+import 'package:catch_live/data/event_success_repository.dart';
+import 'package:catch_live/domain/event_assistance_membership.dart';
+import 'package:catch_live/domain/event_assistance_participation.dart';
+import 'package:catch_live/domain/event_success_plan.dart';
+import 'package:catch_live/domain/event_success_runtime.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'formats_run_controller.g.dart';

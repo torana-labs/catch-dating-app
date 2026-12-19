@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_assistance_command.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_membership.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_membership_receivers.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_membership_section.dart'
     show EventAssistanceMembershipSection, EventAssistanceMembershipPhase;
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_membership_controller.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_rehearsal_assistance_command.dart';
+import 'package:catch_live/domain/event_rehearsal_membership.dart';
+import 'package:catch_live/domain/event_rehearsal_membership_receivers.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';

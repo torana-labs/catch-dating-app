@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_assistance_departure_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_departure.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_group_progress.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_editor.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_provider.dart';
+import 'package:catch_live/data/event_assistance_departure_repository.dart';
+import 'package:catch_live/domain/event_assistance_departure.dart';
+import 'package:catch_live/domain/event_assistance_group_progress.dart';
 import 'package:catch_test_support/event_success/event_assistance_departure_fixtures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

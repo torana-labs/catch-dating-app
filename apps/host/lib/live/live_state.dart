@@ -1,9 +1,9 @@
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_case.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_delivery.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_presence.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_standings.dart';
-import 'package:catch_dating_app/contexts/live/parts/live_plan_step_row.dart';
 import 'package:catch_formats/domain/event_success_models.dart';
+import 'package:catch_live/domain/event_assistance_case.dart';
+import 'package:catch_live/domain/event_assistance_delivery.dart';
+import 'package:catch_live/domain/event_success_presence.dart';
+import 'package:catch_live/domain/event_success_standings.dart';
+import 'package:catch_live/parts/live_plan_step_row.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:flutter/foundation.dart';
 

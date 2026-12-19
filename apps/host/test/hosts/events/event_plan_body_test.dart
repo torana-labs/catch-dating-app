@@ -1,9 +1,9 @@
-import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_runtime.dart';
 import 'package:catch_host_app/events/event_plan_body.dart';
 import 'package:catch_host_app/events/event_plan_state.dart';
 import 'package:catch_host_app/events/widgets/event_plan_step_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_success_plan.dart';
+import 'package:catch_live/domain/event_success_runtime.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';

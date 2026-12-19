@@ -1,5 +1,4 @@
 import 'package:catch_bookings/domain/event_attendee.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_formats/domain/event_success_structure.dart';
 import 'package:catch_host_app/live/formats/formats_crawl_body.dart';
 import 'package:catch_host_app/live/formats/formats_crawl_controller.dart';
@@ -12,6 +11,7 @@ import 'package:catch_host_app/live/formats/formats_sweep_controller.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';

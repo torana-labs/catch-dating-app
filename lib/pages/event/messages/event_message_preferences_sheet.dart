@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/live/domain/event_participant_context.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_sender_preference.dart';
 import 'package:catch_dating_app/pages/event/messages/event_message_sender_section.dart';
 import 'package:catch_dating_app/pages/event/messages/event_participant_context_provider.dart';
 import 'package:catch_dating_app/pages/event/messages/event_sender_preference_controller.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_participant_context.dart';
+import 'package:catch_live/domain/event_sender_preference.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';

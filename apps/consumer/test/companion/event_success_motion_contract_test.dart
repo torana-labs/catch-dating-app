@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:catch_consumer_app/companion/event_success_motion_contract.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
+import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_platform/schema_contracts/generated/event_success_moment_presentations.g.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:flutter_test/flutter_test.dart';
