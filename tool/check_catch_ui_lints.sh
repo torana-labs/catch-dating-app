@@ -1451,11 +1451,18 @@ packages/catch_insights/lib/data/insights_bookings.dart|catch_arch_context_barre
 packages/catch_live/lib/domain/live_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_live/lib/domain/live_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_live/lib/domain/live_clock.dart|catch_arch_domain_clock_access|bool stale(DateTime at) => at.isBefore(DateTime.now());
-packages/catch_live/lib/data/live_programmes.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/programmes/programmes.dart';
+packages/catch_live/lib/data/live_programmes.dart|catch_arch_context_order_import|import 'package:catch_programmes/programmes.dart';
 packages/catch_live/lib/data/live_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 packages/catch_live/lib/parts/live_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
 packages/catch_live/lib/data/live_events.dart|catch_arch_context_barrel_bypass|import 'package:catch_events/domain/event_draft.dart';
-lib/contexts/programmes/domain/program_live.dart|catch_arch_context_barrel_bypass|import 'package:catch_live/domain/event_success_layout.dart';
+packages/catch_programmes/lib/domain/program_live.dart|catch_arch_context_barrel_bypass|import 'package:catch_live/domain/event_success_layout.dart';
+packages/catch_programmes/lib/domain/program_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
+packages/catch_programmes/lib/domain/program_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
+packages/catch_programmes/lib/domain/program_clock.dart|catch_arch_domain_clock_access|bool started(DateTime at) => at.isBefore(DateTime.now());
+packages/catch_programmes/lib/data/program_insights.dart|catch_arch_context_order_import|import 'package:catch_insights/insights.dart';
+packages/catch_programmes/lib/data/program_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_programmes/lib/parts/program_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
+packages/catch_insights/lib/data/insights_programmes.dart|catch_arch_context_barrel_bypass|import 'package:catch_programmes/domain/program_models.dart';
 packages/catch_forms/lib/domain/form_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_forms/lib/domain/form_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_forms/lib/domain/form_clock.dart|catch_arch_domain_clock_access|bool closed(DateTime at) => at.isBefore(DateTime.now());
@@ -1809,9 +1816,36 @@ expect_probe exact catch_arch_domain_framework_import 0
 expect_probe exact catch_arch_parts_provider_coupling 0
 expect_probe exact catch_arch_upward_layer_import 0
 
-probe_path="$probe_root/arch/lib/contexts/programmes/domain/program_live_barrel.dart"
+probe_path="$probe_root/arch/packages/catch_programmes/lib/domain/program_live_barrel.dart"
 stage_probe "live package barrel import" <<'DART'
 import 'package:catch_live/live.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+# Programmes sits after live and before insights in the map: it reads
+# live through packages/catch_live/lib/live.dart (above), its parts/ draw
+# with widgets and catch_ui, and insights reads programmes through
+# packages/catch_programmes/lib/programmes.dart.
+probe_path="$probe_root/arch/packages/catch_programmes/lib/parts/program_tile.dart"
+stage_probe "programmes package parts draw with widgets and catch_ui" <<'DART'
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+
+class ProgramTile extends StatelessWidget {
+  const ProgramTile({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+DART
+expect_probe exact catch_arch_domain_framework_import 0
+expect_probe exact catch_arch_parts_provider_coupling 0
+expect_probe exact catch_arch_upward_layer_import 0
+
+probe_path="$probe_root/arch/packages/catch_insights/lib/data/insights_programmes_barrel.dart"
+stage_probe "programmes package barrel import" <<'DART'
+import 'package:catch_programmes/programmes.dart';
 DART
 expect_probe exact catch_arch_context_barrel_bypass 0
 expect_probe exact catch_arch_context_order_import 0
