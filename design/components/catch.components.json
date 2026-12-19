@@ -4882,6 +4882,34 @@
               "qualifier": "anatomy",
               "decisionRef": "contract-family:catch.field"
             }
+          },
+          {
+            "id": "catch.field.country_code_picker",
+            "symbol": "CatchFieldCountryCodePicker",
+            "summary": "The dial code of a phone field: the chosen country's dial code in a grey chip inside the field (the website's CatchFieldPhone chip), or alone on a control surface, opening the searchable country list with caller-pinned favorites. It adapts country_code_picker, which still draws with SDK Material, so its decorations and Material bridge stay inside catch_ui; the caller resolves the starting country, favorites and search line.",
+            "states": [
+              "embedded",
+              "standalone",
+              "other-market",
+              "disabled"
+            ],
+            "file": "packages/catch_ui/lib/src/components/catch_field_country_code_picker.dart",
+            "governance": {
+              "conceptRole": "member",
+              "conceptId": "catch.field",
+              "parentConceptId": "catch.field",
+              "qualifier": "anatomy",
+              "decisionRef": "contract-family:catch.field"
+            },
+            "level": "L3",
+            "roleNoun": "Picker",
+            "naming": {
+              "useCase": "FieldCountryCode",
+              "comparedWith": [
+                "catch.field"
+              ],
+              "reason": "Field owns the labelled phone row, its number entry, validation and save state. This member owns only the dial-code control inside it: the chip or standalone surface and the country list it opens."
+            }
           }
         ],
         "accessibility": {
