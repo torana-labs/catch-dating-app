@@ -1213,31 +1213,41 @@ test("Tools reuses only marketing builds and browser checks owned by the require
   assert.doesNotMatch(adminVisuals, /merge_group|!=/u);
   // The marketing and shared web UI visuals are a gate: a parallel job checks
   // each surface strictly on pull requests and the nightly, never in the merge
-  // queue or on a main push, and its failure fails the marketing lane.
+  // queue or on a main push, and its failure fails the marketing lane. A manual
+  // baseline capture runs in the same job, over the same committed app
+  // captures the check reads (validate imports freshly rendered ones).
   const visualsJob = react.slice(react.indexOf("\n  visuals:\n"));
   assert.notEqual(react.indexOf("\n  visuals:\n"), -1, "missing visuals job");
-  assert.ok(visualsJob.includes("    if: ${{ inputs.surface == 'marketing' && !inputs.update_visual_baselines && " +
-    "(github.event_name == 'pull_request' || inputs.visual_report) }}\n"));
+  const visualsCondition = "inputs.surface == 'marketing' && " +
+    "(github.event_name == 'pull_request' || inputs.visual_report || inputs.update_visual_baselines)";
+  assert.ok(visualsJob.includes(`    if: \${{ ${visualsCondition} }}\n`));
   assert.match(visualsJob, /    runs-on: ubuntu-24\.04\n/u);
   assert.match(visualsJob, /      fail-fast: false\n      matrix:\n        surface: \[website, webui\]\n/u);
-  assert.doesNotMatch(visualsJob, /continue-on-error|--report|--update|merge_group/u);
+  assert.doesNotMatch(visualsJob, /continue-on-error|--report|merge_group|import_hosted_captures/u);
   const visualCheck = namedStep(visualsJob, "Check ${{ matrix.surface }} visuals against the Linux baselines");
-  assert.match(visualCheck, /id: visual-check\n/u);
+  assert.match(visualCheck, /id: visual-check\n\s+if: \$\{\{ !inputs\.update_visual_baselines \}\}\n/u);
   assert.match(visualCheck, /run: node tool\/web\/check_storybook_visuals\.mjs --surface "\$SURFACE"$/mu);
+  const visualUpdate = namedStep(visualsJob, "Capture ${{ matrix.surface }} Linux baselines");
+  assert.match(visualUpdate, /id: visual-update\n\s+if: \$\{\{ inputs\.update_visual_baselines \}\}\n/u);
+  assert.match(visualUpdate, /run: node tool\/web\/check_storybook_visuals\.mjs --surface "\$SURFACE" --update$/mu);
+  const baselineUpload = namedStep(visualsJob, "Upload ${{ matrix.surface }} Linux baselines");
+  assert.ok(baselineUpload.includes("if: ${{ steps.visual-update.outcome == 'success' }}"));
+  assert.ok(baselineUpload.includes("path: design/visual_baselines/${{ matrix.surface }}/linux"));
+  assert.doesNotMatch(react, /--surface (?:website|webui) --update|marketing-visual-update/u);
   assert.ok(namedStep(visualsJob, "Build marketing Storybook").includes("run: npm --workspace catch-marketing run build:storybook"));
   assert.ok(namedStep(visualsJob, "Upload ${{ matrix.surface }} visual diagnostics")
     .includes("if: ${{ failure() && steps.visual-check.outcome == 'failure' }}"));
   assert.doesNotMatch(react, /--surface (?:website|webui) --report/u);
   const runsVisuals = (event, inputs) => vm.runInNewContext(
-    "inputs.surface == 'marketing' && !inputs.update_visual_baselines && (github.event_name == 'pull_request' || inputs.visual_report)"
-      .replaceAll("==", "===").replaceAll("github.event_name", "event"), {event, inputs});
+    visualsCondition.replaceAll("==", "===").replaceAll("github.event_name", "event"), {event, inputs});
   assert.equal(runsVisuals("pull_request", {surface: "marketing"}), true);
   assert.equal(runsVisuals("workflow_dispatch", {surface: "marketing", visual_report: true}), true);
   for (const event of ["merge_group", "push", "workflow_dispatch"]) {
     assert.equal(Boolean(runsVisuals(event, {surface: "marketing"})), false, event);
   }
   assert.equal(runsVisuals("pull_request", {surface: "admin"}), false);
-  assert.equal(runsVisuals("pull_request", {surface: "marketing", update_visual_baselines: true}), false);
+  assert.equal(runsVisuals("workflow_dispatch", {surface: "marketing", update_visual_baselines: true}), true);
+  assert.equal(Boolean(runsVisuals("workflow_dispatch", {surface: "admin", update_visual_baselines: true})), false);
   assert.match(react, /visual_report:\n\s+description:[^\n]+\n\s+required: false\n\s+type: boolean\n\s+default: false/u);
   // CI asks for the reports on its nightly, which ci-nightly.yml dispatches
   // with `nightly` (26 Nov 2026), and on a full dispatch, as the Scheduled run

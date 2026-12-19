@@ -685,7 +685,11 @@ modules import the generated callable types.
   diagnostics artifact, and never fail the run. A ready story that cannot
   render fails on every surface. Plain `--check` (`npm run test:visual`) is
   the same strict comparison locally.
-  Manual baseline-capture runs upload review artifacts before commit.
+  Manual baseline-capture runs upload review artifacts before commit. The
+  marketing one (`update_visual_baselines`) captures in the `visuals` job,
+  over the committed app captures the check reads, and uploads
+  `<surface>-visual-baselines-<run>`; the validate job imports freshly
+  rendered app captures, so a baseline taken there would not match.
 - `web:admin-bundle-budget` reads the built Vite manifest and ratchets both the
   admin entry chunk and largest async chunk. Query/API controllers belong
   behind lazy route wrappers; importing one into `admin/src/app/App.tsx` is a

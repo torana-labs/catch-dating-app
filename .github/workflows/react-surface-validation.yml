@@ -318,13 +318,6 @@ jobs:
         if: ${{ inputs.surface == 'admin' && !inputs.update_visual_baselines && inputs.visual_report }}
         run: node tool/web/check_storybook_visuals.mjs --surface admin --report
 
-      - name: Capture marketing and shared web UI visual baselines
-        id: marketing-visual-update
-        if: ${{ inputs.surface == 'marketing' && inputs.update_visual_baselines }}
-        run: |
-          node tool/web/check_storybook_visuals.mjs --surface website --update
-          node tool/web/check_storybook_visuals.mjs --surface webui --update
-
       - name: Capture admin visual baselines
         id: admin-visual-update
         if: ${{ inputs.surface == 'admin' && inputs.update_visual_baselines }}
@@ -338,17 +331,6 @@ jobs:
           path: |
             artifacts/visual-actuals/admin
             artifacts/visual-diffs/admin
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Upload marketing visual baselines
-        if: ${{ steps.marketing-visual-update.outcome == 'success' }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: marketing-visual-baselines-${{ github.run_id }}
-          path: |
-            design/visual_baselines/website/linux
-            design/visual_baselines/webui/linux
           if-no-files-found: error
           retention-days: 14
 
@@ -381,10 +363,13 @@ jobs:
   # The Linux baselines are Ubuntu 24.04 captures: when a change is intended,
   # this run's diagnostics artifact holds the new captures under
   # artifacts/visual-actuals/<surface>/linux, byte for byte what --update
-  # writes; the darwin ones come from a local --update.
+  # writes; the darwin ones come from a local --update. A manual baseline
+  # capture (update_visual_baselines) runs here too, not in validate: validate
+  # imports this source's freshly rendered app captures, and a baseline taken
+  # over those would not match a check that reads the committed ones.
   visuals:
     name: Check ${{ matrix.surface }} Storybook visuals
-    if: ${{ inputs.surface == 'marketing' && !inputs.update_visual_baselines && (github.event_name == 'pull_request' || inputs.visual_report) }}
+    if: ${{ inputs.surface == 'marketing' && (github.event_name == 'pull_request' || inputs.visual_report || inputs.update_visual_baselines) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -418,6 +403,7 @@ jobs:
 
       - name: Check ${{ matrix.surface }} visuals against the Linux baselines
         id: visual-check
+        if: ${{ !inputs.update_visual_baselines }}
         env:
           SURFACE: ${{ matrix.surface }}
         run: node tool/web/check_storybook_visuals.mjs --surface "$SURFACE"
@@ -430,5 +416,21 @@ jobs:
           path: |
             artifacts/visual-actuals/${{ matrix.surface }}
             artifacts/visual-diffs/${{ matrix.surface }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Capture ${{ matrix.surface }} Linux baselines
+        id: visual-update
+        if: ${{ inputs.update_visual_baselines }}
+        env:
+          SURFACE: ${{ matrix.surface }}
+        run: node tool/web/check_storybook_visuals.mjs --surface "$SURFACE" --update
+
+      - name: Upload ${{ matrix.surface }} Linux baselines
+        if: ${{ steps.visual-update.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ matrix.surface }}-visual-baselines-${{ github.run_id }}
+          path: design/visual_baselines/${{ matrix.surface }}/linux
           if-no-files-found: error
           retention-days: 14
