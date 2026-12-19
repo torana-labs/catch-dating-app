@@ -1,6 +1,7 @@
 /*
- * Website v2 star rating (CAT-249). Stars take the coral deep shade, a 4.8:1
- * graphic on white and paper; empty stars keep its outline.
+ * Star rating (CAT-249). Stars are data, not an accent, so they take the
+ * theme ink as Flutter's CatchRating does: a chosen star fills in ink, an
+ * empty one is a line2 outline. Both tokens follow the night theme.
  */
 .rating {
   --catch-star-size: 16px;
@@ -8,7 +9,7 @@
   flex: none;
   align-items: center;
   gap: var(--catch-space-micro2);
-  color: var(--catch-palette-coral-deep);
+  color: var(--catch-theme-ink);
 }
 
 .rating[data-size="m"] { --catch-star-size: 20px; }
@@ -17,11 +18,13 @@
   width: var(--catch-star-size);
   height: var(--catch-star-size);
   fill: none;
-  stroke: currentColor;
+  stroke: var(--catch-theme-line2);
   stroke-linejoin: round;
   stroke-width: 1.75;
 }
 
-.star[data-filled] { fill: currentColor; }
+.star[data-filled] {
+  fill: currentColor;
+  stroke: currentColor;
+}
 
-[data-catch-theme="dark"] .rating { color: var(--catch-palette-coral); }

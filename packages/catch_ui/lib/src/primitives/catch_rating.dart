@@ -1,5 +1,4 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/foundations/catch_icons.g.dart';
 import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:catch_ui/src/primitives/catch_tooltip.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,8 +21,9 @@ enum CatchRatingSize {
 /// [CatchRating.input] gives one: five stars a person taps, each a button
 /// named by [optionLabelBuilder]. The stars up to the chosen one fill.
 ///
-/// Stars are ink data, so they never take an activity color: a filled star
-/// is ink and an empty one is the second line color. React's
+/// Stars are ink data, so they never take an activity color: a chosen star
+/// is filled in ink and an empty one is an outline in the second line
+/// color. React's
 /// `CatchRating` and `CatchStarInput` draw the same two recipes.
 class CatchRating extends StatelessWidget {
   /// A read-only score.
@@ -103,10 +103,12 @@ class CatchRating extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             for (var i = 0; i < starCount; i += 1)
-              Icon(
-                CatchIcons.rating,
-                size: extent,
-                color: i < filled ? t.ink : t.line2,
+              CustomPaint(
+                size: Size.square(extent),
+                painter: _StarPainter(
+                  color: i < filled ? t.ink : t.line2,
+                  filled: i < filled,
+                ),
               ),
           ],
         ),
@@ -133,10 +135,12 @@ class CatchRating extends StatelessWidget {
                 onPress: enabled ? () => change(i + 1) : null,
                 child: Padding(
                   padding: CatchInsets.inlineHorizontalTight,
-                  child: Icon(
-                    CatchIcons.rating,
-                    size: CatchSpacing.s10,
-                    color: i < filled ? t.ink : t.line2,
+                  child: CustomPaint(
+                    size: const Size.square(CatchSpacing.s10),
+                    painter: _StarPainter(
+                      color: i < filled ? t.ink : t.line2,
+                      filled: i < filled,
+                    ),
                   ),
                 ),
               ),
@@ -145,4 +149,52 @@ class CatchRating extends StatelessWidget {
       ],
     );
   }
+}
+
+/// One star on React's 24-unit grid (`starGlyphPath`): an outline, filled
+/// when [filled]. The icon font has only the outline star.
+class _StarPainter extends CustomPainter {
+  const _StarPainter({required this.color, required this.filled});
+
+  final Color color;
+  final bool filled;
+
+  /// The star's corners on the 24-unit grid, from React's `starGlyphPath`.
+  static const List<Offset> _points = [
+    Offset(12, 3),
+    Offset(14.7, 8.6),
+    Offset(20.8, 9.5),
+    Offset(16.4, 13.8),
+    Offset(17.4, 19.9),
+    Offset(12, 17),
+    Offset(6.6, 19.9),
+    Offset(7.6, 13.8),
+    Offset(3.2, 9.5),
+    Offset(9.3, 8.6),
+  ];
+
+  static const double _grid = 24;
+  static const double _stroke = 1.75;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.shortestSide / _grid;
+    final path = Path()
+      ..addPolygon([for (final point in _points) point * scale], true);
+    if (filled) {
+      canvas.drawPath(path, Paint()..color = color);
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = _stroke * scale
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_StarPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.filled != filled;
 }

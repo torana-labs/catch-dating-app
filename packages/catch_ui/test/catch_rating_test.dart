@@ -11,11 +11,26 @@ Widget _host(Widget child, {CatchThemeMode theme = CatchThemeMode.day}) =>
       ),
     );
 
-List<Icon> _stars(WidgetTester tester) =>
-    tester.widgetList<Icon>(find.byType(Icon)).toList();
+/// One drawn star: its color, whether it is filled, and its square extent.
+typedef _Star = ({Color color, bool filled, double extent});
+
+List<_Star> _stars(WidgetTester tester) => [
+  for (final paint in tester.widgetList<CustomPaint>(
+    find.descendant(
+      of: find.byType(CatchRating),
+      matching: find.byType(CustomPaint),
+    ),
+  ))
+    if (paint.painter case final dynamic star?)
+      (
+        color: star.color as Color,
+        filled: star.filled as bool,
+        extent: paint.size.width,
+      ),
+];
 
 void main() {
-  testWidgets('a score fills its stars in ink and leaves the rest empty', (
+  testWidgets('a score fills its stars in ink and outlines the rest', (
     tester,
   ) async {
     await tester.pumpWidget(_host(const CatchRating(value: 3)));
@@ -30,7 +45,8 @@ void main() {
       t.line2,
       t.line2,
     ]);
-    expect(stars.every((star) => star.size == CatchIconSize.rating), isTrue);
+    expect(stars.map((star) => star.filled), [true, true, true, false, false]);
+    expect(stars.every((star) => star.extent == CatchIconSize.rating), isTrue);
   });
 
   testWidgets('a score is clamped to five stars and sized by its size', (
@@ -42,8 +58,8 @@ void main() {
 
     final t = CatchTokens.of(tester.element(find.byType(CatchRating)));
     final stars = _stars(tester);
-    expect(stars.every((star) => star.color == t.ink), isTrue);
-    expect(stars.every((star) => star.size == CatchIconSize.xs), isTrue);
+    expect(stars.every((star) => star.color == t.ink && star.filled), isTrue);
+    expect(stars.every((star) => star.extent == CatchIconSize.xs), isTrue);
   });
 
   testWidgets('a labelled score reads as one image; an unlabelled one is '
@@ -96,7 +112,8 @@ void main() {
     );
 
     final stars = _stars(tester);
-    expect(stars.every((star) => star.size == CatchSpacing.s10), isTrue);
+    expect(stars.every((star) => star.extent == CatchSpacing.s10), isTrue);
+    expect(stars.where((star) => star.filled), hasLength(2));
     handle.dispose();
   });
 
@@ -119,7 +136,10 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('star-5')));
     expect(chosen, isEmpty);
     final t = CatchTokens.of(tester.element(find.byType(CatchRating)));
-    expect(_stars(tester).where((star) => star.color == t.ink), hasLength(3));
+    expect(
+      _stars(tester).where((star) => star.color == t.ink && star.filled),
+      hasLength(3),
+    );
   });
 
   testWidgets('a hint shows over a choice on long press', (tester) async {

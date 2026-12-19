@@ -82,7 +82,8 @@ Widget catchRatingContractStates(BuildContext context) {
   );
 }
 
-/// A state sample in the catalog's theme, straight on its card. [night] pins
+/// A state sample in the catalog's theme, straight on its card and as wide
+/// as it, so every card in the case shares one width. [night] pins
 /// the night theme on its own padded night ground, so the sample reads as a
 /// night surface in either catalog theme.
 class _Sample extends StatelessWidget {
@@ -101,5 +102,11 @@ class _Sample extends StatelessWidget {
             child: child,
           ),
         )
-      : child;
+      : SizedBox(
+          width: double.infinity,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: child,
+          ),
+        );
 }
