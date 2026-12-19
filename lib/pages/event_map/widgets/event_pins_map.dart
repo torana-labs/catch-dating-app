@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
-import 'package:catch_dating_app/pages/event/location/location_map.dart';
 import 'package:catch_dating_app/pages/event_map/event_map_view_model.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/external_event.dart';
 import 'package:catch_events/parts/activity_map_pin.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/maps/location_map.dart';
+import 'package:catch_platform/maps/map_pin_bitmaps.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -219,7 +219,7 @@ class _EventPinsMapState extends State<EventPinsMap> {
                       .l10n
                       .eventsEventPinsMapTooltipShowAllEventsAndDistance,
                   onPressed: _restoreOverview,
-                  child: Icon(CatchIcons.fitToView),
+                  child: CatchIcon(CatchIcons.fitToView),
                 ),
               ),
             ),
@@ -251,7 +251,6 @@ class _EventPinsMapState extends State<EventPinsMap> {
           radiusMeters: ringRadiusKm * 1000,
           strokeWidth: CatchStroke.focusRing.round(),
           strokeColor: t.ink.withValues(alpha: CatchOpacity.distanceRing),
-          fillColor: Colors.transparent,
           consumeTapEvents: widget.onDistanceRingTapped != null,
           onTap: widget.onDistanceRingTapped,
         ),
@@ -464,7 +463,7 @@ class _EventPinsMapState extends State<EventPinsMap> {
         }
         _pendingClusterBitmapCounts.add(count);
         unawaited(
-          buildEventMapClusterPinBitmap(
+          buildMapClusterPinBitmap(
                 count: count,
                 fillColor: t.ink,
                 borderColor: t.surface,
@@ -506,7 +505,7 @@ class _EventPinsMapState extends State<EventPinsMap> {
       final activity = ActivityPalette.resolve(context, item.activityKind);
       _pendingPinBitmapKeys.add(key);
       unawaited(
-        _buildEventMapPinBitmap(
+        buildMapPinBitmap(
               activityColor: activity.accent,
               inkColor: t.ink,
               shadowColor: t.ink.withValues(
@@ -733,32 +732,30 @@ class EventPinsFallbackMap extends StatelessWidget {
                                 .eventsEventPinsMapLabelSelectLocationname(
                                   locationName: indexed.$2.locationName,
                                 ),
-                      // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-                      child: GestureDetector(
-                        onTap:
-                            !_canSelectMapItem(
-                              indexed.$2,
-                              onEventSelected: onEventSelected,
-                              onExternalEventSelected: onExternalEventSelected,
-                            )
-                            ? null
-                            : () => _selectMapItem(
+                      child: Center(
+                        child: ActivityMapPin(
+                          activityKind: indexed.$2.activityKind,
+                          selected: selectedEventId == indexed.$2.mapId,
+                          label: selectedEventId == indexed.$2.mapId
+                              ? eventMapPinFlagLabel(indexed.$2)
+                              : null,
+                          size: selectedEventId == indexed.$2.mapId
+                              ? CatchLayout.activityMapPinSelectedSize
+                              : CatchLayout.activityMapPinRestingSize,
+                          onTap:
+                              !_canSelectMapItem(
                                 indexed.$2,
                                 onEventSelected: onEventSelected,
                                 onExternalEventSelected:
                                     onExternalEventSelected,
-                              ),
-                        child: Center(
-                          child: ActivityMapPin(
-                            activityKind: indexed.$2.activityKind,
-                            selected: selectedEventId == indexed.$2.mapId,
-                            label: selectedEventId == indexed.$2.mapId
-                                ? eventMapPinFlagLabel(indexed.$2)
-                                : null,
-                            size: selectedEventId == indexed.$2.mapId
-                                ? CatchLayout.activityMapPinSelectedSize
-                                : CatchLayout.activityMapPinRestingSize,
-                          ),
+                              )
+                              ? null
+                              : () => _selectMapItem(
+                                  indexed.$2,
+                                  onEventSelected: onEventSelected,
+                                  onExternalEventSelected:
+                                      onExternalEventSelected,
+                                ),
                         ),
                       ),
                     ),

@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/pages/event/location/location_map.dart';
 import 'package:catch_events/data/places_repository.dart';
 import 'package:catch_host_app/events/location_picker_screen.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
+import 'package:catch_platform/maps/location_map.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';

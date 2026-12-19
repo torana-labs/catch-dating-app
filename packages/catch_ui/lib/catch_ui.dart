@@ -258,6 +258,7 @@ export 'src/primitives/catch_icon_tile.dart';
 export 'src/primitives/catch_image_fallback_surface.dart';
 export 'src/primitives/catch_kicker_text.dart';
 export 'src/primitives/catch_loading_indicator.dart';
+export 'src/primitives/catch_map_marker.dart';
 export 'src/primitives/catch_marker.dart';
 export 'src/primitives/catch_media_overlay.dart';
 export 'src/primitives/catch_metadata_text.dart';

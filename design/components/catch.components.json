@@ -2868,7 +2868,7 @@
             "id": "catch.notice.host",
             "symbol": "CatchNoticeOverlay",
             "file": "packages/platform/lib/riverpod_ui/catch_notice_overlay.dart",
-            "summary": "One AppRoot-owned safe-area overlay above the router, with a real overlay ancestor for tooltips. Owns entry motion, gesture/keyboard dismissal, F6 focus transfer and interaction-aware timers for every notice; persistent context remains with CatchBanner.statuses below tabs.",
+            "summary": "One AppRouterRoot-owned safe-area overlay above the router, with a real overlay ancestor for tooltips. Owns entry motion, gesture/keyboard dismissal, F6 focus transfer and interaction-aware timers for every notice; persistent context remains with CatchBanner.statuses below tabs.",
             "states": [
               "empty",
               "queued",
@@ -2888,7 +2888,7 @@
               "comparedWith": [
                 "catch.notice"
               ],
-              "reason": "Binds the notice queue to one AppRoot-owned safe-area layer, motion and interaction-aware lifetime. The parent renders one notification from caller data; this adapter owns neither feature routing policy nor persistent inline feedback."
+              "reason": "Binds the notice queue to one AppRouterRoot-owned safe-area layer, motion and interaction-aware lifetime. The parent renders one notification from caller data; this adapter owns neither feature routing policy nor persistent inline feedback."
             }
           }
         ],
@@ -17619,6 +17619,12 @@
             "type": "number",
             "required": false,
             "dartType": "double?"
+          },
+          {
+            "name": "onTap",
+            "type": "callback",
+            "required": false,
+            "dartType": "VoidCallback?"
           }
         ],
         "states": [
@@ -17684,6 +17690,151 @@
       },
       "level": "L5",
       "roleNoun": "Pin"
+    },
+    {
+      "id": "catch.map_marker",
+      "verification": {
+        "vehicle": "widgetbook-contract",
+        "reason": "Canonical states are exercised through the generated Widgetbook contract."
+      },
+      "name": "CatchMapMarker",
+      "status": "active",
+      "kind": "primitive",
+      "tier": "T3",
+      "aliases": [
+        "MapMark",
+        "PlaceMarker",
+        "LocationMarker"
+      ],
+      "summary": "A place on a map: a location glyph in a caller accent with a soft ink shadow, growing when selected and raising a capitalised label flag; optionally tappable on its glyph and flag.",
+      "dart": {
+        "symbol": "CatchMapMarker",
+        "file": "packages/catch_ui/lib/src/primitives/catch_map_marker.dart",
+        "constructors": [
+          "CatchMapMarker"
+        ]
+      },
+      "design": {
+        "figma": {
+          "status": "unmapped",
+          "componentName": "Catch/CatchMapMarker",
+          "componentUrl": null
+        },
+        "codeConnect": {
+          "status": "planned",
+          "snippetLanguage": "dart",
+          "template": null
+        },
+        "claude": {
+          "handoffName": "CatchMapMarker",
+          "allowed": true
+        }
+      },
+      "contract": {
+        "props": [
+          {
+            "name": "accent",
+            "type": "color",
+            "required": true,
+            "dartType": "Color"
+          },
+          {
+            "name": "selected",
+            "type": "bool",
+            "required": false,
+            "default": false,
+            "dartType": "bool"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "dartType": "String?"
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "required": false,
+            "dartType": "double?"
+          },
+          {
+            "name": "onTap",
+            "type": "callback",
+            "required": false,
+            "dartType": "VoidCallback?"
+          }
+        ],
+        "states": [
+          "resting",
+          "selected",
+          "selected-label",
+          "custom-size",
+          "tappable",
+          "night"
+        ],
+        "slots": [],
+        "tokens": [
+          "space.s1",
+          "space.s2",
+          "radius.pill",
+          "layout.activityMapPinRestingSize",
+          "layout.activityMapPinSelectedSize",
+          "layout.activityMapPinFlagMaxWidth",
+          "layout.activityMapPinNativeCanvasPadding",
+          "layout.activityMapPinShadowBlur",
+          "layout.activityMapPinShadowDy",
+          "opacity.activityMapPinShadow",
+          "theme.light.color.ink",
+          "theme.light.color.primaryInk"
+        ],
+        "dartRoles": [
+          "CatchIcons.location",
+          "CatchBadge.solidStatus"
+        ],
+        "goldens": [],
+        "accessibility": {
+          "largeText": {
+            "minimumScale": 2,
+            "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+          },
+          "reducedMotion": {
+            "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+          },
+          "themes": [
+            "light",
+            "dark"
+          ]
+        }
+      },
+      "handoff": {
+        "allowedChildren": [],
+        "notes": [
+          "Feature maps compose it through a domain part, such as ActivityMapPin, which picks the accent; pages never draw their own pin glyphs.",
+          "Only the glyph and the flag take a tap. The map that places the marker names it for screen readers."
+        ]
+      },
+      "governance": {
+        "role": "atom",
+        "canonicalFamily": "catch.map_marker",
+        "publicApi": true,
+        "stateOwnership": "local-ui-only",
+        "asyncOwnership": "none",
+        "layoutOwnership": "internal-only",
+        "actionOwnership": "callbacks-only",
+        "allowedDependencyLevel": "tokens-and-primitives",
+        "reviewPolicy": "contract-page-canonical",
+        "conceptRole": "concept",
+        "conceptId": "catch.map_marker"
+      },
+      "level": "L2",
+      "roleNoun": "Marker",
+      "naming": {
+        "useCase": "Map",
+        "comparedWith": [
+          "catch.marker"
+        ],
+        "reason": "A tappable place glyph for a live map, in a caller accent, beside the Map use case. catch.marker is a decorative dot, ring, check or number beside the content that carries the meaning; it marks no place and takes no tap."
+      }
     },
     {
       "id": "catch.event_detail_sections",
@@ -18838,7 +18989,7 @@
       },
       "dart": {
         "symbol": "MapPreview",
-        "file": "lib/pages/event/location/map_preview.dart",
+        "file": "packages/platform/lib/maps/map_preview.dart",
         "constructors": [
           "MapPreview"
         ]

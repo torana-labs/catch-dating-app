@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/pages/event/location/location_map.dart';
 import 'package:catch_events/data/places_repository.dart'
     show PlaceAutocompleteSuggestion;
 import 'package:catch_host_app/events/location_picker_controller.dart';
@@ -9,6 +8,7 @@ import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/maps/location_map.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
