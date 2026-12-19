@@ -6715,10 +6715,11 @@
       "notes": "Website T4 under D18 (website cleanup, 21 Nov 2026). A sentence with links inside it: the start band's \"Prefer a person? WhatsApp us or book a walkthrough\", the legal contact line, the home sign-up's host line, a card grid's link to everything. The links are underlined words in the sentence, never buttons beside it.",
       "comparedWith": [
         "catch.icon",
+        "catch.linked_text",
         "catch.text",
         "catch.typography"
       ],
-      "comparisonReason": "A sentence set in a text role with links drawn inside it and an optional catch.icon arrow; it composes CatchText, so it is not a text role, a typography token or an icon."
+      "comparisonReason": "A sentence set in a text role with links drawn inside it and an optional catch.icon arrow; it composes CatchText, so it is not a text role, a typography token or an icon. catch.linked_text is the app's contract for the same idea, with tap callbacks instead of hrefs and the legal line's quieter ink; the two share the parts naming and are not yet one cross-framework contract."
     },
     {
       "id": "app_download_qr",
