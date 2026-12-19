@@ -2868,7 +2868,7 @@
             "id": "catch.notice.host",
             "symbol": "CatchNoticeOverlay",
             "file": "packages/platform/lib/riverpod_ui/catch_notice_overlay.dart",
-            "summary": "One MyApp-owned safe-area overlay above the router, with a real overlay ancestor for tooltips. Owns entry motion, gesture/keyboard dismissal, F6 focus transfer and interaction-aware timers for every notice; persistent context remains with CatchBanner.statuses below tabs.",
+            "summary": "One AppRoot-owned safe-area overlay above the router, with a real overlay ancestor for tooltips. Owns entry motion, gesture/keyboard dismissal, F6 focus transfer and interaction-aware timers for every notice; persistent context remains with CatchBanner.statuses below tabs.",
             "states": [
               "empty",
               "queued",
@@ -2888,7 +2888,7 @@
               "comparedWith": [
                 "catch.notice"
               ],
-              "reason": "Binds the notice queue to one MyApp-owned safe-area layer, motion and interaction-aware lifetime. The parent renders one notification from caller data; this adapter owns neither feature routing policy nor persistent inline feedback."
+              "reason": "Binds the notice queue to one AppRoot-owned safe-area layer, motion and interaction-aware lifetime. The parent renders one notification from caller data; this adapter owns neither feature routing policy nor persistent inline feedback."
             }
           }
         ],
@@ -17082,46 +17082,6 @@
             }
           },
           {
-            "id": "catch.event_card.date_rail",
-            "symbol": "EventDateRailCard",
-            "file": "lib/pages/event/tiles/event_date_rail_card.dart",
-            "summary": "Compact list and map DateTicket with an activity rail, organizer and event identity hierarchy, one optional context block, and a trailing price decision row.",
-            "states": [
-              "single-free",
-              "single-paid",
-              "strip-first",
-              "strip-middle",
-              "strip-last",
-              "text-scale"
-            ],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.event_card",
-              "parentConceptId": "catch.event_card",
-              "qualifier": "layout",
-              "decisionRef": "contract-family:catch.event_card"
-            }
-          },
-          {
-            "id": "catch.event_card.ticket_stub",
-            "symbol": "EventTicketStubRow",
-            "file": "lib/pages/event/tiles/event_date_rail_card.dart",
-            "summary": "Shared responsive ticket decision row for time, capacity, status, and trailing price copy.",
-            "states": [
-              "inline",
-              "stacked",
-              "with-status",
-              "long-price"
-            ],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.event_card",
-              "parentConceptId": "catch.event_card",
-              "qualifier": "anatomy",
-              "decisionRef": "contract-family:catch.event_card"
-            }
-          },
-          {
             "id": "catch.event_card.event_thumbnail.activity_fallback",
             "symbol": "EventFallbackThumbnail",
             "file": "packages/catch_events/lib/parts/event_thumbnail.dart",
@@ -25663,6 +25623,251 @@
           "catch.distance_ring"
         ],
         "reason": "A distance overlay annotates a map with a radius ring and its label. A celebration overlay is a decorative full-bleed scene drawn over a screen for a moment, with no input and no data of its own."
+      }
+    },
+    {
+      "id": "catch.pattern_cover",
+      "verification": {
+        "vehicle": "widgetbook-contract",
+        "reason": "The Widgetbook contract shows the pattern alone, with a centred mark and at a compact square; catch_pattern_cover_test pins that the cover fills its space, centres its child and compares its colours by value."
+      },
+      "name": "CatchPatternCover",
+      "status": "active",
+      "kind": "composite",
+      "tier": "T3",
+      "aliases": [
+        "PlaceholderCover",
+        "CoverArtwork",
+        "GeneratedCover"
+      ],
+      "summary": "Artwork for a cover that has no photo: a diagonal wash, a hairline grid, two soft blocks and a route with two stops under a light-to-dark scrim, with an optional centred child. The caller picks the five colours, usually from a stable seed.",
+      "design": {
+        "figma": {
+          "status": "unmapped",
+          "componentName": "Catch/PatternCover",
+          "componentUrl": null
+        },
+        "codeConnect": {
+          "status": "planned",
+          "snippetLanguage": "dart",
+          "template": null
+        },
+        "claude": {
+          "handoffName": "PatternCover",
+          "allowed": true
+        }
+      },
+      "contract": {
+        "props": [
+          {
+            "name": "colors",
+            "type": "object",
+            "required": true,
+            "dartType": "CatchPatternCoverColors",
+            "notes": "start and end are the diagonal wash, line the route and grid, block the two soft shapes, and accent the two route stops."
+          },
+          {
+            "name": "child",
+            "type": "widget",
+            "required": false,
+            "dartType": "Widget?",
+            "notes": "Centred over the pattern and under the scrim, such as an icon tile."
+          }
+        ],
+        "states": [
+          "pattern",
+          "with-mark",
+          "compact"
+        ],
+        "slots": [
+          "child"
+        ],
+        "tokens": [
+          "theme.light.color.ink",
+          "theme.light.color.surface"
+        ],
+        "dartRoles": [
+          "CatchTokens.editorialWhite",
+          "CatchTokens.editorialBlack",
+          "CatchOpacity.organizerCoverHighlightOverlay",
+          "CatchOpacity.organizerCoverLowScrim",
+          "CatchStroke.hairline"
+        ],
+        "goldens": [],
+        "accessibility": {
+          "largeText": {
+            "minimumScale": 2,
+            "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+          },
+          "reducedMotion": {
+            "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+          },
+          "themes": [
+            "light",
+            "dark"
+          ]
+        }
+      },
+      "handoff": {
+        "allowedChildren": [],
+        "notes": [
+          "The organizer cover draws one when an organizer has no photo, with colours picked from the organizer so the same organizer always gets the same cover.",
+          "It is decoration: give the surrounding image or card its label."
+        ]
+      },
+      "governance": {
+        "role": "composition",
+        "canonicalFamily": "catch.pattern_cover",
+        "publicApi": true,
+        "stateOwnership": "local-ui-only",
+        "asyncOwnership": "none",
+        "layoutOwnership": "internal-only",
+        "actionOwnership": "none",
+        "allowedDependencyLevel": "tokens-and-primitives",
+        "reviewPolicy": "contract-page-canonical",
+        "conceptRole": "concept",
+        "conceptId": "catch.pattern_cover"
+      },
+      "dart": {
+        "symbol": "CatchPatternCover",
+        "file": "packages/catch_ui/lib/src/components/catch_pattern_cover.dart",
+        "constructors": [
+          "CatchPatternCover"
+        ]
+      },
+      "level": "L3",
+      "roleNoun": "Cover",
+      "naming": {
+        "useCase": "Pattern",
+        "comparedWith": [
+          "catch.club_cover"
+        ],
+        "reason": "The club cover resolves an organizer's photo, grade and fallback. A pattern cover is only the fallback artwork, drawn from colours the caller picks, with no photo or organizer of its own."
+      }
+    },
+    {
+      "id": "catch.drag_surface",
+      "verification": {
+        "vehicle": "widgetbook-contract",
+        "reason": "The Widgetbook contract shows a draggable row and a locked one; catch_drag_surface_test pins that a locked surface cannot be dragged, and that a drag carries a same-width copy, dims the original and drops its data on a target."
+      },
+      "name": "CatchDragSurface",
+      "status": "active",
+      "kind": "composite",
+      "tier": "T3",
+      "aliases": [
+        "DragSource",
+        "DraggableRow",
+        "DragHandle"
+      ],
+      "summary": "Lets the guest press and drag its child to a drop target that accepts its data. While it moves, a copy at the child's width follows the finger and the original stays in place, dimmed, until the drag ends. A locked surface shows its child as it is.",
+      "design": {
+        "figma": {
+          "status": "unmapped",
+          "componentName": "Catch/DragSurface",
+          "componentUrl": null
+        },
+        "codeConnect": {
+          "status": "planned",
+          "snippetLanguage": "dart",
+          "template": null
+        },
+        "claude": {
+          "handoffName": "DragSurface",
+          "allowed": true
+        }
+      },
+      "contract": {
+        "props": [
+          {
+            "name": "data",
+            "type": "object",
+            "required": true,
+            "dartType": "T",
+            "notes": "What a drop target receives."
+          },
+          {
+            "name": "child",
+            "type": "widget",
+            "required": true,
+            "dartType": "Widget",
+            "notes": "What the guest drags; it also draws the copy that follows the finger."
+          },
+          {
+            "name": "enabled",
+            "type": "bool",
+            "required": false,
+            "default": true,
+            "dartType": "bool",
+            "notes": "Whether the child can be dragged right now."
+          }
+        ],
+        "states": [
+          "draggable",
+          "locked"
+        ],
+        "slots": [
+          "child"
+        ],
+        "tokens": [
+          "theme.light.color.ink",
+          "theme.light.color.surface"
+        ],
+        "dartRoles": [
+          "CatchOpacity.disabledControl",
+          "CatchLayout.maxContentWidth"
+        ],
+        "goldens": [],
+        "accessibility": {
+          "largeText": {
+            "minimumScale": 2,
+            "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+          },
+          "reducedMotion": {
+            "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+          },
+          "themes": [
+            "light",
+            "dark"
+          ]
+        }
+      },
+      "handoff": {
+        "allowedChildren": [],
+        "notes": [
+          "The live room map lets the host drag a selected guest onto a place. A drop target is a plain DragTarget of the same data type.",
+          "Dragging is an extra: keep a tap or menu way to do the same thing, since a drag is hard with a screen reader or a switch."
+        ]
+      },
+      "governance": {
+        "role": "composition",
+        "canonicalFamily": "catch.drag_surface",
+        "publicApi": true,
+        "stateOwnership": "local-ui-only",
+        "asyncOwnership": "none",
+        "layoutOwnership": "internal-only",
+        "actionOwnership": "callbacks-only",
+        "allowedDependencyLevel": "tokens-and-primitives",
+        "reviewPolicy": "contract-page-canonical",
+        "conceptRole": "concept",
+        "conceptId": "catch.drag_surface"
+      },
+      "dart": {
+        "symbol": "CatchDragSurface",
+        "file": "packages/catch_ui/lib/src/components/catch_drag_surface.dart",
+        "constructors": [
+          "CatchDragSurface"
+        ]
+      },
+      "level": "L3",
+      "roleNoun": "Surface",
+      "naming": {
+        "useCase": "Drag",
+        "comparedWith": [
+          "catch.surface",
+          "catch.field.rowpress"
+        ],
+        "reason": "A surface draws a filled box and a row press surface paints a row's pressed state for a tap. A drag surface draws nothing of its own at rest: it lets the guest lift its child, carries a same-width copy and dims the original until the drop."
       }
     }
   ]

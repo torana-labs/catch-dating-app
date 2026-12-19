@@ -17,6 +17,7 @@ import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/startup/native_splash.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_platform/theme/material_sdk_bridge.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -99,14 +100,9 @@ class AppRoot extends ConsumerWidget {
           ),
         );
 
-        // Some packages still build Flutter's deprecated SDK Material widgets:
-        // country_code_picker, skeletonizer, mobile_scanner,
-        // flutter_reorderable_grid_view, google_maps_flutter and qr_flutter.
-        // The bridge gives them an SDK theme mapped from this app's theme and
-        // the SDK's Material localizations. Remove it once those packages move
-        // to material_ui.
-        // ignore: deprecated_member_use
-        final bridged = MaterialUiCompatibilityBridge(child: content);
+        // Packages that still build SDK Material widgets get a theme mapped
+        // from this app's theme.
+        final bridged = MaterialSdkBridge(child: content);
 
         if (!AppConfig.shouldShowEnvironmentBanner) {
           return bridged;
