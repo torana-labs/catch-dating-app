@@ -262,6 +262,7 @@ export 'src/primitives/catch_metadata_text.dart';
 export 'src/primitives/catch_network_image.dart';
 export 'src/primitives/catch_page_indicator.dart';
 export 'src/primitives/catch_pager_focus_viewport.dart';
+export 'src/primitives/catch_rating.dart';
 export 'src/primitives/catch_reveal_viewport.dart';
 export 'src/primitives/catch_scaled_preferred_size.dart';
 export 'src/primitives/catch_sheet_drag_indicator.dart';

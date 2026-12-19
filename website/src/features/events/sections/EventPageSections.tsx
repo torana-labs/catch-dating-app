@@ -9,7 +9,7 @@ import {
   CatchRail,
   CatchSection,
   CatchStack,
-  CatchStarRating,
+  CatchRating,
   CatchSurface,
   CatchText,
   type CatchTextTone,
@@ -200,7 +200,7 @@ function EventReviews({reviews}: {reviews: NonNullable<EventPageView["reviews"]>
             statusTone={review.verified ? "success" : "secondary"}
             subtitle={review.meta}
             title={review.name}
-            trailing={<CatchStarRating label={review.ratingLabel} value={review.rating} />}
+            trailing={<CatchRating label={review.ratingLabel} value={review.rating} />}
             wrap
           />
         ))}

@@ -11,7 +11,7 @@ const strip = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
 const tokens = read("../../../web-config/generated/catch-tokens.css");
 const parts = [
   "CatchDateTile", "CatchLinkTile", "CatchQrCode", "CatchRatingSummary", "CatchReviewItem", "CatchStarInput",
-  "CatchStarRating", "CatchStoreButton",
+  "CatchRating", "CatchStoreButton",
   // The homepage parts (CAT-260).
   "CatchDeviceFrame", "CatchFormatTile", "CatchHeroShowcase", "CatchOrganizerCard", "CatchPlanCard",
   "CatchSiteFooter", "CatchSiteHeader",
