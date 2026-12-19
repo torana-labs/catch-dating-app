@@ -111,6 +111,21 @@ export const packageGraphPolicy = Object.freeze({
     forbiddenPlugins: ["health", "razorpay_flutter"],
     boundary: "events context",
   },
+  // Live: event-day success layouts, assistance cases, checkpoints,
+  // deliveries and departures, and the formats plan, over Firestore and the
+  // live callables, with actions/ driving Riverpod mutations and parts/
+  // drawn with widgets and catch_ui. Both apps draw these; neither app's
+  // payment or health plugin belongs here.
+  catch_live: {
+    context: "live",
+    projectRoot: "packages/catch_live",
+    requiredPackages: ["catch_account", "catch_events", "catch_formats", "catch_platform", "flutter"],
+    allowedPackages: ["catch_account", "catch_bookings", "catch_events", "catch_formats", "catch_kernel", "catch_l10n", "catch_organizers", "catch_platform", "catch_profiles", "catch_tokens", "catch_ui", "cloud_firestore", "cloud_functions", "collection", "flutter", "flutter_riverpod", "freezed_annotation", "intl", "json_annotation", "meta", "riverpod_annotation"],
+    forbiddenPackages: ["health", "razorpay_flutter"],
+    requiredPlugins: [],
+    forbiddenPlugins: ["health", "razorpay_flutter"],
+    boundary: "live context",
+  },
   // Insights: the Host's analytics, attention list, event coach, Today
   // preferences and report exports, and the consumer app's analytics read,
   // over Firestore and the analytics callables, with parts/ drawn in
