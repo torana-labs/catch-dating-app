@@ -63,10 +63,14 @@ Widget catchMapMarkerContractStates(BuildContext context) {
           child: CatchSurface(
             block: CatchSurfaceBlock.plain,
             padding: CatchSurfacePadding.sm,
-            child: CatchMapMarker(
-              accent: accent,
-              selected: true,
-              label: 'Social run',
+            // Read the glyph color inside the night root, as a caller on a
+            // night map would, so it contrasts with the night ground.
+            child: Builder(
+              builder: (context) => CatchMapMarker(
+                accent: CatchTokens.of(context).primary,
+                selected: true,
+                label: 'Social run',
+              ),
             ),
           ),
         ),
