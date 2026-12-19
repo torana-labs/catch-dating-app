@@ -2,11 +2,11 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_bookings/data/event_participation_repository.dart';
+import 'package:catch_bookings/data/event_viewer_state_provider.dart';
+import 'package:catch_bookings/domain/event_participation.dart';
+import 'package:catch_bookings/domain/event_viewer_state.dart';
 import 'package:catch_connections/data/swipe_candidate_repository.dart';
-import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
-import 'package:catch_dating_app/contexts/bookings/data/event_viewer_state_provider.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_state.dart';
 import 'package:catch_discovery/data/saved_event_repository.dart';
 import 'package:catch_discovery/domain/saved_event.dart' as saved_domain;
 import 'package:catch_events/data/event_callable_responses.dart';

@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
+import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_conversation_cue.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_runtime.dart';

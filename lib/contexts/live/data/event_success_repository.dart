@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/bookings/bookings.dart';
+import 'package:catch_bookings/bookings.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_callable_responses.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_arrival_mission.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.dart';

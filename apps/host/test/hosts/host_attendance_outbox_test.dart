@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/bookings/data/event_attendee_repository.dart';
-import 'package:catch_dating_app/contexts/bookings/data/host_attendance_outbox.dart';
+import 'package:catch_bookings/data/event_attendee_repository.dart';
+import 'package:catch_bookings/data/host_attendance_outbox.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/persistence/local_command_journal.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';

@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:catch_dating_app/contexts/bookings/data/host_requests_repository.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/host_request.dart';
+import 'package:catch_bookings/data/host_requests_repository.dart';
+import 'package:catch_bookings/domain/host_request.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_host_app/today/host_today_state.dart';
 import 'package:catch_l10n/l10n.dart';

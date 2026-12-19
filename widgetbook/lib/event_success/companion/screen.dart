@@ -1,7 +1,7 @@
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_screen.dart';
 import 'package:catch_consumer_app/companion/event_success_live_effects_controller.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_arrival_mission.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';

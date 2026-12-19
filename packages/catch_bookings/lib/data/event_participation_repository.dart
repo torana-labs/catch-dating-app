@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_participation_roster.dart';
+import 'package:catch_bookings/domain/event_participation.dart';
+import 'package:catch_bookings/domain/event_participation_roster.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';

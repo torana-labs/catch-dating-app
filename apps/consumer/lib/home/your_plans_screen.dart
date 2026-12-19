@@ -1,8 +1,8 @@
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_bookings/data/guest_event_cards_repository.dart';
 import 'package:catch_consumer_app/home/your_plans_body.dart';
 import 'package:catch_consumer_app/home/your_plans_controller.dart';
 import 'package:catch_consumer_app/home/your_plans_state.dart';
-import 'package:catch_dating_app/contexts/bookings/data/guest_event_cards_repository.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizer_name_lookup.dart';

@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/bookings/bookings.dart';
+import 'package:catch_bookings/bookings.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 

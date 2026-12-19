@@ -1,6 +1,6 @@
+import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_consumer_app/companion/event_success_live_effects_controller.dart';
 import 'package:catch_consumer_app/companion/event_success_moment_presentation_state.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_runtime.dart';
 import 'package:catch_formats/domain/event_success_activity_profile.dart';

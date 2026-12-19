@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/bookings/data/health_activity_client.dart';
-import 'package:catch_dating_app/contexts/bookings/data/health_activity_client_stub.dart';
+import 'package:catch_bookings/data/health_activity_client.dart';
+import 'package:catch_bookings/data/health_activity_client_stub.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'health_activity_client_provider.g.dart';

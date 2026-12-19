@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_state.dart';
+import 'package:catch_bookings/domain/event_viewer_state.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:flutter_test/flutter_test.dart';
 

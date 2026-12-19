@@ -19568,7 +19568,7 @@
           {
             "id": "catch.index_row.host_event_close_out",
             "symbol": "HostEventCloseOutRow",
-            "file": "lib/contexts/bookings/parts/host_event_close_out_row.dart",
+            "file": "packages/catch_bookings/lib/parts/host_event_close_out_row.dart",
             "summary": "One booked guest nobody checked in, as a system row with Came and Didn't come.",
             "states": [
               "unmarked",

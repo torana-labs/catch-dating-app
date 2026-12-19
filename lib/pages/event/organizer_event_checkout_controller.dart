@@ -1,6 +1,6 @@
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_account/data/require_signed_in_uid.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
+import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_l10n/generated/structured_domain_copy.g.dart';

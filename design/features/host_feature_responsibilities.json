@@ -94,7 +94,7 @@
           "reason": "Shared canonical event reads; Today owns only its bounded projection."
         },
         {
-          "path": "lib/contexts/bookings/data/host_attendance_outbox.dart",
+          "path": "packages/catch_bookings/lib/data/host_attendance_outbox.dart",
           "reason": "Device-local absolute attendance operations are intentionally merged after the server projection."
         },
         {

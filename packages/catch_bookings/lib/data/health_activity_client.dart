@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/bookings/domain/runner_activity.dart';
+import 'package:catch_bookings/domain/runner_activity.dart';
 
 enum HealthActivityPlatform { unsupported, appleHealth, healthConnect }
 

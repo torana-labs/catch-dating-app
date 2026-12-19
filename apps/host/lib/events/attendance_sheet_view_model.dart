@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_participation_roster.dart';
+import 'package:catch_bookings/data/event_participation_repository.dart';
+import 'package:catch_bookings/domain/event_participation.dart';
+import 'package:catch_bookings/domain/event_participation_roster.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

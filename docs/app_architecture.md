@@ -360,7 +360,7 @@ bookings.
 ### Inside a context
 
 ```text
-lib/contexts/bookings/
+packages/catch_bookings/lib/
   bookings.dart   public API: the only file other contexts, pages and apps import
   domain/         Freezed models, value objects, pure rules
   data/           repositories, Firebase adapters, query providers
@@ -783,7 +783,7 @@ applied after this spec uses these owners:
 - Event formatters, arrival policy, QR payloads, map links, calendar links,
   invite/share copy, and check-in location services live in
   `packages/catch_events/lib/domain` or `packages/catch_events/lib/data` (check-in services
-  in `lib/contexts/bookings/data`) according to whether they are pure logic or
+  in `packages/catch_bookings/lib/data`) according to whether they are pure logic or
   service seams.
   They should not be imported from `events/presentation`.
 - Shared activity/event visuals (cards, thumbnails, activity badges and map

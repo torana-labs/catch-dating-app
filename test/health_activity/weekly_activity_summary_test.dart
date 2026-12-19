@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/bookings/domain/runner_activity.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/weekly_activity_summary.dart';
+import 'package:catch_bookings/domain/runner_activity.dart';
+import 'package:catch_bookings/domain/weekly_activity_summary.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:flutter_test/flutter_test.dart';
 

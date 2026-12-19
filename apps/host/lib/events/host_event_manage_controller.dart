@@ -1,7 +1,7 @@
 import 'dart:ui';
 
-import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
+import 'package:catch_bookings/data/event_participation_repository.dart';
+import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/insights/domain/host_report_export.dart';
 import 'package:catch_dating_app/pages/event/event_invite_share_copy.dart';
 import 'package:catch_events/data/event_repository.dart';

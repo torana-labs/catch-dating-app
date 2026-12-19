@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/bookings/domain/host_request.dart';
+import 'package:catch_bookings/domain/host_request.dart';
 import 'package:catch_dating_app/contexts/insights/domain/host_attention_item.dart';
 import 'package:catch_dating_app/contexts/insights/parts/host_analytics_metric_tile.dart';
 import 'package:catch_events/domain/event.dart';
