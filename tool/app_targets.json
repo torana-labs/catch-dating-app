@@ -65,7 +65,7 @@
       "appRoot": "apps/consumer/lib/consumer_platform_app.dart",
       "appWidget": "ConsumerPlatformApp",
       "routerProvider": "consumerGoRouterProvider",
-      "shell": "AppShell",
+      "shell": "ConsumerTabLayout",
       "initialRoute": "/",
       "iosEntitlements": "ios/Runner/RunnerConsumer.entitlements",
       "androidManifestOverlay": "android/app/src/consumer/AndroidManifest.xml",
