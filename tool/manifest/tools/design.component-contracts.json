@@ -36,6 +36,8 @@
     "design/tokens/catch.tokens.json",
     "tool/design/component_concepts.mjs",
     "tool/design/component_concepts.test.mjs",
-    "tool/design/lib/component_source_path.mjs"
+    "tool/design/lib/component_source_path.mjs",
+    "docs/design_parity/widget_consolidation/decisions.json",
+    "docs/design_parity/widget_consolidation/pattern_families.json"
   ]
 }

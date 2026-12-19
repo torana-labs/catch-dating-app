@@ -28,6 +28,7 @@
       "{workspaceRoot}/apps/consumer/build.yaml",
       "{workspaceRoot}/apps/host/build.yaml",
       "{workspaceRoot}/docs/backend_operation_catalog/functions/*.md",
+      "{workspaceRoot}/docs/design_parity/widget_consolidation/*.json",
       "{workspaceRoot}/docs/migrations/clubs_to_organizers.md",
       "{workspaceRoot}/extensions/**/*",
       "{workspaceRoot}/firebase.json",
