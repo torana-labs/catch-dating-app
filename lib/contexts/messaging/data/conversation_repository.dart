@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/connections/connections.dart';
+import 'package:catch_connections/connections.dart';
 import 'package:catch_dating_app/contexts/messaging/data/chat_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/chat_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';

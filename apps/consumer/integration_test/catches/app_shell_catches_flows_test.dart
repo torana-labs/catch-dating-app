@@ -1,5 +1,5 @@
+import 'package:catch_connections/domain/swipe.dart';
 import 'package:catch_consumer_app/catches/swipe_keys.dart';
-import 'package:catch_dating_app/contexts/connections/domain/swipe.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/app_shell/app_shell_test_binding.dart';
 import 'package:catch_test_support/events_test_helpers.dart' as event_helpers;

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/connections/data/match_repository.dart';
+import 'package:catch_connections/data/match_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/data/chat_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/data/conversation_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/chat_message.dart';

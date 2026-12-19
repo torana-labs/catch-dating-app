@@ -2,7 +2,7 @@
 // that import this file depend on it.
 
 import 'dart:async';
-import 'package:catch_dating_app/contexts/connections/data/match_repository.dart';
+import 'package:catch_connections/data/match_repository.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/error_logger.dart';

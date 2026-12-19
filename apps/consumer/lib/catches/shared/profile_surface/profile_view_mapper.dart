@@ -1,6 +1,6 @@
+import 'package:catch_connections/domain/swipe.dart';
 import 'package:catch_consumer_app/catches/shared/profile_surface/profile_card_content.dart';
 import 'package:catch_consumer_app/catches/shared/profile_surface/profile_view.dart';
-import 'package:catch_dating_app/contexts/connections/domain/swipe.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_profiles/domain/profile_insights.dart';

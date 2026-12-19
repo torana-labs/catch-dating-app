@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/connections/domain/swipe.dart';
+import 'package:catch_connections/domain/swipe.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:flutter/widgets.dart';
 

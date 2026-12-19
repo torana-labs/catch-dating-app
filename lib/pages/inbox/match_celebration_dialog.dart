@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/connections/domain/match.dart';
+import 'package:catch_connections/domain/match.dart';
 import 'package:catch_dating_app/pages/celebration/celebration_effects_controller.dart';
 import 'package:catch_dating_app/pages/celebration/celebration_screen.dart';
 import 'package:catch_l10n/l10n.dart';

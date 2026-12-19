@@ -1,7 +1,7 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
-import 'package:catch_dating_app/contexts/connections/data/match_repository.dart';
-import 'package:catch_dating_app/contexts/connections/domain/match.dart';
+import 'package:catch_connections/data/match_repository.dart';
+import 'package:catch_connections/domain/match.dart';
 import 'package:catch_l10n/generated/structured_domain_copy.g.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';

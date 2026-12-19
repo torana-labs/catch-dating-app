@@ -10,8 +10,8 @@
 // timestamp blobs to `Timestamp` instances before calling `fromJson`.
 import 'dart:convert';
 
-import 'package:catch_dating_app/contexts/connections/domain/match.dart';
-import 'package:catch_dating_app/contexts/connections/domain/swipe.dart';
+import 'package:catch_connections/domain/match.dart';
+import 'package:catch_connections/domain/swipe.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_constraints.dart';
 import 'package:catch_events/domain/event_policy.dart';

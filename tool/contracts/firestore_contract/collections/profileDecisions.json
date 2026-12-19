@@ -3,7 +3,7 @@
   "path": "profileDecisions/{userId}/outgoing/{targetId}",
   "rulesMatch": "/profileDecisions/{userId}/outgoing/{targetId}",
   "typescriptInterface": "SwipeDocument",
-  "dartModel": "lib/contexts/connections/domain/swipe.dart",
+  "dartModel": "packages/catch_connections/lib/domain/swipe.dart",
   "rulesTestFile": "functions/test/rules/swipes.rules.test.cjs",
   "owner": "swiper owns outgoing swipe create",
   "writerContext": "connections",

@@ -3,6 +3,10 @@ import 'dart:collection';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/force_update_provider.dart';
+import 'package:catch_connections/data/match_repository.dart';
+import 'package:catch_connections/data/swipe_candidate_repository.dart';
+import 'package:catch_connections/data/swipe_repository.dart';
+import 'package:catch_connections/domain/match.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_check_in_location_service.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_ticket_code_repository.dart';
@@ -11,10 +15,6 @@ import 'package:catch_dating_app/contexts/bookings/data/guest_event_cards_reposi
 import 'package:catch_dating_app/contexts/bookings/domain/event_check_in_qr_payload.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_state.dart';
-import 'package:catch_dating_app/contexts/connections/data/match_repository.dart';
-import 'package:catch_dating_app/contexts/connections/data/swipe_candidate_repository.dart';
-import 'package:catch_dating_app/contexts/connections/data/swipe_repository.dart';
-import 'package:catch_dating_app/contexts/connections/domain/match.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/data/activity_notification_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/data/conversation_repository.dart';

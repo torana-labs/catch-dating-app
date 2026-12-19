@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:catch_dating_app/contexts/connections/data/swipe_candidate_callable_response.dart';
+import 'package:catch_connections/data/swipe_candidate_callable_response.dart';
 import 'package:catch_dating_app/contexts/insights/data/user_analytics_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_callable_responses.dart';
 import 'package:catch_dating_app/contexts/messaging/data/suvbot_repository.dart';

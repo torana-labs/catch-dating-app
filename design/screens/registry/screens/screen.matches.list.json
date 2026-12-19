@@ -65,17 +65,17 @@
         "symbol": "ChatSearchQuery"
       },
       {
-        "file": "lib/contexts/connections/data/match_repository.dart",
+        "file": "packages/catch_connections/lib/data/match_repository.dart",
         "symbol": "watchMatchesForUser"
       },
       {
-        "file": "lib/contexts/connections/data/match_repository.dart",
+        "file": "packages/catch_connections/lib/data/match_repository.dart",
         "symbol": "collapseMatchesByOtherUser"
       }
     ],
     "mutationOwners": [
       {
-        "file": "lib/contexts/connections/data/match_repository.dart",
+        "file": "packages/catch_connections/lib/data/match_repository.dart",
         "symbol": "MatchRepository"
       }
     ],

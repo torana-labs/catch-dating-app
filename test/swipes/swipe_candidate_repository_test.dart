@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/connections/data/swipe_candidate_repository.dart';
+import 'package:catch_connections/data/swipe_candidate_repository.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_test/flutter_test.dart';
