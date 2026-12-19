@@ -1,0 +1,25 @@
+{
+  "context": "insights",
+  "package": "catch_insights",
+  "moves": {
+    "lib/contexts/insights/data/host_analytics_repository.dart": "packages/catch_insights/lib/data/host_analytics_repository.dart",
+    "lib/contexts/insights/data/host_analytics_repository.g.dart": "packages/catch_insights/lib/data/host_analytics_repository.g.dart",
+    "lib/contexts/insights/data/host_attention_repository.dart": "packages/catch_insights/lib/data/host_attention_repository.dart",
+    "lib/contexts/insights/data/host_attention_repository.g.dart": "packages/catch_insights/lib/data/host_attention_repository.g.dart",
+    "lib/contexts/insights/data/host_event_coach.dart": "packages/catch_insights/lib/data/host_event_coach.dart",
+    "lib/contexts/insights/data/host_today_preference_repository.dart": "packages/catch_insights/lib/data/host_today_preference_repository.dart",
+    "lib/contexts/insights/data/host_today_preference_repository.g.dart": "packages/catch_insights/lib/data/host_today_preference_repository.g.dart",
+    "lib/contexts/insights/data/user_analytics_repository.dart": "packages/catch_insights/lib/data/user_analytics_repository.dart",
+    "lib/contexts/insights/data/user_analytics_repository.g.dart": "packages/catch_insights/lib/data/user_analytics_repository.g.dart",
+    "lib/contexts/insights/domain/host_attention_item.dart": "packages/catch_insights/lib/domain/host_attention_item.dart",
+    "lib/contexts/insights/domain/host_report_export.dart": "packages/catch_insights/lib/domain/host_report_export.dart",
+    "lib/contexts/insights/domain/host_today_preference.dart": "packages/catch_insights/lib/domain/host_today_preference.dart",
+    "lib/contexts/insights/domain/insights_tags.dart": "packages/catch_insights/lib/domain/insights_tags.dart",
+    "lib/contexts/insights/parts/host_analytics_bar_indicator.dart": "packages/catch_insights/lib/parts/host_analytics_bar_indicator.dart",
+    "lib/contexts/insights/parts/host_analytics_metric_tile.dart": "packages/catch_insights/lib/parts/host_analytics_metric_tile.dart",
+    "lib/contexts/insights/parts/host_analytics_night_row.dart": "packages/catch_insights/lib/parts/host_analytics_night_row.dart",
+    "lib/contexts/insights/parts/host_analytics_source_meter.dart": "packages/catch_insights/lib/parts/host_analytics_source_meter.dart",
+    "lib/contexts/insights/parts/host_attention_row.dart": "packages/catch_insights/lib/parts/host_attention_row.dart",
+    "lib/contexts/insights/parts/host_event_review_row.dart": "packages/catch_insights/lib/parts/host_event_review_row.dart"
+  }
+}

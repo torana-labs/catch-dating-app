@@ -61,7 +61,7 @@
         "symbol": "YouActivityState"
       },
       {
-        "file": "lib/contexts/insights/data/user_analytics_repository.dart",
+        "file": "packages/catch_insights/lib/data/user_analytics_repository.dart",
         "symbol": "userAnalytics"
       },
       {

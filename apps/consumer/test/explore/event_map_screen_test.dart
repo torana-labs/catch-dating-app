@@ -2,7 +2,6 @@ import 'dart:typed_data';
 
 import 'package:catch_consumer_app/explore/event_map_screen.dart';
 import 'package:catch_consumer_app/explore/explore_view_model.dart';
-import 'package:catch_dating_app/pages/event/location/location_map.dart';
 import 'package:catch_dating_app/pages/event/tiles/event_tile_data.dart';
 import 'package:catch_dating_app/pages/event_map/event_map_view_model.dart';
 import 'package:catch_dating_app/pages/event_map/widgets/event_map_loading_body.dart';
@@ -13,6 +12,8 @@ import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_data.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_platform/device/device_location.dart';
+import 'package:catch_platform/maps/location_map.dart';
+import 'package:catch_platform/maps/map_pin_bitmaps.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -444,7 +445,7 @@ void main() {
   ) async {
     late MapMarkerBitmap bitmap;
     await tester.runAsync(() async {
-      bitmap = await buildEventMapClusterPinBitmap(
+      bitmap = await buildMapClusterPinBitmap(
         count: 6,
         fillColor: Colors.black,
         borderColor: Colors.white,

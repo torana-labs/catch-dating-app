@@ -270,4 +270,90 @@ void main() {
       }),
     );
   }
+
+  for (final textScale in [1.0, 1.3]) {
+    testWidgets(
+      'in a workspace the sidebar identity shares the pane titles\' center '
+      'line at ${textScale}x text',
+      (tester) async {
+        await _pumpWorkspace(tester, 1180, textScale: textScale);
+
+        expect(
+          _centerOf(tester, 'Harbour Host'),
+          closeTo(_centerOf(tester, 'Program'), 1.5),
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+}
+
+/// The vertical center of [text], from the top of the window.
+double _centerOf(WidgetTester tester, String text) =>
+    tester.getCenter(find.text(text)).dy;
+
+/// A workspace as the Host shell builds it: the sidebar beside a list pane
+/// and a route pane, all under one header layout.
+Future<void> _pumpWorkspace(
+  WidgetTester tester,
+  double width, {
+  double textScale = 1,
+}) async {
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = Size(width, 800);
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: CatchTheme.light,
+      home: CatchWorkspaceHeaderLayout(
+        child: Row(
+          children: [
+            CatchTabBar<String>(
+              layout: CatchTabBarPlacement.sidebar,
+              active: 'today',
+              items: _items(),
+              onChanged: (_) {},
+              header: const CatchTabBarIdentity(name: 'Harbour Host'),
+            ),
+            Expanded(
+              child: CatchNavigationViewport(
+                onBack: () {},
+                panes: [
+                  CatchWorkspacePane(
+                    id: 'events',
+                    child: CatchWorkspacePaneScaffold(
+                      title: CatchTopBar(
+                        variant: CatchTopBarVariant.tabHome,
+                        title: 'Events',
+                        button: CatchTopBarButton(
+                          label: 'Create event',
+                          icon: CatchIcons.add,
+                          onPressed: () {},
+                        ),
+                      ),
+                      body: const SizedBox.shrink(),
+                    ),
+                  ),
+                  const CatchWorkspacePane(
+                    id: 'program',
+                    child: CatchWorkspacePaneScaffold(
+                      title: CatchTopBar(
+                        variant: CatchTopBarVariant.tool,
+                        title: 'Program',
+                        back: CatchTopBarBack(),
+                      ),
+                      body: SizedBox.shrink(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
 }

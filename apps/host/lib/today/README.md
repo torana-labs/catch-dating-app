@@ -52,8 +52,6 @@ Typed handoffs:
 |---|---|---|
 | `HostTodayScreen` | `apps/host/lib/today/host_today_screen.dart` | Actions: sign_in, open_operational_event, open_attention_task, open_door, message_guests, open_live_console. |
 | `HostTodayBody` | `apps/host/lib/today/host_today_body.dart` | Structural owner. |
-| `HostAttentionProjection` | `lib/contexts/insights/domain/host_attention_item.dart` | Structural owner. |
-| `HostAttentionRepository` | `lib/contexts/insights/data/host_attention_repository.dart` | Structural owner. |
 | `hostTodayController` | `apps/host/lib/today/host_today_controller.dart` | Structural owner. |
 | `HostShellScreen` | `apps/host/lib/routing/shell/host_shell_screen.dart` | Actions: switch_organizer. |
 
@@ -61,6 +59,8 @@ Typed handoffs:
 
 - `packages/catch_events/lib/data/event_repository.dart` — Shared canonical event reads; Today owns only its bounded projection.
 - `packages/catch_bookings/lib/data/host_attendance_outbox.dart` — Device-local absolute attendance operations are intentionally merged after the server projection.
+- `packages/catch_insights/lib/domain/host_attention_item.dart` — The insights context's attention projection, which Today's attention list draws.
+- `packages/catch_insights/lib/data/host_attention_repository.dart` — The insights context's attention reads, which Today's feed loads.
 - `apps/host/lib/routing/shell/host_shell_screen.dart` — The shell owns global destination navigation and organizer scope.
 
 ## Data contracts

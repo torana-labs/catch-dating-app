@@ -2,7 +2,7 @@
 // views are still coming in, and one without an event. Synthetic numbers only.
 
 import 'package:catch_consumer_app/profile/activity/you_activity_screen.dart';
-import 'package:catch_dating_app/contexts/insights/data/user_analytics_repository.dart';
+import 'package:catch_insights/data/user_analytics_repository.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 

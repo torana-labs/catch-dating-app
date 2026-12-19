@@ -111,6 +111,20 @@ export const packageGraphPolicy = Object.freeze({
     forbiddenPlugins: ["health", "razorpay_flutter"],
     boundary: "events context",
   },
+  // Insights: the Host's analytics, attention list, event coach, Today
+  // preferences and report exports, and the consumer app's analytics read,
+  // over Firestore and the analytics callables, with parts/ drawn in
+  // catch_ui. Neither app's payment or health plugin belongs here.
+  catch_insights: {
+    context: "insights",
+    projectRoot: "packages/catch_insights",
+    requiredPackages: ["catch_account", "catch_bookings", "catch_events", "catch_platform", "flutter"],
+    allowedPackages: ["catch_account", "catch_bookings", "catch_events", "catch_formats", "catch_l10n", "catch_platform", "catch_tokens", "catch_ui", "cloud_firestore", "cloud_functions", "flutter", "flutter_timezone", "intl", "material_ui", "meta", "riverpod_annotation", "shared_preferences"],
+    forbiddenPackages: ["health", "razorpay_flutter"],
+    requiredPlugins: [],
+    forbiddenPlugins: ["health", "razorpay_flutter"],
+    boundary: "insights context",
+  },
   // Audience: the Host's guest lists, CRM, tags, roster imports and exports,
   // over Firestore, the audience callables, the file picker and the archive
   // and XML readers, and the door guest row in parts/, drawn with Material
@@ -208,7 +222,7 @@ export const packageGraphPolicy = Object.freeze({
   catch_platform: {
     projectRoot: "packages/platform",
     requiredPackages: ["catch_kernel", "catch_l10n", "flutter"],
-    allowedPackages: ["catch_kernel", "catch_l10n", "catch_tokens", "catch_ui", "cloud_firestore", "cloud_functions", "collection", "connectivity_plus", "crypto", "firebase_analytics", "firebase_app_check", "firebase_auth", "firebase_core", "firebase_crashlytics", "firebase_messaging", "firebase_remote_config", "firebase_storage", "flutter", "flutter_native_splash", "flutter_reorderable_grid_view", "flutter_riverpod", "freezed_annotation", "geolocator", "go_router", "idb_shim", "intl", "material_ui", "mobile_scanner", "package_info_plus", "path_provider", "riverpod_annotation", "share_plus", "shared_preferences", "sqlite3", "timezone", "url_launcher"],
+    allowedPackages: ["catch_kernel", "catch_l10n", "catch_tokens", "catch_ui", "cloud_firestore", "cloud_functions", "collection", "connectivity_plus", "crypto", "firebase_analytics", "firebase_app_check", "firebase_auth", "firebase_core", "firebase_crashlytics", "firebase_messaging", "firebase_remote_config", "firebase_storage", "flutter", "flutter_native_splash", "flutter_reorderable_grid_view", "flutter_riverpod", "freezed_annotation", "geolocator", "go_router", "google_maps_flutter", "idb_shim", "intl", "material_ui", "mobile_scanner", "package_info_plus", "path_provider", "riverpod_annotation", "share_plus", "shared_preferences", "sqlite3", "timezone", "url_launcher"],
     forbiddenPackages: [],
     requiredPlugins: [],
     forbiddenPlugins: [],
