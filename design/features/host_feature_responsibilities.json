@@ -54,18 +54,6 @@
           "role": "Structural owner."
         },
         {
-          "id": "today_attention_model",
-          "file": "lib/contexts/insights/domain/host_attention_item.dart",
-          "symbol": "HostAttentionProjection",
-          "role": "Structural owner."
-        },
-        {
-          "id": "today_attention_repository",
-          "file": "lib/contexts/insights/data/host_attention_repository.dart",
-          "symbol": "HostAttentionRepository",
-          "role": "Structural owner."
-        },
-        {
           "id": "today_feed",
           "file": "apps/host/lib/today/host_today_controller.dart",
           "symbol": "hostTodayController",
@@ -96,6 +84,14 @@
         {
           "path": "packages/catch_bookings/lib/data/host_attendance_outbox.dart",
           "reason": "Device-local absolute attendance operations are intentionally merged after the server projection."
+        },
+        {
+          "path": "packages/catch_insights/lib/domain/host_attention_item.dart",
+          "reason": "The insights context's attention projection, which Today's attention list draws."
+        },
+        {
+          "path": "packages/catch_insights/lib/data/host_attention_repository.dart",
+          "reason": "The insights context's attention reads, which Today's feed loads."
         },
         {
           "path": "apps/host/lib/routing/shell/host_shell_screen.dart",

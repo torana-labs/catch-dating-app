@@ -111,6 +111,20 @@ export const packageGraphPolicy = Object.freeze({
     forbiddenPlugins: ["health", "razorpay_flutter"],
     boundary: "events context",
   },
+  // Insights: the Host's analytics, attention list, event coach, Today
+  // preferences and report exports, and the consumer app's analytics read,
+  // over Firestore and the analytics callables, with parts/ drawn in
+  // catch_ui. Neither app's payment or health plugin belongs here.
+  catch_insights: {
+    context: "insights",
+    projectRoot: "packages/catch_insights",
+    requiredPackages: ["catch_account", "catch_bookings", "catch_events", "catch_platform", "flutter"],
+    allowedPackages: ["catch_account", "catch_bookings", "catch_events", "catch_formats", "catch_l10n", "catch_platform", "catch_tokens", "catch_ui", "cloud_firestore", "cloud_functions", "flutter", "flutter_timezone", "intl", "material_ui", "meta", "riverpod_annotation", "shared_preferences"],
+    forbiddenPackages: ["health", "razorpay_flutter"],
+    requiredPlugins: [],
+    forbiddenPlugins: ["health", "razorpay_flutter"],
+    boundary: "insights context",
+  },
   // Audience: the Host's guest lists, CRM, tags, roster imports and exports,
   // over Firestore, the audience callables, the file picker and the archive
   // and XML readers, and the door guest row in parts/, drawn with Material

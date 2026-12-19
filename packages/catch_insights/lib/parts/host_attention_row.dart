@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/insights/domain/host_attention_item.dart';
+import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
