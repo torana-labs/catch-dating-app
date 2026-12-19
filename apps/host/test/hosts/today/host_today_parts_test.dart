@@ -1,9 +1,9 @@
-import 'package:catch_dating_app/contexts/insights/domain/host_attention_item.dart';
-import 'package:catch_dating_app/contexts/insights/parts/host_analytics_metric_tile.dart';
-import 'package:catch_dating_app/contexts/insights/parts/host_attention_row.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_events/parts/host_event_poster.dart';
 import 'package:catch_events/parts/host_event_week_row.dart';
+import 'package:catch_insights/domain/host_attention_item.dart';
+import 'package:catch_insights/parts/host_analytics_metric_tile.dart';
+import 'package:catch_insights/parts/host_attention_row.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart';

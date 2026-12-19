@@ -1,7 +1,7 @@
 import 'package:catch_consumer_app/profile/activity/you_activity_body.dart';
 import 'package:catch_consumer_app/profile/activity/you_activity_screen.dart';
 import 'package:catch_consumer_app/profile/activity/you_activity_state.dart';
-import 'package:catch_dating_app/contexts/insights/data/user_analytics_repository.dart';
+import 'package:catch_insights/data/user_analytics_repository.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';

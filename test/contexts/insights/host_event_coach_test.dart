@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/insights/data/host_analytics_repository.dart';
-import 'package:catch_dating_app/contexts/insights/data/host_event_coach.dart';
+import 'package:catch_insights/data/host_analytics_repository.dart';
+import 'package:catch_insights/data/host_event_coach.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, Object?> _response(Object? eventCoach) => {
