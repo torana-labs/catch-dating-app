@@ -11,10 +11,6 @@
 
     {"path": "lib/pages/event_map/widgets/event_pins_map_support.dart", "from": "lib/events/presentation/widgets/event_pins_map_support.dart"},
 
-    {"path": "lib/pages/frame/app.dart", "from": "lib/app.dart"},
-
-    {"path": "lib/pages/frame/routing/shell/shell_chrome.dart", "from": "lib/routing/shell/shell_chrome.dart"},
-
     {"path": "lib/pages/reviews/star_rating_row.dart", "from": "lib/reviews/shared/star_rating_row.dart"},
 
     {"path": "lib/pages/sign_in/phone_step.dart", "from": "lib/auth/presentation/phone_step.dart"}
