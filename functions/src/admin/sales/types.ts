@@ -217,7 +217,8 @@ export type SalesMutationAction =
   | "contacts.setContactability"
   | "outreach.next"
   | "outreach.confirm"
-  | "outreach.policy.save";
+  | "outreach.policy.save"
+  | "qualification.policy.save";
 
 export interface SalesActionReceipt {
   schemaVersion: 1;

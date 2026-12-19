@@ -57,6 +57,7 @@
         "outreach.next",
         "outreach.confirm",
         "outreach.policy.save",
+        "qualification.policy.save",
         "evidence.propose",
         "evidence.reviewProposal",
         "commercial.pilots.upsert",

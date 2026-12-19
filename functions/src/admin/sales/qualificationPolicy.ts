@@ -1,6 +1,7 @@
 import Ajv from "ajv";
 import {createHash} from "node:crypto";
 import {HttpsError} from "firebase-functions/v2/https";
+import type {SalesPrincipal} from "./types";
 
 interface Rule {
   ruleId: string;
@@ -38,6 +39,9 @@ interface QualificationPolicy {
   policyHash: string;
   rules: Rule[];
   holds?: Hold[];
+  revision?: number;
+  updatedAt?: string;
+  updatedBy?: string;
 }
 
 const id = {
@@ -142,7 +146,21 @@ const policySchema = {
         },
       },
     },
+    // Written by sales.qualification.policy.save; not part of the hash.
+    revision: {type: "integer", minimum: 1, maximum: 1_000_000_000},
+    updatedAt: {type: "string", minLength: 1, maxLength: 48},
+    updatedBy: {type: "string", minLength: 1, maxLength: 180},
   },
+};
+const rulesSchema = policySchema.properties.rules;
+const holdsSchema = policySchema.properties.holds;
+/** The part of the policy its owner writes; the server adds the rest. */
+export const qualificationPolicyInputSchema = {
+  type: "object",
+  additionalProperties: false,
+  required: ["policyId", "version", "rules"],
+  properties: {policyId: id, version: id, rules: rulesSchema,
+    holds: holdsSchema},
 };
 const validate = new Ajv({allErrors: true, strict: true}).compile(
   policySchema,
@@ -271,6 +289,46 @@ export async function currentHold(tx: FirebaseFirestore.Transaction,
     .where("organizerId", "==", organizerId).limit(51));
   return matchingHold(policySnap.data(), organizerId,
     [...evidenceSnap.docs.map((doc) => doc.data()), ...extra], now);
+}
+
+export interface QualificationPolicyInput {
+  requestId: string;
+  expectedRevision: number;
+  policy: Pick<QualificationPolicy, "policyId" | "version" | "rules" | "holds">;
+}
+
+/**
+ * Saves the private qualification policy and computes its hash. Changed rules
+ * need a new version, so every account qualified under the old rules is
+ * re-qualified before outreach rather than silently judged by new ones.
+ */
+export async function saveQualificationPolicy(
+  tx: FirebaseFirestore.Transaction, db: FirebaseFirestore.Firestore,
+  principal: SalesPrincipal, input: QualificationPolicyInput, now: string,
+): Promise<Record<string, unknown>> {
+  const ref = db.collection("salesSettings").doc("qualificationPolicy");
+  const prior = (await tx.get(ref)).data();
+  const revision = Number(prior?.revision ?? 0);
+  if (revision !== input.expectedRevision) {
+    throw new HttpsError("aborted",
+      "The qualification policy changed since review.");
+  }
+  const {policyId, version, rules, holds} = input.policy;
+  const policyHash = qualificationPolicyHash({policyId, version, rules,
+    ...(holds ? {holds} : {})});
+  if (prior?.policyId === policyId && prior?.version === version &&
+      prior?.policyHash !== policyHash) {
+    throw new HttpsError("invalid-argument",
+      "The rules changed, so give the policy a new version.");
+  }
+  const document = {schemaVersion: 1, classification: "sales_private",
+    status: "active", policyId, version, rules, ...(holds ? {holds} : {}),
+    policyHash, revision: revision + 1, updatedAt: now,
+    updatedBy: principal.uid};
+  readQualificationPolicy(document);
+  tx.set(ref, document);
+  return {policy: {policyId, version, policyHash, revision: revision + 1,
+    updatedAt: now, rules: rules.length, holds: holds?.length ?? 0}};
 }
 
 export async function assertQualifiedByRuntimePolicy(

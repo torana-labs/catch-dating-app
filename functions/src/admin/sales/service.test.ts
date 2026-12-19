@@ -1817,3 +1817,33 @@ test("a queue-wide agent works the whole queue, and only the queue",
         ownerUid: "admin-1"}}, deps),
     /covers only the outreach queue/u);
   });
+
+test("the Admin Owner saves the qualification policy and the server hashes it",
+  async () => {
+    const {db, deps} = fixture();
+    const policyInput = {policyId: "synthetic-saved", version: "v1",
+      rules: holdRules, holds};
+    const save = (requestId: string, expectedRevision: number,
+      policyValue: Record<string, unknown> = policyInput) =>
+      executeSalesAction(owner, "qualification.policy.save",
+        {requestId, expectedRevision, policy: policyValue}, deps);
+    await assert.rejects(executeSalesAction(employee,
+      "qualification.policy.save", {requestId: "req-qual-0001",
+        expectedRevision: 0, policy: policyInput}, deps), /Admin Owner/u);
+    const saved = await save("req-qual-0002", 0);
+    const stored = db.docs.get("salesSettings/qualificationPolicy")!;
+    assert.equal(stored.policyHash, qualificationPolicyHash(policyInput));
+    assert.equal(stored.revision, 1);
+    assert.equal((saved.policy as Doc).policyHash, stored.policyHash);
+    // The stored document still reads as a valid policy.
+    assert.equal(matchingHold(stored, "org-1", [], "2026-09-28T00:00:00.000Z"),
+      null);
+    await assert.rejects(save("req-qual-0003", 0), /changed since review/u);
+    await assert.rejects(save("req-qual-0004", 1, {...policyInput,
+      rules: [{...holdRules[0], maxAgeDays: 10}]}), /new version/u);
+    await save("req-qual-0005", 1, {...policyInput, version: "v2",
+      rules: [{...holdRules[0], maxAgeDays: 10}]});
+    assert.equal(db.docs.get("salesSettings/qualificationPolicy")?.revision, 2);
+    await assert.rejects(save("req-qual-0006", 2, {...policyInput,
+      version: "v3", policyHash: "0".repeat(64)}));
+  });

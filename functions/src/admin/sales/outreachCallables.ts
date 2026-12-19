@@ -28,6 +28,16 @@ export const adminConfirmSalesOutreach = callableWithLimits(
     handle: ({request}) => handleAction("outreach.confirm", request),
   });
 
+/** Saves the private qualification policy (Admin Owner, also checked in the
+ * service), computing its hash. */
+export const adminSaveSalesQualificationPolicy = callableWithLimits(
+  {concurrency: 20, maxInstances: 10, timeoutSeconds: 30}, {
+    name: "adminSaveSalesQualificationPolicy",
+    policy: adminRoles(["adminOwner"]),
+    input: salesActionValidator("qualification.policy.save"),
+    handle: ({request}) => handleAction("qualification.policy.save", request),
+  });
+
 /** Saves the private outreach policy (Admin Owner, checked in the service). */
 export const adminSaveSalesOutreachPolicy = callableWithLimits(
   {concurrency: 20, maxInstances: 10, timeoutSeconds: 30}, {

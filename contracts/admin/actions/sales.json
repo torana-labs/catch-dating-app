@@ -2226,6 +2226,64 @@
       "requestSchema": "contracts/callables/admin_sales_outreach_status_payload.schema.json",
       "summary": "Read today's outreach cap and usage, and how many approved messages wait.",
       "example": {}
+    },
+    {
+      "actionId": "sales.qualification.policy.save",
+      "callable": "adminSaveSalesQualificationPolicy",
+      "workflowIds": [
+        "sales"
+      ],
+      "guiPath": "/settings/sales",
+      "kind": "mutation",
+      "risk": "high",
+      "roles": [
+        "adminOwner"
+      ],
+      "confirmation": "action",
+      "requestSchema": "contracts/callables/admin_sales_qualification_policy_save_payload.schema.json",
+      "summary": "Save the private qualification policy: the evidence rules an organizer must meet before outreach, and the evidence that holds an account. The server computes the policy hash; changed rules need a new version.",
+      "example": {
+        "requestId": "example-request-004",
+        "expectedRevision": 0,
+        "policy": {
+          "policyId": "example-policy",
+          "version": "v1",
+          "rules": [
+            {
+              "ruleId": "example-rule",
+              "claimKey": "recurrence",
+              "sourceTypes": [
+                "public_web"
+              ],
+              "confidence": [
+                "high",
+                "medium"
+              ],
+              "minimumCount": 1,
+              "distinctSignalIds": false,
+              "distinctSourceRoots": false,
+              "maxAgeDays": 30,
+              "signalIds": [
+                "example-signal"
+              ],
+              "observedOnly": true
+            }
+          ],
+          "holds": [
+            {
+              "holdId": "example-hold",
+              "claimKey": "other",
+              "signalIds": [
+                "example-hold-signal"
+              ],
+              "confidence": [
+                "high",
+                "medium"
+              ]
+            }
+          ]
+        }
+      }
     }
   ]
 }

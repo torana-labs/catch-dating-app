@@ -8136,6 +8136,10 @@ for a worked-out value such as an estimate. Absent means observed.
 - Qualification rules in `salesSettings/qualificationPolicy` may count only
   certain `signalIds`, and only observed evidence (`observedOnly`). A rule's
   `maxAgeDays` makes old evidence stop counting.
+- `sales.qualification.policy.save` (Admin Owner) writes the policy with a
+  revision and computes its hash. Changed rules need a new version, so
+  accounts qualified under the old version are qualified again before
+  outreach.
 - The same policy's `holds` name evidence that holds an account. Adding such
   evidence sets the account to `held` and records a suppression decision with
   its `evidenceId`. The account can't be cleared while current evidence still

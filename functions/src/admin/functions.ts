@@ -155,6 +155,7 @@ export {
   adminNextSalesOutreach,
   adminConfirmSalesOutreach,
   adminSaveSalesOutreachPolicy,
+  adminSaveSalesQualificationPolicy,
   adminGetSalesOutreachStatus,
 } from "./sales/outreachCallables";
 export {

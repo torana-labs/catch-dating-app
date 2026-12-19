@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/sales_settings.schema.json",
   "title": "SalesSettingDocument",
-  "description": "Private runtime configuration; qualification rule and hold values are not embedded in public source. The outreach policy (salesSettings/outreachPolicy) holds the daily new-conversation ramp and follow-up delay.",
+  "description": "Private runtime configuration; qualification rule and hold values are not embedded in public source; sales.qualification.policy.save writes them with a revision and computes the policy hash. The outreach policy (salesSettings/outreachPolicy) holds the daily new-conversation ramp and follow-up delay.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "salesSettings",
@@ -285,22 +285,7 @@
               },
               {
                 "required": [
-                  "updatedAt"
-                ]
-              },
-              {
-                "required": [
                   "outreach"
-                ]
-              },
-              {
-                "required": [
-                  "revision"
-                ]
-              },
-              {
-                "required": [
-                  "updatedBy"
                 ]
               }
             ]

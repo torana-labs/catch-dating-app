@@ -19,7 +19,8 @@ import {invalidateFitQueueInTransaction} from "../salesFitQueue/service";
 import {proposeSalesEvidence, reviewSalesEvidenceProposal,
   listSalesEvidenceProposals, type ReviewProposalInput} from
   "./evidenceProposals";
-import {assertQualifiedByRuntimePolicy} from "./qualificationPolicy";
+import {assertQualifiedByRuntimePolicy, saveQualificationPolicy,
+  type QualificationPolicyInput} from "./qualificationPolicy";
 import {
   applySalesImport,
   listSalesImportHosts,
@@ -237,10 +238,11 @@ export async function executeSalesAction(
     throw new HttpsError("permission-denied",
       "Current Admin Owner authority is required for compensation.");
   }
-  if (action === "outreach.policy.save" &&
+  if ((action === "outreach.policy.save" ||
+      action === "qualification.policy.save") &&
       (principal.clientId || !principal.roles.includes("adminOwner"))) {
     throw new HttpsError("permission-denied",
-      "Current Admin Owner authority is required for the outreach policy.");
+      "Current Admin Owner authority is required for Sales policies.");
   }
   requireDelegationHooks(principal, deps, true);
   const fieldId =
@@ -458,6 +460,10 @@ export async function executeSalesAction(
     case "outreach.policy.save":
       result = await saveOutreachPolicy(tx, db, principal,
         input as OutreachPolicyInput, timestamp);
+      break;
+    case "qualification.policy.save":
+      result = await saveQualificationPolicy(tx, db, principal,
+        input as unknown as QualificationPolicyInput, timestamp);
       break;
     default:
       throw new HttpsError(

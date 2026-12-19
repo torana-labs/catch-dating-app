@@ -1,3 +1,4 @@
+import {qualificationPolicyInputSchema} from "./qualificationPolicy";
 import {COMMERCIAL_ACTION_SCHEMAS, COMMERCIAL_READ_SCHEMAS} from
   "../salesCommercial/schemas";
 import Ajv, {type ValidateFunction} from "ajv";
@@ -484,6 +485,12 @@ export const SALES_ACTION_SCHEMAS: Record<SalesMutationAction, Schema> = {
       reason: {enum: ["recipient_unavailable", "already_in_conversation",
         "account_restricted", "wording_rejected", "other"]},
       note,
+    }),
+  "qualification.policy.save": strict(
+    ["requestId", "expectedRevision", "policy"], {
+      requestId,
+      expectedRevision: revision,
+      policy: qualificationPolicyInputSchema,
     }),
   "outreach.policy.save": strict(["requestId", "expectedRevision", "policy"], {
     requestId,

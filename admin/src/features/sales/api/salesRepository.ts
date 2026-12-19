@@ -634,6 +634,12 @@ export async function confirmSalesOutreach(input: {requestId: string; organizerI
   throw new Error("The outreach queue isn't available with sample data.");
 }
 
+export async function saveSalesQualificationPolicy(input: {requestId: string;
+  expectedRevision: number; policy: Record<string, unknown>}): Promise<Record<string, unknown>> {
+  if (dataMode() !== "sample") return call("adminSaveSalesQualificationPolicy", input);
+  throw new Error("The qualification policy isn't available with sample data.");
+}
+
 export async function saveSalesOutreachPolicy(input: {requestId: string;
   expectedRevision: number; policy: SalesOutreachPolicy}): Promise<Record<string, unknown>> {
   if (dataMode() !== "sample") return call("adminSaveSalesOutreachPolicy", input);
