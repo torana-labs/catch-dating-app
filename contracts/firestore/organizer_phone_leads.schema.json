@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/organizer_phone_leads.schema.json",
   "title": "OrganizerPhoneLeadDocument",
-  "description": "Shadow organizer profiles (docs/shadow_profiles.md). Server-only index from one phone number to the unclaimed organizers it was seen with. The document id is a keyed HMAC of the E.164 number (LISTING_SUPPRESSION_HMAC_KEY under the phone-lead: namespace); no document holds the number. Entries are keyed {source}__{organizerId}. findClaimableOrganizers reads it to offer a claim to the verified owner of that number; requestOrganizerClaim reads it to mark a claim for staff. Never shown to clients. Written only while the source's switch is on (all off by default).",
+  "description": "Shadow organizer profiles (docs/shadow_profiles.md). Server-only index from one identity key (an E.164 phone number or an email address, normalized by functions/src/organizers/phoneLeads/identityKeys.ts) to the organizers it was seen with. The document id is a keyed HMAC of the key under LISTING_SUPPRESSION_HMAC_KEY: the phone-lead: namespace for phones, identity-lead: for every other kind; no document holds the number or address. Entries are keyed {source}__{organizerId}. findClaimableOrganizers reads phone leads only, to offer a claim to the verified owner of that number; requestOrganizerClaim reads it to mark a claim for staff. Never shown to clients. Written only while the source's switch is on (all off by default).",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "organizerPhoneLeads",

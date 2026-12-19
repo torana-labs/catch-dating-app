@@ -13,8 +13,10 @@ import {
 } from "./policy";
 
 // organizerPhoneLeads/{leadId}: server-only. The id is a keyed hash of one
-// E.164 phone number; no document holds the number itself. Each entry names
-// one organizer the number was seen with and the source that saw it.
+// identity key: an E.164 phone number, or an email address (identityKeys.ts);
+// no document holds the number or address itself. Each entry names one
+// organizer the key was seen with and the source that saw it. Only phone
+// leads are read at sign-up; email leads are read by Sales identity matching.
 //
 // The key is the do-not-list key (LISTING_SUPPRESSION_HMAC_KEY) under its own
 // "phone-lead:" namespace, so no new secret has to exist before a deploy and
@@ -54,6 +56,22 @@ export async function phoneLeadId(phone: unknown,
   const module = await suppressionModule();
   if (!module.usableSuppressionSecret(secret)) return null;
   return module.suppressionHashes(secret, [`phone-lead:${number}`])[0] ?? null;
+}
+
+/**
+ * The lead document id for one identity key (identityKeys.ts), or null when
+ * the HMAC key is missing. A phone key keeps the phone-lead: namespace, so
+ * its id is the one phoneLeadId gives and existing leads stay where they are;
+ * every other kind hashes under identity-lead:.
+ * @return {Promise<string | null>} The keyed hash.
+ */
+export async function identityLeadId(key: string,
+  secret: string = listingSuppressionSecret()): Promise<string | null> {
+  if (typeof key !== "string" || !key.includes(":")) return null;
+  if (key.startsWith("phone:")) return phoneLeadId(key.slice("phone:".length), secret);
+  const module = await suppressionModule();
+  if (!module.usableSuppressionSecret(secret)) return null;
+  return module.suppressionHashes(secret, [`identity-lead:${key}`])[0] ?? null;
 }
 
 /** The map key of one entry: one organizer per source. */
