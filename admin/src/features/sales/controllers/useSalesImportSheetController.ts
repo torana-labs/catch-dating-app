@@ -38,6 +38,7 @@ export function useSalesImportSheetController({applyImport}: {
   const [reviewed, setReviewed] = useState(false);
   const [fileError, setFileError] = useState("");
   const [showAllRows, setShowAllRows] = useState(false);
+  const [createMissing, setCreateMissing] = useState(false);
   const latestFile = useRef(0);
 
   const rowCount = Math.max(0, rows.length - 1);
@@ -72,16 +73,16 @@ export function useSalesImportSheetController({applyImport}: {
     if (mapping.name < 0) return {packet: null, packetError: ""};
     if (!sourceId) return {packet: null, packetError: "Give this import a name."};
     try {
-      return {packet: salesImportPacket(rows, mapping, sourceId, contentHash, batch), packetError: ""};
+      return {packet: salesImportPacket(rows, mapping, sourceId, contentHash, batch, {createMissing}), packetError: ""};
     } catch (cause) {
       return {packet: null, packetError: cause instanceof Error ? cause.message : String(cause)};
     }
-  }, [batch, batchApplied, contentHash, mapping, rows, sourceId]);
+  }, [batch, batchApplied, contentHash, createMissing, mapping, rows, sourceId]);
 
   const preview = useQuery({
     enabled: packet !== null,
     gcTime: 0,
-    queryKey: ["sales-import-preview", contentHash, sourceId, mapping, batch],
+    queryKey: ["sales-import-preview", contentHash, sourceId, mapping, batch, createMissing],
     queryFn: () => previewSalesImport(packet as SalesImportPacket),
     retry: false,
   });
@@ -107,6 +108,7 @@ export function useSalesImportSheetController({applyImport}: {
     fileName, fileError, name, setName, rows, rowCount, batchCount, batch, setBatch, applied, batchApplied,
     mapping, setMapping: (next: Partial<SalesCsvMapping>) => setMapping((current) => ({...current, ...next})),
     packet, packetError, preview, reviewed, setReviewed, showAllRows, setShowAllRows, chooseFile, apply,
+    createMissing, setCreateMissing,
     hasApplied: applied.length > 0,
   };
 }

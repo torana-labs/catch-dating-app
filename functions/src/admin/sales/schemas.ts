@@ -156,6 +156,7 @@ export const SALES_READ_SCHEMAS: Record<SalesReadAction, Schema> = {
       sourceId: id,
       contentHash: {type: "string", pattern: "^[a-f0-9]{64}$"},
       mappingVersion: id,
+      createMissing: {type: "boolean"},
       rows: {
         type: "array",
         minItems: 1,

@@ -8114,7 +8114,22 @@ identity key with the row. The two must agree. A name alone never resolves a
 row. The row lineage records the method in `identityMethod`, and the preview
 hash proves apply resolved every row as the reviewed preview did. Rows that match
 no organizer, or more than one (`identity_ambiguous`, with candidates), remain in
-review. Neither import nor an assistant invents canonical IDs.
+review.
+
+A batch may set `createMissing`. Each row that matched no organizer then creates
+one, which is private Sales supply and not a listing:
+- It has no `publicPage`, so nothing renders, indexes or reserves a route.
+- It's hidden in the app, unclaimed and programmatic, with provenance `import`.
+- It holds only name, market, Instagram handle and site links. Phones and emails
+  stay in the row's lineage.
+- Its id is derived from the source row (`import-…`), so preview and apply plan
+  the same organizer.
+
+A row needs a known city and an identity key; a name alone never creates one.
+Rows in one batch that share a key become one organizer. The do-not-list is read
+first; a match or an unavailable check rejects the rows. The job's account effect
+records `organizerCreated`, and growth facts start as `imported`. Neither import
+nor an assistant invents canonical IDs for existing organizers.
 
 ### Reviewed demo setup
 

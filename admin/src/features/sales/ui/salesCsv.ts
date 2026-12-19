@@ -73,7 +73,8 @@ function identityCells(cells: string[], mapping: SalesCsvMapping): SalesImportId
 }
 
 export function salesImportPacket(rows: string[][], mapping: SalesCsvMapping,
-  sourceId: string, contentHash: string, batch: number): SalesImportPacket {
+  sourceId: string, contentHash: string, batch: number,
+  {createMissing = false}: {createMissing?: boolean} = {}): SalesImportPacket {
   if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/u.test(sourceId.trim())) {
     throw new Error("Source ID must start with a letter or digit and use at most 96 letters, digits, dots, underscores, colons, or hyphens.");
   }
@@ -103,5 +104,6 @@ export function salesImportPacket(rows: string[][], mapping: SalesCsvMapping,
   });
   const hasIdentity = salesCsvIdentityColumns.some((key) => (mapping[key] ?? -1) >= 0);
   return {sourceId: sourceId.trim(), contentHash, mappingVersion: hasIdentity ? "csv-v2" : "csv-v1",
-    rows: mapped};
+    // New hosts need identity cells to be made from, so the choice applies only with them.
+    ...(createMissing && hasIdentity ? {createMissing: true} : {}), rows: mapped};
 }

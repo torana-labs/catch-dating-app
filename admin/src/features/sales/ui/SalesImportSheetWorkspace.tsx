@@ -63,6 +63,14 @@ export function SalesImportSheetWorkspace({applyImport, isSaving, onClose}: {
               {salesCsvIdentityColumns.map((key) => column(identityColumnTitles[key], key))}
             </CatchGap>
           </CatchSection>
+          {salesCsvIdentityColumns.some((key) => (c.mapping[key] ?? -1) >= 0) ? <>
+            <CatchCheckboxInput label="Add a new host for each row that matches none" value={c.createMissing}
+              onChanged={c.hasApplied || isSaving ? null : c.setCreateMissing} />
+            <CatchLegacyText as="p" variant="supporting">
+              A new host is private: no public page, hidden in the app, unclaimed, and checked against the do-not-list
+              first. It needs a city and an Instagram, site, email or phone.
+            </CatchLegacyText>
+          </> : null}
           <CatchLegacyText as="p" variant="supporting">
             A row without a {brand.name} host ID is matched by its phone, email, Instagram or site. A row that matches no host, or
             could be more than one, waits for identity review. A name alone never matches. New hosts start as Needs research; past
@@ -98,7 +106,8 @@ export function SalesImportSheetWorkspace({applyImport, isSaving, onClose}: {
             {preview.rows.map((row) => <CatchIndexRow key={row.sourceRowId} titleVariant="bodyM"
               title={`${rowLabel(row.sourceRowId)}: ${names.get(row.sourceRowId) ?? "Unnamed"}`}
               subtitle={dispositionLabels[row.disposition] ?
-                [dispositionLabels[row.disposition], row.identityMethod ? identityLabels[row.identityMethod] : null]
+                [row.reason === "new_organizer" ? "New host, private, no page" : dispositionLabels[row.disposition],
+                  row.identityMethod ? identityLabels[row.identityMethod] : null]
                   .filter(Boolean).join(", ") :
                 `Skipped: ${salesImportRowProblem(row.reason)}`} />)}
           </CatchSection> : null}

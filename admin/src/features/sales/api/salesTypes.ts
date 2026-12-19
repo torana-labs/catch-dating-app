@@ -164,6 +164,8 @@ export interface SalesImportPacket {
   sourceId: string;
   contentHash: string;
   mappingVersion: string;
+  /** Create a private host, with no public page, for each row that matches none. */
+  createMissing?: boolean;
   rows: Array<{sourceRowId: string; organizerId: string | null;
     name: string; researchStatus: SalesResearchStatus; summary?: string | null;
     originalScore?: Record<string, string | number | boolean | null> | null;

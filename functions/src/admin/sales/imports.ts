@@ -1,11 +1,24 @@
 import {createHash} from "node:crypto";
+import {FieldValue, Timestamp} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
+import {buildOrganizerAdminSearchProjection} from
+  "../../domain/organizers/organizerAdminSearch";
+import {growthFactsCollection, newGrowthFacts, provenanceChannel} from
+  "../../growth/organizerGrowthFacts";
+import {plainReader, type SuppressionReader} from
+  "../../listingSuppressions/registry";
+import type {OrganizerDocument} from
+  "../../shared/generated/firestoreAdminTypes";
 import {newSalesAccount} from "./account";
 import {invalidateFitQueueInTransaction} from "../salesFitQueue/service";
 import {
   firestoreIdentityLookup, needsIdentityLookup, resolveImportIdentity,
   type IdentityLookup, type IdentityMethod, type ImportIdentityHints,
 } from "./importIdentity";
+import {
+  buildImportedOrganizer, checkPlanSuppression, planNewOrganizers,
+  type NewOrganizerPlan, type SuppressionChecker,
+} from "./importOrganizers";
 import type {SalesPrincipal} from "./types";
 
 export interface ImportRow {
@@ -25,6 +38,16 @@ export interface ImportPacket {
   contentHash: string;
   mappingVersion: string;
   rows: ImportRow[];
+  /**
+   * Create a private organizer, with no public page, for each row that
+   * matches none (see importOrganizers.ts). Off unless the batch asks.
+   */
+  createMissing?: boolean;
+}
+/** Injected reads: the identity lookup and the do-not-list check. */
+export interface ImportDeps {
+  lookup: IdentityLookup;
+  suppression: SuppressionChecker;
 }
 export interface ImportApply extends ImportPacket {
   requestId: string;
@@ -55,6 +78,8 @@ export interface ImportAccountEffect {
   cohortMutationIdBefore: string | null;
   cohortMutationIdAfter: string;
   createdAccountHash: string | null;
+  /** True when the import created the organizer as well as its account. */
+  organizerCreated?: boolean;
 }
 
 function sha(value: string): string {
@@ -98,6 +123,7 @@ async function evaluateRows(
   get: (
     ref: FirebaseFirestore.DocumentReference,
   ) => Promise<FirebaseFirestore.DocumentSnapshot>,
+  planned: ReadonlySet<string> = new Set(),
 ): Promise<RowDecision[]> {
   const seenRows = new Set<string>();
   const organizerDecisions = new Map<string, RowDecision>();
@@ -156,7 +182,15 @@ async function evaluateRows(
       get(accountRef),
     ]);
     let decision: RowDecision;
-    if (!organizerSnap.exists) {
+    if (planned.has(row.organizerId)) {
+      decision = organizerSnap.exists || accountSnap.exists ? {
+        ...base, disposition: "rejected", reason: "organizer_id_in_use",
+        accountRevision: null,
+      } : {
+        ...base, disposition: "created", reason: "new_organizer",
+        accountRevision: 0,
+      };
+    } else if (!organizerSnap.exists) {
       decision = {
         ...base,
         disposition: "rejected",
@@ -207,7 +241,8 @@ async function evaluateRows(
  * how, so evaluateRows sees the organizer the row describes. Rows that name
  * their organizer, and rows with nothing to look up, pass through unchanged.
  */
-type IdentityNote = Pick<RowDecision, "identityMethod" | "candidateIds">;
+type IdentityNote = Pick<RowDecision, "identityMethod" | "candidateIds"> &
+  {unmatched?: true};
 
 async function resolveRows(rows: ImportRow[], lookup: IdentityLookup):
   Promise<{rows: ImportRow[]; notes: Array<IdentityNote | null>}> {
@@ -227,10 +262,17 @@ async function resolveRows(rows: ImportRow[], lookup: IdentityLookup):
     } else {
       resolved.push(row);
       notes.push(resolution.verdict === "ambiguous" ?
-        {candidateIds: resolution.candidateIds} : null);
+        {candidateIds: resolution.candidateIds} : {unmatched: true});
     }
   }
   return {rows: resolved, notes};
+}
+
+interface EvaluatedPacket {
+  rows: ImportRow[];
+  decisions: RowDecision[];
+  /** Organizers the batch creates, by id; only those with a created row. */
+  newOrganizers: Map<string, NewOrganizerPlan>;
 }
 
 async function evaluatePacket(
@@ -239,12 +281,52 @@ async function evaluatePacket(
   get: (
     ref: FirebaseFirestore.DocumentReference,
   ) => Promise<FirebaseFirestore.DocumentSnapshot>,
-  lookup: IdentityLookup,
-): Promise<{rows: ImportRow[]; decisions: RowDecision[]}> {
-  const {rows, notes} = await resolveRows(packet.rows, lookup);
-  const decisions = await evaluateRows(db, {...packet, rows}, get);
-  return {rows, decisions: decisions.map((decision, index) => {
+  deps: ImportDeps,
+  reader: SuppressionReader,
+): Promise<EvaluatedPacket> {
+  const resolved = await resolveRows(packet.rows, deps.lookup);
+  let rows = resolved.rows;
+  const notes = resolved.notes;
+  const refusals = new Map<string, string>();
+  const plans = new Map<string, NewOrganizerPlan>();
+  if (packet.createMissing === true) {
+    const unmatched = rows.filter((_, index) => notes[index]?.unmatched);
+    const planned = await planNewOrganizers(packet.sourceId, unmatched);
+    for (const [rowId, reason] of planned.refusals) refusals.set(rowId, reason);
+    rows = rows.map((row) => {
+      const plan = planned.plans.get(row.sourceRowId);
+      if (!plan) return row;
+      plans.set(plan.organizerId, plan);
+      return {...row, organizerId: plan.organizerId};
+    });
+  }
+  const evaluated = await evaluateRows(db, {...packet, rows}, get,
+    new Set(plans.keys()));
+  // The do-not-list is read for each organizer the batch would create.
+  const blocked = new Map<string, string>();
+  for (const [organizerId, plan] of plans) {
+    if (!evaluated.some((decision) => decision.organizerId === organizerId &&
+      decision.reason === "new_organizer")) continue;
+    const check = await deps.suppression(reader, db, plan);
+    if (check.state !== "clear") {
+      blocked.set(organizerId, check.state === "suppressed" ?
+        "listing_suppressed" : "suppression_check_unavailable");
+    }
+  }
+  const decisions = evaluated.map((decision, index): RowDecision => {
     const note = notes[index];
+    const plannedId = plans.has(rows[index].organizerId ?? "") ?
+      rows[index].organizerId : null;
+    if (plannedId && blocked.has(plannedId)) {
+      return {sourceRowId: decision.sourceRowId, organizerId: null,
+        disposition: "rejected", reason: blocked.get(plannedId) as string,
+        accountRevision: null};
+    }
+    if (refusals.has(decision.sourceRowId) &&
+      decision.disposition === "unresolved") {
+      return {...decision,
+        reason: refusals.get(decision.sourceRowId) as string};
+    }
     if (!note) return decision;
     if (note.candidateIds && decision.disposition === "unresolved") {
       return {...decision, reason: "identity_ambiguous",
@@ -252,7 +334,22 @@ async function evaluatePacket(
     }
     return note.identityMethod ?
       {...decision, identityMethod: note.identityMethod} : decision;
-  })};
+  });
+  const newOrganizers = new Map([...plans].filter(([organizerId]) =>
+    decisions.some((decision) => decision.organizerId === organizerId &&
+      decision.reason === "new_organizer")));
+  // Rows rejected by the do-not-list keep no organizer, so lineage never
+  // names one that was not created.
+  const kept = rows.map((row, index) =>
+    decisions[index].organizerId === null &&
+    plans.has(row.organizerId ?? "") ? {...row, organizerId: null} : row);
+  return {rows: kept, decisions, newOrganizers};
+}
+
+function importDeps(db: FirebaseFirestore.Firestore,
+  deps: Partial<ImportDeps>): ImportDeps {
+  return {lookup: deps.lookup ?? firestoreIdentityLookup(db),
+    suppression: deps.suppression ?? checkPlanSuppression};
 }
 
 function previewHash(packet: ImportPacket, decisions: RowDecision[]): string {
@@ -264,12 +361,12 @@ export async function previewSalesImport(
   db: FirebaseFirestore.Firestore,
   principal: SalesPrincipal,
   packet: ImportPacket,
-  lookup: IdentityLookup = firestoreIdentityLookup(db),
+  deps: Partial<ImportDeps> = {},
 ): Promise<Record<string, unknown>> {
   assertEmployee(principal);
   assertPacketSize(packet);
   const {decisions} = await evaluatePacket(db, packet, (ref) => ref.get(),
-    lookup);
+    importDeps(db, deps), plainReader);
   return {
     previewHash: previewHash(packet, decisions),
     rows: decisions,
@@ -286,7 +383,7 @@ export async function applySalesImport(
   principal: SalesPrincipal,
   input: ImportApply,
   now: string,
-  lookup: IdentityLookup = firestoreIdentityLookup(db),
+  deps: Partial<ImportDeps> = {},
 ): Promise<Record<string, unknown>> {
   assertEmployee(principal);
   const packet: ImportPacket = {
@@ -294,14 +391,25 @@ export async function applySalesImport(
     contentHash: input.contentHash,
     mappingVersion: input.mappingVersion,
     rows: input.rows,
+    ...(input.createMissing === undefined ? {} :
+      {createMissing: input.createMissing}),
   };
   assertPacketSize(packet);
   // Identity is resolved with plain reads: the preview hash below proves the
   // apply resolved every row exactly as the reviewed preview did.
   const evaluated = await evaluatePacket(db, packet, (ref) => tx.get(ref),
-    lookup);
+    importDeps(db, deps), tx as unknown as SuppressionReader);
   const decisions = evaluated.decisions;
   const rows = evaluated.rows;
+  const createdAt = FieldValue.serverTimestamp();
+  const newOrganizerDocs = new Map<string, OrganizerDocument>(
+    [...evaluated.newOrganizers].map(([organizerId, plan]) => {
+      const organizer = buildImportedOrganizer(plan, {actorUid: principal.uid,
+        timestamp: createdAt, now: new Date(now)});
+      organizer.adminSearch = buildOrganizerAdminSearchProjection(organizerId,
+        organizer, createdAt, "adminApplySalesImport") as never;
+      return [organizerId, organizer];
+    }));
   if (previewHash(packet, decisions) !== input.previewHash) {
     throw new HttpsError(
       "aborted",
@@ -337,6 +445,15 @@ export async function applySalesImport(
     ),
   );
   const canonicalById = new Map(canonicalSnapshots);
+  // An organizer this import creates is read from the document it will
+  // write; any other must still exist.
+  const canonicalData = (organizerId: string):
+    Record<string, unknown> | undefined => {
+    const created = newOrganizerDocs.get(organizerId);
+    if (created) return created as unknown as Record<string, unknown>;
+    const snap = canonicalById.get(organizerId);
+    return snap?.exists ? snap.data() ?? {} : undefined;
+  };
   const accountSnapshots = await Promise.all(matchedIds.map(async (id) =>
     [id, await tx.get(db.collection("organizerSalesAccounts")
       .doc(id))] as const));
@@ -368,20 +485,22 @@ export async function applySalesImport(
       .map((row) => row.sourceRowId);
     const nextToken = sha(`${importId}\u0000${organizerId}`);
     if (!accountSnap) {
-      const canonicalSnap = canonicalById.get(organizerId);
-      if (!canonicalSnap?.exists) {
+      const organizer = canonicalData(organizerId);
+      if (!organizer) {
         throw new HttpsError("aborted",
           "Canonical organizer changed during import review.");
       }
       const createdAccount = {...newSalesAccount(organizerId,
-        canonicalSnap.data() ?? {}, principal.uid, now, "needs_research"),
+        organizer, principal.uid, now, "needs_research"),
       cohortIds: [...cohorts], cohortMutationId: nextToken};
       accountEffects.push({organizerId, sourceRowIds, created: true,
         revisionBefore: null, revisionAfter: createdAccount.revision,
         cohortIdsBefore: [], cohortIdsAfter: [...cohorts],
         cohortIdsAdded: [...cohorts], cohortMutationIdBefore: null,
         cohortMutationIdAfter: nextToken,
-        createdAccountHash: importAccountHash(createdAccount)});
+        createdAccountHash: importAccountHash(createdAccount),
+        ...(newOrganizerDocs.has(organizerId) ?
+          {organizerCreated: true} : {})});
       continue;
     }
     const account = accountSnap.data();
@@ -461,12 +580,22 @@ export async function applySalesImport(
     const sourceKey = `${input.sourceId}\u0000${row.sourceRowId}`;
     tx.create(db.collection("salesImportRows").doc(sha(sourceKey)), lineage);
     if (decision.disposition === "created" && row.organizerId) {
-      const canonicalSnap = canonicalById.get(row.organizerId);
-      if (!canonicalSnap?.exists) {
+      const organizer = canonicalData(row.organizerId);
+      if (!organizer) {
         throw new HttpsError(
           "aborted",
           "Canonical organizer changed during import review.",
         );
+      }
+      const createdOrganizer = newOrganizerDocs.get(row.organizerId);
+      if (createdOrganizer) {
+        // Private supply: no public page, hidden, unclaimed.
+        tx.create(db.collection("organizers").doc(row.organizerId),
+          createdOrganizer);
+        tx.create(db.collection(growthFactsCollection).doc(row.organizerId),
+          newGrowthFacts(row.organizerId, createdOrganizer.locationMarketId,
+            provenanceChannel(createdOrganizer as unknown as
+              Record<string, unknown>), Timestamp.fromDate(new Date(now))));
       }
       const effect = accountEffects.find((item) =>
         item.organizerId === row.organizerId);
@@ -474,7 +603,7 @@ export async function applySalesImport(
         db.collection("organizerSalesAccounts").doc(row.organizerId),
         {...newSalesAccount(
           row.organizerId,
-          canonicalSnap.data() ?? {},
+          organizer,
           principal.uid,
           now,
           "needs_research",
