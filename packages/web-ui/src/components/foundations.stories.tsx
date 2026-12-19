@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {ComponentProps} from "react";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {CatchGap, type CatchGapSize} from "./CatchGap";
@@ -11,7 +12,7 @@ type FoundationStoryArgs = ComponentProps<typeof CatchLegacyText>;
 const meta = {
   title: "Web UI/Foundations",
   component: CatchLegacyText,
-  args: {children: "Outmore", variant: "bodyM"},
+  args: {children: brand.name, variant: "bodyM"},
 } satisfies Meta<FoundationStoryArgs>;
 
 export default meta;

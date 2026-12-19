@@ -1,3 +1,4 @@
+import {brand} from "@content/brand";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {consumerHomeStoryListings} from "./fixtures/consumerHome";
 import {publicEventListingsContext} from "../features/organizers/usePublicEventListingsController";
@@ -337,7 +338,7 @@ export const OrganizerListing: Story = {
 };
 
 export const EventDetailCatch: Story = {
-  name: "/events/:eventId/ · Outmore",
+  name: `/events/:eventId/ · ${brand.name}`,
   parameters: {
     a11y: {test: "error"},
     catchRoute: {

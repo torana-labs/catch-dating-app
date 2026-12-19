@@ -1,3 +1,4 @@
+import {brand} from "@content/brand";
 import {useState} from "react";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {EventRcsPreferencesCard} from "../features/eventMessaging/EventRcsPreferencesPanel";
@@ -24,7 +25,7 @@ export const Offer: Story = {
 };
 export const Enabled: Story = {render: () => <Preview initial={{...ready, view: enabledView}} />};
 export const Earlier: Story = {render: () => <Preview initial={{...ready, earlier: true,
-  view: {...enabledView, sender: {displayName: "Outmore Socials"}}}} />};
+  view: {...enabledView, sender: {displayName: `${brand.name} Socials`}}}} />};
 export const Uncertain: Story = {render: () => <Preview initial={{...ready, uncertain: true, notice: copy.uncertain}} />};
 export const Unavailable: Story = {render: () => <Preview initial={{...ready, view: {...ready.view,
   canEnable: false, availability: "subscriptionUnavailable"}}} />};
@@ -44,7 +45,7 @@ function Preview({initial}: {initial: RcsPreferenceState}) {
         enable={() => save(true)} disable={() => save(false)} retry={() => save(true)}
         refresh={() => setState(ready)} current={() => setState(ready)}
         manageEarlier={() => setState({...ready, earlier: true, view: {...enabledView,
-          sender: {displayName: "Outmore Socials"}}})}
+          sender: {displayName: `${brand.name} Socials`}}})}
         next={async () => undefined} previous={() => undefined} />
     </EventBookingFrame>;
 }

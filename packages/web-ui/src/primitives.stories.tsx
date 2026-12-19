@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {UiLabel} from "./primitives";
 import {ToggleButtonControl} from "./components/ToggleButtonControl";
@@ -40,7 +41,7 @@ export const DataTable = {
   render: () => (
     <DataTableControl ariaLabel="Shared table preview" style={{overflowX: "auto"}}>
       <thead><tr><th>Organizer</th><th>Status</th></tr></thead>
-      <tbody><tr><td>Outmore Club</td><td>Ready</td></tr></tbody>
+      <tbody><tr><td>{brand.name} Club</td><td>Ready</td></tr></tbody>
     </DataTableControl>
   ),
 };

@@ -1,10 +1,11 @@
+import {brand} from "@catch/brand";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {CatchButton} from "./CatchButton";
 import {CatchSectionTopBar} from "./CatchSectionTopBar";
 
 const sections = [
   {id: "night", label: "On the night"},
-  {id: "ways", label: "Ways to use Outmore"},
+  {id: "ways", label: `Ways to use ${brand.name}`},
   {id: "pricing", label: "Pricing"},
   {id: "faq", label: "Questions"},
 ];

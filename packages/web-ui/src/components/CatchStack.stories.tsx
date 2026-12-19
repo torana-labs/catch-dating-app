@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import type {ReactNode} from "react";
 import {catchStackGaps} from "./catchCoreVocabulary";
@@ -69,7 +70,7 @@ export const Contract: Story = {
             </CatchStack>
           </State>
           <State label="divider above (web)">
-            <CatchStack dividerAbove direction="row" gap={12} justify="between"><Tile>Made with Outmore</Tile><Tile>Make a page like this</Tile></CatchStack>
+            <CatchStack dividerAbove direction="row" gap={12} justify="between"><Tile>Made with {brand.name}</Tile><Tile>Make a page like this</Tile></CatchStack>
           </State>
           <State label="collapse">
             <CatchStack gap={16}>

@@ -36,6 +36,7 @@
     "qrcode-generator": "2.0.4"
   },
   "devDependencies": {
+    "@catch/brand": "0.1.0",
     "@catch/web-ui-react18": "^0.1.0",
     "@storybook/react-vite": "^10.6.10",
     "@testing-library/react": "^16.3.3",
