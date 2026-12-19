@@ -57,4 +57,4 @@ final class ForceUpdateRefreshProvider
 }
 
 String _$forceUpdateRefreshHash() =>
-    r'79ed03d96a57af124fa0a62dd02580f759dd238f';
+    r'930bd84e6e9706c3fad70e0a73cfbd4f05efc81b';

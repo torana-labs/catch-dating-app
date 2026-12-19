@@ -80,8 +80,6 @@
     "lib/contexts/programmes/data/program_room_views_repository.dart": 1,
     "lib/contexts/programmes/data/program_staff_views_repository.dart": 1,
     "lib/contexts/programmes/data/program_work_shell_repository.dart": 1,
-    "lib/pages/frame/app.dart": 1,
-    "lib/pages/frame/routing/router_frame.dart": 1,
     "packages/catch_account/lib/data/authenticated_session.dart": 1,
     "packages/catch_account/lib/data/force_update_provider.dart": 1,
     "packages/catch_payments/lib/data/payment_repository.dart": 2,
