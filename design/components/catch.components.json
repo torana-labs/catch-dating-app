@@ -25373,6 +25373,148 @@
         ],
         "reason": "Counts seconds to a reveal and calls back at zero. CatchLoadingIndicator spins for work of unknown length; CatchClockIndicator draws a time of day as clock hands."
       }
+    },
+    {
+      "id": "catch.celebration_overlay",
+      "verification": {
+        "vehicle": "widgetbook-contract",
+        "reason": "The Widgetbook contract shows the empty scene, a building vignette with a ring of marks, spokes and particles, and the flash; catch_celebration_overlay_test pins that the scene takes no input, keeps its label and lays marks out for its own size."
+      },
+      "name": "CatchCelebrationOverlay",
+      "status": "active",
+      "kind": "composite",
+      "tier": "T3",
+      "aliases": [
+        "RevealCinematic",
+        "RevealMarquee",
+        "MarqueeImage",
+        "CelebrationScene"
+      ],
+      "summary": "A full-bleed celebration scene that never takes input: an optional backdrop such as an animation, an edge vignette, the caller's dots and spokes, and a white flash, drawn in that order. The caller lays out the marks for the scene's size and sets the vignette and flash strengths for each frame.",
+      "design": {
+        "figma": {
+          "status": "unmapped",
+          "componentName": "Catch/CelebrationOverlay",
+          "componentUrl": null
+        },
+        "codeConnect": {
+          "status": "planned",
+          "snippetLanguage": "dart",
+          "template": null
+        },
+        "claude": {
+          "handoffName": "CelebrationOverlay",
+          "allowed": true
+        }
+      },
+      "contract": {
+        "props": [
+          {
+            "name": "marks",
+            "type": "callback",
+            "required": true,
+            "dartType": "List<CatchCelebrationMark> Function(Size size)",
+            "notes": "Lays out the dots and spokes for the size the scene receives. CatchCelebrationMark.dot is an oval on a point; CatchCelebrationMark.spoke swings a thin oval out from a point."
+          },
+          {
+            "name": "backdrop",
+            "type": "widget",
+            "required": false,
+            "dartType": "Widget?",
+            "notes": "Drawn first and stretched to fill the scene, such as a tinted animation."
+          },
+          {
+            "name": "vignette",
+            "type": "number",
+            "required": false,
+            "default": 0,
+            "dartType": "double",
+            "notes": "How dark the edges get, from 0 (none) to 1."
+          },
+          {
+            "name": "flash",
+            "type": "number",
+            "required": false,
+            "default": 0,
+            "dartType": "double",
+            "notes": "How strong the white flash over everything is, from 0 (none) to 1."
+          },
+          {
+            "name": "semanticLabel",
+            "type": "string",
+            "required": false,
+            "dartType": "String?",
+            "notes": "What the scene shows, for a screen reader."
+          }
+        ],
+        "states": [
+          "empty",
+          "building",
+          "flash"
+        ],
+        "slots": [
+          "backdrop"
+        ],
+        "tokens": [
+          "theme.light.color.ink",
+          "theme.light.color.surface"
+        ],
+        "dartRoles": [
+          "CatchTokens.editorialBlack",
+          "CatchTokens.editorialWhite",
+          "CatchOpacity.revealCinematicFlash"
+        ],
+        "goldens": [],
+        "accessibility": {
+          "largeText": {
+            "minimumScale": 2,
+            "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+          },
+          "reducedMotion": {
+            "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+          },
+          "themes": [
+            "light",
+            "dark"
+          ]
+        }
+      },
+      "handoff": {
+        "allowedChildren": [],
+        "notes": [
+          "The guest companion's shared reveal draws its marquee in one. The caller owns the choreography: which marks, where, and how strong the vignette and flash are on each frame. The scene owns how they are drawn.",
+          "It takes no input, so put it above content in a Stack and keep controls outside it."
+        ]
+      },
+      "governance": {
+        "role": "composition",
+        "canonicalFamily": "catch.celebration_overlay",
+        "publicApi": true,
+        "stateOwnership": "local-ui-only",
+        "asyncOwnership": "none",
+        "layoutOwnership": "internal-only",
+        "actionOwnership": "none",
+        "allowedDependencyLevel": "tokens-and-primitives",
+        "reviewPolicy": "contract-page-canonical",
+        "conceptRole": "concept",
+        "conceptId": "catch.celebration_overlay"
+      },
+      "dart": {
+        "symbol": "CatchCelebrationOverlay",
+        "file": "packages/catch_ui/lib/src/components/catch_celebration_overlay.dart",
+        "constructors": [
+          "CatchCelebrationOverlay"
+        ]
+      },
+      "level": "L3",
+      "roleNoun": "Overlay",
+      "naming": {
+        "useCase": "Celebration",
+        "comparedWith": [
+          "catch.distance_ring"
+        ],
+        "reason": "A distance overlay annotates a map with a radius ring and its label. A celebration overlay is a decorative full-bleed scene drawn over a screen for a moment, with no input and no data of its own."
+      }
     }
   ]
 }
