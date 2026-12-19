@@ -4,7 +4,7 @@ import {CatchSectionTopBar} from "./CatchSectionTopBar";
 
 const sections = [
   {id: "night", label: "On the night"},
-  {id: "ways", label: "Ways to use Catch"},
+  {id: "ways", label: "Ways to use Outmore"},
   {id: "pricing", label: "Pricing"},
   {id: "faq", label: "Questions"},
 ];

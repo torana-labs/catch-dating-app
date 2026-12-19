@@ -40,7 +40,7 @@ export const DataTable = {
   render: () => (
     <DataTableControl ariaLabel="Shared table preview" style={{overflowX: "auto"}}>
       <thead><tr><th>Organizer</th><th>Status</th></tr></thead>
-      <tbody><tr><td>Catch Club</td><td>Ready</td></tr></tbody>
+      <tbody><tr><td>Outmore Club</td><td>Ready</td></tr></tbody>
     </DataTableControl>
   ),
 };

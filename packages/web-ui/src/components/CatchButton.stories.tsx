@@ -181,7 +181,7 @@ export const System: Story = {
     const set = <>
       <CatchButton href="#" label="Apply for a pilot" />
       <CatchButton href="#" label="Host an event" variant="secondary" />
-      <CatchButton href="#" label="See a night on Catch" variant="ghost" />
+      <CatchButton href="#" label="See a night on Outmore" variant="ghost" />
       <CatchButton href="#" label="Make a page like this" size="sm" variant="quiet" />
     </>;
     return (

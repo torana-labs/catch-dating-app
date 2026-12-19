@@ -11,7 +11,7 @@ type FoundationStoryArgs = ComponentProps<typeof CatchLegacyText>;
 const meta = {
   title: "Web UI/Foundations",
   component: CatchLegacyText,
-  args: {children: "Catch", variant: "bodyM"},
+  args: {children: "Outmore", variant: "bodyM"},
 } satisfies Meta<FoundationStoryArgs>;
 
 export default meta;

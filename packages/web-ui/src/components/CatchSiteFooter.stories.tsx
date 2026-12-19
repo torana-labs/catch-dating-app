@@ -7,7 +7,7 @@ import {CatchSiteFooter, type CatchSiteFooterProps} from "./CatchSiteFooter";
 const meta = {
   title: "Web UI/CatchSiteFooter",
   component: CatchSiteFooter,
-  args: {brandHref: "/", brandLabel: "Catch", groups: [], navLabel: "Footer", tagline: ""},
+  args: {brandHref: "/", brandLabel: "Outmore", groups: [], navLabel: "Footer", tagline: ""},
   parameters: {layout: "fullscreen"},
 } satisfies Meta<typeof CatchSiteFooter>;
 
@@ -19,7 +19,7 @@ const storyRoutes = ["home", "visitor_discovery"];
 
 const footer: CatchSiteFooterProps = {
   brandHref: "/",
-  brandLabel: "Catch",
+  brandLabel: "Outmore",
   groups: [
     {title: "Explore", links: [{href: "/explore/", label: "What’s on"}, {href: "/organizers/", label: "Organisers"}, {href: "#app", label: "Get the app"}]},
     {title: "Cities", links: [
@@ -29,7 +29,7 @@ const footer: CatchSiteFooterProps = {
       {href: "/delhi-ncr/", label: "Delhi NCR", note: "soon"},
       {href: "/hyderabad/", label: "Hyderabad", note: "soon"},
     ]},
-    {title: "Hosts", links: [{href: "/host/", label: "Catch for hosts"}, {href: "/host/#pricing", label: "Pricing"}, {href: "/claim/", label: "Claim your page"}]},
+    {title: "Hosts", links: [{href: "/host/", label: "Outmore for hosts"}, {href: "/host/#pricing", label: "Pricing"}, {href: "/claim/", label: "Claim your page"}]},
     {
       title: "Help and legal",
       links: [{href: "/help/", label: "Help"}, {href: "/report/", label: "Report or remove a listing"}, {href: "/privacy/", label: "Privacy"}, {href: "/terms/", label: "Terms"}],
@@ -77,7 +77,7 @@ const sampleGroups = Array.from({length: 5}, (_, group) => ({
 
 const sample: CatchSiteFooterProps = {
   brandHref: "#",
-  brandLabel: "Catch",
+  brandLabel: "Outmore",
   groups: sampleGroups.slice(0, 4),
   navLabel: "Footer",
   tagline: "A sample tagline across from the wordmark.",

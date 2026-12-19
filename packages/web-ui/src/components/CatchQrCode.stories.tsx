@@ -53,7 +53,7 @@ export const OnInk: Story = {
   render: () => (
     <StoryPage>
       <CatchBand aria-label="On ink" ground="ink" pb="compact" pt="compact">
-        <CatchQrCode label="QR code for the Catch app" size="l" value="https://joinoutmore.com/app" />
+        <CatchQrCode label="QR code for the Outmore app" size="l" value="https://joinoutmore.com/app" />
       </CatchBand>
     </StoryPage>
   ),
@@ -68,7 +68,7 @@ export const Reference: Story = {
       label="QR code"
       render={() => (
         <CatchGap crossAxisAlignment="center" size="inline">
-          <CatchQrCode label="QR code for the Catch app" size="l" value="https://joinoutmore.com/app" />
+          <CatchQrCode label="QR code for the Outmore app" size="l" value="https://joinoutmore.com/app" />
           <CatchLegacyText as="span" variant="supportingStrong">Scan to get the app</CatchLegacyText>
         </CatchGap>
       )}

@@ -27,7 +27,7 @@ export const Offer: Story = {
 };
 export const Enabled: Story = {render: () => <Preview initial={{...ready, view: enabledView}} />};
 export const Earlier: Story = {render: () => <Preview initial={{...ready, earlier: true,
-  view: {...enabledView, sender: {...organizerSender, displayName: "Catch Socials", displayPhoneNumber: "+91 77777 77777"}}}} />};
+  view: {...enabledView, sender: {...organizerSender, displayName: "Outmore Socials", displayPhoneNumber: "+91 77777 77777"}}}} />};
 export const Uncertain: Story = {render: () => <Preview initial={{...ready, uncertain: true, notice: copy.uncertain}} />};
 export const Unavailable: Story = {render: () => <Preview initial={{...ready, view: {...ready.view,
   canEnable: false, availability: "senderUnavailable"}}} />};
@@ -55,7 +55,7 @@ function Preview({initial, shared = false}: {initial: WhatsappPreferenceState; s
       enable={() => save(true)} disable={() => save(false)} retry={() => save(true)}
       refresh={() => setState(ready)} current={() => setState(ready)}
       manageEarlier={() => setState({...ready, earlier: true, view: {...enabledView,
-        sender: {...organizerSender, displayName: "Catch Socials", displayPhoneNumber: "+91 77777 77777"}}})}
+        sender: {...organizerSender, displayName: "Outmore Socials", displayPhoneNumber: "+91 77777 77777"}}})}
       next={async () => undefined} previous={() => undefined} />
   </EventBookingFrame>;
 }

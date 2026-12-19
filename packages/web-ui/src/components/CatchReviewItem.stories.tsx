@@ -20,7 +20,7 @@ type Story = StoryObj<typeof meta>;
 // catchComponent names the website registry's T4 entry (design/website/components.json).
 const storyRoutes = ["organizer_listing_canonical", "event_detail_canonical"];
 
-const verified = <StoryBadge label="Booked on Catch" tone="verified" />;
+const verified = <StoryBadge label="Booked on Outmore" tone="verified" />;
 const unverified = <StoryBadge label="Unverified" tone="neutral" />;
 const avatar = (initials: string, ground: Ground) => <StoryMonogram ground={ground} initials={initials} />;
 // The board's Reply action; CatchButton replaces this stand-in once it has a React twin.

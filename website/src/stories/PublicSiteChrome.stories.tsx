@@ -156,7 +156,7 @@ export const OfferStrip: Story = {
 export const ProductPageHeaderStory: Story = {
   render: () => <CatchRoot theme="day">
     <PublicSiteHeader actions={<CatchButton href="#apply" label="Apply for a pilot" size="sm" />}
-      links={[{href: "#night", label: "On the night"}, {href: "#layers", label: "Ways to use Catch"}, {href: "#pricing", label: "Pricing"}]} title="Catch for hosts" />
+      links={[{href: "#night", label: "On the night"}, {href: "#layers", label: "Ways to use Outmore"}, {href: "#pricing", label: "Pricing"}]} title="Outmore for hosts" />
   </CatchRoot>,
 };
 
@@ -204,7 +204,7 @@ export const PublicSiteFooterVariantsStory: Story = {
       <PublicSiteFooter cities={[{href: "/mumbai/", label: "Mumbai", soon: false}, {href: "/pune/", label: "Pune", soon: true}]} />
     </section>
     <section aria-label="Product">
-      <PublicSiteFooter navLabel="Footer, product page" tagline="Part of Catch. For planners running weddings and destination events in India." variant="host" wordmark="Catch for weddings" />
+      <PublicSiteFooter navLabel="Footer, product page" tagline="Part of Outmore. For planners running weddings and destination events in India." variant="host" wordmark="Outmore for weddings" />
     </section>
   </CatchRoot>,
 };

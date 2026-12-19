@@ -337,7 +337,7 @@ export const OrganizerListing: Story = {
 };
 
 export const EventDetailCatch: Story = {
-  name: "/events/:eventId/ · Catch",
+  name: "/events/:eventId/ · Outmore",
   parameters: {
     a11y: {test: "error"},
     catchRoute: {
