@@ -95,6 +95,31 @@ test("rejects verification without its generated Widgetbook contract", () => {
   ]);
 });
 
+test("a generic widget's contract counts under its declaring class", () => {
+  const result = checkComponentEnforcementCoverage({
+    registry: {
+      components: [
+        {
+          id: "catch.two",
+          dart: {symbol: "CatchTwo"},
+          verification: {
+            vehicle: "widgetbook-contract",
+            reason: "Canonical states are exercised in Widgetbook.",
+          },
+        },
+      ],
+    },
+    pluginCodes: new Set(),
+    checkerCodes: new Set(),
+    harnessSource: "",
+    generatedProbeMinimums: {},
+    widgetbookNames: new Set(["CatchTwo<Object>"]),
+    today: "2026-12-19",
+  });
+
+  assert.deepEqual(result.failures, []);
+});
+
 test("primary enforcement code must match its declared vehicle", () => {
   const registry = {
     components: [
