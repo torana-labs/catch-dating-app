@@ -7,7 +7,7 @@
   ],
   "shells": [
     {
-      "path": "apps/consumer/lib/routing/shell/app_shell.dart",
+      "path": "apps/consumer/lib/routing/shell/consumer_tab_scaffold.dart",
       "requires": [
         {
           "text": "return CatchAppShell(",

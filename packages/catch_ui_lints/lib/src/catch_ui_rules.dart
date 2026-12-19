@@ -488,7 +488,7 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
 
   static const shellOwnsTabScaffold = LintCode(
     'catch_shell_owns_tab_scaffold',
-    'Only app_shell.dart may instantiate the root tab scaffold or a Scaffold with bottom navigation; the Host shell composes CatchAppShell.',
+    'Only consumer_tab_scaffold.dart may instantiate the root tab scaffold or a Scaffold with bottom navigation; the Host shell composes CatchAppShell.',
     severity: DiagnosticSeverity.INFO,
   );
 
@@ -2138,7 +2138,9 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
   }
 
   bool get _isShellImplementationPath {
-    return path.endsWith('/apps/consumer/lib/routing/shell/app_shell.dart');
+    return path.endsWith(
+      '/apps/consumer/lib/routing/shell/consumer_tab_scaffold.dart',
+    );
   }
 
   int _lineForOffset(int offset) {

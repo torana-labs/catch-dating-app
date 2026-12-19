@@ -1,4 +1,4 @@
-import 'package:catch_consumer_app/routing/shell/app_shell.dart';
+import 'package:catch_consumer_app/routing/shell/consumer_tab_scaffold.dart';
 import 'package:catch_dating_app/pages/frame/routing/shell/shell_chrome.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';

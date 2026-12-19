@@ -1,6 +1,6 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_connections/data/match_repository.dart';
-import 'package:catch_consumer_app/routing/shell/app_shell.dart';
+import 'package:catch_consumer_app/routing/shell/consumer_tab_scaffold.dart';
 import 'package:catch_dating_app/pages/frame/routing/shell/shell_chrome.dart';
 import 'package:catch_host_app/routing/shell/host_shell_screen.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
@@ -21,10 +21,14 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import '../preview_layout_contracts.dart';
 import '../support/widgetbook_frame.dart';
 
-@widgetbook.UseCase(name: 'Guest shell', type: AppShell, path: '[App shell]')
+@widgetbook.UseCase(
+  name: 'Guest shell',
+  type: ConsumerTabScaffold,
+  path: '[App shell]',
+)
 Widget appShellGuestState(BuildContext context) {
   return const _ShellCatalog(
-    title: 'AppShell',
+    title: 'ConsumerTabScaffold',
     contractId: 'app.shell.consumer',
     child: _DeviceFrame(child: _ShellRouteScope()),
   );
@@ -85,7 +89,7 @@ Widget hostAppShellDesktopState(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Guest sign-in dock',
-  type: AppShell,
+  type: ConsumerTabScaffold,
   path: '[App shell]',
 )
 Widget guestAuthCtaDockState(BuildContext context) {
@@ -209,7 +213,7 @@ class _ShellRouteScopeState extends State<_ShellRouteScope> {
       StatefulShellRoute.indexedStack(
         builder: (_, _, navigationShell) => widget.host
             ? HostShellScreen(navigationShell: navigationShell)
-            : AppShell(navigationShell: navigationShell),
+            : ConsumerTabScaffold(navigationShell: navigationShell),
         branches: widget.host
             ? [
                 _branch('/host/today', 'Today'),
