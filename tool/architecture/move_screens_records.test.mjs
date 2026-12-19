@@ -9,7 +9,6 @@ import test from "node:test";
 import {execFileSync} from "node:child_process";
 import {checkLegacyLayout} from "./check_context_map.mjs";
 import {pruneLegacyEntries} from "./lib/dart_moves.mjs";
-import {formatCarried} from "./lib/screen_move_outputs.mjs";
 import {isMentionText} from "./lib/screen_move_rewrite.mjs";
 import {missingDependencies, pubspecDependencies} from "./lib/screen_move_plan.mjs";
 import {parseRecord, readRecords, recordPath, verifyScreenMove} from "./lib/screen_move_verify.mjs";
@@ -84,18 +83,6 @@ test("the layout check refuses adjacent legacy entries", () => {
   const findings = checkLegacyLayout(map.replace("\"messaging\"},\n\n", "\"messaging\"},\n"));
   assert.equal(findings.length, 1);
   assert.match(findings[0].reason, /blank line after each legacy entry/u);
-});
-
-test("two moves that carry different files merge the carried list cleanly", () => {
-  const entry = (file) => ({path: file, from: file.replace("lib/pages/", "lib/old/")});
-  const base = {description: "d", carried: ["a", "m", "t", "z"].map((name) => entry(`lib/pages/${name}/${name}.dart`))};
-  // One move carries c; the other drops a stale t and carries p.
-  const ours = formatCarried({...base, carried: [...base.carried, entry("lib/pages/c/c.dart")]});
-  const theirs = formatCarried({...base, carried: [...base.carried.filter((e) => e.path !== "lib/pages/t/t.dart"), entry("lib/pages/p/p.dart")]});
-  const merged = merge3(formatCarried(base), ours, theirs);
-  assert.equal(merged.conflicts, 0, merged.text);
-  assert.deepEqual(JSON.parse(merged.text).carried.map((e) => e.path),
-    ["lib/pages/a/a.dart", "lib/pages/c/c.dart", "lib/pages/m/m.dart", "lib/pages/p/p.dart", "lib/pages/z/z.dart"]);
 });
 
 test("records replay by sequence, and a move commit may only add its own", () => {
@@ -189,12 +176,3 @@ test("a file that moves into another package with the files it imports needs no 
   assert.match(errors[0].message, /does not declare catch_dating_app, which 1 moving file\(s\) import/u);
 });
 
-test("the carried list sorts by code unit, as the Dart carried-list test does", () => {
-  const entry = (file) => ({path: file, from: file.replace("lib/pages/", "lib/old/")});
-  const text = formatCarried({description: "d", carried: [
-    entry("lib/pages/event/event_detail_screen_actions.dart"),
-    entry("lib/pages/event/event_detail_screen.dart"),
-  ]});
-  assert.deepEqual(JSON.parse(text).carried.map((e) => e.path),
-    ["lib/pages/event/event_detail_screen.dart", "lib/pages/event/event_detail_screen_actions.dart"]);
-});

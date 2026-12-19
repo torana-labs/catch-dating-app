@@ -20,6 +20,11 @@ export const baseFiles = {
   "packages/catch_events/lib/data/event_repository.dart": "class EventRepository {}\n",
   "packages/catch_live/lib/data/live_repository.dart": "class LiveRepository {}\n",
   "lib/pages/frame/frame.dart": "class Frame {}\n",
+  // The lints' new roots, which --plan reads to refuse a move that would land
+  // a legacy file under one. Every lib/ path counts here, so these fixtures
+  // exercise the move itself; manageFixture holds the narrower list that
+  // proves the refusal.
+  "packages/catch_ui_lints/lib/src/migration_scope.dart": "final _newRoot = RegExp(r'^(?:apps/[^/]+/lib|lib)/');\n",
   "tool/nx/markdown_inputs.test.mjs": "export const markdownReaders = {\"tool/design/build_host_feature_responsibilities.mjs\": {\"apps/host/lib/**/README.md\": [\"tools\"], \"apps/consumer/lib/**/README.md\": [\"tools\"]}};\n",
 };
 
