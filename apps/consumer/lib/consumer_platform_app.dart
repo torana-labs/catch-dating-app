@@ -1,7 +1,7 @@
+import 'package:catch_bookings/data/health_activity_client_provider.dart';
 import 'package:catch_consumer_app/mobile_health_activity_client.dart';
 import 'package:catch_consumer_app/razorpay_checkout_adapter.dart';
 import 'package:catch_consumer_app/routing/consumer_router.dart';
-import 'package:catch_dating_app/contexts/bookings/data/health_activity_client_provider.dart';
 import 'package:catch_dating_app/pages/frame/app.dart';
 import 'package:catch_payments/data/razorpay_checkout.dart';
 import 'package:flutter/widgets.dart';

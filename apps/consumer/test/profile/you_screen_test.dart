@@ -1,11 +1,11 @@
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_bookings/data/event_participation_repository.dart';
+import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_consumer_app/profile/activity/you_activity_screen.dart';
 import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
 import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/profile/you_body.dart';
 import 'package:catch_consumer_app/profile/you_state.dart';
-import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/insights/data/user_analytics_repository.dart';
 import 'package:catch_discovery/data/saved_event_repository.dart';
 import 'package:catch_discovery/domain/saved_event.dart';

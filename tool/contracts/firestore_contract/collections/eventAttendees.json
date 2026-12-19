@@ -3,7 +3,7 @@
   "path": "eventAttendees/{attendeeId}",
   "rulesMatch": "/eventAttendees/{attendeeId}",
   "typescriptInterface": "EventAttendeeDocument",
-  "dartModel": "lib/contexts/bookings/domain/event_attendee.dart",
+  "dartModel": "packages/catch_bookings/lib/domain/event_attendee.dart",
   "rulesTestFile": "functions/test/rules/relationship_documents.rules.test.cjs",
   "owner": "standalone Host roster, Catch-booking projection, public registration, and attendance callables",
   "writerContext": "bookings",

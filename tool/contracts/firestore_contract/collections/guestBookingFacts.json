@@ -3,7 +3,7 @@
   "path": "guestBookingFacts/{uid}",
   "rulesMatch": "/guestBookingFacts/{uid}",
   "typescriptInterface": "GuestBookingFactsDocument",
-  "dartModel": "lib/contexts/bookings/data/guest_booking_facts_repository.dart",
+  "dartModel": "packages/catch_bookings/lib/data/guest_booking_facts_repository.dart",
   "rulesTestFile": "functions/test/rules/organizers.rules.test.cjs",
   "rulesTestNames": [
     "lets a guest get only their own booking facts"

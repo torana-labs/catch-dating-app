@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/bookings/domain/event_arrival_action.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_state.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/viewer_event_availability.dart';
+import 'package:catch_bookings/domain/event_arrival_action.dart';
+import 'package:catch_bookings/domain/event_participation.dart';
+import 'package:catch_bookings/domain/event_viewer_state.dart';
+import 'package:catch_bookings/domain/viewer_event_availability.dart';
 import 'package:catch_dating_app/pages/event/event_detail_display_state.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_authority_badge.dart';
 import 'package:catch_events/domain/event.dart';

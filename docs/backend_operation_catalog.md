@@ -234,7 +234,7 @@ public write.
 
 The app's event viewer reads no callable. The Consumer app composes a guest's
 booking state from its own listeners (`composeEventViewerState` in
-`lib/contexts/bookings/domain/event_viewer_composition.dart`), mirroring the
+`packages/catch_bookings/lib/domain/event_viewer_composition.dart`), mirroring the
 booking commands' policy and membership rules, which
 `functions/src/events/eventBookingViewerParity.test.ts` keeps in step. It never
 reserves inventory or grants approval; existing mutation owners revalidate each

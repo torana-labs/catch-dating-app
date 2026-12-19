@@ -1,5 +1,5 @@
+import 'package:catch_bookings/bookings.dart';
 import 'package:catch_consumer_app/payments/payment_history_state.dart';
-import 'package:catch_dating_app/contexts/bookings/bookings.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
 import 'package:catch_payments/domain/payment.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

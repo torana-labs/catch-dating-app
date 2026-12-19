@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_bookings/data/event_attendee_repository.dart';
+import 'package:catch_bookings/data/host_attendance_outbox.dart';
+import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_dating_app/contexts/audience/data/host_provider_repository.dart';
 import 'package:catch_dating_app/contexts/audience/domain/crm/host_event_roster_insights.dart';
-import 'package:catch_dating_app/contexts/bookings/data/event_attendee_repository.dart';
-import 'package:catch_dating_app/contexts/bookings/data/host_attendance_outbox.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_attendee.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_controller.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_section.dart';

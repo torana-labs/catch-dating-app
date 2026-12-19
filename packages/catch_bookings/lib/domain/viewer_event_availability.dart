@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_state.dart';
+import 'package:catch_bookings/domain/event_participation.dart';
+import 'package:catch_bookings/domain/event_viewer_state.dart';
 import 'package:catch_events/events.dart';
 import 'package:catch_profiles/profiles.dart';
 

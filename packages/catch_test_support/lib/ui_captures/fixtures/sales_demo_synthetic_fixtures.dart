@@ -1,7 +1,7 @@
 // size-exemption: synthetic sales-demo data moved unchanged from test/ui_captures; split before it grows further.
 import 'dart:convert';
 
-import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
+import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/domain/event_policy.dart';

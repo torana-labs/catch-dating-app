@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/bookings/data/event_attendee_repository.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_attendee.dart';
+import 'package:catch_bookings/data/event_attendee_repository.dart';
+import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_dating_app/contexts/live/actions/event_success_controller.dart';
 import 'package:catch_dating_app/contexts/live/data/event_close_out_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';

@@ -1,5 +1,5 @@
 import 'package:catch_account/account.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/host_request.dart';
+import 'package:catch_bookings/domain/host_request.dart';
 import 'package:catch_kernel/read_model_family.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';

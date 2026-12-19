@@ -14,6 +14,8 @@ environment:
 dependencies:
   catch_account:
     path: ../catch_account
+  catch_bookings:
+    path: ../catch_bookings
   catch_connections:
     path: ../catch_connections
   catch_discovery:

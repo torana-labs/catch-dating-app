@@ -1,7 +1,7 @@
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_bookings/data/event_participation_repository.dart';
 import 'package:catch_consumer_app/explore/explore_feed_providers.dart';
 import 'package:catch_consumer_app/explore/explore_view_model.dart';
-import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
 import 'package:catch_dating_app/pages/event/tiles/event_tile_data.dart';
 import 'package:catch_discovery/data/event_discovery_repository.dart';
 import 'package:catch_discovery/data/saved_event_repository.dart';

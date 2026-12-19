@@ -1,10 +1,10 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_consumer_app/calendar/calendar_screen.dart';
-import 'package:catch_dating_app/contexts/bookings/bookings.dart'
+import 'package:catch_bookings/bookings.dart'
     show
         watchAttendedEventCardsProvider,
         watchSavedEventCardsProvider,
         watchSignedUpEventCardsProvider;
+import 'package:catch_consumer_app/calendar/calendar_screen.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_organizers/data/organizer_name_lookup.dart';

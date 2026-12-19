@@ -4,9 +4,9 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/bookings/data/host_attendance_outbox.dart';
-import 'package:catch_dating_app/contexts/bookings/data/host_requests_repository.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/host_request.dart';
+import 'package:catch_bookings/data/host_attendance_outbox.dart';
+import 'package:catch_bookings/data/host_requests_repository.dart';
+import 'package:catch_bookings/domain/host_request.dart';
 import 'package:catch_dating_app/contexts/insights/data/host_analytics_repository.dart';
 import 'package:catch_dating_app/contexts/insights/data/host_attention_repository.dart';
 import 'package:catch_dating_app/contexts/insights/domain/host_attention_item.dart';

@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/bookings/data/event_attendee_repository.dart';
+import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/persistence/command_journal_provider.dart';
 import 'package:catch_platform/persistence/command_journal_storage.dart';

@@ -1,6 +1,6 @@
+import 'package:catch_bookings/domain/event_attendee.dart';
+import 'package:catch_bookings/parts/host_event_close_out_row.dart';
 import 'package:catch_dating_app/contexts/audience/parts/host_event_guest_row.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_attendee.dart';
-import 'package:catch_dating_app/contexts/bookings/parts/host_event_close_out_row.dart';
 import 'package:catch_dating_app/contexts/live/parts/formats_court_row.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_operations.dart';

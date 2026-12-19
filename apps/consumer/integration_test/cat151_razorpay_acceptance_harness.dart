@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_bookings/actions/event_booking_controller.dart';
+import 'package:catch_bookings/data/event_participation_repository.dart';
+import 'package:catch_bookings/data/event_viewer_state_provider.dart';
+import 'package:catch_bookings/domain/event_participation.dart';
+import 'package:catch_bookings/domain/event_viewer_state.dart';
 import 'package:catch_consumer_app/auth/auth_screen.dart';
 import 'package:catch_consumer_app/consumer_platform_app.dart';
-import 'package:catch_dating_app/contexts/bookings/actions/event_booking_controller.dart';
-import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
-import 'package:catch_dating_app/contexts/bookings/data/event_viewer_state_provider.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_state.dart';
 import 'package:catch_dating_app/pages/frame/app_bootstrap.dart';
 import 'package:catch_events/data/event_stream_utils.dart';
 import 'package:catch_events/domain/event.dart';

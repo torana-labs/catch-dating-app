@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/bookings/data/event_ticket_code_repository.dart';
+import 'package:catch_bookings/data/event_ticket_code_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

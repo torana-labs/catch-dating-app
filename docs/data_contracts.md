@@ -5263,7 +5263,7 @@ missing or differing total, with a last-update-time precondition.
 ### Authenticated Event Viewer Read Source
 
 The Consumer app shows event booking state from Firestore listeners:
-`eventViewerStateProvider` (`lib/contexts/bookings/data`) composes
+`eventViewerStateProvider` (`packages/catch_bookings/lib/data`) composes
 the event, the guest's own booking, profile and paid memberships, the event's
 `eventMembershipRules`, the organizer's published plans, the guest's other
 booked events (overlap) and `guestBookingFacts/{uid}` (community membership,

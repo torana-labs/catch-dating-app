@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/bookings/bookings.dart';
+import 'package:catch_bookings/bookings.dart';
 import 'package:catch_kernel/city_catalog.dart';
 
 enum HostRosterAdapterId {

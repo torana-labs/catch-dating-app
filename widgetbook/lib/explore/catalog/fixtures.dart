@@ -1,6 +1,6 @@
+import 'package:catch_bookings/domain/viewer_event_availability.dart';
 import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
 import 'package:catch_consumer_app/explore/explore_state.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/viewer_event_availability.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';

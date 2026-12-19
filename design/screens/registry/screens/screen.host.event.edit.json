@@ -66,7 +66,7 @@
         "symbol": "watchEvent"
       },
       {
-        "file": "lib/contexts/bookings/actions/event_booking_controller.dart",
+        "file": "packages/catch_bookings/lib/actions/event_booking_controller.dart",
         "symbol": "EventBookingController"
       },
       {
@@ -76,7 +76,7 @@
     ],
     "mutationOwners": [
       {
-        "file": "lib/contexts/bookings/actions/event_booking_controller.dart",
+        "file": "packages/catch_bookings/lib/actions/event_booking_controller.dart",
         "symbol": "EventBookingController"
       },
       {

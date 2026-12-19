@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
-import 'package:catch_dating_app/contexts/bookings/actions/event_booking_controller.dart';
+import 'package:catch_bookings/actions/event_booking_controller.dart';
 import 'package:catch_events/data/event_callable_responses.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_payments/data/payment_repository.dart';

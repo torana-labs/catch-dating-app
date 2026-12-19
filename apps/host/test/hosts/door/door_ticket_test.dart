@@ -1,6 +1,6 @@
+import 'package:catch_bookings/data/event_ticket_code_repository.dart';
+import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_dating_app/contexts/audience/parts/host_door_guest_row.dart';
-import 'package:catch_dating_app/contexts/bookings/data/event_ticket_code_repository.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_attendee.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
