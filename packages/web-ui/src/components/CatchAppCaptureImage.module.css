@@ -37,7 +37,7 @@
   .capture[data-bleed] { margin-bottom: -110px; }
 }
 
-@media (max-width: 599px) {
+@container catch-site (width < 600px) {
   .capture[data-size="hero"] { width: var(--catch-website-hero-compact-phone-width); }
   .capture[data-size="hero"][data-bleed] { margin-bottom: var(--catch-website-hero-compact-phone-bleed); }
 }

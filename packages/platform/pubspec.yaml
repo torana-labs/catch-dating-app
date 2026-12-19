@@ -21,6 +21,7 @@ dependencies:
   cloud_functions: ^6.5.1
   collection: ^1.19.0
   connectivity_plus: ^7.1.1
+  country_code_picker: ^3.2.0
   crypto: ^3.0.8
   firebase_analytics: ^12.6.1
   firebase_app_check: ^0.4.9
