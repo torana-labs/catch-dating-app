@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
+import {spawnSync} from "node:child_process";
+import fs from "node:fs";
 import test from "node:test";
+import {matchesScopePath} from "../lib/path_glob.mjs";
+import {fromRepo, repoRoot} from "../lib/repo_paths.mjs";
 import {
   deriveCheckSelection,
   isCanonicalPath,
@@ -216,4 +220,17 @@ test("malformed source inputs fail locally instead of manufacturing guidance", (
     manifest,
     requestedChecks: [{id: "source-check", sources: "skill:one"}],
   }), /requires string sources/u);
+});
+
+// A skill glob naming a moved or retired path stops handing the skill to the
+// agents who edit that code (#3094 moved lib/ into packages).
+test("every checked-in skill glob matches a tracked file", () => {
+  const listed = spawnSync("git", ["ls-files"], {cwd: repoRoot, encoding: "utf8", maxBuffer: 1 << 28});
+  assert.equal(listed.status, 0, listed.stderr);
+  const files = listed.stdout.trim().split("\n");
+  const {skills} = JSON.parse(fs.readFileSync(fromRepo("docs/agent_skills/skills_manifest.json"), "utf8"));
+  const dead = skills.flatMap((skill) => (skill.applies_to ?? [])
+    .filter((pattern) => !files.some((file) => matchesScopePath(file, pattern)))
+    .map((pattern) => `${skill.skill_id}: ${pattern}`));
+  assert.deepEqual(dead, []);
 });

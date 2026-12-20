@@ -23,7 +23,6 @@
       "id": "DESIGN-PRIMITIVES-001",
       "title": "Prefer shared design primitives over repeated local shells",
       "appliesTo": [
-        "lib/**/presentation/**",
         "packages/catch_*/lib/parts/**",
         "packages/catch_pages/lib/**",
         "packages/catch_ui/lib/**",

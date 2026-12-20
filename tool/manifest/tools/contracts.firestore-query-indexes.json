@@ -31,8 +31,7 @@
       "id": "FIRESTORE-INDEX-PARITY-001",
       "title": "Composite Firestore queries stay synchronized with deployable index configuration",
       "appliesTo": [
-        "lib/**/data/**",
-        "packages/catch_pages/lib/**/data/**",
+        "packages/catch_*/lib/data/**",
         "firestore.indexes.json",
         "tool/contracts/check_firestore_query_indexes.mjs"
       ],

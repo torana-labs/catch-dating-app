@@ -17,11 +17,10 @@
       "id": "ROUTE-STRING-001",
       "title": "Navigation outside routing config uses named routes or constants",
       "appliesTo": [
-        "lib/**/presentation/**",
-        "packages/catch_pages/lib/**/presentation/**",
+        "packages/catch_*/lib/parts/**",
+        "packages/catch_pages/lib/**",
         "apps/*/lib/**",
-        "lib/**/application/**",
-        "packages/catch_pages/lib/**/application/**",
+        "packages/catch_*/lib/actions/**",
         "tool/architecture/check_route_string_literals.mjs"
       ],
       "instruction": "Production navigation outside packages/catch_pages/lib/frame/routing must use named routes, route constants, or typed route helpers instead of raw path string literals. Raw paths stay owned by route definitions and URL contract files."

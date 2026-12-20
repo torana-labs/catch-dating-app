@@ -5,8 +5,8 @@
       "id": "PENDING-SNAPSHOT-001",
       "title": "Protect the submitted request snapshot while an operation is pending",
       "appliesTo": [
-        "lib/**/presentation/**",
-        "packages/catch_pages/lib/**/presentation/**",
+        "packages/catch_*/lib/parts/**",
+        "packages/catch_pages/lib/**",
         "website/src/features/**",
         "admin/src/features/**",
         "design/screens/catch.screens.json",

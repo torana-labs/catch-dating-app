@@ -27,8 +27,8 @@
       "id": "SCREEN-GUTTER-001",
       "title": "Screen gutters use semantic body and section ownership",
       "appliesTo": [
-        "lib/**/presentation/**",
-        "packages/catch_pages/lib/**/presentation/**",
+        "packages/catch_*/lib/parts/**",
+        "packages/catch_pages/lib/**",
         "apps/*/lib/**",
         "design/screens/**",
         "docs/design_parity/**",

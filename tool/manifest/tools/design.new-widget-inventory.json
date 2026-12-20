@@ -47,7 +47,6 @@
       "id": "WIDGET-CATALOG-001",
       "title": "Keep widget catalog rules and usage decisions current when widget architecture changes",
       "appliesTo": [
-        "lib/**/presentation/**",
         "packages/catch_*/lib/parts/**",
         "packages/catch_pages/lib/**",
         "apps/consumer/lib/**",

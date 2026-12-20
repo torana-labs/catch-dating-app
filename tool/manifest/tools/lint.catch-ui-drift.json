@@ -22,7 +22,10 @@
       "id": "DESIGN-TOKENS-001",
       "title": "Keep design-system ownership centralized",
       "appliesTo": [
-        "lib/**",
+        "packages/catch_*/lib/domain/**",
+        "packages/catch_*/lib/data/**",
+        "packages/catch_*/lib/parts/**",
+        "packages/catch_*/lib/actions/**",
         "packages/catch_pages/lib/**",
         "packages/platform/lib/**",
         "packages/catch_tokens/**"
@@ -33,7 +36,6 @@
       "id": "RESPONSIVE-LAYOUT-001",
       "title": "Avoid hardcoded widget dimensions for content-sized UI",
       "appliesTo": [
-        "lib/**/presentation/**",
         "packages/catch_*/lib/parts/**",
         "packages/catch_pages/lib/**",
         "test/**/*.dart"

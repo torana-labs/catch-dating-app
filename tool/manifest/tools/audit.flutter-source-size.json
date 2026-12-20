@@ -31,7 +31,6 @@
       "id": "FLUTTER-SOURCE-MAINTAINABILITY-001",
       "title": "Bound handwritten Dart sources; exceptions state their reason in the file",
       "appliesTo": [
-        "lib/**/*.dart",
         "apps/*/lib/**/*.dart",
         "packages/**/*.dart",
         "widgetbook/lib/**/*.dart"

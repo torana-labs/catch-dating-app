@@ -1,4 +1,5 @@
 import path from "node:path";
+import {matchesScopePath} from "./path_glob.mjs";
 
 // What the tool manifest must say about each tool beyond its id and path: its
 // role, a check that executes it, and the rules it enforces. A rule's text lives
@@ -116,6 +117,25 @@ export function validateToolRules(tools) {
         errors.push(`${tool.id}: alsoEnforces names unknown rule ${id}.`);
       } else if (owners.get(id) === tool.id) {
         errors.push(`${tool.id}: alsoEnforces names ${id}, which this tool already holds.`);
+      }
+    }
+  }
+  return errors;
+}
+
+/**
+ * Every rule glob must match a tracked file. A glob that names a moved or
+ * retired path stops handing its rule to the agents who edit the code it was
+ * written for, and nothing else notices (#3094 moved lib/ into packages).
+ */
+export function validateRuleCoverage(tools, {files}) {
+  const errors = [];
+  for (const tool of tools) {
+    if (tool.status !== "active") continue;
+    for (const rule of tool.rules ?? []) {
+      for (const pattern of rule.appliesTo ?? []) {
+        if (files.some((file) => matchesScopePath(file, pattern))) continue;
+        errors.push(`${tool.id}: rule ${rule.id} appliesTo ${pattern}, which matches no tracked file.`);
       }
     }
   }

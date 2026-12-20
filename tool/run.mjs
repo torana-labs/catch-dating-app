@@ -25,6 +25,7 @@ import {
   closedToolStatuses,
   validateToolLifecycle,
   validateToolOrder,
+  validateRuleCoverage,
   validateToolPaths,
   validateToolRoles,
   validateToolRules,
@@ -543,6 +544,7 @@ function validateManifest(manifest, componentGraph) {
     exists: (file) => repositorySnapshot().exists(file),
     isTrackedFolder: (directory) => repositorySnapshot().listFiles({prefix: `${directory}/`}).length > 0,
   }));
+  errors.push(...validateRuleCoverage(manifest.tools, {files: repositorySnapshot().files}));
   errors.push(...validateToolLifecycle(manifest.tools, {
     exists: (file) => repositorySnapshot().exists(file),
     read: readUnlessSparseOmitted,

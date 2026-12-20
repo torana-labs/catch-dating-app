@@ -18,7 +18,6 @@
         "functions/scripts/operations/**",
         "functions/src/admin/**",
         "admin/src/features/system/**",
-        "tool/host_discovery/**",
         "tool/manifest/**",
         "tool/remote_ops_manifest.json"
       ],
