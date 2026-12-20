@@ -49,4 +49,9 @@ abstract final class CatchComponentLayout {
   /// The inset a dashed outline draws at, so its control-weight stroke stays
   /// inside the box it outlines.
   static const double dashedOutlineInset = CatchStroke.control / 2;
+
+  /// The narrowest width at which a navigation viewport shows its directory
+  /// and detail panes side by side.
+  static const double navigationViewportSplitMinWidth =
+      CatchLayout.workspaceDirectoryWidth + CatchLayout.workspaceDetailMinWidth;
 }

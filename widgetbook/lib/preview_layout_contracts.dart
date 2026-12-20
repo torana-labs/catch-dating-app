@@ -24,6 +24,14 @@ abstract final class WidgetbookPreviewLayout {
   static const double phoneChromeWidth = 390;
   static const double tabletChromeWidth = 834;
   static const double desktopChromeWidth = 1180;
+  static const double expandedWindowWidth = 1100;
+  static const double desktopWindowWidth = 1200;
+  static const double largeDesktopWindowWidth = 1280;
+  static const double wideDesktopWindowWidth = 1400;
+  static const double desktopWindowHeight = 800;
+  static const double phoneDeviceHeight = 812;
+  static const double phoneSheetHeight = 760;
+  static const double compactWorkspaceHeight = 700;
   static const double fieldLeadingWidth = CatchSpacing.s12;
   static const double fieldContentClampWidth = 180;
   static const double fieldActionBarWrapWidth = 190;
@@ -168,4 +176,42 @@ abstract final class WidgetbookPreviewLayout {
   static const double codeInputWidth = 320;
   static const double codeInputShortWidth = 240;
   static const double codeInputCellWidth = CatchSpacing.s16;
+
+  // Layout stages: a fixed canvas for a layout specimen, the safe area it
+  // simulates, and blocks that stand in for content or a floating bar, so a
+  // layout's behavior shows at a known size.
+  static const double previewWindowHeight = 800;
+  static const double previewTopSafeAreaInset = 24;
+  static const double previewBottomSafeAreaInset = 16;
+  static const double layoutStageHeight = 180;
+  static const double layoutStageTallHeight = 240;
+  static const double sectionListStageHeight = 320;
+  static const double dockStageHeight = 360;
+  static const double floatingDockStageHeight = 380;
+  static const double tabViewportStageHeight = 160;
+  static const double sliverSweepHeight = 100;
+  static const double floatingBarStandInHeight = 88;
+  static const double contentStandInHeight = 96;
+  static const double shortContentStandInHeight = 60;
+  static const double obstructedStageHeight = 600;
+  static const double obstructedLeadHeight = 380;
+  static const double obstructionStandInHeight = 96;
+  static const double obstructedListEndInset = 112;
+  static const double menuStageHeight = 720;
+  static const double menuStageBottomInset = 140;
+  static const double menuAnchorWidth = 320;
+  static const double noticeStageHeight = 280;
+  static const double preferredSizeStageHeight = 300;
+  static const double errorScaffoldStageHeight = 480;
+  static const double revealStageHeight = 128;
+  static const double qrCameraPreviewExtent = 192;
+
+  static const double barMeterWidth = 40;
+  static const double barMeterHeight = 100;
+  static const double selectionLabelTruncationWidth = 132;
+  static const double ticketPreviewWidth = 340;
+  static const double ticketDividerPreviewHeight = 32;
+  static const double perforationSampleWidth = 320;
+  static const double perforationSampleHeight = 20;
+  static const double displayAvatarBorderWidth = 4;
 }

@@ -21,16 +21,16 @@ Widget catchMiniBarChartContractStates(BuildContext context) =>
           WidgetbookContractStateCard(
             label: value == 0 ? 'zero-values' : 'default',
             child: SizedBox(
-              width: 40,
-              height: 100,
+              width: WidgetbookPreviewLayout.barMeterWidth,
+              height: WidgetbookPreviewLayout.barMeterHeight,
               child: CatchBarIndicator(value: value, maxValue: 8),
             ),
           ),
         WidgetbookContractStateCard(
           label: 'color-override',
           child: SizedBox(
-            width: 40,
-            height: 100,
+            width: WidgetbookPreviewLayout.barMeterWidth,
+            height: WidgetbookPreviewLayout.barMeterHeight,
             child: CatchBarIndicator(
               value: 4,
               maxValue: 8,

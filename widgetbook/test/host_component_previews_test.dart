@@ -34,7 +34,7 @@ void main() {
       );
       await pumpFeatureUi(tester);
       // Settle the overridden streams and futures behind stateful owners.
-      await tester.pump(const Duration(seconds: 1));
+      await pumpFeatureUiFor(tester, const Duration(seconds: 1));
       expect(tester.takeException(), isNull);
       expect(
         find.byType(type, skipOffstage: false),

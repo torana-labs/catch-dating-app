@@ -4,6 +4,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:widgetbook_workspace/preview_layout_contracts.dart';
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
 @widgetbook.UseCase(
@@ -16,12 +17,16 @@ Widget noticeProviderStates(BuildContext context) => WidgetbookCatalogFrame(
   catalogId: 'catch.notice',
   children: [
     for (final published in [false, true]) ...[
-      Text(
+      CatchText(
         published ? 'Published notice' : 'Empty queue',
-        style: CatchTextStyles.bodyM(context),
+        variant: CatchTextVariant.bodySmall,
+        tone: CatchTextTone.primary,
       ),
       WidgetbookViewportFrame.device(
-        size: const Size(360, 280),
+        size: const Size(
+          WidgetbookPreviewLayout.standardContractWidth,
+          WidgetbookPreviewLayout.noticeStageHeight,
+        ),
         child: _NoticeProviderMount(published: published),
       ),
     ],
@@ -83,10 +88,11 @@ class _NoticeProviderMountState extends State<_NoticeProviderMount> {
             child: Align(
               alignment: Alignment.bottomCenter,
               child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
+                padding: const EdgeInsets.all(CatchSpacing.s4),
+                child: CatchText(
                   'Page content',
-                  style: CatchTextStyles.bodyM(context),
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.primary,
                 ),
               ),
             ),

@@ -37,7 +37,9 @@ Widget catchLoadingIndicatorCatalogStates(BuildContext context) {
             ),
             const SizedBox.square(
               dimension: WidgetbookPreviewLayout.loadingIndicatorSmallExtent,
-              child: CatchLoadingIndicator(strokeWidth: 2),
+              child: CatchLoadingIndicator(
+                strokeWidth: CatchStroke.progressIndicator,
+              ),
             ),
             SizedBox.square(
               dimension: WidgetbookPreviewLayout.loadingIndicatorExtent,

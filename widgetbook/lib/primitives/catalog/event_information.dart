@@ -28,34 +28,42 @@ Widget eventDetailHostCardCatalogStates(BuildContext context) {
           children: [
             SizedBox(
               width: WidgetbookPreviewLayout.mediaPanelWidth,
-              child: CatchField.navigate(
-                onActivate: widgetbookNoop,
-                secondaryAction: CatchFieldSecondaryAction.command(
-                  label: 'Message host',
-                  icon: CatchIcons.chat,
-                  onActivate: widgetbookNoop,
-                ),
-                content: CatchPersonLayout(
-                  avatarColors: ActivityPalette.resolve(
-                    context,
-                    ActivityKind.socialRun,
-                  ).avatarColors,
-                  name: 'Sunday sea-face crew',
-                  supportingText: 'HOSTING SINCE FEB 2026 - BANDRA',
-                ),
+              child: CatchSection.rows(
+                children: [
+                  CatchField.navigate(
+                    onActivate: widgetbookNoop,
+                    secondaryAction: CatchFieldSecondaryAction.command(
+                      label: 'Message host',
+                      icon: CatchIcons.chat,
+                      onActivate: widgetbookNoop,
+                    ),
+                    content: CatchPersonLayout(
+                      avatarColors: ActivityPalette.resolve(
+                        context,
+                        ActivityKind.socialRun,
+                      ).avatarColors,
+                      name: 'Sunday sea-face crew',
+                      supportingText: 'HOSTING SINCE FEB 2026 - BANDRA',
+                    ),
+                  ),
+                ],
               ),
             ),
             SizedBox(
               width: WidgetbookPreviewLayout.mediaPanelWidth,
-              child: CatchField.read(
-                content: CatchPersonLayout(
-                  avatarColors: ActivityPalette.resolve(
-                    context,
-                    ActivityKind.dinner,
-                  ).avatarColors,
-                  name: 'Catch supper club',
-                  supportingText: 'HOSTING SINCE MAR 2026',
-                ),
+              child: CatchSection.rows(
+                children: [
+                  CatchField.read(
+                    content: CatchPersonLayout(
+                      avatarColors: ActivityPalette.resolve(
+                        context,
+                        ActivityKind.dinner,
+                      ).avatarColors,
+                      name: 'Catch supper club',
+                      supportingText: 'HOSTING SINCE MAR 2026',
+                    ),
+                  ),
+                ],
               ),
             ),
             SizedBox(
@@ -64,16 +72,20 @@ Widget eventDetailHostCardCatalogStates(BuildContext context) {
                 block: CatchSurfaceBlock.spotlight,
                 color: CatchSurfaceColor.run,
                 padding: CatchSurfacePadding.md,
-                child: CatchField.navigate(
-                  onActivate: widgetbookNoop,
-                  content: CatchPersonLayout(
-                    avatarColors: ActivityPalette.resolve(
-                      context,
-                      ActivityKind.pickleball,
-                    ).avatarColors,
-                    name: 'Courtside social',
-                    supportingText: 'HOSTING SINCE JAN 2026 - REPLIES FAST',
-                  ),
+                child: CatchSection.rows(
+                  children: [
+                    CatchField.navigate(
+                      onActivate: widgetbookNoop,
+                      content: CatchPersonLayout(
+                        avatarColors: ActivityPalette.resolve(
+                          context,
+                          ActivityKind.pickleball,
+                        ).avatarColors,
+                        name: 'Courtside social',
+                        supportingText: 'HOSTING SINCE JAN 2026 - REPLIES FAST',
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

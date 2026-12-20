@@ -9,6 +9,8 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/page_preview.dart';
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
+import '../preview_layout_contracts.dart';
+
 const _headers = ['Guest', 'Email', 'Ticket'];
 const _rows = [
   ['Asha Shah', 'asha@example.com', 'General'],
@@ -28,7 +30,10 @@ Widget hostRosterIntakeReviewSheetStates(BuildContext context) =>
         WidgetbookPageStateCard(
           label: 'Review required before apply',
           child: WidgetbookViewportFrame.sheet(
-            size: Size(390, 760),
+            size: Size(
+              WidgetbookPreviewLayout.phoneChromeWidth,
+              WidgetbookPreviewLayout.phoneSheetHeight,
+            ),
             child: _HostRosterIntakeReviewPreview(),
           ),
         ),
@@ -222,7 +227,10 @@ Widget hostGuestListColumnsSheetStates(BuildContext context) =>
           WidgetbookPageStateCard(
             label: needsMapping ? 'Guest name column required' : 'Ready',
             child: WidgetbookViewportFrame.sheet(
-              size: const Size(390, 760),
+              size: const Size(
+                WidgetbookPreviewLayout.phoneChromeWidth,
+                WidgetbookPreviewLayout.phoneSheetHeight,
+              ),
               child: HostGuestListColumnsSheet(
                 initial: _guestListPreview(needsMapping: needsMapping),
                 repreview: (_, _) async =>

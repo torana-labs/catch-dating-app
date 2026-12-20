@@ -676,9 +676,10 @@ Widget catchSectionSurfaceContractStates(BuildContext context) {
         child: WidgetbookContractFieldWidth(
           child: CatchSectionSurface(
             padding: CatchInsets.content,
-            child: Text(
+            child: CatchText(
               'Contained section content',
-              style: CatchTextStyles.bodyM(context),
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.primary,
             ),
           ),
         ),
@@ -689,9 +690,10 @@ Widget catchSectionSurfaceContractStates(BuildContext context) {
           child: CatchSectionSurface(
             padding: CatchInsets.content,
             states: {WidgetState.focused},
-            child: Text(
+            child: CatchText(
               'Focused contained section content',
-              style: CatchTextStyles.bodyM(context),
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.primary,
             ),
           ),
         ),
@@ -702,9 +704,10 @@ Widget catchSectionSurfaceContractStates(BuildContext context) {
           child: CatchSectionSurface(
             padding: CatchInsets.content,
             states: {WidgetState.error},
-            child: Text(
+            child: CatchText(
               'Error contained section content',
-              style: CatchTextStyles.bodyM(context),
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.primary,
             ),
           ),
         ),

@@ -1,6 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../preview_layout_contracts.dart';
 import '../../support/widgetbook_harness.dart';
 
 class WidgetbookMatchesChatSliverFrame extends StatelessWidget {
@@ -70,7 +71,7 @@ class WidgetbookMatchesDeviceFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       WidgetbookViewportFrame.constrainedDevice(
-        size: Size(390, height),
+        size: Size(WidgetbookPreviewLayout.phoneChromeWidth, height),
         child: child,
       );
 }

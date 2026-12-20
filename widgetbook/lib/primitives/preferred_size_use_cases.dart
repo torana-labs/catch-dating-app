@@ -2,6 +2,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:widgetbook_workspace/preview_layout_contracts.dart';
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
 @widgetbook.UseCase(
@@ -15,12 +16,16 @@ Widget scaledHeaderReservationStates(BuildContext context) =>
       catalogId: 'catch.screen_body',
       children: [
         for (final scale in [1.0, 2.0]) ...[
-          Text(
+          CatchText(
             scale == 1 ? 'Rail as header' : 'Rail as header at 200% text',
-            style: CatchTextStyles.bodyM(context),
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.primary,
           ),
           WidgetbookViewportFrame.device(
-            size: const Size(360, 300),
+            size: const Size(
+              WidgetbookPreviewLayout.standardContractWidth,
+              WidgetbookPreviewLayout.preferredSizeStageHeight,
+            ),
             child: Builder(
               builder: (context) => MediaQuery(
                 data: MediaQuery.of(
@@ -43,9 +48,10 @@ Widget scaledHeaderReservationStates(BuildContext context) =>
                         width: double.infinity,
                         child: Padding(
                           padding: const EdgeInsets.all(CatchSpacing.s4),
-                          child: Text(
+                          child: CatchText(
                             'Body starts here',
-                            style: CatchTextStyles.bodyM(context),
+                            variant: CatchTextVariant.bodySmall,
+                            tone: CatchTextTone.primary,
                           ),
                         ),
                       ),

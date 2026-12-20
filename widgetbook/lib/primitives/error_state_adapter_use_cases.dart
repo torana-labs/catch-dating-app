@@ -5,6 +5,7 @@ import 'package:catch_platform/riverpod_ui/catch_localized_sliver_error_state.da
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:widgetbook_workspace/preview_layout_contracts.dart';
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
 @widgetbook.UseCase(
@@ -40,7 +41,7 @@ Widget localizedErrorScaffoldCases(BuildContext context) =>
       catalogId: 'catch.error_state.localized_error_scaffold',
       children: [
         SizedBox(
-          height: 480,
+          height: WidgetbookPreviewLayout.errorScaffoldStageHeight,
           child: CatchLocalizedErrorScaffold(
             const PermissionException('Access denied.'),
             actions: [CatchErrorBackButton(onPressed: () {})],
@@ -61,7 +62,7 @@ Widget localizedSliverErrorStateCases(BuildContext context) =>
       children: [
         for (final fillRemaining in [true, false])
           SizedBox(
-            height: 420,
+            height: WidgetbookPreviewLayout.feedbackViewportHeight,
             child: CustomScrollView(
               slivers: [
                 CatchLocalizedSliverErrorState(

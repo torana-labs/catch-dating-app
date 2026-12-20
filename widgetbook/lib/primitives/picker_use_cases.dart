@@ -1,6 +1,7 @@
 import 'package:catch_ui/catch_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:widgetbook_workspace/preview_layout_contracts.dart';
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
 @widgetbook.UseCase(
@@ -24,7 +25,7 @@ Widget pickerSheetStates(BuildContext context) {
       ])
         Align(
           child: SizedBox(
-            width: 390,
+            width: WidgetbookPreviewLayout.phoneChromeWidth,
             child: MediaQuery(
               data: MediaQuery.of(context).copyWith(
                 padding: EdgeInsets.only(

@@ -150,7 +150,7 @@ Widget catchPersonAvatarContractStates(BuildContext context) {
           name: 'Driftwood Bay Runners',
           initials: 'DB',
           ground: CatchBandGround.coral,
-          borderWidth: 4,
+          borderWidth: WidgetbookPreviewLayout.displayAvatarBorderWidth,
           borderColor: CatchTokens.editorialWhite,
         ),
       ),
@@ -195,12 +195,14 @@ Widget catchPersonAvatarShellContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'label-fit',
         child: CatchAvatarViewport.label(
-          size: 56,
+          size: WidgetbookPreviewLayout.avatarPreviewExtent,
           child: Text(
             '+199',
             style: CatchTextStyles.avatarCount(
               context,
-              size: 56 * CatchLayout.avatarCountFontScale,
+              size:
+                  WidgetbookPreviewLayout.avatarPreviewExtent *
+                  CatchLayout.avatarCountFontScale,
               color: t.ink2,
             ),
           ),

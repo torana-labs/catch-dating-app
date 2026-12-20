@@ -8,6 +8,7 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
 import '../hosts/operations/shell_fixture.dart';
+import '../preview_layout_contracts.dart';
 
 @widgetbook.UseCase(
   name: 'Parent selection and preview',
@@ -16,7 +17,10 @@ import '../hosts/operations/shell_fixture.dart';
 )
 Widget hostNavigationWorkspace(BuildContext context) =>
     WidgetbookViewportFrame.device(
-      size: const Size(1280, 800),
+      size: const Size(
+        WidgetbookPreviewLayout.largeDesktopWindowWidth,
+        WidgetbookPreviewLayout.desktopWindowHeight,
+      ),
       child: HostNavigationWorkspace(
         spec: HostEditorWorkspace(
           editor: const CatchWorkspacePaneScaffold(
@@ -46,7 +50,10 @@ Widget workspacePaneScaffold(BuildContext context) =>
     // Laid out as an expanded Host window, then scaled to the canvas, so the
     // sidebar sits beside the 56 px pane bars it ships with.
     WidgetbookViewportFrame.scaledDevice(
-      size: const Size(1180, 800),
+      size: const Size(
+        WidgetbookPreviewLayout.desktopChromeWidth,
+        WidgetbookPreviewLayout.desktopWindowHeight,
+      ),
       child: CatchWorkspaceHeaderLayout(
         child: Row(
           children: [
@@ -110,7 +117,10 @@ Widget workspaceHeaderGroup(BuildContext context) =>
 )
 Widget workspacePaneScope(BuildContext context) =>
     WidgetbookViewportFrame.device(
-      size: const Size(390, 700),
+      size: const Size(
+        WidgetbookPreviewLayout.phoneChromeWidth,
+        WidgetbookPreviewLayout.compactWorkspaceHeight,
+      ),
       child: CatchWorkspacePaneScope(
         isSinglePane: true,
         child: Builder(
@@ -130,7 +140,10 @@ Widget workspacePaneScope(BuildContext context) =>
 )
 Widget workspaceBackScope(BuildContext context) =>
     WidgetbookViewportFrame.device(
-      size: const Size(390, 700),
+      size: const Size(
+        WidgetbookPreviewLayout.phoneChromeWidth,
+        WidgetbookPreviewLayout.compactWorkspaceHeight,
+      ),
       child: CatchWorkspaceBackScope(
         onBack: () {},
         child: const CatchWorkspacePaneScaffold(
@@ -151,7 +164,10 @@ Widget workspaceBackScope(BuildContext context) =>
 )
 Widget hostWorkspaceRouteScope(BuildContext context) =>
     WidgetbookViewportFrame.device(
-      size: const Size(1100, 800),
+      size: const Size(
+        WidgetbookPreviewLayout.expandedWindowWidth,
+        WidgetbookPreviewLayout.desktopWindowHeight,
+      ),
       child: HostWorkspaceRouteScope(
         onBack: () {},
         panes: const [
@@ -195,7 +211,10 @@ Widget workspaceHeader(BuildContext context) => workspacePaneScaffold(context);
 )
 Widget hostWorkspaceIndexScreen(BuildContext context) =>
     WidgetbookViewportFrame.device(
-      size: const Size(1200, 800),
+      size: const Size(
+        WidgetbookPreviewLayout.desktopWindowWidth,
+        WidgetbookPreviewLayout.desktopWindowHeight,
+      ),
       child: WidgetbookHostShellScope(
         child: HostWorkspaceIndexScreen(
           root: Routes.hostTodayScreen,
@@ -211,7 +230,10 @@ Widget hostWorkspaceIndexScreen(BuildContext context) =>
 )
 Widget hostWorkspaceRouteFrame(BuildContext context) =>
     WidgetbookViewportFrame.device(
-      size: const Size(1400, 800),
+      size: const Size(
+        WidgetbookPreviewLayout.wideDesktopWindowWidth,
+        WidgetbookPreviewLayout.desktopWindowHeight,
+      ),
       child: HostWorkspaceRouteLayout(
         index: const HostNavigationWorkspace(
           spec: HostTaskWorkspace(
