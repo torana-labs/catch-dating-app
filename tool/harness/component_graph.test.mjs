@@ -1169,6 +1169,28 @@ test("Platform package selects what lib/ selected before it moved", () => {
   assert.notDeepEqual(plan("packages/platform/lib/schema_contracts/generated/field_constraints.g.dart").directComponents, ["app.platform"]);
 });
 
+// The catch_ui.dart stub exports an untracked list this generator writes, so
+// every app build compiles through it: a change to the generator alone must
+// build the apps in the merge queue, like a change to the stub, and still run
+// its own tool checks (#3104).
+test("the catch_ui barrel generator selects the app builds the stub selects", () => {
+  const generator = "tool/design/generate_catch_ui_barrel.mjs";
+  for (const mode of ["pr", "merge_group"]) {
+    const result = plan(generator, mode);
+    assert.equal(result.complete, true, mode);
+    assert.deepEqual(result.directComponents, ["app.ui-barrel-generator"], mode);
+    const targets = result.operations.ciTargets;
+    for (const target of plan("packages/catch_ui/lib/catch_ui.dart", mode).operations.ciTargets) {
+      assert.ok(targets.includes(target), `${mode}: ${target}`);
+    }
+    for (const target of ["flutter_build_android", "flutter_build_web", "tools"]) {
+      assert.ok(targets.includes(target), `${mode}: ${target}`);
+    }
+  }
+  // Its test is tooling only.
+  assert.deepEqual(plan("tool/design/generate_catch_ui_barrel.test.mjs", "merge_group").directComponents, ["repo.tooling"]);
+});
+
 test("L10n package selects what lib/l10n selected before it moved", () => {
   const seam = plan("packages/l10n/lib/l10n.dart");
   assert.deepEqual(seam.directComponents, ["app.l10n"]);
