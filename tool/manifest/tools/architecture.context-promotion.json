@@ -5,7 +5,7 @@
   "command": "node tool/architecture/promote_context_package.mjs --verify",
   "surface": "local-read",
   "status": "active",
-  "description": "Promotes a bounded context from lib/contexts/<id>/ into its own package, packages/catch_<id>/ (--plan, --apply). --verify checks every promoted context lives wholly in its package and every source-root reader that cannot read tool/architecture/context_map.json names the package.",
+  "description": "Scaffolds a new bounded context as its own package, packages/catch_<id>/ (--plan, --apply): the package's pubspec, options, empty public API and README, the context's line in tool/architecture/context_map.json and docs/app_architecture.md, a starter package-graph policy, and every pubspec, nx input, lane prefix and workflow list that names packages by hand. Every context is a package; lib/contexts/ is retired. --verify checks every context lives wholly in its package and every source-root reader that cannot read tool/architecture/context_map.json names the package.",
   "checks": [
     "node --test tool/architecture/promote_context_package.test.mjs",
     "node --check tool/architecture/promote_context_package.mjs",
@@ -15,8 +15,12 @@
   "impactPaths": [
     ".github/workflows/flutter-ci.yml",
     ".github/workflows/host-website.yml",
+    "apps/consumer/pubspec.yaml",
+    "apps/host/pubspec.yaml",
+    "docs/app_architecture.md",
     "nx.json",
     "packages/catch_formats/pubspec.yaml",
+    "packages/catch_test_support/pubspec.yaml",
     "packages/catch_ui_lints/lib/src/catch_ui_rules.dart",
     "pubspec.yaml",
     "tool/architecture/check_ui_composition_contracts.dart",
@@ -39,6 +43,7 @@
     "tool/test/flutter_coverage_report.mjs",
     "tool/widget_cleanup_scan.sh",
     "tool/widget_dedupe/lib/src/fingerprint_extractor.dart",
+    "widgetbook/pubspec.yaml",
     "widgetbook/test/support/triage_inventory.dart"
   ],
   "ciRequirements": {

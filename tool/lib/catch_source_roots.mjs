@@ -27,7 +27,7 @@ export const manualSourceRootReaders = Object.freeze([
   {path: "nx.json", reason: "static input globs; --apply adds the package to the contracts inputs"},
   {path: "tool/nx/lanes.mjs", reason: "scan prefixes mirror nx.json; --apply adds the package"},
   {path: "tool/widget_cleanup_scan.sh", layers: ["parts", "actions"], reason: "rg roots inlined in shell; context packages' parts/ come from the map"},
-  {path: "tool/check_catch_ui_lints.sh", reason: "probe fixtures name context package paths; add probes by hand (docs/app_architecture.md, Phase 6)"},
+  {path: "tool/check_catch_ui_lints.sh", reason: "probe fixtures name context package paths; add probes by hand (docs/app_architecture.md, Adding a context)"},
   {path: "packages/catch_ui_lints/lib/src/catch_ui_rules.dart", layers: ["parts"], reason: "parts rule matches each context package's parts/ through the mirror"},
   {path: "tool/architecture/check_ui_composition_contracts.dart", layers: ["parts", "actions"], reason: "fixed root list and prefix test; context packages come from the lint mirror"},
   {path: "tool/design/lib/component_naming.mjs", layers: ["parts"], reason: "app-shared widgets are context parts, placed through the map"},
@@ -41,7 +41,7 @@ export const manualSourceRootReaders = Object.freeze([
   {path: "tool/ci/flutter_package_scope.mjs", layers: ["data/generated"], reason: "generated-contract targets include each promoted package from the map; pubspec closures cover the rest"},
   {path: "tool/ci/check_flutter_workspace_analysis.mjs", reason: "per-package analyze commands are listed"},
   {path: ".github/workflows/flutter-ci.yml", reason: "--coverage-package names the measured packages; --apply adds the package"},
-  {path: "tool/platform/check_app_package_graph.mjs", reason: "pins each package's allowed dependencies; write its policy by hand (docs/app_architecture.md, Phase 6)"},
+  {path: "tool/platform/check_app_package_graph.mjs", reason: "pins each package's allowed dependencies; the scaffolder writes a starter policy to widen by hand"},
   {path: ".github/workflows/host-website.yml", reason: "push paths list the packages the Host build depends on; --apply adds the package"},
 ]);
 
