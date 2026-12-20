@@ -6,7 +6,6 @@ import 'package:catch_platform/phone/country_dial_code_picker.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_test_support/ui_captures/support/capture_pump.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -69,7 +68,6 @@ void main() {
     await captureCatchWidget(
       tester,
       id: 'sdk-bridge',
-      device: CaptureDevice.reviewPhone,
       outputDirectory: output,
       themes: const [CaptureTheme.light],
       includeOverlays: true,
