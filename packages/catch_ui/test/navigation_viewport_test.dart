@@ -1,7 +1,10 @@
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support/pump_helpers.dart';
 
 void main() {
   for (final direction in TextDirection.values) {
@@ -39,7 +42,7 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       expect(find.text('Level 0'), findsOneWidget);
       expect(find.text('Level 4'), findsOneWidget);
       final strip = tester.widget<SingleChildScrollView>(
@@ -58,7 +61,9 @@ void main() {
         last,
         Offset(direction == TextDirection.rtl ? -100 : 100, 0),
       );
-      await tester.pumpAndSettle();
+      // The drag's press leaves a double-tap window open; let it close.
+      await pumpUiFor(tester, kDoubleTapMinTime);
+      await pumpUi(tester);
       expect(
         tester.getSize(find.byKey(const ValueKey('content-4'))).width,
         greaterThan(before),
@@ -117,7 +122,7 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       await tester.enterText(find.byKey(const ValueKey('draft')), 'Retain me');
       final element = tester.element(find.byKey(const ValueKey('draft')));
       await tester.drag(
@@ -127,7 +132,7 @@ void main() {
       await tester.pump();
       final width = tester.getSize(find.byKey(const ValueKey('draft'))).width;
       tester.view.physicalSize = const Size(390, 800);
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       expect(find.byKey(const ValueKey('draft')), findsNothing);
       expect(find.text('Selected record'), findsOneWidget);
       expect(
@@ -135,7 +140,7 @@ void main() {
         findsNothing,
       );
       tester.view.physicalSize = const Size(1000, 800);
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       expect(
         tester.element(find.byKey(const ValueKey('draft'))),
         same(element),

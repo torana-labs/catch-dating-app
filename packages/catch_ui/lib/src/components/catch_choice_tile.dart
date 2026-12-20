@@ -439,7 +439,7 @@ class _CatchChoiceTileState extends State<CatchChoiceTile> {
   /// Subtitles, day names and meta at 78% of the card's ink.
   static const double _secondaryOpacity = 0.78;
 
-  static const double _tileMinHeight = CatchSpacing.s16 + CatchSpacing.s3;
+  static const double _tileMinHeight = CatchComponentLayout.choiceTileMinHeight;
 }
 
 /// The radio at the end of a row card: a hollow ring, or an ink ring 7 px
@@ -460,7 +460,7 @@ class _RadioMark extends StatelessWidget {
         border: selected
             ? Border.all(
                 color: t.ink,
-                width: CatchSpacing.micro6 + CatchStroke.hairline,
+                width: CatchComponentLayout.choiceTileSelectedRingWidth,
               )
             : Border.all(color: t.fieldLine, width: CatchStroke.control),
       ),

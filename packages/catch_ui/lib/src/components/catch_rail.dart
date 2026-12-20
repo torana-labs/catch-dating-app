@@ -31,7 +31,9 @@ class CatchRail extends StatelessWidget {
       final wraps = switch (wrap) {
         CatchRailMode.always => true,
         CatchRailMode.never => false,
-        CatchRailMode.auto => constraints.maxWidth >= 840,
+        CatchRailMode.auto =>
+          constraints.maxWidth >=
+              GeneratedCatchWindowSizeTokens.expandedMinWidth,
       };
       final items = [
         for (final child in children)

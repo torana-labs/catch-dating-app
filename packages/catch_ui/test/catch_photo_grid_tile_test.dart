@@ -59,7 +59,8 @@ void main() {
     expect(find.text('PHOTO 03'), findsOneWidget);
     expect(find.byType(CatchLoadingIndicator), findsOneWidget);
     expect(find.byType(CatchIconAction), findsNothing);
-    await tester.tap(find.byType(CatchPhotoGridTile), warnIfMissed: false);
+    // A loading tile ignores the press, so press where it is drawn.
+    await tester.tapAt(tester.getCenter(find.byType(CatchPhotoGridTile)));
     expect(pressed, 0);
   });
 

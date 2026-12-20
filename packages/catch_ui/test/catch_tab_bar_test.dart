@@ -3,6 +3,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support/pump_helpers.dart';
 import 'support/tooltip_finder.dart';
 
 List<CatchTabBarItem<String>> _items({bool pinned = false}) => [
@@ -144,7 +146,7 @@ void main() {
     expect(created, 1);
     final semantics = tester.ensureSemantics();
     expect(
-      tester.getSemantics(find.bySemanticsLabel('Events').first),
+      tester.getSemantics(find.bySemanticsLabel('Events')),
       isSemantics(isButton: true, isSelected: true),
     );
     semantics.dispose();
@@ -172,11 +174,11 @@ void main() {
       findsOneWidget,
     );
     await tester.tap(find.byKey(const ValueKey<Object>('catch_tab_bar.more')));
-    await tester.pump(const Duration(seconds: 1));
+    await pumpUiFor(tester, const Duration(seconds: 1));
     expect(moreOpened, 1);
     expect(selected, isEmpty);
     await _pump(tester, bar('people'));
-    await tester.pump(const Duration(seconds: 1));
+    await pumpUiFor(tester, const Duration(seconds: 1));
     final more = tester.widget<CatchNavigationButton<String>>(
       find.byKey(const ValueKey<Object>('catch_tab_bar.more')),
     );
@@ -274,7 +276,7 @@ void main() {
       CatchTabBar<String>(items: _items(), active: 'events'),
       width: 390,
     );
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     for (final item in _items()) {
       final label = find.byKey(ValueKey('catch_tab_bar.label.${item.label}'));
       expect(label, findsOneWidget, reason: '${item.label} has no label');
@@ -302,7 +304,7 @@ void main() {
           width: 390,
           textScale: textScale,
         );
-        await tester.pumpAndSettle();
+        await pumpUi(tester);
         for (final item in _items()) {
           final label = find.byKey(
             ValueKey('catch_tab_bar.label.${item.label}'),

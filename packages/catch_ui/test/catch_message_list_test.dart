@@ -4,6 +4,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/pump_helpers.dart';
+
 Widget _list(
   List<int> messages, {
   CatchMessageListController? controller,
@@ -66,11 +68,11 @@ void main() {
     expect(controller.atNewest.value, isTrue);
 
     await tester.drag(find.text('m39'), const Offset(0, 300));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(controller.atNewest.value, isFalse);
 
     unawaited(controller.showNewest());
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(controller.offset, 0);
     expect(controller.atNewest.value, isTrue);
   });

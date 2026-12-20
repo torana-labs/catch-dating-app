@@ -206,7 +206,8 @@ void main() {
       );
       final button = tester.widget<CatchButton>(find.byType(CatchButton));
       expect(button.fullWidth, isTrue);
-      await tester.tap(find.byType(CatchButton), warnIfMissed: false);
+      // A loading or disabled action ignores the press; press where it is.
+      await tester.tapAt(tester.getCenter(find.byType(CatchButton)));
       expect(calls, 0);
       readable(tester);
     }

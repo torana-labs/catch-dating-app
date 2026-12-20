@@ -3,6 +3,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/pump_helpers.dart';
+
 Widget _host(Widget child, {double width = 390}) => MaterialApp(
   home: Scaffold(
     body: CatchRoot(
@@ -237,7 +239,7 @@ void main() {
     await tester.pumpWidget(field(CatchFieldSupportRowMode.whileFocused));
     expect(find.text('7 / 80'), findsNothing);
     await tester.pumpWidget(field(CatchFieldSupportRowMode.always));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(find.text('7 / 80'), findsOneWidget);
   });
 }

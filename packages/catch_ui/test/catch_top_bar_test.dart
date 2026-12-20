@@ -4,6 +4,8 @@ import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support/pump_helpers.dart';
 import 'support/tooltip_finder.dart';
 
 /// A screen of [width] holding [topBar] over a long body.
@@ -381,7 +383,7 @@ void main() {
     expect(find.bySemanticsLabel('Harbor Social'), findsNothing);
     expect(tester.getRect(find.byKey(const ValueKey('body'))).top, 0);
     await tester.dragFrom(const Offset(200, 600), const Offset(0, -40));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(find.bySemanticsLabel('Harbor Social'), findsOneWidget);
     semantics.dispose();
   });
@@ -413,10 +415,10 @@ void main() {
       ),
     );
     await tester.tap(find.text('Open'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(find.text('Pushed'), findsOneWidget);
     await tester.tap(findByTooltip('Back'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(find.text('Pushed'), findsNothing);
   });
 
@@ -442,7 +444,7 @@ void main() {
       ),
     );
     await tester.tap(findByTooltip('Back'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(scopeBacks, 1);
     expect(find.text('Record'), findsOneWidget);
   });

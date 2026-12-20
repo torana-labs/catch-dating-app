@@ -47,6 +47,9 @@ class CatchTimelineList extends StatelessWidget {
   const CatchTimelineList({super.key, required this.steps, required this.copy});
 
   static const double _markerSize = 16;
+
+  /// The current step's marker reads as a thick ring around a hollow center.
+  static const double _currentRingWidth = 5;
   static const double _lineWidth = 2;
   static const double _markerTop = 2;
 
@@ -99,7 +102,9 @@ class CatchTimelineList extends StatelessWidget {
                               color: done ? t.ink : t.surface,
                               border: Border.all(
                                 color: markerColor,
-                                width: current ? 5 : 2,
+                                width: current
+                                    ? CatchTimelineList._currentRingWidth
+                                    : CatchStroke.selected,
                               ),
                             ),
                           ),

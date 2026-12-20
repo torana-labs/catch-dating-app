@@ -65,9 +65,7 @@ class CatchBrandReel extends StatelessWidget {
         opacity: 1 - t,
       );
     }
-    final clearShare =
-        CatchMotion.launchHandoverClear.inMicroseconds /
-        CatchMotion.launchHandoverFold.inMicroseconds;
+    final clearShare = CatchMotion.launchHandoverClearShare;
     return CatchBrandReel.handover(
       key: key,
       from: from,
