@@ -218,6 +218,7 @@ export type SalesMutationAction =
   | "outreach.next"
   | "outreach.confirm"
   | "outreach.policy.save"
+  | "outreach.templates.save"
   | "qualification.policy.save";
 
 export interface SalesActionReceipt {

@@ -7,7 +7,7 @@ import {outreachStatusLine, SalesOutreachWorkspace} from "./SalesOutreachWorkspa
 
 const repository = vi.hoisted(() => ({
   confirmSalesOutreach: vi.fn(), getSalesOutreachStatus: vi.fn(), nextSalesOutreach: vi.fn(),
-  saveSalesOutreachPolicy: vi.fn(), saveSalesQualificationPolicy: vi.fn(),
+  saveSalesOutreachPolicy: vi.fn(), saveSalesOutreachTemplates: vi.fn(), saveSalesQualificationPolicy: vi.fn(),
 }));
 vi.mock("../api/salesRepository", () => repository);
 
@@ -15,7 +15,9 @@ const policy = {timeZone: "Asia/Kolkata", rampStartsOn: "2026-12-21", startingDa
   maximumDailyCap: 9, followUpDays: 4, revision: 3};
 const status = {policy, quota: {date: "2026-12-21", timeZone: "Asia/Kolkata", cap: 5, used: 1, left: 4},
   waiting: 7, leased: 1, qualification: {policyId: "example-policy", version: "v1", policyHash: "a".repeat(64),
-    revision: 2, rules: 1, holds: 1}};
+    revision: 2, rules: 1, holds: 1},
+  templates: {revision: 4, items: [{templateId: "example-cta", kind: "cta" as const,
+    text: "Example closing line.", offer: null}]}};
 const item = {draftId: "draft-1", organizerId: "org-1", organizerName: "Example Club", opportunityId: null,
   channel: "instagram_dm" as const, recipientType: "organizer_account" as const, instagramHandle: "example.club",
   subject: null, text: "Hello, club.", contentHash: "b".repeat(64), newThread: true,
@@ -35,6 +37,7 @@ beforeEach(() => {
   repository.confirmSalesOutreach.mockResolvedValue({});
   repository.saveSalesOutreachPolicy.mockResolvedValue({});
   repository.saveSalesQualificationPolicy.mockResolvedValue({});
+  repository.saveSalesOutreachTemplates.mockResolvedValue({});
 });
 
 function Harness({canSetPolicy, onNotice = vi.fn()}: {canSetPolicy: boolean; onNotice?: (message: string | null) => void}) {
@@ -54,6 +57,8 @@ it("describes the day and the held messages in words", () => {
     .toBe("No daily limit is set, so nothing is handed out · 7 waiting");
   expect(heldSummary([{reason: "daily_cap_reached"}, {reason: "daily_cap_reached"}, {reason: "no_recipient"}]))
     .toBe("3 held: today's limit is reached (2), no Instagram account or email (1)");
+  expect(heldSummary([{reason: "founding_places_gone"}]))
+    .toBe("1 held: no founding places are left in its city (1)");
   expect(heldSummary([])).toBeNull();
 });
 
@@ -112,4 +117,20 @@ it("the Owner saves a qualification policy from JSON and bad JSON is refused", a
   fireEvent.click(screen.getByRole("button", {name: "Save policy"}));
   await waitFor(() => expect(repository.saveSalesQualificationPolicy.mock.calls[0]?.[0]).toMatchObject(({
     expectedRevision: 2, policy: next})));
+});
+
+it("the Owner edits the template library from the saved copy", async () => {
+  draw(true);
+  fireEvent.click(await screen.findByText("Message templates"));
+  const field = screen.getByLabelText("Templates JSON") as HTMLTextAreaElement;
+  expect(JSON.parse(field.value)).toEqual(status.templates.items);
+  fireEvent.change(field, {target: {value: "{}"}});
+  fireEvent.click(screen.getByRole("button", {name: "Save templates"}));
+  expect((await screen.findByRole("alert")).textContent).toMatch(/a list of templates/u);
+  const next = [...status.templates.items, {templateId: "example-founding", kind: "capability",
+    text: "Example founding line.", offer: "founding_place"}];
+  fireEvent.change(field, {target: {value: JSON.stringify(next)}});
+  fireEvent.click(screen.getByRole("button", {name: "Save templates"}));
+  await waitFor(() => expect(repository.saveSalesOutreachTemplates.mock.calls[0]?.[0]).toMatchObject({
+    expectedRevision: 4, templates: next}));
 });

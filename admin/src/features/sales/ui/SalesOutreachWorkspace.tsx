@@ -2,7 +2,7 @@ import {
   CatchButton, CatchEmptyState, CatchField, CatchGap, CatchIndexRow, CatchLegacyText, CatchSection, CatchSheet,
 } from "@catch/web-ui";
 import {useState} from "react";
-import type {SalesOutreachItem, SalesOutreachPolicy, SalesOutreachStatus} from "../api/salesRepository";
+import type {SalesOutreachItem, SalesOutreachPolicy, SalesOutreachStatus, SalesOutreachTemplate} from "../api/salesRepository";
 import {selectChoices} from "../controllers/salesLabels";
 import type {OutreachNotSentReason, SalesOutreachController} from "../controllers/useSalesOutreachController";
 
@@ -130,11 +130,45 @@ function QualificationPolicySheet({controller, onClose}: {controller: SalesOutre
   );
 }
 
+function TemplatesSheet({controller, onClose}: {controller: SalesOutreachController; onClose: () => void}) {
+  const current = controller.status.data?.templates;
+  const [text, setText] = useState(() => JSON.stringify(current?.items ?? [], null, 2));
+  const [problem, setProblem] = useState("");
+  const save = async () => {
+    let templates: unknown;
+    try {
+      templates = JSON.parse(text);
+    } catch {
+      setProblem("This isn't valid JSON."); return;
+    }
+    if (!Array.isArray(templates)) {
+      setProblem("Paste a list of templates, each with templateId, kind, text and offer."); return;
+    }
+    setProblem("");
+    if (await controller.saveTemplates(templates as SalesOutreachTemplate[])) onClose();
+  };
+  return (
+    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title="Message templates" subtitle="Settings · Sales · Owner"
+      footer={<CatchButton fullWidth label="Save templates" onPressed={controller.isSaving ? null : () => void save()} />}>
+      <CatchGap size="formField">
+        <CatchLegacyText as="p" variant="supporting">
+          A clause that repeats a template word for word is approved by it. Editing or removing a template stops its clauses
+          from counting as approved. Mark the line that names the founding offer with "offer": "founding_place"; it is used
+          only while the host's city has places left.
+        </CatchLegacyText>
+        <CatchField recipe="input" title="Templates JSON" maxLines={14} value={text} onChanged={setText}
+          inputHint='[{"templateId": "…", "kind": "capability", "text": "…", "offer": null}]' />
+        {problem ? <CatchLegacyText as="p" variant="supporting" role="alert">{problem}</CatchLegacyText> : null}
+      </CatchGap>
+    </CatchSheet>
+  );
+}
+
 /** Settings → Sales → Outreach: send approved messages by hand, and the Owner's limits and policy. */
 export function SalesOutreachWorkspace({canSetPolicy, controller}: {
   canSetPolicy: boolean; controller: SalesOutreachController;
 }) {
-  const [sheet, setSheet] = useState<"limits" | "qualification" | null>(null);
+  const [sheet, setSheet] = useState<"limits" | "qualification" | "templates" | null>(null);
   const {status, items, held} = controller;
   return (
     <>
@@ -154,11 +188,15 @@ export function SalesOutreachWorkspace({canSetPolicy, controller}: {
           <CatchIndexRow title="Qualification policy" titleVariant="bodyM"
             subtitle={status.data?.qualification ? `${status.data.qualification.policyId ?? "unnamed"} ${status.data.qualification.version ?? ""}` : "Not set"}
             onTap={() => setSheet("qualification")} />
+          <CatchIndexRow title="Message templates" titleVariant="bodyM"
+            subtitle={status.data?.templates ? `${status.data.templates.items.length} templates` : "Not set"}
+            onTap={() => setSheet("templates")} />
         </CatchGap> : null}
       </CatchSection>
       {items.map((item) => <OutreachItemRow key={item.draftId} controller={controller} item={item} />)}
       {sheet === "limits" ? <OutreachPolicySheet controller={controller} onClose={() => setSheet(null)} /> : null}
       {sheet === "qualification" ? <QualificationPolicySheet controller={controller} onClose={() => setSheet(null)} /> : null}
+      {sheet === "templates" ? <TemplatesSheet controller={controller} onClose={() => setSheet(null)} /> : null}
     </>
   );
 }

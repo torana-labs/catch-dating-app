@@ -1,5 +1,7 @@
 /* eslint-disable max-len */
-import {OUTREACH_QUEUE, queueEntryForApprovedDraft} from "../sales/outreach";
+import {OUTREACH_QUEUE, OUTREACH_TEMPLATES, queueEntryForApprovedDraft,
+  readTemplates} from "../sales/outreach";
+import {foundingPlacesOpen} from "../sales/foundingOffer";
 import {assertSalesMaterialPrivacyOpen} from "../sales/privacyBoundary";
 import {assertSalesPrivacyOpen, assertSalesPrivacyOpenRead} from "../salesPrivacy/model";
 import {invalidateFitQueueInTransaction} from "../salesFitQueue/service";
@@ -440,7 +442,8 @@ export async function saveIntelligenceClause(deps: IntelligenceDeps,
   principal: SalesPrincipal, payload: unknown) {
   const input = object(payload, ["requestId", "clauseId", "organizerId",
     "expectedRevision", "kind", "text", "evidenceIds", "validUntil",
-    "permission"]);
+    "permission", "templateId"]);
+  const templateId = input.templateId === undefined ? null : id(input.templateId);
   const request = requestId(input.requestId);
   const clauseId = id(input.clauseId);
   const organizerId = id(input.organizerId);
@@ -453,12 +456,15 @@ export async function saveIntelligenceClause(deps: IntelligenceDeps,
   if (!["observation", "capability", "reference", "cta"].includes(String(kind)) ||
       !["not_required", "private_mention", "withdrawn"].includes(String(permission)) ||
       (kind === "reference" && permission !== "private_mention") ||
-      (kind !== "cta" && evidenceIds.length === 0)) {
+      (kind !== "cta" && evidenceIds.length === 0) ||
+      (templateId && (!["capability", "cta"].includes(String(kind)) ||
+        permission !== "not_required"))) {
     return fail("invalid-argument", "Invalid bounded clause source or permission.");
   }
   return mutate(deps, principal, "clause.save", request,
     {clauseId, organizerId, expectedRevision, kind, sentence,
-      evidenceIds, validUntil, permission}, false, async (tx, now) => {
+      evidenceIds, validUntil, permission,
+      ...(templateId ? {templateId} : {})}, false, async (tx, now) => {
       await requireAccount(tx, deps.db, organizerId);
       if (Date.parse(validUntil) <= Date.parse(now)) {
         return fail("failed-precondition", "Clause expiry must be in the future.");
@@ -475,12 +481,30 @@ export async function saveIntelligenceClause(deps: IntelligenceDeps,
           (prior && prior.organizerId !== organizerId)) {
         return fail("aborted", "Clause changed since review.");
       }
+      // A clause saved from an Owner template is approved by that decision,
+      // so its text must be the template's, word for word.
+      let fromTemplate: Pick<Clause, "template" | "offer" | "reviewedBy"> | null = null;
+      if (templateId) {
+        const library = readTemplates((await tx.get(deps.db
+          .collection(OUTREACH_TEMPLATES.collection).doc(OUTREACH_TEMPLATES.id))).data());
+        const template = library?.templates.find((row) => row.templateId === templateId);
+        if (!library || !library.updatedBy || !template ||
+            template.kind !== kind || template.text !== sentence) {
+          return fail("failed-precondition", "The clause doesn't match a current template.");
+        }
+        fromTemplate = {template: {templateId, revision: library.revision},
+          offer: template.offer, reviewedBy: library.updatedBy};
+      }
       const clause: Clause = {schemaVersion: 1, classification: "sales_private",
         clauseId, organizerId, revision: expectedRevision + 1,
-        kind: kind as Clause["kind"], text: sentence, state: "draft",
+        kind: kind as Clause["kind"], text: sentence,
+        state: fromTemplate ? "approved" : "draft",
         evidenceIds, validUntil, permission: permission as Clause["permission"],
-        reviewedAt: null, reviewedBy: null, updatedAt: now,
-        updatedBy: principal.uid};
+        reviewedAt: fromTemplate ? now : null,
+        reviewedBy: fromTemplate?.reviewedBy ?? null, updatedAt: now,
+        updatedBy: principal.uid,
+        ...(fromTemplate ? {template: fromTemplate.template,
+          offer: fromTemplate.offer} : {})};
       tx.set(ref, clause);
       return {clause};
     });
@@ -694,6 +718,25 @@ async function buildOutreachInputCore(deps: Pick<IntelligenceDeps, "db" | "now">
         validThrough: evidence?.validThrough, reviewedAt: evidence?.reviewedAt,
         reviewerUid: evidence?.reviewerUid,
         normalizedValue: evidence?.normalizedValue, excerpt: evidence?.excerpt});
+    }
+  }
+  if (clauses.some((clause) => clause?.template)) {
+    const library = readTemplates((await read(db
+      .collection(OUTREACH_TEMPLATES.collection).doc(OUTREACH_TEMPLATES.id))).data());
+    for (const clause of clauses) {
+      if (!clause?.template) continue;
+      const template = library?.templates.find((row) =>
+        row.templateId === clause.template?.templateId);
+      if (!template || template.kind !== clause.kind ||
+          template.text !== clause.text) {
+        return fail("failed-precondition", "Approved clause is no longer eligible.");
+      }
+    }
+  }
+  if (clauses.some((clause) => clause?.offer === "founding_place")) {
+    const organizer = (await read(db.collection("organizers").doc(organizerId))).data();
+    if (!await foundingPlacesOpen(tx, db, organizer, now)) {
+      return fail("failed-precondition", "This market has no founding places left.");
     }
   }
   const prior = input.priorActivityId ?
@@ -999,13 +1042,22 @@ export async function reviewOutreachDraft(deps: IntelligenceDeps,
           stored.draft.contentHash !== expectedContentHash) {
         return fail("aborted", "Exact draft has changed since review.");
       }
+      // The rebuild above refused a founding line with no places left; the
+      // queue checks again before it hands the message out.
+      const clauseIds = (stored.draft.sentences as RenderedDraft["sentences"])
+        .filter((part) => part.kind !== "prior_interaction")
+        .flatMap((part) => part.sourceIds);
+      const usedClauses = await Promise.all(clauseIds.map((clauseId) =>
+        tx.get(deps.db.collection("salesIntelligenceClauses").doc(clauseId))));
+      const foundingOffer = usedClauses.some((snap) =>
+        snap.data()?.offer === "founding_place");
       tx.update(ref, {status: "approved", reviewedAt: now,
         reviewedBy: principal.uid});
       // The approved message waits in the outreach queue (sales/outreach.ts).
       // Partner drafts keep their own copy flow.
       if (!stored.participantScope) {
         tx.create(deps.db.collection(OUTREACH_QUEUE).doc(draftId),
-          queueEntryForApprovedDraft(stored.draft, now));
+          queueEntryForApprovedDraft(stored.draft, now, foundingOffer));
       }
       return {draftId, exactContentHash: expectedContentHash,
         factualValidity: "verified", tone: "approved",

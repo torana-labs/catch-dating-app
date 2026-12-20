@@ -18,6 +18,7 @@
     "opportunityId",
     "draftChannel",
     "contentHash",
+    "foundingOffer",
     "state",
     "revision",
     "readyAt",
@@ -71,6 +72,10 @@
     "contentHash": {
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"
+    },
+    "foundingOffer": {
+      "type": "boolean",
+      "description": "The draft uses copy that names the founding offer; it is handed out only while the market has places."
     },
     "state": {
       "enum": [

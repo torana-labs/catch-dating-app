@@ -492,6 +492,19 @@ export const SALES_ACTION_SCHEMAS: Record<SalesMutationAction, Schema> = {
       expectedRevision: revision,
       policy: qualificationPolicyInputSchema,
     }),
+  "outreach.templates.save": strict(
+    ["requestId", "expectedRevision", "templates"], {
+      requestId,
+      expectedRevision: revision,
+      templates: {type: "array", maxItems: 40, items: strict(
+        ["templateId", "kind", "text", "offer"], {
+          templateId: {type: "string", minLength: 1, maxLength: 96,
+            pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]*$"},
+          kind: {enum: ["capability", "cta"]},
+          text: {type: "string", minLength: 1, maxLength: 500},
+          offer: {enum: ["founding_place", null]},
+        })},
+    }),
   "outreach.policy.save": strict(["requestId", "expectedRevision", "policy"], {
     requestId,
     expectedRevision: revision,

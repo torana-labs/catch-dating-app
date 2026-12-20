@@ -3,7 +3,8 @@ import {useCallback, useRef, useState} from "react";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {
   confirmSalesOutreach, getSalesOutreachStatus, nextSalesOutreach, saveSalesOutreachPolicy,
-  saveSalesQualificationPolicy, type SalesOutreachItem, type SalesOutreachPolicy,
+  saveSalesOutreachTemplates, saveSalesQualificationPolicy, type SalesOutreachItem,
+  type SalesOutreachPolicy, type SalesOutreachTemplate,
 } from "../api/salesRepository";
 import {salesErrorMessage} from "./salesLabels";
 
@@ -20,6 +21,7 @@ const heldLabels: Record<string, string> = {
   listing_suppressed: "on the do-not-contact list",
   suppression_check_unavailable: "the do-not-contact check is unavailable",
   qualification_expired: "its evidence is out of date",
+  founding_places_gone: "no founding places are left in its city",
   privacy_restricted: "a privacy request",
   account_unavailable: "not in Sales",
   account_suppressed: "the host is on hold",
@@ -58,6 +60,7 @@ export function useSalesOutreachController({onError, onNotice}: {
   const confirm = useMutation({mutationFn: confirmSalesOutreach});
   const saveOutreach = useMutation({mutationFn: saveSalesOutreachPolicy});
   const saveQualification = useMutation({mutationFn: saveSalesQualificationPolicy});
+  const saveLibrary = useMutation({mutationFn: saveSalesOutreachTemplates});
 
   const execute = useCallback(async <Result>(action: string, material: unknown,
     invoke: (requestId: string) => Promise<Result>, success: string | null): Promise<Result | null> => {
@@ -118,9 +121,16 @@ export function useSalesOutreachController({onError, onNotice}: {
       saveQualification.mutateAsync({requestId, expectedRevision, policy}), "Qualification policy saved.")) !== null;
   }, [execute, saveQualification, status.data]);
 
+  const saveTemplates = useCallback(async (templates: SalesOutreachTemplate[]) => {
+    const expectedRevision = status.data?.templates?.revision ?? 0;
+    return (await execute("outreach-templates", {templates, expectedRevision}, (requestId) =>
+      saveLibrary.mutateAsync({requestId, expectedRevision, templates}), "Templates saved.")) !== null;
+  }, [execute, saveLibrary, status.data]);
+
   return {
-    status, items, held, takeNext, report, saveOutreachPolicy, saveQualificationPolicy,
-    isSaving: lease.isPending || confirm.isPending || saveOutreach.isPending || saveQualification.isPending,
+    status, items, held, takeNext, report, saveOutreachPolicy, saveQualificationPolicy, saveTemplates,
+    isSaving: lease.isPending || confirm.isPending || saveOutreach.isPending || saveQualification.isPending ||
+      saveLibrary.isPending,
   };
 }
 

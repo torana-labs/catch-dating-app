@@ -47,6 +47,16 @@ export const adminSaveSalesOutreachPolicy = callableWithLimits(
     handle: ({request}) => handleAction("outreach.policy.save", request),
   });
 
+/** Saves the private template library (Admin Owner, checked in the
+ * service). */
+export const adminSaveSalesOutreachTemplates = callableWithLimits(
+  {concurrency: 20, maxInstances: 10, timeoutSeconds: 30}, {
+    name: "adminSaveSalesOutreachTemplates",
+    policy: adminRoles(["adminOwner"]),
+    input: salesActionValidator("outreach.templates.save"),
+    handle: ({request}) => handleAction("outreach.templates.save", request),
+  });
+
 /** Today's cap, usage and waiting messages. */
 export const adminGetSalesOutreachStatus = callable({
   name: "adminGetSalesOutreachStatus",

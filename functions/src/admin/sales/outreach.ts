@@ -7,6 +7,7 @@ import {
   type SuppressionReader,
 } from "../../listingSuppressions/registry";
 import {appendOpportunityStageHistory} from "../salesCommercial/service";
+import {foundingPlacesOpen} from "./foundingOffer";
 import {PRIVACY_RESTRICTIONS} from "../salesPrivacy/model";
 import {evaluateQualification} from "./qualificationPolicy";
 import {salesRelationshipId} from "./records";
@@ -33,6 +34,14 @@ export const OUTREACH_QUEUE_ACTIONS: readonly string[] =
   ["outreach.status", "outreach.next", "outreach.confirm"];
 export const OUTREACH_POLICY = {collection: "salesSettings",
   id: "outreachPolicy"} as const;
+/**
+ * Owner-approved copy any organizer's clauses may reuse: a clause saved from
+ * a template is approved by the Owner's template decision. The text lives
+ * here in private settings, never in source.
+ */
+export const OUTREACH_TEMPLATES = {collection: "salesSettings",
+  id: "outreachTemplates"} as const;
+export const MAX_OUTREACH_TEMPLATES = 40;
 const LEASE_MINUTES = 30;
 const SCAN_LIMIT = 100;
 const DAY_MS = 86_400_000;
@@ -40,6 +49,14 @@ const DAY_MS = 86_400_000;
 export type OutreachDraftChannel = "email" | "message";
 export type OutreachSendChannel = "instagram_dm" | "email";
 export type OutreachRecipientType = "organizer_account" | "person";
+
+export interface OutreachTemplate {
+  templateId: string;
+  kind: "capability" | "cta";
+  text: string;
+  /** Copy that names the founding offer, used only while places are left. */
+  offer: "founding_place" | null;
+}
 
 export interface OutreachPolicy {
   timeZone: string;
@@ -71,6 +88,8 @@ export interface OutreachQueueEntry {
   opportunityId: string;
   draftChannel: OutreachDraftChannel;
   contentHash: string;
+  /** The draft uses a clause that names the founding offer. */
+  foundingOffer: boolean;
   state: "ready" | "leased" | "sent" | "not_sent";
   revision: number;
   readyAt: string;
@@ -127,12 +146,12 @@ export function localDate(at: Date, timeZone: string): string {
 export function queueEntryForApprovedDraft(draft: {
   draftId: string; organizerId: string; contactId: string;
   opportunityId: string; channel: OutreachDraftChannel; contentHash: string;
-}, now: string): OutreachQueueEntry {
+}, now: string, foundingOffer = false): OutreachQueueEntry {
   return {schemaVersion: 1, classification: "sales_private",
     draftId: draft.draftId, organizerId: draft.organizerId,
     contactId: draft.contactId, opportunityId: draft.opportunityId,
     draftChannel: draft.channel, contentHash: draft.contentHash,
-    state: "ready", revision: 1, readyAt: now, lease: null,
+    foundingOffer, state: "ready", revision: 1, readyAt: now, lease: null,
     newThreadDate: null, sentAt: null, activityId: null,
     followUpTaskId: null, notSentReason: null, closedAt: null,
     closedBy: null, updatedAt: now};
@@ -247,6 +266,9 @@ export async function nextOutreach(tx: FirebaseFirestore.Transaction,
     } else if (!qualifiedNow(qualificationPolicy, accountData,
       entry.organizerId, evidence.docs.map((doc) => doc.data()), now)) {
       candidate.held = "qualification_expired";
+    } else if (entry.foundingOffer &&
+        !await foundingPlacesOpen(tx, db, organizer.data(), now)) {
+      candidate.held = "founding_places_gone";
     } else if (!await hasCurrentDraftContact(db, entry.organizerId,
       entry.contactId, now, tx)) {
       candidate.held = "contact_not_reviewed";
@@ -471,6 +493,56 @@ export async function saveOutreachPolicy(tx: FirebaseFirestore.Transaction,
   return {policy: {...policy, revision: revision + 1, updatedAt: now}};
 }
 
+export interface OutreachTemplatesInput {
+  requestId: string;
+  expectedRevision: number;
+  templates: OutreachTemplate[];
+}
+
+/** Owner-set template library. Changing or removing a template stops every
+ * clause saved from it from counting as approved. */
+export async function saveOutreachTemplates(
+  tx: FirebaseFirestore.Transaction, db: FirebaseFirestore.Firestore,
+  principal: SalesPrincipal, input: OutreachTemplatesInput, now: string,
+): Promise<Record<string, unknown>> {
+  const ids = input.templates.map((template) => template.templateId);
+  if (new Set(ids).size !== ids.length) {
+    throw new HttpsError("invalid-argument",
+      "Each template needs its own id.");
+  }
+  if (input.templates.some((template) => template.offer !== null &&
+      template.kind !== "capability")) {
+    throw new HttpsError("invalid-argument",
+      "Only a capability template can name an offer.");
+  }
+  const ref = db.collection(OUTREACH_TEMPLATES.collection)
+    .doc(OUTREACH_TEMPLATES.id);
+  const snap = await tx.get(ref);
+  const revision = Number(snap.data()?.revision ?? 0);
+  if (revision !== input.expectedRevision) {
+    throw new HttpsError("aborted", "The templates changed since review.");
+  }
+  const templates = input.templates.map((template) => ({
+    templateId: template.templateId, kind: template.kind,
+    text: template.text.trim(), offer: template.offer}));
+  tx.set(ref, {schemaVersion: 1, classification: "sales_private", templates,
+    revision: revision + 1, updatedAt: now, updatedBy: principal.uid});
+  return {templates, revision: revision + 1, updatedAt: now};
+}
+
+/** The template library as stored, or none. */
+export function readTemplates(data: FirebaseFirestore.DocumentData |
+  undefined): {revision: number; updatedBy: string | null;
+    templates: OutreachTemplate[]} | null {
+  if (!data || data.classification !== "sales_private" ||
+      !Array.isArray(data.templates)) {
+    return null;
+  }
+  return {revision: Number(data.revision ?? 0),
+    updatedBy: typeof data.updatedBy === "string" ? data.updatedBy : null,
+    templates: data.templates as OutreachTemplate[]};
+}
+
 /** Today's cap and usage, and how many messages wait. */
 export async function outreachStatus(db: FirebaseFirestore.Firestore,
   principal: SalesPrincipal, now: string): Promise<Record<string, unknown>> {
@@ -498,8 +570,14 @@ export async function outreachStatus(db: FirebaseFirestore.Firestore,
     holds: Array.isArray(rawQualification.holds) ?
       rawQualification.holds.length : 0,
   } : null;
+  // Agents draft from these, so they read the text too.
+  const library = readTemplates((await db.collection(
+    OUTREACH_TEMPLATES.collection).doc(OUTREACH_TEMPLATES.id).get()).data());
+  const templates = library ?
+    {revision: library.revision, items: library.templates} : null;
   if (!policy) {
-    return {policy: null, quota: null, waiting, leased, qualification};
+    return {policy: null, quota: null, waiting, leased, qualification,
+      templates};
   }
   const today = localDate(new Date(now), policy.timeZone);
   const cap = dailyNewThreadCap(policy, today);
@@ -509,5 +587,6 @@ export async function outreachStatus(db: FirebaseFirestore.Firestore,
     .length;
   return {policy: {...policy, revision: snap.data()?.revision ?? 0},
     quota: {date: today, timeZone: policy.timeZone, cap, used,
-      left: Math.max(0, cap - used)}, waiting, leased, qualification};
+      left: Math.max(0, cap - used)}, waiting, leased, qualification,
+    templates};
 }

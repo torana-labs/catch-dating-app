@@ -613,6 +613,11 @@ export type SalesOutreachStatus = {
   /** Which qualification policy is active, never its rules. */
   qualification: {policyId: string | null; version: string | null; policyHash: string | null;
     revision: number; rules: number; holds: number} | null;
+  /** The Owner's template library: copy clauses may repeat exactly. */
+  templates: {revision: number; items: SalesOutreachTemplate[]} | null;
+};
+export type SalesOutreachTemplate = {
+  templateId: string; kind: "capability" | "cta"; text: string; offer: "founding_place" | null;
 };
 export type SalesOutreachPolicy = {
   timeZone: string; rampStartsOn: string; startingDailyCap: number;
@@ -621,7 +626,7 @@ export type SalesOutreachPolicy = {
 
 export async function getSalesOutreachStatus(): Promise<SalesOutreachStatus> {
   if (dataMode() !== "sample") return call("adminGetSalesOutreachStatus", {});
-  return {policy: null, quota: null, waiting: 0, leased: 0, qualification: null};
+  return {policy: null, quota: null, waiting: 0, leased: 0, qualification: null, templates: null};
 }
 
 /** One approved message leased to the caller: send it exactly as written, then confirm it. */
@@ -655,6 +660,12 @@ export async function saveSalesQualificationPolicy(input: {requestId: string;
   expectedRevision: number; policy: Record<string, unknown>}): Promise<Record<string, unknown>> {
   if (dataMode() !== "sample") return call("adminSaveSalesQualificationPolicy", input);
   throw new Error("The qualification policy isn't available with sample data.");
+}
+
+export async function saveSalesOutreachTemplates(input: {requestId: string;
+  expectedRevision: number; templates: SalesOutreachTemplate[]}): Promise<Record<string, unknown>> {
+  if (dataMode() !== "sample") return call("adminSaveSalesOutreachTemplates", input);
+  throw new Error("The template library isn't available with sample data.");
 }
 
 export async function saveSalesOutreachPolicy(input: {requestId: string;

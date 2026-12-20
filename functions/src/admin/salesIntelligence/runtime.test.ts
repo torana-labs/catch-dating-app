@@ -33,7 +33,7 @@ import {generatePartnerOutreachDraft, generateSalesOutreachDraft} from "./runtim
 import {buildOutreachInput, buildPartnerOutreachInput, recordPartnerOperationsDraft,
   getPartnerOutreachDraft, reviewPartnerOutreachDraft, copyPartnerOutreachDraft,
   recordPartnerManualSend, getPartnerPreparation, getIntelligenceCatalog, reviewIntelligenceClause,
-  reviewOutreachDraft,
+  reviewOutreachDraft, saveIntelligenceClause,
   type DraftRequest, type IntelligenceDeps} from "./service";
 import {PARTNER_TERMS_VERSION, type PartnerDeps} from "../../partners/model";
 import {contractValidator} from "../../shared/contractTestValidators";
@@ -779,3 +779,44 @@ test("an employee-approved draft enters the outreach queue; a partner's does not
     channelReadiness: "manual_copy_only"});
   assert.equal(f.db.docs.has(`salesOutreachQueue/${saved.draftId}`), false);
 });
+
+test("a clause saved from a template is approved; a founding one needs places left", async () => {
+  const f = fixture();
+  f.db.docs.set("salesSettings/outreachTemplates", {schemaVersion: 1,
+    classification: "sales_private", revision: 1, updatedBy: "owner-one", updatedAt: started,
+    templates: [{templateId: "founding-template", kind: "capability",
+      text: "Example founding line.", offer: "founding_place"}]});
+  const clause = {requestId: "clause-from-template", clauseId: "capability-two",
+    organizerId: "org-one", expectedRevision: 0, kind: "capability",
+    text: "Example founding line.", evidenceIds: ["capability-evidence"],
+    validUntil: "2026-11-01T00:00:00.000Z", permission: "not_required",
+    templateId: "founding-template"};
+  await assert.rejects(saveIntelligenceClause(f.deps, actor,
+    {...clause, requestId: "clause-off-template", text: "Example other line."}),
+  /doesn't match a current template/u);
+  await saveIntelligenceClause(f.deps, actor, clause);
+  const saved = f.db.docs.get("salesIntelligenceClauses/capability-two");
+  assert.deepEqual([saved?.state, saved?.reviewedBy, saved?.offer, saved?.template],
+    ["approved", "owner-one", "founding_place", {templateId: "founding-template", revision: 1}]);
+
+  const request = {requestId: "draft-request-456", sourceRequest: {
+    ...sampleRequest.sourceRequest, capabilityIds: ["capability-two"]}};
+  f.db.docs.set("organizers/org-one", {name: "Example Collective", locationMarketId: "in-mh-mumbai"});
+  await assert.rejects(buildOutreachInput(f.deps, actor, request.sourceRequest),
+    /no founding places left/u, "no offer in the city");
+  f.db.docs.set("foundingHostOffers/in-mh-mumbai", {schemaVersion: 1, marketId: "in-mh-mumbai",
+    revision: 1, cap: 50, endsAtMillis: null, trialDays: 90, takenCount: 3, openedAtMillis: 1,
+    lastPlaceAtMillis: 2, reason: "Example reason", updatedByUid: "owner-one", updatedAtMillis: 1});
+  await generateSalesOutreachDraft(f.deps, actor, request);
+  const [, stored] = [...f.db.docs.entries()].find(([key]) => key.startsWith("salesOutreachDrafts/"))!;
+  await reviewOutreachDraft(f.deps, actor, {requestId: "review-founding", draftId: stored.draftId,
+    expectedContentHash: (stored.draft as {contentHash: string}).contentHash,
+    factualValidity: "verified", tone: "approved", channelReadiness: "manual_copy_only"});
+  assert.equal(f.db.docs.get(`salesOutreachQueue/${stored.draftId}`)?.foundingOffer, true);
+
+  f.db.docs.set("salesSettings/outreachTemplates", {...f.db.docs.get("salesSettings/outreachTemplates"),
+    revision: 2, templates: []});
+  await assert.rejects(buildOutreachInput(f.deps, actor, request.sourceRequest),
+    /no longer eligible/u, "removing the template withdraws its clauses");
+});
+

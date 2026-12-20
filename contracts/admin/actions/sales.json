@@ -2211,6 +2211,34 @@
       }
     },
     {
+      "actionId": "sales.outreach.templates.save",
+      "callable": "adminSaveSalesOutreachTemplates",
+      "workflowIds": [
+        "sales"
+      ],
+      "guiPath": "/settings/sales",
+      "kind": "mutation",
+      "risk": "high",
+      "roles": [
+        "adminOwner"
+      ],
+      "confirmation": "action",
+      "requestSchema": "contracts/callables/admin_sales_outreach_templates_save_payload.schema.json",
+      "summary": "Save the private template library: Owner-approved copy that clauses may repeat exactly, which marks the copy that names the founding offer. Changing or removing a template stops the clauses saved from it from counting as approved.",
+      "example": {
+        "requestId": "example-request-005",
+        "expectedRevision": 0,
+        "templates": [
+          {
+            "templateId": "example-template",
+            "kind": "cta",
+            "text": "Example closing line.",
+            "offer": null
+          }
+        ]
+      }
+    },
+    {
       "actionId": "sales.outreach.status",
       "callable": "adminGetSalesOutreachStatus",
       "workflowIds": [

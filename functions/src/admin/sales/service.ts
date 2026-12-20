@@ -53,10 +53,12 @@ import {OUTREACH_QUEUE_ACTIONS,
   nextOutreach,
   outreachStatus,
   saveOutreachPolicy,
+  saveOutreachTemplates,
   type OutreachConfirmInput,
   type OutreachNextInput,
   type OutreachPolicyInput,
   type OutreachSuppressionCheck,
+  type OutreachTemplatesInput,
 } from "./outreach";
 import {
   setAccountSuppression,
@@ -239,6 +241,7 @@ export async function executeSalesAction(
       "Current Admin Owner authority is required for compensation.");
   }
   if ((action === "outreach.policy.save" ||
+      action === "outreach.templates.save" ||
       action === "qualification.policy.save") &&
       (principal.clientId || !principal.roles.includes("adminOwner"))) {
     throw new HttpsError("permission-denied",
@@ -460,6 +463,10 @@ export async function executeSalesAction(
     case "outreach.policy.save":
       result = await saveOutreachPolicy(tx, db, principal,
         input as OutreachPolicyInput, timestamp);
+      break;
+    case "outreach.templates.save":
+      result = await saveOutreachTemplates(tx, db, principal,
+        input as unknown as OutreachTemplatesInput, timestamp);
       break;
     case "qualification.policy.save":
       result = await saveQualificationPolicy(tx, db, principal,

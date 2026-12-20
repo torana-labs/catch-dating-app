@@ -8167,6 +8167,17 @@ employee-approved outreach draft; partner drafts keep their own copy flow.
   holding only `outreach.status`, `outreach.next` and `outreach.confirm` may
   leave `organizerIds` empty and then covers the whole queue. A lease records
   `holderClientId`, so one client can't confirm another's message.
+- The Owner's template library (`salesSettings/outreachTemplates`,
+  `sales.outreach.templates.save`) holds copy any organizer's clauses may
+  repeat. A clause saved with a `templateId` must match the template's kind
+  and text exactly and is saved approved, recording `template` and the
+  template's `offer`; editing or removing the template stops it counting at
+  drafting. A clause whose `offer` is `founding_place` is drafted only while
+  `foundingHostOffers/{marketId}` for the organizer's market is open; the
+  queue entry records `foundingOffer` and `outreach.next` holds it as
+  `founding_places_gone` once the places run out. The send activity names its
+  draft, and the draft's sentences name their clauses, so reports read copy
+  features from there.
 - The same actions are MCP tools at the Admin origin's `/mcp`. An MCP client
   connects with OAuth 2.1 and the Admin Owner approves it for one assistant
   client at Settings → Assistants. Registrations, pending requests and

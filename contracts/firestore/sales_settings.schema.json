@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/sales_settings.schema.json",
   "title": "SalesSettingDocument",
-  "description": "Private runtime configuration; qualification rule and hold values are not embedded in public source; sales.qualification.policy.save writes them with a revision and computes the policy hash. The outreach policy (salesSettings/outreachPolicy) holds the daily new-conversation ramp and follow-up delay.",
+  "description": "Private runtime configuration; qualification rule and hold values are not embedded in public source; sales.qualification.policy.save writes them with a revision and computes the policy hash. The outreach policy (salesSettings/outreachPolicy) holds the daily new-conversation ramp and follow-up delay. The template library (salesSettings/outreachTemplates) holds Owner-approved copy, written by sales.outreach.templates.save.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "salesSettings",
@@ -263,6 +263,46 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 180
+    },
+    "templates": {
+      "type": "array",
+      "maxItems": 40,
+      "description": "salesSettings/outreachTemplates: Owner-approved copy any organizer's clauses may repeat exactly.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "templateId",
+          "kind",
+          "text",
+          "offer"
+        ],
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "kind": {
+            "enum": [
+              "capability",
+              "cta"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "offer": {
+            "enum": [
+              "founding_place",
+              null
+            ]
+          }
+        }
+      }
     }
   },
   "allOf": [

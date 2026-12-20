@@ -32,6 +32,11 @@ export interface Clause {
   permission: "not_required" | "private_mention" | "withdrawn";
   reviewedAt: string | null; reviewedBy: string | null;
   updatedAt: string; updatedBy: string;
+  /** The Owner template this clause was saved from; it counts as approved
+   * only while the template keeps this kind and text. */
+  template?: {templateId: string; revision: number};
+  /** Copy that names the founding offer, from its template. */
+  offer?: "founding_place" | null;
 }
 export interface ScoreSnapshot {
   schemaVersion: 1; classification: "sales_private"; snapshotId: string;

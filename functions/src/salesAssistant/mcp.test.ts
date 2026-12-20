@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {test} from "node:test";
 import type {Request, Response} from "express";
+import {BRAND} from "../shared/generated/brand";
 import type {AssistantGatewayDeps} from "./gateway";
 import {handleMcp, toolName, toolsFor} from "./mcp";
 import {
@@ -231,7 +232,7 @@ test("metadata names the Admin origin as issuer and the MCP resource", async () 
   // A forged host never becomes the issuer.
   assert.equal(issuerFor({headers: {"x-forwarded-host": "evil.example"},
     protocol: "https"} as unknown as Request, HOSTS),
-  "https://admin.joinoutmore.com");
+  BRAND.web.adminOrigin);
 });
 
 test("only https, loopback and app redirect URIs register", () => {

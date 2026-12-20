@@ -1847,3 +1847,57 @@ test("the Admin Owner saves the qualification policy and the server hashes it",
     await assert.rejects(save("req-qual-0006", 2, {...policyInput,
       version: "v3", policyHash: "0".repeat(64)}));
   });
+
+test("only the Admin Owner saves templates, and status shows them",
+  async () => {
+    const {db, deps} = outreachFixture(1);
+    const templates = [{templateId: "example-cta", kind: "cta",
+      text: "Example closing line.", offer: null}];
+    await assert.rejects(executeSalesAction(employee,
+      "outreach.templates.save", {requestId: "req-templates-1",
+        expectedRevision: 0, templates}, deps), /Admin Owner/u);
+    await assert.rejects(executeSalesAction(owner, "outreach.templates.save",
+      {requestId: "req-templates-2", expectedRevision: 0,
+        templates: [...templates, ...templates]}, deps), /its own id/u);
+    await assert.rejects(executeSalesAction(owner, "outreach.templates.save",
+      {requestId: "req-templates-3", expectedRevision: 0,
+        templates: [{...templates[0], offer: "founding_place"}]}, deps),
+    /Only a capability template/u);
+    await executeSalesAction(owner, "outreach.templates.save",
+      {requestId: "req-templates-4", expectedRevision: 0, templates}, deps);
+    const stored = db.docs.get("salesSettings/outreachTemplates") as Doc;
+    assert.equal(stored.revision, 1);
+    assert.equal(stored.updatedBy, owner.uid);
+    await assert.rejects(executeSalesAction(owner, "outreach.templates.save",
+      {requestId: "req-templates-5", expectedRevision: 0, templates}, deps),
+    /changed since review/u);
+    const status = await executeSalesRead(employee, "outreach.status", {},
+      deps);
+    assert.deepEqual(status.templates, {revision: 1, items: templates});
+  });
+
+test("a founding message is handed out only while its city has places",
+  async () => {
+    const {db, deps} = outreachFixture(1);
+    await executeSalesAction(owner, "outreach.policy.save", {
+      requestId: "req-policy-01", expectedRevision: 0, policy}, deps);
+    db.docs.set("salesOutreachQueue/draft-1", {
+      ...db.docs.get("salesOutreachQueue/draft-1"), foundingOffer: true});
+    db.docs.set("organizers/org-1", {...db.docs.get("organizers/org-1"),
+      locationMarketId: "in-mh-mumbai"});
+    const offer = {schemaVersion: 1, marketId: "in-mh-mumbai", revision: 1,
+      cap: 50, endsAtMillis: null, trialDays: 90, takenCount: 50,
+      openedAtMillis: 1, lastPlaceAtMillis: 2, reason: "Example reason",
+      updatedByUid: "owner", updatedAtMillis: 1};
+    db.docs.set("foundingHostOffers/in-mh-mumbai", offer);
+    const soldOut = await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-0001", limit: 5}, deps);
+    assert.deepEqual(soldOut.items, []);
+    assert.deepEqual((soldOut.held as Doc[]).map((row) => row.reason),
+      ["founding_places_gone"]);
+    db.docs.set("foundingHostOffers/in-mh-mumbai", {...offer, takenCount: 3});
+    const open = await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-0002", limit: 5}, deps);
+    assert.deepEqual((open.items as Doc[]).map((item) => item.draftId),
+      ["draft-1"]);
+  });

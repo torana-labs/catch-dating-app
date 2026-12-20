@@ -10,7 +10,7 @@ const repository = vi.hoisted(() => ({
   listSalesCustomFields: vi.fn(), listSalesImports: vi.fn(), listSalesImportHosts: vi.fn(),
   previewSalesImport: vi.fn(), previewSalesImportCompensation: vi.fn(), searchCanonicalOrganizers: vi.fn(),
   confirmSalesOutreach: vi.fn(), getSalesOutreachStatus: vi.fn(), nextSalesOutreach: vi.fn(),
-  saveSalesOutreachPolicy: vi.fn(), saveSalesQualificationPolicy: vi.fn(),
+  saveSalesOutreachPolicy: vi.fn(), saveSalesOutreachTemplates: vi.fn(), saveSalesQualificationPolicy: vi.fn(),
 }));
 vi.mock("../api/salesRepository", () => repository);
 
@@ -26,7 +26,7 @@ beforeEach(() => {
   repository.listSalesImports.mockResolvedValue({nextCursor: null, rows: [{importId: "import-1", sourceId: "october-list", rowCount: 25,
     counts: {created: 20, matched: 2, duplicate: 1, unresolved: 2, rejected: 0}, appliedAt: "2026-10-28T10:00:00.000Z", appliedBy: "owner"}]});
   repository.createSalesCustomField.mockResolvedValue({});
-  repository.getSalesOutreachStatus.mockResolvedValue({policy: null, quota: null, waiting: 0, leased: 0, qualification: null});
+  repository.getSalesOutreachStatus.mockResolvedValue({policy: null, quota: null, waiting: 0, leased: 0, qualification: null, templates: null});
 });
 
 const draw = (canCorrect = true, onOpenPrivacy = vi.fn()) => render(
