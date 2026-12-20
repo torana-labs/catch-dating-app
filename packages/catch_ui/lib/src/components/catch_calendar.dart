@@ -198,7 +198,8 @@ class _CatchCalendarState extends State<CatchCalendar> {
                           Positioned(
                             left: 0,
                             right: 0,
-                            bottom: CatchLayout.calendarMarkBottomInset,
+                            bottom:
+                                CatchComponentLayout.calendarMarkBottomInset,
                             child: Center(child: _Dot(color: t.formatRun)),
                           ),
                       ],

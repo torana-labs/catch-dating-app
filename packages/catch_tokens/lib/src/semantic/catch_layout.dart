@@ -797,47 +797,4 @@ abstract final class CatchLayout {
   static const double profileInfoChipHorizontalPadding = 10.0;
   static const double profileInfoChipVerticalPadding = 6.0;
   static const double profilePhotoEditorBoundaryMargin = 160.0;
-
-  /// Below this width a metric section stacks its tiles in one column.
-  static const double metricSectionMultiColumnMinWidth = 320;
-
-  /// Where a notice's copy starts: past its icon and the gap after it.
-  static const double noticeCopyInset = noticeIconExtent + CatchSpacing.s3;
-
-  /// A calendar day's mark dot sits just inside the day's lower edge.
-  static const double calendarMarkBottomInset =
-      CatchSpacing.micro6 - CatchStroke.hairline;
-
-  /// The shortest a choice tile row card draws.
-  static const double choiceTileMinHeight = CatchSpacing.s16 + CatchSpacing.s3;
-
-  /// The ring a selected choice tile's radio draws: 7 px of ink.
-  static const double choiceTileSelectedRingWidth =
-      CatchSpacing.micro6 + CatchStroke.hairline;
-
-  /// The index row's rail line, centered under its 10 px marker.
-  static const double indexRowLineInset =
-      (CatchSpacing.micro10 - CatchStroke.focusRing) / 2;
-
-  /// What a page tab adds around its measured label: its side padding and
-  /// the hairline that separates it from the next tab.
-  static const double pageTabChromeWidth =
-      CatchSpacing.s3 * 2 + CatchStroke.hairline;
-
-  /// The gap between toolbar controls, and between a toolbar button's icon
-  /// and its label.
-  static const double toolbarGap = CatchSpacing.s2;
-
-  /// What a toolbar button adds around its measured label: its icon, the gap
-  /// after it and its side padding.
-  static const double toolbarButtonChromeWidth =
-      CatchIconSize.md + toolbarGap + CatchSpacing.s3 * 2;
-
-  /// How far a live marker's pulse spreads beyond the dot.
-  static const double markerPulseSpread =
-      CatchSpacing.micro6 + CatchStroke.hairline;
-
-  /// The inset a dashed outline draws at, so its control-weight stroke stays
-  /// inside the box it outlines.
-  static const double dashedOutlineInset = CatchStroke.control / 2;
 }

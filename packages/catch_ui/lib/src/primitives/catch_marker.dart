@@ -64,7 +64,7 @@ class CatchMarker extends StatefulWidget {
   static const double badgeExtent = CatchSpacing.s5;
 
   /// How far the live pulse spreads beyond the dot.
-  static const double _pulseSpread = CatchLayout.markerPulseSpread;
+  static const double _pulseSpread = CatchComponentLayout.markerPulseSpread;
 
   /// The colour [tone] paints on [ground], for legends that draw a key
   /// without a marker.

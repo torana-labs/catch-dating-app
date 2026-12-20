@@ -42,7 +42,7 @@ class CatchToolbarButton extends StatefulWidget {
     final size = Size(
       math.min(
         maxWidth,
-        labelSize.width + CatchLayout.toolbarButtonChromeWidth,
+        labelSize.width + CatchComponentLayout.toolbarButtonChromeWidth,
       ),
       math.max(
         CatchToolbarMetrics.targetExtent,

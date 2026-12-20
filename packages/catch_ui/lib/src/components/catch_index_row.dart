@@ -229,7 +229,7 @@ class CatchIndexRow extends StatelessWidget {
 
   /// Where the line sits from the start: centred under the 10 px marker, or
   /// under a marker that follows a [time].
-  static const double _lineInset = CatchLayout.indexRowLineInset;
+  static const double _lineInset = CatchComponentLayout.indexRowLineInset;
   static const double _lineInsetAfterTime =
       timeWidth + CatchSpacing.s3 + _lineInset;
 
