@@ -199,7 +199,9 @@ export function barrelProblem({root = repoRoot} = {}) {
   return result.ok ? null : result.message;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Real paths, so a run through a symlink (macOS /var, say) is not a silent no-op.
+const realPath = (file) => { try { return fs.realpathSync(file); } catch { return path.resolve(file); } };
+if (process.argv[1] && realPath(process.argv[1]) === realPath(fileURLToPath(import.meta.url))) {
   const args = process.argv.slice(2);
   const unknown = args.filter((argument) => argument !== "--check");
   if (unknown.length > 0) {
