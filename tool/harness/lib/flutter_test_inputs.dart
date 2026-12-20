@@ -33,12 +33,10 @@ bool _generatedContractInput(String name) =>
       'tool/contracts/schema_spec_order.json',
     }.contains(name);
 
-// A context's data/generated sits in lib/contexts/<id>/ or, once the context
-// map promotes it, in its package (contextPackageRoots, from
+// A context's data/generated sits in its package (contextPackageRoots, from
 // package:catch_ui_lints/source_roots.dart).
 bool _untrackedGeneratedDart(String name) =>
     name.startsWith('packages/platform/lib/schema_contracts/generated/') ||
-    RegExp(r'^lib/contexts/[^/]+/data/generated/').hasMatch(name) ||
     contextPackageRoots.any(
       (root) => name.startsWith('${root}data/generated/'),
     );

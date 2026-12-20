@@ -7,7 +7,6 @@ shopt -s nullglob
 
 dirs=(
   packages/platform/lib/schema_contracts/generated
-  lib/contexts/*/data/generated
   packages/catch_*/lib/data/generated
   tool/contracts/generated
   admin/src/generated/contracts

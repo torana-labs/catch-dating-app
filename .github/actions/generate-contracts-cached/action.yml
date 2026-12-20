@@ -36,7 +36,6 @@ runs:
         key: schema-contracts-v1-${{ runner.os }}-node${{ steps.toolchain.outputs.node-version }}-${{ hashFiles('contracts/**', 'tool/contracts/**', 'tool/lib/**', 'functions/package.json', 'functions/package-lock.json', '.github/actions/generate-contracts-cached/action.yml') }}
         path: |
           packages/platform/lib/schema_contracts/generated
-          lib/contexts/*/data/generated
           packages/catch_*/lib/data/generated
           tool/contracts/generated
           admin/src/generated/contracts
@@ -101,7 +100,6 @@ runs:
         key: ${{ steps.restore.outputs.cache-primary-key }}
         path: |
           packages/platform/lib/schema_contracts/generated
-          lib/contexts/*/data/generated
           packages/catch_*/lib/data/generated
           tool/contracts/generated
           admin/src/generated/contracts

@@ -24,13 +24,11 @@ const GENERATOR = "tool/contracts/generate_schema_contracts.mjs";
 
 /**
  * Generated Dart that is not tracked and that root tests can import: the
- * platform's, and a context's data/generated, in lib/contexts/<id>/ or in the
- * package the context map promotes it to ([packageRoots]).
+ * platform's, and each context package's data/generated ([packageRoots]).
  */
 export function isGeneratedContractDart(name, packageRoots = contextPackageRoots(checkout)) {
   return name.endsWith(".dart") && (
     name.startsWith("packages/platform/lib/schema_contracts/generated/") ||
-    /^lib\/contexts\/[^/]+\/data\/generated\//.test(name) ||
     packageRoots.some((root) => name.startsWith(`${root}/data/generated/`))
   );
 }
@@ -61,10 +59,6 @@ function collect(root, packageRoots) {
     }
   };
   walk("packages/platform/lib/schema_contracts/generated");
-  const contexts = path.join(root, "lib/contexts");
-  if (fs.existsSync(contexts)) {
-    for (const context of fs.readdirSync(contexts)) walk(`lib/contexts/${context}/data/generated`);
-  }
   for (const packageRoot of packageRoots) walk(`${packageRoot}/data/generated`);
   return outputs;
 }
@@ -84,7 +78,7 @@ async function generate(sha, repoRoot, scratch) {
       reject(new Error(`Generator failed at ${sha}: ${errors.trim()}`)));
   });
   // The archive holds no context map: the checkout's says which packages hold
-  // a promoted context, and a commit before a promotion wrote to lib/contexts/.
+  // a context.
   const outputs = collect(root, contextPackageRoots(repoRoot));
   if (Object.keys(outputs).length === 0) throw new Error(`Generator emitted no Dart at ${sha}`);
   return outputs;
