@@ -1,17 +1,15 @@
-// The shared move mechanics that move_screens.mjs, promote_context_package.mjs
-// and the organizer renames build on. These cases came over from the retired
+// The shared move mechanics that promote_context_package.mjs and
+// promote_pages_package.mjs build on. These cases came over from the retired
 // move_to_contexts.mjs test (docs/app_architecture.md, Adding a context), with
 // every context placed in its package.
 import assert from "node:assert/strict";
 import test from "node:test";
 import {loadContextMap} from "../check_context_map.mjs";
 import {
-  barrelSource,
   pruneLegacyEntries,
   rewriteDartDirectives,
   rewritePathMentions,
   sortPackages,
-  withBarrelExports,
 } from "./dart_moves.mjs";
 
 const map = loadContextMap(JSON.stringify({
@@ -96,25 +94,6 @@ test("rewriteDartDirectives points files outside a context at the moved file", (
     spec.source,
     "import 'package:catch_events/domain/event.dart';\nimport 'events_test_helpers.dart';\n",
   );
-});
-
-test("barrelSource lists the files other contexts import, relative and sorted", () => {
-  const source = barrelSource("events", new Set([
-    "packages/catch_events/lib/domain/event.dart",
-    "packages/catch_events/lib/data/event_repository.dart",
-  ]), map);
-  assert.match(source, /export 'data\/event_repository\.dart';\nexport 'domain\/event\.dart';/u);
-  assert.match(source, /Written by tool\/architecture\/move_screens\.mjs/u);
-});
-
-test("withBarrelExports adds only missing exports to an existing barrel", () => {
-  const source = "// Public API.\nexport 'domain/event.dart';\n";
-  const merged = withBarrelExports(source, "events", new Set([
-    "packages/catch_events/lib/domain/event.dart",
-    "packages/catch_events/lib/parts/event_card.dart",
-  ]), map);
-  assert.equal(merged, "// Public API.\nexport 'domain/event.dart';\nexport 'parts/event_card.dart';\n");
-  assert.equal(withBarrelExports(source, "events", new Set(["packages/catch_events/lib/domain/event.dart"]), map), source);
 });
 
 test("rewritePathMentions swaps whole moved paths only", () => {

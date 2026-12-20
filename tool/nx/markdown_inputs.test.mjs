@@ -55,10 +55,8 @@ export const markdownReaders = {
 // Scripts that name Markdown without CI reading it: a pointer in a message, a
 // path filter that skips documents, an output, or a local-only tool.
 export const markdownMentions = {
-  "tool/architecture/lib/screen_move_apply.mjs": "the Phase 4 screen move run by hand; it rewrites moved paths in documents and CI runs only its fixture tests",
   "tool/architecture/promote_pages_package.mjs": "the one-off pages move run by hand; it rewrites path mentions in Markdown and carries the code map into the package, and CI runs only its fixture tests and --verify",
   "tool/architecture/promote_context_package.mjs": "the new-context scaffolder run by hand; it adds the context's row to docs/app_architecture.md and writes the package's README, and CI runs only its fixture tests and --verify",
-  "tool/architecture/rename_to_organizer.mjs": "a path filter that leaves documents out of the rename",
   "tool/ci/flutter_package_scope.mjs": "classifies Markdown as outside package code",
   "tool/ci/ci_metrics.mjs": "names the ci-metrics.md report it writes; the file it reads is the previous run's JSON artifact",
   "tool/ci/main_red_alert.mjs": "names docs/release_operations.md in an issue body; the file it reads is the Actions event payload",

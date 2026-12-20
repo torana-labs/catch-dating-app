@@ -1,14 +1,12 @@
 // Shared mechanics for codemods that move Dart files: resolving and writing
 // directive URIs across workspace packages, rewriting whole-path mentions in
 // text, pruning context map entries, and the Git and analyzer helpers. The
-// Phase 4 screen move (move_screens.mjs), the context scaffolder
-// (promote_context_package.mjs) and the organizer renames build on it.
+// context and pages promotions (promote_context_package.mjs,
+// promote_pages_package.mjs) build on it.
 import fs from "node:fs";
 import path from "node:path";
 import {execFileSync} from "node:child_process";
 import {contextRootOf, placeContextPathIn} from "../../lib/catch_source_roots.mjs";
-
-export const appPackage = "package:catch_dating_app/";
 
 // The root package alone: what the Phase 3 move resolved. A codemod that moves
 // files between packages passes the list packageRoots() reads instead.
@@ -189,36 +187,6 @@ function mergeClauses(a, b) {
   return ` show ${[...new Set([...left, ...right])].sort().join(", ")}`;
 }
 
-// A context's public API file, written from the files other contexts import.
-export function barrelSource(context, targets, map, writer = "tool/architecture/move_screens.mjs") {
-  const root = contextRootOf(map, context);
-  const lines = [...targets]
-    .map((target) => target.slice(root.length))
-    .sort()
-    .map((relative) => `export '${relative}';`);
-  return [
-    `// Public API of the ${context} context: what other contexts may import.`,
-    `// Written by ${writer} from the imports that`,
-    "// crossed into this context; trim it as the context's API settles.",
-    ...lines,
-    "",
-  ].join("\n");
-}
-
-// Adds the exports a move needs to an existing public API file, leaving its
-// other lines as they are.
-export function withBarrelExports(source, context, targets, map) {
-  const root = contextRootOf(map, context);
-  const present = new Set([...source.matchAll(/^export\s+'([^']+)'/gmu)].map((match) => match[1]));
-  const missing = [...targets]
-    .map((target) => target.slice(root.length))
-    .filter((relative) => !present.has(relative))
-    .sort()
-    .map((relative) => `export '${relative}';\n`);
-  if (missing.length === 0) return source;
-  return `${source.replace(/\n*$/u, "\n")}${missing.join("")}`;
-}
-
 // Replaces whole-path mentions of moved files in text files, both as repo
 // paths (lib/...) and as package URIs (package:catch_dating_app/...), which
 // generators and templates embed in the Dart they write. A move between
@@ -322,32 +290,6 @@ function legacyEntryOnLine(line) {
     return null;
   }
   return entry;
-}
-
-// Directives and the blank lines that separate their sections carry no
-// behavior; everything else must match exactly.
-export function stripDirectives(source) {
-  return source
-    .replace(/^(?:import|export|part(?:\s+of)?)\s[^;]*;\n?/gmu, "")
-    .replace(/^\s*\n/u, "")
-    .replace(/\n{3,}/gu, "\n\n");
-}
-
-// Like stripDirectives, but a comment trailing a directive on its line goes
-// with it, as it does when a move deletes the directive.
-// A doc comment directly above a directive belongs to it, as the analyzer's
-// directive span does: a deleted export takes its section heading with it.
-export function stripDirectiveLines(source) {
-  return source
-    .replace(/^(?:[ \t]*\/\/\/[^\n]*\n)*(?:import|export|part(?:\s+of)?)\s[^;]*;[ \t]*(?:\/\/[^\n]*)?\n?/gmu, "")
-    .replace(/^\s*\n/u, "")
-    .replace(/\n{3,}/gu, "\n\n");
-}
-
-// A context public API file holds exports and comments only.
-export function holdsOnlyExports(source) {
-  return stripDirectives(source).split("\n")
-    .every((line) => line.trim() === "" || line.trim().startsWith("//"));
 }
 
 export function git(args, cwd, options = {}) {

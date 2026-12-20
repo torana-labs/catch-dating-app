@@ -476,7 +476,56 @@ export function scanAppPackageGraphs({
       }
     }
   }
+  findings.push(...appImportFindings({root}));
   return {findings, reports};
+}
+
+// No shared package imports an app, and no app imports another app. The
+// allowlists above keep an app out of every pubspec; this catches an import
+// the workspace would resolve without one. It was the import half of
+// tool/architecture/move_screens.mjs --check, kept when that tool retired.
+const appDartRoots = ["lib", "test", "integration_test"];
+const skippedDirectories = new Set([".dart_tool", "build", "node_modules"]);
+const packageImport = /^(?:import|export)\s+['"]package:([A-Za-z_][A-Za-z0-9_]*)\//gmu;
+
+function dartFilesUnder(dir) {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, {withFileTypes: true}).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) return skippedDirectories.has(entry.name) ? [] : dartFilesUnder(full);
+    return entry.name.endsWith(".dart") ? [full] : [];
+  });
+}
+
+const subdirectories = (dir) => fs.existsSync(dir)
+  ? fs.readdirSync(dir, {withFileTypes: true}).filter((entry) => entry.isDirectory()).map((entry) => entry.name)
+  : [];
+
+export function appImportFindings({root = defaultRoot} = {}) {
+  const apps = new Map();
+  for (const app of subdirectories(path.join(root, "apps"))) {
+    const pubspec = path.join(root, "apps", app, "pubspec.yaml");
+    const name = fs.existsSync(pubspec) ? /^name:\s*(\S+)/mu.exec(fs.readFileSync(pubspec, "utf8"))?.[1] : null;
+    if (name != null) apps.set(name, app);
+  }
+  const scanned = [
+    ...subdirectories(path.join(root, "packages")).map((dir) => ({owner: null, dir: path.join(root, "packages", dir, "lib")})),
+    ...[...apps.values()].flatMap((app) => appDartRoots.map((dir) => ({owner: app, dir: path.join(root, "apps", app, dir)}))),
+  ];
+  const findings = [];
+  for (const {owner, dir} of scanned) {
+    for (const file of dartFilesUnder(dir)) {
+      const relative = path.relative(root, file).split(path.sep).join("/");
+      for (const match of fs.readFileSync(file, "utf8").matchAll(packageImport)) {
+        const app = apps.get(match[1]);
+        if (app == null || app === owner) continue;
+        findings.push(owner == null
+          ? `${relative} imports package:${match[1]}; the shared packages never import an app.`
+          : `${relative} (apps/${owner}) imports package:${match[1]} (apps/${app}).`);
+      }
+    }
+  }
+  return findings;
 }
 
 function runCli() {
