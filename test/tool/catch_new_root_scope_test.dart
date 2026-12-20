@@ -39,8 +39,7 @@ void main() {
   test('no file keeps the rules of a legacy path', () {
     // The carried list held moved screens to their legacy path's rules until
     // their redraw. The last entry left in December 2026: every file under a
-    // new root now meets the new-root rules, and a move that could not would
-    // stop in tool/architecture/move_screens.mjs --plan.
+    // new root now meets the new-root rules.
     expect(
       File('tool/architecture/carried_screens.json').existsSync(),
       isFalse,
