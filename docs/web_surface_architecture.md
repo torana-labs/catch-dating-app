@@ -1099,9 +1099,9 @@ pipeline:
   so the workflow reads the live release from the Firebase host and only checks
   that the edge answers
   ([release operations](release_operations.md#release-and-monitoring-checks-behind-the-edge));
-- the same workflow runs `website/scripts/next/metaTrafficCheck.mjs`, which
-  fails while Meta's traffic permissions block the site's pixel on a brand
-  host, and `Next Website Preview` runs `containerTagCheck.mjs` against the
+- the same workflow runs `website/scripts/next/metaTrafficAlert.mjs`, which
+  keeps one open issue while Meta's traffic permissions block the site's
+  pixel on a brand host and closes it when they no longer do, and `Next Website Preview` runs `containerTagCheck.mjs` against the
   built container: marketing consent must load the Meta Pixel and send a
   PageView ([release operations](release_operations.md#release-and-monitoring-checks-behind-the-edge));
 - deployment uses the checked `prod` Firebase alias plus the repo's existing

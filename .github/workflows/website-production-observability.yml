@@ -17,12 +17,17 @@ jobs:
     name: Probe launch-critical production routes
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           sparse-checkout: |
             website/scripts/next/liveOriginCheck.mjs
             website/scripts/next/metaTrafficCheck.mjs
+            website/scripts/next/metaTrafficAlert.mjs
+            tool/lib/github_issues.mjs
             website/src/analytics/adTags.ts
             packages/brand/brand.json
           sparse-checkout-cone-mode: false
@@ -37,9 +42,13 @@ jobs:
         run: node website/scripts/next/liveOriginCheck.mjs
       # Meta drops every Pixel event in the browser while the dataset's
       # traffic permissions leave a brand host out (#2980). This reads the
-      # configuration fbevents.js gets for each host. Its own step, after the
-      # live check whatever that found: a Meta setting fails this probe and
-      # never blocks or rolls back a release.
+      # configuration fbevents.js gets for each host and keeps one open issue
+      # while a host is blocked: opened once, never commented on per run,
+      # closed when Meta allows every host. The step fails only if that issue
+      # cannot be written, so a Meta setting pages nobody per run and never
+      # blocks or rolls back a release.
       - name: Check Meta lets the pixel run on the brand hosts
         if: ${{ !cancelled() }}
-        run: node website/scripts/next/metaTrafficCheck.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node website/scripts/next/metaTrafficAlert.mjs

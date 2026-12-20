@@ -48,15 +48,16 @@ test("fails when Meta's configuration does not load, after a retry", async () =>
   assert.equal(calls, 2);
 });
 
-test("observability runs the check after the live check, whatever that found, and promotion never runs it", () => {
+test("observability runs the Meta alert after the live check, whatever that found, and promotion never runs it", () => {
   const read = name => fs.readFileSync(new URL(`../../../.github/workflows/${name}`, import.meta.url), "utf8");
   const observability = read("website-production-observability.yml");
   for (const file of ["website/scripts/next/metaTrafficCheck.mjs", "website/src/analytics/adTags.ts", "packages/brand/brand.json"]) {
     assert.ok(observability.includes(`            ${file}\n`), `the sparse checkout includes ${file}`);
   }
   const step = observability.slice(observability.indexOf("Check Meta lets the pixel run"));
-  assert.ok(observability.indexOf("liveOriginCheck.mjs") < observability.indexOf("metaTrafficCheck.mjs"));
+  assert.ok(observability.indexOf("run: node website/scripts/next/liveOriginCheck.mjs") <
+    observability.indexOf("run: node website/scripts/next/metaTrafficAlert.mjs"), "the Meta step follows the live check");
   assert.match(step, /if: \$\{\{ !cancelled\(\) \}\}/u);
-  assert.match(step, /run: node website\/scripts\/next\/metaTrafficCheck\.mjs$/mu);
-  for (const name of ["website-next-promote.yml", "website-next-preview.yml"]) assert.ok(!read(name).includes("metaTrafficCheck"));
+  assert.match(step, /run: node website\/scripts\/next\/metaTrafficAlert\.mjs$/mu);
+  for (const name of ["website-next-promote.yml", "website-next-preview.yml"]) assert.ok(!/metaTraffic(?:Check|Alert)/u.test(read(name)));
 });
