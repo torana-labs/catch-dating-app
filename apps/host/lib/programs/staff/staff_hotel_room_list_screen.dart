@@ -66,8 +66,8 @@ class _StaffHotelRoomListScreenState
         key: const ValueKey<String>('staff-hotel-rooms-screen'),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.live,
-          title: state.hotelName ?? l10n.hostStaffDutyHotel,
-          kicker: l10n.hostStaffHotelRoomList,
+          title: l10n.hostStaffHotelRoomList,
+          kicker: state.hotelName ?? l10n.hostStaffDutyHotel,
           back: CatchTopBarBack(
             onPressed: () => hostWorkspaceBack(
               context,

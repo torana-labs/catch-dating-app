@@ -149,8 +149,9 @@ class _HostShellScreenState extends ConsumerState<HostShellScreen> {
             ref.watch(watchUserProfileProvider),
           ).value
         : null;
-    final canSwitch = organizers.length > 1 && selectedOrganizer != null;
-    final onSwitchOrganizer = canSwitch
+    // The switcher opens with one organizer too: its last row starts another
+    // organizer, so an account of one can grow and the sheet can be tested.
+    final onSwitchOrganizer = selectedOrganizer != null
         ? () => unawaited(
             _openOrganizerSwitcher(
               uid: uid,
@@ -182,8 +183,8 @@ class _HostShellScreenState extends ConsumerState<HostShellScreen> {
             key: const ValueKey<String>('host-shell-organizer-identity'),
             name: selectedOrganizer.name,
             photoUrl: selectedOrganizer.logoPhotoUrl,
-            switcher: canSwitch,
-            note: canSwitch ? l10n.hostsHostTodayTooltipSwitchOrganizer : null,
+            switcher: true,
+            note: l10n.hostsHostTodayTooltipSwitchOrganizer,
             onTap: onSwitchOrganizer,
           );
     final footer = profile == null
@@ -238,6 +239,7 @@ class _HostShellScreenState extends ConsumerState<HostShellScreen> {
               l10n: l10n,
               unreadCount: unreadCount,
               organizerName: selectedOrganizer?.name,
+              organizerLogoUrl: selectedOrganizer?.logoPhotoUrl,
               onSwitchOrganizer: onSwitchOrganizer,
             ),
             primaryAction: hostShellNewEvent(

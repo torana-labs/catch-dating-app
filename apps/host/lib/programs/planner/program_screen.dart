@@ -349,14 +349,13 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
                       openHostProgramPage(context, programId, value);
                     }
                   },
-                  builder: (context, controller, _) => CatchIconAction(
+                  builder: (context, controller, _) => CatchIconAction.toolbar(
                     key: const ValueKey<String>('host-programme-more'),
+                    icon: CatchIcons.more,
                     tooltip: l10n.hostPeopleMoreActions,
-                    size: GeneratedCatchSizeTokens.controlMd,
                     onPressed: () => controller.isOpen
                         ? controller.close()
                         : controller.open(),
-                    child: CatchIcon(CatchIcons.more),
                   ),
                 ),
                 if (days != null && days >= 0)

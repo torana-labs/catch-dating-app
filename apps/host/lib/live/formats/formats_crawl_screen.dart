@@ -130,7 +130,7 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
               event: event,
               now: now,
               onBack: widget.onBack,
-              kicker: l10n.hostFormatsCrawlTopKicker(
+              status: l10n.hostFormatsCrawlTopKicker(
                 host: widget.organizer.name,
                 count: state.booked,
               ),

@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_avatar.dart';
 import 'package:catch_ui/src/components/catch_count_badge.dart';
 import 'package:catch_ui/src/components/catch_navigation_button_status.dart';
 import 'package:catch_ui/src/components/catch_tab_bar_item.dart';
@@ -137,9 +138,22 @@ class _CatchNavigationButtonState<T> extends State<CatchNavigationButton<T>> {
       color: color,
       // The sidebar has room to right-align its count beside the label.
       count: sidebar ? 0 : widget.item.badgeCount,
-      child: selected
-          ? widget.item.activeIconWidget ?? widget.item.iconWidget
-          : widget.item.iconWidget,
+      child: switch (widget.item.avatar) {
+        final avatar? => CatchAvatar(
+          size:
+              CatchLayout.tabBarAvatarExtent +
+              (selected ? CatchLayout.tabBarAvatarRing * 2 : 0),
+          name: avatar.name,
+          imageUrl: avatar.photoUrl,
+          initials: avatar.initials,
+          borderWidth: selected ? CatchLayout.tabBarAvatarRing : 0,
+          borderColor: t.ink,
+        ),
+        null =>
+          selected
+              ? widget.item.activeIconWidget ?? widget.item.iconWidget
+              : widget.item.iconWidget,
+      },
     );
     if (widget._railExpanded case final expanded?) {
       final label = Text(

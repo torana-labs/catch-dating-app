@@ -573,6 +573,11 @@ abstract final class CatchLayout {
           tabBarLabelLine) /
       2;
   static const double tabBarIconSize = 22.0;
+
+  /// A destination drawn as an avatar (the organizer you act as): its
+  /// diameter, and the ring it gains when selected, outside the photo.
+  static const double tabBarAvatarExtent = CatchSpacing.s6;
+  static const double tabBarAvatarRing = CatchStroke.avatarRing;
   static const double tabBarDragHysteresis = CatchSpacing.s2;
   static const double tabBarDragCancelSlop = CatchSpacing.s6;
   static const double tabBarDragBottomLimit =

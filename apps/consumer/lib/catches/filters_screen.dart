@@ -110,7 +110,7 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
         child: CatchScreen(
           topBar: CatchTopBar(
             variant: CatchTopBarVariant.tool,
-            kicker: l10n.swipesFiltersScreenKickerAfterEvent,
+            status: l10n.swipesFiltersScreenKickerAfterEvent,
             title: l10n.swipesFiltersScreenTitleFilters,
             back: CatchTopBarBack(
               close: true,

@@ -87,7 +87,7 @@ class _HostFormatsRunScreenState extends ConsumerState<HostFormatsRunScreen>
           event: event,
           now: now,
           onBack: widget.onBack,
-          kicker: state.stepCount == 0
+          status: state.stepCount == 0
               ? null
               : l10n.hostFormatsRunStep(
                   index: state.stepIndex + 1,

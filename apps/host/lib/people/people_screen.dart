@@ -101,7 +101,6 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
           final uid = scope.uid;
           final topBar = CatchTopBar(
             variant: CatchTopBarVariant.tabHome,
-            kicker: organizer?.name,
             title: l10n.hostPeopleTitle,
           );
           // Until the organizer is known each view shows where it stands

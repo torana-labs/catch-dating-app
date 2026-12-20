@@ -194,13 +194,12 @@ class OrganizerScreen extends ConsumerWidget {
         key: const ValueKey<String>('host-organizer-screen'),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tabHome,
-          kicker: organizer == null ? null : _kicker(l10n, organizer),
           title: organizer?.name ?? l10n.hostNavigationOrganizer,
           actions: [
             // With no organizer yet, Settings still holds the account: help,
             // terms, privacy, deleting the account and signing out.
             if (scope != null && organizer == null)
-              CatchIconAction.icon(
+              CatchIconAction.toolbar(
                 key: const ValueKey<String>('organizer-settings'),
                 icon: CatchIcons.settings,
                 tooltip: l10n.hostOrganizerRowSettings,
@@ -209,8 +208,10 @@ class OrganizerScreen extends ConsumerWidget {
                   queryParameters: const {'tab': 'settings'},
                 ),
               ),
-            if (scope != null && organizer != null && scope.canSwitch)
-              CatchIconAction.icon(
+            // One organizer still opens the switcher: its last row starts
+            // another organizer.
+            if (scope != null && organizer != null)
+              CatchIconAction.toolbar(
                 key: const ValueKey<String>('organizer-switch'),
                 icon: CatchIcons.swap,
                 tooltip: l10n.hostOrganizerSwitch,
@@ -221,14 +222,6 @@ class OrganizerScreen extends ConsumerWidget {
         body: body,
       ),
     );
-  }
-
-  static String? _kicker(AppLocalizations l10n, Organizer organizer) {
-    final area = organizer.area.trim();
-    final year = organizer.createdAt.year;
-    return area.isEmpty
-        ? l10n.hostOrganizerSince(year: '$year')
-        : l10n.hostOrganizerKicker(area: area, year: '$year');
   }
 }
 

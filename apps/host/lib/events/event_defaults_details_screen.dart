@@ -43,7 +43,7 @@ class HostEventDefaultsDetailsScreen extends ConsumerWidget {
           variant: CatchTopBarVariant.tool,
           back: CatchTopBarBack(label: l10n.hostEventsBack),
           title: l10n.hostEventsDefaultsTitle,
-          kicker: l10n.hostEventsDefaultsKicker,
+          status: l10n.hostEventsDefaultsKicker,
         ),
         bodyScrolls: false,
         body: HostEventDefaultsDetailsBody(

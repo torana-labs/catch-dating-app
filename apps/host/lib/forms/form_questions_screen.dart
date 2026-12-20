@@ -11,7 +11,6 @@ import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -153,23 +152,21 @@ class _HostFormQuestionsScreenState
           back: CatchTopBarBack(label: l10n.hostFormsBack),
           actions: [
             if (editor != null && (editor.canUndo || editor.canRedo)) ...[
-              CatchIconAction(
+              CatchIconAction.toolbar(
                 key: const ValueKey<String>('host-form-questions-undo'),
+                icon: CatchIcons.undo,
                 tooltip: l10n.hostFormUndo,
-                size: GeneratedCatchSizeTokens.controlMd,
                 onPressed: editor.canUndo && !editor.operationInProgress
                     ? _editor.undo
                     : null,
-                child: CatchIcon(CatchIcons.undo),
               ),
-              CatchIconAction(
+              CatchIconAction.toolbar(
                 key: const ValueKey<String>('host-form-questions-redo'),
+                icon: CatchIcons.redo,
                 tooltip: l10n.hostFormRedo,
-                size: GeneratedCatchSizeTokens.controlMd,
                 onPressed: editor.canRedo && !editor.operationInProgress
                     ? _editor.redo
                     : null,
-                child: CatchIcon(CatchIcons.redo),
               ),
             ],
           ],

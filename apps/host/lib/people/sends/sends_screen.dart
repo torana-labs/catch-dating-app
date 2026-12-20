@@ -239,7 +239,6 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
           bodyScrolls: organizer == null,
           topBar: CatchTopBar(
             variant: CatchTopBarVariant.tool,
-            kicker: organizer?.name,
             title: l10n.hostMessagingWorkspaceSends,
             back: CatchTopBarBack(
               label: l10n.hostPeopleBack,

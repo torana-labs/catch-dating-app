@@ -10,7 +10,6 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -111,12 +110,11 @@ class _HostFormAutomationsScreenState
           kicker: scopeTitle,
           back: CatchTopBarBack(label: l10n.hostFormsBack),
           actions: [
-            CatchIconAction(
+            CatchIconAction.toolbar(
               key: const ValueKey<String>('automation-create'),
+              icon: CatchIcons.add,
               tooltip: l10n.hostAutomationNew,
-              size: GeneratedCatchSizeTokens.controlMd,
               onPressed: () => _edit(null),
-              child: CatchIcon(CatchIcons.add),
             ),
           ],
         ),

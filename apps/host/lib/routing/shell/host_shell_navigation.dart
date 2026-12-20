@@ -8,13 +8,16 @@ import 'package:flutter/foundation.dart';
 enum HostShellDestination { today, events, people, organizer }
 
 /// The Host destinations: Today, Events, People (the audience and the inbox,
-/// badged with unread messages) and Organizer (long press switches organizer).
+/// badged with unread messages) and Organizer, drawn as the organizer the app
+/// acts as (its logo, else its initials). A long press on Organizer opens the
+/// switcher, with one organizer too: its last row starts another.
 ///
 /// Provider-free: the shell screen passes every value in.
 List<CatchTabBarItem<HostShellDestination>> hostShellDestinations({
   required AppLocalizations l10n,
   required int unreadCount,
   required String? organizerName,
+  required String? organizerLogoUrl,
   required VoidCallback? onSwitchOrganizer,
 }) => [
   CatchTabBarItem(
@@ -36,6 +39,9 @@ List<CatchTabBarItem<HostShellDestination>> hostShellDestinations({
   CatchTabBarItem(
     id: HostShellDestination.organizer,
     icon: CatchIcons.organizer,
+    avatar: organizerName == null
+        ? null
+        : CatchTabBarAvatar(name: organizerName, photoUrl: organizerLogoUrl),
     label: l10n.hostNavigationOrganizer,
     onLongPress: onSwitchOrganizer,
     semanticValue: organizerName,

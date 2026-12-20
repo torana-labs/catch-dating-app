@@ -89,23 +89,21 @@ class HostFormSettingsScreen extends ConsumerWidget {
           back: CatchTopBarBack(label: l10n.hostFormsBack),
           actions: [
             if (editor != null && (editor.canUndo || editor.canRedo)) ...[
-              CatchIconAction(
+              CatchIconAction.toolbar(
                 key: const ValueKey<String>('host-form-settings-undo'),
+                icon: CatchIcons.undo,
                 tooltip: l10n.hostFormUndo,
-                size: GeneratedCatchSizeTokens.controlMd,
                 onPressed: editor.canUndo && !editor.operationInProgress
                     ? notifier.undo
                     : null,
-                child: CatchIcon(CatchIcons.undo),
               ),
-              CatchIconAction(
+              CatchIconAction.toolbar(
                 key: const ValueKey<String>('host-form-settings-redo'),
+                icon: CatchIcons.redo,
                 tooltip: l10n.hostFormRedo,
-                size: GeneratedCatchSizeTokens.controlMd,
                 onPressed: editor.canRedo && !editor.operationInProgress
                     ? notifier.redo
                     : null,
-                child: CatchIcon(CatchIcons.redo),
               ),
             ],
             if (editor != null)

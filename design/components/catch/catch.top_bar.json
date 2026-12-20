@@ -45,7 +45,7 @@
     "CatchStepHeader",
     "CatchCollapsedHeaderTitle"
   ],
-  "summary": "The top of every screen in the system's six app variants (tabHome, tool, subject, step, live, moment): one 56px row of back, breadcrumb title and actions on medium and expanded windows, and each variant's own shape on phones. It shows its hairline only once the CatchScreen body has scrolled; a subject bar stays transparent over its hero until then.",
+  "summary": "The top of every screen in the system's six app variants (tabHome, tool, subject, step, live, moment), with one title size everywhere: one 56px row of back, breadcrumb title and actions on medium and expanded windows, and each variant's own shape on phones. Back and close are bare glyphs at the start. It shows its hairline only once the CatchScreen body has scrolled; a subject bar stays transparent over its hero until then.",
   "dart": {
     "symbol": "CatchTopBar",
     "file": "packages/catch_ui/lib/src/components/catch_top_bar.dart",
@@ -85,7 +85,7 @@
           "live",
           "moment"
         ],
-        "notes": "The system's six app tops; React spells them in kebab case, and its site header is web-only. On medium and expanded windows every variant but moment is the same 56px row."
+        "notes": "The system's six app tops by depth and surface: tabHome is a tab's root (nothing at its start), tool, subject, step and live are pushed (back), and moment is covering with close alone. React spells them in kebab case, and its site header is web-only. Every title takes typography.role.titleTopBar; on medium and expanded windows every variant but moment is the same 56px row."
       },
       {
         "name": "title",
@@ -108,7 +108,15 @@
         "required": false,
         "dartType": "String?",
         "tsType": "string",
-        "notes": "Above the title on compact bars (below it on live); a muted breadcrumb before it on wide bars."
+        "notes": "The context line above a pushed bar's title: the event, form or program the screen belongs to, never the organizer. A muted breadcrumb before the title on the wide row. A tabHome bar and a moment take none."
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "The status line under the title, such as a live night's start and count; after the title on the wide row."
       },
       {
         "name": "back",
@@ -116,7 +124,7 @@
         "required": false,
         "dartType": "CatchTopBarBack?",
         "tsType": "CatchTopBarBack",
-        "notes": "Back, or close with close: true; the label defaults to the platform's, and a null onPressed goes back through the enclosing workspace back scope, else pops the navigator."
+        "notes": "Back, or close with close: true, always at the start as a bare glyph (a translucent circle over a hero); the label defaults to the platform's, and a null onPressed goes back through the enclosing workspace back scope, else pops the navigator."
       },
       {
         "name": "action",
@@ -141,7 +149,7 @@
         "default": "const []",
         "dartType": "List<Widget>",
         "tsType": "ReactNode",
-        "notes": "Icon actions and menus after the button. A labelled button goes in button and a quiet text button in action."
+        "notes": "Toolbar actions and menus after the button; CatchIconAction.toolbar inside the bar draws as a bare glyph through CatchTopBarScope. A labelled button goes in button and a quiet text button in action."
       },
       {
         "name": "step",
@@ -158,14 +166,6 @@
         "dartType": "String?",
         "tsType": "string",
         "notes": "The live badge, such as \"Live · 9:04 PM\"."
-      },
-      {
-        "name": "identity",
-        "type": "object",
-        "required": false,
-        "dartType": "CatchTopBarIdentity?",
-        "tsType": "ReactNode",
-        "notes": "tabHome on compact: the avatar at the end of the bar that opens the switcher (name, label, photoUrl, initials, onTap). The system passes an Avatar as a child."
       },
       {
         "name": "search",
@@ -191,7 +191,7 @@
       "step",
       "live",
       "moment",
-      "tab-home-identity",
+      "tool-status",
       "tab-home-search"
     ],
     "slots": [
@@ -204,9 +204,11 @@
       "layout.gutterCompact",
       "layout.gutterMedium",
       "layout.gutterExpanded",
-      "size.controlSm",
       "size.controlMd",
       "stroke.meterSm",
+      "typography.role.titleTopBar.size",
+      "typography.role.labelTopBarContext.size",
+      "typography.role.bodyTopBarStatus.size",
       "theme.light.color.ground",
       "theme.light.color.line",
       "theme.light.color.track",
@@ -222,7 +224,9 @@
       "CatchIconAction",
       "CatchButton",
       "CatchBadge.live",
-      "CatchText"
+      "CatchText",
+      "CatchTopBarTokens",
+      "CatchTopBarScope"
     ],
     "goldens": [
       "top_bar_family",
@@ -250,7 +254,7 @@
     ],
     "notes": [
       "Put the top bar in CatchScreen's topBar slot; the screen tells it when the body has scrolled. A subject bar sits over the hero, transparent with its titles hidden until then.",
-      "tabHome is a tab's own screen (kicker over a section title, actions at the end); tool is a sub-screen with back; step adds the position and a segmented meter; live puts the kicker under the title; moment shows close only.",
+      "tabHome is a tab's own screen (the tab's name, actions at the end); tool is a pushed screen with back and an optional context line over the title and status under it; step adds the position and a segmented meter; live adds the live badge; moment shows close only, at the start. Every title is the same size.",
       "On medium and expanded windows every variant but moment is one 56px row that lines up with the navigation's header and every pane header: back as a small ghost icon button, the kicker as a breadcrumb, the title on one line, then the live badge, the text action and actions.",
       "A top bar never holds search or a footer; those are body content, and a pane header (CatchWorkspaceHeader) keeps its filters."
     ]

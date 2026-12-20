@@ -3,6 +3,7 @@ import 'package:catch_host_app/insights/host_insights_body.dart';
 import 'package:catch_host_app/insights/host_insights_controller.dart';
 import 'package:catch_host_app/insights/host_insights_state.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_insights/parts/host_analytics_night_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
@@ -123,10 +124,17 @@ class _HostInsightsScreenState extends ConsumerState<HostInsightsScreen> {
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('host-insights-scroll-view'),
+        // Insights opens from the Organizer tab and Today, so it is a pushed
+        // screen with back to the organizer, not a tab of its own.
         topBar: CatchTopBar(
-          variant: CatchTopBarVariant.tabHome,
-          kicker: organizer?.name,
+          variant: CatchTopBarVariant.tool,
           title: l10n.hostTodayInsights,
+          back: CatchTopBarBack(
+            onPressed: () => hostWorkspaceBack(
+              context,
+              fallback: Routes.hostOrganizerScreen.path,
+            ),
+          ),
         ),
         body:
             body ??

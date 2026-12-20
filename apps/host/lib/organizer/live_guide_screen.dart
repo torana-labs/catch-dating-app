@@ -37,7 +37,6 @@ class OrganizerLiveGuideScreen extends ConsumerWidget {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: l10n.hostsHostOrganizerEditTabLabelLiveEventGuide,
-          kicker: organizer?.name,
           back: CatchTopBarBack(label: l10n.hostOrganizerBack),
         ),
         body: scope == null || organizer == null

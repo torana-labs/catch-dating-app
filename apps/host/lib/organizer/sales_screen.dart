@@ -126,7 +126,6 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: l10n.hostSalesTitle,
-          kicker: organizer?.name,
           back: CatchTopBarBack(label: l10n.hostOrganizerBack),
         ),
         body: body,

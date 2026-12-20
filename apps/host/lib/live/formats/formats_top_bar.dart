@@ -4,20 +4,20 @@ import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The live top bar of a formats screen: the event, a kicker, back, the
+/// The live top bar of a formats screen: the event, a status line, back, the
 /// live tag with the time now and an optional action. [onBack] null pops
 /// the nearest navigator.
 CatchTopBar hostFormatsLiveTopBar(
   BuildContext context, {
   required Event event,
   required DateTime now,
-  String? kicker,
+  String? status,
   CatchTopBarAction? action,
   VoidCallback? onBack,
 }) => CatchTopBar(
   variant: CatchTopBarVariant.live,
   title: event.title,
-  kicker: kicker,
+  status: status,
   back: CatchTopBarBack(
     label: context.l10n.hostFormatsBackToEvent,
     onPressed: onBack,

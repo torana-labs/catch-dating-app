@@ -19,7 +19,6 @@ import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -198,10 +197,10 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
       back: CatchTopBarBack(label: l10n.hostFormsBack),
       actions: [
         if (formId != null)
-          CatchIconAction(
+          CatchIconAction.toolbar(
             key: const ValueKey<String>('host-responses-edit-questions'),
+            icon: CatchIcons.edit,
             tooltip: l10n.hostFormsEditQuestions,
-            size: GeneratedCatchSizeTokens.controlMd,
             onPressed: () => context.pushNamed(
               Routes.hostFormBuilderScreen.name,
               pathParameters: {'formId': formId},
@@ -210,7 +209,6 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
                 'view': 'questions',
               },
             ),
-            child: CatchIcon(CatchIcons.edit),
           ),
       ],
       action: formId == null
