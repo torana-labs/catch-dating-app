@@ -590,8 +590,7 @@ A root test can only read them from disk, so the probes cover them without
 broadening the selection; a root test that imports one is still selected
 through the import graph.
 The schema contract Dart under `packages/platform/lib/schema_contracts/generated`
-and each context's `data/generated` (under `lib/contexts/` or in its promoted
-package) is not tracked, so the selector renders it:
+and each context package's `lib/data/generated` is not tracked, so the selector renders it:
 `tool/harness/lib/flutter_contract_outputs.mjs` runs
 `tool/contracts/generate_schema_contracts.mjs` on archives of the base and head
 commits (once when their `contracts/` and `tool/contracts/` trees match) with

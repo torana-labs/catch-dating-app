@@ -3106,7 +3106,7 @@ source schema. Generated patch helpers expose `toFieldsJson()` for repository
 tests and `toCallableJson()` for the actual callable payload wrapper. A DTO that
 carries a context's domain types (`CreateEventCallableRequest`,
 `UpdateUserProfilePatch`) is written to that context's `data/generated/` folder,
-in `lib/contexts/<context>/` or in the package the context map promotes it to,
+in its package (`packages/catch_<context>/lib/data/generated/`),
 instead and left out of that barrel, so the platform layer imports nothing above it.
 
 Feature-level `lib/**/data/*_callable_dtos.dart` files remain only when they

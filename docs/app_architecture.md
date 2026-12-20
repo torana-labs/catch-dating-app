@@ -54,7 +54,7 @@ section under 120 lines.
 | L3 | components | reusable slot-based assemblies: button, field, section, tile, banner, sheet, states | `packages/catch_ui/lib/src/components` | `packages/catch_ui` | L0–L2 |
 | L4 | patterns | page-scale skeletons: scaffolds, section pages, tab scroll views, form-row orchestration, skeletons | `packages/catch_ui/lib/src/patterns` | `packages/catch_ui` | L0–L3 |
 | L4a | riverpod adapters | `CatchAsyncBoundary`, mutation error family, provider-backed notices | `packages/platform/lib/riverpod_ui/**` | `packages/platform/lib/riverpod_ui/` | L0–L4 + Riverpod |
-| L5 | feature UI | arranges L2–L4 components and binds domain data to their props; draws nothing itself (D18) | `lib/<feature>/presentation/widgets/**` | `lib/contexts/<context>/parts/` | L0–L4 + own context |
+| L5 | feature UI | arranges L2–L4 components and binds domain data to their props; draws nothing itself (D18) | `lib/<feature>/presentation/widgets/**` | `packages/catch_<context>/lib/parts/` | L0–L4 + own context |
 | L6 | screens | route wiring, providers, view models, navigation | `lib/<feature>/presentation/**` | `apps/<app>/lib/<destination>/`, or `lib/pages/` when both apps show it | everything below |
 
 Shared foundations are imported through `package:catch_ui/catch_ui.dart`.
@@ -303,13 +303,17 @@ tracked file, and that the table below matches it.
 ```text
 apps/host/lib/<destination>/      host screens and view models
 apps/consumer/lib/<destination>/  consumer screens and view models
-lib/                              package:catch_dating_app
-  pages/<page>/                   pages both apps show: event page, organiser page, sign-in, settings
-  contexts/<context>/             the bounded contexts below
-  kernel/                         ids and plain shared values: UserId, EventId, Money, Format, City
-  platform/                       Firebase, errors, analytics, l10n, media, device, push
+lib/pages/<page>/                 package:catch_dating_app: pages both apps show (#3094 gives them a package)
+packages/catch_<context>/lib/     one package per bounded context below
+packages/kernel/lib/              ids and plain shared values: UserId, EventId, Money, Format, City
+packages/platform/lib/            Firebase, errors, analytics, l10n, media, device, push
 packages/catch_ui, packages/catch_tokens
 ```
+
+Every bounded context is its own package. `lib/contexts/`, where the contexts
+lived until each became a package (#1481), is retired:
+`audit:context-map` fails any file under it, and the lints treat one as
+unmapped. To add a context, see [Adding a context](#adding-a-context).
 
 ### Layers
 
@@ -380,13 +384,13 @@ may read repositories and platform plugins.
 1. Layers import only downward. Checked: `upwardLayerImport`.
 2. A context imports only contexts declared before it. Checked:
    `contextOrderImport`.
-3. Code under `lib/contexts/` crosses into another context only through that
-   context's public API file, `lib/contexts/<name>/<name>.dart`. Checked:
+3. Code in a context package crosses into another context only through that
+   context's public API file, `packages/catch_<name>/lib/<name>.dart`. Checked:
    `contextBarrelBypass`.
 4. Every handwritten `lib/` Dart file is placed. A new top-level folder, or a
    new file in a legacy folder the map does not cover, needs a map entry in
    the same PR. Checked: `unmappedFile`, `unknownContext`.
-5. Domain and data code lives under `lib/contexts/`. A legacy feature folder
+5. Domain and data code lives in the context packages. A legacy feature folder
    keeps only its screens (`presentation/`, `shared/`) and its barrel until
    they are redrawn. Checked: `legacyContextFile`.
 6. When a screen needs two contexts, its view model combines them. A context
@@ -404,7 +408,7 @@ may read repositories and platform plugins.
 
 A legacy import that has to break rules 1 or 2 takes a reasoned `// ignore:`
 next to the import; see [Enforcement And Overrides](#enforcement-and-overrides).
-Files under `lib/contexts/`, `lib/pages/`, `packages/kernel/lib/` and `packages/platform/lib/`
+Files in the context packages, `lib/pages/`, `packages/kernel/lib/` and `packages/platform/lib/`
 take no exceptions, and rules 3 to 5 take none anywhere.
 
 ### Placing legacy folders
@@ -413,12 +417,16 @@ The map's `legacy` list places today's folders; the longest matching path
 prefix wins, so one file can be placed apart from its folder. Since the phase
 3 move, a legacy folder holds only `presentation/` and `shared/` folders, which
 count as app composition until they are redrawn, and its feature barrel, which
-may re-export its own screens and the moved files until it is split.
-`tool/architecture/move_to_contexts.mjs --imports-only --from <move-commit>`
-updates a branch that predates the move. A legacy entry may carry a `moveTo`
-target for files no rule places, such as the `lib/core/` sort; the script
-moves them the same verified way, and the entry goes once its files have
-moved.
+may re-export its own screens and the moved files until it is split. A legacy
+entry may carry a `moveTo` target and a `group`; `move_screens.mjs` moves
+the group the verified way Phase 4 describes, and the entry goes once its files
+have moved.
+
+`tool/architecture/move_to_contexts.mjs` ran the phase 3 moves into
+`lib/contexts/`, including its `--imports-only` replay for branches that
+predated them. It retired with that root; its last version is at commit
+`7c8ae22488` (`git show 7c8ae22488:tool/architecture/move_to_contexts.mjs`).
+The move mechanics it shared live on in `tool/architecture/lib/dart_moves.mjs`.
 
 ### Backend contexts
 
@@ -539,8 +547,9 @@ PRs:
 
 1. **Untangle.** Fix every import that breaks the order and every misplaced
    file, so the move itself is mechanical. This empties the baseline.
-2. **Move.** A committed script moves every context's `domain/` and `data/`
-   folders under `lib/contexts/<context>/`, rewrites every import and every
+2. **Move.** A committed script moved every context's `domain/` and `data/`
+   folders under `lib/contexts/<context>/` (since retired: each context became
+   a package in Phase 6), rewrites every import and every
    path mention outside Dart (contracts, generators, registries), writes each
    context's public API file from what other contexts import, and removes the
    map's legacy entries for moved files. A context's root files other than its
@@ -568,7 +577,7 @@ a time, so every legacy screen moves as it is, with no behavior change:
   (event, organizer, chat, sign-in, start, the app frame) reaches, goes to
   `lib/pages/<page>/`. A mutation controller or query provider that more than
   one of those uses, and whose imports keep context order, goes to
-  `lib/contexts/<context>/actions/` or `data/`. A destination may nest, such as
+  `packages/catch_<context>/lib/actions/` or `data/`. A destination may nest, such as
   `apps/host/lib/people/audience/`. Nothing moves mechanically into
   `lib/pages/startup/` or a context's `parts/`, which Widgetbook reads as its
   corpus.
@@ -618,52 +627,53 @@ a time, so every legacy screen moves as it is, with no behavior change:
 #### Phase 5: delete empty legacy folders
 
 Delete a legacy folder and its map entries once it is empty. The rule sunsets
-when the legacy list is empty, and `lib/` then holds only `contexts/`, `pages/`
+when the legacy list is empty, and `lib/` then holds only `pages/`, its assets
 and its README.
 
 #### Phase 6: promote each context to its own package
 
-A context leaves `lib/contexts/<id>/` for `packages/catch_<id>/lib/` once
-everything it imports from the root package is in contexts that are already
-packages. `"package": "catch_<id>"` in the map records the move, and every
-source-root reader follows the map. `formats` went first, in #2924. Its tests
-stay in the root and app suites, which also measure its coverage; a context's
-tests move into its package only when most of them use nothing else.
+Done (#1481): all seventeen contexts left `lib/contexts/<id>/` for
+`packages/catch_<id>/lib/`, one per pull request, `formats` first in #2924.
+`tool/architecture/context_promotions/<id>.json` records each one's moves.
+Their tests stay in the root and app suites, which also measure their
+coverage; a context's tests move into its package only when most of them use
+nothing else. `lib/contexts/` is retired, and the shared pages in `lib/pages/`
+get their own package in #3094.
 
-Promote one context per pull request, on a fresh worktree of main:
+### Adding a context
 
-1. Run `node tool/architecture/promote_context_package.mjs --plan --context <id>`,
-   then `--apply`. The apply step:
-   - moves the files and writes the package's pubspec, with SDK blocks and
-     the dev dependencies of each code generator it uses;
-   - rewrites every import and path mention, and updates the workspace and
-     each importer's pubspec;
-   - adds the package to the lists that name packages by hand: the nx
-     contracts inputs, the lanes scan prefixes, Flutter CI's
-     `--coverage-package`, and, when the Host build imports it, the Host
-     website's push paths;
-   - names the package in the map and regenerates the lint mirror;
-   - runs `flutter pub get` and rebuilds Widgetbook's generated catalog.
+Every bounded context is its own package; there is no other place for one.
+Scaffold it on a fresh worktree of main:
+
+1. Run `node tool/architecture/promote_context_package.mjs --plan --context <id> --owns "<sentence>"`,
+   then `--apply` with the same arguments. The sentence says what the context
+   owns, as in the table above. The apply step:
+   - writes `packages/catch_<id>/`: a pubspec with the Freezed, JSON and
+     Riverpod annotations and their generators, analysis and build options,
+     an empty public API (`lib/<id>.dart`) and `lib/README.md`;
+   - declares the context last in the map and in the table above, and
+     regenerates the lint mirror;
+   - writes a starter policy in `tool/platform/check_app_package_graph.mjs`
+     that allows only what the pubspec declares;
+   - registers the package where packages are listed by hand: the workspace,
+     the root, app, test support and Widgetbook pubspecs, the nx contracts
+     inputs, the lanes scan prefixes, Flutter CI's `--coverage-package` and
+     the Host website's push paths;
+   - runs `flutter pub get` at the root and in Widgetbook.
 2. Write the edits that take judgement. `--verify` names any that are
    still missing:
-   - A public API, `packages/catch_<id>/lib/<id>.dart`, when the context has
-     none. `--plan` reports it under `publicApi`, with the files that code
-     outside the context imports. Export only those, and list them in the
-     pull request.
-   - Probes in `tool/check_catch_ui_lints.sh` that place a file under the new
-     package as the context. Each layer's rules fire there (domain framework
-     import, Firestore boundary, clock, context order, upward layer), and
-     another context imports it through its barrel.
-   - The package's policy in `tool/platform/check_app_package_graph.mjs`.
-     That check fails a promoted package with no policy.
-3. Check it:
-   - `--verify` and the lint harness;
-   - `dart analyze` for the root, the new package and both apps;
-   - the root and app test suites;
-   - all six tool buckets (`node tool/ci/tool_buckets.mjs ids --bucket <n>`,
-     then `node tool/run.mjs check` with those ids). Comparing gate commands
-     alone misses the package lists that tool tests pin.
-4. Compare the gates and the lint scope before and after, as #2924 does.
+   - The context's place in the order. It is declared last, so it may import
+     every context; move its line in the map and its row in the table if an
+     earlier context must import it.
+   - Probes in `tool/check_catch_ui_lints.sh` that place a file in the new
+     package. Each layer's rules fire there (domain framework import,
+     Firestore boundary, clock, context order, upward layer), and another
+     context imports it through its barrel.
+   - The package's policy, widened as its code imports more packages.
+3. Check it: `--verify`, `node tool/architecture/check_context_map.mjs`,
+   the lint harness, `dart analyze` for the new package, and the tool buckets
+   (`node tool/ci/tool_buckets.mjs ids --bucket <n>`, then
+   `node tool/run.mjs check` with those ids), which pin the package lists.
 
 ### Screen state files
 
@@ -746,7 +756,7 @@ the context map.
 ### Current Boundary Cleanup Baseline
 
 These placements predate the [Bounded Context Contract](#bounded-context-contract);
-domain and data have since moved under `lib/contexts/`, and the screen folders
+domain and data have since moved into the context packages, and the screen folders
 named here move when they are redrawn. The first folder-boundary cleanup
 applied after this spec uses these owners:
 
@@ -879,7 +889,7 @@ Hard rules:
   Storage, Remote Config, App Check, and plugin-specific types belong in
   repository/data boundaries or feature-neutral adapter seams that keep those
   SDKs out of domain models and validators.
-- Firestore itself is narrower: only `lib/contexts/*/data/**` and
+- Firestore itself is narrower: only `packages/catch_*/lib/data/**` and
   `packages/platform/lib/firebase/**` touch `cloud_firestore` or its types;
   controllers, view models, screens and widgets never do. Checked:
   `catch_arch_firestore_outside_data` (see Architecture lint exceptions).
@@ -1812,7 +1822,7 @@ Catch's UI system has separate sources of truth by layer:
 | Layer | Source of truth | Mirrors / consumers |
 |---|---|---|
 | Primitive token values | `design/tokens/catch.tokens.json` | Flutter generated tokens, website CSS, Figma variables |
-| Flutter widget behavior | `packages/catch_ui/lib/src/**`, `lib/contexts/*/parts/**` | Component contracts, goldens/captures, Figma Code Connect snippets |
+| Flutter widget behavior | `packages/catch_ui/lib/src/**`, `packages/catch_*/lib/parts/**` | Component contracts, goldens/captures, Figma Code Connect snippets |
 | Cross-tool component API | `design/components/catch.components.json` | Claude handoff rules, Figma component mappings, Code Connect templates, future registry docs |
 | Screen composition | Feature Flutter code | UI captures, gallery screenshots, design review packs |
 
@@ -3076,7 +3086,7 @@ exist.
 
 Widgets have two normal homes:
 
-- `lib/contexts/<context>/parts/**` for shared, app-coupled widgets that cannot
+- `packages/catch_<context>/lib/parts/**` for shared, app-coupled widgets that cannot
   live in `catch_ui` because they use one context's domain types or copy. The
   shared media editor lives in `packages/platform/lib/media/` and the startup page in
   `lib/pages/startup/`. They follow feature naming (`<Feature><RoleNoun>`,
@@ -3085,7 +3095,7 @@ Widgets have two normal homes:
   (D18).
 - `lib/<feature>/presentation/widgets/**` for feature-owned UI that depends on
   feature domain/state language. Its target home is
-  `lib/contexts/<context>/parts/**` when it binds one context's data, or the
+  `packages/catch_<context>/lib/parts/**` when it binds one context's data, or the
   app destination that composes it.
 
 Feature widgets own (D18, `docs/plans/ui_system_blueprint_and_conformance_audit.md`):
@@ -3257,7 +3267,7 @@ recovers it with `git show <lastCommit>:tool/design/rename_legacy_library_symbol
 | Promoted from `lib/kernel/` | `packages/kernel` |
 | Promoted from `lib/l10n/` | `packages/l10n`, below platform |
 | Promoted from `lib/platform/`, with `schema_contracts` | `packages/platform` |
-| `lib/contexts/<ctx>/` | `packages/contexts/<ctx>` |
+| Each context, once in `lib/contexts/<ctx>/` (retired) | `packages/catch_<ctx>` |
 
 - **Members.** Each is a pub-workspace member, moved in its own PR with no
   behaviour change. The root package depends on them so legacy code keeps compiling.
@@ -4329,7 +4339,7 @@ Two rules hold everywhere, take no `// ignore:` and report as errors:
   are warning rules and are on by default; `lint:riverpod-plugin-smoke` proves
   they load.
 - `catch_arch_firestore_outside_data`: Firestore stays in the data layer. Only
-  `lib/contexts/*/data/**` and `packages/platform/lib/firebase/**` may import
+  `packages/catch_*/lib/data/**` and `packages/platform/lib/firebase/**` may import
   `cloud_firestore` (or its platform interface) or hold its types. Elsewhere
   the rule flags the import, any declaration or expression whose resolved type
   is built from a Firestore type (an inferred `final cursor = page.nextCursor`
@@ -4349,7 +4359,7 @@ The promise lives in the file, so it moves with the file.
 `catch_arch_invalid_ignore` rejects an exception that applies to the whole file,
 gives no reason after `--`, no longer matches a finding, names a rule that holds
 everywhere (barrel exports, parts stay provider-free, the public API rule,
-placement, handwritten providers, Firestore outside the data layer), or sits under `lib/contexts/`, `lib/pages/`, `packages/kernel/lib/`,
+placement, handwritten providers, Firestore outside the data layer), or sits in a context package, `lib/pages/`, `packages/kernel/lib/`,
 `packages/platform/lib/` or an app destination. `catch_no_allow_debt` still rejects
 ignores of the UI rules. `// keepalive:`, `// public-api:` and
 `// architecture:allow stream-timeout` markers keep their meaning.
@@ -5704,14 +5714,14 @@ An architecture migration slice is done when:
 ## Implementation Notes For New Features
 
 When adding a new feature, first find the context that owns its data in
-`tool/architecture/context_map.json`. Until that context has moved, add to its
-legacy folder; once it has moved, add under `lib/contexts/<context>/`. Declare a
-new context only for data no existing context owns, in dependency order, with
-a manual naming review. Start with the thinnest structure that satisfies the
-contract:
+`tool/architecture/context_map.json` and add to its package,
+`packages/catch_<context>/lib/`. Declare a new context only for data no
+existing context owns, with a manual naming review, by scaffolding its package
+([Adding a context](#adding-a-context)). Start with the thinnest structure that
+satisfies the contract:
 
 ```text
-lib/contexts/<context>/
+packages/catch_<context>/lib/
   domain/new_feature_model.dart
   data/new_feature_repository.dart
   actions/new_feature_controller.dart

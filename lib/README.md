@@ -12,34 +12,39 @@ broad audit history.
 
 ## Structure
 
-Domain and data code lives in bounded contexts under
-`lib/contexts/<context>/{domain,data}/`. Screens, controllers and feature
-widgets still live in the legacy feature folders' `presentation/` and
-`shared/` folders until each is redrawn into `apps/<app>/lib/`.
-`tool/architecture/context_map.json` places every folder in a context or
-layer, and the `catch_arch_*` lints fail on imports against the order and on any
-new domain or data file outside `lib/contexts/`; read the Bounded Context
-Contract in `docs/app_architecture.md` before adding a folder or moving code.
+`lib/` holds only `lib/pages/<page>/`: the pages both apps show, such as the
+event page, the organizer page, sign-in, the inbox and the app frame (#3094
+moves them into their own package). Every bounded context is its own package,
+`packages/catch_<context>/lib/`, with a public API file `<context>.dart`; host
+and consumer screens, view models and flow controllers live in
+`apps/host/lib/` and `apps/consumer/lib/`.
+`tool/architecture/context_map.json` declares the contexts and their order,
+and the `catch_arch_*` lints fail on imports against it. `lib/contexts/` is
+retired: a file under it fails. Read the Bounded Context Contract in
+`docs/app_architecture.md` (Adding a context) before adding a context or
+moving code.
 
-- `lib/contexts/<context>/domain`: Freezed models, enums, value objects, and
-  pure domain helpers.
-- `lib/contexts/<context>/data`: repositories, Firebase adapters, and Riverpod
-  providers.
-- `lib/<feature>/presentation`: screens, controllers, widgets, and feature UI
-  state.
+- `packages/catch_<context>/lib/domain`: Freezed models, enums, value objects,
+  and pure domain helpers.
+- `packages/catch_<context>/lib/data`: repositories, Firebase adapters, and
+  Riverpod providers.
+- `packages/catch_<context>/lib/actions` and `parts`: mutations with their
+  controllers, and bindings from domain data to `catch_ui` components.
+- `lib/pages/<page>`: screens, view models and page state both apps show.
 
 Current ownership clarifications:
 
-- Cross-cutting analytics code lives in `platform/analytics`, not a top-level
-  feature folder.
-- Explore-owned search lives in `contexts/discovery/data`.
-- The calendar agenda route lives in `events/presentation/calendar`.
-- Chat and host-inbox list UI lives in `chats/presentation/inbox`; match
-  lifecycle models and repositories live in `contexts/connections`, and
-  `matches/presentation` keeps match-specific screens.
+- Cross-cutting analytics code lives in `packages/platform/lib/analytics`, not
+  a context.
+- Explore-owned search lives in `packages/catch_discovery/lib/data`.
+- The calendar agenda route lives in `apps/consumer/lib/calendar`.
+- The chat list lives in `lib/pages/inbox` and the consumer inbox screen in
+  `apps/consumer/lib/chats`; match lifecycle models and repositories live in
+  `packages/catch_connections`, and `apps/consumer/lib/catches` keeps the
+  match screens.
 - Event display helpers and platform seams that are not widgets live in
-  `contexts/events/domain` or `contexts/events/data`; shared event/activity visual primitives
-  live in `contexts/events/parts`.
+  `packages/catch_events/lib/domain` or `data`; shared event and activity
+  visual primitives live in `packages/catch_events/lib/parts`.
 
 Generated `*.g.dart`, `*.freezed.dart`, and Riverpod outputs live next to their
 source files and should not be hand-edited.
