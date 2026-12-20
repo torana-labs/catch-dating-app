@@ -57,14 +57,15 @@ files. A new member is a new file, with no edit to its component's file.
 
 Tools read the registry only through `tool/design/lib/component_registry.mjs`,
 which assembles the header and every record into one document, components and
-members in file-name order; `check_component_contracts.mjs` validates that
-document against `catch.components.schema.json`. The loader fails, naming the
-file, when a file's name
-differs from its record's `id`, when a member sits in another component's
-folder, when a member folder has no component file, or when a component file
-lists its members inline. Write a record as two-space JSON with a final
-newline, as `JSON.stringify(record, null, 2)` writes it; the loader's tests
-reject any other layout. If a merge brings records back into the header,
+members in file-name order, which is id order; the order records were written
+in is not kept, so a reader sorts or looks records up by id.
+`check_component_contracts.mjs` validates that document against
+`catch.components.schema.json`. The loader fails, naming the file, when a
+file's name differs from its record's `id`, when a member sits in another
+component's folder, when a member folder has no component file, or when a
+component file lists its members inline. Write a record as two-space JSON with
+a final newline, as `JSON.stringify(record, null, 2)` writes it; the loader's
+tests reject any other layout. If a merge brings records back into the header,
 `node tool/design/lib/component_registry.mjs --split` moves them out again and
 refuses any record that differs from its file.
 

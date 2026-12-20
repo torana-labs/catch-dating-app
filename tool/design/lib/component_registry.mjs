@@ -80,7 +80,7 @@ function readMembers(root, componentIds) {
   if (!fs.existsSync(absolute)) return members;
   for (const entry of fs.readdirSync(absolute, {withFileTypes: true}).sort((a, b) => byName(a.name, b.name))) {
     const folder = `${membersDir}/${entry.name}`;
-    if (!entry.isDirectory()) throw new Error(`${folder}: only one folder per component belongs here.`);
+    if (!entry.isDirectory()) throw new Error(`${folder} is a file; ${membersDir}/ holds one folder per component.`);
     if (!componentIds.has(entry.name)) {
       throw new Error(`${folder}/ holds members of ${entry.name}, which has no ${componentFile(entry.name)}.`);
     }
@@ -105,7 +105,13 @@ function readMembers(root, componentIds) {
   return members;
 }
 
-/** The assembled registry of the repository at [root]. */
+/**
+ * The assembled registry of the repository at [root].
+ *
+ * Components come back sorted by file name, which is their id, and each
+ * component's members likewise. The order records were authored in is not
+ * kept, so no reader may depend on it: sort, or look records up by id.
+ */
 export function loadComponentRegistry(root = repoRoot) {
   let registry;
   try {

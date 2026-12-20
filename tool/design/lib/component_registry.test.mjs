@@ -125,6 +125,9 @@ test("a file that does not match its record names the file and the fix", (t) => 
   write(root, memberFile("catch.beta", "catch.alpha.stray"), {id: "catch.alpha.stray"});
   fails(/the member catch\.alpha\.stray belongs under catch\.beta/u);
   fs.rmSync(path.join(root, memberFile("catch.beta", "catch.alpha.stray")));
+  fs.writeFileSync(path.join(root, membersDir, "notes.json"), "{}\n");
+  fails(/design\/components\/members\/notes\.json is a file; design\/components\/members\/ holds one folder per component/u);
+  fs.rmSync(path.join(root, membersDir, "notes.json"));
 
   write(root, memberFile("catch.gone", "catch.gone.one"), {id: "catch.gone.one"});
   fails(/members\/catch\.gone\/ holds members of catch\.gone, which has no design\/components\/catch\/catch\.gone\.json/u);
