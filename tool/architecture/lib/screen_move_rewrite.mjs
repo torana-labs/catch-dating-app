@@ -172,8 +172,8 @@ function importLine({directive, library, names, newFile, after, packages}) {
 export function exportTurnsIllegal({exporter, library, moves, map}) {
   if (!moves.has(library)) return false;
   const target = moves.get(library);
-  const from = exporter.startsWith("lib/") ? placePath(exporter, map) : null;
-  const to = target.startsWith("lib/") ? placePath(target, map) : null;
+  const from = placePath(exporter, map);
+  const to = placePath(target, map);
   if (from == null || to == null) return false;
   if (layerRank[to.layer] !== layerRank[from.layer]) return layerRank[to.layer] > layerRank[from.layer];
   return from.layer === "context" && to.context !== from.context &&

@@ -23,6 +23,7 @@ import {
   suggestClosure,
 } from "./screen_move_plan.mjs";
 import {planTestMoves} from "./screen_move_tests.mjs";
+import {contextRootOf} from "../../lib/catch_source_roots.mjs";
 import {
   deleteAppExports,
   emptiedFolders,
@@ -124,7 +125,7 @@ export function buildGroupPlan({root, group, graph, files, packages, map, read =
   }
   const publicApi = [];
   for (const [context, targets] of barrelExports) {
-    const barrel = `${map.roots.contexts}${context}/${context}.dart`;
+    const barrel = `${contextRootOf(map, context)}${context}.dart`;
     const existing = read(barrel);
     writes.set(barrel, existing == null
       ? barrelSource(context, targets, map, "tool/architecture/move_screens.mjs")
@@ -213,7 +214,7 @@ function legacyRuleErrors({moves, read}) {
   return legacyRuleMoves({moves, isNewRoot}).map(({from, to}) => ({
     kind: "legacyRules",
     file: from,
-    message: `${from} would move to ${to}, a new root, from a legacy path. Redraw it to the new-root rules (docs/app_architecture.md, D24) and move it to lib/pages or apps/<app>/lib by hand, or move it into lib/contexts.`,
+    message: `${from} would move to ${to}, a new root, from a legacy path. Redraw it to the new-root rules (docs/app_architecture.md, D24) and move it to lib/pages or apps/<app>/lib by hand, or move it into its context package.`,
   }));
 }
 

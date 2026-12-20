@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {execFileSync} from "node:child_process";
+import {contextRootOf, placeContextPathIn} from "../../lib/catch_source_roots.mjs";
 
 export const appPackage = "package:catch_dating_app/";
 
@@ -132,7 +133,7 @@ export function rewriteDartDirectives({
       const toContext = map == null ? null : contextOf(newTarget, map);
       if (!keyword.startsWith("part") && fromContext != null &&
           toContext != null && toContext !== fromContext) {
-        const barrel = `${map.roots.contexts}${toContext}/${toContext}.dart`;
+        const barrel = `${contextRootOf(map, toContext)}${toContext}.dart`;
         if (newTarget !== barrel) {
           barrelExports.set(toContext, (barrelExports.get(toContext) ?? new Set()).add(newTarget));
           target = barrel;
@@ -148,8 +149,7 @@ export function rewriteDartDirectives({
 }
 
 export function contextOf(file, map) {
-  if (!file.startsWith(map.roots.contexts)) return null;
-  return file.slice(map.roots.contexts.length).split("/")[0];
+  return placeContextPathIn(map, file)?.context ?? null;
 }
 
 // Two imports of one URI keep one directive, merging `show` lists and
@@ -190,8 +190,8 @@ function mergeClauses(a, b) {
 }
 
 // A context's public API file, written from the files other contexts import.
-export function barrelSource(context, targets, map, writer = "tool/architecture/move_to_contexts.mjs") {
-  const root = `${map.roots.contexts}${context}/`;
+export function barrelSource(context, targets, map, writer = "tool/architecture/move_screens.mjs") {
+  const root = contextRootOf(map, context);
   const lines = [...targets]
     .map((target) => target.slice(root.length))
     .sort()
@@ -208,7 +208,7 @@ export function barrelSource(context, targets, map, writer = "tool/architecture/
 // Adds the exports a move needs to an existing public API file, leaving its
 // other lines as they are.
 export function withBarrelExports(source, context, targets, map) {
-  const root = `${map.roots.contexts}${context}/`;
+  const root = contextRootOf(map, context);
   const present = new Set([...source.matchAll(/^export\s+'([^']+)'/gmu)].map((match) => match[1]));
   const missing = [...targets]
     .map((target) => target.slice(root.length))
