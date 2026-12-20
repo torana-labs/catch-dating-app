@@ -12,11 +12,12 @@
 //
 //   node tool/architecture/dart_blast_radius.mjs [--root <dir>] [--top <n>]
 //     [--reach <lib file>]... [--cut <from>:<to>]... [--chokepoints] [--json]
+import {pagesPackageRoots} from "../lib/catch_source_roots.mjs";
 import {execFileSync} from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
-import {contextPackageRoots, pagesPackageRoots} from "../lib/catch_source_roots.mjs";
+import {contextPackageRoots} from "../lib/catch_source_roots.mjs";
 
 const directivePattern = /^\s*(import|export|part)\s+(?!of\b)((?:'[^']*'|"[^"]*")(?:\s+if\s*\([^)]*\)\s*(?:'[^']*'|"[^"]*"))*)/gmu;
 const uriPattern = /'([^']*)'|"([^"]*)"/gu;
