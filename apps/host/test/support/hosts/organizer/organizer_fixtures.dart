@@ -5,6 +5,7 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
+import 'package:catch_platform/theme/material_sdk_bridge.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -120,6 +121,7 @@ Future<void> pumpOrganizerBody(
     MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
+      builder: MaterialSdkBridge.builder(),
       home: CatchRoot(
         child: CatchScreen(body: body, dock: dock),
       ),

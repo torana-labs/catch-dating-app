@@ -8,6 +8,7 @@ import 'package:catch_organizers/domain/organizer_signup_source.dart';
 import 'package:catch_organizers/domain/update_organizer_patch.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_platform/theme/material_sdk_bridge.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';
 import 'package:catch_profiles/domain/image_upload_job.dart';
 import 'package:catch_profiles/domain/profile_photo.dart';
@@ -186,6 +187,7 @@ Future<void> pumpTestApp(
       overrides: overrides,
       child: MaterialApp(
         theme: AppTheme.light,
+        builder: MaterialSdkBridge.builder(),
         home: Scaffold(body: child),
       ),
     ),

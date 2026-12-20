@@ -19,6 +19,7 @@ import 'package:catch_payments/domain/payment_confirmation_data.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_platform/theme/material_sdk_bridge.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -46,6 +47,7 @@ class _Cat151AcceptanceApp extends StatelessWidget {
     supportedLocales: AppLocalizations.supportedLocales,
     theme: AppTheme.light,
     darkTheme: AppTheme.dark,
+    builder: MaterialSdkBridge.builder(),
     home: const _AuthenticatedHarness(),
   );
 }

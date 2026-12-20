@@ -28,7 +28,6 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/persistence/command_journal_provider.dart';
 import 'package:catch_platform/persistence/command_journal_storage.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
 import 'package:catch_profiles/domain/profile_photo.dart';
@@ -36,6 +35,7 @@ import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/domain/review.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -385,8 +385,7 @@ Future<void> pumpEventsTestApp(
         primeUid: signedInUid != null,
         child: MaterialApp(
           theme: AppTheme.light,
-          builder: (context, appChild) =>
-              CatchNoticeOverlay(child: appChild ?? const SizedBox.shrink()),
+          builder: catchNoticeOverlayBuilder,
           home: child,
         ),
       ),

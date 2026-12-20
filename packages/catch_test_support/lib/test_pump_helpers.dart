@@ -1,4 +1,5 @@
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
+import 'package:catch_platform/theme/material_sdk_bridge.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,9 +7,12 @@ import 'package:material_ui/material_ui.dart';
 const _featureTestFrame = Duration(milliseconds: 16);
 const _maximumFeatureTestFrames = 120;
 
-/// Matches the app shell's notice host in focused feature test applications.
+/// Matches the app shell's notice host, under the same SDK Material bridge,
+/// in focused feature test applications.
 Widget catchNoticeOverlayBuilder(BuildContext context, Widget? child) =>
-    CatchNoticeOverlay(child: child ?? const SizedBox.shrink());
+    MaterialSdkBridge(
+      child: CatchNoticeOverlay(child: child ?? const SizedBox.shrink()),
+    );
 
 /// Compact app root for feature specs with visible Catch notices.
 class CatchNoticeTestApp extends MaterialApp {
