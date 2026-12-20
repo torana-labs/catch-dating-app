@@ -196,10 +196,12 @@ test("the schema accepts code owners and shared dependencies in the Host app pac
     new URL("../../design/features/host_feature_responsibilities.schema.json", import.meta.url), "utf8"));
   const ownerFile = new RegExp(schema.$defs.codeOwner.properties.file.pattern, "u");
   const sharedPath = new RegExp(schema.$defs.sharedDependency.properties.path.pattern, "u");
-  for (const repoPath of ["lib/hosts/x.dart", "apps/host/lib/presentation/x.dart"]) {
+  for (const repoPath of ["packages/catch_pages/lib/account/x.dart", "apps/host/lib/presentation/x.dart"]) {
     assert.match(repoPath, ownerFile);
     assert.match(repoPath, sharedPath);
   }
+  // The shared pages own code from their package; the root lib/ is empty (#3094).
+  assert.doesNotMatch("lib/hosts/x.dart", ownerFile);
   // A context promoted to its own package keeps its place as a shared dependency.
   assert.match("packages/catch_payments/lib/data/x.dart", sharedPath);
   assert.doesNotMatch("packages/catch_payments/lib/data/x.dart", ownerFile);

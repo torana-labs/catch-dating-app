@@ -141,6 +141,9 @@ test("every task the input resolver says reads a file is one nx affected selects
 
 test("knownTopLevel is the tracked top-level entries, and an unknown one is reported", () => {
   assert.deepEqual([...knownTopLevel].sort(), [...new Set(tracked.map((file) => file.split("/")[0]))].sort());
-  assert.deepEqual(unknownTopLevel(["lib/main.dart", "newdir/a.txt", "NEWFILE"]), ["NEWFILE", "newdir/a.txt"]);
+  assert.deepEqual(unknownTopLevel(["apps/host/lib/main.dart", "newdir/a.txt", "NEWFILE"]), ["NEWFILE", "newdir/a.txt"]);
+  // The root lib/ holds nothing since the pages left it (#3094), so a change
+  // there runs every lane.
+  assert.deepEqual(unknownTopLevel(["lib/main.dart"]), ["lib/main.dart"]);
   assert.deepEqual(unknownTopLevel(["README.md", "tool/run.mjs"]), []);
 });

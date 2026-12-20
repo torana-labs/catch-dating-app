@@ -49,7 +49,6 @@ export const knownTopLevel = [
   "functions",
   "infra",
   "integration_test",
-  "lib",
   "nx.json",
   "operations",
   "package-lock.json",

@@ -186,11 +186,12 @@ void main() {
       'catch-retirement-cli-',
     );
     addTearDown(() => temporary.deleteSync(recursive: true));
-    Directory('${temporary.path}/lib').createSync();
+    // A repo root has packages/ and tool/; the root lib/ is empty (#3094).
+    Directory('${temporary.path}/packages').createSync();
     Directory('${temporary.path}/tool').createSync();
     File('${temporary.path}/pubspec.yaml').writeAsStringSync('name: probe');
     File(
-      '${temporary.path}/lib/a.dart',
+      '${temporary.path}/packages/a.dart',
     ).writeAsStringSync('class A extends StatelessWidget {}');
     expect(
       Process.runSync('git', [
@@ -202,12 +203,12 @@ void main() {
     expect(
       Process.runSync('git', [
         'add',
-        'lib/a.dart',
+        'packages/a.dart',
       ], workingDirectory: temporary.path).exitCode,
       0,
     );
     File(
-      '${temporary.path}/lib/b.dart',
+      '${temporary.path}/packages/b.dart',
     ).writeAsStringSync('void main() { A(); }');
     final result = Process.runSync(Platform.resolvedExecutable, [
       '--packages=$repoRoot/tool/widget_dedupe/.dart_tool/package_config.json',

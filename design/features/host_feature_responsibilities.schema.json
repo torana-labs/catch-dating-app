@@ -279,7 +279,7 @@
           "pattern": "^[a-z][a-z0-9_]*$"
         },
         "file": {
-          "pattern": "^(apps/host/)?lib/.+\\.dart$"
+          "pattern": "^(apps/host|packages/catch_pages)/lib/.+\\.dart$"
         },
         "symbol": {
           "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
