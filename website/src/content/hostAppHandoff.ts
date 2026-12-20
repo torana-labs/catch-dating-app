@@ -9,4 +9,12 @@ export const hostAppHandoffCopy = {
   openOnWeb: "Or open it on the web",
 } as const;
 
-export const hostAppStoreLinks = brand.stores.host;
+/** HostAppHandoff's words and links: both stores when they are live, and the web Forms editor when there is one. */
+export function hostAppHandoffProps(webHref: string | null) {
+  const stores = [
+    brand.stores.host.ios ? {href: brand.stores.host.ios, label: hostAppHandoffCopy.appStore} : null,
+    brand.stores.host.android ? {href: brand.stores.host.android, label: hostAppHandoffCopy.googlePlay} : null,
+  ].flatMap((link) => link ? [{href: link.href, label: String(link.label)}] : []);
+  return {title: hostAppHandoffCopy.title, body: hostAppHandoffCopy.body, stores,
+    web: webHref ? {href: webHref, label: String(hostAppHandoffCopy.openOnWeb)} : null};
+}
