@@ -15,7 +15,9 @@ import type {ReactNode} from "react";
 import {interpolateContent as fill} from "@content/interpolate";
 import {claimAccountLinkingErrorMessage} from "../../shared/auth/claimAccountLinking";
 import {salesDemoCopy, salesDemoFlowCopy} from "../../content/salesDemo";
-import {useEffect, useLayoutEffect, useState} from "react";
+import {useEffect, useLayoutEffect, useRef, useState} from "react";
+import {HostAppHandoff} from "../../shared/site/HostAppHandoff";
+import {SalesDemoReadyView} from "./SalesDemoReadyView";
 import {useParams} from "react-router";
 import {EventBookingFrame} from "../../shared/site/EventBookingFrame";
 import {websiteSalesDemoAuth, type SalesDemoAuth,
@@ -52,6 +54,7 @@ function SalesDemoInvitation({invitationId, api, auth}: {
   }, []);
   const controller = useSalesDemoController({invitationId, grantToken, api, auth});
   const preview = !controller.privateAccessDenied && controller.preview.isSuccess && !controller.preview.isFetching ? controller.preview.data : undefined;
+  const skip = useSkipToSetup(controller);
   const invalidId = !/^[A-Za-z0-9_-]{3,128}$/u.test(invitationId);
 
   if (invalidId || controller.privateAccessDenied || controller.preview.isError) {
@@ -71,7 +74,7 @@ function SalesDemoInvitation({invitationId, api, auth}: {
       </Block>
       {!invalidId && grantToken ? <DemoAccessView controller={controller} auth={auth}
         hasGrant cta={salesDemoCopy.verifyInvitedContact}
-        interactiveAvailable={false} /> : null}
+        interactiveAvailable={false} onSkip={null} skipping={false} /> : null}
     </EventBookingFrame>;
   }
   if (controller.preview.isPending || !preview) {
@@ -79,21 +82,28 @@ function SalesDemoInvitation({invitationId, api, auth}: {
       <Block><CatchLoadingIndicator label={salesDemoCopy.loadingPrivatePreview} /></Block>
     </EventBookingFrame>;
   }
-  return <EventBookingFrame banner={<CatchBanner message={preview.notice} tone="warning" />} body={preview.preview.scenario}
-    card={false} kicker={salesDemoCopy.privateWorkflowPreview} title={preview.preview.headline}>
-    {controller.session ? <SampleSteps session={controller.session} /> : null}
-    <Block>
+  const ready = preview.ready ?? null;
+  const skipped = Boolean(controller.session && skippedSample(controller.session));
+  const inSample = Boolean(controller.session && !skipped);
+  const title = ready?.organizer ? fill(salesDemoCopy.yourPageIsReady, {name: ready.organizer.name}) :
+    ready ? salesDemoCopy.yourSetupIsReady : preview.preview.headline;
+  return <EventBookingFrame banner={ready && !inSample ? undefined : <CatchBanner message={preview.notice} tone="warning" />}
+    body={ready ? salesDemoCopy.readyIntro : preview.preview.scenario}
+    card={false} kicker={salesDemoCopy.privateWorkflowPreview} title={title}>
+    {inSample ? <SampleSteps session={controller.session!} /> : null}
+    {ready && !inSample ? <SalesDemoReadyView ready={ready} /> : null}
+    {!ready || inSample ? <Block>
       <CatchSection title={salesDemoCopy.whatYouCanExplore} dividers="between">
         {preview.preview.steps.map((step, index) =>
           <CatchIndexRow density="compact" key={`${index}-${step}`} marker={{kind: "number", value: index + 1}} title={step} wrap />)}
       </CatchSection>
-    </Block>
+    </Block> : null}
     {preview.preview.retainedTools.length ? <Block>
       <CatchSection title={salesDemoCopy.whatStaysWithYourCurrentTools} dividers="between">
         {preview.preview.retainedTools.map((tool) => <CatchIndexRow density="compact" key={tool} title={tool} wrap />)}
       </CatchSection>
     </Block> : null}
-    {preview.preview.limitations.length ? <Block>
+    {preview.preview.limitations.length && (!ready || inSample) ? <Block>
       <CatchSection title={salesDemoCopy.knownLimitsOfThisExample} dividers="between">
         {preview.preview.limitations.map((limit) => <CatchIndexRow density="compact" key={limit} title={limit} wrap />)}
       </CatchSection>
@@ -105,11 +115,46 @@ function SalesDemoInvitation({invitationId, api, auth}: {
       <CatchText as="p" tone="secondary" variant="body-small">{salesDemoCopy.noRealMessagesChargesGuestAdmission}</CatchText>
     </CatchStack>
     {controller.notice ? <Problem message={controller.notice} /> : null}
-    {controller.session ? <DemoSessionView controller={controller} /> :
+    {controller.session && skipped ? <DemoSetupView controller={controller} /> :
+      controller.session ? <DemoSessionView controller={controller} onSkip={skip.begin} /> :
       <DemoAccessView controller={controller} auth={auth}
         hasGrant={Boolean(grantToken)} cta={preview.preview.cta}
-        interactiveAvailable={preview.interactiveAvailable} />}
+        interactiveAvailable={preview.interactiveAvailable}
+        onSkip={ready ? skip.begin : null} skipping={skip.active} />}
   </EventBookingFrame>;
+}
+
+/** A sample the host skipped: finished with nobody reviewed. */
+function skippedSample(session: SalesDemoSession): boolean {
+  return session.status === "completed" && session.application.review === "pending";
+}
+
+/**
+ * "Set it up now": start the private session if there is none, end its
+ * sample at once, then read the setup. Each step waits for the one before
+ * to land, and a failed step stops the chain with its notice showing.
+ */
+function useSkipToSetup(controller: Controller) {
+  const [stage, setStage] = useState<"idle" | "start" | "skip" | "read">("idle");
+  const issued = useRef<string | null>(null);
+  const {session, pending, fresh} = controller;
+  useEffect(() => {
+    if (stage === "idle" || pending) return;
+    const mark = `${stage}:${session?.sessionId ?? ""}:${session?.revision ?? 0}`;
+    if (issued.current === mark) {setStage("idle"); return;}
+    if (!session) {
+      if (stage !== "start") {setStage("idle"); return;}
+      issued.current = mark; void controller.start(); return;
+    }
+    if (!fresh) {setStage("idle"); return;}
+    if (session.status !== "completed") {
+      if (!session.allowedActions.includes("skipSample")) {setStage("idle"); return;}
+      issued.current = `skip:${session.sessionId}:${session.revision}`;
+      setStage("skip"); void controller.advance({action: "skipSample"}); return;
+    }
+    issued.current = mark; setStage("idle"); void controller.readSetup();
+  }, [controller, fresh, pending, session, stage]);
+  return {active: stage !== "idle", begin: () => {issued.current = null; setStage("start");}};
 }
 
 type Controller = ReturnType<typeof useSalesDemoController>;
@@ -151,9 +196,10 @@ function SampleSteps({session}: {session: SalesDemoSession}) {
     items={salesDemoFlowCopy.steps.map((title, index) => ({index, title, status: index < current ? "complete" : "needsInformation"}))} />;
 }
 
-function DemoAccessView({controller, auth, hasGrant, cta, interactiveAvailable}: {
+function DemoAccessView({controller, auth, hasGrant, cta, interactiveAvailable, onSkip, skipping}: {
   controller: Controller; auth: SalesDemoAuth; hasGrant: boolean;
   cta: string; interactiveAvailable: boolean;
+  onSkip: (() => void) | null; skipping: boolean;
 }) {
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
@@ -190,8 +236,20 @@ function DemoAccessView({controller, auth, hasGrant, cta, interactiveAvailable}:
   if (!hasGrant) return <Module title={salesDemoCopy.interactiveLinkNeeded}>
     <Line>{salesDemoCopy.thisPreviewIsSafeToView}</Line>
   </Module>;
-  const busy = authPending || controller.pending;
+  const busy = authPending || controller.pending || skipping;
   const phoneValid = catchPhoneE164(phone, activePhoneCountry) !== null;
+  if (controller.authReady && controller.canTry && onSkip) return <Module title={salesDemoCopy.nextChoice}>
+    <Actions>
+      <CatchButton label={salesDemoCopy.setItUpNow} onPressed={busy ? null : onSkip}
+        size="md" status={skipping ? "loading" : "idle"} />
+      <CatchButton label={salesDemoCopy.openInteractiveExample} onPressed={busy ? null : () => void controller.start()}
+        size="md" variant="secondary" />
+    </Actions>
+    {skipping ? <Line status>{salesDemoCopy.startingSetup}</Line> : null}
+    <CatchText as="p" tone="secondary" variant="body-small">
+      {salesDemoCopy.signedInAs}{" "}{controller.viewer?.email || controller.viewer?.phoneNumber || salesDemoFlowCopy.verifiedAccount}{salesDemoCopy.theServerWillCheckThisIdentity}
+    </CatchText>
+  </Module>;
   return <Module title={salesDemoCopy.tryTheSampleWorkflow}>
     <Line>{cta}</Line>
     {!controller.authReady ? <CatchLoadingIndicator label={salesDemoCopy.checkingSignin} /> :
@@ -250,7 +308,7 @@ function DemoAccessView({controller, auth, hasGrant, cta, interactiveAvailable}:
   </Module>;
 }
 
-function DemoSessionView({controller}: {controller: Controller}) {
+function DemoSessionView({controller, onSkip}: {controller: Controller; onSkip: () => void}) {
   const session = controller.session!;
   const retry = controller.retryAction;
   const available = (action: SalesDemoAction) => session.allowedActions.includes(action);
@@ -274,6 +332,9 @@ function DemoSessionView({controller}: {controller: Controller}) {
         {retry ? <CatchButton label={fill(salesDemoFlowCopy.retryAction, {action: salesDemoActionTitle(retry.action, retry.choice)})}
           onPressed={blocked ? null : () => act(retry.action, retry.choice)} size="md" /> :
           <DemoStepActions session={session} disabled={blocked} onAction={act} />}
+        {available("skipSample") && session.status !== "completed" && !retry ?
+          <CatchButton label={salesDemoCopy.setItUpNow} onPressed={blocked ? null : onSkip}
+            size="md" variant="secondary" /> : null}
         {available("requestAssistance") && !session.assistanceRequested && !retry ?
           <CatchButton label={salesDemoCopy.requestHelpWithThisDemo} onPressed={blocked ? null : () => act("requestAssistance")}
             size="md" variant="secondary" /> : null}
@@ -291,7 +352,8 @@ function DemoSetupView({controller}: {controller: Controller}) {
   const [confirm, setConfirm] = useState(false);
   const setup = controller.setup;
   const editorUrl = salesDemoFormEditorUrl(setup?.editorPath ?? null);
-  return <Module title={salesDemoCopy.realSetupHandoff}>
+  const prepared = Boolean(setup && controller.setupFresh && setup.status === "prepared");
+  return <><Module title={salesDemoCopy.realSetupHandoff}>
     <Line>{salesDemoCopy.realSetupIsSeparate}</Line>
     {!setup || !controller.setupFresh ? <Actions><CatchButton label={salesDemoCopy.reviewSetupOptions}
       onPressed={controller.pending || !controller.fresh ? null : () => {setConfirm(false); void controller.readSetup();}}
@@ -299,7 +361,8 @@ function DemoSetupView({controller}: {controller: Controller}) {
     {controller.setupNotice ? <Problem message={controller.setupNotice} /> : null}
     {setup && controller.setupFresh ? <>
       <CatchSection dividers="between" title={setup.plan.mode === "template" ?
-        `${salesDemoCopy.reviewedTemplate}: ${setup.plan.title}` : salesDemoCopy.manualHandoff}>
+        `${salesDemoCopy.reviewedTemplate}: ${setup.plan.title}` : setup.plan.mode === "imported" ?
+          salesDemoCopy.importedSetup : salesDemoCopy.manualHandoff}>
         {setup.plan.requirements.map((step, index) =>
           <CatchIndexRow density="compact" key={`${index}-${step}`} title={step} wrap />)}
       </CatchSection>
@@ -330,15 +393,15 @@ function DemoSetupView({controller}: {controller: Controller}) {
       </> : null}
       {setup.status === "prepared" ? <>
         <Line status>{salesDemoCopy.draftPrepared}</Line>
-        {editorUrl ? <Actions><CatchButton href={editorUrl} label={salesDemoCopy.finishInForms} size="md" /></Actions> :
-          <Line>{salesDemoCopy.hostAppLinkUnavailable}</Line>}
       </> : null}
       <Actions>
         <CatchButton label={salesDemoCopy.refreshSetup}
           onPressed={controller.pending ? null : () => {setConfirm(false); void controller.readSetup();}} size="md" variant="quiet" />
       </Actions>
     </> : null}
-  </Module>;
+  </Module>
+  {prepared ? <HostAppHandoff webHref={editorUrl} /> : null}
+  </>;
 }
 
 function DemoStepActions({session, disabled, onAction}: {

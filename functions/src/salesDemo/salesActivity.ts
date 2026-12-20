@@ -69,6 +69,8 @@ export async function prepareDemoSalesActivity(
     recordedAt, actorUid: session.actorUid,
     note: transition === "started" ?
       "The invited contact started the private sample workflow." :
-      "The invited contact completed the private sample workflow.",
+      session.application.review === "pending" ?
+        "The invited contact skipped the sample and went to setup." :
+        "The invited contact completed the private sample workflow.",
   });
 }

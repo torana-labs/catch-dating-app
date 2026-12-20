@@ -537,11 +537,50 @@ async function validInvitation(deps: DemoDeps,
  * Anonymous unfurls show a generic sample; personalized material requires
  * current contact and grant.
  */
+/**
+ * What the verified host sees first: their own organizer's profile as it
+ * stands, and the form the reviewed setup plan will prepare for them.
+ */
+interface ReadyProjection {
+  organizer: {name: string; description: string; cityName: string | null;
+    area: string; instagramHandle: string | null; imageUrl: string | null;
+    categoryLabel: string | null} | null;
+  form: {title: string; source: "imported" | "template";
+    conditional: boolean; questions: Array<{label: string; kind: string;
+      required: boolean; options: string[]}>} | null;
+}
+async function readyProjection(deps: DemoDeps,
+  tx: FirebaseFirestore.Transaction,
+  blueprint: Blueprint): Promise<ReadyProjection | null> {
+  if (!blueprint.organizerId) return null;
+  const source = (await tx.get(deps.db.collection("organizers")
+    .doc(blueprint.organizerId))).data();
+  const text = (value: unknown) =>
+    typeof value === "string" && value.trim() ? value : null;
+  const organizer = source && source.archived !== true &&
+    source.status !== "archived" && text(source.name) ? {
+      name: String(source.name), description: text(source.description) ?? "",
+      cityName: text(source.cityName), area: text(source.area) ?? "",
+      instagramHandle: text(source.instagramHandle),
+      imageUrl: text(source.imageUrl),
+      categoryLabel: text(source.publicCategoryLabel)} : null;
+  const plan = blueprint.setupPlan;
+  const form = plan?.mode === "imported" ? {title: plan.form.title,
+    source: "imported" as const, conditional: plan.form.conditional,
+    questions: plan.form.sections.flatMap((section) =>
+      section.questions.map(({label, kind, required, options}) =>
+        ({label, kind, required, options})))} :
+    plan?.mode === "template" ? {title: plan.title,
+      source: "template" as const, conditional: false, questions: []} :
+      null;
+  return {organizer, form};
+}
+
 export async function getPreview(deps: DemoDeps, raw: unknown,
   identity?: Identity): Promise<{
   schemaVersion: 1; invitationId: string; preview: Preview;
   interactiveAvailable: boolean; expiresAt: string | null;
-  synthetic: true; notice: string}> {
+  synthetic: true; notice: string; ready: ReadyProjection | null}> {
   const body = record(raw);
   only(body, ["invitationId", "grantToken"]);
   const invitationId = id(body.invitationId);
@@ -550,14 +589,15 @@ export async function getPreview(deps: DemoDeps, raw: unknown,
     return {schemaVersion: 1, invitationId, synthetic: true,
       interactiveAvailable: false, expiresAt: null,
       preview: {brandName: BRAND.stores.hostAppName,
-        headline: "Explore a private sample",
-        scenario: "Sign in with the invited contact to review your " +
-          "personalized example.",
-        steps: ["Review a fictional application", "Prepare an example reply"],
+        headline: "We set something up for you",
+        scenario: "Check it’s you to see your page and your sign-up " +
+          "form, ready to use.",
+        steps: ["See your page", "See your sign-up form, rebuilt"],
         retainedTools: [],
-        limitations: ["This is a synthetic practice workflow."],
-        cta: "Review private sample"},
-      notice: "Sample workflow only. No real messages, charges or admission."};
+        limitations: [],
+        cta: "Check it’s you to see your page."},
+      notice: "Sample workflow only. No real messages, charges or admission.",
+      ready: null};
   }
   return deps.db.runTransaction(async (tx) => {
     const invitation = (await tx.get(deps.db.collection(INVITATIONS)
@@ -567,10 +607,13 @@ export async function getPreview(deps: DemoDeps, raw: unknown,
       .doc(invitation.blueprintId))).data() as Blueprint | undefined;
     await grant(deps, identity, invitation, blueprint,
       String(body.grantToken), tx);
+    // Only after the invited contact is verified: their own profile and form.
+    const ready = await readyProjection(deps, tx, blueprint!);
     return {schemaVersion: 1, invitationId, preview: blueprint!.preview,
       interactiveAvailable: true, expiresAt: invitation.expiresAt,
       synthetic: true,
-      notice: "Sample workflow only. No real messages, charges or admission."};
+      notice: "Sample workflow only. No real messages, charges or admission.",
+      ready};
   });
 }
 
@@ -775,6 +818,16 @@ export function reduceSyntheticForms(session: Session, action: DemoAction,
       return fail("failed-precondition", "Sample guest is not eligible.");
     }
     next.guest = {...session.guest, status: "admitted"};
+    next.step = "complete";
+    next.status = "completed";
+    return next;
+  case "skipSample":
+    // The host goes straight to setting up their own club. The sample ends
+    // as completed with its review still pending, which is how a skipped
+    // sample reads everywhere after.
+    if (choice !== undefined || session.step === "complete") {
+      return fail("failed-precondition", "The sample is already finished.");
+    }
     next.step = "complete";
     next.status = "completed";
     return next;

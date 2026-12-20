@@ -222,7 +222,7 @@ export function useSalesDemoController({invitationId, grantToken, api, auth}: {
   const performPrepareSetup = useCallback(async () => {
     if (locked.current || !session || session.status !== "completed" ||
         !fresh || !setupFresh || setup?.status !== "ready" ||
-        setup.plan.mode !== "template" || !viewer || !grantToken ||
+        setup.plan.mode === "manual" || !viewer || !grantToken ||
         sessionRef.current?.revision !== session.revision ||
         Date.parse(session.expiresAt) <= Date.now()) return;
     locked.current = true; setSetupNotice(""); setSetupFresh(false);

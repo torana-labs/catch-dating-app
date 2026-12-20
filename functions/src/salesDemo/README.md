@@ -91,3 +91,10 @@ preparation check it again. Preparation builds it on the blank template through
 the same Forms creator, so the host gets a private draft to check, with branching
 flagged for them to rebuild. Nothing reads a page here: whoever saves the plan
 read the form.
+
+Once the invited contact is verified, the preview also carries `ready`: the
+organizer's own profile fields and the questions the setup plan will prepare,
+read inside the same transaction as the grant check. Before verification
+`ready` is always null. The `skipSample` action ends a session's sample at
+once (completed, review still pending), so a host can go straight to setup;
+the same claim and draft rules apply after it.
