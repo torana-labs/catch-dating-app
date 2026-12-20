@@ -1,3 +1,4 @@
+// catch_ui: internal
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:flutter/widgets.dart';
 import 'package:skeletonizer/skeletonizer.dart';

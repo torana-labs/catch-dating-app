@@ -1,3 +1,4 @@
+// catch_ui: internal
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/primitives/catch_surface_tone.dart';
 import 'package:material_ui/material_ui.dart';

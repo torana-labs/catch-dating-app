@@ -1,3 +1,4 @@
+// catch_ui: internal
 import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
