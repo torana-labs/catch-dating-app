@@ -3,23 +3,21 @@ import 'dart:math' as math;
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_divided_field_interaction_scope.dart';
 import 'package:catch_ui/src/components/catch_field_interaction_plane_scope.dart';
-import 'package:catch_ui/src/components/catch_field_visibility_scope.dart';
 import 'package:catch_ui/src/components/catch_responsive_field_interaction_policy.dart';
-import 'package:catch_ui/src/patterns/catch_page_body.dart';
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_section_list_item.dart';
 import 'package:catch_ui/src/patterns/catch_section_list_mode.dart';
 import 'package:catch_ui/src/patterns/catch_section_list_placement.dart';
-import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:catch_ui/src/patterns/catch_viewport.dart';
 import 'package:flutter/widgets.dart';
 
-/// Ordered section rhythm with inset, sliver, responsive and page recipes.
+/// Ordered section rhythm with inset, sliver, responsive and pane recipes.
 ///
 /// Sections retain their own delimiters and field geometry. Every constructor
 /// requires the caller to declare its empty-content policy. Responsive layouts
-/// move complete sections between lanes; page layout delegates scrolling and
-/// gutters to the existing screen-body owner.
+/// move complete sections between lanes. None of them scrolls: a page of
+/// sections sits in the screen frame's page scroll, inside the screen body's
+/// gutters.
 class CatchSectionList extends StatelessWidget {
   const CatchSectionList({
     super.key,
@@ -40,7 +38,6 @@ class CatchSectionList extends StatelessWidget {
          detailInsets: null,
        ),
        _responsive = null,
-       _page = null,
        _panes = null;
 
   const CatchSectionList.inset({
@@ -61,7 +58,6 @@ class CatchSectionList extends StatelessWidget {
          detailInsets: null,
        ),
        _responsive = null,
-       _page = null,
        _panes = null;
 
   const CatchSectionList.sliver({
@@ -88,7 +84,6 @@ class CatchSectionList extends StatelessWidget {
          ),
        ),
        _responsive = null,
-       _page = null,
        _panes = null;
 
   const CatchSectionList.responsive({
@@ -119,50 +114,6 @@ class CatchSectionList extends StatelessWidget {
          columnGap: columnGap,
          fieldInteractionPolicy: fieldInteractionPolicy,
        ),
-       _page = null,
-       _panes = null;
-
-  const CatchSectionList.page({
-    super.key,
-    required List<CatchSectionListItem> items,
-    required bool emptyStateOmitted,
-    WidgetBuilder? emptyBuilder,
-    CatchSectionListMode mode = CatchSectionListMode.centered,
-    double? pt,
-    ScrollController? controller,
-    ScrollPhysics? physics,
-    bool? primary,
-    double breakpoint = CatchSectionTokens.twoColumnBreakpoint,
-    double maxSingleColumnWidth = CatchLayout.maxContentWidth,
-    double sectionGap = CatchGaps.section,
-    double columnGap = CatchGaps.section,
-    double terminalExtra = CatchSpacing.screenPb,
-    CatchResponsiveFieldInteractionPolicy fieldInteractionPolicy =
-        const CatchResponsiveFieldInteractionPolicy(),
-  }) : assert(emptyStateOmitted || emptyBuilder != null),
-       assert(breakpoint >= 0),
-       assert(maxSingleColumnWidth > 0),
-       assert(sectionGap >= 0),
-       assert(columnGap >= 0),
-       assert(terminalExtra >= 0),
-       _sequence = null,
-       _responsive = (
-         items: items,
-         emptyBuilder: emptyBuilder,
-         mode: mode,
-         breakpoint: breakpoint,
-         maxSingleColumnWidth: maxSingleColumnWidth,
-         sectionGap: sectionGap,
-         columnGap: columnGap,
-         fieldInteractionPolicy: fieldInteractionPolicy,
-       ),
-       _page = (
-         pt: pt,
-         controller: controller,
-         physics: physics,
-         primary: primary,
-         terminalExtra: terminalExtra,
-       ),
        _panes = null;
 
   /// Co-scrolling page panes. Each pane owns its complete interaction width;
@@ -174,7 +125,6 @@ class CatchSectionList extends StatelessWidget {
     double trailingWidth = CatchLayout.workspaceDirectoryWidth,
   }) : _sequence = null,
        _responsive = null,
-       _page = null,
        _panes = (
          primary: body,
          secondary: trailing,
@@ -185,15 +135,6 @@ class CatchSectionList extends StatelessWidget {
 
   final _CatchSectionListSequence? _sequence;
   final _CatchSectionListResponsive? _responsive;
-  final ({
-    double? pt,
-    ScrollController? controller,
-    ScrollPhysics? physics,
-    bool? primary,
-    double terminalExtra,
-  })?
-  _page;
-
   @override
   Widget build(BuildContext context) {
     final panes = _panes;
@@ -213,36 +154,6 @@ class CatchSectionList extends StatelessWidget {
       );
     }
     final responsive = _responsive;
-    final page = _page;
-    if (page != null) {
-      final layout = responsive!;
-      return CatchFieldVisibilityScope(
-        bottomObstruction: CatchTabViewportScope.bottomOverlayInsetOf(context),
-        child: CatchPageBody.screen(
-          pt: page.pt,
-          pb: page.terminalExtra,
-          controller: page.controller,
-          physics: page.physics,
-          primary: page.primary,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              CatchSectionList.responsive(
-                items: layout.items,
-                emptyStateOmitted: layout.emptyBuilder == null,
-                emptyBuilder: layout.emptyBuilder,
-                mode: layout.mode,
-                breakpoint: layout.breakpoint,
-                maxSingleColumnWidth: layout.maxSingleColumnWidth,
-                sectionGap: layout.sectionGap,
-                columnGap: layout.columnGap,
-                fieldInteractionPolicy: layout.fieldInteractionPolicy,
-              ),
-            ],
-          ),
-        ),
-      );
-    }
     if (responsive != null) {
       final sections = responsive.items;
       final composition = responsive.mode;

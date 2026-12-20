@@ -3344,10 +3344,9 @@
         },
         {
           "symbol": "CatchResponsiveSectionPage",
-          "disposition": "unify",
-          "target": "CatchSectionList.page",
+          "disposition": "discard",
           "preview": "not-applicable",
-          "rationale": "Preserve this placement recipe under the canonical section-list contract, with explicit empty-content policy."
+          "rationale": "Its successor, CatchSectionList.page, was removed on 2026-12-21 when the screen frame became the one page-scroll owner: a route puts CatchSectionList.responsive in CatchPageBody.screen, and the frame scrolls the page, clears the shell and publishes field visibility."
         }
       ]
     },
@@ -3406,10 +3405,9 @@
         },
         {
           "symbol": "CatchSliverScreenBody",
-          "disposition": "unify",
-          "target": "CatchPageBody.slivers",
+          "disposition": "discard",
           "preview": "not-applicable",
-          "rationale": "Absorb the same body, scroll or scope responsibility into its canonical owner and remove the redundant Widget."
+          "rationale": "Its successor, CatchPageBody.slivers, had no production caller and was removed on 2026-12-21 when the screen frame became the one page-scroll owner; CatchPageBody.sliver keeps sliver page insets."
         },
         {
           "symbol": "CatchFillViewportScrollView",

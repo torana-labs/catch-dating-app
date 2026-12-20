@@ -165,9 +165,10 @@ class _ShellRouteScopeState extends State<_ShellRouteScope> {
         path: Routes.authScreen.path,
         builder: (_, state) => Scaffold(
           body: Center(
-            child: Text(
+            child: CatchText(
               'Auth ${state.uri.queryParameters['from'] ?? ''}',
-              style: CatchTextStyles.bodyM(context),
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.primary,
             ),
           ),
         ),

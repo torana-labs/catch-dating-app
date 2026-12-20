@@ -19,7 +19,7 @@
     "SectionedList",
     "SettingsList"
   ],
-  "summary": "Ordered complete sections with plain, inset, sliver, responsive and scrolling-page recipes.",
+  "summary": "Ordered complete sections with plain, inset, sliver, responsive and pane recipes.",
   "dart": {
     "symbol": "CatchSectionList",
     "file": "packages/catch_ui/lib/src/patterns/catch_section_list.dart",
@@ -28,7 +28,6 @@
       "CatchSectionList.inset",
       "CatchSectionList.sliver",
       "CatchSectionList.responsive",
-      "CatchSectionList.page",
       "CatchSectionList.panes"
     ]
   },
@@ -46,7 +45,7 @@
         "empty-omitted"
       ]
     },
-    "notes": "React implements the plain recipe. Inset, responsive, page and panes follow when a web surface first needs them."
+    "notes": "React implements the plain recipe. Inset, responsive and panes follow when a web surface first needs them."
   },
   "design": {
     "figma": {
@@ -80,7 +79,7 @@
         "required": true,
         "dartType": "List<CatchSectionListItem>",
         "tsType": "CatchSectionListItem[]",
-        "notes": "Required by responsive and page constructors; each item carries its complete section and lane."
+        "notes": "Required by the responsive constructor; each item carries its complete section and lane."
       },
       {
         "name": "emptyStateOmitted",
@@ -123,7 +122,7 @@
         "dartType": "CatchSectionListMode",
         "tsType": "CatchSectionListMode",
         "default": "centered",
-        "notes": "Responsive and page only; adaptiveTwoColumn moves complete sections at the local-width threshold.",
+        "notes": "Responsive only; adaptiveTwoColumn moves complete sections at the local-width threshold.",
         "values": [
           "centered",
           "adaptiveTwoColumn"
@@ -145,7 +144,7 @@
         "tsType": "CatchGapSize",
         "token": "gap",
         "default": "CatchGaps.section",
-        "notes": "Responsive and page section rhythm."
+        "notes": "Responsive section rhythm."
       },
       {
         "name": "columnGap",
@@ -155,17 +154,7 @@
         "tsType": "CatchGapSize",
         "token": "gap",
         "default": "CatchGaps.section",
-        "notes": "Responsive and page split-lane rhythm."
-      },
-      {
-        "name": "terminalExtra",
-        "type": "number",
-        "required": false,
-        "dartType": "double",
-        "tsType": "CatchSpacingStep",
-        "token": "space",
-        "default": "CatchSpacing.screenPb",
-        "notes": "Page only; the shared terminal-padding owner adds shell clearance."
+        "notes": "Responsive split-lane rhythm."
       },
       {
         "name": "body",
@@ -267,10 +256,10 @@
       "catch.surface"
     ],
     "notes": [
-      "Use the default recipe when a parent owns gutters; inset owns page padding, sliver owns detail insets, responsive owns complete lanes, and page composes the existing scroll and terminal-clearance owners.",
+      "Use the default recipe when a parent owns gutters; inset owns page padding, sliver owns detail insets, and responsive owns complete lanes. None scrolls: the screen frame scrolls a page of sections and ends it clear of the shell.",
       "Let CatchSection own section dividers; inset and sliver preserve zero inserted rhythm by default.",
       "Every constructor requires an explicit empty-content policy.",
-      "Responsive and page move complete section blocks between lanes from local width; they never split a CatchSection or add responsive behavior to CatchField."
+      "Responsive moves complete section blocks between lanes from local width; they never split a CatchSection or add responsive behavior to CatchField."
     ]
   },
   "governance": {

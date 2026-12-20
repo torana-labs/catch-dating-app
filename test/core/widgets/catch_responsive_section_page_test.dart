@@ -134,8 +134,7 @@ void main() {
             body: SizedBox(
               width: 780,
               height: 640,
-              child: CatchSectionList.page(
-                emptyStateOmitted: true,
+              child: _sectionPage(
                 items: [
                   CatchSectionListItem(
                     child: CatchSection.fieldRows(
@@ -156,7 +155,7 @@ void main() {
         ),
       );
 
-      final scope = FocusScope.of(tester.element(find.byType(Scaffold)));
+      final scope = FocusScope.of(tester.element(find.byType(CatchScreen)));
       expect(scope.nextFocus(), isTrue);
       await tester.pump();
 
@@ -185,8 +184,7 @@ void main() {
           body: SizedBox(
             width: 780,
             height: 640,
-            child: CatchSectionList.page(
-              emptyStateOmitted: true,
+            child: _sectionPage(
               mode: CatchSectionListMode.adaptiveTwoColumn,
               items: [
                 CatchSectionListItem(
@@ -221,7 +219,7 @@ void main() {
       ),
     );
 
-    final scope = FocusScope.of(tester.element(find.byType(Scaffold)));
+    final scope = FocusScope.of(tester.element(find.byType(CatchScreen)));
     expect(scope.nextFocus(), isTrue);
     await tester.pump();
 
@@ -239,9 +237,8 @@ void main() {
     );
   });
 
-  testWidgets('responsive page publishes and clears floating shell geometry', (
-    tester,
-  ) async {
+  testWidgets('the screen frame publishes and clears floating shell geometry '
+      'for a page of sections', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
@@ -255,8 +252,7 @@ void main() {
               body: SizedBox(
                 width: 390,
                 height: 640,
-                child: CatchSectionList.page(
-                  emptyStateOmitted: true,
+                child: _sectionPage(
                   items: [
                     CatchSectionListItem(
                       child: Builder(
@@ -279,11 +275,14 @@ void main() {
     );
 
     expect(find.text('obstruction:88.0'), findsOneWidget);
-    // The page body's scroll ends clear of the floating bar (88) after the
-    // body's own terminal breathing room (screenPb): the same total the
-    // section list once added as a separate gap.
+    // The frame's page scroll ends clear of the floating bar (88) after the
+    // body's own terminal breathing room (screenPb), and the body itself
+    // does not scroll.
+    expect(find.byType(CatchScrollView), findsNothing);
     expect(
-      tester.widget<CatchScrollView>(find.byType(CatchScrollView)).padding,
+      tester
+          .widget<SingleChildScrollView>(find.byType(SingleChildScrollView))
+          .padding,
       const EdgeInsets.only(bottom: 88),
     );
 
@@ -312,6 +311,22 @@ void main() {
 }
 
 void _noop() {}
+
+/// A page of sections as a route composes one: the screen frame scrolls it,
+/// and the screen body lends it gutters.
+Widget _sectionPage({
+  required List<CatchSectionListItem> items,
+  CatchSectionListMode mode = CatchSectionListMode.centered,
+}) => CatchScreen(
+  body: CatchPageBody.screen(
+    variant: CatchPageBodyVariant.fixed,
+    child: CatchSectionList.responsive(
+      emptyStateOmitted: true,
+      mode: mode,
+      items: items,
+    ),
+  ),
+);
 
 Widget _layoutSubject({
   required double width,

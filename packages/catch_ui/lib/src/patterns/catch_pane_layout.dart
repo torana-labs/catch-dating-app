@@ -73,10 +73,18 @@ class CatchPaneLayout extends StatelessWidget {
     CatchPaneLayoutMode.browse => double.infinity,
   };
 
+  /// The width from which a queue's second pane widens.
+  static const double _queueWideMinWidth = 1440;
+
+  /// A queue's second pane, and the same pane from [_queueWideMinWidth].
+  static const double _queuePaneWidth = 440;
+  static const double _queueWidePaneWidth = 480;
+
   /// The second pane's width when split.
   static double secondPaneWidthOf(CatchPaneLayoutMode pattern, double width) =>
       switch (pattern) {
-        CatchPaneLayoutMode.queue => width >= 1440 ? 480 : 440,
+        CatchPaneLayoutMode.queue =>
+          width >= _queueWideMinWidth ? _queueWidePaneWidth : _queuePaneWidth,
         CatchPaneLayoutMode.editor => GeneratedCatchLayoutTokens.panePreview,
         CatchPaneLayoutMode.operations => GeneratedCatchLayoutTokens.paneLive,
         _ => GeneratedCatchLayoutTokens.paneList,

@@ -23,46 +23,65 @@ Widget catchRecordRowContractStates(
   children: [
     WidgetbookContractStateCard(
       label: 'facts',
-      child: CatchField.navigate(
-        onActivate: widgetbookNoop,
-        content: CatchRecordLayout(
-          title: 'Friday Evening Trivia Night at The Salt Air Bar',
-          icon: CatchIcons.eventConfirmed,
-          facts: const ['8:00 PM · The Salt Air Bar', '24 of 30 registered'],
-        ),
+      child: CatchSection.rows(
+        children: [
+          CatchField.navigate(
+            onActivate: widgetbookNoop,
+            content: CatchRecordLayout(
+              title: 'Friday Evening Trivia Night at The Salt Air Bar',
+              icon: CatchIcons.eventConfirmed,
+              facts: const [
+                '8:00 PM · The Salt Air Bar',
+                '24 of 30 registered',
+              ],
+            ),
+          ),
+        ],
       ),
     ),
     WidgetbookContractStateCard(
       label: 'read-only',
-      child: CatchField.read(
-        content: CatchRecordLayout(
-          title: 'WhatsApp permission',
-          description: 'No participant permission is recorded.',
-          icon: CatchIcons.verified,
-        ),
+      child: CatchSection.rows(
+        children: [
+          CatchField.read(
+            content: CatchRecordLayout(
+              title: 'WhatsApp permission',
+              description: 'No participant permission is recorded.',
+              icon: CatchIcons.verified,
+            ),
+          ),
+        ],
       ),
     ),
     WidgetbookContractStateCard(
       label: 'navigable',
-      child: CatchField.navigate(
-        onActivate: widgetbookNoop,
-        content: CatchRecordLayout(
-          title: 'Sunday Run sign-up',
-          metadata: 'Form response · 20 May 2026',
-          icon: CatchIcons.document,
-        ),
+      child: CatchSection.rows(
+        children: [
+          CatchField.navigate(
+            onActivate: widgetbookNoop,
+            content: CatchRecordLayout(
+              title: 'Sunday Run sign-up',
+              metadata: 'Form response · 20 May 2026',
+              icon: CatchIcons.document,
+            ),
+          ),
+        ],
       ),
     ),
     WidgetbookContractStateCard(
       label: 'multiline',
-      child: CatchField.read(
-        content: CatchRecordLayout(
-          title: 'Message received',
-          metadata: 'Catch · 18 June 2026',
-          description:
-              'I’ll bring two friends next week. We would prefer the smaller weekend event, if there is space.',
-          icon: CatchIcons.chat,
-        ),
+      child: CatchSection.rows(
+        children: [
+          CatchField.read(
+            content: CatchRecordLayout(
+              title: 'Message received',
+              metadata: 'Catch · 18 June 2026',
+              description:
+                  'I’ll bring two friends next week. We would prefer the smaller weekend event, if there is space.',
+              icon: CatchIcons.chat,
+            ),
+          ),
+        ],
       ),
     ),
   ],

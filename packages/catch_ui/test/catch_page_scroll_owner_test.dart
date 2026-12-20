@@ -302,6 +302,34 @@ void main() {
     });
   });
 
+  group('an opening field reveals itself above what covers the frame', () {
+    double? obstruction;
+    double? overlay;
+    Widget probe() => Builder(
+      builder: (context) {
+        obstruction = CatchFieldVisibilityScope.bottomObstructionOf(context);
+        overlay = CatchTabViewportScope.bottomOverlayInsetOf(context);
+        return _column();
+      },
+    );
+
+    testWidgets('the floating bar', (tester) async {
+      await _pump(tester, CatchScreen(topBar: _topBar, body: probe()));
+
+      expect(obstruction, greaterThan(0));
+      expect(obstruction, overlay);
+    });
+
+    testWidgets('nothing above a dock', (tester) async {
+      await _pump(
+        tester,
+        CatchScreen(topBar: _topBar, dock: _dock, body: probe()),
+      );
+
+      expect(obstruction, 0);
+    });
+  });
+
   testWidgets('on Android the anchored bar adds nothing to the end', (
     tester,
   ) async {
