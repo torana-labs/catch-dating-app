@@ -10,6 +10,7 @@ import {catchChoiceTileEmphases, catchChoiceTileVariants} from "./CatchChoiceTil
 const read = (relative: string) => fs.readFileSync(fileURLToPath(new URL(relative, import.meta.url)), "utf8");
 const tile = read("../../../catch_ui/lib/src/components/catch_choice_tile.dart");
 const dashedPainter = read("../../../catch_ui/lib/src/primitives/catch_dashed_outline_painter.dart");
+const componentLayout = read("../../../catch_tokens/lib/src/components/catch_component_layout.dart");
 const iconSize = read("../../../catch_tokens/lib/src/primitives/catch_icon_size.dart");
 const opacity = read("../../../catch_tokens/lib/src/semantic/catch_opacity.dart");
 const tokensCss = read("../../../web-config/generated/catch-tokens.css");
@@ -17,6 +18,9 @@ const css = read("./CatchChoiceTile.module.css");
 const ts = read("./CatchChoiceTile.tsx");
 const enumValues = (name: string) => tile.match(new RegExp(`enum ${name} \\{([^}]+)\\}`))?.[1].split(",").map((part) => part.trim()).filter(Boolean);
 const spacing = (step: string) => Number(tokensCss.match(new RegExp(`--catch-space-${step}:\\s*([\\d.]+)px`))?.[1]);
+// A CatchComponentLayout value's expression, whitespace collapsed.
+const componentLayoutValue = (name: string) =>
+  componentLayout.match(new RegExp(`static const double ${name} =([^;]+);`))?.[1].replace(/\s+/g, " ").trim();
 const iconStep = (name: string) => iconSize.match(new RegExp(`static const double ${name} = ([\\w.]+);`))?.[1];
 
 describe("CatchChoiceTile system card parity", () => {
@@ -31,7 +35,8 @@ describe("CatchChoiceTile system card parity", () => {
     expect(tile).toMatch(/CatchChoiceTileVariant\.row => ConstrainedBox\(\s*constraints: const BoxConstraints\(minHeight: CatchSpacing\.s16\)/);
     expect(tile).toMatch(/horizontal: CatchSpacing\.s4,\s*vertical: CatchSpacing\.s3,/);
     expect(css).toContain(`.system[data-variant="row"] { align-items: center; gap: var(--catch-space-s3); min-height: ${spacing("s16")}px; padding: var(--catch-space-s3) var(--catch-space-s4); }`);
-    expect(tile).toContain("_tileMinHeight = CatchSpacing.s16 + CatchSpacing.s3");
+    expect(tile).toContain("_tileMinHeight = CatchComponentLayout.choiceTileMinHeight");
+    expect(componentLayoutValue("choiceTileMinHeight")).toBe("CatchSpacing.s16 + CatchSpacing.s3");
     expect(css).toContain(`--catch-option-card-tile-min-height: ${spacing("s16") + spacing("s3")}px;`);
     expect(tile).toContain("padding: const EdgeInsets.all(CatchSpacing.micro14)");
     expect(tile).toMatch(/mainAxisAlignment: MainAxisAlignment\.spaceBetween,\s*spacing: CatchSpacing\.s2,/);
@@ -91,7 +96,8 @@ describe("CatchChoiceTile system card parity", () => {
     expect(iconStep("row")).toBe("22.0");
     expect(tile).toContain("dimension: CatchIconSize.row");
     expect(css.match(/width: 22px;\s*height: 22px;/g)?.length).toBe(2);
-    expect(tile).toContain("width: CatchSpacing.micro6 + CatchStroke.hairline");
+    expect(tile).toContain("width: CatchComponentLayout.choiceTileSelectedRingWidth");
+    expect(componentLayoutValue("choiceTileSelectedRingWidth")).toBe("CatchSpacing.micro6 + CatchStroke.hairline");
     expect(css).toContain("calc(var(--catch-space-micro6) + var(--catch-stroke-hairline)) var(--catch-theme-ink)");
     expect(tile).toContain("Border.all(color: t.fieldLine, width: CatchStroke.control)");
     expect(css).toContain("inset 0 0 0 var(--catch-stroke-control) var(--catch-theme-field-line)");
