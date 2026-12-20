@@ -24,7 +24,7 @@
       "appliesTo": [
         "packages/catch_*/lib/parts/**",
         "apps/*/lib/**",
-        "lib/pages/**",
+        "packages/catch_pages/lib/**",
         "lib/**/presentation/**",
         "widgetbook/**",
         "docs/design_parity/widget_consolidation/**",

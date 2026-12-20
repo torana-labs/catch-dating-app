@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
-import 'package:catch_dating_app/pages/onboarding/onboarding_profile_draft.dart';
-import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
-import 'package:catch_dating_app/pages/onboarding/setup_preferences.dart';
+import 'package:catch_pages/onboarding/onboarding_controller.dart';
+import 'package:catch_pages/onboarding/onboarding_profile_draft.dart';
+import 'package:catch_pages/onboarding/onboarding_step.dart';
+import 'package:catch_pages/onboarding/setup_preferences.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_profiles/data/onboarding_draft_repository.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';

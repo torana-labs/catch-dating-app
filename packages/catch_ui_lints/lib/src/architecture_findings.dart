@@ -183,7 +183,7 @@ String? architectureRelativePath(String absolutePath) {
 
 // Places a file for the dependency-direction rules: legacy features use
 // lib/<feature>/<layer>/; bounded-context roots use packages/catch_<context>/lib/,
-// packages/platform/lib/, lib/pages/<page>/ and apps/<app>/lib/<destination>/ (held to
+// packages/platform/lib/, packages/catch_pages/lib/<page>/ and apps/<app>/lib/<destination>/ (held to
 // screen rules). packages/kernel/lib/ is its own layer: its pubspec holds its
 // imports, and the clock rule, which no dependency can hold, still reads it.
 ({String root, String owner, String layer})? placeSource(String relativePath) {
@@ -203,7 +203,9 @@ String? architectureRelativePath(String absolutePath) {
   if (RegExp(r'^packages/platform/lib/.+\.dart$').hasMatch(relativePath)) {
     return (root: 'platform', owner: 'platform', layer: 'platform');
   }
-  var match = RegExp(r'^lib/pages/([^/]+)/.+\.dart$').firstMatch(relativePath);
+  var match = RegExp(
+    r'^packages/catch_pages/lib/([^/]+)/.+\.dart$',
+  ).firstMatch(relativePath);
   if (match != null) {
     return (root: 'pages', owner: 'pages/${match[1]}', layer: 'presentation');
   }

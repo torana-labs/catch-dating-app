@@ -1,6 +1,6 @@
 import 'package:catch_consumer_app/payments/payment_confirmation_keys.dart';
-import 'package:catch_dating_app/pages/event/event_action_keys.dart';
-import 'package:catch_dating_app/pages/event/event_book_sheet.dart';
+import 'package:catch_pages/event/event_action_keys.dart';
+import 'package:catch_pages/event/event_book_sheet.dart';
 import 'package:catch_payments/domain/payment_confirmation_data.dart';
 import 'package:catch_test_support/app_shell/app_shell_test_binding.dart';
 import 'package:catch_test_support/event_viewer_state_fixtures.dart';

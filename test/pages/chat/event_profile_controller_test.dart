@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/pages/chat/event_profile_controller.dart';
 import 'package:catch_messaging/data/event_chat_repository.dart';
 import 'package:catch_messaging/domain/event_chat_profile.dart';
+import 'package:catch_pages/chat/event_profile_controller.dart';
 import 'package:catch_profiles/data/form_profile_repository.dart';
 import 'package:catch_profiles/domain/form_profile.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';

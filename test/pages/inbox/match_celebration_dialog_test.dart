@@ -1,6 +1,6 @@
 import 'package:catch_connections/domain/match.dart';
-import 'package:catch_dating_app/pages/celebration/celebration_effects_controller.dart';
-import 'package:catch_dating_app/pages/inbox/match_celebration_dialog.dart';
+import 'package:catch_pages/celebration/celebration_effects_controller.dart';
+import 'package:catch_pages/inbox/match_celebration_dialog.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
 import 'package:catch_test_support/events_test_helpers.dart';

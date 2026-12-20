@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/pages/chat/widgets/chat_input.dart';
+import 'package:catch_pages/chat/widgets/chat_input.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';

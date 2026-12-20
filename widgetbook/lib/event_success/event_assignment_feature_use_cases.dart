@@ -1,9 +1,9 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
-import 'package:catch_dating_app/pages/event/messages/event_assignment_feature_choices_section.dart';
-import 'package:catch_dating_app/pages/event/messages/event_assignment_feature_sheet.dart';
 import 'package:catch_live/data/event_assignment_feature_choice_repository.dart';
 import 'package:catch_live/domain/event_assignment_feature_choice.dart';
+import 'package:catch_pages/event/messages/event_assignment_feature_choices_section.dart';
+import 'package:catch_pages/event/messages/event_assignment_feature_sheet.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';

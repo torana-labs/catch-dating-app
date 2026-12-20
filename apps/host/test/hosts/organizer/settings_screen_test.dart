@@ -3,13 +3,13 @@ import 'dart:convert';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/force_update_provider.dart';
-import 'package:catch_dating_app/pages/account/settings_controller.dart';
 import 'package:catch_host_app/organizer/settings_screen.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/host_profile_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_pages/account/settings_controller.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';

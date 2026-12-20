@@ -5,7 +5,7 @@
   "command": "node tool/architecture/promote_pages_package.mjs --verify",
   "surface": "local-read",
   "status": "active",
-  "description": "Moved the shared pages, lib/pages/, into their own package, packages/catch_pages/ (#3094; --plan, --apply): every directive, path mention and asset key, the package's pubspec, options and policy, the pubspecs that swap catch_dating_app for catch_pages, the hand-written package lists, the map's pages root and the move record. --verify checks that lib/ holds no file, that no Dart outside the root package's own tests imports package:catch_dating_app/, and that no pubspec but the root depends on it.",
+  "description": "Moved the shared pages, packages/catch_pages/lib/, into their own package, packages/catch_pages/ (#3094; --plan, --apply): every directive, path mention and asset key, the package's pubspec, options and policy, the pubspecs that swap catch_dating_app for catch_pages, the hand-written package lists, the map's pages root and the move record. --verify checks that lib/ holds no file, that no Dart outside the root package's own tests imports package:catch_dating_app/, and that no pubspec but the root depends on it.",
   "checks": [
     "node --test tool/architecture/promote_pages_package.test.mjs",
     "node --check tool/architecture/promote_pages_package.mjs",

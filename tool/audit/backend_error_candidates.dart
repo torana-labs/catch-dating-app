@@ -334,14 +334,14 @@ CandidateDisposition _dispositionFor({
     );
   }
 
-  if (path == 'lib/pages/frame/app_bootstrap.dart') {
+  if (path == 'packages/catch_pages/lib/frame/app_bootstrap.dart') {
     return const CandidateDisposition(
       status: CandidateStatus.intentional,
       reason: 'bootstrap framework/platform error handler + central logging',
     );
   }
 
-  // #1956 moved the bootstrap failure checks here from lib/pages/frame/app_bootstrap.dart.
+  // #1956 moved the bootstrap failure checks here from packages/catch_pages/lib/frame/app_bootstrap.dart.
   if (path == 'packages/platform/lib/firebase/firebase_bootstrap.dart' &&
       rule.id == 'raw_firebase_exception_type') {
     return const CandidateDisposition(
@@ -409,7 +409,8 @@ CandidateDisposition _dispositionFor({
     );
   }
 
-  if (path == 'lib/pages/frame/force_update/force_update_diagnostics.dart') {
+  if (path ==
+      'packages/catch_pages/lib/frame/force_update/force_update_diagnostics.dart') {
     return const CandidateDisposition(
       status: CandidateStatus.intentional,
       reason: 'developer diagnostic surface inspects Remote Config errors',

@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/pages/organizer/organizer_action_keys.dart';
+import 'package:catch_pages/organizer/organizer_action_keys.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_test_support/app_shell/app_shell_test_binding.dart';
 import 'package:catch_test_support/event_viewer_state_fixtures.dart';

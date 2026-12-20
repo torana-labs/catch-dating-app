@@ -477,7 +477,7 @@ class _IdentitySwitcherFamily extends StatelessWidget {
     final organizer = HostOperationsFixtures.primaryOrganizer;
     final logoOrganizer = organizer.copyWith(
       profileImageUrl:
-          'packages/catch_dating_app/assets/fixtures/club_hero_portrait.jpg',
+          'packages/catch_pages/assets/fixtures/club_hero_portrait.jpg',
     );
     final organizers = [
       logoOrganizer,

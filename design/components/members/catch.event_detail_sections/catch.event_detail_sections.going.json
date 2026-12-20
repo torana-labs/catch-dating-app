@@ -1,7 +1,7 @@
 {
   "id": "catch.event_detail_sections.going",
   "symbol": "EventGoingSection",
-  "file": "lib/pages/event/widgets/event_page_section.dart",
+  "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
   "summary": "Going and places-left counts; only people you know are named, and only in the app.",
   "states": [
     "open",

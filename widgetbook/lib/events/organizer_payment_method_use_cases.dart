@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/pages/event/widgets/organizer_payment_method_sheet.dart';
+import 'package:catch_pages/event/widgets/organizer_payment_method_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/page_preview.dart';

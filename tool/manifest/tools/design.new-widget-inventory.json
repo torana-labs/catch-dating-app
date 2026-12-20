@@ -48,7 +48,7 @@
       "appliesTo": [
         "lib/**/presentation/**",
         "packages/catch_*/lib/parts/**",
-        "lib/pages/**",
+        "packages/catch_pages/lib/**",
         "apps/consumer/lib/**",
         "apps/host/lib/**",
         "docs/widget_catalog.md",

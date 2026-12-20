@@ -1,7 +1,7 @@
 {
   "id": "catch.event_detail_sections.cross_paths_consent",
   "symbol": "CrossPathsEventConsentSection",
-  "file": "lib/pages/event/cross_paths_event_consent_section.dart",
+  "file": "packages/catch_pages/lib/event/cross_paths_event_consent_section.dart",
   "summary": "Provider-free Event Detail renderer for hidden, loading, enabled, disabled, pending, and unavailable event-consent states resolved by the route.",
   "states": [
     "hidden",

@@ -1,5 +1,5 @@
 import 'package:catch_consumer_app/catches/swipe_keys.dart';
-import 'package:catch_dating_app/pages/frame/routing/shell/app_shell_keys.dart';
+import 'package:catch_pages/frame/routing/shell/app_shell_keys.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/domain/user_profile.dart';

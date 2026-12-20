@@ -1,9 +1,9 @@
 import 'package:catch_audience/parts/host_door_guest_row.dart';
-import 'package:catch_dating_app/pages/check_in/event_check_in_qr_scanner.dart';
 import 'package:catch_host_app/door/door_scan_body.dart';
 import 'package:catch_host_app/door/door_scan_screen.dart';
 import 'package:catch_host_app/door/door_scan_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_pages/check_in/event_check_in_qr_scanner.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';

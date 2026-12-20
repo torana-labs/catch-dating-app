@@ -1359,7 +1359,7 @@ packages/platform/lib/push/fcm_service.dart|catch_arch_firestore_outside_data|im
 lib/hosts/events/presentation/host_events_cursor.dart|catch_arch_firestore_outside_data|import 'package:catch_platform/firebase/firebase_providers.dart';\nimport 'package:flutter_riverpod/flutter_riverpod.dart';\nObject read(ProviderContainer c) => c.read(firebaseFirestoreProvider).app;
 lib/force_update/presentation/force_update_diagnostics.dart|catch_arch_firestore_outside_data|import 'package:firebase_core/firebase_core.dart';\nbool failed(Object error) => error is FirebaseException;
 packages/catch_events/lib/parts/route_boundary.dart|catch_arch_provider_free_boundary|import 'package:catch_platform/routing/route_contract.dart';
-packages/catch_events/lib/data/event_store.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_events/lib/data/event_store.dart|catch_arch_upward_layer_import|import 'package:catch_pages/frame/routing/router_frame.dart';
 packages/catch_account/lib/data/session.dart|catch_arch_context_order_import|import 'package:catch_events/events.dart';
 packages/catch_bookings/lib/domain/booking.dart|catch_arch_context_barrel_bypass|import 'package:catch_events/domain/event.dart';
 lib/weddings/domain/wedding.dart|catch_arch_unmapped_file|class Wedding {}
@@ -1373,86 +1373,86 @@ apps/host/lib/today/today_state.dart|catch_arch_provider_free_boundary|import 'p
 apps/host/lib/today/no_shifts_empty_state.dart|catch_arch_provider_free_boundary|import 'package:go_router/go_router.dart';
 apps/host/lib/today/widgets/today_row.dart|catch_arch_provider_free_boundary|int read(dynamic ref) => ref\n    .watch(0);
 apps/consumer/lib/explore/widgets/map_row.dart|catch_arch_provider_free_boundary|import 'package:flutter_riverpod/flutter_riverpod.dart';
-lib/pages/welcome/welcome_body.dart|catch_arch_provider_free_boundary|import 'package:flutter_riverpod/flutter_riverpod.dart';
-lib/pages/welcome/widgets/welcome_row.dart|catch_arch_provider_free_boundary|import 'package:flutter_riverpod/flutter_riverpod.dart';
+packages/catch_pages/lib/welcome/welcome_body.dart|catch_arch_provider_free_boundary|import 'package:flutter_riverpod/flutter_riverpod.dart';
+packages/catch_pages/lib/welcome/widgets/welcome_row.dart|catch_arch_provider_free_boundary|import 'package:flutter_riverpod/flutter_riverpod.dart';
 lib/chats/presentation/chat_route_widget.dart|catch_arch_invalid_ignore|// ignore: catch_ui_lints/catch_arch_cross_feature_presentation_import -- stale exception\nclass ChatRouteWidget {}
 packages/catch_formats/lib/domain/format_plan.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_formats/lib/domain/format_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_formats/lib/domain/format_time.dart|catch_arch_domain_clock_access|bool past(DateTime at) => at.isBefore(DateTime.now());
 packages/catch_formats/lib/domain/format_events.dart|catch_arch_context_order_import|import 'package:catch_events/events.dart';
-packages/catch_formats/lib/domain/format_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_formats/lib/domain/format_route.dart|catch_arch_upward_layer_import|import 'package:catch_pages/frame/routing/router_frame.dart';
 packages/catch_events/lib/domain/event_format.dart|catch_arch_context_barrel_bypass|import 'package:catch_formats/domain/event_success_models.dart';
 packages/catch_account/lib/domain/account_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_account/lib/domain/account_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_account/lib/domain/account_time.dart|catch_arch_domain_clock_access|bool expired(DateTime at) => at.isBefore(DateTime.now());
 packages/catch_account/lib/data/account_profiles.dart|catch_arch_context_order_import|import 'package:catch_profiles/profiles.dart';
-packages/catch_account/lib/data/account_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_account/lib/data/account_route.dart|catch_arch_upward_layer_import|import 'package:catch_pages/frame/routing/router_frame.dart';
 packages/catch_profiles/lib/domain/profile_account.dart|catch_arch_context_barrel_bypass|import 'package:catch_account/domain/version.dart';
 packages/catch_reviews/lib/domain/review_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_reviews/lib/domain/review_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_reviews/lib/domain/review_time.dart|catch_arch_domain_clock_access|bool late(DateTime at) => at.isBefore(DateTime.now());
 packages/catch_reviews/lib/data/review_audience.dart|catch_arch_context_order_import|import 'package:catch_audience/audience.dart';
-packages/catch_reviews/lib/data/review_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_reviews/lib/data/review_route.dart|catch_arch_upward_layer_import|import 'package:catch_pages/frame/routing/router_frame.dart';
 packages/catch_audience/lib/domain/audience_review.dart|catch_arch_context_barrel_bypass|import 'package:catch_reviews/domain/review.dart';
 packages/catch_safety/lib/domain/safety_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_safety/lib/domain/safety_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_safety/lib/domain/safety_time.dart|catch_arch_domain_clock_access|bool lapsed(DateTime at) => at.isBefore(DateTime.now());
 packages/catch_safety/lib/data/safety_events.dart|catch_arch_context_order_import|import 'package:catch_events/events.dart';
-packages/catch_safety/lib/data/safety_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_safety/lib/data/safety_route.dart|catch_arch_upward_layer_import|import 'package:catch_pages/frame/routing/router_frame.dart';
 packages/catch_safety/lib/parts/block_row.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
 packages/catch_events/lib/domain/event_safety.dart|catch_arch_context_barrel_bypass|import 'package:catch_safety/domain/blocked_user.dart';
 packages/catch_payments/lib/domain/payment_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_payments/lib/domain/payment_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_payments/lib/domain/payment_time.dart|catch_arch_domain_clock_access|bool overdue(DateTime at) => at.isBefore(DateTime.now());
 packages/catch_payments/lib/data/payment_bookings.dart|catch_arch_context_order_import|import 'package:catch_bookings/bookings.dart';
-packages/catch_payments/lib/data/payment_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_payments/lib/data/payment_route.dart|catch_arch_upward_layer_import|import 'package:catch_pages/frame/routing/router_frame.dart';
 packages/catch_payments/lib/parts/bill_badge.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
 packages/catch_bookings/lib/domain/booking_payment.dart|catch_arch_context_barrel_bypass|import 'package:catch_payments/domain/payment.dart';
 packages/catch_profiles/lib/domain/profile_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_profiles/lib/domain/profile_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_profiles/lib/domain/profile_time.dart|catch_arch_domain_clock_access|bool stale(DateTime at) => at.isBefore(DateTime.now());
 packages/catch_profiles/lib/data/profile_events.dart|catch_arch_context_order_import|import 'package:catch_events/events.dart';
-packages/catch_profiles/lib/data/profile_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_profiles/lib/data/profile_route.dart|catch_arch_upward_layer_import|import 'package:catch_pages/frame/routing/router_frame.dart';
 packages/catch_events/lib/domain/event_profile.dart|catch_arch_context_barrel_bypass|import 'package:catch_profiles/domain/user_profile.dart';
 packages/catch_events/lib/domain/event_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_events/lib/domain/event_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_events/lib/domain/event_clock.dart|catch_arch_domain_clock_access|bool begun(DateTime at) => at.isBefore(DateTime.now());
 packages/catch_events/lib/data/event_organizers.dart|catch_arch_context_order_import|import 'package:catch_organizers/organizers.dart';
-packages/catch_events/lib/data/event_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_events/lib/data/event_route.dart|catch_arch_upward_layer_import|import 'package:catch_pages/frame/routing/router_frame.dart';
 packages/catch_events/lib/parts/event_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
 packages/catch_organizers/lib/domain/organizer_event.dart|catch_arch_context_barrel_bypass|import 'package:catch_events/domain/event.dart';
 packages/catch_organizers/lib/domain/organizer_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_organizers/lib/domain/organizer_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_organizers/lib/domain/organizer_clock.dart|catch_arch_domain_clock_access|bool lapsed(DateTime at) => at.isBefore(DateTime.now());
 packages/catch_organizers/lib/data/organizer_bookings.dart|catch_arch_context_order_import|import 'package:catch_bookings/bookings.dart';
-packages/catch_organizers/lib/data/organizer_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_organizers/lib/data/organizer_route.dart|catch_arch_upward_layer_import|import 'package:catch_pages/frame/routing/router_frame.dart';
 packages/catch_organizers/lib/parts/organizer_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
 packages/catch_bookings/lib/domain/booking_organizer.dart|catch_arch_context_barrel_bypass|import 'package:catch_organizers/domain/organizer.dart';
 packages/catch_bookings/lib/domain/booking_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_bookings/lib/domain/booking_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_bookings/lib/domain/booking_clock.dart|catch_arch_domain_clock_access|bool started(DateTime at) => at.isBefore(DateTime.now());
 packages/catch_bookings/lib/data/booking_reviews.dart|catch_arch_context_order_import|import 'package:catch_reviews/reviews.dart';
-packages/catch_bookings/lib/data/booking_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_bookings/lib/data/booking_route.dart|catch_arch_upward_layer_import|import 'package:catch_pages/frame/routing/router_frame.dart';
 packages/catch_bookings/lib/parts/booking_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
 packages/catch_audience/lib/domain/audience_attendee.dart|catch_arch_context_barrel_bypass|import 'package:catch_bookings/domain/event_attendee.dart';
 packages/catch_audience/lib/domain/audience_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_audience/lib/domain/audience_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_audience/lib/domain/audience_clock.dart|catch_arch_domain_clock_access|bool stale(DateTime at) => at.isBefore(DateTime.now());
 packages/catch_audience/lib/data/audience_forms.dart|catch_arch_context_order_import|import 'package:catch_forms/forms.dart';
-packages/catch_audience/lib/data/audience_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_audience/lib/data/audience_route.dart|catch_arch_upward_layer_import|import 'package:catch_pages/frame/routing/router_frame.dart';
 packages/catch_audience/lib/parts/audience_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
 packages/catch_messaging/lib/domain/conversation_audience.dart|catch_arch_context_barrel_bypass|import 'package:catch_audience/domain/audience_tags.dart';
 packages/catch_insights/lib/domain/insights_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_insights/lib/domain/insights_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_insights/lib/domain/insights_clock.dart|catch_arch_domain_clock_access|bool stale(DateTime at) => at.isBefore(DateTime.now());
-packages/catch_insights/lib/data/insights_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_insights/lib/data/insights_route.dart|catch_arch_upward_layer_import|import 'package:catch_pages/frame/routing/router_frame.dart';
 packages/catch_insights/lib/parts/insights_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
 packages/catch_insights/lib/data/insights_bookings.dart|catch_arch_context_barrel_bypass|import 'package:catch_bookings/domain/event_attendee.dart';
 packages/catch_live/lib/domain/live_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_live/lib/domain/live_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_live/lib/domain/live_clock.dart|catch_arch_domain_clock_access|bool stale(DateTime at) => at.isBefore(DateTime.now());
 packages/catch_live/lib/data/live_programmes.dart|catch_arch_context_order_import|import 'package:catch_programmes/programmes.dart';
-packages/catch_live/lib/data/live_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_live/lib/data/live_route.dart|catch_arch_upward_layer_import|import 'package:catch_pages/frame/routing/router_frame.dart';
 packages/catch_live/lib/parts/live_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
 packages/catch_live/lib/data/live_events.dart|catch_arch_context_barrel_bypass|import 'package:catch_events/domain/event_draft.dart';
 packages/catch_programmes/lib/domain/program_live.dart|catch_arch_context_barrel_bypass|import 'package:catch_live/domain/event_success_layout.dart';
@@ -1460,34 +1460,34 @@ packages/catch_programmes/lib/domain/program_view.dart|catch_arch_domain_framewo
 packages/catch_programmes/lib/domain/program_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_programmes/lib/domain/program_clock.dart|catch_arch_domain_clock_access|bool started(DateTime at) => at.isBefore(DateTime.now());
 packages/catch_programmes/lib/data/program_insights.dart|catch_arch_context_order_import|import 'package:catch_insights/insights.dart';
-packages/catch_programmes/lib/data/program_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_programmes/lib/data/program_route.dart|catch_arch_upward_layer_import|import 'package:catch_pages/frame/routing/router_frame.dart';
 packages/catch_programmes/lib/parts/program_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
 packages/catch_insights/lib/data/insights_programmes.dart|catch_arch_context_barrel_bypass|import 'package:catch_programmes/domain/program_models.dart';
 packages/catch_messaging/lib/domain/message_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_messaging/lib/domain/message_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_messaging/lib/domain/message_clock.dart|catch_arch_domain_clock_access|bool sent(DateTime at) => at.isBefore(DateTime.now());
 packages/catch_messaging/lib/data/message_live.dart|catch_arch_context_order_import|import 'package:catch_live/live.dart';
-packages/catch_messaging/lib/data/message_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_messaging/lib/data/message_route.dart|catch_arch_upward_layer_import|import 'package:catch_pages/frame/routing/router_frame.dart';
 packages/catch_messaging/lib/parts/message_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
 packages/catch_live/lib/data/live_messaging.dart|catch_arch_context_barrel_bypass|import 'package:catch_messaging/domain/chat_message.dart';
 packages/catch_forms/lib/domain/form_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_forms/lib/domain/form_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_forms/lib/domain/form_clock.dart|catch_arch_domain_clock_access|bool closed(DateTime at) => at.isBefore(DateTime.now());
 packages/catch_forms/lib/data/form_discovery.dart|catch_arch_context_order_import|import 'package:catch_discovery/discovery.dart';
-packages/catch_forms/lib/data/form_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_forms/lib/data/form_route.dart|catch_arch_upward_layer_import|import 'package:catch_pages/frame/routing/router_frame.dart';
 packages/catch_forms/lib/parts/form_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
 packages/catch_discovery/lib/domain/discovery_form.dart|catch_arch_context_barrel_bypass|import 'package:catch_forms/domain/forms/host_form_definition.dart';
 packages/catch_discovery/lib/domain/discovery_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_discovery/lib/domain/discovery_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_discovery/lib/domain/discovery_clock.dart|catch_arch_domain_clock_access|bool upcoming(DateTime at) => at.isAfter(DateTime.now());
 packages/catch_discovery/lib/data/discovery_connections.dart|catch_arch_context_order_import|import 'package:catch_connections/connections.dart';
-packages/catch_discovery/lib/data/discovery_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_discovery/lib/data/discovery_route.dart|catch_arch_upward_layer_import|import 'package:catch_pages/frame/routing/router_frame.dart';
 packages/catch_connections/lib/domain/connection_saved_event.dart|catch_arch_context_barrel_bypass|import 'package:catch_discovery/domain/saved_event.dart';
 packages/catch_connections/lib/domain/match_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_connections/lib/domain/match_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_connections/lib/domain/match_clock.dart|catch_arch_domain_clock_access|bool expired(DateTime at) => at.isBefore(DateTime.now());
 packages/catch_connections/lib/data/match_messaging.dart|catch_arch_context_order_import|import 'package:catch_messaging/messaging.dart';
-packages/catch_connections/lib/data/match_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_connections/lib/data/match_route.dart|catch_arch_upward_layer_import|import 'package:catch_pages/frame/routing/router_frame.dart';
 packages/catch_messaging/lib/domain/conversation_match.dart|catch_arch_context_barrel_bypass|import 'package:catch_connections/domain/match.dart';
 ARCH
 
@@ -2011,7 +2011,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 DART
 expect_probe exact catch_arch_provider_free_boundary 0
 
-# D24. Everything under apps/*/lib and lib/pages holds at zero: no reasoned ignore,
+# D24. Everything under apps/*/lib and packages/catch_pages/lib holds at zero: no reasoned ignore,
 # and every rule a presentation/ folder has. Each entry: repository path, expected
 # code, expected count, source on one line (\n expands). No arch/ folder, so the
 # layer rules leave these fixtures alone.
@@ -2024,7 +2024,7 @@ while IFS='|' read -r zero_path zero_code zero_count zero_source; do
 done <<'ZERO'
 apps/host/lib/today/today_screen.dart|catch_no_raw_surface_shell|1|Object read(BuildContext context) => Theme.of(context);
 apps/consumer/lib/explore/explore_screen.dart|catch_no_raw_surface_shell|1|Object read(BuildContext context) => Theme.of(context);
-lib/pages/welcome/welcome_screen.dart|catch_no_raw_surface_shell|1|Object read(BuildContext context) => Theme.of(context);
+packages/catch_pages/lib/welcome/welcome_screen.dart|catch_no_raw_surface_shell|1|Object read(BuildContext context) => Theme.of(context);
 apps/host/lib/today/today_screen.dart|catch_no_raw_surface_shell|1|Object read(BuildContext context) => CupertinoTheme.of(context);
 apps/host/lib/today/today_screen.dart|catch_no_raw_text_style|1|const style = TextStyle();
 apps/host/lib/today/today_screen.dart|catch_no_raw_surface_shell|1|const box = BoxDecoration();
@@ -2032,7 +2032,7 @@ apps/host/lib/today/today_screen.dart|catch_no_raw_surface_shell|1|final box = C
 apps/host/lib/today/today_screen.dart|catch_no_raw_surface_shell|2|const box = DecoratedBox(decoration: BoxDecoration());
 apps/host/lib/today/today_screen.dart|catch_no_raw_surface_shell|1|const glyph = Icon(IconData(0));
 apps/host/lib/today/today_screen.dart|catch_no_raw_surface_shell|1|const hint = Tooltip(message: 'x');
-lib/pages/welcome/welcome_screen.dart|catch_no_raw_surface_shell|1|const hint = Tooltip(message: 'x');
+packages/catch_pages/lib/welcome/welcome_screen.dart|catch_no_raw_surface_shell|1|const hint = Tooltip(message: 'x');
 apps/host/lib/today/today_screen.dart|catch_text_requires_style|1|const label = Text('x');
 apps/host/lib/today/today_screen.dart|catch_text_requires_style|1|const label = Text.rich(TextSpan(text: 'x'));
 apps/host/lib/today/today_screen.dart|catch_text_requires_style|1|const label = RichText(text: TextSpan(text: 'x'));
@@ -2052,7 +2052,7 @@ apps/host/lib/today/today_screen.dart|catch_no_allow_debt|1|// ignore_for_file: 
 apps/host/lib/today/today_screen.dart|catch_no_allow_debt|1|// ignore: catch_ui_lints/catch_no_raw_color -- a reason\nconst tone = Colors.red;
 apps/host/lib/today/today_screen.dart|catch_no_allow_debt|1|// spacing:allow: a reason\nconst pad = 1;
 apps/host/lib/today/today_screen.dart|catch_no_shell_local_measurement|1|final builder = LayoutBuilder(builder: (context, constraints) => const SizedBox.shrink());
-lib/pages/welcome/welcome_screen.dart|catch_no_raw_alpha|1|Color fade(Color tone) => tone.withValues(alpha: 0.2);
+packages/catch_pages/lib/welcome/welcome_screen.dart|catch_no_raw_alpha|1|Color fade(Color tone) => tone.withValues(alpha: 0.2);
 apps/host/lib/today/today_screen.dart|catch_no_raw_alpha|1|Color fade(Color tone) => tone.withValues(alpha: 0.2);
 ZERO
 
@@ -2131,7 +2131,7 @@ expect_probe exact catch_no_raw_ui_spacing 0
 expect_probe exact catch_no_allow_debt 0
 expect_probe exact catch_no_raw_surface_shell 0
 
-# Every file under lib/pages holds the new-root rules: no list keeps the rules
+# Every file under packages/catch_pages/lib holds the new-root rules: no list keeps the rules
 # of a legacy path for it (the carried list is retired), so the two screens
 # that predated D24 take no drawing ignore and the scan holds them to all of it.
 probe_path="$probe_root/lib/pages/startup/splash_screen.dart"

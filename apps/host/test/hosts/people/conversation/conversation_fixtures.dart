@@ -1,6 +1,6 @@
 import 'package:catch_audience/domain/crm/host_whatsapp_thread.dart';
 import 'package:catch_connections/domain/match.dart';
-import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
+import 'package:catch_pages/inbox/chats_list_view_model.dart';
 
 ChatThreadPreview preview(
   String id,

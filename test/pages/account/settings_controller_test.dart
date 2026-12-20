@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/pages/account/settings_controller.dart';
+import 'package:catch_pages/account/settings_controller.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_safety/data/safety_repository.dart';

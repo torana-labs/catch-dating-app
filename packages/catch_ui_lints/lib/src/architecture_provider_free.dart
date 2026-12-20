@@ -27,7 +27,7 @@ final _riverpodImport = RegExp(
 );
 final _forbiddenImport = RegExp(
   r'^package:go_router(?:/|$)'
-  r'|^package:catch_dating_app/pages/frame/routing/'
+  r'|^package:catch_pages/frame/routing/'
   r'|^package:catch_platform/routing/'
   r'|^package:catch_dating_app/[^/]+/data/'
   r'|^package:catch_dating_app/.*repository',

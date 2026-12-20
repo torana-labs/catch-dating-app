@@ -1,7 +1,7 @@
 import 'package:catch_consumer_app/memberships/my_memberships_screen.dart';
 import 'package:catch_consumer_app/memberships/my_memberships_state.dart';
-import 'package:catch_dating_app/pages/memberships/host_membership_plans_section.dart';
-import 'package:catch_dating_app/pages/memberships/host_membership_upsell_banner.dart';
+import 'package:catch_pages/memberships/host_membership_plans_section.dart';
+import 'package:catch_pages/memberships/host_membership_upsell_banner.dart';
 import 'package:catch_payments/domain/host_membership.dart';
 import 'package:catch_payments/domain/host_membership_event_facts.dart';
 import 'package:catch_platform/theme/app_theme.dart';

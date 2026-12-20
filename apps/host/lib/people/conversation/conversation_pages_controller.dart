@@ -1,7 +1,7 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_connections/data/match_repository.dart';
 import 'package:catch_connections/domain/match.dart';
-import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
+import 'package:catch_pages/inbox/chats_list_view_model.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_profiles/data/public_profiles_lookup.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

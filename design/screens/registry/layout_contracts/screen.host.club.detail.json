@@ -4,7 +4,7 @@
       "routes": [
         "hostOrganizerDetailScreen"
       ],
-      "file": "lib/pages/organizer/organizer_detail_screen.dart",
+      "file": "packages/catch_pages/lib/organizer/organizer_detail_screen.dart",
       "symbol": "OrganizerDetailScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",

@@ -16,7 +16,7 @@
   "summary": "Canonical club-cover resolver for uploaded photos, the global image grade, deterministic club artwork, and compact fallbacks.",
   "dart": {
     "symbol": "OrganizerCover",
-    "file": "lib/pages/organizer/organizer_cover.dart",
+    "file": "packages/catch_pages/lib/organizer/organizer_cover.dart",
     "constructors": [
       "OrganizerCover"
     ]

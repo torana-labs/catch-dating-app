@@ -1,7 +1,7 @@
 import 'package:catch_connections/domain/match.dart';
 import 'package:catch_consumer_app/settings/settings_keys.dart';
-import 'package:catch_dating_app/pages/chat/widgets/chat_input.dart';
-import 'package:catch_dating_app/pages/reviews/review_keys.dart';
+import 'package:catch_pages/chat/widgets/chat_input.dart';
+import 'package:catch_pages/reviews/review_keys.dart';
 import 'package:catch_safety/data/safety_repository.dart';
 import 'package:catch_test_support/app_shell/app_shell_test_binding.dart';
 import 'package:catch_test_support/events_test_helpers.dart' as event_helpers;

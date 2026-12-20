@@ -25,7 +25,7 @@
         "apps/host/lib/routing/host_router.dart",
         "apps/*/lib/**",
         "lib/**/presentation/**",
-        "lib/pages/frame/routing/shell/**",
+        "packages/catch_pages/lib/frame/routing/shell/**",
         "packages/catch_ui/lib/src/components/catch_section.dart"
       ],
       "instruction": "Every direct consumer and host StatefulShellBranch must be registered in tool/design/root_screen_composition_contracts.json. Exact route-to-layout ownership belongs in design/screens/catch.screens.json and is enforced by the analyzer-backed UI composition gate. Every root draws CatchScreen with a tabHome CatchTopBar, or CatchViewScreen when it switches between peer views; CatchScreen owns the safe areas, keyboard inset, primary scroll view and the clearance above a floating bottom bar, and CatchPageBody owns gutters, rhythm and content width. Box-layout terminal empty/error branches use CatchStateViewport; presentation slivers use CatchStateViewport.sliver, CatchSliverEmptyState, or CatchSliverErrorState rather than composing SliverFillRemaining directly, so the same shell obstruction controls their optical center."

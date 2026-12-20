@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/pages/organizer/organizer_detail_screen_state.dart';
-import 'package:catch_dating_app/pages/organizer/widgets/organizer_about_section.dart';
-import 'package:catch_dating_app/pages/organizer/widgets/organizer_events_section.dart';
+import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
+import 'package:catch_pages/organizer/widgets/organizer_about_section.dart';
+import 'package:catch_pages/organizer/widgets/organizer_events_section.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 

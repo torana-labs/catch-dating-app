@@ -1,8 +1,8 @@
 import 'dart:ui' show Tristate;
 
 import 'package:catch_connections/domain/match.dart';
-import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
-import 'package:catch_dating_app/pages/inbox/widgets/chat_conversations_list.dart';
+import 'package:catch_pages/inbox/chats_list_view_model.dart';
+import 'package:catch_pages/inbox/widgets/chat_conversations_list.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

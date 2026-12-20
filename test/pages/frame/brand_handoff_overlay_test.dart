@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/pages/frame/brand_handoff_overlay.dart';
+import 'package:catch_pages/frame/brand_handoff_overlay.dart';
 import 'package:catch_platform/startup/startup_animation_scope.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';

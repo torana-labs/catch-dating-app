@@ -15,18 +15,18 @@
   "allowedReviewCandidates": [
     {
       "rule": "bare_catch",
-      "path": "lib/pages/chat/chat_thread_action_controller.dart",
+      "path": "packages/catch_pages/lib/chat/chat_thread_action_controller.dart",
       "snippet": "} catch (_) {",
       "maxOccurrences": 2
     },
     {
       "rule": "named_catch",
-      "path": "lib/pages/celebration/celebration_effects_controller.dart",
+      "path": "packages/catch_pages/lib/celebration/celebration_effects_controller.dart",
       "snippet": "} catch (error) {"
     },
     {
       "rule": "raw_error_print",
-      "path": "lib/pages/celebration/celebration_effects_controller.dart",
+      "path": "packages/catch_pages/lib/celebration/celebration_effects_controller.dart",
       "snippet": "debugPrint('CelebrationEffects: skipped ${asset ?? 'haptic'} ($error)');"
     },
     {

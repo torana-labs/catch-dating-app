@@ -11,7 +11,7 @@ Catch is a Flutter dating and social-events product with Firebase backends, a Re
 - [AGENTS.md](AGENTS.md): required agent workflow and source-of-truth routing.
 - [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md): concise product and repository map.
 - [docs/README.md](docs/README.md): canonical documentation index.
-- [lib/README.md](lib/README.md): Flutter feature ownership map.
+- [packages/catch_pages/lib/README.md](packages/catch_pages/lib/README.md): Flutter feature ownership map.
 - [firebase/README.md](firebase/README.md): Firebase environment setup.
 - [functions/README.md](functions/README.md): Functions architecture and security.
 - [TESTS.md](TESTS.md): maintained test strategy and common test commands.

@@ -31,7 +31,7 @@ List<String> _rules(String path, String source) => [
 final _map = ContextMap.parse(
   jsonEncode({
     'roots': {
-      'pages': 'lib/pages/',
+      'pages': 'packages/catch_pages/lib/',
       'kernel': 'packages/kernel/lib/',
       'platform': 'packages/platform/lib/',
     },
@@ -276,7 +276,7 @@ class Sample {}
       for (final target in const [
         'package:catch_bookings/actions/check_in_controller.dart',
         'package:catch_bookings/parts/guest_row.dart',
-        'package:catch_dating_app/pages/event_page/event_page_body.dart',
+        'package:catch_pages/event_page/event_page_body.dart',
         '../actions/check_in_controller.dart',
       ]) {
         expect(
@@ -645,7 +645,7 @@ class HostOrganizersScreen extends ConsumerWidget {}
       );
       expect(
         _rules(
-          'lib/pages/event_page/event_page_body.dart',
+          'packages/catch_pages/lib/event_page/event_page_body.dart',
           'List<Widget> rows(BuildContext context, WidgetRef ref) => [];\n',
         ),
         [ArchitectureCodes.widgetRefParameter],
@@ -788,7 +788,7 @@ final firstProvider = rp.FutureProvider.autoDispose.family<int, String>((ref, ke
         'packages/catch_events/lib/domain/event.dart',
         'packages/catch_events/lib/actions/book_event.dart',
         'packages/catch_events/lib/parts/event_row.dart',
-        'lib/pages/welcome/welcome_screen.dart',
+        'packages/catch_pages/lib/welcome/welcome_screen.dart',
         'apps/host/lib/today/today_view_model.dart',
         'packages/platform/lib/push/fcm_service.dart',
         'packages/platform/lib/errors/backend_error_util.dart',
@@ -908,7 +908,10 @@ final firstProvider = rp.FutureProvider.autoDispose.family<int, String>((ref, ke
       for (final (path, uri) in const [
         ('lib/core/widgets/event_thumbnail.dart', 'events/domain/event.dart'),
         ('lib/events/data/event_launcher.dart', 'routing/consumer_router.dart'),
-        ('lib/pages/event_page/event_page.dart', 'routing/host_router.dart'),
+        (
+          'packages/catch_pages/lib/event_page/event_page.dart',
+          'routing/host_router.dart',
+        ),
         ('lib/activity/domain/activity_taxonomy.dart', 'core/labelled.dart'),
       ]) {
         expect(
@@ -1035,7 +1038,7 @@ import 'package:catch_bookings/data/booking_repository.dart';
       final strict = ContextMap.parse(
         jsonEncode({
           'roots': {
-            'pages': 'lib/pages/',
+            'pages': 'packages/catch_pages/lib/',
             'kernel': 'packages/kernel/lib/',
             'platform': 'packages/platform/lib/',
           },

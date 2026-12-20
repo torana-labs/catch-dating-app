@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/pages/startup/splash_screen.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_pages/startup/splash_screen.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';

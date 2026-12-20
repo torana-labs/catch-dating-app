@@ -1,4 +1,3 @@
-import 'package:catch_dating_app/pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_host_app/insights/host_insights_screen.dart';
 import 'package:catch_host_app/organizer/event_policy_screen.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
@@ -6,6 +5,7 @@ import 'package:catch_host_app/organizer/page_edit_screen.dart';
 import 'package:catch_host_app/organizer/settings_screen.dart';
 import 'package:catch_host_app/routing/host_legacy_redirects.dart';
 import 'package:catch_host_app/routing/host_router.dart';
+import 'package:catch_pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_test/flutter_test.dart';

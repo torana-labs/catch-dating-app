@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/pages/organizer/organizer_detail_screen.dart';
-import 'package:catch_dating_app/pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_organizers/domain/organizer_follow.dart';
+import 'package:catch_pages/organizer/organizer_detail_screen.dart';
+import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';

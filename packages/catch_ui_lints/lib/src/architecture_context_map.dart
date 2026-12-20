@@ -297,7 +297,7 @@ List<ArchitectureFinding> ignorePolicyFindings({
         report('$name holds everywhere and cannot be ignored.');
       } else if (inCleanRoot) {
         report(
-          'Code in context packages, lib/pages, packages/kernel, packages/platform/lib and app destinations carries no architecture exceptions.',
+          'Code in context packages, packages/catch_pages/lib, packages/kernel, packages/platform/lib and app destinations carries no architecture exceptions.',
         );
       }
       final live = findings.any(

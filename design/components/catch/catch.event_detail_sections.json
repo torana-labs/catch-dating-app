@@ -20,7 +20,7 @@
   "summary": "Event Detail screen contract: the shared event page model (EventPageState) drawn in the website's section order (hero, intro with facts, your place, plan, where, good to know, who's going, organiser, reviews, more from them); empty sections disappear and the platform changes only the frame. The consent-safe Cross Paths control sits with your place. The booking dock fills the screen's dock slot.",
   "dart": {
     "symbol": "EventDetailBody",
-    "file": "lib/pages/event/event_detail_body.dart",
+    "file": "packages/catch_pages/lib/event/event_detail_body.dart",
     "constructors": [
       "EventDetailBody"
     ]

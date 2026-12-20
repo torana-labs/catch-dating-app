@@ -1,0 +1,67 @@
+name: catch_pages
+description: "The pages both apps show: event, organizer, chat, sign-in and the app frame."
+version: 0.1.0
+publish_to: 'none'
+resolution: workspace
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  audioplayers: ^6.6.0
+  catch_account:
+    path: ../catch_account
+  catch_bookings:
+    path: ../catch_bookings
+  catch_connections:
+    path: ../catch_connections
+  catch_discovery:
+    path: ../catch_discovery
+  catch_events:
+    path: ../catch_events
+  catch_formats:
+    path: ../catch_formats
+  catch_kernel:
+    path: ../kernel
+  catch_l10n:
+    path: ../l10n
+  catch_live:
+    path: ../catch_live
+  catch_messaging:
+    path: ../catch_messaging
+  catch_organizers:
+    path: ../catch_organizers
+  catch_payments:
+    path: ../catch_payments
+  catch_platform:
+    path: ../platform
+  catch_profiles:
+    path: ../catch_profiles
+  catch_reviews:
+    path: ../catch_reviews
+  catch_safety:
+    path: ../catch_safety
+  catch_tokens:
+    path: ../catch_tokens
+  catch_ui:
+    path: ../catch_ui
+  cloud_functions: ^6.5.1
+  firebase_auth: ^6.7.1
+  firebase_core: ^4.15.2
+  firebase_messaging: ^16.7.1
+  firebase_storage: ^13.6.1
+  flutter_riverpod: '>=3.5.0 <3.6.0'
+  freezed_annotation: ^3.0.0
+  go_router: ^18.2.1
+  material_ui: ^1.14.0
+  riverpod_annotation: ^4.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  build_runner: ^2.17.2
+  flutter_lints: ^6.0.0
+  freezed: ^4.0.1
+  riverpod_generator: ^4.0.10

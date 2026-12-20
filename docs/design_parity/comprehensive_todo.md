@@ -613,14 +613,14 @@ the detail, acceptance criteria, and screen-by-screen state inventory.
   `apps/consumer/lib/profile/presentation/widgets/photo_slot.dart` media-slot upload
   overlay, `apps/consumer/lib/public_profile/public_profile_screen.dart`
   report/block overlay over rendered content,
-  `lib/pages/chat/widgets/suvbot_dock.dart`,
-  `lib/pages/chat/widgets/chat_input.dart`, and
-  `lib/pages/chat/widgets/message_bubble.dart` inline action/media
+  `packages/catch_pages/lib/chat/widgets/suvbot_dock.dart`,
+  `packages/catch_pages/lib/chat/widgets/chat_input.dart`, and
+  `packages/catch_pages/lib/chat/widgets/message_bubble.dart` inline action/media
   progress, `apps/host/lib/events/location_picker_screen.dart` search
-  suffix progress, `lib/pages/organizer/widgets/catch_club_dock.dart`
-  and `lib/pages/organizer/widgets/membership_button.dart`
+  suffix progress, `packages/catch_pages/lib/organizer/widgets/catch_club_dock.dart`
+  and `packages/catch_pages/lib/organizer/widgets/membership_button.dart`
   notification-toggle progress, Settings delete/sign-out mutation progress,
-  `lib/pages/startup/splash_screen.dart` startup loading, and
+  `packages/catch_pages/lib/startup/splash_screen.dart` startup loading, and
   `packages/platform/lib/riverpod_ui/catch_async_value_view.dart` core async primitive defaults.
 
 ### Reference Export Queue

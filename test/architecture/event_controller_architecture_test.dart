@@ -32,7 +32,7 @@ void main() {
         );
       }
       for (final root in [
-        'lib/pages/event_map',
+        'packages/catch_pages/lib/event_map',
         'apps/consumer/lib/explore',
         'apps/host/lib/events',
         'apps/host/lib/create',

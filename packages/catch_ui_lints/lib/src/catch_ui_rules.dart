@@ -22,8 +22,8 @@ part 'catch_ui_text_rules.dart';
 
 // The Event Detail page: its screen, body and state files, and the dock.
 const _eventDetailPathFragments = <String>[
-  '/lib/pages/event/event_detail_',
-  '/lib/pages/event/widgets/event_detail_',
+  '/packages/catch_pages/lib/event/event_detail_',
+  '/packages/catch_pages/lib/event/widgets/event_detail_',
 ];
 
 // Shared test support (pump helpers, golden support, design fixtures) is test
@@ -702,10 +702,10 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
     if (!_isSizingScannerPath(path)) return false;
     return path.contains('/packages/catch_ui/lib/src/') ||
         contextPackageRoots.any((root) => path.contains('/${root}parts/')) ||
-        path.contains('/lib/pages/') ||
+        path.contains('/packages/catch_pages/lib/') ||
         path.contains('/packages/platform/lib/media/') ||
         path.contains('/packages/platform/lib/dialogs/') ||
-        path.contains('/lib/pages/frame/routing/shell/') ||
+        path.contains('/packages/catch_pages/lib/frame/routing/shell/') ||
         path.contains('/presentation/');
   }
 }
@@ -850,7 +850,7 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
         text,
         diagnosticCode: CatchUiLayoutRules.textRequiresStyle,
         arguments: [
-          'Use CatchText: a file under apps/*/lib or lib/pages draws no raw text.',
+          'Use CatchText: a file under apps/*/lib or packages/catch_pages/lib draws no raw text.',
         ],
       );
     }

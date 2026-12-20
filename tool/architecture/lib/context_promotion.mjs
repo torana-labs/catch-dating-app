@@ -259,7 +259,7 @@ export function renderReadme(id, owns) {
     "  take values and callbacks and watch no provider.",
     "",
     "Add only the folders the context uses. Screens, view models and flow",
-    "controllers live in an app or in `lib/pages/`, never here. See",
+    "controllers live in an app or in `packages/catch_pages/lib/`, never here. See",
     "docs/app_architecture.md, Bounded Context Contract.",
     "",
   ].join("\n");

@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/pages/chat/event_chat_participants_controller.dart';
-import 'package:catch_dating_app/pages/chat/event_chat_participants_screen.dart';
 import 'package:catch_messaging/domain/event_chat_participant.dart';
+import 'package:catch_pages/chat/event_chat_participants_controller.dart';
+import 'package:catch_pages/chat/event_chat_participants_screen.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;

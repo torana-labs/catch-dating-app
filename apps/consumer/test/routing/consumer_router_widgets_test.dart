@@ -4,8 +4,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/onboarding/onboarding_screen.dart';
 import 'package:catch_consumer_app/payments/payment_history_screen.dart';
 import 'package:catch_consumer_app/routing/consumer_router.dart' as app_router;
-import 'package:catch_dating_app/pages/frame/routing/router_frame.dart'
-    as app_router;
+import 'package:catch_pages/frame/routing/router_frame.dart' as app_router;
 import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';

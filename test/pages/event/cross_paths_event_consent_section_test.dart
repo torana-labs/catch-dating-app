@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/pages/event/cross_paths_event_consent_section.dart';
-import 'package:catch_dating_app/pages/event/cross_paths_event_consent_state.dart';
+import 'package:catch_pages/event/cross_paths_event_consent_section.dart';
+import 'package:catch_pages/event/cross_paths_event_consent_state.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';

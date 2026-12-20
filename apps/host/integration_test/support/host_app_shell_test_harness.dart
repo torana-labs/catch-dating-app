@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:catch_bookings/domain/event_attendee.dart';
-import 'package:catch_dating_app/pages/frame/routing/shell/app_shell_keys.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/data/private_event_details_repository.dart';
 import 'package:catch_events/domain/event.dart';
@@ -11,6 +10,7 @@ import 'package:catch_insights/data/host_today_preference_repository.dart';
 import 'package:catch_insights/domain/host_today_preference.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_pages/frame/routing/shell/app_shell_keys.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/persistence/command_journal_provider.dart';

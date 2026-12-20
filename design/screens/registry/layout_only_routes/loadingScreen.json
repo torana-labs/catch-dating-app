@@ -4,7 +4,7 @@
       "routes": [
         "loadingScreen"
       ],
-      "file": "lib/pages/frame/routing/route_loading_screen.dart",
+      "file": "packages/catch_pages/lib/frame/routing/route_loading_screen.dart",
       "symbol": "RouteLoadingScreen",
       "family": "standalone",
       "expression": "CatchScreen",

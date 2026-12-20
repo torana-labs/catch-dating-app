@@ -25,7 +25,7 @@
       "appliesTo": [
         "lib/**/presentation/**",
         "packages/catch_*/lib/parts/**",
-        "lib/pages/**",
+        "packages/catch_pages/lib/**",
         "packages/catch_ui/lib/**",
         "packages/platform/lib/riverpod_ui/**"
       ],

@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/pages/celebration/celebration_effects_controller.dart';
-import 'package:catch_dating_app/pages/celebration/celebration_screen.dart';
+import 'package:catch_pages/celebration/celebration_effects_controller.dart';
+import 'package:catch_pages/celebration/celebration_screen.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

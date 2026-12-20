@@ -44,7 +44,7 @@ export function sharedWidgetLevel(file) {
 export function isAppSharedWidgetSource(file) {
   return placeContextPathIn(readContextMap(repoRoot), file)?.layer === "parts" ||
     file.startsWith("packages/platform/lib/media/") ||
-    file.startsWith("lib/pages/startup/");
+    file.startsWith("packages/catch_pages/lib/startup/");
 }
 
 const newRootCompositionFile =

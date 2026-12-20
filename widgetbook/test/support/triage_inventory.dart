@@ -308,7 +308,7 @@ bool isAppSharedWidgetSource(String path) =>
       (package) => path.startsWith('packages/$package/lib/parts/'),
     ) ||
     path.startsWith('packages/platform/lib/media/') ||
-    path.startsWith('lib/pages/startup/');
+    path.startsWith('packages/catch_pages/lib/startup/');
 
 Map<String, Object?> readWidgetbookInventory({String repoRoot = '.'}) {
   final originalDirectory = Directory.current;

@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:catch_consumer_app/profile/widgets/inline_editor_save.dart';
-import 'package:catch_dating_app/pages/account/settings_controller.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_pages/account/settings_controller.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_profiles/domain/user_profile.dart';

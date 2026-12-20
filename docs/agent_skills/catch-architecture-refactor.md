@@ -3,7 +3,7 @@
 Use for broad app code organization, feature-boundary, controller, async-state,
 repository, widget-ownership, and testability refactors under `lib/**`.
 
-Read: `docs/app_architecture.md`, `lib/README.md`, and the owning
+Read: `docs/app_architecture.md`, `packages/catch_pages/lib/README.md`, and the owning
 architecture/design contracts for the changed surface.
 
 Optional orientation:

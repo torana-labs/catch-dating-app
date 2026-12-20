@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/pages/event/event_joined_celebration_screen.dart';
+import 'package:catch_pages/event/event_joined_celebration_screen.dart';
 import 'package:flutter/widgets.dart';
 
 abstract final class PaymentConfirmationKeys {

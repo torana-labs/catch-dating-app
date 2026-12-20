@@ -891,7 +891,7 @@
         },
         {
           "id": "auth_controller",
-          "file": "lib/pages/account/auth_session_controller.dart",
+          "file": "packages/catch_pages/lib/account/auth_session_controller.dart",
           "symbol": "AuthSessionController",
           "role": "Actions: sign_out."
         },

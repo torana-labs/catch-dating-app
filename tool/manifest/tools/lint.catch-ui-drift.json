@@ -34,7 +34,7 @@
       "appliesTo": [
         "lib/**/presentation/**",
         "packages/catch_*/lib/parts/**",
-        "lib/pages/**",
+        "packages/catch_pages/lib/**",
         "test/**/*.dart"
       ],
       "instruction": "Treat fixed heights and widths on content-bearing widgets as a layout smell. Prefer intrinsic content sizing, flexible constraints, aspect ratios for truly fixed-format media, and min/max constraints only when they preserve responsiveness across screen sizes, text scale, localization, and variable backend content. Fixed dimensions are acceptable for icons, avatars, progress indicators, toolbars, known-format controls, and intentionally bounded visual assets, but cards, tiles, list rows, and sections should not depend on magic-number heights to look correct."

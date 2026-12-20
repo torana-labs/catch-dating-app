@@ -12,13 +12,13 @@
         "lib/**",
         "test/**",
         "docs/app_architecture.md",
-        "lib/README.md"
+        "packages/catch_pages/lib/README.md"
       ],
       "source_docs": [
         "AGENTS.md",
         "docs/agent_operating_model.md",
         "docs/app_architecture.md",
-        "lib/README.md"
+        "packages/catch_pages/lib/README.md"
       ],
       "required_tools": [],
       "required_commands": [

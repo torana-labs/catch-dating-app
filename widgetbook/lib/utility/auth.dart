@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/auth/auth_screen.dart';
-import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
-import 'package:catch_dating_app/pages/sign_in/auth_step_screen.dart';
-import 'package:catch_dating_app/pages/sign_in/phone_step.dart';
-import 'package:catch_dating_app/pages/sign_in/sign_in_body.dart';
+import 'package:catch_pages/sign_in/auth_controller.dart';
+import 'package:catch_pages/sign_in/auth_step_screen.dart';
+import 'package:catch_pages/sign_in/phone_step.dart';
+import 'package:catch_pages/sign_in/sign_in_body.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/phone/country_dial_code_picker.dart';

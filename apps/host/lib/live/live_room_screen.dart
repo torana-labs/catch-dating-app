@@ -1,4 +1,3 @@
-import 'package:catch_dating_app/pages/live_room/event_success_room_map.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/live/live_controller.dart';
 import 'package:catch_host_app/live/live_room_body.dart';
@@ -6,6 +5,7 @@ import 'package:catch_host_app/live/live_room_map_controller.dart';
 import 'package:catch_live/actions/event_success_controller.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_live/domain/event_success_layout.dart';
+import 'package:catch_pages/live_room/event_success_room_map.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

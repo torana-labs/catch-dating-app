@@ -1,8 +1,6 @@
 import 'dart:async';
 
 import 'package:catch_account/data/force_update_provider.dart';
-import 'package:catch_dating_app/pages/account/auth_session_controller.dart';
-import 'package:catch_dating_app/pages/account/settings_controller.dart';
 import 'package:catch_host_app/organizer/host_profile_controller.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
@@ -14,6 +12,8 @@ import 'package:catch_host_app/organizer/settings_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/host_profile_repository.dart';
 import 'package:catch_organizers/domain/host_profile.dart';
+import 'package:catch_pages/account/auth_session_controller.dart';
+import 'package:catch_pages/account/settings_controller.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';

@@ -16,7 +16,7 @@
   "x-storage-rules-test-file": "functions/test/storage.rules.test.cjs",
   "x-storage-related-collection": "matches",
   "x-storage-known-consumers": [
-    "lib/pages/chat/chat_screen.dart",
+    "packages/catch_pages/lib/chat/chat_screen.dart",
     "packages/catch_messaging/lib/data/chat_repository.dart",
     "functions/src/safety/moderateChatMessage.ts"
   ],

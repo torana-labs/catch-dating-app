@@ -1,7 +1,7 @@
 {
   "id": "catch.startup_loading_screen.brand_header",
   "symbol": "StartupBrandHeader",
-  "file": "lib/pages/startup/splash_screen.dart",
+  "file": "packages/catch_pages/lib/startup/splash_screen.dart",
   "summary": "Role-specific brand mark shared by Host startup and auth, kept identical so navigation only replaces the content below it.",
   "states": [
     "consumer",

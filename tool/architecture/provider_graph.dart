@@ -2000,11 +2000,12 @@ bool _isKeepAlive(List<Annotation> metadata) => metadata.any(
 bool _isPlatformFeature(String feature) =>
     feature == 'core' || feature == 'platform';
 
-// apps/*/lib and lib/pages compose screens from several features by design,
+// apps/*/lib and packages/catch_pages/lib compose screens from several features by design,
 // so a provider there reading another feature's presentation provider is the
 // screen's job, not a cross-feature reach.
-bool _isScreenRoot(String relativePath) =>
-    RegExp(r'^(?:apps/[^/]+/lib|lib/pages)/').hasMatch(relativePath);
+bool _isScreenRoot(String relativePath) => RegExp(
+  r'^(?:apps/[^/]+/lib|packages/catch_pages/lib)/',
+).hasMatch(relativePath);
 
 // A context package's files keep the graph key they had before the
 // contexts became packages, feature 'contexts' under the logical path

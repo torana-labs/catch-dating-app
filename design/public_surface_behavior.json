@@ -4299,7 +4299,7 @@
           ]
         },
         {
-          "path": "lib/pages/frame/routing/router_frame.dart",
+          "path": "packages/catch_pages/lib/frame/routing/router_frame.dart",
           "contains": [
             "String? appRedirect("
           ]
@@ -4711,7 +4711,7 @@
           ]
         },
         {
-          "path": "lib/pages/frame/routing/router_frame.dart",
+          "path": "packages/catch_pages/lib/frame/routing/router_frame.dart",
           "contains": [
             "bool isGuestPublicRoute(String matchedLocation)",
             "return false;"
@@ -4840,7 +4840,7 @@
       ],
       "evidence": [
         {
-          "path": "lib/pages/frame/routing/router_frame.dart",
+          "path": "packages/catch_pages/lib/frame/routing/router_frame.dart",
           "contains": [
             "bool _requiresSocialProfile",
             "Routes.filtersScreen.path"
@@ -4965,7 +4965,7 @@
       ],
       "evidence": [
         {
-          "path": "lib/pages/frame/routing/router_frame.dart",
+          "path": "packages/catch_pages/lib/frame/routing/router_frame.dart",
           "contains": [
             "if (onOnboarding) {",
             "profileCompletionLocation("

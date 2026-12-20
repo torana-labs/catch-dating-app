@@ -115,7 +115,7 @@ function buildOwnerDocs({task, selectionPaths, matchedSkills}) {
 
   if (matchesScopePatterns(selectionPaths, ["lib/**", "test/**"])) {
     addDoc(docs, "docs/app_architecture.md", "Canonical app architecture for lib/test changes.");
-    addDoc(docs, "lib/README.md", "Feature map for lib/.");
+    addDoc(docs, "packages/catch_pages/lib/README.md", "Feature map for lib/.");
     addDoc(docs, "TESTS.md", "Test commands and test-writing rules.");
     addDoc(docs, "docs/testing/flutter_selection.md", "Which Flutter tests CI runs for a change.");
     addDoc(docs, "docs/testing/flutter_suites.md", "Flutter package, golden and native suites.");
@@ -155,7 +155,7 @@ function buildOwnerDocs({task, selectionPaths, matchedSkills}) {
   }
   if (matchesScopePatterns(selectionPaths, [
     "lib/**/presentation/**",
-    ...contextPackageRoots(fromRepo()).map((root) => `${root}/parts/**`), "lib/pages/**", "widgetbook/**",
+    ...contextPackageRoots(fromRepo()).map((root) => `${root}/parts/**`), "packages/catch_pages/lib/**", "widgetbook/**",
     "docs/design_parity/**", "design/components/**", "design/screens/**", "design/tokens/**",
   ])) {
     addDoc(docs, "docs/design_parity/README.md", "Design parity workflow.");

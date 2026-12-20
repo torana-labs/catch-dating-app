@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/pages/frame/brand_handoff_overlay.dart';
-import 'package:catch_dating_app/pages/frame/launch_boot_screen.dart';
-import 'package:catch_dating_app/pages/frame/launch_bootstrap_screen.dart';
+import 'package:catch_pages/frame/brand_handoff_overlay.dart';
+import 'package:catch_pages/frame/launch_boot_screen.dart';
+import 'package:catch_pages/frame/launch_bootstrap_screen.dart';
 import 'package:catch_platform/startup/startup_animation_scope.dart';
 import 'package:catch_platform/startup/startup_reel_memory.dart';
 import 'package:catch_tokens/catch_tokens.dart';

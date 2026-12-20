@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/pages/frame/routing/route_not_found_screen.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_pages/frame/routing/route_not_found_screen.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/app_shell/app_shell_test_harness.dart';

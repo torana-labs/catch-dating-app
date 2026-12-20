@@ -1,10 +1,10 @@
 import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_connections/data/cross_paths_repository.dart';
 import 'package:catch_connections/domain/cross_paths_event_consent.dart';
-import 'package:catch_dating_app/pages/event/event_detail_screen.dart';
-import 'package:catch_dating_app/pages/event/event_detail_view_model.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_pages/event/event_detail_screen.dart';
+import 'package:catch_pages/event/event_detail_view_model.dart';
 import 'package:catch_payments/data/payment_repository.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart'

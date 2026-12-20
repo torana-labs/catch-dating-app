@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:ui' show Locale;
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/pages/account/auth_session_controller.dart';
-import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
-import 'package:catch_dating_app/pages/sign_in/auth_input.dart';
+import 'package:catch_pages/account/auth_session_controller.dart';
+import 'package:catch_pages/sign_in/auth_controller.dart';
+import 'package:catch_pages/sign_in/auth_input.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/push/fcm_service.dart';

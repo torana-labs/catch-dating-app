@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/pages/event/cross_paths_event_consent_section.dart';
-import 'package:catch_dating_app/pages/event/cross_paths_event_consent_state.dart';
-import 'package:catch_dating_app/pages/event/event_detail_body.dart';
-import 'package:catch_dating_app/pages/event/event_page_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_pages/event/cross_paths_event_consent_section.dart';
+import 'package:catch_pages/event/cross_paths_event_consent_state.dart';
+import 'package:catch_pages/event/event_detail_body.dart';
+import 'package:catch_pages/event/event_page_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;

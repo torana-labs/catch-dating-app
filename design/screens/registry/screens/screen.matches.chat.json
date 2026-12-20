@@ -35,34 +35,34 @@
     }
   ],
   "source": {
-    "file": "lib/pages/chat/chat_screen.dart",
+    "file": "packages/catch_pages/lib/chat/chat_screen.dart",
     "symbol": "ChatScreen"
   },
   "stateController": {
     "primary": "ChatRouteState + HostChatScreenState + ChatReadMarkerController + ChatThreadActionController + ChatRetryController + ChatController",
     "files": [
       {
-        "file": "lib/pages/chat/chat_screen.dart",
+        "file": "packages/catch_pages/lib/chat/chat_screen.dart",
         "symbol": "ChatScreen"
       },
       {
-        "file": "lib/pages/chat/chat_route_state.dart",
+        "file": "packages/catch_pages/lib/chat/chat_route_state.dart",
         "symbol": "ChatRouteState"
       },
       {
-        "file": "lib/pages/chat/host_chat_screen_state.dart",
+        "file": "packages/catch_pages/lib/chat/host_chat_screen_state.dart",
         "symbol": "HostChatScreenState"
       },
       {
-        "file": "lib/pages/chat/chat_thread_lookup_state.dart",
+        "file": "packages/catch_pages/lib/chat/chat_thread_lookup_state.dart",
         "symbol": "ChatThreadLookupState"
       },
       {
-        "file": "lib/pages/chat/chat_controller.dart",
+        "file": "packages/catch_pages/lib/chat/chat_controller.dart",
         "symbol": "ChatController"
       },
       {
-        "file": "lib/pages/chat/suvbot_controller.dart",
+        "file": "packages/catch_pages/lib/chat/suvbot_controller.dart",
         "symbol": "SuvbotController"
       },
       {
@@ -70,19 +70,19 @@
         "symbol": "watchConversationMessages"
       },
       {
-        "file": "lib/pages/chat/chat_read_marker_state.dart",
+        "file": "packages/catch_pages/lib/chat/chat_read_marker_state.dart",
         "symbol": "ChatReadMarkerState"
       },
       {
-        "file": "lib/pages/chat/chat_read_marker_controller.dart",
+        "file": "packages/catch_pages/lib/chat/chat_read_marker_controller.dart",
         "symbol": "ChatReadMarkerController"
       },
       {
-        "file": "lib/pages/chat/chat_thread_action_controller.dart",
+        "file": "packages/catch_pages/lib/chat/chat_thread_action_controller.dart",
         "symbol": "ChatThreadActionController"
       },
       {
-        "file": "lib/pages/chat/chat_retry_controller.dart",
+        "file": "packages/catch_pages/lib/chat/chat_retry_controller.dart",
         "symbol": "ChatRetryController"
       },
       {
@@ -96,11 +96,11 @@
     ],
     "mutationOwners": [
       {
-        "file": "lib/pages/chat/chat_controller.dart",
+        "file": "packages/catch_pages/lib/chat/chat_controller.dart",
         "symbol": "ChatController"
       },
       {
-        "file": "lib/pages/chat/suvbot_controller.dart",
+        "file": "packages/catch_pages/lib/chat/suvbot_controller.dart",
         "symbol": "SuvbotController"
       },
       {
@@ -609,7 +609,7 @@
           "ActivityStamp"
         ],
         "flutter": {
-          "file": "lib/pages/chat/widgets/chat_event_context_header.dart",
+          "file": "packages/catch_pages/lib/chat/widgets/chat_event_context_header.dart",
           "symbol": "ChatEventContextHeader"
         },
         "currentOwner": "ChatScreen",
@@ -640,7 +640,7 @@
           "MessageError"
         ],
         "flutter": {
-          "file": "lib/pages/chat/widgets/chat_message_list.dart",
+          "file": "packages/catch_pages/lib/chat/widgets/chat_message_list.dart",
           "symbol": "ChatMessageList"
         },
         "currentOwner": "ChatScreen",
@@ -672,7 +672,7 @@
           "ImageMessage"
         ],
         "flutter": {
-          "file": "lib/pages/chat/widgets/message_bubble.dart",
+          "file": "packages/catch_pages/lib/chat/widgets/message_bubble.dart",
           "symbol": "MessageBubble"
         },
         "currentOwner": "ChatMessageList",
@@ -706,7 +706,7 @@
           "SendAction"
         ],
         "flutter": {
-          "file": "lib/pages/chat/widgets/chat_input.dart",
+          "file": "packages/catch_pages/lib/chat/widgets/chat_input.dart",
           "symbol": "ChatInput"
         },
         "currentOwner": "ChatScreen",
@@ -739,7 +739,7 @@
           "ShareSheet"
         ],
         "flutter": {
-          "file": "lib/pages/chat/widgets/chat_share_card.dart",
+          "file": "packages/catch_pages/lib/chat/widgets/chat_share_card.dart",
           "symbol": "ChatShareCard"
         },
         "currentOwner": "ChatScreen",
@@ -770,7 +770,7 @@
           "DemoActionSheet"
         ],
         "flutter": {
-          "file": "lib/pages/chat/widgets/suvbot_dock.dart",
+          "file": "packages/catch_pages/lib/chat/widgets/suvbot_dock.dart",
           "symbol": "SuvbotDock"
         },
         "currentOwner": "ChatScreen",
@@ -802,7 +802,7 @@
           "MutationErrorSurface"
         ],
         "flutter": {
-          "file": "lib/pages/chat/chat_screen.dart",
+          "file": "packages/catch_pages/lib/chat/chat_screen.dart",
           "symbol": "ChatScreen"
         },
         "currentOwner": "ChatScreen",

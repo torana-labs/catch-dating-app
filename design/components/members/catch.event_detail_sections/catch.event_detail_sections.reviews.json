@@ -1,7 +1,7 @@
 {
   "id": "catch.event_detail_sections.reviews",
   "symbol": "EventPageReviewsSection",
-  "file": "lib/pages/event/widgets/event_page_section.dart",
+  "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
   "summary": "Average and recent reviews with write and respond actions.",
   "states": [
     "reviews",

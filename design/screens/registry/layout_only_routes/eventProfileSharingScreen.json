@@ -4,7 +4,7 @@
       "routes": [
         "eventProfileSharingScreen"
       ],
-      "file": "lib/pages/chat/event_profile_screen.dart",
+      "file": "packages/catch_pages/lib/chat/event_profile_screen.dart",
       "symbol": "_EventProfileScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",

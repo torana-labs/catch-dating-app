@@ -2,7 +2,7 @@ import 'package:catch_consumer_app/onboarding/pages/onboarding_photos_step.dart'
 import 'package:catch_consumer_app/onboarding/pages/onboarding_photos_step_state.dart';
 import 'package:catch_consumer_app/onboarding/pages/onboarding_profile_prompts_step.dart';
 import 'package:catch_consumer_app/onboarding/pages/onboarding_profile_prompts_step_state.dart';
-import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
+import 'package:catch_pages/onboarding/onboarding_step.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;

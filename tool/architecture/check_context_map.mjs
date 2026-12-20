@@ -112,7 +112,7 @@ function checkMoveFields(entry) {
 // Where a moveTo may point: an app package's lib/, a shared page, a
 // context's actions/ or data/ folder, or the platform and test-support
 // packages. A root test file (test/ or integration_test/) may also move into
-// an app package's test/ or integration_test/ folder. Never the Widgetbook corpus sources lib/pages/startup/ and
+// an app package's test/ or integration_test/ folder. Never the Widgetbook corpus sources packages/catch_pages/lib/startup/ and
 // a context package's parts/, which a mechanical move cannot enter without new
 // golden baselines.
 export function checkMoveTargets({map, files}) {
@@ -159,7 +159,7 @@ function moveTargetProblem(target, map, appPackages, source) {
       : "a move into a context goes to its actions/ or data/ folder";
   }
   if (/^packages\/(?:platform|catch_test_support)\/lib\/./u.test(target)) return null;
-  return "a moveTo must sit under apps/<app>/lib/, lib/pages/, " +
+  return "a moveTo must sit under apps/<app>/lib/, packages/catch_pages/lib/, " +
     "packages/catch_<context>/lib/(actions|data)/ or packages/(platform|catch_test_support)/lib/, " +
     "or, for a root test file, apps/<app>/(test|integration_test)/";
 }

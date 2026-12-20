@@ -20,7 +20,7 @@ const usage = `Usage:
 Creates the files a new context package, screen, catch_ui component or web-ui
 component starts from, in the shape docs/app_architecture.md (App Roots) fixes.
 A screen goes in apps/<app>/lib/<destination>/, where a destination may nest
-(people/audience), or in lib/pages/<page>/.
+(people/audience), or in packages/catch_pages/lib/<page>/.
 --dry-run prints the files and their contents and writes nothing. Every command
 refuses to overwrite an existing file, and writes nothing when it refuses.`;
 
