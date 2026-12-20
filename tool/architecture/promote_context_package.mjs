@@ -1,44 +1,48 @@
 #!/usr/bin/env node
-// Promotes a bounded context from lib/contexts/<id>/ into its own package,
-// packages/catch_<id>/ (#1481). See --help.
+// Scaffolds a new bounded context as its own package, packages/catch_<id>/,
+// and checks every context package (#1481). Every context is a package:
+// lib/contexts/ is retired. See --help.
 import {execFileSync} from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {fromRepo} from "../lib/repo_paths.mjs";
 import {loadContextMap} from "./check_context_map.mjs";
-import {
-  git,
-  packageRoots,
-  rewriteDartDirectives,
-  rewritePathMentions,
-  sortDirectives,
-  sortPackages,
-  trackedFiles,
-} from "./lib/dart_moves.mjs";
-import {isMentionText} from "./lib/screen_move_rewrite.mjs";
+import {packageRoots, trackedFiles} from "./lib/dart_moves.mjs";
 import {renderSourceRootsDart, sourceRootsDartPath} from "./generate_source_roots.mjs";
 import {
   analysisOptions,
-  codegenOf,
-  contextFolders,
-  contextLayers,
   contractGeneratorPath,
   escapeRegExp,
-  importedPackages,
   packageDirOf,
   packageNameOf,
-  promotionMoves,
   promotionProblems,
+  renderBarrel,
+  renderPolicy,
   renderPubspec,
+  renderReadme,
+  scaffoldCodegen,
+  scaffoldImports,
 } from "./lib/context_promotion.mjs";
 
 const contextMapPath = "tool/architecture/context_map.json";
+const specPath = "docs/app_architecture.md";
+// The record of the seventeen contexts that moved out of lib/contexts/.
 export const promotionsDir = "tool/architecture/context_promotions/";
+export const policyPath = "tool/platform/check_app_package_graph.mjs";
 
+// The packages that depend on every context: the root package (its pages
+// draw any context), both apps, the test support package and Widgetbook.
+export const dependents = Object.freeze([
+  {pubspec: "pubspec.yaml", dir: "."},
+  {pubspec: "apps/consumer/pubspec.yaml", dir: "apps/consumer"},
+  {pubspec: "apps/host/pubspec.yaml", dir: "apps/host"},
+  {pubspec: "packages/catch_test_support/pubspec.yaml", dir: "packages/catch_test_support"},
+  {pubspec: "widgetbook/pubspec.yaml", dir: "widgetbook"},
+]);
 
 export function parseArgs(argv) {
-  const args = {mode: null, context: null, root: null, bootstrap: true};
+  const args = {mode: null, context: null, owns: null, root: null, bootstrap: true};
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     const value = () => {
@@ -50,56 +54,57 @@ export function parseArgs(argv) {
       if (args.mode != null) throw new Error(`Choose one mode, not --${args.mode} and ${arg}.`);
       args.mode = arg.slice(2);
     } else if (arg === "--context") args.context = value();
+    else if (arg === "--owns") args.owns = value();
     else if (arg === "--root") args.root = value();
     else if (arg === "--no-bootstrap") args.bootstrap = false;
     else if (arg === "--help" || arg === "-h") args.mode = "help";
     else throw new Error(`Unknown argument: ${arg}`);
   }
   if (args.mode == null) throw new Error("Choose a mode: --plan, --apply or --verify.");
-  if (["plan", "apply"].includes(args.mode) && args.context == null) {
-    throw new Error(`--${args.mode} needs --context <id>.`);
+  if (["plan", "apply"].includes(args.mode)) {
+    if (args.context == null) throw new Error(`--${args.mode} needs --context <id>.`);
+    if (args.owns == null) throw new Error(`--${args.mode} needs --owns "<what the context owns>".`);
   }
   if (args.context != null && !/^[a-z][a-z0-9_]*$/u.test(args.context)) {
     throw new Error(`--context takes a context id such as formats, not ${args.context}.`);
+  }
+  if (args.owns != null && !/^[A-Z].*\.$/u.test(args.owns.trim())) {
+    throw new Error("--owns takes one sentence that starts with a capital and ends with a period.");
   }
   return args;
 }
 
 function printHelp() {
   console.log(`Usage:
-  node tool/architecture/promote_context_package.mjs --plan --context <id>
-  node tool/architecture/promote_context_package.mjs --apply --context <id> [--no-bootstrap]
+  node tool/architecture/promote_context_package.mjs --plan --context <id> --owns "<sentence>"
+  node tool/architecture/promote_context_package.mjs --apply --context <id> --owns "<sentence>" [--no-bootstrap]
   node tool/architecture/promote_context_package.mjs --verify [--context <id>]
 
---plan prints what --apply would do. --apply moves lib/contexts/<id>/ into
-packages/catch_<id>/lib/, writes the package's pubspec, analysis options and
-build options, rewrites every import and path mention, adds the package to the
-workspace and to each pubspec that now imports it, and adds it to the lists
-that name packages by hand: the nx contracts inputs, the lanes scan prefixes,
-Flutter CI's --coverage-package and (when the Host build imports it) the Host
-website's push paths. It names the package in ${contextMapPath} and
-regenerates ${sourceRootsDartPath}. Then it runs flutter pub get and rebuilds
-Widgetbook's generated catalog (--no-bootstrap skips both). It does not commit.
+Every bounded context is its own package; lib/contexts/ is retired and
+tool/architecture/check_context_map.mjs fails any file under it.
 
---verify checks every promoted context (or only <id>): nothing is left under
+--plan prints what --apply would write. --apply scaffolds a new context as
+packages/catch_<id>/: its pubspec, analysis and build options, an empty public
+API (lib/<id>.dart) and lib/README.md. It declares the context last in
+${contextMapPath} and in the context table of ${specPath}, regenerates
+${sourceRootsDartPath}, and registers the package where packages are listed by
+hand: the workspace, the root, app, test support and Widgetbook pubspecs, the
+nx contracts inputs, the lanes scan prefixes, Flutter CI's --coverage-package,
+the Host website's push paths and a starter policy in ${policyPath}. Then it
+runs flutter pub get at the root and in Widgetbook (--no-bootstrap skips it).
+It does not commit.
+
+--verify checks every context package (or only <id>): nothing under
 lib/contexts/<id>/, no file names its old package: URI, the map and workspace
 name the package, and every reader in manualSourceRootReaders
 (tool/lib/catch_source_roots.mjs) sees packages/catch_<id>/lib/.
 
-Runbook for one promotion (docs/app_architecture.md, Phase 6, is the full one; --plan reports a missing public API under publicApi):
-  1. --plan, then --apply, on a fresh worktree of main.
-  2. By hand, where --verify still names them:
-     - tool/check_catch_ui_lints.sh: probes that place a file under the new
-       package as the context. Each layer's rules fire (domain framework
-       import, Firestore boundary, clock, context order, upward layer), and
-       another context imports it through its barrel.
-     - tool/platform/check_app_package_graph.mjs: the package's policy
-       (required, allowed and forbidden packages). That check fails a promoted
-       package with no policy.
-  3. --verify, the lint harness, dart analyze for the root, the new package and
-     both apps, the root and app test suites, and all six tool buckets
-     (node tool/ci/tool_buckets.mjs ids --bucket <n> | node tool/run.mjs check).
-  4. Compare the gates and the lint scope before and after, as #2924 did.`);
+After --apply (docs/app_architecture.md, Adding a context):
+  1. Move the context's place in the map and the table if it should sit
+     before a context that will import it.
+  2. Add the lint probes in tool/check_catch_ui_lints.sh that place a file in
+     the package, as the other contexts have.
+  3. Run --verify, the lint harness and the tool buckets.`);
 }
 
 function read(root) {
@@ -119,29 +124,24 @@ export function runCli(argv) {
   const files = trackedFiles(root);
   const map = loadContextMap(fs.readFileSync(path.join(root, contextMapPath), "utf8"));
   if (args.mode === "verify") return runVerify({root, files, map, only: args.context});
-  const plan = buildPlan({root, files, map, id: args.context});
+  const plan = buildPlan({root, files, map, id: args.context, owns: args.owns.trim()});
   if (args.mode === "plan") {
-    console.log(JSON.stringify({...plan, moves: plan.moves.size, pubspec: plan.pubspec}, null, 2));
-    if (plan.publicApi.missing) {
-      console.error(`${plan.id} has no public API: write ${plan.dir}lib/${plan.publicApi.barrel} after --apply, ` +
-        `exporting only what code outside it imports (publicApi.imported).`);
-    }
+    console.log(JSON.stringify({context: plan.id, package: plan.package,
+      writes: Object.keys(plan.writes).sort()}, null, 2));
     return 0;
   }
-  applyPlan({root, files, plan});
+  applyPlan({root, plan});
   if (args.bootstrap) bootstrap(root);
   return 0;
 }
 
-// After a move the schema contract generator must write a context's
-// untracked data/generated Dart into the package (--apply rewrote its target),
-// the workspace must resolve the new package, and Widgetbook's ignored
-// generated catalog (lib/main.directories.g.dart) must be rebuilt: a stale one
-// still names deleted symbols and fails every Widgetbook test.
+// The workspace must resolve the new package, Widgetbook (which keeps its
+// own lockfile) must resolve it too, and the schema contract generator's
+// untracked output must exist before anything analyzes.
 export const bootstrapSteps = Object.freeze([
   {cwd: ".", command: "node", args: [contractGeneratorPath]},
   {cwd: ".", command: "flutter", args: ["pub", "get"]},
-  {cwd: "widgetbook", command: "dart", args: ["run", "build_runner", "build", "--delete-conflicting-outputs"]},
+  {cwd: "widgetbook", command: "flutter", args: ["pub", "get"]},
 ]);
 
 function bootstrap(root) {
@@ -152,61 +152,55 @@ function bootstrap(root) {
 }
 
 function runVerify({root, files, map, only}) {
-  const ids = only != null ? [only] : map.contexts.filter((context) => context.package != null)
-    .map((context) => context.id);
+  const ids = only != null ? [only] : map.contexts.map((context) => context.id);
   const problems = ids.flatMap((id) => promotionProblems({map, id, files, read: read(root)}));
   if (problems.length > 0) {
-    console.error(`Context promotion check failed (${problems.length} problem(s)):`);
+    console.error(`Context package check failed (${problems.length} problem(s)):`);
     for (const problem of problems) console.error(`- ${problem}`);
     return 1;
   }
-  console.log(ids.length === 0
-    ? "No context is promoted to a package yet."
-    : `Promoted contexts ${ids.join(", ")} live wholly in their packages and every source-root reader sees them.`);
+  console.log(`Contexts ${ids.join(", ")} live wholly in their packages and every source-root reader sees them.`);
   return 0;
 }
 
-export function buildPlan({root, files, map, id}) {
-  const context = map.contexts.find((candidate) => candidate.id === id);
-  if (context == null) throw new Error(`${id} is not a context in ${contextMapPath}.`);
-  if (context.package != null) throw new Error(`${id} already lives in ${context.package}.`);
-  const moves = promotionMoves(map, id, files);
-  if (moves.size === 0) throw new Error(`Nothing is tracked under ${contextFolders(map, id).from}.`);
-  const reader = read(root);
+/** Every file --apply writes for context [id], path to full text. */
+export function buildPlan({root, files, map, id, owns}) {
+  if (map.contexts.some((context) => context.id === id)) {
+    throw new Error(`${id} is already a context in ${contextMapPath}.`);
+  }
   const name = packageNameOf(id);
-  const sources = [...moves.keys()].filter((file) => file.endsWith(".dart") &&
-    !/\.(?:g|freezed)\.dart$/u.test(file)).map((file) => reader(file));
-  const ownUri = `package:catch_dating_app/${contextFolders(map, id).from.slice("lib/".length)}`;
-  const rootImports = sources.flatMap((source) => [...source.matchAll(
-    /^(?:import|export)\s+['"](package:catch_dating_app\/[^'"]+)['"]/gmu)].map((match) => match[1]))
-    .filter((uri) => !uri.startsWith(ownUri));
-  if (rootImports.length > 0) {
-    throw new Error(`${id} imports the root package outside itself, so it cannot leave it: ${rootImports[0]}`);
+  const dir = packageDirOf(id);
+  if (files.some((file) => file.startsWith(dir))) throw new Error(`${dir} already holds tracked files.`);
+  const reader = read(root);
+  const need = (file) => {
+    const text = reader(file);
+    if (text == null) throw new Error(`${file} is missing.`);
+    return text;
+  };
+  const writes = {
+    [`${dir}pubspec.yaml`]: renderPubspec({id, owns, imports: [...scaffoldImports],
+      workspacePackages: packageRoots(root, files), rootPubspec: need("pubspec.yaml"), codegen: scaffoldCodegen}),
+    [`${dir}analysis_options.yaml`]: analysisOptions,
+    [`${dir}build.yaml`]: need("build.yaml"),
+    [`${dir}lib/${id}.dart`]: renderBarrel(id),
+    [`${dir}lib/README.md`]: renderReadme(id, owns),
+  };
+  const edit = (file, change) => {
+    writes[file] = change(writes[file] ?? need(file));
+  };
+  edit("pubspec.yaml", (text) => withWorkspaceMember(text, dir.slice(0, -1)));
+  for (const dependent of dependents) {
+    edit(dependent.pubspec, (text) => withPathDependency(text, name, path.posix.relative(dependent.dir, dir.slice(0, -1))));
   }
-  const imports = importedPackages(sources, [name, "catch_dating_app"]);
-  const codegen = codegenOf([...moves.keys()], reader);
-  const workspacePackages = packageRoots(root, files);
-  const pubspec = renderPubspec({id, owns: context.owns, imports, workspacePackages,
-    rootPubspec: reader("pubspec.yaml"), codegen});
-  return {id, package: name, dir: packageDirOf(id), from: contextFolders(map, id).from, moves, imports, codegen,
-    layers: [...contextLayers(map, id, files, reader)].sort(), pubspec,
-    publicApi: publicApiOf({files, read: reader, id, from: contextFolders(map, id).from})};
-}
-
-// The context's public API and what code outside the context imports from it.
-// A context with no barrel needs one written before it can be a package: it
-// exports only what is already imported, so the package's API is no wider
-// than the context's was (docs/app_architecture.md, Phase 6).
-export function publicApiOf({files, read, id, from}) {
-  const barrel = `${id}.dart`;
-  const uri = new RegExp(`['"]package:catch_dating_app/${escapeRegExp(from.slice("lib/".length))}([^'"]+)['"]`, "gu");
-  const imported = new Set();
-  for (const file of files) {
-    if (!file.endsWith(".dart") || file.startsWith(from) || /\.(?:g|freezed)\.dart$/u.test(file)) continue;
-    for (const match of read(file).matchAll(uri)) imported.add(match[1]);
-  }
-  imported.delete(barrel);
-  return {barrel, missing: !files.includes(`${from}${barrel}`), imported: [...imported].sort()};
+  edit(nxPath, (text) => withNxPackageInputs(text, dir));
+  edit(lanesPath, (text) => withScanPrefix(text, dir));
+  edit(flutterCiPath, (text) => withCoveragePackage(text, name));
+  edit(hostWorkflowPath, (text) => withHostTrigger(text, dir));
+  edit(policyPath, (text) => withPackagePolicy(text, renderPolicy(id, owns)));
+  edit(specPath, (text) => withSpecRow(text, map.contexts.length + 1, id, owns));
+  edit(contextMapPath, (text) => withContextEntry(text, {id, owns, package: name}));
+  writes[sourceRootsDartPath] = renderSourceRootsDart(JSON.parse(writes[contextMapPath]));
+  return {id, package: name, dir, writes};
 }
 
 // Adds a path dependency to a pubspec's dependencies block, before the first
@@ -291,13 +285,6 @@ export function withNxPackageInputs(nx, dir) {
   return lines.join("\n");
 }
 
-// Points every nx input rooted at the context's old folder at the package's
-// lib/. Path mentions skip a path after "{workspaceRoot}/", so this one is
-// rewritten here (lane-admin-design reads events' parts/, for one).
-export function withNxContextFolder(nx, from, dir) {
-  return nx.replaceAll(`"{workspaceRoot}/${from}`, `"{workspaceRoot}/${dir}lib/`);
-}
-
 // Adds the package's lib/ to contractsConsumerScanPrefixes, which
 // tool/nx/shadow_plan.test.mjs holds equal to the nx inputs above.
 export function withScanPrefix(lanes, dir) {
@@ -326,103 +313,48 @@ export function withCoveragePackage(workflow, name) {
   return workflow.replace(pattern, () => `--coverage-package '^(${[...names, name].join("|")})$'`);
 }
 
-export function withContextPackage(mapSource, id, name) {
-  const pattern = new RegExp(`(\\{"id": "${escapeRegExp(id)}", "owns": "(?:[^"\\\\]|\\\\.)*")\\}`, "u");
-  if (!pattern.test(mapSource)) throw new Error(`Cannot find the ${id} context line in ${contextMapPath}.`);
-  return mapSource.replace(pattern, `$1, "package": "${name}"}`);
+// Declares a context last in the map's contexts list, on one line like the
+// others, so it may import every context before it.
+export function withContextEntry(mapSource, context) {
+  const lines = mapSource.split("\n");
+  const start = lines.indexOf('  "contexts": [');
+  const end = start < 0 ? -1 : lines.indexOf("  ],", start);
+  if (end < 0) throw new Error(`${contextMapPath} has no contexts list.`);
+  if (end > start + 1) lines[end - 1] = `${lines[end - 1]},`;
+  const entry = Object.entries(context).map(([key, value]) => `${JSON.stringify(key)}: ${JSON.stringify(value)}`);
+  lines.splice(end, 0, `    {${entry.join(", ")}}`);
+  return lines.join("\n");
 }
 
-function applyPlan({root, files, plan}) {
-  const write = (file, text) => {
+// Adds the context's row to the context table, which check_context_map.mjs
+// holds equal to the map.
+export function withSpecRow(spec, number, id, owns) {
+  const lines = spec.split("\n");
+  const row = /^\| \d+ \| `[a-z_]+` \| .+ \|$/u;
+  const last = lines.findLastIndex((line) => row.test(line));
+  if (last < 0) throw new Error(`${specPath} has no context table.`);
+  lines.splice(last + 1, 0, `| ${number} | \`${id}\` | ${owns} |`);
+  return lines.join("\n");
+}
+
+// Adds a policy after the last context package's policy.
+export function withPackagePolicy(source, policy) {
+  const lines = source.split("\n");
+  const contexts = lines.flatMap((line, index) => (/^ {4}context: "/u.test(line) ? [index] : []));
+  if (contexts.length === 0) throw new Error(`${policyPath} has no context package policy to follow.`);
+  const close = lines.findIndex((line, index) => index > contexts.at(-1) && line === "  },");
+  if (close < 0) throw new Error(`${policyPath} has an unclosed context package policy.`);
+  lines.splice(close + 1, 0, policy);
+  return lines.join("\n");
+}
+
+function applyPlan({root, plan}) {
+  for (const [file, text] of Object.entries(plan.writes)) {
     fs.mkdirSync(path.dirname(path.join(root, file)), {recursive: true});
     fs.writeFileSync(path.join(root, file), text);
-  };
-  // The formatter never splits a directive, so only a path mention that
-  // lengthens a line past 80 columns needs formatting. Generated Dart keeps
-  // its generator's layout otherwise.
-  const overlong = new Set();
-  const longLines = (text) => new Set(text.split("\n").filter((line) => line.length > 80));
-  const reader = read(root);
-  const {id, dir, moves} = plan;
-  const name = plan.package;
-
-  // 1. The package and its files.
-  write(`${dir}pubspec.yaml`, plan.pubspec);
-  write(`${dir}analysis_options.yaml`, analysisOptions);
-  if (plan.codegen.json) write(`${dir}build.yaml`, reader("build.yaml"));
-  for (const [from, to] of moves) {
-    fs.mkdirSync(path.dirname(path.join(root, to)), {recursive: true});
-    git(["mv", from, to], root);
   }
-  // The generator's untracked output under the old folder is stale once its
-  // target moves; the bootstrap writes it into the package.
-  if (plan.layers.includes("data/generated")) {
-    fs.rmSync(path.join(root, `${plan.from}data/generated`), {recursive: true, force: true});
-  }
-
-  // 2. Every directive, read from where each file now lives.
-  const packages = sortPackages([...packageRoots(root, files),
-    {name, dir, lib: `${dir}lib/`}]);
-  const importers = new Set();
-  for (const file of files.filter((candidate) => candidate.endsWith(".dart"))) {
-    const now = moves.get(file) ?? file;
-    const source = reader(now);
-    if (source == null) continue;
-    const {source: next, changed} = rewriteDartDirectives({file, source, moves, packages});
-    if (changed) write(now, next);
-    if (next.includes(`package:${name}/`)) importers.add(now);
-  }
-
-  // 3. Whole-path and folder mentions in text.
-  const {from, to} = {from: `lib/contexts/${id}/`, to: `${dir}lib/`};
-  for (const file of trackedFiles(root).filter((candidate) => isMentionText(candidate))) {
-    if (file === contextMapPath) continue;
-    const source = reader(file);
-    if (source == null) continue;
-    const {source: next, count} = rewritePathMentions(source, moves, [[from, to]], packages);
-    if (count === 0) continue;
-    write(file, next);
-    const before = longLines(source);
-    if (file.endsWith(".dart") && [...longLines(next)].some((line) => !before.has(line))) overlong.add(file);
-  }
-
-  // 4. Pubspecs: the workspace, and every package that now imports the context.
-  write("pubspec.yaml", withWorkspaceMember(reader("pubspec.yaml"), dir.slice(0, -1)));
-  const owners = new Set([...importers].map((file) =>
-    packages.find((candidate) => file.startsWith(candidate.dir))).filter((owner) =>
-    owner != null && owner.name !== name));
-  for (const owner of owners) {
-    const pubspecPath = `${owner.dir}pubspec.yaml`;
-    const relative = path.posix.relative(owner.dir === "" ? "." : owner.dir.slice(0, -1), dir.slice(0, -1));
-    write(pubspecPath, withPathDependency(reader(pubspecPath), name, relative));
-  }
-
-  // The root package and the Host app are both in the Host build, so a
-  // package either imports changes the Host website.
-  if ([...owners].some((owner) => owner.dir === "" || owner.dir === "apps/host/")) {
-    write(hostWorkflowPath, withHostTrigger(reader(hostWorkflowPath), dir));
-  }
-
-  // The readers that list packages by hand and whose edit is mechanical. The
-  // rest (the lint probes, the package-graph policy) take judgement; --verify
-  // names any that still miss the package.
-  write(nxPath, withNxContextFolder(withNxPackageInputs(reader(nxPath), dir), plan.from, dir));
-  write(lanesPath, withScanPrefix(reader(lanesPath), dir));
-  write(flutterCiPath, withCoveragePackage(reader(flutterCiPath), name));
-
-  // 5. The map, the lint mirror, and a record of the moves.
-  const mapSource = withContextPackage(reader(contextMapPath), id, name);
-  write(contextMapPath, mapSource);
-  write(sourceRootsDartPath, renderSourceRootsDart(JSON.parse(mapSource)));
-  write(`${promotionsDir}${id}.json`, `${JSON.stringify({context: id, package: name,
-    moves: Object.fromEntries(moves)}, null, 2)}\n`);
-
-  sortDirectives(root, [...owners].map((owner) => owner.dir || ".").concat(dir.slice(0, -1)));
-  if (overlong.size > 0) {
-    execFileSync("dart", ["format", ...[...overlong].sort()], {cwd: root, stdio: "ignore"});
-  }
-  console.log(JSON.stringify({context: id, package: name, moved: moves.size,
-    importers: importers.size, pubspecs: [...owners].map((owner) => `${owner.dir}pubspec.yaml`)}, null, 2));
+  console.log(JSON.stringify({context: plan.id, package: plan.package,
+    wrote: Object.keys(plan.writes).sort()}, null, 2));
 }
 
 // Last, so every module constant (hostWorkflowPath, bootstrapSteps) is

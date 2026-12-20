@@ -1,9 +1,9 @@
-// Promoting a bounded context from lib/contexts/<id>/ into its own package,
-// packages/catch_<id>/ (#1481). The pure parts of
-// tool/architecture/promote_context_package.mjs: the plan, the package's
-// pubspec, and the checks --verify runs after the move.
+// Every bounded context is its own package, packages/catch_<id>/ (#1481).
+// The pure parts of tool/architecture/promote_context_package.mjs, which
+// scaffolds a new context's package: its pubspec and starter files, and the
+// checks --verify runs on every context package.
 import path from "node:path";
-import {manualSourceRootReaders} from "../../lib/catch_source_roots.mjs";
+import {manualSourceRootReaders, retiredContextsRoot} from "../../lib/catch_source_roots.mjs";
 import {mentionExcluded} from "./screen_move_rewrite.mjs";
 
 /** [text] with every regular-expression metacharacter escaped. */
@@ -20,22 +20,7 @@ export const sourceRootModules = Object.freeze([
   "tool/architecture/context_map.json",
 ]);
 
-// Packages every context package gets for its code generators and lints.
-/**
- * The code generators a context's files come from, read from the section
- * markers build_runner writes into each .g.dart, and from .freezed.dart files.
- */
-export function codegenOf(files, read) {
-  const generated = files.filter((file) => file.endsWith(".g.dart")).map((file) => read(file) ?? "");
-  const marks = (generator) => generated.some((source) => source.includes(`\n// ${generator}\n`));
-  return {
-    json: marks("JsonSerializableGenerator"),
-    freezed: files.some((file) => file.endsWith(".freezed.dart")),
-    riverpod: marks("RiverpodGenerator"),
-  };
-}
-
-/** The dev dependencies a package's generators need, by codegenOf's keys. */
+/** The dev dependencies a package's generators need. */
 function codegenDevDependencies(codegen) {
   const generators = [
     ...(codegen.json ? ["json_serializable"] : []),
@@ -53,53 +38,32 @@ export function packageDirOf(id) {
   return `packages/${packageNameOf(id)}/`;
 }
 
-/** The context's folder before the move and its package lib/ after it. */
-export function contextFolders(map, id) {
-  return {from: `${map.roots.contexts}${id}/`, to: `${packageDirOf(id)}lib/`};
+/** Where context [id] lived before it became a package, which stays empty. */
+export function retiredFolderOf(id) {
+  return `${retiredContextsRoot}${id}/`;
 }
 
-/** The schema contract generator, which writes untracked Dart into some contexts. */
+/** The schema contract generator, which writes untracked Dart into some context packages. */
 export const contractGeneratorPath = "tool/contracts/generate_schema_contracts.mjs";
 
 /**
- * Which layers a context holds (domain, data, actions, parts, and
- * data/generated), read from its files before or after the move. The
- * generated layer is untracked, so [read], when given, also finds it in the
- * schema contract generator's targets.
+ * Which layers a context package holds (domain, data, actions, parts, and
+ * data/generated), read from its files. The generated layer is untracked, so
+ * [read], when given, also finds it in the schema contract generator's
+ * targets.
  */
-export function contextLayers(map, id, files, read) {
-  const {from, to} = contextFolders(map, id);
+export function contextLayers(id, files, read) {
+  const root = `${packageDirOf(id)}lib/`;
   const layers = new Set();
   const generator = read?.(contractGeneratorPath) ?? "";
-  if (generator.includes(`"${from}data/generated"`) || generator.includes(`"${to}data/generated"`)) {
-    layers.add("data/generated");
-  }
+  if (generator.includes(`"${root}data/generated"`)) layers.add("data/generated");
   for (const file of files) {
-    const root = file.startsWith(from) ? from : file.startsWith(to) ? to : null;
-    if (root == null) continue;
+    if (!file.startsWith(root)) continue;
     const below = file.slice(root.length).split("/");
     if (below.length > 1) layers.add(below[0]);
     if (below[0] === "data" && below[1] === "generated") layers.add("data/generated");
   }
   return layers;
-}
-
-/** Every file move, old path to new path, for context [id]. */
-export function promotionMoves(map, id, files) {
-  const {from, to} = contextFolders(map, id);
-  return new Map(files.filter((file) => file.startsWith(from))
-    .map((file) => [file, `${to}${file.slice(from.length)}`]));
-}
-
-/** The packages the context's own source imports, other than itself. */
-export function importedPackages(sources, selfNames) {
-  const names = new Set();
-  for (const source of sources) {
-    for (const match of source.matchAll(/^(?:import|export)\s+['"]package:([A-Za-z_][A-Za-z0-9_]*)\//gmu)) {
-      if (!selfNames.includes(match[1])) names.add(match[1]);
-    }
-  }
-  return [...names].sort();
 }
 
 /** The version constraint a pubspec gives [name] in its dependency blocks. */
@@ -191,7 +155,7 @@ export function renderPubspec({id, owns, imports, workspacePackages, rootPubspec
 export const analysisOptions = "include: ../../analysis_options.yaml\n\nanalyzer:\n  exclude:\n    - build/**\n";
 
 /**
- * A manual source-root reader sees a promoted package when it reads the
+ * A manual source-root reader sees a context package when it reads the
  * source-roots module or names the package. A reader with `layers` only
  * reads those layers, so it is held to a context that has one of them.
  */
@@ -214,7 +178,7 @@ export function readerCoverageProblems({id, layers, readers = manualSourceRootRe
   return problems;
 }
 
-/** What must hold once context [id] lives in its package. */
+/** What must hold for context [id], which lives in its package. */
 export function promotionProblems({map, id, files, read, readers = manualSourceRootReaders}) {
   const problems = [];
   const name = packageNameOf(id);
@@ -224,7 +188,7 @@ export function promotionProblems({map, id, files, read, readers = manualSourceR
   if (context.package !== name) {
     problems.push(`tool/architecture/context_map.json must give ${id} "package": "${name}".`);
   }
-  const {from} = contextFolders(map, id);
+  const from = retiredFolderOf(id);
   const left = files.filter((file) => file.startsWith(from));
   if (left.length > 0) problems.push(`${left.length} file(s) remain under ${from}, e.g. ${left[0]}.`);
   // Read, not looked up in the tracked list: --verify runs right after --apply, before git add.
@@ -245,6 +209,76 @@ export function promotionProblems({map, id, files, read, readers = manualSourceR
         file.startsWith("tool/architecture/context_promotions/")) continue;
     if ((read(file) ?? "").includes(oldUri)) problems.push(`${file} still names ${oldUri}.`);
   }
-  problems.push(...readerCoverageProblems({id, layers: contextLayers(map, id, files, read), readers, read}));
+  problems.push(...readerCoverageProblems({id, layers: contextLayers(id, files, read), readers, read}));
   return problems;
+}
+
+// What a new context starts from: the annotations its Freezed models, JSON
+// shapes and generated providers use, with their generators. The context
+// adds packages as its code needs them and widens its package-graph policy
+// to match.
+export const scaffoldImports = Object.freeze(["freezed_annotation", "riverpod_annotation"]);
+export const scaffoldCodegen = Object.freeze({json: true, freezed: true, riverpod: true});
+
+/** The packages a scaffolded pubspec declares, which its starter policy allows. */
+export function scaffoldDependencies() {
+  return [...scaffoldImports, ...(scaffoldCodegen.json ? ["json_annotation"] : [])].sort();
+}
+
+export function renderBarrel(id) {
+  return [
+    `// Public API of the ${id} context: what other contexts, pages and apps may`,
+    "// import. Export a file here when code outside the context first needs it;",
+    "// parts/ widgets stay out unless a page or app draws them.",
+    "",
+  ].join("\n");
+}
+
+export function renderReadme(id, owns) {
+  const title = id.split("_").map((word) => word[0].toUpperCase() + word.slice(1)).join(" ");
+  return [
+    "---",
+    "status: active",
+    "---",
+    "",
+    `# ${title}`,
+    "",
+    `${owns}`,
+    "",
+    "## Layout",
+    "",
+    `- \`${id}.dart\` is the public API: the only file other contexts, pages`,
+    "  and apps import.",
+    "- `domain/` holds Freezed models, value objects and pure rules.",
+    "- `data/` holds repositories, Firebase adapters and query providers. It is",
+    "  the only layer that imports `cloud_firestore`.",
+    "- `actions/` holds mutations and their controllers.",
+    "- `parts/` holds bindings from domain data to `catch_ui` components. They",
+    "  take values and callbacks and watch no provider.",
+    "",
+    "Add only the folders the context uses. Screens, view models and flow",
+    "controllers live in an app or in `lib/pages/`, never here. See",
+    "docs/app_architecture.md, Bounded Context Contract.",
+    "",
+  ].join("\n");
+}
+
+/** The starter package-graph policy for a scaffolded context package. */
+export function renderPolicy(id, owns) {
+  const name = packageNameOf(id);
+  const list = (values) => `[${values.map((value) => JSON.stringify(value)).join(", ")}]`;
+  return [
+    `  // ${owns} Scaffolded by promote_context_package.mjs: widen`,
+    "  // allowedPackages as the context's code needs more.",
+    `  ${name}: {`,
+    `    context: ${JSON.stringify(id)},`,
+    `    projectRoot: ${JSON.stringify(packageDirOf(id).slice(0, -1))},`,
+    "    requiredPackages: [],",
+    `    allowedPackages: ${list(scaffoldDependencies())},`,
+    `    forbiddenPackages: ${list(["health", "razorpay_flutter"])},`,
+    "    requiredPlugins: [],",
+    `    forbiddenPlugins: ${list(["health", "razorpay_flutter"])},`,
+    `    boundary: ${JSON.stringify(`${id} context`)},`,
+    "  },",
+  ].join("\n");
 }
