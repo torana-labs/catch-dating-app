@@ -259,8 +259,9 @@ export function checkRetiredContextsRoot({map, files}) {
         reason: `${retiredContextsRoot} is retired: every bounded context is its own package. ` +
           (declared
             ? `Move this file to ${home}.`
-            : `Declare ${id} in ${contextMapPath} and scaffold packages/catch_${id}/ with ` +
-              `node tool/architecture/promote_context_package.mjs --apply --context ${id}, then move this file to ${home}.`) +
+            : `Scaffold packages/catch_${id}/ with node tool/architecture/promote_context_package.mjs ` +
+              `--apply --context ${id} --owns "<what it owns>", which also declares it in ${contextMapPath}, ` +
+              `then move this file to ${home}.`) +
           " See docs/app_architecture.md, Adding a context.",
       };
     });

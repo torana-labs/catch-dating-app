@@ -127,7 +127,7 @@ test("checkRetiredContextsRoot fails every file under lib/contexts/, with its pa
   assert.match(findings[0].reason,
     /lib\/contexts\/ is retired: every bounded context is its own package\. Move this file to packages\/catch_events\/lib\/data\/event_cache\.dart\./u);
   assert.match(findings[1].reason,
-    /Declare rooms in tool\/architecture\/context_map\.json and scaffold packages\/catch_rooms\/ with node tool\/architecture\/promote_context_package\.mjs --apply --context rooms/u);
+    /Scaffold packages\/catch_rooms\/ with node tool\/architecture\/promote_context_package\.mjs --apply --context rooms --owns "<what it owns>", which also declares it/u);
   // A sibling that merely shares the prefix is not under the root.
   assert.deepEqual(checkRetiredContextsRoot({map, files: ["lib/contexts_archive/a.dart"]}), []);
 });
