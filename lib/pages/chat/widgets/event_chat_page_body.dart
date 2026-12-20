@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/messaging/domain/event_chat.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_controller.dart';
 import 'package:catch_dating_app/pages/chat/widgets/chat_input.dart';
 import 'package:catch_dating_app/pages/chat/widgets/event_chat_message_tile.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';

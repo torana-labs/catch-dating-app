@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {expect, userEvent, within} from "storybook/test";
 import {ReferenceComparison} from "../stories/referenceScreens";
@@ -26,9 +27,9 @@ const questions: CatchAccordionItem[] = [
   {answer: "No. You can browse and book on the website. The app adds reminders, your plans and check-in.", id: "app", question: "Do I need the app?"},
   {answer: "Yes. About a third of people come on their own, and hosts plan for it with a first hello and small groups.", id: "alone", question: "Can I come on my own?"},
   {answer: "Run clubs, supper clubs, quiz nights and other local organisers. Each page shows who hosts and what people say.", id: "hosts", question: "Who runs these events?"},
-  {answer: "Browsing is free. Some events are free and some are ticketed; the price is on the event before you book.", id: "free", question: "Is Catch free?"},
+  {answer: "Browsing is free. Some events are free and some are ticketed; the price is on the event before you book.", id: "free", question: `Is ${brand.name} free?`},
   {answer: "Your name stays private until you're booked, and only the people at that event can see it.", id: "privacy", question: "Who can see what I share?"},
-  {answer: "Pick your city and leave your number. We'll text you when the first events go live there.", id: "city", question: "What if Catch isn't in my city yet?"},
+  {answer: "Pick your city and leave your number. We'll text you when the first events go live there.", id: "city", question: `What if ${brand.name} isn't in my city yet?`},
 ];
 
 /** Closed, one open, several open at once (not exclusive), and on an ink band. */
@@ -52,10 +53,10 @@ export const States: Story = {
   ),
   play: async ({canvasElement}) => {
     const band = within(within(canvasElement).getByRole("region", {name: "Exclusive"}));
-    const free = band.getByText("Is Catch free?").closest("details")!;
+    const free = band.getByText(`Is ${brand.name} free?`).closest("details")!;
     const alone = band.getByText("Can I come on my own?").closest("details")!;
     await expect(alone).toHaveAttribute("open");
-    await userEvent.click(band.getByText("Is Catch free?"));
+    await userEvent.click(band.getByText(`Is ${brand.name} free?`));
     await expect(free).toHaveAttribute("open");
     await expect(alone).not.toHaveAttribute("open");
   },
@@ -77,7 +78,7 @@ export const Reference: Story = {
 const faq = [
   {title: "Do I need the app?", body: "You can browse and book on the web. The app keeps your plans, reminders, group chats and the hosts you follow in one place."},
   {title: "Can I come on my own?", body: "Yes. Lots of people do. Hosts plan a group, a game or a first hello so it’s easy to start talking."},
-  {title: "Is Catch free?", body: "Browsing and the app are free. Hosts set the price of each plan, many are free, and you see the full price before you book."},
+  {title: `Is ${brand.name} free?`, body: "Browsing and the app are free. Hosts set the price of each plan, many are free, and you see the full price before you book."},
 ];
 
 /** catch.accordion: the system Accordion at md and lg, several open at once, and the Website v2 list it keeps for its callers. */

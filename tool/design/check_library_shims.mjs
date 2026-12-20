@@ -21,8 +21,7 @@
 // The count must match the baseline. It may fall: record that with --update. A
 // rise fails. A library PR that adds a shim raises `shims` by hand, so the rise
 // is in its diff. Nothing under apps/*/lib or lib/pages may use a deprecated
-// catch_ui symbol or silence a Catch lint, except the files that predate D24
-// (migration_scope.dart).
+// catch_ui symbol or silence a Catch lint.
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
@@ -34,7 +33,6 @@ export const baselinePath = "tool/design/library_shims_baseline.json";
 export const registryPath = "design/components/catch.components.json";
 const barrelPath = "packages/catch_ui/lib/catch_ui.dart";
 const libraryRoot = "packages/catch_ui/lib";
-const carriedScreensPath = "tool/architecture/carried_screens.json";
 // The app packages are new roots already (appPackageSourceRoots); lib/pages
 // is the one shared folder that is (migration_scope.dart).
 const newRootFolders = [
@@ -331,21 +329,6 @@ export function newRootFindings(source, deprecated, legacy = []) {
   return findings;
 }
 
-/**
- * The carried files: new-root paths that keep a legacy path's rules until
- * their redraw, read from the one place they are listed.
- */
-export function carriedFiles(carriedScreensSource) {
-  let json;
-  try {
-    json = JSON.parse(carriedScreensSource);
-  } catch (error) {
-    throw new Error(`${carriedScreensPath}: ${error.message}`);
-  }
-  if (!Array.isArray(json?.carried)) throw new Error(`${carriedScreensPath}: no carried list.`);
-  return new Set(json.carried.map((entry) => entry.path));
-}
-
 function dartFilesUnder(root, relative) {
   const directory = path.join(root, relative);
   if (!fs.existsSync(directory)) return [];
@@ -356,11 +339,10 @@ function dartFilesUnder(root, relative) {
   });
 }
 
-/** Every file D24 holds, skipping the carried ones. */
-export function newRootFiles(root, carried) {
+/** Every file D24 holds. */
+export function newRootFiles(root) {
   return [...appPackageSourceRoots(root), ...newRootFolders]
     .flatMap((relative) => dartFilesUnder(root, relative))
-    .filter((file) => !carried.has(file))
     .sort();
 }
 
@@ -370,13 +352,10 @@ export function scanRepository(root) {
   const registry = fs.existsSync(path.join(root, registryPath)) ?
     JSON.parse(readText(registryPath)) : null;
   const {deprecated, legacy, shims} = scanLibrary(readText, registryLegacyMembers(registry));
-  const listed = carriedFiles(readText(carriedScreensPath));
-  const violations = newRootFiles(root, listed).flatMap((file) =>
+  const violations = newRootFiles(root).flatMap((file) =>
     newRootFindings(readText(file), deprecated, legacy).map((finding) => ({file, ...finding})));
-  // A redraw that deletes a carried screen does not select the Dart test of the list.
-  const staleLegacy = [...listed].filter((file) => !fs.existsSync(path.join(root, file)));
   const unexportedLegacy = legacy.filter((member) => !member.exported);
-  return {deprecated, legacy, shims, violations, staleLegacy, unexportedLegacy};
+  return {deprecated, legacy, shims, violations, unexportedLegacy};
 }
 
 function runCli(argv) {
@@ -386,7 +365,7 @@ function runCli(argv) {
     console.error(`Unknown argument: ${unknown[0]}`);
     process.exit(64);
   }
-  const {deprecated, legacy, shims, violations, staleLegacy, unexportedLegacy} = scanRepository(repoRoot);
+  const {deprecated, legacy, shims, violations, unexportedLegacy} = scanRepository(repoRoot);
   if (argv.includes("--report")) {
     for (const symbol of deprecated) {
       console.log(`${symbol.file}:${symbol.line} ${symbol.name}${symbol.shim ? " (shim)" : ""}`);
@@ -401,11 +380,6 @@ function runCli(argv) {
   if (violations.length) {
     console.error("Files under apps/*/lib and lib/pages use no deprecated or legacy catch_ui symbol and silence no Catch lint:");
     for (const {file, line, text} of violations) console.error(`- ${file}:${line} ${text}`);
-    process.exit(1);
-  }
-  if (staleLegacy.length) {
-    console.error(`These files are gone, so their entries leave ${carriedScreensPath}:`);
-    for (const file of staleLegacy) console.error(`- ${file}`);
     process.exit(1);
   }
   const baselineFile = fromRepo(baselinePath);

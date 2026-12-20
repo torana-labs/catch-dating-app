@@ -34,6 +34,7 @@ workspace:
   - packages/catch_forms
   - packages/catch_insights
   - packages/catch_live
+  - packages/catch_messaging
   - packages/catch_organizers
   - packages/catch_payments
   - packages/catch_profiles
@@ -72,6 +73,8 @@ dependencies:
     path: packages/catch_insights
   catch_live:
     path: packages/catch_live
+  catch_messaging:
+    path: packages/catch_messaging
   catch_organizers:
     path: packages/catch_organizers
   catch_payments:

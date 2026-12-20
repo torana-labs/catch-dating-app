@@ -1,6 +1,6 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/messaging/data/event_chat_directory_repository.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/event_chat.dart';
+import 'package:catch_messaging/data/event_chat_directory_repository.dart';
+import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/provider_retry_policy.dart';

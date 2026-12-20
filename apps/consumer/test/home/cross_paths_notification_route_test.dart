@@ -1,5 +1,5 @@
 import 'package:catch_consumer_app/home/notification_route.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/activity_notification.dart';
+import 'package:catch_messaging/domain/activity_notification.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

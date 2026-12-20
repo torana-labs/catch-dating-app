@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/messaging/domain/activity_notification.dart';
+import 'package:catch_messaging/domain/activity_notification.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 
 /// The deep-link path an Activity row opens, or null when it opens nothing.

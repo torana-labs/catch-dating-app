@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/messaging/data/event_chat_repository.dart';
-import 'package:catch_dating_app/contexts/messaging/data/event_chat_signals.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/event_chat.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/event_chat_participant.dart';
+import 'package:catch_messaging/data/event_chat_repository.dart';
+import 'package:catch_messaging/data/event_chat_signals.dart';
+import 'package:catch_messaging/domain/event_chat.dart';
+import 'package:catch_messaging/domain/event_chat_participant.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

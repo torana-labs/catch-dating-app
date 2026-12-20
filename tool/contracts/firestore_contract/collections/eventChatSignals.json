@@ -3,7 +3,7 @@
   "path": "eventChatSignals/{eventId}",
   "rulesMatch": "/eventChatSignals/{eventId}",
   "typescriptInterface": "EventChatSignalDocument",
-  "dartModel": "lib/contexts/messaging/data/event_chat_signals.dart",
+  "dartModel": "packages/catch_messaging/lib/data/event_chat_signals.dart",
   "rulesTestFile": "functions/test/rules/chat_and_match_writes.rules.test.cjs",
   "rulesTestNames": [
     "lets signed-in people get an event chat signal and nothing else"

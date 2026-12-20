@@ -4,8 +4,6 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
 import 'package:catch_bookings/data/event_participation_repository.dart';
 import 'package:catch_connections/data/match_repository.dart';
-import 'package:catch_dating_app/contexts/messaging/data/conversation_repository.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/chat_message.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_host_app/people/conversation/conversation_body.dart';
@@ -15,6 +13,8 @@ import 'package:catch_host_app/people/conversation/conversation_pages_controller
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/conversation/conversation_program_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_screen.dart';
+import 'package:catch_messaging/data/conversation_repository.dart';
+import 'package:catch_messaging/domain/chat_message.dart';
 import 'package:catch_platform/firebase/cursor_page.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_platform/theme/app_theme.dart';

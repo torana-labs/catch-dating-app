@@ -54,8 +54,3 @@ const catchRawButtonControlConstructors = <String>{
   'TextField',
   'TextFormField',
 };
-
-const catchLegacyComponentSymbols = <String>{
-  'CatchCountText',
-  'CatchMetadataText',
-};

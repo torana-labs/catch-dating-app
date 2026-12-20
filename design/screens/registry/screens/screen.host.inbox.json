@@ -529,7 +529,7 @@
         "layer": "compound",
         "claudeComponents": [],
         "flutter": {
-          "file": "lib/contexts/messaging/parts/messaging_thread_row.dart",
+          "file": "packages/catch_messaging/lib/parts/messaging_thread_row.dart",
           "symbol": "MessagingThreadRow"
         },
         "currentOwner": "MessagingThreadRow",

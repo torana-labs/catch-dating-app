@@ -1441,7 +1441,7 @@ packages/catch_audience/lib/domain/audience_clock.dart|catch_arch_domain_clock_a
 packages/catch_audience/lib/data/audience_forms.dart|catch_arch_context_order_import|import 'package:catch_forms/forms.dart';
 packages/catch_audience/lib/data/audience_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 packages/catch_audience/lib/parts/audience_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
-lib/contexts/messaging/domain/conversation_audience.dart|catch_arch_context_barrel_bypass|import 'package:catch_audience/domain/audience_tags.dart';
+packages/catch_messaging/lib/domain/conversation_audience.dart|catch_arch_context_barrel_bypass|import 'package:catch_audience/domain/audience_tags.dart';
 packages/catch_insights/lib/domain/insights_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_insights/lib/domain/insights_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_insights/lib/domain/insights_clock.dart|catch_arch_domain_clock_access|bool stale(DateTime at) => at.isBefore(DateTime.now());
@@ -1463,6 +1463,13 @@ packages/catch_programmes/lib/data/program_insights.dart|catch_arch_context_orde
 packages/catch_programmes/lib/data/program_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 packages/catch_programmes/lib/parts/program_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
 packages/catch_insights/lib/data/insights_programmes.dart|catch_arch_context_barrel_bypass|import 'package:catch_programmes/domain/program_models.dart';
+packages/catch_messaging/lib/domain/message_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
+packages/catch_messaging/lib/domain/message_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
+packages/catch_messaging/lib/domain/message_clock.dart|catch_arch_domain_clock_access|bool sent(DateTime at) => at.isBefore(DateTime.now());
+packages/catch_messaging/lib/data/message_live.dart|catch_arch_context_order_import|import 'package:catch_live/live.dart';
+packages/catch_messaging/lib/data/message_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_messaging/lib/parts/message_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
+packages/catch_live/lib/data/live_messaging.dart|catch_arch_context_barrel_bypass|import 'package:catch_messaging/domain/chat_message.dart';
 packages/catch_forms/lib/domain/form_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_forms/lib/domain/form_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_forms/lib/domain/form_clock.dart|catch_arch_domain_clock_access|bool closed(DateTime at) => at.isBefore(DateTime.now());
@@ -1479,9 +1486,9 @@ packages/catch_connections/lib/domain/connection_saved_event.dart|catch_arch_con
 packages/catch_connections/lib/domain/match_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_connections/lib/domain/match_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_connections/lib/domain/match_clock.dart|catch_arch_domain_clock_access|bool expired(DateTime at) => at.isBefore(DateTime.now());
-packages/catch_connections/lib/data/match_messaging.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/messaging/messaging.dart';
+packages/catch_connections/lib/data/match_messaging.dart|catch_arch_context_order_import|import 'package:catch_messaging/messaging.dart';
 packages/catch_connections/lib/data/match_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
-lib/contexts/messaging/domain/conversation_match.dart|catch_arch_context_barrel_bypass|import 'package:catch_connections/domain/match.dart';
+packages/catch_messaging/lib/domain/conversation_match.dart|catch_arch_context_barrel_bypass|import 'package:catch_connections/domain/match.dart';
 ARCH
 
 # A context promoted to its own package is still a context: another context's
@@ -1741,7 +1748,7 @@ expect_probe exact catch_arch_domain_framework_import 0
 expect_probe exact catch_arch_parts_provider_coupling 0
 expect_probe exact catch_arch_upward_layer_import 0
 
-probe_path="$probe_root/arch/lib/contexts/messaging/domain/conversation_audience_barrel.dart"
+probe_path="$probe_root/arch/packages/catch_messaging/lib/domain/conversation_audience_barrel.dart"
 stage_probe "audience package barrel import" <<'DART'
 import 'package:catch_audience/audience.dart';
 DART
@@ -1850,6 +1857,33 @@ DART
 expect_probe exact catch_arch_context_barrel_bypass 0
 expect_probe exact catch_arch_context_order_import 0
 
+# Messaging sits after audience and connections and before live in the map:
+# it reads audience and connections through their barrels (above), its
+# parts/ draw with widgets and catch_ui, and live reads messaging through
+# packages/catch_messaging/lib/messaging.dart.
+probe_path="$probe_root/arch/packages/catch_messaging/lib/parts/message_tile.dart"
+stage_probe "messaging package parts draw with widgets and catch_ui" <<'DART'
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+
+class MessageTile extends StatelessWidget {
+  const MessageTile({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+DART
+expect_probe exact catch_arch_domain_framework_import 0
+expect_probe exact catch_arch_parts_provider_coupling 0
+expect_probe exact catch_arch_upward_layer_import 0
+
+probe_path="$probe_root/arch/packages/catch_live/lib/data/live_messaging_barrel.dart"
+stage_probe "messaging package barrel import" <<'DART'
+import 'package:catch_messaging/messaging.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
 # Forms sits after account and events in the map: its data layer reads
 # events through packages/catch_events/lib/events.dart, its parts/ draw
 # with widgets and catch_ui, and discovery reads forms through
@@ -1913,7 +1947,7 @@ DART
 expect_probe exact catch_arch_context_barrel_bypass 0
 expect_probe exact catch_arch_context_order_import 0
 
-probe_path="$probe_root/arch/lib/contexts/messaging/domain/conversation_connections_barrel.dart"
+probe_path="$probe_root/arch/packages/catch_messaging/lib/domain/conversation_connections_barrel.dart"
 stage_probe "connections package barrel import" <<'DART'
 import 'package:catch_connections/connections.dart';
 DART
@@ -2097,12 +2131,11 @@ expect_probe exact catch_no_raw_ui_spacing 0
 expect_probe exact catch_no_allow_debt 0
 expect_probe exact catch_no_raw_surface_shell 0
 
-# A screen that predates D24 is carried as its own path (this run's
-# carried_screens.json, below, names it so): it keeps what lib/ tolerates until
-# its redraw, and nothing else under lib/pages does. The scan runs on it: of
-# everything it checks, only what it found there when it first ran is held.
+# Every file under lib/pages holds the new-root rules: no list keeps the rules
+# of a legacy path for it (the carried list is retired), so the two screens
+# that predated D24 take no drawing ignore and the scan holds them to all of it.
 probe_path="$probe_root/lib/pages/startup/splash_screen.dart"
-stage_probe "listed legacy file keeps the reasoned ignore" <<'DART'
+stage_probe "a pre-D24 screen takes no reasoned drawing ignore" <<'DART'
 import 'package:material_ui/material_ui.dart';
 
 Widget splash(BuildContext context) {
@@ -2111,20 +2144,17 @@ Widget splash(BuildContext context) {
   return ColoredBox(color: theme.cardColor);
 }
 DART
-expect_probe exact catch_no_allow_debt 0
-expect_probe exact catch_no_raw_surface_shell 0
-expect_probe exact catch_arch_stale_carry 0
-stage_probe "the scan runs on a listed file" <<'DART'
+expect_probe exact catch_no_allow_debt 1
+stage_probe "the scan holds a pre-D24 screen to every rule" <<'DART'
 import 'package:material_ui/material_ui.dart';
 
 Color fade(Color tone) => tone.withValues(alpha: 0.2);
 const glyph = IconButton(onPressed: null, iconSize: 30, icon: SizedBox.shrink());
 const label = Text('x');
 DART
-expect_probe exact catch_no_raw_alpha 0
-expect_probe exact catch_no_raw_icon_size 0
+expect_probe exact catch_no_raw_alpha 1
+expect_probe exact catch_no_raw_icon_size 1
 expect_probe exact catch_text_requires_style 1
-expect_probe exact catch_arch_stale_carry 0
 probe_path="$probe_root/lib/pages/celebration/celebration_screen.dart"
 stage_probe "the redrawn celebration folder holds at zero" <<'DART'
 import 'package:material_ui/material_ui.dart';
@@ -2135,29 +2165,10 @@ DART
 expect_probe exact catch_no_raw_surface_shell 1
 expect_probe exact catch_no_raw_alpha 1
 
-# Carried screens: a file the Phase 4 codemod moved keeps the rules of the legacy
-# path it came from, so its reasoned ignores and drawing stand, and
-# catch_arch_stale_carry reports it once it would be clean under the new-root
-# rules. This run carries what its own list names; arch/ lets the layer rules
-# place the fixtures too, so both rule sets run in shadow.
-cat >"$probe_root/carried_screens.json" <<'JSON'
-{"carried": [
-  {"path": "lib/pages/startup/splash_screen.dart", "from": "lib/pages/startup/splash_screen.dart"},
-  {"path": "apps/host/lib/carried/stale_screen.dart", "from": "lib/hosts/presentation/stale_screen.dart"},
-  {"path": "apps/host/lib/carried/drawn_screen.dart", "from": "lib/hosts/presentation/drawn_screen.dart"},
-  {"path": "apps/host/lib/carried/themed_screen.dart", "from": "lib/hosts/presentation/themed_screen.dart"},
-  {"path": "apps/host/lib/carried/shared_body.dart", "from": "lib/events/shared/shared_body.dart"},
-  {"path": "apps/host/lib/carried/seam_screen.dart", "from": "lib/dashboard/presentation/seam_screen.dart"},
-  {"path": "apps/host/lib/carried/legacy_member_screen.dart", "from": "lib/hosts/presentation/legacy_member_screen.dart"}
-]}
-JSON
-probe_path="$probe_root/arch/apps/host/lib/carried/stale_screen.dart"
-stage_probe "a carried file that meets the new-root rules is stale" <<'DART'
-const int seats = 1;
-DART
-expect_probe exact catch_arch_stale_carry 1
-probe_path="$probe_root/arch/apps/host/lib/carried/drawn_screen.dart"
-stage_probe "a carried file keeps its reasoned drawing ignore" <<'DART'
+# A file the Phase 4 codemod moved from a legacy path holds the rules of where
+# it is now; arch/ lets the layer rules place the fixtures too.
+probe_path="$probe_root/arch/apps/host/lib/moved/drawn_screen.dart"
+stage_probe "a moved file takes no reasoned drawing ignore" <<'DART'
 import 'package:material_ui/material_ui.dart';
 
 Widget panel(BuildContext context) {
@@ -2166,43 +2177,31 @@ Widget panel(BuildContext context) {
   return ColoredBox(color: theme.cardColor);
 }
 DART
-expect_probe exact catch_no_allow_debt 0
-expect_probe exact catch_no_raw_surface_shell 0
-expect_probe exact catch_arch_stale_carry 0
-probe_path="$probe_root/arch/apps/host/lib/carried/themed_screen.dart"
-stage_probe "the screen rules run in shadow" <<'DART'
+expect_probe exact catch_no_allow_debt 1
+probe_path="$probe_root/arch/apps/host/lib/moved/themed_screen.dart"
+stage_probe "a moved file holds the screen rules" <<'DART'
 import 'package:material_ui/material_ui.dart';
 
 Object read(BuildContext context) => Theme.of(context);
 DART
-expect_probe exact catch_no_raw_surface_shell 0
-expect_probe exact catch_arch_stale_carry 0
-probe_path="$probe_root/arch/apps/host/lib/carried/shared_body.dart"
-stage_probe "the layer rules run in shadow, and a carry adds none" <<'DART'
+expect_probe exact catch_no_raw_surface_shell 1
+probe_path="$probe_root/arch/apps/host/lib/moved/shared_body.dart"
+stage_probe "a moved body holds the layer and provider-free rules" <<'DART'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 int rows(WidgetRef ref) => 1;
 DART
-expect_probe exact catch_arch_provider_free_boundary 0
-expect_probe exact catch_arch_widget_ref_parameter 0
-expect_probe exact catch_arch_stale_carry 0
-probe_path="$probe_root/arch/apps/host/lib/carried/seam_screen.dart"
-stage_probe "a carried file keeps its reasoned layer exception" <<'DART'
+# One for the Riverpod import, one for the WidgetRef.
+expect_probe exact catch_arch_provider_free_boundary 2
+expect_probe exact catch_arch_widget_ref_parameter 1
+probe_path="$probe_root/arch/apps/host/lib/moved/seam_screen.dart"
+stage_probe "a moved file takes no reasoned layer exception" <<'DART'
 // ignore: catch_ui_lints/catch_arch_cross_feature_presentation_import -- seeded reason
 import 'package:catch_dating_app/explore/presentation/explore_screen.dart';
 
 const Type screen = ExploreScreen;
 DART
-expect_probe exact catch_arch_invalid_ignore 0
-expect_probe exact catch_arch_cross_feature_presentation_import 0
-expect_probe exact catch_arch_stale_carry 0
-probe_path="$probe_root/arch/apps/host/lib/carried/legacy_member_screen.dart"
-stage_probe "a carried file that uses a legacy catch_ui member stays carried for the shims gate" <<'DART'
-import 'package:catch_ui/catch_ui.dart';
-
-const Type text = CatchCountText;
-DART
-expect_probe exact catch_arch_stale_carry 0
+expect_probe exact catch_arch_invalid_ignore 2
 
 # Outside lib/ and apps/*/lib/ the rules place nothing.
 probe_path="$probe_root/arch/packages/catch_ui/lib/src/ignored.dart"

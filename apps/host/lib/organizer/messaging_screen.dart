@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
 import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
-import 'package:catch_dating_app/contexts/messaging/data/host_whatsapp_embedded_signup.dart';
 import 'package:catch_host_app/organizer/messaging_body.dart';
 import 'package:catch_host_app/organizer/messaging_state.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
@@ -10,6 +9,7 @@ import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/people/host_audience_controller.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_messaging/data/host_whatsapp_embedded_signup.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';

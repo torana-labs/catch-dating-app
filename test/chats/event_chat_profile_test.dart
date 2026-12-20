@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/messaging/domain/event_chat_profile.dart';
+import 'package:catch_messaging/domain/event_chat_profile.dart';
 import 'package:catch_profiles/domain/form_profile.dart';
 import 'package:flutter_test/flutter_test.dart';
 

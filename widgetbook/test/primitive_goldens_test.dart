@@ -17,11 +17,16 @@ import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 import 'support/triage_inventory.dart';
 
 // These ids select generated use cases; they do not redeclare component states.
-/// Cases whose photos come from the bundled fixture, precached so the golden
-/// pins the picture rather than an unloaded frame.
-const _fixturePhotoCases = <String>{
-  'Core primitives/Media/CatchHeroImage/Contract states',
-  'Core primitives/Media/CatchPhotoGridTile/Contract states',
+/// Cases that draw bundled images, precached so the golden pins the picture
+/// rather than an unloaded frame: the fixture photo, and the flag the country
+/// list draws in a standalone dial-code picker.
+const _fixturePhoto = AssetImage('assets/fixtures/club_hero_portrait.jpg');
+const _precachedImages = <String, List<ImageProvider>>{
+  'Core primitives/Media/CatchHeroImage/Contract states': [_fixturePhoto],
+  'Core primitives/Media/CatchPhotoGridTile/Contract states': [_fixturePhoto],
+  'Core primitives/Inputs/CatchFieldCountryCodePicker/Contract states': [
+    AssetImage('flags/in.png', package: 'country_code_picker'),
+  ],
 };
 
 const _referenceCases = <String, String>{
@@ -321,9 +326,7 @@ class _CatchGoldenRenderer implements WidgetbookGoldenRenderer {
             'widgetbook/$stem${scale == 1 ? '' : '@2.0'}',
             size: Size(440, preservesReference ? 1000 : 1400),
             textScale: scale,
-            precache: _fixturePhotoCases.contains(id)
-                ? const [AssetImage('assets/fixtures/club_hero_portrait.jpg')]
-                : const [],
+            precache: _precachedImages[id] ?? const [],
             fitContentKey: preservesReference
                 ? null
                 : widgetbookCatalogContentKey,

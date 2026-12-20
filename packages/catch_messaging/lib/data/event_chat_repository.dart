@@ -1,7 +1,7 @@
 import 'package:catch_account/account.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/event_chat.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/event_chat_participant.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/event_chat_profile.dart';
+import 'package:catch_messaging/domain/event_chat.dart';
+import 'package:catch_messaging/domain/event_chat_participant.dart';
+import 'package:catch_messaging/domain/event_chat_profile.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';

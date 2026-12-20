@@ -2,10 +2,10 @@
 // participant page and an open, manageable room. Copied from
 // test/chats/event_chat_participants_widget_test.dart, which the chat redraw
 // lane owns; that test can import these once it lands.
-import 'package:catch_dating_app/contexts/messaging/domain/event_chat.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/event_chat_participant.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_controller.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_participants_controller.dart';
+import 'package:catch_messaging/domain/event_chat.dart';
+import 'package:catch_messaging/domain/event_chat_participant.dart';
 
 EventChatParticipantsState fixture({bool empty = false, bool more = false}) =>
     EventChatParticipantsState(

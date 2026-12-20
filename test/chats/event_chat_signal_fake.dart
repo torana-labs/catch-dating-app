@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/messaging/data/event_chat_signals.dart';
+import 'package:catch_messaging/data/event_chat_signals.dart';
 
 /// Stands in for `eventChatSignals/{eventId}`: tests move the counters.
 class FakeEventChatSignals implements EventChatSignalSource {

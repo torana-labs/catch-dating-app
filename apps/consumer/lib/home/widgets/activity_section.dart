@@ -1,7 +1,7 @@
 import 'package:catch_consumer_app/home/notification_route_util.dart';
 import 'package:catch_consumer_app/home/notifications_list_state.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/activity_notification.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_messaging/domain/activity_notification.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';

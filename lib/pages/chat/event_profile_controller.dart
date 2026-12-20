@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/messaging/data/event_chat_repository.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/event_chat_profile.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/event_chat_timing.dart';
+import 'package:catch_messaging/data/event_chat_repository.dart';
+import 'package:catch_messaging/domain/event_chat_profile.dart';
+import 'package:catch_messaging/domain/event_chat_timing.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_profiles/data/form_profile_repository.dart';
 import 'package:catch_profiles/domain/form_profile.dart';

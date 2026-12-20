@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/messaging/domain/activity_notification.dart';
+import 'package:catch_messaging/domain/activity_notification.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/cursor_page.dart';

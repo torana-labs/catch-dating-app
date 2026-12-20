@@ -57,7 +57,7 @@
         "symbol": "ActivitySection"
       },
       {
-        "file": "lib/contexts/messaging/data/activity_notification_repository.dart",
+        "file": "packages/catch_messaging/lib/data/activity_notification_repository.dart",
         "symbol": "watchActivityNotifications"
       }
     ],
@@ -67,7 +67,7 @@
         "symbol": "ActivityController"
       },
       {
-        "file": "lib/contexts/messaging/data/activity_notification_repository.dart",
+        "file": "packages/catch_messaging/lib/data/activity_notification_repository.dart",
         "symbol": "ActivityNotificationRepository"
       }
     ],

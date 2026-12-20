@@ -7,7 +7,6 @@ import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
-import 'package:analyzer/error/listener.dart';
 
 import 'catch_drawing_migration.dart';
 import 'catch_ui_rules_tables.g.dart';
@@ -16,7 +15,6 @@ import 'migration_scope.dart';
 import 'source_roots.dart';
 
 part 'catch_new_root_rules.dart';
-part 'catch_new_root_shadow.dart';
 part 'catch_ui_test_rules.dart';
 part 'catch_ui_mutation_rules.dart';
 part 'catch_ui_feedback_rules.dart';
@@ -627,14 +625,23 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
     }
     if (!_isAppPath(path)) return;
 
-    final visitor = _layoutVisitor(
+    final isZeroDrawingPath = newRootSourcePath(path);
+    final visitor = _CatchUiLayoutVisitor(
       this,
-      context,
-      path,
-      carriedFrom: carriedFrom(path),
-      isZeroDrawingPath: zeroDrawingPath(path),
+      ruleContext: context,
+      source: context.definingUnit.content,
+      path: path,
+      isEventDetailPath: _isEventDetailPath(path),
+      isColorExemptPath: false,
+      // Every screen rule holds under the D24 roots, whatever the folder is
+      // named.
+      isFeaturePresentationPath:
+          isZeroDrawingPath || _isFeaturePresentationPath(path),
+      isPresentationPath: isZeroDrawingPath || _isPresentationPath(path),
+      isSizingScannerPath: _isSizingScannerPath(path),
+      isUiSystemScannerPath: isZeroDrawingPath || _isUiSystemScannerPath(path),
+      isZeroDrawingPath: isZeroDrawingPath,
     );
-    // _NewRootShadowWalk forwards the same node kinds: keep the two in step.
     registry.addInstanceCreationExpression(this, visitor);
     registry.addNamedArgument(this, visitor);
     registry.addBinaryExpression(this, visitor);
@@ -718,7 +725,6 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
     required this.isSizingScannerPath,
     required this.isUiSystemScannerPath,
     required this.isZeroDrawingPath,
-    required this.keepsFirstScanDebt,
   }) : _lineStarts = _computeLineStarts(source);
 
   final CatchUiLayoutRules rule;
@@ -732,7 +738,6 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
   final bool isSizingScannerPath;
   final bool isUiSystemScannerPath;
   final bool isZeroDrawingPath;
-  final bool keepsFirstScanDebt;
   final List<int> _lineStarts;
   Set<String> _locallyShadowedTokenNames = const <String>{};
   final Set<String> _watchedProviderVariables = <String>{};
@@ -1110,17 +1115,11 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
       );
     }
 
-    // The scan runs on the files that predate D24; what it found there when it
-    // reached them is these two rules, and the list holds them until the redraw.
-    if (isUiSystemScannerPath &&
-        !keepsFirstScanDebt &&
-        _isRawIconSizeNamedArgument(node)) {
+    if (isUiSystemScannerPath && _isRawIconSizeNamedArgument(node)) {
       _reportAtNode(node.argumentExpression, CatchUiLayoutRules.noRawIconSize);
     }
 
-    if (isUiSystemScannerPath &&
-        !keepsFirstScanDebt &&
-        _isRawAlphaNamedArgument(node)) {
+    if (isUiSystemScannerPath && _isRawAlphaNamedArgument(node)) {
       _reportAtNode(node.argumentExpression, CatchUiLayoutRules.noRawAlpha);
     }
 

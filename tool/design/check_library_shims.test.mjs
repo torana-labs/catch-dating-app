@@ -8,7 +8,6 @@ import {fileURLToPath} from "node:url";
 
 import {
   exportedFiles,
-  carriedFiles,
   maskDart,
   newRootFindings,
   newRootFiles,
@@ -212,17 +211,6 @@ test("a new-root file cannot silence the analyzer's checks, even the one that re
   assert.deepEqual(uses("// catch_no_raw_color is what this avoids\nconst a = 1;"), []);
 });
 
-test("the carried list is read from the one place it is written", () => {
-  const list = fs.readFileSync(new URL("../../tool/architecture/carried_screens.json", import.meta.url), "utf8");
-  // Entries leave as their files meet the new rules, so name none of them;
-  // the list may be empty once every carried screen is redrawn.
-  const files = [...carriedFiles(list)];
-  assert.ok(files.every((file) => /^(apps\/[^/]+\/)?lib\/.+\.dart$/u.test(file)), files.join(", "));
-  assert.deepEqual([...carriedFiles(JSON.stringify({carried: [{path: "a.dart", from: "lib/a.dart"}]}))], ["a.dart"]);
-  assert.throws(() => carriedFiles("{"), /carried_screens\.json/u);
-  assert.throws(() => carriedFiles("{}"), /no carried list/u);
-});
-
 function seedRepository(files) {
   // A real path: macOS links its temp folder, and the CLI compares its own path.
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "catch-library-shims-")));
@@ -232,10 +220,6 @@ function seedRepository(files) {
   };
   write(barrel, "export 'src/a.dart';");
   write("packages/catch_ui/lib/src/a.dart", "class CatchNew {}\n@Deprecated('Use CatchNew')\ntypedef CatchOld = CatchNew;");
-  write("tool/architecture/carried_screens.json", JSON.stringify({carried: [
-    {path: "lib/pages/listed/listed_screen.dart", from: "lib/listed/presentation/listed_screen.dart"},
-  ]}));
-  write("lib/pages/listed/listed_screen.dart", "");
   for (const [file, text] of Object.entries(files)) write(file, text);
   return root;
 }
@@ -261,7 +245,7 @@ test("the scan covers both app packages and lib/pages, and no other folder", (t)
     "apps/host/lib/today/today_body.dart": old,
     "apps/consumer/lib/widgets/row.dart": old,
     "lib/pages/welcome/welcome_screen.dart": old,
-    "lib/pages/listed/listed_screen.dart": old,
+    "lib/pages/moved/moved_screen.dart": old,
     "lib/pages/welcome/welcome.g.dart": old,
     "lib/hosts/presentation/host_screen.dart": old,
     "apps/host/test/today_test.dart": old,
@@ -270,10 +254,16 @@ test("the scan covers both app packages and lib/pages, and no other folder", (t)
   assert.deepEqual(scanRepository(root).violations.map((violation) => violation.file), [
     "apps/consumer/lib/widgets/row.dart",
     "apps/host/lib/today/today_body.dart",
+    "lib/pages/moved/moved_screen.dart",
     "lib/pages/welcome/welcome_screen.dart",
   ]);
   assert.equal(scanRepository(root).shims.length, 1);
-  assert.equal(newRootFiles(root, new Set()).includes("lib/pages/listed/listed_screen.dart"), true);
+  assert.deepEqual(newRootFiles(root), [
+    "apps/consumer/lib/widgets/row.dart",
+    "apps/host/lib/today/today_body.dart",
+    "lib/pages/moved/moved_screen.dart",
+    "lib/pages/welcome/welcome_screen.dart",
+  ]);
 });
 
 function runGate(root, ...args) {
@@ -310,17 +300,6 @@ test("the count may not rise, a fall must be recorded, and --update only records
   const recorded = JSON.parse(fs.readFileSync(path.join(root, baseline), "utf8"));
   assert.deepEqual(recorded, {owner: "x", shims: 1});
   assert.equal(runGate(root, "--check").status, 0);
-});
-
-test("a listed file that is gone fails the gate until its entry leaves the list", (t) => {
-  const baseline = "tool/design/library_shims_baseline.json";
-  const root = seedRepository({[baseline]: JSON.stringify({owner: "x", shims: 1})});
-  t.after(() => fs.rmSync(root, {recursive: true, force: true}));
-  fs.rmSync(path.join(root, "lib/pages/listed/listed_screen.dart"));
-  const result = runGate(root, "--check");
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /lib\/pages\/listed\/listed_screen\.dart/u);
-  assert.deepEqual(scanRepository(root).staleLegacy, ["lib/pages/listed/listed_screen.dart"]);
 });
 
 test("a use under a new root fails the gate and names the file", (t) => {

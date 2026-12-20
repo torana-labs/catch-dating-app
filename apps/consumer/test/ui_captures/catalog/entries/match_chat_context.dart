@@ -5,10 +5,10 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_connections/data/match_repository.dart';
-import 'package:catch_dating_app/contexts/messaging/data/conversation_repository.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/chat_message.dart';
 import 'package:catch_dating_app/pages/chat/chat_screen.dart';
 import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_messaging/data/conversation_repository.dart';
+import 'package:catch_messaging/domain/chat_message.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';

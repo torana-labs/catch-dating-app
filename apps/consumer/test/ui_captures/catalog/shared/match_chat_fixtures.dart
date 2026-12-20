@@ -5,8 +5,8 @@ import 'dart:async';
 
 import 'package:catch_connections/data/match_repository.dart';
 import 'package:catch_connections/domain/match.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/event_chat.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/events_test_helpers.dart';

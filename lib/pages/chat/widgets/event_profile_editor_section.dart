@@ -1,9 +1,9 @@
-import 'package:catch_dating_app/contexts/messaging/domain/event_chat_profile.dart';
 import 'package:catch_dating_app/pages/chat/event_profile_controller.dart';
 import 'package:catch_dating_app/pages/chat/event_profile_copy.dart';
 import 'package:catch_dating_app/pages/chat/widgets/event_profile_answer_field.dart';
 import 'package:catch_dating_app/pages/chat/widgets/event_profile_photo_field.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_messaging/domain/event_chat_profile.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
