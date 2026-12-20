@@ -6,7 +6,7 @@ import {fileURLToPath} from "node:url";
 import ts from "typescript";
 import {fromRepo} from "../lib/repo_paths.mjs";
 import {scanDartSource} from "../lib/dart_source.mjs";
-import {rewritePathMentions} from "./move_to_contexts.mjs";
+import {rewritePathMentions} from "./lib/dart_moves.mjs";
 import {renameWord} from "./rename_to_organizer.mjs";
 
 // Organizer is the product entity and club is one organizer subtype
@@ -49,7 +49,7 @@ const generated = [
 ];
 // The codemods, the nomenclature gate and their tests name club on purpose;
 // the tools' fixtures are synthetic sources.
-const ownTests = /^tool\/(?:architecture\/(?:move_to_contexts|rename_to_organizer|rename_wire_to_organizer)|check_organizer_nomenclature)(?:\.test)?\.mjs$/u;
+const ownTests = /^tool\/(?:architecture\/(?:rename_to_organizer|rename_wire_to_organizer)|check_organizer_nomenclature)(?:\.test)?\.mjs$/u;
 const toolFixtures = /^(?:test\/)?tool\/(?:.*\/)?fixtures\//u;
 // The clubs-to-organizers migration record keeps the names it migrated.
 const migrationRecord = [/^contracts\/migrations\//u, /^docs\/migrations\//u];

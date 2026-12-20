@@ -1,8 +1,8 @@
 // Shared mechanics for codemods that move Dart files: resolving and writing
 // directive URIs across workspace packages, rewriting whole-path mentions in
 // text, pruning context map entries, and the Git and analyzer helpers. The
-// Phase 3 context move (move_to_contexts.mjs) and the Phase 4 screen move
-// (move_screens.mjs) both build on it.
+// Phase 4 screen move (move_screens.mjs), the context scaffolder
+// (promote_context_package.mjs) and the organizer renames build on it.
 import fs from "node:fs";
 import path from "node:path";
 import {execFileSync} from "node:child_process";

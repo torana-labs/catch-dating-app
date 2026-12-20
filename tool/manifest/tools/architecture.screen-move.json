@@ -11,6 +11,7 @@
     "node --test tool/architecture/move_screens.test.mjs",
     "node --test tool/architecture/move_screens_records.test.mjs",
     "node --test tool/architecture/move_screens_test_moves.test.mjs",
+    "node --test tool/architecture/lib/dart_moves.test.mjs",
     "node --check tool/architecture/move_screens.mjs",
     "node tool/architecture/move_screens.mjs --check"
   ],
@@ -22,6 +23,7 @@
     "tool/architecture/move_screens_records.test.mjs",
     "tool/architecture/move_screens_test_moves.test.mjs",
     "tool/architecture/lib/screen_move_test_fixtures.mjs",
+    "tool/architecture/lib/dart_moves.test.mjs",
     "tool/architecture/screen_moves/**",
     "tool/architecture/context_map.json",
     "apps/host/pubspec.yaml",

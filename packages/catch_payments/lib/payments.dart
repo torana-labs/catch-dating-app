@@ -1,6 +1,6 @@
 // Public API of the payments context: what other contexts may import.
-// Written by tool/architecture/move_to_contexts.mjs from the imports that
-// crossed into this context; trim it as the context's API settles.
+// It began as the files other contexts imported when the context moved;
+// trim it as the context's API settles.
 export 'data/host_membership_repository.dart';
 export 'data/payment_repository.dart';
 export 'domain/host_membership.dart';
