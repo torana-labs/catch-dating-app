@@ -393,6 +393,41 @@ void main() {
   test('transitive exports select dependent tests only', () {
     expect(selected(plan({'lib/a.dart'})), ['test/a_test.dart']);
   });
+  test('the catch_ui stub reaches every library behind its export list', () {
+    // The list is untracked: tool/design/generate_catch_ui_barrel.mjs writes it.
+    final files = {
+      ...fixture,
+      'packages/catch_ui/pubspec.yaml': 'name: catch_ui\n',
+      'packages/catch_ui/lib/catch_ui.dart':
+          "library;\nexport 'src/generated/catch_ui_exports.dart';",
+      'packages/catch_ui/lib/src/components/catch_row.dart': 'const r = 1;',
+      'packages/catch_ui/lib/src/components/catch_internal.dart':
+          '// catch_ui: internal\nconst i = 1;',
+      'test/row_test.dart':
+          "import 'package:catch_ui/catch_ui.dart'; void main() {}",
+    };
+    for (final changed in [
+      'packages/catch_ui/lib/src/components/catch_row.dart',
+      'packages/catch_ui/lib/src/components/catch_internal.dart',
+    ]) {
+      final result = plan({changed}, before: files, after: files);
+      expect(result['mode'], 'affected', reason: changed);
+      expect(selected(result), ['test/row_test.dart'], reason: changed);
+    }
+    // A new library joins the list, so its first commit selects the stub's
+    // importers too.
+    final added = {
+      ...files,
+      'packages/catch_ui/lib/src/components/catch_new.dart': 'const n = 1;',
+    };
+    final result = plan(
+      {'packages/catch_ui/lib/src/components/catch_new.dart'},
+      before: files,
+      after: added,
+    );
+    expect(result['mode'], 'affected');
+    expect(selected(result), ['test/row_test.dart']);
+  });
   test('changed tests and imported test helpers are selected', () {
     expect(selected(plan({'test/c_test.dart'})), ['test/c_test.dart']);
     final files = {

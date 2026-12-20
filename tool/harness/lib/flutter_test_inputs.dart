@@ -41,6 +41,17 @@ bool _untrackedGeneratedDart(String name) =>
       (root) => name.startsWith('${root}data/generated/'),
     );
 
+// The catch_ui barrel stub exports this untracked list, which
+// tool/design/generate_catch_ui_barrel.mjs writes from the libraries under
+// lib/src. Reaching it reaches every one of them (_Imports), a superset of what
+// it exports, so no dependent test is missed.
+const _catchUiExportList =
+    'packages/catch_ui/lib/src/generated/catch_ui_exports.dart';
+bool _catchUiLibrary(String name) =>
+    name.startsWith('packages/catch_ui/lib/src/') &&
+    name.endsWith('.dart') &&
+    !name.startsWith('packages/catch_ui/lib/src/generated/');
+
 // gen-l10n's output isn't tracked either: `flutter pub get` writes it from
 // app_en.arb. An .arb change is already a global input, so these files are
 // always an opaque leaf; their only imports are SDK and external packages.

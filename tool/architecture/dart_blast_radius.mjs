@@ -18,6 +18,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {contextPackageRoots} from "../lib/catch_source_roots.mjs";
+import {barrelPath, exportsPath, packageSource} from "../design/generate_catch_ui_barrel.mjs";
 
 const directivePattern = /^\s*(import|export|part)\s+(?!of\b)((?:'[^']*'|"[^"]*")(?:\s+if\s*\([^)]*\)\s*(?:'[^']*'|"[^"]*"))*)/gmu;
 const uriPattern = /'([^']*)'|"([^"]*)"/gu;
@@ -147,6 +148,9 @@ export function readRepository(root) {
       // Deleted in the working tree but still tracked.
     }
   }
+  // The catch_ui barrel stub exports an untracked list; render it, so the
+  // stub's importers keep their edges to every catch_ui library.
+  if (files[barrelPath] != null) files[exportsPath] = packageSource(root, exportsPath);
   return {files, packages};
 }
 

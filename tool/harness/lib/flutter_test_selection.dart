@@ -366,6 +366,10 @@ class _Imports {
       } else {
         throw StateError('Unsupported Dart URI: $value');
       }
+      if (target == _catchUiExportList && !files.containsKey(target)) {
+        dependencies.addAll(files.keys.where(_catchUiLibrary));
+        return;
+      }
       if (!files.containsKey(target)) {
         if (_untrackedGeneratedL10n(target)) return;
         if (opaqueGenerated && _untrackedGeneratedDart(target)) return;

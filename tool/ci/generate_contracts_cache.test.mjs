@@ -139,3 +139,59 @@ test("the digest lists generated outputs and --remove keeps tracked files", (con
     assert.ok(fs.existsSync(path.join(dir, "functions/src/shared/generated", file)), `${file} survives`);
   }
 });
+
+// mobile-beta, the store builds and every Flutter CI job compile against the
+// untracked catch_ui export list, so each place that generates contracts writes
+// it, with the one command the generator family declares.
+const exportListStep = (source) => {
+  const start = source.indexOf("- name: Write the catch_ui export list\n");
+  assert.ok(start >= 0, "missing step: Write the catch_ui export list");
+  const rest = source.slice(start + 1);
+  const end = rest.search(/\n {4}(?:#|- )/u);
+  return end < 0 ? rest : rest.slice(0, end);
+};
+
+test("every contract generation writes the catch_ui export list with one command", () => {
+  const graph = JSON.parse(fs.readFileSync(path.join(root, "tool/harness/component_graph.json"), "utf8"));
+  const family = graph.compileCodegen.find((entry) => entry.id === "catch_ui.barrel");
+  const command = family.writeCommand;
+  assert.equal(command, "node tool/design/generate_catch_ui_barrel.mjs");
+  const run = (stepText) => /\n\s+run: (.+)/u.exec(stepText)?.[1].replace('"$ROOT/', "").replace(/\.mjs"$/u, ".mjs");
+  for (const [name, source] of [["generate-contracts", plainAction], ["generate-contracts-cached", action]]) {
+    const stepText = exportListStep(source);
+    assert.equal(run(stepText), command, name);
+    // Never skipped, by a cache hit or anything else.
+    assert.doesNotMatch(stepText, /\n\s+if:/u, name);
+    assert.ok(source.indexOf("- name: Write the catch_ui export list") > source.indexOf("generate_schema_contracts.mjs"),
+      `${name} writes the list after the schema contracts`);
+  }
+  const bootstrap = fs.readFileSync(path.join(root, "tool/git/bootstrap_worktree.sh"), "utf8");
+  const generate = /generate_contracts\(\) \{[\s\S]*?\n\}/u.exec(bootstrap)?.[0] ?? "";
+  assert.match(generate, /npm run generate:contracts\n\s+node tool\/design\/generate_catch_ui_barrel\.mjs\n/u);
+});
+
+test("the plain action's step writes the export list into the checkout it is given", () => {
+  // Under the unresolved temp path: on macOS /var is a symlink, and a run
+  // through one must still write the list.
+  const checkout = fs.mkdtempSync(path.join(os.tmpdir(), "export-list-"));
+  try {
+    for (const file of ["tool/design/generate_catch_ui_barrel.mjs", "tool/lib/repo_paths.mjs"]) {
+      fs.mkdirSync(path.dirname(path.join(checkout, file)), {recursive: true});
+      fs.copyFileSync(path.join(root, file), path.join(checkout, file));
+    }
+    const lib = "packages/catch_ui/lib";
+    fs.cpSync(path.join(root, lib), path.join(checkout, lib), {recursive: true,
+      filter: (source) => !source.includes(`${path.sep}src${path.sep}generated`)});
+    const list = path.join(checkout, lib, "src/generated/catch_ui_exports.dart");
+    assert.ok(!fs.existsSync(list));
+    const command = /\n\s+run: (.+)/u.exec(exportListStep(plainAction))[1];
+    const result = spawnSync("bash", ["-c", command], {cwd: os.tmpdir(), encoding: "utf8", env: {...process.env, ROOT: checkout}});
+    assert.equal(result.status, 0, result.stderr);
+    const written = fs.readFileSync(list, "utf8");
+    assert.ok(written.split("\n").filter((line) => line.startsWith("export '")).length > 100);
+    const check = spawnSync("node", [path.join(checkout, "tool/design/generate_catch_ui_barrel.mjs"), "--check"], {encoding: "utf8"});
+    assert.equal(check.status, 0, check.stderr + check.stdout);
+  } finally {
+    fs.rmSync(checkout, {recursive: true, force: true});
+  }
+});

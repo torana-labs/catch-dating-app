@@ -13,6 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {repoRoot} from "../lib/repo_paths.mjs";
+import {barrelProblem} from "../design/generate_catch_ui_barrel.mjs";
 
 const isCliEntrypoint =
   process.argv[1] != null &&
@@ -72,6 +73,11 @@ function runCli(args) {
   } catch (error) {
     console.error(error.message);
     return 64;
+  }
+  const barrel = barrelProblem();
+  if (barrel) {
+    console.error(barrel);
+    return 1;
   }
   let status = 0;
   for (const {packageDir, tests} of groupTestsByPackage(parsed.tests)) {

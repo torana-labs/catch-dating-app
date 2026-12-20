@@ -279,6 +279,7 @@ function runGate(root, ...args) {
   }
   fs.mkdirSync(path.join(root, "tool/design/lib"), {recursive: true});
   fs.copyFileSync(path.join(here, "lib/component_registry.mjs"), path.join(root, "tool/design/lib/component_registry.mjs"));
+  fs.copyFileSync(path.join(here, "generate_catch_ui_barrel.mjs"), path.join(root, "tool/design/generate_catch_ui_barrel.mjs"));
   return spawnSync(process.execPath, [tool, ...args], {encoding: "utf8"});
 }
 

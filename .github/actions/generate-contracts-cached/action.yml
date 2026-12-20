@@ -1,7 +1,8 @@
 name: Generate Contracts (cached)
 description: >-
   Restore the schema contract outputs from a cache keyed on every generator
-  input, or generate and save them. Validation lanes only: delivery, release
+  input, or generate and save them, and write the catch_ui export list.
+  Validation lanes only: delivery, release
   and manually dispatched workflows use ./.github/actions/generate-contracts,
   which has no cache, so a ref they check out can never write an entry.
 
@@ -109,3 +110,8 @@ runs:
           !functions/src/shared/generated/notificationCopyEn.ts
           !functions/src/shared/generated/marketCatalog.ts
           !functions/src/shared/generated/adminActionCatalog.ts
+    # packages/catch_ui/lib/catch_ui.dart exports this list. It needs only node
+    # and takes milliseconds, so it is written on every run and never cached.
+    - name: Write the catch_ui export list
+      shell: bash
+      run: node tool/design/generate_catch_ui_barrel.mjs

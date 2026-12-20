@@ -8,6 +8,7 @@ import {fromRepo} from "./lib/repo_paths.mjs";
 import {componentAliasIndex, normalizeSymbol} from "./design/component_concepts.mjs";
 import {roleNounRedirectAdvice, roleNouns} from "./design/lib/component_naming.mjs";
 import {canonicalRouterFiles} from "./ui_capture/check_route_inventory.mjs";
+import {exportsPath, runBarrel} from "./design/generate_catch_ui_barrel.mjs";
 import {componentFile as registryRecordFile, componentsDir, loadComponentRecords, loadComponentRegistry} from "./design/lib/component_registry.mjs";
 
 const usage = `Usage:
@@ -287,14 +288,6 @@ function refuseRegisteredName(symbol, components) {
   }
 }
 
-function insertSorted(source, line) {
-  const lines = source.split("\n");
-  if (lines.includes(line)) return source;
-  const at = lines.findIndex((existing) => existing.startsWith("export '") && existing > line);
-  const index = at === -1 ? lines.findLastIndex((existing) => existing.startsWith("export '")) + 1 : at;
-  lines.splice(index, 0, line);
-  return lines.join("\n");
-}
 
 function componentPlan(options) {
   const name = requireOption(options, "name").replace(/^Catch(?=[A-Z])/u, "");
@@ -335,11 +328,9 @@ function componentPlan(options) {
       // The registry is one file per record, so the new component is a new file.
       [registryRecordFile(id), `${JSON.stringify(record, null, 2)}\n`],
     ],
-    edits: [{
-      file: "packages/catch_ui/lib/catch_ui.dart",
-      description: `export 'src/components/${fileStem}.dart';`,
-      apply: (source) => insertSorted(source, `export 'src/components/${fileStem}.dart';`),
-    }],
+    // The barrel exports every catch_ui library, so the new component needs
+    // no edit to a shared file: only the untracked export list is rewritten.
+    regenerateBarrel: true,
     next: [
       `Add "aliases" to ${registryRecordFile(id)}: the other names an agent would write for ${symbol}. They land in this PR, and the schema rejects an empty list.`,
       ...reactNote,
@@ -391,8 +382,8 @@ function printPlan(plan, {dryRun}) {
       console.log(content.replace(/^(?=.)/gmu, "    | ").trimEnd());
     }
   }
-  for (const edit of plan.edits ?? []) {
-    console.log(`  ${edit.file}: ${dryRun ? "would add" : "added"} ${edit.description}`);
+  if (plan.regenerateBarrel) {
+    console.log(`  ${exportsPath}: ${dryRun ? "would rewrite" : "rewrote"} the export list (not committed)`);
   }
   if (plan.next.length > 0) {
     console.log("\nNext, by hand:");
@@ -409,9 +400,7 @@ function writePlan(plan) {
     fs.mkdirSync(path.dirname(fromRepo(file)), {recursive: true});
     fs.writeFileSync(fromRepo(file), content);
   }
-  for (const edit of plan.edits ?? []) {
-    fs.writeFileSync(fromRepo(edit.file), edit.apply(fs.readFileSync(fromRepo(edit.file), "utf8")));
-  }
+  if (plan.regenerateBarrel) runBarrel();
   // A long name moves line breaks, in the generated provider as well.
   const dartFiles = plan.files.map(([file]) => file).filter((file) => file.endsWith(".dart"));
   const format = spawnSync("dart", ["format", ...dartFiles.map((file) => fromRepo(file))], {encoding: "utf8"});

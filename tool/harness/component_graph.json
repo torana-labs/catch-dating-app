@@ -1137,6 +1137,21 @@
       "checkRequirements": {"executables": ["node", "flutter"], "packages": []}
     },
     {
+      "id": "catch_ui.barrel",
+      "owner": "app_platform",
+      "tracked": false,
+      "inputs": ["packages/catch_ui/lib/catch_ui.dart", "packages/catch_ui/lib/src/**/*.dart", "tool/design/generate_catch_ui_barrel.mjs"],
+      "inputExcludes": ["packages/catch_ui/lib/src/generated/**"],
+      "outputs": ["packages/catch_ui/lib/src/generated/catch_ui_exports.dart"],
+      "checkCommand": "node tool/design/generate_catch_ui_barrel.mjs --check",
+      "writeCommand": "node tool/design/generate_catch_ui_barrel.mjs",
+      "platforms": ["darwin", "linux"],
+      "deterministic": true,
+      "network": false,
+      "timeoutSeconds": 60,
+      "checkRequirements": {"executables": ["node"], "packages": []}
+    },
+    {
       "id": "copy.notification",
       "owner": "content_system",
       "inputs": ["copy/notifications_en.json", "tool/copy/sync_notification_copy.mjs", "tool/lib/repo_paths.mjs"],

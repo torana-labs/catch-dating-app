@@ -73,6 +73,12 @@ jobs:
           channel: stable
           cache: false
 
+      # packages/catch_ui/lib/catch_ui.dart exports this untracked list. The
+      # generator needs only node, which the macOS runner image provides.
+      - name: Write the catch_ui export list
+        working-directory: target
+        run: node tool/design/generate_catch_ui_barrel.mjs
+
       - name: Resolve catch_ui dependencies
         working-directory: target/packages/catch_ui
         run: flutter pub get

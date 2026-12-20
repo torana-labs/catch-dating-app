@@ -29,6 +29,7 @@ import {fileURLToPath} from "node:url";
 import {appPackageSourceRoots} from "../lib/flutter_source_roots.mjs";
 import {fromRepo, repoRoot} from "../lib/repo_paths.mjs";
 import {hasComponentRegistry, loadComponentRegistry, registryPath} from "./lib/component_registry.mjs";
+import {packageSource} from "./generate_catch_ui_barrel.mjs";
 
 export const baselinePath = "tool/design/library_shims_baseline.json";
 export {registryPath};
@@ -349,7 +350,13 @@ export function newRootFiles(root) {
 
 /** Scans a repository; pure apart from reading its files. */
 export function scanRepository(root) {
-  const readText = (file) => fs.readFileSync(path.join(root, file), "utf8");
+  // The export list behind the barrel stub is rendered in memory, so the
+  // check needs no generated file on disk.
+  const readText = (file) => {
+    const source = packageSource(root, file);
+    if (source == null) throw new Error(`${file}: the barrel exports it, but it does not exist.`);
+    return source;
+  };
   const registry = hasComponentRegistry(root) ? loadComponentRegistry(root) : null;
   const {deprecated, legacy, shims} = scanLibrary(readText, registryLegacyMembers(registry));
   const violations = newRootFiles(root).flatMap((file) =>
