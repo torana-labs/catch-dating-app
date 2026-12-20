@@ -63,7 +63,7 @@ class _ScopeReadout extends StatelessWidget {
               variant: CatchTextVariant.labelCode,
             ),
             CatchText(
-              'bottomInset: ${shell?.bottomInset}',
+              'bottomInset: ${shell == null ? null : CatchTabViewportScope.bottomOverlayInsetOf(context)}',
               variant: CatchTextVariant.labelCode,
             ),
             CatchText(

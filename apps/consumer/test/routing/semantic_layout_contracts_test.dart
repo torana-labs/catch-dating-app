@@ -176,7 +176,7 @@ void main() {
   });
 
   testWidgets(
-    'CatchScrollTerminalGap uses the larger device safe area outside shell',
+    'CatchScrollTerminalGap keeps the padding, not the view padding, above the keyboard outside a shell',
     (tester) async {
       const terminalPaddingKey = Key('terminal-padding');
 
@@ -211,7 +211,9 @@ void main() {
         ),
       );
 
-      expect(terminalBox.height, 44);
+      // padding 12 + extra 10: the view padding's 34 would open a gap above
+      // the keyboard.
+      expect(terminalBox.height, 22);
     },
   );
 
@@ -283,7 +285,7 @@ void main() {
   });
 
   testWidgets(
-    'CatchScrollTerminalGap preserves safe area when shell has no bar',
+    'CatchScrollTerminalGap keeps the padding above the keyboard when the shell has no bar',
     (tester) async {
       const terminalPaddingKey = Key('no-bar-terminal-padding');
 
@@ -311,7 +313,9 @@ void main() {
         ),
       );
 
-      expect(terminalBox.height, 44);
+      // padding 12 + extra 10: the view padding's 34 would open a gap above
+      // the keyboard.
+      expect(terminalBox.height, 22);
     },
   );
 }

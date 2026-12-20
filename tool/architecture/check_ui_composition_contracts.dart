@@ -57,6 +57,11 @@ const _viewScreenExpression = 'CatchViewScreen';
 /// The system frame drawn edge to edge: maps, the splash and the welcome.
 const _fullBleedScreenExpression = 'CatchScreen.fullBleed';
 
+/// The system frame holding a body that owns its scrolling (a message list,
+/// a pane layout). It is the same frame as [_systemScreenExpression], so a
+/// screen contract names it as that.
+const _fixedScreenConstructor = 'CatchScreen.fixed';
+
 /// Closed vocabulary shared with the screen-contract schema.
 ///
 /// [test/tool/ui_composition_contracts_test.dart] rejects drift between this
@@ -72,6 +77,7 @@ const _canonicalLayoutConstructorsByPath = <String, Map<String, Set<String>>>{
   _canonicalScreenPath: <String, Set<String>>{
     'CatchScreen': <String>{
       _systemScreenExpression,
+      _fixedScreenConstructor,
       _fullBleedScreenExpression,
     },
   },
@@ -580,8 +586,14 @@ bool _isWidgetBuilderArgument(NamedArgument node) {
 String _instanceCreationSignature(InstanceCreationExpression node) {
   final typeName = node.constructorName.type.toSource();
   final constructorName = node.constructorName.name?.name;
-  return constructorName == null ? typeName : '$typeName.$constructorName';
+  return _frameSignature(
+    constructorName == null ? typeName : '$typeName.$constructorName',
+  );
 }
+
+/// A mode of the system frame reads as the frame itself.
+String _frameSignature(String signature) =>
+    signature == _fixedScreenConstructor ? _systemScreenExpression : signature;
 
 String _resolvedInstanceCreationSignature(InstanceCreationExpression node) {
   final constructor = node.constructorName.element?.baseElement;
@@ -590,14 +602,16 @@ String _resolvedInstanceCreationSignature(InstanceCreationExpression node) {
   }
   final typeName = constructor.enclosingElement.displayName;
   final constructorName = node.constructorName.name?.name;
-  return constructorName == null ? typeName : '$typeName.$constructorName';
+  return _frameSignature(
+    constructorName == null ? typeName : '$typeName.$constructorName',
+  );
 }
 
 String _methodInvocationSignature(MethodInvocation node) {
   final target = node.target?.toSource();
-  return target == null
-      ? node.methodName.name
-      : '$target.${node.methodName.name}';
+  return _frameSignature(
+    target == null ? node.methodName.name : '$target.${node.methodName.name}',
+  );
 }
 
 final class _LayoutOwnerTerminalGraph {
@@ -3312,22 +3326,17 @@ final class _LayoutOwnerInstantiationVisitor extends RecursiveAstVisitor<void> {
 
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    final typeName = node.constructorName.type.toSource();
-    final constructorName = node.constructorName.name?.name;
-    final signature = constructorName == null
-        ? typeName
-        : '$typeName.$constructorName';
-    instantiations.add(LayoutOwnerInstantiation(signature: signature));
+    instantiations.add(
+      LayoutOwnerInstantiation(signature: _instanceCreationSignature(node)),
+    );
     super.visitInstanceCreationExpression(node);
   }
 
   @override
   void visitMethodInvocation(MethodInvocation node) {
-    final target = node.target?.toSource();
-    final signature = target == null
-        ? node.methodName.name
-        : '$target.${node.methodName.name}';
-    instantiations.add(LayoutOwnerInstantiation(signature: signature));
+    instantiations.add(
+      LayoutOwnerInstantiation(signature: _methodInvocationSignature(node)),
+    );
     super.visitMethodInvocation(node);
   }
 }

@@ -44,7 +44,9 @@ void main() {
           : tester.getSize(find.byKey(gapKey)).height;
 
       await pump(CatchTabViewportScopePlacement.none);
-      expect(extent(), 44); // Uses the larger device viewPadding.
+      // The safe area is the padding, which the keyboard clears; the view
+      // padding would leave a gap above the keyboard.
+      expect(extent(), 34);
       await pump(CatchTabViewportScopePlacement.floating);
       expect(extent(), 98); // Floating chrome includes the device safe area.
       await pump(CatchTabViewportScopePlacement.anchored);

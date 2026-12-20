@@ -6,6 +6,7 @@ import 'package:catch_ui/src/patterns/catch_page_body_mode.dart';
 import 'package:catch_ui/src/patterns/catch_page_body_size.dart';
 import 'package:catch_ui/src/patterns/catch_page_body_variant.dart';
 import 'package:catch_ui/src/patterns/catch_scroll_view.dart';
+import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:catch_ui/src/patterns/catch_viewport.dart';
 import 'package:catch_ui/src/primitives/catch_stack.dart';
 import 'package:flutter/widgets.dart';
@@ -13,8 +14,10 @@ import 'package:flutter/widgets.dart';
 /// Page insets and field paint geometry, with form, screen and sliver recipes.
 ///
 /// Use one semantic body owner at each page boundary. Nested component content
-/// keeps its own geometry; terminal shell clearance remains with the route or
-/// scroll owner. The screen recipe delegates scrolling to [CatchScrollView].
+/// keeps its own geometry; terminal shell clearance belongs to the scroll
+/// owner. The screen recipe's scrolling variant is one (until the screen
+/// frame takes every page scroll), so it ends below its bottom inset with
+/// `CatchTabViewportScope.scrollTerminalClearanceOf`.
 class CatchPageBody extends StatelessWidget {
   const CatchPageBody({
     super.key,
@@ -181,6 +184,9 @@ class CatchPageBody extends StatelessWidget {
       );
       if (screen.variant == CatchPageBodyVariant.fixed) return body;
       return CatchScrollView(
+        padding: EdgeInsets.only(
+          bottom: CatchTabViewportScope.scrollTerminalClearanceOf(context),
+        ),
         controller: screen.controller,
         physics: screen.physics,
         primary: screen.primary,

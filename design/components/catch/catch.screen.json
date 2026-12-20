@@ -27,6 +27,7 @@
     "file": "packages/catch_ui/lib/src/patterns/catch_screen.dart",
     "constructors": [
       "CatchScreen",
+      "CatchScreen.fixed",
       "CatchScreen.fullBleed"
     ]
   },
@@ -84,7 +85,16 @@
         "default": true,
         "dartType": "bool",
         "tsType": "boolean",
-        "notes": "true: the screen scrolls the body and ends it clear of the device inset. false: the body fills the frame and owns its scrolling; the web body always scrolls."
+        "notes": "true: the screen scrolls the body and ends it clear of the floating bar or the safe area. false: the body fills the frame and owns its scrolling; the web body always scrolls. Transitional: stage 4 deletes it, and CatchScreen.fixed takes its place."
+      },
+      {
+        "name": "fill",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "notes": "The scrolled body is laid out at least as tall as the frame, so a form can pin its action to the bottom."
       }
     ],
     "states": [
@@ -153,7 +163,7 @@
     ],
     "notes": [
       "Every screen is one CatchScreen: a CatchTopBar variant, a body and an optional CatchDock. CatchScaffold, CatchRouteScaffold and CatchRootScreenScaffold are deleted; CatchScreen hosts the one Material Scaffold.",
-      "Leave bodyScrolls on for a body of sections; turn it off for a pane layout, a map or a body that scrolls itself. Either way the screen hears the vertical scroll and tells the top bar.",
+      "The screen is the only owner of the page's vertical scroll: it scrolls the body and ends it clear of a floating bar, or of the safe area outside a shell. CatchScreen.fixed holds a body that scrolls itself (a message list, a pane layout); that body ends with CatchTabViewportScope.scrollTerminalClearanceOf. fullBleed draws a map edge to edge. Either way the screen hears the vertical scroll and tells the top bar.",
       "The screen hosts its frame in the canonical Material scaffold, so snackbars, keyboard insets and Material ink behave as on every screen.",
       "A root screen whose segmented switcher picks between peer views of one place is one CatchViewScreen, never a CatchScreen per view or a switcher inside each body: the views share the route, and the switch only rewrites the query that names the view.",
       "A view's labelled button goes in CatchScreenView.button, which takes the bar's one button slot while the view shows; its actions hold icon actions and menus only (catch_top_bar_button_uses_slot)."

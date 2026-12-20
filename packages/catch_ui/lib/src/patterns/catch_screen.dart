@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_banner.dart';
 import 'package:catch_ui/src/components/catch_banner_status.dart';
@@ -8,6 +6,8 @@ import 'package:catch_ui/src/components/catch_dock.dart';
 import 'package:catch_ui/src/components/catch_top_bar.dart';
 import 'package:catch_ui/src/patterns/catch_app_shell.dart';
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
+import 'package:catch_ui/src/patterns/catch_screen_body_viewport.dart';
+import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:material_ui/material_ui.dart';
 
@@ -113,11 +113,16 @@ class CatchScreenScope extends InheritedWidget {
 /// status bar; it keeps the dock below the body, so the body never runs under
 /// it, and the dock chooses its own `bar` or `card` placement from the size
 /// class; and it keeps the body and the dock clear of a floating bottom bar
-/// the shell reports through [CatchShellScope].
+/// the shell reports through [CatchTabViewportScope].
 ///
-/// With [bodyScrolls] (the default) the screen scrolls [body] and ends it
-/// clear of the device's bottom inset; otherwise [body] fills the frame and
-/// owns its scrolling, and the screen still listens to it.
+/// The frame is the only owner of a page's vertical scroll. By default it
+/// scrolls [body] and ends it clear of whatever covers the bottom of the page
+/// (`CatchTabViewportScope.scrollTerminalClearanceOf`: a floating bar, or the
+/// device's bottom inset); [fill] lays the body out at least as tall as the
+/// page. [CatchScreen.fixed] holds a body that fills the frame and scrolls
+/// itself, such as a message list; it ends its own scroll with the same
+/// clearance. Beside a dock the body has nothing below it to clear: the dock
+/// stands clear of the bar and the inset.
 ///
 /// App-wide statuses (offline) show as a banner under the top bar, or under
 /// the status bar on a screen without one, and the screen clears them for
@@ -132,8 +137,25 @@ class CatchScreen extends StatefulWidget {
     required this.body,
     this.dock,
     this.overlay,
+    this.fill = false,
     this.bodyScrolls = true,
-  }) : _fullBleed = false;
+  }) : assert(
+         bodyScrolls || !fill,
+         'A fixed body cannot fill: it is the page.',
+       ),
+       _fullBleed = false;
+
+  /// A body that fills the frame and owns its scrolling: a message list, a
+  /// map, a pane layout. The screen still listens to its scroll.
+  const CatchScreen.fixed({
+    super.key,
+    this.topBar,
+    required this.body,
+    this.dock,
+    this.overlay,
+  }) : bodyScrolls = false,
+       fill = false,
+       _fullBleed = false;
 
   /// A screen drawn edge to edge with no top bar, no dock and no status
   /// banner: a map, a splash, a welcome. [body] runs under the status bar and
@@ -142,6 +164,7 @@ class CatchScreen extends StatefulWidget {
     : topBar = null,
       dock = null,
       bodyScrolls = false,
+      fill = false,
       _fullBleed = true;
 
   final CatchTopBar? topBar;
@@ -150,6 +173,12 @@ class CatchScreen extends StatefulWidget {
 
   /// Drawn over the body and the top bar: a sheet scrim, a toast, a spotlight.
   final Widget? overlay;
+
+  /// Lays the scrolled body out at least as tall as the page, so a column in
+  /// it can share the height with Expanded and Spacer.
+  final bool fill;
+
+  /// False for a body that owns its scrolling; [CatchScreen.fixed] says so.
   final bool bodyScrolls;
   final bool _fullBleed;
 
@@ -174,34 +203,22 @@ class _CatchScreenState extends State<CatchScreen> {
     final topBar = widget.topBar;
     final dock = widget.dock;
     final overlay = widget.overlay;
-    final shell = CatchShellScope.maybeOf(context);
-    final shellInset = shell?.bottomInset ?? 0;
+    final shellInset = CatchTabViewportScope.bottomOverlayInsetOf(context);
     final overHero = topBar?.variant == CatchTopBarVariant.subject;
-    final bottomClearance = shellInset > 0
-        ? shellInset
-        : MediaQuery.paddingOf(context).bottom;
-    final bodyClearance = dock == null ? bottomClearance : 0.0;
-    // The scrolling body is held open to the visible height above any shell
-    // bar, as CatchScrollView holds a page body, so a page's sole empty state
-    // centres in it without the page scrolling.
-    final body = widget.bodyScrolls
-        ? LayoutBuilder(
-            builder: (context, viewport) => SingleChildScrollView(
-              primary: true,
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: EdgeInsets.only(bottom: bodyClearance),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: viewport.hasBoundedHeight
-                      ? math.max(0, viewport.maxHeight - bodyClearance)
-                      : 0,
-                ),
-                child: widget.body,
-              ),
-            ),
+    final fullBleed = widget._fullBleed;
+    final Widget scrolled = widget.bodyScrolls
+        ? CatchScreenBodyViewport(
+            clearance: dock == null
+                ? CatchTabViewportScope.scrollTerminalClearanceOf(context)
+                : 0,
+            fill: widget.fill,
+            child: widget.body,
           )
         : widget.body;
-    final fullBleed = widget._fullBleed;
+    final body = CatchScreenBodyInset(
+      unobstructed: dock != null,
+      child: scrolled,
+    );
     // The banner keeps its own slot, so a status coming or going never
     // changes the ancestry of the body and its focused fields.
     final statuses = fullBleed

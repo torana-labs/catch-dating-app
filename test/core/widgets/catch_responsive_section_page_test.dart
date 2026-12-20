@@ -279,9 +279,12 @@ void main() {
     );
 
     expect(find.text('obstruction:88.0'), findsOneWidget);
+    // The page body's scroll ends clear of the floating bar (88) after the
+    // body's own terminal breathing room (screenPb): the same total the
+    // section list once added as a separate gap.
     expect(
-      tester.getSize(find.byType(CatchScrollTerminalGap)).height,
-      88 + CatchSpacing.screenPb,
+      tester.widget<CatchScrollView>(find.byType(CatchScrollView)).padding,
+      const EdgeInsets.only(bottom: 88),
     );
 
     final bodyPadding = tester.widget<Padding>(
@@ -302,7 +305,7 @@ void main() {
         CatchSpacing.screenPx,
         CatchSpacing.screenPt,
         CatchSpacing.screenPx,
-        0,
+        CatchSpacing.screenPb,
       ),
     );
   });

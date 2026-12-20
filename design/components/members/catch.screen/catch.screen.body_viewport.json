@@ -1,0 +1,27 @@
+{
+  "id": "catch.screen.body_viewport",
+  "symbol": "CatchScreenBodyViewport",
+  "file": "packages/catch_ui/lib/src/patterns/catch_screen_body_viewport.dart",
+  "summary": "The page scroll of a screen frame: CatchScreen and each view of a CatchViewScreen scroll their body through it. It is the primary scroll view (status-bar tap to top), dismisses the keyboard on drag, ends the body clear of a floating bar or the safe area, and holds short content open to the visible height. With fill it lays the body out at least that tall.",
+  "states": [
+    "short-content",
+    "overflowing-content",
+    "fill"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen",
+    "parentConceptId": "catch.screen",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.screen"
+  },
+  "level": "L4",
+  "roleNoun": "Viewport",
+  "naming": {
+    "useCase": "ScreenBody",
+    "comparedWith": [
+      "catch.screen"
+    ],
+    "reason": "CatchScreen frames the page and owns its scroll. This internal member is that scroll, shared with the view screen, so both end the page the same way."
+  }
+}
