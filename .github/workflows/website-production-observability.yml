@@ -22,6 +22,8 @@ jobs:
         with:
           sparse-checkout: |
             website/scripts/next/liveOriginCheck.mjs
+            website/scripts/next/metaTrafficCheck.mjs
+            website/src/analytics/adTags.ts
             packages/brand/brand.json
           sparse-checkout-cone-mode: false
           persist-credentials: false
@@ -33,3 +35,11 @@ jobs:
       # checks that host still redirects pages, and checks the edge answers.
       - name: Check the live release, the Firebase redirect and the edge
         run: node website/scripts/next/liveOriginCheck.mjs
+      # Meta drops every Pixel event in the browser while the dataset's
+      # traffic permissions leave a brand host out (#2980). This reads the
+      # configuration fbevents.js gets for each host. Its own step, after the
+      # live check whatever that found: a Meta setting fails this probe and
+      # never blocks or rolls back a release.
+      - name: Check Meta lets the pixel run on the brand hosts
+        if: ${{ !cancelled() }}
+        run: node website/scripts/next/metaTrafficCheck.mjs
