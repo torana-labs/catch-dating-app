@@ -98,3 +98,14 @@ read inside the same transaction as the grant check. Before verification
 `ready` is always null. The `skipSample` action ends a session's sample at
 once (completed, review still pending), so a host can go straight to setup;
 the same claim and draft rules apply after it.
+
+A pitch never reaches the public listing, and a takedown reaches the pitch.
+No demo code writes `publicPage` or the events collections, and listing
+approval never reads a blueprint (`rules.test.ts` checks the source). When a
+listing request's suspend step takes an organizer page down, the same
+transaction runs `prepareSalesTakedown` (`takedown.ts`): the Sales account is
+suppressed with a decision record, every live blueprint is withdrawn and every
+live pitch link revoked. A page that is off the site by any other route also
+closes its demos, because each demo read checks it. The organizer takedown
+tool (`tool/data/organizer_takedown.mjs`) deletes blueprints with the
+organizer, and pitch links and sample sessions with their blueprint.

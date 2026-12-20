@@ -116,5 +116,9 @@ export const takedownStepNotices = {
   recordAppeal: "Appeal recorded. Someone else decides it.",
   decideAppeal: "Appeal decided.",
   close: "Closed.",
-  suspendOrganizer: "Page suspended. Run the takedown tool, then action the request with its case id.",
+  suspendOrganizer: "Page suspended, and its Sales outreach, demos and pitch links stopped. Run the takedown tool, then action the request with its case id.",
 } as const;
+
+/** What suspending the page switches off, said before the button. */
+export const takedownSuspendScope =
+  "Takes the page off the site and out of search. The same step stops Sales outreach to this organizer, withdraws its demos and revokes every pitch link.";

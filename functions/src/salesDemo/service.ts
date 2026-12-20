@@ -29,6 +29,7 @@ import {DEMO_ACTIONS, DEMO_CAPABILITY, Blueprint, ContactBinding,
   optionalId, positive, preview,
   record, requestId, revision} from "./model";
 import {BRAND} from "../shared/generated/brand";
+import {organizerPageOff} from "../organizers/pageStatus";
 
 const BLUEPRINTS = "salesDemoBlueprints";
 const INVITATIONS = "salesDemoInvitations";
@@ -190,7 +191,16 @@ async function availableSalesAccount(deps: DemoDeps,
   if (tx) await assertSalesPrivacyOpen(tx, deps.db, organizerId);
   else await assertSalesPrivacyOpenRead(deps.db, organizerId);
   const ref = deps.db.collection("organizerSalesAccounts").doc(organizerId);
-  const account = (tx ? await tx.get(ref) : await ref.get()).data();
+  const pageRef = deps.db.collection("organizers").doc(organizerId);
+  const [accountSnap, pageSnap] = tx ?
+    [await tx.get(ref), await tx.get(pageRef)] :
+    await Promise.all([ref.get(), pageRef.get()]);
+  // A page taken down by any route takes its demos and pitch links with it.
+  if (organizerPageOff(pageSnap.data())) {
+    fail("failed-precondition",
+      "This organizer's page was taken down; its demos are closed.");
+  }
+  const account = accountSnap.data();
   if (account && (account.classification !== "sales_private" ||
       account.organizerId !== organizerId ||
       account.researchStatus === "archived" ||
@@ -534,10 +544,6 @@ async function validInvitation(deps: DemoDeps,
 }
 
 /**
- * Anonymous unfurls show a generic sample; personalized material requires
- * current contact and grant.
- */
-/**
  * What the verified host sees first: their own organizer's profile as it
  * stands, and the form the reviewed setup plan will prepare for them.
  */
@@ -576,6 +582,10 @@ async function readyProjection(deps: DemoDeps,
   return {organizer, form};
 }
 
+/**
+ * Anonymous unfurls show a generic sample; personalized material requires
+ * current contact and grant.
+ */
 export async function getPreview(deps: DemoDeps, raw: unknown,
   identity?: Identity): Promise<{
   schemaVersion: 1; invitationId: string; preview: Preview;
