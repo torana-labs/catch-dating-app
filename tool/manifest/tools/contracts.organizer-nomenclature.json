@@ -9,7 +9,6 @@
   "impactPaths": [
     "docs/migrations/clubs_to_organizers.md",
     "firebase.json",
-    "lib/**/*.dart",
     "test/**/*.dart",
     "integration_test/**/*.dart",
     "apps/**/*.dart",

@@ -8,11 +8,10 @@
   "description": "Checks repository-owned composite Firestore query contracts against firestore.indexes.json, rejects uncontracted composite query builders, and blocks duplicate composite definitions and non-deployable single-field plus __name__ pseudo-composites.",
   "impactPaths": [
     "firestore.indexes.json",
-    "lib/**/data/**/*repository*.dart",
-    "packages/catch_pages/lib/**/data/**/*repository*.dart",
-    "packages/platform/lib/**/data/**/*repository*.dart",
+    "packages/catch_*/lib/data/**/*repository*.dart",
     "functions/src/programs/**/*.ts",
-    "functions/src/transport/**/*.ts"
+    "functions/src/transport/**/*.ts",
+    "functions/src/customDomains/**/*.ts"
   ],
   "ciRequirements": {
     "repositoryView": "full",

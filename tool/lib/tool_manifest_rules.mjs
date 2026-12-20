@@ -1,5 +1,5 @@
 import path from "node:path";
-import {matchesScopePath} from "./path_glob.mjs";
+import {matchesGlobPath, matchesScopePath} from "./path_glob.mjs";
 
 // What the tool manifest must say about each tool beyond its id and path: its
 // role, a check that executes it, and the rules it enforces. A rule's text lives
@@ -124,18 +124,30 @@ export function validateToolRules(tools) {
 }
 
 /**
- * Every rule glob must match a tracked file. A glob that names a moved or
- * retired path stops handing its rule to the agents who edit the code it was
- * written for, and nothing else notices (#3094 moved lib/ into packages).
+ * Every rule glob and impactPath glob must match a tracked file. A glob that
+ * names a moved or retired path stops handing its rule to the agents who edit
+ * the code it was written for, or stops selecting its tool when that code
+ * changes, and nothing else notices (#3094 moved lib/ into packages). Literal
+ * impactPaths are held to existing by validateToolPaths.
  */
-export function validateRuleCoverage(tools, {files}) {
+export function validateGlobCoverage(tools, {files}) {
   const errors = [];
+  // Each kind of glob is matched as its reader matches it.
+  const matchesNothing = (pattern, matches) => !files.some((file) => matches(file, pattern));
   for (const tool of tools) {
+    if (closedToolStatuses.includes(tool.status)) continue;
+    for (const pattern of tool.impactPaths ?? []) {
+      if (!globCharacters.test(pattern) || buildOutputRoots.some((root) => pattern.startsWith(root))) continue;
+      if (matchesNothing(pattern, matchesGlobPath)) {
+        errors.push(`${tool.id}: impactPath ${pattern} matches no tracked file.`);
+      }
+    }
     if (tool.status !== "active") continue;
     for (const rule of tool.rules ?? []) {
       for (const pattern of rule.appliesTo ?? []) {
-        if (files.some((file) => matchesScopePath(file, pattern))) continue;
-        errors.push(`${tool.id}: rule ${rule.id} appliesTo ${pattern}, which matches no tracked file.`);
+        if (matchesNothing(pattern, matchesScopePath)) {
+          errors.push(`${tool.id}: rule ${rule.id} appliesTo ${pattern}, which matches no tracked file.`);
+        }
       }
     }
   }

@@ -17,7 +17,7 @@ import {
   validateToolRules,
   validateToolSurfaces,
   validateRemoteOpsEntrypoints,
-  validateRuleCoverage,
+  validateGlobCoverage,
   toolSurfaces,
 } from "./tool_manifest_rules.mjs";
 
@@ -72,18 +72,31 @@ test("a rule glob that matches no tracked file is an error", () => {
     {id: "moved", status: "active", rules: [rule("R-2", {appliesTo: ["lib/**/data/**", "apps/*/lib/**"]})]},
     {id: "stale", status: "internal", rules: [rule("R-3", {appliesTo: ["lib/**"]})]},
   ];
-  assert.deepEqual(validateRuleCoverage(tools, {files}),
+  assert.deepEqual(validateGlobCoverage(tools, {files}),
     ["moved: rule R-2 appliesTo lib/**/data/**, which matches no tracked file."]);
+});
+
+test("an impactPath glob that matches no tracked file is an error", () => {
+  const files = ["packages/catch_events/lib/data/event_repository.dart", "functions/src/index.ts"];
+  const tools = [
+    {id: "live", status: "active", impactPaths: ["packages/catch_*/lib/data/**/*repository*.dart"]},
+    {id: "moved", status: "internal", impactPaths: ["lib/**/data/**/*repository*.dart", "functions/src/**/*.ts"]},
+    // A literal path is validateToolPaths' to check, and build output is never tracked.
+    {id: "literal", status: "active", impactPaths: ["firestore.indexes.json", "functions/lib/**/*.js"]},
+    {id: "closed", status: "retired", impactPaths: ["lib/**"]},
+  ];
+  assert.deepEqual(validateGlobCoverage(tools, {files}),
+    ["moved: impactPath lib/**/data/**/*repository*.dart matches no tracked file."]);
 });
 
 // The globs are checked against this checkout: each must reach real code, and
 // one written for a layer reaches that layer in every package that has it.
-test("the checked-in rules reach every context package and the shared pages", () => {
+test("the checked-in globs reach real files, and rules reach every context package and the shared pages", () => {
   const listed = spawnSync("git", ["ls-files"], {cwd: repoRoot, encoding: "utf8", maxBuffer: 1 << 28});
   assert.equal(listed.status, 0, listed.stderr);
   const files = listed.stdout.trim().split("\n");
   const {tools} = loadToolsManifest();
-  assert.deepEqual(validateRuleCoverage(tools, {files}), []);
+  assert.deepEqual(validateGlobCoverage(tools, {files}), []);
 
   const map = readContextMap(repoRoot);
   const contextRoots = contextPackagesOf(map).map((entry) => `packages/${entry.package}/`);

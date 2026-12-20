@@ -12,7 +12,6 @@
     ]
   },
   "impactPaths": [
-    "lib/**/*.dart",
     "apps/*/lib/**/*.dart",
     "packages/**/*.dart",
     "widgetbook/lib/**/*.dart",
