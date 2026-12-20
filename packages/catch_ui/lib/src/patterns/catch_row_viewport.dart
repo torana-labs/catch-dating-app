@@ -1,3 +1,4 @@
+// catch_ui: internal
 import 'package:flutter/widgets.dart';
 
 /// Internal boundary published only by page and pane owners. A section may

@@ -1,3 +1,4 @@
+// catch_ui: export show CatchWordmark
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/brand/catch_outline_path.dart';
 import 'package:catch_ui/src/brand/catch_wordmark_outline.dart';

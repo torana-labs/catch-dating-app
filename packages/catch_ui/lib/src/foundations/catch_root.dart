@@ -1,3 +1,4 @@
+// catch_ui: export show CatchRoot, CatchRootScope, CatchRootScopeData
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/foundations/catch_theme.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';

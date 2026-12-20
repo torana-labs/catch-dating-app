@@ -1,3 +1,4 @@
+// catch_ui: export hide catchWelcomeTextStyle
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/foundations/catch_fonts.dart';
 import 'package:flutter/foundation.dart';
