@@ -1,5 +1,5 @@
 import {
-  CatchButton, CatchEmptyState, CatchField, CatchGap, CatchIndexRow, CatchLegacyText, CatchSection, CatchSheet,
+  CatchButton, CatchEmptyState, CatchField, CatchIndexRow, CatchStack, CatchText, CatchSection, CatchSheet,
 } from "@catch/web-ui";
 import {useState} from "react";
 import type {SalesOutreachItem, SalesOutreachPolicy, SalesOutreachStatus, SalesOutreachTemplate} from "../api/salesRepository";
@@ -35,9 +35,9 @@ function OutreachItemRow({controller, item}: {controller: SalesOutreachControlle
   };
   return (
     <CatchSection title={item.organizerName || "Host"} note={recipientLine(item)} container="tile">
-      <CatchGap size="related">
-        {item.subject ? <CatchLegacyText as="p" variant="supporting">Subject: {item.subject}</CatchLegacyText> : null}
-        <CatchLegacyText as="p" variant="bodyM">{item.text}</CatchLegacyText>
+      <CatchStack gap={12}>
+        {item.subject ? <CatchText as="p" variant="body-small" tone="secondary">Subject: {item.subject}</CatchText> : null}
+        <CatchText as="p" variant="body">{item.text}</CatchText>
         <CatchButton label={copied ? "Copied" : "Copy message"} variant="secondary" size="sm" onPressed={() => void copy()} />
         <CatchButton label="I sent it" size="sm"
           onPressed={controller.isSaving ? null : () => void controller.report(item, "sent")} />
@@ -47,7 +47,7 @@ function OutreachItemRow({controller, item}: {controller: SalesOutreachControlle
             .map(([value, label]) => ({value, label}))])} />
         {reason ? <CatchButton label="Mark not sent" variant="secondary" size="sm"
           onPressed={controller.isSaving ? null : () => void controller.report(item, "not_sent", reason)} /> : null}
-      </CatchGap>
+      </CatchStack>
     </CatchSection>
   );
 }
@@ -81,18 +81,18 @@ function OutreachPolicySheet({controller, onClose}: {controller: SalesOutreachCo
   return (
     <CatchSheet recipe="standard" pinFooter open onClose={onClose} title="Daily outreach limits" subtitle="Settings · Sales · Owner"
       footer={<CatchButton fullWidth label="Save limits" onPressed={controller.isSaving ? null : () => void save()} />}>
-      <CatchGap size="formField">
-        <CatchLegacyText as="p" variant="supporting">
+      <CatchStack gap={16}>
+        <CatchText as="p" variant="body-small" tone="secondary">
           The limit counts new conversations a day. It starts low and rises each week up to the most per day.
-        </CatchLegacyText>
+        </CatchText>
         <CatchField recipe="input" title="Time zone" value={timeZone} onChanged={setTimeZone} inputHint="Asia/Kolkata" />
         <CatchField recipe="input" title="Ramp starts on" keyboardType="date" value={rampStartsOn} onChanged={setRampStartsOn} />
         <CatchField recipe="input" title="Starting limit per day" keyboardType="number" value={starting} onChanged={setStarting} />
         <CatchField recipe="input" title="Added each week" keyboardType="number" value={weekly} onChanged={setWeekly} />
         <CatchField recipe="input" title="Most per day" keyboardType="number" value={maximum} onChanged={setMaximum} />
         <CatchField recipe="input" title="Days before a follow-up" keyboardType="number" value={followUp} onChanged={setFollowUp} />
-        {problem ? <CatchLegacyText as="p" variant="supporting" role="alert">{problem}</CatchLegacyText> : null}
-      </CatchGap>
+        {problem ? <CatchText as="p" variant="body-small" tone="secondary" role="alert">{problem}</CatchText> : null}
+      </CatchStack>
     </CatchSheet>
   );
 }
@@ -117,15 +117,15 @@ function QualificationPolicySheet({controller, onClose}: {controller: SalesOutre
   return (
     <CatchSheet recipe="standard" pinFooter open onClose={onClose} title="Qualification policy" subtitle="Settings · Sales · Owner"
       footer={<CatchButton fullWidth label="Save policy" onPressed={controller.isSaving ? null : () => void save()} />}>
-      <CatchGap size="formField">
-        <CatchLegacyText as="p" variant="supporting">
+      <CatchStack gap={16}>
+        <CatchText as="p" variant="body-small" tone="secondary">
           {current ? `Active: ${current.policyId ?? "unnamed"} ${current.version ?? ""} · ${current.rules} rules · ${current.holds} holds.` :
             "No policy is set yet, so no host qualifies for outreach."} Saving replaces the whole policy; changed rules need a new version.
-        </CatchLegacyText>
+        </CatchText>
         <CatchField recipe="input" title="Policy JSON" maxLines={14} value={text} onChanged={setText}
           inputHint='{"policyId": "…", "version": "…", "rules": […], "holds": […]}' />
-        {problem ? <CatchLegacyText as="p" variant="supporting" role="alert">{problem}</CatchLegacyText> : null}
-      </CatchGap>
+        {problem ? <CatchText as="p" variant="body-small" tone="secondary" role="alert">{problem}</CatchText> : null}
+      </CatchStack>
     </CatchSheet>
   );
 }
@@ -150,16 +150,16 @@ function TemplatesSheet({controller, onClose}: {controller: SalesOutreachControl
   return (
     <CatchSheet recipe="standard" pinFooter open onClose={onClose} title="Message templates" subtitle="Settings · Sales · Owner"
       footer={<CatchButton fullWidth label="Save templates" onPressed={controller.isSaving ? null : () => void save()} />}>
-      <CatchGap size="formField">
-        <CatchLegacyText as="p" variant="supporting">
+      <CatchStack gap={16}>
+        <CatchText as="p" variant="body-small" tone="secondary">
           A clause that repeats a template word for word is approved by it. Editing or removing a template stops its clauses
           from counting as approved. Mark the line that names the founding offer with "offer": "founding_place"; it is used
           only while the host's city has places left.
-        </CatchLegacyText>
+        </CatchText>
         <CatchField recipe="input" title="Templates JSON" maxLines={14} value={text} onChanged={setText}
           inputHint='[{"templateId": "…", "kind": "capability", "text": "…", "offer": null}]' />
-        {problem ? <CatchLegacyText as="p" variant="supporting" role="alert">{problem}</CatchLegacyText> : null}
-      </CatchGap>
+        {problem ? <CatchText as="p" variant="body-small" tone="secondary" role="alert">{problem}</CatchText> : null}
+      </CatchStack>
     </CatchSheet>
   );
 }
@@ -176,12 +176,12 @@ export function SalesOutreachWorkspace({canSetPolicy, controller}: {
         action={{label: "Send the next messages", onPressed: () => { if (!controller.isSaving) void controller.takeNext(); }}}>
         {status.isError ? <CatchEmptyState title="Outreach status could not be loaded"
           actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void status.refetch()} />} /> : null}
-        {status.isPending ? <CatchLegacyText as="p" variant="supporting">Loading outreach…</CatchLegacyText> : null}
-        {status.data ? <CatchLegacyText as="p" variant="supporting" role="status">{outreachStatusLine(status.data)}</CatchLegacyText> : null}
-        {held ? <CatchLegacyText as="p" variant="supporting">{held}</CatchLegacyText> : null}
+        {status.isPending ? <CatchText as="p" variant="body-small" tone="secondary">Loading outreach…</CatchText> : null}
+        {status.data ? <CatchText as="p" variant="body-small" tone="secondary" role="status">{outreachStatusLine(status.data)}</CatchText> : null}
+        {held ? <CatchText as="p" variant="body-small" tone="secondary">{held}</CatchText> : null}
         {status.isSuccess && !items.length ? <CatchEmptyState title="No messages in hand"
           message="Approved messages come out here one batch at a time. Send each exactly as written, then mark it." /> : null}
-        {canSetPolicy && status.data ? <CatchGap size="related">
+        {canSetPolicy && status.data ? <CatchStack gap={12}>
           <CatchIndexRow title="Daily outreach limits" titleVariant="bodyM"
             subtitle={status.data?.policy ? `${status.data.policy.startingDailyCap} a day, +${status.data.policy.weeklyIncrease} a week, up to ${status.data.policy.maximumDailyCap}` : "Not set"}
             onTap={() => setSheet("limits")} />
@@ -191,7 +191,7 @@ export function SalesOutreachWorkspace({canSetPolicy, controller}: {
           <CatchIndexRow title="Message templates" titleVariant="bodyM"
             subtitle={status.data?.templates ? `${status.data.templates.items.length} templates` : "Not set"}
             onTap={() => setSheet("templates")} />
-        </CatchGap> : null}
+        </CatchStack> : null}
       </CatchSection>
       {items.map((item) => <OutreachItemRow key={item.draftId} controller={controller} item={item} />)}
       {sheet === "limits" ? <OutreachPolicySheet controller={controller} onClose={() => setSheet(null)} /> : null}
