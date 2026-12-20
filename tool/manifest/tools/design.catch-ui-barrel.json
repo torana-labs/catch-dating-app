@@ -1,0 +1,25 @@
+{
+  "id": "design:catch-ui-barrel",
+  "category": "design",
+  "path": "tool/design/generate_catch_ui_barrel.mjs",
+  "command": "node tool/design/generate_catch_ui_barrel.mjs --check",
+  "surface": "local-writes-repo",
+  "status": "active",
+  "description": "Writes the export list of package:catch_ui from its libraries: every library under lib/src is exported unless it is a part, generated code, or marked `// catch_ui: internal`; a `// catch_ui: export show|hide` marker adds the clause. --check fails when the barrel differs.",
+  "checks": [
+    "node --check tool/design/generate_catch_ui_barrel.mjs",
+    "node --test tool/design/generate_catch_ui_barrel.test.mjs",
+    "node tool/design/generate_catch_ui_barrel.mjs --check"
+  ],
+  "impactPaths": [
+    "tool/design/generate_catch_ui_barrel.test.mjs",
+    "packages/catch_ui/lib/**/*.dart"
+  ],
+  "role": "generator",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  }
+}

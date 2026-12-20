@@ -1,3 +1,4 @@
+// catch_ui: internal
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_field.dart';
 import 'package:catch_ui/src/components/catch_field_geometry_scope.dart';

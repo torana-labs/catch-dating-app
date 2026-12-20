@@ -1,3 +1,4 @@
+// catch_ui: internal
 import 'package:material_ui/material_ui.dart';
 
 String catchAvatarInitialsOf(String value) {

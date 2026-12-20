@@ -1,3 +1,4 @@
+// catch_ui: internal
 import 'dart:ui';
 
 /// Reads a generated brand outline (tool/branding/build_wordmark.py): absolute

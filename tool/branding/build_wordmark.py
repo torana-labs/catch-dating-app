@@ -249,7 +249,8 @@ def _write_reel(record: dict, widths: list[float], split: int, header: str) -> N
         )
 
     REEL_OUT.write_text(
-        f"// {header}\n\n"
+        f"// {header}\n"
+        "// catch_ui: export show CatchBrandReelWord\n\n"
         "import 'package:flutter/foundation.dart';\n\n"
         "/// One word of the launch reel drawn as an outline: an SVG path of\n"
         "/// absolute M, L, Q, C and Z commands in font units (1000 to the em),\n"
@@ -358,7 +359,8 @@ def main() -> None:
     chunks = [mark["path"][i : i + 64] for i in range(0, len(mark["path"]), 64)]
     DART_OUT.parent.mkdir(parents=True, exist_ok=True)
     DART_OUT.write_text(
-        f"// {header}\n\n"
+        f"// {header}\n"
+        "// catch_ui: internal\n\n"
         "/// The outline of the wordmark: one SVG path of absolute M, L, Q, C and Z\n"
         "/// commands in font units (1000 to the em), y down, the baseline at y 0\n"
         "/// and the ink starting at x 0.\n"
