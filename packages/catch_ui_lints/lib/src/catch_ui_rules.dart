@@ -695,14 +695,12 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
     return !path.contains('/lib/design_fixtures/');
   }
 
-  // Shared app UI lives in context parts (lib/contexts/<id>/parts/, or
-  // packages/<package>/lib/parts/ once the context is a package), shared
-  // pages, the platform media and dialog helpers and the app shells; feature
+  // Shared app UI lives in context parts (packages/<package>/lib/parts/),
+  // shared pages, the platform media and dialog helpers and the app shells; feature
   // screens live in presentation folders.
   bool _isUiSystemScannerPath(String path) {
     if (!_isSizingScannerPath(path)) return false;
     return path.contains('/packages/catch_ui/lib/src/') ||
-        RegExp(r'/lib/contexts/[^/]+/parts/').hasMatch(path) ||
         contextPackageRoots.any((root) => path.contains('/${root}parts/')) ||
         path.contains('/lib/pages/') ||
         path.contains('/packages/platform/lib/media/') ||

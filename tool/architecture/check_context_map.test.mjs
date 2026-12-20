@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   checkMappedPaths,
   checkMoveTargets,
+  checkRetiredContextsRoot,
   checkSpecTable,
   loadContextMap,
   placePath,
@@ -12,14 +13,13 @@ import {renderSourceRootsDart, sourceRootsDartPath} from "./generate_source_root
 
 const fixtureMapSource = JSON.stringify({
   roots: {
-    contexts: "lib/contexts/",
     pages: "lib/pages/",
     kernel: "packages/kernel/lib/",
     platform: "packages/platform/lib/",
   },
   contexts: [
-    {id: "events", owns: "Events."},
-    {id: "bookings", owns: "Bookings."},
+    {id: "events", owns: "Events.", package: "catch_events"},
+    {id: "bookings", owns: "Bookings.", package: "catch_bookings"},
   ],
   legacy: [
     {path: "lib/core/", layer: "platform"},
@@ -56,8 +56,9 @@ test("placePath puts legacy UI in the app layer and legacy data in its context",
     {layer: "context", context: "events", legacy: true});
   assert.deepEqual(placePath("lib/events/domain/event_participation.dart", map),
     {layer: "context", context: "bookings", legacy: true});
-  assert.deepEqual(placePath("lib/contexts/bookings/data/booking_repository.dart", map),
+  assert.deepEqual(placePath("packages/catch_bookings/lib/data/booking_repository.dart", map),
     {layer: "context", context: "bookings", legacy: false});
+  assert.equal(placePath("lib/contexts/bookings/data/booking_repository.dart", map), null);
   assert.equal(placePath("lib/unknown/thing.dart", map), null);
 });
 
@@ -69,7 +70,8 @@ test("loadContextMap rejects undeclared contexts and duplicate placements", () =
     legacy: [{path: "lib/x/", layer: "app"}, {path: "lib/x/", layer: "app"}]})),
   /places lib\/x\/ twice/u);
   assert.throws(() => loadContextMap(JSON.stringify({...base,
-    contexts: [{id: "events", owns: "Events."}, {id: "events", owns: "Again."}]})),
+    contexts: [{id: "events", owns: "Events.", package: "catch_events"},
+      {id: "events", owns: "Again.", package: "catch_events"}]})),
   /declares events twice/u);
   assert.throws(() => loadContextMap(JSON.stringify({...base,
     contexts: [{id: "events", owns: ""}]})), /must say what it owns/u);
@@ -88,7 +90,7 @@ test("checkSpecTable fails when the spec's context table drifts from the map", (
 });
 
 const fixtureFiles = [
-  "lib/contexts/events/data/event_repository.dart",
+  "packages/catch_events/lib/data/event_repository.dart",
   "lib/pages/home.dart",
   "packages/kernel/lib/kernel.dart",
   "packages/platform/lib/platform.dart",
@@ -114,19 +116,20 @@ test("checkMappedPaths fails on a root or legacy path that places no file", () =
   assert.equal(checkMappedPaths({map, files: lookalike}).length, 1);
 });
 
-test("checkMappedPaths needs a file under the contexts root only while a context sits there", () => {
-  const emptyRoot = [...fixtureFiles.filter((file) => !file.startsWith("lib/contexts/")),
-    "packages/catch_events/lib/events.dart", "packages/catch_bookings/lib/bookings.dart"];
-  assert.match(checkMappedPaths({map, files: emptyRoot})[0].reason,
-    /root contexts lib\/contexts\/ matches no tracked file/u);
-  const promoted = loadContextMap(JSON.stringify({
-    ...JSON.parse(fixtureMapSource),
-    contexts: [
-      {id: "events", owns: "Events.", package: "catch_events"},
-      {id: "bookings", owns: "Bookings.", package: "catch_bookings"},
-    ],
-  }));
-  assert.deepEqual(checkMappedPaths({map: promoted, files: emptyRoot}), []);
+test("checkRetiredContextsRoot fails every file under lib/contexts/, with its package home", () => {
+  assert.deepEqual(checkRetiredContextsRoot({map, files: fixtureFiles}), []);
+  const findings = checkRetiredContextsRoot({map, files: [...fixtureFiles,
+    "lib/contexts/events/data/event_cache.dart", "lib/contexts/rooms/domain/room.dart"]});
+  assert.deepEqual(findings.map((finding) => [finding.rule, finding.path]), [
+    ["retiredContextsRoot", "lib/contexts/events/data/event_cache.dart"],
+    ["retiredContextsRoot", "lib/contexts/rooms/domain/room.dart"],
+  ]);
+  assert.match(findings[0].reason,
+    /lib\/contexts\/ is retired: every bounded context is its own package\. Move this file to packages\/catch_events\/lib\/data\/event_cache\.dart\./u);
+  assert.match(findings[1].reason,
+    /Declare rooms in tool\/architecture\/context_map\.json and scaffold packages\/catch_rooms\/ with node tool\/architecture\/promote_context_package\.mjs --apply --context rooms/u);
+  // A sibling that merely shares the prefix is not under the root.
+  assert.deepEqual(checkRetiredContextsRoot({map, files: ["lib/contexts_archive/a.dart"]}), []);
 });
 
 test("scanContextMap reports a spec table that drifts from the map", () => {
@@ -144,18 +147,17 @@ test("scanContextMap reports a spec table that drifts from the map", () => {
     .map((finding) => finding.path), [sourceRootsDartPath]);
 });
 
-test("a promoted context is placed by its package and must be named catch_<id>", () => {
+test("every context is placed by its package, named catch_<id>, and none may go without one", () => {
   const base = JSON.parse(fixtureMapSource);
-  const promoted = {...base, contexts: base.contexts.map((context) =>
-    context.id === "events" ? {...context, package: "catch_events"} : context)};
-  const loaded = loadContextMap(JSON.stringify(promoted));
-  assert.deepEqual(placePath("packages/catch_events/lib/domain/event.dart", loaded),
-    {layer: "context", context: "events", legacy: false});
-  assert.deepEqual(placePath("lib/contexts/events/domain/event.dart", loaded),
+  assert.deepEqual(placePath("packages/catch_events/lib/domain/event.dart", map),
     {layer: "context", context: "events", legacy: false});
   assert.throws(() => loadContextMap(JSON.stringify({...base, contexts: base.contexts.map(
     (context) => ({...context, package: "events_pkg"}))})), /must name its package catch_/u);
-  assert.match(renderSourceRootsDart(promoted), /'events': 'catch_events'/u);
+  assert.throws(() => loadContextMap(JSON.stringify({...base, contexts: [{id: "events", owns: "Events."}]})),
+    /Context events must name its package catch_events: every bounded context is its own package/u);
+  assert.throws(() => loadContextMap(JSON.stringify({...base, roots: {...base.roots, contexts: "lib/contexts/"}})),
+    /root contexts is retired/u);
+  assert.match(renderSourceRootsDart(base), /'events': 'catch_events'/u);
 });
 
 test("loadContextMap accepts moveTo and group and rejects malformed ones", () => {
@@ -186,9 +188,9 @@ test("checkMoveTargets allows only the screen-move destinations", () => {
     ["lib/b/", "apps/kiosk/lib/b/"],
     ["lib/c/", "lib/pages/event/"],
     ["lib/d/", "lib/pages/startup/"],
-    ["lib/e/", "lib/contexts/events/actions/"],
-    ["lib/f/", "lib/contexts/events/parts/"],
-    ["lib/g/", "lib/contexts/weddings/data/"],
+    ["lib/e/", "packages/catch_events/lib/actions/"],
+    ["lib/f/", "packages/catch_events/lib/parts/"],
+    ["lib/g/", "packages/catch_weddings/lib/data/"],
     ["lib/h/", "packages/platform/lib/firebase/"],
     ["lib/i/", "packages/catch_test_support/lib/design_fixtures/"],
     ["lib/j/", "packages/catch_ui/lib/j/"],

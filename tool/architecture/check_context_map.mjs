@@ -3,7 +3,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {fromRepo} from "../lib/repo_paths.mjs";
 import {createRepositorySnapshot} from "../lib/repository_snapshot.mjs";
-import {placeContextPathIn} from "../lib/catch_source_roots.mjs";
+import {contextRootOf, placeContextPathIn, retiredContextsRoot} from "../lib/catch_source_roots.mjs";
 import {renderSourceRootsDart, sourceRootsDartPath} from "./generate_source_roots.mjs";
 
 const contextMapPath = "tool/architecture/context_map.json";
@@ -37,15 +37,20 @@ export function loadContextMap(source) {
     if (typeof context.owns !== "string" || context.owns.trim() === "") {
       throw new Error(`Context ${context.id} must say what it owns.`);
     }
-    // A promoted context lives in packages/<package>/lib/; the name is fixed so
-    // tools can derive it, and every root reader learns it from this map.
-    if (context.package !== undefined && context.package !== `catch_${context.id}`) {
-      throw new Error(`Context ${context.id} must name its package catch_${context.id}.`);
+    // Every context is its own package, in packages/<package>/lib/; the name
+    // is fixed so tools can derive it, and every root reader learns it from
+    // this map. There is no packageless home: lib/contexts/ is retired.
+    if (context.package !== `catch_${context.id}`) {
+      throw new Error(`Context ${context.id} must name its package catch_${context.id}: ` +
+        "every bounded context is its own package (docs/app_architecture.md, Adding a context).");
     }
     contextRank.set(context.id, index);
   }
   const roots = map.roots ?? {};
-  for (const root of ["contexts", "pages", "kernel", "platform"]) {
+  if ("contexts" in roots) {
+    throw new Error(`Context map root contexts is retired: every context names its package.`);
+  }
+  for (const root of ["pages", "kernel", "platform"]) {
     if (typeof roots[root] !== "string" || !roots[root].endsWith("/")) {
       throw new Error(`Context map root ${root} must be a folder ending in /.`);
     }
@@ -108,7 +113,7 @@ function checkMoveFields(entry) {
 // context's actions/ or data/ folder, or the platform and test-support
 // packages. A root test file (test/ or integration_test/) may also move into
 // an app package's test/ or integration_test/ folder. Never the Widgetbook corpus sources lib/pages/startup/ and
-// lib/contexts/*/parts/, which a mechanical move cannot enter without new
+// a context package's parts/, which a mechanical move cannot enter without new
 // golden baselines.
 export function checkMoveTargets({map, files}) {
   const appPackages = new Set(files
@@ -147,16 +152,15 @@ function moveTargetProblem(target, map, appPackages, source) {
     }
     return target.length > map.roots.pages.length ? null : "it names no page";
   }
-  if (target.startsWith(map.roots.contexts)) {
-    const [context, layer] = target.slice(map.roots.contexts.length).split("/");
-    if (!map.contextRank.has(context)) return `${context} is not a declared context`;
-    return ["actions", "data"].includes(layer)
+  const context = placeContextPathIn(map, target);
+  if (context != null) {
+    return ["actions", "data"].includes(context.layer)
       ? null
       : "a move into a context goes to its actions/ or data/ folder";
   }
   if (/^packages\/(?:platform|catch_test_support)\/lib\/./u.test(target)) return null;
   return "a moveTo must sit under apps/<app>/lib/, lib/pages/, " +
-    "lib/contexts/<context>/(actions|data)/ or packages/(platform|catch_test_support)/lib/, " +
+    "packages/catch_<context>/lib/(actions|data)/ or packages/(platform|catch_test_support)/lib/, " +
     "or, for a root test file, apps/<app>/(test|integration_test)/";
 }
 
@@ -218,17 +222,11 @@ export function checkSpecTable({source, map}) {
 
 // Every root and legacy entry must still place at least one tracked file. A
 // folder that moved or was deleted leaves an entry that silently places
-// nothing, so a stale map reads as a live one. The contexts root is where a
-// context without a package lives; once every context names its package it
-// places nothing by design, and the promotion tool and lints still read it
-// for the next new context, so it must place a file only while a context
-// sits there.
+// nothing, so a stale map reads as a live one.
 export function checkMappedPaths({map, files}) {
-  const contextsRootHoldsContexts = map.contexts.some((context) => context.package == null);
   const entries = [
-    ...Object.entries(map.roots)
-      .filter(([root]) => root !== "contexts" || contextsRootHoldsContexts)
-      .map(([root, rootPath]) => ({path: rootPath, label: `root ${root}`})),
+    ...Object.entries(map.roots).map(([root, rootPath]) =>
+      ({path: rootPath, label: `root ${root}`})),
     ...map.legacy.map((entry) => ({path: entry.path, label: "legacy entry"})),
   ];
   return entries
@@ -241,6 +239,31 @@ export function checkMappedPaths({map, files}) {
       reason: `${label} ${mappedPath} matches no tracked file; remove it or ` +
         "point it at the folder's new home",
     }));
+}
+
+// lib/contexts/ is retired: every bounded context is its own package (#1481),
+// so any file under it fails, with no exceptions. A file for a declared
+// context belongs in that context's package; one for a new context starts as
+// a package (docs/app_architecture.md, Adding a context).
+export function checkRetiredContextsRoot({map, files}) {
+  return files
+    .filter((file) => file.startsWith(retiredContextsRoot))
+    .map((file) => {
+      const [id, ...rest] = file.slice(retiredContextsRoot.length).split("/");
+      const declared = map.contextRank.has(id);
+      const home = declared ? `${contextRootOf(map, id)}${rest.join("/")}` : `packages/catch_${id}/lib/${rest.join("/")}`;
+      return {
+        rule: "retiredContextsRoot",
+        path: file,
+        line: 1,
+        reason: `${retiredContextsRoot} is retired: every bounded context is its own package. ` +
+          (declared
+            ? `Move this file to ${home}.`
+            : `Declare ${id} in ${contextMapPath} and scaffold packages/catch_${id}/ with ` +
+              `node tool/architecture/promote_context_package.mjs --apply --context ${id}, then move this file to ${home}.`) +
+          " See docs/app_architecture.md, Adding a context.",
+      };
+    });
 }
 
 // Legacy entries sit one per line with a blank line between neighbours, so
@@ -287,6 +310,7 @@ export function scanContextMap({snapshot}) {
     findings: [
       ...checkLegacyLayout(mapSource),
       ...checkMappedPaths({map, files: snapshot.files}),
+      ...checkRetiredContextsRoot({map, files: snapshot.files}),
       ...checkMoveTargets({map, files: snapshot.files}),
       ...checkSpecTable({source: sources.get(specPath), map}),
       ...checkSourceRootsMirror({source: sources.get(sourceRootsDartPath), map}),
@@ -300,7 +324,8 @@ function printHelp() {
   node tool/architecture/check_context_map.mjs --json
 
 Checks that ${contextMapPath} is well formed (legacy entries one per line,
-with a blank line between neighbours), that every root and legacy
+with a blank line between neighbours), that every context names its package,
+that no file sits under the retired ${retiredContextsRoot}, that every root and legacy
 path in it still matches a tracked file, that every moveTo points where a
 screen move may land, and that the context table in
 ${specPath} matches it. Where each file sits and which imports it may make are

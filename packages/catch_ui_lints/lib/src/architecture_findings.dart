@@ -182,7 +182,7 @@ String? architectureRelativePath(String absolutePath) {
 }
 
 // Places a file for the dependency-direction rules: legacy features use
-// lib/<feature>/<layer>/; bounded-context roots use lib/contexts/<context>/,
+// lib/<feature>/<layer>/; bounded-context roots use packages/catch_<context>/lib/,
 // packages/platform/lib/, lib/pages/<page>/ and apps/<app>/lib/<destination>/ (held to
 // screen rules). packages/kernel/lib/ is its own layer: its pubspec holds its
 // imports, and the clock rule, which no dependency can hold, still reads it.
