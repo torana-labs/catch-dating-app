@@ -13,7 +13,8 @@ import {stagePrivateOrganizerCreate} from
 import {newSalesAccount} from "./account";
 import {invalidateFitQueueInTransaction} from "../salesFitQueue/service";
 import {
-  firestoreIdentityLookup, needsIdentityLookup, resolveImportIdentity,
+  firestoreIdentityLookup, importContactRoutes, needsIdentityLookup,
+  resolveImportIdentity,
   type IdentityLookup, type IdentityMethod, type ImportIdentityHints,
 } from "./importIdentity";
 import {
@@ -565,6 +566,11 @@ export async function applySalesImport(
       originalSummary: row.summary ?? null,
       originalCells: row.originalCells ?? null,
       cohortIds: row.cohortIds ?? [],
+      // Kept for the People tab to offer as Sales contacts; none is created
+      // here, so rolling the import back stays possible.
+      ...(["created", "matched"].includes(decision.disposition) &&
+        importContactRoutes(row.identity).length ?
+        {contactRoutes: importContactRoutes(row.identity)} : {}),
       importedAt: now,
       importedBy: principal.uid,
     };

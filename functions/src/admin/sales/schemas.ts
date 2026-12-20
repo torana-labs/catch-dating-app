@@ -375,6 +375,7 @@ const baseActionSchemas = {
       expectedRevision: revision,
       contactId: id,
       linkExisting: {type: "boolean"},
+      importRowId: {type: "string", pattern: "^[a-f0-9]{64}$"},
       contact: strict(["displayName"], {displayName: shortText}),
       relationship: strict(["role", "decisionInfluence", "primary"], {
         role: shortText,

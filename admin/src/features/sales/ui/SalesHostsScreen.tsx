@@ -24,6 +24,7 @@ import type {
   SalesEvidence,
   SalesEvidenceProposal,
   SalesHoldStatus,
+  SalesImportedRoute,
   SalesLifecycle,
   SalesOpportunity,
   SalesOrganizerSummary,
@@ -60,7 +61,7 @@ export type SalesHostsModel = Pick<SalesHostsController,
   "contacts" | "logActivity" | "addNextStep" | "completeNextStep" | "saveDeal" | "saveHost" | "addPerson" | "canEditResearch" | "isSaving" |
   "evidence" | "evidenceFailed" | "retryEvidence" | "hasMoreEvidence" | "moreEvidence" | "addEvidence" | "suggestions" | "suggestionsFailed" |
   "retrySuggestions" | "hasMoreSuggestions" | "moreSuggestions" | "reviewSuggestion" | "setHold" |
-  "contactsFailed" | "retryContacts" | "hasMoreContacts" | "moreContacts" | "reviewContact" |
+  "contactsFailed" | "retryContacts" | "hasMoreContacts" | "moreContacts" | "reviewContact" | "importedRoutes" |
   "validSearch" | "researchStatus" | "setResearchStatus" | "mineOnly" | "setMineOnly" |
   "privateFields" | "privateFieldsLoading" | "privateFieldsFailed" | "retryPrivateFields" | "saveCustomValue"> & {
   /** Who "Assign to me" means. */
@@ -243,17 +244,22 @@ function EditHostSheet({model, host, onClose}: {model: SalesHostsModel; host: Sa
   );
 }
 
-/** Contact details start unverified, and adding someone never grants permission to message them. */
-function AddPersonSheet({model, onClose}: {model: SalesHostsModel; onClose: () => void}) {
-  const [name, setName] = useState("");
-  const [role, setRole] = useState("");
+/**
+ * Contact details start unverified, and adding someone never grants permission to message them.
+ * From an import, the email or phone is the one the import listed, and the import becomes the evidence a reviewer cites.
+ */
+function AddPersonSheet({model, imported, hostName, onClose}: {model: SalesHostsModel; imported: SalesImportedRoute | null;
+  hostName: string; onClose: () => void}) {
+  const [name, setName] = useState(imported ? hostName : "");
+  const [role, setRole] = useState(imported ? "Listed business contact" : "");
   const [influence, setInfluence] = useState<SalesContact["relationship"]["decisionInfluence"]>("unknown");
   const [primary, setPrimary] = useState(false);
-  const [kind, setKind] = useState<"email" | "phone">("email");
-  const [contact, setContact] = useState("");
+  const [kind, setKind] = useState<"email" | "phone">(imported?.kind ?? "email");
+  const [contact, setContact] = useState(imported?.value ?? "");
   const submit = async () => {
     if (await model.addPerson({contact: {displayName: name.trim()}, relationship: {role: role.trim(), decisionInfluence: influence, primary,
-      ...(contact.trim() ? {endpoints: [{kind, value: contact.trim(), verificationStatus: "unverified" as const}]} : {})}})) onClose();
+      ...(contact.trim() ? {endpoints: [{kind, value: contact.trim(), verificationStatus: "unverified" as const}]} : {})},
+    ...(imported ? {importRowId: imported.importRowId} : {})})) onClose();
   };
   return (
     <CatchSheet recipe="standard" open onClose={onClose} title="Add a person" subtitle="Hosts"
@@ -265,14 +271,22 @@ function AddPersonSheet({model, onClose}: {model: SalesHostsModel; onClose: () =
           itemLabelBuilder={(value) => decisionInfluences.find((entry) => entry.value === value)?.label ?? value}
           onChanged={(value) => setInfluence((value ?? "unknown") as typeof influence)} />
         <CatchCheckboxInput label="Our main contact here" value={primary} onChanged={setPrimary} />
-        <CatchField recipe="select" title="How to reach them" value={kind} values={["email", "phone"]}
+        {imported ? null : <CatchField recipe="select" title="How to reach them" value={kind} values={["email", "phone"]}
           itemLabelBuilder={(value) => value === "email" ? "Email" : "Phone"}
-          onChanged={(value) => setKind((value ?? "email") as typeof kind)} />
+          onChanged={(value) => setKind((value ?? "email") as typeof kind)} />}
         <CatchField recipe="input" title={kind === "email" ? "Email address" : "Phone number"} value={contact} onChanged={setContact}
-          helperText="Optional. It stays unverified, and adding it doesn't mean we can message them." />
+          {...(imported ? {inputMode: "readOnly" as const} : {})}
+          helperText={imported ? importedRouteHelp(imported) : "Optional. It stays unverified, and adding it doesn't mean we can message them."} />
       </CatchGap>
     </CatchSheet>
   );
+}
+
+/** Where an imported email or phone came from, and what adding it does and doesn't allow. */
+function importedRouteHelp(route: SalesImportedRoute): string {
+  const when = route.importedAt ? ` on ${new Date(route.importedAt).toLocaleDateString()}` : "";
+  return `From the import ${route.sourceId ?? ""}${when}. It's recorded as this person's evidence, so you can review them for drafts. ` +
+    "It stays unverified, and adding it doesn't mean we can message them.";
 }
 
 type ContactStatus = SalesContact["relationship"]["contactabilityStatus"];
@@ -489,7 +503,7 @@ function HoldSheet({model, host, onClose}: {
   );
 }
 
-type HostSheet = {kind: "log"} | {kind: "step"} | {kind: "edit"} | {kind: "person"} | {kind: "hold"} | {kind: "deal"; deal: SalesOpportunity | null} |
+type HostSheet = {kind: "log"} | {kind: "step"} | {kind: "edit"} | {kind: "person"; imported?: SalesImportedRoute} | {kind: "hold"} | {kind: "deal"; deal: SalesOpportunity | null} |
   {kind: "contact"; contactId: string};
 
 /** One host: its facts and history beside what's next and who's involved. */
@@ -563,7 +577,8 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
         {sheet?.kind === "step" ? <NextStepSheet model={model} onClose={close} /> : null}
         {sheet?.kind === "deal" ? <DealSheet model={model} deal={sheet.deal} onClose={close} /> : null}
         {sheet?.kind === "edit" ? <EditHostSheet model={model} host={host} onClose={close} /> : null}
-        {sheet?.kind === "person" ? <AddPersonSheet model={model} onClose={close} /> : null}
+        {sheet?.kind === "person" ? <AddPersonSheet model={model} imported={sheet.imported ?? null}
+          hostName={host.organizerSummary.name} onClose={close} /> : null}
         {sheet?.kind === "hold" ? <HoldSheet model={model} host={host} onClose={close} /> : null}
         {reviewingContact ? <ContactReviewSheet key={reviewingContact.contactId} model={model} contact={reviewingContact} onClose={close} /> : null}
       </>}
@@ -593,6 +608,11 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
           })}
         </CatchSection>
         {model.hasMoreContacts ? <CatchButton label="Show more people" variant="secondary" size="sm" onPressed={model.moreContacts} /> : null}
+        {model.importedRoutes.length ? <CatchSection title="From imports" count={model.importedRoutes.length} dividers="none">
+          {model.importedRoutes.map((route) => <CatchIndexRow key={`${route.kind}-${route.value}`} title={route.value} titleVariant="bodyM"
+            subtitle={`${route.kind === "email" ? "Email" : "Phone"} listed in ${route.sourceId ?? "an import"} · not a contact yet`}
+            trailing={<CatchButton label="Add" variant="secondary" size="sm" onPressed={() => setSheet({kind: "person", imported: route})} />} />)}
+        </CatchSection> : null}
         <CatchSection title="More" dividers="none">
           <CatchIndexRow title="Edit host" titleVariant="bodyM" subtitle="Summary, next action, research and owner" onTap={() => setSheet({kind: "edit"})} />
           <CatchIndexRow title="Organizer page" titleVariant="bodyM" onTap={onOpenOrganizer} />

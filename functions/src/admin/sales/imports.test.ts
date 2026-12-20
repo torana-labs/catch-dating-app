@@ -369,6 +369,10 @@ test("rows with no id resolve through identity and say how", async () => {
   assert.deepEqual(lineage.map((value) => [value.organizerId,
     value.identityMethod]).sort(), [["org-ig", "organizer_match"],
     ["org-phone", "lead_index"]]);
+  // The phone the row named is kept, normalized, for the People tab.
+  assert.deepEqual(lineage.map((value) => [value.organizerId,
+    value.contactRoutes ?? null]).sort(), [["org-ig", null],
+    ["org-phone", [{kind: "phone", value: "+919876543210"}]]]);
 });
 
 test("an ambiguous row lists its candidates and is never applied", async () => {

@@ -29,7 +29,7 @@ const host = (revision: number, suppressionStatus: "clear" | "held" = "clear") =
 const model = (overrides: Partial<SalesHostsModel> = {}): SalesHostsModel => ({query: "", setQuery: noop, validSearch: true, researchStatus: null, setResearchStatus: vi.fn(), mineOnly: false, setMineOnly: vi.fn(), rows: [], hasNextPage: false,
   hasPreviousPage: false, nextPage: noop, previousPage: noop, tab: "overview", setTab: noop, logActivity: vi.fn(), addNextStep: vi.fn(),
   completeNextStep: vi.fn(), saveDeal: vi.fn(), saveHost: vi.fn(), addPerson: vi.fn(), setHold: vi.fn().mockResolvedValue(true), uid: "dev", host: host(1),
-  contacts: [], contactsFailed: false, retryContacts: vi.fn(), hasMoreContacts: false, moreContacts: vi.fn(),
+  contacts: [], contactsFailed: false, retryContacts: vi.fn(), hasMoreContacts: false, moreContacts: vi.fn(), importedRoutes: [],
   reviewContact: vi.fn().mockResolvedValue(true), evidence: [], evidenceFailed: false,
   retryEvidence: vi.fn(), hasMoreEvidence: false, moreEvidence: vi.fn(), addEvidence: vi.fn().mockResolvedValue(true), suggestions: [proposal()], suggestionsFailed: false, retrySuggestions: vi.fn(),
   privateFields: [], privateFieldsLoading: false, privateFieldsFailed: false, retryPrivateFields: vi.fn(), saveCustomValue: vi.fn().mockResolvedValue(true),
@@ -253,4 +253,24 @@ it("says what each host has done with us, and a verified host reads as claimed",
   const facts = {...verified, organizerSummary: {...verified.organizerSummary, lifecycle: {stage: "hosted_event", since: "2026-11-20T10:00:00.000Z"}}} as unknown as SalesAccountDetail;
   render(screenFor(model({host: facts})));
   expect(screen.getByText(/^Hosted an event, 20 Nov/u)).toBeTruthy();
+});
+
+it("an email an import listed can be added as a person, with the import as its evidence", async () => {
+  const route = {importRowId: "c".repeat(64), kind: "email" as const, value: "hello@example.test", sourceId: "source-a",
+    importedAt: "2026-09-20T00:00:00.000Z"};
+  const current = peopleModel({importedRoutes: [route], addPerson: vi.fn().mockResolvedValue(true)});
+  render(peopleScreen(current));
+  const section = screen.getByText("From imports").closest("section") ?? document.body;
+  expect(within(section as HTMLElement).getByText("hello@example.test")).toBeTruthy();
+  fireEvent.click(within(section as HTMLElement).getByRole("button", {name: "Add"}));
+  expect(screen.getByLabelText<HTMLInputElement>(/^Name/u).value).toBe("Harbor");
+  const email = screen.getByLabelText<HTMLInputElement>(/^Email address/u);
+  expect([email.value, email.readOnly]).toEqual(["hello@example.test", true]);
+  expect(screen.getByText(/recorded as this person's evidence/u)).toBeTruthy();
+  const sheet = screen.getByText("Add a person").closest("dialog") as HTMLElement;
+  fireEvent.click(within(sheet).getByRole("button", {name: "Add"}));
+  await waitFor(() => expect(current.addPerson).toHaveBeenCalledWith({contact: {displayName: "Harbor"},
+    relationship: {role: "Listed business contact", decisionInfluence: "unknown", primary: false,
+      endpoints: [{kind: "email", value: "hello@example.test", verificationStatus: "unverified"}]},
+    importRowId: route.importRowId}));
 });

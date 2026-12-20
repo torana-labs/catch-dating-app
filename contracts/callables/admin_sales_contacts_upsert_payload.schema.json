@@ -39,6 +39,10 @@
     "linkExisting": {
       "type": "boolean"
     },
+    "importRowId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
     "contact": {
       "type": "object",
       "additionalProperties": false,

@@ -20,8 +20,7 @@ import type {
   SalesImportBatch, SalesImportCompensationInput, SalesImportCompensationPreview,
   SalesImportHost,
   SalesImportCompensationResult,
-  SalesSetContactabilityInput, SalesEvidenceProposal, SalesReviewEvidenceProposalInput,
-} from "./salesTypes";
+  SalesSetContactabilityInput, SalesEvidenceProposal, SalesReviewEvidenceProposalInput, SalesImportedRoute} from "./salesTypes";
 
 type MutationReceipt = {requestId: string; revision: number};
 
@@ -371,7 +370,7 @@ export async function upsertSalesOpportunity(
 }
 
 export async function listSalesContacts(organizerId: string, cursor?: string):
-Promise<SalesPage<SalesContact>> {
+Promise<SalesPage<SalesContact> & {importedRoutes?: SalesImportedRoute[]}> {
   if (dataMode() !== "sample") return call("adminListSalesContacts", {
     organizerId, limit: 25, cursor,
   });

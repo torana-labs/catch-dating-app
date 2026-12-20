@@ -42,7 +42,7 @@ export interface HostEditInput {
   summary: string;
   nextAction: string;
 }
-export type PersonInput = Pick<SalesContactInput, "contact" | "relationship">;
+export type PersonInput = Pick<SalesContactInput, "contact" | "relationship" | "importRowId">;
 export type EvidenceInput = Omit<SalesEvidenceInput, "organizerId" | "requestId">;
 export type DealMoveInput = Pick<SalesOpportunity, "motion" | "ownerUid" | "stage" | "nextStep" | "nextStepAt"> & {transitionReason?: string};
 
@@ -158,6 +158,8 @@ export function useSalesHostsController({ownerUid, selectedOrganizerId, uid, onE
     hostError: host.error,
     contacts: contacts.data?.pages.flatMap((page) => page.rows) ?? [],
     contactsFailed: contacts.isError,
+    /** Emails and phones this host's imports listed that are not on a contact yet. */
+    importedRoutes: contacts.data?.pages[0]?.importedRoutes ?? [],
     retryContacts: () => void contacts.refetch(),
     hasMoreContacts: contacts.hasNextPage,
     moreContacts: () => void contacts.fetchNextPage(),

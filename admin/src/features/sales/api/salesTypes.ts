@@ -134,12 +134,23 @@ export interface SalesEvidence {
   excerpt: string | null;
 }
 
+/** An email or phone a Sales import listed for this host that no contact here holds yet. */
+export interface SalesImportedRoute {
+  importRowId: string;
+  kind: "email" | "phone";
+  value: string;
+  sourceId: string | null;
+  importedAt: string | null;
+}
+
 export interface SalesContactInput {
   organizerId: string;
   requestId: string;
   contactId?: string;
   expectedRevision: number;
   linkExisting?: boolean;
+  /** The import row the endpoint came from; the server records it as the contact's evidence. */
+  importRowId?: string;
   contact: {displayName: string};
   relationship: Pick<SalesContact["relationship"],
     "role" | "decisionInfluence" | "primary" | "endpoints">;

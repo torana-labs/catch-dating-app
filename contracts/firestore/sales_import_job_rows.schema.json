@@ -204,6 +204,32 @@
         "maxLength": 96,
         "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
       }
+    },
+    "contactRoutes": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "value"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "email",
+              "phone"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 160
+          }
+        }
+      },
+      "description": "Normalized emails and phones the row named, offered on the People tab as Sales contacts."
     }
   }
 }

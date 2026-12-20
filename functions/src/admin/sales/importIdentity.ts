@@ -2,7 +2,7 @@
 import path from "node:path";
 import {pathToFileURL} from "node:url";
 import {marketForIdOrAlias} from "../../locations/marketConfig";
-import {identityKeyKind, identityKeys} from "../../organizers/phoneLeads/identityKeys";
+import {identityKeyKind, identityKeys, normalizeEmail, normalizePhone} from "../../organizers/phoneLeads/identityKeys";
 import {identityLeadId} from "../../organizers/phoneLeads/store";
 import {readOrganizerInventory, type OrganizerReference} from "../../organizers/organizerInventory";
 
@@ -83,6 +83,29 @@ export function identityValues(hints: ImportIdentityHints | null | undefined) {
   const market = marketForIdOrAlias(typeof hints?.city === "string" ? hints.city.trim() : null);
   return {phones, emails, instagramHandles, links, dialCode: market?.dialCode ?? null,
     markets: market ? [market.slug] : []};
+}
+
+/** The most contact routes one import row keeps for Sales contacts. */
+export const IMPORT_CONTACT_ROUTE_LIMIT = 6;
+
+export interface ImportContactRoute {kind: "email" | "phone"; value: string}
+
+/**
+ * The emails and phones a row names, normalized as the identity index keys
+ * them, so the People tab can offer each one as a Sales contact.
+ */
+export function importContactRoutes(hints: ImportIdentityHints | null | undefined): ImportContactRoute[] {
+  const values = identityValues(hints);
+  const routes = new Map<string, ImportContactRoute>();
+  for (const phone of values.phones) {
+    const value = normalizePhone(phone, values.dialCode ? {dialCode: values.dialCode} : {});
+    if (value) routes.set(`phone:${value}`, {kind: "phone", value});
+  }
+  for (const email of values.emails) {
+    const value = normalizeEmail(email);
+    if (value) routes.set(`email:${value}`, {kind: "email", value});
+  }
+  return [...routes.values()].slice(0, IMPORT_CONTACT_ROUTE_LIMIT);
 }
 
 /** Resolves one row; a row that names its organizer is taken as given. */

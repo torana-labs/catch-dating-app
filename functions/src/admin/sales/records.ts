@@ -11,6 +11,12 @@ export interface ContactInput {
   contactId?: string;
   expectedRevision: number;
   linkExisting?: boolean;
+  /**
+   * The salesImportRows record whose emails or phones these endpoints are.
+   * The server checks each value against it and records the import as the
+   * contact's evidence, so a reviewer can mark the contact draft reviewed.
+   */
+  importRowId?: string;
   contact: { displayName: string };
   relationship: {
     role: string;
@@ -71,10 +77,18 @@ export async function upsertSalesContact(
   const relationshipRef = db
     .collection("salesContactRelationships")
     .doc(relationshipId);
-  const [accountSnap, contactSnap, relationshipSnap] = await Promise.all([
+  const importEvidenceRef = input.importRowId ?
+    db.collection("salesEvidence").doc(`evidence-${digest(
+      `import\u0000${input.importRowId}\u0000${contactId}`)}`) : null;
+  const [accountSnap, contactSnap, relationshipSnap, importRowSnap,
+    importEvidenceSnap] = await Promise.all([
     tx.get(accountRef),
     tx.get(contactRef),
     tx.get(relationshipRef),
+    input.importRowId ?
+      tx.get(db.collection("salesImportRows").doc(input.importRowId)) :
+      Promise.resolve(null),
+    importEvidenceRef ? tx.get(importEvidenceRef) : Promise.resolve(null),
   ]);
   if (
     !accountSnap.exists ||
@@ -119,6 +133,14 @@ export async function upsertSalesContact(
       "Endpoint changes are outside delegated Sales scope.",
     );
   }
+  const importEvidence = importRowSnap && importEvidenceRef ?
+    importedContactEvidence(importRowSnap, input, contactId,
+      importEvidenceRef.id, principal, now) : null;
+  // Reads end here: a hold the new evidence meets is read before any write.
+  const hold = importEvidence && !importEvidenceSnap?.exists &&
+    accountSnap.data()?.suppressionStatus === "clear" ?
+    await currentHold(tx, db, input.organizerId, now, [importEvidence]) :
+    null;
   if (!contactSnap.exists) {
     tx.create(contactRef, {
       schemaVersion: 1,
@@ -162,12 +184,23 @@ export async function upsertSalesContact(
         null :
         (current?.draftReviewEvidenceId ?? null),
     sendAuthority: false,
-    endpoints: input.relationship.endpoints ?? current?.endpoints ?? [],
+    endpoints: importEvidence ?
+      (input.relationship.endpoints ?? []).map((endpoint) =>
+        ({...endpoint, evidenceId: importEvidence.evidenceId})) :
+      input.relationship.endpoints ?? current?.endpoints ?? [],
     createdAt: current?.createdAt ?? now,
     updatedAt: now,
     updatedBy: principal.uid,
   };
   tx.set(relationshipRef, relationship);
+  if (importEvidence && importEvidenceRef && !importEvidenceSnap?.exists) {
+    tx.create(importEvidenceRef, importEvidence);
+    invalidateFitQueueInTransaction(tx, db, input.organizerId, now);
+    if (hold) {
+      stageEvidenceHold(tx, db, principal, accountSnap.data() as SalesAccount,
+        hold, `import\u0000${importEvidenceRef.id}`, now);
+    }
+  }
   return {
     contact: {contactId, displayName: input.contact.displayName},
     relationship: projectRelationship(relationship, principal),
@@ -251,21 +284,65 @@ export async function addSalesEvidence(
   tx.create(db.collection("salesEvidence").doc(evidenceId), evidence);
   invalidateFitQueueInTransaction(tx, db, input.organizerId, now);
   if (!hold) return {evidence};
+  const decisionId = stageEvidenceHold(tx, db, principal, account, hold,
+    evidenceKey, now);
+  return {evidence, hold: {holdId: hold.holdId, decisionId}};
+}
+
+/** Holds a clear account because new evidence meets a policy hold. */
+function stageEvidenceHold(tx: FirebaseFirestore.Transaction,
+  db: FirebaseFirestore.Firestore, principal: SalesPrincipal,
+  account: SalesAccount, hold: {holdId: string; evidenceId: string},
+  key: string, now: string): string {
   const reason = `Held by policy hold ${hold.holdId}.`;
   const next: SalesAccount = {...account, suppressionStatus: "held",
     suppressionReason: reason, suppressionAt: now, suppressionBy: principal.uid,
     revision: account.revision + 1, updatedAt: now, updatedBy: principal.uid};
   const decision = {schemaVersion: 1, classification: "sales_private",
-    decisionId: `suppression-${digest(`hold\u0000${evidenceKey}`)}`,
-    targetType: "account", organizerId: input.organizerId, contactId: null,
+    decisionId: `suppression-${digest(`hold\u0000${key}`)}`,
+    targetType: "account", organizerId: account.organizerId, contactId: null,
     previousStatus: "clear", status: "held", reason, actorUid: principal.uid,
     recordedAt: now, accountRevision: next.revision,
     evidenceId: hold.evidenceId};
-  tx.set(db.collection("organizerSalesAccounts").doc(input.organizerId), next);
+  tx.set(db.collection("organizerSalesAccounts").doc(account.organizerId),
+    next);
   tx.create(db.collection("salesSuppressionDecisions")
     .doc(decision.decisionId), decision);
-  return {evidence,
-    hold: {holdId: hold.holdId, decisionId: decision.decisionId}};
+  return decision.decisionId;
+}
+
+/**
+ * The evidence an imported contact carries: the import row that listed its
+ * emails or phones. Every endpoint must be one the row named.
+ */
+function importedContactEvidence(
+  rowSnap: FirebaseFirestore.DocumentSnapshot, input: ContactInput,
+  contactId: string, evidenceId: string, principal: SalesPrincipal,
+  now: string): FirebaseFirestore.DocumentData {
+  const row = rowSnap.data();
+  if (!rowSnap.exists || row?.classification !== "sales_private" ||
+      row.organizerId !== input.organizerId) {
+    throw new HttpsError("failed-precondition",
+      "That import row doesn't belong to this host.");
+  }
+  const routes = new Set((Array.isArray(row.contactRoutes) ?
+    row.contactRoutes : []).map((route: {kind: string; value: string}) =>
+    `${route.kind}\u0000${route.value}`));
+  const endpoints = input.relationship.endpoints ?? [];
+  if (!endpoints.length || endpoints.some((endpoint) =>
+    !routes.has(`${endpoint.kind}\u0000${endpoint.value}`))) {
+    throw new HttpsError("failed-precondition",
+      "Each email or phone must be one the import listed.");
+  }
+  return {schemaVersion: 1, classification: "sales_private", evidenceId,
+    organizerId: input.organizerId, contactId, claimKey: "identity",
+    signalId: null, sourceType: "import_artifact",
+    sourceRef: `salesImportRows/${input.importRowId}`,
+    observedAt: String(row.importedAt), validThrough: null,
+    confidence: "medium", normalizedValue: null,
+    excerpt: `Listed in import ${String(row.sourceId).slice(0, 96)}.`,
+    reviewedAt: now, reviewerUid: principal.uid, createdAt: now,
+    createdBy: principal.uid};
 }
 
 export async function listSalesContacts(
@@ -312,7 +389,47 @@ export async function listSalesContacts(
       snap.size > limit ?
         encodeCursor(page[page.length - 1].id, organizerId) :
         null,
+    // With the first page only, and only for readers who may see endpoints.
+    ...(cursor || principal.readEndpoints === false ? {} :
+      {importedRoutes: await importedRoutes(db, organizerId)}),
   };
+}
+
+type ImportRoute = {kind: string; value: string};
+
+/** How many import rows and relationships an imported-route read scans. */
+const IMPORTED_ROUTE_SCAN = 20;
+
+/**
+ * Emails and phones this host's imports listed that no Sales contact here
+ * holds yet, newest import first: what the People tab can add.
+ */
+async function importedRoutes(db: FirebaseFirestore.Firestore,
+  organizerId: string): Promise<Array<Record<string, unknown>>> {
+  const [rows, relationships] = await Promise.all([
+    db.collection("salesImportRows").where("organizerId", "==", organizerId)
+      .limit(IMPORTED_ROUTE_SCAN).get(),
+    db.collection("salesContactRelationships")
+      .where("organizerId", "==", organizerId)
+      .limit(IMPORTED_ROUTE_SCAN * 2).get(),
+  ]);
+  const held = new Set(relationships.docs.flatMap((doc) =>
+    (Array.isArray(doc.data().endpoints) ? doc.data().endpoints : [])
+      .map((endpoint: {kind: string; value: string}) =>
+        `${endpoint.kind}\u0000${endpoint.value}`)));
+  const seen = new Set<string>();
+  return rows.docs.map((doc) => ({id: doc.id, row: doc.data()}))
+    .filter(({row}) => row.classification === "sales_private")
+    .sort((left, right) => String(right.row.importedAt)
+      .localeCompare(String(left.row.importedAt)))
+    .flatMap(({id, row}) => (Array.isArray(row.contactRoutes) ?
+      row.contactRoutes as ImportRoute[] : []).flatMap((route) => {
+      const key = `${route.kind}\u0000${route.value}`;
+      if (held.has(key) || seen.has(key)) return [];
+      seen.add(key);
+      return [{importRowId: id, kind: route.kind, value: route.value,
+        sourceId: row.sourceId ?? null, importedAt: row.importedAt ?? null}];
+    })).slice(0, IMPORTED_ROUTE_SCAN);
 }
 
 export async function listSalesEvidence(

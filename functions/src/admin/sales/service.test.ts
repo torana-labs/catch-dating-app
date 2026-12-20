@@ -1961,3 +1961,71 @@ test("a logged reply closes the follow-up and moves the deal on",
         occurredAt: "2026-12-21T04:50:00.000Z", note: "Noted."}, deps);
     assert.deepEqual(Object.keys(note).sort(), ["activity", "receipt"]);
   });
+
+test("an import's emails and phones are offered and added with evidence",
+  async () => {
+    const {db, deps} = fixture();
+    await executeSalesAction(employee, "hosts.create", create, deps);
+    const rowId = "c".repeat(64);
+    db.docs.set(`salesImportRows/${rowId}`, {classification: "sales_private",
+      organizerId: "org-1", sourceId: "source-a",
+      importedAt: "2026-09-20T00:00:00.000Z", contactRoutes: [
+        {kind: "email", value: "hello@example.test"},
+        {kind: "phone", value: "+919876543210"}]});
+    db.docs.set(`salesImportRows/${"d".repeat(64)}`, {
+      classification: "sales_private", organizerId: "org-other",
+      sourceId: "source-a", importedAt: "2026-09-20T00:00:00.000Z",
+      contactRoutes: [{kind: "email", value: "other@example.test"}]});
+    const listed = await executeSalesRead(employee, "contacts.list",
+      {organizerId: "org-1"}, deps);
+    assert.deepEqual((listed.importedRoutes as Doc[]).map((route) =>
+      [route.importRowId, route.kind, route.value]), [
+      [rowId, "email", "hello@example.test"],
+      [rowId, "phone", "+919876543210"]]);
+
+    const contact = (endpoints: Doc[], requestId: string,
+      importRowId = rowId) =>
+      executeSalesAction(employee, "contacts.upsert", {organizerId: "org-1",
+        requestId, expectedRevision: 0, importRowId,
+        contact: {displayName: "Example Host"},
+        relationship: {role: "Listed business contact",
+          decisionInfluence: "unknown", primary: true, endpoints}}, deps);
+    await assert.rejects(contact([{kind: "email", value: "typed@example.test",
+      verificationStatus: "unverified"}], "req-import-bad1"),
+    /one the import listed/u);
+    await assert.rejects(contact([{kind: "email", value: "other@example.test",
+      verificationStatus: "unverified"}], "req-import-bad2", "d".repeat(64)),
+    /doesn't belong to this host/u);
+
+    const added = await contact([{kind: "email", value: "hello@example.test",
+      verificationStatus: "unverified"}], "req-import-0001");
+    const contactId = (added.contact as Doc).contactId as string;
+    const endpoint = ((added.relationship as Doc).endpoints as Doc[])[0];
+    const evidence = db.docs.get(`salesEvidence/${endpoint.evidenceId}`);
+    assert.deepEqual([evidence?.contactId, evidence?.sourceType,
+      evidence?.sourceRef, evidence?.observedAt], [contactId,
+      "import_artifact", `salesImportRows/${rowId}`,
+      "2026-09-20T00:00:00.000Z"]);
+
+    // The added email leaves the list; the phone is still offered.
+    const after = await executeSalesRead(employee, "contacts.list",
+      {organizerId: "org-1"}, deps);
+    assert.deepEqual((after.importedRoutes as Doc[]).map((route) =>
+      route.value), ["+919876543210"]);
+    // The import evidence is enough to review the contact for drafts.
+    const reviewed = await executeSalesAction(employee,
+      "contacts.setContactability", {organizerId: "org-1", contactId,
+        requestId: "req-review-imp1", expectedRevision: 1,
+        status: "draft_reviewed", reason: "Listed on their own page",
+        evidenceId: endpoint.evidenceId}, deps);
+    assert.equal((reviewed.relationship as Doc).contactabilityStatus,
+      "draft_reviewed");
+    // A reader without endpoints gets no imported routes either.
+    const blind = await executeSalesRead({...employee, clientId: "client-1",
+      clientAuthUid: "service-1", delegationId: "grant-1",
+      organizerIds: ["org-1"], allowedActions: ["contacts.list"],
+      readEndpoints: false}, "contacts.list", {organizerId: "org-1"},
+    {...deps, authorizeRead: async () => undefined,
+      authorizeInTransaction: async () => undefined});
+    assert.equal("importedRoutes" in blind, false);
+  });
