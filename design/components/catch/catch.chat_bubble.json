@@ -1,0 +1,209 @@
+{
+  "id": "catch.chat_bubble",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchChatBubble",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T3",
+  "summary": "One message in a chat: the viewer's own in ink at the end, someone else's in grey after their avatar, the host's in the event colour, or a centred system line, with the time on the last line and a sent mark.",
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/ChatBubble",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "ChatBubble",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true,
+        "dartType": "String"
+      },
+      {
+        "name": "variant",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchChatBubbleVariant",
+        "values": [
+          "mine",
+          "theirs",
+          "host",
+          "system"
+        ],
+        "default": "theirs",
+        "notes": "The system's sender."
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchChatBubbleStatus?",
+        "values": [
+          "sending",
+          "sent",
+          "failed",
+          "read"
+        ],
+        "notes": "A small mark under a mine bubble; failed is in the danger tone."
+      },
+      {
+        "name": "time",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "notes": "Caller-formatted; it sits on the last line of the text when it fits."
+      },
+      {
+        "name": "leading",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "notes": "The avatar of a theirs sender."
+      },
+      {
+        "name": "continued",
+        "type": "bool",
+        "required": false,
+        "dartType": "bool",
+        "default": false,
+        "notes": "A follow-on message from the same sender: no avatar, closer to the one before."
+      },
+      {
+        "name": "format",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchFormat",
+        "values": [
+          "run",
+          "dinner",
+          "games",
+          "courts",
+          "nightsOut"
+        ],
+        "default": "games",
+        "notes": "The colour of a host bubble."
+      },
+      {
+        "name": "author",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchChatAuthor?",
+        "notes": "Who wrote it (name, note such as host, imageUrl, initials, color): named over the first bubble of a run and drawn as the avatar when there is no leading."
+      },
+      {
+        "name": "footer",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "notes": "Under the bubble: an attachment, a card, buttons."
+      }
+    ],
+    "states": [
+      "mine",
+      "theirs",
+      "host",
+      "system",
+      "status",
+      "continued",
+      "author",
+      "footer"
+    ],
+    "slots": [
+      {
+        "name": "leading",
+        "kind": "optional-leading-widget"
+      },
+      {
+        "name": "footer",
+        "kind": "optional-footer-widget"
+      }
+    ],
+    "tokens": [
+      "theme.light.color.primary",
+      "theme.light.color.tile",
+      "format.games.accent",
+      "radius.lg",
+      "radius.xs"
+    ],
+    "dartRoles": [
+      "CatchChatBubbleVariant",
+      "CatchChatBubbleStatus",
+      "CatchTimestampedMessageText",
+      "CatchFormat",
+      "CatchChatAuthor",
+      "CatchAvatar"
+    ],
+    "goldens": [
+      "chat_bubble_family",
+      "map_chat_family"
+    ],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.person_avatar"
+    ],
+    "notes": [
+      "The system ChatMessage. Callers pass already-localized text and time; the bubble composes CatchTimestampedMessageText, which places the time on the last line or under it. Copy for a failed message belongs to the caller.",
+      "Group chats pass a CatchChatAuthor; the name and its caller-localized note sit over the first bubble of a run, and the avatar comes from the author unless leading overrides it."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.chat_bubble",
+    "publicApi": true,
+    "stateOwnership": "none",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "none",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "member",
+    "conceptId": "catch.timestamped_message",
+    "parentConceptId": "catch.timestamped_message",
+    "qualifier": "recipe",
+    "decisionRef": "contract-family:catch.timestamped_message"
+  },
+  "dart": {
+    "symbol": "CatchChatBubble",
+    "file": "packages/catch_ui/lib/src/components/catch_chat_bubble.dart",
+    "constructors": [
+      "CatchChatBubble"
+    ]
+  },
+  "level": "L3",
+  "roleNoun": "Bubble",
+  "naming": {
+    "useCase": "Chat",
+    "comparedWith": [
+      "catch.timestamped_message"
+    ],
+    "reason": "Owns the message bubble: who sent it, its fill and corners, the avatar column, the sent mark and continuation spacing. CatchTimestampedMessageText, which it composes, only fits a timestamp beside the last line of text."
+  }
+}

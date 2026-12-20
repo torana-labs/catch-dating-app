@@ -1,0 +1,20 @@
+{
+  "id": "catch.event_card.activity_stamp",
+  "symbol": "EventActivityBadge",
+  "file": "packages/catch_events/lib/parts/event_activity_badge.dart",
+  "summary": "Circular activity glyph stamp used by event cards, agenda rows, and ticket compositions.",
+  "states": [
+    "default",
+    "custom-size",
+    "activity-variants"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.event_card",
+    "parentConceptId": "catch.event_card",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.event_card"
+  },
+  "level": "L5",
+  "roleNoun": "Badge"
+}

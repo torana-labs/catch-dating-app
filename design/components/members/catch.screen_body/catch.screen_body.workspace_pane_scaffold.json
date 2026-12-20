@@ -1,0 +1,28 @@
+{
+  "id": "catch.screen_body.workspace_pane_scaffold",
+  "symbol": "CatchWorkspacePaneScaffold",
+  "file": "packages/catch_ui/lib/src/patterns/catch_workspace_pane_scaffold.dart",
+  "summary": "Full-height pane chrome with shared header rhythm, peer tabs and an independently scrolling body.",
+  "states": [
+    "header",
+    "peer-rail",
+    "status",
+    "text-scale-2"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen_body",
+    "parentConceptId": "catch.screen_body",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.screen_body"
+  },
+  "level": "L4",
+  "roleNoun": "Scaffold",
+  "naming": {
+    "useCase": "WorkspacePane",
+    "comparedWith": [
+      "catch.screen_body"
+    ],
+    "reason": "Full-height pane chrome with shared header rhythm, peer tabs and an independently scrolling body. It remains a member of the canonical screen-body layout family."
+  }
+}

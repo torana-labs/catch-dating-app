@@ -1,0 +1,16 @@
+{
+  "id": "catch.viewport.geometry",
+  "symbol": "CatchViewportGeometry",
+  "file": "packages/catch_ui/lib/src/patterns/catch_viewport_geometry.dart",
+  "summary": "Immutable local width and Material size class delivered by the sliver viewport.",
+  "states": [
+    "width-and-size-class"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.viewport",
+    "parentConceptId": "catch.viewport",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.viewport"
+  }
+}

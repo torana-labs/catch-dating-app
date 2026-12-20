@@ -1,0 +1,18 @@
+{
+  "id": "catch.field.person_layout",
+  "symbol": "CatchPersonLayout",
+  "file": "packages/catch_ui/lib/src/components/catch_field_layout.dart",
+  "summary": "Person identity, avatar, supporting facts and passive status badges rendered only by Field.",
+  "states": [
+    "default"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.field"
+  },
+  "level": "L3",
+  "roleNoun": "Layout"
+}

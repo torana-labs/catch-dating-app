@@ -1,0 +1,246 @@
+{
+  "id": "catch.root",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Day and night at each size class, the measured size and a format render in the Widgetbook contract; root_family goldens and core_library_test pin the theme, size class, ground ink and scope."
+  },
+  "name": "CatchRoot",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T1",
+  "aliases": [
+    "AppRoot",
+    "ThemeRoot",
+    "DesignSystemRoot"
+  ],
+  "summary": "Sets the theme, size class, format and register for everything inside it and paints the ground. Wrap each screen (or the whole app) once.",
+  "dart": {
+    "symbol": "CatchRoot",
+    "file": "packages/catch_ui/lib/src/foundations/catch_root.dart",
+    "constructors": [
+      "CatchRoot"
+    ]
+  },
+  "react": {
+    "symbol": "CatchRoot",
+    "file": "packages/web-ui/src/components/CatchRoot.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchRoot.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "day-compact",
+        "day-medium",
+        "day-expanded",
+        "night-compact",
+        "night-medium",
+        "night-expanded",
+        "auto",
+        "format"
+      ]
+    },
+    "additionalSymbols": [
+      "CatchGroundProvider"
+    ],
+    "notes": "theme defaults to auto (prefers-color-scheme), resolved after hydration; a page that must not flash sets data-catch-theme in a pre-hydration script when it adopts Root (a P6 concern). CatchGroundProvider re-provides the context with a new ground for Surface and later Chip, Button and Field; Dart has no counterpart, since CatchRoot and CatchSurface compose a CatchRootScope with the child ground themselves."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Root",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Root",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "theme",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchThemeMode?",
+        "values": [
+          "day",
+          "night"
+        ],
+        "notes": "Null follows the phone's dark-mode setting (MediaQuery.platformBrightnessOf); pass night only to force night (the door, the live console, staff screens) and day only to force white. React adds auto, its default."
+      },
+      {
+        "name": "size",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchWindowSize?",
+        "values": [
+          "compact",
+          "medium",
+          "expanded"
+        ],
+        "notes": "Null measures the root's own width (600 and 840 from GeneratedCatchWindowSizeTokens)."
+      },
+      {
+        "name": "format",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchFormat?",
+        "values": [
+          "run",
+          "dinner",
+          "games",
+          "courts",
+          "nightsOut"
+        ],
+        "notes": "The event this screen is about: accent parts pick up its colour."
+      },
+      {
+        "name": "register",
+        "type": "enum",
+        "required": false,
+        "default": "app",
+        "dartType": "CatchRegister",
+        "values": [
+          "app",
+          "quiet"
+        ]
+      },
+      {
+        "name": "child",
+        "type": "widget",
+        "required": true,
+        "dartType": "Widget"
+      }
+    ],
+    "states": [
+      "day-compact",
+      "day-medium",
+      "day-expanded",
+      "night-compact",
+      "night-medium",
+      "night-expanded",
+      "auto",
+      "format"
+    ],
+    "slots": [
+      {
+        "name": "child",
+        "kind": "required-content-widget"
+      }
+    ],
+    "tokens": [
+      "theme.light.color.ground",
+      "theme.light.color.ink",
+      "theme.dark.color.ground",
+      "theme.dark.color.ink",
+      "windowSize.mediumMinWidth",
+      "windowSize.expandedMinWidth"
+    ],
+    "dartRoles": [
+      "CatchRootScope",
+      "CatchRootScopeData",
+      "CatchTheme.light",
+      "CatchTheme.dark",
+      "CatchThemeMode",
+      "CatchWindowSize",
+      "CatchFormat",
+      "CatchRegister",
+      "CatchGround"
+    ],
+    "goldens": [
+      "root_family"
+    ],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    },
+    "members": []
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "One root per screen (or app). It installs CatchTheme.light or .dark, so CatchTokens.of and Theme.of resolve inside it, and it never scrolls, pads or constrains.",
+      "Components read CatchRootScope.of(context). CatchRoot and CatchSurface are its only providers: each composes the Theme (when the theme flips), DefaultTextStyle and IconTheme in the ground's ink, and a CatchRootScope with the child ground.",
+      "Web-only props (className, style) have no Dart counterpart."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.root",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "none",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.root"
+  },
+  "level": "L1",
+  "roleNoun": "Root",
+  "naming": {
+    "useCase": ""
+  },
+  "system": {
+    "name": "Root",
+    "states": [
+      "rest"
+    ],
+    "slots": [
+      "children"
+    ],
+    "props": [
+      {
+        "name": "theme",
+        "tsType": "Theme",
+        "required": false
+      },
+      {
+        "name": "size",
+        "tsType": "SizeClass | \"auto\"",
+        "required": false
+      },
+      {
+        "name": "format",
+        "tsType": "Format",
+        "required": false
+      },
+      {
+        "name": "register",
+        "tsType": "Register",
+        "required": false
+      },
+      {
+        "name": "children",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "className",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "style",
+        "tsType": "React.CSSProperties",
+        "required": false
+      }
+    ]
+  }
+}

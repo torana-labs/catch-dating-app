@@ -1,0 +1,205 @@
+{
+  "id": "catch.chat_composer",
+  "enforcement": {
+    "code": "catch_no_presentation_platform_import",
+    "codes": [
+      "catch_no_presentation_repository_reach"
+    ],
+    "vehicle": "plugin",
+    "probeSeed": "ref.watch(exampleRepositoryProvider)"
+  },
+  "name": "ChatInput",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T3",
+  "aliases": [
+    "ChatInputBar",
+    "MessageInput",
+    "MessageComposer",
+    "ChatComposer"
+  ],
+  "summary": "The chat thread composer: CatchComposerInput with the add-photo action, upload and send progress, the message contract cap and the reason a closed chat takes no messages.",
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/ChatComposer",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "ChatComposer",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "controller",
+        "type": "object",
+        "required": true,
+        "dartType": "TextEditingController"
+      },
+      {
+        "name": "onSend",
+        "type": "callback",
+        "required": true,
+        "dartType": "VoidCallback?"
+      },
+      {
+        "name": "sending",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool"
+      },
+      {
+        "name": "onSendImage",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?"
+      },
+      {
+        "name": "sendingImage",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool"
+      },
+      {
+        "name": "disabledReason",
+        "type": "string",
+        "required": false,
+        "dartType": "String?"
+      },
+      {
+        "name": "showImageButton",
+        "type": "bool",
+        "required": false,
+        "default": true,
+        "dartType": "bool"
+      },
+      {
+        "name": "autofocus",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool"
+      }
+    ],
+    "states": [
+      "empty-unfocused",
+      "empty-focused",
+      "draft-unfocused",
+      "draft-focused",
+      "multiline",
+      "sending-text",
+      "uploading-image",
+      "disabled",
+      "text-only"
+    ],
+    "slots": [],
+    "tokens": [
+      "space.s2",
+      "space.s5",
+      "radius.pill",
+      "theme.light.color.surface",
+      "theme.light.color.ink",
+      "theme.light.color.ink2",
+      "theme.light.color.ink3",
+      "theme.light.color.line",
+      "theme.light.color.line2",
+      "theme.light.color.primary",
+      "theme.light.color.primaryInk"
+    ],
+    "dartRoles": [
+      "CatchComposerInput",
+      "CatchIconAction",
+      "CatchLoadingIndicator"
+    ],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.field",
+      "catch.icon_button",
+      "catch.loading_indicator",
+      "catch.control_shell"
+    ],
+    "notes": [
+      "Both actions use CatchIconAction.defaultSize; composer call sites cannot supply independent image/send geometry.",
+      "Empty text disables Send automatically; callbacks describe capability, not draft validity.",
+      "Text-send and image-upload pending states disable only their relevant action and do not disable or defocus the editor.",
+      "Upload failures remain route-owned transient feedback through listenToCatchMutationErrors; do not add feature-local inline error chrome."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.chat_composer",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "composition",
+    "decisionRef": "contract-note:feature-binding-predicted-name"
+  },
+  "dart": {
+    "symbol": "ChatInput",
+    "file": "lib/pages/chat/widgets/chat_input.dart",
+    "constructors": [
+      "ChatInput"
+    ]
+  },
+  "level": "L5",
+  "roleNoun": "Input",
+  "system": {
+    "name": "ChatComposer",
+    "states": [
+      "rest"
+    ],
+    "slots": [
+      "closedNote"
+    ],
+    "props": [
+      {
+        "name": "placeholder",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "onSend",
+        "tsType": "(text: string) => void",
+        "required": false
+      },
+      {
+        "name": "closedNote",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "onAttach",
+        "tsType": "() => void",
+        "required": false
+      }
+    ]
+  }
+}

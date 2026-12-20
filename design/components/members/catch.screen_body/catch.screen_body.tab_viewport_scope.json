@@ -1,0 +1,29 @@
+{
+  "id": "catch.screen_body.tab_viewport_scope",
+  "symbol": "CatchTabViewportScope",
+  "file": "packages/catch_ui/lib/src/patterns/catch_tab_viewport_scope.dart",
+  "summary": "Route-neutral active-page and bottom-obstruction scope; anchored, floating and absent bars preserve their distinct terminal-clearance rules.",
+  "states": [
+    "no-bar",
+    "anchored",
+    "floating",
+    "safe-area",
+    "active-index"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen_body",
+    "parentConceptId": "catch.screen_body",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.screen_body"
+  },
+  "level": "L4",
+  "roleNoun": "Scope",
+  "naming": {
+    "useCase": "TabViewport",
+    "comparedWith": [
+      "catch.screen_body"
+    ],
+    "reason": "Publishes the active page index and shell bottom-chrome placement/inset for shared body layouts. Field visibility consumes obstruction for disclosure reveal; it does not select the active page or shell safe-area policy."
+  }
+}

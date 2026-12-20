@@ -1,0 +1,26 @@
+{
+  "id": "catch.table.scope",
+  "symbol": "CatchTableScope",
+  "file": "packages/catch_ui/lib/src/components/catch_table.dart",
+  "summary": "Publishes a table's columns to its rows.",
+  "states": [
+    "inside-table",
+    "outside-table"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.table",
+    "parentConceptId": "catch.table",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.table"
+  },
+  "level": "L3",
+  "roleNoun": "Scope",
+  "naming": {
+    "useCase": "Table",
+    "comparedWith": [
+      "catch.table"
+    ],
+    "reason": "Publishes the enclosing table's column contract to its rows; the table owns drawing and layout."
+  }
+}

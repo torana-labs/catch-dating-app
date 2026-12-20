@@ -1,0 +1,205 @@
+{
+  "id": "catch.event_detail_sections",
+  "enforcement": {
+    "code": "catch_event_detail_prefers_photo_thumbnail",
+    "codes": [
+      "catch_no_widget_returning_method"
+    ],
+    "vehicle": "plugin",
+    "probeSeed": "EventActivityArtwork(activityType: 'sport')"
+  },
+  "name": "EventDetailSections",
+  "status": "active",
+  "kind": "screen-contract",
+  "tier": "T2",
+  "aliases": [
+    "EventDetailScreenBody",
+    "EventDetailContent",
+    "EventDetailsBody"
+  ],
+  "summary": "Event Detail screen contract: the shared event page model (EventPageState) drawn in the website's section order (hero, intro with facts, your place, plan, where, good to know, who's going, organiser, reviews, more from them); empty sections disappear and the platform changes only the frame. The consent-safe Cross Paths control sits with your place. The booking dock fills the screen's dock slot.",
+  "dart": {
+    "symbol": "EventDetailBody",
+    "file": "lib/pages/event/event_detail_body.dart",
+    "constructors": [
+      "EventDetailBody"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/EventDetailSections",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Event Detail Sections",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "state",
+        "type": "object",
+        "required": true,
+        "dartType": "EventPageState",
+        "notes": "Provider-free page model built by eventPageStateFrom; null sections are not drawn."
+      },
+      {
+        "name": "heroTag",
+        "type": "string",
+        "required": false,
+        "dartType": "Object?"
+      },
+      {
+        "name": "enableMapNetworkTiles",
+        "type": "bool",
+        "required": false,
+        "default": true,
+        "dartType": "bool"
+      },
+      {
+        "name": "messages",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "notes": "Event chat, the consent-safe Cross Paths control and message choices under your place, for signed-in guests."
+      },
+      {
+        "name": "callbacks",
+        "type": "object",
+        "required": true,
+        "notes": "Route-owned organiser/map/event/companion/invite/review/respond/message callbacks."
+      }
+    ],
+    "states": [
+      "full",
+      "empty-sections",
+      "loading",
+      "guest",
+      "booked",
+      "host-app",
+      "no-photo",
+      "reviews",
+      "more-from-organiser",
+      "cross-paths-hidden",
+      "cross-paths-loading",
+      "cross-paths-off",
+      "cross-paths-on",
+      "cross-paths-unavailable"
+    ],
+    "slots": [
+      {
+        "name": "hero",
+        "kind": "event-detail-section",
+        "allowedComponents": [
+          "catch.detail_media",
+          "catch.event_card"
+        ]
+      },
+      {
+        "name": "sections",
+        "kind": "event-detail-section-stack",
+        "allowedComponents": [
+          "catch.section",
+          "catch.surface",
+          "catch.field",
+          "catch.button",
+          "catch.person_avatar",
+          "catch.event_card"
+        ]
+      },
+      {
+        "name": "crossPathsConsent",
+        "kind": "event-detail-consent-section",
+        "allowedComponents": [
+          "catch.field",
+          "catch.section"
+        ]
+      },
+      {
+        "name": "bookingDock",
+        "kind": "event-detail-bottom-dock",
+        "allowedComponents": [
+          "catch.bottom_action",
+          "catch.button",
+          "catch.surface"
+        ]
+      }
+    ],
+    "tokens": [
+      "space.s2",
+      "space.s3",
+      "space.s4",
+      "space.s5",
+      "radius.md",
+      "radius.lg",
+      "theme.light.color.surface",
+      "theme.light.color.raised",
+      "theme.light.color.ink",
+      "theme.light.color.ink2",
+      "theme.light.color.line",
+      "theme.light.color.primary"
+    ],
+    "dartRoles": [
+      "EventPageState",
+      "EventPageFact",
+      "EventPageYourPlace",
+      "EventDockContent",
+      "EventDetailPresentationMode",
+      "CrossPathsEventConsentSectionState"
+    ],
+    "goldens": [],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.bottom_action",
+      "catch.button",
+      "catch.detail_media",
+      "catch.event_card",
+      "catch.field",
+      "catch.icon_button",
+      "catch.person_avatar",
+      "catch.section",
+      "catch.surface"
+    ],
+    "notes": [
+      "Use this screen contract for Event Detail section handoffs. Reusable primitives stay in their existing catch.* contracts; event-specific compounds remain members here until they prove reusable outside Event Detail.",
+      "Route-owned provider reads, booking mutations, save/share/calendar side effects, and navigation callbacks stay outside visual members."
+    ]
+  },
+  "governance": {
+    "role": "screen_contract",
+    "canonicalFamily": "catch.event_detail_sections",
+    "publicApi": true,
+    "stateOwnership": "screen-owned",
+    "asyncOwnership": "screen-owned",
+    "layoutOwnership": "screen-layout",
+    "actionOwnership": "route-owned",
+    "allowedDependencyLevel": "route-boundary",
+    "reviewPolicy": "screen-contract-canonical",
+    "conceptRole": "screen",
+    "decisionRef": "contract-kind:screen-contract"
+  },
+  "level": "L6",
+  "roleNoun": "Body"
+}

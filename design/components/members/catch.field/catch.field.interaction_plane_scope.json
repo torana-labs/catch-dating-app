@@ -1,0 +1,29 @@
+{
+  "id": "catch.field.interaction_plane_scope",
+  "symbol": "CatchFieldInteractionPlaneScope",
+  "summary": "Publishes explicit page/lane outsets; fromPadding accumulates directional insets and supplies full-bleed interaction only when no ancestor has chosen a policy.",
+  "states": [
+    "page-edge",
+    "lane-edge",
+    "nested-plane",
+    "directional-insets",
+    "inherited-interaction"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.field"
+  },
+  "file": "packages/catch_ui/lib/src/components/catch_field_interaction_plane_scope.dart",
+  "level": "L3",
+  "roleNoun": "Scope",
+  "naming": {
+    "useCase": "FieldInteractionPlane",
+    "comparedWith": [
+      "catch.field"
+    ],
+    "reason": "Publishes accumulated horizontal page/lane paint outsets. FieldGeometryScope can override or consume those outsets locally; it also owns distinct gutter and clip policy."
+  }
+}

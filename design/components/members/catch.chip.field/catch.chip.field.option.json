@@ -1,0 +1,18 @@
+{
+  "id": "catch.chip.field.option",
+  "symbol": "CatchOption",
+  "file": "packages/catch_ui/lib/src/components/catch_option.dart",
+  "summary": "Presentation-neutral option value, label, icon, spoken label and availability; disabled options require their caller-owned reason.",
+  "states": [
+    "enabled",
+    "disabled",
+    "custom-semantics"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.chip.field",
+    "parentConceptId": "catch.chip.field",
+    "qualifier": "adapter",
+    "decisionRef": "pattern-family:segmented-choice-input"
+  }
+}

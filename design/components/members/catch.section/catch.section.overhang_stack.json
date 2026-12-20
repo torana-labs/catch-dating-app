@@ -1,0 +1,25 @@
+{
+  "id": "catch.section.overhang_stack",
+  "symbol": "CatchOverhangStack",
+  "file": "packages/catch_ui/lib/src/components/catch_baseline_overhang_layout.dart",
+  "summary": "A row or column that lays out exactly like Flex but hit-tests its children outside its own bounds, so the part of a CatchBaselineOverhangLayout that hangs past its row or column still receives taps.",
+  "states": [
+    "overhanging-target"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.section",
+    "parentConceptId": "catch.section",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.section"
+  },
+  "level": "L3",
+  "roleNoun": "Stack",
+  "naming": {
+    "useCase": "Overhang",
+    "comparedWith": [
+      "catch.section"
+    ],
+    "reason": "The rows and columns around a CatchBaselineOverhangLayout; without it the overhanging part of the target would not receive taps."
+  }
+}

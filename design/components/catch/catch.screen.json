@@ -1,0 +1,250 @@
+{
+  "id": "catch.screen",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "A screen with a top bar, a body and a dock renders at rest and scrolled, alone and in a shell, in the Widgetbook contract; app_shell_family goldens and catch_screen_test pin the scroll state, the subject overlay and the dock."
+  },
+  "name": "CatchScreen",
+  "status": "active",
+  "kind": "pattern",
+  "tier": "T2",
+  "level": "L4",
+  "roleNoun": "Screen",
+  "naming": {
+    "useCase": ""
+  },
+  "aliases": [
+    "ScreenFrame",
+    "PageFrame",
+    "ScreenScaffold",
+    "CatchScaffold",
+    "CatchRootScreenScaffold",
+    "CatchRouteScaffold"
+  ],
+  "summary": "One screen's frame, inside a CatchAppShell or alone: the top bar, the body, the dock and an overlay. It owns the scrolled state the top bar reads, keeps the dock below the body and clear of a floating bottom bar, and places a subject top bar over the hero. App-wide statuses (offline) show as a banner under the top bar. fullBleed draws a map, splash or welcome edge to edge with no top bar, dock or banner.",
+  "dart": {
+    "symbol": "CatchScreen",
+    "file": "packages/catch_ui/lib/src/patterns/catch_screen.dart",
+    "constructors": [
+      "CatchScreen",
+      "CatchScreen.fullBleed"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Screen",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Screen",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "topBar",
+        "type": "widget",
+        "required": false,
+        "dartType": "CatchTopBar?",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "body",
+        "type": "widget",
+        "required": true,
+        "dartType": "Widget",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "dock",
+        "type": "widget",
+        "required": false,
+        "dartType": "CatchDock?",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "overlay",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode",
+        "notes": "Drawn over the body and the top bar."
+      },
+      {
+        "name": "bodyScrolls",
+        "type": "bool",
+        "required": false,
+        "default": true,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "notes": "true: the screen scrolls the body and ends it clear of the device inset. false: the body fills the frame and owns its scrolling; the web body always scrolls."
+      }
+    ],
+    "states": [
+      "rest",
+      "scrolled",
+      "subject",
+      "with-dock",
+      "in-shell"
+    ],
+    "slots": [
+      {
+        "name": "topBar",
+        "kind": "optional-top-bar",
+        "allowedComponents": [
+          "catch.top_bar"
+        ]
+      },
+      {
+        "name": "body",
+        "kind": "required-content-widget"
+      },
+      {
+        "name": "dock",
+        "kind": "optional-dock",
+        "allowedComponents": [
+          "catch.bottom_action"
+        ]
+      },
+      {
+        "name": "overlay",
+        "kind": "optional-overlay"
+      }
+    ],
+    "tokens": [
+      "theme.light.color.ground"
+    ],
+    "dartRoles": [
+      "CatchScreenScope",
+      "CatchScreenScopeData",
+      "CatchShellScope"
+    ],
+    "goldens": [
+      "app_shell_family"
+    ],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.top_bar",
+      "catch.bottom_action",
+      "catch.screen_body",
+      "catch.pane_layout"
+    ],
+    "notes": [
+      "Every screen is one CatchScreen: a CatchTopBar variant, a body and an optional CatchDock. CatchScaffold, CatchRouteScaffold and CatchRootScreenScaffold are deleted; CatchScreen hosts the one Material Scaffold.",
+      "Leave bodyScrolls on for a body of sections; turn it off for a pane layout, a map or a body that scrolls itself. Either way the screen hears the vertical scroll and tells the top bar.",
+      "The screen hosts its frame in the canonical Material scaffold, so snackbars, keyboard insets and Material ink behave as on every screen.",
+      "A root screen whose segmented switcher picks between peer views of one place is one CatchViewScreen, never a CatchScreen per view or a switcher inside each body: the views share the route, and the switch only rewrites the query that names the view.",
+      "A view's labelled button goes in CatchScreenView.button, which takes the bar's one button slot while the view shows; its actions hold icon actions and menus only (catch_top_bar_button_uses_slot)."
+    ]
+  },
+  "governance": {
+    "role": "pattern",
+    "canonicalFamily": "catch.screen",
+    "publicApi": true,
+    "stateOwnership": "slot-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.screen"
+  },
+  "system": {
+    "name": "AppShell",
+    "states": [
+      "rest"
+    ],
+    "slots": [
+      "navigation",
+      "topBar",
+      "dock",
+      "overlay",
+      "children"
+    ],
+    "props": [
+      {
+        "name": "theme",
+        "tsType": "Theme",
+        "required": false
+      },
+      {
+        "name": "register",
+        "tsType": "Register",
+        "required": false
+      },
+      {
+        "name": "format",
+        "tsType": "Format",
+        "required": false
+      },
+      {
+        "name": "size",
+        "tsType": "SizeClass | \"auto\"",
+        "required": false
+      },
+      {
+        "name": "frame",
+        "tsType": "\"phone\" | \"tablet\" | \"desktop\" | \"fluid\"",
+        "required": false
+      },
+      {
+        "name": "navigation",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "topBar",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "dock",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "overlay",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "height",
+        "tsType": "number",
+        "required": false
+      },
+      {
+        "name": "children",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "className",
+        "tsType": "string",
+        "required": false
+      }
+    ]
+  }
+}

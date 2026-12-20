@@ -1,0 +1,153 @@
+{
+  "id": "catch.map",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchMap",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T3",
+  "summary": "A static map drawn without a map provider: streets and water on the map ground, event-coloured pins at percent positions with labels, an optional dotted route, and a footer under it.",
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Map",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Map",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "pins",
+        "type": "list",
+        "required": true,
+        "dartType": "List<CatchMapPin>",
+        "notes": "CatchMapPin: x and y in percent, label, format, status (CatchMapPinStatus regular or selected)."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "notes": "What the map shows, read aloud."
+      },
+      {
+        "name": "route",
+        "type": "list",
+        "required": false,
+        "dartType": "List<CatchMapPoint>?",
+        "notes": "A dotted walking or running line through percent points."
+      },
+      {
+        "name": "aspect",
+        "type": "number",
+        "required": false,
+        "dartType": "double",
+        "default": 1.7778,
+        "notes": "Width over height; 16 / 9 by default."
+      },
+      {
+        "name": "onOpen",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?",
+        "notes": "Makes the whole map a button that opens the full map."
+      },
+      {
+        "name": "footer",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "notes": "Under the map: the address, a directions button."
+      }
+    ],
+    "states": [
+      "pins",
+      "selected-pin",
+      "route",
+      "open",
+      "footer"
+    ],
+    "slots": [
+      {
+        "name": "footer",
+        "kind": "optional-footer-widget"
+      }
+    ],
+    "tokens": [
+      "theme.light.color.map",
+      "theme.light.color.ground",
+      "theme.light.color.tintIndigo",
+      "theme.light.color.ink",
+      "radius.lg",
+      "size.badgeMd"
+    ],
+    "dartRoles": [
+      "CatchMapPin",
+      "CatchMapPinStatus",
+      "CatchMapPoint",
+      "CatchFormat"
+    ],
+    "goldens": [
+      "map_chat_family"
+    ],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.button",
+      "catch.text"
+    ],
+    "notes": [
+      "The system MapPreview for programme and formats boards: pass percent pins and a route over the drawn streets. It draws no tiles; the Google Maps MapPreview (catch.map_preview) stays for exact locations until its callers redraw."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.map",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.map"
+  },
+  "dart": {
+    "symbol": "CatchMap",
+    "file": "packages/catch_ui/lib/src/components/catch_map.dart",
+    "constructors": [
+      "CatchMap"
+    ]
+  },
+  "level": "L3",
+  "roleNoun": "Map",
+  "naming": {
+    "useCase": "",
+    "reason": "The base Map role: a provider-free map drawn from percent pins and a route over painted streets. MapPreview (catch.map_preview) is a live Google Maps viewport around one coordinate, and that record and its React twin hold the MapPreview name; ActivityMapPin draws one pin on a real map."
+  }
+}

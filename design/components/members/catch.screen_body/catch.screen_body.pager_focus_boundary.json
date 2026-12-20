@@ -1,0 +1,26 @@
+{
+  "id": "catch.screen_body.pager_focus_boundary",
+  "symbol": "CatchPagerFocusViewport",
+  "file": "packages/catch_ui/lib/src/primitives/catch_pager_focus_viewport.dart",
+  "summary": "Preserves inner caret reveal while preventing horizontal pager leakage.",
+  "states": [
+    "editable-content",
+    "inner-reveal"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen_body",
+    "parentConceptId": "catch.screen_body",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.screen_body"
+  },
+  "level": "L2",
+  "roleNoun": "Viewport",
+  "naming": {
+    "useCase": "PagerFocus",
+    "comparedWith": [
+      "catch.screen_body"
+    ],
+    "reason": "Intercepts descendant showOnScreen propagation at a horizontal pager page while preserving the inner scrollables response; page-body layout remains with its parent."
+  }
+}

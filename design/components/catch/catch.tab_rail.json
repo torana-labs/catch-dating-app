@@ -1,0 +1,284 @@
+{
+  "id": "catch.tab_rail",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchPageTabBar",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T1",
+  "aliases": [
+    "SegmentedTabs",
+    "TopTabs",
+    "PageTabs",
+    "TabStrip"
+  ],
+  "summary": "Scaled page-tab placement over the canonical inline selection renderer; value and controller recipes share geometry, targets and selection semantics.",
+  "dart": {
+    "symbol": "CatchPageTabBar",
+    "file": "packages/catch_ui/lib/src/components/catch_page_tab_bar.dart",
+    "constructors": [
+      "CatchPageTabBar",
+      "CatchPageTabBar.controlled",
+      "CatchPageTabBar.segmented"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/PageTabBar",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "PageTabBar",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "selected",
+        "type": "object",
+        "required": true,
+        "dartType": "T",
+        "tsType": "T",
+        "notes": "Required for the value constructor; controlled derives the committed value from controller.index."
+      },
+      {
+        "name": "onChanged",
+        "type": "callback",
+        "required": false,
+        "dartType": "ValueChanged<T>?",
+        "tsType": "(value: T) => void"
+      },
+      {
+        "name": "options",
+        "type": "generic-list",
+        "required": true,
+        "dartType": "List<CatchOption<T>>",
+        "tsType": "CatchOption<T>[]"
+      },
+      {
+        "name": "groupKey",
+        "type": "object",
+        "required": false,
+        "dartType": "Key?",
+        "tsType": null
+      },
+      {
+        "name": "variant",
+        "type": "enum",
+        "required": false,
+        "default": "label",
+        "dartType": "CatchChoiceInputVariant",
+        "tsType": "CatchChoiceInputVariant",
+        "values": [
+          "label",
+          "mono",
+          "operational"
+        ]
+      },
+      {
+        "name": "scrollable",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "notes": "Forwards the canonical option-group scrolling policy; overflow can still scroll when false."
+      },
+      {
+        "name": "controller",
+        "type": "object",
+        "required": false,
+        "dartType": "TabController?",
+        "tsType": null,
+        "notes": "Required by controlled. Caller-owned and never disposed by the component; options length must match and be nonzero."
+      },
+      {
+        "name": "size",
+        "type": "enum",
+        "required": false,
+        "default": "md",
+        "dartType": "CatchPageTabBarSize",
+        "tsType": "CatchPageTabBarSize",
+        "values": [
+          "md",
+          "sm"
+        ],
+        "notes": "CatchPageTabBar.segmented only."
+      },
+      {
+        "name": "fill",
+        "type": "bool",
+        "required": false,
+        "default": true,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "notes": "CatchPageTabBar.segmented only: equal items with a sliding pill, or items at their own widths that scroll."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "CatchPageTabBar.segmented only: the group label."
+      }
+    ],
+    "states": [
+      "two-option",
+      "four-option",
+      "selected-middle",
+      "operational",
+      "controlled-first",
+      "controlled-second",
+      "swipe-interpolated",
+      "segmented",
+      "segmented-counts",
+      "segmented-scroll"
+    ],
+    "slots": [],
+    "tokens": [
+      "space.s2",
+      "space.s5",
+      "theme.light.color.ink",
+      "theme.light.color.ink3",
+      "theme.light.color.line"
+    ],
+    "dartRoles": [
+      "CatchPrimaryRail",
+      "CatchChoiceInput.segmented",
+      "CatchOption",
+      "CatchLayout.tabRailHeight",
+      "CatchScaledPreferredSize",
+      "CatchPageTabBar.minimumHeight",
+      "CatchPageTabBar.minimumHeightFor",
+      "CatchPageTabBar.heightFor"
+    ],
+    "goldens": [
+      "choice_board_family"
+    ],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.chip.field"
+    ],
+    "notes": [
+      "Use for app-bar bottom tabs. Use CatchChoiceInput.segmented directly for inline scope controls that are not PreferredSizeWidget app-bar bottoms.",
+      "preferredSize reports the variant-specific unscaled minimum; preferredSizeFor(context) and rendering share heightFor(context, variant). Operational chrome includes its existing 8-point inner vertical inset. Root adapters must forward these values: root validation rejects inconsistent minimum or scaled declarations.",
+      "Use controlled for a caller-owned TabController. It preserves tap-to-page binding, continuous drag interpolation and committed selected semantics; changing controllers retains the same renderer and releases the old animation listener. The unused CatchTopBarTabBar and its label are retired.",
+      "CatchPageTabBar.segmented is the system Segmented; a count rides on each CatchOption. The unnamed and controlled constructors stay the underlined page tabs."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.tab_rail",
+    "publicApi": true,
+    "stateOwnership": "slot-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "member",
+    "conceptId": "catch.chip.field",
+    "parentConceptId": "catch.chip.field",
+    "qualifier": "adapter",
+    "decisionRef": "concept-boundary:option-group-tab-rail"
+  },
+  "level": "L3",
+  "roleNoun": "TabBar",
+  "naming": {
+    "useCase": "Page",
+    "comparedWith": [
+      "catch.tab_bar",
+      "catch.chip.field"
+    ],
+    "reason": "Page peers occupy a text-scaled PreferredSize/root primary-rail slot and can track a pager. CatchTabBar owns product-level bottom destinations, drag contact, badges and safe-area chrome. The inline option parent supplies selection rendering without this placement protocol."
+  },
+  "react": {
+    "symbol": "CatchPageTabBar",
+    "file": "packages/web-ui/src/components/CatchPageTabBar.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchPageTabBar.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "two-option",
+        "four-option",
+        "selected-middle",
+        "counts",
+        "filled",
+        "small",
+        "scrolling"
+      ]
+    },
+    "notes": "Design system v15 Segmented: options with value, label, count and an optional href (a view that opens another screen); the chosen view is an ink pill that slides across filled bars; a bar that does not fit scrolls with a fading edge and keeps the chosen view in sight. TabController and groupKey are Flutter mechanisms."
+  },
+  "system": {
+    "name": "Segmented",
+    "states": [
+      "rest"
+    ],
+    "slots": [],
+    "props": [
+      {
+        "name": "items",
+        "tsType": "Array<{ value: string; label: React.ReactNode; count?: number; href?: string; }>",
+        "required": true
+      },
+      {
+        "name": "value",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "defaultValue",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "onChange",
+        "tsType": "(value: string) => void",
+        "required": false
+      },
+      {
+        "name": "size",
+        "tsType": "\"md\" | \"sm\"",
+        "required": false
+      },
+      {
+        "name": "fill",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "label",
+        "tsType": "string",
+        "required": false
+      }
+    ]
+  }
+}

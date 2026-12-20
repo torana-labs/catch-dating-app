@@ -1,0 +1,224 @@
+{
+  "id": "catch.app_shell",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "The bottom bar, rail and sidebar placements render with a sample screen in the Widgetbook contract; app_shell_family goldens and catch_app_shell_test pin the placement, the scope and the insets."
+  },
+  "name": "CatchAppShell",
+  "status": "active",
+  "kind": "pattern",
+  "tier": "T2",
+  "level": "L4",
+  "roleNoun": "AppShell",
+  "naming": {
+    "useCase": ""
+  },
+  "aliases": [
+    "AdaptiveNavigationShell",
+    "NavigationShell",
+    "AppFrame"
+  ],
+  "summary": "The frame of an app: it places the navigation by size class (a bottom bar under 600px, a 96px rail from 600, a 240px sidebar from 840) and hosts the screen, drawing nothing of its own. In Flutter the router's navigator is its child and each route brings its own CatchScreen.",
+  "dart": {
+    "symbol": "CatchAppShell",
+    "file": "packages/catch_ui/lib/src/patterns/catch_app_shell.dart",
+    "constructors": [
+      "CatchAppShell",
+      "CatchAppShell.withoutNavigation"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/AppShell",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "AppShell",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "navigation",
+        "type": "widget",
+        "required": true,
+        "dartType": "CatchTabBar<Object?>",
+        "tsType": "ReactNode",
+        "notes": "A CatchTabBar; auto layout follows the size class."
+      },
+      {
+        "name": "child",
+        "type": "widget",
+        "required": true,
+        "dartType": "Widget",
+        "tsType": "ReactNode",
+        "notes": "The screen, usually the router's navigator."
+      },
+      {
+        "name": "overlay",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode",
+        "notes": "Drawn over the navigation and the screen: a switcher sheet, a toast."
+      }
+    ],
+    "states": [
+      "bottom",
+      "rail",
+      "sidebar"
+    ],
+    "slots": [
+      {
+        "name": "navigation",
+        "kind": "required-navigation",
+        "allowedComponents": [
+          "catch.tab_bar"
+        ]
+      },
+      {
+        "name": "child",
+        "kind": "required-content-widget"
+      },
+      {
+        "name": "overlay",
+        "kind": "optional-overlay"
+      }
+    ],
+    "tokens": [
+      "layout.rail",
+      "layout.sidebar",
+      "windowSize.mediumMinWidth",
+      "windowSize.expandedMinWidth"
+    ],
+    "dartRoles": [
+      "CatchShellScope",
+      "CatchShellScopeData",
+      "CatchTabBarPlacement",
+      "CatchTabViewportScope"
+    ],
+    "goldens": [
+      "app_shell_family"
+    ],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.tab_bar",
+      "catch.screen"
+    ],
+    "notes": [
+      "One shell per app, inside a CatchRoot. Pass the app's CatchTabBar as navigation and the router's navigator as child; every route brings its own CatchScreen.",
+      "The shell draws nothing: the navigation and the screen own their grounds and lines. It keeps the screen in place in the tree across placements, so rotation and the keyboard never rebuild the navigator.",
+      "While the keyboard is up the bottom bar steps aside. Where the platform floats the bottom bar over the screen, CatchShellScope reports how much it covers, and legacy screens read the same through CatchTabViewportScope."
+    ]
+  },
+  "governance": {
+    "role": "pattern",
+    "canonicalFamily": "catch.app_shell",
+    "publicApi": true,
+    "stateOwnership": "slot-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.app_shell"
+  },
+  "system": {
+    "name": "AppShell",
+    "states": [
+      "rest"
+    ],
+    "slots": [
+      "navigation",
+      "topBar",
+      "dock",
+      "overlay",
+      "children"
+    ],
+    "props": [
+      {
+        "name": "theme",
+        "tsType": "Theme",
+        "required": false
+      },
+      {
+        "name": "register",
+        "tsType": "Register",
+        "required": false
+      },
+      {
+        "name": "format",
+        "tsType": "Format",
+        "required": false
+      },
+      {
+        "name": "size",
+        "tsType": "SizeClass | \"auto\"",
+        "required": false
+      },
+      {
+        "name": "frame",
+        "tsType": "\"phone\" | \"tablet\" | \"desktop\" | \"fluid\"",
+        "required": false
+      },
+      {
+        "name": "navigation",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "topBar",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "dock",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "overlay",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "height",
+        "tsType": "number",
+        "required": false
+      },
+      {
+        "name": "children",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "className",
+        "tsType": "string",
+        "required": false
+      }
+    ]
+  }
+}

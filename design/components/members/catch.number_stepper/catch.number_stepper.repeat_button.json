@@ -1,0 +1,30 @@
+{
+  "id": "catch.number_stepper.repeat_button",
+  "symbol": "CatchStepperRepeatButton",
+  "summary": "Stepper-owned platform-sized repeat target with a 32 px visual circle. Rendered target and pointer-exit bounds share hitExtent; layoutGap preserves visual spacing. Supports immediate pointer-down step, pointer-up and drag-exit cancellation, 400 ms delay, 110 ms repeats, and 55 ms repeats after tick 10.",
+  "states": [
+    "enabled",
+    "disabled",
+    "pressed",
+    "repeating",
+    "keyboard-focused"
+  ],
+  "file": "packages/catch_ui/lib/src/components/catch_stepper_repeat_button.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.number_stepper",
+    "parentConceptId": "catch.number_stepper",
+    "qualifier": "variant",
+    "decisionRef": "pattern-family:number-stepper"
+  },
+  "level": "L3",
+  "roleNoun": "Button",
+  "naming": {
+    "useCase": "StepperRepeat",
+    "comparedWith": [
+      "catch.number_stepper",
+      "catch.button"
+    ],
+    "reason": "Stepper owns numeric adjustment and bounds. Its repeat-button anatomy owns immediate pointer activation, delayed accelerated repetition, pointer cancellation and keyboard stepping. An ordinary Button owns one command per activation; these timer and hit-target contracts are not a visual variation."
+  }
+}

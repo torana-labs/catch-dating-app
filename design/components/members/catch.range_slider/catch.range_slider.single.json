@@ -1,0 +1,28 @@
+{
+  "id": "catch.range_slider.single",
+  "symbol": "CatchSliderInput",
+  "file": "packages/catch_ui/lib/src/components/catch_slider_input.dart",
+  "summary": "The system Slider with one value: a thumb on the shared Catch track, optional divisions, a label and a value label over the track.",
+  "states": [
+    "single-value",
+    "divided",
+    "value-label",
+    "disabled"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.range_slider",
+    "parentConceptId": "catch.range_slider",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.range_slider"
+  },
+  "level": "L3",
+  "roleNoun": "Input",
+  "naming": {
+    "useCase": "Slider",
+    "comparedWith": [
+      "catch.range_slider"
+    ],
+    "reason": "Edits one number where CatchRangeInput edits an interval with two ends; both draw the track CatchSliderInput.themeOf returns."
+  }
+}

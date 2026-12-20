@@ -1,0 +1,201 @@
+{
+  "id": "catch.icon_tile",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchIconTile",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T1",
+  "aliases": [
+    "IconBadge",
+    "IconCircle",
+    "IconContainer",
+    "IconBox"
+  ],
+  "summary": "Non-interactive icon presentation with square-tile, quiet empty-state, circular accent and branded error recipes. Commands belong to CatchIconAction.",
+  "dart": {
+    "symbol": "CatchIconTile",
+    "file": "packages/catch_ui/lib/src/primitives/catch_icon_tile.dart",
+    "constructors": [
+      "CatchIconTile",
+      "CatchIconTile.empty",
+      "CatchIconTile.error"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/IconTile",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "IconTile",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "icon",
+        "type": "object",
+        "required": true,
+        "dartType": "IconData",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "iconColor",
+        "type": "color",
+        "required": true,
+        "dartType": "Color",
+        "tsType": "string"
+      },
+      {
+        "name": "backgroundColor",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string"
+      },
+      {
+        "name": "borderColor",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string"
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "required": false,
+        "default": 42,
+        "dartType": "double",
+        "tsType": "number"
+      },
+      {
+        "name": "iconSize",
+        "type": "number",
+        "required": false,
+        "default": 21,
+        "dartType": "double",
+        "tsType": "number"
+      },
+      {
+        "name": "radius",
+        "type": "number",
+        "required": false,
+        "default": "CatchRadius.md",
+        "dartType": "double",
+        "tsType": "number"
+      },
+      {
+        "name": "variant",
+        "type": "enum",
+        "required": false,
+        "default": "tile",
+        "dartType": "CatchIconTileVariant",
+        "tsType": "CatchIconTileVariant",
+        "values": [
+          "tile",
+          "plain",
+          "bubble",
+          "error"
+        ]
+      }
+    ],
+    "states": [
+      "default",
+      "tinted",
+      "compact",
+      "plain",
+      "bubble",
+      "sized",
+      "error",
+      "custom-icon",
+      "compact-error"
+    ],
+    "slots": [],
+    "tokens": [
+      "radius.sm",
+      "radius.md",
+      "theme.light.color.raised",
+      "theme.light.color.line",
+      "theme.light.color.primary",
+      "theme.light.color.primarySoft"
+    ],
+    "dartRoles": [
+      "CatchIconSize.md",
+      "CatchRadius.sm",
+      "CatchRadius.md",
+      "CatchIconTileVariant"
+    ],
+    "goldens": [
+      "icon_tile_family"
+    ],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Use for non-interactive icon-leading content blocks.",
+      "Use CatchIconAction when the glyph itself is a command."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.icon_tile",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "none",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.icon_tile"
+  },
+  "level": "L2",
+  "roleNoun": "Tile",
+  "naming": {
+    "useCase": "Icon",
+    "comparedWith": [
+      "catch.analytics_metric"
+    ],
+    "reason": "A decorative glyph container has no metric payload, title, navigation or tap contract. Empty and error glyph containers now use this canonical renderer through named constructors, rather than separate Widget identities."
+  },
+  "react": {
+    "symbol": "CatchIconTile",
+    "file": "packages/web-ui/src/components/CatchIconTile.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchIconTile.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "default",
+        "empty",
+        "bubble",
+        "error"
+      ]
+    },
+    "notes": "Flutter's CatchIconTile on the web; the empty and error states render it. Exported with its contract once Admin rendered it through CatchEmptyState, which ended its website-only T4 entry."
+  }
+}

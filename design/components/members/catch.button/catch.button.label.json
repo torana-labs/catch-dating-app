@@ -1,0 +1,27 @@
+{
+  "id": "catch.button.label",
+  "symbol": "CatchButtonContentRow",
+  "file": "packages/catch_ui/lib/src/components/catch_button_content_row.dart",
+  "summary": "Button content row with optional leading media, centered label and natural-height wrapping; interaction and busy state remain Button-owned.",
+  "states": [
+    "label",
+    "with-icon",
+    "full-width"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.button",
+    "parentConceptId": "catch.button",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.button"
+  },
+  "level": "L3",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "ButtonContent",
+    "comparedWith": [
+      "catch.button"
+    ],
+    "reason": "Owns the leading-media and centered-label arrangement inside a button. It has no gesture, focus or busy-state ownership; it is content anatomy of the Button concept."
+  }
+}

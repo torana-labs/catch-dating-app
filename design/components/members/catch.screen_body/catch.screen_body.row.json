@@ -1,0 +1,25 @@
+{
+  "id": "catch.screen_body.row",
+  "symbol": "CatchRowViewport",
+  "file": "packages/catch_ui/lib/src/patterns/catch_row_viewport.dart",
+  "summary": "Internal width boundary published only by scaffold and pane owners; row sections verify their interaction extent against it.",
+  "states": [
+    "default"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen_body",
+    "parentConceptId": "catch.screen_body",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.screen_body"
+  },
+  "level": "L4",
+  "roleNoun": "Viewport",
+  "naming": {
+    "useCase": "Row",
+    "comparedWith": [
+      "catch.screen_body"
+    ],
+    "reason": "Internal width boundary published only by scaffold and pane owners; row sections verify their interaction extent against it."
+  }
+}

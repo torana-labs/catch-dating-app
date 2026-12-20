@@ -12,7 +12,7 @@ import {
   systemTypesPath,
   tableSystemNames,
 } from "./lib/system_components.mjs";
-import {registryPath} from "./lib/component_registry.mjs";
+import {componentFile, loadComponentRegistry} from "./lib/component_registry.mjs";
 
 // Imports the design source's component contract into the repo: the `system`
 // block of every registry record the table in lib/system_components.mjs assigns,
@@ -72,8 +72,7 @@ export function importDesignSource({root, sourceRoot, check, table = systemCompo
   const problems = [];
   const notices = [];
   const read = (relative) => fs.readFileSync(path.join(root, relative), "utf8");
-  const originalRegistry = read(registryPath);
-  const registry = JSON.parse(originalRegistry);
+  const registry = loadComponentRegistry(root);
   const blocks = new Map();
   const byId = new Map(registry.components.map((component) => [component.id, component]));
   const components = sourceRoot ? path.join(sourceRoot, "ds/catch/project/components") : null;
@@ -137,9 +136,11 @@ export function importDesignSource({root, sourceRoot, check, table = systemCompo
     }
   }
 
-  const expectedRegistry = writeSystemBlocks(originalRegistry, blocks);
+  const expectedRecords = recordsWithSystem(read, blocks);
   if (check) {
-    if (expectedRegistry !== originalRegistry) problems.push(`${registryPath}: system blocks are stale`);
+    for (const [file, text] of expectedRecords) {
+      if (read(file) !== text) problems.push(`${file}: system block is stale`);
+    }
     if (!fs.existsSync(path.join(root, systemTypesPath)) || read(systemTypesPath) !== types) {
       problems.push(`${systemTypesPath} differs from the design source`);
     }
@@ -155,7 +156,9 @@ export function importDesignSource({root, sourceRoot, check, table = systemCompo
   if (problems.length > 0) return {problems, notices, records, guidelines: 0};
   fs.mkdirSync(path.dirname(path.join(root, systemTypesPath)), {recursive: true});
   fs.writeFileSync(path.join(root, systemTypesPath), types);
-  fs.writeFileSync(path.join(root, registryPath), expectedRegistry);
+  for (const [file, text] of expectedRecords) {
+    if (read(file) !== text) fs.writeFileSync(path.join(root, file), text);
+  }
   fs.mkdirSync(path.join(root, guidelinesPath), {recursive: true});
   for (const file of listGuidelines(root)) {
     if (!expectedGuidelines.has(file)) fs.rmSync(path.join(root, file));
@@ -427,67 +430,18 @@ function readmeFolderProblems(components, table) {
 }
 
 /**
- * The registry text with each record's `system` block replaced by `blocks[id]`.
- * It edits only those lines: aliases and redirects keep their hand-kept layout.
+ * Each assigned component's own file, as text, with its `system` block replaced
+ * by `blocks[id]` and moved to the end of the record. Every other field keeps
+ * its value and place.
  */
-export function writeSystemBlocks(text, blocks) {
-  const lines = text.split("\n");
-  const output = [];
-  let record = null;
-  for (const line of lines) {
-    if (line === "    {") {
-      record = [line];
-    } else if (record && (line === "    }" || line === "    },")) {
-      output.push(...recordWithSystem(record, blocks), line);
-      record = null;
-    } else if (record) {
-      record.push(line);
-    } else {
-      output.push(line);
-    }
+export function recordsWithSystem(read, blocks) {
+  const records = new Map();
+  for (const [id, block] of blocks) {
+    const file = componentFile(id);
+    const {system: _old, ...record} = JSON.parse(read(file));
+    records.set(file, `${JSON.stringify({...record, system: block}, null, 2)}\n`);
   }
-  return output.join("\n");
-}
-
-function recordWithSystem(lines, blocks) {
-  const id = /^ {6}"id": "([^"]+)"/mu.exec(lines.join("\n"))?.[1];
-  if (!id || !blocks.has(id)) return lines;
-  const kept = [];
-  let inSystem = false;
-  for (const line of lines) {
-    if (line === '      "system": {') inSystem = true;
-    else if (inSystem && (line === "      }" || line === "      },")) inSystem = false;
-    else if (!inSystem) kept.push(line);
-  }
-  const last = kept.length - 1;
-  kept[last] = kept[last].replace(/,?$/u, ",");
-  return [...kept, ...formatSystemBlock(blocks.get(id))];
-}
-
-function formatSystemBlock(block) {
-  const list = (values) => `[${values.map((value) => JSON.stringify(value)).join(", ")}]`;
-  const props = (values, indent) => values.length === 0 ? "[]" : [
-    "[",
-    values.map((prop) => `${indent}  {"name": ${JSON.stringify(prop.name)}, "tsType": ${JSON.stringify(prop.tsType)}, "required": ${prop.required}}`).join(",\n"),
-    `${indent}]`,
-  ].join("\n");
-  const fields = [
-    `        "name": ${JSON.stringify(block.name)}`,
-    `        "states": ${list(block.states)}`,
-    `        "slots": ${list(block.slots)}`,
-    `        "props": ${props(block.props, "        ")}`,
-  ];
-  if (block.parts) {
-    const parts = block.parts.map((part) => [
-      "          {",
-      `            "name": ${JSON.stringify(part.name)},`,
-      `            "slots": ${list(part.slots)},`,
-      `            "props": ${props(part.props, "            ")}`,
-      "          }",
-    ].join("\n"));
-    fields.push(`        "parts": [\n${parts.join(",\n")}\n        ]`);
-  }
-  return ['      "system": {', fields.join(",\n"), "      }"];
+  return records;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) runCli();

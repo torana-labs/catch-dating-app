@@ -1,0 +1,347 @@
+{
+  "id": "catch.viewport",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchViewport",
+  "status": "active",
+  "kind": "pattern",
+  "tier": "T2",
+  "aliases": [
+    "ResponsiveLayout",
+    "AdaptiveLayout",
+    "SizeClassBuilder",
+    "BreakpointBuilder",
+    "AdaptiveTabScaffold"
+  ],
+  "absorbs": [
+    "CatchNavigationViewport"
+  ],
+  "summary": "One local viewport owner with named size-class, explicit-width, sliver geometry, readable sliver lane and bounded-scene recipes.",
+  "dart": {
+    "symbol": "CatchViewport",
+    "file": "packages/catch_ui/lib/src/patterns/catch_viewport.dart",
+    "constructors": [
+      "CatchViewport",
+      "CatchViewport.atWidth",
+      "CatchViewport.sliver",
+      "CatchViewport.scene",
+      "CatchViewport.sliverLane",
+      "CatchViewport.box"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Viewport",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Viewport",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "compactBuilder",
+        "type": "callback",
+        "required": true,
+        "dartType": "WidgetBuilder",
+        "tsType": "() => ReactNode"
+      },
+      {
+        "name": "mediumBuilder",
+        "type": "callback",
+        "required": false,
+        "dartType": "WidgetBuilder?",
+        "tsType": "() => ReactNode"
+      },
+      {
+        "name": "expandedBuilder",
+        "type": "callback",
+        "required": false,
+        "dartType": "WidgetBuilder?",
+        "tsType": "() => ReactNode"
+      },
+      {
+        "name": "breakpoint",
+        "type": "number",
+        "required": true,
+        "dartType": "double",
+        "notes": "Required by atWidth; compares actual local width using below versus at-or-above semantics.",
+        "tsType": "number"
+      },
+      {
+        "name": "sliverBuilder",
+        "type": "callback",
+        "required": true,
+        "dartType": "CatchViewportSliverBuilder",
+        "notes": "Required by sliver; returns a sliver from local cross-axis geometry.",
+        "tsType": "() => ReactNode"
+      },
+      {
+        "name": "maxWidth",
+        "type": "number",
+        "required": true,
+        "dartType": "double",
+        "notes": "Required by scene; caps the local or MediaQuery fallback width.",
+        "tsType": "number"
+      },
+      {
+        "name": "builder",
+        "type": "callback",
+        "required": true,
+        "dartType": "CatchViewportSceneBuilder",
+        "notes": "Required by scene; receives bounded width/height and inherited media padding.",
+        "tsType": "() => ReactNode"
+      },
+      {
+        "name": "child",
+        "type": "widget",
+        "required": true,
+        "dartType": "Widget",
+        "notes": "Required sliver content for sliverLane; stays direct below the width cap.",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "maxExtent",
+        "type": "number",
+        "required": false,
+        "dartType": "double",
+        "default": "CatchLayout.screenPageMaxExtent",
+        "notes": "Positive local cross-axis width cap for sliverLane; wide lanes are centered without gutters.",
+        "tsType": "number"
+      },
+      {
+        "name": "register",
+        "type": "enum",
+        "required": false,
+        "default": "app",
+        "dartType": "CatchViewportRegister",
+        "tsType": "CatchViewportRegister",
+        "values": [
+          "app",
+          "quiet"
+        ],
+        "notes": "quiet is Admin's register, set once by the shell: plain-type headings, neutral badges, one-line cells, a text sidebar. Parts read it; screens never restyle them."
+      },
+      {
+        "name": "sizeClass",
+        "type": "enum",
+        "required": false,
+        "default": "auto",
+        "dartType": "CatchViewportSizeClass?",
+        "tsType": "CatchViewportSizeClass",
+        "values": [
+          "compact",
+          "medium",
+          "expanded"
+        ],
+        "notes": "Omit (auto) to measure the viewport's own width: compact under 600, medium to 839, expanded from 840."
+      },
+      {
+        "name": "navigation",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode",
+        "notes": "A CatchTabBar, placed at the bottom, in a rail or in a sidebar by size class."
+      },
+      {
+        "name": "topBar",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "dock",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "overlay",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode"
+      }
+    ],
+    "states": [
+      "compact",
+      "medium",
+      "expanded",
+      "expanded-falls-back-to-medium",
+      "missing-overrides-use-compact",
+      "large-text",
+      "below-breakpoint",
+      "at-breakpoint",
+      "above-breakpoint",
+      "local-cross-axis-width",
+      "width-capped",
+      "local-height",
+      "safe-area-metrics"
+    ],
+    "slots": [
+      "compactBuilder",
+      "mediumBuilder",
+      "expandedBuilder",
+      "sliverBuilder",
+      "builder",
+      "child"
+    ],
+    "tokens": [],
+    "dartRoles": [
+      "CatchWindowSize",
+      "CatchViewportGeometry",
+      "CatchViewportSliverBuilder",
+      "CatchViewportSceneData",
+      "CatchViewportSceneBuilder"
+    ],
+    "goldens": [],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Pass inherited text scaling through unchanged; caller-owned compact, medium and expanded layouts retain their text and actions at scale 2.0."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "The default applies CatchWindowSize thresholds to available local width, with medium-to-compact and expanded-to-medium-to-compact fallbacks.",
+      "atWidth selects below versus at-or-above a caller-owned threshold; feature ComponentBreakpoints stay in the app.",
+      "sliver supplies its cross-axis extent and size class without reading global window metrics.",
+      "scene caps width, takes bounded local height and preserves inherited media padding; only unbounded axes fall back to MediaQuery size.",
+      "Master/detail viewport owns two-pane composition, index width and a divider. This viewport instead measures local geometry for caller-owned content; it owns no product selection or navigation.",
+      "sliverLane applies the same local-width ownership to sliver content: direct at or below maxExtent, centered with equal flexible sides above it. The compact and width-capped states retain their existing meaning; page-body padding and scroll ownership remain with PageBody and its screen owner."
+    ]
+  },
+  "governance": {
+    "role": "pattern",
+    "canonicalFamily": "catch.viewport",
+    "publicApi": true,
+    "stateOwnership": "slot-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.viewport"
+  },
+  "level": "L4",
+  "roleNoun": "Viewport",
+  "naming": {
+    "useCase": ""
+  },
+  "react": {
+    "symbol": "CatchViewport",
+    "file": "packages/web-ui/src/components/CatchViewport.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchViewport.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "compact",
+        "expanded",
+        "app-shell",
+        "quiet-register"
+      ]
+    },
+    "notes": "Design system v15 AppShell on the web: measures its own size class (600/840), lays out navigation, top bar, the scrolling body, dock and overlays, and provides size class, register and scroll state through useCatchViewport. Flutter's builder recipes have no web use yet."
+  },
+  "system": {
+    "name": "AppShell",
+    "states": [
+      "rest"
+    ],
+    "slots": [
+      "navigation",
+      "topBar",
+      "dock",
+      "overlay",
+      "children"
+    ],
+    "props": [
+      {
+        "name": "theme",
+        "tsType": "Theme",
+        "required": false
+      },
+      {
+        "name": "register",
+        "tsType": "Register",
+        "required": false
+      },
+      {
+        "name": "format",
+        "tsType": "Format",
+        "required": false
+      },
+      {
+        "name": "size",
+        "tsType": "SizeClass | \"auto\"",
+        "required": false
+      },
+      {
+        "name": "frame",
+        "tsType": "\"phone\" | \"tablet\" | \"desktop\" | \"fluid\"",
+        "required": false
+      },
+      {
+        "name": "navigation",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "topBar",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "dock",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "overlay",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "height",
+        "tsType": "number",
+        "required": false
+      },
+      {
+        "name": "children",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "className",
+        "tsType": "string",
+        "required": false
+      }
+    ]
+  }
+}

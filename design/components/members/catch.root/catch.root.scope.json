@@ -1,0 +1,25 @@
+{
+  "id": "catch.root.scope",
+  "symbol": "CatchRootScope",
+  "summary": "Publishes where a component sits as CatchRootScopeData (theme, size class, format, register, ground, reduced motion); CatchRootScope.of asserts a root above, maybeOf returns null. CatchRoot and CatchSurface are its only providers.",
+  "states": [
+    "read"
+  ],
+  "file": "packages/catch_ui/lib/src/foundations/catch_root.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.root",
+    "parentConceptId": "catch.root",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.root"
+  },
+  "level": "L1",
+  "roleNoun": "Scope",
+  "naming": {
+    "useCase": "Root",
+    "comparedWith": [
+      "catch.root"
+    ],
+    "reason": "Publishes the root's context (theme, size class, format, register, ground) to every component inside it; CatchRoot and CatchSurface own the paint and provide it."
+  }
+}

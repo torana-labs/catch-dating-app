@@ -1,0 +1,120 @@
+{
+  "id": "catch.pattern_cover",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "The Widgetbook contract shows the pattern alone, with a centred mark and at a compact square; catch_pattern_cover_test pins that the cover fills its space, centres its child and compares its colours by value."
+  },
+  "name": "CatchPatternCover",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T3",
+  "aliases": [
+    "PlaceholderCover",
+    "CoverArtwork",
+    "GeneratedCover"
+  ],
+  "summary": "Artwork for a cover that has no photo: a diagonal wash, a hairline grid, two soft blocks and a route with two stops under a light-to-dark scrim, with an optional centred child. The caller picks the five colours, usually from a stable seed.",
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/PatternCover",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "PatternCover",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "colors",
+        "type": "object",
+        "required": true,
+        "dartType": "CatchPatternCoverColors",
+        "notes": "start and end are the diagonal wash, line the route and grid, block the two soft shapes, and accent the two route stops."
+      },
+      {
+        "name": "child",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "notes": "Centred over the pattern and under the scrim, such as an icon tile."
+      }
+    ],
+    "states": [
+      "pattern",
+      "with-mark",
+      "compact"
+    ],
+    "slots": [
+      "child"
+    ],
+    "tokens": [
+      "theme.light.color.ink",
+      "theme.light.color.surface"
+    ],
+    "dartRoles": [
+      "CatchTokens.editorialWhite",
+      "CatchTokens.editorialBlack",
+      "CatchOpacity.organizerCoverHighlightOverlay",
+      "CatchOpacity.organizerCoverLowScrim",
+      "CatchStroke.hairline"
+    ],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "The organizer cover draws one when an organizer has no photo, with colours picked from the organizer so the same organizer always gets the same cover.",
+      "It is decoration: give the surrounding image or card its label."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.pattern_cover",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "none",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.pattern_cover"
+  },
+  "dart": {
+    "symbol": "CatchPatternCover",
+    "file": "packages/catch_ui/lib/src/components/catch_pattern_cover.dart",
+    "constructors": [
+      "CatchPatternCover"
+    ]
+  },
+  "level": "L3",
+  "roleNoun": "Cover",
+  "naming": {
+    "useCase": "Pattern",
+    "comparedWith": [
+      "catch.club_cover"
+    ],
+    "reason": "The club cover resolves an organizer's photo, grade and fallback. A pattern cover is only the fallback artwork, drawn from colours the caller picks, with no photo or organizer of its own."
+  }
+}

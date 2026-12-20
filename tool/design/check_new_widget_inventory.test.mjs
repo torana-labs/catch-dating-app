@@ -85,6 +85,7 @@ test("new-widget gate uses exact registry and Widgetbook identities without read
     "tool/lib/repo_paths.mjs",
     "tool/design/check_new_widget_inventory.mjs",
     "tool/design/lib/component_registry.mjs",
+    "tool/lib/split_registry.mjs",
     "tool/design/component_concepts.mjs",
     "tool/design/lib/component_naming.mjs",
     "design/components/catch.components.schema.json",
@@ -116,7 +117,7 @@ test("new-widget gate uses exact registry and Widgetbook identities without read
     `@widgetbook.UseCase(name: 'States', type: ${type})\nWidget useCase${index}(BuildContext context) => const SizedBox();\n`).join("");
   const registryFile = registryPath;
   write(widgetbookFile, useCases("CatchButton"));
-  const registry = {components: [{dart: {symbol: "CatchButton", file: sourceFile}}]};
+  const registry = {components: [{id: "catch.button", dart: {symbol: "CatchButton", file: sourceFile}}]};
   writeComponentRegistry(root, registry);
   const run = () => spawnSync(process.execPath,
     ["tool/design/check_new_widget_inventory.mjs", "--base", "HEAD", "--check", "--json", "--no-write"],
@@ -181,6 +182,7 @@ test("context domain and data layers stay out of the new-widget inventory", (t) 
     "tool/lib/repo_paths.mjs",
     "tool/design/check_new_widget_inventory.mjs",
     "tool/design/lib/component_registry.mjs",
+    "tool/lib/split_registry.mjs",
     "tool/design/component_concepts.mjs",
     "tool/design/lib/component_naming.mjs",
     "design/components/catch.components.schema.json",
@@ -231,6 +233,7 @@ test("a scaffolded screen under an app package passes with no use case, and a ca
     "tool/lib/repo_paths.mjs",
     "tool/design/check_new_widget_inventory.mjs",
     "tool/design/lib/component_registry.mjs",
+    "tool/lib/split_registry.mjs",
     "tool/design/component_concepts.mjs",
     "tool/design/lib/component_naming.mjs",
     "design/components/catch.components.schema.json",
@@ -656,6 +659,7 @@ test("an unavailable explicit base fails closed without scanning the working tre
     [
       "tool/design/check_new_widget_inventory.mjs",
     "tool/design/lib/component_registry.mjs",
+    "tool/lib/split_registry.mjs",
       "--base",
       "refs/catch-tests/definitely-missing-widget-base",
       "--check",

@@ -1,0 +1,27 @@
+{
+  "id": "catch.error_state.localized_error_state",
+  "symbol": "CatchLocalizedErrorState",
+  "file": "packages/platform/lib/riverpod_ui/catch_localized_error_state.dart",
+  "summary": "App error and inherited-locale translation onto the shared recovery renderer; explicit recovery callbacks remain authoritative.",
+  "states": [
+    "mapped-error",
+    "with-retry",
+    "secondary-action"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.error_state",
+    "parentConceptId": "catch.error_state",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.error_state"
+  },
+  "level": "L4a",
+  "roleNoun": "ErrorState",
+  "naming": {
+    "useCase": "Localized",
+    "comparedWith": [
+      "catch.error_state"
+    ],
+    "reason": "Accepts an app error object and error context, resolves inherited-locale copy and icon, then mounts the provider-free error renderer. Inline and compact are Mode values of this same adapter."
+  }
+}

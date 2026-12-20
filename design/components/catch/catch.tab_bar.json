@@ -1,0 +1,303 @@
+{
+  "id": "catch.tab_bar",
+  "enforcement": {
+    "code": "catch_shell_owns_tab_scaffold",
+    "vehicle": "plugin",
+    "probeSeed": "Scaffold(bottomNavigationBar: const SizedBox())"
+  },
+  "name": "CatchTabBar",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T2",
+  "aliases": [
+    "BottomNavBar",
+    "BottomNavigation",
+    "NavBar",
+    "BottomTabBar"
+  ],
+  "summary": "The app's destinations from one list of items: a bottom bar under 600px (one shared selection and contact indicator, press-and-slide selection, badges and platform-adaptive chrome, pinned items with More), a 96px rail from 600 and a 240px sidebar from 840, with a header identity, a primary action, section headings and a footer.",
+  "dart": {
+    "symbol": "CatchTabBar",
+    "file": "packages/catch_ui/lib/src/components/catch_tab_bar.dart",
+    "constructors": [
+      "CatchTabBar"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/TabDock",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "TabDock",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "items",
+        "type": "generic-list",
+        "required": true,
+        "dartType": "List<CatchTabBarItem<T>>",
+        "tsType": "readonly CatchTabBarItem[]",
+        "notes": "Each item carries id, icon, label and badgeCount; section draws a sidebar heading (a rule in the rail) and pinned keeps it on the phone bar. React adds href."
+      },
+      {
+        "name": "active",
+        "type": "object",
+        "required": true,
+        "dartType": "T",
+        "tsType": "string"
+      },
+      {
+        "name": "onChanged",
+        "type": "callback",
+        "required": false,
+        "dartType": "ValueChanged<T>?",
+        "tsType": "(value: string) => void"
+      },
+      {
+        "name": "layout",
+        "type": "enum",
+        "required": false,
+        "default": "auto",
+        "dartType": "CatchTabBarPlacement",
+        "tsType": "CatchTabBarPlacement",
+        "values": [
+          "auto",
+          "bottom",
+          "rail",
+          "sidebar"
+        ],
+        "notes": "auto follows the CatchRoot size class: bottom under 600, rail from 600, sidebar from 840. The axis is Placement (CatchTabBarPlacement); the web twin still exports it as CatchTabBarLayout until its port."
+      },
+      {
+        "name": "header",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode | CatchTabBarIdentity",
+        "notes": "Sidebar and rail: the app mark or who the app acts as, in the shared 56px header row; CatchTabBarIdentity draws compact in the rail."
+      },
+      {
+        "name": "primaryAction",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchTabBarAction?",
+        "tsType": "CatchTabBarAction",
+        "notes": "Rail: a filled square icon button; sidebar: a full-width medium button."
+      },
+      {
+        "name": "footer",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode | CatchTabBarIdentity",
+        "notes": "Sidebar: who is signed in, usually a CatchTabBarIdentity."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "The navigation's screen-reader name; Flutter has no default copy."
+      },
+      {
+        "name": "more",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchTabBarMore?",
+        "tsType": "CatchTabBarMore",
+        "notes": "Phone bar with pinned items: More, the last destination. Flutter shows only pinned items while more is set."
+      }
+    ],
+    "states": [
+      "selected",
+      "unselected",
+      "with-active-icon",
+      "with-badge",
+      "disabled-readonly",
+      "safe-area",
+      "text-scale",
+      "reduced-motion",
+      "with-four-tabs",
+      "first-selected",
+      "last-selected",
+      "selection-transition",
+      "contact-preview",
+      "press-and-slide",
+      "pointer-focus",
+      "long-press-secondary-action",
+      "rail",
+      "sidebar",
+      "pinned-more"
+    ],
+    "slots": [],
+    "tokens": [
+      "space.s1",
+      "space.s2",
+      "space.s3",
+      "radius.md",
+      "radius.pill",
+      "theme.light.color.ink",
+      "theme.light.color.ink3",
+      "theme.light.color.line",
+      "theme.light.color.surface"
+    ],
+    "dartRoles": [
+      "CatchTabBarItem",
+      "CatchTextStyles.buttonSm",
+      "CatchLayout.tabBarBlurSigma",
+      "CatchLayout.tabBarIconSize",
+      "CatchLayout.tabBarMinimumTapExtent",
+      "CatchLayout.tabBarIconBoxExtent",
+      "CatchLayout.tabBarIndicatorExtent",
+      "CatchLayout.tabBarPillLeadingPadding",
+      "CatchLayout.tabBarPillTrailingPadding",
+      "CatchLayout.tabBarDragHysteresis",
+      "CatchLayout.tabBarDragCancelSlop",
+      "CatchTabBarPlacement",
+      "CatchTabBarAction",
+      "CatchTabBarMore",
+      "CatchTabBarIdentity",
+      "CatchCountBadge.navigationIcon"
+    ],
+    "goldens": [
+      "navigation_family"
+    ],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.badge"
+    ],
+    "notes": [
+      "Keep every destination in one stable keyed slot. Animate geometry and pill reveal without replacing fixed and expanded subtrees on selection.",
+      "Use optical leading and trailing pill insets because the square icon box reserves transparent badge clearance.",
+      "Keep contact previews transient: move the shared indicator while the route and selected semantics remain committed until release.",
+      "Preserve item long press when the pointer remains stationary; horizontal travel transfers ownership to press-and-slide selection.",
+      "Use for the app's destinations at every size: CatchAppShell places it, and layout auto draws the bottom bar, rail or sidebar from the CatchRoot size class. Platform adaptation belongs inside this widget; do not fork native or custom tab bars in shells.",
+      "Pass the acting identity as header and the signed-in person as footer (CatchTabBarIdentity), and the one primary action (\"New event\"). Sections head groups in the sidebar and draw a rule in the rail."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.tab_bar",
+    "publicApi": true,
+    "stateOwnership": "slot-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.tab_bar"
+  },
+  "level": "L3",
+  "roleNoun": "TabBar",
+  "naming": {
+    "useCase": "",
+    "reason": "Canonical product-level destination navigation with committed route selection, drag contact preview, badges and platform-adaptive bottom chrome. Page peers use the distinct scaled page-tab placement contract."
+  },
+  "react": {
+    "symbol": "CatchTabBar",
+    "file": "packages/web-ui/src/components/CatchTabBar.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchTabBar.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "selected",
+        "with-badge",
+        "sidebar",
+        "rail",
+        "sections",
+        "pinned-more",
+        "quiet-register"
+      ]
+    },
+    "notes": "Design system v15 Navigation: one item list draws the phone bar, the 96px rail and the 240px sidebar. With an href and onChanged a plain click calls onChanged (client routing) and modified clicks follow the link. The quiet register draws a text-only sidebar with plain counts. The Flutter twin draws the same layouts; its layout enum is CatchTabBarPlacement."
+  },
+  "system": {
+    "name": "Navigation",
+    "states": [
+      "rest",
+      "selected"
+    ],
+    "slots": [
+      "header",
+      "primaryAction",
+      "footer",
+      "more"
+    ],
+    "props": [
+      {
+        "name": "items",
+        "tsType": "NavItem[]",
+        "required": true
+      },
+      {
+        "name": "value",
+        "tsType": "string",
+        "required": true
+      },
+      {
+        "name": "onChange",
+        "tsType": "(value: string) => void",
+        "required": false
+      },
+      {
+        "name": "layout",
+        "tsType": "\"auto\" | \"bottom\" | \"rail\" | \"sidebar\"",
+        "required": false
+      },
+      {
+        "name": "header",
+        "tsType": "React.ReactNode | NavIdentity",
+        "required": false
+      },
+      {
+        "name": "primaryAction",
+        "tsType": "{ label: string; icon?: IconName; href?: string; onPressed?: () => void; }",
+        "required": false
+      },
+      {
+        "name": "footer",
+        "tsType": "React.ReactNode | NavIdentity",
+        "required": false
+      },
+      {
+        "name": "label",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "more",
+        "tsType": "{ label?: string; href?: string; onPressed?: () => void; badge?: number; }",
+        "required": false
+      }
+    ]
+  }
+}

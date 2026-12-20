@@ -1,0 +1,29 @@
+{
+  "id": "catch.error_state.framework_error_debug_details",
+  "symbol": "CatchErrorDetailsAccordion",
+  "file": "packages/catch_ui/lib/src/components/catch_error_details_accordion.dart",
+  "summary": "Tokenized debug-only error disclosure the framework fallback places in the CatchErrorState footer.",
+  "states": [
+    "collapsed",
+    "expanded",
+    "long-stack",
+    "debug-only",
+    "reduced-motion"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.error_state",
+    "parentConceptId": "catch.error_state",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.error_state"
+  },
+  "level": "L3",
+  "roleNoun": "Accordion",
+  "naming": {
+    "useCase": "ErrorDetails",
+    "comparedWith": [
+      "catch.error_state"
+    ],
+    "reason": "The parent error state presents safe recovery copy. This member independently toggles a labeled diagnostic text disclosure, publishes expanded/button semantics and honors reduced motion. It owns a header and its disclosure state, unlike the field drawer whose opening and transaction lifecycle are controlled by the parent field; it has no form editor or provider dependency."
+  }
+}

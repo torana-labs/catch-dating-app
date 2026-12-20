@@ -1,0 +1,25 @@
+{
+  "id": "catch.app_shell.scope",
+  "symbol": "CatchShellScope",
+  "file": "packages/catch_ui/lib/src/patterns/catch_app_shell.dart",
+  "summary": "Publishes where the shell put the navigation (bottom, rail or sidebar) and how much a floating bottom bar covers, as CatchShellScopeData; CatchAppShell is its only provider.",
+  "states": [
+    "read"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.app_shell",
+    "parentConceptId": "catch.app_shell",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.app_shell"
+  },
+  "level": "L4",
+  "roleNoun": "Scope",
+  "naming": {
+    "useCase": "Shell",
+    "comparedWith": [
+      "catch.app_shell"
+    ],
+    "reason": "Publishes the shell's navigation placement and bottom inset to the screens inside it; CatchAppShell owns the placement and provides it."
+  }
+}

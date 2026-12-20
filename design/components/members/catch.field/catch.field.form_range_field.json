@@ -1,0 +1,30 @@
+{
+  "id": "catch.field.form_range_field",
+  "symbol": "CatchFormRangeField",
+  "file": "packages/catch_ui/lib/src/patterns/catch_form_range_field.dart",
+  "summary": "Bounded range drafts follow authoritative values and commit one min/max patch.",
+  "states": [
+    "ready",
+    "editing",
+    "saving",
+    "error"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "layout",
+    "decisionRef": "pattern-family:form-field-draft-editing"
+  },
+  "level": "L4",
+  "roleNoun": "Field",
+  "naming": {
+    "useCase": "FormRange",
+    "comparedWith": [
+      "catch.field",
+      "catch.field.form_choice_field",
+      "catch.field.form_text_field"
+    ],
+    "reason": "Owns a bounded two-handle numeric draft, external value synchronization and an atomic min/max patch. The parent field supplies disclosure and action UI; FormChoiceField owns discrete choices and FormTextField owns text normalization and validation."
+  }
+}

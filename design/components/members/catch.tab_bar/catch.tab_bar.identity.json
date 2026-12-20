@@ -1,0 +1,29 @@
+{
+  "id": "catch.tab_bar.identity",
+  "symbol": "CatchTabBarIdentity",
+  "file": "packages/catch_ui/lib/src/components/catch_tab_bar_identity.dart",
+  "summary": "Who the app acts as (an organizer, with the up-down switcher mark) or who is signed in: avatar, name and note, drawn as the avatar alone in a slot narrower than the rail.",
+  "states": [
+    "full",
+    "compact",
+    "note",
+    "switcher",
+    "leading-avatar"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.tab_bar",
+    "parentConceptId": "catch.tab_bar",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.tab_bar"
+  },
+  "level": "L3",
+  "roleNoun": "Identity",
+  "naming": {
+    "useCase": "TabBar",
+    "comparedWith": [
+      "catch.tab_bar"
+    ],
+    "reason": "The header and footer of the rail and sidebar: an avatar with a name and note that taps through to a switcher or the account. It owns no destination selection, so it is anatomy of the tab bar, not a button or a row."
+  }
+}

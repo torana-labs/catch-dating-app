@@ -16,6 +16,8 @@
     "widgetbook/lib/**",
     "tool/design/lib/widgetbook_use_cases.mjs",
     "design/components/catch.components.json",
+    "design/components/catch/**",
+    "design/components/members/**",
     "tool/design/lib/owned_composition_renderers.mjs",
     "tool/architecture/screen_moves/**",
     "tool/architecture/context_promotions/**"
@@ -52,6 +54,8 @@
         "docs/widget_catalog.md",
         "widgetbook/**",
         "design/components/catch.components.json",
+        "design/components/catch/**",
+        "design/components/members/**",
         "tool/design/check_new_widget_inventory.mjs",
         "tool/design/check_new_widget_inventory.test.mjs",
         "tool/design/lib/new_widget_inventory_declarations.mjs",

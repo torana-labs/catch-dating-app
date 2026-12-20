@@ -1,0 +1,28 @@
+{
+  "id": "catch.field.support_row",
+  "symbol": "CatchFieldSupportRow",
+  "summary": "Baseline-aligned helper, validation, and optional mono counter row with canonical warning anatomy.",
+  "states": [
+    "helper",
+    "counter",
+    "error"
+  ],
+  "file": "packages/catch_ui/lib/src/components/catch_field_support_row.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "layout",
+    "decisionRef": "pattern-family:field-disclosure-actions"
+  },
+  "level": "L3",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "FieldSupport",
+    "comparedWith": [
+      "catch.field",
+      "catch.field.action_bar"
+    ],
+    "reason": "Baseline-aligned helper/error copy and optional counter remain visible beneath the field, with error announcement semantics. The action row owns executable Cancel/Done commands. Supporting drawer slots arrange arbitrary content inside the reveal and cannot replace root validation that must remain readable when closed."
+  }
+}

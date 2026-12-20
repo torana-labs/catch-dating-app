@@ -1,0 +1,18 @@
+{
+  "id": "catch.field.secondary_action",
+  "symbol": "CatchFieldSecondaryAction",
+  "file": "packages/catch_ui/lib/src/components/catch_field_secondary_action.dart",
+  "summary": "Closed action descriptions rendered as independent Field-owned targets.",
+  "states": [
+    "default"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.field"
+  },
+  "level": "L3",
+  "roleNoun": "Action"
+}

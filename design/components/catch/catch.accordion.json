@@ -1,0 +1,119 @@
+{
+  "id": "catch.accordion",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Planned: its Widgetbook contract arrives with the first code, and this check applies once the record has a Dart symbol."
+  },
+  "name": "CatchAccordion",
+  "status": "planned",
+  "kind": "composite",
+  "tier": "T2",
+  "absorbs": [
+    "CatchAccordionController",
+    "CatchErrorDetailsAccordion"
+  ],
+  "summary": "Questions and answers that open in place.",
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Accordion",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Accordion",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [],
+    "states": [],
+    "slots": [],
+    "tokens": [],
+    "dartRoles": [],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "The React CatchAccordion exists and is registered as a website T4 today; register it here and port Flutter."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.accordion",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.accordion"
+  },
+  "react": {
+    "symbol": "CatchAccordion",
+    "file": "packages/web-ui/src/components/CatchAccordion.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchAccordion.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "system-md",
+        "system-lg",
+        "multiple",
+        "website"
+      ]
+    },
+    "notes": "Native details and summary, so answers are in the page without script. items take the system's {title, body} or the Website v2 {id, question, answer}; with size it draws the system Accordion (chevron, 17/20px questions), without it the Website v2 FAQ list. multiple is the system's name for exclusive={false}. React lands first under the record's name."
+  },
+  "system": {
+    "name": "Accordion",
+    "states": [
+      "rest",
+      "open"
+    ],
+    "slots": [],
+    "props": [
+      {
+        "name": "items",
+        "tsType": "Array<{ title: React.ReactNode; body: React.ReactNode; }>",
+        "required": true
+      },
+      {
+        "name": "multiple",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "defaultOpen",
+        "tsType": "number[]",
+        "required": false
+      },
+      {
+        "name": "size",
+        "tsType": "\"md\" | \"lg\"",
+        "required": false
+      }
+    ]
+  }
+}

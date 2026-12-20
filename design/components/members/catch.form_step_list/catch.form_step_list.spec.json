@@ -1,0 +1,18 @@
+{
+  "id": "catch.form_step_list.spec",
+  "symbol": "CatchFormStepSpec",
+  "file": "packages/catch_ui/lib/src/patterns/catch_form_step_spec.dart",
+  "summary": "Wizard step title, validation key and optional-step presentation metadata.",
+  "states": [
+    "complete",
+    "needs-information",
+    "optional"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.form_step_list",
+    "parentConceptId": "catch.form_step_list",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.form_step_list"
+  }
+}

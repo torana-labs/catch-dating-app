@@ -19,14 +19,14 @@ class GeneratedCatchUiLintProbe extends StatelessWidget {
         TextField(),
         // catch.menu: catch_no_raw_button_control
         PopupMenuButton<void>(itemBuilder: (_) => const []),
-        // catch.surface: catch_no_raw_material_control
-        Card(child: const SizedBox()),
-        // catch.top_bar: catch_no_raw_material_control
-        AppBar(),
         // catch.range_slider: catch_no_raw_button_control
         Slider(value: 0.5, onChanged: (_) {}),
+        // catch.surface: catch_no_raw_material_control
+        Card(child: const SizedBox()),
         // catch.toggle: catch_no_raw_button_control
         Switch(value: false, onChanged: (_) {}),
+        // catch.top_bar: catch_no_raw_material_control
+        AppBar(),
       ],
     );
   }

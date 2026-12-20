@@ -1,0 +1,24 @@
+{
+  "id": "catch.typography.mono_label",
+  "symbol": "CatchMetadataText",
+  "file": "packages/catch_ui/lib/src/primitives/catch_metadata_text.dart",
+  "summary": "Single-line mono metadata label for cards, rails, distances, and compact facts.",
+  "states": [
+    "metadata",
+    "tinted",
+    "truncated"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.typography",
+    "parentConceptId": "catch.typography",
+    "qualifier": "legacy",
+    "decisionRef": "contract-family:catch.typography"
+  },
+  "level": "L2",
+  "roleNoun": "Text",
+  "naming": {
+    "useCase": "Metadata",
+    "reason": "Retired by P2.1: the system CatchText's label roles absorb it. Compact factual labels kept sentence casing and a lighter metadata weight, with an explicit uppercase option."
+  }
+}

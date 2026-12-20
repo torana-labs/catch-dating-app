@@ -1,0 +1,227 @@
+{
+  "id": "catch.calendar",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchCalendar",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T2",
+  "aliases": [
+    "CatchAdaptivePicker"
+  ],
+  "absorbs": [
+    "CatchWheelPickerSheet"
+  ],
+  "summary": "A month of days, Monday first, for picking a date past the day strip.",
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Calendar",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Calendar",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "month",
+        "type": "object",
+        "required": true,
+        "dartType": "DateTime",
+        "tsType": "string"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string"
+      },
+      {
+        "name": "value",
+        "type": "object",
+        "required": false,
+        "dartType": "DateTime?",
+        "tsType": "string"
+      },
+      {
+        "name": "onChanged",
+        "type": "callback",
+        "required": false,
+        "dartType": "ValueChanged<DateTime>?",
+        "tsType": "(day: string) => void"
+      },
+      {
+        "name": "min",
+        "type": "object",
+        "required": false,
+        "dartType": "DateTime?",
+        "tsType": "string"
+      },
+      {
+        "name": "marked",
+        "type": "list",
+        "required": false,
+        "dartType": "List<DateTime>",
+        "tsType": "string[]",
+        "default": "const []"
+      },
+      {
+        "name": "repeats",
+        "type": "list",
+        "required": false,
+        "dartType": "List<DateTime>",
+        "tsType": "string[]",
+        "default": "const []"
+      },
+      {
+        "name": "markedLabel",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "repeatsLabel",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      }
+    ],
+    "states": [
+      "month",
+      "selected",
+      "min",
+      "marked",
+      "repeats",
+      "legend",
+      "night"
+    ],
+    "slots": [],
+    "tokens": [
+      "radius.sm",
+      "space.s1",
+      "space.s3",
+      "theme.light.color.primary",
+      "theme.light.color.ink3",
+      "format.run.accent"
+    ],
+    "dartRoles": [
+      "CatchText",
+      "CatchRowPressSurface",
+      "MaterialLocalizations"
+    ],
+    "goldens": [
+      "sheet_calendar_board"
+    ],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "CatchCalendar is the system Calendar, Monday first, inside CatchSheet.contained (or a sheet route). The caller owns the chosen day; the calendar owns only the month it shows. Month names, weekday initials, arrow labels and spoken dates come from MaterialLocalizations; markedLabel and repeatsLabel add the legend. Absorbs the wheel and adaptive pickers when their callers move."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.calendar",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.calendar"
+  },
+  "dart": {
+    "symbol": "CatchCalendar",
+    "file": "packages/catch_ui/lib/src/components/catch_calendar.dart",
+    "constructors": [
+      "CatchCalendar"
+    ]
+  },
+  "level": "L3",
+  "roleNoun": "Calendar",
+  "naming": {
+    "useCase": "",
+    "comparedWith": [
+      "catch.option_card",
+      "catch.sheet.picker"
+    ],
+    "reason": "A month grid for choosing one day past the day strip, with marked and repeating days. Day choice cards are the strip; the wheel picker sheet picks scalar values."
+  },
+  "system": {
+    "name": "Calendar",
+    "states": [
+      "rest"
+    ],
+    "slots": [],
+    "props": [
+      {
+        "name": "month",
+        "tsType": "string",
+        "required": true
+      },
+      {
+        "name": "value",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "defaultValue",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "onChange",
+        "tsType": "(day: string) => void",
+        "required": false
+      },
+      {
+        "name": "min",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "marked",
+        "tsType": "string[]",
+        "required": false
+      },
+      {
+        "name": "repeats",
+        "tsType": "string[]",
+        "required": false
+      },
+      {
+        "name": "label",
+        "tsType": "string",
+        "required": true
+      }
+    ]
+  }
+}

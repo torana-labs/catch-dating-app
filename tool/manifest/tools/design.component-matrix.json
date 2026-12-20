@@ -6,6 +6,8 @@
     "tool/design/component_matrix.test.mjs",
     "tool/design/lib/system_components.mjs",
     "design/components/catch.components.json",
+    "design/components/catch/**",
+    "design/components/members/**",
     "design/components/component_matrix.md",
     "packages/web-ui/src/index.ts",
     "packages/catch_ui/lib/**"

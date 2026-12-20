@@ -1,0 +1,633 @@
+{
+  "id": "catch.index_row",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchIndexRow",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T2",
+  "aliases": [
+    "ListRow",
+    "DirectoryRow",
+    "NavigationRow",
+    "BrowseRow",
+    "CatchPersonAvatarItem",
+    "CatchReviewItem"
+  ],
+  "absorbs": [
+    "CatchRecordLayout",
+    "CatchPersonLayout",
+    "CatchConversationLayout",
+    "CatchStatusRow",
+    "CatchAttributionRow",
+    "NotificationRow"
+  ],
+  "summary": "Canonical hairline index row for compact directories and browse lists with optional leading and trailing content.",
+  "dart": {
+    "symbol": "CatchIndexRow",
+    "file": "packages/catch_ui/lib/src/components/catch_index_row.dart",
+    "constructors": [
+      "CatchIndexRow"
+    ]
+  },
+  "react": {
+    "symbol": "CatchIndexRow",
+    "file": "packages/web-ui/src/components/CatchIndexRow.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchIndexRow.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "default",
+        "selected",
+        "leading",
+        "trailing",
+        "stacked",
+        "link",
+        "disabled",
+        "dark"
+      ]
+    },
+    "notes": "onTap makes the row a button and the web-only href makes it a link; with neither it is passive, as Flutter disables it. selected is aria-current. Leading and trailing stay passive inside a link or button row. Keyboard focus adds an inset ring on the web, where the 4% overlay alone is too faint. The footer lays its children in one wrapping line 8px apart. The SystemRows story shows it: with a density (compact, regular, roomy) it is the system ListRow: leading icon, date, marker, rank or time; body, meta and progress under the title; value, status, action and chevron on the right; no line of its own."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/IndexRow",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "IndexRow",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string"
+      },
+      {
+        "name": "onTap",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?",
+        "tsType": "() => void"
+      },
+      {
+        "name": "leading",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "trailing",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "selected",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "semanticLabel",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "subtitle",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "footer",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "titleMaxLines",
+        "type": "number",
+        "required": false,
+        "default": 1,
+        "dartType": "int",
+        "tsType": "number"
+      },
+      {
+        "name": "marker",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchIndexRowTone?",
+        "tsType": "CatchIndexRowTone",
+        "values": [
+          "neutral",
+          "success",
+          "warning",
+          "danger",
+          "info"
+        ],
+        "notes": "Flutter takes the dot's tone; leading wins over date, which wins over marker."
+      },
+      {
+        "name": "date",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchIndexRowDate?",
+        "tsType": "DateTileProps",
+        "notes": "day, date and an optional CatchFormat tint: the system's DateTile."
+      },
+      {
+        "name": "meta",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "statusTone",
+        "type": "enum",
+        "required": false,
+        "default": "neutral",
+        "dartType": "CatchIndexRowTone",
+        "tsType": "CatchIndexRowTone",
+        "values": [
+          "neutral",
+          "success",
+          "warning",
+          "danger",
+          "info"
+        ],
+        "notes": "neutral is the system's secondary."
+      },
+      {
+        "name": "progress",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchIndexRowProgress?",
+        "tsType": "{ value: number; max?: number; label: string; }"
+      },
+      {
+        "name": "action",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchIndexRowAction?",
+        "tsType": "{ label: string; onPressed?: () => void; }",
+        "notes": "A small secondary button that keeps its own semantics node; the row may stay non-navigating."
+      },
+      {
+        "name": "density",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchIndexRowSize?",
+        "tsType": "CatchIndexRowSize",
+        "values": [
+          "compact",
+          "regular",
+          "roomy"
+        ],
+        "notes": "Null keeps the 66 px hairline index row with its own bottom line; a size selects the system row (10, 12 or 14 above and below, no line of its own: the enclosing CatchSection owns the lines). The Flutter enum takes the Size axis because the grammar has no Density axis."
+      },
+      {
+        "name": "time",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "icon",
+        "type": "object",
+        "required": false,
+        "dartType": "IconData?",
+        "tsType": "CatchIconName"
+      },
+      {
+        "name": "iconTone",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchIndexRowTone",
+        "tsType": "CatchIndexRowTone",
+        "values": [
+          "neutral",
+          "success",
+          "warning",
+          "danger",
+          "info"
+        ],
+        "default": "neutral"
+      },
+      {
+        "name": "rank",
+        "type": "number",
+        "required": false,
+        "dartType": "int?",
+        "tsType": "number"
+      },
+      {
+        "name": "badge",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchIndexRowBadge?",
+        "tsType": "CatchBadgeProps",
+        "notes": "CatchIndexRowBadge: label, tone, format, icon, emphasis and dot, drawn by the default CatchBadge."
+      },
+      {
+        "name": "body",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "metaTone",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchIndexRowTone",
+        "tsType": "CatchIndexRowTone",
+        "values": [
+          "neutral",
+          "success",
+          "warning",
+          "danger",
+          "info"
+        ],
+        "default": "neutral"
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "emphasis",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchIndexRowEmphasis",
+        "tsType": "CatchIndexRowEmphasis",
+        "values": [
+          "regular",
+          "unread",
+          "done"
+        ],
+        "default": "regular",
+        "notes": "The system's unread and done states."
+      },
+      {
+        "name": "chevron",
+        "type": "bool",
+        "required": false,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "default": false,
+        "notes": "Off by default in Flutter: callers ask for the chevron on rows that open something."
+      }
+    ],
+    "states": [
+      "default",
+      "selected",
+      "leading",
+      "trailing",
+      "stacked",
+      "disabled",
+      "marker",
+      "date",
+      "progress",
+      "action",
+      "time",
+      "icon",
+      "rank",
+      "badge",
+      "body",
+      "value",
+      "chevron",
+      "done",
+      "selected-system",
+      "timeline",
+      "columns"
+    ],
+    "slots": [
+      {
+        "name": "leading",
+        "kind": "optional-leading-widget"
+      },
+      {
+        "name": "footer",
+        "kind": "optional-footer-widget"
+      },
+      {
+        "name": "trailing",
+        "kind": "optional-trailing-widget"
+      }
+    ],
+    "tokens": [
+      "space.s3",
+      "space.s4",
+      "theme.light.color.line",
+      "theme.light.color.ink",
+      "theme.light.color.ink2",
+      "space.s2",
+      "radius.sm",
+      "theme.light.color.tile",
+      "theme.light.color.track",
+      "theme.light.color.primary"
+    ],
+    "dartRoles": [
+      "CatchTextStyles.titleL",
+      "CatchTextStyles.supporting",
+      "CatchLayout.eventTypeIndexRowHeight",
+      "CatchText",
+      "CatchButton",
+      "GeneratedCatchStrokeTokens.meterMd",
+      "CatchFormatColors.accent"
+    ],
+    "goldens": [
+      "index_row_family",
+      "index_row_board_family",
+      "index_row_scores_compact",
+      "index_row_scores_expanded"
+    ],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    },
+    "members": []
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.typography"
+    ],
+    "notes": [
+      "Use for quiet browse and directory indexes; richer selectable controls belong to CatchChoiceInput.segmented.",
+      "The row owns one semantic tap action with its selected/enabled state and resolved label. Leading and trailing slots are passive adornments; independent controls belong in a row that preserves child actions.",
+      "A system row passes a density and sits in the unnamed CatchSection, which draws the lines between rows. Event rows lead with a date tile and carry meta, status and progress; task rows lead with a marker and end with one action.",
+      "The system ListRow's avatar and ring, number or live markers go in leading (a CatchAvatar, a CatchMarker); the marker shortcut is the tone dot. time leads any leading part. An action draws its own button beside the row's tap target and suppresses the chevron. A selected system row sits on a tile that bleeds 12 px past its edges."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.index_row",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.index_row"
+  },
+  "level": "L3",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "Index",
+    "comparedWith": [
+      "catch.field.row"
+    ],
+    "reason": "Compact command and category entries remain the menu/navigation exception. Ordinary person and record collections use Field layouts in typed row sections."
+  },
+  "system": {
+    "name": "ListRow",
+    "states": [
+      "rest",
+      "hover",
+      "focus",
+      "selected",
+      "unread",
+      "done",
+      "disabled"
+    ],
+    "slots": [
+      "title",
+      "subtitle",
+      "meta",
+      "body",
+      "leading",
+      "value",
+      "status",
+      "trailing",
+      "action",
+      "children"
+    ],
+    "props": [
+      {
+        "name": "title",
+        "tsType": "React.ReactNode",
+        "required": true
+      },
+      {
+        "name": "subtitle",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "meta",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "metaTone",
+        "tsType": "\"secondary\" | \"success\"",
+        "required": false
+      },
+      {
+        "name": "body",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "avatar",
+        "tsType": "AvatarProps",
+        "required": false
+      },
+      {
+        "name": "date",
+        "tsType": "DateTileProps",
+        "required": false
+      },
+      {
+        "name": "icon",
+        "tsType": "IconName",
+        "required": false
+      },
+      {
+        "name": "iconTone",
+        "tsType": "Format | \"neutral\" | \"success\" | \"warning\" | \"danger\" | \"info\"",
+        "required": false
+      },
+      {
+        "name": "marker",
+        "tsType": "MarkerProps",
+        "required": false
+      },
+      {
+        "name": "time",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "rank",
+        "tsType": "number",
+        "required": false
+      },
+      {
+        "name": "leading",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "badge",
+        "tsType": "BadgeProps",
+        "required": false
+      },
+      {
+        "name": "value",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "status",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "statusTone",
+        "tsType": "\"secondary\" | \"success\" | \"warning\" | \"danger\"",
+        "required": false
+      },
+      {
+        "name": "trailing",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "action",
+        "tsType": "{ label: string; onPressed?: () => void; variant?: \"secondary\" | \"primary\"; }",
+        "required": false
+      },
+      {
+        "name": "chevron",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "progress",
+        "tsType": "{ value: number; max?: number; label: string; }",
+        "required": false
+      },
+      {
+        "name": "density",
+        "tsType": "\"compact\" | \"regular\" | \"roomy\"",
+        "required": false
+      },
+      {
+        "name": "wrap",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "childrenSlot",
+        "tsType": "\"trailing\" | \"below\"",
+        "required": false
+      },
+      {
+        "name": "unread",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "selected",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "done",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "disabled",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "href",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "onPress",
+        "tsType": "() => void",
+        "required": false
+      }
+    ],
+    "parts": [
+      {
+        "name": "DateTile",
+        "slots": [],
+        "props": [
+          {
+            "name": "day",
+            "tsType": "string",
+            "required": true
+          },
+          {
+            "name": "date",
+            "tsType": "string | number",
+            "required": true
+          },
+          {
+            "name": "format",
+            "tsType": "Format",
+            "required": false
+          },
+          {
+            "name": "size",
+            "tsType": "\"md\" | \"sm\"",
+            "required": false
+          }
+        ]
+      }
+    ]
+  }
+}

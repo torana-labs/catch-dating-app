@@ -1,0 +1,143 @@
+{
+  "id": "catch.message_list",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "The Widgetbook contract shows a thread with day lines, a lead and a reader scrolled back; catch_message_list_test pins the order, the neighbours each message is built with, the lead and the controller."
+  },
+  "name": "CatchMessageList",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T3",
+  "aliases": [
+    "ChatList",
+    "MessageThread",
+    "ConversationList",
+    "ReversedList",
+    "ChatScrollCoordinator"
+  ],
+  "summary": "A conversation's messages, newest at the bottom: it opens on the newest, stays there as new ones arrive while the reader is there, and keeps their place while they read back. A header (notes, earlier messages) sits above the oldest. Its controller says whether the reader is at the newest message and brings them back to it after they send.",
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/MessageList",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "MessageList",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "messages",
+        "type": "object",
+        "required": true,
+        "dartType": "List<T>",
+        "notes": "Oldest first."
+      },
+      {
+        "name": "itemBuilder",
+        "type": "callback",
+        "required": true,
+        "dartType": "CatchMessageBuilder<T>",
+        "notes": "Builds one message with the one before and after it in time, so a run from one sender draws as a group."
+      },
+      {
+        "name": "header",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "notes": "Above the oldest message: notes, or a button for earlier messages."
+      },
+      {
+        "name": "controller",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchMessageListController?",
+        "notes": "atNewest says whether the newest message is in view; showNewest brings it back."
+      },
+      {
+        "name": "storageKey",
+        "type": "object",
+        "required": false,
+        "dartType": "PageStorageKey<String>?",
+        "notes": "Keeps the reader's place across rebuilds of the same thread."
+      }
+    ],
+    "states": [
+      "at-newest",
+      "read-back",
+      "header"
+    ],
+    "slots": [
+      {
+        "name": "header",
+        "kind": "optional-header-widget"
+      }
+    ],
+    "tokens": [
+      "space.s5"
+    ],
+    "dartRoles": [
+      "CatchMessageListController",
+      "CatchMessageBuilder"
+    ],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.chat_bubble"
+    ],
+    "notes": [
+      "Every chat thread draws its messages in one: the guest one-to-one chat, the event group chat and the Host conversation. Callers build the bubbles; the list owns the order, the scroll and the move back to the newest message."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.message_list",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "none",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.message_list"
+  },
+  "dart": {
+    "symbol": "CatchMessageList",
+    "file": "packages/catch_ui/lib/src/components/catch_message_list.dart",
+    "constructors": [
+      "CatchMessageList"
+    ]
+  },
+  "level": "L3",
+  "roleNoun": "List",
+  "naming": {
+    "useCase": "Message",
+    "comparedWith": [
+      "catch.journey_steps"
+    ],
+    "reason": "Journey steps lists the fixed stages of one flow. This list holds a live conversation: it owns the order of messages that keep arriving, the reader's scroll position and the move back to the newest message."
+  }
+}

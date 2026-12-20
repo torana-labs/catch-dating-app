@@ -1,0 +1,29 @@
+{
+  "id": "catch.field.geometry_scope",
+  "symbol": "CatchFieldGeometryScope",
+  "summary": "Ambient semantic geometry contract that independently publishes content-gutter ownership, interaction bleed, and whether fields own a rounded silhouette or inherit corners from one section clip. CatchSectionSurface field-row surfaces publish one hairline of bleed plus section-clipped geometry; omitted bleed preserves the divided container-gutter default.",
+  "states": [
+    "field-gutter",
+    "container-gutter",
+    "rounded-interaction",
+    "section-clipped-interaction",
+    "contained-edge-overlap"
+  ],
+  "file": "packages/catch_ui/lib/src/components/catch_field_geometry_scope.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.field"
+  },
+  "level": "L3",
+  "roleNoun": "Scope",
+  "naming": {
+    "useCase": "FieldGeometry",
+    "comparedWith": [
+      "catch.field"
+    ],
+    "reason": "Publishes CatchFieldGeometryScopeMode gutter ownership, CatchFieldGeometryScopeVariant resolved interaction shape and explicit horizontal outsets. Page-plane outsets and responsive section policy remain independent inputs; a section clip can only be established by the containing section."
+  }
+}

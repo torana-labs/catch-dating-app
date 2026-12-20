@@ -1,0 +1,228 @@
+{
+  "id": "catch.detail_media",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchHeroImage",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T2",
+  "aliases": [
+    "HeroBanner",
+    "CoverImage",
+    "HeaderImage",
+    "HeroPhoto"
+  ],
+  "summary": "Hero image assembly with shared source loading, photo grading, a branded missing-image surface and optional readability overlay.",
+  "dart": {
+    "symbol": "CatchHeroImage",
+    "file": "packages/catch_ui/lib/src/components/catch_hero_image.dart",
+    "constructors": [
+      "CatchHeroImage"
+    ]
+  },
+  "react": {
+    "symbol": "CatchHeroImage",
+    "file": "packages/web-ui/src/components/CatchHeroImage.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchHeroImage.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "photo",
+        "scrim",
+        "no-scrim",
+        "image-error",
+        "fallback-gradient",
+        "dark"
+      ]
+    },
+    "notes": "Fills the caller's box like Flutter's Stack. The photo takes CatchGradedImage's grade as a CSS filter with multiply and screen tint layers, deeper under a dark theme. framed is web-only: the v2 event page's media frame, 16:10 at radius lg and 4:3 below 840px. Without semanticLabel the photo is decorative."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/HeroImage",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "HeroImage",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "imageUrl",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "semanticLabel",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "showScrim",
+        "type": "bool",
+        "required": false,
+        "default": true,
+        "dartType": "bool",
+        "tsType": "boolean"
+      }
+    ],
+    "states": [
+      "photo",
+      "image-error",
+      "fallback-gradient",
+      "scrim",
+      "no-scrim"
+    ],
+    "slots": [],
+    "tokens": [
+      "theme.light.color.accent",
+      "theme.light.color.ink",
+      "theme.light.color.primary"
+    ],
+    "dartRoles": [
+      "CatchGradedImage",
+      "CatchNetworkImage",
+      "CatchImageFallbackSurface"
+    ],
+    "goldens": [
+      "media_overlay_family"
+    ],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.graded_image",
+      "catch.network_image"
+    ],
+    "notes": [
+      "Treat this as the media state of detail heroes, not as a separate event-card concept.",
+      "Use when a detail header needs a shared photo-or-branded-fallback backdrop before screen-specific title/chrome is composed."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.detail_media",
+    "publicApi": true,
+    "stateOwnership": "display-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "none",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.detail_media"
+  },
+  "level": "L3",
+  "roleNoun": "Image",
+  "naming": {
+    "useCase": "Hero",
+    "comparedWith": [
+      "catch.network_image",
+      "catch.graded_image"
+    ],
+    "reason": "Assembles a photo or branded no-photo surface with optional hero readability treatment. NetworkImage owns loading and decode/cache sizing; GradedImage transforms supplied pixels. This composition delegates both operations and does not introduce another loader, grade or fallback renderer."
+  },
+  "system": {
+    "name": "Image",
+    "states": [
+      "rest",
+      "loading",
+      "failed"
+    ],
+    "slots": [
+      "title",
+      "caption"
+    ],
+    "props": [
+      {
+        "name": "src",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "alt",
+        "tsType": "string",
+        "required": true
+      },
+      {
+        "name": "aspect",
+        "tsType": "number",
+        "required": false
+      },
+      {
+        "name": "fit",
+        "tsType": "\"cover\" | \"contain\"",
+        "required": false
+      },
+      {
+        "name": "radius",
+        "tsType": "\"none\" | \"sm\" | \"md\" | \"lg\" | \"xl\"",
+        "required": false
+      },
+      {
+        "name": "placeholder",
+        "tsType": "PaletteColour | \"tile\"",
+        "required": false
+      },
+      {
+        "name": "kind",
+        "tsType": "\"photo\" | \"video\"",
+        "required": false
+      },
+      {
+        "name": "duration",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "onPlay",
+        "tsType": "() => void",
+        "required": false
+      },
+      {
+        "name": "bleed",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "title",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "caption",
+        "tsType": "string",
+        "required": false
+      }
+    ]
+  }
+}

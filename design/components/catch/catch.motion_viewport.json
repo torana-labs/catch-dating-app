@@ -1,0 +1,135 @@
+{
+  "id": "catch.motion_viewport",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Production viewports are rendered at fixed animation poses through the shared Widgetbook golden harness."
+  },
+  "name": "CatchRevealViewport",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T3",
+  "aliases": [
+    "RevealAnimation",
+    "FadeInView",
+    "RevealTransition"
+  ],
+  "summary": "Owns the derived animation lifetime and reveal effects for route content, stationary native media and shared-element flight content.",
+  "dart": {
+    "symbol": "CatchRevealViewport",
+    "file": "packages/catch_ui/lib/src/primitives/catch_reveal_viewport.dart",
+    "constructors": [
+      "CatchRevealViewport",
+      "CatchRevealViewport.stationary",
+      "CatchRevealViewport.flight"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/MotionViewport",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "MotionViewport",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "animation",
+        "type": "object",
+        "dartType": "Animation<double>",
+        "required": true
+      },
+      {
+        "name": "child",
+        "type": "widget",
+        "dartType": "Widget",
+        "required": true
+      },
+      {
+        "name": "variant",
+        "type": "enum",
+        "dartType": "CatchRevealViewportVariant",
+        "required": false,
+        "default": "content",
+        "values": [
+          "content",
+          "stationaryMedia",
+          "flight"
+        ]
+      }
+    ],
+    "states": [
+      "initial",
+      "mid-transition",
+      "settled",
+      "mid-reveal",
+      "reduced-motion",
+      "flight"
+    ],
+    "slots": [
+      "child"
+    ],
+    "tokens": [],
+    "dartRoles": [
+      "CatchMotion.standardCurve",
+      "CatchMotion.easeInCubicCurve",
+      "CatchMotion.springCurve"
+    ],
+    "goldens": [
+      "reveal_viewport_family.forward",
+      "reveal_viewport_family.reverse"
+    ],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Child layout remains unconstrained by the transition viewport and preserves the active text scale."
+      },
+      "reducedMotion": {
+        "policy": "Reveal effects render the resting child directly when animations are disabled. Route controllers and shared-element navigation remain owned by their callers."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    },
+    "members": []
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.motion_viewport",
+    "publicApi": true,
+    "stateOwnership": "slot-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "none",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.motion_viewport"
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.surface"
+    ],
+    "notes": [
+      "Callers own route state, input Animation/controller lifetime, Hero tags and child content. RevealViewport owns and disposes its derived CurvedAnimation."
+    ]
+  },
+  "level": "L2",
+  "roleNoun": "Viewport",
+  "naming": {
+    "useCase": "Reveal",
+    "comparedWith": [
+      "catch.motion_viewport.hero"
+    ],
+    "reason": "Owns effects driven by a caller-supplied Animation, including stationary-media reveal and flight scale. HeroViewport owns shared-element identity, gesture-enabled flight and optional shuttle selection; its ticket recipe delegates the effect here."
+  }
+}

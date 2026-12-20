@@ -1,0 +1,151 @@
+{
+  "id": "catch.distance_ring",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchDistanceOverlay",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T3",
+  "aliases": [
+    "RadiusOverlay",
+    "DistanceRing",
+    "MapRadius"
+  ],
+  "summary": "Map radius annotation with fixed or available-space ring geometry, a wrapping label bounded to the ring width, and a shared label-only recipe for native geographic circles.",
+  "dart": {
+    "symbol": "CatchDistanceOverlay",
+    "file": "packages/catch_ui/lib/src/components/catch_distance_overlay.dart",
+    "constructors": [
+      "CatchDistanceOverlay",
+      "CatchDistanceOverlay.label"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/DistanceOverlay",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "DistanceOverlay",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "size",
+        "type": "number",
+        "required": false,
+        "dartType": "double"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "dartType": "String?"
+      },
+      {
+        "name": "onTap",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?"
+      },
+      {
+        "name": "fitAvailable",
+        "type": "bool",
+        "required": false,
+        "dartType": "bool"
+      },
+      {
+        "name": "semanticLabel",
+        "type": "string",
+        "required": false,
+        "dartType": "String?"
+      },
+      {
+        "name": "semanticHint",
+        "type": "string",
+        "required": false,
+        "dartType": "String?"
+      }
+    ],
+    "states": [
+      "ring-only",
+      "with-label",
+      "tappable-label",
+      "custom-size",
+      "long-label"
+    ],
+    "slots": [],
+    "tokens": [
+      "space.s1",
+      "space.s2",
+      "radius.pill",
+      "theme.light.color.ink",
+      "theme.light.color.line2",
+      "theme.light.color.surface"
+    ],
+    "dartRoles": [
+      "CatchLayout.distanceRingDefaultSize",
+      "CatchLayout.distanceRingStrokeWidth",
+      "CatchTextStyles.control",
+      "CatchPlatformTokens.minimumInteractiveExtent",
+      "CatchSurface"
+    ],
+    "goldens": [],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Use for Flutter-rendered radius visuals; native map overlays remain platform-specific but should match this visual grammar.",
+      "Preserve caller-provided label casing and readable control typography; do not recreate the former tiny uppercase mono treatment.",
+      "Use CatchDistanceOverlay.label when native geographic geometry owns the circle and projects its label. Both recipes share one label renderer; passive labels are annotations, not disabled actions.",
+      "Ring labels wrap within the resolved diameter at large text sizes; label-only annotations respect their map caller's width constraints."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.distance_ring",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.distance_ring"
+  },
+  "level": "L3",
+  "roleNoun": "Overlay",
+  "naming": {
+    "useCase": "Distance",
+    "comparedWith": [
+      "catch.detail_media.scrim",
+      "catch.bottom_action.overlay"
+    ],
+    "reason": "Annotates a map radius and its edge label. MediaOverlay only paints photo readability; BottomActionOverlay measures page actions and body clearance. Native maps own geographic circle geometry and use the label recipe. The label shares CatchSurface interaction, but remains a passive annotation when no action is supplied; a general Button owns command hierarchy and disabled/busy states."
+  }
+}

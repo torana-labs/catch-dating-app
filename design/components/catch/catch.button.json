@@ -1,0 +1,628 @@
+{
+  "id": "catch.button",
+  "enforcement": {
+    "code": "catch_no_raw_button_control",
+    "codes": [
+      "catch_no_allow_debt"
+    ],
+    "vehicle": "plugin",
+    "replaces": [
+      "CupertinoButton",
+      "ElevatedButton",
+      "FilledButton",
+      "FloatingActionButton",
+      "OutlinedButton",
+      "TextButton"
+    ],
+    "replacement": "CatchButton, including CatchButton.text for text actions",
+    "steeringGroup": "button",
+    "steeringCode": "catch_no_raw_button_control",
+    "probeSeed": "ElevatedButton(onPressed: null, child: const Text('x'))"
+  },
+  "name": "CatchButton",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T1",
+  "aliases": [
+    "PrimaryButton",
+    "SecondaryButton",
+    "AppButton",
+    "ActionButton",
+    "CtaButton"
+  ],
+  "absorbs": [
+    "CatchNavigationButton",
+    "CatchToolbarButton",
+    "CatchChoiceButton"
+  ],
+  "summary": "Canonical labelled action with CTA, command, current-selection, counted floating and native text-action recipes.",
+  "dart": {
+    "symbol": "CatchButton",
+    "file": "packages/catch_ui/lib/src/components/catch_button.dart",
+    "constructors": [
+      "CatchButton",
+      "CatchButton.command",
+      "CatchButton.selection",
+      "CatchButton.floating",
+      "CatchButton.text",
+      "CatchButton.sheet"
+    ]
+  },
+  "react": {
+    "symbol": "CatchButton",
+    "file": "packages/web-ui/src/components/CatchButton.tsx",
+    "api": "styled",
+    "additionalSymbols": [
+      "ButtonControl",
+      "CatchFilePickerButton"
+    ],
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchButton.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "default",
+        "disabled",
+        "loading",
+        "full-width",
+        "with-icon",
+        "rounded",
+        "command",
+        "selection",
+        "floating-label",
+        "floating-label-with-icon",
+        "floating-label-with-value",
+        "floating-with-count",
+        "floating-semantic-label",
+        "text-primary",
+        "text-neutral",
+        "text-danger",
+        "text-disabled",
+        "text-custom-color",
+        "text-custom-padding"
+      ]
+    },
+    "notes": "The D20 styled twin with every recipe: the design canvas's pill (radius-button, D26) with a 1.5px stroke; sm 32px (a surface such as the site header may set its own small size), md 40px and lg 48px; primary, secondary, quiet, danger and light. Web additions: href draws a link with the button's look, type sets the native button type, and the default recipe takes a trailing glyph. Pressed, hovered and focused are pointer and keyboard states (the Interaction story presses by pointer and keyboard); large text and reduced motion follow the reader's settings, so the Contract story does not list them. ButtonControl, in its own file beside it, is the retiring headless button (a safe default type and busy loading, drawing nothing) under the four surface adapters (website Button and StepRail, Admin AdminButton); it is deleted when the D20 call-site moves to CatchButton land. The System story: it takes the system's ghost and accent variants, leadingIcon/trailingIcon (icon roles) and fill, and reads the ground from CatchRoot/CatchSurface: secondary turns white on a tile or format colour. A link button needs no onPressed."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Button",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Button",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string"
+      },
+      {
+        "name": "onPressed",
+        "type": "callback",
+        "required": true,
+        "dartType": "VoidCallback?",
+        "tsType": "(() => void) | null"
+      },
+      {
+        "name": "variant",
+        "type": "enum",
+        "required": false,
+        "default": "primary",
+        "dartType": "CatchButtonVariant",
+        "tsType": "CatchButtonVariant",
+        "values": [
+          "primary",
+          "secondary",
+          "quiet",
+          "danger",
+          "light"
+        ]
+      },
+      {
+        "name": "size",
+        "type": "enum",
+        "required": false,
+        "default": "md",
+        "dartType": "CatchButtonSize",
+        "tsType": "CatchButtonSize",
+        "values": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "notes": "Selects visual minimum height and density; interactive targets retain the platform minimum and labels grow naturally without a fixed line cap."
+      },
+      {
+        "name": "mode",
+        "type": "enum",
+        "required": false,
+        "default": "pill",
+        "dartType": "CatchButtonMode",
+        "tsType": "CatchButtonMode",
+        "values": [
+          "pill",
+          "rounded"
+        ]
+      },
+      {
+        "name": "leading",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "default": "idle",
+        "dartType": "CatchButtonStatus",
+        "tsType": "CatchButtonStatus",
+        "values": [
+          "idle",
+          "loading"
+        ]
+      },
+      {
+        "name": "fullWidth",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "notes": "Fills available width when true. Both width modes preserve full-size text and reflow rather than scaling it down."
+      },
+      {
+        "name": "accentColor",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string"
+      },
+      {
+        "name": "isInteractive",
+        "type": "bool",
+        "required": false,
+        "default": true,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "notes": "False renders a passive button-looking label inside an already tappable parent, without a second action or independent target."
+      },
+      {
+        "name": "trailing",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode",
+        "notes": "The default constructor and CatchButton.command: an icon after the label (open external)."
+      },
+      {
+        "name": "icon",
+        "type": "object",
+        "required": false,
+        "dartType": "IconData?",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "Optional secondary control text. Preserves caller casing and wraps naturally; counts remain separately typed numeric badges."
+      },
+      {
+        "name": "count",
+        "type": "number",
+        "required": false,
+        "default": 0,
+        "dartType": "int",
+        "tsType": "number"
+      },
+      {
+        "name": "semanticsLabel",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "tooltip",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "Optional full-value tooltip for selection."
+      },
+      {
+        "name": "backgroundColor",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string"
+      },
+      {
+        "name": "foregroundColor",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string"
+      },
+      {
+        "name": "borderColor",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string"
+      },
+      {
+        "name": "tone",
+        "type": "enum",
+        "required": false,
+        "default": "primary",
+        "dartType": "CatchButtonTone",
+        "tsType": "CatchButtonTone",
+        "values": [
+          "primary",
+          "neutral",
+          "danger"
+        ]
+      },
+      {
+        "name": "disabledForegroundColor",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string"
+      },
+      {
+        "name": "disabledBackgroundColor",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string"
+      },
+      {
+        "name": "side",
+        "type": "object",
+        "required": false,
+        "dartType": "BorderSide?",
+        "tsType": "CSSProperties[\"border\"]"
+      },
+      {
+        "name": "shape",
+        "type": "object",
+        "required": false,
+        "dartType": "OutlinedBorder?",
+        "tsType": null
+      },
+      {
+        "name": "textStyle",
+        "type": "object",
+        "required": false,
+        "dartType": "TextStyle?",
+        "tsType": "CSSProperties"
+      },
+      {
+        "name": "leadingGap",
+        "type": "number",
+        "required": false,
+        "dartType": "double",
+        "tsType": "number"
+      },
+      {
+        "name": "focusNode",
+        "type": "object",
+        "required": false,
+        "dartType": "FocusNode?",
+        "tsType": null
+      },
+      {
+        "name": "tapTargetSize",
+        "type": "object",
+        "required": false,
+        "dartType": "MaterialTapTargetSize?",
+        "tsType": null
+      },
+      {
+        "name": "minimumSize",
+        "type": "object",
+        "required": false,
+        "dartType": "Size",
+        "tsType": "{width: number; height: number}"
+      },
+      {
+        "name": "padding",
+        "type": "object",
+        "required": false,
+        "dartType": "EdgeInsetsGeometry",
+        "tsType": "CSSProperties[\"padding\"]"
+      },
+      {
+        "name": "role",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchButtonEmphasis",
+        "tsType": "CatchButtonEmphasis",
+        "values": [
+          "dismiss",
+          "alternative",
+          "commit"
+        ],
+        "notes": "Required on the sheet recipe. Dismiss and alternative are secondary; commit is primary. Always full width; no paint overrides."
+      }
+    ],
+    "states": [
+      "default",
+      "pressed",
+      "hovered",
+      "focused",
+      "disabled",
+      "loading",
+      "full-width",
+      "with-icon",
+      "rounded",
+      "large-text",
+      "reduced-motion",
+      "command",
+      "selection",
+      "floating-label",
+      "floating-label-with-icon",
+      "floating-label-with-value",
+      "floating-with-count",
+      "floating-focused",
+      "floating-semantic-label",
+      "floating-text-scale-reflow",
+      "text-primary",
+      "text-neutral",
+      "text-danger",
+      "text-disabled",
+      "text-custom-color",
+      "text-custom-padding",
+      "trailing-icon"
+    ],
+    "slots": [
+      {
+        "name": "leading",
+        "kind": "optional-leading-widget",
+        "notes": "Prefer Icon(CatchIcons.*) sized by the primitive."
+      },
+      {
+        "name": "trailing",
+        "kind": "optional-trailing-widget",
+        "notes": "Command recipe only; replaces an icon-position boolean with an explicit slot."
+      }
+    ],
+    "tokens": [
+      "space.s1",
+      "space.s2",
+      "space.s3",
+      "space.s4",
+      "space.micro6",
+      "radius.md",
+      "radius.pill",
+      "theme.light.color.primary",
+      "theme.light.color.primaryInk",
+      "theme.light.color.danger",
+      "theme.light.color.surface",
+      "theme.light.color.line2",
+      "interaction.ios.minimumExtent",
+      "interaction.android.minimumExtent"
+    ],
+    "dartRoles": [
+      "CatchBorder.interactive",
+      "CatchBorderRole.focus",
+      "CatchMotion.fast",
+      "CatchOpacity.controlOverlayPressed",
+      "CatchOpacity.controlOverlayHover",
+      "CatchIconSize.md",
+      "CatchTextStyles.buttonSm",
+      "CatchTextStyles.buttonMd",
+      "CatchTextStyles.buttonLg",
+      "CatchButtonTone",
+      "CatchTextStyles.control",
+      "CatchPlatformTokens.minimumInteractiveExtent",
+      "CatchBorderRole.control",
+      "CatchLayout.countPillIconSize",
+      "CatchCountBadge",
+      "CatchButtonMode",
+      "CatchButtonStatus"
+    ],
+    "goldens": [
+      "wave2_board_family"
+    ],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    },
+    "constructorProps": {
+      "CatchButton": [
+        "label",
+        "onPressed",
+        "variant",
+        "size",
+        "mode",
+        "leading",
+        "status",
+        "fullWidth",
+        "isInteractive",
+        "semanticsLabel",
+        "accentColor",
+        "backgroundColor",
+        "foregroundColor",
+        "borderColor"
+      ],
+      "CatchButton.command": [
+        "label",
+        "onPressed",
+        "leading",
+        "trailing",
+        "semanticsLabel"
+      ],
+      "CatchButton.selection": [
+        "label",
+        "onPressed",
+        "leading",
+        "semanticsLabel",
+        "tooltip",
+        "backgroundColor",
+        "foregroundColor",
+        "borderColor"
+      ],
+      "CatchButton.floating": [
+        "icon",
+        "label",
+        "value",
+        "count",
+        "onPressed",
+        "semanticsLabel"
+      ],
+      "CatchButton.text": [
+        "label",
+        "onPressed",
+        "tone",
+        "foregroundColor",
+        "backgroundColor",
+        "disabledForegroundColor",
+        "disabledBackgroundColor",
+        "side",
+        "shape",
+        "textStyle",
+        "leading",
+        "leadingGap",
+        "focusNode",
+        "tapTargetSize",
+        "minimumSize",
+        "padding"
+      ],
+      "CatchButton.sheet": [
+        "label",
+        "onPressed",
+        "role",
+        "leading",
+        "status"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Every product action still needs action cardinality and controller ownership outside this visual contract.",
+      "Use accentColor only for activity-scoped primary actions.",
+      "Use CatchButton.text for text-only actions; do not create separate inline-action wrappers.",
+      "Command and CTA sizes and width modes reflow labels without a two-line cap or FittedBox shrinking. CatchButton.selection is only for a bounded current-value trigger in compact chrome: one visible line with ellipsis, full semantics and tooltip, and unchanged platform typography. One outer gesture/focus owner reserves the platform target around the compact visual; hover/press feedback is painted inside that visual.",
+      "Use floating for raised labelled overlay actions with optional value copy and an integer count. Its callback and nonempty label are required. Counts render through CatchCountBadge, including zero hiding, 99+ clamping and preserved child constraints.",
+      "Busy CTA state uses CatchButtonStatus.loading. Leading and trailing are media slots, while the floating recipe accepts an IconData glyph. A geometry mode chooses the standard pill or rounded CTA silhouette.",
+      "CatchButton.text owns inline and dialog text actions, preserving native focus forwarding, disabled feedback, natural label wrapping and the platform target floor. It replaces the separate text-button Widget.",
+      "Sheet footer actions use CatchButton.sheet with a semantic role. Dismiss and alternative are outlined; commit is filled. Full width does not imply primary emphasis."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.button",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.button"
+  },
+  "level": "L3",
+  "roleNoun": "Button",
+  "naming": {
+    "useCase": ""
+  },
+  "system": {
+    "name": "Button",
+    "states": [
+      "rest",
+      "hover",
+      "pressed",
+      "focus",
+      "loading",
+      "disabled"
+    ],
+    "slots": [
+      "label",
+      "children"
+    ],
+    "props": [
+      {
+        "name": "label",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "variant",
+        "tsType": "ButtonVariant",
+        "required": false
+      },
+      {
+        "name": "size",
+        "tsType": "ButtonSize",
+        "required": false
+      },
+      {
+        "name": "fill",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "leadingIcon",
+        "tsType": "IconName",
+        "required": false
+      },
+      {
+        "name": "trailingIcon",
+        "tsType": "IconName",
+        "required": false
+      },
+      {
+        "name": "loading",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "onPressed",
+        "tsType": "(() => void) | null",
+        "required": false
+      },
+      {
+        "name": "href",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "type",
+        "tsType": "\"button\" | \"submit\" | \"reset\"",
+        "required": false
+      }
+    ]
+  }
+}

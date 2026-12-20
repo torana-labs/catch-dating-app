@@ -1,0 +1,32 @@
+{
+  "id": "catch.field.form_field_label",
+  "symbol": "CatchFieldLabelText",
+  "summary": "Field label and localized optional semantics; default and inline recipes share one Text role, with explicit size and label modes. Hidden modes retain the caller-provided spoken label without painting text.",
+  "states": [
+    "default",
+    "optional",
+    "inline-optional-suffix",
+    "error",
+    "large",
+    "hidden",
+    "hidden-optional"
+  ],
+  "file": "packages/catch_ui/lib/src/components/catch_field_label_text.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "variant",
+    "decisionRef": "pattern-family:field-content-and-labels"
+  },
+  "level": "L3",
+  "roleNoun": "Text",
+  "naming": {
+    "useCase": "FieldLabel",
+    "comparedWith": [
+      "catch.field",
+      "catch.typography.mono_label"
+    ],
+    "reason": "Owns a field label, optional qualifier and localized spoken description. The parent field owns editing and validation; MetadataText formats noninteractive secondary metadata without field optionality or required/error label semantics."
+  }
+}

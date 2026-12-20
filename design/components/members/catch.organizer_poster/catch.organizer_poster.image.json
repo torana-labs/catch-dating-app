@@ -1,0 +1,27 @@
+{
+  "id": "catch.organizer_poster.image",
+  "symbol": "CatchPosterImage",
+  "file": "packages/catch_ui/lib/src/components/catch_poster.dart",
+  "summary": "Poster media framed with the poster radius and an optional overlay; the photo and split layouts use it square.",
+  "states": [
+    "rounded",
+    "square",
+    "with-overlay"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.organizer_poster",
+    "parentConceptId": "catch.organizer_poster",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.organizer_poster"
+  },
+  "level": "L3",
+  "roleNoun": "Image",
+  "naming": {
+    "useCase": "Poster",
+    "comparedWith": [
+      "catch.organizer_poster"
+    ],
+    "reason": "Frames supplied poster media with the poster radius and overlay; it is image anatomy of the Poster concept and does not load or grade a source."
+  }
+}

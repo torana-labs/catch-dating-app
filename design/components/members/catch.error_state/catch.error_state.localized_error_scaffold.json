@@ -1,0 +1,27 @@
+{
+  "id": "catch.error_state.localized_error_scaffold",
+  "symbol": "CatchLocalizedErrorScaffold",
+  "file": "packages/platform/lib/riverpod_ui/catch_localized_error_scaffold.dart",
+  "summary": "App error and inherited-locale translation onto the shared recovery renderer; explicit recovery callbacks remain authoritative.",
+  "states": [
+    "mapped-error",
+    "with-retry",
+    "secondary-action"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.error_state",
+    "parentConceptId": "catch.error_state",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.error_state"
+  },
+  "level": "L4a",
+  "roleNoun": "Scaffold",
+  "naming": {
+    "useCase": "LocalizedError",
+    "comparedWith": [
+      "catch.error_state.scaffold"
+    ],
+    "reason": "Accepts app errors and resolves locale-aware descriptors before composing a root error scaffold. The provider-free scaffold requires already resolved strings."
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "id": "catch.loading_indicator",
+  "enforcement": {
+    "code": "catch_no_raw_motion",
+    "vehicle": "plugin",
+    "probeSeed": "Duration(milliseconds: 175)"
+  },
+  "name": "CatchLoadingIndicator",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T1",
+  "aliases": [
+    "Spinner",
+    "LoadingSpinner",
+    "ProgressSpinner",
+    "Loader",
+    "ActivityIndicator"
+  ],
+  "summary": "Indeterminate activity feedback with circular, static dots and fixed-cadence inline glyph recipes.",
+  "dart": {
+    "symbol": "CatchLoadingIndicator",
+    "file": "packages/catch_ui/lib/src/primitives/catch_loading_indicator.dart",
+    "constructors": [
+      "CatchLoadingIndicator",
+      "CatchLoadingIndicator.dots",
+      "CatchLoadingIndicator.inline"
+    ]
+  },
+  "react": {
+    "symbol": "CatchLoadingIndicator",
+    "file": "packages/web-ui/src/components/CatchLoadingIndicator.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchLoadingIndicator.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "default",
+        "small",
+        "tinted",
+        "dots-primary",
+        "dots-light",
+        "inline-status",
+        "inline-commit",
+        "dark"
+      ]
+    },
+    "notes": "CatchLoadingIndicator.dots and .inline are recipe=\"dots\" | \"inline\" on the one component; color is a CSS colour. label is web-only: with one the indicator is a named progressbar, without one it is decorative beside the caller's own loading copy. Reduced motion holds the circular and inline recipes still."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/LoadingIndicator",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "LoadingIndicator",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "strokeWidth",
+        "type": "number",
+        "required": false,
+        "dartType": "double",
+        "tsType": "number"
+      },
+      {
+        "name": "color",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string"
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "required": false,
+        "dartType": "double",
+        "tsType": "number"
+      }
+    ],
+    "states": [
+      "default",
+      "small",
+      "tinted",
+      "dots-primary",
+      "dots-light",
+      "inline-status",
+      "inline-commit"
+    ],
+    "slots": [],
+    "tokens": [],
+    "dartRoles": [
+      "CircularProgressIndicator",
+      "Center",
+      "CatchLoadingIndicatorVariant",
+      "RotationTransition"
+    ],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Use for tiny inline operations, platform or plugin waits, and unknown one-off work.",
+      "Use catch.skeleton when the eventual content layout is known.",
+      "The dots recipe keeps button loading feedback motion-independent and preserves its compact three-dot dimensions. The button owns disabling its action while busy.",
+      "The inline recipe preserves the field handoff glyph, 800 ms rotation and 16 px status / 13 px commit sizes. Callers retain operation state, disabling, localized announcements and reduced-motion transitions. Circular and dots do not allocate the inline rotation controller."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.loading_indicator",
+    "publicApi": true,
+    "stateOwnership": "display-state-only",
+    "asyncOwnership": "display-state-only",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "none",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.loading_indicator"
+  },
+  "level": "L2",
+  "roleNoun": "Indicator",
+  "naming": {
+    "useCase": "Loading",
+    "comparedWith": [
+      "catch.page_dots",
+      "catch.field.status_indicator"
+    ],
+    "reason": "Indeterminate activity feedback uses circular, static dots or an inline fixed-cadence glyph. The former field spinner has the same loading responsibility and is an inline recipe. Page indicators show a selected index within a finite set; loading has no selected page or known total. FieldStatusIndicator retains transaction transitions and announcements around this passive rendering."
+  },
+  "system": {
+    "name": "Spinner",
+    "states": [
+      "rest"
+    ],
+    "slots": [],
+    "props": [
+      {
+        "name": "size",
+        "tsType": "\"sm\" | \"md\"",
+        "required": false
+      },
+      {
+        "name": "label",
+        "tsType": "string",
+        "required": false
+      }
+    ]
+  }
+}

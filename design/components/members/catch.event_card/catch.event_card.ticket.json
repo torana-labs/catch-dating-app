@@ -1,0 +1,20 @@
+{
+  "id": "catch.event_card.ticket",
+  "symbol": "EventCard",
+  "file": "packages/catch_events/lib/parts/event_card.dart",
+  "summary": "The app's event ticket binding: event media and metadata in the CatchTicket card recipe, with ActivityKind artwork, the clock and the ticket status. It keeps the ticket rows until the system cover and compact variants arrive with their first screens.",
+  "states": [
+    "ticket",
+    "ticket-status",
+    "long-copy"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.event_card",
+    "parentConceptId": "catch.event_card",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.event_card"
+  },
+  "level": "L5",
+  "roleNoun": "Card"
+}

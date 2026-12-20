@@ -18,7 +18,7 @@ import {
 import {declaredSystemNames, systemBlockProblems, systemTypesPath} from "./lib/system_components.mjs";
 
 import {checkHostSectionComposition} from './check_host_section_composition.mjs';
-import {loadComponentRegistry} from "./lib/component_registry.mjs";
+import {componentFile, loadComponentRegistry, memberFile, registryPath} from "./lib/component_registry.mjs";
 
 const tokenPath = fromRepo("design/tokens/catch.tokens.json");
 const schemaPath = fromRepo("design/components/catch.components.schema.json");
@@ -90,8 +90,25 @@ function validateSchema(value) {
   const validate = ajv.compile(schema);
   if (validate(value)) return;
   for (const error of validate.errors ?? []) {
-    failures.push(`schema ${error.instancePath || "/"}: ${error.message}`);
+    failures.push(`schema ${schemaErrorPlace(value, error.instancePath)}: ${error.message}`);
   }
+}
+
+// The file a schema error belongs to, and the path inside it: the registry is
+// one file per record, so /components/12/... means nothing to its author.
+function schemaErrorPlace(registry, instancePath) {
+  const member = /^\/components\/(\d+)\/contract\/members\/(\d+)(.*)$/u.exec(instancePath);
+  const component = /^\/components\/(\d+)(.*)$/u.exec(instancePath);
+  if (member) {
+    const owner = registry.components?.[Number(member[1])];
+    const record = owner?.contract?.members?.[Number(member[2])];
+    if (owner?.id && record?.id) return `${memberFile(owner.id, record.id)} ${member[3] || "/"}`;
+  }
+  if (component) {
+    const record = registry.components?.[Number(component[1])];
+    if (record?.id) return `${componentFile(record.id)} ${component[2] || "/"}`;
+  }
+  return `${registryPath} ${instancePath || "/"}`;
 }
 
 function validateRoot(value) {

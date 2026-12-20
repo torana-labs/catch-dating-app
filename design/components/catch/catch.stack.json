@@ -1,0 +1,337 @@
+{
+  "id": "catch.stack",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Gaps, equal shares, wrapping, rails and a collapsing row render in the Widgetbook contract; stack_family goldens pin collapse at 599 and 600 px and every rail width on both sides."
+  },
+  "name": "CatchStack",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T1",
+  "aliases": [
+    "CatchGap",
+    "CatchInset",
+    "CatchGrid"
+  ],
+  "absorbs": [
+    "CatchSplit",
+    "CatchSectionList"
+  ],
+  "summary": "Lays children out in a column or a row with a token gap.",
+  "dart": {
+    "symbol": "CatchStack",
+    "file": "packages/catch_ui/lib/src/primitives/catch_stack.dart",
+    "constructors": [
+      "CatchStack"
+    ],
+    "notes": [
+      "Flutter names the rail props `railWidth: CatchStackSize` (`narrow`, `wide`, `sidebar`, `fit`) and `railSide: CatchStackPlacement` (`start`, or `end` by default); the web's `CatchStackRailWidth` and `CatchStackRailSide` take the same values. A railed row has exactly two children and no `wrap` or `equal`.",
+      "A railed row top-aligns its two children unless `align` says otherwise, where the web grid stretches them; a `fit` rail centres them on both. Below `collapseBelow` the row stacks in child order, so a start rail comes first.",
+      "The web's `stickyRail` has no Flutter prop: the component lexicon caps booleans, and `wrap` and `equal` already take the two. A Flutter screen that needs a pinned rail scrolls the page child on its own instead."
+    ]
+  },
+  "react": {
+    "symbol": "CatchStack",
+    "file": "packages/web-ui/src/components/CatchStack.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchStack.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "gaps",
+        "equal",
+        "wrap",
+        "rail",
+        "collapse"
+      ]
+    },
+    "notes": "React takes gap as pixels (0 to 64) or \"section\", collapseBelow as \"medium\" | \"expanded\", and as for the element, which is web-only. stickyRail is web-only."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Stack",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Stack",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "direction",
+        "type": "enum",
+        "required": false,
+        "default": "column",
+        "dartType": "CatchStackDirection",
+        "tsType": "CatchStackDirection",
+        "values": [
+          "column",
+          "row"
+        ]
+      },
+      {
+        "name": "gap",
+        "type": "enum",
+        "required": false,
+        "default": "g12",
+        "dartType": "CatchStackGap",
+        "tsType": "CatchStackGap",
+        "values": [
+          "none",
+          "g2",
+          "g4",
+          "g6",
+          "g8",
+          "g12",
+          "g16",
+          "g20",
+          "g24",
+          "g28",
+          "g32",
+          "g40",
+          "g48",
+          "g64",
+          "section"
+        ],
+        "notes": "A spacing token; section is 28 on compact and 40 wider. React takes the pixels (0 … 64) or \"section\"."
+      },
+      {
+        "name": "align",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchStackAlign?",
+        "tsType": "CatchStackAlign | null",
+        "values": [
+          "start",
+          "center",
+          "end",
+          "stretch",
+          "baseline"
+        ],
+        "notes": "Cross axis. Unset, a column stretches its children to its width when it has one; a row top-aligns them."
+      },
+      {
+        "name": "justify",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchStackJustify?",
+        "tsType": "CatchStackJustify | null",
+        "values": [
+          "start",
+          "center",
+          "end",
+          "between"
+        ]
+      },
+      {
+        "name": "wrap",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "equal",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "notes": "Rows only: children share the width."
+      },
+      {
+        "name": "collapseBelow",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchWindowSize?",
+        "tsType": "CatchWindowSize | null",
+        "values": [
+          "medium",
+          "expanded"
+        ],
+        "notes": "Rows only: below this size class the row stacks into a column, drops equal and keeps align only when it is center or end. React takes \"medium\" | \"expanded\"."
+      },
+      {
+        "name": "railWidth",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchStackSize?",
+        "tsType": "CatchStackSize | null",
+        "values": [
+          "narrow",
+          "wide",
+          "sidebar",
+          "fit"
+        ],
+        "notes": "Rows of two children: one child keeps 380 (narrow, layout.stackRailNarrow), 420 (wide, layout.stackRailWide), 240 (sidebar, layout.sidebar) or its own width, centred (fit), and the other takes the rest. Pair it with collapseBelow; a collapsed rail row keeps child order. React's stickyRail has no Dart counterpart: the lexicon caps booleans."
+      },
+      {
+        "name": "railSide",
+        "type": "enum",
+        "required": false,
+        "default": "end",
+        "dartType": "CatchStackPlacement",
+        "tsType": "CatchStackPlacement",
+        "values": [
+          "start",
+          "end"
+        ],
+        "notes": "With railWidth: the rail is the last child (end) or the first (start)."
+      },
+      {
+        "name": "children",
+        "type": "list",
+        "required": true,
+        "dartType": "List<Widget>",
+        "tsType": "ReactNode"
+      }
+    ],
+    "states": [
+      "gaps",
+      "equal",
+      "wrap",
+      "rail",
+      "collapse"
+    ],
+    "slots": [
+      {
+        "name": "children",
+        "kind": "content-widget-list"
+      }
+    ],
+    "tokens": [
+      "space.s0",
+      "space.micro2",
+      "space.s1",
+      "space.micro6",
+      "space.s2",
+      "space.s3",
+      "space.s4",
+      "space.s5",
+      "space.s6",
+      "space.s7",
+      "space.s8",
+      "space.s10",
+      "space.s12",
+      "space.s16",
+      "layout.sectionGapCompact",
+      "layout.sectionGapWide",
+      "layout.stackRailNarrow",
+      "layout.stackRailWide",
+      "layout.sidebar"
+    ],
+    "dartRoles": [
+      "CatchStackGap",
+      "CatchStackDirection",
+      "CatchStackAlign",
+      "CatchStackJustify",
+      "CatchStackSize",
+      "CatchStackPlacement",
+      "CatchRootScope"
+    ],
+    "goldens": [
+      "stack_family",
+      "stack_family_collapse",
+      "stack_family_rail"
+    ],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Use for a token gap between children; framework Column and Row stay legal for arrangement. The web lane's CatchGap, CatchInset, CatchSplit and CatchGrid are absorbed when their first redesigned consumer lands (Split and Grid become equal plus collapseBelow).",
+      "The web-only as prop has no Dart counterpart."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.stack",
+    "publicApi": true,
+    "stateOwnership": "none",
+    "asyncOwnership": "none",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "none",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.stack"
+  },
+  "level": "L2",
+  "roleNoun": "Stack",
+  "naming": {
+    "useCase": ""
+  },
+  "system": {
+    "name": "Stack",
+    "states": [
+      "rest"
+    ],
+    "slots": [
+      "children"
+    ],
+    "props": [
+      {
+        "name": "direction",
+        "tsType": "\"column\" | \"row\"",
+        "required": false
+      },
+      {
+        "name": "gap",
+        "tsType": "Gap",
+        "required": false
+      },
+      {
+        "name": "align",
+        "tsType": "\"start\" | \"center\" | \"end\" | \"stretch\" | \"baseline\"",
+        "required": false
+      },
+      {
+        "name": "justify",
+        "tsType": "\"start\" | \"center\" | \"end\" | \"between\"",
+        "required": false
+      },
+      {
+        "name": "wrap",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "equal",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "collapseBelow",
+        "tsType": "\"medium\" | \"expanded\"",
+        "required": false
+      },
+      {
+        "name": "as",
+        "tsType": "\"div\" | \"section\" | \"header\" | \"footer\" | \"ul\" | \"ol\" | \"nav\" | \"main\" | \"aside\"",
+        "required": false
+      }
+    ]
+  }
+}

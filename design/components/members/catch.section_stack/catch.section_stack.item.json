@@ -1,0 +1,17 @@
+{
+  "id": "catch.section_stack.item",
+  "symbol": "CatchSectionListItem",
+  "file": "packages/catch_ui/lib/src/patterns/catch_section_list_item.dart",
+  "summary": "Nonvisual descriptor of one complete section and its preferred wide-layout lane.",
+  "states": [
+    "primary",
+    "secondary"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.section_stack",
+    "parentConceptId": "catch.section_stack",
+    "qualifier": "anatomy",
+    "decisionRef": "pattern-family:section-list-placement-recipes"
+  }
+}

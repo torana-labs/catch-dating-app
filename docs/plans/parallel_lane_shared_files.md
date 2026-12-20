@@ -23,11 +23,17 @@ counts commits to `main` from 12 to 19 Dec.
 | File | Commits a week | Why every lane edits it | Merge conflict today |
 |---|---|---|---|
 | `design/components/catch.components.json` | 50 | It is one record per component (94 records, 172 members) in one 26,000-line array, appended in no order. | Often: new records land at the same spot, and two edits to one record overlap. |
-| `tool/architecture/carried_screens.json` | 49 | Each redraw drops its entry. | Rarely (a blank line separates the entries), but the guard claim is exclusive. |
+| `tool/architecture/carried_screens.json` | 49 | Each redraw dropped its entry. Retired by #3089, 20 Dec 2026. | Rarely (a blank line separated the entries), but the guard claim was exclusive. |
 | `packages/catch_ui/lib/catch_ui.dart` | 18 | Every new component adds one sorted `export` line. | Only when two exports sort next to each other; the claim is the real cost. |
 | `widgetbook/test/primitive_goldens_test.dart` | 24 | `hasLength(368)` pins the number of designated golden cases. | Always: both lanes change the same number, and the merged value is wrong for both. |
 | `docs/app_architecture.md` | 42 | Path mentions after moves, and the closed role-noun list. | Rarely; the claim is the real cost. |
 | `nx.json` | 17 | Package moves re-point Dart globs. | Not on the component path (see below). |
+
+Build status, 20 Dec 2026: the carried list is retired (#3089), the registry
+readers share one loader (#3093), the barrel generator is in (#3097), the golden
+pin is replaced by a baseline check (#3100), and the registry is split one file
+per record (the PR that adds this line). The barrel stub, the matrix, the role
+nouns and the dry run remain (#3075).
 
 Two generated files also change when a component is added:
 `design/components/component_matrix.md` (5 a week, one table row per

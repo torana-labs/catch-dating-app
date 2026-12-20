@@ -1,0 +1,30 @@
+{
+  "id": "catch.sheet.external_share",
+  "symbol": "CatchExternalShareSheet",
+  "file": "packages/platform/lib/riverpod_ui/catch_external_share_sheet.dart",
+  "summary": "App adapter that captures the preview as PNG, uses ExternalShareController, records best-effort attribution and resolves localized failure copy.",
+  "states": [
+    "preview",
+    "sharing",
+    "share-error",
+    "best-effort-attribution",
+    "disposed-during-share"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.sheet",
+    "parentConceptId": "catch.sheet",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.sheet"
+  },
+  "level": "L4a",
+  "roleNoun": "Sheet",
+  "naming": {
+    "useCase": "ExternalShare",
+    "comparedWith": [
+      "catch.sheet",
+      "catch.sheet.share_card"
+    ],
+    "reason": "The app adapter owns PNG capture, native export, duplicate-submit exclusion, localized errors and best-effort attribution. It delegates every visible state to ShareCardSheet; moving these platform/controller responsibilities into the shared renderer would cross the package boundary."
+  }
+}

@@ -1,0 +1,299 @@
+{
+  "id": "catch.meter",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchMeter",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T2",
+  "absorbs": [
+    "CatchBarIndicator"
+  ],
+  "summary": "Progress, caps and steps on a rounded track.",
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Meter",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Meter",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "value",
+        "type": "number",
+        "required": true,
+        "dartType": "num",
+        "tsType": "number"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string"
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": false,
+        "dartType": "num",
+        "tsType": "number",
+        "default": 100
+      },
+      {
+        "name": "variant",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchMeterVariant",
+        "tsType": "CatchMeterVariant",
+        "values": [
+          "progress",
+          "cap",
+          "segments",
+          "stack"
+        ],
+        "default": "progress",
+        "notes": "The system's kind."
+      },
+      {
+        "name": "size",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchMeterSize",
+        "tsType": "CatchMeterSize",
+        "values": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "notes": "The system's thickness: 4, 6 or 8."
+      },
+      {
+        "name": "color",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchMeterColor",
+        "tsType": "CatchMeterColor",
+        "values": [
+          "ink",
+          "format",
+          "success",
+          "warning",
+          "danger"
+        ],
+        "default": "ink",
+        "notes": "The system's fill."
+      },
+      {
+        "name": "format",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchFormat?",
+        "tsType": "CatchFormat",
+        "values": [
+          "run",
+          "dinner",
+          "games",
+          "courts",
+          "nightsOut"
+        ]
+      },
+      {
+        "name": "showLabel",
+        "type": "bool",
+        "required": false,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "default": false
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "required": false,
+        "dartType": "num?",
+        "tsType": "number"
+      },
+      {
+        "name": "parts",
+        "type": "list",
+        "required": false,
+        "dartType": "List<CatchMeterPart>",
+        "tsType": "readonly CatchMeterPart[]",
+        "default": "const []"
+      }
+    ],
+    "states": [
+      "progress",
+      "cap",
+      "segments",
+      "stack",
+      "on-colour",
+      "labelled"
+    ],
+    "slots": [],
+    "tokens": [
+      "stroke.meterSm",
+      "stroke.meterMd",
+      "stroke.meterLg",
+      "theme.light.color.track",
+      "theme.light.color.nested",
+      "opacity.onColour",
+      "duration.slow"
+    ],
+    "dartRoles": [
+      "CatchMeterVariant",
+      "CatchMeterSize",
+      "CatchMeterColor",
+      "CatchMeterPart",
+      "CatchMeterPartColor",
+      "CatchRootScope",
+      "CatchText"
+    ],
+    "goldens": [
+      "meter_family"
+    ],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "CatchMeter is the system Meter. The track follows the ground: the nested block in a tile, translucent white in a format colour, where the fill turns ink. A stack meter takes CatchMeterPart shares and draws a legend with whole percentages. Absorbs CatchBarIndicator's single bar when its callers move; catch.distance_ring stays T3."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.meter",
+    "publicApi": true,
+    "stateOwnership": "none",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "none",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.meter"
+  },
+  "react": {
+    "symbol": "CatchMeter",
+    "file": "packages/web-ui/src/components/CatchMeter.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchMeter.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "progress",
+        "cap",
+        "segments",
+        "stack",
+        "thickness",
+        "fills",
+        "on-tile",
+        "on-colour",
+        "labelled"
+      ]
+    },
+    "notes": "React lands first under the record's name; the Dart port takes CatchMeter. Progress, cap, segments and stack, 4/6/8 thick; the track follows the ground (nested on a tile, white at the on-colour opacity on a format colour, where the fill turns ink). Absorbs CatchBarIndicator's single bar when its callers move."
+  },
+  "dart": {
+    "symbol": "CatchMeter",
+    "file": "packages/catch_ui/lib/src/components/catch_meter.dart",
+    "constructors": [
+      "CatchMeter"
+    ]
+  },
+  "level": "L3",
+  "roleNoun": "Meter",
+  "naming": {
+    "useCase": "",
+    "comparedWith": [
+      "catch.mini_bar_chart",
+      "catch.distance_ring"
+    ],
+    "reason": "A known value against a maximum, a limit, equal steps or shares of a whole, on one track. CatchBarIndicator compares values across bars; the distance ring is a radial T3 measure."
+  },
+  "system": {
+    "name": "Meter",
+    "states": [
+      "rest"
+    ],
+    "slots": [],
+    "props": [
+      {
+        "name": "value",
+        "tsType": "number",
+        "required": true
+      },
+      {
+        "name": "max",
+        "tsType": "number",
+        "required": false
+      },
+      {
+        "name": "kind",
+        "tsType": "\"progress\" | \"cap\" | \"segments\" | \"stack\"",
+        "required": false
+      },
+      {
+        "name": "parts",
+        "tsType": "Array<{ label: string; value: number; fill?: \"ink\" | \"muted\" | Format | \"indigo\"; }>",
+        "required": false
+      },
+      {
+        "name": "thickness",
+        "tsType": "4 | 6 | 8",
+        "required": false
+      },
+      {
+        "name": "fill",
+        "tsType": "\"ink\" | \"format\" | \"success\" | \"warning\" | \"danger\"",
+        "required": false
+      },
+      {
+        "name": "format",
+        "tsType": "Format",
+        "required": false
+      },
+      {
+        "name": "label",
+        "tsType": "string",
+        "required": true
+      },
+      {
+        "name": "showLabel",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "limit",
+        "tsType": "number",
+        "required": false
+      }
+    ]
+  }
+}

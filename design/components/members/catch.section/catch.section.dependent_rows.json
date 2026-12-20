@@ -1,0 +1,25 @@
+{
+  "id": "catch.section.dependent_rows",
+  "symbol": "CatchDependentRowSection",
+  "file": "packages/catch_ui/lib/src/components/catch_dependent_row_section.dart",
+  "summary": "Internal conditional-field renderer: one rounded perimeter, control surface and attached configuration tint, with exact rectangular child hit bounds.",
+  "states": [
+    "default"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.section",
+    "parentConceptId": "catch.section",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.section"
+  },
+  "level": "L3",
+  "roleNoun": "Section",
+  "naming": {
+    "useCase": "DependentRow",
+    "comparedWith": [
+      "catch.section"
+    ],
+    "reason": "Owns attachment and a single perimeter for a controlling decision and its applicable configuration."
+  }
+}

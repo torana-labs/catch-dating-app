@@ -1,0 +1,177 @@
+{
+  "id": "catch.icon",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "The four sizes, the inherited colour on tile, a format colour and night, and the labelled state render in the generated Widgetbook contract; icon_family goldens and the icon-family gate pin roles to design/tokens/catch.icons.json."
+  },
+  "name": "CatchIcon",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T1",
+  "aliases": [
+    "Glyph",
+    "IconGlyph",
+    "SvgIcon",
+    "LucideIcon"
+  ],
+  "summary": "One icon role from the catalog at 16, 18, 20 or 24, in the colour of the text around it; decorative unless it has a label.",
+  "dart": {
+    "symbol": "CatchIcon",
+    "file": "packages/catch_ui/lib/src/primitives/catch_icon.dart",
+    "constructors": [
+      "CatchIcon"
+    ]
+  },
+  "react": {
+    "symbol": "CatchIcon",
+    "file": "packages/web-ui/src/components/CatchIcon.tsx",
+    "api": "styled",
+    "additionalSymbols": [
+      "CatchLegacyIcon"
+    ],
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchIcon.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "sizes",
+        "tones",
+        "labelled"
+      ]
+    },
+    "notes": "React passes the role name as name, a size of 16, 18, 20 or 24 and an optional label; it takes the colour of the text around it, and direction roles mirror in right-to-left layouts. Both frameworks resolve roles through design/tokens/catch.icons.json. CatchLegacyIcon (icon, size step name, tone) is the pre-redesign icon, kept @deprecated for legacy callers until P7."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Icon",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Icon",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "icon",
+        "type": "object",
+        "required": true,
+        "dartType": "IconData",
+        "tsType": "CatchIconName",
+        "notes": "A role from CatchIcons; positional in Flutter. React names the role."
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "required": false,
+        "default": 20,
+        "dartType": "double",
+        "tsType": "number",
+        "notes": "16, 18, 20 or 24 (CatchIconSize.xs, md, control, lg; a debug assert). The web's stroke rule (2 to 20, 1.75 at 24) has no glyph-font equivalent."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "Makes it a labelled image; without one it is excluded from semantics."
+      }
+    ],
+    "states": [
+      "sizes",
+      "tones",
+      "labelled"
+    ],
+    "slots": [],
+    "tokens": [
+      "theme.light.color.ink",
+      "theme.dark.color.ink"
+    ],
+    "dartRoles": [
+      "CatchIcons",
+      "CatchIconSize.xs",
+      "CatchIconSize.md",
+      "CatchIconSize.control",
+      "CatchIconSize.lg"
+    ],
+    "goldens": [
+      "icon_family"
+    ],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Name a role from design/tokens/catch.icons.json; never a glyph of an icon family.",
+      "There is no tone: the colour is the IconTheme the root and ground scopes set. A legacy component that needs a fixed colour wraps its icon in an IconTheme.",
+      "Components that take an icon slot (IconData in Flutter, ReactNode in React) receive CatchIcons.<role> or <CatchIcon name=\"<role>\" />."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.icon",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "none",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.icon"
+  },
+  "level": "L2",
+  "roleNoun": "Icon",
+  "naming": {
+    "useCase": "",
+    "comparedWith": [
+      "catch.icon_tile",
+      "catch.icon_button"
+    ],
+    "reason": "A bare glyph with no container or command. CatchIconTile draws a container around an icon and CatchIconAction makes a glyph a command; both render CatchIcon roles."
+  },
+  "system": {
+    "name": "Icon",
+    "states": [
+      "rest"
+    ],
+    "slots": [],
+    "props": [
+      {
+        "name": "name",
+        "tsType": "IconName",
+        "required": true
+      },
+      {
+        "name": "size",
+        "tsType": "IconSize",
+        "required": false
+      },
+      {
+        "name": "label",
+        "tsType": "string",
+        "required": false
+      }
+    ]
+  }
+}

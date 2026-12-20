@@ -1,0 +1,25 @@
+{
+  "id": "catch.section.heading",
+  "symbol": "CatchContentSectionHeader",
+  "file": "packages/catch_ui/lib/src/components/catch_content_section.dart",
+  "summary": "Shared section title and content-width rule for both row and non-row recipes.",
+  "states": [
+    "default"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.section",
+    "parentConceptId": "catch.section",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.section"
+  },
+  "level": "L3",
+  "roleNoun": "Header",
+  "naming": {
+    "useCase": "ContentSection",
+    "comparedWith": [
+      "catch.section"
+    ],
+    "reason": "Shared section title and content-width rule for both row and non-row recipes."
+  }
+}

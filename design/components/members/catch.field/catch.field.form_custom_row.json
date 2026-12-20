@@ -1,0 +1,16 @@
+{
+  "id": "catch.field.form_custom_row",
+  "symbol": "CatchFormCustomRow",
+  "file": "packages/catch_ui/lib/src/patterns/catch_form_row_descriptor.dart",
+  "summary": "Caller-owned form content callback that receives the shared row scope.",
+  "states": [
+    "caller-content"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.field"
+  }
+}

@@ -1,0 +1,387 @@
+{
+  "id": "catch.chip.field",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Compact, described and form recipes mount the same selection implementation in generated Widgetbook cases."
+  },
+  "name": "CatchChoiceInput",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T1",
+  "aliases": [
+    "SegmentedControl",
+    "ChipGroup",
+    "RadioGroup",
+    "CheckboxGroup",
+    "ToggleGroup",
+    "ChoiceGroup"
+  ],
+  "summary": "One typed choice input: compact checked, described, segmented and Flutter Form recipes share cardinality and callbacks while preserving their rendering and semantics. The form recipe exposes caller-owned validation through onValidate.",
+  "dart": {
+    "symbol": "CatchChoiceInput",
+    "file": "packages/catch_ui/lib/src/components/catch_choice_input.dart",
+    "constructors": [
+      "CatchChoiceInput",
+      "CatchChoiceInput.described",
+      "CatchChoiceInput.segmented",
+      "CatchChoiceInput.form"
+    ]
+  },
+  "react": {
+    "symbol": "CatchChoiceInput",
+    "file": "packages/web-ui/src/components/CatchChoiceInput.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchChoiceInput.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "single",
+        "multiple",
+        "disabled",
+        "described",
+        "segmented",
+        "long-copy"
+      ]
+    },
+    "notes": "The styled choice group, as in Flutter: the choice, described, form and segmented recipes share cardinality and callbacks. ToggleGroupControl, ToggleButtonControl and SelectControl are its headless parts, which the admin segmented-control adapter renders, with the native select on narrow screens.",
+    "additionalSymbols": [
+      "SelectControl",
+      "ToggleButtonControl",
+      "ToggleGroupControl"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/ChoiceInput",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "ChoiceInput",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "values",
+        "type": "object",
+        "required": true,
+        "dartType": "List<T>",
+        "tsType": "T[]",
+        "notes": "Required by checked/described/form recipes; segmented receives typed options with labels and availability."
+      },
+      {
+        "name": "selected",
+        "type": "object",
+        "required": true,
+        "dartType": "Set<T>",
+        "tsType": "ReadonlySet<T>",
+        "notes": "Set<T> for checked/described/form recipes; segmented accepts one T? and exposes its selected option through the same set-valued getter. Null is unselected unless explicitly present as an option."
+      },
+      {
+        "name": "onChanged",
+        "type": "callback",
+        "required": true,
+        "dartType": "ValueChanged<Set<T>>?",
+        "tsType": "((value: ReadonlySet<T>) => void) | null",
+        "notes": "Null disables all choices. Segmented accepts ValueChanged<T>?; checked recipes accept ValueChanged<Set<T>>?. Both share the same cardinality algorithm; segmented has selected semantics, checked recipes have checked semantics."
+      },
+      {
+        "name": "itemLabelBuilder",
+        "type": "callback",
+        "required": true,
+        "dartType": "String Function(T value)",
+        "tsType": "(value: T) => string",
+        "notes": "Required by checked/described/form recipes; segmented gets full visual/spoken labels from CatchOption."
+      },
+      {
+        "name": "itemSubtitleBuilder",
+        "type": "callback",
+        "required": false,
+        "dartType": "String Function(T value)?",
+        "tsType": "(value: T) => string",
+        "notes": "Required by described. Supporting copy stays inside each full-width target."
+      },
+      {
+        "name": "itemKeyBuilder",
+        "type": "callback",
+        "required": false,
+        "dartType": "Key? Function(T value)?",
+        "tsType": null
+      },
+      {
+        "name": "allowEmptySelection",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "notes": "Explicit clearing policy for compact and form recipes; optional-label copy never changes it."
+      },
+      {
+        "name": "autoClose",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "notes": "Requests the enclosing field close protocol after the single-choice callback completes."
+      },
+      {
+        "name": "mode",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchChipMode",
+        "tsType": "CatchChipMode",
+        "values": [
+          "single",
+          "multiple"
+        ],
+        "notes": "Required by compact/form recipes; described and segmented fix single selection."
+      },
+      {
+        "name": "options",
+        "type": "generic-list",
+        "required": false,
+        "dartType": "List<CatchOption<T>>",
+        "tsType": "CatchOption<T>[]",
+        "notes": "Segmented recipe only."
+      },
+      {
+        "name": "variant",
+        "type": "enum",
+        "required": false,
+        "default": "label",
+        "dartType": "CatchChoiceInputVariant",
+        "tsType": "CatchChoiceInputVariant",
+        "values": [
+          "label",
+          "mono",
+          "operational",
+          "summary"
+        ],
+        "notes": "Segmented recipe only."
+      },
+      {
+        "name": "accent",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string",
+        "notes": "Segmented recipe only."
+      },
+      {
+        "name": "trailing",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode",
+        "notes": "Segmented recipe only."
+      },
+      {
+        "name": "scrollable",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "notes": "Forces horizontal scrolling for non-summary variants. False still permits content-driven overflow when scaled labels and targets do not fit; summary choices wrap. Segmented recipe only."
+      }
+    ],
+    "states": [
+      "single-select",
+      "multi-select",
+      "selected",
+      "disabled",
+      "semantic-keys",
+      "allow-empty-selection",
+      "retain-final-selection",
+      "wrapped",
+      "form-validation",
+      "label-free",
+      "described-selected",
+      "described-unselected",
+      "described-disabled",
+      "segmented-label",
+      "segmented-mono",
+      "segmented-operational",
+      "segmented-selected",
+      "segmented-disabled",
+      "segmented-accented",
+      "segmented-trailing",
+      "segmented-overflow",
+      "segmented-summary"
+    ],
+    "slots": [
+      {
+        "name": "trailing",
+        "kind": "inline-control",
+        "allowedComponents": [
+          "catch.badge",
+          "catch.icon_button"
+        ],
+        "notes": "Use only for compact metadata or a single adjacent action."
+      }
+    ],
+    "tokens": [
+      "space.s2",
+      "space.s3",
+      "space.s1",
+      "space.s4",
+      "radius.md",
+      "theme.light.color.ink",
+      "theme.light.color.ink2",
+      "theme.light.color.ink3",
+      "theme.light.color.line",
+      "theme.light.color.surface",
+      "radius.sm",
+      "layout.selectionHorizontalPadding",
+      "layout.selectionVerticalPadding"
+    ],
+    "dartRoles": [
+      "CatchChip.choice",
+      "CatchChoiceTile",
+      "CatchFieldLabelText",
+      "CatchFieldChoicePickedNotification",
+      "CatchTextStyles.titleS",
+      "CatchTextStyles.monoLabel",
+      "CatchMotion.fast",
+      "CatchTextStyles.selectionLabel",
+      "CatchPlatformTokens.minimumInteractiveExtent"
+    ],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    },
+    "members": []
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.badge",
+      "catch.icon_button"
+    ],
+    "notes": [
+      "Input owns typed selection and optional form validation; Chip and ChoiceTile own their individual target renderers. Field owns disclosure, commit bars and asynchronous saves.",
+      "The stable catch.chip.field ID is retained while the independently configured group moves from chip anatomy to the choice concept primary. Names are derived from the reviewed responsibility, not the historical ID.",
+      "Use as the canonical inline single-select scope and mode row when a fixed set of terse lifecycle, audience, granularity, or workspace choices remains legible in the viewport. Use CatchSelectionMenu.control when it does not.",
+      "The group measures full scaled labels before allocation and scrolls automatically if they would be compressed. Operational choices are equal-width while they fit and intrinsic-width when scrolling; icons yield to labels at large text scale. Reduced motion makes item and selected-indicator transitions immediate.",
+      "Segmented input retains selected/disabled semantics, nullable initial selection, contract filtering, summary wrapping, automatic overflow reveal, reduced motion, and fractional pager underline geometry. It shares the checked recipes' selection algorithm, with no automatic field-close notification. PageTabBar owns only its scaled placement and controller binding."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.chip.field",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.chip.field"
+  },
+  "level": "L3",
+  "roleNoun": "Input",
+  "naming": {
+    "useCase": "Choice",
+    "comparedWith": [
+      "catch.code_input"
+    ],
+    "reason": "Chooses existing typed values through discrete targets, with shared cardinality, schema filtering and form participation. CodeInput accepts entered text; individual Chip and ChoiceTile targets do not own group selection."
+  },
+  "system": {
+    "name": "Chip",
+    "states": [
+      "rest",
+      "hover",
+      "pressed",
+      "focus",
+      "selected",
+      "disabled"
+    ],
+    "slots": [
+      "label",
+      "leading"
+    ],
+    "props": [
+      {
+        "name": "label",
+        "tsType": "React.ReactNode",
+        "required": true
+      },
+      {
+        "name": "kind",
+        "tsType": "\"filter\" | \"choice\" | \"input\" | \"link\" | \"tag\"",
+        "required": false
+      },
+      {
+        "name": "selected",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "size",
+        "tsType": "\"md\" | \"sm\"",
+        "required": false
+      },
+      {
+        "name": "dot",
+        "tsType": "Format",
+        "required": false
+      },
+      {
+        "name": "leadingIcon",
+        "tsType": "IconName",
+        "required": false
+      },
+      {
+        "name": "leading",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "count",
+        "tsType": "number",
+        "required": false
+      },
+      {
+        "name": "colourWhenSelected",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "onPressed",
+        "tsType": "(() => void) | null",
+        "required": false
+      },
+      {
+        "name": "onRemove",
+        "tsType": "() => void",
+        "required": false
+      },
+      {
+        "name": "href",
+        "tsType": "string",
+        "required": false
+      }
+    ]
+  }
+}

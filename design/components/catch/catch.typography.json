@@ -1,0 +1,231 @@
+{
+  "id": "catch.typography",
+  "enforcement": {
+    "code": "catch_text_requires_style",
+    "codes": [
+      "catch_no_raw_color",
+      "catch_no_raw_text_style",
+      "catch_no_raw_font_drift",
+      "catch_no_direct_font_builder",
+      "catch_no_raw_letter_spacing",
+      "catch_no_low_level_typography_role"
+    ],
+    "vehicle": "plugin",
+    "probeSeed": "Text('unstyled')"
+  },
+  "name": "CatchKickerText",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T1",
+  "aliases": [
+    "Eyebrow",
+    "EyebrowText",
+    "OverlineText",
+    "SectionLabel",
+    "UiLabel",
+    "Kicker"
+  ],
+  "summary": "Public text-role atom family for uppercase kicker labels and single-line mono metadata labels.",
+  "dart": {
+    "symbol": "CatchKickerText",
+    "file": "packages/catch_ui/lib/src/primitives/catch_kicker_text.dart",
+    "constructors": [
+      "CatchKickerText"
+    ]
+  },
+  "react": {
+    "symbol": "UiLabel",
+    "file": "packages/web-ui/src/primitives.tsx",
+    "api": "headless-control",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/primitives.stories.tsx",
+      "exportName": "Label",
+      "states": [
+        "span",
+        "div",
+        "surface-class"
+      ]
+    },
+    "notes": "Structural label element adopted by both React surfaces; each surface owns its visual class contract."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Typography",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Typography",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string"
+      },
+      {
+        "name": "color",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string"
+      },
+      {
+        "name": "variant",
+        "type": "enum",
+        "required": false,
+        "default": "md",
+        "dartType": "CatchKickerTextVariant",
+        "tsType": "CatchKickerTextVariant",
+        "values": [
+          "md",
+          "lg",
+          "fieldSection"
+        ]
+      },
+      {
+        "name": "maxLines",
+        "type": "number",
+        "required": false,
+        "default": 1,
+        "dartType": "int",
+        "tsType": "number"
+      }
+    ],
+    "states": [
+      "kicker-md",
+      "kicker-lg",
+      "kicker-field-section",
+      "tinted",
+      "truncated",
+      "mono-label"
+    ],
+    "slots": [],
+    "tokens": [
+      "font.family.function",
+      "font.family.data",
+      "theme.light.color.primary",
+      "theme.light.color.ink2",
+      "theme.light.color.ink3"
+    ],
+    "dartRoles": [
+      "CatchKickerTextVariant",
+      "CatchTextStyles.kicker",
+      "CatchTextStyles.kickerLg",
+      "CatchTextStyles.fieldSectionKicker",
+      "CatchTextStyles.monoLabel",
+      "CatchTextStyles.displayXs",
+      "CatchTextStyles.displayS",
+      "CatchTextStyles.displayM",
+      "CatchTextStyles.displayL",
+      "CatchTextStyles.displayXl",
+      "CatchTextStyles.displayXxl",
+      "CatchMetadataText"
+    ],
+    "goldens": [
+      "text_roles"
+    ],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Use these widgets for repeated text-role atoms; keep raw text-style definitions centralized in CatchTextStyles.",
+      "Do not create feature-local typography wrappers for kicker or mono metadata labels.",
+      "Website UiLabel, AdminEyebrow and web-ui UiLabel retain their non-interactive eyebrow/metadata role. Their former catch.ui_label mapping moved here when the unused Flutter structural heading was retired; web rendering is unchanged."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.typography",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "none",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.typography",
+    "decisionRef": "pattern-family:typography-role-boundaries"
+  },
+  "level": "L2",
+  "roleNoun": "Text",
+  "naming": {
+    "useCase": "Kicker",
+    "comparedWith": [
+      "catch.typography.mono_label"
+    ],
+    "reason": "Editorial eyebrows force uppercase and use dedicated kicker size/weight/tracking recipes. MetadataText keeps sentence/data casing by default and a lighter metadata weight; both share the existing text-style resolver instead of inventing another type scale."
+  },
+  "system": {
+    "name": "Text",
+    "states": [
+      "rest"
+    ],
+    "slots": [
+      "children"
+    ],
+    "props": [
+      {
+        "name": "variant",
+        "tsType": "TextVariant",
+        "required": false
+      },
+      {
+        "name": "tone",
+        "tsType": "TextTone",
+        "required": false
+      },
+      {
+        "name": "as",
+        "tsType": "\"h1\" | \"h2\" | \"h3\" | \"p\" | \"span\" | \"label\" | \"div\" | \"strong\"",
+        "required": false
+      },
+      {
+        "name": "align",
+        "tsType": "\"start\" | \"center\" | \"end\"",
+        "required": false
+      },
+      {
+        "name": "maxLines",
+        "tsType": "number",
+        "required": false
+      },
+      {
+        "name": "numeric",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "htmlFor",
+        "tsType": "string",
+        "required": false
+      }
+    ]
+  }
+}

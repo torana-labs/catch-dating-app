@@ -1,0 +1,21 @@
+{
+  "id": "catch.field.form_row_descriptor",
+  "symbol": "CatchFormRowDescriptor",
+  "file": "packages/catch_ui/lib/src/patterns/catch_form_row_descriptor.dart",
+  "summary": "Typed presentation data dispatched without erasing choice item types; the form list owns rendering.",
+  "states": [
+    "read",
+    "text",
+    "single-choice",
+    "multi-choice",
+    "range",
+    "custom"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.field"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "catch.index_row.host_event_guest",
+  "symbol": "HostEventGuestRow",
+  "file": "packages/catch_audience/lib/parts/host_event_guest_row.dart",
+  "summary": "One guest on an event's guest list as a compact system row: the avatar, the name, how many nights they have had with the organiser or the New badge, and the row's one action or a chevron.",
+  "states": [
+    "note",
+    "first-time",
+    "returning",
+    "action",
+    "chevron"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.index_row",
+    "parentConceptId": "catch.index_row",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.index_row"
+  },
+  "level": "L5",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "HostEventGuest",
+    "comparedWith": [
+      "catch.index_row",
+      "catch.person_avatar"
+    ],
+    "reason": "Binds an audience roster insight to the system row: the nights-with-you history, the first-time badge and the guest's one action. CatchIndexRow owns the row anatomy, density and tap target; this member adds no layout or painting of its own."
+  }
+}

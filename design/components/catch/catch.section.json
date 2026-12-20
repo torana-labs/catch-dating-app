@@ -1,0 +1,1013 @@
+{
+  "id": "catch.section",
+  "enforcement": {
+    "code": "catch_use_named_catch_section_constructor",
+    "codes": [
+      "catch_use_section_list",
+      "catch_no_nested_rounded_rectangles"
+    ],
+    "vehicle": "plugin",
+    "placement": {
+      "allowedParents": [
+        "CatchSectionList",
+        "CatchSectionList.sliver"
+      ],
+      "slot": "children"
+    },
+    "probeSeed": "CatchSection(child: const SizedBox())"
+  },
+  "name": "CatchSection",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T1",
+  "aliases": [
+    "PageSection",
+    "SectionCard",
+    "SettingsSection",
+    "SectionPanel",
+    "TitledSection",
+    "CatchCollectionSection"
+  ],
+  "absorbs": [
+    "CatchSectionHeader",
+    "CatchRowSection",
+    "CatchContentSection",
+    "CatchDependentRowSection",
+    "CatchDaySectionHeader",
+    "CatchStepList"
+  ],
+  "summary": "Owns section anatomy. Action, collection and status modules share quiet token fill, natural content height, heading, copy and padding. Collections own compact empty content, sibling separators and an optional full-width primary command. Outlined field groups remain separate semantic recipes.",
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Section",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Section",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "constructorProps": {
+      "CatchSection.divided": [
+        "title",
+        "count",
+        "trailing",
+        "first",
+        "dividerColor",
+        "dividerIndent",
+        "dividerVariant",
+        "internalDividerVariant",
+        "titleColor",
+        "bodyGap",
+        "showInternalDividers",
+        "children",
+        "child"
+      ],
+      "CatchSection.fieldRows": [
+        "title",
+        "count",
+        "trailing",
+        "titleColor",
+        "first",
+        "footer",
+        "interaction",
+        "children",
+        "child"
+      ],
+      "CatchSection.choiceGroup": [
+        "title",
+        "first",
+        "child"
+      ],
+      "CatchSection.containedFieldRows": [
+        "title",
+        "count",
+        "trailing",
+        "footer",
+        "states",
+        "headerPlacement",
+        "children",
+        "child"
+      ],
+      "CatchSection.containedFieldGroups": [
+        "groups",
+        "footer",
+        "states"
+      ],
+      "CatchSection.contained": [
+        "title",
+        "subtitle",
+        "trailing",
+        "count",
+        "showInternalDividers",
+        "states",
+        "children",
+        "child"
+      ],
+      "CatchSection.plain": [
+        "title",
+        "subtitle",
+        "trailing",
+        "count",
+        "titleColor",
+        "bodyGap",
+        "padding",
+        "showInternalDividers",
+        "children",
+        "child"
+      ],
+      "CatchSection.rows": [
+        "title",
+        "count",
+        "trailing",
+        "children"
+      ],
+      "CatchSection.loadingRows": [
+        "title",
+        "count",
+        "trailing",
+        "layouts",
+        "navigable"
+      ],
+      "CatchSection.controls": [
+        "sortLabel",
+        "onSort",
+        "filtersLabel",
+        "onFilters",
+        "activeFilters",
+        "clearLabel",
+        "onClear"
+      ],
+      "CatchSection.containedRows": [
+        "title",
+        "count",
+        "trailing",
+        "children"
+      ],
+      "CatchSection.containedLoadingRows": [
+        "title",
+        "count",
+        "trailing",
+        "layouts",
+        "navigable"
+      ],
+      "CatchSection.formRows": [
+        "title",
+        "count",
+        "trailing",
+        "children"
+      ],
+      "CatchSection.content": [
+        "title",
+        "count",
+        "trailing",
+        "child"
+      ],
+      "CatchSection.sliverRows": [
+        "title",
+        "count",
+        "trailing",
+        "itemCount",
+        "itemBuilder",
+        "indexForKeyBuilder"
+      ],
+      "CatchSection.sliverLoadingRows": [
+        "title",
+        "count",
+        "trailing",
+        "itemCount",
+        "layoutBuilder",
+        "navigable"
+      ],
+      "CatchSection.dependentFieldRows": [
+        "leading",
+        "children",
+        "footer",
+        "states"
+      ],
+      "CatchSection.action": [
+        "title",
+        "message",
+        "actionLabel",
+        "onAction",
+        "actionKey",
+        "meta",
+        "icon",
+        "actionEmphasis",
+        "actionStatus",
+        "footer"
+      ],
+      "CatchSection.collection": [
+        "title",
+        "message",
+        "emptyTitle",
+        "emptyMessage",
+        "emptyIcon",
+        "children",
+        "controls",
+        "actionLabel",
+        "onAction",
+        "actionStatus",
+        "footer"
+      ],
+      "CatchSection.status": [
+        "title",
+        "message",
+        "icon",
+        "meta"
+      ]
+    },
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "subtitle",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "trailing",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "count",
+        "type": "object",
+        "required": false,
+        "dartType": "Object?",
+        "tsType": "unknown"
+      },
+      {
+        "name": "first",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "interaction",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchDividedFieldInteractionScopeMode?",
+        "tsType": "CatchDividedFieldInteractionScopeMode",
+        "notes": "Optional section-level override for divided field rows. Omission inherits the responsive page policy; individual fields cannot choose their own geometry.",
+        "values": [
+          "fullBleed",
+          "roundedTile"
+        ]
+      },
+      {
+        "name": "headerPlacement",
+        "type": "enum",
+        "required": false,
+        "default": "outside",
+        "dartType": "CatchSectionHeaderPlacement",
+        "tsType": "CatchSectionHeaderPlacement",
+        "notes": "Contained field-row header placement. Inside headers share the outline and own an inset end-to-end boundary rule; outside headers sit above the perimeter.",
+        "values": [
+          "outside",
+          "inside"
+        ]
+      },
+      {
+        "name": "dividerColor",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string"
+      },
+      {
+        "name": "dividerIndent",
+        "type": "number",
+        "required": false,
+        "default": 0,
+        "dartType": "double",
+        "tsType": "number"
+      },
+      {
+        "name": "dividerVariant",
+        "type": "enum",
+        "required": false,
+        "default": "section",
+        "dartType": "CatchDividerVariant",
+        "tsType": "CatchDividerVariant",
+        "values": [
+          "section",
+          "fieldSection",
+          "fieldRow"
+        ]
+      },
+      {
+        "name": "internalDividerVariant",
+        "type": "enum",
+        "required": false,
+        "default": "fieldRow",
+        "dartType": "CatchDividerVariant",
+        "tsType": "CatchDividerVariant",
+        "values": [
+          "section",
+          "fieldSection",
+          "fieldRow"
+        ]
+      },
+      {
+        "name": "titleColor",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string",
+        "notes": "Caller-resolved title color, including activity accents. Omission uses ink for divided content and ink2 for field-row headings."
+      },
+      {
+        "name": "bodyGap",
+        "type": "number",
+        "required": false,
+        "default": "space.s3",
+        "dartType": "double",
+        "tsType": "number"
+      },
+      {
+        "name": "padding",
+        "type": "object",
+        "required": false,
+        "dartType": "EdgeInsetsGeometry?",
+        "tsType": "CSSProperties[\"padding\"]"
+      },
+      {
+        "name": "showInternalDividers",
+        "type": "bool",
+        "required": false,
+        "default": true,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "footer",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode",
+        "notes": "Below-section support for field recipes; feedback below an action module; the final scrollable item for horizontal collections."
+      },
+      {
+        "name": "children",
+        "type": "list",
+        "required": false,
+        "dartType": "List<Widget>?",
+        "tsType": "ReactNode",
+        "notes": "rows/containedRows require List<CatchField>; collection requires List<Widget>, with successful-empty anatomy owned by Section."
+      },
+      {
+        "name": "groups",
+        "type": "list",
+        "required": false,
+        "dartType": "List<CatchSectionFieldGroup>?",
+        "tsType": "CatchSectionFieldGroup[]",
+        "notes": "Semantic labelled row groups for one contained collection. CatchSection owns their headers, rules, clip, and active geometry."
+      },
+      {
+        "name": "child",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "itemCount",
+        "type": "number",
+        "required": false,
+        "dartType": "int",
+        "tsType": "number",
+        "notes": "Required by horizontal; number of content items, excluding the optional footer."
+      },
+      {
+        "name": "itemBuilder",
+        "type": "callback",
+        "required": false,
+        "dartType": "IndexedWidgetBuilder",
+        "tsType": "(index: number) => ReactNode",
+        "notes": "sliverRows requires a CatchField return; horizontal accepts arbitrary bounded rail content."
+      },
+      {
+        "name": "layoutBuilder",
+        "type": "callback",
+        "required": false,
+        "dartType": "CatchFieldLayout Function(BuildContext, int)",
+        "tsType": "(index: number) => CatchFieldLayout",
+        "notes": "sliverLoadingRows supplies only passive row anatomy; Section and Field own loading paint and geometry."
+      },
+      {
+        "name": "layouts",
+        "type": "list",
+        "required": false,
+        "dartType": "List<CatchFieldLayout>",
+        "tsType": "CatchFieldLayout[]",
+        "notes": "loadingRows supplies passive row anatomy, never a second placeholder tree."
+      },
+      {
+        "name": "leading",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget",
+        "tsType": "ReactNode",
+        "notes": "controls accepts a Widget; collection accepts an optional leading filter; dependentFieldRows requires the controlling CatchField. The Section owns their geometry."
+      },
+      {
+        "name": "navigable",
+        "type": "bool",
+        "required": false,
+        "default": true,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "notes": "Loading rows reserve a disclosure slot without enabling interaction."
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "required": false,
+        "dartType": "double?",
+        "tsType": "number",
+        "notes": "Horizontal only. Defaults to CatchLayout.horizontalRailHeight; null requests intrinsic content height."
+      },
+      {
+        "name": "spacing",
+        "type": "number",
+        "required": false,
+        "dartType": "double",
+        "tsType": "number",
+        "default": "space.s3",
+        "notes": "Horizontal only; gap between content items and the optional footer."
+      },
+      {
+        "name": "itemWidth",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchRailItemWidth?",
+        "tsType": "CatchRailItemWidth",
+        "notes": "Horizontal only; fixed width or bounded fraction of the available viewport, including the footer. Omission preserves each item width."
+      },
+      {
+        "name": "fullBleed",
+        "type": "bool",
+        "required": false,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "default": false,
+        "notes": "Horizontal only; opt in to page header/list gutters and the section divider."
+      },
+      {
+        "name": "showDivider",
+        "type": "bool",
+        "required": false,
+        "dartType": "bool?",
+        "tsType": "boolean",
+        "notes": "Horizontal only; defaults to fullBleed. Embedded collections omit the divider."
+      },
+      {
+        "name": "headerPadding",
+        "type": "object",
+        "required": false,
+        "dartType": "EdgeInsets?",
+        "tsType": "CSSProperties[\"padding\"]",
+        "notes": "Horizontal only; normally inherited from embedded/fullBleed ownership."
+      },
+      {
+        "name": "listPadding",
+        "type": "object",
+        "required": false,
+        "dartType": "EdgeInsetsGeometry?",
+        "tsType": "CSSProperties[\"padding\"]",
+        "notes": "Horizontal only; normally inherited from embedded/fullBleed ownership."
+      },
+      {
+        "name": "states",
+        "type": "object",
+        "required": false,
+        "dartType": "Set<WidgetState>",
+        "tsType": null,
+        "notes": "Explicit focus/error states for contained recipes, passed to the one SectionSurface owner. Error wins over focus; omission preserves descendant focus tracking."
+      },
+      {
+        "name": "indexForKeyBuilder",
+        "type": "callback",
+        "required": false,
+        "dartType": "int? Function(Key)",
+        "tsType": null,
+        "notes": "Stable identity lookup when a lazy collection changes order."
+      },
+      {
+        "name": "message",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "actionLabel",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "onAction",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?",
+        "tsType": "() => void"
+      },
+      {
+        "name": "actionKey",
+        "type": "object",
+        "required": false,
+        "dartType": "Key?",
+        "tsType": null
+      },
+      {
+        "name": "meta",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "icon",
+        "type": "object",
+        "required": false,
+        "dartType": "IconData?",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "actionEmphasis",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchSectionEmphasis",
+        "tsType": "CatchSectionEmphasis",
+        "default": "primary",
+        "values": [
+          "primary",
+          "secondary",
+          "destructive"
+        ]
+      },
+      {
+        "name": "actionStatus",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchButtonStatus",
+        "tsType": "CatchButtonStatus",
+        "default": "idle",
+        "values": [
+          "idle",
+          "loading"
+        ]
+      },
+      {
+        "name": "emptyTitle",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "emptyMessage",
+        "type": "string",
+        "required": false,
+        "dartType": "String",
+        "tsType": "string"
+      },
+      {
+        "name": "emptyIcon",
+        "type": "object",
+        "required": false,
+        "dartType": "IconData?",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "kicker",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "The unnamed CatchSection: a muted line over the title, as the system SectionHeader draws it."
+      },
+      {
+        "name": "action",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchSectionAction?",
+        "tsType": "CatchSectionAction",
+        "notes": "The unnamed constructor: a quiet small button at the end of the title."
+      },
+      {
+        "name": "note",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "The unnamed constructor: shown when there is no action."
+      },
+      {
+        "name": "dividers",
+        "type": "enum",
+        "required": false,
+        "default": "between",
+        "dartType": "CatchSectionPlacement",
+        "tsType": "CatchSectionPlacement",
+        "values": [
+          "between",
+          "all",
+          "none"
+        ],
+        "notes": "The Flutter enum takes the Placement axis because the grammar has no Dividers axis; the web names the same values CatchSectionDividers."
+      },
+      {
+        "name": "container",
+        "type": "enum",
+        "required": false,
+        "default": "plain",
+        "dartType": "CatchSectionContainer",
+        "tsType": "CatchSectionContainer",
+        "values": [
+          "plain",
+          "tile"
+        ]
+      },
+      {
+        "name": "timeline",
+        "type": "bool",
+        "required": false,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "default": false,
+        "notes": "The system Section: joins the rows' leading markers with a line."
+      },
+      {
+        "name": "empty",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "Flutter takes the copy shown instead of the rows when there are none; the web takes a node."
+      },
+      {
+        "name": "columns",
+        "type": "number",
+        "required": false,
+        "dartType": "int?",
+        "tsType": "number",
+        "notes": "The system Section: 2 or 3 columns of rows, one on compact windows."
+      }
+    ],
+    "states": [
+      "resting",
+      "hovered",
+      "disabled",
+      "contained",
+      "titled",
+      "divided-section",
+      "contained-section",
+      "action-primary",
+      "action-secondary",
+      "action-destructive",
+      "action-loading",
+      "action-disabled",
+      "action-details",
+      "collection-empty",
+      "collection-populated",
+      "collection-controls",
+      "collection-loading-action",
+      "collection-disabled-action",
+      "status-module",
+      "plain-section",
+      "divided-field-rows",
+      "divided-field-rows-full-bleed",
+      "divided-field-rows-rounded-tile",
+      "divided-field-rows-full-bleed-keyboard-focus",
+      "contained-field-rows-external-header",
+      "contained-field-rows-internal-header",
+      "contained-field-groups",
+      "contained-field-rows-child-active",
+      "contained-field-rows-explicit-focused",
+      "field-list",
+      "mixed-modes",
+      "single-field",
+      "long-copy",
+      "lead-accent",
+      "contained-focused",
+      "contained-error",
+      "horizontal-embedded",
+      "horizontal-full-bleed",
+      "horizontal-intrinsic",
+      "horizontal-fractional",
+      "horizontal-footer",
+      "system-timeline",
+      "system-columns",
+      "system-kicker"
+    ],
+    "slots": [
+      {
+        "name": "children",
+        "kind": "section-child-list",
+        "allowedComponents": [
+          "catch.field",
+          "catch.journey_steps",
+          "catch.surface"
+        ],
+        "notes": "Use CatchField children for information rows; use contained when a rounded group is needed and divided when the page should stay flatter."
+      },
+      {
+        "name": "child",
+        "kind": "section-body",
+        "allowedComponents": [
+          "catch.field",
+          "catch.journey_steps",
+          "catch.surface"
+        ],
+        "notes": "Use child for custom section bodies that are already internally composed."
+      },
+      {
+        "name": "groups",
+        "kind": "section-field-group-list",
+        "allowedComponents": [
+          "catch.field"
+        ],
+        "notes": "Use CatchSectionFieldGroup descriptors when one contained choice collection needs labelled internal groups without nested per-group outlines."
+      },
+      {
+        "name": "leading",
+        "kind": "dependency-control",
+        "allowedComponents": [
+          "catch.field"
+        ],
+        "notes": "The control above applicable children; both share one perimeter."
+      }
+    ],
+    "tokens": [
+      "space.s1",
+      "space.s2",
+      "space.s3",
+      "space.s4",
+      "space.s6",
+      "radius.md",
+      "theme.light.color.surface",
+      "theme.light.color.line",
+      "theme.light.color.ink",
+      "theme.light.color.ink2"
+    ],
+    "dartRoles": [
+      "CatchField",
+      "CatchFieldTokens",
+      "CatchSectionFieldGroup",
+      "CatchDividerVariant.fieldSection",
+      "CatchDividerVariant.fieldRow",
+      "CatchKickerText",
+      "CatchSectionHeader",
+      "CatchDaySectionHeader",
+      "CatchDaySectionHeaderDelegate",
+      "CatchTextStyles.sectionTitle",
+      "CatchElevation.focusRing",
+      "CatchStroke.hairline",
+      "CatchHorizontalScrollView",
+      "CatchSectionEmphasis",
+      "CatchButton",
+      "CatchSurface"
+    ],
+    "goldens": [
+      "section_system_family",
+      "index_row_board_family",
+      "index_row_scores_expanded",
+      "wave2_board_family"
+    ],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.field",
+      "catch.journey_steps",
+      "catch.surface"
+    ],
+    "notes": [
+      "Use divided sections for top-level information groups when nested rounded rectangles would add visual clutter.",
+      "Use containedFieldRows for one outlined field group. It owns one clipped 14 px perimeter, neutral line border, explicit section-focus/error border, inset sibling rules, and no generic elevation. Descendant active rows are rectangular bands whose vertical edges share the section perimeter coordinates, so child chrome and the outline read as one unit. Headers default outside the outline; headerPlacement.inside moves the same section-owned kicker into the group and adds its inset end-to-end boundary rule. Use containedFieldGroups when one outlined collection contains labelled internal choice groups; CatchSectionFieldGroup supplies semantics while CatchSection owns every internal kicker, rule, clip, and active band. The footer remains inside the perimeter. Use contained for non-field carded content.",
+      "Use plain sections for compact titled blocks without a container or divider.",
+      "Field sections own the outer grouping and every sibling separator. Header boundaries and field rules share the same line token and hairline stroke; sibling rules begin at the section-derived text lane. CatchField never paints a sibling divider or accepts gutter, radius, bleed, or perimeter arguments.",
+      "Divided field rows inherit a responsive interaction policy: compact single-column pages default to a rectangular full-bleed tint reaching the nearest page interaction plane, while split panes default to an inset rounded perimeter. A complete section may override this with interaction; an individual field may not. Both treatments replace adjacent divider visibility during the transition, and full-bleed keyboard focus uses one 2 px inset perimeter.",
+      "Divided and contained field-row headers accept title, count, and trailing content. Field-section kickers always use the section-owned uppercase IBM Plex Mono treatment. Contained header placement is outside by default and may be inside; generic contained content-card titles remain inside by construction.",
+      "Section headers, section labels, day headers, vertical sections, and horizontal rails are public members of this grouping family, not separate section systems.",
+      "Use horizontal for titled scrolling collections; footer is their last scrollable item. The collection viewport owns item sizing and laziness, while Section owns header and chrome.",
+      "Host operational sections use action for one task, collection for empty/populated data with an optional command, status for passive feedback, and fieldRows for navigation. These modules share the action surface, own padding and full-width commands, and grow from content without a reserved height. Do not hand-build empty content or centered section commands. CatchAsyncBoundary retains loading, failure and retry ownership outside the shared section recipe.",
+      "The unnamed CatchSection is the system Section: title, note or action, dividers (between, all, none) and the empty copy, around system CatchIndexRow rows or any other children."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.section",
+    "publicApi": true,
+    "stateOwnership": "slot-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.section"
+  },
+  "dart": {
+    "symbol": "CatchSection",
+    "file": "packages/catch_ui/lib/src/components/catch_section.dart",
+    "constructors": [
+      "CatchSection",
+      "CatchSection.divided",
+      "CatchSection.fieldRows",
+      "CatchSection.containedFieldRows",
+      "CatchSection.containedFieldGroups",
+      "CatchSection.contained",
+      "CatchSection.plain",
+      "CatchSection.horizontal",
+      "CatchSection.rows",
+      "CatchSection.loadingRows",
+      "CatchSection.controls",
+      "CatchSection.containedRows",
+      "CatchSection.containedLoadingRows",
+      "CatchSection.sliverRows",
+      "CatchSection.sliverLoadingRows",
+      "CatchSection.content",
+      "CatchSection.formRows",
+      "CatchSection.dependentFieldRows",
+      "CatchSection.action",
+      "CatchSection.collection",
+      "CatchSection.status"
+    ]
+  },
+  "level": "L3",
+  "roleNoun": "Section",
+  "naming": {
+    "useCase": ""
+  },
+  "react": {
+    "symbol": "CatchSection",
+    "file": "packages/web-ui/src/components/CatchSection.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchSection.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "titled",
+        "collection-populated",
+        "collection-empty",
+        "pick-list",
+        "contained-section",
+        "timeline",
+        "columns"
+      ]
+    },
+    "notes": "Design system v15 Section: a titled group that owns the lines between its rows; a list with a chosen row drops its lines (rule 12); a tile container for settings groups; a journey drawn as joined markers from steps; columns that fold to one on phones. The TimelineRows story: timeline={true} joins the leading markers or times of CatchIndexRow children, as the system Section does; a step list still draws its own rows."
+  },
+  "system": {
+    "name": "Section",
+    "states": [
+      "rest"
+    ],
+    "slots": [
+      "title",
+      "kicker",
+      "action",
+      "note",
+      "empty",
+      "footer",
+      "children"
+    ],
+    "props": [
+      {
+        "name": "title",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "kicker",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "count",
+        "tsType": "number",
+        "required": false
+      },
+      {
+        "name": "action",
+        "tsType": "SectionHeaderProps[\"action\"]",
+        "required": false
+      },
+      {
+        "name": "note",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "dividers",
+        "tsType": "\"between\" | \"all\" | \"none\"",
+        "required": false
+      },
+      {
+        "name": "container",
+        "tsType": "\"plain\" | \"tile\"",
+        "required": false
+      },
+      {
+        "name": "timeline",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "empty",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "footer",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "columns",
+        "tsType": "2 | 3",
+        "required": false
+      }
+    ],
+    "parts": [
+      {
+        "name": "SectionHeader",
+        "slots": [
+          "title",
+          "kicker",
+          "action",
+          "note"
+        ],
+        "props": [
+          {
+            "name": "title",
+            "tsType": "React.ReactNode",
+            "required": true
+          },
+          {
+            "name": "kicker",
+            "tsType": "React.ReactNode",
+            "required": false
+          },
+          {
+            "name": "count",
+            "tsType": "number",
+            "required": false
+          },
+          {
+            "name": "action",
+            "tsType": "{ label: string; href?: string; onPressed?: () => void; }",
+            "required": false
+          },
+          {
+            "name": "note",
+            "tsType": "React.ReactNode",
+            "required": false
+          },
+          {
+            "name": "as",
+            "tsType": "\"h2\" | \"h3\"",
+            "required": false
+          }
+        ]
+      }
+    ]
+  }
+}

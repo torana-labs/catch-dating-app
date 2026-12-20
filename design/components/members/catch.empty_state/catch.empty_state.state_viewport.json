@@ -1,0 +1,30 @@
+{
+  "id": "catch.empty_state.state_viewport",
+  "symbol": "CatchStateViewport",
+  "file": "packages/catch_ui/lib/src/patterns/catch_state_viewport.dart",
+  "summary": "Box and sliver terminal-state placement subtract the same inherited bottom obstruction; sliver fill preserves bounded, non-intrinsic child layout.",
+  "states": [
+    "box-body",
+    "sliver-body",
+    "without-overlay",
+    "floating-overlay",
+    "overlay-opt-out"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.empty_state",
+    "parentConceptId": "catch.empty_state",
+    "qualifier": "layout",
+    "decisionRef": "pattern-family:terminal-viewport-recipes"
+  },
+  "level": "L4",
+  "roleNoun": "Viewport",
+  "naming": {
+    "useCase": "State",
+    "comparedWith": [
+      "catch.empty_state",
+      "catch.viewport"
+    ],
+    "reason": "The empty-state parent owns content; CatchViewport selects responsive content from measured geometry. This member adjusts the visible area for terminal empty/error content around inherited floating-shell obstruction. Box and sliver output share one calculation and use named constructors; neither rendering protocol establishes a separate identity."
+  }
+}

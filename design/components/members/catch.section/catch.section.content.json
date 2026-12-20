@@ -1,0 +1,25 @@
+{
+  "id": "catch.section.content",
+  "symbol": "CatchContentSection",
+  "file": "packages/catch_ui/lib/src/components/catch_content_section.dart",
+  "summary": "Internal non-row content inset and section header renderer.",
+  "states": [
+    "default"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.section",
+    "parentConceptId": "catch.section",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.section"
+  },
+  "level": "L3",
+  "roleNoun": "Section",
+  "naming": {
+    "useCase": "Content",
+    "comparedWith": [
+      "catch.section"
+    ],
+    "reason": "Internal non-row content inset and section header renderer."
+  }
+}

@@ -1,0 +1,316 @@
+{
+  "id": "catch.screen_body",
+  "enforcement": {
+    "code": "catch_prefer_semantic_insets",
+    "codes": [
+      "catch_no_raw_breakpoint",
+      "catch_no_raw_ui_spacing",
+      "catch_no_token_arithmetic",
+      "catch_no_raw_content_dimension",
+      "catch_no_local_design_constant",
+      "catch_no_legacy_spacing_token",
+      "catch_screen_gutter_uses_semantic_insets",
+      "catch_no_shell_local_measurement",
+      "catch_screen_registry_conformance",
+      "catch_screen_layout_family_conformance",
+      "catch_screen_layout_constructor_vocabulary",
+      "catch_screen_route_owner_binding",
+      "catch_screen_scaffold_ownership"
+    ],
+    "vehicle": "plugin",
+    "probeSeed": "Padding(padding: EdgeInsets.all(CatchSpacing.s4), child: const SizedBox())"
+  },
+  "name": "CatchPageBody",
+  "status": "active",
+  "kind": "pattern",
+  "tier": "T1",
+  "aliases": [
+    "PageContent",
+    "ScreenBody",
+    "PagePadding",
+    "ScreenContent"
+  ],
+  "summary": "Semantic page insets and field paint ownership across inset, form, screen and sliver recipes; the family retains its explicit root, route and scroll owners.",
+  "dart": {
+    "symbol": "CatchPageBody",
+    "file": "packages/catch_ui/lib/src/patterns/catch_page_body.dart",
+    "constructors": [
+      "CatchPageBody",
+      "CatchPageBody.formStep",
+      "CatchPageBody.screen",
+      "CatchPageBody.sliver",
+      "CatchPageBody.slivers"
+    ]
+  },
+  "react": {
+    "symbol": "CatchPageBody",
+    "file": "packages/web-ui/src/components/CatchPageBody.tsx",
+    "api": "styled",
+    "additionalSymbols": [
+      "CatchGap",
+      "CatchInset"
+    ],
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/foundations.stories.tsx",
+      "exportName": "Layout",
+      "states": [
+        "page-insets",
+        "constrained-width",
+        "no-gutter",
+        "custom-insets",
+        "gap-roles",
+        "inset-roles"
+      ]
+    },
+    "notes": "CatchGap and CatchInset carry the CatchGaps and CatchInsets roles on the web, with the same role names as prop values. Flutter composes Column/Row spacing and Padding with those constants, which catch_prefer_semantic_insets governs, so it has no widget of either name (Phase 7 decision, 2026-10-23). They are recorded here because a styled record must reuse its dart symbol, so a concept anchored on the CatchGaps or CatchInsets token class could not carry them."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/ScreenBody",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "PageBody",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "child",
+        "type": "widget",
+        "required": true,
+        "dartType": "Widget",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "lane",
+        "type": "enum",
+        "required": false,
+        "default": "full",
+        "values": [
+          "full",
+          "reading"
+        ],
+        "dartType": "CatchPageBodySize",
+        "tsType": "CatchPageBodySize",
+        "notes": "Screen recipe. The system ScreenBody lane: reading caps the content at the 600 reading lane (layout.paneLane) and centres it on wider windows; full fills the gutters. The gutters follow the size class: 20, 32 and 48 (layout.gutterCompact, gutterMedium, gutterExpanded). Flutter reads the size class from the nearest CatchRoot; outside a root the gutters stay at the compact 20."
+      },
+      {
+        "name": "gutter",
+        "type": "bool",
+        "required": false,
+        "default": true,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "padding",
+        "type": "object",
+        "required": false,
+        "dartType": "EdgeInsetsGeometry?",
+        "tsType": "CatchInsetPadding",
+        "token": "inset"
+      },
+      {
+        "name": "pt",
+        "type": "number",
+        "required": false,
+        "dartType": "double?",
+        "tsType": "CatchSpacingStep",
+        "token": "space"
+      },
+      {
+        "name": "pb",
+        "type": "number",
+        "required": false,
+        "dartType": "double?",
+        "tsType": "CatchSpacingStep",
+        "token": "space"
+      },
+      {
+        "name": "variant",
+        "type": "enum",
+        "required": false,
+        "default": "scrolling",
+        "values": [
+          "scrolling",
+          "fixed"
+        ],
+        "dartType": "CatchPageBodyVariant",
+        "tsType": "CatchPageBodyVariant",
+        "notes": "Screen recipe only. Fixed content does not acquire a scroll owner."
+      },
+      {
+        "name": "constrainToContentWidth",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "notes": "Slivers recipe in Flutter; bounds the body to the page content width and centres it."
+      },
+      {
+        "name": "mode",
+        "type": "enum",
+        "required": true,
+        "values": [
+          "standard",
+          "fullBleed"
+        ],
+        "dartType": "CatchPageBodyMode",
+        "tsType": "CatchPageBodyMode",
+        "notes": "Slivers recipe only; explicitly selects standard page insets or an edge-owned body."
+      },
+      {
+        "name": "children",
+        "type": "list",
+        "required": true,
+        "dartType": "List<Widget>",
+        "tsType": "ReactNode",
+        "notes": "CatchPageBody.slivers takes slivers; CatchPageBody.screen takes the sections straight in, in place of child, spaced by gap."
+      },
+      {
+        "name": "gap",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchPageBodyGap",
+        "values": [
+          "section",
+          "tight",
+          "none"
+        ],
+        "default": "section",
+        "notes": "CatchPageBody.screen with children: the system rhythm, section 28 on compact and 40 wider, tight 16, none 0.",
+        "tsType": "CatchPageBodyGap"
+      }
+    ],
+    "states": [
+      "scrolling-gutter",
+      "non-scroll",
+      "no-gutter",
+      "custom-padding",
+      "page-insets",
+      "form-step-insets",
+      "sliver-insets",
+      "standard-slivers",
+      "full-bleed-slivers",
+      "responsive-sliver-width",
+      "screen-lane",
+      "screen-gutters",
+      "screen-gap-section",
+      "screen-gap-tight"
+    ],
+    "slots": [
+      {
+        "name": "child",
+        "kind": "body-content",
+        "allowedComponents": [
+          "catch.section_stack",
+          "catch.surface",
+          "catch.section"
+        ]
+      }
+    ],
+    "tokens": [
+      "space.s5",
+      "space.s6"
+    ],
+    "dartRoles": [
+      "CatchInsets.pageBody",
+      "CatchSpacing.screenPx",
+      "CatchSpacing.screenPt",
+      "CatchSpacing.screenPb",
+      "CatchPageBody",
+      "CatchPageBody.sliver",
+      "CatchPageBody.slivers",
+      "CatchPageBody.formStep",
+      "CatchSectionList.page"
+    ],
+    "goldens": [
+      "screen_body_lane"
+    ],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.tab_rail",
+      "catch.section_stack",
+      "catch.surface",
+      "catch.section"
+    ],
+    "notes": [
+      "Use for regular non-sliver route bodies before composing ad hoc page padding.",
+      "Every full-screen composition is one CatchScreen (CatchViewScreen when it switches views), which hosts the one Material Scaffold: keyboard resize, safe areas, the primary scroll controller and snackbars hang off it. CatchPageBody owns the body's gutters and rhythm inside that frame.",
+      "Regular root bodies may not override the 16-point standard start; specialized full-bleed or intrinsic families and named semantic primitives own any alternate rhythm.",
+      "Use CatchSectionList.page when a route is composed from complete sections and must share one centered or adaptive two-column layout plus shell-aware terminal behavior.",
+      "Screen-body governance covers non-sliver and sliver placement members; screens should not hand-roll page gutters or form-step padding.",
+      "CatchPageBody default, formStep, screen, sliver and slivers are one body contract. The screen recipe delegates viewport filling to CatchScrollView; its typed variant explicitly retains or omits scrolling.",
+      "CatchPageBody.screen is the system ScreenBody: put the sections straight in children and pick the rhythm with gap (section, tight, none); a single child keeps its own spacing."
+    ]
+  },
+  "governance": {
+    "role": "pattern",
+    "canonicalFamily": "catch.screen_body",
+    "publicApi": true,
+    "stateOwnership": "display-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.screen_body"
+  },
+  "level": "L4",
+  "roleNoun": "PageBody",
+  "naming": {
+    "useCase": ""
+  },
+  "system": {
+    "name": "ScreenBody",
+    "states": [
+      "rest"
+    ],
+    "slots": [
+      "children"
+    ],
+    "props": [
+      {
+        "name": "lane",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "rhythm",
+        "tsType": "\"section\" | \"tight\" | \"none\"",
+        "required": false
+      },
+      {
+        "name": "bleed",
+        "tsType": "boolean",
+        "required": false
+      }
+    ]
+  }
+}

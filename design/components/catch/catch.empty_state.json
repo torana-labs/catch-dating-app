@@ -1,0 +1,264 @@
+{
+  "id": "catch.empty_state",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchEmptyState",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T1",
+  "aliases": [
+    "EmptyView",
+    "EmptyPlaceholder",
+    "NoResultsState",
+    "EmptyListState"
+  ],
+  "absorbs": [
+    "CatchErrorState"
+  ],
+  "summary": "Successful empty content uses stacked page or inline section anatomy. Inline title icons occupy the heading only; message-only states omit the decorative icon and paragraphs keep the full width.",
+  "dart": {
+    "symbol": "CatchEmptyState",
+    "file": "packages/catch_ui/lib/src/components/catch_empty_state.dart",
+    "constructors": [
+      "CatchEmptyState"
+    ]
+  },
+  "react": {
+    "symbol": "CatchEmptyState",
+    "file": "packages/web-ui/src/components/CatchEmptyState.tsx",
+    "api": "styled",
+    "additionalSymbols": [
+      "EmptyStateControl"
+    ],
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchEmptyState.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "stacked",
+        "inline",
+        "surface",
+        "bubble-icon",
+        "with-action",
+        "title-only",
+        "message-only",
+        "done"
+      ]
+    },
+    "notes": "Flutter's CatchEmptyState on the web, stacked or inline, with design system v15's kind=\"done\" for a cleared queue. Replaces the headless EmptyStateControl record; EmptyStateControl stays as an additional symbol until its adapters move. Promoted from the website's T4 entry because Admin renders it too."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/EmptyState",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "EmptyState",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "icon",
+        "type": "object",
+        "required": false,
+        "dartType": "IconData?",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "message",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "actions",
+        "type": "list",
+        "required": false,
+        "dartType": "List<Widget>",
+        "tsType": "ReactNode",
+        "notes": "Defaults to an empty action list."
+      },
+      {
+        "name": "surface",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "iconVariant",
+        "type": "enum",
+        "required": false,
+        "default": "plain",
+        "dartType": "CatchIconTileVariant",
+        "tsType": "CatchIconTileVariant",
+        "values": [
+          "plain",
+          "bubble"
+        ]
+      },
+      {
+        "name": "variant",
+        "type": "enum",
+        "required": false,
+        "default": "stacked",
+        "dartType": "CatchEmptyStateVariant",
+        "tsType": "CatchEmptyStateVariant",
+        "values": [
+          "stacked",
+          "inline"
+        ]
+      },
+      {
+        "name": "kind",
+        "type": "enum",
+        "required": false,
+        "default": "empty",
+        "dartType": "CatchEmptyStateKind",
+        "tsType": "CatchEmptyStateKind",
+        "values": [
+          "empty",
+          "done"
+        ],
+        "notes": "done: a queue the person has cleared, with a success mark when no icon is given."
+      }
+    ],
+    "states": [
+      "stacked",
+      "inline",
+      "surface",
+      "bubble-icon",
+      "with-action",
+      "title-only",
+      "message-only"
+    ],
+    "slots": [
+      {
+        "name": "actions",
+        "kind": "action-widgets",
+        "allowedComponents": [
+          "catch.button",
+          "catch.button.text"
+        ]
+      }
+    ],
+    "tokens": [
+      "space.s3",
+      "space.s4",
+      "space.s6",
+      "theme.light.color.ink2",
+      "theme.light.color.ink3",
+      "theme.light.color.primary",
+      "theme.light.color.primarySoft",
+      "theme.light.color.line"
+    ],
+    "dartRoles": [
+      "CatchIconTileVariant",
+      "CatchEmptyStateVariant",
+      "CatchSurface",
+      "CatchTextStyles.sectionTitle",
+      "CatchTextStyles.bodyS",
+      "CatchTextStyles.supporting"
+    ],
+    "goldens": [],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.button",
+      "catch.surface"
+    ],
+    "notes": [
+      "Use only for genuinely empty successful data states, not load failures.",
+      "Use CatchErrorState or CatchErrorState for error branches with retry."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.empty_state",
+    "publicApi": true,
+    "stateOwnership": "display-state-only",
+    "asyncOwnership": "display-state-only",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.empty_state"
+  },
+  "level": "L3",
+  "roleNoun": "EmptyState",
+  "naming": {
+    "useCase": ""
+  },
+  "system": {
+    "name": "EmptyState",
+    "states": [
+      "rest"
+    ],
+    "slots": [
+      "title",
+      "body",
+      "action"
+    ],
+    "props": [
+      {
+        "name": "kind",
+        "tsType": "\"empty\" | \"error\" | \"offline\" | \"no-results\" | \"done\"",
+        "required": false
+      },
+      {
+        "name": "icon",
+        "tsType": "IconName",
+        "required": false
+      },
+      {
+        "name": "title",
+        "tsType": "React.ReactNode",
+        "required": true
+      },
+      {
+        "name": "body",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "action",
+        "tsType": "{ label: string; href?: string; onPressed?: () => void; }",
+        "required": false
+      }
+    ]
+  }
+}

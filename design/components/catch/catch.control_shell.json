@@ -1,0 +1,218 @@
+{
+  "id": "catch.control_shell",
+  "enforcement": {
+    "code": "catch_no_raw_radius",
+    "codes": [
+      "catch_no_raw_alpha",
+      "catch_no_raw_shadow",
+      "catch_no_raw_stroke_width"
+    ],
+    "vehicle": "plugin",
+    "probeSeed": "BorderRadius.circular(12)"
+  },
+  "name": "CatchControlSurface",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T1",
+  "aliases": [
+    "ControlContainer",
+    "InputContainer",
+    "FieldBox"
+  ],
+  "summary": "Token-backed control containment with stable sizing, typed validation/focus status, disabled fill and optional button semantics.",
+  "dart": {
+    "symbol": "CatchControlSurface",
+    "file": "packages/catch_ui/lib/src/primitives/catch_control_surface.dart",
+    "constructors": [
+      "CatchControlSurface"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/ControlShell",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "ControlShell",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "child",
+        "type": "widget",
+        "required": true,
+        "dartType": "Widget",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "size",
+        "type": "enum",
+        "required": false,
+        "default": "md",
+        "dartType": "CatchControlSurfaceSize",
+        "tsType": "CatchControlSurfaceSize",
+        "values": [
+          "floating",
+          "compact",
+          "md"
+        ]
+      },
+      {
+        "name": "variant",
+        "type": "enum",
+        "required": false,
+        "default": "rounded",
+        "dartType": "CatchControlSurfaceVariant",
+        "tsType": "CatchControlSurfaceVariant",
+        "values": [
+          "rounded",
+          "pill"
+        ]
+      },
+      {
+        "name": "tone",
+        "type": "enum",
+        "required": false,
+        "default": "surface",
+        "dartType": "CatchControlSurfaceTone",
+        "tsType": "CatchControlSurfaceTone",
+        "values": [
+          "surface",
+          "raised"
+        ]
+      },
+      {
+        "name": "enabled",
+        "type": "bool",
+        "required": false,
+        "default": true,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "onTap",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?",
+        "tsType": "() => void"
+      },
+      {
+        "name": "semanticButton",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "default": "resting",
+        "dartType": "CatchControlSurfaceStatus",
+        "tsType": "CatchControlSurfaceStatus",
+        "values": [
+          "resting",
+          "focused",
+          "error"
+        ]
+      }
+    ],
+    "states": [
+      "surface-md",
+      "raised-compact",
+      "pill",
+      "focused",
+      "error",
+      "disabled",
+      "semantic-button"
+    ],
+    "slots": [
+      {
+        "name": "child",
+        "kind": "required-control-content"
+      }
+    ],
+    "tokens": [
+      "space.s3",
+      "space.micro14",
+      "radius.md",
+      "radius.pill",
+      "theme.light.color.surface",
+      "theme.light.color.raised",
+      "theme.light.color.line2",
+      "theme.light.color.primary",
+      "theme.light.color.danger"
+    ],
+    "dartRoles": [
+      "CatchControlMetrics",
+      "CatchControlSurfaceSize",
+      "CatchControlSurfaceVariant",
+      "CatchControlSurfaceTone",
+      "CatchBorder.interactive",
+      "CatchBorderRole.focus",
+      "CatchBorderRole.danger",
+      "CatchElevation.focusRing",
+      "CatchStroke.hairline",
+      "CatchControlSurfaceStatus"
+    ],
+    "goldens": [
+      "primitive_roles"
+    ],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.field",
+      "catch.search_field",
+      "catch.number_stepper"
+    ],
+    "notes": [
+      "Use as internal chrome for control primitives; product UI should usually enter through the higher-level field, search, select, or stepper APIs.",
+      "Do not fork control borders, focus rings, or compact heights in feature widgets."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.control_shell",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.control_shell"
+  },
+  "level": "L2",
+  "roleNoun": "Surface",
+  "naming": {
+    "useCase": "Control",
+    "comparedWith": [
+      "catch.surface",
+      "catch.field.rowpress"
+    ],
+    "reason": "Owns minimum interactive extents, stable focus/error borders, a disabled fill and optional button semantics. General surfaces own unconstrained containment; row press surfaces own hover, keyboard and press interaction."
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "catch.section.rows",
+  "symbol": "CatchRowSection",
+  "file": "packages/catch_ui/lib/src/components/catch_row_section.dart",
+  "summary": "Internal eager/lazy Field collection renderer. Resolves numeric leading lanes, suppresses active adjacent dividers and enforces page or pane width.",
+  "states": [
+    "default"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.section",
+    "parentConceptId": "catch.section",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.section"
+  },
+  "level": "L3",
+  "roleNoun": "Section",
+  "naming": {
+    "useCase": "Row",
+    "comparedWith": [
+      "catch.section"
+    ],
+    "reason": "Internal eager/lazy Field collection renderer. Resolves numeric leading lanes, suppresses active adjacent dividers and enforces page or pane width."
+  }
+}

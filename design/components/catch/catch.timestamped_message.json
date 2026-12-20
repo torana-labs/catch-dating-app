@@ -1,0 +1,177 @@
+{
+  "id": "catch.timestamped_message",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchTimestampedMessageText",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T3",
+  "aliases": [
+    "MessageText",
+    "ChatMessageText",
+    "MessageWithTimestamp"
+  ],
+  "summary": "Message text with a caller-formatted timestamp on the final line when it fits, or directly below it.",
+  "dart": {
+    "symbol": "CatchTimestampedMessageText",
+    "file": "packages/catch_ui/lib/src/components/catch_timestamped_message_text.dart",
+    "constructors": [
+      "CatchTimestampedMessageText"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/TimestampedMessage",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "TimestampedMessage",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "text",
+        "type": "string",
+        "dartType": "String",
+        "required": true
+      },
+      {
+        "name": "timestamp",
+        "type": "string",
+        "dartType": "String",
+        "required": true
+      },
+      {
+        "name": "textStyle",
+        "type": "object",
+        "dartType": "TextStyle",
+        "required": true
+      },
+      {
+        "name": "timestampStyle",
+        "type": "object",
+        "dartType": "TextStyle",
+        "required": true
+      }
+    ],
+    "states": [
+      "inline-timestamp",
+      "stacked-timestamp",
+      "empty-message",
+      "large-text"
+    ],
+    "slots": [],
+    "tokens": [
+      "space.s2",
+      "space.micro3"
+    ],
+    "dartRoles": [
+      "CatchSpacing.s2",
+      "CatchSpacing.micro3"
+    ],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Measure both caller-supplied text styles at the active text scale; move the timestamp below the message when the final line has insufficient space."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Callers provide already-localized message and timestamp strings and semantic text styles. The component owns line measurement and timestamp placement."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.timestamped_message",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "none",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.timestamped_message"
+  },
+  "level": "L3",
+  "roleNoun": "Text",
+  "naming": {
+    "useCase": "TimestampedMessage",
+    "comparedWith": [
+      "catch.typography.mono_label"
+    ],
+    "reason": "Measures two caller-styled text runs at the active text scale to place a timestamp beside the last message line or below it. MetadataText styles one compact factual label; it does not own two-run fitting, baseline alignment or message wrapping."
+  },
+  "system": {
+    "name": "ChatMessage",
+    "states": [
+      "rest",
+      "failed"
+    ],
+    "slots": [
+      "children"
+    ],
+    "props": [
+      {
+        "name": "sender",
+        "tsType": "\"mine\" | \"theirs\" | \"host\" | \"system\"",
+        "required": false
+      },
+      {
+        "name": "from",
+        "tsType": "\"mine\" | \"theirs\" | \"host\" | \"system\"",
+        "required": false
+      },
+      {
+        "name": "children",
+        "tsType": "React.ReactNode",
+        "required": true
+      },
+      {
+        "name": "author",
+        "tsType": "AvatarProps & { name: string; }",
+        "required": false
+      },
+      {
+        "name": "time",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "status",
+        "tsType": "\"sending\" | \"sent\" | \"failed\" | \"read\"",
+        "required": false
+      },
+      {
+        "name": "continued",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "format",
+        "tsType": "Format",
+        "required": false
+      }
+    ]
+  }
+}

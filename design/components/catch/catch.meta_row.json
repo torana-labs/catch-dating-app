@@ -1,0 +1,253 @@
+{
+  "id": "catch.meta_row",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchMetaRow",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T2",
+  "aliases": [
+    "MetadataRow",
+    "InfoRow",
+    "DetailRow",
+    "FactRow"
+  ],
+  "summary": "Passive factual metadata rows with single-label, compact-entry, dot-separated flow and strong-trailing group recipes.",
+  "dart": {
+    "symbol": "CatchMetaRow",
+    "file": "packages/catch_ui/lib/src/components/catch_meta_row.dart",
+    "constructors": [
+      "CatchMetaRow",
+      "CatchMetaRow.entry",
+      "CatchMetaRow.flow",
+      "CatchMetaRow.group"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Meta Row",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "MetaRow",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "icon",
+        "type": "object",
+        "required": true,
+        "dartType": "IconData",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string"
+      },
+      {
+        "name": "color",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string"
+      },
+      {
+        "name": "labelColor",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string"
+      },
+      {
+        "name": "entry",
+        "type": "object",
+        "dartType": "CatchMetaEntry",
+        "tsType": "CatchMetaEntry",
+        "required": false,
+        "notes": "Required by the entry constructor."
+      },
+      {
+        "name": "entries",
+        "type": "list",
+        "dartType": "List<CatchMetaEntry>",
+        "tsType": "CatchMetaEntry[]",
+        "required": false,
+        "notes": "Required by flow and group constructors."
+      },
+      {
+        "name": "trailing",
+        "type": "object",
+        "dartType": "CatchMetaEntry?",
+        "tsType": "CatchMetaEntry",
+        "required": false,
+        "notes": "Optional strong trailing fact in the group recipe."
+      },
+      {
+        "name": "iconSize",
+        "type": "number",
+        "dartType": "double",
+        "tsType": "number",
+        "required": false,
+        "default": "CatchIconSize.sm",
+        "notes": "Compact entry, flow and group icon extent."
+      },
+      {
+        "name": "maxLines",
+        "type": "number",
+        "dartType": "int",
+        "tsType": "number",
+        "required": false,
+        "default": 1
+      },
+      {
+        "name": "isStrong",
+        "type": "bool",
+        "dartType": "bool",
+        "tsType": "boolean",
+        "required": false,
+        "default": false,
+        "notes": "Entry emphasis; group trailing entries use this recipe."
+      },
+      {
+        "name": "recipe",
+        "type": "enum",
+        "required": false,
+        "default": "grid",
+        "dartType": "CatchMetaRowVariant",
+        "tsType": "CatchMetaRowVariant",
+        "values": [
+          "grid",
+          "flow"
+        ]
+      },
+      {
+        "name": "columns",
+        "type": "number",
+        "required": false,
+        "default": 2,
+        "dartType": "int",
+        "tsType": "number"
+      }
+    ],
+    "states": [
+      "default",
+      "semantic-icon",
+      "semantic-label",
+      "truncated",
+      "entry",
+      "flow",
+      "group",
+      "strong",
+      "rtl",
+      "large-text"
+    ],
+    "slots": [],
+    "tokens": [
+      "space.s2",
+      "theme.light.color.primary",
+      "theme.light.color.ink2"
+    ],
+    "dartRoles": [
+      "CatchMetaEntry",
+      "CatchMetaRowVariant"
+    ],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.meta_row",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "none",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.meta_row",
+    "decisionRef": "ledger:c003-catch-meta-row"
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Use the default recipe for a full-width icon and label with the standard label style. Use entry for a compact numeric-metadata treatment, flow for dot-separated entries, or group to reserve strong trailing metadata. All four share one rendering family. Records with headings, prose and navigation remain CatchRecordRow."
+    ]
+  },
+  "level": "L3",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "Meta",
+    "comparedWith": [
+      "catch.field.row"
+    ],
+    "reason": "Passive compact facts may appear inside larger content. Field row anatomy owns ordinary interaction and perimeter geometry; RecordLayout supplies descriptive title, facts and prose within that Field."
+  },
+  "react": {
+    "symbol": "CatchMetaRow",
+    "file": "packages/web-ui/src/components/CatchMetaRow.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchMetaRow.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "grid",
+        "flow",
+        "tones",
+        "link",
+        "wide"
+      ]
+    },
+    "notes": "Design system v15 MetaRow: a record's facts as label over value in columns (folding to one on phones), or the flow recipe's dot-separated line. Entries carry tone, href and wide."
+  },
+  "system": {
+    "name": "MetaRow",
+    "states": [
+      "rest"
+    ],
+    "slots": [],
+    "props": [
+      {
+        "name": "items",
+        "tsType": "MetaItem[]",
+        "required": true
+      },
+      {
+        "name": "layout",
+        "tsType": "\"grid\" | \"inline\"",
+        "required": false
+      },
+      {
+        "name": "columns",
+        "tsType": "1 | 2 | 3 | 4",
+        "required": false
+      }
+    ]
+  }
+}

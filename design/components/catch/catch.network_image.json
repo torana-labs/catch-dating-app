@@ -1,0 +1,299 @@
+{
+  "id": "catch.network_image",
+  "enforcement": {
+    "code": "catch_no_raw_network_image",
+    "codes": [
+      "catch_no_raw_asset_path"
+    ],
+    "vehicle": "plugin",
+    "probeSeed": "Image.network('https://example.test/image.png')"
+  },
+  "name": "CatchNetworkImage",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T2",
+  "aliases": [
+    "CachedNetworkImage",
+    "RemoteImage",
+    "CachedImage",
+    "ImageLoader",
+    "CatchAppCaptureImage"
+  ],
+  "absorbs": [
+    "CatchGradedImage",
+    "CatchHeroImage",
+    "CatchMediaOverlay"
+  ],
+  "summary": "Canonical remote and bundled image primitive with decode sizing, branded fallback, loading hook, and semantic-label support.",
+  "dart": {
+    "symbol": "CatchNetworkImage",
+    "file": "packages/catch_ui/lib/src/primitives/catch_network_image.dart",
+    "constructors": [
+      "CatchNetworkImage",
+      "CatchNetworkImage.memory"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/NetworkImage",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "NetworkImage",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "url",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string"
+      },
+      {
+        "name": "fit",
+        "type": "enum",
+        "required": false,
+        "default": "cover",
+        "dartType": "BoxFit",
+        "tsType": "\"cover\" | \"contain\" | \"fill\" | \"fitWidth\" | \"fitHeight\"",
+        "values": [
+          "cover",
+          "contain",
+          "fill",
+          "fitWidth",
+          "fitHeight"
+        ]
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "required": false,
+        "dartType": "double?",
+        "tsType": "number"
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "required": false,
+        "dartType": "double?",
+        "tsType": "number"
+      },
+      {
+        "name": "cacheWidth",
+        "type": "number",
+        "required": false,
+        "dartType": "int?",
+        "tsType": "number"
+      },
+      {
+        "name": "cacheHeight",
+        "type": "number",
+        "required": false,
+        "dartType": "int?",
+        "tsType": "number"
+      },
+      {
+        "name": "semanticLabel",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "aspect",
+        "type": "number",
+        "required": false,
+        "dartType": "double?",
+        "notes": "Width over height: 1, 4 / 3, 16 / 7.",
+        "tsType": "number"
+      },
+      {
+        "name": "corner",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchNetworkImageSize?",
+        "values": [
+          "none",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "notes": "The system radius; null leaves the clip to the caller.",
+        "tsType": "CatchNetworkImageSize"
+      },
+      {
+        "name": "placeholder",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchNetworkImageColor?",
+        "values": [
+          "tile",
+          "ink",
+          "indigo",
+          "run",
+          "dinner",
+          "games",
+          "courts",
+          "nightsOut"
+        ],
+        "notes": "The colour under the picture while it loads, when it fails and when the url is empty.",
+        "tsType": "CatchNetworkImageColor"
+      }
+    ],
+    "states": [
+      "bundled-asset",
+      "fitted",
+      "fallback",
+      "semantic-label",
+      "system-aspect-corner",
+      "system-placeholder"
+    ],
+    "slots": [],
+    "tokens": [
+      "theme.light.color.surface",
+      "theme.light.color.ink3",
+      "theme.light.color.accent",
+      "theme.light.color.ink",
+      "theme.light.color.primary"
+    ],
+    "dartRoles": [
+      "Image.network",
+      "Image.asset",
+      "ImageCache",
+      "CatchIcons.imageOutlined",
+      "CatchIconSize.md"
+    ],
+    "goldens": [
+      "wave2_board_family"
+    ],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "All remote images should route through this primitive for cache sizing and branded fallback behavior.",
+      "Clipping, aspect ratio, and circular/rounded framing remain caller-owned layout decisions.",
+      "Missing hero imagery uses CatchImageFallbackSurface.hero; reuse its branded gradient instead of another fallback Widget.",
+      "The system Image is CatchNetworkImage with aspect, corner and placeholder; callers that pass none of them are unchanged."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.network_image",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "none",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.network_image"
+  },
+  "level": "L2",
+  "roleNoun": "Image",
+  "naming": {
+    "useCase": "Network",
+    "comparedWith": [
+      "catch.graded_image"
+    ],
+    "reason": "Owns remote or bundled source loading, decode sizing, image-cache identity, failure fallback and loading hooks. GradedImage transforms an already supplied child; production composes the two operations, so neither replaces the other."
+  },
+  "system": {
+    "name": "Image",
+    "states": [
+      "rest",
+      "loading",
+      "failed"
+    ],
+    "slots": [
+      "title",
+      "caption"
+    ],
+    "props": [
+      {
+        "name": "src",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "alt",
+        "tsType": "string",
+        "required": true
+      },
+      {
+        "name": "aspect",
+        "tsType": "number",
+        "required": false
+      },
+      {
+        "name": "fit",
+        "tsType": "\"cover\" | \"contain\"",
+        "required": false
+      },
+      {
+        "name": "radius",
+        "tsType": "\"none\" | \"sm\" | \"md\" | \"lg\" | \"xl\"",
+        "required": false
+      },
+      {
+        "name": "placeholder",
+        "tsType": "PaletteColour | \"tile\"",
+        "required": false
+      },
+      {
+        "name": "kind",
+        "tsType": "\"photo\" | \"video\"",
+        "required": false
+      },
+      {
+        "name": "duration",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "onPlay",
+        "tsType": "() => void",
+        "required": false
+      },
+      {
+        "name": "bleed",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "title",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "caption",
+        "tsType": "string",
+        "required": false
+      }
+    ]
+  }
+}

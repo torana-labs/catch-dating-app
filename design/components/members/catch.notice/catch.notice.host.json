@@ -1,0 +1,27 @@
+{
+  "id": "catch.notice.host",
+  "symbol": "CatchNoticeOverlay",
+  "file": "packages/platform/lib/riverpod_ui/catch_notice_overlay.dart",
+  "summary": "One AppRouterRoot-owned safe-area overlay above the router, with a real overlay ancestor for tooltips. Owns entry motion, gesture/keyboard dismissal, F6 focus transfer and interaction-aware timers for every notice; persistent context remains with CatchBanner.statuses below tabs.",
+  "states": [
+    "empty",
+    "queued",
+    "multiple"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.notice",
+    "parentConceptId": "catch.notice",
+    "qualifier": "adapter",
+    "decisionRef": "pattern-family:notice-overlay-and-action-delivery"
+  },
+  "level": "L4a",
+  "roleNoun": "Overlay",
+  "naming": {
+    "useCase": "Notice",
+    "comparedWith": [
+      "catch.notice"
+    ],
+    "reason": "Binds the notice queue to one AppRouterRoot-owned safe-area layer, motion and interaction-aware lifetime. The parent renders one notification from caller data; this adapter owns neither feature routing policy nor persistent inline feedback."
+  }
+}

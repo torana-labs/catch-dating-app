@@ -45,6 +45,7 @@ import {
   tokenFontFiles,
 } from "./lib/design_system_manifest.mjs";
 import {guidelinesPath, systemTypesPath} from "./lib/system_components.mjs";
+import {loadComponentRegistry} from "./lib/component_registry.mjs";
 
 const usage = "Usage: node tool/design/publish_design_system.mjs --build|--check|--compare <dir> [--out <dir>] [--tokens-from <dir>]";
 const tokenFiles = ["tokens.json", "tokens.css"];
@@ -64,7 +65,8 @@ function builtFrom() {
     gitSha: git(["rev-parse", "HEAD"]).trim(),
     dirty: git(["status", "--porcelain", "--", ...inputPaths]).trim() !== "",
     webUiVersion: webUi.version,
-    registrySha256: sha256(fs.readFileSync(path.join(repoRoot, registryPath))),
+    // The assembled registry, so the hash follows its content, not its files.
+    registrySha256: sha256(JSON.stringify(loadComponentRegistry(repoRoot))),
     inputs: inputHashes(repoRoot, inputFiles()),
   };
 }

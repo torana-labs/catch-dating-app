@@ -1,0 +1,295 @@
+{
+  "id": "catch.search_field",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchSearchField",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T1",
+  "aliases": [
+    "SearchBar",
+    "SearchInput",
+    "SearchBox"
+  ],
+  "summary": "Canonical search input, including pill field mode and expanding/collapsed search affordance mode.",
+  "dart": {
+    "symbol": "CatchSearchField",
+    "file": "packages/catch_ui/lib/src/components/catch_search_field.dart",
+    "constructors": [
+      "CatchSearchField",
+      "CatchSearchField.expanded",
+      "CatchSearchField.expanding"
+    ]
+  },
+  "react": {
+    "symbol": "CatchSearchField",
+    "file": "packages/web-ui/src/components/CatchSearchField.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchSearchField.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "empty",
+        "filled",
+        "focused",
+        "disabled",
+        "collapsed",
+        "expanded",
+        "large-text"
+      ]
+    },
+    "notes": "Flutter's three constructors map to recipe=\"field\" | \"expanded\" | \"expanding\". copy carries the localized search label, clear tooltip and close label that Flutter reads from its localizations. Explore, the claim page and the city picker use the field recipe."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/SearchField",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "SearchField",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "required": false,
+        "default": "",
+        "dartType": "String",
+        "tsType": "string"
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "Null resolves the caller-provided localized search placeholder."
+      },
+      {
+        "name": "onChanged",
+        "type": "callback",
+        "required": false,
+        "dartType": "ValueChanged<String>?",
+        "tsType": "(value: string) => void"
+      },
+      {
+        "name": "autofocus",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "enabled",
+        "type": "bool",
+        "required": false,
+        "default": true,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "default": "expanded",
+        "dartType": "CatchSearchFieldStatus",
+        "tsType": "CatchSearchFieldStatus",
+        "notes": "Only .expanding accepts the requested visibility state; explicit progress retains precedence during transitions. Fixed field and .expanded modes remain visible and cannot expose an empty close action.",
+        "values": [
+          "collapsed",
+          "expanded"
+        ]
+      },
+      {
+        "name": "onOpenSearch",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?",
+        "tsType": "() => void"
+      },
+      {
+        "name": "onCloseSearch",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?",
+        "tsType": "() => void"
+      },
+      {
+        "name": "collapsedExtent",
+        "type": "number",
+        "required": false,
+        "default": "CatchIconAction.navSize",
+        "dartType": "double",
+        "tsType": "number",
+        "notes": "Expanding-mode visual request. Collapsed allocation is clamped to the platform target; heightFor(context) also accounts for the scaled text line box."
+      }
+    ],
+    "states": [
+      "field-empty",
+      "field-filled",
+      "focused",
+      "disabled",
+      "clearable",
+      "expanding-collapsed",
+      "expanding-expanded"
+    ],
+    "slots": [],
+    "tokens": [
+      "space.s1",
+      "space.s2",
+      "space.s3",
+      "space.s4",
+      "radius.pill",
+      "theme.light.color.primary",
+      "theme.light.color.primaryInk",
+      "theme.light.color.line2",
+      "theme.light.color.surface"
+    ],
+    "dartRoles": [
+      "CatchControlSurface",
+      "CatchSearchFieldMode",
+      "CatchSearchFieldStatus",
+      "CatchSearchFieldCopy",
+      "CatchTextStyles.bodyM",
+      "CatchLayout.searchFieldClearSize",
+      "CatchSearchField.heightFor",
+      "CatchIconAction.targetExtentFor",
+      "CatchPlatformTokens.minimumInteractiveExtent"
+    ],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Do not register a separate ExpandingSearch contract; expanding and expanded modes live here.",
+      "Flutter callers supply CatchSearchFieldCopy; clear tooltips use the resolved placeholder and close labels belong only to transient search actions.",
+      "Named constructors determine mode. Fixed browse fields clear only non-empty input; .expanding owns opening and empty-query closing. Clear/close targets use CatchIconAction, header height shares the scaled line box, and reduced motion skips the morph animation."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.search_field",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.search_field",
+    "decisionRef": "pattern-family:search-field-query-owner"
+  },
+  "level": "L3",
+  "roleNoun": "Field",
+  "naming": {
+    "useCase": "Search",
+    "comparedWith": [
+      "catch.field.select_control"
+    ],
+    "reason": "Owns a controlled browse query, local text controller and focus, clear-before-close behavior, and the fixed or transient header search lifecycle. CatchField owns labelled form values, validation and commit orchestration; SelectionField owns a discrete nullable choice. Search recipes reuse one CatchTextInput configuration while retaining their established field and animated header surfaces."
+  },
+  "system": {
+    "name": "Field",
+    "states": [
+      "rest",
+      "focus",
+      "filled",
+      "error",
+      "disabled"
+    ],
+    "slots": [
+      "prefix",
+      "suffix"
+    ],
+    "props": [
+      {
+        "name": "label",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "help",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "error",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "kind",
+        "tsType": "FieldKind",
+        "required": false
+      },
+      {
+        "name": "size",
+        "tsType": "\"lg\" | \"md\"",
+        "required": false
+      },
+      {
+        "name": "prefix",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "suffix",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "leadingIcon",
+        "tsType": "IconName",
+        "required": false
+      },
+      {
+        "name": "counter",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "options",
+        "tsType": "Array<{ value: string; label: string; }>",
+        "required": false
+      },
+      {
+        "name": "length",
+        "tsType": "number",
+        "required": false
+      },
+      {
+        "name": "rows",
+        "tsType": "number",
+        "required": false
+      }
+    ]
+  }
+}

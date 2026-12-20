@@ -28,9 +28,10 @@ import {fileURLToPath} from "node:url";
 
 import {appPackageSourceRoots} from "../lib/flutter_source_roots.mjs";
 import {fromRepo, repoRoot} from "../lib/repo_paths.mjs";
+import {hasComponentRegistry, loadComponentRegistry, registryPath} from "./lib/component_registry.mjs";
 
 export const baselinePath = "tool/design/library_shims_baseline.json";
-export const registryPath = "design/components/catch.components.json";
+export {registryPath};
 const barrelPath = "packages/catch_ui/lib/catch_ui.dart";
 const libraryRoot = "packages/catch_ui/lib";
 // The app packages are new roots already (appPackageSourceRoots); lib/pages
@@ -349,8 +350,7 @@ export function newRootFiles(root) {
 /** Scans a repository; pure apart from reading its files. */
 export function scanRepository(root) {
   const readText = (file) => fs.readFileSync(path.join(root, file), "utf8");
-  const registry = fs.existsSync(path.join(root, registryPath)) ?
-    JSON.parse(readText(registryPath)) : null;
+  const registry = hasComponentRegistry(root) ? loadComponentRegistry(root) : null;
   const {deprecated, legacy, shims} = scanLibrary(readText, registryLegacyMembers(registry));
   const violations = newRootFiles(root).flatMap((file) =>
     newRootFindings(readText(file), deprecated, legacy).map((finding) => ({file, ...finding})));

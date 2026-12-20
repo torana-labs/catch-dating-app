@@ -1,0 +1,15 @@
+{
+  "id": "catch.event_detail_sections.your_place",
+  "symbol": "EventYourPlaceSection",
+  "file": "lib/pages/event/widgets/event_page_section.dart",
+  "summary": "The booked guest's companion and invite rows, then the event chat and message choices.",
+  "states": [
+    "companion",
+    "invite",
+    "messages"
+  ],
+  "governance": {
+    "conceptRole": "screen",
+    "decisionRef": "contract-kind:screen-contract"
+  }
+}

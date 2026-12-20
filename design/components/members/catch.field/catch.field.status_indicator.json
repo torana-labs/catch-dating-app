@@ -1,0 +1,29 @@
+{
+  "id": "catch.field.status_indicator",
+  "symbol": "CatchFieldStatusIndicator",
+  "summary": "Animated field-family saving and saved feedback with a plain reduced-motion swap. Saving and saved accessibility labels are resolved by callers.",
+  "states": [
+    "idle",
+    "saving",
+    "saved",
+    "reduced-motion"
+  ],
+  "file": "packages/catch_ui/lib/src/components/catch_field_status_indicator.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.field"
+  },
+  "level": "L3",
+  "roleNoun": "Indicator",
+  "naming": {
+    "useCase": "FieldStatus",
+    "comparedWith": [
+      "catch.field",
+      "catch.loading_indicator"
+    ],
+    "reason": "This field anatomy owns the idle, saving and saved display transition, localized semantics and reduced-motion swaps. The parent Field owns the transaction itself. LoadingIndicator only renders indeterminate activity; it cannot replace success acknowledgment, dismissal or status semantics."
+  }
+}

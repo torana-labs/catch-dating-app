@@ -1,0 +1,303 @@
+{
+  "id": "catch.surface",
+  "enforcement": {
+    "code": "catch_no_raw_surface_shell",
+    "codes": [
+      "catch_no_nested_rounded_rectangles",
+      "catch_no_raw_stroke_width"
+    ],
+    "vehicle": "plugin",
+    "replaces": [
+      "Card"
+    ],
+    "replacement": "CatchSurface or CatchSectionCard",
+    "steeringGroup": "control",
+    "steeringCode": "catch_no_raw_material_control",
+    "probeSeed": "Card(child: const SizedBox())"
+  },
+  "name": "CatchSurface",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T1",
+  "aliases": [
+    "AppCard",
+    "BaseCard",
+    "ContentCard",
+    "Panel",
+    "RoundedContainer",
+    "CatchGroundCard",
+    "CatchBand",
+    "CatchPhotoTile",
+    "CatchFormatTile"
+  ],
+  "summary": "The blocks every screen is built from, and the only component that draws a filled box: plain, tile, spotlight, floating and band, each telling its children what they sit on.",
+  "dart": {
+    "symbol": "CatchSurface",
+    "file": "packages/catch_ui/lib/src/primitives/catch_surface.dart",
+    "constructors": [
+      "CatchSurface"
+    ]
+  },
+  "react": {
+    "symbol": "CatchSurface",
+    "file": "packages/web-ui/src/components/CatchSurface.tsx",
+    "api": "styled",
+    "additionalSymbols": [
+      "CatchLegacySurface"
+    ],
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchSurface.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "five-blocks",
+        "tile-in-tile",
+        "tile-in-spotlight",
+        "floating-on-night",
+        "band-colours",
+        "pressable"
+      ]
+    },
+    "notes": "React takes children, onPress (a button of type button) or href (a link), and as for the element; as and href are web-only. A band's padding is vertical; horizontally it keeps the size class's gutter and holds its content to --catch-website-content-max. CatchLegacySurface is the pre-redesign tone and emphasis surface, kept @deprecated for legacy callers until P7."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Surface",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Surface",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "block",
+        "type": "enum",
+        "required": false,
+        "default": "tile",
+        "dartType": "CatchSurfaceBlock",
+        "tsType": "CatchSurfaceBlock",
+        "values": [
+          "plain",
+          "tile",
+          "spotlight",
+          "floating",
+          "band"
+        ]
+      },
+      {
+        "name": "color",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchSurfaceColor?",
+        "tsType": "CatchSurfaceColor | null",
+        "values": [
+          "run",
+          "dinner",
+          "games",
+          "courts",
+          "nightsOut",
+          "ink",
+          "tile"
+        ],
+        "notes": "Spotlight: a format or ink. Band: a format, ink or tile. Other blocks ignore it."
+      },
+      {
+        "name": "padding",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchSurfacePadding?",
+        "tsType": "CatchSurfacePadding | null",
+        "values": [
+          "none",
+          "sm",
+          "md",
+          "lg"
+        ],
+        "notes": "0, 12, 16 or 20. Null takes the block's default: none for plain, lg for spotlight, floating and a band's top and bottom, sm for a nested tile, otherwise md. A band's sides keep the size class gutter."
+      },
+      {
+        "name": "onPress",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?",
+        "tsType": "() => void",
+        "notes": "Makes the whole block a button with CatchRowPressSurface's hover and pressed overlays, clipped to the block's radius."
+      },
+      {
+        "name": "aspect",
+        "type": "number",
+        "required": false,
+        "dartType": "double?",
+        "tsType": "number",
+        "notes": "Width over height; the content sits at the bottom."
+      },
+      {
+        "name": "semanticLabel",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "The button's label when onPress is set; React labels the element itself."
+      },
+      {
+        "name": "child",
+        "type": "widget",
+        "required": true,
+        "dartType": "Widget",
+        "tsType": "ReactNode"
+      }
+    ],
+    "states": [
+      "five-blocks",
+      "tile-in-tile",
+      "tile-in-spotlight",
+      "floating-on-night",
+      "band-colours",
+      "pressable"
+    ],
+    "slots": [
+      {
+        "name": "child",
+        "kind": "required-content-widget"
+      }
+    ],
+    "tokens": [
+      "theme.light.color.tile",
+      "theme.light.color.nested",
+      "theme.light.color.ink",
+      "theme.light.color.ground",
+      "theme.dark.color.tile",
+      "theme.dark.color.ground",
+      "theme.light.elevation.float",
+      "radius.md",
+      "radius.lg",
+      "radius.xl",
+      "space.s3",
+      "space.s4",
+      "space.s5",
+      "opacity.onColour",
+      "opacity.hover",
+      "opacity.pressed",
+      "layout.gutterCompact",
+      "layout.gutterMedium",
+      "layout.gutterExpanded"
+    ],
+    "dartRoles": [
+      "CatchSurfaceBlock",
+      "CatchSurfaceColor",
+      "CatchSurfacePadding",
+      "CatchRootScope",
+      "CatchRowPressSurface",
+      "CatchElevation.float"
+    ],
+    "goldens": [
+      "surface_family",
+      "surface_family_spotlights",
+      "surface_family_bands"
+    ],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    },
+    "members": []
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.badge",
+      "catch.button",
+      "catch.chip",
+      "catch.option_card"
+    ],
+    "notes": [
+      "CatchSurface owns block paint and press feedback, and hands its children their ground through a CatchRootScope: a tile in a tile is the nested block, anything in a coloured spotlight sits on colour, an ink spotlight turns night.",
+      "Never draw a box by hand and never outline a block; outlines belong to controls. Surface paint must not own a second feedback renderer.",
+      "The web-only as and href props have no Dart counterpart."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.surface",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.surface",
+    "decisionRef": "pattern-family:inline-feedback-canonical-banner"
+  },
+  "level": "L2",
+  "roleNoun": "Surface",
+  "naming": {
+    "useCase": ""
+  },
+  "system": {
+    "name": "Surface",
+    "states": [
+      "rest",
+      "hover",
+      "pressed",
+      "focus"
+    ],
+    "slots": [
+      "children"
+    ],
+    "props": [
+      {
+        "name": "block",
+        "tsType": "SurfaceBlock",
+        "required": false
+      },
+      {
+        "name": "color",
+        "tsType": "Format | \"ink\" | \"tile\"",
+        "required": false
+      },
+      {
+        "name": "padding",
+        "tsType": "\"none\" | \"sm\" | \"md\" | \"lg\"",
+        "required": false
+      },
+      {
+        "name": "onPress",
+        "tsType": "() => void",
+        "required": false
+      },
+      {
+        "name": "href",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "as",
+        "tsType": "\"div\" | \"section\" | \"article\" | \"aside\" | \"li\"",
+        "required": false
+      },
+      {
+        "name": "aspect",
+        "tsType": "number",
+        "required": false
+      }
+    ]
+  }
+}

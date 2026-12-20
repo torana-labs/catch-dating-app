@@ -1,0 +1,423 @@
+{
+  "id": "catch.sheet",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchSheet",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T2",
+  "aliases": [
+    "BottomSheet",
+    "ModalSheet",
+    "ActionSheet",
+    "DrawerSheet"
+  ],
+  "absorbs": [
+    "CatchSelectionSheet",
+    "CatchShareCardSheet"
+  ],
+  "summary": "Canonical sheet surface; standard recipe owns bounded whole-sheet scrolling, keyboard clearance, header, body and footer geometry.",
+  "dart": {
+    "symbol": "CatchSheet",
+    "file": "packages/catch_ui/lib/src/components/catch_sheet.dart",
+    "constructors": [
+      "CatchSheet",
+      "CatchSheet.standard",
+      "CatchSheet.filter",
+      "CatchSheet.contained",
+      "CatchSheet.page"
+    ]
+  },
+  "react": {
+    "symbol": "CatchSheet",
+    "file": "packages/web-ui/src/components/CatchSheet.tsx",
+    "api": "styled",
+    "additionalSymbols": [
+      "CatchAdaptiveSheet"
+    ],
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchSheet.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "plain",
+        "branded",
+        "badge",
+        "action",
+        "keyboard-safe",
+        "scrollable",
+        "without-grabber",
+        "filter"
+      ]
+    },
+    "notes": "A native modal dialog docked to the viewport's bottom edge, with the default, standard and filter recipes. Web props: open, and onClose on every recipe (Escape, the backdrop or the filter's Close dismiss it); children is Flutter's child; label names a sheet that has no title. keyboardSafe is accepted for parity, as the browser resizes the viewport for the keyboard itself. The header badge renders CatchBadge's functional recipe. CatchAdaptiveSheet is the website's adaptive member: this standard sheet under 900px; at 900px and wider a non-modal dropdown anchored under the top-bar control that opened it (Escape or an outside press closes it, focus moves in, Tab cycles inside and Escape returns focus to the trigger; it scrolls inside itself) or, for page content too big for a dropdown, CatchDialog's content recipe."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Sheet",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Sheet",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "child",
+        "type": "widget",
+        "required": true,
+        "dartType": "Widget",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "subtitle",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "footer",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "glyph",
+        "type": "object",
+        "required": false,
+        "dartType": "IconData?",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "badge",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "trailing",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "grabber",
+        "type": "bool",
+        "required": false,
+        "default": true,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "keyboardSafe",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "mode",
+        "type": "enum",
+        "required": false,
+        "default": "content",
+        "dartType": "CatchSheetMode",
+        "tsType": "CatchSheetMode",
+        "values": [
+          "content",
+          "scrollable"
+        ]
+      },
+      {
+        "name": "badgeTone",
+        "type": "enum",
+        "required": false,
+        "default": "neutral",
+        "dartType": "CatchBadgeTone",
+        "tsType": "CatchBadgeTone",
+        "values": [
+          "neutral",
+          "brand",
+          "success",
+          "warning",
+          "danger",
+          "gold",
+          "affinity"
+        ]
+      },
+      {
+        "name": "padding",
+        "type": "object",
+        "required": false,
+        "dartType": "EdgeInsetsGeometry?",
+        "tsType": "CSSProperties[\"padding\"]",
+        "notes": "Bottom padding cannot undercut the sheet-owned terminal safe region."
+      },
+      {
+        "name": "closeLabel",
+        "type": "string",
+        "required": false,
+        "dartType": "String",
+        "tsType": "string",
+        "notes": "Required on the filter recipe; localized dismissal label."
+      },
+      {
+        "name": "onClose",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback",
+        "tsType": "() => void",
+        "notes": "Required on the filter recipe; dismisses without committing."
+      },
+      {
+        "name": "pinFooter",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "notes": "Standard recipe only; filter always pins its owned secondary Close action."
+      },
+      {
+        "name": "kicker",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "CatchSheet.contained only."
+      },
+      {
+        "name": "tone",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchSheetTone",
+        "tsType": "CatchSheetTone",
+        "values": [
+          "standard",
+          "success"
+        ],
+        "default": "standard",
+        "notes": "CatchSheet.contained only."
+      },
+      {
+        "name": "scrim",
+        "type": "bool",
+        "required": false,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "default": true,
+        "notes": "CatchSheet.contained only: dims the screen and docks to the edge; without it the sheet floats."
+      }
+    ],
+    "states": [
+      "plain",
+      "branded",
+      "badge",
+      "action",
+      "keyboard-safe",
+      "scrollable",
+      "without-grabber",
+      "filter",
+      "contained",
+      "contained-floating-success",
+      "page"
+    ],
+    "slots": [
+      {
+        "name": "child",
+        "kind": "sheet-body",
+        "allowedComponents": [
+          "catch.field",
+          "catch.section",
+          "catch.surface"
+        ]
+      },
+      {
+        "name": "footer",
+        "kind": "sheet-footer",
+        "allowedComponents": [
+          "catch.button"
+        ]
+      },
+      {
+        "name": "trailing",
+        "kind": "header-trailing",
+        "allowedComponents": [
+          "catch.badge",
+          "catch.button"
+        ]
+      }
+    ],
+    "tokens": [
+      "space.s2",
+      "space.s3",
+      "space.s4",
+      "radius.lg",
+      "theme.light.color.surface",
+      "theme.light.color.bg",
+      "theme.light.color.ink",
+      "theme.light.color.ink2",
+      "theme.light.color.line",
+      "theme.light.color.line2"
+    ],
+    "dartRoles": [
+      "CatchSheetDragIndicator",
+      "CatchShareCardSheet",
+      "CatchBadge",
+      "CatchButton",
+      "CatchSurface",
+      "CatchTextStyles.titleL",
+      "CatchTextStyles.bodyM",
+      "CatchElevation.overlay"
+    ],
+    "goldens": [
+      "sheet_calendar_board",
+      "sheet_scan_result_board"
+    ],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.field",
+      "catch.section",
+      "catch.surface",
+      "catch.button",
+      "catch.badge"
+    ],
+    "notes": [
+      "Host uses CatchSheet.standard or CatchSheet.filter with natural-height content; the shell owns the viewport cap, keyboard obstruction, clipping and terminal safe region.",
+      "Use flat first field groups and sheet choice rows; editors use a full-width footer action. Legacy geometry controls remain only on the default constructor.",
+      "Native wheel pickers and capturable sharing keep their separate shared interaction contracts.",
+      "Immediate filters use the filter recipe with no instructional subtitle and a persistent outlined Close action. Titled chip groups use CatchSection.fieldRows without color overrides, matching the muted ruled headings of action groups.",
+      "CatchSheet.contained draws the system Sheet in place, in the screen's overlay slot, rather than pushing a route: kicker, title, child and footer, docked over a scrim or floating without one, success in day colours on any theme."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.sheet",
+    "publicApi": true,
+    "stateOwnership": "slot-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.sheet"
+  },
+  "level": "L3",
+  "roleNoun": "Sheet",
+  "naming": {
+    "useCase": "",
+    "reason": "One sheet renderer owns header, body, footer and terminal clearance. The standard recipe fixes Host geometry and scroll ownership; the legacy constructor retains existing Consumer behavior. Wheel selection and captured-card sharing remain complementary sheet members."
+  },
+  "system": {
+    "name": "Sheet",
+    "states": [
+      "rest"
+    ],
+    "slots": [
+      "title",
+      "kicker",
+      "action",
+      "dock",
+      "children"
+    ],
+    "props": [
+      {
+        "name": "open",
+        "tsType": "boolean",
+        "required": true
+      },
+      {
+        "name": "onClose",
+        "tsType": "() => void",
+        "required": false
+      },
+      {
+        "name": "title",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "kicker",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "action",
+        "tsType": "{ label: string; onPressed?: () => void; }",
+        "required": false
+      },
+      {
+        "name": "dock",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "placement",
+        "tsType": "\"auto\" | \"bottom\" | \"center\"",
+        "required": false
+      },
+      {
+        "name": "contained",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "scrim",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "tone",
+        "tsType": "\"default\" | \"success\"",
+        "required": false
+      },
+      {
+        "name": "children",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "label",
+        "tsType": "string",
+        "required": false
+      }
+    ]
+  }
+}

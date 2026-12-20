@@ -1,0 +1,16 @@
+{
+  "id": "catch.field.activity_notification",
+  "symbol": "CatchFieldActivityNotification",
+  "file": "packages/catch_ui/lib/src/components/catch_field_activity_notification.dart",
+  "summary": "Internal Field activity handoff used by Section to suppress adjacent rules without moving geometry.",
+  "states": [
+    "default"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.field"
+  }
+}

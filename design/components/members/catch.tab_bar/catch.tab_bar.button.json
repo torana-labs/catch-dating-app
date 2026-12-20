@@ -1,0 +1,35 @@
+{
+  "id": "catch.tab_bar.button",
+  "symbol": "CatchNavigationButton",
+  "file": "packages/catch_ui/lib/src/components/catch_navigation_button.dart",
+  "summary": "One destination button with standalone, sharedIndicator, and rail recipes. Typed preview status preserves committed route semantics; rail semantics expose activation explicitly.",
+  "states": [
+    "selected",
+    "unselected",
+    "badge",
+    "pressed",
+    "hovered",
+    "focused",
+    "preview",
+    "retained-selection",
+    "rail-compact",
+    "rail-expanded"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.tab_bar",
+    "parentConceptId": "catch.tab_bar",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.tab_bar"
+  },
+  "level": "L3",
+  "roleNoun": "Button",
+  "naming": {
+    "useCase": "Navigation",
+    "comparedWith": [
+      "catch.button",
+      "catch.tab_bar"
+    ],
+    "reason": "Selects a product navigation destination rather than executing a generic command. Bottom and side navigation share item binding, active glyphs, count badges and actions; their distinct geometry is expressed as named recipes, not competing components."
+  }
+}

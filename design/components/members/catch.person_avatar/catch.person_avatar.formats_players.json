@@ -1,0 +1,27 @@
+{
+  "id": "catch.person_avatar.formats_players",
+  "symbol": "FormatsPlayersRow",
+  "file": "packages/catch_live/lib/parts/formats_court_row.dart",
+  "summary": "The players on a court or in a team: the overlapping avatars and their first names on one line.",
+  "states": [
+    "pair",
+    "overflow"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.person_avatar",
+    "parentConceptId": "catch.person_avatar",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.person_avatar"
+  },
+  "level": "L5",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "FormatsPlayers",
+    "comparedWith": [
+      "catch.person_avatar",
+      "catch.meta_row"
+    ],
+    "reason": "Binds a list of player names to the avatar stack and a one-line first-name label for the live formats boards. CatchAvatarRow owns the overlap, limit and overflow count; this member adds the names line and the formats overflow copy."
+  }
+}

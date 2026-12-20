@@ -1,0 +1,16 @@
+{
+  "id": "catch.person_avatar.colors",
+  "symbol": "CatchAvatarColors",
+  "file": "packages/catch_ui/lib/src/components/catch_avatar_colors.dart",
+  "summary": "Presentation-only accent, deep and soft colors supplied by callers to avatar fallbacks and veils.",
+  "states": [
+    "caller-resolved"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.person_avatar",
+    "parentConceptId": "catch.person_avatar",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.person_avatar"
+  }
+}

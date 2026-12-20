@@ -1,0 +1,36 @@
+{
+  "id": "catch.field.text_input",
+  "symbol": "CatchTextInput",
+  "file": "packages/catch_ui/lib/src/primitives/catch_text_input.dart",
+  "summary": "Shared native text-entry owner. Mode owns editing, focus and selection policy; Status explicitly inherits or overrides decoration enablement. Search, code and form inputs mount the same primitive.",
+  "states": [
+    "empty",
+    "populated",
+    "disabled",
+    "editable",
+    "read-only",
+    "inactive",
+    "obscured",
+    "multiline",
+    "editable-without-selection",
+    "read-only-without-selection",
+    "inactive-without-selection",
+    "inherited-enable-state"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.field"
+  },
+  "level": "L2",
+  "roleNoun": "Input",
+  "naming": {
+    "useCase": "Text",
+    "comparedWith": [
+      "catch.field"
+    ],
+    "reason": "Owns the platform editable text value, focus, and keyboard; the Field parent owns labeling, supporting content, validation layout, and form composition."
+  }
+}

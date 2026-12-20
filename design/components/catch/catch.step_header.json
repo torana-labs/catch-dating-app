@@ -1,0 +1,293 @@
+{
+  "id": "catch.step_header",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchStepHeader",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T2",
+  "aliases": [
+    "WizardHeader",
+    "ProgressHeader",
+    "StepProgressBar",
+    "OnboardingHeader"
+  ],
+  "summary": "Wizard/step-flow header with back or close navigation, an optional interactive section counter, and a progress hairline.",
+  "dart": {
+    "symbol": "CatchStepHeader",
+    "file": "packages/catch_ui/lib/src/components/catch_step_header.dart",
+    "constructors": [
+      "CatchStepHeader"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/StepHeader",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "StepHeader",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string"
+      },
+      {
+        "name": "subtitle",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "kicker",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "step",
+        "type": "number",
+        "required": false,
+        "dartType": "int?",
+        "tsType": "number"
+      },
+      {
+        "name": "total",
+        "type": "number",
+        "required": false,
+        "dartType": "int?",
+        "tsType": "number"
+      },
+      {
+        "name": "onBack",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?",
+        "tsType": "() => void"
+      },
+      {
+        "name": "showBack",
+        "type": "bool",
+        "required": false,
+        "default": true,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "leadingType",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchTopBarNavigationMode?",
+        "tsType": "CatchTopBarNavigationMode",
+        "values": [
+          "auto",
+          "back",
+          "close",
+          "none"
+        ]
+      },
+      {
+        "name": "onStepOverview",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?",
+        "tsType": "() => void"
+      },
+      {
+        "name": "stepOverviewSemanticsLabel",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "trailing",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "gutter",
+        "type": "bool",
+        "required": false,
+        "default": true,
+        "dartType": "bool",
+        "tsType": "boolean"
+      }
+    ],
+    "states": [
+      "with-progress",
+      "without-progress",
+      "with-back",
+      "with-close",
+      "interactive-step-overview",
+      "no-back",
+      "custom-trailing",
+      "no-gutter"
+    ],
+    "slots": [
+      {
+        "name": "trailing",
+        "kind": "metadata-or-action",
+        "allowedComponents": [
+          "catch.badge",
+          "catch.icon_button"
+        ],
+        "notes": "Use for one compact metadata/action element only."
+      }
+    ],
+    "tokens": [
+      "space.s0",
+      "space.s1",
+      "space.s3",
+      "theme.light.color.ink",
+      "theme.light.color.ink3",
+      "theme.light.color.line"
+    ],
+    "dartRoles": [
+      "CatchTopBar",
+      "CatchTopBarNavigationMode",
+      "CatchButton.text",
+      "CatchTextStyles.monoLabel",
+      "CatchLayout.stepHeaderProgressHeight"
+    ],
+    "goldens": [],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.top_bar",
+      "catch.badge",
+      "catch.icon_button"
+    ],
+    "notes": [
+      "Use for multi-step flows; prefer a close leading action for global wizard exit and expose the step counter as an overview action in resumable forms.",
+      "The header owns the production current-step counter and continuous progress hairline. The former standalone segmented progress widget had no production callers and is retired."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.step_header",
+    "publicApi": true,
+    "stateOwnership": "slot-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.step_header"
+  },
+  "level": "L3",
+  "roleNoun": "Header",
+  "naming": {
+    "useCase": "Step",
+    "comparedWith": [
+      "catch.section.header"
+    ],
+    "reason": "Owns step/total clamping, accessible counter actions and progress rendering around navigation chrome; ordinary section headings have no flow-progress behavior."
+  },
+  "system": {
+    "name": "TopBar",
+    "states": [
+      "rest"
+    ],
+    "slots": [
+      "title",
+      "kicker",
+      "back",
+      "action",
+      "actions",
+      "live",
+      "children"
+    ],
+    "props": [
+      {
+        "name": "variant",
+        "tsType": "\"tab-home\" | \"tool\" | \"subject\" | \"step\" | \"live\" | \"moment\" | \"site\"",
+        "required": false
+      },
+      {
+        "name": "title",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "kicker",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "back",
+        "tsType": "Act & { close?: boolean; }",
+        "required": false
+      },
+      {
+        "name": "action",
+        "tsType": "Act",
+        "required": false
+      },
+      {
+        "name": "actions",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "step",
+        "tsType": "{ index: number; total: number; }",
+        "required": false
+      },
+      {
+        "name": "live",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "links",
+        "tsType": "Act[]",
+        "required": false
+      },
+      {
+        "name": "homeHref",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "children",
+        "tsType": "React.ReactNode",
+        "required": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "catch.field.form_text_row",
+  "symbol": "CatchFormTextRow",
+  "file": "packages/catch_ui/lib/src/patterns/catch_form_row_descriptor.dart",
+  "summary": "Text row description with caller-resolved validation and typed patch construction.",
+  "states": [
+    "explicit",
+    "on-blur"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.field"
+  }
+}

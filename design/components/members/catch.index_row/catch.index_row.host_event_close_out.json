@@ -1,0 +1,28 @@
+{
+  "id": "catch.index_row.host_event_close_out",
+  "symbol": "HostEventCloseOutRow",
+  "file": "packages/catch_bookings/lib/parts/host_event_close_out_row.dart",
+  "summary": "One booked guest nobody checked in, as a system row with Came and Didn't come.",
+  "states": [
+    "unmarked",
+    "came",
+    "no-show"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.index_row",
+    "parentConceptId": "catch.index_row",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.index_row"
+  },
+  "level": "L5",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "HostEventCloseOut",
+    "comparedWith": [
+      "catch.index_row",
+      "catch.button"
+    ],
+    "reason": "Binds a booking attendee to the system row with the two close-out marks. CatchIndexRow owns the anatomy and the action slot; this member supplies only the attendee's name, the close-out note and the marked state."
+  }
+}

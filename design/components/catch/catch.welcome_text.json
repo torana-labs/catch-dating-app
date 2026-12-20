@@ -1,0 +1,122 @@
+{
+  "id": "catch.welcome_text",
+  "name": "CatchWelcomeText",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T4",
+  "aliases": [
+    "WelcomeLine",
+    "WelcomeReelText"
+  ],
+  "summary": "One centred line of the welcome reel, set exactly as the native launch mark sets its wordmark, with caller-supplied copy and colours and an optional coloured full stop.",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "The contract preview covers the lead verb, a reel verb, the landed line and large text; focused unit tests and the welcome/bootstrap tests exercise the baseline grid, semantics and handoff."
+  },
+  "dart": {
+    "symbol": "CatchWelcomeText",
+    "file": "packages/catch_ui/lib/src/components/catch_welcome_text.dart",
+    "constructors": [
+      "CatchWelcomeText"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/WelcomeText",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "WelcomeText",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "notes": "Localized by the feature, without a closing full stop."
+      },
+      {
+        "name": "color",
+        "type": "color",
+        "required": true,
+        "dartType": "Color"
+      },
+      {
+        "name": "periodColor",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "notes": "Paints a closing full stop in this colour; null sets none. The stop is spoken as part of the line."
+      }
+    ],
+    "states": [
+      "lead",
+      "reel",
+      "landed",
+      "large-text"
+    ],
+    "slots": [],
+    "tokens": [
+      "font.family.voice",
+      "theme.light.color.ink",
+      "activity.socialRun.accent"
+    ],
+    "dartRoles": [
+      "CatchWelcomeTokens"
+    ],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Text scale is capped at CatchWelcomeTokens.welcomeReelMaxTextScale so the line keeps the launch mark's baseline grid; the full line stays in semantics."
+      },
+      "reducedMotion": {
+        "policy": "The material owns no animation; features select their stable resting or reduced-motion state."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Features own localization, activity palette selection and animation state; this material owns rich paint, fitting and underline geometry.",
+      "The welcome 36 px Archivo recipe and its negative tracking stay package-internal; this does not add a CatchText variant or expose typography/opacity knobs."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.welcome_text",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "none",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.welcome_text",
+    "decisionRef": "pattern-family:welcome-text-material"
+  },
+  "level": "L3",
+  "roleNoun": "Text",
+  "naming": {
+    "useCase": "Welcome",
+    "comparedWith": [
+      "catch.text"
+    ],
+    "reason": "CatchText renders one function-family text role. This welcome material measures a brand-plus-phrase lockup and owns its fitted underline, or paints a rich reel row with a separately faded period and capped text scaling."
+  }
+}

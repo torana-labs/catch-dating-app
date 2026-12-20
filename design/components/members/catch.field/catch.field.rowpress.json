@@ -1,0 +1,25 @@
+{
+  "id": "catch.field.rowpress",
+  "symbol": "CatchRowPressSurface",
+  "file": "packages/catch_ui/lib/src/primitives/catch_row_press_surface.dart",
+  "summary": "Internal press renderer for the exact Field, button, index and choice owners; never exported for product row composition.",
+  "states": [
+    "default"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.field"
+  },
+  "level": "L2",
+  "roleNoun": "Surface",
+  "naming": {
+    "useCase": "RowPress",
+    "comparedWith": [
+      "catch.field"
+    ],
+    "reason": "Internal press renderer for the exact Field, button, index and choice owners; never exported for product row composition."
+  }
+}

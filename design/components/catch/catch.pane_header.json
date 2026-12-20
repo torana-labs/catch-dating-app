@@ -1,0 +1,149 @@
+{
+  "id": "catch.pane_header",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchPaneHeader",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T3",
+  "summary": "The 56 px row that heads one pane of a list and detail layout, as data: a breadcrumb kicker, the title with a muted count and note, a back button and small trailing actions, over one hairline.",
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/PaneHeaderData",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "PaneHeaderData",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "dartType": "String"
+      },
+      {
+        "name": "kicker",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "notes": "The breadcrumb before the title."
+      },
+      {
+        "name": "count",
+        "type": "number",
+        "required": false,
+        "dartType": "int?",
+        "notes": "Muted after the title."
+      },
+      {
+        "name": "note",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "notes": "A muted line after the title."
+      },
+      {
+        "name": "back",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchTopBarBack?",
+        "notes": "A plain back or close button first; null onPressed pops."
+      },
+      {
+        "name": "trailing",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "notes": "The small actions at the end."
+      }
+    ],
+    "states": [
+      "list-pane",
+      "detail-pane",
+      "back",
+      "aligned-panes"
+    ],
+    "slots": [
+      {
+        "name": "trailing",
+        "kind": "header-trailing"
+      }
+    ],
+    "tokens": [
+      "theme.light.color.line",
+      "theme.light.color.ink2",
+      "size.controlSm"
+    ],
+    "dartRoles": [
+      "CatchWorkspaceHeader",
+      "CatchTopBarBack",
+      "CatchLayout.topBarHeight"
+    ],
+    "goldens": [
+      "pane_header_family"
+    ],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.button",
+      "catch.icon_button"
+    ],
+    "notes": [
+      "Put it first in each pane. It sits in a CatchWorkspaceHeader, so pane headers side by side share one height and one hairline. Views, filters and position stay on the React CatchWorkspaceHeader until a board needs them in Flutter."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.pane_header",
+    "publicApi": true,
+    "stateOwnership": "slot-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.pane_header"
+  },
+  "dart": {
+    "symbol": "CatchPaneHeader",
+    "file": "packages/catch_ui/lib/src/patterns/catch_pane_header.dart",
+    "constructors": [
+      "CatchPaneHeader"
+    ]
+  },
+  "level": "L4",
+  "roleNoun": "Header",
+  "naming": {
+    "useCase": "Pane",
+    "comparedWith": [
+      "catch.workspace_header"
+    ],
+    "reason": "Draws the pane header row from data. CatchWorkspaceHeader only measures and aligns whatever header it wraps, so pane headers side by side share one height."
+  }
+}

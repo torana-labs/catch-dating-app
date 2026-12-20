@@ -1,0 +1,268 @@
+{
+  "id": "catch.confirm_dialog",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchDialog",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T1",
+  "aliases": [
+    "ConfirmDialog",
+    "AlertDialog",
+    "ConfirmationDialog",
+    "ModalDialog"
+  ],
+  "summary": "Canonical bounded modal frame with slotted content/actions and a typed confirmation recipe. The stable confirm_dialog ID now owns both former dialog contracts.",
+  "dart": {
+    "symbol": "CatchDialog",
+    "file": "packages/catch_ui/lib/src/components/catch_dialog.dart",
+    "constructors": [
+      "CatchDialog",
+      "CatchDialog.confirmation"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Dialog",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Dialog",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string"
+      },
+      {
+        "name": "child",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget",
+        "tsType": "ReactNode",
+        "notes": "Required non-null body for the default constructor; confirmation receives message instead."
+      },
+      {
+        "name": "actions",
+        "type": "list",
+        "required": true,
+        "dartType": "List<Widget>",
+        "tsType": "ReactNode",
+        "notes": "Default constructor receives List<Widget>; confirmation receives List<CatchDialogAction<T>> and owns typed Navigator results."
+      },
+      {
+        "name": "message",
+        "type": "string",
+        "required": false,
+        "dartType": "String",
+        "tsType": "string",
+        "notes": "Required by confirmation; an empty message omits supporting copy and its gap."
+      },
+      {
+        "name": "open",
+        "type": "bool",
+        "required": true,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "onClose",
+        "type": "callback",
+        "required": true,
+        "dartType": "VoidCallback",
+        "tsType": "() => void"
+      },
+      {
+        "name": "confirm",
+        "type": "object",
+        "required": true,
+        "dartType": "CatchDialogAction",
+        "tsType": "CatchDialogAction & {tone?: \"default\" | \"danger\"}"
+      },
+      {
+        "name": "cancel",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchDialogAction?",
+        "tsType": "CatchDialogAction"
+      }
+    ],
+    "states": [
+      "default",
+      "destructive",
+      "no-message",
+      "two-actions",
+      "multi-action-stack",
+      "adaptive-material",
+      "short-form",
+      "multiline-form",
+      "actions",
+      "no-actions"
+    ],
+    "slots": [
+      {
+        "name": "child",
+        "kind": "form-body",
+        "allowedComponents": [
+          "catch.field",
+          "catch.section"
+        ]
+      },
+      {
+        "name": "actions",
+        "kind": "dialog-action-list",
+        "allowedComponents": [
+          "catch.button"
+        ]
+      }
+    ],
+    "tokens": [
+      "space.s2",
+      "space.s3",
+      "space.s4",
+      "radius.lg",
+      "theme.light.color.ink",
+      "theme.light.color.ink2",
+      "theme.light.color.surface",
+      "space.s5"
+    ],
+    "dartRoles": [
+      "CatchDialogAction",
+      "CatchSurfaceEmphasis.floating",
+      "CatchTextStyles.titleL",
+      "CatchTextStyles.supporting",
+      "CatchSurface",
+      "CatchInsets.confirmDialogCard",
+      "CatchLayout.confirmDialogInset",
+      "CatchLayout.confirmDialogMaxWidth"
+    ],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Measure action labels using the button typography, padding and platform text scaler; stack choices when equal-width horizontal actions cannot fit. Preserve complete labels and typed results."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.field",
+      "catch.section",
+      "catch.button"
+    ],
+    "notes": [
+      "Use the default constructor for slotted modal content/actions and CatchDialog<T>.confirmation for typed choices. Both share the same frame and title renderer.",
+      "Use showCatchAdaptiveDialog for runtime confirmations so iOS retains CupertinoAlertDialog and Material uses the shared confirmation recipe.",
+      "The stable catch.confirm_dialog ID subsumes the retired catch.form_dialog contract.",
+      "Confirmation action reflow uses CatchButton.minimumLabelWidth; two short actions stay horizontal, long or scaled labels stack before they split."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.confirm_dialog",
+    "publicApi": true,
+    "stateOwnership": "slot-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.confirm_dialog"
+  },
+  "level": "L3",
+  "roleNoun": "Dialog",
+  "naming": {
+    "useCase": "",
+    "reason": "Confirmation choices and compact form content share one bounded modal frame. A named confirmation recipe preserves typed results, centered copy and equal or stacked actions; the default constructor retains slotted body and trailing actions."
+  },
+  "react": {
+    "symbol": "CatchDialog",
+    "file": "packages/web-ui/src/components/CatchDialog.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchDialog.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "destructive"
+      ]
+    },
+    "notes": "A native modal dialog. The confirmation recipe (the web default, Flutter's CatchDialog.confirmation) confirms a risky action: focus stays inside, Escape and the scrim close it, and the confirming action comes last. The content recipe is Flutter's default constructor: a title and subtitle beside a close button (closeLabel names it), slotted children that scroll inside the card when the window is short, and optional trailing actions."
+  },
+  "system": {
+    "name": "Dialog",
+    "states": [
+      "rest"
+    ],
+    "slots": [
+      "title",
+      "body",
+      "confirm",
+      "cancel"
+    ],
+    "props": [
+      {
+        "name": "open",
+        "tsType": "boolean",
+        "required": true
+      },
+      {
+        "name": "onClose",
+        "tsType": "() => void",
+        "required": false
+      },
+      {
+        "name": "title",
+        "tsType": "React.ReactNode",
+        "required": true
+      },
+      {
+        "name": "body",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "confirm",
+        "tsType": "Pick<ButtonProps, \"label\" | \"onPressed\" | \"loading\">",
+        "required": true
+      },
+      {
+        "name": "cancel",
+        "tsType": "Pick<ButtonProps, \"label\" | \"onPressed\">",
+        "required": false
+      },
+      {
+        "name": "tone",
+        "tsType": "\"default\" | \"destructive\"",
+        "required": false
+      },
+      {
+        "name": "contained",
+        "tsType": "boolean",
+        "required": false
+      }
+    ]
+  }
+}

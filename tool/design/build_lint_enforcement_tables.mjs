@@ -4,8 +4,8 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 
 import {fromRepo, repoRoot} from "../lib/repo_paths.mjs";
+import {loadComponentRegistry} from "./lib/component_registry.mjs";
 
-const registryPath = fromRepo("design/components/catch.components.json");
 const outputs = {
   tables: fromRepo("packages/catch_ui_lints/lib/src/catch_ui_rules_tables.g.dart"),
   expectations: fromRepo("tool/design/generated/enforcement_expectations.json"),
@@ -133,7 +133,7 @@ function runCli() {
     console.error(`Unknown argument: ${unknown[0]}`);
     process.exit(64);
   }
-  const registry = JSON.parse(fs.readFileSync(registryPath, "utf8"));
+  const registry = loadComponentRegistry();
   const generated = buildLintEnforcementOutputs(registry);
   const failures = [];
 

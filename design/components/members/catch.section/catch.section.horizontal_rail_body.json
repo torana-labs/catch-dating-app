@@ -1,0 +1,28 @@
+{
+  "id": "catch.section.horizontal_rail_body",
+  "symbol": "CatchHorizontalScrollView",
+  "file": "packages/catch_ui/lib/src/components/catch_horizontal_scroll_view.dart",
+  "summary": "Section-owned horizontal viewport with lazy bounded-height or intrinsic-height items. Fixed and fractional width policy applies to content and the final footer; no separate public item renderer.",
+  "states": [
+    "bounded-height",
+    "intrinsic-height",
+    "trailing-slot",
+    "scrolling"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.section",
+    "parentConceptId": "catch.section",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.section"
+  },
+  "level": "L3",
+  "roleNoun": "ScrollView",
+  "naming": {
+    "useCase": "Horizontal",
+    "comparedWith": [
+      "catch.section"
+    ],
+    "reason": "Owns horizontal item scrolling within a section, including bounded-height laziness and intrinsic-height rows. The parent Section owns heading and chrome; page-scale vertical scroll owners have a different obstruction and fill contract."
+  }
+}

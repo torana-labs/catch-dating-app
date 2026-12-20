@@ -1,0 +1,273 @@
+{
+  "id": "catch.organizer_poster",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchPoster",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T2",
+  "aliases": [
+    "EditorialCard",
+    "MediaCard",
+    "FeatureCard",
+    "PosterCard",
+    "OrganizerPoster"
+  ],
+  "summary": "Canonical organizer material with editorial, photo, split, and minimal layouts plus paper, ink, and signal treatments.",
+  "dart": {
+    "symbol": "CatchPoster",
+    "file": "packages/catch_ui/lib/src/components/catch_poster.dart",
+    "constructors": [
+      "CatchPoster"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/OrganizerPoster",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "OrganizerPoster",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "media",
+        "type": "widget",
+        "required": true,
+        "dartType": "Widget",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "kicker",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string"
+      },
+      {
+        "name": "tagline",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "meta",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "footer",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "mediaOverlay",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "onTap",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?",
+        "tsType": "() => void"
+      },
+      {
+        "name": "variant",
+        "type": "enum",
+        "required": false,
+        "default": "editorial",
+        "dartType": "CatchPosterVariant",
+        "tsType": "CatchPosterVariant",
+        "values": [
+          "editorial",
+          "photo",
+          "split",
+          "minimal"
+        ]
+      },
+      {
+        "name": "tone",
+        "type": "enum",
+        "required": false,
+        "default": "paper",
+        "dartType": "CatchPosterTone",
+        "tsType": "CatchPosterTone",
+        "values": [
+          "paper",
+          "ink",
+          "signal"
+        ]
+      },
+      {
+        "name": "showArrow",
+        "type": "bool",
+        "required": false,
+        "default": true,
+        "dartType": "bool",
+        "tsType": "boolean"
+      }
+    ],
+    "states": [
+      "editorial-paper",
+      "photo-ink",
+      "split-signal",
+      "minimal-paper",
+      "photo",
+      "fallback-artwork",
+      "with-footer",
+      "long-copy"
+    ],
+    "slots": [
+      {
+        "name": "media",
+        "kind": "required-media-widget"
+      },
+      {
+        "name": "mediaOverlay",
+        "kind": "optional-overlay-widget"
+      },
+      {
+        "name": "footer",
+        "kind": "optional-footer-widget"
+      }
+    ],
+    "tokens": [
+      "space.s2",
+      "space.s3",
+      "space.s4",
+      "theme.light.color.primary",
+      "theme.light.color.surface",
+      "theme.light.color.raised",
+      "theme.light.color.ink"
+    ],
+    "dartRoles": [
+      "CatchPosterVariant",
+      "CatchPosterTone",
+      "OrganizerPlaceholderCover",
+      "OrganizerCover",
+      "CatchSurface"
+    ],
+    "goldens": [],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.club_cover",
+      "catch.surface"
+    ],
+    "notes": [
+      "Organizer identity uses this poster family; do not rebuild poster layouts in Explore, Club Detail, Host, or share surfaces.",
+      "Host customization may select only the registered layout and treatment enums until a broader recipe contract is approved."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.organizer_poster",
+    "publicApi": true,
+    "stateOwnership": "display-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.organizer_poster"
+  },
+  "level": "L3",
+  "roleNoun": "Poster",
+  "naming": {
+    "useCase": ""
+  },
+  "system": {
+    "name": "OrganiserCard",
+    "states": [
+      "rest",
+      "toggled"
+    ],
+    "slots": [
+      "name",
+      "meta"
+    ],
+    "props": [
+      {
+        "name": "name",
+        "tsType": "React.ReactNode",
+        "required": true
+      },
+      {
+        "name": "initials",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "logoUrl",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "color",
+        "tsType": "Format",
+        "required": false
+      },
+      {
+        "name": "meta",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "following",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "onFollow",
+        "tsType": "() => void",
+        "required": false
+      },
+      {
+        "name": "href",
+        "tsType": "string",
+        "required": false
+      }
+    ]
+  }
+}

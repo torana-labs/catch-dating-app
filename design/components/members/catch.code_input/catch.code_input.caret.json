@@ -1,0 +1,26 @@
+{
+  "id": "catch.code_input.caret",
+  "symbol": "CatchCodeCaretIndicator",
+  "file": "packages/catch_ui/lib/src/primitives/catch_code_caret_indicator.dart",
+  "summary": "Direct active-caret renderer used inside code-input cells.",
+  "states": [
+    "default",
+    "accent"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.code_input",
+    "parentConceptId": "catch.code_input",
+    "qualifier": "anatomy",
+    "decisionRef": "pattern-family:code-entry-canonical-input"
+  },
+  "level": "L2",
+  "roleNoun": "Indicator",
+  "naming": {
+    "useCase": "CodeCaret",
+    "comparedWith": [
+      "catch.code_input"
+    ],
+    "reason": "Indicates an insertion position inside an empty verification cell; it has no progress or loading behavior."
+  }
+}

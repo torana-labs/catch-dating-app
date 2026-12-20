@@ -1,0 +1,29 @@
+{
+  "id": "catch.organizer_poster.header",
+  "symbol": "CatchPosterHeader",
+  "file": "packages/catch_ui/lib/src/components/catch_poster.dart",
+  "summary": "Poster copy with kicker, title and optional arrow, tagline, meta and footer, in regular, compact, roomy and on-photo modes.",
+  "states": [
+    "regular",
+    "compact",
+    "roomy",
+    "on-photo",
+    "with-footer"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.organizer_poster",
+    "parentConceptId": "catch.organizer_poster",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.organizer_poster"
+  },
+  "level": "L3",
+  "roleNoun": "Header",
+  "naming": {
+    "useCase": "Poster",
+    "comparedWith": [
+      "catch.organizer_poster"
+    ],
+    "reason": "Owns the poster heading assembly and its tone-resolved colors; it is heading anatomy of the Poster concept, not a general section heading."
+  }
+}

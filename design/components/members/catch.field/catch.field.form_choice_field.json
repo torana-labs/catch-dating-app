@@ -1,0 +1,30 @@
+{
+  "id": "catch.field.form_choice_field",
+  "symbol": "CatchFormChoiceField",
+  "file": "packages/catch_ui/lib/src/patterns/catch_form_choice_field.dart",
+  "summary": "Typed single or multiple choice drafts share one explicit-save lifecycle through named constructors.",
+  "states": [
+    "ready",
+    "editing",
+    "saving",
+    "error"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "layout",
+    "decisionRef": "pattern-family:form-field-draft-editing"
+  },
+  "level": "L4",
+  "roleNoun": "Field",
+  "naming": {
+    "useCase": "FormChoice",
+    "comparedWith": [
+      "catch.field",
+      "catch.field.form_text_field",
+      "catch.field.form_range_field"
+    ],
+    "reason": "Coordinates typed selection drafts, cancellation and patch saves for the parent field concept. Single and multiple cardinality share one lifecycle through named constructors. Unlike FormTextField it has no text controller or parsing; unlike FormRangeField it edits discrete choices rather than two numeric bounds."
+  }
+}

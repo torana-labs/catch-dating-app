@@ -1,0 +1,18 @@
+{
+  "id": "catch.field.accordion_controller",
+  "symbol": "CatchAccordionController",
+  "summary": "Exclusive inline editor state; screens own rendering and persistence.",
+  "states": [
+    "first-open",
+    "second-open",
+    "collapsed"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.field"
+  },
+  "file": "packages/catch_ui/lib/src/components/catch_accordion_controller.dart"
+}
