@@ -6,7 +6,6 @@
     "tool/copy/check_l10n_key_usage.test.mjs",
     "tool/copy/fixtures/l10n_key_usage/**",
     "packages/l10n/lib/app_en.arb",
-    "lib/**/*.dart",
     "packages/platform/lib/**/*.dart",
     "packages/catch_*/lib/**/*.dart",
     "apps/*/lib/**/*.dart",

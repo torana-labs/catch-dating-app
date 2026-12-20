@@ -595,7 +595,6 @@ test("composed AsyncValue reads gate blocks in Flutter CI and owns its sources",
   for (const authority of [
     "tool/architecture/async_value_reads_baseline.json",
     "test/tool/async_value_reads_test.dart",
-    "lib/**",
     "apps/host/lib/**",
     "apps/consumer/lib/**",
     "packages/*/lib/**",
@@ -629,7 +628,8 @@ test("resolved composition gate owns its authorities and both split suites", () 
     "tool/design/lib/screen_registries.mjs",
     "apps/consumer/lib/routing/consumer_router.dart",
     "apps/host/lib/routing/host_router.dart",
-    "lib/**",
+    "packages/catch_pages/lib/**",
+    "packages/catch_*/lib/parts/**",
     "apps/host/lib/**",
     "apps/consumer/lib/**",
   ]) {

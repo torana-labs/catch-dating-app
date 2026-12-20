@@ -402,6 +402,19 @@ test("scenario fixture changes select the active demo consumer", () => {
   assert.deepEqual(plan.ownersByPath[changedPath], ["demo:ops"]);
 });
 
+// The index check reads every data/ repository and customDomains; a change to
+// either must select it, or a query can ship without its Firestore index.
+test("a context package repository or custom-domain change selects the index check", () => {
+  for (const changedPath of ["packages/catch_account/lib/data/auth_repository.dart",
+    "functions/src/customDomains/domainPolicy.ts"]) {
+    const result = run(["affected-tools", "--paths", changedPath, "--json"]);
+    assert.equal(result.status, 0, result.stderr);
+    const plan = JSON.parse(result.stdout);
+    assert.equal(plan.mode, "affected", changedPath);
+    assert.ok(plan.ownersByPath[changedPath]?.includes("contracts:firestore-query-indexes"), changedPath);
+  }
+});
+
 test("a failing imported proof propagates through the supported owner command", context => {
   const fixture = createRunnerFixture(context);
   fs.writeFileSync(path.join(fixture, "tool/alternate.test.mjs"), "import './proof.test.mjs';");

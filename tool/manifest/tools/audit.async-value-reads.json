@@ -29,7 +29,6 @@
     "tool/architecture/async_value_reads_baseline.json",
     "test/tool/async_value_reads_test.dart",
     "test/tool/fixtures/async_value_reads_fixture.dart",
-    "lib/**",
     "apps/host/lib/**",
     "apps/consumer/lib/**",
     "packages/*/lib/**"
