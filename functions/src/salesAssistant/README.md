@@ -62,6 +62,27 @@ token comes from `CATCH_ADMIN_ASSISTANT_ID_TOKEN`, which
 client's own Firebase account through the Admin SDK and refuses an account
 that holds any role.
 
+## Drafting
+
+`drafting.catalog`, `drafting.saveClause`, `drafting.generate` and
+`drafting.job` (`drafting.ts`) let an agent prepare outreach for the
+organizers its delegation names; a queue-wide delegation can't hold them.
+The agent reads an organizer's clauses and evidence, saves clauses, and asks
+for a draft built only from approved clauses. A clause in the agent's own
+words is saved unapproved; one that repeats an Owner template
+(`salesSettings/outreachTemplates`, read through `outreach.status`) word for
+word, with its `templateId`, is approved by the template. The agent can't
+approve, copy or send a draft: an employee reviews the exact text in Admin,
+and only an approved draft enters the outreach queue.
+
+The Sales intelligence services take employee principals only, so these
+actions run as the delegation's employee with the Owner role removed, and
+the services' authorize hook re-runs the delegation check for the organizer
+the request names. `drafting.ts` prefixes each request ID with a digest of
+the client ID, so an agent's receipts and draft jobs never meet the
+employee's own, and a job is read only under its own organizer. Request IDs
+here are at most 80 characters.
+
 ## MCP door
 
 The same delegated actions are MCP tools at `<Admin origin>/mcp` (Streamable

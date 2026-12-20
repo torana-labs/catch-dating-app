@@ -5,6 +5,7 @@ import {executeSalesAction, executeSalesRead} from "../admin/sales/service";
 import type {
   SalesMutationAction, SalesReadAction,
 } from "../admin/sales/types";
+import {DRAFTING_ACTIONS, executeDrafting} from "./drafting";
 import {createSalesAssistantGateway, type AssistantGatewayDeps} from
   "./gateway";
 import {handleMcp} from "./mcp";
@@ -16,15 +17,21 @@ function gatewayDeps(): AssistantGatewayDeps {
     verifyIdToken: (token) => admin.auth().verifyIdToken(token, true),
     getUser: (uid) => admin.auth().getUser(uid),
     executeRead: (db, principal, action, payload, authorization) =>
-      executeSalesRead(principal, action as SalesReadAction, payload, {
-        firestore: () => db, now: () => new Date(),
-        ...authorization,
-      }),
+      DRAFTING_ACTIONS.includes(action) ?
+        executeDrafting(db, principal, action, payload, () => new Date(),
+          authorization) :
+        executeSalesRead(principal, action as SalesReadAction, payload, {
+          firestore: () => db, now: () => new Date(),
+          ...authorization,
+        }),
     executeAction: (db, principal, action, payload, now, authorization) =>
-      executeSalesAction(principal, action as SalesMutationAction, payload, {
-        firestore: () => db, now: () => now,
-        ...authorization,
-      }),
+      DRAFTING_ACTIONS.includes(action) ?
+        executeDrafting(db, principal, action, payload, () => new Date(),
+          authorization) :
+        executeSalesAction(principal, action as SalesMutationAction, payload, {
+          firestore: () => db, now: () => now,
+          ...authorization,
+        }),
     now: () => new Date(),
   };
 }

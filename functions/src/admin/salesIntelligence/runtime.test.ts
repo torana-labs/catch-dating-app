@@ -37,6 +37,8 @@ import {buildOutreachInput, buildPartnerOutreachInput, recordPartnerOperationsDr
   type DraftRequest, type IntelligenceDeps} from "./service";
 import {PARTNER_TERMS_VERSION, type PartnerDeps} from "../../partners/model";
 import {contractValidator} from "../../shared/contractTestValidators";
+import {DRAFTING_ACTIONS} from "../../salesAssistant/actions";
+import {executeDrafting} from "../../salesAssistant/drafting";
 
 const validateSalesActivityDocument =
   contractValidator("SalesActivityDocument");
@@ -820,3 +822,57 @@ test("a clause saved from a template is approved; a founding one needs places le
     /no longer eligible/u, "removing the template withdraws its clauses");
 });
 
+
+test("a delegated agent saves clauses and asks for drafts, but approves nothing", async () => {
+  const f = fixture();
+  f.db.docs.set("salesSettings/outreachTemplates", {schemaVersion: 1,
+    classification: "sales_private", revision: 1, updatedBy: "owner-one", updatedAt: started,
+    templates: [{templateId: "cta-template", kind: "cta", text: "Example closing line.", offer: null}]});
+  const principal = {uid: "employee-one", roles: ["admin", "adminOwner"], clientId: "agent-one",
+    clientAuthUid: "agent-auth", delegationId: "delegation-one", organizerIds: ["org-one", "org-two"],
+    allowedActions: [...DRAFTING_ACTIONS], fieldIds: [], readEndpoints: false as const};
+  let revoked = false;
+  const checked: Array<string | null> = [];
+  const authorization = {
+    authorizeInTransaction: async () => undefined,
+    authorizeRead: async (_db: unknown, _principal: unknown, _action: string, organizerId: string | null) => {
+      checked.push(organizerId);
+      if (revoked) throw new Error("Delegation changed before execution.");
+    },
+  };
+  const run = (action: string, payload: Record<string, unknown>) => executeDrafting(
+    f.db as unknown as FirebaseFirestore.Firestore, principal, action, payload,
+    () => new Date(started), authorization);
+
+  await assert.rejects(run("drafting.catalog", {organizerId: "org-three"}), /outside delegation/u);
+  const catalog = await run("drafting.catalog", {organizerId: "org-one"}) as {clauses: unknown[]};
+  assert.equal(catalog.clauses.length, 3);
+  assert.ok(checked.length > 0 && checked.every((organizerId) => organizerId === "org-one"));
+
+  const clause = {clauseId: "cta-agent", organizerId: "org-one", expectedRevision: 0, kind: "cta",
+    text: "An agent's own closing line.", evidenceIds: [], validUntil: "2026-11-01T00:00:00.000Z",
+    permission: "not_required"};
+  await run("drafting.saveClause", {...clause, requestId: "agent-clause-1"});
+  assert.equal(f.db.docs.get("salesIntelligenceClauses/cta-agent")?.state, "draft",
+    "the agent's own wording waits for an employee");
+  await run("drafting.saveClause", {...clause, clauseId: "cta-template-copy",
+    text: "Example closing line.", templateId: "cta-template", requestId: "agent-clause-2"});
+  assert.equal(f.db.docs.get("salesIntelligenceClauses/cta-template-copy")?.state, "approved");
+
+  const draft = await run("drafting.generate", {requestId: "agent-draft-1",
+    sourceRequest: {...sampleRequest.sourceRequest, ctaIds: ["cta-template-copy"]}}) as {status: string};
+  assert.equal(draft.status, "completed");
+  const job = await run("drafting.job", {organizerId: "org-one", requestId: "agent-draft-1"}) as
+    {status: string; result: {draftId: string}};
+  assert.equal(job.status, "completed");
+  assert.equal(f.db.docs.get(`salesOutreachDrafts/${job.result.draftId}`)?.status, "pending_review",
+    "the draft waits for an employee's review");
+  await assert.rejects(run("drafting.job", {organizerId: "org-two", requestId: "agent-draft-1"}),
+    /not found/u, "a job is read only under its own organizer");
+  await assert.rejects(getDraftJob(f.deps, actor, {requestId: "agent-draft-1"}), /not found/u,
+    "the agent's request IDs never meet the employee's");
+
+  revoked = true;
+  await assert.rejects(run("drafting.generate", {requestId: "agent-draft-2",
+    sourceRequest: sampleRequest.sourceRequest}), /Delegation changed/u);
+});

@@ -3,6 +3,7 @@ import {HttpsError} from "firebase-functions/v2/https";
 import {SALES_ACTION_SCHEMAS, SALES_READ_SCHEMAS} from "../admin/sales/schemas";
 import type {SalesMutationAction, SalesReadAction} from "../admin/sales/types";
 import {ASSISTANT_ACTIONS, READ_ACTIONS} from "./actions";
+import {DRAFTING_SCHEMAS} from "./draftingSchemas";
 import {
   assertPayload, chargeBudget, createSalesAssistantAuthorization,
   delegatedPrincipal, GatewayError, type AssistantGatewayDeps,
@@ -41,6 +42,15 @@ const TOOL_DESCRIPTIONS: Record<string, string> = {
     "with its recipient and exact text; send it exactly as written, then " +
     "report it with outreach_confirm before the lease ends.",
   "outreach.confirm": "Report whether a leased message was sent.",
+  "drafting.catalog": "Read a host's clauses and the evidence behind them, " +
+    "to choose clauses for a draft. The Owner's templates come with " +
+    "outreach_status.",
+  "drafting.saveClause": "Save a clause for a host. Your own wording is " +
+    "saved for an employee to approve; a clause that repeats an Owner " +
+    "template word for word, with its templateId, is approved by it.",
+  "drafting.generate": "Ask for a draft built only from a host's approved " +
+    "clauses. An employee reviews the exact text before it can be sent.",
+  "drafting.job": "Read the draft a drafting_generate request made.",
 };
 
 const WRITE_NOTE = " Writes need a requestId you choose (8 to 96 letters, " +
@@ -65,9 +75,9 @@ export function toolsFor(allowedActions: readonly string[]) {
   return ASSISTANT_ACTIONS.filter((action) => allowedActions.includes(action))
     .map((action) => {
       const read = isRead(action);
-      const inputSchema = read ?
+      const inputSchema = DRAFTING_SCHEMAS[action] ?? (read ?
         SALES_READ_SCHEMAS[action as SalesReadAction] :
-        SALES_ACTION_SCHEMAS[action as SalesMutationAction];
+        SALES_ACTION_SCHEMAS[action as SalesMutationAction]);
       return {
         name: toolName(action),
         title: action,

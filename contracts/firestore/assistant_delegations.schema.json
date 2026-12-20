@@ -63,7 +63,11 @@
           "evidence.propose",
           "outreach.status",
           "outreach.next",
-          "outreach.confirm"
+          "outreach.confirm",
+          "drafting.catalog",
+          "drafting.job",
+          "drafting.saveClause",
+          "drafting.generate"
         ]
       }
     },

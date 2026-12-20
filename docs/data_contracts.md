@@ -8178,6 +8178,12 @@ employee-approved outreach draft; partner drafts keep their own copy flow.
   `founding_places_gone` once the places run out. The send activity names its
   draft, and the draft's sentences name their clauses, so reports read copy
   features from there.
+- Delegated agents prepare drafts through `drafting.catalog`,
+  `drafting.saveClause`, `drafting.generate` and `drafting.job`, for named
+  organizers only. They run as the delegation's employee without the Owner
+  role, with request IDs namespaced by client, and save clauses unapproved
+  unless they repeat a template. Draft review, copy and approval stay with
+  employees in Admin.
 - The same actions are MCP tools at the Admin origin's `/mcp`. An MCP client
   connects with OAuth 2.1 and the Admin Owner approves it for one assistant
   client at Settings → Assistants. Registrations, pending requests and

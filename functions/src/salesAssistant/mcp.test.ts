@@ -379,3 +379,13 @@ test("tool names and schemas follow the delegation", () => {
     .includes("requestId"), true);
   assert.equal(tools[0].annotations.readOnlyHint, false);
 });
+
+test("drafting tools carry their own input schemas", () => {
+  const tools = toolsFor(["drafting.generate", "drafting.job"]);
+  assert.deepEqual(tools.map((tool) => [tool.name, tool.annotations.readOnlyHint]),
+    [["drafting_job", true], ["drafting_generate", false]]);
+  const generate = tools.find((tool) => tool.name === "drafting_generate");
+  assert.deepEqual((generate?.inputSchema as {required: string[]}).required,
+    ["requestId", "sourceRequest"]);
+  assert.match(generate?.description ?? "", /An employee reviews the exact text/u);
+});
