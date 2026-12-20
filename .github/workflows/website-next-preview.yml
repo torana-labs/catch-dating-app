@@ -107,6 +107,30 @@ jobs:
             --env CATCH_PUBLIC_FIRESTORE_PROJECT=catch-dating-app-64e51 catch-website-preview:build
           trap 'docker logs next-smoke; docker rm -f next-smoke' EXIT
           node "$RELEASE_SOURCE/website/scripts/next/containerSmoke.mjs" http://127.0.0.1:3130
+      # The release's consent -> Meta Pixel chain in a real browser (#2980):
+      # nothing loads before a choice, and "Allow analytics and marketing"
+      # loads fbevents.js and sends a PageView for the site's pixel. Main's
+      # check, the release's brand, pixel and banner copy; fbevents.js is a
+      # stand-in and every outside request is refused, so no event leaves the
+      # runner and Meta's own settings cannot hold a release.
+      - name: Install the pinned browser for the tag check
+        run: |
+          set -euo pipefail
+          version="$(node -p 'require("./package-lock.json").packages["node_modules/playwright"].version')"
+          npm install --no-save --no-package-lock --no-audit --no-fund --prefix "$RUNNER_TEMP/tag-check" "playwright@$version"
+          "$RUNNER_TEMP/tag-check/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Check marketing consent loads the Meta pixel and sends PageView in the container
+        env:
+          TAG_CHECK_MODULES: ${{ runner.temp }}/tag-check
+        run: |
+          set -euo pipefail
+          docker run --detach --name next-tags -p 127.0.0.1:3131:8080 \
+            --env CATCH_WEBSITE_STAGE=production \
+            --env CATCH_PUBLIC_FIRESTORE_PROJECT=catch-dating-app-64e51 catch-website-preview:build
+          trap 'docker logs next-tags; docker rm -f next-tags' EXIT
+          for _ in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:3131/host/ && break; sleep 1; done
+          curl -fsS -o /dev/null http://127.0.0.1:3131/host/ || { echo "::error::The tag-check container never answered /host/"; exit 1; }
+          node website/scripts/next/containerTagCheck.mjs http://127.0.0.1:3131 "$RELEASE_SOURCE"
       - id: package
         name: Preserve the tested image and Hosting bytes
         run: |
