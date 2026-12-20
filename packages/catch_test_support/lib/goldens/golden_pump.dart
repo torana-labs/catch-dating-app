@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_platform/theme/material_sdk_bridge.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -193,6 +194,7 @@ Widget _frame(
     child: MaterialApp(
       key: _catchGoldenRootKey,
       debugShowCheckedModeBanner: false,
+      builder: MaterialSdkBridge.builder(),
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: brightness == Brightness.dark

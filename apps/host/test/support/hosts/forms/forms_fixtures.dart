@@ -6,6 +6,7 @@ import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/domain/forms/host_form_summary.dart';
 import 'package:catch_forms/domain/host_application_summary.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/theme/material_sdk_bridge.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -223,6 +224,7 @@ Future<void> pumpFormsBody(
     MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
+      builder: MaterialSdkBridge.builder(),
       home: CatchRoot(child: CatchScreen(body: child)),
     ),
   );

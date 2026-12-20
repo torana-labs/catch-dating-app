@@ -1,4 +1,5 @@
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_platform/theme/material_sdk_bridge.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
@@ -65,10 +66,12 @@ class CatchWidgetbookApp extends StatelessWidget {
   }
 }
 
-// Widgetbook.material's own app builder, built from material_ui.
+// Widgetbook.material's own app builder, built from material_ui, under the
+// SDK Material bridge the app root mounts.
 Widget _catchPreviewAppBuilder(BuildContext context, Widget child) {
   return MaterialApp(
     debugShowCheckedModeBanner: false,
+    builder: MaterialSdkBridge.builder(),
     home: Material(child: child),
   );
 }
