@@ -1,6 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'support/tooltip_finder.dart';
@@ -228,6 +229,53 @@ void main() {
     }
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'bare glyphs keep the platform tap area at both ends of the bar',
+    (tester) async {
+      // 44 on Apple platforms, 48 elsewhere, though nothing is drawn.
+      final target = Size.square(CatchPlatformTokens.minimumInteractiveExtent);
+      for (final variant in const [
+        CatchTopBarVariant.tool,
+        CatchTopBarVariant.subject,
+        CatchTopBarVariant.moment,
+      ]) {
+        await _pumpScreen(
+          tester,
+          CatchTopBar(
+            variant: variant,
+            title: 'Harbor Social',
+            back: CatchTopBarBack(
+              close: variant == CatchTopBarVariant.moment,
+              onPressed: () {},
+            ),
+            actions: [
+              CatchIconAction.toolbar(
+                icon: CatchIcons.share,
+                tooltip: 'Share',
+                onPressed: () {},
+              ),
+            ],
+          ),
+        );
+        final leading = variant == CatchTopBarVariant.moment ? 'Close' : 'Back';
+        for (final tooltip in [leading, 'Share']) {
+          final action = find.byWidgetPredicate(
+            (widget) => widget is CatchIconAction && widget.tooltip == tooltip,
+          );
+          expect(
+            tester.getSize(action),
+            target,
+            reason: '$variant ${defaultTargetPlatform.name}',
+          );
+        }
+      }
+    },
+    variant: const TargetPlatformVariant(<TargetPlatform>{
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+    }),
+  );
 
   testWidgets('a wide bar is one 56 px row with a breadcrumb', (tester) async {
     await _pumpScreen(
