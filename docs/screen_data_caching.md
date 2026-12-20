@@ -204,7 +204,7 @@ callables that change data; reads keep the load deadlines of the table above.
 
 `appClockProvider` (`packages/platform/lib/cache/app_clock.dart`) gives now and timers;
 tests drive it with `fake_async` through `AppClock.custom`. Read owners and
-time rules under `lib/contexts` take the time from it. `dashboardNow`,
+time rules in the context packages take the time from it. `dashboardNow`,
 `exploreDiscoveryReferenceNow`, `eventChatNow` and `programProjectionClock`
 still read it for the dashboard, Explore, event chat and programme screens,
 and leave with those screens.

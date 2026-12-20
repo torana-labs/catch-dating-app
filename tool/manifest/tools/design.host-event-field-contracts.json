@@ -24,7 +24,6 @@
       "title": "Prefer shared design primitives over repeated local shells",
       "appliesTo": [
         "lib/**/presentation/**",
-        "lib/contexts/*/parts/**",
         "packages/catch_*/lib/parts/**",
         "lib/pages/**",
         "packages/catch_ui/lib/**",

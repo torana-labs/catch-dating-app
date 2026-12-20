@@ -206,9 +206,13 @@ test("context domain and data layers stay out of the new-widget inventory", (t) 
   };
   writeComponentRegistry(root, {components: []});
   const helper = "Widget eventBanner() => const SizedBox();\n";
-  write("lib/contexts/events/domain/event_banner.dart", helper);
-  write("lib/contexts/events/data/event_banner_repository.dart", helper);
-  write("lib/contexts/events/parts/event_banner_part.dart", helper);
+  write("packages/catch_events/lib/domain/event_banner.dart", helper);
+  write("packages/catch_events/lib/data/event_banner_repository.dart", helper);
+  write("packages/catch_events/lib/parts/event_banner_part.dart", helper);
+  // The map places each context in its package.
+  write("tool/architecture/context_map.json", JSON.stringify({
+    roots: {}, contexts: [{id: "events", owns: "Events.", package: "catch_events"}],
+  }));
 
   const result = spawnSync(process.execPath,
     ["tool/design/check_new_widget_inventory.mjs", "--base", "HEAD", "--json", "--no-write"],
@@ -216,7 +220,7 @@ test("context domain and data layers stay out of the new-widget inventory", (t) 
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(
     JSON.parse(result.stdout).addedWidgetHelpers.map(({file}) => file),
-    ["lib/contexts/events/parts/event_banner_part.dart"],
+    ["packages/catch_events/lib/parts/event_banner_part.dart"],
   );
 });
 

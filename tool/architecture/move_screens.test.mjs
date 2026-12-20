@@ -27,7 +27,7 @@ test("a library moves with its handwritten, cross-folder and generated parts, an
   const root = fixtureRepo({
     "tool/architecture/context_map.json": todayMap,
     "lib/hosts/today/today_screen.dart": [
-      "import 'package:catch_dating_app/contexts/events/data/event_repository.dart';",
+      "import 'package:catch_events/data/event_repository.dart';",
       "import 'today_state.dart';",
       "",
       "part 'sections/today_header.dart';",
@@ -55,7 +55,7 @@ test("a library moves with its handwritten, cross-folder and generated parts, an
     "lib/hosts/today/today_state.dart": "apps/host/lib/today/today_state.dart",
   });
   const screen = plan.writes.get("apps/host/lib/today/today_screen.dart");
-  assert.match(screen, /^import 'package:catch_dating_app\/contexts\/events\/data\/event_repository\.dart';$/mu);
+  assert.match(screen, /^import 'package:catch_events\/data\/event_repository\.dart';$/mu);
   assert.match(screen, /^import 'package:catch_host_app\/today\/today_state\.dart';$/mu);
   assert.match(screen, /^part 'sections\/today_header\.dart';$/mu);
   assert.match(screen, /^part '\.\.\/shared\/today_footer\.dart';$/mu);
@@ -84,13 +84,13 @@ test("closure, cross-app, pages-forward and context-order errors block a move", 
       {path: "lib/routing/", layer: "app"},
       {path: "lib/hosts/today/", layer: "app", moveTo: "apps/host/lib/today/", group: "host-today"},
       {path: "lib/hosts/door/door_screen.dart", layer: "app", moveTo: "lib/pages/door/door_screen.dart", group: "door-page"},
-      {path: "lib/hosts/live/live_query.dart", layer: "app", moveTo: "lib/contexts/events/data/live_query.dart", group: "live-query"},
+      {path: "lib/hosts/live/live_query.dart", layer: "app", moveTo: "packages/catch_events/lib/data/live_query.dart", group: "live-query"},
     ]),
     "lib/hosts/today/today_screen.dart": "class TodayScreen {}\n",
     "lib/routing/router.dart": "import 'package:catch_dating_app/hosts/today/today_screen.dart';\n\nfinal hostRouter = 1;\nfinal consumerRouter = 2;\n",
     "apps/consumer/lib/peek.dart": "import 'package:catch_dating_app/hosts/today/today_screen.dart';\n",
     "lib/hosts/door/door_screen.dart": "import 'package:catch_dating_app/hosts/today/today_screen.dart';\n",
-    "lib/hosts/live/live_query.dart": "import 'package:catch_dating_app/contexts/live/data/live_repository.dart';\n",
+    "lib/hosts/live/live_query.dart": "import 'package:catch_live/data/live_repository.dart';\n",
   });
   const today = planFor(root, "host-today").plan;
   const kinds = today.errors.map((error) => `${error.kind} ${error.file}`).sort();
@@ -265,10 +265,10 @@ test("a feature barrel stops exporting files that move into lib/pages or a later
       {path: "lib/hosts/", layer: "app"},
       {path: "lib/reviews/shared/", context: "events", moveTo: "lib/pages/reviews/", group: "page-reviews"},
       {path: "lib/reviews/presentation/review_actions.dart", context: "events",
-        moveTo: "lib/contexts/live/actions/review_actions.dart", group: "page-reviews"},
+        moveTo: "packages/catch_live/lib/actions/review_actions.dart", group: "page-reviews"},
     ]),
     "lib/reviews/reviews.dart": [
-      "export 'package:catch_dating_app/contexts/events/data/event_repository.dart';",
+      "export 'package:catch_events/data/event_repository.dart';",
       "export 'shared/reviews_section.dart'; // public-api: event page reviews",
       "export 'presentation/review_badge.dart';",
       "export 'presentation/review_actions.dart';",
@@ -285,7 +285,7 @@ test("a feature barrel stops exporting files that move into lib/pages or a later
   const barrel = "package:catch_dating_app/reviews/reviews.dart";
   const {plan} = planFor(root, "page-reviews", {uses: {
     "lib/hosts/mixed.dart": {[barrel]: {
-      "lib/contexts/events/data/event_repository.dart": ["EventRepository"],
+      "packages/catch_events/lib/data/event_repository.dart": ["EventRepository"],
       "lib/reviews/shared/reviews_section.dart": ["ReviewsSection"],
     }},
     "lib/hosts/shown.dart": {[barrel]: {
@@ -302,7 +302,7 @@ test("a feature barrel stops exporting files that move into lib/pages or a later
   // The barrel sits in the events context, below lib/pages and before live:
   // both exports would point the wrong way, so they go, comments and all.
   assert.equal(plan.writes.get("lib/reviews/reviews.dart"), [
-    "export 'package:catch_dating_app/contexts/events/data/event_repository.dart';",
+    "export 'package:catch_events/data/event_repository.dart';",
     "export 'presentation/review_badge.dart';",
     "",
   ].join("\n"));
@@ -324,7 +324,7 @@ test("a feature barrel stops exporting files that move into lib/pages or a later
   ].join("\n"));
   // Nothing else comes through the barrel, so the barrel import goes.
   assert.equal(plan.writes.get("lib/hosts/only.dart"), [
-    "import 'package:catch_dating_app/contexts/live/actions/review_actions.dart';",
+    "import 'package:catch_live/actions/review_actions.dart';",
     "import 'package:catch_dating_app/pages/reviews/reviews_section.dart';",
     "",
     "class Only {}",
@@ -460,7 +460,7 @@ function manageFixture({legacyScreen = true} = {}) {
         ? [{path: "lib/hosts/presentation/", layer: "app", moveTo: "apps/host/lib/events/manage/", group: "manage"}]
         : []),
       {path: "lib/hosts/today/", layer: "app", moveTo: "apps/host/lib/today/", group: "manage"},
-      {path: "lib/events/presentation/event_query.dart", layer: "app", moveTo: "lib/contexts/events/data/event_query.dart", group: "manage"},
+      {path: "lib/events/presentation/event_query.dart", layer: "app", moveTo: "packages/catch_events/lib/data/event_query.dart", group: "manage"},
     ]),
     "packages/catch_ui_lints/lib/src/migration_scope.dart": migrationScope,
     "lib/hosts/presentation/host_event_screen.dart": "part 'host_event_screen.g.dart';\n\nclass HostEventScreen {}\n",
@@ -514,7 +514,7 @@ test("legacyRuleMoves names only handwritten Dart files from legacy lib/ paths i
       ["lib/hosts/today/y.dart", "apps/host/lib/today/y.dart"],
       ["lib/hosts/presentation/z.g.dart", "apps/host/lib/events/manage/z.g.dart"],
       ["lib/hosts/presentation/z.dart", "apps/host/lib/events/manage/z.dart"],
-      ["lib/hosts/presentation/q.dart", "lib/contexts/hosts/q.dart"],
+      ["lib/hosts/presentation/q.dart", "packages/catch_hosts/lib/q.dart"],
       ["lib/hosts/presentation/README.md", "apps/host/lib/events/manage/README.md"],
     ]),
     isNewRoot,
@@ -629,7 +629,7 @@ test("--check fails when lib/ imports an app package or a moveTo is invalid", ()
   const root = fixtureRepo({
     "tool/architecture/context_map.json": mapSource([
       {path: "lib/hosts/", layer: "app"},
-      {path: "lib/hosts/door/", layer: "app", moveTo: "lib/contexts/events/parts/door/", group: "bad"},
+      {path: "lib/hosts/door/", layer: "app", moveTo: "packages/catch_events/lib/parts/door/", group: "bad"},
     ]),
     "lib/hosts/door/door_screen.dart": "class DoorScreen {}\n",
     "lib/hosts/leak.dart": "import 'package:catch_host_app/shell.dart';\n",
@@ -641,7 +641,7 @@ test("--check fails when lib/ imports an app package or a moveTo is invalid", ()
   assert.deepEqual(problems, [
     "apps/consumer/lib/leak.dart (apps/consumer) imports package:catch_host_app (apps/host).",
     "lib/hosts/leak.dart imports package:catch_host_app; lib/ and the shared packages never import an app.",
-    "lib/hosts/door/ moves to lib/contexts/events/parts/door/, but a move into a context goes to its actions/ or data/ folder",
+    "lib/hosts/door/ moves to packages/catch_events/lib/parts/door/, but a move into a context goes to its actions/ or data/ folder",
   ]);
 });
 

@@ -12,11 +12,13 @@ import {buildGroupPlan} from "./screen_move_apply.mjs";
 
 export const baseFiles = {
   "pubspec.yaml": "name: catch_dating_app\n",
-  "apps/host/pubspec.yaml": "name: catch_host_app\ndependencies:\n  catch_dating_app:\n    path: ../..\n  flutter:\n    sdk: flutter\ndev_dependencies:\n  flutter_test:\n    sdk: flutter\n",
-  "apps/consumer/pubspec.yaml": "name: catch_consumer_app\ndependencies:\n  catch_dating_app:\n    path: ../..\n  flutter:\n    sdk: flutter\ndev_dependencies:\n  flutter_test:\n    sdk: flutter\n",
+  "apps/host/pubspec.yaml": "name: catch_host_app\ndependencies:\n  catch_dating_app:\n    path: ../..\n  catch_events:\n    path: ../../packages/catch_events\n  catch_live:\n    path: ../../packages/catch_live\n  flutter:\n    sdk: flutter\ndev_dependencies:\n  flutter_test:\n    sdk: flutter\n",
+  "apps/consumer/pubspec.yaml": "name: catch_consumer_app\ndependencies:\n  catch_dating_app:\n    path: ../..\n  catch_events:\n    path: ../../packages/catch_events\n  catch_live:\n    path: ../../packages/catch_live\n  flutter:\n    sdk: flutter\ndev_dependencies:\n  flutter_test:\n    sdk: flutter\n",
   "widgetbook/pubspec.yaml": "name: widgetbook_workspace\ndependencies:\n  catch_dating_app:\n    path: ..\n",
   "apps/host/lib/main.dart": "import 'package:catch_dating_app/routing/router.dart';\n\nvoid main() => hostRouter;\n",
   "apps/consumer/lib/main.dart": "import 'package:catch_dating_app/routing/router.dart';\n\nvoid main() => consumerRouter;\n",
+  "packages/catch_events/pubspec.yaml": "name: catch_events\ndependencies:\n  catch_live:\n    path: ../catch_live\n",
+  "packages/catch_live/pubspec.yaml": "name: catch_live\n",
   "packages/catch_events/lib/data/event_repository.dart": "class EventRepository {}\n",
   "packages/catch_live/lib/data/live_repository.dart": "class LiveRepository {}\n",
   "lib/pages/frame/frame.dart": "class Frame {}\n",
@@ -31,12 +33,11 @@ export const baseFiles = {
 export function mapSource(legacy) {
   return `${JSON.stringify({
     roots: {
-      contexts: "lib/contexts/",
       pages: "lib/pages/",
       kernel: "packages/kernel/lib/",
       platform: "packages/platform/lib/",
     },
-    contexts: [{id: "events", owns: "Events."}, {id: "live", owns: "Live."}],
+    contexts: [{id: "events", owns: "Events.", package: "catch_events"}, {id: "live", owns: "Live.", package: "catch_live"}],
     legacy: [],
   }, null, 2).replace(/"legacy": \[\]/u, `"legacy": [\n${legacy.map((entry) => `    ${JSON.stringify(entry).replace(/":/gu, "\": ").replace(/,"/gu, ", \"")}`).join(",\n")}\n  ]`)}\n`;
 }

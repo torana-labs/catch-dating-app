@@ -41,7 +41,7 @@ test("new app-coupled core widgets follow feature naming and stay registered", (
     newWidgetPolicyIssues(
       {
         name: "ScreenShell",
-        file: "lib/contexts/events/parts/screen_shell.dart",
+        file: "packages/catch_events/lib/parts/screen_shell.dart",
         visibility: "public",
       },
       {
@@ -52,11 +52,11 @@ test("new app-coupled core widgets follow feature naming and stay registered", (
     ["noncanonical-feature-widget-name", "noncanonical-feature-widget-file", "missing-component-contract"],
   );
   assert.deepEqual(newWidgetPolicyIssues(
-    {name: "CatchEventCard", file: "lib/contexts/events/parts/catch_event_card.dart", visibility: "public"},
+    {name: "CatchEventCard", file: "packages/catch_events/lib/parts/catch_event_card.dart", visibility: "public"},
     {widgetbookCovered: true, componentContracted: true}),
   ["reserved-feature-widget-prefix"]);
   assert.deepEqual(newWidgetPolicyIssues(
-    {name: "EventCard", file: "lib/contexts/events/parts/event_card.dart", visibility: "public"},
+    {name: "EventCard", file: "packages/catch_events/lib/parts/event_card.dart", visibility: "public"},
     {widgetbookCovered: true, componentContracted: true}), []);
 });
 
@@ -235,13 +235,13 @@ test("exact public widget names collide across shared Consumer and Host roots", 
   };
 
   assert.deepEqual(publicWidgetNamingProblems([
-    {...base, file: "lib/contexts/events/parts/catch_cross_root_panel.dart"},
+    {...base, file: "packages/catch_events/lib/parts/catch_cross_root_panel.dart"},
     {...base, file: "apps/consumer/lib/cross_root_panel.dart"},
     {...base, file: "apps/host/lib/cross_root_panel.dart"},
   ]), [
     "duplicate public widget class CatchCrossRootPanel: " +
       "apps/consumer/lib/cross_root_panel.dart, apps/host/lib/cross_root_panel.dart, " +
-      "lib/contexts/events/parts/catch_cross_root_panel.dart",
+      "packages/catch_events/lib/parts/catch_cross_root_panel.dart",
   ]);
 });
 
@@ -257,7 +257,7 @@ test("normalized public widget names collide across production roots", () => {
     {
       ...base,
       name: "CatchCrossRootPanelWidget",
-      file: "lib/contexts/events/parts/catch_cross_root_panel.dart",
+      file: "packages/catch_events/lib/parts/catch_cross_root_panel.dart",
     },
     {
       ...base,
@@ -281,7 +281,7 @@ test("one governed concept family may span all production roots", () => {
     {
       ...governed,
       name: "CatchCrossRootPanel",
-      file: "lib/contexts/events/parts/catch_cross_root_panel.dart",
+      file: "packages/catch_events/lib/parts/catch_cross_root_panel.dart",
       conceptRole: "concept",
     },
     {
@@ -473,7 +473,7 @@ const aliasRegistry = [{
   dart: {symbol: "EventCard", file: "lib/events/shared/event_tiles/event_card.dart"},
   aliases: ["EventTicket", "EventTile"],
   contract: {members: [{id: "catch.event_card.thumbnail", symbol: "EventThumbnail",
-    file: "lib/contexts/events/parts/event_thumbnail.dart", aliases: ["EventImageThumb"]}]},
+    file: "packages/catch_events/lib/parts/event_thumbnail.dart", aliases: ["EventImageThumb"]}]},
 }];
 
 test("a new widget named like a registered component or alias points at it", () => {

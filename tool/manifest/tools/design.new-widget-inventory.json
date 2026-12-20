@@ -45,7 +45,6 @@
       "title": "Keep widget catalog rules and usage decisions current when widget architecture changes",
       "appliesTo": [
         "lib/**/presentation/**",
-        "lib/contexts/*/parts/**",
         "packages/catch_*/lib/parts/**",
         "lib/pages/**",
         "apps/consumer/lib/**",

@@ -10,9 +10,8 @@ test("only untracked generated contract Dart is collected", () => {
   for (const name of [
     "packages/platform/lib/schema_contracts/generated/paths.g.dart",
     "packages/platform/lib/schema_contracts/generated/callables/a.g.dart",
-    "lib/contexts/events/data/generated/create_event_callable_request.g.dart",
   ]) assert.equal(isGeneratedContractDart(name, []), true, name);
-  // A context promoted to a package keeps its generated Dart there.
+  // A context package keeps its generated Dart in its lib/data/generated.
   const promoted = "packages/catch_rooms/lib/data/generated/request.g.dart";
   assert.equal(isGeneratedContractDart(promoted, ["packages/catch_rooms/lib"]), true);
   assert.equal(isGeneratedContractDart(promoted, []), false);
@@ -20,8 +19,8 @@ test("only untracked generated contract Dart is collected", () => {
   for (const name of [
     "packages/platform/lib/schema_contracts/generated/INDEX.md",
     "packages/platform/lib/schema_contracts/contracts.dart",
-    "lib/contexts/events/data/event_repository.dart",
-    "lib/contexts/events/data/generated.dart",
+    "lib/contexts/events/data/generated/create_event_callable_request.g.dart",
+    "packages/catch_events/lib/data/generated.dart",
     "functions/src/shared/generated/schemas.ts",
   ]) assert.equal(isGeneratedContractDart(name, []), false, name);
 });
@@ -35,8 +34,6 @@ const slow = fs.existsSync("contracts/slow.json");
 if (slow) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 700);
 const out = "packages/platform/lib/schema_contracts/generated";
 fs.mkdirSync(out, {recursive: true});
-fs.mkdirSync("lib/contexts/events/data/generated", {recursive: true});
-fs.writeFileSync("lib/contexts/events/data/generated/r.g.dart", "const r = 1;");
 fs.mkdirSync("packages/catch_rooms/lib/data/generated", {recursive: true});
 fs.writeFileSync("packages/catch_rooms/lib/data/generated/q.g.dart", "const q = 1;");
 fs.writeFileSync(out + "/INDEX.md", "not Dart");
@@ -79,7 +76,6 @@ test("renders the generator's Dart at base and head", async () => {
     assert.equal(same.before, same.after);
     assert.deepEqual(same.after, {
       "packages/platform/lib/schema_contracts/generated/a.g.dart": "const v = 1;",
-      "lib/contexts/events/data/generated/r.g.dart": "const r = 1;",
     });
 
     write("contracts/a.json", '{"value": 2}');
@@ -104,14 +100,14 @@ test("renders the generator's Dart at base and head", async () => {
   }
 });
 
-test("a context the checkout's map promotes keeps its generated Dart in its package", async () => {
+test("a context the checkout's map declares keeps its generated Dart in its package", async () => {
   const {root, write, commit} = fixture();
   try {
     const base = commit();
-    const unpromoted = await contractOutputs({base, head: base, repoRoot: root});
-    assert.equal(unpromoted.after["packages/catch_rooms/lib/data/generated/q.g.dart"], undefined);
+    const undeclared = await contractOutputs({base, head: base, repoRoot: root});
+    assert.equal(undeclared.after["packages/catch_rooms/lib/data/generated/q.g.dart"], undefined);
     write("tool/architecture/context_map.json", JSON.stringify({
-      roots: {contexts: "lib/contexts/"}, contexts: [{id: "rooms", package: "catch_rooms"}],
+      roots: {}, contexts: [{id: "rooms", package: "catch_rooms"}],
     }));
     const promoted = await contractOutputs({base, head: base, repoRoot: root});
     assert.equal(promoted.after["packages/catch_rooms/lib/data/generated/q.g.dart"], "const q = 1;");

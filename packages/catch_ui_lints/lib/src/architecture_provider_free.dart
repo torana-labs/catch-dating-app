@@ -29,14 +29,16 @@ final _forbiddenImport = RegExp(
   r'^package:go_router(?:/|$)'
   r'|^package:catch_dating_app/pages/frame/routing/'
   r'|^package:catch_platform/routing/'
-  r'|^package:catch_dating_app/(?:contexts/[^/]+|[^/]+)/data/'
+  r'|^package:catch_dating_app/[^/]+/data/'
   r'|^package:catch_dating_app/.*repository',
 );
 
-// A promoted context's data layer, imported by its package name.
+// A context package's data layer, or one of its repository types, imported
+// by its package name.
 bool _isContextPackageDataUri(String uri) {
   final path = contextPackageUriPath(uri);
-  return path != null && placeContextPath(path)?.layer == 'data';
+  if (path == null) return false;
+  return placeContextPath(path)?.layer == 'data' || path.contains('repository');
 }
 
 /// Files that promise to stay provider-free: display-state adapters by name,

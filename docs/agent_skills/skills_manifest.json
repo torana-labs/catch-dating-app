@@ -192,7 +192,7 @@
       "updated": "2026-08-07",
       "applies_to": [
         "lib/**/presentation/**",
-        "lib/contexts/*/parts/**",
+        "packages/catch_*/lib/parts/**",
         "widgetbook/**",
         "docs/design_parity/**"
       ],
@@ -233,7 +233,7 @@
         "design/screens/**",
         "design/tokens/**",
         "widgetbook/**",
-        "lib/contexts/*/parts/**"
+        "packages/catch_*/lib/parts/**"
       ],
       "source_docs": [
         "AGENTS.md",
@@ -249,7 +249,7 @@
         "node tool/run.mjs check --category design"
       ],
       "optional_guidance": [
-        "node tool/agent/context_pack.mjs --task design-parity --paths docs/design_parity,widgetbook,lib/contexts"
+        "node tool/agent/context_pack.mjs --task design-parity --paths docs/design_parity,widgetbook,packages/catch_events/lib/parts"
       ],
       "success_evidence": "Review uses canonical/repair/unify/register/discard decisions and updates owning contracts, Widgetbook coverage, or docs in the same pass.",
       "known_failure_modes": [

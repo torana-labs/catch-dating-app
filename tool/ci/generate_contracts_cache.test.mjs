@@ -118,7 +118,7 @@ test("the digest lists generated outputs and --remove keeps tracked files", (con
     fs.writeFileSync(path.join(dir, file), content);
   };
   write("packages/platform/lib/schema_contracts/generated/a.g.dart", "a");
-  write("lib/contexts/events/data/generated/b.g.dart", "b");
+  write("packages/catch_events/lib/data/generated/b.g.dart", "b");
   write("functions/src/shared/generated/schemaPaths.ts", "c");
   write("functions/src/shared/generated/adminActionCatalog.ts", "admin generator");
   for (const file of TRACKED) write(`functions/src/shared/generated/${file}`, "tracked");
@@ -129,7 +129,7 @@ test("the digest lists generated outputs and --remove keeps tracked files", (con
   const files = listed.stdout.trim().split("\n").map((line) => line.split(/\s+/u)[1]);
   assert.deepEqual(files, [
     "functions/src/shared/generated/schemaPaths.ts",
-    "lib/contexts/events/data/generated/b.g.dart",
+    "packages/catch_events/lib/data/generated/b.g.dart",
     "packages/platform/lib/schema_contracts/generated/a.g.dart",
   ]);
 

@@ -379,8 +379,8 @@ test("the reserved prefix is Catch plus a capital, not the Catches product word"
 
 test("app-coupled shared widgets follow feature naming, and Workspace is a route suffix", () => {
   const issues = (name, file) => featureWidgetNamingIssues({name, file, visibility: "public", classKind: "widget"});
-  assert.deepEqual(issues("CatchEventCard", "lib/contexts/events/parts/catch_event_card.dart"), ["reserved-feature-widget-prefix"]);
-  assert.deepEqual(issues("EventCard", "lib/contexts/events/parts/event_card.dart"), []);
+  assert.deepEqual(issues("CatchEventCard", "packages/catch_events/lib/parts/catch_event_card.dart"), ["reserved-feature-widget-prefix"]);
+  assert.deepEqual(issues("EventCard", "packages/catch_events/lib/parts/event_card.dart"), []);
   assert.deepEqual(issues("SavedAudienceWorkspace", "lib/hosts/presentation/saved_audience_workspace.dart"), []);
   assert.deepEqual(issues("CatchAsyncBoundary", "packages/platform/lib/riverpod_ui/catch_async_boundary.dart"), []);
 });
