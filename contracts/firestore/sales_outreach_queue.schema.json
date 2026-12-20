@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/sales_outreach_queue.schema.json",
   "title": "SalesOutreachQueueEntryDocument",
-  "description": "Private outreach queue: one entry per approved outreach draft. outreach.next leases an entry to one sender for a short time under the private daily new-conversation cap; outreach.confirm records what the sender did. Sends happen outside Outmore and are actor-attested, never provider-confirmed.",
+  "description": "Private outreach queue: one entry per approved outreach draft. outreach.next leases an entry to one sender for a short time under the private daily new-conversation cap; outreach.confirm records what the sender did. Sends happen outside the console and are actor-attested, never provider-confirmed.",
   "x-firestore-collection": "salesOutreachQueue",
   "x-firestore-path": "salesOutreachQueue/{draftId}",
   "x-document-id-field": "draftId",

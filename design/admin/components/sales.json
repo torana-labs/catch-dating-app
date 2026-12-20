@@ -222,6 +222,25 @@
       "notes": "The CSV review sheet from Settings → Sales: column choices and a server preview of each batch of up to 25 before it is applied."
     },
     {
+      "id": "workspace_sales_outreach",
+      "kind": "workspace",
+      "owner": "features/sales",
+      "source": "admin/src/features/sales/ui/SalesOutreachWorkspace.tsx",
+      "exportName": "SalesOutreachWorkspace",
+      "css": [],
+      "preview": {
+        "status": "planned",
+        "states": [
+          "no-limit-set",
+          "nothing-in-hand",
+          "messages-in-hand",
+          "owner-limits",
+          "owner-qualification-policy"
+        ]
+      },
+      "notes": "Outreach under Settings → Sales: today's count against the daily limit, the approved messages leased to this person with copy, sent and not-sent marks, and the Owner's limit and qualification policy sheets bound to the revision read."
+    },
+    {
       "id": "workspace_sales_import_correction",
       "kind": "workspace",
       "owner": "features/sales",

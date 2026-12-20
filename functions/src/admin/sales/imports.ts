@@ -3,12 +3,13 @@ import {FieldValue, Timestamp} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
 import {buildOrganizerAdminSearchProjection} from
   "../../domain/organizers/organizerAdminSearch";
-import {growthFactsCollection, newGrowthFacts, provenanceChannel} from
-  "../../growth/organizerGrowthFacts";
+import {stageGrowthFactsCreate} from "../../growth/organizerGrowthFacts";
 import {plainReader, type SuppressionReader} from
   "../../listingSuppressions/registry";
 import type {OrganizerDocument} from
   "../../shared/generated/firestoreAdminTypes";
+import {stagePrivateOrganizerCreate} from
+  "../../organizers/privateOrganizerCreate";
 import {newSalesAccount} from "./account";
 import {invalidateFitQueueInTransaction} from "../salesFitQueue/service";
 import {
@@ -590,12 +591,11 @@ export async function applySalesImport(
       const createdOrganizer = newOrganizerDocs.get(row.organizerId);
       if (createdOrganizer) {
         // Private supply: no public page, hidden, unclaimed.
-        tx.create(db.collection("organizers").doc(row.organizerId),
+        stagePrivateOrganizerCreate(tx, db, row.organizerId,
           createdOrganizer);
-        tx.create(db.collection(growthFactsCollection).doc(row.organizerId),
-          newGrowthFacts(row.organizerId, createdOrganizer.locationMarketId,
-            provenanceChannel(createdOrganizer as unknown as
-              Record<string, unknown>), Timestamp.fromDate(new Date(now))));
+        stageGrowthFactsCreate(tx, db, row.organizerId,
+          createdOrganizer as unknown as Record<string, unknown>,
+          Timestamp.fromDate(new Date(now)));
       }
       const effect = accountEffects.find((item) =>
         item.organizerId === row.organizerId);

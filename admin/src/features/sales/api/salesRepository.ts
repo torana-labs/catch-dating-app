@@ -610,6 +610,9 @@ export type SalesOutreachStatus = {
   quota: {date: string; timeZone: string; cap: number; used: number; left: number} | null;
   waiting: number;
   leased: number;
+  /** Which qualification policy is active, never its rules. */
+  qualification: {policyId: string | null; version: string | null; policyHash: string | null;
+    revision: number; rules: number; holds: number} | null;
 };
 export type SalesOutreachPolicy = {
   timeZone: string; rampStartsOn: string; startingDailyCap: number;
@@ -618,13 +621,27 @@ export type SalesOutreachPolicy = {
 
 export async function getSalesOutreachStatus(): Promise<SalesOutreachStatus> {
   if (dataMode() !== "sample") return call("adminGetSalesOutreachStatus", {});
-  return {policy: null, quota: null, waiting: 0, leased: 0};
+  return {policy: null, quota: null, waiting: 0, leased: 0, qualification: null};
 }
 
+/** One approved message leased to the caller: send it exactly as written, then confirm it. */
+export type SalesOutreachItem = {
+  draftId: string; organizerId: string; organizerName: string; opportunityId: string | null;
+  channel: "instagram_dm" | "email"; recipientType: "organizer_account" | "person";
+  instagramHandle?: string; email?: string; subject: string | null; text: string;
+  contentHash: string; newThread: boolean; leaseExpiresAt: string;
+};
+
+type SalesOutreachLease = {
+  items: SalesOutreachItem[];
+  held: Array<{draftId: string; organizerId: string; reason: string}>;
+  quota: {date: string; timeZone: string; cap: number; used: number; left: number} | null;
+};
+
 export async function nextSalesOutreach(input: {requestId: string; limit: number;
-  channel?: "email" | "message"}): Promise<Record<string, unknown>> {
+  channel?: "email" | "message"}): Promise<SalesOutreachLease> {
   if (dataMode() !== "sample") return call("adminNextSalesOutreach", input);
-  return {items: [], held: [], quota: null, sendAuthority: false};
+  return {items: [], held: [], quota: null};
 }
 
 export async function confirmSalesOutreach(input: {requestId: string; organizerId: string;

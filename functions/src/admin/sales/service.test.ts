@@ -1491,7 +1491,7 @@ function outreachFixture(organizers = 3) {
     db.docs.set(`salesOutreachDrafts/draft-${index}`, {
       classification: "sales_private", draftId: `draft-${index}`, organizerId,
       status: "approved", draft: {channel: "message", subject: null,
-        text: `Hello from Outmore, club ${index}.`, contentHash}});
+        text: `Hello, club ${index}.`, contentHash}});
     db.docs.set(`salesOutreachQueue/draft-${index}`,
       queueEntryForApprovedDraft({draftId: `draft-${index}`, organizerId,
         contactId: "contact-1", opportunityId: `opp-${index}`,
@@ -1549,7 +1549,7 @@ test("next leases up to the cap of new conversations, one per organizer",
       ["draft-1", "instagram_dm", "lantern.club1", true],
       ["draft-2", "instagram_dm", "lantern.club2", true],
     ], "the cap on 21 Dec is two new conversations");
-    assert.equal(items[0].text, "Hello from Outmore, club 1.");
+    assert.equal(items[0].text, "Hello, club 1.");
     assert.deepEqual((first.held as Doc[]).map((row) => row.reason),
       ["daily_cap_reached"]);
     assert.deepEqual(first.quota, {date: "2026-12-21",

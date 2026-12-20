@@ -4,8 +4,7 @@ import {pathToFileURL} from "node:url";
 import {marketForIdOrAlias} from "../../locations/marketConfig";
 import {identityKeyKind, identityKeys} from "../../organizers/phoneLeads/identityKeys";
 import {identityLeadId} from "../../organizers/phoneLeads/store";
-import {readOrganizerInventory} from "../../operations/supplyIntake/organizerInventory";
-import type {OrganizerReference} from "../../operations/supplyIntake/runtime";
+import {readOrganizerInventory, type OrganizerReference} from "../../organizers/organizerInventory";
 
 // Resolves an import row that names no organizer id to the organizer it
 // describes. Two sources answer, and they must agree:

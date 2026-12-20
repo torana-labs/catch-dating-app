@@ -17,7 +17,7 @@ import type {SalesActivity, SalesOpportunity, SalesPrincipal,
 /**
  * The outreach queue: one entry per approved outreach draft. An agent asks
  * for the next messages (`outreach.next`), which leases each one to it, sends
- * them outside Outmore, and reports each one (`outreach.confirm`).
+ * them outside the console, and reports each one (`outreach.confirm`).
  *
  * The daily cap on new conversations is private runtime configuration in
  * salesSettings/outreachPolicy, like the qualification policy; no number
@@ -484,8 +484,22 @@ export async function outreachStatus(db: FirebaseFirestore.Firestore,
     .filter((entry) => inScope(principal, entry.organizerId));
   const waiting = open.filter((entry) => !liveLease(entry, now)).length;
   const leased = open.length - waiting;
+  // Which qualification policy is active, never its rules: enough to tell
+  // whether one is set and which revision a save replaces.
+  const rawQualification = (await db.collection("salesSettings")
+    .doc("qualificationPolicy").get()).data();
+  const qualification = rawQualification ? {
+    policyId: rawQualification.policyId ?? null,
+    version: rawQualification.version ?? null,
+    policyHash: rawQualification.policyHash ?? null,
+    revision: rawQualification.revision ?? 0,
+    rules: Array.isArray(rawQualification.rules) ?
+      rawQualification.rules.length : 0,
+    holds: Array.isArray(rawQualification.holds) ?
+      rawQualification.holds.length : 0,
+  } : null;
   if (!policy) {
-    return {policy: null, quota: null, waiting, leased};
+    return {policy: null, quota: null, waiting, leased, qualification};
   }
   const today = localDate(new Date(now), policy.timeZone);
   const cap = dailyNewThreadCap(policy, today);
@@ -495,5 +509,5 @@ export async function outreachStatus(db: FirebaseFirestore.Firestore,
     .length;
   return {policy: {...policy, revision: snap.data()?.revision ?? 0},
     quota: {date: today, timeZone: policy.timeZone, cap, used,
-      left: Math.max(0, cap - used)}, waiting, leased};
+      left: Math.max(0, cap - used)}, waiting, leased, qualification};
 }

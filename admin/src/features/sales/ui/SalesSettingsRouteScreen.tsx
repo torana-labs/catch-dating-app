@@ -5,9 +5,11 @@ import {useState} from "react";
 import type {SalesCustomFieldDefinition, SalesCustomFieldType} from "../api/salesTypes";
 import {selectChoices} from "../controllers/salesLabels";
 import {salesImportSummary, type SalesImportGroup} from "../controllers/salesImports";
+import {useSalesOutreachController} from "../controllers/useSalesOutreachController";
 import {useSalesSettingsController, type SalesSettingsController} from "../controllers/useSalesSettingsController";
 import {SalesImportCorrectionWorkspace} from "./SalesImportCorrectionWorkspace";
 import {SalesImportSheetWorkspace} from "./SalesImportSheetWorkspace";
+import {SalesOutreachWorkspace} from "./SalesOutreachWorkspace";
 
 const typeLabels: Record<SalesCustomFieldType, string> = {
   string: "Text", number: "Number", boolean: "Yes or no", date: "Date", enum: "A choice",
@@ -132,6 +134,7 @@ export function SalesSettingsRouteScreen({canCorrect, currentUserUid, onError, o
   onOpenPrivacy: (organizerId: string) => void;
 }) {
   const controller = useSalesSettingsController({canCorrect, onError, onNotice});
+  const outreach = useSalesOutreachController({onError, onNotice});
   const [addingField, setAddingField] = useState(false);
   const [importing, setImporting] = useState(false);
   const [correcting, setCorrecting] = useState<SalesImportGroup | null>(null);
@@ -139,6 +142,7 @@ export function SalesSettingsRouteScreen({canCorrect, currentUserUid, onError, o
     <>
       <CatchWorkspaceHeader title="Sales" kicker="Settings" />
       <CatchGap size="section">
+        <SalesOutreachWorkspace canSetPolicy={canCorrect} controller={outreach} />
         <FieldsSection controller={controller} onAdd={() => setAddingField(true)} />
         <ImportsSection canCorrect={canCorrect} controller={controller} currentUserUid={currentUserUid}
           onCorrect={setCorrecting} onImport={() => setImporting(true)} />

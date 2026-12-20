@@ -2175,7 +2175,7 @@
       ],
       "confirmation": "action",
       "requestSchema": "contracts/callables/admin_sales_outreach_next_payload.schema.json",
-      "summary": "Lease the next approved outreach messages to the caller, under the private daily new-conversation cap. Each comes with its recipient and exact text; send it outside Outmore, then confirm it.",
+      "summary": "Lease the next approved outreach messages to the caller, under the private daily new-conversation cap. Each comes with its recipient and exact text; send it outside the console, then confirm it.",
       "example": {
         "requestId": "example-request-001",
         "limit": 5,
