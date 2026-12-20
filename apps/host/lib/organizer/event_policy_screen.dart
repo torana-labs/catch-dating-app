@@ -38,7 +38,6 @@ class OrganizerEventPolicyScreen extends ConsumerWidget {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: l10n.hostsHostOrganizerEditTabLabelEventDefaults,
-          kicker: organizer?.name,
           back: CatchTopBarBack(label: l10n.hostOrganizerBack),
         ),
         body: scope == null || organizer == null

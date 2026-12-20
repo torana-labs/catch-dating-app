@@ -52,10 +52,9 @@ void main() {
                         CatchWorkspacePane(
                           id: 'events',
                           child: screen(
-                            CatchTopBar(
+                            const CatchTopBar(
                               variant: CatchTopBarVariant.tabHome,
                               title: 'Events',
-                              kicker: kicker,
                             ),
                           ),
                         ),
@@ -64,10 +63,11 @@ void main() {
                           child: CatchWorkspaceBackScope(
                             onBack: onBack ?? () {},
                             child: screen(
-                              const CatchTopBar(
+                              CatchTopBar(
                                 variant: CatchTopBarVariant.tool,
                                 title: 'Program',
-                                back: CatchTopBarBack(),
+                                kicker: kicker,
+                                back: const CatchTopBarBack(),
                               ),
                             ),
                           ),
@@ -134,23 +134,20 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('route and kicker titles share the root baseline', (
-    tester,
-  ) async {
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(tester.view.resetPhysicalSize);
+  testWidgets(
+    'a root title and a pushed title with context share one baseline',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
 
-    await pumpHostWorkspace(tester, width: 1400);
-    final root = baseline(tester, 'Events');
-    expect(baseline(tester, 'Program'), closeTo(root, 0.01));
-    await pumpHostWorkspace(
-      tester,
-      width: 1400,
-      kicker: 'Wednesday, October 7, 2026',
-    );
-    expect(baseline(tester, 'Events'), closeTo(root, 0.01));
-  });
+      await pumpHostWorkspace(tester, width: 1400);
+      final root = baseline(tester, 'Events');
+      expect(baseline(tester, 'Program'), closeTo(root, 0.01));
+      await pumpHostWorkspace(tester, width: 1400, kicker: 'Sunday long run');
+      expect(baseline(tester, 'Program'), closeTo(root, 0.01));
+    },
+  );
 
   testWidgets(
     'navigation path uses local width and retains state across resize',

@@ -45,7 +45,6 @@ class _PeopleViewsState extends State<_PeopleViews> {
   Widget build(BuildContext context) => CatchViewScreen<String>(
     topBar: const CatchTopBar(
       variant: CatchTopBarVariant.tabHome,
-      kicker: 'Harbor Social',
       title: 'People',
     ),
     label: 'People views',

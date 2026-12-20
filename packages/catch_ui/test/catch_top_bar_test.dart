@@ -1,5 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'support/tooltip_finder.dart';
@@ -40,85 +42,247 @@ Border? _hairline(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('a compact tab home puts the kicker over a section title', (
-    tester,
-  ) async {
+  CatchTextVariant roleOf(WidgetTester tester, String text) => tester
+      .widget<CatchText>(
+        find.ancestor(of: find.text(text), matching: find.byType(CatchText)),
+      )
+      .variant;
+
+  testWidgets('every bar title takes the one top bar role', (tester) async {
     await _pumpScreen(
       tester,
       const CatchTopBar(
         variant: CatchTopBarVariant.tabHome,
-        kicker: 'Tuesday 27 October',
-        title: 'Good evening, Meher',
+        title: 'Today',
         actions: [SizedBox(key: ValueKey('action'), width: 40, height: 40)],
       ),
     );
-    final kicker = tester.getRect(find.text('Tuesday 27 October'));
-    final title = tester.getRect(find.text('Good evening, Meher'));
-    expect(kicker.bottom, lessThanOrEqualTo(title.top));
+    expect(roleOf(tester, 'Today'), CatchTextVariant.titleTopBar);
+    // A tab's own bar has nothing at its start: the title meets the gutter.
     expect(
-      tester
-          .widget<CatchText>(
-            find.ancestor(
-              of: find.text('Good evening, Meher'),
-              matching: find.byType(CatchText),
-            ),
-          )
-          .variant,
-      CatchTextVariant.displaySection,
+      tester.getRect(find.text('Today')).left,
+      GeneratedCatchLayoutTokens.gutterCompact,
     );
     expect(
       tester.getRect(find.byKey(const ValueKey('action'))).right,
       400 - GeneratedCatchLayoutTokens.gutterCompact,
     );
-  });
 
-  testWidgets('a long kicker stays on one line beside wide actions, and the '
-      'title sits where it does without them', (tester) async {
-    const kicker = 'Lantern Lane Social Running Club, Riverside';
-    Future<(Rect, Rect)> layout(List<Widget> actions) async {
+    for (final variant in [
+      CatchTopBarVariant.tool,
+      CatchTopBarVariant.step,
+      CatchTopBarVariant.live,
+    ]) {
       await _pumpScreen(
         tester,
         CatchTopBar(
-          variant: CatchTopBarVariant.tabHome,
-          kicker: kicker,
-          title: 'People',
-          actions: actions,
+          variant: variant,
+          title: 'Guests',
+          back: CatchTopBarBack(onPressed: () {}),
         ),
-        width: 390,
       );
-      return (
-        tester.getRect(find.text(kicker)),
-        tester.getRect(find.text('People')),
-      );
+      expect(roleOf(tester, 'Guests'), CatchTextVariant.titleTopBar);
     }
-
-    final (bareKicker, bareTitle) = await layout(const []);
-    final (kickerRect, titleRect) = await layout(const [
-      SizedBox(width: 40, height: 40),
-      SizedBox(width: 96, height: 40),
-    ]);
-    expect(
-      tester
-          .widget<CatchText>(
-            find.ancestor(
-              of: find.text(kicker),
-              matching: find.byType(CatchText),
-            ),
-          )
-          .maxLines,
-      1,
+    await _pumpScreen(
+      tester,
+      CatchTopBar(
+        variant: CatchTopBarVariant.tool,
+        title: 'Guests',
+        back: CatchTopBarBack(onPressed: () {}),
+      ),
+      width: 900,
     );
-    expect(kickerRect.height, bareKicker.height);
-    expect(titleRect.left, bareTitle.left);
-    expect(titleRect.top, closeTo(bareTitle.top, 0.5));
+    expect(roleOf(tester, 'Guests'), CatchTextVariant.titleTopBar);
   });
+
+  testWidgets('a pushed bar reads context over the title and status under '
+      'it, after a bare back glyph', (tester) async {
+    await _pumpScreen(
+      tester,
+      CatchTopBar(
+        variant: CatchTopBarVariant.live,
+        kicker: 'Sunday long run',
+        title: 'Check-in',
+        status: 'Started 7:02 · 38 checked in',
+        live: 'Live · 7:40 AM',
+        back: CatchTopBarBack(onPressed: () {}),
+      ),
+    );
+    final context = tester.getRect(find.text('Sunday long run'));
+    final title = tester.getRect(find.text('Check-in'));
+    final status = tester.getRect(find.text('Started 7:02 · 38 checked in'));
+    expect(context.bottom, lessThanOrEqualTo(title.top));
+    expect(status.top, greaterThanOrEqualTo(title.bottom));
+    expect(
+      roleOf(tester, 'Sunday long run'),
+      CatchTextVariant.labelTopBarContext,
+    );
+    expect(
+      roleOf(tester, 'Started 7:02 · 38 checked in'),
+      CatchTextVariant.bodyTopBarStatus,
+    );
+    expect(find.byType(CatchBadge), findsOneWidget);
+    final back = tester.widget<CatchIconAction>(
+      find.ancestor(
+        of: find.byIcon(CatchIcons.back),
+        matching: find.byType(CatchIconAction),
+      ),
+    );
+    expect(back.variant, CatchIconActionVariant.plain);
+    // The glyph, not its square, lines up with the body's edge.
+    expect(
+      tester.getRect(find.byIcon(CatchIcons.back)).left,
+      GeneratedCatchLayoutTokens.gutterCompact,
+    );
+  });
+
+  testWidgets('a toolbar action is a bare glyph in a bar and bordered '
+      'elsewhere', (tester) async {
+    CatchIconActionVariant drawn() =>
+        tester
+                .widget<CatchPaintSurface>(
+                  find.descendant(
+                    of: find.byType(CatchIconAction),
+                    matching: find.byType(CatchPaintSurface),
+                  ),
+                )
+                .borderSpec ==
+            null
+        ? CatchIconActionVariant.plain
+        : CatchIconActionVariant.bordered;
+    await _pumpScreen(
+      tester,
+      CatchTopBar(
+        variant: CatchTopBarVariant.tabHome,
+        title: 'Events',
+        actions: [
+          CatchIconAction.toolbar(
+            icon: CatchIcons.search,
+            tooltip: 'Search',
+            onPressed: () {},
+          ),
+        ],
+      ),
+    );
+    expect(drawn(), CatchIconActionVariant.plain);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CatchRoot(
+          child: Center(
+            child: CatchIconAction.toolbar(
+              icon: CatchIcons.search,
+              tooltip: 'Search',
+              onPressed: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(drawn(), CatchIconActionVariant.bordered);
+  });
+
+  testWidgets('a bar owns its default icon actions, and draws circles over '
+      'media', (tester) async {
+    CatchPaintSurface surfaceOf(String tooltip) =>
+        tester.widget<CatchPaintSurface>(
+          find.descendant(
+            of: find.byWidgetPredicate(
+              (widget) =>
+                  widget is CatchIconAction && widget.tooltip == tooltip,
+            ),
+            matching: find.byType(CatchPaintSurface),
+          ),
+        );
+    CatchTopBar bar(CatchTopBarVariant variant) => CatchTopBar(
+      variant: variant,
+      title: 'Harbor Social',
+      back: CatchTopBarBack(onPressed: () {}),
+      actions: [
+        CatchIconAction.icon(
+          icon: CatchIcons.share,
+          tooltip: 'Share',
+          onPressed: () {},
+          size: GeneratedCatchSizeTokens.controlMd,
+        ),
+        CatchIconAction(
+          tooltip: 'Inked',
+          backgroundColor: const Color(0xFF000000),
+          onPressed: () {},
+          child: Icon(CatchIcons.add),
+        ),
+      ],
+    );
+
+    // On the ground: a bare glyph at the bar's extent, whatever size the
+    // screen asked for; a caller's own colors keep their look.
+    await _pumpScreen(tester, bar(CatchTopBarVariant.tool));
+    expect(surfaceOf('Share').borderSpec, isNull);
+    expect(surfaceOf('Share').width, CatchTopBarTokens.glyphControlExtent);
+    expect(surfaceOf('Inked').backgroundColor, const Color(0xFF000000));
+
+    // Over a hero: back and actions are translucent circles.
+    await _pumpScreen(tester, bar(CatchTopBarVariant.subject));
+    for (final tooltip in const ['Back', 'Share']) {
+      final surface = surfaceOf(tooltip);
+      expect(surface.width, CatchTopBarTokens.mediaControlExtent);
+      expect(surface.radius, CatchTopBarTokens.mediaControlRadius);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'bare glyphs keep the platform tap area at both ends of the bar',
+    (tester) async {
+      // 44 on Apple platforms, 48 elsewhere, though nothing is drawn.
+      final target = Size.square(CatchPlatformTokens.minimumInteractiveExtent);
+      for (final variant in const [
+        CatchTopBarVariant.tool,
+        CatchTopBarVariant.subject,
+        CatchTopBarVariant.moment,
+      ]) {
+        await _pumpScreen(
+          tester,
+          CatchTopBar(
+            variant: variant,
+            title: 'Harbor Social',
+            back: CatchTopBarBack(
+              close: variant == CatchTopBarVariant.moment,
+              onPressed: () {},
+            ),
+            actions: [
+              CatchIconAction.toolbar(
+                icon: CatchIcons.share,
+                tooltip: 'Share',
+                onPressed: () {},
+              ),
+            ],
+          ),
+        );
+        final leading = variant == CatchTopBarVariant.moment ? 'Close' : 'Back';
+        for (final tooltip in [leading, 'Share']) {
+          final action = find.byWidgetPredicate(
+            (widget) => widget is CatchIconAction && widget.tooltip == tooltip,
+          );
+          expect(
+            tester.getSize(action),
+            target,
+            reason: '$variant ${defaultTargetPlatform.name}',
+          );
+        }
+      }
+    },
+    variant: const TargetPlatformVariant(<TargetPlatform>{
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+    }),
+  );
 
   testWidgets('a wide bar is one 56 px row with a breadcrumb', (tester) async {
     await _pumpScreen(
       tester,
       CatchTopBar(
         variant: CatchTopBarVariant.tool,
-        kicker: 'Lantern Lane Social',
+        kicker: 'Sunday long run',
         title: 'Edit event',
         back: CatchTopBarBack(onPressed: () {}),
         action: const CatchTopBarAction(label: 'Save'),
@@ -127,7 +291,7 @@ void main() {
     );
     final bar = tester.getRect(find.byType(CatchTopBar));
     expect(bar.height, CatchLayout.topBarHeight);
-    final kicker = tester.getRect(find.text('Lantern Lane Social'));
+    final kicker = tester.getRect(find.text('Sunday long run'));
     final title = tester.getRect(find.text('Edit event'));
     expect(kicker.right, lessThan(title.left));
     expect(find.text('/'), findsOneWidget);
@@ -149,9 +313,11 @@ void main() {
         step: const CatchTopBarStep(index: 2, total: 5, label: 'Step 2 of 5'),
       ),
     );
-    expect(find.text('Step 2 of 5'), findsOneWidget);
-    final counter = tester.widget<Text>(find.text('Step 2 of 5'));
-    expect(counter.textAlign, TextAlign.end);
+    // The position is the context line, over the step's title.
+    expect(
+      tester.getRect(find.text('Step 2 of 5')).bottom,
+      lessThanOrEqualTo(tester.getRect(find.text('When is it?')).top),
+    );
     expect(
       find.byWidgetPredicate(
         (widget) =>
@@ -164,13 +330,13 @@ void main() {
       matching: find.byWidgetPredicate(
         (widget) =>
             widget is SizedBox &&
-            widget.height == GeneratedCatchStrokeTokens.meterSm,
+            widget.height == CatchTopBarTokens.stepSegmentHeight,
       ),
     );
     expect(segments, findsNWidgets(5));
   });
 
-  testWidgets('a moment shows close alone, at the end', (tester) async {
+  testWidgets('a moment shows close alone, at the start', (tester) async {
     var closed = 0;
     await _pumpScreen(
       tester,
@@ -185,25 +351,8 @@ void main() {
     expect(closed, 1);
     expect(
       tester.getRect(find.byType(CatchIconAction)).center.dx,
-      greaterThan(200),
+      lessThan(200),
     );
-  });
-
-  testWidgets('live puts the kicker under the title', (tester) async {
-    await _pumpScreen(
-      tester,
-      const CatchTopBar(
-        variant: CatchTopBarVariant.live,
-        title: 'Live console',
-        kicker: 'Harbor Social',
-        live: 'Live · 9:04 PM',
-      ),
-    );
-    expect(
-      tester.getRect(find.text('Harbor Social')).top,
-      greaterThanOrEqualTo(tester.getRect(find.text('Live console')).bottom),
-    );
-    expect(find.byType(CatchBadge), findsOneWidget);
   });
 
   testWidgets('the hairline shows once the body has scrolled', (tester) async {
@@ -324,50 +473,31 @@ void main() {
     );
   });
 
-  testWidgets(
-    'a tab home shows its identity on phones and search on desktops',
-    (tester) async {
-      var switched = 0;
-      final bar = CatchTopBar(
-        variant: CatchTopBarVariant.tabHome,
-        kicker: 'Tuesday 27 October',
-        title: 'Good evening, Meher',
-        identity: CatchTopBarIdentity(
-          name: 'Lantern Lane Social',
-          initials: 'LL',
-          label: 'Lantern Lane Social. Switch organiser',
-          onTap: () => switched += 1,
+  testWidgets('a tab home shows search on expanded windows only', (
+    tester,
+  ) async {
+    final bar = CatchTopBar(
+      variant: CatchTopBarVariant.tabHome,
+      title: 'People',
+      search: CatchTopBarSearch(
+        copy: CatchSearchFieldCopy(
+          searchLabel: 'Search',
+          clearTooltip: (placeholder) => 'Clear $placeholder',
+          closeSearchLabel: 'Close search',
         ),
-        search: CatchTopBarSearch(
-          copy: CatchSearchFieldCopy(
-            searchLabel: 'Search',
-            clearTooltip: (placeholder) => 'Clear $placeholder',
-            closeSearchLabel: 'Close search',
-          ),
-          placeholder: 'Find a guest or an event',
-          tooltip: 'Search',
-        ),
-      );
-      await _pumpScreen(tester, bar, width: 390);
-      expect(
-        find.bySemanticsLabel('Lantern Lane Social. Switch organiser'),
-        findsOneWidget,
-      );
-      expect(find.byType(CatchSearchField), findsNothing);
-      await tester.tap(find.byType(CatchAvatar));
-      expect(switched, 1);
-
-      await _pumpScreen(tester, bar, width: 700);
-      expect(find.byType(CatchAvatar), findsNothing);
-      expect(find.byType(CatchSearchField), findsNothing);
-
-      await _pumpScreen(tester, bar, width: 1200);
-      expect(find.byType(CatchAvatar), findsNothing);
-      expect(find.byType(CatchSearchField), findsOneWidget);
-      expect(
-        tester.getSize(find.byType(CatchSearchField)).width,
-        closeTo(336, 0.01),
-      );
-    },
-  );
+        placeholder: 'Find a guest or an event',
+        tooltip: 'Search',
+      ),
+    );
+    await _pumpScreen(tester, bar, width: 390);
+    expect(find.byType(CatchSearchField), findsNothing);
+    await _pumpScreen(tester, bar, width: 700);
+    expect(find.byType(CatchSearchField), findsNothing);
+    await _pumpScreen(tester, bar, width: 1200);
+    expect(find.byType(CatchSearchField), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(CatchSearchField)).width,
+      closeTo(336, 0.01),
+    );
+  });
 }

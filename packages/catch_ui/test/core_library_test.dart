@@ -489,7 +489,7 @@ void main() {
       );
     });
 
-    test('offers the 22 roles in order and the eight tones', () {
+    test('offers the 25 roles in order and the eight tones', () {
       expect(CatchTextVariant.values.map((variant) => variant.name), [
         'displayHero',
         'displayXl',
@@ -503,11 +503,14 @@ void main() {
         'body',
         'bodySmall',
         'bodyMeta',
+        'bodyTopBarStatus',
         'titleBar',
         'titleRow',
+        'titleTopBar',
         'labelButton',
         'labelAction',
         'labelKicker',
+        'labelTopBarContext',
         'labelBadge',
         'labelCode',
         'pageTitle',

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_avatar.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_count_badge.dart';
 import 'package:catch_ui/src/components/catch_icon_action.dart';
@@ -267,9 +268,27 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                                   color: current ? t.ink : t.ink2,
                                   // The sidebar right-aligns its count.
                                   count: sidebar ? 0 : item.badgeCount,
-                                  child: current
-                                      ? item.activeIconWidget ?? item.iconWidget
-                                      : item.iconWidget,
+                                  child: switch (item.avatar) {
+                                    final avatar? => CatchAvatar(
+                                      size:
+                                          CatchTabBarTokens.avatarExtent +
+                                          (current
+                                              ? CatchTabBarTokens.avatarRing * 2
+                                              : 0),
+                                      name: avatar.name,
+                                      imageUrl: avatar.photoUrl,
+                                      initials: avatar.initials,
+                                      borderWidth: current
+                                          ? CatchTabBarTokens.avatarRing
+                                          : 0,
+                                      borderColor: t.ink,
+                                    ),
+                                    null =>
+                                      current
+                                          ? item.activeIconWidget ??
+                                                item.iconWidget
+                                          : item.iconWidget,
+                                  },
                                 );
                                 final label = CatchText(
                                   item.label,

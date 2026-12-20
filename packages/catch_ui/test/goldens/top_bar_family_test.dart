@@ -16,7 +16,6 @@ CatchThemeMode _themeOf(BuildContext context) =>
 final _variants = <CatchTopBar>[
   CatchTopBar(
     variant: CatchTopBarVariant.tabHome,
-    kicker: 'Lantern Lane Social',
     title: 'Events',
     actions: [
       CatchIconAction.icon(
@@ -48,7 +47,7 @@ final _variants = <CatchTopBar>[
   CatchTopBar(
     variant: CatchTopBarVariant.live,
     title: 'Thursday social run',
-    kicker: '42 checked in',
+    status: '42 checked in',
     live: 'Live · 9:04 PM',
     back: CatchTopBarBack(onPressed: () {}),
   ),

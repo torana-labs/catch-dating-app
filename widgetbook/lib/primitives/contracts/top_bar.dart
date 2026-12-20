@@ -59,34 +59,34 @@ Widget catchSystemTopBarContractStates(BuildContext context) {
       'step',
       'live',
       'moment',
-      'tab-home-identity',
+      'tool-status',
       'tab-home-search',
     ],
     children: [
       for (final (label, description, bar) in [
         (
           'tab-home',
-          'A tab\'s own screen: the kicker over a section title.',
+          'A tab\'s own screen: the tab name, nothing at its start, a bare '
+              'toolbar glyph at its end.',
           CatchTopBar(
             variant: CatchTopBarVariant.tabHome,
-            kicker: 'Lantern Lane Social',
             title: 'Events',
             actions: [
-              CatchIconAction.icon(
+              CatchIconAction.toolbar(
                 icon: CatchIcons.search,
                 tooltip: 'Search',
                 onPressed: () {},
-                size: GeneratedCatchSizeTokens.controlMd,
               ),
             ],
           ),
         ),
         (
           'tool',
-          'A sub-screen with back, a breadcrumb and a text action.',
+          'A pushed screen: a bare back glyph, the event it belongs to over '
+              'the title, and a text action.',
           CatchTopBar(
             variant: CatchTopBarVariant.tool,
-            kicker: 'Rooftop Run Club',
+            kicker: 'Sunday long run',
             title: 'Edit event',
             back: CatchTopBarBack(onPressed: () {}),
             action: CatchTopBarAction(label: 'Save', onPressed: () {}),
@@ -94,7 +94,8 @@ Widget catchSystemTopBarContractStates(BuildContext context) {
         ),
         (
           'subject',
-          'Over a hero: transparent, titles hidden until the body scrolls.',
+          'Over a hero: transparent, back on a translucent circle, titles '
+              'hidden until the body scrolls.',
           CatchTopBar(
             variant: CatchTopBarVariant.subject,
             title: 'Harbor Social',
@@ -103,7 +104,8 @@ Widget catchSystemTopBarContractStates(BuildContext context) {
         ),
         (
           'step',
-          'A step in a flow with its position and a segmented meter.',
+          'A step in a flow: its position over the title and a segmented '
+              'meter.',
           CatchTopBar(
             variant: CatchTopBarVariant.step,
             title: 'When is it?',
@@ -117,18 +119,18 @@ Widget catchSystemTopBarContractStates(BuildContext context) {
         ),
         (
           'live',
-          'The live console: the kicker under the title, the live badge.',
+          'The live console: the status under the title, the live badge.',
           CatchTopBar(
             variant: CatchTopBarVariant.live,
             title: 'Thursday social run',
-            kicker: '42 checked in',
+            status: '42 checked in',
             live: 'Live · 9:04 PM',
             back: CatchTopBarBack(onPressed: () {}),
           ),
         ),
         (
           'moment',
-          'A full-screen moment: close alone, at the end.',
+          'A full-screen moment: close alone, at the start.',
           CatchTopBar(
             variant: CatchTopBarVariant.moment,
             back: CatchTopBarBack(close: true, onPressed: () {}),
@@ -141,21 +143,23 @@ Widget catchSystemTopBarContractStates(BuildContext context) {
           child: _Matrix(bar),
         ),
       WidgetbookContractStateCard(
-        label: 'tab-home-identity',
-        description: 'On a phone the organizer avatar ends the bar.',
-        child: WidgetbookShellWindow(
-          width: WidgetbookShellLayout.phone,
-          sizeClass: CatchWindowSize.compact,
-          child: CatchTopBar(
-            variant: CatchTopBarVariant.tabHome,
-            kicker: 'Tuesday 27 October',
-            title: 'Good evening, Meher',
-            identity: CatchTopBarIdentity(
-              name: 'Lantern Lane Social',
-              initials: 'LL',
-              label: 'Lantern Lane Social. Switch organiser',
-              onTap: () {},
-            ),
+        label: 'tool-status',
+        description:
+            'A pushed bar with all three lines: context, title and status.',
+        child: _Matrix(
+          CatchTopBar(
+            variant: CatchTopBarVariant.tool,
+            kicker: 'Sunday long run',
+            title: 'Check-in',
+            status: 'Started 7:02 · 38 checked in',
+            back: CatchTopBarBack(onPressed: () {}),
+            actions: [
+              CatchIconAction.toolbar(
+                icon: CatchIcons.more,
+                tooltip: 'More',
+                onPressed: () {},
+              ),
+            ],
           ),
         ),
       ),
@@ -167,8 +171,7 @@ Widget catchSystemTopBarContractStates(BuildContext context) {
           sizeClass: CatchWindowSize.expanded,
           child: CatchTopBar(
             variant: CatchTopBarVariant.tabHome,
-            kicker: 'Tuesday 27 October',
-            title: 'Good evening, Meher',
+            title: 'People',
             search: const CatchTopBarSearch(
               copy: CatchSearchFieldCopy(
                 searchLabel: 'Search',

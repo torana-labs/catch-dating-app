@@ -71,7 +71,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final now = ref.watch(dashboardNowProvider);
     final state = ref.watch(dashboardHomeScreenStateProvider);
     _logHomeAnalytics(state, now: now);
-    final user = state.user;
     final uid = state.notificationUid;
 
     // The Activity bell with the unread count.
@@ -130,24 +129,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         key: const ValueKey<String>('dashboard-home-scroll-view'),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tabHome,
-          kicker: _kicker(context, now, header.city),
           title: header.title(l10n),
+          // The day and city read under the title; the You tab carries the
+          // guest's own avatar.
+          status: _status(context, now, header.city),
           actions: [?activityBell],
-          identity: user == null
-              ? null
-              : CatchTopBarIdentity(
-                  name: user.accountDisplayName,
-                  label: l10n.dashboardHomeYouLabel,
-                  photoUrl: user.primaryPhotoThumbnailUrl,
-                  onTap: () => context.go(Routes.profileScreen.path),
-                ),
         ),
         body: body,
       ),
     );
   }
 
-  String _kicker(BuildContext context, DateTime now, String? city) {
+  String _status(BuildContext context, DateTime now, String? city) {
     final date = DateFormat(
       'EEEE d MMMM',
       Localizations.localeOf(context).toLanguageTag(),

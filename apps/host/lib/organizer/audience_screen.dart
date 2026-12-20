@@ -59,7 +59,6 @@ class OrganizerAudienceScreen extends ConsumerWidget {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: l10n.hostsHostOrganizerCrmTitle,
-          kicker: organizer?.name,
           back: CatchTopBarBack(label: l10n.hostOrganizerBack),
         ),
         body: body,

@@ -1,3 +1,4 @@
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,22 +38,22 @@ Future<void> _pumpWorkspace(
                   CatchWorkspacePane(
                     id: 'events',
                     child: CatchWorkspacePaneScaffold(
-                      title: CatchTopBar(
+                      title: const CatchTopBar(
                         variant: CatchTopBarVariant.tabHome,
                         title: 'Events',
-                        kicker: kicker,
                       ),
                       body: const SizedBox.shrink(),
                     ),
                   ),
-                  const CatchWorkspacePane(
+                  CatchWorkspacePane(
                     id: 'program',
                     child: CatchRoot(
                       child: CatchScreen(
                         topBar: CatchTopBar(
                           variant: CatchTopBarVariant.tool,
                           title: 'Program',
-                          back: CatchTopBarBack(),
+                          kicker: kicker,
+                          back: const CatchTopBarBack(),
                         ),
                         body: SizedBox.shrink(),
                       ),
@@ -91,10 +92,10 @@ void main() {
     );
   });
 
-  testWidgets('a root title with a kicker keeps the shared baseline', (
+  testWidgets('a pushed title with a context line keeps the shared baseline', (
     tester,
   ) async {
-    await _pumpWorkspace(tester, width: 1400, kicker: 'Wednesday, 7 October');
+    await _pumpWorkspace(tester, width: 1400, kicker: 'Sunday long run');
     expect(
       _baseline(tester, 'Events'),
       closeTo(_baseline(tester, 'Program'), 0.01),
@@ -105,17 +106,7 @@ void main() {
     await _pumpWorkspace(tester, width: 390);
     final bar = find.byType(CatchTopBar);
     expect(bar, findsOneWidget);
-    // A phone's pane keeps the compact bar: its back is the bordered one.
-    expect(
-      find.descendant(
-        of: bar,
-        matching: find.byWidgetPredicate(
-          (widget) =>
-              widget is CatchIconAction &&
-              widget.variant == CatchIconActionVariant.bordered,
-        ),
-      ),
-      findsOneWidget,
-    );
+    // A phone's pane keeps the compact bar, not the 56 px row.
+    expect(tester.getSize(bar).height, isNot(CatchTopBarTokens.wideRowHeight));
   });
 }

@@ -7,7 +7,6 @@ import 'package:catch_host_app/onboarding/host_landing.dart';
 import 'package:catch_host_app/organizer/host_organizer_journey_section.dart';
 import 'package:catch_host_app/organizer/host_profile_controller.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
-import 'package:catch_host_app/organizer/selection/host_organizer_switcher_sheet.dart';
 import 'package:catch_host_app/organizer/settings_screen.dart';
 import 'package:catch_host_app/today/host_today_body.dart';
 import 'package:catch_host_app/today/host_today_controller.dart';
@@ -25,14 +24,11 @@ import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
-import 'package:catch_profiles/data/user_profile_repository.dart';
-import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_programmes/data/host_work_repository.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The Host app's first screen: tonight, what needs the host (including
@@ -140,36 +136,11 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
                 ? widget.initialOrganizerId
                 : null,
           );
-    final firstName = organizer == null
-        ? null
-        : _firstName(ref.watch(watchUserProfileProvider).value);
-    final part = now.hour < 12
-        ? 'morning'
-        : now.hour < 17
-        ? 'afternoon'
-        : 'evening';
-    final canSwitch = organizer != null && (organizers?.length ?? 0) > 1;
+    // A tab's own bar is the tab: no greeting, date or organizer, which the
+    // Organizer tab's icon carries.
     final topBar = CatchTopBar(
       variant: CatchTopBarVariant.tabHome,
-      kicker: DateFormat(
-        'EEEE d MMMM',
-        Localizations.localeOf(context).toLanguageTag(),
-      ).format(now),
-      title: firstName == null
-          ? l10n.hostTodayGreetingAlone(part: part)
-          : l10n.hostTodayGreeting(part: part, name: firstName),
-      identity: organizer == null
-          ? null
-          : CatchTopBarIdentity(
-              name: organizer.name,
-              label: l10n.hostTodayIdentityLabel(name: organizer.name),
-              photoUrl: organizer.logoPhotoUrl,
-              onTap: canSwitch
-                  ? () => unawaited(
-                      _switchOrganizer(uid!, organizers!, organizer),
-                    )
-                  : null,
-            ),
+      title: l10n.hostNavigationToday,
     );
 
     final Widget body;
@@ -360,21 +331,6 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
           ref.watch(hostOperableOrganizersProvider(uid)),
         );
 
-  Future<void> _switchOrganizer(
-    String uid,
-    List<Organizer> organizers,
-    Organizer selected,
-  ) async {
-    final organizerId = await showHostOrganizerSwitcherSheet(
-      context: context,
-      uid: uid,
-      organizers: organizers,
-      selectedOrganizerId: selected.id,
-    );
-    if (!mounted || organizerId == null || organizerId == selected.id) return;
-    ref.read(hostOrganizerSelectionProvider(uid).notifier).select(organizerId);
-  }
-
   void _act(Organizer organizer, HostTodayState state, HostTodayAction action) {
     final event = state.tonight?.event;
     switch (action) {
@@ -506,13 +462,4 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
         );
     }
   }
-}
-
-String? _firstName(UserProfile? profile) {
-  if (profile == null) return null;
-  final name = profile.firstName.trim().isNotEmpty
-      ? profile.firstName
-      : profile.accountDisplayName;
-  final word = name.trim().split(RegExp(r'\s+')).first;
-  return word.isEmpty ? null : word;
 }

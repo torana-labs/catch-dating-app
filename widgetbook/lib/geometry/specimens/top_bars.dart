@@ -39,21 +39,15 @@ Widget topBarGeometryMatrix(BuildContext context) {
         label: 'Tab home',
         child: const CatchTopBar(
           variant: CatchTopBarVariant.tabHome,
-          kicker: 'Review requests',
           title: 'Upcoming events',
         ),
       ),
       _topBarSpecimen(
         context,
-        label: 'Identity and overflow',
+        label: 'Overflow',
         child: CatchTopBar(
           variant: CatchTopBarVariant.tabHome,
           title: 'Chats',
-          identity: const CatchTopBarIdentity(
-            name: 'Taylor from Sunday Social',
-            label: "View Taylor from Sunday Social's profile",
-            onTap: widgetbookNoop,
-          ),
           actions: [
             CatchActionMenu<String>(
               tooltip: 'Conversation actions',

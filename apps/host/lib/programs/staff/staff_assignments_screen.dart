@@ -70,7 +70,6 @@ class _StaffAssignmentsScreenState
         key: const ValueKey<String>('staff-assignments-screen'),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tabHome,
-          kicker: l10n.hostStaffWorkKicker,
           title: l10n.hostStaffWorkTitle,
         ),
         body: StaffAssignmentsBody(

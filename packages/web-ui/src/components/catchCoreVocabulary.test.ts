@@ -36,12 +36,12 @@ describe("core library vocabulary", () => {
     expect(catchFormatTokenName("nightsOut")).toBe("nights-out");
   });
 
-  it("lists the 19 type roles in the token source's order, each with its five metrics", () => {
+  it("lists the 22 type roles in the token source's order, each with its five metrics", () => {
     const body = dartTokens.slice(dartTokens.indexOf("abstract final class GeneratedCatchTypeRoleTokens"));
     const dartRoles = [...body.slice(0, body.indexOf("\n}")).matchAll(/static const TextStyle (\w+) =/gu)]
       .map((match) => match[1].replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`));
-    // The class lists the 19 roles first, then the responsive variants' per-size aliases.
-    expect(dartRoles.slice(0, 19)).toEqual([...catchTextRoles]);
+    // The class lists the 22 roles first, then the responsive variants' per-size aliases.
+    expect(dartRoles.slice(0, 22)).toEqual([...catchTextRoles]);
     for (const role of catchTextRoles) {
       for (const metric of ["family", "size", "weight", "line-height", "tracking"]) {
         expect(value(`--catch-typography-role-${role}-${metric}`), `${role} ${metric}`).toBeDefined();

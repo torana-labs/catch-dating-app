@@ -1,11 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/components/catch_avatar.dart';
 import 'package:catch_ui/src/components/catch_badge.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_search_field.dart';
+import 'package:catch_ui/src/components/catch_top_bar_scope.dart';
 import 'package:catch_ui/src/components/catch_top_bar_search.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
@@ -18,10 +18,11 @@ import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:catch_ui/src/primitives/catch_wordmark.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The six app tops. `tabHome` is a tab's own screen, `tool` a sub-screen
-/// with back, `subject` sits over a hero, `step` is a step in a flow,
-/// `live` is the night console and `moment` is a full-screen moment with
-/// close only. The system's `site` header is web-only.
+/// The six app tops, by depth and surface. `tabHome` is a tab's own screen
+/// (nothing at its start), `tool` a pushed screen with back, `subject` a
+/// pushed screen over a hero, `step` a step in a flow (with its meter),
+/// `live` the night console (with its badge) and `moment` a full-screen
+/// moment with close only. The system's `site` header is web-only.
 enum CatchTopBarVariant { tabHome, tool, subject, step, live, moment }
 
 /// Back (or close) at the start of a top bar.
@@ -92,7 +93,7 @@ enum CatchTopBarButtonMode {
   /// The labelled button, sized medium.
   button,
 
-  /// The bordered icon action, with the label as its tooltip and semantics.
+  /// The bar's toolbar glyph, with the label as its tooltip and semantics.
   icon,
 }
 
@@ -109,49 +110,36 @@ class CatchTopBarStep {
   final int index;
   final int total;
 
-  /// The caller's localized position, such as "Step 2 of 5": the compact
-  /// kicker, the wide breadcrumb and the meter's screen-reader label.
+  /// The caller's localized position, such as "Step 2 of 5": the context
+  /// line, the wide breadcrumb and the meter's screen-reader label.
   final String label;
 }
 
-/// Who a tab-home bar acts as on a phone: the organizer's avatar, which
-/// opens the switcher. On wider windows the navigation's header carries it.
-@immutable
-class CatchTopBarIdentity {
-  const CatchTopBarIdentity({
-    required this.name,
-    required this.label,
-    this.photoUrl,
-    this.initials,
-    this.onTap,
-  });
-
-  /// The name behind the avatar's initials.
-  final String name;
-
-  /// The press label, such as "Lantern Lane Social. Switch organiser".
-  final String label;
-  final String? photoUrl;
-  final String? initials;
-  final VoidCallback? onTap;
-}
-
-/// The top of every screen, in the system's six app variants.
+/// The top of every screen.
 ///
-/// On medium and expanded windows every variant but [CatchTopBarVariant.moment]
-/// is one 56 px row: back or close as a small ghost icon button, the kicker as a
-/// muted breadcrumb before a one-line title, then the live badge, the text
-/// action, the [button] and [actions]. On compact windows each variant has its own shape:
-/// `tabHome` puts the kicker over a section-size title, `step` adds a
-/// segmented meter, `moment` shows close only, and `tool`, `subject` and
-/// `live` are a three-column row of back, titles and actions.
+/// Every bar has one title size (`titleTopBar`), on a tab's own screen and a
+/// pushed one, on phones and the wide row alike. What changes is depth and
+/// surface, never the type:
 ///
-/// The bar reads [CatchScreenScope]: it shows its hairline only once the body
-/// has scrolled, and a `subject` bar stays transparent over its hero (titles
-/// hidden) until then. A `tabHome` bar ends with its [identity] on compact
-/// windows and starts its actions with the fixed [search] field on expanded
-/// ones; otherwise a top bar holds no search or footer, which belong to the
-/// body. A screen with switched views puts its switcher in [navigation].
+/// * Depth. A `tabHome` bar is a tab's root and has nothing at its start; a
+///   pushed bar (`tool`, `subject`, `step`, `live`) starts with back; a
+///   covering one starts with close ([CatchTopBarBack.close]); a `moment` is
+///   a covering bar with no title. Back and close are bare glyphs on the
+///   left, as toolbar actions are at the end ([CatchTopBarScope]).
+/// * Surface. A `subject` bar floats over its hero, transparent with its
+///   controls on translucent circles, until the body scrolls; every other
+///   bar sits on the ground and shows its hairline once the body scrolls.
+/// * Add-ons. The [kicker] names the record a pushed screen belongs to (an
+///   event, form or program, never the organizer) above the title; [status]
+///   reads under it; [step] adds the position and a segmented meter; [live]
+///   leads the trailing items with the live badge; [navigation] holds a
+///   screen's view switcher under the titles.
+///
+/// On medium and expanded windows every bar but a moment is one 56 px row:
+/// the kicker or step becomes a muted breadcrumb before the title and the
+/// status follows it. A `tabHome` bar on an expanded window starts its
+/// trailing items with the fixed [search] field; otherwise a top bar holds no
+/// search or footer, which belong to the body.
 class CatchTopBar extends StatelessWidget {
   const CatchTopBar({
     super.key,
@@ -159,35 +147,45 @@ class CatchTopBar extends StatelessWidget {
     this.title,
     this.subBrand,
     this.kicker,
+    this.status,
     this.back,
     this.action,
     this.button,
     this.actions = const <Widget>[],
     this.step,
     this.live,
-    this.identity,
     this.search,
     this.navigation,
-  });
+  }) : assert(
+         kicker == null ||
+             (variant != CatchTopBarVariant.tabHome &&
+                 variant != CatchTopBarVariant.moment),
+         "A tab's own bar and a moment take no kicker: the title is the tab, "
+         'and the context line names the record a pushed screen belongs to.',
+       );
 
   final CatchTopBarVariant variant;
   final String? title;
 
   /// A product line after the [title], such as "Host": the title is then the
   /// brand's wordmark ([CatchWordmark]), with the sub-brand after it in
-  /// lowercase deep coral on the same line and at the same size.
+  /// lowercase deep coral on the same line.
   final String? subBrand;
 
-  /// Above the title on compact bars (below it on `live`); a breadcrumb before
-  /// it on wide bars.
+  /// The context line above a pushed bar's title: the event, form or program
+  /// the screen belongs to. A breadcrumb before the title on the wide row.
   final String? kicker;
+
+  /// The status line under the title, such as "Started 7:02 · 38 checked
+  /// in". After the title on the wide row.
+  final String? status;
   final CatchTopBarBack? back;
   final CatchTopBarAction? action;
 
   /// The one labelled button, after the text action; the bar sizes it.
   final CatchTopBarButton? button;
 
-  /// Icon actions and menus, after the [button]. A labelled button goes in
+  /// Toolbar actions and menus, after the [button]. A labelled button goes in
   /// [button] and a quiet text button in [action].
   final List<Widget> actions;
 
@@ -197,9 +195,6 @@ class CatchTopBar extends StatelessWidget {
   /// The live badge, such as "Live · 9:04 PM".
   final String? live;
 
-  /// `tabHome` on compact windows: the avatar at the end of the bar.
-  final CatchTopBarIdentity? identity;
-
   /// `tabHome` on expanded windows: a search field before the actions,
   /// 240 to 360 px wide.
   final CatchTopBarSearch? search;
@@ -207,12 +202,6 @@ class CatchTopBar extends StatelessWidget {
   /// Below the titles: the switcher between a screen's views, which stays
   /// with the header while the body scrolls. The hairline paints under it.
   final Widget? navigation;
-
-  /// The search field's share of the window, between its 240 and 360 px.
-  static const double _searchWidthRatio = 0.28;
-
-  /// The text scale from which a title may take two lines instead of one.
-  static const double _titleWrapTextScale = 1.3;
 
   @override
   Widget build(BuildContext context) {
@@ -231,46 +220,71 @@ class CatchTopBar extends StatelessWidget {
     final shapeClass = CatchWorkspaceHeaderLayout.contains(context)
         ? CatchWindowSize.fromWidth(MediaQuery.sizeOf(context).width)
         : sizeClass;
-    final wide =
-        shapeClass != CatchWindowSize.compact &&
-        variant != CatchTopBarVariant.moment;
-    final subject = variant == CatchTopBarVariant.subject;
-    final transparent =
-        variant == CatchTopBarVariant.moment || (subject && !scrolled);
-    final titlesHidden = subject && !scrolled;
-    final localizations = MaterialLocalizations.of(context);
-    final back = this.back;
-    final backLabel =
-        back?.label ??
-        (back?.close ?? false
-            ? localizations.closeButtonTooltip
-            : localizations.backButtonTooltip);
-    // A workspace pane goes back through its scope, not the Navigator.
-    final onBack =
-        back?.onPressed ??
-        CatchWorkspaceBackScope.maybeOf(context) ??
-        () => Navigator.of(context).maybePop();
-    final backIcon = back?.close ?? false ? CatchIcons.close : CatchIcons.back;
-    final action = this.action;
+    final moment = variant == CatchTopBarVariant.moment;
+    final wide = shapeClass != CatchWindowSize.compact && !moment;
+    // A subject bar floats over its hero until the body scrolls under it.
+    final overMedia = variant == CatchTopBarVariant.subject && !scrolled;
+    final tone = overMedia ? CatchTopBarTone.media : CatchTopBarTone.solid;
     final step = this.step;
-    final navigation = this.navigation;
-    final crumb = variant == CatchTopBarVariant.step && step != null
-        ? step.label
-        : kicker;
-    final tabHome = variant == CatchTopBarVariant.tabHome;
-    final search = tabHome && sizeClass == CatchWindowSize.expanded
+    final contextLine = moment ? null : step?.label ?? kicker;
+    final status = moment ? null : this.status;
+
+    // Leading: back or close, a bare glyph on the ground and a translucent
+    // circle over media. A tab's own bar has none.
+    final back = this.back;
+    final localizations = MaterialLocalizations.of(context);
+    final close = (back?.close ?? false) || moment;
+    final leading = back == null
+        ? null
+        : CatchIconAction(
+            tooltip:
+                back.label ??
+                (close
+                    ? localizations.closeButtonTooltip
+                    : localizations.backButtonTooltip),
+            // A workspace pane goes back through its scope, not the Navigator.
+            onPressed:
+                back.onPressed ??
+                CatchWorkspaceBackScope.maybeOf(context) ??
+                () => Navigator.of(context).maybePop(),
+            variant: overMedia
+                ? CatchIconActionVariant.float
+                : CatchIconActionVariant.plain,
+            size: overMedia
+                ? CatchTopBarTokens.mediaControlExtent
+                : CatchTopBarTokens.glyphControlExtent,
+            borderRadius: overMedia
+                ? CatchTopBarTokens.mediaControlRadius
+                : null,
+            child: Icon(
+              close ? CatchIcons.close : CatchIcons.back,
+              size: CatchTopBarTokens.glyphSize,
+            ),
+          );
+    // A bare glyph's square reaches into the gutter, so the glyph itself
+    // lines up with the body's edge.
+    final leadingInset = leading == null || overMedia
+        ? 0.0
+        : CatchTopBarTokens.leadingOpticalInset;
+
+    // Trailing: search, the live badge, the text action, the button and the
+    // actions, in that order.
+    final search =
+        variant == CatchTopBarVariant.tabHome &&
+            sizeClass == CatchWindowSize.expanded
         ? this.search
         : null;
-    final identity = tabHome && sizeClass == CatchWindowSize.compact
-        ? this.identity
-        : null;
+    final action = this.action;
     final trailing = <Widget>[
       if (search != null)
         SizedBox(
-          width: (MediaQuery.sizeOf(context).width * _searchWidthRatio).clamp(
-            GeneratedCatchLayoutTokens.sidebar,
-            GeneratedCatchLayoutTokens.paneList,
-          ),
+          width:
+              (MediaQuery.sizeOf(context).width *
+                      CatchTopBarTokens.searchWidthRatio)
+                  .clamp(
+                    GeneratedCatchLayoutTokens.sidebar,
+                    GeneratedCatchLayoutTokens.paneList,
+                  ),
           child: CatchSearchField.expanded(
             key: search.fieldKey,
             copy: search.copy,
@@ -316,389 +330,256 @@ class CatchTopBar extends StatelessWidget {
           size: wide ? CatchButtonSize.sm : CatchButtonSize.md,
         ),
       ...actions,
-      if (identity != null)
-        Semantics(
-          button: true,
-          label: identity.label,
-          child: ExcludeSemantics(
-            child: InkWell(
-              onTap: identity.onTap,
-              customBorder: const CircleBorder(),
-              child: CatchAvatar(
-                size: GeneratedCatchSizeTokens.avatarMd,
-                name: identity.name,
-                imageUrl: identity.photoUrl,
-                initials: identity.initials,
-              ),
-            ),
-          ),
-        ),
     ];
     final trailingRow = trailing.isEmpty
         ? null
         : Row(
             mainAxisSize: MainAxisSize.min,
-            spacing: CatchSpacing.s2,
+            spacing: CatchTopBarTokens.trailingItemGap,
             children: trailing,
           );
-    // Under enlarged text a tool or subject title may take a second line and
-    // the bar grows to fit it. The live console keeps one line beside its badge.
+
+    // Under enlarged text a pushed title may take a second line and the bar
+    // grows to fit it. A tab's own title and the live console keep one.
     final titleWraps =
         (variant == CatchTopBarVariant.tool ||
             variant == CatchTopBarVariant.subject) &&
-        MediaQuery.textScalerOf(context).scale(1) >= _titleWrapTextScale;
-    final titleLines = titleWraps ? 2 : 1;
-    // With a sub-brand the title is the brand wordmark, drawn rather than
-    // typed: one line that never wraps, the sub-brand after it in coral.
+        MediaQuery.textScalerOf(context).scale(1) >=
+            CatchTopBarTokens.titleWrapTextScale;
     final subBrand = this.subBrand;
-    final wordmark = title == null || subBrand == null
-        ? null
-        : CatchWordmark(
-            label: title!,
-            subBrand: subBrand,
-            fontSize:
-                CatchTextVariant.displaySm.style(sizeClass).fontSize ??
-                CatchWordmark.defaultFontSize,
-          );
-    // The wide row stands its title line (breadcrumb, title or wordmark) on
-    // a one-line bar title's baseline, centred in the row, so titles of any
-    // size in neighbouring panes and the sidebar's brand share one line.
-    double? rowHeight;
-    double? rowBaseline;
-    if (wide && titleLines == 1) {
-      final painter = TextPainter(
-        text: TextSpan(
-          text: title ?? '',
-          style: DefaultTextStyle.of(context).style
-              .merge(CatchTextVariant.titleBar.style(sizeClass))
-              .copyWith(leadingDistribution: TextLeadingDistribution.even),
-        ),
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-        maxLines: 1,
-      )..layout();
-      rowHeight = math.max(CatchLayout.topBarHeight, painter.height);
-      rowBaseline =
-          (rowHeight - painter.height) / 2 +
-          painter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
-      painter.dispose();
-    }
+    // A moment is close alone: it draws no titles.
+    final title = moment ? null : this.title;
     final titleText = title == null
         ? null
         : Semantics(
             header: true,
-            child:
-                wordmark ??
-                CatchText(
-                  title!,
-                  variant: CatchTextVariant.titleBar,
-                  maxLines: titleLines,
-                ),
+            // With a sub-brand the title is the brand wordmark, drawn rather
+            // than typed: one line that never wraps, the sub-brand in coral.
+            child: subBrand == null
+                ? CatchText(
+                    title,
+                    variant: CatchTextVariant.titleTopBar,
+                    maxLines: titleWraps ? 2 : 1,
+                  )
+                : CatchWordmark(
+                    label: title,
+                    subBrand: subBrand,
+                    fontSize:
+                        CatchTextVariant.displaySm.style(sizeClass).fontSize ??
+                        CatchWordmark.defaultFontSize,
+                  ),
           );
-    final kickerText = kicker == null
+    final contextText = contextLine == null
         ? null
         : CatchText(
-            kicker!,
-            variant: CatchTextVariant.labelKicker,
+            contextLine,
+            variant: CatchTextVariant.labelTopBarContext,
+            tone: CatchTextTone.secondary,
+            maxLines: 1,
+          );
+    final statusText = status == null
+        ? null
+        : CatchText(
+            status,
+            variant: CatchTextVariant.bodyTopBarStatus,
             tone: CatchTextTone.secondary,
             maxLines: 1,
           );
 
-    final Widget content;
-    final EdgeInsets padding;
+    final Widget titles;
     if (wide) {
-      padding = EdgeInsets.fromLTRB(gutter, safeTop, gutter, 0);
-      content = ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: CatchLayout.topBarHeight),
-        child: Row(
-          spacing: CatchSpacing.s3,
-          children: [
-            if (back != null)
-              CatchIconAction.icon(
-                icon: backIcon,
-                tooltip: backLabel,
-                onPressed: onBack,
-                variant: CatchIconActionVariant.plain,
-                size: GeneratedCatchSizeTokens.controlSm,
-              ),
-            Expanded(
-              child: AnimatedOpacity(
-                opacity: titlesHidden ? 0 : 1,
-                duration: CatchMotion.quick,
-                child: ExcludeSemantics(
-                  excluding: titlesHidden,
-                  child: LayoutBuilder(
-                    // The breadcrumb gives way before the title does.
-                    builder: (context, constraints) {
-                      final row = Row(
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        spacing: CatchSpacing.s2,
-                        children: [
-                          if (crumb != null) ...[
-                            Flexible(
-                              child: CatchText(
-                                crumb,
-                                tone: CatchTextTone.secondary,
-                                maxLines: 1,
-                              ),
-                            ),
-                            const ExcludeSemantics(
-                              child: CatchText(
-                                '/',
-                                tone: CatchTextTone.tertiary,
-                              ),
-                            ),
-                          ],
-                          if (titleText != null)
-                            ConstrainedBox(
-                              constraints: BoxConstraints(
-                                maxWidth: crumb == null
-                                    ? constraints.maxWidth
-                                    : constraints.maxWidth *
-                                          CatchLayout.topBarTrailingMaxRatio,
-                              ),
-                              child: titleText,
-                            ),
-                        ],
-                      );
-                      final height = rowHeight;
-                      final baseline = rowBaseline;
-                      return height == null || baseline == null
-                          ? row
-                          : SizedBox(
-                              height: height,
-                              child: Baseline(
-                                baseline: baseline,
-                                baselineType: TextBaseline.alphabetic,
-                                child: row,
-                              ),
-                            );
-                    },
+      // The wide row stands its title line on a one-line bar title's
+      // baseline, centred in the row, so titles in neighbouring panes and the
+      // sidebar's brand share one line. The breadcrumb gives way first.
+      double? rowHeight;
+      double? rowBaseline;
+      if (!titleWraps) {
+        final painter = TextPainter(
+          text: TextSpan(
+            text: title ?? '',
+            style: DefaultTextStyle.of(context).style
+                .merge(CatchTextVariant.titleTopBar.style(sizeClass))
+                .copyWith(leadingDistribution: TextLeadingDistribution.even),
+          ),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: 1,
+        )..layout();
+        rowHeight = math.max(CatchTopBarTokens.wideRowHeight, painter.height);
+        rowBaseline =
+            (rowHeight - painter.height) / 2 +
+            painter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+        painter.dispose();
+      }
+      titles = LayoutBuilder(
+        builder: (context, constraints) {
+          final row = Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            spacing: CatchTopBarTokens.breadcrumbGap,
+            children: [
+              if (contextText != null) ...[
+                Flexible(child: contextText),
+                const ExcludeSemantics(
+                  child: CatchText(
+                    '/',
+                    variant: CatchTextVariant.labelTopBarContext,
+                    tone: CatchTextTone.tertiary,
                   ),
                 ),
-              ),
-            ),
-            ?trailingRow,
-          ],
-        ),
+              ],
+              if (titleText != null)
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: contextText == null
+                        ? constraints.maxWidth
+                        : constraints.maxWidth *
+                              CatchLayout.topBarTrailingMaxRatio,
+                  ),
+                  child: titleText,
+                ),
+              if (statusText != null) Flexible(child: statusText),
+            ],
+          );
+          final height = rowHeight;
+          final baseline = rowBaseline;
+          return height == null || baseline == null
+              ? row
+              : SizedBox(
+                  height: height,
+                  child: Baseline(
+                    baseline: baseline,
+                    baselineType: TextBaseline.alphabetic,
+                    child: row,
+                  ),
+                );
+        },
       );
     } else {
-      padding = EdgeInsets.fromLTRB(
-        gutter,
-        safeTop +
-            (variant == CatchTopBarVariant.tabHome
-                ? CatchSpacing.s3
-                : CatchSpacing.s2),
-        gutter,
-        CatchSpacing.s2,
+      titles = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        spacing: CatchTopBarTokens.titleStackGap,
+        children: [?contextText, ?titleText, ?statusText],
       );
-      const rowHeight = BoxConstraints(
-        minHeight: GeneratedCatchSizeTokens.controlMd,
-      );
-      final outlinedBack = back == null
-          ? null
-          : CatchIconAction.icon(
-              icon: backIcon,
-              tooltip: backLabel,
-              onPressed: onBack,
-              variant: subject
-                  ? CatchIconActionVariant.float
-                  : CatchIconActionVariant.bordered,
-              size: GeneratedCatchSizeTokens.controlMd,
-            );
-      content = switch (variant) {
-        // The kicker takes the full width on its own line, above the title
-        // and the actions: actions of any width never wrap it.
-        CatchTopBarVariant.tabHome => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          spacing: CatchSpacing.s1,
-          children: [
-            ?kickerText,
-            // The title row is always a control tall, so the title sits
-            // in the same place with actions or without them.
-            ConstrainedBox(
-              constraints: rowHeight,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                spacing: CatchSpacing.s3,
-                children: [
-                  Expanded(
-                    child: title == null
-                        ? const SizedBox.shrink()
-                        : Semantics(
-                            header: true,
-                            child:
-                                wordmark ??
-                                CatchText(
-                                  title!,
-                                  variant: CatchTextVariant.displaySection,
-                                ),
-                          ),
-                  ),
-                  ?trailingRow,
-                ],
-              ),
-            ),
+    }
+
+    final row = ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: wide
+            ? CatchTopBarTokens.wideRowHeight
+            : CatchTopBarTokens.compactRowMinHeight,
+      ),
+      child: Row(
+        children: [
+          if (leading != null) ...[
+            leading,
+            const SizedBox(width: CatchTopBarTokens.leadingGap),
           ],
-        ),
-        CatchTopBarVariant.step => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          spacing: CatchSpacing.micro14,
-          children: [
-            ConstrainedBox(
-              constraints: rowHeight,
-              child: Row(
-                spacing: CatchSpacing.s3,
-                children: [
-                  ?outlinedBack,
-                  if (crumb != null)
-                    Expanded(
-                      // The counter sits at the far edge, opposite Back.
-                      child: CatchText(
-                        crumb,
-                        variant: CatchTextVariant.labelKicker,
-                        tone: CatchTextTone.secondary,
-                        maxLines: 1,
-                        align: trailingRow == null
-                            ? TextAlign.end
-                            : TextAlign.start,
-                      ),
-                    ),
-                  ?trailingRow,
-                ],
-              ),
+          Expanded(
+            child: AnimatedOpacity(
+              opacity: overMedia ? 0 : 1,
+              duration: CatchMotion.quick,
+              child: ExcludeSemantics(excluding: overMedia, child: titles),
             ),
-            if (step != null)
-              Semantics(
-                label: step.label,
-                child: ExcludeSemantics(
-                  child: Row(
-                    spacing: CatchSpacing.s1,
-                    children: [
-                      for (var index = 1; index <= step.total; index++)
-                        Expanded(
-                          child: SizedBox(
-                            height: GeneratedCatchStrokeTokens.meterSm,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: index <= step.index
-                                    ? tokens.primary
-                                    : tokens.track,
-                                borderRadius: BorderRadius.circular(
-                                  CatchRadius.pill,
+          ),
+          if (trailingRow != null) ...[
+            const SizedBox(width: CatchTopBarTokens.trailingGap),
+            trailingRow,
+          ],
+        ],
+      ),
+    );
+    // A phone step bar draws its segmented meter under the row, read as its
+    // position; the wide row has the breadcrumb.
+    final content = step == null || wide
+        ? row
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            spacing: CatchTopBarTokens.stepMeterGap,
+            children: [
+              row,
+              Padding(
+                padding: EdgeInsetsDirectional.only(start: leadingInset),
+                child: Semantics(
+                  label: step.label,
+                  child: ExcludeSemantics(
+                    child: Row(
+                      spacing: CatchTopBarTokens.stepSegmentGap,
+                      children: [
+                        for (var index = 1; index <= step.total; index++)
+                          Expanded(
+                            child: SizedBox(
+                              height: CatchTopBarTokens.stepSegmentHeight,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: index <= step.index
+                                      ? tokens.primary
+                                      : tokens.track,
+                                  borderRadius: BorderRadius.circular(
+                                    CatchRadius.pill,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            if (title != null)
-              Semantics(
-                header: true,
-                child: CatchText(
-                  title!,
-                  variant: CatchTextVariant.displaySection,
-                ),
-              ),
-          ],
-        ),
-        CatchTopBarVariant.moment => ConstrainedBox(
-          constraints: rowHeight,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              if (back != null)
-                CatchIconAction.icon(
-                  icon: CatchIcons.close,
-                  tooltip: back.label ?? localizations.closeButtonTooltip,
-                  onPressed: onBack,
-                  variant: CatchIconActionVariant.plain,
-                  size: GeneratedCatchSizeTokens.controlMd,
-                ),
-            ],
-          ),
-        ),
-        CatchTopBarVariant.tool ||
-        CatchTopBarVariant.subject ||
-        CatchTopBarVariant.live => ConstrainedBox(
-          constraints: rowHeight,
-          child: Row(
-            spacing: CatchSpacing.s3,
-            children: [
-              outlinedBack ??
-                  SizedBox(
-                    width: CatchIconAction.targetExtentFor(
-                      GeneratedCatchSizeTokens.controlMd,
-                    ),
-                  ),
-              Expanded(
-                child: AnimatedOpacity(
-                  opacity: titlesHidden ? 0 : 1,
-                  duration: CatchMotion.quick,
-                  child: ExcludeSemantics(
-                    excluding: titlesHidden,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: CatchSpacing.micro2,
-                      children: [
-                        if (variant != CatchTopBarVariant.live) ?kickerText,
-                        ?titleText,
-                        if (variant == CatchTopBarVariant.live) ?kickerText,
                       ],
                     ),
                   ),
                 ),
               ),
-              ?trailingRow,
             ],
-          ),
-        ),
-      };
-    }
+          );
+    final padding = EdgeInsetsDirectional.fromSTEB(
+      gutter - leadingInset,
+      safeTop + (wide ? 0 : CatchTopBarTokens.compactPaddingTop),
+      gutter,
+      wide ? 0 : CatchTopBarTokens.compactPaddingBottom,
+    );
 
+    final navigation = this.navigation;
     // A wide row's titles split their leading evenly, as on the design
     // canvas, whatever their ancestors set, so bars in neighbouring panes
     // match. Compact bars keep what they inherit.
-    return DefaultTextStyle.merge(
-      style: TextStyle(
-        leadingDistribution: wide ? TextLeadingDistribution.even : null,
-      ),
-      child: DecoratedBox(
-        decoration: BoxDecoration(color: transparent ? null : tokens.ground),
-        position: DecorationPosition.background,
+    return CatchTopBarScope(
+      tone: tone,
+      child: DefaultTextStyle.merge(
+        style: TextStyle(
+          leadingDistribution: wide ? TextLeadingDistribution.even : null,
+        ),
         child: DecoratedBox(
-          // The hairline paints inside the bar, so it never moves the body.
           decoration: BoxDecoration(
-            border: scrolled
-                ? Border(bottom: BorderSide(color: tokens.line))
-                : const Border(),
+            color: moment || overMedia ? null : tokens.ground,
           ),
-          position: DecorationPosition.foreground,
-          child: navigation == null
-              ? Padding(padding: padding, child: content)
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Padding(padding: padding, child: content),
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        gutter,
-                        0,
-                        gutter,
-                        CatchSpacing.s3,
+          position: DecorationPosition.background,
+          child: DecoratedBox(
+            // The hairline paints inside the bar, so it never moves the body.
+            decoration: BoxDecoration(
+              border: scrolled
+                  ? Border(bottom: BorderSide(color: tokens.line))
+                  : const Border(),
+            ),
+            position: DecorationPosition.foreground,
+            child: navigation == null
+                ? Padding(padding: padding, child: content)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Padding(padding: padding, child: content),
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          gutter,
+                          0,
+                          gutter,
+                          CatchTopBarTokens.navigationPaddingBottom,
+                        ),
+                        child: navigation,
                       ),
-                      child: navigation,
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+          ),
         ),
       ),
     );

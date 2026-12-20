@@ -189,11 +189,11 @@ class _HostRehearsalPracticeScreenState
                 onPressed: () => unawaited(_leaveRehearsal(session)),
               ),
               // Rehearsal names the practice; the tag is its virtual clock.
-              kicker: l10n.hostEventsRehearsalScreenTitle,
+              status: l10n.hostEventsRehearsalScreenTitle,
               live: AppTimeFormatters.time(now),
               actions: [
                 if (state.rehearsal != null)
-                  CatchIconAction.icon(
+                  CatchIconAction.toolbar(
                     key: const ValueKey<String>('host-rehearsal-guests'),
                     icon: CatchIcons.people,
                     tooltip: l10n.hostLiveViewGuests,

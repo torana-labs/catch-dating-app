@@ -3,6 +3,7 @@ import 'dart:ui' show SemanticsAction, Tristate;
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_connections/data/match_repository.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
+import 'package:catch_host_app/organizer/selection/host_organizer_switcher_sheet.dart';
 import 'package:catch_host_app/routing/host_router.dart';
 import 'package:catch_host_app/routing/shell/host_shell_navigation.dart';
 import 'package:catch_host_app/routing/shell/host_shell_screen.dart';
@@ -131,6 +132,37 @@ void main() {
     await tester.tap(find.byKey(_destination(HostShellDestination.people)));
     await pumpFeatureUi(tester);
     expect(find.text('AUDIENCE BODY'), findsOneWidget);
+  });
+
+  testWidgets('one organizer long-presses into the switcher to start '
+      'another', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    await _pumpShell(tester, _router(), organizers: [_organizer]);
+
+    expect(
+      find.descendant(
+        of: find.byKey(_destination(HostShellDestination.organizer)),
+        matching: find.byType(CatchAvatar),
+      ),
+      findsOneWidget,
+    );
+    await tester.longPress(
+      find.byKey(_destination(HostShellDestination.organizer)),
+    );
+    await pumpFeatureUi(tester);
+    expect(
+      find.byKey(const ValueKey<String>('host-organizer-switcher-sheet')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(
+        const ValueKey<Object?>(HostOrganizerSwitcherSheet.startAnotherValue),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a requested organizer is selected once, then the host may '
@@ -374,9 +406,11 @@ void main() {
       final navigation = tester.widget<CatchTabBar<HostShellDestination>>(
         find.byKey(AppShellKeys.navigationBar),
       );
-      // One organizer: nothing to switch to.
-      expect(navigation.items.last.onLongPress, isNull);
+      // One organizer still opens the switcher, to start another, and the
+      // tab draws the organizer it acts as.
+      expect(navigation.items.last.onLongPress, isNotNull);
       expect(navigation.items.last.semanticValue, _organizer.name);
+      expect(navigation.items.last.avatar?.name, _organizer.name);
       expect(
         find.byKey(const ValueKey<String>('host-shell-organizer-identity')),
         sideNavigation ? findsOneWidget : findsNothing,

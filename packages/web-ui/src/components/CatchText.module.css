@@ -1,5 +1,5 @@
 /*
- * catch.text (redesign P2.1). The CSS knows only the 19 type roles; CatchText
+ * catch.text (redesign P2.1). The CSS knows only the 22 type roles; CatchText
  * resolves page-title, section-title and hero to one of them through the size
  * class. Every metric reads --catch-typography-role-<role>-*. The display roles
  * set Archivo at its single 78% width (blueprint D19), as the system does.
@@ -130,6 +130,14 @@
   letter-spacing: var(--catch-typography-role-body-meta-tracking);
 }
 
+.text[data-variant="body-top-bar-status"] {
+  font-family: var(--catch-typography-role-body-top-bar-status-family), var(--catch-font-stack-sans);
+  font-size: var(--catch-typography-role-body-top-bar-status-size);
+  font-weight: var(--catch-typography-role-body-top-bar-status-weight);
+  line-height: var(--catch-typography-role-body-top-bar-status-line-height);
+  letter-spacing: var(--catch-typography-role-body-top-bar-status-tracking);
+}
+
 .text[data-variant="title-bar"] {
   font-family: var(--catch-typography-role-title-bar-family), var(--catch-font-stack-sans);
   font-size: var(--catch-typography-role-title-bar-size);
@@ -144,6 +152,14 @@
   font-weight: var(--catch-typography-role-title-row-weight);
   line-height: var(--catch-typography-role-title-row-line-height);
   letter-spacing: var(--catch-typography-role-title-row-tracking);
+}
+
+.text[data-variant="title-top-bar"] {
+  font-family: var(--catch-typography-role-title-top-bar-family), var(--catch-font-stack-sans);
+  font-size: var(--catch-typography-role-title-top-bar-size);
+  font-weight: var(--catch-typography-role-title-top-bar-weight);
+  line-height: var(--catch-typography-role-title-top-bar-line-height);
+  letter-spacing: var(--catch-typography-role-title-top-bar-tracking);
 }
 
 .text[data-variant="label-button"] {
@@ -168,6 +184,14 @@
   font-weight: var(--catch-typography-role-label-kicker-weight);
   line-height: var(--catch-typography-role-label-kicker-line-height);
   letter-spacing: var(--catch-typography-role-label-kicker-tracking);
+}
+
+.text[data-variant="label-top-bar-context"] {
+  font-family: var(--catch-typography-role-label-top-bar-context-family), var(--catch-font-stack-sans);
+  font-size: var(--catch-typography-role-label-top-bar-context-size);
+  font-weight: var(--catch-typography-role-label-top-bar-context-weight);
+  line-height: var(--catch-typography-role-label-top-bar-context-line-height);
+  letter-spacing: var(--catch-typography-role-label-top-bar-context-tracking);
 }
 
 .text[data-variant="label-badge"] {

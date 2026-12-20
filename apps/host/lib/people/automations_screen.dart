@@ -57,7 +57,7 @@ class _HostAutomationsScreenState extends ConsumerState<HostAutomationsScreen> {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: l10n.hostPeopleAutomationsTitle,
-          kicker: l10n.hostPeopleAutomationsKicker,
+          status: l10n.hostPeopleAutomationsKicker,
           back: CatchTopBarBack(
             label: l10n.hostPeopleBack,
             onPressed: () => Navigator.of(context).maybePop(),

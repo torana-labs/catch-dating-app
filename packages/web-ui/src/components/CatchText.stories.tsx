@@ -27,8 +27,8 @@ function State({label, children}: {label: string; children: ReactNode}) {
 const sentence = "Come on your own. Leave knowing a few more people.";
 
 /**
- * catch.text on the web, in the record's states: roles (the 22 variants: the
- * 19 roles and the three responsive ones, as headings where the role is one),
+ * catch.text on the web, in the record's states: roles (the 25 variants: the
+ * 22 roles and the three responsive ones, as headings where the role is one),
  * recolored (every tone), aligned, clamped (two lines) and numeric (tabular
  * figures).
  */

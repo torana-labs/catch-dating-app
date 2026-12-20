@@ -53,7 +53,6 @@ Widget hostFormsCapture() => CatchRoot(
       return CatchViewScreen<String>(
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tabHome,
-          kicker: 'Lantern Lane Social',
           title: l10n.hostPeopleTitle,
         ),
         label: l10n.hostPeopleViewsLabel,

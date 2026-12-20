@@ -1,0 +1,26 @@
+{
+  "id": "catch.top_bar.scope",
+  "symbol": "CatchTopBarScope",
+  "file": "packages/catch_ui/lib/src/components/catch_top_bar_scope.dart",
+  "summary": "Inherited publication of the top bar's tone (solid ground or media), so toolbar actions inside it draw as the bar's own controls: a bare glyph on the ground, a translucent circle over a hero.",
+  "states": [
+    "solid",
+    "media"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.top_bar",
+    "parentConceptId": "catch.top_bar",
+    "qualifier": "adapter",
+    "decisionRef": "pattern-family:top-bar-recipes"
+  },
+  "level": "L3",
+  "roleNoun": "Scope",
+  "naming": {
+    "useCase": "TopBar",
+    "comparedWith": [
+      "catch.top_bar"
+    ],
+    "reason": "The bar owns how its controls look; a toolbar or default icon action reads the tone from here instead of each screen picking a variant, and draws its bordered square outside any bar."
+  }
+}

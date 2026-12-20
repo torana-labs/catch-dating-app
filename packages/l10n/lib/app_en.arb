@@ -993,39 +993,6 @@
   "@hostOnboardingDoneNextRehearseNote": {"description": "Organiser setup next step note for rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
   "hostOnboardingDoneCreateEvent": "Create your first event",
   "@hostOnboardingDoneCreateEvent": {"description": "Organiser setup Done button that starts creating an event.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
-  "hostTodayGreeting": "{part, select, morning{Good morning, {name}} afternoon{Good afternoon, {name}} other{Good evening, {name}}}",
-  "@hostTodayGreeting": {
-    "description": "Today top bar title greeting the manager by first name for the part of the day.",
-    "placeholders": {
-      "part": {},
-      "name": {}
-    },
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.today",
-    "x-max-chars": 40
-  },
-  "hostTodayGreetingAlone": "{part, select, morning{Good morning} afternoon{Good afternoon} other{Good evening}}",
-  "@hostTodayGreetingAlone": {
-    "description": "Today top bar title when the manager's first name is unknown.",
-    "placeholders": {
-      "part": {}
-    },
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.today",
-    "x-max-chars": 24
-  },
-  "hostTodayIdentityLabel": "{name}. Switch organizer",
-  "@hostTodayIdentityLabel": {
-    "description": "Screen-reader label of the organizer avatar that opens the organizer switcher on Today.",
-    "placeholders": {
-      "name": {}
-    },
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.today"
-  },
   "hostTodayOpenDoor": "Open the door",
   "@hostTodayOpenDoor": {
     "description": "Today action that opens check-in for the featured event.",
@@ -2763,13 +2730,6 @@
       "date": {},
       "city": {}
     },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.home"
-  },
-  "dashboardHomeYouLabel": "You",
-  "@dashboardHomeYouLabel": {
-    "description": "Press label of the guest's avatar at the end of the Home top bar; opens You.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.home"
@@ -19887,10 +19847,6 @@
   "@hostInboxOlderMessages": {"description": "History pagination action for an Outmore conversation source.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox.host_person_conversation"},
   "hostInboxWhatsappReplyChannel": "WhatsApp",
   "@hostInboxWhatsappReplyChannel": {"description": "Short label for the WhatsApp reply route and transcript source.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
-  "hostOrganizerKicker": "{area} · since {year}",
-  "@hostOrganizerKicker": {"description": "Organiser tab kicker: where the organizer runs things and the year it joined.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer", "placeholders": {"area": {"type": "String"}, "year": {"type": "String"}}},
-  "hostOrganizerSince": "Since {year}",
-  "@hostOrganizerSince": {"description": "Organiser tab kicker when the organizer has no area.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer", "placeholders": {"year": {"type": "String"}}},
   "hostOrganizerSwitch": "Switch organiser",
   "@hostOrganizerSwitch": {"description": "Organiser tab top bar button that opens the organizer switcher.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerYourPageTitle": "Your page",
@@ -24552,8 +24508,6 @@
   "@hostStaffHotelMarkArrived": {"description": "Hotel car action: record the car reaching the hotel.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
   "hostStaffJobsTitle": "Your jobs today",
   "@hostStaffJobsTitle": {"description": "Staff jobs top bar title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
-  "hostStaffJobsKicker": "Staff for {title}",
-  "@hostStaffJobsKicker": {"description": "Staff jobs top bar kicker: the program.", "placeholders": {"title": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
   "hostStaffJobsErrorTitle": "Your jobs did not load",
   "@hostStaffJobsErrorTitle": {"description": "Staff jobs error title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
   "hostStaffJobsErrorBody": "Check your connection and try again.",
@@ -24616,8 +24570,6 @@
   "@hostStaffJobsOpenLead": {"description": "Staff jobs spotlight button.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
   "hostStaffWorkTitle": "Your work",
   "@hostStaffWorkTitle": {"description": "Staff work list top bar title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
-  "hostStaffWorkKicker": "Programs and events you work at",
-  "@hostStaffWorkKicker": {"description": "Staff work list top bar kicker.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
   "hostStaffWorkEmptyTitle": "No work here yet",
   "@hostStaffWorkEmptyTitle": {"description": "Staff work list empty title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
   "hostStaffWorkEmptyBody": "When an organiser adds you to their team, the work shows here.",

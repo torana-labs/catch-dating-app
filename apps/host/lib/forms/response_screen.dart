@@ -21,7 +21,6 @@ import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -165,23 +164,21 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
           back: CatchTopBarBack(label: l10n.hostFormsBack),
           actions: [
             if (queue != null) ...[
-              CatchIconAction(
+              CatchIconAction.toolbar(
                 key: const ValueKey<String>('host-response-previous'),
+                icon: CatchIcons.back,
                 tooltip: l10n.hostFormsResponsePrevious,
-                size: GeneratedCatchSizeTokens.controlMd,
                 onPressed: !busy && neighbours.previous
                     ? () => _step(queue, -1)
                     : null,
-                child: CatchIcon(CatchIcons.back),
               ),
-              CatchIconAction(
+              CatchIconAction.toolbar(
                 key: const ValueKey<String>('host-response-next'),
+                icon: CatchIcons.forward,
                 tooltip: l10n.hostFormsResponseNext,
-                size: GeneratedCatchSizeTokens.controlMd,
                 onPressed: !busy && neighbours.next
                     ? () => _step(queue, 1)
                     : null,
-                child: CatchIcon(CatchIcons.forward),
               ),
             ],
           ],

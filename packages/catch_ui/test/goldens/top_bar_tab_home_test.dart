@@ -15,8 +15,8 @@ CatchThemeMode _themeOf(BuildContext context) =>
 
 String _clear(String placeholder) => 'Clear $placeholder';
 
-/// One tab-home bar with both an identity and a search: the size class
-/// decides which one shows.
+/// One tab-home bar with a toolbar action and a search: the search shows on
+/// expanded windows only.
 class _Bar extends StatelessWidget {
   const _Bar({required this.sizeClass});
 
@@ -30,14 +30,14 @@ class _Bar extends StatelessWidget {
       size: sizeClass,
       child: CatchTopBar(
         variant: CatchTopBarVariant.tabHome,
-        kicker: 'Tuesday 27 October',
-        title: 'Good evening, Meher',
-        identity: CatchTopBarIdentity(
-          name: 'Lantern Lane Social',
-          initials: 'LL',
-          label: 'Lantern Lane Social. Switch organiser',
-          onTap: () {},
-        ),
+        title: 'Today',
+        actions: [
+          CatchIconAction.toolbar(
+            icon: CatchIcons.notifications,
+            tooltip: 'Activity',
+            onPressed: () {},
+          ),
+        ],
         search: const CatchTopBarSearch(
           copy: CatchSearchFieldCopy(
             searchLabel: 'Search',

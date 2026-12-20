@@ -83,7 +83,6 @@ class _OrganizerMessagingScreenState
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: l10n.hostSendsSettings,
-          kicker: organizer?.name,
           back: CatchTopBarBack(label: l10n.hostOrganizerBack),
         ),
         body: body,

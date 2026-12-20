@@ -15,7 +15,7 @@ CatchThemeMode _themeOf(BuildContext context) =>
 
 void main() {
   for (final scale in [1.0, 2.0]) {
-    testWidgets('the 22 text roles at scale $scale', (tester) async {
+    testWidgets('the 25 text roles at scale $scale', (tester) async {
       await matchCatchGolden(
         tester,
         'text_roles${scale == 1 ? '' : '@2.0'}',

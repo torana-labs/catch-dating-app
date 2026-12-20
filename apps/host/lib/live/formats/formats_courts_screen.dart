@@ -76,7 +76,7 @@ class _HostFormatsCourtsScreenState
             context,
             event: event,
             now: now,
-            kicker: state.courts.isEmpty
+            status: state.courts.isEmpty
                 ? null
                 : l10n.hostFormatsCourtsKicker(
                     players: state.players,

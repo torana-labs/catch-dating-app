@@ -138,7 +138,6 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
         },
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tabHome,
-          kicker: organizer?.name,
           title: l10n.hostEventsTitle,
           // The rail and sidebar carry the shell's "New event"; only the
           // bottom-bar layout needs its own.

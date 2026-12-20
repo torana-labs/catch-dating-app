@@ -10,6 +10,7 @@ class CatchTabBarItem<T> {
     this.activeIcon,
     this.iconWidget,
     this.activeIconWidget,
+    this.avatar,
     this.badgeCount = 0,
     this.onLongPress,
     this.semanticValue,
@@ -23,6 +24,10 @@ class CatchTabBarItem<T> {
   final IconData? activeIcon;
   final Widget? iconWidget;
   final Widget? activeIconWidget;
+
+  /// Draws the destination as an avatar in place of [icon]: the organizer
+  /// the app acts as, with a ring when the destination is selected.
+  final CatchTabBarAvatar? avatar;
   final String label;
   final int badgeCount;
   final VoidCallback? onLongPress;
@@ -36,6 +41,19 @@ class CatchTabBarItem<T> {
   /// Bottom bar: when any item is pinned and the bar has More, only pinned
   /// items show, followed by More.
   final bool pinned;
+}
+
+/// Who a destination stands for, drawn as its avatar: a photo or logo, else
+/// initials taken from [name].
+@immutable
+class CatchTabBarAvatar {
+  const CatchTabBarAvatar({required this.name, this.photoUrl, this.initials});
+
+  final String name;
+  final String? photoUrl;
+
+  /// Overrides the initials taken from [name].
+  final String? initials;
 }
 
 /// Where the navigation sits. `auto` follows the CatchRoot size class: a

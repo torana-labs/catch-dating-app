@@ -15,7 +15,7 @@ describe("CatchText", () => {
     for (const attribute of ["data-align", "data-numeric", "data-clamp", "style"]) expect(text.hasAttribute(attribute)).toBe(false);
   });
 
-  it("renders each of the 19 roles as itself", () => {
+  it("renders each of the 22 roles as itself", () => {
     for (const role of catchTextRoles) {
       render(<CatchText variant={role}>{role}</CatchText>);
       const text = screen.getByText(role);
@@ -65,8 +65,8 @@ describe("CatchText", () => {
     expect(screen.getByRole("heading", {level: 1}).dataset.variant).toBe("display-title");
   });
 
-  it("covers the 22 variants", () => {
-    expect(catchTextVariants).toHaveLength(22);
+  it("covers the 25 variants", () => {
+    expect(catchTextVariants).toHaveLength(25);
   });
 
   it("renders the element the caller chooses", () => {

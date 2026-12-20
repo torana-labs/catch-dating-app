@@ -1,6 +1,7 @@
 import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/programs/staff/staff_jobs_body.dart';
 import 'package:catch_host_app/programs/staff/staff_jobs_state.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -117,12 +118,18 @@ class _StaffJobsScreenState extends ConsumerState<StaffJobsScreen> {
       format: CatchFormat.nightsOut,
       child: CatchScreen(
         key: const ValueKey<String>('staff-jobs-screen'),
+        // A program's jobs open from Your work: a pushed bar whose context
+        // line is the program.
         topBar: CatchTopBar(
-          variant: CatchTopBarVariant.tabHome,
-          kicker: state.title.isEmpty
-              ? null
-              : l10n.hostStaffJobsKicker(title: state.title),
+          variant: CatchTopBarVariant.tool,
+          kicker: state.title.isEmpty ? null : state.title,
           title: l10n.hostStaffJobsTitle,
+          back: CatchTopBarBack(
+            onPressed: () => hostWorkspaceBack(
+              context,
+              fallback: Routes.hostWorkScreen.path,
+            ),
+          ),
         ),
         body: StaffJobsBody(
           state: state,

@@ -60,7 +60,7 @@ class _HostFormNewScreenState extends ConsumerState<HostFormNewScreen> {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: l10n.hostFormsNewTitle,
-          kicker: l10n.hostFormsNewKicker,
+          status: l10n.hostFormsNewKicker,
           back: CatchTopBarBack(
             label: l10n.hostFormsClose,
             close: true,

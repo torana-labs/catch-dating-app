@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_count_badge.dart';
 import 'package:catch_ui/src/components/catch_toolbar_metrics.dart';
+import 'package:catch_ui/src/components/catch_top_bar_scope.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -146,6 +147,10 @@ class CatchIconAction extends StatefulWidget {
        foregroundColor = null;
 
   /// Required-tooltip toolbar action with the established navigation glyph.
+  ///
+  /// Inside a top bar it draws as the bar's own controls do, a bare glyph on
+  /// a solid bar and a translucent circle over media ([CatchTopBarScope]);
+  /// anywhere else it is the bordered square.
   const CatchIconAction.toolbar({
     super.key,
     required IconData icon,
@@ -218,15 +223,34 @@ class _CatchIconActionState extends State<CatchIconAction> {
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
     final onTap = widget.onPressed;
-    final variant = widget.variant;
+    // Inside a top bar, a toolbar action or a default bordered one draws as
+    // the bar's own controls do; an explicit plain or float variant, or a
+    // caller's own colors, keep their look.
+    final followsBar =
+        widget._toolbarIcon != null ||
+        (widget.variant == CatchIconActionVariant.bordered &&
+            widget.backgroundColor == null &&
+            widget.borderColor == null);
+    final barTone = followsBar ? CatchTopBarScope.toneOf(context) : null;
+    final variant = switch (barTone) {
+      null => widget.variant,
+      CatchTopBarTone.solid => CatchIconActionVariant.plain,
+      CatchTopBarTone.media => CatchIconActionVariant.float,
+    };
     final active = widget.active;
     final accent = widget.accent;
     final backgroundColor = widget.backgroundColor;
     final borderColor = widget.borderColor;
     final disabled = widget.status == CatchIconActionStatus.disabled;
-    final size = widget.size;
+    final size = switch (barTone) {
+      null => widget.size,
+      CatchTopBarTone.solid => CatchTopBarTokens.glyphControlExtent,
+      CatchTopBarTone.media => CatchTopBarTokens.mediaControlExtent,
+    };
     final targetExtent = CatchIconAction.targetExtentFor(size);
-    final radius = widget.borderRadius ?? CatchRadius.button;
+    final radius = barTone == CatchTopBarTone.media
+        ? CatchTopBarTokens.mediaControlRadius
+        : widget.borderRadius ?? CatchRadius.button;
     final palette = _IconActionPalette.from(
       tokens: t,
       variant: variant,
@@ -265,7 +289,9 @@ class _CatchIconActionState extends State<CatchIconAction> {
           );
     final iconTheme = IconThemeData(
       color: palette.foreground,
-      size: (size * CatchLayout.iconButtonGlyphScale).roundToDouble(),
+      size: barTone == null
+          ? (size * CatchLayout.iconButtonGlyphScale).roundToDouble()
+          : CatchTopBarTokens.glyphSize,
       fill: filled ? 1.0 : null,
     );
 
@@ -295,7 +321,9 @@ class _CatchIconActionState extends State<CatchIconAction> {
                 widget.child ??
                 Icon(
                   widget._toolbarIcon,
-                  size: CatchIconSize.md,
+                  size: barTone == null
+                      ? CatchIconSize.md
+                      : CatchTopBarTokens.glyphSize,
                   color: widget.foregroundColor ?? (enabled ? t.ink : t.ink3),
                 ),
           ),

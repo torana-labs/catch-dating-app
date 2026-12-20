@@ -132,7 +132,11 @@ test("the artifact publishes every system family, under the system's names", asy
   assert.deepEqual(Object.keys(artifact), ["name", "version", "meta", "color", "type", "spacing", "radius",
     "shadow", "size", "stroke", "duration", "easing", "layout", "opacity"]);
   assert.equal(artifact.color.tokens.length, 34);
-  assert.equal(artifact.type.groups.flatMap(({styles}) => styles).length, 19);
+  const typeStyles = artifact.type.groups.flatMap(({styles}) => styles);
+  assert.equal(typeStyles.length, 22);
+  for (const name of ["title-top-bar", "label-top-bar-context", "body-top-bar-status"]) {
+    assert.ok(typeStyles.some((style) => style.name === name), `type style ${name}`);
+  }
   const value = (family, name) => artifact[family].tokens.find((token) => token.name === name)?.value;
   assert.deepEqual(artifact.radius.tokens.map((token) => token.value),
     ["6px", "10px", "16px", "20px", "24px", "999px"]);

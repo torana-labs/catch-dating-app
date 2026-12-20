@@ -112,7 +112,7 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
             switchRouteView(context, hostEventRouteView, view),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
-          kicker: event == null ? null : hostEventKicker(event),
+          status: event == null ? null : hostEventKicker(event),
           title: event?.title,
           back: CatchTopBarBack(
             label: l10n.hostEventsBackToEvents,

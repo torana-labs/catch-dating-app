@@ -98,7 +98,7 @@ void main() {
 
     final topBar = tester.widget<CatchTopBar>(find.byType(CatchTopBar));
     expect(topBar.title, 'Courtyard practice');
-    expect(topBar.kicker, 'Rehearsal');
+    expect(topBar.status, 'Rehearsal');
     // The tag is the rehearsal's virtual clock, not the phone's.
     expect(topBar.live, isNotNull);
     expect(tester.takeException(), isNull);

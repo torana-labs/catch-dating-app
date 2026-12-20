@@ -61,7 +61,6 @@ class CreateEditorScreen extends StatelessWidget {
         key: const ValueKey<String>('edit-event-editor'),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
-          kicker: state.organizer.name,
           title: context.l10n.hostsEditHostedEventScreenTitleEditEvent,
           back: CatchTopBarBack(
             label: context.l10n.hostCreateClose,
