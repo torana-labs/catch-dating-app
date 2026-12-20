@@ -14,7 +14,7 @@ import {fileURLToPath} from "node:url";
 import {fromRepo, repoRoot} from "../lib/repo_paths.mjs";
 import {collectPrimitiveContractUseCases} from "./check_widgetbook_contract_refs.mjs";
 import {isPlannedWithoutDart} from "./component_concepts.mjs";
-import {contextPackageRoots} from "../lib/catch_source_roots.mjs";
+import {contextPackageRoots, pagesPackageRoots} from "../lib/catch_source_roots.mjs";
 import {loadComponentRegistry} from "./lib/component_registry.mjs";
 
 const gatesPath = "design/components/consolidation_gates.json";
@@ -186,7 +186,7 @@ export function measureAll({root = repoRoot, priorityIds = [], similarity = fals
     admin: inventory.admin?.[kind] ?? 0,
     "web-ui": inventory["web-ui"]?.[kind] ?? 0,
   });
-  const flutterFiles = ["lib", "packages/platform/lib", ...contextPackageRoots(root)].flatMap((directory) => listFiles(root, directory, ".dart", flutterSkip));
+  const flutterFiles = ["lib", ...pagesPackageRoots(root), "packages/platform/lib", ...contextPackageRoots(root)].flatMap((directory) => listFiles(root, directory, ".dart", flutterSkip));
   const hostFiles = flutterFiles.filter((file) => file.startsWith("apps/host/lib/"));
   const otherFiles = flutterFiles.filter((file) => !file.startsWith("apps/host/lib/"));
   const cssLines = (files) => sumOver(root, files, (source) => source.split("\n").length - 1);

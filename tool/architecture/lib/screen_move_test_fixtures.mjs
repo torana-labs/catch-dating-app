@@ -21,7 +21,7 @@ export const baseFiles = {
   "packages/catch_live/pubspec.yaml": "name: catch_live\n",
   "packages/catch_events/lib/data/event_repository.dart": "class EventRepository {}\n",
   "packages/catch_live/lib/data/live_repository.dart": "class LiveRepository {}\n",
-  "packages/catch_pages/lib/frame/frame.dart": "class Frame {}\n",
+  "lib/pages/frame/frame.dart": "class Frame {}\n",
   // The lints' new roots, which --plan reads to refuse a move that would land
   // a legacy file under one. Every lib/ path counts here, so these fixtures
   // exercise the move itself; manageFixture holds the narrower list that
@@ -33,7 +33,7 @@ export const baseFiles = {
 export function mapSource(legacy) {
   return `${JSON.stringify({
     roots: {
-      pages: "packages/catch_pages/lib/",
+      pages: "lib/pages/",
       kernel: "packages/kernel/lib/",
       platform: "packages/platform/lib/",
     },

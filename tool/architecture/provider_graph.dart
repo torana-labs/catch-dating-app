@@ -410,6 +410,7 @@ final class ProviderGraph {
       'schemaVersion': providerGraphSchemaVersion,
       'sourceRoots': [
         'lib',
+        ...pagesPackageRoots,
         'packages/platform/lib',
         for (final root in contextPackageRoots)
           root.substring(0, root.length - 1),
@@ -533,13 +534,23 @@ final class _ScannedFile {
 Future<ProviderGraph> buildProviderGraph(Directory root) async {
   final absoluteRoot = root.absolute;
   final lib = Directory('${absoluteRoot.path}/lib');
-  if (!lib.existsSync()) {
-    throw StateError('Expected a lib directory under ${absoluteRoot.path}.');
-  }
   final apps = Directory('${absoluteRoot.path}/apps');
   final platform = Directory('${absoluteRoot.path}/packages/platform/lib');
+  // The shared pages left lib/ for their own package (#3094); a fixture may
+  // still keep them under lib/.
+  final pages = [
+    for (final pagesRoot in pagesPackageRoots)
+      if (Directory('${absoluteRoot.path}/$pagesRoot').existsSync())
+        Directory('${absoluteRoot.path}/$pagesRoot'),
+  ];
+  if (!lib.existsSync() && pages.isEmpty) {
+    throw StateError(
+      'Expected a lib directory or the pages package under ${absoluteRoot.path}.',
+    );
+  }
   final sourceRoots = [
-    lib,
+    if (lib.existsSync()) lib,
+    ...pages,
     if (platform.existsSync()) platform,
     // A context promoted to its own package (tool/architecture/context_map.json).
     for (final contextRoot in contextPackageRoots)
@@ -2012,6 +2023,11 @@ bool _isScreenRoot(String relativePath) => RegExp(
 // lib/contexts/<id>/, so the graph's features stay stable. It is a key only:
 // lib/contexts/ is retired and holds no file.
 String _logicalPath(String relativePath) {
+  // The pages keep the key they had in lib/pages/, so the graph's features
+  // read the same after the move (#3094).
+  if (isPagesSource(relativePath) && !pagesRoot.startsWith('lib/')) {
+    return 'lib/pages/${relativePath.substring(pagesRoot.length)}';
+  }
   if (!isContextPackageSource(relativePath)) return relativePath;
   final place = placeContextPath(relativePath);
   return place == null

@@ -35,6 +35,7 @@
         "tool/harness/**",
         "tool/manifest/**",
         "lib/**",
+        "packages/catch_pages/lib/**",
         "packages/platform/lib/**",
         "test/**"
       ],

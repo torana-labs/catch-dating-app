@@ -67,7 +67,7 @@ void main() {
         'apps/host/lib/programs/staff/staff_door_body.dart',
         'apps/host/lib/programs/planner/program_body.dart',
         'tool/catch_ui_lints_probe/run.x/1/apps/host/lib/a.dart',
-        'tool/catch_ui_lints_probe/run.x/1/arch/lib/pages/a/a.dart',
+        'tool/catch_ui_lints_probe/run.x/1/arch/packages/catch_pages/lib/a/a.dart',
       ]) {
         expect(newRootPath(file), isTrue, reason: file);
       }

@@ -3,6 +3,7 @@ import 'source_roots.dart';
 
 bool migrationScope(String relative) =>
     (relative.startsWith('lib/') ||
+        isPagesSource(relative) ||
         relative.startsWith('packages/platform/lib/') ||
         RegExp(r'^apps/[^/]+/lib/').hasMatch(relative) ||
         relative.startsWith('tool/catch_ui_lints_probe/') ||

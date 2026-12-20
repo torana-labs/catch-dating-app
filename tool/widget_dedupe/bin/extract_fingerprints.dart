@@ -172,7 +172,7 @@ Directory _findRepoRoot(Directory start) {
   var current = start.absolute;
   while (true) {
     if (File(p.join(current.path, 'pubspec.yaml')).existsSync() &&
-        Directory(p.join(current.path, 'lib')).existsSync() &&
+        Directory(p.join(current.path, 'packages')).existsSync() &&
         Directory(p.join(current.path, 'tool')).existsSync()) {
       return current;
     }

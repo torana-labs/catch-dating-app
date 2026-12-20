@@ -53,7 +53,35 @@ export const historyPaths = Object.freeze([
   /^tool\/architecture\/(?:screen_moves|context_promotions)\//u,
   /^docs\/plans\//u,
   /^tool\/architecture\/promote_pages_package\.mjs$/u,
+  /^tool\/manifest\/tools\/architecture\.pages-promotion\.json$/u,
 ]);
+// Every package has a lib/README.md, so a bare mention of the root one is
+// ambiguous. These name a context package's own README and keep their text.
+export const packageReadmeMentions = Object.freeze({
+  "docs/app_architecture.md": ["an empty public API (`lib/<id>.dart`) and `lib/README.md`"],
+  "tool/architecture/promote_context_package.mjs": [
+    "API (lib/<id>.dart) and lib/README.md",
+    "[`${dir}lib/README.md`]",
+  ],
+});
+
+// Rewrites a file's path mentions, leaving the package-relative README
+// mentions above as they were.
+export function rewriteMentions(file, source, moves, packages) {
+  const kept = packageReadmeMentions[file] ?? [];
+  let masked = source;
+  kept.forEach((text, index) => {
+    if (!masked.includes(text)) throw new Error(`${file} no longer says ${JSON.stringify(text)}; update packageReadmeMentions.`);
+    masked = masked.split(text).join(`\u0000kept${index}\u0000`);
+  });
+  const result = rewritePathMentions(masked, moves, [[pagesFrom, pagesLib]], packages);
+  let next = result.source;
+  kept.forEach((text, index) => {
+    next = next.split(`\u0000kept${index}\u0000`).join(text);
+  });
+  return {source: next, count: result.count};
+}
+
 // What every package but the root package's own tests must stop naming.
 const rootImport = new RegExp(`^(?:import|export)\\s+['"]package:${rootName}/`, "mu");
 
@@ -268,7 +296,7 @@ function applyPlan({root, files, plan}) {
   for (const file of trackedFiles(root).filter(isText)) {
     const source = read(file);
     if (source == null) continue;
-    let {source: next, count} = rewritePathMentions(source, moves, [[pagesFrom, pagesLib]], packages);
+    let {source: next, count} = rewriteMentions(file, source, moves, packages);
     const keyed = next.replace(assetPattern, assetKey.to);
     if (keyed !== next) count += 1;
     next = keyed;

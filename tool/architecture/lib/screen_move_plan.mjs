@@ -222,7 +222,7 @@ function ownImportErrors({graph, library, target, after, map, testMove = false})
         }
         if (into == null) continue;
         if (usedApp != null) {
-          errors.push({kind: "upwardLayerImport", file: library, message: `${library} moves into ${into === "pages" ? "packages/catch_pages/lib" : `its context package`} but imports ${location}, an app file.`});
+          errors.push({kind: "upwardLayerImport", file: library, message: `${library} moves into ${into === "pages" ? map.roots.pages.replace(/\/$/u, "") : `its context package`} but imports ${location}, an app file.`});
           continue;
         }
         const place = location.startsWith("lib/") || placeContextPathIn(map, location) != null
@@ -232,7 +232,7 @@ function ownImportErrors({graph, library, target, after, map, testMove = false})
         const rank = {kernel: 0, platform: 1, context: 2, pages: 3, app: 4};
         const ownRank = into === "pages" ? 3 : 2;
         if (rank[place.layer] > ownRank) {
-          errors.push({kind: "upwardLayerImport", file: library, message: `${library} moves into ${into === "pages" ? "packages/catch_pages/lib" : `its context package`} but imports ${location} (${place.layer} layer).`});
+          errors.push({kind: "upwardLayerImport", file: library, message: `${library} moves into ${into === "pages" ? map.roots.pages.replace(/\/$/u, "") : `its context package`} but imports ${location} (${place.layer} layer).`});
         } else if (fromContext != null && place.layer === "context" && place.context !== fromContext &&
             (map.contextRank.get(place.context) ?? -1) > (map.contextRank.get(fromContext) ?? -1)) {
           errors.push({kind: "contextOrderImport", file: library, message: `${library} moves into the ${fromContext} context but imports ${location} from ${place.context}, which is declared after it.`});

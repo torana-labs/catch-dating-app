@@ -131,6 +131,7 @@ List<ArchitectureFinding> contextMapFindings({
   required ContextMap map,
 }) {
   if (!relativePath.startsWith('lib/') &&
+      !isPagesSource(relativePath) &&
       !isContextPackageSource(relativePath)) {
     return const [];
   }

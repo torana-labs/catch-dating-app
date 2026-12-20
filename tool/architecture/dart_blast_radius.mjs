@@ -16,7 +16,7 @@ import {execFileSync} from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
-import {contextPackageRoots} from "../lib/catch_source_roots.mjs";
+import {contextPackageRoots, pagesPackageRoots} from "../lib/catch_source_roots.mjs";
 
 const directivePattern = /^\s*(import|export|part)\s+(?!of\b)((?:'[^']*'|"[^"]*")(?:\s+if\s*\([^)]*\)\s*(?:'[^']*'|"[^"]*"))*)/gmu;
 const uriPattern = /'([^']*)'|"([^"]*)"/gu;
@@ -82,7 +82,8 @@ export function closure(graph, start, cuts = new Set()) {
   return seen;
 }
 
-const contextRoots = contextPackageRoots(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")).map((root) => `${root}/`);
+const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const contextRoots = [...pagesPackageRoots(repositoryRoot), ...contextPackageRoots(repositoryRoot)].map((root) => `${root}/`);
 const isLibrary = (graph, file) =>
   (file.startsWith("lib/") || contextRoots.some((root) => file.startsWith(root))) &&
   !graph.partOf.has(file);

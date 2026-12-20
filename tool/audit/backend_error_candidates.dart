@@ -7,6 +7,7 @@ import 'package:catch_ui_lints/source_roots.dart';
 // tests, read from the context map's mirror so a new context is scanned too.
 final defaultRoots = [
   'lib',
+  ...pagesPackageRoots,
   'packages/platform/lib',
   for (final root in contextPackageRoots) root.substring(0, root.length - 1),
   'test',

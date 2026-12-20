@@ -31,10 +31,12 @@ const specPath = "docs/app_architecture.md";
 export const promotionsDir = "tool/architecture/context_promotions/";
 export const policyPath = "tool/platform/check_app_package_graph.mjs";
 
-// The packages that depend on every context: the root package (its pages
-// draw any context), both apps, the test support package and Widgetbook.
+// The packages that depend on every context: the shared pages (they draw any
+// context), the root package (its tests), both apps, the test support package
+// and Widgetbook.
 export const dependents = Object.freeze([
   {pubspec: "pubspec.yaml", dir: "."},
+  {pubspec: "packages/catch_pages/pubspec.yaml", dir: "packages/catch_pages"},
   {pubspec: "apps/consumer/pubspec.yaml", dir: "apps/consumer"},
   {pubspec: "apps/host/pubspec.yaml", dir: "apps/host"},
   {pubspec: "packages/catch_test_support/pubspec.yaml", dir: "packages/catch_test_support"},
@@ -85,7 +87,7 @@ tool/architecture/check_context_map.mjs fails any file under it.
 
 --plan prints what --apply would write. --apply scaffolds a new context as
 packages/catch_<id>/: its pubspec, analysis and build options, an empty public
-API (lib/<id>.dart) and packages/catch_pages/lib/README.md. It declares the context last in
+API (lib/<id>.dart) and lib/README.md. It declares the context last in
 ${contextMapPath} and in the context table of ${specPath}, regenerates
 ${sourceRootsDartPath}, and registers the package where packages are listed by
 hand: the workspace, the root, app, test support and Widgetbook pubspecs, the
@@ -183,7 +185,7 @@ export function buildPlan({root, files, map, id, owns}) {
     [`${dir}analysis_options.yaml`]: analysisOptions,
     [`${dir}build.yaml`]: need("build.yaml"),
     [`${dir}lib/${id}.dart`]: renderBarrel(id),
-    [`${dir}packages/catch_pages/lib/README.md`]: renderReadme(id, owns),
+    [`${dir}lib/README.md`]: renderReadme(id, owns),
   };
   const edit = (file, change) => {
     writes[file] = change(writes[file] ?? need(file));

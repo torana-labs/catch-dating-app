@@ -21,7 +21,7 @@ features.
 
 | Surface | Primary source | Owner document |
 |---|---|---|
-| Consumer and host Flutter apps | `apps/consumer/`, `apps/host/`, shared `lib/` | [docs/app_architecture.md](docs/app_architecture.md) |
+| Consumer and host Flutter apps | `apps/consumer/`, `apps/host/`, shared `packages/catch_pages/` and the context packages | [docs/app_architecture.md](docs/app_architecture.md) |
 | Firestore/data contracts | `contracts/`, `firestore.rules`, `storage.rules` | [docs/data_contracts.md](docs/data_contracts.md) |
 | Cloud Functions | `functions/src/` | [docs/backend_operation_catalog.md](docs/backend_operation_catalog.md) |
 | Marketing website | `website/` | [docs/marketing_website_architecture.md](docs/marketing_website_architecture.md) |

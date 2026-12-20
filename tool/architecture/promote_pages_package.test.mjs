@@ -8,6 +8,7 @@ import {
   pagesProblems,
   parseArgs,
   renderPolicy,
+  rewriteMentions,
   withForbiddenPackage,
   withoutDependency,
 } from "./promote_pages_package.mjs";
@@ -25,6 +26,25 @@ test("the pages and the README move into the package, and the fonts link does no
     "lib/pages/frame/routing/router.g.dart": "packages/catch_pages/lib/frame/routing/router.g.dart",
     "lib/README.md": "packages/catch_pages/lib/README.md",
   });
+});
+
+test("the root README's mentions move, and a context package's own README mention stays", () => {
+  const moves = pageMoves(["lib/pages/event/event_screen.dart", "lib/README.md"]);
+  const architecture = [
+    "- `lib/README.md`: feature-first folder structure.",
+    "     an empty public API (`lib/<id>.dart`) and `lib/README.md`;",
+    "",
+  ].join("\n");
+  assert.deepEqual(rewriteMentions("docs/app_architecture.md", architecture, moves, []), {
+    source: [
+      "- `packages/catch_pages/lib/README.md`: feature-first folder structure.",
+      "     an empty public API (`lib/<id>.dart`) and `lib/README.md`;",
+      "",
+    ].join("\n"),
+    count: 1,
+  });
+  assert.throws(() => rewriteMentions("docs/app_architecture.md", "nothing\n", moves, []),
+    /no longer says .*update packageReadmeMentions/u);
 });
 
 test("imports name every package but the root and the pages themselves", () => {

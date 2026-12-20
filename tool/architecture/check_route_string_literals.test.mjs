@@ -45,7 +45,7 @@ test("scanFile allows named routes and route constants", () => {
 
 test("scanFile allows raw route paths in route definitions", () => {
   const findings = scanFile({
-    relativePath: "lib/pages/frame/routing/consumer_router.dart",
+    relativePath: "packages/catch_pages/lib/frame/routing/consumer_router.dart",
     source: "final path = '/calendar/clubs/:organizerId/events/:eventId';\n",
   });
 
@@ -54,6 +54,13 @@ test("scanFile allows raw route paths in route definitions", () => {
 
 test("scanRouteStringLiterals scans production files and skips routing files", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "catch-routes-"));
+  // The map puts the pages in their package, so the scan reaches its routing
+  // folder and skips it.
+  writeFile(
+    root,
+    "tool/architecture/context_map.json",
+    JSON.stringify({roots: {pages: "packages/catch_pages/lib/"}, contexts: []}),
+  );
   writeFile(
     root,
     "lib/events/presentation/calendar/calendar_screen.dart",
@@ -61,7 +68,7 @@ test("scanRouteStringLiterals scans production files and skips routing files", (
   );
   writeFile(
     root,
-    "lib/pages/frame/routing/host_router.dart",
+    "packages/catch_pages/lib/frame/routing/host_router.dart",
     "final route = GoRoute(path: '/calendar/clubs/:organizerId/events/:eventId');\n",
   );
 

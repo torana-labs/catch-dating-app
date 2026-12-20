@@ -9,7 +9,7 @@ import {
   listFirebaseFunctionTargets,
 } from "./list_firebase_function_targets.mjs";
 import {callableUrl} from "../../packages/command-client/src/transport.mjs";
-import {contextPackageRoots} from "../lib/catch_source_roots.mjs";
+import {contextPackageRoots, pagesPackageRoots} from "../lib/catch_source_roots.mjs";
 
 const toolDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(toolDir, "../..");
@@ -147,9 +147,10 @@ export function readClientCallableSources(
         }
       }
     };
-    walk(path.join(root, definition.root));
-    // The app surface also reads every promoted context package.
-    const contextRoots = surface === "app" ? contextPackageRoots(root) : [];
+    // The app surface's root, lib/, is retired (#3094); a fixture may still have it.
+    if (fs.existsSync(path.join(root, definition.root))) walk(path.join(root, definition.root));
+    // The app surface also reads the shared pages and every context package.
+    const contextRoots = surface === "app" ? [...pagesPackageRoots(root), ...contextPackageRoots(root)] : [];
     for (const also of [...(definition.alsoRoots ?? []), ...contextRoots]) {
       if (fs.existsSync(path.join(root, also))) walk(path.join(root, also));
     }

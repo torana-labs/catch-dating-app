@@ -98,6 +98,8 @@ class ArchitectureFinding {
 }
 
 const _appPackage = 'package:catch_dating_app/';
+// The shared pages' package (#3094), resolved to the map's pages root.
+const _pagesPackage = 'package:catch_pages/';
 
 const _allowedDomainPackages = <String>{
   'catch_dating_app',
@@ -173,6 +175,7 @@ String? architectureRelativePath(String absolutePath) {
       .substring(root.length + 1)
       .replaceFirst(_probePrefix, '');
   return relative.startsWith('lib/') ||
+          isPagesSource(relative) ||
           relative.startsWith('packages/kernel/lib/') ||
           relative.startsWith('packages/platform/lib/') ||
           RegExp(r'^apps/[^/]+/lib/').hasMatch(relative) ||
@@ -276,12 +279,16 @@ String? resolveLibPath(String relativePath, String uri) {
   if (uri.startsWith(_appPackage)) {
     return 'lib/${uri.substring(_appPackage.length)}';
   }
+  if (uri.startsWith(_pagesPackage)) {
+    return '$pagesRoot${uri.substring(_pagesPackage.length)}';
+  }
   final contextPackagePath = contextPackageUriPath(uri);
   if (contextPackagePath != null) return contextPackagePath;
   if (RegExp(r'^[A-Za-z][A-Za-z0-9+.-]*:').hasMatch(uri)) return null;
   final resolved = _resolvedPath(relativePath, uri);
   if (resolved.startsWith('/lib/')) return resolved.substring(1);
-  return isContextPackageSource(resolved.substring(1))
+  return isContextPackageSource(resolved.substring(1)) ||
+          isPagesSource(resolved.substring(1))
       ? resolved.substring(1)
       : null;
 }

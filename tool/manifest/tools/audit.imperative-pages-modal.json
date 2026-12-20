@@ -18,6 +18,7 @@
       "title": "Pages open by name; raw page routes are modal",
       "appliesTo": [
         "lib/**",
+        "packages/catch_pages/lib/**",
         "apps/*/lib/**",
         "packages/platform/lib/**",
         "tool/architecture/check_imperative_pages_modal.mjs"

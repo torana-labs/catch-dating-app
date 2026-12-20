@@ -12,14 +12,16 @@ const isCliEntrypoint =
 if (isCliEntrypoint) runCli();
 
 export function scanMutationErrorSurfaces({root = fromRepo()} = {}) {
-  const inputRoot = path.join(root, "lib");
-  for (const directory of [root, inputRoot]) {
-    if (!fs.existsSync(directory) || !fs.statSync(directory).isDirectory()) {
-      return scopeFailure("Expected a repository root with a production lib directory.");
-    }
+  const isDirectory = (directory) => fs.existsSync(directory) && fs.statSync(directory).isDirectory();
+  // The root package's lib/ emptied when the pages moved into their package
+  // (#3094), so the scope is every screen source folder that exists.
+  const sourceRoots = isDirectory(root)
+    ? screenSourceRoots(root).map((sourceRoot) => path.join(root, sourceRoot)).filter(isDirectory)
+    : [];
+  if (sourceRoots.length === 0) {
+    return scopeFailure("Expected a repository root with a production source directory.");
   }
-  const dartFiles = screenSourceRoots(root)
-    .flatMap((sourceRoot) => collectDartFiles(path.join(root, sourceRoot)));
+  const dartFiles = sourceRoots.flatMap((sourceRoot) => collectDartFiles(sourceRoot));
   if (dartFiles.length === 0) {
     return scopeFailure("No eligible production lib Dart files found (.g.dart files are excluded).");
   }

@@ -650,7 +650,7 @@ Scaffold it on a fresh worktree of main:
    owns, as in the table above. The apply step:
    - writes `packages/catch_<id>/`: a pubspec with the Freezed, JSON and
      Riverpod annotations and their generators, analysis and build options,
-     an empty public API (`lib/<id>.dart`) and `packages/catch_pages/lib/README.md`;
+     an empty public API (`lib/<id>.dart`) and `lib/README.md`;
    - declares the context last in the map and in the table above, and
      regenerates the lint mirror;
    - writes a starter policy in `tool/platform/check_app_package_graph.mjs`
@@ -3268,20 +3268,27 @@ recovers it with `git show <lastCommit>:tool/design/rename_legacy_library_symbol
 | Promoted from `lib/l10n/` | `packages/l10n`, below platform |
 | Promoted from `lib/platform/`, with `schema_contracts` | `packages/platform` |
 | Each context, once in `lib/contexts/<ctx>/` (retired) | `packages/catch_<ctx>` |
+| The shared pages, once in `lib/pages/` (retired) | `packages/catch_pages` |
 
 - **Members.** Each is a pub-workspace member, moved in its own PR with no
-  behaviour change. The root package depends on them so legacy code keeps compiling.
+  behaviour change. The root package depends on them because its tests import them.
 - **Timing.** `kernel`, `l10n` and `platform` moved first. A context is promoted when its
   first redesigned screen lands, in its own PR ahead of that screen. The contexts
   that wave-1 screens read move in the programme's phase P1.
 - **Dependencies.** An app package depends on `catch_ui`, `kernel`, `platform` and
   the context packages it reads, and never on the root package. A context lists
-  only contexts declared before it. Every app lists the root package today, because
-  `packages/catch_pages/lib`, the routes, the shells and the legacy screens live there. PR 7.7
-  removes that edge, when the root package is only the workspace. Until then an app
-  imports from the root package only what has not moved. `platform` depends on
+  only contexts declared before it. The shared pages are `packages/catch_pages`
+  (#3094), which both apps, Widgetbook and `catch_test_support` depend on in
+  place of the root package. `platform` depends on
   `kernel`, `l10n`, `catch_ui` and `catch_tokens`; `kernel` and `l10n` depend on
   nothing of ours.
+- **The root package.** `pubspec.yaml` keeps the name `catch_dating_app` and
+  no `lib/`: it is the workspace root and the home of the root `test/` and
+  `integration_test/` suites and of `dart run tool/...`. Nothing can import a
+  package with no library, and `check_context_map.mjs` fails any file added
+  under `lib/`. Making it workspace-only would mean moving those suites, the nx
+  root project, coverage and the repository-root detection in
+  `catch_test_support`, for no change to the layering.
 - **Imports.** Once a context is promoted, code imports `package:<ctx>/<ctx>.dart`,
   not `package:catch_dating_app/contexts/<ctx>/<ctx>.dart`. The promoting PR
   rewrites every import. `packages/platform` cannot take the pub name `platform`,

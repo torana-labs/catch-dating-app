@@ -42,3 +42,6 @@ const generatedContextPackages = <String, String>{
   'programmes': 'catch_programmes',
   'insights': 'catch_insights',
 };
+
+/// The folder that holds the pages both apps show.
+const generatedPagesRoot = 'packages/catch_pages/lib/';

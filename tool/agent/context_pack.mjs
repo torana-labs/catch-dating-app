@@ -113,9 +113,9 @@ function buildOwnerDocs({task, selectionPaths, matchedSkills}) {
     }
   }
 
-  if (matchesScopePatterns(selectionPaths, ["lib/**", "test/**"])) {
-    addDoc(docs, "docs/app_architecture.md", "Canonical app architecture for lib/test changes.");
-    addDoc(docs, "packages/catch_pages/lib/README.md", "Feature map for lib/.");
+  if (matchesScopePatterns(selectionPaths, ["packages/catch_pages/lib/**", "test/**"])) {
+    addDoc(docs, "docs/app_architecture.md", "Canonical app architecture for page and test changes.");
+    addDoc(docs, "packages/catch_pages/lib/README.md", "Map of the shared pages.");
     addDoc(docs, "TESTS.md", "Test commands and test-writing rules.");
     addDoc(docs, "docs/testing/flutter_selection.md", "Which Flutter tests CI runs for a change.");
     addDoc(docs, "docs/testing/flutter_suites.md", "Flutter package, golden and native suites.");

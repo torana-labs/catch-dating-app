@@ -10,6 +10,7 @@
     "design/components/catch/**",
     "design/components/members/**",
     "lib/**",
+    "packages/catch_pages/lib/**",
     "packages/platform/lib/**",
     "apps/consumer/lib/**",
     "apps/host/lib/**",

@@ -495,7 +495,7 @@ final sliverExit = CatchSliverErrorState(title: 'Error', message: 'Try again', a
 DART
 expect_probe exact catch_error_state_requires_action 5
 
-probe_path="$probe_root/lib/pages/event/widgets/bottom_bar_lint_probe.dart"
+probe_path="$probe_root/packages/catch_pages/lib/event/widgets/bottom_bar_lint_probe.dart"
 stage_probe "a bottom bar that paints itself is not a dock" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -689,7 +689,7 @@ expect_code_count \
 
 # The Event Detail page draws event photos as thumbnails, not the full-bleed
 # backdrop. The rule covers the page's event_detail_ files.
-probe_path="$probe_root/lib/pages/event/event_detail_photo_lint_probe.dart"
+probe_path="$probe_root/packages/catch_pages/lib/event/event_detail_photo_lint_probe.dart"
 stage_probe "event detail backdrop image" <<'DART'
 import 'package:catch_events/parts/event_activity_visuals.dart';
 import 'package:catch_events/parts/event_backdrop_image.dart';
@@ -959,7 +959,7 @@ DART
   expect_code_count "arrival delivery $feedback_scope" "catch_notification_delivery_is_service_owned" 1
 done
 
-probe_path="$probe_root/lib/pages/frame/app_router_root.dart"
+probe_path="$probe_root/packages/catch_pages/lib/frame/app_router_root.dart"
 stage_probe "global arrival host owner" <<'DART'
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:flutter/widgets.dart';
@@ -2134,7 +2134,7 @@ expect_probe exact catch_no_raw_surface_shell 0
 # Every file under packages/catch_pages/lib holds the new-root rules: no list keeps the rules
 # of a legacy path for it (the carried list is retired), so the two screens
 # that predated D24 take no drawing ignore and the scan holds them to all of it.
-probe_path="$probe_root/lib/pages/startup/splash_screen.dart"
+probe_path="$probe_root/packages/catch_pages/lib/startup/splash_screen.dart"
 stage_probe "a pre-D24 screen takes no reasoned drawing ignore" <<'DART'
 import 'package:material_ui/material_ui.dart';
 
@@ -2155,7 +2155,7 @@ DART
 expect_probe exact catch_no_raw_alpha 1
 expect_probe exact catch_no_raw_icon_size 1
 expect_probe exact catch_text_requires_style 1
-probe_path="$probe_root/lib/pages/celebration/celebration_screen.dart"
+probe_path="$probe_root/packages/catch_pages/lib/celebration/celebration_screen.dart"
 stage_probe "the redrawn celebration folder holds at zero" <<'DART'
 import 'package:material_ui/material_ui.dart';
 

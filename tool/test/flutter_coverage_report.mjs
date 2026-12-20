@@ -3,10 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {fromRepo} from "../lib/repo_paths.mjs";
-import {contextPackageRoots} from "../lib/catch_source_roots.mjs";
+import {contextPackageRoots, pagesPackageRoots} from "../lib/catch_source_roots.mjs";
 
 // Promoted context packages keep their package path, like platform and apps.
-const contextRoots = contextPackageRoots(fromRepo());
+// The shared pages and every context package, measured as lib/ was.
+const contextRoots = [...pagesPackageRoots(fromRepo()), ...contextPackageRoots(fromRepo())];
 
 const isCliEntrypoint =
   process.argv[1] != null &&

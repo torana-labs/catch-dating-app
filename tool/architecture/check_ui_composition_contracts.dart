@@ -2172,6 +2172,7 @@ final class _ProductionAnalysis {
     final paths = <String>[];
     for (final sourceRoot in <String>[
       'lib',
+      ...pagesPackageRoots,
       'apps/host/lib',
       'apps/consumer/lib',
       'packages/catch_ui/lib',
@@ -2728,6 +2729,7 @@ bool _isHandAuthoredPresentationSource(String relativePath) =>
     !relativePath.endsWith('.g.dart') &&
     !relativePath.endsWith('.freezed.dart') &&
     (relativePath.startsWith('lib/') ||
+        isPagesSource(relativePath) ||
         relativePath.startsWith('packages/catch_ui/lib/') ||
         relativePath.startsWith('packages/platform/lib/') ||
         relativePath.startsWith('apps/host/lib/') ||

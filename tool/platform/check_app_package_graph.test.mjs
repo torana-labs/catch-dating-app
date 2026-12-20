@@ -46,8 +46,8 @@ test("fresh checkouts validate package boundaries without generated Flutter meta
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "catch-app-graphs-"));
   try {
     for (const [role, dependencies] of Object.entries({
-      consumer: ["catch_dating_app", "health", "razorpay_flutter"],
-      host: ["catch_dating_app"],
+      consumer: ["catch_pages", "health", "razorpay_flutter"],
+      host: ["catch_pages"],
     })) {
       const projectRoot = path.join(root, "apps", role);
       fs.mkdirSync(projectRoot, {recursive: true});
@@ -83,6 +83,11 @@ test("fresh checkouts validate package boundaries without generated Flutter meta
     fs.mkdirSync(platformRoot, {recursive: true});
     fs.writeFileSync(path.join(platformRoot, "pubspec.yaml"),
       "name: catch_platform\nresolution: workspace\ndependencies:\n  catch_kernel: any\n  catch_l10n: any\n  flutter:\n    sdk: flutter\n");
+    // The shared pages, which both apps import in place of the root package.
+    const pagesRoot = path.join(root, "packages/catch_pages");
+    fs.mkdirSync(pagesRoot, {recursive: true});
+    fs.writeFileSync(path.join(pagesRoot, "pubspec.yaml"),
+      "name: catch_pages\nresolution: workspace\ndependencies:\n  catch_platform: any\n  catch_ui: any\n  flutter:\n    sdk: flutter\n");
     const result = scanAppPackageGraphs({root});
     assert.deepEqual(result.findings, []);
     assert.equal(
