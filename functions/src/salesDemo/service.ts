@@ -19,8 +19,8 @@ import {
 } from "../shared/commandReceipts";
 import {authorizeFormMutation} from "../organizers/organizerFormTarget";
 import {createOrganizerFormInTransaction} from "../organizers/organizerForms";
-import {currentSetupPlan, reviewedSetupPlan, setupPlanHash} from
-  "./setupPlan";
+import {currentSetupPlan, importedSetupForm, reviewedSetupPlan,
+  setupPlanHash} from "./setupPlan";
 import {createHash, createHmac, timingSafeEqual, randomBytes} from
   "node:crypto";
 import {DEMO_ACTIONS, DEMO_CAPABILITY, Blueprint, ContactBinding,
@@ -1024,9 +1024,14 @@ async function reviewedOrganizerSetup(deps: DemoDeps, identity: Identity,
   // Read every Sales/grant/receipt gate before the Forms owner's first write.
   await createOrganizerFormInTransaction({db: deps.db, tx,
     actorUid: identity.uid, organizerId, formId,
-    templateId: plan.templateId, title: plan.title,
+    // A reviewed template, or the organizer's own form rebuilt on the
+    // blank template; both through the Forms owner's own creator.
+    templateId: plan.mode === "template" ? plan.templateId : "blank",
+    title: plan.mode === "template" ? plan.title : null,
     defaultTargetKind: "organizer", defaultTargetId: null, publicFormId,
-    timestamp: () => Timestamp.fromDate(deps.now())});
+    timestamp: () => Timestamp.fromDate(deps.now()),
+    ...(plan.mode === "imported" ?
+      {imported: importedSetupForm(plan.form)} : {})});
   tx.create(setupRef, {schemaVersion: 1, classification: "sales_private",
     setupId, organizerId, blueprintId: blueprint.blueprintId,
     blueprintRevision: blueprint.revision, setupHash, formId,

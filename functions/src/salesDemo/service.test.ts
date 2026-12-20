@@ -970,6 +970,96 @@ test("reviewed setup read is inert and preparation preserves subsequent edits",
     JSON.stringify(validate.errors));
   });
 
+const readForm = {title: "Example sign-up", description: "Tell us about you.",
+  conditional: true, sections: [{title: "About you", questions: [
+    {label: "Your name", helpText: "", kind: "shortText", required: true,
+      options: []},
+    {label: "Your level", helpText: "Pick one.", kind: "singleChoice",
+      required: false, options: ["New", "Regular"]},
+  ]}]};
+
+test("an imported setup plan rebuilds the organizer's own form as a " +
+  "native draft at claim", async () => {
+  const context = fixture();
+  const {db, deps} = context;
+  db.put("organizers/organizer-001", {ownerUserId: intended.uid,
+    hostUserIds: [intended.uid], hostProfiles: [], claim: {state: "claimed"}});
+  await blueprint(deps, "organizer-001", null, {mode: "imported",
+    requirements: ["Check each question against your current form."],
+    form: readForm});
+  const stored = db.docs.get("salesDemoBlueprints/blueprint-001")!;
+  assert.deepEqual(stored.setupPlan, {mode: "imported", requirements: [
+    "Check each question against your current form."], form: readForm,
+  parserVersion: 1, materializerVersion: 1});
+  const ajv = new Ajv({allErrors: true, strict: false});
+  addFormats(ajv);
+  ajv.addSchema(JSON.parse(readFileSync(resolve(__dirname,
+    "../../../contracts/shared/sales_demo_setup_plan.schema.json"), "utf8")));
+  const validate = ajv.compile(JSON.parse(readFileSync(resolve(__dirname,
+    "../../../contracts/firestore/sales_demo_blueprints.schema.json"),
+  "utf8")));
+  assert.ok(validate(stored), JSON.stringify(validate.errors));
+  const issued = await invite(deps);
+  const started = await startSession(deps, intended, {
+    invitationId: issued.invitationId, grantToken: issued.grantToken,
+    requestId: "start-demo-001"});
+  const input = {sessionId: started.sessionId, grantToken: issued.grantToken};
+  await advanceSession(deps, intended, {...input,
+    requestId: "review-step-001", expectedRevision: 1,
+    action: "reviewApplication", choice: "needs_info"});
+  await advanceSession(deps, intended, {...input,
+    requestId: "reply-step-001", expectedRevision: 2,
+    action: "prepareReply", choice: "clarify"});
+  const view = await salesDemoSetup(deps, intended, input, false);
+  assert.equal(view.status, "ready");
+  const result = await salesDemoSetup(deps, intended,
+    {...input, setupHash: view.setupHash}, true);
+  assert.equal(result.status, "prepared");
+  const form = db.docs.get(`organizerForms/${result.formId}`)!;
+  assert.equal(form.title, "Example sign-up");
+  assert.equal(form.status, "draft");
+  assert.equal(form.publishedVersion, 0);
+  const draft = db.docs.get(`organizerFormDrafts/${result.formId}`)!;
+  const definition = draft.definition as {sections: Array<{questions:
+    Array<{label: string; kind: string; required: boolean;
+      options: unknown[]}>}>};
+  const questions = definition.sections.flatMap((section) =>
+    section.questions);
+  assert.deepEqual(questions.filter((question) =>
+    ["Your name", "Your level"].includes(question.label)).map((question) =>
+    [question.label, question.kind, question.required,
+      question.options.length]),
+  [["Your name", "shortText", true, 0], ["Your level", "singleChoice",
+    false, 2]]);
+});
+
+test("an imported setup plan refuses a question native forms can't hold",
+  async () => {
+    const {db, deps} = fixture();
+    const save = (form: unknown) => saveBlueprint(deps, owner, {
+      requestId: "save-demo-002", blueprintId: "blueprint-002",
+      expectedRevision: 0, organizerId: null, candidateId: "candidate-001",
+      opportunityId: null, evidenceRevision: "evidence-001",
+      formCapabilityReview: {questionTypes: "manual",
+        branching: "unsupported", requiredFields: "manual",
+        scoringApproval: "unsupported", uploads: "retained"},
+      fieldMappings: [], preview: samplePreview,
+      setupPlan: {mode: "imported", requirements: [], form}});
+    const before = db.writes;
+    const question = readForm.sections[0].questions[0];
+    for (const form of [
+      {...readForm, sections: [{title: "", questions: [
+        {...question, kind: "fileUpload"}]}]},
+      {...readForm, sections: [{title: "", questions: [
+        {...question, label: " "}]}]},
+      {...readForm, sections: []},
+      {...readForm, extra: true},
+    ]) {
+      await rejectsCode(save(form), "invalid-argument");
+    }
+    assert.equal(db.writes, before);
+  });
+
 test("setup denies stale review, claim and manager loss before replay",
   async () => {
     const {db, deps, input} = await completedSetupFixture();

@@ -81,3 +81,13 @@ one private draft and the Sales setup receipt in the same transaction. Exact
 retries return that draft without overwriting later edits. Unsupported or manual
 plans return explicit review requirements. Publishing and real guest data remain
 separate product actions.
+
+A setup plan can instead carry the organizer's own form (`mode: "imported"`),
+as a reader saw it, in the answer shape of the Forms AI reader
+(`formImport/aiForm.ts`). Saving runs it through that reader's own parser,
+`materializeImportedForm` and `validateOrganizerFormDefinition`, and refuses it
+if any question would be dropped or the draft would not be valid; review and
+preparation check it again. Preparation builds it on the blank template through
+the same Forms creator, so the host gets a private draft to check, with branching
+flagged for them to rebuild. Nothing reads a page here: whoever saves the plan
+read the form.

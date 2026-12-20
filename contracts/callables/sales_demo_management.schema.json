@@ -163,6 +163,32 @@
                   "maxLength": 160
                 }
               }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "mode",
+                "requirements",
+                "form"
+              ],
+              "properties": {
+                "mode": {
+                  "const": "imported"
+                },
+                "requirements": {
+                  "type": "array",
+                  "maxItems": 12,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  }
+                },
+                "form": {
+                  "$ref": "../shared/sales_demo_setup_plan.schema.json#/definitions/readForm"
+                }
+              }
             }
           ]
         }
