@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_platform/theme/material_sdk_bridge.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/support/capture_asset_bundle.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
@@ -303,22 +304,26 @@ Widget _frame({
       themeMode: brightness == Brightness.dark
           ? ThemeMode.dark
           : ThemeMode.light,
-      builder: includeOverlays
-          ? (context, child) => MediaQuery(
-              data: _captureMediaQuery(
-                MediaQuery.of(context),
-                brightness: brightness,
-                device: device,
-                textScale: textScale,
-                disableAnimations: disableAnimations,
-              ),
-              child: _withStatusBar(
-                device,
-                brightness,
-                child ?? const SizedBox.shrink(),
-              ),
-            )
-          : null,
+      // The same bridge the app root mounts, so a capture of a package that
+      // still opens SDK Material dialogs draws them as the app does.
+      builder: MaterialSdkBridge.builder(
+        includeOverlays
+            ? (context, child) => MediaQuery(
+                data: _captureMediaQuery(
+                  MediaQuery.of(context),
+                  brightness: brightness,
+                  device: device,
+                  textScale: textScale,
+                  disableAnimations: disableAnimations,
+                ),
+                child: _withStatusBar(
+                  device,
+                  brightness,
+                  child ?? const SizedBox.shrink(),
+                ),
+              )
+            : null,
+      ),
       home: includeOverlays
           ? _captureScaffold(builder)
           : RepaintBoundary(

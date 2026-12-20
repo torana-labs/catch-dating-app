@@ -8,8 +8,8 @@ import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_platform/theme/material_sdk_bridge.dart';
 import 'package:catch_profiles/data/onboarding_draft_repository.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/onboarding_draft.dart';
@@ -17,6 +17,7 @@ import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -251,8 +252,7 @@ Future<void> pumpOnboardingPage(
       container: container,
       child: MaterialApp(
         theme: AppTheme.light,
-        builder: (context, child) =>
-            CatchNoticeOverlay(child: child ?? const SizedBox.shrink()),
+        builder: catchNoticeOverlayBuilder,
         home: Scaffold(body: child),
       ),
     ),
@@ -272,7 +272,11 @@ Future<void> pumpOnboardingScreen(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: MaterialApp(theme: AppTheme.light, home: child),
+      child: MaterialApp(
+        theme: AppTheme.light,
+        builder: MaterialSdkBridge.builder(),
+        home: child,
+      ),
     ),
   );
   await tester.pump();
