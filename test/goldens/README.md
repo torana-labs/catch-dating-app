@@ -79,7 +79,13 @@ designations rather than to a count:
 renamed, removed, or moved out of a golden source root leaves images this test
 rejects, and so does a case that switches between one frame and pages: delete
 the old files in the same pull request. A new case needs no other edit; the
-macOS lane renders its images. State declarations remain in Widgetbook source. Shared
+macOS lane renders its images.
+
+The test does not require every designated case to have images: a new case
+has none until the macOS lane renders them. So a case whose images are all
+deleted by mistake still passes here. Only the macOS goldens run reports it,
+as a missing baseline. A green inventory test means no image is stale, not
+that every case has one. State declarations remain in Widgetbook source. Shared
 catalog, device, sheet, provider, and case scopes live in
 `widgetbook/lib/support/widgetbook_harness.dart`.
 
