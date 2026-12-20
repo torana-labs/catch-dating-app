@@ -202,14 +202,14 @@ test("context domain and data layers stay out of the new-widget inventory", (t) 
     fs.writeFileSync(path.join(root, file), text);
   };
   write("design/components/catch.components.json", JSON.stringify({components: []}));
-  // The map places each context in its package.
-  write("tool/architecture/context_map.json", JSON.stringify({
-    roots: {}, contexts: [{id: "events", owns: "Events.", package: "catch_events"}],
-  }));
   const helper = "Widget eventBanner() => const SizedBox();\n";
   write("packages/catch_events/lib/domain/event_banner.dart", helper);
   write("packages/catch_events/lib/data/event_banner_repository.dart", helper);
   write("packages/catch_events/lib/parts/event_banner_part.dart", helper);
+  // The map places each context in its package.
+  write("tool/architecture/context_map.json", JSON.stringify({
+    roots: {}, contexts: [{id: "events", owns: "Events.", package: "catch_events"}],
+  }));
 
   const result = spawnSync(process.execPath,
     ["tool/design/check_new_widget_inventory.mjs", "--base", "HEAD", "--json", "--no-write"],
