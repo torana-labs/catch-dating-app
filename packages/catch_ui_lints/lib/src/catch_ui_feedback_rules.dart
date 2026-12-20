@@ -82,7 +82,9 @@ class _CatchFeedbackVisitor extends SimpleAstVisitor<void> {
         uri == 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart' &&
         !const {
           '/packages/catch_pages/lib/frame/app_router_root.dart',
+          // Widgetbook's notice catalog and the provider-mounted host's page.
           '/widgetbook/lib/primitives/catalog/feedback.dart',
+          '/widgetbook/lib/primitives/notice_provider_use_cases.dart',
         }.any(path.endsWith)) {
       rule.reportAtNode(
         node,
