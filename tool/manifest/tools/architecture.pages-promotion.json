@@ -1,0 +1,36 @@
+{
+  "id": "architecture:pages-promotion",
+  "category": "architecture",
+  "path": "tool/architecture/promote_pages_package.mjs",
+  "command": "node tool/architecture/promote_pages_package.mjs --verify",
+  "surface": "local-read",
+  "status": "active",
+  "description": "Moved the shared pages, lib/pages/, into their own package, packages/catch_pages/ (#3094; --plan, --apply): every directive, path mention and asset key, the package's pubspec, options and policy, the pubspecs that swap catch_dating_app for catch_pages, the hand-written package lists, the map's pages root and the move record. --verify checks that lib/ holds no file, that no Dart outside the root package's own tests imports package:catch_dating_app/, and that no pubspec but the root depends on it.",
+  "checks": [
+    "node --test tool/architecture/promote_pages_package.test.mjs",
+    "node --check tool/architecture/promote_pages_package.mjs",
+    "node tool/architecture/promote_pages_package.mjs --verify"
+  ],
+  "role": "gate",
+  "impactPaths": [
+    "apps/consumer/pubspec.yaml",
+    "apps/host/pubspec.yaml",
+    "lib",
+    "packages/catch_test_support/pubspec.yaml",
+    "pubspec.yaml",
+    "tool/architecture/context_map.json",
+    "tool/architecture/lib/context_promotion.mjs",
+    "tool/architecture/lib/dart_moves.mjs",
+    "tool/architecture/promote_context_package.mjs",
+    "tool/architecture/promote_pages_package.mjs",
+    "tool/architecture/promote_pages_package.test.mjs",
+    "tool/platform/check_app_package_graph.mjs",
+    "widgetbook/pubspec.yaml"
+  ],
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  }
+}

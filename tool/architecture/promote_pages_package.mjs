@@ -42,9 +42,10 @@ export const contextMapPath = "tool/architecture/context_map.json";
 // The record the new-widget inventory reads, so a moved widget is carried,
 // not new.
 export const recordPath = "tool/architecture/context_promotions/pages.json";
-// The apps bundle the shared fonts once, from a package's lib/ (#326). The
-// link moves with the pages, and the apps' font keys follow it.
-export const fontsLink = Object.freeze({from: "lib/assets/fonts", to: `${pagesLib}assets/fonts`});
+// The link #326 added so the apps could bundle the fonts from the root
+// package's lib/. #366 moved the fonts into catch_ui, and no font key has
+// named the link since, so it retires rather than moves.
+export const retiredFontsLink = "lib/assets/fonts";
 export const readmeMove = Object.freeze({from: "lib/README.md", to: `${pagesLib}README.md`});
 export const assetKey = Object.freeze({from: `packages/${rootName}/`, to: `packages/${pagesName}/`});
 // History keeps the paths it recorded.
@@ -82,7 +83,7 @@ function printHelp() {
 
 --apply moves every file under ${pagesFrom} to ${pagesLib}, so
 package:${rootName}/pages/<path> becomes package:${pagesName}/<path>. It moves
-${fontsLink.from} and ${readmeMove.from} with them, rewrites every directive,
+${readmeMove.from} with them, retires ${retiredFontsLink}, rewrites every directive,
 path mention and asset key, writes the package's pubspec, analysis and build
 options and its package-graph policy, swaps ${rootName} for ${pagesName} in
 every pubspec that imported the pages, registers the package where packages
@@ -108,7 +109,7 @@ function reader(root) {
 export function pageMoves(files) {
   const moves = new Map(files.filter((file) => file.startsWith(pagesFrom))
     .map((file) => [file, `${pagesLib}${file.slice(pagesFrom.length)}`]));
-  for (const {from, to} of [fontsLink, readmeMove]) if (files.includes(from)) moves.set(from, to);
+  if (files.includes(readmeMove.from)) moves.set(readmeMove.from, readmeMove.to);
   return moves;
 }
 
@@ -196,7 +197,6 @@ domain and data live in the context packages, \`packages/catch_<context>/lib/\`.
   contexts through their public API files and draws with \`catch_ui\`.
 - \`startup/\` is a Widgetbook corpus source, so nothing moves into it
   mechanically.
-- \`assets/fonts\` links the shared font files the apps bundle once.
 
 The package may not depend on an app or on the root package:
 \`tool/platform/check_app_package_graph.mjs\` holds it to its policy. Read the
@@ -244,14 +244,7 @@ function applyPlan({root, files, plan}) {
     fs.mkdirSync(path.dirname(path.join(root, to)), {recursive: true});
     git(["mv", from, to], root);
   }
-  // The link's target is relative, so it is rewritten from its new folder.
-  if (moves.has(fontsLink.from)) {
-    const target = fs.readlinkSync(path.join(root, fontsLink.to));
-    const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(fontsLink.from), target));
-    fs.unlinkSync(path.join(root, fontsLink.to));
-    fs.symlinkSync(path.posix.relative(path.posix.dirname(fontsLink.to), resolved), path.join(root, fontsLink.to));
-    git(["add", fontsLink.to], root);
-  }
+  if (files.includes(retiredFontsLink)) git(["rm", "-q", retiredFontsLink], root);
 
   // 2. Every directive, read from where each file now lives.
   const packages = sortPackages([...packageRoots(root, files),
