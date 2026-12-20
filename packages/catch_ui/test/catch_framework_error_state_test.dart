@@ -2,6 +2,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/pump_helpers.dart';
+
 const _copy = CatchFrameworkErrorCopy(
   title: 'Something went wrong',
   message: 'Please go back or try again in a moment.',
@@ -75,11 +77,11 @@ void main() {
     navigatorKey.currentState!.push(
       MaterialPageRoute<void>(builder: (_) => _fallback()),
     );
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
 
     expect(find.byType(CatchErrorBackButton), findsOneWidget);
     await tester.tap(find.text('Back'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
 
     expect(find.byType(CatchFrameworkErrorState), findsNothing);
     expect(find.text('Previous screen'), findsOneWidget);
@@ -103,10 +105,10 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
 
     await tester.tap(find.text('Back'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
 
     expect(find.text('Root screen'), findsOneWidget);
   });

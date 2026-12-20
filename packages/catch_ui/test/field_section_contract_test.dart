@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'support/tooltip_finder.dart';
+import 'support/pump_helpers.dart';
 
 void main() {
   testWidgets(
@@ -157,7 +158,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     final row = find.byWidgetPredicate(
       (widget) => widget is CatchField && widget.key == const ValueKey('one'),
     );
@@ -178,14 +179,14 @@ void main() {
     expect(semanticBounds.width, bounds.width);
     expect(semanticBounds.height, bounds.height);
     await tester.tapAt(Offset(1, bounds.center.dy));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     await tester.tapAt(Offset(389, bounds.center.dy));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(calls, 2);
 
     final pointer = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await pointer.addPointer(location: Offset(1, bounds.center.dy));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     final paint = find.descendant(
       of: row,
       matching: find.byKey(CatchField.pressOverlayKey),
@@ -221,7 +222,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     final paint = find.byKey(CatchField.pressOverlayKey);
     final decoration =
         tester.widget<AnimatedContainer>(paint).decoration! as BoxDecoration;
@@ -244,7 +245,7 @@ void main() {
           direction: direction,
         ),
       );
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       final rules = find.byType(CatchDivider);
       expect(rules, findsNWidgets(2));
       Rect paintedRule(int index) => tester.getRect(
@@ -276,11 +277,11 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       final before = tester.getRect(find.text('two'));
       final pointer = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await pointer.addPointer(location: tester.getCenter(find.text('two')));
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       expect(
         tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
         0,
@@ -288,7 +289,7 @@ void main() {
       expect(find.byType(CatchDivider), findsNWidgets(2));
       expect(tester.getRect(find.text('two')), before);
       await pointer.removePointer();
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       expect(
         tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
         1,
@@ -304,7 +305,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     final clip = find.byKey(CatchSectionSurface.rowGroupClipKey);
     expect(clip, findsOneWidget);
     expect(tester.getRect(clip).left, 20);
@@ -367,21 +368,21 @@ void main() {
       ),
     );
     await tester.pumpWidget(screen());
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     await tester.tap(findByTooltip('Event details'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(details, 1);
     expect(opened, 0);
     final bounds = tester.getRect(find.byType(CatchField));
     await tester.tapAt(Offset(1, bounds.center.dy));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(opened, 1);
     await tester.pumpWidget(screen(disabled: true));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     await tester.tapAt(Offset(1, bounds.center.dy));
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(opened, 1);
     expect(details, 1);
   });
@@ -406,7 +407,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(built.length, lessThan(30));
     expect(built, contains(0));
     expect(built, isNot(contains(999)));
@@ -512,23 +513,21 @@ void main() {
       ),
     );
     await tester.pumpWidget(screen(loading: false));
-    await tester.pumpAndSettle();
-    final loaded = tester.getRect(find.byType(CatchField).first);
-    final loadedHeaderRule = tester.getRect(find.byType(CatchDivider).first);
-    final loadedRule = tester.getRect(find.byType(CatchDivider).last);
+    await pumpUi(tester);
+    // Every row and every rule, in paint order, keeps its horizontal extent.
+    List<(double, double)> spans(Type type) => [
+      for (final element in find.byType(type).evaluate())
+        (
+          tester.getTopLeft(find.byWidget(element.widget)).dx,
+          tester.getTopRight(find.byWidget(element.widget)).dx,
+        ),
+    ];
+    final loadedRows = spans(CatchField);
+    final loadedRules = spans(CatchDivider);
     await tester.pumpWidget(screen(loading: true));
-    await tester.pump(const Duration(milliseconds: 50));
-    final placeholder = tester.getRect(find.byType(CatchField).first);
-    final placeholderHeaderRule = tester.getRect(
-      find.byType(CatchDivider).first,
-    );
-    final placeholderRule = tester.getRect(find.byType(CatchDivider).last);
-    expect(placeholder.left, loaded.left);
-    expect(placeholder.right, loaded.right);
-    expect(placeholderRule.left, loadedRule.left);
-    expect(placeholderRule.right, loadedRule.right);
-    expect(placeholderHeaderRule.left, loadedHeaderRule.left);
-    expect(placeholderHeaderRule.right, loadedHeaderRule.right);
+    await pumpUiFor(tester, const Duration(milliseconds: 50));
+    expect(spans(CatchField), loadedRows);
+    expect(spans(CatchDivider), loadedRules);
     expect(find.byType(CatchSkeleton), findsNWidgets(2));
     expect(find.bySemanticsLabel('Loading person'), findsNothing);
     expect(tester.takeException(), isNull);
@@ -578,7 +577,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     for (final element in find.byType(RichText).evaluate()) {
       expect(
         (element.renderObject! as RenderParagraph).didExceedMaxLines,

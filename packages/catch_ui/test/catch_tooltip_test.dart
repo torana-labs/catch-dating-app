@@ -3,6 +3,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/pump_helpers.dart';
+
 Widget _host(Widget child, {CatchThemeMode theme = CatchThemeMode.day}) =>
     MaterialApp(
       home: CatchRoot(
@@ -13,7 +15,7 @@ Widget _host(Widget child, {CatchThemeMode theme = CatchThemeMode.day}) =>
 
 Future<void> _open(WidgetTester tester) async {
   await tester.longPress(find.byKey(const ValueKey('anchor')));
-  await tester.pump(const Duration(milliseconds: 300));
+  await pumpUiFor(tester, const Duration(milliseconds: 300));
 }
 
 void main() {
@@ -36,7 +38,7 @@ void main() {
     final tooltip = tester.widget<Tooltip>(find.byType(Tooltip));
     expect((tooltip.decoration! as BoxDecoration).color, t.ink);
     expect(tooltip.textStyle!.color, t.surface);
-    await tester.pump(const Duration(seconds: 2));
+    await pumpUiFor(tester, const Duration(seconds: 2));
   });
 
   testWidgets('the bubble inverts at night', (tester) async {

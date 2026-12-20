@@ -3,6 +3,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'support/tooltip_finder.dart';
+import 'support/pump_helpers.dart';
 
 const _boxKey = ValueKey<String>('catch-field-input-box');
 
@@ -86,7 +87,7 @@ void main() {
     );
 
     await tester.tap(find.byType(TextField));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(_borderColor(tester), CatchTokens.light.ink);
 
     await tester.pumpWidget(
@@ -94,7 +95,7 @@ void main() {
         CatchField.input(copy: _copy, title: 'Name', error: 'Name the event.'),
       ),
     );
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(_borderColor(tester), CatchTokens.light.danger);
     expect(
       tester.getTopLeft(find.text('Name the event.')).dy,
@@ -191,7 +192,7 @@ void main() {
       ),
     );
     await tester.tap(find.byType(TextField));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(
       find.byKey(const ValueKey('catch-field-active-overlay')),
       findsNothing,
@@ -218,7 +219,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(_decoration(tester).color, CatchTokens.light.nested);
 
     await tester.pumpWidget(
@@ -234,7 +235,7 @@ void main() {
         dark: true,
       ),
     );
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(_decoration(tester).color, CatchTokens.dark.nested);
   });
 

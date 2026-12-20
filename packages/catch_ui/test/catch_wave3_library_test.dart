@@ -3,6 +3,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'support/tooltip_finder.dart';
+import 'support/pump_helpers.dart';
 
 Widget _host(Widget child, {double width = 390}) => MaterialApp(
   home: Scaffold(
@@ -320,9 +321,9 @@ void main() {
       ),
     );
     expect(find.text('3'), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 1500));
+    await pumpUiFor(tester, const Duration(milliseconds: 1500));
     expect(find.text('2'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 2));
+    await pumpUiFor(tester, const Duration(seconds: 2));
     expect(find.text('0'), findsOneWidget);
     expect(done, 1);
   });

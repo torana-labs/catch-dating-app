@@ -29,7 +29,7 @@ Widget _page({required double contentHeight}) => CatchScreen(
 
 /// The page ground the screen paints.
 Color _ground(WidgetTester tester) =>
-    CatchTokens.of(tester.element(find.byType(CatchScreen).first)).ground;
+    CatchTokens.of(tester.element(find.byType(CatchScreen))).ground;
 
 BoxDecoration _surface(WidgetTester tester) =>
     tester

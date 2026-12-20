@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/pump_helpers.dart';
+
 // Blueprint D20: one shape, three heights, an unfilled outline and one state
 // model for every labelled action.
 void main() {
@@ -26,18 +28,13 @@ void main() {
     );
   }
 
-  BoxDecoration buttonDecoration(WidgetTester tester) {
-    final boxes = tester.widgetList<DecoratedBox>(
-      find.descendant(
-        of: find.byType(CatchButton),
-        matching: find.byType(DecoratedBox),
-      ),
-    );
-    return boxes.first.decoration as BoxDecoration;
-  }
+  // The button's face: its fill, corners and outline.
+  final face = find.byKey(const ValueKey('catch_button.face'));
 
-  Size buttonSize(WidgetTester tester) =>
-      tester.getSize(find.byType(DecoratedBox).first);
+  BoxDecoration buttonDecoration(WidgetTester tester) =>
+      tester.widget<DecoratedBox>(face).decoration as BoxDecoration;
+
+  Size buttonSize(WidgetTester tester) => tester.getSize(face);
 
   for (final mode in CatchButtonMode.values) {
     testWidgets('$mode draws 4px corners', (tester) async {
@@ -113,7 +110,7 @@ void main() {
         theme: entry.key,
       );
       // MaterialApp animates a theme change; read the settled label.
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       expect(labelColor(), entry.value);
     }
   });
@@ -126,7 +123,7 @@ void main() {
     FocusManager.instance.highlightStrategy =
         FocusHighlightStrategy.alwaysTraditional;
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(buttonSize(tester), restingSize);
     final ring = find.byKey(const ValueKey('catch_button.focus_ring'));
     expect(ring, findsOneWidget);
@@ -136,7 +133,7 @@ void main() {
       (decoration.border! as Border).top.width,
       CatchButtonTokens.focusRingWidth,
     );
-    final buttonRect = tester.getRect(find.byType(DecoratedBox).first);
+    final buttonRect = tester.getRect(face);
     expect(
       tester.getRect(ring),
       buttonRect.inflate(

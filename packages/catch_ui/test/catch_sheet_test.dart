@@ -4,6 +4,8 @@ import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/pump_helpers.dart';
+
 void main() {
   test('sheet action purpose fixes emphasis and full-width layout', () {
     for (final role in CatchButtonEmphasis.values) {
@@ -71,7 +73,7 @@ void main() {
           ),
         );
         await tester.tap(find.text('Open'));
-        await tester.pumpAndSettle();
+        await pumpUi(tester);
         final scroll = find.byKey(const ValueKey('catch-sheet-scroll'));
         expect(
           find.descendant(
@@ -90,7 +92,7 @@ void main() {
         );
         expect(bounds.bottom, lessThanOrEqualTo(size.height - 180));
         await tester.drag(scroll, const Offset(0, -4000));
-        await tester.pumpAndSettle();
+        await pumpUi(tester);
         final footer = find.widgetWithText(CatchButton, 'Save');
         final rect = tester.getRect(footer);
         expect(rect.top, greaterThanOrEqualTo(bounds.top));
@@ -160,7 +162,7 @@ void main() {
           find.byKey(const ValueKey('catch-sheet-scroll')),
           const Offset(0, -400),
         );
-        await tester.pumpAndSettle();
+        await pumpUi(tester);
         expect(tester.getRect(close), before);
         await tester.tap(close);
         expect(closed, isTrue);
@@ -252,7 +254,7 @@ void main() {
           find.byType(SingleChildScrollView),
           const Offset(0, -1600),
         );
-        await tester.pumpAndSettle();
+        await pumpUi(tester);
         final footerRect = tester.getRect(footer);
         expect(footerRect.top, greaterThanOrEqualTo(viewport.top));
         expect(
@@ -260,7 +262,7 @@ void main() {
           closeTo(180 + CatchLayout.sheetBottomSafeAreaGap, 0.01),
         );
         await tester.tap(footer);
-        await tester.pumpAndSettle();
+        await pumpUi(tester);
         expect(saved, isTrue);
         expect(tester.takeException(), isNull);
       },
@@ -303,7 +305,7 @@ void main() {
     final footer = find.widgetWithText(CatchButton, 'Done');
     final footerBefore = tester.getRect(footer);
     await tester.drag(find.byType(ListView), const Offset(0, -1000));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(controller.offset, greaterThan(0));
     expect(tester.getRect(footer), footerBefore);
     expect(tester.takeException(), isNull);
@@ -352,7 +354,7 @@ void main() {
     final footerBefore = tester.getRect(footer);
     expect(footerBefore.bottom, lessThanOrEqualTo(sheet.bottom));
     await tester.drag(find.byType(ListView), const Offset(0, -1000));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(controller.offset, greaterThan(0));
     expect(tester.getRect(footer), footerBefore);
     expect(tester.takeException(), isNull);
