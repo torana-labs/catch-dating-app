@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {fromRepo} from "./repo_paths.mjs";
+import {loadComponentRegistry, registryPath as componentRegistryPath} from "../design/lib/component_registry.mjs";
 
 const readJson = (filePath) => JSON.parse(fs.readFileSync(filePath, "utf8"));
 const jsonFiles = (directory) => fs.readdirSync(directory)
@@ -22,8 +23,9 @@ export function readAdminComponentRegistry() {
 
 /** Reads a design registry by path, whichever way it is stored. */
 export function readDesignRegistry(relativePath) {
-  return relativePath === adminComponentRegistryPath ?
-    readAdminComponentRegistry() : readJson(fromRepo(relativePath));
+  if (relativePath === adminComponentRegistryPath) return readAdminComponentRegistry();
+  if (relativePath === componentRegistryPath) return loadComponentRegistry();
+  return readJson(fromRepo(relativePath));
 }
 
 // The admin action catalog reader is shared with operations/ (catch-admin)

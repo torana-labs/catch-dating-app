@@ -15,9 +15,9 @@ import {fromRepo, repoRoot} from "../lib/repo_paths.mjs";
 import {collectPrimitiveContractUseCases} from "./check_widgetbook_contract_refs.mjs";
 import {isPlannedWithoutDart} from "./component_concepts.mjs";
 import {contextPackageRoots} from "../lib/catch_source_roots.mjs";
+import {loadComponentRegistry} from "./lib/component_registry.mjs";
 
 const gatesPath = "design/components/consolidation_gates.json";
-const registryPath = "design/components/catch.components.json";
 const similarityOutput = "build/reports/consolidation_widget_similarity.json";
 
 const bareElementPattern =
@@ -176,7 +176,7 @@ export function measureAll({root = repoRoot, priorityIds = [], similarity = fals
   const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
   const storyExports = (file, exportName) => fs.existsSync(path.join(root, file)) &&
     new RegExp(`export const ${exportName}\\b`, "u").test(read(file));
-  const registry = registryMeasures(JSON.parse(read(registryPath)), priorityIds, {
+  const registry = registryMeasures(loadComponentRegistry(root), priorityIds, {
     widgetbookStates: collectPrimitiveContractUseCases({root}).statesByContractId,
     storyExports,
   });

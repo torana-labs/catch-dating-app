@@ -22,6 +22,7 @@ import {
   productionWidgetRoots,
 } from "./lib/production_widget_roots.mjs";
 import {widgetbookComponentNames} from "./lib/widgetbook_use_cases.mjs";
+import {loadComponentRecords, registryPath} from "./lib/component_registry.mjs";
 
 const DEFAULT_OUTPUT = "build/reports/widget_classification.json";
 
@@ -29,8 +30,7 @@ export function buildWidgetClassification({
   repoRoot = fromRepo("."),
   updated = new Date().toISOString().slice(0, 10),
 } = {}) {
-  const contractsPath = path.join(repoRoot, "design/components/catch.components.json");
-  const contracts = readJson(contractsPath).components ?? [];
+  const contracts = loadComponentRecords(repoRoot);
   const contractsBySymbol = buildContractSymbolMap(contracts);
   const widgetbookNames = readWidgetbookNames(repoRoot);
   const widgets = collectProductionWidgetClassificationDeclarations({repoRoot})
@@ -47,7 +47,7 @@ export function buildWidgetClassification({
       scope:
         `On-demand inventory for production Flutter widget and widget-state classes under ${productionWidgetGlobs.join(", ")}. Widgetbook/test scaffolds are intentionally out of scope.`,
       canonicalContracts:
-        "design/components/catch.components.json owns canonical global component contracts and governance metadata.",
+        `${registryPath} owns canonical global component contracts and governance metadata.`,
       catalog:
         "Widgetbook's @widgetbook.UseCase annotations (tool/design/lib/widgetbook_use_cases.mjs) are the review-surface inventory used to determine catalog coverage.",
       privateHelperPolicy:
@@ -104,10 +104,6 @@ export function collectWidgetClassificationDeclarations(sources) {
       classKind: "widget-state",
     })),
   ]);
-}
-
-function readJson(filePath) {
-  return JSON.parse(fs.readFileSync(filePath, "utf8"));
 }
 
 function listDartFiles(root) {

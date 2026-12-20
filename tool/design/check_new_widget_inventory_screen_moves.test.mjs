@@ -8,6 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {fileURLToPath} from "node:url";
+import {writeComponentRegistry} from "./lib/component_registry.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -17,6 +18,7 @@ test("widgets a recorded screen move or context promotion carried leave the gate
   for (const file of [
     "tool/lib/repo_paths.mjs",
     "tool/design/check_new_widget_inventory.mjs",
+    "tool/design/lib/component_registry.mjs",
     "tool/design/component_concepts.mjs",
     "tool/design/lib/component_naming.mjs",
     "design/components/catch.components.schema.json",
@@ -48,7 +50,7 @@ test("widgets a recorded screen move or context promotion carried leave the gate
     "",
   ].join("\n");
   write(legacy, source);
-  write("design/components/catch.components.json", JSON.stringify({components: []}));
+  writeComponentRegistry(root, {components: []});
   git("init", "--quiet");
   git("add", "-A");
   git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",

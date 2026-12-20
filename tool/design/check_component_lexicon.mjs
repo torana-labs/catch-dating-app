@@ -4,6 +4,7 @@ import {fromRepo, repoRoot} from "../lib/repo_paths.mjs";
 import {readDesignRegistry} from "../lib/admin_registries.mjs";
 import {collectComponentApi, componentApiProblems} from "./lib/component_api.mjs";
 import {isPlannedWithoutDart, reactSymbolFiles} from "./component_concepts.mjs";
+import {loadComponentRegistry} from "./lib/component_registry.mjs";
 
 const knownBad = process.argv.includes("--known-bad");
 const knownBadWebsite = process.argv.includes("--known-bad-website");
@@ -21,7 +22,7 @@ if (process.argv.slice(2).some((arg) => !allowedArgs.has(arg)) ||
 // The registry assigns component identity. Its dart and react records name
 // each framework's implementation, and the surface registries point their
 // adapters at it by componentId (blueprint Phase 7c).
-const registry = readJson("design/components/catch.components.json");
+const registry = loadComponentRegistry();
 const surfaceRegistries = {
   website: "design/website/components.json",
   admin: "design/admin/components.json",
@@ -180,8 +181,4 @@ function declarations(relativePath, pattern) {
   }
   declarationCache.set(key, symbols);
   return symbols;
-}
-
-function readJson(relativePath) {
-  return JSON.parse(fs.readFileSync(fromRepo(relativePath), "utf8"));
 }

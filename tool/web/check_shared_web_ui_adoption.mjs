@@ -13,6 +13,7 @@ import {buildReactComponentInventory} from "./lib/react_component_inventory.mjs"
 import {graphProbeProblems, inventoryProbeProblems} from "./lib/react_component_inventory_probes.mjs";
 import {checkConsolidationRatchet} from "./lib/react_consolidation_ratchet.mjs";
 import {runConsolidationRatchetProbes} from "./lib/react_consolidation_ratchet.test.mjs";
+import {loadComponentRegistry} from "../design/lib/component_registry.mjs";
 
 const inventoryOutput = "build/react_component_inventory.json";
 const args = new Set(process.argv.slice(2));
@@ -34,7 +35,7 @@ if (args.has("--self-test")) {
 const readJson = (relativePath) => JSON.parse(fs.readFileSync(fromRepo(relativePath), "utf8"));
 const inventory = buildReactComponentInventory({
   graph: buildReactComponentGraph({repoRoot}),
-  registry: readJson("design/components/catch.components.json"),
+  registry: loadComponentRegistry(),
   surfaceRegistries: {
     website: readJson("design/website/components.json"),
     admin: readAdminComponentRegistry(),

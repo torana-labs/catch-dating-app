@@ -8,9 +8,10 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import {declaredSystemNames, guidelinesPath, systemComponents, systemTypesPath} from "./system_components.mjs";
+import {loadComponentRecords, registryInputs, registryPath} from "./component_registry.mjs";
 
 export const defaultOutDir = "build/design-system";
-export const registryPath = "design/components/catch.components.json";
+export {registryPath};
 export const manifestName = "manifest.json";
 export const storybookDir = "storybook";
 export const manifestFormat = 1;
@@ -36,7 +37,7 @@ export const inputPaths = Object.freeze([
   "design/tokens/catch.tokens.json",
   "tool/design_tokens.mjs",
   "tool/design_tokens",
-  registryPath,
+  ...registryInputs,
   guidelinesPath,
   systemTypesPath,
   "tool/design/lib/system_components.mjs",
@@ -154,7 +155,7 @@ export function artifactCards(twins, table = systemComponents) {
  * the bundle's aliases and the cards the bundle header lists.
  */
 export function artifactPlan({root, exports, table = systemComponents}) {
-  const {components} = JSON.parse(fs.readFileSync(path.join(root, registryPath), "utf8"));
+  const components = loadComponentRecords(root);
   const twins = systemTwins({components, exports, table});
   const contracts = contractStorySymbols(path.join(root, storiesDir));
   const cards = artifactCards(twins, table).map((card) => ({

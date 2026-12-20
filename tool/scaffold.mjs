@@ -8,6 +8,7 @@ import {fromRepo} from "./lib/repo_paths.mjs";
 import {componentAliasIndex, normalizeSymbol} from "./design/component_concepts.mjs";
 import {roleNounRedirectAdvice, roleNouns} from "./design/lib/component_naming.mjs";
 import {canonicalRouterFiles} from "./ui_capture/check_route_inventory.mjs";
+import {loadComponentRecords, loadComponentRegistry, registryPath} from "./design/lib/component_registry.mjs";
 
 const usage = `Usage:
   node tool/scaffold.mjs context --name <ctx> [--dry-run]
@@ -199,7 +200,7 @@ function screenPlan(options) {
 }
 
 function registryComponents() {
-  return JSON.parse(fs.readFileSync(fromRepo("design/components/catch.components.json"), "utf8")).components;
+  return loadComponentRecords();
 }
 
 /** The closed role noun a name ends in, or a refusal naming the role to use instead. */
@@ -210,7 +211,7 @@ function requireRoleNoun(name, flag) {
   }
   const role = [...roleNouns].sort((a, b) => b.length - a.length).find((noun) => name.endsWith(noun));
   if (role) return role;
-  const redirects = JSON.parse(fs.readFileSync(fromRepo("design/components/catch.components.json"), "utf8")).roleNounRedirects;
+  const {roleNounRedirects: redirects} = loadComponentRegistry();
   const advice = roleNounRedirectAdvice(name, redirects);
   throw new RefusalError(`${name} must end in a closed role noun${advice ? ` (${advice})` : ""}; see docs/app_architecture.md, Naming Grammar.`);
 }
@@ -338,7 +339,7 @@ function componentPlan(options) {
       apply: (source) => insertSorted(source, `export 'src/components/${fileStem}.dart';`),
     }],
     next: [
-      `design/components/catch.components.json, under components:\n${JSON.stringify(record, null, 2)}`,
+      `${registryPath}, under components:\n${JSON.stringify(record, null, 2)}`,
       `Add "aliases" to that record: the other names an agent would write for ${symbol}. They land in this PR, and the schema rejects an empty list.`,
       ...reactNote,
       `Move the use case in ${useCaseFile} to the Widgetbook group it belongs in, then (cd widgetbook && dart run build_runner build) so widgetbook/lib/main.directories.g.dart lists it.`,
@@ -369,7 +370,7 @@ function webComponentPlan(options) {
     ],
     next: [
       `packages/web-ui/src/index.ts, in its alphabetical place:\nexport {${name}} from "./components/${name}";\nexport type {${name}Props} from "./components/${name}";`,
-      `design/components/catch.components.json, on the T1 or T2 contract it implements, as react:\n${JSON.stringify(reactRecord, null, 2)}\nA T4 instead takes an entry in the registry of the one surface that renders it (design/website/components.json or design/admin/components/).`,
+      `${registryPath}, on the T1 or T2 contract it implements, as react:\n${JSON.stringify(reactRecord, null, 2)}\nA T4 instead takes an entry in the registry of the one surface that renders it (design/website/components.json or design/admin/components/).`,
     ],
   };
 }

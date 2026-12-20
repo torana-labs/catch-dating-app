@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {fromRepo} from "../lib/repo_paths.mjs";
 import {readAdminComponentRegistry} from "../lib/admin_registries.mjs";
+import {loadComponentRegistry, registryPath} from "../design/lib/component_registry.mjs";
 
 const surfaces = {
   admin: {
@@ -1997,9 +1998,7 @@ const selectedSurfaces = args.surface === "all" ?
   [args.surface];
 
 if (selectedSurfaces.includes("admin")) {
-  const componentContracts = JSON.parse(
-    fs.readFileSync(fromRepo("design/components/catch.components.json"), "utf8"),
-  );
+  const componentContracts = loadComponentRegistry();
   const adminRegistry = readAdminComponentRegistry();
   interactionContractErrors.push(
     ...validateAdminInteractionContracts({
@@ -2207,7 +2206,7 @@ export function validateAdminInteractionContracts({
   const fieldRow = componentContracts?.interactionContracts?.field_row;
   const allowedModes = new Set(fieldRow?.modes ?? []);
   if (allowedModes.size === 0) {
-    return ["design/components/catch.components.json has no field_row modes"];
+    return [`${registryPath} has no field_row modes`];
   }
 
   const registryComponents = new Map();

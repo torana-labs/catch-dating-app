@@ -7,6 +7,7 @@ import {fromRepo} from "../lib/repo_paths.mjs";
 import {buildLintEnforcementOutputs} from "./build_lint_enforcement_tables.mjs";
 import {isPlannedWithoutDart} from "./component_concepts.mjs";
 import {widgetbookComponentNames} from "./lib/widgetbook_use_cases.mjs";
+import {loadComponentRegistry} from "./lib/component_registry.mjs";
 
 const isCli = process.argv[1] &&
   path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -147,7 +148,7 @@ function runCli() {
     console.error("Usage: node tool/design/check_component_enforcement_coverage.mjs");
     process.exit(64);
   }
-  const registry = readJson("design/components/catch.components.json");
+  const registry = loadComponentRegistry();
   const pluginSource = [
     read("packages/catch_ui_lints/lib/src/catch_ui_rules.dart"),
     read("packages/catch_ui_lints/lib/src/catch_ui_feedback_rules.dart"),

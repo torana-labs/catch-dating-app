@@ -21,6 +21,7 @@ import {
   isGeneratedProductionWidgetDartPath,
   isWidgetInventoryPath,
 } from "./lib/production_widget_roots.mjs";
+import {registryPath, writeComponentRegistry} from "./lib/component_registry.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -83,6 +84,7 @@ test("new-widget gate uses exact registry and Widgetbook identities without read
   for (const file of [
     "tool/lib/repo_paths.mjs",
     "tool/design/check_new_widget_inventory.mjs",
+    "tool/design/lib/component_registry.mjs",
     "tool/design/component_concepts.mjs",
     "tool/design/lib/component_naming.mjs",
     "design/components/catch.components.schema.json",
@@ -112,10 +114,10 @@ test("new-widget gate uses exact registry and Widgetbook identities without read
   const widgetbookFile = "widgetbook/lib/use_cases.dart";
   const useCases = (...types) => types.map((type, index) =>
     `@widgetbook.UseCase(name: 'States', type: ${type})\nWidget useCase${index}(BuildContext context) => const SizedBox();\n`).join("");
-  const registryFile = "design/components/catch.components.json";
+  const registryFile = registryPath;
   write(widgetbookFile, useCases("CatchButton"));
   const registry = {components: [{dart: {symbol: "CatchButton", file: sourceFile}}]};
-  write(registryFile, JSON.stringify(registry));
+  writeComponentRegistry(root, registry);
   const run = () => spawnSync(process.execPath,
     ["tool/design/check_new_widget_inventory.mjs", "--base", "HEAD", "--check", "--json", "--no-write"],
     {cwd: root, encoding: "utf8"});
@@ -130,7 +132,7 @@ test("new-widget gate uses exact registry and Widgetbook identities without read
   assert.equal(fs.existsSync(path.join(root, "docs")), false);
 
   registry.components[0].dart.file = "packages/catch_ui/lib/src/components/old_button.dart";
-  write(registryFile, JSON.stringify(registry));
+  writeComponentRegistry(root, registry);
   // Even a matching prose row cannot make a stale registry path valid.
   write("docs/widget_catalog.md", "| Widget | File | Purpose |\n|---|---|---|\n| `CatchButton` | packages/catch_ui/lib/src/components/catch_button.dart | A button |\n");
   const stale = run();
@@ -138,7 +140,7 @@ test("new-widget gate uses exact registry and Widgetbook identities without read
   assert.deepEqual(JSON.parse(stale.stdout).addedWidgets[0].issues, ["missing-component-contract"]);
 
   registry.components[0].dart.file = sourceFile;
-  write(registryFile, JSON.stringify(registry));
+  writeComponentRegistry(root, registry);
   write(widgetbookFile, useCases("CatchOtherButton"));
   const missingPreview = run();
   assert.equal(missingPreview.status, 1);
@@ -162,7 +164,7 @@ test("new-widget gate uses exact registry and Widgetbook identities without read
   // A second implementation under a name an agent would predict is pointed at the original.
   registry.components[0].id = "catch.button";
   registry.components[0].aliases = ["PrimaryButton"];
-  write(registryFile, JSON.stringify(registry));
+  writeComponentRegistry(root, registry);
   write("lib/profile/presentation/primary_button.dart", "class PrimaryButton extends StatelessWidget {}\n");
   write(widgetbookFile, useCases("CatchButton", "ProfileSection", "PrimaryButton"));
   const duplicate = run();
@@ -178,6 +180,7 @@ test("context domain and data layers stay out of the new-widget inventory", (t) 
   for (const file of [
     "tool/lib/repo_paths.mjs",
     "tool/design/check_new_widget_inventory.mjs",
+    "tool/design/lib/component_registry.mjs",
     "tool/design/component_concepts.mjs",
     "tool/design/lib/component_naming.mjs",
     "design/components/catch.components.schema.json",
@@ -201,7 +204,7 @@ test("context domain and data layers stay out of the new-widget inventory", (t) 
     fs.mkdirSync(path.dirname(path.join(root, file)), {recursive: true});
     fs.writeFileSync(path.join(root, file), text);
   };
-  write("design/components/catch.components.json", JSON.stringify({components: []}));
+  writeComponentRegistry(root, {components: []});
   const helper = "Widget eventBanner() => const SizedBox();\n";
   write("lib/contexts/events/domain/event_banner.dart", helper);
   write("lib/contexts/events/data/event_banner_repository.dart", helper);
@@ -223,6 +226,7 @@ test("a scaffolded screen under an app package passes with no use case, and a ca
   for (const file of [
     "tool/lib/repo_paths.mjs",
     "tool/design/check_new_widget_inventory.mjs",
+    "tool/design/lib/component_registry.mjs",
     "tool/design/component_concepts.mjs",
     "tool/design/lib/component_naming.mjs",
     "design/components/catch.components.schema.json",
@@ -246,7 +250,7 @@ test("a scaffolded screen under an app package passes with no use case, and a ca
     fs.mkdirSync(path.dirname(path.join(root, file)), {recursive: true});
     fs.writeFileSync(path.join(root, file), text);
   };
-  write("design/components/catch.components.json", JSON.stringify({components: []}));
+  writeComponentRegistry(root, {components: []});
   write("apps/host/lib/today/today_screen.dart",
     "class TodayScreen extends ConsumerWidget { const TodayScreen({super.key}); Widget build(BuildContext context, WidgetRef ref) => const TodayBody(); }\n");
   write("apps/host/lib/today/today_body.dart",
@@ -261,8 +265,7 @@ test("a scaffolded screen under an app package passes with no use case, and a ca
 
   const library = "packages/catch_ui/lib/src/components/catch_meter.dart";
   write(library, "class CatchMeter extends StatelessWidget { const CatchMeter({super.key}); Widget build(BuildContext context) => const SizedBox(); }\n");
-  write("design/components/catch.components.json",
-    JSON.stringify({components: [{id: "catch.meter", dart: {symbol: "CatchMeter", file: library}}]}));
+  writeComponentRegistry(root, {components: [{id: "catch.meter", dart: {symbol: "CatchMeter", file: library}}]});
   const uncovered = run();
   assert.equal(uncovered.status, 1);
   const report = JSON.parse(uncovered.stdout);
@@ -648,6 +651,7 @@ test("an unavailable explicit base fails closed without scanning the working tre
     process.execPath,
     [
       "tool/design/check_new_widget_inventory.mjs",
+    "tool/design/lib/component_registry.mjs",
       "--base",
       "refs/catch-tests/definitely-missing-widget-base",
       "--check",

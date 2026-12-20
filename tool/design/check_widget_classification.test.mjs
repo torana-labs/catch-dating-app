@@ -16,11 +16,10 @@ import {
   collectWidgetClassificationDeclarations,
   isScreen,
 } from "./generate_widget_classification.mjs";
+import {loadComponentRecords} from "./lib/component_registry.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const contracts = JSON.parse(
-  fs.readFileSync(path.join(repoRoot, "design/components/catch.components.json"), "utf8"),
-).components ?? [];
+const contracts = loadComponentRecords(repoRoot);
 const widgetbookNames = readWidgetbookNames();
 const classification = buildWidgetClassification({
   repoRoot,

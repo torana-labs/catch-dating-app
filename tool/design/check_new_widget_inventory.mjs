@@ -22,6 +22,7 @@ import {
   productionWidgetRoots,
 } from "./lib/production_widget_roots.mjs";
 import {widgetbookComponentNames} from "./lib/widgetbook_use_cases.mjs";
+import {loadComponentRecords, loadComponentRegistry, registryPath} from "./lib/component_registry.mjs";
 
 const args = process.argv.slice(2);
 
@@ -66,9 +67,7 @@ const currentSnapshot = scanSnapshot({
 });
 const widgetbookNames = readWidgetbookNames();
 const componentIdentities = readComponentIdentities();
-const registryDocument = JSON.parse(
-  fs.readFileSync(fromRepo("design/components/catch.components.json"), "utf8"),
-);
+const registryDocument = loadComponentRegistry();
 const aliasIndex = componentAliasIndex(registryDocument.components ?? []);
 const roleNounRedirects = registryDocument.roleNounRedirects ?? {};
 
@@ -137,7 +136,7 @@ const report = {
   current: "working tree",
   sourceOfTruth: {
     widgetbook: "widgetbook/lib @widgetbook.UseCase annotations",
-    registry: "design/components/catch.components.json",
+    registry: registryPath,
     policy:
       "New or moved public widget classes need Widgetbook coverage (screens, bodies, states and widgets/ under apps/*/lib and lib/pages have captures and body render tests instead) and feature UI requires canonical role names/file suffixes; design-system homes also require a canonical Catch* name, app-coupled shared widgets and design-system widgets require exact source identity in the component registry, and no new widget may reuse a registered component's name or alias. New or moved private widget classes and Widget-returning helpers must be inlined/deleted, merged into an existing primitive, or promoted to public covered widgets. The catalog inventory is generated separately.",
   },
@@ -279,7 +278,7 @@ function recommendationForWidget(entry, issues) {
     return "Rename the core widget to the canonical Catch* namespace or merge it into the existing concept owner.";
   }
   if (issues.includes("missing-component-contract")) {
-    return "Register the shared widget's exact symbol and source file as a canonical concept or governed member in design/components/catch.components.json.";
+    return `Register the shared widget's exact symbol and source file as a canonical concept or governed member in ${registryPath}.`;
   }
   return "Covered by Widgetbook and the applicable shared-component registry contract.";
 }
@@ -417,9 +416,7 @@ function readWidgetbookNames() {
 }
 
 function readComponentIdentities() {
-  const components = JSON.parse(
-    fs.readFileSync(fromRepo("design/components/catch.components.json"), "utf8"),
-  ).components ?? [];
+  const components = loadComponentRecords();
   const names = new Set();
   for (const component of components) {
     if (component.dart?.symbol && component.dart?.file) {
