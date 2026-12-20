@@ -5,6 +5,7 @@ import {spawnSync} from 'node:child_process';
 import {deflateRawSync, inflateRawSync} from 'node:zlib';
 import {fromRepo, repoRoot} from '../../lib/repo_paths.mjs';
 import {webCaptureInputHash} from './web_capture_inputs.mjs';
+import {exportsPath as catchUiExportList, packageSource} from '../../design/generate_catch_ui_barrel.mjs';
 import {captureSizeProblem, framedSize, isCaptureDevice, isFragmentCaptureDevice} from './capture_devices.mjs';
 import {captureCatalogIndexes, captureCatalogOf, marketingEntryFile} from '../../ui_capture/lib/capture_catalog_sources.mjs';
 
@@ -173,8 +174,14 @@ function dartContext() {
   return {packages, manifests, sources: new Map()};
 }
 
+// The catch_ui barrel stub exports an untracked list. It is rendered from the
+// libraries in memory, so a job without the generated file follows the same
+// exports, and the list itself is never an input: every library it exports is.
 function source(ctx, file) {
-  if (!ctx.sources.has(file)) ctx.sources.set(file, fs.readFileSync(fromRepo(file), 'utf8'));
+  if (!ctx.sources.has(file)) {
+    ctx.sources.set(file, file === catchUiExportList ? packageSource(repoRoot, file) :
+      fs.readFileSync(fromRepo(file), 'utf8'));
+  }
   return ctx.sources.get(file);
 }
 
@@ -196,7 +203,8 @@ function directives(ctx, file) {
         dependency = path.posix.normalize(path.posix.join(path.posix.dirname(file), uri));
       }
       if (!dependency.endsWith('.dart')) continue;
-      if (dependency.startsWith('../') || !fs.existsSync(fromRepo(dependency))) {
+      if (dependency.startsWith('../') ||
+          (dependency !== catchUiExportList && !fs.existsSync(fromRepo(dependency)))) {
         throw new Error(`Missing capture dependency: ${dependency} (from ${file})`);
       }
       found.push([directive[1], dependency]);
@@ -222,6 +230,7 @@ function closure(ctx, roots, kinds) {
 /** Adds manifests, declared assets/fonts and named data files; sorts. */
 function finalize(ctx, files) {
   const inputs = withGeneratedSources(files);
+  inputs.delete(catchUiExportList);
   addManifestInputs(ctx, inputs);
   for (const file of [...inputs]) {
     if (file.endsWith('.dart')) for (const data of dataFilesNamedBy(source(ctx, file), file)) inputs.add(data);
