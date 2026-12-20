@@ -470,11 +470,12 @@ export function headingAnchors(source) {
 }
 
 // A repository-root document path, optionally behind ../ segments, that is
-// not the tail of a longer path such as website/docs/README.md.
+// not the tail of a longer path such as website/docs/README.md, nor follows a
+// template interpolation such as ${dir}lib/README.md, which is relative to it.
 const machineDocumentPattern =
-  /(?<![A-Za-z0-9_./-])(?:\.\.?\/)*((?:[A-Za-z0-9_.-]+\/)*[A-Za-z0-9_.-]+\.md)(?![A-Za-z0-9_-])(?:#([\p{Letter}\p{Number}_-]+))?/gu;
+  /(?<![A-Za-z0-9_./}-])(?:\.\.?\/)*((?:[A-Za-z0-9_.-]+\/)*[A-Za-z0-9_.-]+\.md)(?![A-Za-z0-9_-])(?:#([\p{Letter}\p{Number}_-]+))?/gu;
 
-const moveRecordPattern = /^tool\/architecture\/(?:screen_moves|context_promotions)\/[^/]+\.json$/u;
+const moveRecordPattern = /^tool\/architecture\/(?:screen_moves|context_promotions)\/[^/]+\.json$|^tool\/architecture\/promote_pages_package(?:\.test)?\.mjs$/u;
 
 /**
  * Registries, tools, workflows and code bind documents and headings by literal
@@ -505,7 +506,8 @@ export function machineReferenceFindings({
   for (const {path: file, line, text} of matches) {
     // A screen move or context promotion record names each moved file's old
     // path on purpose: it is the history the codemod replays, not a consumer
-    // bound to the document.
+    // bound to the document. The one-off pages move (#3094) and its tests name
+    // the paths it moved for the same reason.
     if (moveRecordPattern.test(file)) continue;
     for (const match of text.matchAll(machineDocumentPattern)) {
       const [, literal, fragment] = match;

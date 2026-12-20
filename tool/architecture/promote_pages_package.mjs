@@ -207,29 +207,54 @@ export function renderPolicy(imports) {
   ].join("\n");
 }
 
-export function renderReadme() {
-  return `---
-status: active
-owner: app_architecture
----
-
-# Shared Pages
+// The root package's code map becomes the pages package's: its title and
+// Structure section describe the package, its relative links climb two more
+// folders, and the rest (ownership notes, the UI library surface, the feature
+// READMEs, the audience pilot, the cross-cutting docs) carries over.
+export const readmeStructure = `## Structure
 
 \`${pagesName}\` holds the pages both apps show: the event page, the organizer
 page, sign-in and onboarding, the inbox and chat, the live room, check-in,
 reviews and memberships, and the app frame with its routing and startup. Host
-and consumer screens live in \`apps/host/lib/\` and \`apps/consumer/lib/\`;
-domain and data live in the context packages, \`packages/catch_<context>/lib/\`.
+and consumer screens, view models and flow controllers live in
+\`apps/host/lib/\` and \`apps/consumer/lib/\`. Every bounded context is its own
+package, \`packages/catch_<context>/lib/\`, with a public API file
+\`<context>.dart\`. \`tool/architecture/context_map.json\` declares the contexts
+and their order, and the \`catch_arch_*\` lints fail on imports against it.
+The root package holds no library code: a file under \`lib/\` fails. The
+package may not depend on an app or on the root package:
+\`tool/platform/check_app_package_graph.mjs\` holds it to its policy. Read the
+Bounded Context Contract in \`docs/app_architecture.md\` (Adding a context)
+before adding a context or moving code.
 
-- \`<page>/\`: a page's screens, view models and page state. A page imports
-  contexts through their public API files and draws with \`catch_ui\`.
-- \`startup/\` is a Widgetbook corpus source, so nothing moves into it
+- \`packages/catch_<context>/lib/domain\`: Freezed models, enums, value objects,
+  and pure domain helpers.
+- \`packages/catch_<context>/lib/data\`: repositories, Firebase adapters, and
+  Riverpod providers.
+- \`packages/catch_<context>/lib/actions\` and \`parts\`: mutations with their
+  controllers, and bindings from domain data to \`catch_ui\` components.
+- \`${pagesLib}<page>\`: screens, view models and page state both apps show.
+  \`startup/\` is a Widgetbook corpus source, so nothing moves into it
   mechanically.
 
-The package may not depend on an app or on the root package:
-\`tool/platform/check_app_package_graph.mjs\` holds it to its policy. Read the
-Bounded Context Contract in \`docs/app_architecture.md\` before moving code.
 `;
+
+export function renderReadme(previous) {
+  const replace = (text, from, to) => {
+    if (!text.includes(from)) throw new Error(`${readmeMove.from} no longer says ${JSON.stringify(from)}.`);
+    return text.split(from).join(to);
+  };
+  let next = replace(previous, "# Lib Code Map", "# Shared Pages Code Map");
+  const structureStart = next.indexOf("## Structure\n");
+  const structureEnd = next.indexOf("Current ownership clarifications:");
+  if (structureStart < 0 || structureEnd < structureStart) {
+    throw new Error(`${readmeMove.from} has no Structure section before its ownership notes.`);
+  }
+  next = next.slice(0, structureStart) + readmeStructure + next.slice(structureEnd);
+  next = replace(next, "](../", "](../../../");
+  // The Host destination READMEs left lib/hosts/ with their screens.
+  return replace(next, "`lib/hosts/{today,events,organizer}/README.md`",
+    "`apps/host/lib/{today,events,organizer}/README.md`");
 }
 
 export function buildPlan({root, files}) {
@@ -305,7 +330,7 @@ function applyPlan({root, files, plan}) {
     const before = longLines(source);
     if (file.endsWith(".dart") && [...longLines(next)].some((line) => !before.has(line))) overlong.add(file);
   }
-  write(readmeMove.to, renderReadme());
+  write(readmeMove.to, renderReadme(read(readmeMove.to)));
 
   // 4. Pubspecs: the workspace, every package that now imports the pages,
   // and every one that no longer imports the root package.

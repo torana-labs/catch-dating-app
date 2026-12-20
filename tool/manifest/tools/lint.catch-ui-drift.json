@@ -23,6 +23,7 @@
       "title": "Keep design-system ownership centralized",
       "appliesTo": [
         "lib/**",
+        "packages/catch_pages/lib/**",
         "packages/platform/lib/**",
         "packages/catch_tokens/**"
       ],

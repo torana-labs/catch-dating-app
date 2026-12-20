@@ -10,6 +10,7 @@
     "tool/design/component_concepts.mjs",
     "tool/design/component_concepts.test.mjs",
     "lib/**",
+    "packages/catch_pages/lib/**",
     "packages/platform/lib/**",
     "apps/consumer/lib/**",
     "apps/host/lib/**",

@@ -34,6 +34,7 @@
       "title": "Use feature-owned provider seams",
       "appliesTo": [
         "lib/**",
+        "packages/catch_pages/lib/**",
         "packages/platform/lib/**",
         "apps/*/lib/**"
       ],
@@ -44,6 +45,7 @@
       "title": "Keep the static Riverpod topology current and reviewed",
       "appliesTo": [
         "lib/**/*.dart",
+        "packages/catch_pages/lib/**/*.dart",
         "apps/*/lib/**/*.dart",
         "tool/architecture/provider_graph.dart"
       ],
@@ -54,6 +56,7 @@
       "title": "A read owner declares one lifetime",
       "appliesTo": [
         "lib/**/*.dart",
+        "packages/catch_pages/lib/**/*.dart",
         "apps/*/lib/**/*.dart"
       ],
       "instruction": "A provider that reaches .snapshots(), a Firestore .get(), httpsCallable or callHostCrm declares exactly one lifetime in its build, and is keepAlive: true only with an account-free // keepalive: decision. Contract: docs/screen_data_caching.md."
@@ -63,6 +66,7 @@
       "title": "A lifetime takes a CachePolicies member",
       "appliesTo": [
         "lib/**/*.dart",
+        "packages/catch_pages/lib/**/*.dart",
         "apps/*/lib/**/*.dart"
       ],
       "instruction": "Pass only a CachePolicies member to a lifetime, and never build a CachePolicy outside that table. Contract: docs/screen_data_caching.md."
@@ -72,6 +76,7 @@
       "title": "Cached account data is keyed by session",
       "appliesTo": [
         "lib/**/*.dart",
+        "packages/catch_pages/lib/**/*.dart",
         "apps/*/lib/**/*.dart"
       ],
       "instruction": "A timed or session read owner of account data holds an AuthenticatedSession in its key. Contract: docs/screen_data_caching.md."
@@ -81,6 +86,7 @@
       "title": "No raw DateTime in a cached key",
       "appliesTo": [
         "lib/**/*.dart",
+        "packages/catch_pages/lib/**/*.dart",
         "apps/*/lib/**/*.dart"
       ],
       "instruction": "Time enters a timed or session read owner's key only as a CacheTimeBucket, never as a raw DateTime. Contract: docs/screen_data_caching.md."
@@ -90,6 +96,7 @@
       "title": "Presentation invalidates read owners only to retry",
       "appliesTo": [
         "lib/**/*.dart",
+        "packages/catch_pages/lib/**/*.dart",
         "apps/*/lib/**/*.dart"
       ],
       "instruction": "Presentation code invalidates or refreshes a read owner only in a retry or pull-to-refresh, and a retry targets the read owner rather than a composition. Contract: docs/screen_data_caching.md."
@@ -99,6 +106,7 @@
       "title": "Listeners take no write invalidation or tags",
       "appliesTo": [
         "lib/**/*.dart",
+        "packages/catch_pages/lib/**/*.dart",
         "apps/*/lib/**/*.dart"
       ],
       "instruction": "A write does not invalidate a Firestore listener provider, and a listener declares no cache tags, because it delivers its own updates. Contract: docs/screen_data_caching.md."
@@ -108,6 +116,7 @@
       "title": "A kept-alive handwritten provider says why",
       "appliesTo": [
         "lib/**/*.dart",
+        "packages/catch_pages/lib/**/*.dart",
         "apps/*/lib/**/*.dart"
       ],
       "instruction": "A handwritten provider without .autoDispose carries a // keepalive: marker. Contract: docs/screen_data_caching.md."

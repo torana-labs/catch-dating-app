@@ -33,8 +33,10 @@ export function appPackageTestRoots(root) {
     .sort();
 }
 
+// The root package's lib/ emptied when the pages moved into their package
+// (#3094); a fixture repository may still hold one.
 export function screenSourceRoots(root) {
-  return ["lib", ...pagesPackageRoots(root).filter((source) => fs.existsSync(path.join(root, source))),
+  return [...["lib"].filter((source) => fs.existsSync(path.join(root, source))), ...pagesPackageRoots(root).filter((source) => fs.existsSync(path.join(root, source))),
     ...promotedSourceRoots.filter((source) => fs.existsSync(path.join(root, source))),
     ...contextPackageRoots(root).filter((source) => fs.existsSync(path.join(root, source))),
     ...appPackageSourceRoots(root)];

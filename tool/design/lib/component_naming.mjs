@@ -48,7 +48,7 @@ export function isAppSharedWidgetSource(file) {
 }
 
 const newRootCompositionFile =
-  /^(?:apps\/[^/]+\/lib|lib\/pages)\/(?:.+\/widgets\/.+|(?:.+\/)?[^/]+_(?:screen|body|state))\.dart$/u;
+  /^(?:apps\/[^/]+\/lib|lib\/pages|packages\/catch_pages\/lib)\/(?:.+\/widgets\/.+|(?:.+\/)?[^/]+_(?:screen|body|state))\.dart$/u;
 
 /**
  * Screens, bodies, states and screen-local `widgets/` under the D24 roots. They
@@ -65,6 +65,8 @@ export function isNewRootCompositionFile(file) {
  */
 export function isFeatureWidgetSource(file) {
   return /^lib\/(?!core\/|kernel\/|platform\/|l10n\/|routing\/)[^/]+\//u.test(file) ||
+    // The shared pages, once lib/pages/ (#3094).
+    file.startsWith("packages/catch_pages/lib/") ||
     isAppSharedWidgetSource(file) ||
     /^apps\/(?:consumer|host)\/lib\/[^/]+\//u.test(file);
 }

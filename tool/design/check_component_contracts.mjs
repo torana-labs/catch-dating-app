@@ -262,7 +262,7 @@ function validateContractMembers(members, component, label, {memberIds, memberSy
       failures.push(`${memberLabel}: member id must be nested under ${label}`);
     }
     if (sourcePath && !isComponentSourcePath(sourcePath)) {
-      failures.push(`${memberLabel}: member file must be under lib/**.dart, packages/catch_ui/lib/**.dart, packages/platform/lib/**.dart or an app's apps/*/lib/**.dart`);
+      failures.push(`${memberLabel}: member file must be under packages/catch_ui/lib/**.dart, packages/platform/lib/**.dart, the pages or a context package's lib/**.dart, or an app's apps/*/lib/**.dart`);
     }
     if (sourcePath && !fs.existsSync(fromRepo(sourcePath))) {
       failures.push(`${memberLabel}: member file does not exist: ${sourcePath}`);

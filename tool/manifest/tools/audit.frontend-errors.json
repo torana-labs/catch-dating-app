@@ -26,6 +26,7 @@
       "title": "Put plugin and platform side effects behind seams",
       "appliesTo": [
         "lib/**/presentation/**",
+        "packages/catch_pages/lib/**/presentation/**",
         "packages/platform/lib/**"
       ],
       "instruction": "Store launches, URL launches, share sheets, image pickers, connectivity subscriptions, FCM setup, and other platform/plugin effects should sit behind providers/controllers/services so tests can replace them."

@@ -319,7 +319,7 @@ test("an app render input selects capture freshness in the merge queue, not on a
     assert.ok(select("merge_group").includes("capture_freshness"), `${file} merge_group`);
     assert.ok(!select("pr").includes("capture_freshness"), `${file} pr`);
   }
-  for (const file of ["lib/README.md", "apps/consumer/ios/Runner/Info.plist", "apps/host/pubspec.yaml",
+  for (const file of ["packages/catch_pages/lib/README.md", "apps/consumer/ios/Runner/Info.plist", "apps/host/pubspec.yaml",
     "packages/l10n/l10n.yaml", "packages/catch_ui_lints/lib/main.dart", "functions/src/index.ts"]) {
     const queue = compare({plannerLanes: [], nxTasks: [], changedFiles: [file], mode: "merge_group"}).nxLanes;
     assert.ok(!queue.includes("capture_freshness"), `${file} must not select captures`);

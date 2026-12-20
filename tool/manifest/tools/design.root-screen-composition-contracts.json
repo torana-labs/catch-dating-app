@@ -25,6 +25,7 @@
         "apps/host/lib/routing/host_router.dart",
         "apps/*/lib/**",
         "lib/**/presentation/**",
+        "packages/catch_pages/lib/**/presentation/**",
         "packages/catch_pages/lib/frame/routing/shell/**",
         "packages/catch_ui/lib/src/components/catch_section.dart"
       ],

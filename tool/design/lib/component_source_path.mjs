@@ -1,6 +1,6 @@
 import path from "node:path";
 import {fileURLToPath} from "node:url";
-import {contextPackageRoots} from "../../lib/catch_source_roots.mjs";
+import {contextPackageRoots, pagesPackageRoots} from "../../lib/catch_source_roots.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -11,5 +11,5 @@ export function isComponentSourcePath(value) {
     return true;
   }
   return value.endsWith(".dart") &&
-    contextPackageRoots(repoRoot).some((root) => value.startsWith(`${root}/`));
+    [...pagesPackageRoots(repoRoot), ...contextPackageRoots(repoRoot)].some((root) => value.startsWith(`${root}/`));
 }

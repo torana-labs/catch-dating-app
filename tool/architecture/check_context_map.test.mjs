@@ -138,10 +138,10 @@ test("checkRetiredRootLib fails every file under the root lib/, and points pages
   assert.deepEqual(checkRetiredRootLib({map: packaged,
     files: ["packages/catch_pages/lib/event/event_screen.dart", "test/pages/a_test.dart", "lib_archive/a.dart"]}), []);
   const findings = checkRetiredRootLib({map: packaged,
-    files: ["lib/pages/event/event_screen.dart", "lib/README.md", "lib/contexts/events/a.dart"]});
+    files: ["lib/pages/event/event_screen.dart", "lib/NOTES.md", "lib/contexts/events/a.dart"]});
   assert.deepEqual(findings.map((finding) => [finding.rule, finding.path]), [
     ["retiredRootLib", "lib/pages/event/event_screen.dart"],
-    ["retiredRootLib", "lib/README.md"],
+    ["retiredRootLib", "lib/NOTES.md"],
   ]);
   assert.match(findings[0].reason,
     /lib\/ is retired: the root package holds no library code, and no app depends on it\. Move this file to packages\/catch_pages\/lib\/event\/event_screen\.dart\./u);

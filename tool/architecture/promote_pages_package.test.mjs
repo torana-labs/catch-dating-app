@@ -8,6 +8,7 @@ import {
   pagesProblems,
   parseArgs,
   renderPolicy,
+  renderReadme,
   rewriteMentions,
   withForbiddenPackage,
   withoutDependency,
@@ -45,6 +46,22 @@ test("the root README's mentions move, and a context package's own README mentio
   });
   assert.throws(() => rewriteMentions("docs/app_architecture.md", "nothing\n", moves, []),
     /no longer says .*update packageReadmeMentions/u);
+});
+
+test("the code map carries over with a new Structure section and links two folders deeper", () => {
+  const previous = [
+    "---", "status: active", "---", "", "# Lib Code Map", "", "## Structure", "", "Old structure.", "",
+    "Current ownership clarifications:", "", "- Kept.", "",
+    "| `lib/hosts/{today,events,organizer}/README.md` | Host. |", "",
+    "Read [Host Audience](../apps/host/lib/people/audience/README.md).", "",
+  ].join("\n");
+  const next = renderReadme(previous);
+  assert.match(next, /^---\nstatus: active\n---\n\n# Shared Pages Code Map\n\n## Structure\n\n`catch_pages` holds/u);
+  assert.doesNotMatch(next, /Old structure/u);
+  assert.match(next, /Current ownership clarifications:\n\n- Kept\./u);
+  assert.match(next, /\| `apps\/host\/lib\/\{today,events,organizer\}\/README\.md` \|/u);
+  assert.match(next, /\]\(\.\.\/\.\.\/\.\.\/apps\/host\/lib\/people\/audience\/README\.md\)/u);
+  assert.throws(() => renderReadme("# Other\n"), /no longer says/u);
 });
 
 test("imports name every package but the root and the pages themselves", () => {

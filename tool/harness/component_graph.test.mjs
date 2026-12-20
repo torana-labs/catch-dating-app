@@ -1303,7 +1303,7 @@ test("only capture tooling and images select capture production; app inputs leav
     "packages/example/lib/example.dart", "packages/example/assets/example.png",
     "tool/ci/toolchain.env", "assets/audio/celebration/README.md",
     "assets/audio/event_success/README.md", "packages/example/assets/README.md",
-    "lib/README.md", "test/goldens/README.md", "tool/marketing/README.md",
+    "packages/catch_pages/lib/README.md", "test/goldens/README.md", "tool/marketing/README.md",
     "tool/demo/demo_seed/scenarios/README.md",
   ];
   const captureInputs = [
@@ -1333,7 +1333,7 @@ test("only capture tooling and images select capture production; app inputs leav
     }
     assert.ok(plan(file, "merge_group").operations.ciTargets.includes("capture_freshness"), file);
   }
-  for (const file of ["lib/README.md", "packages/catch_ui_lints/lib/example.dart"]) {
+  for (const file of ["packages/catch_pages/lib/README.md", "packages/catch_ui_lints/lib/example.dart"]) {
     assert.ok(!plan(file, "merge_group").operations.ciTargets.includes("capture_freshness"), file);
   }
   for (const file of [...appInputs, ...captureInputs]) {

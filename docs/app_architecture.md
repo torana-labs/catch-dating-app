@@ -650,7 +650,7 @@ Scaffold it on a fresh worktree of main:
    owns, as in the table above. The apply step:
    - writes `packages/catch_<id>/`: a pubspec with the Freezed, JSON and
      Riverpod annotations and their generators, analysis and build options,
-     an empty public API (`lib/<id>.dart`) and `lib/README.md`;
+     an empty public API (`lib/<id>.dart`) and a `README.md` beside it;
    - declares the context last in the map and in the table above, and
      regenerates the lint mirror;
    - writes a starter policy in `tool/platform/check_app_package_graph.mjs`
