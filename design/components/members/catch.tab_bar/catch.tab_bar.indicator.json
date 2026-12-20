@@ -1,0 +1,28 @@
+{
+  "id": "catch.tab_bar.indicator",
+  "symbol": "CatchTabBarIndicator",
+  "file": "packages/catch_ui/lib/src/components/catch_tab_bar_indicator.dart",
+  "summary": "Shared selection and contact-preview fill with an optional focus border and reduced-motion handling.",
+  "states": [
+    "selected",
+    "contact",
+    "focused",
+    "reduced-motion"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.tab_bar",
+    "parentConceptId": "catch.tab_bar",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.tab_bar"
+  },
+  "level": "L3",
+  "roleNoun": "Indicator",
+  "naming": {
+    "useCase": "TabBar",
+    "comparedWith": [
+      "catch.tab_bar"
+    ],
+    "reason": "Paints the parent-positioned moving selection/contact indicator with a focus outline and reduced-motion timing. This is navigation anatomy; generic Surface owns no selection, movement or destination contract."
+  }
+}

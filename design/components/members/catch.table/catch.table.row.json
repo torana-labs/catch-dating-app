@@ -1,0 +1,29 @@
+{
+  "id": "catch.table.row",
+  "symbol": "CatchTableRow",
+  "file": "packages/catch_ui/lib/src/components/catch_table.dart",
+  "summary": "One divided table row; each cell takes its column flex and placement from the enclosing table.",
+  "states": [
+    "default",
+    "end-placement",
+    "fewer-cells",
+    "cells",
+    "pressable"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.table",
+    "parentConceptId": "catch.table",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.table"
+  },
+  "level": "L3",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "Table",
+    "comparedWith": [
+      "catch.table"
+    ],
+    "reason": "Lays cells out against the columns its table publishes; it is row anatomy of the Table concept, not a free-standing list row."
+  }
+}

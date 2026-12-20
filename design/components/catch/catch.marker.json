@@ -1,0 +1,250 @@
+{
+  "id": "catch.marker",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchMarker",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T1",
+  "absorbs": [
+    "CatchStatusIndicator",
+    "CatchClockIndicator"
+  ],
+  "summary": "Dots, rings, checks and numbers: status lights, plan steps, legend keys.",
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Marker",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Marker",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "variant",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchMarkerVariant",
+        "tsType": "CatchMarkerVariant",
+        "values": [
+          "dot",
+          "ring",
+          "check",
+          "number"
+        ],
+        "default": "dot",
+        "notes": "The system's kind."
+      },
+      {
+        "name": "size",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchMarkerSize",
+        "tsType": "CatchMarkerSize",
+        "values": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "notes": "8, 10 or 12; checks and numbers are 20."
+      },
+      {
+        "name": "tone",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchMarkerTone",
+        "tsType": "CatchMarkerTone",
+        "values": [
+          "ink",
+          "muted",
+          "success",
+          "warning",
+          "danger",
+          "info",
+          "format"
+        ],
+        "default": "ink"
+      },
+      {
+        "name": "format",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchFormat?",
+        "tsType": "CatchFormat",
+        "values": [
+          "run",
+          "dinner",
+          "games",
+          "courts",
+          "nightsOut"
+        ]
+      },
+      {
+        "name": "live",
+        "type": "bool",
+        "required": false,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "default": false
+      },
+      {
+        "name": "value",
+        "type": "number",
+        "required": false,
+        "dartType": "int?",
+        "tsType": "number"
+      }
+    ],
+    "states": [
+      "dot",
+      "ring",
+      "check",
+      "number",
+      "tones",
+      "format",
+      "live"
+    ],
+    "slots": [],
+    "tokens": [
+      "format.run.accent",
+      "theme.light.color.ink",
+      "theme.light.color.ink3",
+      "theme.light.color.indigo",
+      "duration.pulse"
+    ],
+    "dartRoles": [
+      "CatchMarkerVariant",
+      "CatchMarkerSize",
+      "CatchMarkerTone",
+      "CatchFormat",
+      "CatchRootScope"
+    ],
+    "goldens": [
+      "meter_family",
+      "index_row_board_family"
+    ],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "CatchMarker is decorative: the row or legend beside it carries the meaning. Put a ring, number or live marker in CatchIndexRow.leading; the row's marker shortcut is the tone dot. A live marker pulses and holds still under reduced motion. Absorbs the status and clock indicators when their callers move."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.marker",
+    "publicApi": true,
+    "stateOwnership": "none",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "none",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.marker"
+  },
+  "react": {
+    "symbol": "CatchMarker",
+    "file": "packages/web-ui/src/components/CatchMarker.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchMarker.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "dot",
+        "ring",
+        "check",
+        "number",
+        "tones",
+        "format",
+        "live"
+      ]
+    },
+    "notes": "React lands first under the record's name; the Dart port takes CatchMarker. Decorative (aria-hidden): the row beside it carries the meaning. A live marker pulses, and is still under reduced motion."
+  },
+  "dart": {
+    "symbol": "CatchMarker",
+    "file": "packages/catch_ui/lib/src/primitives/catch_marker.dart",
+    "constructors": [
+      "CatchMarker",
+      "CatchMarker.number"
+    ]
+  },
+  "level": "L2",
+  "roleNoun": "Marker",
+  "naming": {
+    "useCase": "",
+    "comparedWith": [
+      "catch.badge",
+      "catch.loading_indicator",
+      "catch.page_dots"
+    ],
+    "reason": "A decorative dot, ring, check or number beside the content that carries the meaning. A badge carries its own words, a loading indicator shows indeterminate work and page dots show a selected index."
+  },
+  "system": {
+    "name": "Marker",
+    "states": [
+      "rest",
+      "live"
+    ],
+    "slots": [],
+    "props": [
+      {
+        "name": "kind",
+        "tsType": "\"dot\" | \"ring\" | \"check\" | \"number\"",
+        "required": false
+      },
+      {
+        "name": "size",
+        "tsType": "8 | 10 | 12",
+        "required": false
+      },
+      {
+        "name": "tone",
+        "tsType": "\"ink\" | \"muted\" | \"success\" | \"warning\" | \"danger\" | \"info\" | \"format\"",
+        "required": false
+      },
+      {
+        "name": "format",
+        "tsType": "Format",
+        "required": false
+      },
+      {
+        "name": "live",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "value",
+        "tsType": "number",
+        "required": false
+      }
+    ]
+  }
+}

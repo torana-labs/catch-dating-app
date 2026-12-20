@@ -1,0 +1,30 @@
+{
+  "id": "catch.badge.status_dot",
+  "symbol": "CatchStatusIndicator",
+  "summary": "Dot-only status marker used inside rows, badges, and presence-style metadata.",
+  "states": [
+    "default",
+    "success",
+    "warning",
+    "danger",
+    "bordered",
+    "spoken-status"
+  ],
+  "file": "packages/catch_ui/lib/src/primitives/catch_status_indicator.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.badge",
+    "parentConceptId": "catch.badge",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.badge"
+  },
+  "level": "L2",
+  "roleNoun": "Indicator",
+  "naming": {
+    "useCase": "Status",
+    "comparedWith": [
+      "catch.badge"
+    ],
+    "reason": "A passive colored status mark has no text or tap contract. The containing badge or row supplies accessible meaning, optionally through semanticsLabel on this single renderer."
+  }
+}

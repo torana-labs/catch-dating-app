@@ -1,0 +1,16 @@
+{
+  "id": "catch.field.form_range_row",
+  "symbol": "CatchFormRangeRow",
+  "file": "packages/catch_ui/lib/src/patterns/catch_form_row_descriptor.dart",
+  "summary": "Bounded range description retaining schema limits and typed patch construction.",
+  "states": [
+    "bounded"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.field"
+  }
+}

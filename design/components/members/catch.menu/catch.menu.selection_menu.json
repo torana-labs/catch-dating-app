@@ -1,0 +1,33 @@
+{
+  "id": "catch.menu.selection_menu",
+  "symbol": "CatchSelectionMenu",
+  "file": "packages/catch_ui/lib/src/components/catch_selection_menu.dart",
+  "summary": "Mutually-exclusive selection with anchored, adaptive and canonical button-trigger recipes; adaptive recipes use the existing phone sheet and wider menu at the shared window boundary.",
+  "states": [
+    "closed",
+    "open",
+    "selected-choice",
+    "disabled-choice",
+    "compact",
+    "medium",
+    "expanded",
+    "custom-trigger",
+    "visible-trigger"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.menu",
+    "parentConceptId": "catch.menu",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.menu"
+  },
+  "level": "L3",
+  "roleNoun": "Menu",
+  "naming": {
+    "useCase": "Selection",
+    "comparedWith": [
+      "catch.menu"
+    ],
+    "reason": "Mutually exclusive choice requires the current value to match an item and exposes the selected item through its trigger builder. It shares the menu anchor and renderer with command menus, while retaining selected-value semantics and selection feedback."
+  }
+}

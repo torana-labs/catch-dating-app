@@ -1,0 +1,28 @@
+{
+  "id": "catch.empty_state.sliver_empty_state",
+  "symbol": "CatchSliverEmptyState",
+  "file": "packages/catch_ui/lib/src/patterns/catch_sliver_empty_state.dart",
+  "summary": "Sliver-native empty content combining the canonical empty-state renderer and terminal-state viewport.",
+  "states": [
+    "stacked",
+    "inline",
+    "with-action",
+    "floating-overlay"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.empty_state",
+    "parentConceptId": "catch.empty_state",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.empty_state"
+  },
+  "level": "L4",
+  "roleNoun": "EmptyState",
+  "naming": {
+    "useCase": "Sliver",
+    "comparedWith": [
+      "catch.empty_state"
+    ],
+    "reason": "Consumes the sliver placement protocol and bottom-overlay clearance, delegating successful-empty content to CatchEmptyState. A box state cannot be supplied directly to a sliver list."
+  }
+}

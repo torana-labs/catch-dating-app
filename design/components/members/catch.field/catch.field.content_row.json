@@ -1,0 +1,36 @@
+{
+  "id": "catch.field.content_row",
+  "symbol": "CatchFieldContentRow",
+  "summary": "One field-content member with default title/description and named value hierarchies. Preserves natural-height text, caption/value extents, optional semantics, custom value body, trailing reservation, badges and support/counter feedback.",
+  "states": [
+    "title-body",
+    "optional",
+    "empty-body",
+    "two-three-clamp",
+    "value",
+    "placeholder",
+    "active",
+    "error",
+    "optional-badge",
+    "custom-value"
+  ],
+  "file": "packages/catch_ui/lib/src/components/catch_field_content_row.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "layout",
+    "decisionRef": "pattern-family:field-content-and-labels"
+  },
+  "level": "L3",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "FieldContent",
+    "comparedWith": [
+      "catch.field",
+      "catch.field.row",
+      "catch.field.support_row"
+    ],
+    "reason": "Owns the title/description or caption/value hierarchy within a field row; value content uses a named constructor with typed state and placeholder axes. FieldRow arranges leading/body/trailing slots without interpreting their text, while FieldSupportRow renders only root helper/error/counter content."
+  }
+}

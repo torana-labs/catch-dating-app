@@ -1,0 +1,28 @@
+{
+  "id": "catch.sheet.picker",
+  "symbol": "CatchWheelPickerSheet",
+  "file": "packages/catch_ui/lib/src/components/catch_wheel_picker_sheet.dart",
+  "summary": "Native wheel-picker sheet with caller-resolved toolbar copy, safe area and cancel/commit callbacks.",
+  "states": [
+    "date-wheel",
+    "time-wheel",
+    "bottom-safe-area"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.sheet",
+    "parentConceptId": "catch.sheet",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.sheet"
+  },
+  "level": "L3",
+  "roleNoun": "Sheet",
+  "naming": {
+    "useCase": "WheelPicker",
+    "comparedWith": [
+      "catch.sheet",
+      "catch.menu.selection_sheet"
+    ],
+    "reason": "The owning sheet family supplies route-neutral popup surfaces. WheelPicker stages the current wheel value until the explicit Done callback and exposes Cancel without committing; its toolbar and fixed wheel viewport differ from SelectionSheet, which commits immediately when a selected row is tapped. These interaction contracts are complementary, not alternative renderers of the same selected-row control."
+  }
+}

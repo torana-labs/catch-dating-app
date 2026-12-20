@@ -1,0 +1,29 @@
+{
+  "id": "catch.screen.views",
+  "symbol": "CatchViewScreen",
+  "file": "packages/catch_ui/lib/src/patterns/catch_view_screen.dart",
+  "summary": "A root screen with two to five switched views (People with Messages and Forms, an event's tabs): one CatchScreen, one header whose actions follow the view, a pinned segmented switcher and every view's body kept alive with its own scroll position. A switch changes the view, never the page.",
+  "states": [
+    "first-view",
+    "other-view",
+    "view-actions",
+    "view-dock",
+    "in-shell"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen",
+    "parentConceptId": "catch.screen",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.screen"
+  },
+  "level": "L4",
+  "roleNoun": "Screen",
+  "naming": {
+    "useCase": "View",
+    "comparedWith": [
+      "catch.screen"
+    ],
+    "reason": "CatchScreen frames one body. This member frames several peer views of one place under one header: it owns the switcher, which view is shown, each view's header button, icon actions, dock and scroll position, so a view switch never pushes a page or resets the header."
+  }
+}

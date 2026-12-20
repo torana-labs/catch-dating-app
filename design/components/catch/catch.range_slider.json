@@ -1,0 +1,267 @@
+{
+  "id": "catch.range_slider",
+  "enforcement": {
+    "code": "catch_no_raw_button_control",
+    "vehicle": "plugin",
+    "replaces": [
+      "RangeSlider",
+      "Slider"
+    ],
+    "replacement": "CatchRangeInput",
+    "steeringGroup": "button",
+    "steeringCode": "catch_no_raw_button_control",
+    "probeSeed": "Slider(value: 0.5, onChanged: (_) {})"
+  },
+  "name": "CatchRangeInput",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T2",
+  "aliases": [
+    "RangeSlider",
+    "DualSlider",
+    "RangePicker"
+  ],
+  "summary": "Canonical numeric interval input with two adjustable endpoints, contract-derived limits, tickless track, endpoint labels and caller-owned update/commit callbacks.",
+  "dart": {
+    "symbol": "CatchRangeInput",
+    "file": "packages/catch_ui/lib/src/components/catch_range_input.dart",
+    "constructors": [
+      "CatchRangeInput"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/RangeInput",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "RangeInput",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "values",
+        "type": "object",
+        "required": true,
+        "dartType": "RangeValues",
+        "tsType": "{start: number; end: number}"
+      },
+      {
+        "name": "onChanged",
+        "type": "callback",
+        "required": true,
+        "dartType": "ValueChanged<RangeValues>?",
+        "tsType": "((value: {start: number; end: number}) => void) | null"
+      },
+      {
+        "name": "min",
+        "type": "number",
+        "required": false,
+        "dartType": "double?",
+        "tsType": "number",
+        "notes": "Uses the stricter lower bound of the endpoint contract and explicit minimum; falls back to 0 when neither exists."
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": false,
+        "dartType": "double?",
+        "tsType": "number",
+        "notes": "Uses the stricter upper bound of the endpoint contract and explicit maximum; falls back to 100 when neither exists."
+      },
+      {
+        "name": "divisions",
+        "type": "number",
+        "required": false,
+        "dartType": "int?",
+        "tsType": "number"
+      },
+      {
+        "name": "minLabel",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "maxLabel",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "semanticValueBuilder",
+        "type": "callback",
+        "required": false,
+        "dartType": "SemanticFormatterCallback?",
+        "tsType": "(value: number) => string"
+      },
+      {
+        "name": "onChangeEnd",
+        "type": "callback",
+        "required": false,
+        "dartType": "ValueChanged<RangeValues>?",
+        "tsType": "(value: {start: number; end: number}) => void",
+        "notes": "Commits the final interval separately from per-drag draft updates."
+      },
+      {
+        "name": "minimumContract",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchContractFieldConstraints?",
+        "tsType": "CatchContractFieldConstraints"
+      },
+      {
+        "name": "maximumContract",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchContractFieldConstraints?",
+        "tsType": "CatchContractFieldConstraints"
+      },
+      {
+        "name": "contractExemption",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      }
+    ],
+    "states": [
+      "default",
+      "with-endpoint-labels",
+      "disabled",
+      "divided-tickless",
+      "semantic-values",
+      "single-value"
+    ],
+    "slots": [],
+    "tokens": [
+      "space.s1",
+      "space.s2",
+      "space.s3",
+      "theme.light.color.primary",
+      "theme.light.color.line2",
+      "theme.light.color.surface"
+    ],
+    "dartRoles": [
+      "SliderTheme",
+      "RoundRangeSliderThumbShape",
+      "CatchTextStyles.supporting"
+    ],
+    "goldens": [
+      "wave3_board_family"
+    ],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Feature screens should not theme raw RangeSlider directly."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.range_slider",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.range_slider"
+  },
+  "level": "L3",
+  "roleNoun": "Input",
+  "naming": {
+    "useCase": "Range",
+    "comparedWith": [
+      "catch.chip.field",
+      "catch.field.text_input"
+    ],
+    "reason": "Edits two ordered numeric endpoints as one interval, with contract-derived bounds, step divisions and an end-of-drag commit seam. ChoiceInput selects arbitrary typed members of a supplied set; TextInput edits characters. Neither has the interval constraints or paired adjustment semantics of this input."
+  },
+  "react": {
+    "symbol": "CatchRangeInput",
+    "file": "packages/web-ui/src/components/CatchRangeInput.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchRangeInput.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "single",
+        "range",
+        "on-tile"
+      ]
+    },
+    "notes": "The system Slider under the Flutter symbol: one value, or a [low, high] range, over native range inputs (arrow keys step, values announced). React takes the system props (min, max, step, value, defaultValue, onChange, label), not Flutter's values/onChanged pair."
+  },
+  "system": {
+    "name": "Slider",
+    "states": [
+      "rest"
+    ],
+    "slots": [],
+    "props": [
+      {
+        "name": "min",
+        "tsType": "number",
+        "required": false
+      },
+      {
+        "name": "max",
+        "tsType": "number",
+        "required": false
+      },
+      {
+        "name": "step",
+        "tsType": "number",
+        "required": false
+      },
+      {
+        "name": "value",
+        "tsType": "number | [ number, number ]",
+        "required": false
+      },
+      {
+        "name": "defaultValue",
+        "tsType": "number | [ number, number ]",
+        "required": false
+      },
+      {
+        "name": "onChange",
+        "tsType": "(value: number | [ number, number ]) => void",
+        "required": false
+      },
+      {
+        "name": "label",
+        "tsType": "string",
+        "required": true
+      }
+    ]
+  }
+}

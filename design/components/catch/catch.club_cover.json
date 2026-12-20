@@ -1,0 +1,169 @@
+{
+  "id": "catch.club_cover",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "OrganizerCover",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T2",
+  "aliases": [
+    "OrganizerCoverImage",
+    "OrganizerImage",
+    "OrganizerPhoto"
+  ],
+  "summary": "Canonical club-cover resolver for uploaded photos, the global image grade, deterministic club artwork, and compact fallbacks.",
+  "dart": {
+    "symbol": "OrganizerCover",
+    "file": "lib/pages/organizer/organizer_cover.dart",
+    "constructors": [
+      "OrganizerCover"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/OrganizerCover",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "OrganizerCover",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "organizer",
+        "type": "object",
+        "required": true,
+        "dartType": "Organizer"
+      },
+      {
+        "name": "compact",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool"
+      },
+      {
+        "name": "semanticLabel",
+        "type": "string",
+        "required": false,
+        "dartType": "String?"
+      }
+    ],
+    "states": [
+      "photo",
+      "fallback",
+      "compact",
+      "error-fallback"
+    ],
+    "slots": [],
+    "tokens": [
+      "theme.light.color.surface",
+      "theme.light.color.ink",
+      "theme.light.color.primary"
+    ],
+    "dartRoles": [
+      "Organizer.primaryOrganizerPhotoUrl",
+      "CatchGradedImage",
+      "CatchNetworkImage",
+      "OrganizerPlaceholderCover"
+    ],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Use whenever a club cover is rendered; do not resolve imageUrl, organizerPhotos, or fallback artwork independently at call sites."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.club_cover",
+    "publicApi": true,
+    "stateOwnership": "slot-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "none",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "composition",
+    "decisionRef": "contract-note:feature-binding-predicted-name"
+  },
+  "level": "L5",
+  "roleNoun": "Cover",
+  "system": {
+    "name": "OrganiserCard",
+    "states": [
+      "rest",
+      "toggled"
+    ],
+    "slots": [
+      "name",
+      "meta"
+    ],
+    "props": [
+      {
+        "name": "name",
+        "tsType": "React.ReactNode",
+        "required": true
+      },
+      {
+        "name": "initials",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "logoUrl",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "color",
+        "tsType": "Format",
+        "required": false
+      },
+      {
+        "name": "meta",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "following",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "onFollow",
+        "tsType": "() => void",
+        "required": false
+      },
+      {
+        "name": "href",
+        "tsType": "string",
+        "required": false
+      }
+    ]
+  }
+}

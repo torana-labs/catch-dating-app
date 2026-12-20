@@ -1,0 +1,29 @@
+{
+  "id": "catch.bottom_action.overlay",
+  "symbol": "CatchBottomActionOverlay",
+  "file": "packages/catch_ui/lib/src/patterns/catch_bottom_action_overlay.dart",
+  "summary": "Dockless pinned-action layout with measured action and metadata heights. The usable form viewport ends above their opaque backing; terminal form insets clear the soft fade.",
+  "states": [
+    "scrolling",
+    "long-content",
+    "safe-area",
+    "light",
+    "dark"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.bottom_action",
+    "parentConceptId": "catch.bottom_action",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.bottom_action"
+  },
+  "level": "L4",
+  "roleNoun": "Overlay",
+  "naming": {
+    "useCase": "BottomAction",
+    "comparedWith": [
+      "catch.bottom_action"
+    ],
+    "reason": "Pins actions and optional contextual metadata above the body while scrolling content passes beneath a fade and blur. The parent dock owns opaque platform chrome; the overlay owns measured form clearance and a seamless fade instead of a second dock renderer."
+  }
+}

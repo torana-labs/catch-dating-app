@@ -1,0 +1,196 @@
+{
+  "id": "catch.composer_input",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchComposerInput",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T3",
+  "summary": "The message field at the foot of a chat: a pill field on the tile and a send button that waits for text, an optional leading action, and a closed note in place of the field when the chat no longer takes messages.",
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/ComposerInput",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "ComposerInput",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "notes": "Caller-localized hint: Message."
+      },
+      {
+        "name": "sendLabel",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "notes": "The send button tooltip and label: Send."
+      },
+      {
+        "name": "onSend",
+        "type": "callback",
+        "required": false,
+        "dartType": "ValueChanged<String>?",
+        "notes": "Gets the trimmed text; the field then clears unless clearOnSend is false. Null disables sending."
+      },
+      {
+        "name": "controller",
+        "type": "object",
+        "required": false,
+        "dartType": "TextEditingController?",
+        "notes": "Keeps the draft with the caller; without one the composer owns it."
+      },
+      {
+        "name": "leading",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "notes": "Before the field: add a photo."
+      },
+      {
+        "name": "closedNote",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "notes": "Replaces the field in a closed chat."
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "default": "ready",
+        "dartType": "CatchComposerInputStatus",
+        "values": [
+          "ready",
+          "sending"
+        ],
+        "notes": "Sending is a send in flight: the button shows progress and takes no second tap."
+      },
+      {
+        "name": "clearOnSend",
+        "type": "bool",
+        "required": false,
+        "default": true,
+        "dartType": "bool",
+        "notes": "False keeps the draft for a caller that clears it once the send lands."
+      },
+      {
+        "name": "maxLength",
+        "type": "number",
+        "required": false,
+        "dartType": "int?",
+        "notes": "The message contract's cap; no counter is drawn."
+      },
+      {
+        "name": "maxLines",
+        "type": "number",
+        "required": false,
+        "default": 1,
+        "dartType": "int",
+        "notes": "The field grows to this many lines."
+      },
+      {
+        "name": "autofocus",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool"
+      }
+    ],
+    "states": [
+      "empty",
+      "draft",
+      "leading",
+      "closed",
+      "sending"
+    ],
+    "slots": [
+      {
+        "name": "leading",
+        "kind": "optional-leading-widget"
+      }
+    ],
+    "tokens": [
+      "theme.light.color.tile",
+      "theme.light.color.ground",
+      "theme.light.color.line",
+      "theme.light.color.primary",
+      "theme.light.color.focus",
+      "size.controlMd",
+      "radius.pill"
+    ],
+    "dartRoles": [
+      "CatchIconAction",
+      "CatchTextInput"
+    ],
+    "goldens": [
+      "map_chat_family"
+    ],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.icon_button"
+    ],
+    "notes": [
+      "The system ChatComposer for new chats. Callers pass localized copy and own sending. The legacy ChatInput (catch.chat_composer) keeps its app callers, with their image upload and sending states, until the chat redraw moves them here."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.composer_input",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.composer_input"
+  },
+  "dart": {
+    "symbol": "CatchComposerInput",
+    "file": "packages/catch_ui/lib/src/components/catch_composer_input.dart",
+    "constructors": [
+      "CatchComposerInput"
+    ]
+  },
+  "level": "L3",
+  "roleNoun": "Input",
+  "naming": {
+    "useCase": "Composer",
+    "comparedWith": [
+      "catch.chat_composer",
+      "catch.field.text_input"
+    ],
+    "reason": "Draws the system ChatComposer from caller copy with no app bindings. ChatInput (catch.chat_composer) binds app localization, write contracts, image upload and sending states, and its registered name blocks CatchChatInput; CatchTextInput is the bare editable text it composes."
+  }
+}

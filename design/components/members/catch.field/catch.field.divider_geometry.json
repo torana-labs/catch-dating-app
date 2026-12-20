@@ -1,0 +1,19 @@
+{
+  "id": "catch.field.divider_geometry",
+  "symbol": "CatchFieldDividerGeometry",
+  "file": "packages/catch_ui/lib/src/components/catch_field_divider_geometry.dart",
+  "summary": "Presentation-only numeric leading inset contract implemented by direct field rows, allowing Section to align separators without importing the app field class. Plain and add rows report zero; icon and custom-leading rows retain their existing text-lane calculation.",
+  "states": [
+    "plain",
+    "icon",
+    "custom-leading",
+    "add"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.field"
+  }
+}

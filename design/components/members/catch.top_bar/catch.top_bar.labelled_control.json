@@ -1,0 +1,29 @@
+{
+  "id": "catch.top_bar.labelled_control",
+  "symbol": "CatchToolbarButton",
+  "level": "L3",
+  "roleNoun": "Button",
+  "file": "packages/catch_ui/lib/src/components/catch_toolbar_button.dart",
+  "summary": "Closed selector and labelled action recipes; shared toolbar outline, platform text measurement and accessible height.",
+  "states": [
+    "selector",
+    "action",
+    "disabled",
+    "large-text"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.top_bar",
+    "parentConceptId": "catch.top_bar",
+    "qualifier": "recipe",
+    "decisionRef": "contract-family:catch.top_bar"
+  },
+  "naming": {
+    "useCase": "Toolbar",
+    "comparedWith": [
+      "catch.top_bar",
+      "catch.button"
+    ],
+    "reason": "The parent TopBar owns header composition. This button owns its closed labelled-action and current-value-selector recipes, measured platform typography, toolbar outline and accessible target; the general Button permits body-action variants that are not valid in this slot."
+  }
+}

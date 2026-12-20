@@ -7,6 +7,8 @@
     "tool/design/lib/system_components.mjs",
     "tool/design/system_components.test.mjs",
     "design/components/catch.components.json",
+    "design/components/catch/**",
+    "design/components/members/**",
     "design/components/guidelines/**",
     "design/components/system/**"
   ],

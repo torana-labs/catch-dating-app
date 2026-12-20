@@ -1,0 +1,439 @@
+{
+  "id": "catch.chip",
+  "enforcement": {
+    "code": "catch_no_raw_material_control",
+    "vehicle": "plugin",
+    "replaces": [
+      "ActionChip",
+      "Chip",
+      "ChoiceChip",
+      "FilterChip",
+      "InputChip",
+      "RawChip"
+    ],
+    "replacement": "CatchChip",
+    "steeringGroup": "control",
+    "steeringCode": "catch_no_raw_material_control",
+    "probeSeed": "Chip(label: const Text('x'))"
+  },
+  "name": "CatchChip",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T1",
+  "aliases": [
+    "FilterChip",
+    "ChoiceChip",
+    "TagChip",
+    "ToggleChip",
+    "SelectableChip"
+  ],
+  "summary": "Canonical compact-label primitive for passive tags, parent-owned choices, registry-backed activities, and removable values behind explicit named constructors.",
+  "dart": {
+    "symbol": "CatchChip",
+    "file": "packages/catch_ui/lib/src/components/catch_chip.dart",
+    "constructors": [
+      "CatchChip.tag",
+      "CatchChip.selectable",
+      "CatchChip.choice",
+      "CatchChip.activity",
+      "CatchChip.removable",
+      "CatchChip.link",
+      "CatchChip.filter"
+    ]
+  },
+  "react": {
+    "symbol": "CatchChip",
+    "file": "packages/web-ui/src/components/CatchChip.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchChip.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "filter",
+        "choice",
+        "dot",
+        "colour-when-selected",
+        "input",
+        "link",
+        "tag",
+        "sizes",
+        "on-tile",
+        "on-colour",
+        "recipes"
+      ]
+    },
+    "notes": "Without a recipe the system Chip (kind filter, choice, input, link or tag; dot, colourWhenSelected, count, leadingIcon), ground-aware like the system's. The recipe prop keeps Flutter's five constructors for the callers that use them. ToggleButtonControl stays a headless primitive in primitives.tsx."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Chip",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Chip",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "Required by tag, selectable, choice, and removable; optional override for activity."
+      },
+      {
+        "name": "data",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchChipData?",
+        "tsType": "CatchChipData",
+        "notes": "Required only by CatchChip.activity. Callers resolve the label, icon, and theme-aware accent/deep/soft pigments; the renderer has no feature-type dependency."
+      },
+      {
+        "name": "selected",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "leading",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode",
+        "notes": "Tag, selectable, removable, link, filter, and choice when it has no dot."
+      },
+      {
+        "name": "onChanged",
+        "type": "callback",
+        "required": false,
+        "dartType": "ValueChanged<bool>?",
+        "tsType": "(value: boolean) => void",
+        "notes": "Required only by CatchChip.selectable; state remains parent-owned."
+      },
+      {
+        "name": "onTap",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?",
+        "tsType": "() => void",
+        "notes": "Optional interaction only for CatchChip.activity."
+      },
+      {
+        "name": "onRemove",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?",
+        "tsType": "() => void",
+        "notes": "Required only by CatchChip.removable; the whole chip is the removal action."
+      },
+      {
+        "name": "enabled",
+        "type": "bool",
+        "required": false,
+        "default": true,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "accent",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string"
+      },
+      {
+        "name": "tintColor",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string"
+      },
+      {
+        "name": "inkColor",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string"
+      },
+      {
+        "name": "emphasis",
+        "type": "enum",
+        "required": false,
+        "default": "soft",
+        "dartType": "CatchChipEmphasis",
+        "tsType": "CatchChipEmphasis",
+        "values": [
+          "soft",
+          "solid"
+        ]
+      },
+      {
+        "name": "semanticsLabel",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "mode",
+        "type": "enum",
+        "dartType": "CatchChipMode?",
+        "tsType": "CatchChipMode",
+        "required": false,
+        "values": [
+          "single",
+          "multiple"
+        ],
+        "notes": "Required by choice; checked semantics include exclusivity only for single choice."
+      },
+      {
+        "name": "onPressed",
+        "type": "callback",
+        "dartType": "VoidCallback?",
+        "tsType": "() => void",
+        "required": false,
+        "notes": "Required nullable action for choice; null disables both pointer and semantic activation."
+      },
+      {
+        "name": "dot",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchFormat?",
+        "tsType": "CatchFormat",
+        "values": [
+          "run",
+          "dinner",
+          "games",
+          "courts",
+          "nightsOut"
+        ],
+        "notes": "CatchChip.choice and CatchChip.tag: a format colour before the label."
+      },
+      {
+        "name": "colourWhenSelected",
+        "type": "bool",
+        "required": false,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "default": false,
+        "notes": "CatchChip.choice: a selected chip fills with the dot's colour."
+      },
+      {
+        "name": "size",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchChipSize",
+        "tsType": "CatchChipSize",
+        "values": [
+          "md",
+          "sm"
+        ],
+        "default": "md",
+        "notes": "CatchChip.choice, tag, link and filter: sm is the 32 px chip."
+      },
+      {
+        "name": "count",
+        "type": "number",
+        "required": false,
+        "dartType": "int?",
+        "notes": "CatchChip.choice and CatchChip.link: a muted number after the label.",
+        "tsType": "number"
+      }
+    ],
+    "states": [
+      "tag",
+      "selectable-resting",
+      "selectable-selected",
+      "selectable-disabled",
+      "selectable-focused",
+      "selectable-accented",
+      "selectable-with-leading",
+      "removable",
+      "activity-soft",
+      "activity-solid",
+      "activity-tappable",
+      "truncated",
+      "choice-single",
+      "choice-multiple",
+      "choice-disabled",
+      "choice-dot",
+      "choice-colour",
+      "choice-sm",
+      "choice-count",
+      "link",
+      "tag-sm-dot",
+      "filter"
+    ],
+    "slots": [
+      {
+        "name": "leading",
+        "kind": "optional-leading-widget"
+      }
+    ],
+    "tokens": [
+      "space.s2",
+      "space.s4",
+      "space.micro10",
+      "space.micro14",
+      "radius.pill",
+      "theme.light.color.surface",
+      "theme.light.color.ink",
+      "theme.light.color.line2",
+      "theme.light.color.primary",
+      "theme.light.color.primaryInk",
+      "theme.light.color.primarySoft"
+    ],
+    "dartRoles": [
+      "CatchBorder.interactive",
+      "CatchBorderRole.selected",
+      "CatchBorderRole.focus",
+      "CatchTextStyles.titleS",
+      "CatchTextStyles.bodyLead",
+      "CatchIconSize.sm",
+      "CatchLayout.activityChipIconSize",
+      "ActivityPalette.resolve",
+      "CatchElevation.segmentedSelected",
+      "CatchOpacity.disabledControl",
+      "CatchOpacity.controlOverlayPressed",
+      "CatchOpacity.controlOverlayHover"
+    ],
+    "goldens": [
+      "choice_board_family",
+      "choice_board_family_other",
+      "wave2_board_family"
+    ],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Choose tag, selectable, choice, activity, or removable by semantic intent; choices share one renderer and retain checked versus independent selected semantics.",
+      "Selected choices use a solid fill, inverse ink, subtle selected shadow, and press-only scale. Selection state is always parent-owned.",
+      "Use badges for compact status metadata, compact controls for floating actions, identity switchers for current-context menus, and progress cues for sequence state.",
+      "Use OptionCard when each choice needs explanatory copy.",
+      "Do not compose scalar scope, lifecycle, or mode rails from selectable chips. Use CatchChoiceInput.segmented when fixed terse choices fit, or CatchSelectionMenu.control when they do not.",
+      "CatchChip.link goes somewhere (a saved group, with its count); CatchChip.filter is a plain action chip with no selected state (Add a tag). The system toggling filter chip is CatchChip.choice with CatchChipMode.multiple."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.chip",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.chip"
+  },
+  "level": "L3",
+  "roleNoun": "Chip",
+  "naming": {
+    "useCase": ""
+  },
+  "system": {
+    "name": "Chip",
+    "states": [
+      "rest",
+      "hover",
+      "pressed",
+      "focus",
+      "selected",
+      "disabled"
+    ],
+    "slots": [
+      "label",
+      "leading"
+    ],
+    "props": [
+      {
+        "name": "label",
+        "tsType": "React.ReactNode",
+        "required": true
+      },
+      {
+        "name": "kind",
+        "tsType": "\"filter\" | \"choice\" | \"input\" | \"link\" | \"tag\"",
+        "required": false
+      },
+      {
+        "name": "selected",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "size",
+        "tsType": "\"md\" | \"sm\"",
+        "required": false
+      },
+      {
+        "name": "dot",
+        "tsType": "Format",
+        "required": false
+      },
+      {
+        "name": "leadingIcon",
+        "tsType": "IconName",
+        "required": false
+      },
+      {
+        "name": "leading",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "count",
+        "tsType": "number",
+        "required": false
+      },
+      {
+        "name": "colourWhenSelected",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "onPressed",
+        "tsType": "(() => void) | null",
+        "required": false
+      },
+      {
+        "name": "onRemove",
+        "tsType": "() => void",
+        "required": false
+      },
+      {
+        "name": "href",
+        "tsType": "string",
+        "required": false
+      }
+    ]
+  }
+}

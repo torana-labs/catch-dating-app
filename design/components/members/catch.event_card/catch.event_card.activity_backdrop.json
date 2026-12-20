@@ -1,0 +1,20 @@
+{
+  "id": "catch.event_card.activity_backdrop",
+  "symbol": "EventBackdropImage",
+  "file": "packages/catch_events/lib/parts/event_backdrop_image.dart",
+  "summary": "Shared activity artwork backdrop used by event cards, thumbnails, and no-photo event media states.",
+  "states": [
+    "dense",
+    "full-artwork",
+    "activity-pigment"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.event_card",
+    "parentConceptId": "catch.event_card",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.event_card"
+  },
+  "level": "L5",
+  "roleNoun": "Image"
+}

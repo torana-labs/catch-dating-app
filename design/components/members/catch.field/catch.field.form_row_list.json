@@ -1,0 +1,29 @@
+{
+  "id": "catch.field.form_row_list",
+  "symbol": "CatchFormList",
+  "file": "packages/catch_ui/lib/src/patterns/catch_form_list.dart",
+  "summary": "Typed descriptor rendering, accordion state and per-field patch-save orchestration.",
+  "states": [
+    "ready",
+    "editing",
+    "saving",
+    "error"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.field"
+  },
+  "level": "L4",
+  "roleNoun": "List",
+  "naming": {
+    "useCase": "Form",
+    "comparedWith": [
+      "catch.field",
+      "catch.journey_steps"
+    ],
+    "reason": "Maps typed field descriptors to editors inside one section, owns accordion lifecycle and coordinates per-field patch saves. StepList presents ordered instructions without editing or persistence."
+  }
+}

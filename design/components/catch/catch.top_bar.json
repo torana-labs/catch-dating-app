@@ -1,0 +1,370 @@
+{
+  "id": "catch.top_bar",
+  "enforcement": {
+    "code": "catch_no_raw_material_control",
+    "codes": [
+      "catch_screen_top_bar_conformance",
+      "catch_view_switch_requires_view_screen",
+      "catch_top_bar_button_uses_slot"
+    ],
+    "vehicle": "plugin",
+    "replaces": [
+      "AppBar",
+      "CupertinoNavigationBar",
+      "SliverAppBar"
+    ],
+    "replacementMap": {
+      "AppBar": "CatchTopBar inside a CatchScreen",
+      "CupertinoNavigationBar": "CatchTopBar inside a CatchScreen",
+      "SliverAppBar": "a registered media-hero sliver or a subject CatchTopBar"
+    },
+    "steeringGroup": "control",
+    "steeringCode": "catch_no_raw_material_control",
+    "placement": {
+      "allowedParents": [
+        "CatchScreen"
+      ],
+      "slot": "topBar"
+    },
+    "probeSeed": "AppBar()"
+  },
+  "name": "CatchTopBar",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T2",
+  "aliases": [
+    "AppBar",
+    "Toolbar",
+    "HeaderBar",
+    "TitleBar",
+    "CatchSiteHeader",
+    "CatchPrimaryRail",
+    "CatchTopBarPrimaryButton"
+  ],
+  "absorbs": [
+    "CatchStepHeader",
+    "CatchCollapsedHeaderTitle"
+  ],
+  "summary": "The top of every screen in the system's six app variants (tabHome, tool, subject, step, live, moment): one 56px row of back, breadcrumb title and actions on medium and expanded windows, and each variant's own shape on phones. It shows its hairline only once the CatchScreen body has scrolled; a subject bar stays transparent over its hero until then.",
+  "dart": {
+    "symbol": "CatchTopBar",
+    "file": "packages/catch_ui/lib/src/components/catch_top_bar.dart",
+    "constructors": [
+      "CatchTopBar"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/TopBar",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "TopBar",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "variant",
+        "type": "enum",
+        "required": true,
+        "dartType": "CatchTopBarVariant",
+        "tsType": "CatchTopBarVariant",
+        "values": [
+          "tabHome",
+          "tool",
+          "subject",
+          "step",
+          "live",
+          "moment"
+        ],
+        "notes": "The system's six app tops; React spells them in kebab case, and its site header is web-only. On medium and expanded windows every variant but moment is the same 56px row."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "subBrand",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "A product line after the title, such as Host: the bar draws CatchWordmark with the title as its spoken label and the sub-brand after it in coral, on one line. React draws it through CatchWordmark on the site header."
+      },
+      {
+        "name": "kicker",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "Above the title on compact bars (below it on live); a muted breadcrumb before it on wide bars."
+      },
+      {
+        "name": "back",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchTopBarBack?",
+        "tsType": "CatchTopBarBack",
+        "notes": "Back, or close with close: true; the label defaults to the platform's, and a null onPressed goes back through the enclosing workspace back scope, else pops the navigator."
+      },
+      {
+        "name": "action",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchTopBarAction?",
+        "tsType": "CatchTopBarAction",
+        "notes": "The one text action, drawn as a quiet button."
+      },
+      {
+        "name": "button",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchTopBarButton?",
+        "tsType": "CatchTopBarButton",
+        "notes": "The one labelled button, after the text action. The bar sizes it, medium on compact windows and small on the wide row; the screen picks its label, icon, variant and status. compact: icon (CatchTopBarButtonMode) shows it on a compact row as an icon action whose tooltip and accessible name are the label, for a bar whose title would otherwise be cut."
+      },
+      {
+        "name": "actions",
+        "type": "list",
+        "required": false,
+        "default": "const []",
+        "dartType": "List<Widget>",
+        "tsType": "ReactNode",
+        "notes": "Icon actions and menus after the button. A labelled button goes in button and a quiet text button in action."
+      },
+      {
+        "name": "step",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchTopBarStep?",
+        "tsType": "{index: number; total: number}",
+        "notes": "step: the position, the 4px segmented meter and the breadcrumb. Flutter takes the caller's localized label (\"Step 2 of 5\")."
+      },
+      {
+        "name": "live",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "The live badge, such as \"Live · 9:04 PM\"."
+      },
+      {
+        "name": "identity",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchTopBarIdentity?",
+        "tsType": "ReactNode",
+        "notes": "tabHome on compact: the avatar at the end of the bar that opens the switcher (name, label, photoUrl, initials, onTap). The system passes an Avatar as a child."
+      },
+      {
+        "name": "search",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchTopBarSearch?",
+        "tsType": "ReactNode",
+        "notes": "tabHome on expanded: a fixed search field before the actions, 240 to 360 px wide. The system passes a search Field as a child."
+      },
+      {
+        "name": "navigation",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode",
+        "notes": "Below the titles: the switcher between a screen's views, which stays with the header while the body scrolls; the hairline paints under it. CatchViewScreen fills it."
+      }
+    ],
+    "states": [
+      "tab-home",
+      "tool",
+      "subject",
+      "step",
+      "live",
+      "moment",
+      "tab-home-identity",
+      "tab-home-search"
+    ],
+    "slots": [
+      {
+        "name": "actions",
+        "kind": "optional-action-list"
+      }
+    ],
+    "tokens": [
+      "layout.gutterCompact",
+      "layout.gutterMedium",
+      "layout.gutterExpanded",
+      "size.controlSm",
+      "size.controlMd",
+      "stroke.meterSm",
+      "theme.light.color.ground",
+      "theme.light.color.line",
+      "theme.light.color.track",
+      "theme.light.color.primary"
+    ],
+    "dartRoles": [
+      "CatchTopBarVariant",
+      "CatchTopBarBack",
+      "CatchTopBarAction",
+      "CatchTopBarStep",
+      "CatchScreenScope",
+      "CatchLayout.topBarHeight",
+      "CatchIconAction",
+      "CatchButton",
+      "CatchBadge.live",
+      "CatchText"
+    ],
+    "goldens": [
+      "top_bar_family",
+      "top_bar_tab_home"
+    ],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.button",
+      "catch.icon_button"
+    ],
+    "notes": [
+      "Put the top bar in CatchScreen's topBar slot; the screen tells it when the body has scrolled. A subject bar sits over the hero, transparent with its titles hidden until then.",
+      "tabHome is a tab's own screen (kicker over a section title, actions at the end); tool is a sub-screen with back; step adds the position and a segmented meter; live puts the kicker under the title; moment shows close only.",
+      "On medium and expanded windows every variant but moment is one 56px row that lines up with the navigation's header and every pane header: back as a small ghost icon button, the kicker as a breadcrumb, the title on one line, then the live badge, the text action and actions.",
+      "A top bar never holds search or a footer; those are body content, and a pane header (CatchWorkspaceHeader) keeps its filters."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.top_bar",
+    "publicApi": true,
+    "stateOwnership": "slot-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.top_bar"
+  },
+  "level": "L3",
+  "roleNoun": "TopBar",
+  "naming": {
+    "useCase": ""
+  },
+  "react": {
+    "symbol": "CatchTopBar",
+    "file": "packages/web-ui/src/components/CatchTopBar.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchTopBar.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "compact",
+        "with-leading",
+        "with-action-text",
+        "with-button",
+        "wide-row",
+        "tab-home",
+        "step",
+        "live",
+        "moment"
+      ]
+    },
+    "notes": "Design system v15 TopBar (variant, kicker, back, action, actions, step, live). Inside CatchViewport it gains a hairline once the body scrolls. The website keeps CatchSiteHeader for the site variant. The Site story: variant=\"site\" is the website header: the wordmark (title) linking to homeHref, quiet page links that fold away under 600px, and actions. Site additions: account (the visitor's account control, Sign in or the signed-in avatar, last on the right after the actions from 600px), menuExtras for the built-in phone Menu, and siteMenu, a whole phone menu in place of it."
+  },
+  "system": {
+    "name": "TopBar",
+    "states": [
+      "rest"
+    ],
+    "slots": [
+      "title",
+      "kicker",
+      "back",
+      "action",
+      "actions",
+      "live",
+      "children"
+    ],
+    "props": [
+      {
+        "name": "variant",
+        "tsType": "\"tab-home\" | \"tool\" | \"subject\" | \"step\" | \"live\" | \"moment\" | \"site\"",
+        "required": false
+      },
+      {
+        "name": "title",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "kicker",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "back",
+        "tsType": "Act & { close?: boolean; }",
+        "required": false
+      },
+      {
+        "name": "action",
+        "tsType": "Act",
+        "required": false
+      },
+      {
+        "name": "actions",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "step",
+        "tsType": "{ index: number; total: number; }",
+        "required": false
+      },
+      {
+        "name": "live",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "links",
+        "tsType": "Act[]",
+        "required": false
+      },
+      {
+        "name": "homeHref",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "children",
+        "tsType": "React.ReactNode",
+        "required": false
+      }
+    ]
+  }
+}

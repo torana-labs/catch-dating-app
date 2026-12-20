@@ -1,0 +1,31 @@
+{
+  "id": "catch.menu.row",
+  "symbol": "CatchMenuRow",
+  "file": "packages/catch_ui/lib/src/components/catch_menu_row.dart",
+  "summary": "Menu row renderer; the sheet recipe aligns labels to the sheet heading and wraps large text with shared choice semantics.",
+  "states": [
+    "action",
+    "choice",
+    "choice-selected",
+    "disabled",
+    "danger",
+    "with-icon",
+    "with-sublabel"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.menu",
+    "parentConceptId": "catch.menu",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.menu"
+  },
+  "level": "L3",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "Menu",
+    "comparedWith": [
+      "catch.menu"
+    ],
+    "reason": "The parent Menu owns the bounded scrolling panel and section separators; this member renders one typed command or choice target, including disabled, destructive and selected state."
+  }
+}

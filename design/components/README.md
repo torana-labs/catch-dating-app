@@ -6,7 +6,7 @@ status: active
 
 # Component Contract Registry
 
-`catch.components.json` is the cross-tool and cross-framework contract layer
+The component registry is the cross-tool and cross-framework contract layer
 for Catch UI components. Each contract owns its component's behavior,
 accessibility, states, and API for every framework that implements it. The
 Flutter implementation in `packages/catch_ui` is the reference implementation,
@@ -39,6 +39,34 @@ has no distinct static misuse pattern. The coverage checker derives the target
 from `dart.symbol` and requires that exact generated Widgetbook component, so
 the decision cannot be satisfied by prose. A `waiver` is only for a temporary
 gap with a named owner, a specific reason, and a review expiry.
+
+## Files
+
+The registry is one file per record, so two pull requests that add components,
+or members of the same component, never edit the same file:
+
+| File | Holds |
+|---|---|
+| `catch.components.json` | The header: `$schema`, `version`, `sourceOfTruth`, `interactionContracts` and `roleNounRedirects` |
+| `catch/<id>.json` | One component, named after its `id` |
+| `members/<id>/<member-id>.json` | One member of component `<id>`, named after its own `id`, which starts with `<id>.` |
+
+A component with members keeps `"members": []` in its `contract`, which holds
+the list's place in the record; the members themselves live in their own
+files. A new member is a new file, with no edit to its component's file.
+
+Tools read the registry only through `tool/design/lib/component_registry.mjs`,
+which assembles the header and every record into one document, components and
+members in file-name order; `check_component_contracts.mjs` validates that
+document against `catch.components.schema.json`. The loader fails, naming the
+file, when a file's name
+differs from its record's `id`, when a member sits in another component's
+folder, when a member folder has no component file, or when a component file
+lists its members inline. Write a record as two-space JSON with a final
+newline, as `JSON.stringify(record, null, 2)` writes it; the loader's tests
+reject any other layout. If a merge brings records back into the header,
+`node tool/design/lib/component_registry.mjs --split` moves them out again and
+refuses any record that differs from its file.
 
 ## Identity
 

@@ -1,0 +1,27 @@
+{
+  "id": "catch.sheet.share_card_footer",
+  "symbol": "CatchAttributionRow",
+  "file": "packages/catch_ui/lib/src/components/catch_attribution_row.dart",
+  "summary": "Caller-localized brand attribution and compact trailing context for exported media.",
+  "states": [
+    "default",
+    "long-trailing"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.sheet",
+    "parentConceptId": "catch.sheet",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.sheet"
+  },
+  "level": "L3",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "Attribution",
+    "comparedWith": [
+      "catch.sheet",
+      "catch.meta_row"
+    ],
+    "reason": "The sheet family publishes shareable media. Attribution identifies the brand and provenance on the exported image itself; its strong brand mark and trailing context remain independent of sharing actions. MetaRow presents icon-labelled facts and numeric metadata, not media attribution."
+  }
+}

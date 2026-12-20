@@ -1,0 +1,172 @@
+{
+  "id": "catch.analytics_metric",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchDataQualityMetricTile",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T2",
+  "aliases": [
+    "DataQualityTile",
+    "CompletenessTile",
+    "DataCoverageTile",
+    "CatchFactTile"
+  ],
+  "absorbs": [
+    "CatchMetricTile",
+    "CatchMetricSection"
+  ],
+  "summary": "Caller-formatted metric tile with explicit ready, partial and missing-data presentation.",
+  "dart": {
+    "symbol": "CatchDataQualityMetricTile",
+    "file": "packages/catch_ui/lib/src/components/catch_data_quality_metric_tile.dart",
+    "constructors": [
+      "CatchDataQualityMetricTile"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/DataQualityMetricTile",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "DataQualityMetricTile",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "data",
+        "type": "object",
+        "required": true,
+        "dartType": "CatchMetricData",
+        "tsType": "CatchMetricData"
+      }
+    ],
+    "states": [
+      "ready",
+      "partial",
+      "missing",
+      "with-caption",
+      "without-caption",
+      "large-text"
+    ],
+    "slots": [],
+    "tokens": [
+      "space.s1",
+      "space.s2",
+      "space.s3",
+      "space.s4",
+      "theme.light.color.surface",
+      "theme.light.color.line",
+      "theme.light.color.warning",
+      "theme.light.color.ink",
+      "theme.light.color.ink2",
+      "theme.light.color.ink3"
+    ],
+    "dartRoles": [
+      "CatchMetricData",
+      "CatchMetricDataStatus",
+      "CatchMetricSection.dataQuality",
+      "CatchSurface",
+      "CatchTextStyles.supporting",
+      "CatchTextStyles.metric"
+    ],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Natural-height labels, values, statuses and captions remain readable at 2x text. Metric collections reflow to one column."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Callers own metric identity, formatted values and all visible copy, including partial and missing status labels.",
+      "Use CatchMetricSection.dataQuality for adaptive tiles with matching gutters and paired heights. Missing values display a dash; ready or partial zero values stay zero. Labels and captions wrap without truncation.",
+      "Data fetching, source readiness and range selection belong to feature adapters."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.analytics_metric",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.analytics_metric"
+  },
+  "level": "L3",
+  "roleNoun": "Tile",
+  "naming": {
+    "useCase": "DataQualityMetric",
+    "comparedWith": [
+      "catch.metric_strip.stat_column"
+    ],
+    "reason": "Owns an explicit data-completeness contract: ready, partial and missing states, status copy, warning fill and an optional explanation. MetricTile displays a scalar and label without asserting source completeness. The qualifier names that responsibility rather than the feature that consumes it."
+  },
+  "system": {
+    "name": "Stat",
+    "states": [
+      "rest"
+    ],
+    "slots": [
+      "label",
+      "value",
+      "note"
+    ],
+    "props": [
+      {
+        "name": "label",
+        "tsType": "React.ReactNode",
+        "required": true
+      },
+      {
+        "name": "value",
+        "tsType": "React.ReactNode",
+        "required": true
+      },
+      {
+        "name": "note",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "noteTone",
+        "tsType": "\"secondary\" | \"success\" | \"warning\" | \"danger\"",
+        "required": false
+      },
+      {
+        "name": "layout",
+        "tsType": "\"tile\" | \"inline\" | \"fact\"",
+        "required": false
+      },
+      {
+        "name": "meter",
+        "tsType": "{ value: number; max?: number; label: string; }",
+        "required": false
+      }
+    ]
+  }
+}

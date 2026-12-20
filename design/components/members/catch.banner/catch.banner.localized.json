@@ -1,0 +1,31 @@
+{
+  "id": "catch.banner.localized",
+  "symbol": "CatchLocalizedErrorBanner",
+  "file": "packages/platform/lib/riverpod_ui/catch_localized_error_banner.dart",
+  "summary": "App-localized persistent error mapping and explicit recovery, with a mutation recipe that hides idle/pending/success states. Shared CatchBanner owns paint and actions.",
+  "states": [
+    "mapped-error",
+    "with-recovery",
+    "without-recovery",
+    "mutation-idle",
+    "mutation-pending",
+    "mutation-error",
+    "mutation-success"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.banner",
+    "parentConceptId": "catch.banner",
+    "qualifier": "adapter",
+    "decisionRef": "pattern-family:localized-error-banner-mutation-recipe"
+  },
+  "level": "L4a",
+  "roleNoun": "Banner",
+  "naming": {
+    "useCase": "LocalizedError",
+    "comparedWith": [
+      "catch.banner"
+    ],
+    "reason": "Maps app errors and active-locale recovery copy into the provider-free banner. The mutation constructor only selects the error state from caller-watched mutations; both recipes share one mapping and renderer."
+  }
+}

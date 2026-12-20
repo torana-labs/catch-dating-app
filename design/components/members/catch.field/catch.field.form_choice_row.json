@@ -1,0 +1,17 @@
+{
+  "id": "catch.field.form_choice_row",
+  "symbol": "CatchFormChoiceRow",
+  "file": "packages/catch_ui/lib/src/patterns/catch_form_row_descriptor.dart",
+  "summary": "Shared typed choice description protocol; final single and multiple variants retain their distinct patch signatures.",
+  "states": [
+    "single-choice",
+    "multiple-choice"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "adapter",
+    "decisionRef": "pattern-family:form-field-draft-editing"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "catch.section.header",
+  "symbol": "CatchSectionHeader",
+  "file": "packages/catch_ui/lib/src/components/catch_section_header.dart",
+  "summary": "Section heading with standard and kicker recipes, optional count and trailing actions, retaining each recipe's typography and responsive layout.",
+  "states": [
+    "plain",
+    "uppercase",
+    "heavy",
+    "trailing",
+    "custom-padding",
+    "title-only",
+    "title-count",
+    "title-trailing",
+    "title-count-trailing",
+    "count-only",
+    "trailing-only",
+    "field-section",
+    "large-text"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.section",
+    "parentConceptId": "catch.section",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.section"
+  },
+  "level": "L3",
+  "roleNoun": "Header",
+  "naming": {
+    "useCase": "Section",
+    "comparedWith": [
+      "catch.section"
+    ],
+    "reason": "Owns a section heading with optional count and responsive trailing action; this is heading anatomy of the Section concept, not a free-standing typography primitive."
+  }
+}

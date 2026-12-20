@@ -1,0 +1,405 @@
+{
+  "id": "catch.icon_button",
+  "enforcement": {
+    "code": "catch_icon_button_requires_tooltip",
+    "codes": [
+      "catch_no_raw_icon_source",
+      "catch_no_raw_icon_size"
+    ],
+    "vehicle": "plugin",
+    "probeSeed": "IconButton(onPressed: () {}, icon: const Icon(Icons.add))"
+  },
+  "name": "CatchIconAction",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T1",
+  "aliases": [
+    "IconButton",
+    "CircleIconButton",
+    "RoundIconButton",
+    "IconActionButton"
+  ],
+  "summary": "Circular icon action for toolbar, overlay, and plain glyph-button affordances.",
+  "dart": {
+    "symbol": "CatchIconAction",
+    "file": "packages/catch_ui/lib/src/components/catch_icon_action.dart",
+    "constructors": [
+      "CatchIconAction",
+      "CatchIconAction.icon",
+      "CatchIconAction.counted",
+      "CatchIconAction.toolbar"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/IconButton",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "IconButton",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "child",
+        "type": "widget",
+        "required": true,
+        "dartType": "Widget",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "onPressed",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?",
+        "tsType": "() => void"
+      },
+      {
+        "name": "variant",
+        "type": "enum",
+        "required": false,
+        "default": "bordered",
+        "dartType": "CatchIconActionVariant",
+        "tsType": "CatchIconActionVariant",
+        "values": [
+          "bordered",
+          "float",
+          "plain"
+        ]
+      },
+      {
+        "name": "active",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "default": "enabled",
+        "dartType": "CatchIconActionStatus",
+        "tsType": "CatchIconActionStatus",
+        "values": [
+          "enabled",
+          "disabled"
+        ]
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "required": false,
+        "default": "CatchIconAction.defaultSize",
+        "dartType": "double",
+        "tsType": "number",
+        "notes": "Visible circle diameter, not target allocation. targetExtentFor(size) supplies the greater of this diameter and the platform minimum; ancestor chrome must reserve that extent."
+      },
+      {
+        "name": "count",
+        "type": "number",
+        "required": false,
+        "default": 0,
+        "dartType": "int",
+        "tsType": "number"
+      },
+      {
+        "name": "emphasis",
+        "type": "enum",
+        "required": false,
+        "default": "adaptive",
+        "dartType": "CatchIconActionEmphasis",
+        "tsType": "CatchIconActionEmphasis",
+        "values": [
+          "adaptive",
+          "filled",
+          "outline"
+        ]
+      },
+      {
+        "name": "icon",
+        "type": "object",
+        "required": false,
+        "dartType": "IconData",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "tooltip",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "backgroundColor",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string"
+      },
+      {
+        "name": "foregroundColor",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string"
+      },
+      {
+        "name": "accent",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string"
+      },
+      {
+        "name": "borderColor",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string"
+      },
+      {
+        "name": "borderRadius",
+        "type": "number",
+        "required": false,
+        "dartType": "double?",
+        "tsType": "number"
+      },
+      {
+        "name": "liveRegion",
+        "type": "bool",
+        "required": false,
+        "dartType": "bool",
+        "tsType": "boolean"
+      }
+    ],
+    "states": [
+      "default",
+      "active",
+      "focused",
+      "disabled",
+      "bordered",
+      "float",
+      "plain",
+      "counted",
+      "toolbar",
+      "glyph-emphasis"
+    ],
+    "slots": [
+      {
+        "name": "child",
+        "kind": "required-icon-widget",
+        "notes": "Prefer Icon(CatchIcons.*); the primitive owns glyph size and color."
+      }
+    ],
+    "tokens": [
+      "radius.pill",
+      "theme.light.color.surface",
+      "theme.light.color.ink",
+      "theme.light.color.line2"
+    ],
+    "dartRoles": [
+      "CatchBorder.interactive",
+      "CatchBorderRole.selected",
+      "CatchBorderRole.focus",
+      "CatchLayout.iconButtonSize",
+      "CatchLayout.iconButtonNavSize",
+      "CatchLayout.iconButtonGlyphScale",
+      "CatchOpacity.disabledControl",
+      "CatchElevation.iconButtonFloat",
+      "CatchCountBadge",
+      "CatchIconAction.targetExtentFor",
+      "CatchPlatformTokens.minimumInteractiveExtent"
+    ],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    },
+    "members": [],
+    "constructorProps": {
+      "CatchIconAction": [
+        "child",
+        "onPressed",
+        "variant",
+        "active",
+        "emphasis",
+        "accent",
+        "status",
+        "backgroundColor",
+        "borderColor",
+        "size",
+        "borderRadius",
+        "tooltip",
+        "liveRegion"
+      ],
+      "CatchIconAction.icon": [
+        "icon",
+        "onPressed",
+        "variant",
+        "active",
+        "emphasis",
+        "accent",
+        "status",
+        "backgroundColor",
+        "borderColor",
+        "size",
+        "borderRadius",
+        "tooltip",
+        "liveRegion"
+      ],
+      "CatchIconAction.counted": [
+        "icon",
+        "count",
+        "onPressed",
+        "variant",
+        "active",
+        "emphasis",
+        "accent",
+        "status",
+        "backgroundColor",
+        "borderColor",
+        "size",
+        "borderRadius",
+        "tooltip",
+        "liveRegion"
+      ],
+      "CatchIconAction.toolbar": [
+        "icon",
+        "tooltip",
+        "onPressed"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Design handoff must include tooltip/action label when used as an accessible command.",
+      "Use CatchIconAction.counted for integer overlays; zero hides and values above 99 clamp through CatchCountBadge.",
+      "defaultSize and navSize both select the current 44-point visual diameter. One outer gesture/focus owner supplies the larger platform target; hover/press tint is painted inside the opaque visual rather than hidden behind it.",
+      "One IconAction owns raw-child, themed-glyph, counted and closed toolbar recipes. Toolbar owns the 44-point outlined visual and 24-point glyph. CatchTopBar rejects per-control styling even through generic or menu wrappers; bar-level overlay tone owns contrast. Flexible body/media recipes remain valid outside canonical app bars."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.icon_button",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.icon_button"
+  },
+  "level": "L3",
+  "roleNoun": "IconAction",
+  "naming": {
+    "useCase": ""
+  },
+  "react": {
+    "symbol": "CatchIconAction",
+    "file": "packages/web-ui/src/components/CatchIconAction.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchIconAction.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "outlined",
+        "filled",
+        "ghost",
+        "overlay",
+        "sizes",
+        "square",
+        "badge",
+        "pressed",
+        "on-tile"
+      ]
+    },
+    "notes": "The system IconButton under the Flutter symbol: always labelled (aria-label and title), a link with href, a toggle with pressed; a small button keeps a 44px touch target."
+  },
+  "system": {
+    "name": "IconButton",
+    "states": [
+      "rest",
+      "hover",
+      "pressed",
+      "focus",
+      "toggled",
+      "disabled"
+    ],
+    "slots": [],
+    "props": [
+      {
+        "name": "type",
+        "tsType": "\"button\" | \"submit\"",
+        "required": false
+      },
+      {
+        "name": "icon",
+        "tsType": "IconName",
+        "required": true
+      },
+      {
+        "name": "label",
+        "tsType": "string",
+        "required": true
+      },
+      {
+        "name": "variant",
+        "tsType": "\"outlined\" | \"filled\" | \"ghost\" | \"overlay\"",
+        "required": false
+      },
+      {
+        "name": "size",
+        "tsType": "\"lg\" | \"md\" | \"sm\"",
+        "required": false
+      },
+      {
+        "name": "shape",
+        "tsType": "\"round\" | \"square\"",
+        "required": false
+      },
+      {
+        "name": "badge",
+        "tsType": "number",
+        "required": false
+      },
+      {
+        "name": "pressed",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "onPressed",
+        "tsType": "(() => void) | null",
+        "required": false
+      },
+      {
+        "name": "href",
+        "tsType": "string",
+        "required": false
+      }
+    ]
+  }
+}

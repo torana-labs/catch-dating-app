@@ -1,0 +1,26 @@
+{
+  "id": "catch.field.divided_interaction_scope",
+  "symbol": "CatchDividedFieldInteractionScope",
+  "summary": "Publishes the section-wide divided field interaction policy.",
+  "states": [
+    "full-bleed",
+    "rounded-tile"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.field"
+  },
+  "file": "packages/catch_ui/lib/src/components/catch_divided_field_interaction_scope.dart",
+  "level": "L3",
+  "roleNoun": "Scope",
+  "naming": {
+    "useCase": "DividedFieldInteraction",
+    "comparedWith": [
+      "catch.field"
+    ],
+    "reason": "Publishes CatchDividedFieldInteractionScopeMode as the responsive divided-section policy before field geometry resolves a tile or band. Its two policies cannot request a section-owned clip and do not imply gutter dimensions, obstruction or rendering."
+  }
+}

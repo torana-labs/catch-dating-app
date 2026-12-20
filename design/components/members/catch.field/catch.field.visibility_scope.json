@@ -1,0 +1,25 @@
+{
+  "id": "catch.field.visibility_scope",
+  "symbol": "CatchFieldVisibilityScope",
+  "summary": "Publishes bottom obstruction and reveal padding to disclosure fields.",
+  "states": [
+    "obstructed-disclosure"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.field"
+  },
+  "file": "packages/catch_ui/lib/src/components/catch_field_visibility_scope.dart",
+  "level": "L3",
+  "roleNoun": "Scope",
+  "naming": {
+    "useCase": "FieldVisibility",
+    "comparedWith": [
+      "catch.field"
+    ],
+    "reason": "Publishes bottom obstruction and reveal clearance for disclosure commit controls. Horizontal field geometry does not own scrolling visibility or bottom clearance."
+  }
+}

@@ -1,0 +1,287 @@
+{
+  "id": "catch.text",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "The 22 roles, tones, alignment, line clamp and tabular figures render in the generated Widgetbook contract; text_roles goldens and coreLibraryParity pin the roles to GeneratedCatchTypeRoleTokens and the web vocabulary."
+  },
+  "name": "CatchText",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T1",
+  "aliases": [
+    "Typography",
+    "Paragraph",
+    "BodyText",
+    "HeadingText",
+    "TextBlock"
+  ],
+  "absorbs": [
+    "CatchKickerText",
+    "CatchMetadataText",
+    "CatchCountText"
+  ],
+  "summary": "Every piece of text, in one of the 19 generated type roles or the three responsive ones, coloured by its ground unless a tone is set.",
+  "dart": {
+    "symbol": "CatchText",
+    "file": "packages/catch_ui/lib/src/primitives/catch_text.dart",
+    "constructors": [
+      "CatchText"
+    ]
+  },
+  "react": {
+    "symbol": "CatchText",
+    "file": "packages/web-ui/src/components/CatchText.tsx",
+    "api": "styled",
+    "additionalSymbols": [
+      "CatchLegacyText",
+      "CatchWordmark"
+    ],
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchText.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "roles",
+        "recolored",
+        "aligned",
+        "clamped",
+        "numeric"
+      ]
+    },
+    "notes": "React takes the text as children, variant as the kebab-case role (display-hero … label-code, page-title, section-title, hero), and as, htmlFor, className and style, which are web-only. The responsive roles resolve through the size class. CatchLegacyText (with CatchLegacyTextVariant and the CatchTextColor and CatchTextAccent colours) is the pre-redesign text, kept @deprecated for legacy callers until P7. CatchWordmark (CatchWordmark.tsx) is the brand drawn from the generated outline the Flutter CatchWordmark paints, at the site top bar's or footer band's size, with an optional sub-brand in coral; the top bar and the footers render it so their wordmarks cannot drift."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Text",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Text",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "data",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string",
+        "notes": "Positional in Flutter; React passes it as children."
+      },
+      {
+        "name": "variant",
+        "type": "enum",
+        "required": false,
+        "default": "body",
+        "dartType": "CatchTextVariant",
+        "tsType": "CatchTextVariant",
+        "values": [
+          "displayHero",
+          "displayXl",
+          "displayLg",
+          "displayTitle",
+          "displaySection",
+          "displaySm",
+          "displayXs",
+          "bodyLead",
+          "bodyInput",
+          "body",
+          "bodySmall",
+          "bodyMeta",
+          "titleBar",
+          "titleRow",
+          "labelButton",
+          "labelAction",
+          "labelKicker",
+          "labelBadge",
+          "labelCode",
+          "pageTitle",
+          "sectionTitle",
+          "hero"
+        ],
+        "notes": "The 19 roles of GeneratedCatchTypeRoleTokens, then pageTitle, sectionTitle and hero, which resolve through GeneratedCatchTypeVariantTokens by the scope's size class (compact outside a root). React spells them in kebab case."
+      },
+      {
+        "name": "tone",
+        "type": "enum",
+        "required": false,
+        "default": "inherit",
+        "dartType": "CatchTextTone",
+        "tsType": "CatchTextTone",
+        "values": [
+          "inherit",
+          "primary",
+          "secondary",
+          "tertiary",
+          "success",
+          "warning",
+          "danger",
+          "info"
+        ],
+        "notes": "inherit takes the ground's ink; success, warning, danger and info read deepMint, deepYellow, deepCoral and deepIndigo."
+      },
+      {
+        "name": "align",
+        "type": "enum",
+        "required": false,
+        "dartType": "TextAlign?",
+        "tsType": "\"start\" | \"center\" | \"end\"",
+        "values": [
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      {
+        "name": "maxLines",
+        "type": "number",
+        "required": false,
+        "dartType": "int?",
+        "tsType": "number",
+        "notes": "Ends the last line with an ellipsis."
+      },
+      {
+        "name": "numeric",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "notes": "Tabular figures."
+      },
+      {
+        "name": "semanticsLabel",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      }
+    ],
+    "states": [
+      "roles",
+      "recolored",
+      "aligned",
+      "clamped",
+      "numeric"
+    ],
+    "slots": [],
+    "tokens": [
+      "theme.light.color.ink",
+      "theme.light.color.ink2",
+      "theme.light.color.ink3",
+      "theme.light.color.deepMint",
+      "theme.light.color.deepYellow",
+      "theme.light.color.deepCoral",
+      "theme.light.color.deepIndigo"
+    ],
+    "dartRoles": [
+      "CatchTextVariant",
+      "CatchTextTone",
+      "GeneratedCatchTypeRoleTokens",
+      "GeneratedCatchTypeVariantTokens",
+      "CatchFonts"
+    ],
+    "goldens": [
+      "text_roles",
+      "text_roles_tones"
+    ],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    },
+    "members": []
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Pick the role that says what the text is, never a size; colour comes from the ground unless a tone is set.",
+      "Family and optical sizing follow CatchTextStyles: Archivo for the display roles through CatchFonts.voice, the platform function family through CatchFonts.sans for the rest.",
+      "CatchKickerText, CatchMetadataText and CatchCountText are absorbed and stay unchanged until their last caller is redrawn. The web-only as and htmlFor props have no Dart counterpart."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.text",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "none",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.text"
+  },
+  "level": "L2",
+  "roleNoun": "Text",
+  "naming": {
+    "useCase": "",
+    "comparedWith": [
+      "catch.typography"
+    ],
+    "reason": "The base text role renders the function-family CatchTextStyles roles in sentence case. KickerText forces uppercase editorial eyebrows and MetadataText is single-line mono data; both stay specialised members of catch.typography."
+  },
+  "system": {
+    "name": "Text",
+    "states": [
+      "rest"
+    ],
+    "slots": [
+      "children"
+    ],
+    "props": [
+      {
+        "name": "variant",
+        "tsType": "TextVariant",
+        "required": false
+      },
+      {
+        "name": "tone",
+        "tsType": "TextTone",
+        "required": false
+      },
+      {
+        "name": "as",
+        "tsType": "\"h1\" | \"h2\" | \"h3\" | \"p\" | \"span\" | \"label\" | \"div\" | \"strong\"",
+        "required": false
+      },
+      {
+        "name": "align",
+        "tsType": "\"start\" | \"center\" | \"end\"",
+        "required": false
+      },
+      {
+        "name": "maxLines",
+        "tsType": "number",
+        "required": false
+      },
+      {
+        "name": "numeric",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "htmlFor",
+        "tsType": "string",
+        "required": false
+      }
+    ]
+  }
+}

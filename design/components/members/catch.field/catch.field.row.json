@@ -1,0 +1,31 @@
+{
+  "id": "catch.field.row",
+  "symbol": "CatchFieldRow",
+  "summary": "Public field-row anatomy with leading/body/trailing slots, add geometry and raw tap handling.",
+  "states": [
+    "standard",
+    "with-leading",
+    "with-trailing",
+    "add",
+    "tappable"
+  ],
+  "file": "packages/catch_ui/lib/src/components/catch_field_row.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "layout",
+    "decisionRef": "pattern-family:field-content-and-labels"
+  },
+  "level": "L3",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "Field",
+    "comparedWith": [
+      "catch.field",
+      "catch.field.content_row",
+      "catch.field.support_row"
+    ],
+    "reason": "Arranges field leading, body and trailing slots and a raw row hit surface. ContentRow owns the label/value hierarchy inside the body, and FieldSupportRow owns validation beneath it; the parent field supplies interaction and the section owns geometry."
+  }
+}

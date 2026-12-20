@@ -1,0 +1,28 @@
+{
+  "id": "catch.motion_viewport.hero",
+  "symbol": "CatchHeroViewport",
+  "file": "packages/catch_ui/lib/src/primitives/catch_hero_viewport.dart",
+  "summary": "Shared-element identity and transparent Hero flights, with a deterministic ticket tag and shared spring-effect recipe.",
+  "states": [
+    "resting",
+    "transparent-material",
+    "shared-tag",
+    "ticket-flight"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.motion_viewport",
+    "parentConceptId": "catch.motion_viewport",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.motion_viewport"
+  },
+  "level": "L2",
+  "roleNoun": "Viewport",
+  "naming": {
+    "useCase": "Hero",
+    "comparedWith": [
+      "catch.motion_viewport"
+    ],
+    "reason": "Owns shared-element tags, transparent Material and gesture-enabled Hero flights. The ticket constructor supplies the tag and delegates spring scale to RevealViewport; the parent owns Animation-driven effects without navigation identity."
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "id": "catch.countdown_indicator",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchCountdownIndicator",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T3",
+  "summary": "Whole seconds counting down to a moment on the guest phone, as big figures or inside a ring that empties in the event colour, with a label and a callback at zero.",
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/CountdownIndicator",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "CountdownIndicator",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "seconds",
+        "type": "number",
+        "required": true,
+        "dartType": "int",
+        "notes": "Where it starts; a new value starts it again."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "notes": "Under the figures and read with them: Tables in."
+      },
+      {
+        "name": "onDone",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?",
+        "notes": "Called once at zero."
+      },
+      {
+        "name": "variant",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchCountdownIndicatorVariant",
+        "values": [
+          "text",
+          "ring"
+        ],
+        "default": "text",
+        "notes": "Figures alone, or inside the emptying ring."
+      }
+    ],
+    "states": [
+      "text",
+      "ring",
+      "done"
+    ],
+    "slots": [],
+    "tokens": [
+      "theme.light.color.line2",
+      "format.games.accent",
+      "stroke.meterMd"
+    ],
+    "dartRoles": [
+      "CatchCountdownIndicatorVariant",
+      "CatchFormat"
+    ],
+    "goldens": [
+      "wave3_board_family"
+    ],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Starts when it builds. The ring takes the format of the nearest CatchRoot. Under a disabled TickerMode it holds still, as goldens need."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.countdown_indicator",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.countdown_indicator"
+  },
+  "dart": {
+    "symbol": "CatchCountdownIndicator",
+    "file": "packages/catch_ui/lib/src/components/catch_countdown_indicator.dart",
+    "constructors": [
+      "CatchCountdownIndicator"
+    ]
+  },
+  "level": "L3",
+  "roleNoun": "Indicator",
+  "naming": {
+    "useCase": "Countdown",
+    "comparedWith": [
+      "catch.loading_indicator",
+      "catch.event_card.clock_mark"
+    ],
+    "reason": "Counts seconds to a reveal and calls back at zero. CatchLoadingIndicator spins for work of unknown length; CatchClockIndicator draws a time of day as clock hands."
+  }
+}

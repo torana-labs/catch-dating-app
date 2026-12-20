@@ -1,0 +1,147 @@
+{
+  "id": "catch.journey_steps",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchStepList",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T2",
+  "aliases": [
+    "StepsList",
+    "NumberedSteps",
+    "TimelineSteps",
+    "HowItWorksList"
+  ],
+  "summary": "Numbered, line-traced sequence for ordered onboarding, dashboard, or event journey steps.",
+  "dart": {
+    "symbol": "CatchStepList",
+    "file": "packages/catch_ui/lib/src/components/catch_step_list.dart",
+    "constructors": [
+      "CatchStepList"
+    ]
+  },
+  "react": {
+    "symbol": "CatchStepList",
+    "file": "packages/web-ui/src/components/CatchStepList.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchStepList.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "numbered-trace",
+        "titles-only",
+        "accented",
+        "timed",
+        "dark"
+      ]
+    },
+    "notes": "An ordered list whose rows share one subgrid, so the widest number or marker sets the column as Flutter's measured index does. accent is a CSS colour; the caller picks one that reads on its ground."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/JourneySteps",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "JourneySteps",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "steps",
+        "type": "list",
+        "required": true,
+        "dartType": "List<CatchStepRowData>",
+        "tsType": "CatchStepRowData[]"
+      },
+      {
+        "name": "accent",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string"
+      }
+    ],
+    "states": [
+      "numbered-trace",
+      "titles-only",
+      "accented",
+      "long-copy",
+      "timed"
+    ],
+    "slots": [],
+    "tokens": [
+      "space.s5",
+      "space.micro3",
+      "space.micro10",
+      "theme.light.color.primary",
+      "theme.light.color.line2",
+      "theme.light.color.bg"
+    ],
+    "dartRoles": [
+      "CatchLayout.journeyStepsIndexColumnWidth",
+      "CatchLayout.journeyStepsRailColumnWidth",
+      "CatchLayout.journeyStepsNodeExtent",
+      "CatchTextStyles.mono",
+      "CatchTextStyles.bodyLead",
+      "CatchTextStyles.supporting"
+    ],
+    "goldens": [],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Use only when order and trace matter; unordered benefits or facts should use a list/card pattern.",
+      "The primitive owns numbering, rail geometry, and connector termination.",
+      "The number column keeps its standard minimum and expands to the measured scaled monospace number width; indices never wrap across lines."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.journey_steps",
+    "publicApi": true,
+    "stateOwnership": "slot-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.journey_steps"
+  },
+  "level": "L3",
+  "roleNoun": "List",
+  "naming": {
+    "useCase": "Step",
+    "comparedWith": [
+      "catch.field.form_row_list",
+      "catch.form_step_list"
+    ],
+    "reason": "Presents a passive ordered instruction sequence with numbered rows and a connecting trace. FormList edits typed values with accordion and save orchestration; neither its editing state nor StepHeader current-step progress belongs in this instructional list. FormStepList resumes completed or incomplete form sections using navigation fields and status badges."
+  }
+}

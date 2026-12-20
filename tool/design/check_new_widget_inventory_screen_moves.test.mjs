@@ -19,6 +19,7 @@ test("widgets a recorded screen move or context promotion carried leave the gate
     "tool/lib/repo_paths.mjs",
     "tool/design/check_new_widget_inventory.mjs",
     "tool/design/lib/component_registry.mjs",
+    "tool/lib/split_registry.mjs",
     "tool/design/component_concepts.mjs",
     "tool/design/lib/component_naming.mjs",
     "design/components/catch.components.schema.json",

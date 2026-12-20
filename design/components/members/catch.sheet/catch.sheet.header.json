@@ -1,0 +1,27 @@
+{
+  "id": "catch.sheet.header",
+  "symbol": "CatchSheetHeader",
+  "file": "packages/catch_ui/lib/src/components/catch_sheet_header.dart",
+  "summary": "Sheet title, subtitle and trailing content with plain and branded-glyph named recipes.",
+  "states": [
+    "title-subtitle",
+    "trailing",
+    "title-only"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.sheet",
+    "parentConceptId": "catch.sheet",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.sheet"
+  },
+  "level": "L3",
+  "roleNoun": "Header",
+  "naming": {
+    "useCase": "Sheet",
+    "comparedWith": [
+      "catch.sheet"
+    ],
+    "reason": "Owns the sheet title/subtitle and trailing slot, with glyph and plain recipes sharing one renderer. Sheet sizing and dismissal remain on the parent."
+  }
+}

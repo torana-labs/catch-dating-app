@@ -1,0 +1,190 @@
+{
+  "id": "catch.async_value",
+  "enforcement": {
+    "code": "catch_async_requires_state_surface",
+    "codes": [
+      "catch_async_requires_retry",
+      "catch_error_state_requires_action",
+      "catch_mutation_pending_requires_error",
+      "catch_no_async_flush_hack",
+      "catch_no_raw_error_surface"
+    ],
+    "vehicle": "plugin",
+    "states": [
+      "loading",
+      "error",
+      "empty",
+      "data"
+    ],
+    "probeSeed": "asyncValue.requireValue"
+  },
+  "name": "CatchAsyncBoundary",
+  "status": "active",
+  "kind": "pattern",
+  "tier": "T3",
+  "aliases": [
+    "AsyncValueView",
+    "AsyncBuilder",
+    "LoadingErrorBuilder",
+    "AsyncStateView"
+  ],
+  "summary": "Exhaustive async-state boundary with typed data retention and one timeout/recovery lifecycle for box and sliver output.",
+  "dart": {
+    "symbol": "CatchAsyncBoundary",
+    "file": "packages/platform/lib/riverpod_ui/catch_async_boundary.dart",
+    "constructors": [
+      "CatchAsyncBoundary",
+      "CatchAsyncBoundary.sliver"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/AsyncValue",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "AsyncValue",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "value",
+        "type": "object",
+        "required": true,
+        "dartType": "AsyncValue<T>"
+      },
+      {
+        "name": "builder",
+        "type": "callback",
+        "required": true,
+        "dartType": "CatchAsyncBoundaryDataBuilder<T>"
+      },
+      {
+        "name": "loadingBuilder",
+        "type": "callback",
+        "required": false,
+        "dartType": "WidgetBuilder?"
+      },
+      {
+        "name": "errorBuilder",
+        "type": "callback",
+        "required": false,
+        "dartType": "CatchAsyncBoundaryErrorBuilder?"
+      },
+      {
+        "name": "onRetry",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?"
+      },
+      {
+        "name": "retainDataOn",
+        "type": "object",
+        "required": false,
+        "dartType": "Set<CatchAsyncBoundaryMode>"
+      },
+      {
+        "name": "initialLoadTimeout",
+        "type": "object",
+        "required": false,
+        "dartType": "Duration?"
+      },
+      {
+        "name": "fillRemaining",
+        "type": "bool",
+        "required": false,
+        "dartType": "bool",
+        "default": true
+      }
+    ],
+    "states": [
+      "data",
+      "initial-loading",
+      "retrying",
+      "refreshing",
+      "stale-data-with-error",
+      "terminal-error",
+      "skip-loading-on-refresh",
+      "custom-builders"
+    ],
+    "slots": [
+      {
+        "name": "data",
+        "kind": "builder-output"
+      },
+      {
+        "name": "loading",
+        "kind": "builder-output"
+      },
+      {
+        "name": "error",
+        "kind": "builder-output"
+      }
+    ],
+    "tokens": [],
+    "dartRoles": [
+      "CatchAsyncBoundary",
+      "CatchAsyncBoundaryMode",
+      "CatchAsyncBoundaryStatus",
+      "CatchLoadingIndicator",
+      "CatchLocalizedErrorState",
+      "CatchLocalizedSliverErrorState"
+    ],
+    "goldens": [],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.loading_indicator",
+      "catch.error_state"
+    ],
+    "notes": [
+      "This concept owns async data-state switching, not a loading visual system.",
+      "A retry without credible data renders loading and never replays its previous error.",
+      "Use the sliver member only inside sliver-native scroll layouts.",
+      "The default retains credible data during refresh; retainDataOn explicitly selects refresh, reload and/or terminal error. No mode invents data when none exists.",
+      "Error builders receive onRetry from the boundary so custom recovery resets the deadline and invokes the declared action once.",
+      "AsyncBoundary names state selection; adding a framework qualifier or registry ID must not create a second implementation of that responsibility."
+    ]
+  },
+  "governance": {
+    "role": "pattern",
+    "canonicalFamily": "catch.async_value",
+    "publicApi": true,
+    "stateOwnership": "display-state-only",
+    "asyncOwnership": "display-state-only",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.async_value",
+    "decisionRef": "pattern-family:async-state-boundary"
+  },
+  "level": "L4a",
+  "roleNoun": "AsyncBoundary",
+  "naming": {
+    "useCase": ""
+  }
+}

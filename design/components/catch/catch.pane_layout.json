@@ -1,0 +1,232 @@
+{
+  "id": "catch.pane_layout",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "The Widgetbook contract and the React Contract story cover every pattern, unsplit and detail-open; focused tests in both twins check the split widths."
+  },
+  "name": "CatchPaneLayout",
+  "status": "active",
+  "kind": "pattern",
+  "tier": "T2",
+  "aliases": [
+    "SplitView",
+    "MasterDetail",
+    "ListDetailLayout",
+    "WorkspaceLayout"
+  ],
+  "absorbs": [
+    "CatchWorkspacePaneScaffold"
+  ],
+  "summary": "One layout for workspace screens: queue (a table and a 440/480px inspector that replaces the table when narrow), list-detail (a 360px list and the detail), feed and reading (with a 360px side pane; feed panes take their content's height, 40px apart, and feed stacks its side column under the main one 24px apart when narrow), wide-table, editor (the 600px form lane with a 320px preview and the step list from 960px), operations (capped at 1040px with a 360px live pane from 960px) and browse (a wide grid of 280px-minimum cells that never splits), measured on the layout's own width.",
+  "dart": {
+    "symbol": "CatchPaneLayout",
+    "file": "packages/catch_ui/lib/src/patterns/catch_pane_layout.dart",
+    "constructors": [
+      "CatchPaneLayout"
+    ]
+  },
+  "react": {
+    "symbol": "CatchPaneLayout",
+    "file": "packages/web-ui/src/components/CatchPaneLayout.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchPaneLayout.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "queue",
+        "list-detail",
+        "feed",
+        "reading",
+        "wide-table",
+        "unsplit"
+      ]
+    },
+    "notes": "Measures its own width (queue splits from 900px, list-detail from 600, feed and reading from 960) and provides useCatchPane so a header knows its slot. Each pane scrolls on its own in a queue; panes inset their content from --catch-pane-inline."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/PaneLayout",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "PaneLayout",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "pattern",
+        "type": "enum",
+        "required": true,
+        "dartType": "CatchPaneLayoutMode",
+        "tsType": "CatchPaneLayoutMode",
+        "values": [
+          "queue",
+          "list-detail",
+          "feed",
+          "reading",
+          "wide-table",
+          "editor",
+          "operations",
+          "browse"
+        ],
+        "notes": "Flutter adds editor, operations and browse ahead of the web."
+      },
+      {
+        "name": "main",
+        "type": "widget",
+        "required": true,
+        "dartType": "Widget",
+        "tsType": "ReactNode",
+        "notes": "Flutter takes children: [main, second pane], plus an editor's step list third; a browse grid's children are its cells."
+      },
+      {
+        "name": "detail",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode",
+        "notes": "Flutter takes children: [main, second pane], plus an editor's step list third; a browse grid's children are its cells."
+      },
+      {
+        "name": "aside",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode",
+        "notes": "Flutter takes children: [main, second pane], plus an editor's step list third; a browse grid's children are its cells."
+      },
+      {
+        "name": "detailOpen",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean"
+      }
+    ],
+    "states": [
+      "queue",
+      "list-detail",
+      "feed",
+      "reading",
+      "wide-table",
+      "editor",
+      "editor-steps",
+      "operations",
+      "browse",
+      "unsplit",
+      "detail-open"
+    ],
+    "slots": [],
+    "tokens": [
+      "space.s4",
+      "space.s6",
+      "theme.light.color.line",
+      "theme.light.color.surface"
+    ],
+    "dartRoles": [
+      "GeneratedCatchLayoutTokens.paneList",
+      "GeneratedCatchLayoutTokens.paneLane",
+      "GeneratedCatchLayoutTokens.panePreview",
+      "GeneratedCatchLayoutTokens.paneLive",
+      "GeneratedCatchLayoutTokens.liveCap"
+    ],
+    "goldens": [
+      "pane_layout_family",
+      "pane_layout_feed"
+    ],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Rule 13: every Admin screen is the viewport plus one pane pattern; no hand-written grids.",
+      "Start each pane with a CatchWorkspaceHeader."
+    ]
+  },
+  "governance": {
+    "role": "pattern",
+    "canonicalFamily": "catch.pane_layout",
+    "publicApi": true,
+    "stateOwnership": "slot-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "member",
+    "conceptId": "catch.screen_body",
+    "parentConceptId": "catch.screen_body",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.screen_body"
+  },
+  "level": "L4",
+  "roleNoun": "Layout",
+  "naming": {
+    "useCase": "Pane",
+    "comparedWith": [
+      "catch.screen_body"
+    ],
+    "reason": "Arranges sibling panes for a named screen pattern inside the screen body it belongs to; the body owns one scrolling column and the viewport the whole screen."
+  },
+  "system": {
+    "name": "PaneLayout",
+    "states": [
+      "rest"
+    ],
+    "slots": [
+      "main",
+      "detail",
+      "aside",
+      "children"
+    ],
+    "props": [
+      {
+        "name": "pattern",
+        "tsType": "PanePattern",
+        "required": true
+      },
+      {
+        "name": "main",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "detail",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "aside",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "detailOpen",
+        "tsType": "boolean",
+        "required": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "catch.index_row.timeline_step",
+  "symbol": "CatchTimelineStepScope",
+  "file": "packages/catch_ui/lib/src/components/catch_index_row.dart",
+  "summary": "Marks a row as one step of a timeline, so the row centres its marker on its title and draws the line on to the next step.",
+  "states": [
+    "joins-next",
+    "last-step",
+    "outside-timeline"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.index_row",
+    "parentConceptId": "catch.index_row",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.index_row"
+  },
+  "level": "L3",
+  "roleNoun": "Scope",
+  "naming": {
+    "useCase": "TimelineStep",
+    "comparedWith": [
+      "catch.index_row"
+    ],
+    "reason": "Publishes a timeline section's step position to the row inside, however a feature wraps it; CatchIndexRow owns the marker and draws the line."
+  }
+}

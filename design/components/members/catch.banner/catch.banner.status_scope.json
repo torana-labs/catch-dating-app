@@ -1,0 +1,26 @@
+{
+  "id": "catch.banner.status_scope",
+  "symbol": "CatchBannerStatusScope",
+  "file": "packages/catch_ui/lib/src/components/catch_banner_status_scope.dart",
+  "summary": "Inherited publication scope, consumed once by canonical screen owners and cleared for nested body content.",
+  "states": [
+    "empty",
+    "published"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.banner",
+    "parentConceptId": "catch.banner",
+    "qualifier": "adapter",
+    "decisionRef": "pattern-family:persistent-header-context"
+  },
+  "level": "L3",
+  "roleNoun": "Scope",
+  "naming": {
+    "useCase": "BannerStatus",
+    "comparedWith": [
+      "catch.banner"
+    ],
+    "reason": "Publishes durable header-status data for canonical screen layouts to render once through CatchBanner.statuses. Nested content clears publication. Inline message and error recipes retain caller-owned placement and do not publish themselves."
+  }
+}

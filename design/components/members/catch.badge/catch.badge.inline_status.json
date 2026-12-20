@@ -1,0 +1,30 @@
+{
+  "id": "catch.badge.inline_status",
+  "symbol": "CatchStatusRow",
+  "summary": "Quiet unboxed status made from a semantic status dot and wrapping supporting copy.",
+  "states": [
+    "neutral",
+    "success",
+    "warning",
+    "danger",
+    "live",
+    "scaled"
+  ],
+  "file": "packages/catch_ui/lib/src/components/catch_status_row.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.badge",
+    "parentConceptId": "catch.badge",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.badge"
+  },
+  "level": "L3",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "Status",
+    "comparedWith": [
+      "catch.badge"
+    ],
+    "reason": "An unboxed dot and wrapping supporting copy form one status row; compact Badge recipes have bounded containment and different typography."
+  }
+}

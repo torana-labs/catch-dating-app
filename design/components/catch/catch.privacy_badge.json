@@ -1,0 +1,127 @@
+{
+  "id": "catch.privacy_badge",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchPrivacyBadge",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T3",
+  "aliases": [
+    "VisibilityBadge",
+    "PrivacyLabel"
+  ],
+  "summary": "Privacy/visibility adapter with caller-resolved labels and fixed mode-to-icon pairing in CatchBadge.privacy.",
+  "dart": {
+    "symbol": "CatchPrivacyBadge",
+    "file": "packages/catch_ui/lib/src/components/catch_privacy_badge.dart",
+    "constructors": [
+      "CatchPrivacyBadge"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/PrivacyBadge",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "PrivacyBadge",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "copy",
+        "type": "object",
+        "required": true,
+        "dartType": "CatchPrivacyBadgeCopy",
+        "notes": "Caller-resolved private-to-you, host-visible and Catch-private labels."
+      },
+      {
+        "name": "variant",
+        "type": "enum",
+        "required": false,
+        "default": "privateToYou",
+        "dartType": "CatchPrivacyBadgeVariant",
+        "values": [
+          "privateToYou",
+          "catchPrivate",
+          "hostCanSee"
+        ]
+      }
+    ],
+    "states": [
+      "private-to-you",
+      "catch-private",
+      "host-visible"
+    ],
+    "slots": [],
+    "tokens": [
+      "space.s1",
+      "space.micro3",
+      "space.micro10",
+      "radius.pill",
+      "theme.light.color.line2",
+      "theme.light.color.ink3"
+    ],
+    "dartRoles": [
+      "CatchBadge.privacy",
+      "CatchPrivacyBadgeVariant",
+      "AppLocalizations"
+    ],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Use only for privacy/visibility semantics; generic status belongs in CatchBadge.",
+      "The enum adapter owns localized copy and icon mapping while CatchBadge.privacy owns all chrome."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.privacy_badge",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "member",
+    "conceptId": "catch.badge",
+    "parentConceptId": "catch.badge",
+    "qualifier": "recipe",
+    "decisionRef": "pattern-family:badge-status"
+  },
+  "level": "L3",
+  "roleNoun": "Badge",
+  "naming": {
+    "useCase": "Privacy",
+    "comparedWith": [
+      "catch.badge"
+    ],
+    "reason": "Maps a typed visibility variant to caller-resolved copy and a fixed icon, then delegates all paint to CatchBadge.privacy. Generic badges do not own this visibility mapping."
+  }
+}

@@ -1,0 +1,409 @@
+{
+  "id": "catch.person_avatar",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchAvatar",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T1",
+  "aliases": [
+    "ProfileAvatar",
+    "UserAvatar",
+    "ProfilePicture",
+    "AvatarImage"
+  ],
+  "absorbs": [
+    "CatchAvatarRow"
+  ],
+  "summary": "Canonical avatar for photos, initials, activity identity, veils and localized overflow counts, with one clipping/ring owner and bounded labels.",
+  "dart": {
+    "symbol": "CatchAvatar",
+    "file": "packages/catch_ui/lib/src/components/catch_avatar.dart",
+    "constructors": [
+      "CatchAvatar",
+      "CatchAvatar.count",
+      "CatchAvatar.veiled",
+      "CatchAvatar.monogram",
+      "CatchAvatar.system"
+    ]
+  },
+  "react": {
+    "symbol": "CatchAvatar",
+    "file": "packages/web-ui/src/components/CatchAvatar.tsx",
+    "api": "styled",
+    "additionalSymbols": [
+      "CatchAvatarRow"
+    ],
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchAvatar.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "photo",
+        "fallback-initials",
+        "activity-context",
+        "activity-dim",
+        "ring",
+        "status-dot",
+        "obscured",
+        "square",
+        "count",
+        "veiled-run",
+        "veiled-dinner",
+        "monogram",
+        "monogram-display",
+        "row",
+        "row-veiled",
+        "dark",
+        "status-checked-in",
+        "system-sizes",
+        "system-colors"
+      ]
+    },
+    "notes": "CatchAvatar.count, .veiled and .monogram are recipe=\"count\" | \"veiled\" | \"monogram\" on the one component; CatchAvatarRow is the stack member. Avatars render aria-hidden: the name beside them carries the identity, as in the board rows and review items. A photo that fails to load falls back to initials, as Flutter's errorBuilder does."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Avatar",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Avatar",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "size",
+        "type": "number",
+        "required": true,
+        "dartType": "double",
+        "tsType": "number",
+        "notes": "A double on the other constructors; CatchAvatar.system takes CatchAvatarSize (xs 24, sm 28, md 40, lg 48, xl 64, xxl 104)."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "default": "",
+        "dartType": "String",
+        "tsType": "string"
+      },
+      {
+        "name": "imageUrl",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "initials",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "borderWidth",
+        "type": "number",
+        "required": false,
+        "default": 0,
+        "dartType": "double",
+        "tsType": "number"
+      },
+      {
+        "name": "borderColor",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string"
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "default": "none",
+        "dartType": "CatchAvatarStatus",
+        "tsType": "CatchAvatarStatus",
+        "values": [
+          "none",
+          "online",
+          "checkedIn",
+          "away"
+        ]
+      },
+      {
+        "name": "obscured",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "variant",
+        "type": "enum",
+        "required": false,
+        "default": "circle",
+        "dartType": "CatchAvatarVariant",
+        "tsType": "CatchAvatarVariant",
+        "values": [
+          "circle",
+          "square"
+        ]
+      },
+      {
+        "name": "colors",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchAvatarColors?",
+        "tsType": "CatchAvatarColors",
+        "notes": "Caller-resolved accent/deep/soft colors; no app activity model is read by the renderer."
+      },
+      {
+        "name": "dim",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "countLabelBuilder",
+        "type": "callback",
+        "required": false,
+        "dartType": "String Function(int)?",
+        "tsType": "(index: number) => string",
+        "notes": "Required by CatchAvatar.count and CatchAvatarRow; formats the actual overflow count using caller-owned copy."
+      },
+      {
+        "name": "count",
+        "type": "number",
+        "required": false,
+        "dartType": "int",
+        "tsType": "number",
+        "notes": "Only available through CatchAvatar.count."
+      },
+      {
+        "name": "ground",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchBandGround",
+        "tsType": "CatchBandGround",
+        "values": [
+          "white",
+          "paper",
+          "ink",
+          "coral",
+          "pink",
+          "yellow",
+          "mint",
+          "indigo",
+          "magenta"
+        ],
+        "notes": "Required by CatchAvatar.monogram: initials on a palette ground (CAT-245), in its fill and ink; initials of 24px and up take the display voice (D19)."
+      },
+      {
+        "name": "color",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchAvatarColor?",
+        "values": [
+          "ink",
+          "indigo",
+          "run",
+          "dinner",
+          "games",
+          "courts",
+          "nightsOut"
+        ],
+        "notes": "CatchAvatar.system: the fill behind the initials; null picks one from the name, so a person keeps the same colour.",
+        "tsType": "CatchAvatarColor"
+      }
+    ],
+    "states": [
+      "photo",
+      "fallback-initials",
+      "activity-context",
+      "activity-dim",
+      "ring",
+      "status-dot",
+      "obscured",
+      "square",
+      "count",
+      "veiled-run",
+      "veiled-dinner",
+      "monogram",
+      "monogram-display",
+      "status-checked-in",
+      "system-sizes",
+      "system-colors"
+    ],
+    "slots": [],
+    "tokens": [
+      "space.s1",
+      "space.s2",
+      "space.s3",
+      "radius.md",
+      "radius.pill",
+      "theme.light.color.primary",
+      "theme.light.color.surface",
+      "theme.light.color.ink2"
+    ],
+    "dartRoles": [
+      "CatchNetworkImage",
+      "CatchAvatarColors",
+      "CatchTextStyles.avatarCount",
+      "CatchLayout.avatarStatusDotExtent",
+      "CatchAvatarRow"
+    ],
+    "goldens": [
+      "index_row_board_family",
+      "wave2_board_family"
+    ],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Keep full initials and count copy on one line within the fixed avatar frame. Inherited text scaling applies until the inscribed label viewport must scale down to preserve all glyphs; the full text remains available to semantics."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Do not reintroduce ActivityAvatar as a separate contract; activity-context fallback is part of CatchAvatar.",
+      "Avatar stacks are composition members of catch.person_avatar rather than a separate avatar family.",
+      "Use CatchAvatar.veiled for anonymous roster slots; it shares the same clipping and ring renderer as all other avatar recipes.",
+      "CatchAvatar.system is the system Avatar: a photo or initials on a palette colour at the six system sizes, display initials from xl up. CatchAvatarColors stays for caller-resolved pigments."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.person_avatar",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.person_avatar",
+    "decisionRef": "pattern-family:canonical-avatar-recipes"
+  },
+  "level": "L3",
+  "roleNoun": "Avatar",
+  "naming": {
+    "useCase": ""
+  },
+  "system": {
+    "name": "Avatar",
+    "states": [
+      "rest",
+      "failed"
+    ],
+    "slots": [],
+    "props": [
+      {
+        "name": "size",
+        "tsType": "AvatarSize",
+        "required": false
+      },
+      {
+        "name": "name",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "imageUrl",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "initials",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "color",
+        "tsType": "PaletteColour | \"ink\"",
+        "required": false
+      },
+      {
+        "name": "ring",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "status",
+        "tsType": "\"online\" | \"checked-in\" | \"away\"",
+        "required": false
+      },
+      {
+        "name": "href",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "onPress",
+        "tsType": "() => void",
+        "required": false
+      },
+      {
+        "name": "pressLabel",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "shape",
+        "tsType": "\"round\" | \"square\"",
+        "required": false
+      }
+    ],
+    "parts": [
+      {
+        "name": "AvatarStack",
+        "slots": [],
+        "props": [
+          {
+            "name": "people",
+            "tsType": "Array<Pick<AvatarProps, \"name\" | \"imageUrl\" | \"initials\" | \"color\">>",
+            "required": true
+          },
+          {
+            "name": "size",
+            "tsType": "AvatarSize",
+            "required": false
+          },
+          {
+            "name": "max",
+            "tsType": "number",
+            "required": false
+          },
+          {
+            "name": "total",
+            "tsType": "number",
+            "required": false
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,315 @@
+{
+  "id": "catch.option_card",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchChoiceTile",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T1",
+  "aliases": [
+    "OptionCard",
+    "ChoiceCard",
+    "RadioCard",
+    "SelectableCard"
+  ],
+  "summary": "One full-width explanatory choice target with checked and disabled semantics. The tile is rendering anatomy of the selection input, distinct from metric display and icon-only targets.",
+  "dart": {
+    "symbol": "CatchChoiceTile",
+    "file": "packages/catch_ui/lib/src/components/catch_choice_tile.dart",
+    "constructors": [
+      "CatchChoiceTile"
+    ]
+  },
+  "react": {
+    "symbol": "CatchChoiceTile",
+    "file": "packages/web-ui/src/components/CatchChoiceTile.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchChoiceTile.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "default",
+        "selected",
+        "focused",
+        "disabled-by-null-action",
+        "row",
+        "tile",
+        "day",
+        "trailing",
+        "add",
+        "format",
+        "attention",
+        "vacant"
+      ]
+    },
+    "notes": "One checked choice drawn as a tile: a button with role radio and aria-checked, its title and subtitle naming and describing it. The caller groups tiles in role radiogroup with a label. A null onTap disables the tile, as in Flutter."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/ChoiceTile",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "ChoiceTile",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string"
+      },
+      {
+        "name": "subtitle",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "selected",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "onTap",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?",
+        "tsType": "(() => void) | null"
+      },
+      {
+        "name": "variant",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchChoiceTileVariant?",
+        "tsType": "CatchChoiceTileVariant",
+        "values": [
+          "row",
+          "tile",
+          "day",
+          "add"
+        ],
+        "notes": "The system's layout; null keeps the leading-radio tile."
+      },
+      {
+        "name": "format",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchFormat?",
+        "tsType": "CatchFormat",
+        "values": [
+          "run",
+          "dinner",
+          "games",
+          "courts",
+          "nightsOut"
+        ]
+      },
+      {
+        "name": "icon",
+        "type": "object",
+        "required": false,
+        "dartType": "IconData?",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "meta",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "trailing",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode",
+        "notes": "A small mark, such as a CatchMarker: under a day's date, before a row's radio, after meta in a tile's corner. Sized by its content; a filled card hands it the card's foreground as ink."
+      },
+      {
+        "name": "emphasis",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchChoiceTileEmphasis",
+        "values": [
+          "regular",
+          "attention",
+          "vacant"
+        ],
+        "default": "regular",
+        "notes": "A system card at rest: attention draws the games yellow ring (needs the host), vacant a dashed edge (a free slot). The selected outline and focus ring win.",
+        "tsType": "CatchChoiceTileEmphasis"
+      }
+    ],
+    "states": [
+      "default",
+      "selected",
+      "focused",
+      "disabled-by-null-action",
+      "row",
+      "tile",
+      "day",
+      "trailing",
+      "add",
+      "format",
+      "attention",
+      "vacant"
+    ],
+    "slots": [],
+    "tokens": [
+      "space.s3",
+      "space.micro3",
+      "radius.md",
+      "theme.light.color.surface",
+      "theme.light.color.ink",
+      "theme.light.color.ink3",
+      "theme.light.color.line2"
+    ],
+    "dartRoles": [
+      "CatchSurface",
+      "CatchBorder.interactive",
+      "CatchBorderRole.selected",
+      "CatchBorderRole.focus",
+      "CatchInsets.tileContentCompact",
+      "CatchTextStyles.titleS",
+      "CatchTextStyles.supporting",
+      "CatchIconSize.lg"
+    ],
+    "goldens": [
+      "choice_board_family",
+      "wave3_board_family"
+    ],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Use compact choices for terse labels and ChoiceInput.described when each option needs an explanation. Each tile has one checked semantic node and disabled controls expose no action."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.option_card",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "member",
+    "conceptId": "catch.chip.field",
+    "parentConceptId": "catch.chip.field",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.chip.field"
+  },
+  "level": "L3",
+  "roleNoun": "Tile",
+  "naming": {
+    "useCase": "Choice",
+    "comparedWith": [
+      "catch.chip.field",
+      "catch.metric_strip.stat_column"
+    ],
+    "reason": "This selection-family target combines one option title, its explanation and checked state inside one hit area. MetricTile displays a value and label without selection behavior."
+  },
+  "system": {
+    "name": "ChoiceCard",
+    "states": [
+      "rest",
+      "hover",
+      "pressed",
+      "focus",
+      "selected",
+      "attention",
+      "disabled"
+    ],
+    "slots": [
+      "title",
+      "subtitle",
+      "meta"
+    ],
+    "props": [
+      {
+        "name": "title",
+        "tsType": "React.ReactNode",
+        "required": true
+      },
+      {
+        "name": "subtitle",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "layout",
+        "tsType": "\"row\" | \"tile\" | \"day\" | \"add\"",
+        "required": false
+      },
+      {
+        "name": "selected",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "selection",
+        "tsType": "\"single\" | \"multi\"",
+        "required": false
+      },
+      {
+        "name": "format",
+        "tsType": "Format",
+        "required": false
+      },
+      {
+        "name": "icon",
+        "tsType": "IconName",
+        "required": false
+      },
+      {
+        "name": "meta",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "attention",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "onTap",
+        "tsType": "(() => void) | null",
+        "required": false
+      }
+    ]
+  }
+}

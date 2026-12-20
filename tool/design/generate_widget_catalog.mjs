@@ -15,6 +15,7 @@ import {
   topLevelDeclarations,
 } from "./lib/component_naming.mjs";
 import {isGeneratedProductionWidgetDartPath, productionWidgetRoots} from "./lib/production_widget_roots.mjs";
+import {loadComponentRecords, loadComponentRegistry} from "./lib/component_registry.mjs";
 
 // The inventory is derived from live source and never committed: two pull
 // requests that each add a Widget used to collide on one generated region.
@@ -192,11 +193,9 @@ export function prunedNamingBaseline({findings, baseline}) {
 }
 
 export function buildWidgetCatalog({repoRoot = fromRepo(".")} = {}) {
-  const registry = JSON.parse(fs.readFileSync(
-    path.join(repoRoot, "design/components/catch.components.json"), "utf8"));
   return buildCatalogRows({
     declarations: collectProductionWidgetClassificationDeclarations({repoRoot}),
-    components: registry.components ?? [],
+    components: loadComponentRecords(repoRoot),
   });
 }
 
@@ -220,8 +219,7 @@ export function runCatalog({repoRoot = fromRepo("."), mode = "check"} = {}) {
 }
 
 function runNamingRatchet({repoRoot, mode}) {
-  const registry = JSON.parse(fs.readFileSync(
-    path.join(repoRoot, "design/components/catch.components.json"), "utf8"));
+  const registry = loadComponentRegistry(repoRoot);
   const findings = namingFindings({
     declarations: collectProductionWidgetClassificationDeclarations({repoRoot}),
     symbolDeclarations: productionDartFiles(repoRoot).flatMap((file) =>

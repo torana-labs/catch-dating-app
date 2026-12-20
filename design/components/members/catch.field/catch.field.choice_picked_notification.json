@@ -1,0 +1,18 @@
+{
+  "id": "catch.field.choice_picked_notification",
+  "symbol": "CatchFieldChoicePickedNotification",
+  "file": "packages/catch_ui/lib/src/components/catch_field_choice_picked_notification.dart",
+  "summary": "Presentation event dispatched after a single choice is committed. The nearest field retains the close delay, saving guard, and caller-owned expansion protocol.",
+  "states": [
+    "single-choice-auto-close",
+    "option-card-auto-close",
+    "caller-controlled-disclosure"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.field"
+  }
+}

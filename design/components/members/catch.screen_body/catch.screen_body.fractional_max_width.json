@@ -1,0 +1,26 @@
+{
+  "id": "catch.screen_body.fractional_max_width",
+  "symbol": "CatchFractionalViewport",
+  "file": "packages/catch_ui/lib/src/primitives/catch_fractional_viewport.dart",
+  "summary": "Caps a local content fraction without measuring the parent imperatively.",
+  "states": [
+    "half-width",
+    "capped-full-width"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen_body",
+    "parentConceptId": "catch.screen_body",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.screen_body"
+  },
+  "level": "L2",
+  "roleNoun": "Viewport",
+  "naming": {
+    "useCase": "Fractional",
+    "comparedWith": [
+      "catch.screen_body"
+    ],
+    "reason": "Constrains a child to a fraction of its local lane capped by an absolute maximum; it neither chooses a page layout nor reads window breakpoints."
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "catch.form_step_list.status",
+  "symbol": "CatchFormStepListStatus",
+  "file": "packages/catch_ui/lib/src/patterns/catch_form_step_list_status.dart",
+  "summary": "Complete, needs-information and optional review statuses.",
+  "states": [
+    "complete",
+    "needs-information",
+    "optional"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.form_step_list",
+    "parentConceptId": "catch.form_step_list",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.form_step_list"
+  }
+}

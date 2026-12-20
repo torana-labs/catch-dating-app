@@ -1,0 +1,16 @@
+{
+  "id": "catch.field.form_multi_choice_row",
+  "symbol": "CatchFormMultiChoiceRow",
+  "file": "packages/catch_ui/lib/src/patterns/catch_form_row_descriptor.dart",
+  "summary": "Multiple-choice row description retaining typed selections and patch construction.",
+  "states": [
+    "selected"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.field"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "catch.section.day_header_count",
+  "symbol": "CatchCountText",
+  "file": "packages/catch_ui/lib/src/components/catch_count_text.dart",
+  "summary": "Animated uncapped integer text for header totals, with resting output under reduced motion.",
+  "states": [
+    "single-digit",
+    "double-digit",
+    "color-override",
+    "animated-change"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.section",
+    "parentConceptId": "catch.section",
+    "qualifier": "legacy",
+    "decisionRef": "contract-family:catch.section"
+  },
+  "level": "L3",
+  "roleNoun": "Text",
+  "naming": {
+    "useCase": "Count",
+    "reason": "Retired by P2.1: the system CatchText's label roles with numeric figures absorb it. Animated uncapped integer typography served chronological headers."
+  }
+}

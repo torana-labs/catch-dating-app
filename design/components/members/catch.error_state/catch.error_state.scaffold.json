@@ -1,0 +1,28 @@
+{
+  "id": "catch.error_state.scaffold",
+  "symbol": "CatchErrorScaffold",
+  "file": "packages/catch_ui/lib/src/patterns/catch_error_scaffold.dart",
+  "summary": "Route/root-tab placement adapter for full-screen app data-load failures.",
+  "states": [
+    "scaffold",
+    "from-error",
+    "with-retry",
+    "custom-background"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.error_state",
+    "parentConceptId": "catch.error_state",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.error_state"
+  },
+  "level": "L4",
+  "roleNoun": "Scaffold",
+  "naming": {
+    "useCase": "Error",
+    "comparedWith": [
+      "catch.error_state"
+    ],
+    "reason": "Composes a complete root error page with standalone scaffold, safe area and optional background. It delegates content and actions to CatchErrorState, which owns no scaffold."
+  }
+}

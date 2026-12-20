@@ -1,0 +1,29 @@
+{
+  "id": "catch.person_avatar.shell",
+  "symbol": "CatchAvatarViewport",
+  "file": "packages/catch_ui/lib/src/components/catch_avatar_viewport.dart",
+  "summary": "Avatar clipping, bounded label allocation, and the obscured recipe that filters content inside the same frame.",
+  "states": [
+    "circle",
+    "square",
+    "label-fit",
+    "obscured-circle",
+    "obscured-square"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.person_avatar",
+    "parentConceptId": "catch.person_avatar",
+    "qualifier": "layout",
+    "decisionRef": "pattern-family:avatar-viewport-obscuring"
+  },
+  "level": "L3",
+  "roleNoun": "Viewport",
+  "naming": {
+    "useCase": "Avatar",
+    "comparedWith": [
+      "catch.person_avatar"
+    ],
+    "reason": "The parent Avatar chooses photo, initials, count or veil content and owns its ring and status. This member owns clipping geometry, bounded label allocation and optional content obscuring within that clipping boundary. Obscuring is a viewport recipe, not another identity renderer."
+  }
+}

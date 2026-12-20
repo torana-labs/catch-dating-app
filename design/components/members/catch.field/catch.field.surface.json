@@ -1,0 +1,34 @@
+{
+  "id": "catch.field.surface",
+  "symbol": "CatchFieldSurface",
+  "file": "packages/catch_ui/lib/src/components/catch_field_surface.dart",
+  "summary": "Field state paint with row backgrounds and a focusTarget recipe for the layout-neutral outer focus ring of stepper and commit targets.",
+  "states": [
+    "idle",
+    "active",
+    "pressed",
+    "active-pressed",
+    "focused",
+    "focused-pressed",
+    "focus-target-hidden",
+    "focus-target-visible"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "anatomy",
+    "decisionRef": "pattern-family:field-state-surface"
+  },
+  "level": "L3",
+  "roleNoun": "Surface",
+  "naming": {
+    "useCase": "Field",
+    "comparedWith": [
+      "catch.field",
+      "catch.surface",
+      "catch.section.focus_surface"
+    ],
+    "reason": "Field owns editing, pointer and save behavior. This member paints its resolved row states and the outer focus ring of its small controls. General Surface owns box paint and taps; SectionSurface owns the entire group perimeter and clip. These scopes do not replace individual field-state painting."
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "catch.field.action_bar",
+  "symbol": "CatchFieldActionRow",
+  "summary": "Full-width, non-wrapping trailing Cancel/Done group with optional leading content. While visible during an explicit save, Done owns the field's sole progress indicator. Cancel, Done and Saving copy is resolved by callers.",
+  "states": [
+    "ready",
+    "saving",
+    "leading",
+    "compact"
+  ],
+  "file": "packages/catch_ui/lib/src/components/catch_field_action_row.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "layout",
+    "decisionRef": "pattern-family:field-disclosure-actions"
+  },
+  "level": "L3",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "FieldAction",
+    "comparedWith": [
+      "catch.field"
+    ],
+    "reason": "Field owns editing and persistence; this member owns its fixed Cancel/Done pair, caller labels, shared saving state and trailing alignment. CatchTopBar lays out arbitrary header commands in its own action slots, without field commit or cancel semantics."
+  }
+}

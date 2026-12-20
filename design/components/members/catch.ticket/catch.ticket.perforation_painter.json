@@ -1,0 +1,18 @@
+{
+  "id": "catch.ticket.perforation_painter",
+  "symbol": "CatchTicketPerforationPainter",
+  "file": "packages/catch_ui/lib/src/components/catch_ticket_perforation_painter.dart",
+  "summary": "Direct dashed perforation painter shared by ticket dividers.",
+  "states": [
+    "default",
+    "custom-color",
+    "custom-notch-radius"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.ticket",
+    "parentConceptId": "catch.ticket",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.ticket"
+  }
+}

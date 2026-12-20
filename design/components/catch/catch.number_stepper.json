@@ -1,0 +1,273 @@
+{
+  "id": "catch.number_stepper",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchStepper",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T2",
+  "aliases": [
+    "NumberStepper",
+    "QuantityStepper",
+    "CounterControl",
+    "QuantityPicker"
+  ],
+  "summary": "Canonical numeric adjustment using one compact, accelerated repeat-control renderer for bounded values and explicit caller-owned stepping.",
+  "dart": {
+    "symbol": "CatchStepper",
+    "file": "packages/catch_ui/lib/src/components/catch_stepper.dart",
+    "constructors": [
+      "CatchStepper",
+      "CatchStepper.actions"
+    ]
+  },
+  "react": {
+    "symbol": "CatchStepper",
+    "file": "packages/web-ui/src/components/CatchStepper.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchStepper.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "interactive",
+        "min-bound",
+        "max-bound",
+        "disabled",
+        "custom-step",
+        "custom-format",
+        "explicit-actions",
+        "keyboard-focused",
+        "dark"
+      ]
+    },
+    "notes": "CatchStepper.actions is recipe=\"actions\" on the one component. A pointer press steps and then repeats on Flutter's cadence (400ms, 110ms, then 55ms after ten repeats) while held; a keyboard click steps once. labelledBy is web-only: it names the stepper as a group from visible text such as the board's \"Places\"."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Stepper",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Stepper",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "value",
+        "type": "number",
+        "required": true,
+        "dartType": "num",
+        "tsType": "number"
+      },
+      {
+        "name": "valueLabelBuilder",
+        "type": "callback",
+        "required": false,
+        "dartType": "String Function(num value)?",
+        "tsType": "(value: number) => string"
+      },
+      {
+        "name": "onChanged",
+        "type": "callback",
+        "required": false,
+        "dartType": "ValueChanged<num>?",
+        "tsType": "(value: number) => void"
+      },
+      {
+        "name": "min",
+        "type": "number",
+        "required": false,
+        "dartType": "num?",
+        "tsType": "number"
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": false,
+        "dartType": "num?",
+        "tsType": "number"
+      },
+      {
+        "name": "step",
+        "type": "number",
+        "required": false,
+        "default": 1,
+        "dartType": "num",
+        "tsType": "number"
+      },
+      {
+        "name": "enabled",
+        "type": "bool",
+        "required": false,
+        "default": true,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "decreaseSemanticLabel",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string"
+      },
+      {
+        "name": "increaseSemanticLabel",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string"
+      },
+      {
+        "name": "unit",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "onDecrease",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?",
+        "tsType": "() => void"
+      },
+      {
+        "name": "onIncrease",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?",
+        "tsType": "() => void"
+      }
+    ],
+    "states": [
+      "interactive",
+      "min-bound",
+      "max-bound",
+      "disabled",
+      "custom-step",
+      "custom-format",
+      "repeating",
+      "keyboard-focused",
+      "explicit-actions"
+    ],
+    "slots": [],
+    "tokens": [
+      "space.s2",
+      "space.s3",
+      "radius.md",
+      "theme.light.color.raised",
+      "theme.light.color.ink",
+      "theme.light.color.primary"
+    ],
+    "dartRoles": [
+      "CatchStepperRepeatButton",
+      "CatchTextStyles.bodyLead",
+      "CatchIcons.removeRounded",
+      "CatchIcons.addRounded"
+    ],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    },
+    "members": []
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Use for numeric choices where plus/minus adjustment is faster than text entry.",
+      "The default recipe clamps the final partial step to min/max and retains the decimal precision supplied by value and step, instead of rounding every change to two places. Callers own domain limits and save orchestration.",
+      "The actions recipe accepts explicit nullable decrement/increment callbacks; null disables that direction. It excludes numeric bounds and onChanged so callback ownership cannot silently override them.",
+      "Both recipes use the same platform-sized repeat targets, keyboard focus, touch exit cancellation and accelerated cadence."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.number_stepper",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.number_stepper"
+  },
+  "level": "L3",
+  "roleNoun": "Stepper",
+  "naming": {
+    "useCase": "",
+    "reason": "Base numeric-stepper responsibility: decrease, display and increase one value. The former NumberStepper and FieldStepper implementations share this contract and renderer. Multi-step workflow progress belongs to StepFlow or Indicator, rather than another Stepper qualifier."
+  },
+  "system": {
+    "name": "Stepper",
+    "states": [
+      "rest",
+      "pressed"
+    ],
+    "slots": [],
+    "props": [
+      {
+        "name": "value",
+        "tsType": "number",
+        "required": false
+      },
+      {
+        "name": "defaultValue",
+        "tsType": "number",
+        "required": false
+      },
+      {
+        "name": "min",
+        "tsType": "number",
+        "required": false
+      },
+      {
+        "name": "max",
+        "tsType": "number",
+        "required": false
+      },
+      {
+        "name": "step",
+        "tsType": "number",
+        "required": false
+      },
+      {
+        "name": "onChange",
+        "tsType": "(value: number) => void",
+        "required": false
+      },
+      {
+        "name": "label",
+        "tsType": "string",
+        "required": true
+      },
+      {
+        "name": "format",
+        "tsType": "(value: number) => React.ReactNode",
+        "required": false
+      }
+    ]
+  }
+}

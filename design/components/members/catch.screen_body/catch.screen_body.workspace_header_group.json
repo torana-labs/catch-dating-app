@@ -1,0 +1,29 @@
+{
+  "id": "catch.screen_body.workspace_header_group",
+  "symbol": "CatchWorkspaceHeaderLayout",
+  "file": "packages/catch_ui/lib/src/patterns/catch_workspace_header_layout.dart",
+  "summary": "Aligns visible pane headers using their measured content height, without a fixed header floor or body intrinsic sizing.",
+  "states": [
+    "content-growth",
+    "content-shrink",
+    "single-pane",
+    "hidden-ancestor",
+    "text-scale-2"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen_body",
+    "parentConceptId": "catch.screen_body",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.screen_body"
+  },
+  "level": "L4",
+  "roleNoun": "Layout",
+  "naming": {
+    "useCase": "WorkspaceHeader",
+    "comparedWith": [
+      "catch.screen_body"
+    ],
+    "reason": "Aligns visible pane headers using their measured content height, without a fixed header floor or body intrinsic sizing."
+  }
+}

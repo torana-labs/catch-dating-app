@@ -1,0 +1,28 @@
+{
+  "id": "catch.error_state.sliver",
+  "symbol": "CatchSliverErrorState",
+  "file": "packages/catch_ui/lib/src/patterns/catch_sliver_error_state.dart",
+  "summary": "Sliver placement adapter for branded load failures inside CustomScrollView routes.",
+  "states": [
+    "fill-remaining",
+    "box-adapter",
+    "from-error",
+    "with-retry"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.error_state",
+    "parentConceptId": "catch.error_state",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.error_state"
+  },
+  "level": "L4",
+  "roleNoun": "ErrorState",
+  "naming": {
+    "useCase": "Sliver",
+    "comparedWith": [
+      "catch.error_state"
+    ],
+    "reason": "Consumes a sliver parent with fill-remaining or box-adapter placement. Error copy, retry and paint remain in CatchErrorState; the render protocol makes this distinct from its box modes."
+  }
+}

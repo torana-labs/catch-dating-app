@@ -7,6 +7,8 @@
     "tool/design/lib/component_naming.mjs",
     "design/components/catch.components.schema.json",
     "design/components/catch.components.json",
+    "design/components/catch/**",
+    "design/components/members/**",
     "lib/**",
     "packages/platform/lib/**",
     "apps/consumer/lib/**",

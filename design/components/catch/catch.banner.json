@@ -1,0 +1,290 @@
+{
+  "id": "catch.banner",
+  "name": "CatchBanner",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T1",
+  "aliases": [
+    "InfoBanner",
+    "AlertBanner",
+    "WarningBanner",
+    "StatusBanner",
+    "InlineAlert"
+  ],
+  "summary": "Body feedback tones share fixed padding, heading icon, full-width copy and actions below. Screen-owned durable status bands retain their separate full-width geometry.",
+  "dart": {
+    "symbol": "CatchBanner",
+    "file": "packages/catch_ui/lib/src/components/catch_banner.dart",
+    "constructors": [
+      "CatchBanner",
+      "CatchBanner.error",
+      "CatchBanner.errorWithRetry",
+      "CatchBanner.statuses"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Feedback Banner",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Banner",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "message",
+        "type": "string",
+        "required": false,
+        "dartType": "String",
+        "tsType": "string"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "tone",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchBannerTone",
+        "tsType": "CatchBannerTone",
+        "default": "primary",
+        "values": [
+          "primary",
+          "success",
+          "warning",
+          "danger",
+          "neutral"
+        ]
+      },
+      {
+        "name": "variant",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchBannerVariant",
+        "tsType": "CatchBannerVariant",
+        "default": "message",
+        "values": [
+          "message",
+          "error",
+          "status",
+          "statuses"
+        ]
+      },
+      {
+        "name": "icon",
+        "type": "object",
+        "required": false,
+        "dartType": "IconData",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "retryLabel",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "onRetry",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?",
+        "tsType": "() => void"
+      },
+      {
+        "name": "statuses",
+        "type": "list",
+        "required": false,
+        "dartType": "List<CatchBannerStatus>",
+        "tsType": "CatchBannerStatus[]"
+      }
+    ],
+    "states": [
+      "primary",
+      "success",
+      "warning",
+      "danger",
+      "neutral",
+      "with-title",
+      "with-action",
+      "inline",
+      "from-error",
+      "with-retry",
+      "offline",
+      "rehearsal",
+      "stacked",
+      "empty"
+    ],
+    "slots": [
+      "actions"
+    ],
+    "tokens": [
+      "space.s0",
+      "space.s2",
+      "space.s3",
+      "space.s4",
+      "theme.light.color.surface",
+      "theme.light.color.danger"
+    ],
+    "dartRoles": [
+      "CatchButton.text",
+      "CatchIcons.errorOutlineRounded",
+      "CatchTextStyles.supporting",
+      "AppErrorContext",
+      "MutationState",
+      "Mutation",
+      "showCatchErrorSnackBar",
+      "CatchBannerTone",
+      "CatchBannerVariant",
+      "CatchSurface",
+      "listenToCatchMutationErrors",
+      "CatchBannerStatus",
+      "CatchBannerAction",
+      "CatchBannerStatusScope",
+      "CatchIconAction"
+    ],
+    "goldens": [
+      "banner_family"
+    ],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.button",
+      "catch.surface"
+    ],
+    "notes": [
+      "Use CatchBanner for persistent messages inside already-rendered content; semantic tone selects the existing message pigment.",
+      "Use CatchBanner.error and CatchBanner.errorWithRetry for compact inline failures. Callers own copy, error mapping and retry eligibility.",
+      "CatchNotice owns transient, dismissible or openable notification delivery; its lifecycle and person/action contract are distinct from persistent page feedback.",
+      "Use CatchErrorState for data-load branches that replace content.",
+      "Use listenToCatchMutationErrors during the owning Consumer build for transient failure subscriptions; showCatchErrorSnackBar maps and publishes the error. Neither operation defines another visual component.",
+      "CatchBanner.statuses renders durable offline and rehearsal context as full-width live-region bands. Features supply typed data; canonical screen layouts alone place the collection, consume publication once and pin its measured extent.",
+      "Status bands retain their existing tint, 4.5:1 copy/action contrast, narrow/large-text action reflow and separate supported actions. They have no auto-dismissal or arrival animation."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.banner",
+    "publicApi": true,
+    "stateOwnership": "display-state-only",
+    "asyncOwnership": "display-state-only",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.banner",
+    "decisionRef": "pattern-family:inline-feedback-canonical-banner"
+  },
+  "level": "L3",
+  "roleNoun": "Banner",
+  "naming": {
+    "useCase": ""
+  },
+  "react": {
+    "symbol": "CatchBanner",
+    "file": "packages/web-ui/src/components/CatchBanner.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchBanner.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "primary",
+        "success",
+        "warning",
+        "danger",
+        "neutral",
+        "with-title",
+        "with-action",
+        "inline",
+        "from-error",
+        "with-retry",
+        "offline",
+        "rehearsal",
+        "stacked",
+        "empty"
+      ]
+    },
+    "notes": "One component for Flutter's four constructors: variant selects message, error (always danger, a polite live region), status (the first of statuses) or statuses; the error recipes take message, retryLabel and onRetry. The actions slot is a node under the copy and the retry text action follows it. icon is a node beside the title, as in Flutter, which draws no glyph without one. CatchBannerStatus is a plain object with icon as a node and color as a CSS colour (a theme token); its actions are a text CatchButton, or a ghost CatchIconAction when they carry an icon role. A status band's copy is the status colour mixed 30% into ink rather than Flutter's measured 4.5:1 search, and its actions wrap under the copy on a narrow band. There is no dismiss and no auto-dismiss: dismissible, transient delivery is CatchNotice. No web localized-error adapter exists, so from-error is the error variant with copy the caller mapped."
+  },
+  "enforcement": {
+    "code": "catch_status_strip_is_layout_owned",
+    "vehicle": "plugin"
+  },
+  "system": {
+    "name": "Notice",
+    "states": [
+      "rest"
+    ],
+    "slots": [
+      "title",
+      "children",
+      "action"
+    ],
+    "props": [
+      {
+        "name": "tone",
+        "tsType": "\"info\" | \"success\" | \"warning\" | \"danger\" | \"neutral\"",
+        "required": false
+      },
+      {
+        "name": "title",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "children",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "icon",
+        "tsType": "IconName | false",
+        "required": false
+      },
+      {
+        "name": "action",
+        "tsType": "{ label: string; href?: string; onPressed?: () => void; }",
+        "required": false
+      },
+      {
+        "name": "layout",
+        "tsType": "\"inline\" | \"banner\"",
+        "required": false
+      },
+      {
+        "name": "onDismiss",
+        "tsType": "() => void",
+        "required": false
+      }
+    ]
+  }
+}

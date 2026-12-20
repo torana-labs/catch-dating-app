@@ -1,0 +1,23 @@
+{
+  "id": "catch.field.lanes",
+  "symbol": "CatchFieldLanes",
+  "file": "packages/catch_ui/lib/src/components/catch_field_lanes.dart",
+  "summary": "Single, custom or divided field composition boundary; divided lanes own sibling separators and inherit the existing geometry policy.",
+  "states": [
+    "single",
+    "custom",
+    "divided"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "layout",
+    "decisionRef": "pattern-family:field-content-and-labels"
+  },
+  "level": "L3",
+  "roleNoun": "FieldLanes",
+  "naming": {
+    "useCase": ""
+  }
+}

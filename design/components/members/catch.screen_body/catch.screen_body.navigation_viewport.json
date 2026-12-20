@@ -1,0 +1,35 @@
+{
+  "id": "catch.screen_body.navigation_viewport",
+  "symbol": "CatchNavigationViewport",
+  "file": "packages/catch_ui/lib/src/patterns/catch_navigation_viewport.dart",
+  "summary": "One route path presented as a horizontally scrollable strip of resizable full-height panes, or one active compact pane, from local available width.",
+  "states": [
+    "compact",
+    "two-panes",
+    "deep-path",
+    "preview-fallback",
+    "drag-resize",
+    "keyboard-resize",
+    "rtl",
+    "resize-state-preserved",
+    "independent-scroll",
+    "mobile-back"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen_body",
+    "parentConceptId": "catch.screen_body",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.screen_body"
+  },
+  "level": "L4",
+  "roleNoun": "Viewport",
+  "naming": {
+    "useCase": "Navigation",
+    "comparedWith": [
+      "catch.screen_body",
+      "catch.viewport"
+    ],
+    "reason": "Routes supply ordered ancestry. The shared viewport owns pane sizing, horizontal overflow, resize handles and compact active-pane presentation. Ancestor content and business state stay mounted across width changes."
+  }
+}

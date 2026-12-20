@@ -1,0 +1,241 @@
+{
+  "id": "catch.mini_bar_chart",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchBarIndicator",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T2",
+  "aliases": [
+    "MiniBar",
+    "BarChartBar",
+    "ProgressBar",
+    "MeterBar"
+  ],
+  "summary": "One quantitative bar with bounded fractional height and rounded or square rendering.",
+  "dart": {
+    "symbol": "CatchBarIndicator",
+    "file": "packages/catch_ui/lib/src/components/catch_bar_indicator.dart",
+    "constructors": [
+      "CatchBarIndicator",
+      "CatchBarIndicator.chart"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/BarIndicator",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "BarIndicator",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "value",
+        "type": "number",
+        "required": true,
+        "dartType": "num",
+        "tsType": "number"
+      },
+      {
+        "name": "maxValue",
+        "type": "number",
+        "required": true,
+        "dartType": "num",
+        "tsType": "number"
+      },
+      {
+        "name": "variant",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchBarIndicatorVariant",
+        "tsType": "CatchBarIndicatorVariant",
+        "values": [
+          "rounded",
+          "square"
+        ],
+        "default": "rounded"
+      },
+      {
+        "name": "minFilledHeightFactor",
+        "type": "number",
+        "required": false,
+        "dartType": "double",
+        "tsType": "number",
+        "default": 0.06
+      },
+      {
+        "name": "emptyHeightFactor",
+        "type": "number",
+        "required": false,
+        "dartType": "double",
+        "tsType": "number",
+        "default": 0.02
+      },
+      {
+        "name": "filledColor",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string"
+      },
+      {
+        "name": "emptyColor",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string"
+      },
+      {
+        "name": "recipe",
+        "type": "object",
+        "required": false,
+        "default": "default",
+        "dartType": "String",
+        "tsType": "\"default\" | \"chart\"",
+        "notes": "React's switch; Flutter takes the CatchBarIndicator.chart constructor."
+      },
+      {
+        "name": "bars",
+        "type": "list",
+        "required": false,
+        "dartType": "List<CatchBarIndicatorBar>?",
+        "tsType": "readonly CatchBarIndicatorBar[]",
+        "notes": "CatchBarIndicator.chart only: the system BarChart's bars."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "CatchBarIndicator.chart only: what the bars count, read aloud with every bar."
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "required": false,
+        "default": 120,
+        "dartType": "double",
+        "tsType": "number",
+        "notes": "CatchBarIndicator.chart only: the plot height."
+      }
+    ],
+    "states": [
+      "default",
+      "zero-values",
+      "color-override",
+      "chart",
+      "partial-period"
+    ],
+    "slots": [],
+    "tokens": [
+      "radius.xs",
+      "theme.light.color.ink",
+      "theme.light.color.line2"
+    ],
+    "dartRoles": [
+      "CatchBarIndicatorVariant",
+      "CatchSurface",
+      "CatchRadius.xs"
+    ],
+    "goldens": [
+      "meter_family"
+    ],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "The parent layout supplies bounded width and height. Values clamp to the supported fractional range; zero and negative values use the empty color.",
+      "Compose separate bars when needed. The unused series wrapper is retired; callers own shared scales, layout and accessible chart descriptions.",
+      "CatchBarIndicator.chart is the system BarChart: bars on one scale with each value above and its label beneath, a partial (running) period outlined, read aloud as one image."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.mini_bar_chart",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "none",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.mini_bar_chart"
+  },
+  "level": "L3",
+  "roleNoun": "Indicator",
+  "naming": {
+    "useCase": "Bar",
+    "comparedWith": [
+      "catch.loading_indicator",
+      "catch.page_dots"
+    ],
+    "reason": "Displays a known numerical observation against an explicit maximum. Loading and page indicators represent different state."
+  },
+  "react": {
+    "symbol": "CatchBarIndicator",
+    "file": "packages/web-ui/src/components/CatchBarIndicator.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchBarIndicator.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "default",
+        "chart",
+        "partial-period"
+      ]
+    },
+    "notes": "One bar against a maximum (a meter), or the chart recipe: weekly bars with values above and labels below, the running period outlined, read aloud as one image."
+  },
+  "system": {
+    "name": "BarChart",
+    "states": [
+      "rest"
+    ],
+    "slots": [],
+    "props": [
+      {
+        "name": "bars",
+        "tsType": "Array<{ label: string; value: number; partial?: boolean; }>",
+        "required": true
+      },
+      {
+        "name": "label",
+        "tsType": "string",
+        "required": true
+      },
+      {
+        "name": "height",
+        "tsType": "number",
+        "required": false
+      }
+    ]
+  }
+}

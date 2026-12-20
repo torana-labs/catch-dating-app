@@ -34,6 +34,8 @@
     "apps/host/lib/live/assistance/event_assistance_help_entry_section.dart",
     "apps/host/lib/live/assistance/event_assistance_delivery_entry_section.dart",
     "design/components/catch.components.json",
+    "design/components/catch/**",
+    "design/components/members/**",
     "design/components/catch.components.schema.json",
     "design/tokens/catch.tokens.json",
     "tool/design/component_concepts.mjs",

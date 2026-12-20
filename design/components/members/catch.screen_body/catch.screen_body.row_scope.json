@@ -1,0 +1,25 @@
+{
+  "id": "catch.screen_body.row_scope",
+  "symbol": "CatchRowViewportScope",
+  "file": "packages/catch_ui/lib/src/patterns/catch_row_viewport.dart",
+  "summary": "Internal inherited width value owned by CatchRowViewport; consumers cannot publish a fabricated row perimeter.",
+  "states": [
+    "default"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen_body",
+    "parentConceptId": "catch.screen_body",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.screen_body"
+  },
+  "level": "L4",
+  "roleNoun": "Scope",
+  "naming": {
+    "useCase": "RowViewport",
+    "comparedWith": [
+      "catch.screen_body"
+    ],
+    "reason": "Internal inherited width value owned by CatchRowViewport; consumers cannot publish a fabricated row perimeter."
+  }
+}

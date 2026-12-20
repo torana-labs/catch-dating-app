@@ -1,0 +1,155 @@
+{
+  "id": "catch.activity_map_pin",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "ActivityMapPin",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T3",
+  "aliases": [
+    "MapPin",
+    "EventMapPin",
+    "LocationPin"
+  ],
+  "summary": "Canonical activity-colored map pin for resting and selected map marks with optional uppercased selected-state flag text.",
+  "dart": {
+    "symbol": "ActivityMapPin",
+    "file": "packages/catch_events/lib/parts/activity_map_pin.dart",
+    "constructors": [
+      "ActivityMapPin"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/ActivityMapPin",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "ActivityMapPin",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "activityKind",
+        "type": "enum",
+        "required": true,
+        "dartType": "ActivityKind",
+        "values": [
+          "socialRun",
+          "running",
+          "walking",
+          "pickleball",
+          "padel",
+          "tennis",
+          "badminton",
+          "cycling",
+          "spinClass",
+          "yoga",
+          "strengthTraining",
+          "pubQuiz",
+          "barCrawl",
+          "dinner",
+          "singlesMixer",
+          "openActivity"
+        ]
+      },
+      {
+        "name": "selected",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "dartType": "String?"
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "required": false,
+        "dartType": "double?"
+      },
+      {
+        "name": "onTap",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?"
+      }
+    ],
+    "states": [
+      "resting",
+      "selected",
+      "selected-label",
+      "custom-size"
+    ],
+    "slots": [],
+    "tokens": [
+      "space.s1",
+      "space.s2",
+      "radius.pill",
+      "layout.activityMapPinRestingSize",
+      "layout.activityMapPinSelectedSize",
+      "layout.activityMapPinFlagMaxWidth",
+      "layout.activityMapPinNativeCanvasPadding",
+      "layout.activityMapPinShadowBlur",
+      "layout.activityMapPinShadowDy",
+      "opacity.activityMapPinShadow",
+      "theme.light.color.ink",
+      "theme.light.color.primaryInk"
+    ],
+    "dartRoles": [
+      "ActivityKind",
+      "ActivityPalette",
+      "CatchIcons.pin"
+    ],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Use for activity map marks; do not create feature-specific pin glyphs for Explore or event maps unless the map interaction introduces a genuinely new state.",
+      "Selected flag labels are uppercased at the primitive boundary and native map surfaces should render byte-backed markers from the same token metrics."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.activity_map_pin",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "none",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "composition",
+    "decisionRef": "contract-note:feature-binding-predicted-name"
+  },
+  "level": "L5",
+  "roleNoun": "Pin"
+}

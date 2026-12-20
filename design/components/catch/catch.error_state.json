@@ -1,0 +1,270 @@
+{
+  "id": "catch.error_state",
+  "enforcement": {
+    "code": "catch_no_raw_error_surface",
+    "vehicle": "plugin",
+    "states": [
+      "error"
+    ],
+    "probeSeed": "Center(child: Text('Unable to load'))"
+  },
+  "name": "CatchErrorState",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T1",
+  "aliases": [
+    "ErrorView",
+    "ErrorPlaceholder",
+    "RetryState",
+    "FailureState"
+  ],
+  "summary": "Canonical cardless error content with typed full-screen, inline and compact modes, caller-resolved copy, retry and additional actions.",
+  "dart": {
+    "symbol": "CatchErrorState",
+    "file": "packages/catch_ui/lib/src/components/catch_error_state.dart",
+    "constructors": [
+      "CatchErrorState"
+    ]
+  },
+  "react": {
+    "symbol": "CatchErrorState",
+    "file": "packages/web-ui/src/components/CatchErrorState.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchErrorState.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "full-screen",
+        "inline",
+        "compact",
+        "from-error",
+        "with-retry",
+        "secondary-action",
+        "scaffold",
+        "sliver",
+        "icon",
+        "dark"
+      ]
+    },
+    "notes": "mode is \"fullScreen\" | \"inline\" | \"compact\". The retry is a D20 CatchButton with a leading refresh glyph, md when compact and lg otherwise; actions follow it. Scaffold and sliver are Flutter placements; on the web the page places the full-screen or inline state."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Recovery State",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "ErrorState",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string"
+      },
+      {
+        "name": "message",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string"
+      },
+      {
+        "name": "icon",
+        "type": "object",
+        "required": false,
+        "default": "CatchIcons.errorOutlineRounded",
+        "dartType": "IconData",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "onRetry",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?",
+        "tsType": "() => void"
+      },
+      {
+        "name": "retryLabel",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "actions",
+        "type": "list",
+        "required": false,
+        "dartType": "List<Widget>",
+        "tsType": "ReactNode",
+        "notes": "Defaults to an empty action list."
+      },
+      {
+        "name": "footer",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode",
+        "notes": "Content below the actions, such as the debug-only diagnostic disclosure of the framework fallback."
+      },
+      {
+        "name": "mode",
+        "type": "enum",
+        "required": false,
+        "default": "fullScreen",
+        "dartType": "CatchErrorStateMode",
+        "tsType": "CatchErrorStateMode",
+        "values": [
+          "fullScreen",
+          "inline",
+          "compact"
+        ]
+      }
+    ],
+    "states": [
+      "full-screen",
+      "inline",
+      "compact",
+      "from-error",
+      "with-retry",
+      "secondary-action",
+      "scaffold",
+      "sliver",
+      "icon"
+    ],
+    "slots": [
+      {
+        "name": "actions",
+        "kind": "action-widgets",
+        "allowedComponents": [
+          "catch.button"
+        ],
+        "notes": "Use only for a secondary recovery command; primary retry stays in onRetry."
+      },
+      {
+        "name": "footer",
+        "kind": "optional-footer-widget",
+        "notes": "Optional content below the actions: diagnostics or a development note, never a second recovery command."
+      }
+    ],
+    "tokens": [
+      "space.s2",
+      "space.s3",
+      "space.s4",
+      "space.s5",
+      "theme.light.color.bg",
+      "theme.light.color.ink",
+      "theme.light.color.ink2",
+      "theme.light.color.primarySoft",
+      "theme.light.color.danger"
+    ],
+    "dartRoles": [
+      "CatchErrorStateMode",
+      "CatchIconTile.error",
+      "CatchButton",
+      "CatchTextStyles.titleL",
+      "CatchTextStyles.sectionTitle",
+      "CatchTextStyles.bodyLead",
+      "CatchFrameworkErrorState",
+      "appErrorDescriptor"
+    ],
+    "goldens": [
+      "framework_error_state",
+      "framework_error_state_debug_details"
+    ],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.button"
+    ],
+    "notes": [
+      "Use this family for app-facing data-load failures with mapped copy and retry callbacks.",
+      "Shared renderers require caller-resolved retryLabel whenever onRetry is supplied; CatchLocalized error adapters resolve the app descriptor during build.",
+      "Recovery content is cardless; inherit any justified fill or outline from the owning route or section.",
+      "Use scaffold and sliver members for placement only; do not create separate error visual systems.",
+      "Framework crash surfaces mount through CatchFrameworkErrorState, which only places CatchErrorState; never draw a second error anatomy for them."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.error_state",
+    "publicApi": true,
+    "stateOwnership": "display-state-only",
+    "asyncOwnership": "display-state-only",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.error_state"
+  },
+  "level": "L3",
+  "roleNoun": "ErrorState",
+  "naming": {
+    "useCase": ""
+  },
+  "system": {
+    "name": "EmptyState",
+    "states": [
+      "rest"
+    ],
+    "slots": [
+      "title",
+      "body",
+      "action"
+    ],
+    "props": [
+      {
+        "name": "kind",
+        "tsType": "\"empty\" | \"error\" | \"offline\" | \"no-results\" | \"done\"",
+        "required": false
+      },
+      {
+        "name": "icon",
+        "tsType": "IconName",
+        "required": false
+      },
+      {
+        "name": "title",
+        "tsType": "React.ReactNode",
+        "required": true
+      },
+      {
+        "name": "body",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "action",
+        "tsType": "{ label: string; href?: string; onPressed?: () => void; }",
+        "required": false
+      }
+    ]
+  }
+}

@@ -245,20 +245,20 @@
       "code": "catch_no_raw_button_control"
     },
     {
-      "component": "catch.surface",
-      "code": "catch_no_raw_material_control"
-    },
-    {
-      "component": "catch.top_bar",
-      "code": "catch_no_raw_material_control"
-    },
-    {
       "component": "catch.range_slider",
       "code": "catch_no_raw_button_control"
     },
     {
+      "component": "catch.surface",
+      "code": "catch_no_raw_material_control"
+    },
+    {
       "component": "catch.toggle",
       "code": "catch_no_raw_button_control"
+    },
+    {
+      "component": "catch.top_bar",
+      "code": "catch_no_raw_material_control"
     }
   ]
 }

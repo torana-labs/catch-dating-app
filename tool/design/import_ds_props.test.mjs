@@ -12,8 +12,8 @@ import {
   parseSystemTypes,
   section,
   statesFrom,
-  writeSystemBlocks,
 } from "./import_ds_props.mjs";
+import {componentFile, loadComponentRegistry, writeComponentRegistry} from "./lib/component_registry.mjs";
 
 const types = `import * as React from "react";
 export interface FooProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -65,31 +65,20 @@ function fixture() {
   fs.writeFileSync(path.join(components, "Foo/README.md"), readme);
   fs.writeFileSync(path.join(components, "Foo/preview.html"), "part('Error'), part('On a tile, with a note')");
   fs.writeFileSync(path.join(source, "ds/src/index.ts"), "export const CatchFoo = Foo;\nexport const CatchBar = Bar;\n");
-  const record = (id, extra) => [
-    "    {",
-    `      "id": "${id}",`,
-    '      "aliases": ["Kept", "Inline"],',
-    ...extra,
-  ];
-  fs.writeFileSync(path.join(root, "design/components/catch.components.json"), [
-    "{",
-    '  "version": 4,',
-    '  "components": [',
-    ...record("catch.foo", ['      "dart": {"symbol": "CatchFoo", "constructors": ["CatchFoo", "CatchFoo.big"]}']),
-    "    },",
-    ...record("catch.foo_two", ['      "dart": {"symbol": "CatchFooTwo"}']),
-    "    },",
-    ...record("catch.bar", ['      "status": "planned"']),
-    "    }",
-    "  ]",
-    "}",
-    "",
-  ].join("\n"));
+  const aliases = ["Kept", "Inline"];
+  writeComponentRegistry(root, {
+    version: 4,
+    components: [
+      {id: "catch.foo", aliases, dart: {symbol: "CatchFoo", constructors: ["CatchFoo", "CatchFoo.big"]}},
+      {id: "catch.foo_two", aliases, dart: {symbol: "CatchFooTwo"}},
+      {id: "catch.bar", aliases, status: "planned"},
+    ],
+  });
   return {root, source, components};
 }
 
-const registryOf = (root) => JSON.parse(fs.readFileSync(path.join(root, "design/components/catch.components.json"), "utf8"));
-const byId = (root, id) => registryOf(root).components.find((component) => component.id === id);
+const byId = (root, id) => loadComponentRegistry(root).components.find((component) => component.id === id);
+const fooFile = (root) => path.join(root, componentFile("catch.foo"));
 
 test("parses a component's own props, as a function or a forwardRef const", () => {
   const declarations = parseSystemTypes(types);
@@ -129,16 +118,17 @@ test("the Flutter section names constructors and says when there is no symbol", 
 
 test("writes blocks and guidelines, keeps other fields byte for byte, and is idempotent", () => {
   const {root, source} = fixture();
-  const before = fs.readFileSync(path.join(root, "design/components/catch.components.json"), "utf8");
+  const before = fs.readFileSync(fooFile(root), "utf8");
   assert.deepEqual(importDesignSource({root, sourceRoot: source, check: false, table}).problems, []);
-  const first = fs.readFileSync(path.join(root, "design/components/catch.components.json"), "utf8");
-  assert.ok(first.includes('"aliases": ["Kept", "Inline"]'));
+  const first = fs.readFileSync(fooFile(root), "utf8");
+  const {system: _written, ...kept} = JSON.parse(first);
+  assert.deepEqual(kept, JSON.parse(before));
+  assert.deepEqual(Object.keys(JSON.parse(first)).at(-1), "system");
   const system = byId(root, "catch.foo").system;
   assert.equal(system.name, "Foo");
   assert.deepEqual(system.states, ["rest", "hover", "pressed", "error", "disabled"]);
   assert.deepEqual(system.slots, ["title", "action", "children"]);
   assert.deepEqual(byId(root, "catch.foo_two").system, system);
-  assert.deepEqual(writeSystemBlocks(first, new Map()), first);
   assert.ok(before.length < first.length);
 
   const guideline = fs.readFileSync(path.join(root, "design/components/guidelines/catch.foo.md"), "utf8");
@@ -150,19 +140,19 @@ test("writes blocks and guidelines, keeps other fields byte for byte, and is ide
   assert.match(planned, /No Flutter symbol yet/u);
 
   assert.deepEqual(importDesignSource({root, sourceRoot: source, check: false, table}).problems, []);
-  assert.equal(fs.readFileSync(path.join(root, "design/components/catch.components.json"), "utf8"), first);
+  assert.equal(fs.readFileSync(fooFile(root), "utf8"), first);
   assert.deepEqual(importDesignSource({root, sourceRoot: source, check: true, table}).problems, []);
 });
 
 test("--check fails when the registry, a guideline or the source moves", () => {
   const {root, source, components} = fixture();
   importDesignSource({root, sourceRoot: source, check: false, table});
-  const registryFile = path.join(root, "design/components/catch.components.json");
+  const registryFile = fooFile(root);
   const guideline = path.join(root, "design/components/guidelines/catch.foo.md");
   const original = fs.readFileSync(registryFile, "utf8");
 
   fs.writeFileSync(registryFile, original.replace('"name": "title"', '"name": "heading"'));
-  assert.match(importDesignSource({root, sourceRoot: source, check: true, table}).problems.join("\n"), /system blocks are stale/u);
+  assert.match(importDesignSource({root, sourceRoot: source, check: true, table}).problems.join("\n"), /catch\.foo\.json: system block is stale/u);
   fs.writeFileSync(registryFile, original);
 
   const text = fs.readFileSync(guideline, "utf8");
@@ -187,10 +177,10 @@ test("without the source --check still compares props, slots and Flutter section
   assert.deepEqual(clean.problems, []);
   assert.match(clean.notices.join("\n"), /states and guideline text were not compared/u);
 
-  const registryFile = path.join(root, "design/components/catch.components.json");
+  const registryFile = fooFile(root);
   const original = fs.readFileSync(registryFile, "utf8");
   fs.writeFileSync(registryFile, original.replace('"name": "title"', '"name": "heading"'));
-  assert.match(importDesignSource({root, sourceRoot: null, check: true, table}).problems.join("\n"), /system blocks are stale/u);
+  assert.match(importDesignSource({root, sourceRoot: null, check: true, table}).problems.join("\n"), /catch\.foo\.json: system block is stale/u);
   fs.writeFileSync(registryFile, original.replace('"CatchFoo.big"', '"CatchFoo.large"'));
   assert.match(importDesignSource({root, sourceRoot: null, check: true, table}).problems.join("\n"), /catch\.foo\.md is stale/u);
   assert.match(importDesignSource({root, sourceRoot: null, check: false, table}).problems.join("\n"), /No design source found/u);

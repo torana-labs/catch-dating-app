@@ -1,0 +1,17 @@
+{
+  "id": "catch.top_bar.navigation",
+  "symbol": "CatchTopBarNavigation",
+  "file": "packages/catch_ui/lib/src/components/catch_top_bar_navigation.dart",
+  "summary": "Typed leading navigation mode and caller-owned destination callback; appearance belongs to the shared app-bar control.",
+  "states": [
+    "default",
+    "configured"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.top_bar",
+    "parentConceptId": "catch.top_bar",
+    "qualifier": "recipe",
+    "decisionRef": "pattern-family:top-bar-recipes"
+  }
+}

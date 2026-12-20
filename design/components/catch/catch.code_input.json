@@ -1,0 +1,246 @@
+{
+  "id": "catch.code_input",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchCodeInput",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T2",
+  "aliases": [
+    "OtpInput",
+    "PinCodeInput",
+    "VerificationCodeInput",
+    "OtpField"
+  ],
+  "summary": "Editable one-time-code input with synchronized digit surfaces, exact-length filtering, paste, SMS autofill, caller-resolved semantics, and submission callbacks.",
+  "dart": {
+    "symbol": "CatchCodeInput",
+    "file": "packages/catch_ui/lib/src/components/catch_code_input.dart",
+    "constructors": [
+      "CatchCodeInput"
+    ]
+  },
+  "react": {
+    "symbol": "CatchCodeInput",
+    "file": "packages/web-ui/src/components/CatchCodeInput.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchCodeInput.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "empty",
+        "partial",
+        "active-caret",
+        "complete",
+        "custom-length",
+        "no-caret",
+        "error",
+        "dark"
+      ]
+    },
+    "notes": "Digit cells over one transparent native input with autocomplete one-time-code and a numeric keyboard, so paste, SMS autofill and screen readers use one text field, as in Flutter. Flutter's controller has no React prop; value is the web's optional controlled code, and the component keeps its own otherwise."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/CodeInput",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "CodeInput",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "length",
+        "type": "number",
+        "required": false,
+        "default": 6,
+        "dartType": "int?",
+        "tsType": "number",
+        "notes": "Exact contract length takes precedence; otherwise length defaults to six."
+      },
+      {
+        "name": "active",
+        "type": "number",
+        "required": false,
+        "dartType": "int?",
+        "tsType": "number"
+      },
+      {
+        "name": "caret",
+        "type": "bool",
+        "required": false,
+        "default": true,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "required": false,
+        "dartType": "double",
+        "tsType": "number"
+      },
+      {
+        "name": "gap",
+        "type": "number",
+        "required": false,
+        "dartType": "double",
+        "tsType": "number"
+      },
+      {
+        "name": "controller",
+        "type": "object",
+        "required": true,
+        "dartType": "TextEditingController",
+        "tsType": null,
+        "notes": "Owns the editable value. Visual cells listen directly, including programmatic edits."
+      },
+      {
+        "name": "semanticsLabel",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string"
+      },
+      {
+        "name": "onChanged",
+        "type": "callback",
+        "required": true,
+        "dartType": "ValueChanged<String>",
+        "tsType": "(value: string) => void"
+      },
+      {
+        "name": "onSubmitted",
+        "type": "callback",
+        "required": true,
+        "dartType": "ValueChanged<String>",
+        "tsType": "(value: string) => void"
+      },
+      {
+        "name": "autofocus",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "default": "ready",
+        "dartType": "CatchCodeInputStatus",
+        "tsType": "CatchCodeInputStatus",
+        "values": [
+          "ready",
+          "error"
+        ]
+      },
+      {
+        "name": "contract",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchContractFieldConstraints?",
+        "tsType": "CatchContractFieldConstraints"
+      },
+      {
+        "name": "contractExemption",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "inputKey",
+        "type": "object",
+        "required": false,
+        "dartType": "Key?",
+        "tsType": null
+      }
+    ],
+    "states": [
+      "empty",
+      "partial",
+      "active-caret",
+      "complete",
+      "custom-length",
+      "no-caret",
+      "error"
+    ],
+    "slots": [],
+    "tokens": [
+      "space.s1",
+      "space.s2",
+      "space.s3",
+      "radius.md",
+      "theme.light.color.ink",
+      "theme.light.color.line",
+      "theme.light.color.surface"
+    ],
+    "dartRoles": [
+      "CatchTextStyles.code",
+      "CatchLayout.otpDigitHeight",
+      "CatchLayout.otpDigitGap"
+    ],
+    "goldens": [
+      "code_input_family"
+    ],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "CatchCodeInput is the editable production contract. CatchCodeInputRow mounts display-only visual cells directly.",
+      "The preview-only forwarding wrapper and former CatchOtpCodeField name are removed; no compatibility alias remains.",
+      "Use CatchCodeInputStatus for validation appearance; caret and autofocus remain independent interaction options."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.code_input",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.code_input",
+    "decisionRef": "pattern-family:code-entry-canonical-input"
+  },
+  "level": "L3",
+  "roleNoun": "Input",
+  "naming": {
+    "useCase": "Code",
+    "comparedWith": [
+      "catch.field.text_input"
+    ],
+    "reason": "Fixed-length digits and SMS one-time-code behavior compose the shared text input; the display-only row remains anatomy, not a second editable input."
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "catch.section.day_header",
+  "symbol": "CatchDaySectionHeader",
+  "file": "packages/catch_ui/lib/src/components/catch_day_section_header.dart",
+  "summary": "Chronological section header for day-grouped feeds with optional count and sticky sliver delegate support.",
+  "states": [
+    "regular",
+    "with-count",
+    "sticky",
+    "animated-count",
+    "delegate"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.section",
+    "parentConceptId": "catch.section",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.section"
+  },
+  "level": "L3",
+  "roleNoun": "Header",
+  "naming": {
+    "useCase": "DaySection",
+    "comparedWith": [
+      "catch.section.header"
+    ],
+    "reason": "Chronological feed heading owns sticky background and uncapped animated integer count through a persistent-header delegate; ordinary section headings do not own that scroll presentation."
+  }
+}

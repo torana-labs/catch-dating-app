@@ -1,0 +1,26 @@
+{
+  "id": "catch.screen_body.workspace_back_scope",
+  "symbol": "CatchWorkspaceBackScope",
+  "file": "packages/catch_ui/lib/src/patterns/catch_workspace_back_scope.dart",
+  "summary": "Provides route-owned parent navigation to existing top bars without a second navigator.",
+  "states": [
+    "parent-back",
+    "root-fallback"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen_body",
+    "parentConceptId": "catch.screen_body",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.screen_body"
+  },
+  "level": "L4",
+  "roleNoun": "Scope",
+  "naming": {
+    "useCase": "WorkspaceBack",
+    "comparedWith": [
+      "catch.screen_body"
+    ],
+    "reason": "Provides route-owned parent navigation to existing top bars without a second navigator. It remains a member of the canonical screen-body layout family."
+  }
+}

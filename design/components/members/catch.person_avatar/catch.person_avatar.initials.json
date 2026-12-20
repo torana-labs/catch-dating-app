@@ -1,0 +1,31 @@
+{
+  "id": "catch.person_avatar.initials",
+  "symbol": "CatchAvatarInitialsSurface",
+  "file": "packages/catch_ui/lib/src/components/catch_avatar_initials_surface.dart",
+  "summary": "One initials renderer with quiet person and caller-colored activity recipes; its parent owns image loading, clipping, rings and status.",
+  "states": [
+    "derived",
+    "explicit",
+    "empty",
+    "activity",
+    "dim",
+    "activity-empty"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.person_avatar",
+    "parentConceptId": "catch.person_avatar",
+    "qualifier": "anatomy",
+    "decisionRef": "pattern-family:avatar-initials-surface"
+  },
+  "level": "L3",
+  "roleNoun": "Surface",
+  "naming": {
+    "useCase": "AvatarInitials",
+    "comparedWith": [
+      "catch.person_avatar",
+      "catch.surface"
+    ],
+    "reason": "The avatar parent owns photo loading, clipping and status. This member paints initials when no photo is available, preserving distinct quiet-person and activity-pigment recipes. Surface owns general box paint and interaction; it does not derive initials or render an avatar fallback."
+  }
+}

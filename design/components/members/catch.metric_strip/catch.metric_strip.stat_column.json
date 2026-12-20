@@ -1,0 +1,37 @@
+{
+  "id": "catch.metric_strip.stat_column",
+  "symbol": "CatchMetricTile",
+  "file": "packages/catch_ui/lib/src/components/catch_metric_tile.dart",
+  "summary": "One value and supporting label, with natural-height display and bounded compact value/unit recipes. CatchMetricTile.stat is the system Stat tile: label, value, note and noteTone (CatchMetricTileTone), 118 px at least so a CatchStack row with equal set lines up; mode plain is the system's inline Stat with a section-size value and no box.",
+  "states": [
+    "plain",
+    "highlighted",
+    "centered",
+    "with-icon",
+    "mono-value",
+    "surfaced",
+    "default",
+    "with-unit",
+    "long-label",
+    "color-overrides",
+    "stat",
+    "stat-note-tone",
+    "stat-inline"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.metric_strip",
+    "parentConceptId": "catch.metric_strip",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.metric_strip"
+  },
+  "level": "L3",
+  "roleNoun": "Tile",
+  "naming": {
+    "useCase": "Metric",
+    "comparedWith": [
+      "catch.analytics_metric"
+    ],
+    "reason": "Displays one scalar value and its label, with an optional icon, unit, emphasis or surface. DataQualityMetricTile adds an explicit completeness status, status label, warning chrome and explanatory caption; simple values do not claim that data-quality contract."
+  }
+}

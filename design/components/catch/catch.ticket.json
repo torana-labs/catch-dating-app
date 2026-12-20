@@ -1,0 +1,215 @@
+{
+  "id": "catch.ticket",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchTicket",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T2",
+  "aliases": [
+    "TicketCard",
+    "TicketShape",
+    "PerforatedCard",
+    "TicketFrame"
+  ],
+  "summary": "Ticket material: a hero recipe for a bounded, collapsing surface and a width-driven card recipe that owns the notched outline, elevation, tap surface, activity-card media ratio, perforation and body inset.",
+  "dart": {
+    "symbol": "CatchTicket",
+    "file": "packages/catch_ui/lib/src/components/catch_ticket.dart",
+    "constructors": [
+      "CatchTicket.hero",
+      "CatchTicket.card"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Ticket",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Ticket",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "mediaBuilder",
+        "type": "callback",
+        "required": true,
+        "dartType": "CatchTicketSectionBuilder",
+        "tsType": "(compact: boolean) => ReactNode"
+      },
+      {
+        "name": "bodyBuilder",
+        "type": "callback",
+        "required": true,
+        "dartType": "CatchTicketSectionBuilder",
+        "tsType": "(compact: boolean) => ReactNode"
+      },
+      {
+        "name": "lineColor",
+        "type": "color",
+        "required": false,
+        "dartType": "Color?",
+        "tsType": "string"
+      },
+      {
+        "name": "onTap",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?",
+        "tsType": "() => void",
+        "notes": "Card recipe only."
+      }
+    ],
+    "states": [
+      "compact",
+      "expanded",
+      "large-text",
+      "card"
+    ],
+    "slots": [
+      "mediaBuilder",
+      "bodyBuilder"
+    ],
+    "tokens": [
+      "space.s2",
+      "space.s3",
+      "space.s4",
+      "space.s5",
+      "theme.light.color.line2"
+    ],
+    "dartRoles": [
+      "CatchTicketSectionBuilder",
+      "CatchTicketDivider",
+      "CatchTicketShapeClipper",
+      "CatchTicketPerforationPainter",
+      "CatchLayout",
+      "CatchInsets.pageBody"
+    ],
+    "goldens": [],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Preserve the existing fitted-body layout at text scale 2.0; the caller owns concise content and semantics for both compact and expanded slots."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Ticket geometry is independent of event, organizer or booking models; callers own their visual and body content.",
+      "The hero recipe supplies the same compact flag to both builders and retains the existing media-height clamp and fitted body. It owns CatchTicketDivider; lineColor defaults to the theme line color.",
+      "Use the notched outline and perforated divider as shape material inside feature-owned cards."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.ticket",
+    "publicApi": true,
+    "stateOwnership": "slot-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.ticket"
+  },
+  "level": "L3",
+  "roleNoun": "Ticket",
+  "naming": {
+    "useCase": ""
+  },
+  "react": {
+    "symbol": "CatchTicket",
+    "file": "packages/web-ui/src/components/CatchTicket.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchTicket.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "valid",
+        "no-code",
+        "used",
+        "refunded",
+        "night"
+      ]
+    },
+    "notes": "The system Ticket: the format-coloured head, three facts, a perforation and a real QR code (CatchQrCode) beside the guest and the code. Door copy and status labels are props with English defaults."
+  },
+  "system": {
+    "name": "Ticket",
+    "states": [
+      "rest",
+      "used",
+      "refunded"
+    ],
+    "slots": [
+      "title",
+      "organiser",
+      "formatLabel",
+      "guest"
+    ],
+    "props": [
+      {
+        "name": "title",
+        "tsType": "React.ReactNode",
+        "required": true
+      },
+      {
+        "name": "format",
+        "tsType": "Format",
+        "required": true
+      },
+      {
+        "name": "organiser",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "formatLabel",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "facts",
+        "tsType": "Array<{ label: React.ReactNode; value: React.ReactNode; }>",
+        "required": true
+      },
+      {
+        "name": "code",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "guest",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "status",
+        "tsType": "\"valid\" | \"used\" | \"refunded\"",
+        "required": false
+      }
+    ]
+  }
+}

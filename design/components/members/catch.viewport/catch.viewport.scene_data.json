@@ -1,0 +1,17 @@
+{
+  "id": "catch.viewport.scene_data",
+  "symbol": "CatchViewportSceneData",
+  "file": "packages/catch_ui/lib/src/patterns/catch_viewport_scene_data.dart",
+  "summary": "Immutable bounded scene width, height and inherited safe-area padding.",
+  "states": [
+    "bounded-dimensions",
+    "safe-area-metrics"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.viewport",
+    "parentConceptId": "catch.viewport",
+    "qualifier": "anatomy",
+    "decisionRef": "pattern-family:local-viewport-recipes"
+  }
+}

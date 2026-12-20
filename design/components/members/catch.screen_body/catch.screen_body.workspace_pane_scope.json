@@ -1,0 +1,26 @@
+{
+  "id": "catch.screen_body.workspace_pane_scope",
+  "symbol": "CatchWorkspacePaneScope",
+  "file": "packages/catch_ui/lib/src/patterns/catch_navigation_viewport.dart",
+  "summary": "Reports local pane presentation to existing root and route scaffold recipes.",
+  "states": [
+    "single-pane",
+    "concurrent-panes"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen_body",
+    "parentConceptId": "catch.screen_body",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.screen_body"
+  },
+  "level": "L4",
+  "roleNoun": "Scope",
+  "naming": {
+    "useCase": "WorkspacePane",
+    "comparedWith": [
+      "catch.screen_body"
+    ],
+    "reason": "Reports local pane presentation to existing root and route scaffold recipes. It remains a member of the canonical screen-body layout family."
+  }
+}

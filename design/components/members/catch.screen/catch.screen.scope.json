@@ -1,0 +1,26 @@
+{
+  "id": "catch.screen.scope",
+  "symbol": "CatchScreenScope",
+  "file": "packages/catch_ui/lib/src/patterns/catch_screen.dart",
+  "summary": "Publishes whether the screen's body has scrolled past 4px, as CatchScreenScopeData; CatchScreen is its only provider and the top bar its first reader.",
+  "states": [
+    "rest",
+    "scrolled"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen",
+    "parentConceptId": "catch.screen",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.screen"
+  },
+  "level": "L4",
+  "roleNoun": "Scope",
+  "naming": {
+    "useCase": "Screen",
+    "comparedWith": [
+      "catch.screen"
+    ],
+    "reason": "Publishes the screen's scroll state to its top bar and body; CatchScreen owns the scroll listener and provides it."
+  }
+}

@@ -1,0 +1,247 @@
+{
+  "id": "catch.workspace_header",
+  "name": "CatchWorkspaceHeader",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T2",
+  "aliases": [
+    "QueueHeader",
+    "WorkspaceTitle"
+  ],
+  "summary": "The 56px header of one workspace pane, or of a whole page placed straight in the body: a breadcrumb kicker, the title with a muted count and note, the item's position with previous and next, the list's views as a select, and filters (chips with counts and search) as a second row, all as data.",
+  "dart": {
+    "symbol": "CatchWorkspaceHeader",
+    "file": "packages/catch_ui/lib/src/patterns/catch_workspace_header_layout.dart",
+    "constructors": [
+      "CatchWorkspaceHeader"
+    ]
+  },
+  "react": {
+    "symbol": "CatchWorkspaceHeader",
+    "file": "packages/web-ui/src/components/CatchWorkspaceHeader.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchWorkspaceHeader.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "queue-header",
+        "views",
+        "filters",
+        "position",
+        "page-header"
+      ]
+    },
+    "notes": "Design system v15 PaneHeader. Sticky at the top of its pane, it bleeds over the pane's --catch-pane-inline padding; straight in the viewport body it insets by the shell gutter and heads every pane under it. A detail beside its list (CatchPaneLayout split) drops its back arrow and breadcrumb."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/PaneHeader",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "PaneHeader",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "title",
+        "type": "widget",
+        "required": true,
+        "dartType": "Widget",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "kicker",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "count",
+        "type": "number",
+        "required": false,
+        "dartType": "int?",
+        "tsType": "number"
+      },
+      {
+        "name": "note",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "back",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchWorkspaceHeaderBack?",
+        "tsType": "CatchWorkspaceHeaderBack"
+      },
+      {
+        "name": "position",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchWorkspaceHeaderPosition?",
+        "tsType": "CatchWorkspaceHeaderPosition"
+      },
+      {
+        "name": "views",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchWorkspaceHeaderViews?",
+        "tsType": "CatchWorkspaceHeaderViews"
+      },
+      {
+        "name": "filters",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchWorkspaceHeaderFilters?",
+        "tsType": "CatchWorkspaceHeaderFilters"
+      },
+      {
+        "name": "actions",
+        "type": "widget",
+        "required": false,
+        "dartType": "List<Widget>?",
+        "tsType": "ReactNode"
+      }
+    ],
+    "states": [
+      "content-growth",
+      "content-shrink",
+      "single-pane",
+      "hidden-ancestor",
+      "text-scale-2"
+    ],
+    "slots": [],
+    "tokens": [
+      "space.s4",
+      "space.s6",
+      "theme.light.color.line",
+      "theme.light.color.surface"
+    ],
+    "dartRoles": [],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Every queue and directory header is this record with data; no screen builds its own header row.",
+      "Flutter's CatchWorkspaceHeader measures the header inside CatchWorkspaceHeaderLayout; the title, views, filters and position props follow in the Flutter mirror.",
+      "CatchPaneHeader draws the system PaneHeader as data (title, kicker, count, note, back, trailing) inside a CatchWorkspaceHeader; views, filters and position follow."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.workspace_header",
+    "publicApi": true,
+    "stateOwnership": "slot-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "member",
+    "conceptId": "catch.screen_body",
+    "parentConceptId": "catch.screen_body",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.screen_body"
+  },
+  "level": "L4",
+  "roleNoun": "Header",
+  "naming": {
+    "useCase": "Workspace",
+    "comparedWith": [
+      "catch.step_header",
+      "catch.screen_body"
+    ],
+    "reason": "Heads one pane of the screen body beside sibling panes, with views, filters and position as data; the step header heads one step of a flow with its progress."
+  },
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "The Flutter Widgetbook contract covers measured header growth, shrink, a single pane, a header without a layout ancestor and large text; the React Contract story covers queue, views, filters, position and page headers."
+  },
+  "system": {
+    "name": "PaneHeader",
+    "states": [
+      "rest"
+    ],
+    "slots": [
+      "title",
+      "kicker",
+      "note",
+      "back",
+      "children"
+    ],
+    "props": [
+      {
+        "name": "title",
+        "tsType": "React.ReactNode",
+        "required": true
+      },
+      {
+        "name": "kicker",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "count",
+        "tsType": "number",
+        "required": false
+      },
+      {
+        "name": "note",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "back",
+        "tsType": "Act & { close?: boolean; }",
+        "required": false
+      },
+      {
+        "name": "position",
+        "tsType": "{ label: string; previous?: Act; next?: Act; }",
+        "required": false
+      },
+      {
+        "name": "views",
+        "tsType": "{ items: Array<{ value: string; label: string; count?: number; }>; value: string; label?: string; }",
+        "required": false
+      },
+      {
+        "name": "filters",
+        "tsType": "{ chips?: Array<{ label: string; count?: number; selected?: boolean; }>; search?: { placeholder: string; value?: string; }; }",
+        "required": false
+      },
+      {
+        "name": "children",
+        "tsType": "React.ReactNode",
+        "required": false
+      }
+    ]
+  }
+}

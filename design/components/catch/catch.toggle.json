@@ -1,0 +1,201 @@
+{
+  "id": "catch.toggle",
+  "enforcement": {
+    "code": "catch_no_raw_button_control",
+    "vehicle": "plugin",
+    "replaces": [
+      "Radio",
+      "SegmentedButton",
+      "Switch"
+    ],
+    "replacement": "CatchToggleInput or CatchChoiceInput.segmented",
+    "steeringGroup": "button",
+    "steeringCode": "catch_no_raw_button_control",
+    "probeSeed": "Switch(value: false, onChanged: (_) {})"
+  },
+  "name": "CatchToggleInput",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T2",
+  "aliases": [
+    "Switch",
+    "ToggleSwitch",
+    "SwitchInput",
+    "OnOffSwitch"
+  ],
+  "summary": "Canonical settings toggle control with animated pill track, primary on fill, quiet off track, surface knob, disabled opacity, Enter/Space activation, and a 2 px focus-visible ring.",
+  "dart": {
+    "symbol": "CatchToggleInput",
+    "file": "packages/catch_ui/lib/src/components/catch_toggle_input.dart",
+    "constructors": [
+      "CatchToggleInput",
+      "CatchToggleInput.field"
+    ]
+  },
+  "react": {
+    "symbol": "CatchToggleInput",
+    "file": "packages/web-ui/src/components/CatchToggleInput.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchToggleInput.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "off",
+        "on",
+        "disabled"
+      ]
+    },
+    "notes": "The settings switch on web, a role=switch button with the Flutter geometry and the toggle and field recipes; Admin settings use it. Acknowledgements and checklists use CatchCheckboxInput."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Toggle",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Toggle",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "value",
+        "type": "bool",
+        "required": true,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "onChanged",
+        "type": "callback",
+        "required": true,
+        "dartType": "ValueChanged<bool>?",
+        "tsType": "((value: boolean) => void) | null"
+      },
+      {
+        "name": "semanticLabel",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      }
+    ],
+    "states": [
+      "off",
+      "on",
+      "disabled",
+      "semantic-labelled",
+      "keyboard-focused",
+      "field-recipe"
+    ],
+    "slots": [],
+    "tokens": [
+      "space.s1",
+      "space.s2",
+      "space.s3",
+      "space.s4",
+      "radius.pill",
+      "theme.light.color.primary",
+      "theme.light.color.ink",
+      "theme.light.color.line2",
+      "theme.light.color.surface"
+    ],
+    "dartRoles": [
+      "CatchLayout.toggleTrackWidth",
+      "CatchLayout.toggleKnobExtent",
+      "CatchFieldTokens.focusRingWidth",
+      "CatchElevation.toggleKnob"
+    ],
+    "goldens": [
+      "toggle_input_family"
+    ],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Use CatchField.toggle for labeled settings rows and CatchToggleInput for the boolean control. The field recipe shares the same interaction, semantics, focus and reduced-motion implementation with its existing compact geometry."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.toggle",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.toggle",
+    "decisionRef": "pattern-family:toggle-canonical-input"
+  },
+  "level": "L3",
+  "roleNoun": "Input",
+  "naming": {
+    "useCase": "Toggle",
+    "comparedWith": [
+      "catch.field.text_input",
+      "catch.code_input"
+    ],
+    "reason": "Edits a boolean through on/off track activation, including the existing compact field geometry. Text and code inputs own character editing and keyboard/text contracts, so the boolean control remains a distinct Input use case."
+  },
+  "system": {
+    "name": "Switch",
+    "states": [
+      "rest",
+      "on",
+      "off",
+      "disabled"
+    ],
+    "slots": [],
+    "props": [
+      {
+        "name": "on",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "defaultOn",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "onChange",
+        "tsType": "(on: boolean) => void",
+        "required": false
+      },
+      {
+        "name": "label",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "busy",
+        "tsType": "boolean",
+        "required": false
+      }
+    ]
+  }
+}

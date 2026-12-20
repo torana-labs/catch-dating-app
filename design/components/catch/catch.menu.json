@@ -1,0 +1,257 @@
+{
+  "id": "catch.menu",
+  "enforcement": {
+    "code": "catch_no_raw_button_control",
+    "vehicle": "plugin",
+    "replaces": [
+      "DropdownButton",
+      "MenuAnchor",
+      "PopupMenuButton"
+    ],
+    "replacement": "CatchMenu.anchored, CatchActionMenu, or CatchSelectionMenu",
+    "steeringGroup": "button",
+    "steeringCode": "catch_no_raw_button_control",
+    "probeSeed": "PopupMenuButton<void>(itemBuilder: (_) => const [])"
+  },
+  "name": "CatchMenu",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T1",
+  "aliases": [
+    "DropdownMenu",
+    "PopupMenu",
+    "OverflowMenu",
+    "ContextMenu",
+    "SelectMenu"
+  ],
+  "absorbs": [
+    "CatchActionMenu",
+    "CatchSelectionMenu"
+  ],
+  "summary": "Canonical menu family with separate command overflow and adaptive mutually-exclusive selection contracts.",
+  "dart": {
+    "symbol": "CatchMenu",
+    "file": "packages/catch_ui/lib/src/components/catch_menu.dart",
+    "constructors": [
+      "CatchMenu",
+      "CatchMenu.anchored"
+    ]
+  },
+  "react": {
+    "symbol": "CatchMenu",
+    "file": "packages/web-ui/src/components/CatchMenu.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchMenu.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "default",
+        "action-row",
+        "choice-row",
+        "choice-row-selected",
+        "disabled-row",
+        "danger-row",
+        "with-icons",
+        "with-sublabels",
+        "sectioned",
+        "scrolling",
+        "anchored-selection",
+        "anchored-trigger"
+      ]
+    },
+    "notes": "Recipes panel (Flutter's CatchMenu) and anchored (CatchMenu.anchored). A menu whose rows are all choices is a listbox of options, otherwise a menu of items. Arrow keys, Home and End move between rows; Escape, Tab, a choice or an outside press close an anchored menu, and Escape returns focus to the trigger. The anchored panel opens on the side with more room inside a 16px viewport inset. Web additions: label names the menu for assistive technology, align picks the trigger edge, and the builder's controller (isOpen, open, close, toggle) adds triggerProps, the popup semantics, ref and keys to spread on the trigger; Flutter's builder child has no web use. Sublabels are ink2 because Flutter's ink3 is under 4.5:1. compact-selection-sheet is the CatchSelectionMenu member's adaptive sheet, which has no web member yet."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Menu",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Menu",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "items",
+        "type": "generic-list",
+        "required": true,
+        "dartType": "List<CatchMenuItem<T>>",
+        "tsType": "CatchMenuItem<T>[]"
+      },
+      {
+        "name": "onSelected",
+        "type": "callback",
+        "required": false,
+        "dartType": "void Function(T value, CatchMenuItem<T> item)?",
+        "tsType": "(value: T, item: CatchMenuItem<T>) => void"
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "required": false,
+        "dartType": "double?",
+        "tsType": "number"
+      },
+      {
+        "name": "builder",
+        "type": "callback",
+        "required": false,
+        "dartType": "CatchMenuBuilder",
+        "tsType": "(controller: CatchMenuController) => ReactNode"
+      },
+      {
+        "name": "controller",
+        "type": "object",
+        "required": false,
+        "dartType": "MenuController?",
+        "tsType": null
+      },
+      {
+        "name": "alignmentOffset",
+        "type": "object",
+        "required": false,
+        "dartType": "Offset",
+        "tsType": "{x: number; y: number}"
+      }
+    ],
+    "states": [
+      "default",
+      "action-row",
+      "choice-row",
+      "choice-row-selected",
+      "disabled-row",
+      "danger-row",
+      "with-icons",
+      "with-sublabels",
+      "sectioned",
+      "scrolling",
+      "compact-selection-sheet",
+      "anchored-selection",
+      "anchored-trigger"
+    ],
+    "slots": [],
+    "tokens": [
+      "space.s2",
+      "space.s3",
+      "radius.md",
+      "theme.light.color.surface",
+      "theme.light.color.ink",
+      "theme.light.color.ink2",
+      "theme.light.color.ink3",
+      "theme.light.color.line",
+      "theme.light.color.line2",
+      "theme.light.color.danger"
+    ],
+    "dartRoles": [
+      "CatchMenuItem",
+      "CatchMenuItemVariant",
+      "CatchActionMenuItem",
+      "CatchSelectionMenuItem",
+      "CatchMenuRow",
+      "CatchActionMenu",
+      "CatchSelectionMenu",
+      "CatchSelectionSheet",
+      "CatchSurface",
+      "CatchIconAction",
+      "CatchTextStyles.body",
+      "CatchTextStyles.mono",
+      "CatchMenuBuilder",
+      "CatchMenuViewport"
+    ],
+    "goldens": [],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    },
+    "constructorProps": {
+      "CatchMenu": [
+        "items",
+        "onSelected",
+        "width"
+      ],
+      "CatchMenu.anchored": [
+        "items",
+        "builder",
+        "controller",
+        "onSelected",
+        "width",
+        "alignmentOffset"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.icon_button",
+      "catch.surface"
+    ],
+    "notes": [
+      "Use CatchActionMenu only for short command lists. Keep sort, filter, and other selected choices out of overflow.",
+      "Use CatchSelectionMenu.control when the current choice should remain visible or mutually-exclusive choices are too numerous, long, or dynamic for an inline CatchChoiceInput.segmented; use CatchSelectionMenu.adaptive with a custom trigger when needed.",
+      "Informational status belongs on the owning page, not as a disabled menu row. Disabled commands must explain why they are unavailable.",
+      "Use explicit section boundaries instead of drawing a divider after every row.",
+      "CatchMenu.anchored pairs the trigger and panel, carries shell obstruction into the overlay, flips above low triggers and constrains long menus. Direct top/bottom anchored previews and geometry tests cover the same closed/open, flipped and scrolling states as the former anchor wrapper.",
+      "CatchSelectionMenu.adaptive accepts the existing trigger builder; .control owns the standard visible button and its labelBuilder. Both keep the same selection state and callback contract and reuse CatchSelectionSheet on compact windows."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.menu",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.menu"
+  },
+  "level": "L3",
+  "roleNoun": "Menu",
+  "naming": {
+    "useCase": ""
+  },
+  "system": {
+    "name": "Menu",
+    "states": [
+      "rest"
+    ],
+    "slots": [],
+    "props": [
+      {
+        "name": "items",
+        "tsType": "MenuItem[]",
+        "required": true
+      },
+      {
+        "name": "label",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "defaultOpen",
+        "tsType": "boolean",
+        "required": false
+      }
+    ]
+  }
+}

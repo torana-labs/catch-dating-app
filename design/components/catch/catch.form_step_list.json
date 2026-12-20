@@ -1,0 +1,156 @@
+{
+  "id": "catch.form_step_list",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "CatchFormStepList",
+  "status": "active",
+  "kind": "pattern",
+  "tier": "T2",
+  "aliases": [
+    "StepRail",
+    "StageRail",
+    "FormStepNavigator",
+    "FormStepOverview"
+  ],
+  "summary": "Resumable form-section navigator: ordered step rows with caller-resolved completion status labels and caller-owned step selection, shared by app, website and admin.",
+  "dart": {
+    "symbol": "CatchFormStepList",
+    "file": "packages/catch_ui/lib/src/patterns/catch_form_step_list.dart",
+    "constructors": [
+      "CatchFormStepList"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/FormStepList",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "FormStepList",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "items",
+        "type": "list",
+        "required": true,
+        "dartType": "List<CatchFormStepReviewItem>",
+        "tsType": "CatchFormStepReviewItem[]",
+        "notes": "Ordered steps; each item carries its index, title and completion status."
+      },
+      {
+        "name": "statusLabelBuilder",
+        "type": "callback",
+        "required": true,
+        "dartType": "String Function(CatchFormStepListStatus)",
+        "tsType": "(status: CatchFormStepListStatus) => string",
+        "notes": "Caller-resolved, localized label for each completion status."
+      },
+      {
+        "name": "onStepSelected",
+        "type": "callback",
+        "required": false,
+        "dartType": "ValueChanged<int>?",
+        "tsType": "(index: number) => void",
+        "notes": "Caller-owned step selection. When omitted in Flutter, a sheet route returns the selected index."
+      },
+      {
+        "name": "fieldCopy",
+        "type": "object",
+        "required": true,
+        "dartType": "CatchFieldCopy",
+        "tsType": "CatchFieldCopy"
+      }
+    ],
+    "states": [
+      "complete",
+      "needs-information",
+      "optional",
+      "mixed-progress",
+      "long-title"
+    ],
+    "slots": [],
+    "tokens": [],
+    "dartRoles": [
+      "CatchFieldLanes.divided",
+      "CatchField.nav",
+      "CatchBadge.functional",
+      "showCatchFormStepSheet"
+    ],
+    "goldens": [],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Use to resume or jump between the sections of a multi-step form; each row shows the section's completion status.",
+      "Callers own step selection and status labels. Without onStepSelected, the Flutter list returns the chosen index from showCatchFormStepSheet.",
+      "Website StepRail is a componentId adapter of this contract; the canonical @catch/web-ui implementation replaces it (blueprint Phase 7e).",
+      "Passive numbered instructions use catch.journey_steps; value editing uses catch.field.form_row_list."
+    ]
+  },
+  "governance": {
+    "role": "pattern",
+    "canonicalFamily": "catch.form_step_list",
+    "publicApi": true,
+    "stateOwnership": "display-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.form_step_list"
+  },
+  "level": "L4",
+  "roleNoun": "List",
+  "naming": {
+    "useCase": "FormStep",
+    "comparedWith": [
+      "catch.field.form_row_list",
+      "catch.journey_steps"
+    ],
+    "reason": "Resumes a form section through a caller callback or sheet result and shows each section completion status using canonical navigation fields and badges. FormList edits values and coordinates patch saves; StepList presents passive numbered instructions without navigation or completion status."
+  },
+  "react": {
+    "symbol": "CatchFormStepList",
+    "file": "packages/web-ui/src/components/CatchFormStepList.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchFormStepList.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "complete",
+        "needs-information",
+        "optional",
+        "mixed-progress",
+        "long-title"
+      ]
+    },
+    "notes": "items, statusLabelBuilder and onStepSelected as in Flutter; CatchFormStepReviewItem is a plain object and CatchFormStepListStatus a string union (needsInformation). The column direction is Flutter's list: a CatchIndexRow per step with a functional CatchBadge for its status, a button that reports the index when onStepSelected is given, and passive otherwise (there is no sheet route on the web, so no index is returned). fieldCopy is not taken: CatchIndexRow needs no field copy. Web additions: label, the list's accessible name; current, the step in progress (aria-current); and direction row, the website flow's progress rail (the playbook kit's flow steps), passive numbered pills with a check on complete steps and each status read after its title. Website StepRail remains the componentId adapter until its callers move to this component."
+  }
+}

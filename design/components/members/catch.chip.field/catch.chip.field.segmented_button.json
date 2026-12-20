@@ -1,0 +1,30 @@
+{
+  "id": "catch.chip.field.segmented_button",
+  "symbol": "CatchChoiceButton",
+  "file": "packages/catch_ui/lib/src/components/catch_choice_button.dart",
+  "summary": "Direct option renderer with platform-sized activation, selected/disabled semantics, and preserved custom spoken-label actions. Underline and operational labels retain a defensive one-line ellipsis fallback; CatchChoiceInput.segmented measures full content and enables scrolling before that fallback is needed. Summary labels wrap.",
+  "states": [
+    "selected",
+    "unselected",
+    "mono",
+    "operational",
+    "summary"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.chip.field",
+    "parentConceptId": "catch.chip.field",
+    "qualifier": "variant",
+    "decisionRef": "pattern-family:segmented-choice-input"
+  },
+  "level": "L3",
+  "roleNoun": "Button",
+  "naming": {
+    "useCase": "Choice",
+    "comparedWith": [
+      "catch.button",
+      "catch.chip.field"
+    ],
+    "reason": "Segmented choice-input anatomy owns selected option semantics, label measurement anchors and an optional underline; ordinary Button owns commands. It shares group selection through the parent input and is not a second independent choice control."
+  }
+}

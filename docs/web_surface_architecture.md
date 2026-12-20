@@ -645,8 +645,9 @@ modules import the generated callable types.
   app, and story code compose these rather than hand-rolling native
   interactive controls. The website has no local kit and no stylesheets
   (#1466).
-- `design/components/catch.components.json` is the one file that assigns
-  component identity. Each contract's `react` record names its `@catch/web-ui`
+- The component registry (`design/components/catch.components.json` with one
+  file per component and member, `design/components/README.md`) is the one
+  source that assigns component identity. Each contract's `react` record names its `@catch/web-ui`
   symbol, file, `api` (`headless-control` until Phase 7e ships the styled
   component) and Storybook coverage, and its T1/T2 props carry `tsType` beside
   `dartType`. `design/website/components.json` and `design/admin/components/`

@@ -1,0 +1,19 @@
+{
+  "id": "catch.startup_loading_screen.brand_header",
+  "symbol": "StartupBrandHeader",
+  "file": "lib/pages/startup/splash_screen.dart",
+  "summary": "Role-specific brand mark shared by Host startup and auth, kept identical so navigation only replaces the content below it.",
+  "states": [
+    "consumer",
+    "host"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.startup_loading_screen",
+    "parentConceptId": "catch.startup_loading_screen",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.startup_loading_screen"
+  },
+  "level": "L5",
+  "roleNoun": "Header"
+}

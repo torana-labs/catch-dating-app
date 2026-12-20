@@ -1,0 +1,409 @@
+{
+  "id": "catch.section_stack",
+  "enforcement": {
+    "code": "catch_section_list_requires_empty_policy",
+    "vehicle": "api",
+    "states": [
+      "empty",
+      "data"
+    ],
+    "probeSeed": "CatchSectionList(children: const <Widget>[])"
+  },
+  "name": "CatchSectionList",
+  "status": "active",
+  "kind": "pattern",
+  "tier": "T2",
+  "aliases": [
+    "SectionsColumn",
+    "SectionStack",
+    "SectionedList",
+    "SettingsList"
+  ],
+  "summary": "Ordered complete sections with plain, inset, sliver, responsive and scrolling-page recipes.",
+  "dart": {
+    "symbol": "CatchSectionList",
+    "file": "packages/catch_ui/lib/src/patterns/catch_section_list.dart",
+    "constructors": [
+      "CatchSectionList",
+      "CatchSectionList.inset",
+      "CatchSectionList.sliver",
+      "CatchSectionList.responsive",
+      "CatchSectionList.page",
+      "CatchSectionList.panes"
+    ]
+  },
+  "react": {
+    "symbol": "CatchSectionList",
+    "file": "packages/web-ui/src/components/CatchSectionList.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/foundations.stories.tsx",
+      "exportName": "SectionList",
+      "states": [
+        "plain-sections",
+        "empty",
+        "empty-omitted"
+      ]
+    },
+    "notes": "React implements the plain recipe. Inset, responsive, page and panes follow when a web surface first needs them."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/SectionStack",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "SectionList",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "children",
+        "type": "list",
+        "required": true,
+        "dartType": "List<Widget>",
+        "tsType": "ReactNode",
+        "notes": "Required by plain, inset and sliver constructors; ordered complete sections."
+      },
+      {
+        "name": "items",
+        "type": "list",
+        "required": true,
+        "dartType": "List<CatchSectionListItem>",
+        "tsType": "CatchSectionListItem[]",
+        "notes": "Required by responsive and page constructors; each item carries its complete section and lane."
+      },
+      {
+        "name": "emptyStateOmitted",
+        "type": "bool",
+        "required": true,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "notes": "Required by every constructor. False requires an emptyBuilder; true explicitly permits omission."
+      },
+      {
+        "name": "emptyBuilder",
+        "type": "callback",
+        "required": false,
+        "dartType": "WidgetBuilder?",
+        "tsType": "() => ReactNode",
+        "notes": "Renders the caller-owned empty state when there are no sections."
+      },
+      {
+        "name": "gap",
+        "type": "number",
+        "required": false,
+        "dartType": "double",
+        "tsType": "CatchGapSize",
+        "token": "gap",
+        "notes": "Plain defaults to CatchGaps.section; inset and sliver default to zero so sections own their delimiters."
+      },
+      {
+        "name": "padding",
+        "type": "object",
+        "required": false,
+        "dartType": "EdgeInsetsGeometry",
+        "tsType": "CSSProperties[\"padding\"]",
+        "default": "CatchInsets.pageBody",
+        "notes": "Inset recipe only; use EdgeInsets.zero when the parent owns the gutter."
+      },
+      {
+        "name": "mode",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchSectionListMode",
+        "tsType": "CatchSectionListMode",
+        "default": "centered",
+        "notes": "Responsive and page only; adaptiveTwoColumn moves complete sections at the local-width threshold.",
+        "values": [
+          "centered",
+          "adaptiveTwoColumn"
+        ]
+      },
+      {
+        "name": "fieldInteractionPolicy",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchResponsiveFieldInteractionPolicy",
+        "tsType": "CatchResponsiveFieldInteractionPolicy",
+        "notes": "Ordinary rows fill their local page or pane. Contained geometry is explicit."
+      },
+      {
+        "name": "sectionGap",
+        "type": "number",
+        "required": false,
+        "dartType": "double",
+        "tsType": "CatchGapSize",
+        "token": "gap",
+        "default": "CatchGaps.section",
+        "notes": "Responsive and page section rhythm."
+      },
+      {
+        "name": "columnGap",
+        "type": "number",
+        "required": false,
+        "dartType": "double",
+        "tsType": "CatchGapSize",
+        "token": "gap",
+        "default": "CatchGaps.section",
+        "notes": "Responsive and page split-lane rhythm."
+      },
+      {
+        "name": "terminalExtra",
+        "type": "number",
+        "required": false,
+        "dartType": "double",
+        "tsType": "CatchSpacingStep",
+        "token": "space",
+        "default": "CatchSpacing.screenPb",
+        "notes": "Page only; the shared terminal-padding owner adds shell clearance."
+      },
+      {
+        "name": "body",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget",
+        "tsType": "ReactNode",
+        "notes": "Primary co-scrolling pane for panes."
+      },
+      {
+        "name": "trailing",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode",
+        "notes": "Optional companion pane for panes."
+      },
+      {
+        "name": "trailingWidth",
+        "type": "number",
+        "required": false,
+        "dartType": "double",
+        "tsType": "number",
+        "notes": "Local secondary pane extent; only the pane owner publishes row geometry."
+      }
+    ],
+    "states": [
+      "default-gap",
+      "zero-gap",
+      "custom-gap",
+      "main-min",
+      "empty",
+      "empty-omitted",
+      "handoff-sections",
+      "plain-sections",
+      "zero-padding",
+      "detail-gutter",
+      "section-owned-rhythm",
+      "centered",
+      "compact-fallback",
+      "two-column",
+      "single-lane-fallback",
+      "floating-bottom-navigation",
+      "no-bottom-navigation"
+    ],
+    "slots": [
+      {
+        "name": "children",
+        "kind": "section-list",
+        "allowedComponents": [
+          "catch.section",
+          "catch.field",
+          "catch.journey_steps",
+          "catch.surface"
+        ],
+        "notes": "Prefer CatchSection children for handoff sections; simple primitives are allowed for compact internal stacks."
+      }
+    ],
+    "tokens": [
+      "space.s0",
+      "space.s3",
+      "space.s5",
+      "space.s6",
+      "theme.light.color.line"
+    ],
+    "dartRoles": [
+      "CatchSectionList",
+      "CatchSectionListItem",
+      "CatchSectionListMode",
+      "CatchSectionListPlacement",
+      "CatchSection",
+      "CatchInsets.pageBody",
+      "CatchGaps.section",
+      "CatchResponsiveFieldInteractionPolicy",
+      "CatchPageBody.screen",
+      "CatchScrollTerminalGap"
+    ],
+    "goldens": [],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.section",
+      "catch.field",
+      "catch.journey_steps",
+      "catch.surface"
+    ],
+    "notes": [
+      "Use the default recipe when a parent owns gutters; inset owns page padding, sliver owns detail insets, responsive owns complete lanes, and page composes the existing scroll and terminal-clearance owners.",
+      "Let CatchSection own section dividers; inset and sliver preserve zero inserted rhythm by default.",
+      "Every constructor requires an explicit empty-content policy.",
+      "Responsive and page move complete section blocks between lanes from local width; they never split a CatchSection or add responsive behavior to CatchField."
+    ]
+  },
+  "governance": {
+    "role": "pattern",
+    "canonicalFamily": "catch.section_stack",
+    "publicApi": true,
+    "stateOwnership": "display-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.section_stack"
+  },
+  "level": "L4",
+  "roleNoun": "SectionList",
+  "naming": {
+    "useCase": ""
+  },
+  "system": {
+    "name": "Section",
+    "states": [
+      "rest"
+    ],
+    "slots": [
+      "title",
+      "kicker",
+      "action",
+      "note",
+      "empty",
+      "footer",
+      "children"
+    ],
+    "props": [
+      {
+        "name": "title",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "kicker",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "count",
+        "tsType": "number",
+        "required": false
+      },
+      {
+        "name": "action",
+        "tsType": "SectionHeaderProps[\"action\"]",
+        "required": false
+      },
+      {
+        "name": "note",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "dividers",
+        "tsType": "\"between\" | \"all\" | \"none\"",
+        "required": false
+      },
+      {
+        "name": "container",
+        "tsType": "\"plain\" | \"tile\"",
+        "required": false
+      },
+      {
+        "name": "timeline",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "empty",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "footer",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "columns",
+        "tsType": "2 | 3",
+        "required": false
+      }
+    ],
+    "parts": [
+      {
+        "name": "SectionHeader",
+        "slots": [
+          "title",
+          "kicker",
+          "action",
+          "note"
+        ],
+        "props": [
+          {
+            "name": "title",
+            "tsType": "React.ReactNode",
+            "required": true
+          },
+          {
+            "name": "kicker",
+            "tsType": "React.ReactNode",
+            "required": false
+          },
+          {
+            "name": "count",
+            "tsType": "number",
+            "required": false
+          },
+          {
+            "name": "action",
+            "tsType": "{ label: string; href?: string; onPressed?: () => void; }",
+            "required": false
+          },
+          {
+            "name": "note",
+            "tsType": "React.ReactNode",
+            "required": false
+          },
+          {
+            "name": "as",
+            "tsType": "\"h2\" | \"h3\"",
+            "required": false
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "catch.section.body",
+  "symbol": "CatchSectionBody",
+  "file": "packages/catch_ui/lib/src/components/catch_section_body.dart",
+  "summary": "Section child stack with content, divided-field and contained-field separator placement. Direct field geometry supplies exact text-lane insets; unknown adapters preserve the canonical fallback. Header and surface chrome remain Section-owned.",
+  "states": [
+    "content",
+    "divided-fields",
+    "contained-fields",
+    "direct-child",
+    "empty",
+    "hidden-separators",
+    "unknown-adapter-fallback"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.section",
+    "parentConceptId": "catch.section",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.section"
+  },
+  "level": "L3",
+  "roleNoun": "Body",
+  "naming": {
+    "useCase": "Section",
+    "comparedWith": [
+      "catch.section"
+    ],
+    "reason": "Section anatomy below the header: stacks the supplied rows and owns separator placement, including direct-field text-lane alignment and adapter fallback. The parent Section owns headers, perimeter and field interaction geometry."
+  }
+}

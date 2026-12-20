@@ -1,0 +1,29 @@
+{
+  "id": "catch.menu.action_menu",
+  "symbol": "CatchActionMenu",
+  "file": "packages/catch_ui/lib/src/components/catch_action_menu.dart",
+  "summary": "Anchored overflow trigger for at most five commands; selected or informational status rows are structurally excluded.",
+  "states": [
+    "closed",
+    "open",
+    "disabled",
+    "disabled-command-with-reason",
+    "danger-row"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.menu",
+    "parentConceptId": "catch.menu",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.menu"
+  },
+  "level": "L3",
+  "roleNoun": "Menu",
+  "naming": {
+    "useCase": "Action",
+    "comparedWith": [
+      "catch.menu"
+    ],
+    "reason": "Command dispatch enforces at most five actions and requires a reason for a disabled command; it does not represent a selected value. It delegates positioning and all rows to the shared menu anchor and renderer."
+  }
+}

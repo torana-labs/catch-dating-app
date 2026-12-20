@@ -1,0 +1,1100 @@
+{
+  "id": "catch.field",
+  "enforcement": {
+    "code": "catch_use_named_catch_field_constructor",
+    "codes": [
+      "catch_field_requires_section_context",
+      "catch_field_geometry_is_section_owned",
+      "catch_field_divider_is_section_owned",
+      "catch_no_tokens_prop_drilling",
+      "catch_row_geometry_is_internal",
+      "catch_section_content_is_passive",
+      "catch_row_section_fills_viewport",
+      "catch_no_positional_widget_finder",
+      "catch_field_owns_row_interaction"
+    ],
+    "vehicle": "plugin",
+    "replaces": [
+      "TextField",
+      "TextFormField"
+    ],
+    "replacement": "CatchField.input",
+    "steeringGroup": "button",
+    "steeringCode": "catch_no_raw_button_control",
+    "placement": {
+      "allowedParents": [
+        "CatchSection",
+        "CatchFieldLanes",
+        "CatchSectionList"
+      ],
+      "slot": "children"
+    },
+    "probeSeed": "TextField()"
+  },
+  "name": "CatchField",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T1",
+  "aliases": [
+    "TextField",
+    "FormField",
+    "InputField",
+    "LabeledField",
+    "FormInput"
+  ],
+  "absorbs": [
+    "CatchSearchField"
+  ],
+  "summary": "Field owns activation, hover, focus, disabled state and accessibility. Ordinary records, people and conversations are sealed passive content layouts. Section owns gutters, dividers and the interaction perimeter. Form controllers own draft and persistence state.",
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Field",
+      "componentUrl": null,
+      "propertyProjection": {
+        "mode": "explicit",
+        "reviewStates": "evidence",
+        "properties": [
+          {
+            "name": "Type",
+            "type": "VARIANT",
+            "defaultValue": "Read",
+            "variantOptions": [
+              "Read",
+              "Content",
+              "Nav",
+              "Sortable",
+              "Action",
+              "Toggle",
+              "Input",
+              "Input Actions",
+              "Control",
+              "Choices",
+              "Option Cards",
+              "Stepper",
+              "Add",
+              "Select"
+            ],
+            "sourceProps": [],
+            "notes": "Maps one-to-one to the 14 named CatchField constructors."
+          },
+          {
+            "name": "Title",
+            "type": "TEXT",
+            "defaultValue": "Event name",
+            "sourceProps": [
+              "title"
+            ]
+          },
+          {
+            "name": "Value",
+            "type": "TEXT",
+            "defaultValue": "Sunday Social",
+            "sourceProps": [
+              "body",
+              "valueText",
+              "placeholder",
+              "emptyValueText",
+              "inputHint"
+            ]
+          },
+          {
+            "name": "Show Icon",
+            "type": "BOOLEAN",
+            "defaultValue": false,
+            "sourceProps": [
+              "icon",
+              "leading"
+            ]
+          },
+          {
+            "name": "Leading Icon",
+            "type": "INSTANCE_SWAP",
+            "defaultValue": null,
+            "sourceProps": [
+              "icon",
+              "leading"
+            ]
+          },
+          {
+            "name": "Show Optional",
+            "type": "BOOLEAN",
+            "defaultValue": false,
+            "sourceProps": [
+              "labelMode"
+            ]
+          },
+          {
+            "name": "Optional Label",
+            "type": "TEXT",
+            "defaultValue": " · Optional",
+            "sourceProps": [
+              "labelMode"
+            ]
+          },
+          {
+            "name": "Show Supporting",
+            "type": "BOOLEAN",
+            "defaultValue": false,
+            "sourceProps": [
+              "meta",
+              "helperText",
+              "error",
+              "errorText"
+            ]
+          },
+          {
+            "name": "Supporting Text",
+            "type": "TEXT",
+            "defaultValue": "Supporting text",
+            "sourceProps": [
+              "helperText",
+              "error",
+              "errorText"
+            ]
+          },
+          {
+            "name": "Show Counter",
+            "type": "BOOLEAN",
+            "defaultValue": false,
+            "sourceProps": [
+              "maxLength"
+            ]
+          },
+          {
+            "name": "Counter",
+            "type": "TEXT",
+            "defaultValue": "0 / 100",
+            "sourceProps": [
+              "maxLength"
+            ]
+          }
+        ]
+      }
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Field",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "copy",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchFieldCopy",
+        "tsType": "CatchFieldCopy",
+        "notes": "Required for localized editor and legacy value recipes. Passive typed content needs no field editing copy unless it exposes a non-idle save status."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "body",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "metadata",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "CatchField.sortable metadata rendered inline after the strong title, with two-line reflow at large text sizes."
+      },
+      {
+        "name": "titleMaxLines",
+        "type": "number",
+        "required": false,
+        "default": 1,
+        "dartType": "int",
+        "tsType": "number",
+        "notes": "Legacy value-row constructors default to 1. CatchField.content defaults to 2."
+      },
+      {
+        "name": "bodyMaxLines",
+        "type": "number",
+        "required": false,
+        "default": 2,
+        "dartType": "int",
+        "tsType": "number",
+        "notes": "Legacy value-row constructors default to 2. CatchField.content defaults to 3."
+      },
+      {
+        "name": "valueText",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "showChevron",
+        "type": "bool",
+        "required": false,
+        "dartType": "bool?",
+        "tsType": "boolean"
+      },
+      {
+        "name": "actions",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode",
+        "notes": "End-aligned row or input actions. In explicit-save editors these follow metadata and child content and precede Cancel/Done."
+      },
+      {
+        "name": "trailing",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode",
+        "notes": "Native input trailing content; explicit actions take precedence."
+      },
+      {
+        "name": "emphasis",
+        "type": "enum",
+        "required": false,
+        "default": "body",
+        "dartType": "CatchFieldEmphasis",
+        "tsType": "CatchFieldEmphasis",
+        "notes": "Content rows keep their fixed title/supporting typography; emphasis controls top-aligned versus combined-block-centered leading/trailing slots.",
+        "values": [
+          "body",
+          "title"
+        ]
+      },
+      {
+        "name": "tone",
+        "type": "enum",
+        "required": false,
+        "default": "normal",
+        "dartType": "CatchFieldTone",
+        "tsType": "CatchFieldTone",
+        "values": [
+          "normal",
+          "primary",
+          "danger"
+        ]
+      },
+      {
+        "name": "mode",
+        "type": "enum",
+        "required": false,
+        "default": "single",
+        "dartType": "CatchChipMode",
+        "tsType": "CatchChipMode",
+        "values": [
+          "single",
+          "multiple"
+        ],
+        "notes": "Choices use the canonical chip selection mode. Empty-selection policy and optional-label copy remain independent."
+      },
+      {
+        "name": "inputVariant",
+        "type": "enum",
+        "required": false,
+        "default": "plain",
+        "dartType": "CatchTextInputVariant",
+        "tsType": "CatchTextInputVariant",
+        "values": [
+          "plain",
+          "obscured"
+        ],
+        "notes": "Passes the canonical native text-concealment axis to CatchTextInput. Obscured entry remains single-line."
+      },
+      {
+        "name": "variant",
+        "type": "enum",
+        "required": false,
+        "default": "row",
+        "dartType": "CatchFieldVariant",
+        "tsType": "CatchFieldVariant",
+        "values": [
+          "row",
+          "underline",
+          "bare"
+        ]
+      },
+      {
+        "name": "size",
+        "type": "enum",
+        "required": false,
+        "default": "md",
+        "dartType": "CatchFieldSize",
+        "tsType": "CatchFieldSize",
+        "values": [
+          "floating",
+          "compact",
+          "md"
+        ]
+      },
+      {
+        "name": "icon",
+        "type": "object",
+        "required": false,
+        "dartType": "IconData?",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "leading",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode",
+        "notes": "Caller-owned leading content: semantic content for rows, the drag target for sortable rows, or a native input prefix. Row icon and custom leading content are mutually exclusive."
+      },
+      {
+        "name": "child",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode",
+        "notes": "Revealed disclosure content or explicit-save feedback. The field preserves its mounted identity through close and reopen."
+      },
+      {
+        "name": "meta",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode",
+        "notes": "Explicit-save supporting content before child content and actions."
+      },
+      {
+        "name": "open",
+        "type": "bool",
+        "required": false,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "notes": "Required only by inputActions, whose explicit-save edit lifecycle is always caller-owned. Disclosure controls use disclosureMode instead."
+      },
+      {
+        "name": "disclosureMode",
+        "type": "enum",
+        "required": false,
+        "default": "localCollapsed",
+        "dartType": "CatchFieldMode",
+        "tsType": "CatchFieldMode",
+        "values": [
+          "localCollapsed",
+          "localExpanded",
+          "controlledCollapsed",
+          "controlledExpanded"
+        ],
+        "notes": "Control, choices, optionCards and stepper share one disclosure-ownership axis. Local modes seed expansion and let field taps update it. Controlled modes notify the caller and await its next mode. Releasing control preserves the last expansion. Selection cardinality remains a separate CatchChipMode axis."
+      },
+      {
+        "name": "addable",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "notes": "Disclosure-field opt-in to the shared single-line empty Add presentation. Direct editable row inputs derive the same presentation automatically while empty and inactive."
+      },
+      {
+        "name": "labelMode",
+        "type": "enum",
+        "required": false,
+        "default": "visible",
+        "dartType": "CatchFieldLabelTextMode",
+        "tsType": "CatchFieldLabelTextMode",
+        "values": [
+          "visible",
+          "optional",
+          "hidden",
+          "hiddenOptional"
+        ],
+        "notes": "Label presentation and localized optional semantics, independent of validation or selection clearing. Content and disclosure rows require visible or optional; direct inputs additionally accept hidden and hiddenOptional while preserving one native editable accessibility name. Select retains its existing showLabel option."
+      },
+      {
+        "name": "allowEmptySelection",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "notes": "CatchField.choices selection policy for both single and multi controls. Independent from labelMode."
+      },
+      {
+        "name": "onOpenChanged",
+        "type": "callback",
+        "required": false,
+        "dartType": "ValueChanged<bool>?",
+        "tsType": "(value: boolean) => void"
+      },
+      {
+        "name": "onEditingComplete",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?",
+        "tsType": "() => void",
+        "notes": "Optional native completion override for direct inputs, invoked before onSubmitted. Omit to retain Flutter keyboard-action focus handling; chat supplies a callback that keeps the editor focused after Send."
+      },
+      {
+        "name": "fontFeatures",
+        "type": "object",
+        "required": false,
+        "dartType": "List<FontFeature>?",
+        "tsType": "CSSProperties[\"fontFeatureSettings\"]",
+        "notes": "Native text font features appended to the existing theme style for standalone entry and unit text, including tabularFigures for aligned numeric data."
+      },
+      {
+        "name": "onBlur",
+        "type": "callback",
+        "required": false,
+        "dartType": "ValueChanged<String>?",
+        "tsType": "(value: string) => void"
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "default": "idle",
+        "dartType": "CatchFieldStatus",
+        "tsType": "CatchFieldStatus",
+        "notes": "Canonical save state for trailing feedback, disclosure interaction lock, commit actions and accessibility announcements. Saving disables choices, option cards and steppers. A visible commit bar owns the sole progress indicator; otherwise the trailing lane owns it. Saved remains a trailing success tick. Direct input edit permissions remain caller-owned.",
+        "values": [
+          "idle",
+          "saving",
+          "saved"
+        ]
+      },
+      {
+        "name": "maxLength",
+        "type": "number",
+        "required": false,
+        "dartType": "int?",
+        "tsType": "number"
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "emptyValueText",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "Optional override for root-localized 'Add {field}' copy. It appears only while an explicit-save or addable row is empty and inactive; an always-editable CatchField.input shows its label above an empty outlined box instead. It never replaces the native input or its hint."
+      },
+      {
+        "name": "inputHint",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "Input-only example or instruction. An always-editable CatchField.input shows it inside its empty outlined box; empty explicit-save rows rest on the shared Add presentation and show it after they open."
+      },
+      {
+        "name": "helperText",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "badgeLabel",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "CatchField.toggle title-row metadata rendered through CatchBadge."
+      },
+      {
+        "name": "badgeTone",
+        "type": "enum",
+        "required": false,
+        "default": "neutral",
+        "dartType": "CatchBadgeTone?",
+        "tsType": "CatchBadgeTone",
+        "values": [
+          "neutral",
+          "brand",
+          "success",
+          "warning",
+          "danger",
+          "gold"
+        ]
+      },
+      {
+        "name": "itemAccentBuilder",
+        "type": "callback",
+        "required": false,
+        "dartType": "Color? Function(T item)?",
+        "tsType": "(item: T) => string | null",
+        "notes": "CatchField.choices forwards a resolved item accent through CatchChoiceInput to CatchChip.choice."
+      },
+      {
+        "name": "itemTitleBuilder",
+        "type": "callback",
+        "required": false,
+        "dartType": "String Function(T value)?",
+        "tsType": "(value: T) => string",
+        "notes": "CatchField.optionCards title resolver for mutually exclusive explanatory choices."
+      },
+      {
+        "name": "itemDescriptionBuilder",
+        "type": "callback",
+        "required": false,
+        "dartType": "String Function(T value)?",
+        "tsType": "(value: T) => string",
+        "notes": "CatchField.optionCards supporting-copy resolver. Every description stays inside its option's clickable CatchChoiceTile."
+      },
+      {
+        "name": "helperTone",
+        "type": "enum",
+        "required": false,
+        "default": "neutral",
+        "dartType": "CatchFieldSupportRowTone",
+        "tsType": "CatchFieldSupportRowTone",
+        "values": [
+          "neutral",
+          "brand",
+          "success"
+        ]
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "errorText",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "showClearButton",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "valid",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "states",
+        "type": "object",
+        "required": false,
+        "dartType": "Set<WidgetState>",
+        "tsType": null,
+        "notes": "Caller-owned disabled and focus presentation states. Disabled suppresses interaction even when focus presentation is requested; native focus remains owned by the field. Empty restores ordinary enabled behavior."
+      },
+      {
+        "name": "inputMode",
+        "type": "enum",
+        "required": false,
+        "default": "editable",
+        "dartType": "CatchTextInputMode",
+        "tsType": "CatchTextInputMode",
+        "values": [
+          "editable",
+          "readOnly",
+          "inactive",
+          "editableWithoutSelection",
+          "readOnlyWithoutSelection",
+          "inactiveWithoutSelection"
+        ],
+        "notes": "Native editing, focus and selection permissions for direct text inputs. Non-actionable display-only fields use inactiveWithoutSelection; date-picker triggers use readOnly with onTap. Explicit-save inputs derive native permissions from their open state."
+      },
+      {
+        "name": "content",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchFieldLayout",
+        "tsType": "CatchFieldLayout",
+        "notes": "Required by navigate; accepted by read exclusively from legacy content slots. Sealed passive Record, Person or Conversation layout; no Widget, callback, hover, typography or geometry slot."
+      },
+      {
+        "name": "onActivate",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback",
+        "tsType": "() => void",
+        "notes": "Required by navigate. Field states own whether it is enabled."
+      },
+      {
+        "name": "secondaryAction",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchFieldSecondaryAction",
+        "tsType": "CatchFieldSecondaryAction",
+        "notes": "Typed independent menu, icon command, text button or action group. Field owns placement and target separation."
+      },
+      {
+        "name": "initialValue",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "Uncontrolled starting value; the select recipe takes the starting item."
+      },
+      {
+        "name": "value",
+        "type": "object",
+        "required": false,
+        "dartType": "T?",
+        "tsType": "T | null",
+        "notes": "The select recipe's chosen item; React's input recipe also takes a controlled string where Flutter passes a controller."
+      },
+      {
+        "name": "onChanged",
+        "type": "callback",
+        "required": false,
+        "dartType": "ValueChanged<String>?",
+        "tsType": "(value: string) => void",
+        "notes": "The select recipe reports the chosen item, T | null."
+      },
+      {
+        "name": "onSubmitted",
+        "type": "callback",
+        "required": false,
+        "dartType": "ValueChanged<String>?",
+        "tsType": "(value: string) => void"
+      },
+      {
+        "name": "keyboardType",
+        "type": "object",
+        "required": false,
+        "dartType": "TextInputType?",
+        "tsType": "CatchFieldKeyboardType",
+        "notes": "React names the TextInputType: text, emailAddress, phone, url, number, decimal, datetime; date and time are web pickers."
+      },
+      {
+        "name": "maxLines",
+        "type": "number",
+        "required": false,
+        "dartType": "int?",
+        "tsType": "number | null"
+      },
+      {
+        "name": "minLines",
+        "type": "number",
+        "required": false,
+        "dartType": "int?",
+        "tsType": "number"
+      },
+      {
+        "name": "autofocus",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean"
+      },
+      {
+        "name": "values",
+        "type": "generic-list",
+        "required": false,
+        "dartType": "List<T>",
+        "tsType": "readonly T[]",
+        "notes": "Required by the select recipe."
+      },
+      {
+        "name": "itemLabelBuilder",
+        "type": "callback",
+        "required": false,
+        "dartType": "String Function(T item)",
+        "tsType": "(item: T) => string",
+        "notes": "Required by the select recipe."
+      },
+      {
+        "name": "hintText",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "The select recipe's empty first choice, which selects null."
+      },
+      {
+        "name": "prefixText",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "Input recipe: fixed text before the value, such as a \"+91\" dialling code, in the secondary ink. React describes the input with it."
+      },
+      {
+        "name": "suffixText",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "Input recipe: fixed text after the value, such as a unit, in the secondary ink."
+      },
+      {
+        "name": "counter",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchFieldSupportRowMode",
+        "values": [
+          "whileFocused",
+          "always"
+        ],
+        "default": "whileFocused",
+        "notes": "CatchField.input: always keeps the length counter painted at rest.",
+        "tsType": "CatchFieldSupportRowMode"
+      }
+    ],
+    "states": [
+      "row-value",
+      "row-title",
+      "custom-leading",
+      "sortable-inline-metadata",
+      "content-row-2-3-clamp",
+      "value-line",
+      "chevron",
+      "toggle-on",
+      "toggle-off",
+      "toggle-helper-badge",
+      "control-collapsed",
+      "control-open",
+      "disclosure-active-pressed",
+      "choices-wrapped",
+      "choices-clearable",
+      "choices-retain-final-selection",
+      "choices-derived-summary",
+      "choices-explicit-summary",
+      "choices-helper-accent",
+      "option-cards-explanatory",
+      "stepper-open",
+      "direct-input-one-tap",
+      "direct-input-focused-cursor",
+      "read-only-row",
+      "editable-row",
+      "saving",
+      "saved",
+      "explicit-save-collapsed",
+      "explicit-save-focused",
+      "explicit-save-saving",
+      "explicit-save-error",
+      "editable-empty-at-rest",
+      "editable-empty-focused",
+      "empty-add-capability-matrix",
+      "edit-empty",
+      "edit-filled",
+      "edit-focused",
+      "edit-disabled",
+      "edit-read-only",
+      "edit-helper",
+      "edit-success-helper",
+      "edit-multiline",
+      "edit-clearable",
+      "valid",
+      "error",
+      "focused",
+      "select",
+      "select-disabled",
+      "select-error",
+      "add",
+      "directory",
+      "directory-large-text",
+      "roster",
+      "roster-trailing",
+      "chat-preview",
+      "chat-preview-new",
+      "chat-preview-unread",
+      "chat-preview-square-avatar",
+      "chat-context",
+      "chat-typing",
+      "contact-identity-only",
+      "contact-navigable",
+      "contact-message-enabled",
+      "contact-verified",
+      "long-copy",
+      "read-only",
+      "navigable",
+      "multiline",
+      "facts",
+      "edit-counter-always",
+      "slider"
+    ],
+    "slots": [
+      {
+        "name": "leading",
+        "kind": "optional-leading-widget",
+        "notes": "Caller-owned leading content: semantic content for rows, the drag target for sortable rows, or a native input prefix. Row icon and custom leading content are mutually exclusive."
+      },
+      {
+        "name": "trailing",
+        "kind": "optional-suffix-widget",
+        "notes": "Native input trailing content; explicit actions take precedence."
+      },
+      {
+        "name": "child",
+        "kind": "optional-expanded-widget",
+        "notes": "Revealed disclosure content or explicit-save feedback. The field preserves its mounted identity through close and reopen."
+      },
+      {
+        "name": "meta",
+        "kind": "optional-supporting-widget",
+        "notes": "Explicit-save supporting content before child content and actions."
+      },
+      {
+        "name": "actions",
+        "kind": "optional-action-widget",
+        "notes": "End-aligned row or input actions. In explicit-save editors these follow metadata and child content and precede Cancel/Done."
+      }
+    ],
+    "tokens": [
+      "space.s3",
+      "space.s4",
+      "space.s8",
+      "space.s12",
+      "space.micro2",
+      "space.micro6",
+      "space.micro10",
+      "space.micro14",
+      "space.micro18",
+      "theme.light.color.surface",
+      "theme.light.color.ink",
+      "theme.light.color.ink2",
+      "theme.light.color.ink3",
+      "theme.light.color.primaryInk",
+      "theme.light.color.success",
+      "theme.light.color.danger",
+      "theme.light.color.line",
+      "theme.light.color.line2"
+    ],
+    "dartRoles": [
+      "CatchFieldTokens",
+      "CatchFieldGeometryScope",
+      "CatchFieldVisibilityScope",
+      "CatchElevation.fieldActive",
+      "CatchFieldLabelText",
+      "CatchIcons.checkCircleFilled",
+      "CatchIcons.fieldSpinner",
+      "CatchIcons.fieldWarning",
+      "CatchRadius.sm",
+      "CatchStroke.focusRing",
+      "CatchStroke.hairline",
+      "CatchTextStyles.fieldLabel",
+      "CatchTextStyles.titleS",
+      "CatchChip.selectable",
+      "CatchTextStyles.bodyLead",
+      "CatchTextStyles.control",
+      "CatchPlatformTokens.minimumInteractiveExtent",
+      "CatchFieldTrailingRow.clearTargetConstraints"
+    ],
+    "goldens": [],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.field",
+      "catch.chip",
+      "catch.option_card"
+    ],
+    "notes": [
+      "CatchField is the only global field primitive. Its row anatomy is leadingIcon? | label/value column | trailingSlot?, and title/body emphasis is controlled by CatchFieldEmphasis.",
+      "Use the named constructors read, content, nav, action, toggle, input, inputActions, control, choices, optionCards, stepper, select, and add so new call sites select one field capability explicitly. CatchField.content maps React body semantics without changing legacy Flutter body-as-value rows. The deprecated expanding and actions facades are removed; call sites must choose the current constructor that expresses their capability.",
+      "Trailing affordances are derived by the constructor contract: read, action, and direct input never synthesize a chevron; actionable nav derives a fixed chevron; control, choices, stepper, inputActions, and select derive rotating disclosure glyphs. Existing nav callers may still supply showChevron while they migrate to structural action or nav constructors.",
+      "Explicit-save compatibility order is editor, supporting metadata, feedback, secondary action, then Cancel and Done. Validation/helper/counter support is a root sibling after disclosure controls and the commit bar, matching the React handoff. Field-caption color is resolved once at the root: actual error uses danger, active focus or open disclosure uses semantic ink, and inactive state uses the configured tone or ink3. Optional suffix copy remains ink3. Focus never changes label size, weight, baseline, or position.",
+      "Press feedback begins on header pointer down; disclosure ownership transfers once on pointer up. The full-row disclosure drawer is a sibling below that header, so nested chips, steppers, and commit buttons cannot trigger header press tint and retain complete hit/focus geometry. Coordinated pressed and active layers use one contextual silhouette: standalone and divided fields paint a rounded tint plus outline, while contained rows paint rectangular internal bands beneath one section-owned group clip. CatchFieldGeometryScope separately publishes content-gutter ownership, interaction bleed, and interaction-shape ownership; divided rows retain their tile overlap, while contained edge rows overlap the section's consumed border inset by exactly one hairline so both primitives paint one shared left/right edge. Explicit-save tap-away cancels on pointer up only when movement remains within touch slop, while drag/scroll leaves the field open and loading blocks Cancel or Escape. Ordinary inputs retain Flutter's shared EditableText tap group for affiliated actions and place the native cursor during the first gesture. A closed explicit-save input transfers native focus when its drawer reveal completes so keyboard viewport relayout cannot compete with disclosure motion; an editor built already open focuses immediately, and a direct input tap during reveal may still focus intentionally. Disclosure content stays mounted behind a clipped height-factor plus opacity reveal, uses CatchMotion.base, and becomes instantaneous when reduced motion is enabled.",
+      "CatchField.content always owns title/supporting-copy typography. Its default body emphasis preserves the React handoff's top-aligned leading/trailing slots; callers may opt into title emphasis when a combined content block and trailing action should center together.",
+      "Choice chips compose CatchChip.selectable in a full-width wrapping group with an 8 px gap between allocated targets. Labels wrap naturally and compact visuals can sit within larger platform hit boxes. Explicit-save choices preserve staged selection until Done; a single choice without a save bar closes after 180 ms. Steppers center bodyLead values between platform-sized repeat targets while preserving the 16 px visual circle-to-value gap. Toggle tracks remain 44 by 26 px inside platform-sized targets and stay visible but disabled while saving.",
+      "CatchField.choices owns collapsed choice summaries when body is omitted: selected values are filtered in source option order and joined with ' · '. An explicit body remains the compatibility override for custom formatting.",
+      "CatchField.optionCards is the single-select explanatory counterpart to choices: the collapsed row derives the selected title, while every expanded option keeps its title and description inside one full-width CatchChoiceTile target. Use chips only when labels are terse and do not need per-option explanation.",
+      "isOptional is visible and semantic copy only. allowEmptySelection independently governs whether the final selected option may be removed for single- and multi-choice controls.",
+      "Every empty inactive editable row uses one canonical value lane: primary 14/600 'Add {field}' plus an optional inline ink3/500 suffix, with no separate caption. Direct and explicit-save text paths keep the same native editable mounted behind that presentation; focus restores the caption, input-only hint, and input-only units without a second tap or cursor reset. Addable disclosures use the same typography, row height, and icon alignment.",
+      "A populated labeled direct input reserves clear-action width from CatchFieldTrailingRow.clearTargetConstraints. Its overlaid target aligns toward the scaled value line and is clamped inside the row, without covering input text or changing an already sufficient collapsed-row height. Label-less compact clear inputs retain native suffix geometry.",
+      "Disclosure opening drives the nearest existing vertical scroll owner frame by frame with the same CatchMotion.base duration and curve, revealing the commit bar above CatchFieldVisibilityScope bottom obstruction as new extent becomes available, with a disclosure-bottom fallback when no commit bar exists. Rapid close cancels the drive, direct user scrolling wins, reduced motion jumps immediately, and a zero-duration final correction covers any residual collapsed-extent clamp. CatchField never creates or owns a ScrollController.",
+      "Implemented handoff tranche: title/supporting-copy content rows with 2/3 clamps and a 3 px gap while legacy value rows retain 1/2 clamps; canonical editable-value typography; 16 px caret; titleS choice chips and bodyLead stepper values; control-role commit labels; 15 px stepper glyph; 16/13 px spinners with a 7 px commit gap and 800 ms cadence; filled saved and warning error icons; directional underline sweep; 200 ms control-opacity reveal; animated toggle/Cancel states; post-tick-10 repeat acceleration; hardware-keyboard activation; shared chip focus chrome and transparent-offset stepper/commit rings; and semantic selected/action foregrounds.",
+      "Owner-gated behavior remains unchanged for single-choice persistence, clearability, deselection, and save policy. The implemented 180 ms no-save-bar close behavior and standardized empty Add presentation are not authorization to change domain persistence semantics.",
+      "CatchField does not own rounded section or input-container chrome; use CatchSection contained focus/error chrome when fields need a grouped rounded surface.",
+      "Field labels and support/error text belong to catch.field; shared container chrome belongs to CatchSection."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.field",
+    "publicApi": true,
+    "stateOwnership": "slot-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.field"
+  },
+  "dart": {
+    "symbol": "CatchField",
+    "file": "packages/catch_ui/lib/src/components/catch_field.dart",
+    "constructors": [
+      "CatchField.read",
+      "CatchField.navigate",
+      "CatchField.content",
+      "CatchField.nav",
+      "CatchField.sortable",
+      "CatchField.action",
+      "CatchField.toggle",
+      "CatchField.input",
+      "CatchField.inputActions",
+      "CatchField.control",
+      "CatchField.choices",
+      "CatchField.optionCards",
+      "CatchField.stepper",
+      "CatchField.slider",
+      "CatchField.add",
+      "CatchField.select"
+    ]
+  },
+  "react": {
+    "symbol": "CatchField",
+    "file": "packages/web-ui/src/components/CatchField.tsx",
+    "api": "styled",
+    "additionalSymbols": [
+      "CatchFieldPhone",
+      "CatchFieldCountryList"
+    ],
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchField.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "empty",
+        "populated",
+        "helper-success",
+        "error",
+        "read-only",
+        "inactive",
+        "multiline-counter",
+        "select",
+        "select-hint",
+        "hidden-label",
+        "leading",
+        "prefix",
+        "suffix",
+        "dark"
+      ]
+    },
+    "notes": "React implements CatchField.input and CatchField.select as recipe=\"input\" | \"select\" on one component. The input recipe takes a controlled value where Flutter passes a controller, renders a text area when maxLines is not 1, and adds native min, max, step, pattern and minLength. The select recipe keys options through itemValueBuilder because web options are strings, and takes labelMode where Flutter's select takes showLabel. Native form attributes (id, name, form, required, autoComplete) pass through. Inside a Website v2 CatchGroundCard the field takes the boards' boxed input at rest from the card's --catch-field-rest-fill, --catch-field-rest-line and --catch-field-rest-stroke (field.restLineAlpha, field.restTintOnDarkAlpha); elsewhere it stays the quiet row. Flutter's always-editable CatchField.input now draws the boxed input (label above, 52px box, radius 12, field line) everywhere; the React recipe has not followed yet. The phone recipe (issue #2144) puts the dialling code in a chip that opens CatchFieldCountryList, and checks the number as a mobile number in its country; its lane, CatchFieldPhone, loads on first use so the country metadata stays out of pages without a phone field."
+  },
+  "level": "L3",
+  "roleNoun": "Field",
+  "naming": {
+    "useCase": "",
+    "comparedWith": [
+      "catch.search_field",
+      "catch.field.text_input"
+    ],
+    "reason": "Canonical labelled field contract: named constructors cover reading, navigation, native editing, selection and controlled disclosure while retaining one focus, validation, accessibility and save lifecycle. TextInput owns native editing alone, and SearchField owns label-less query entry and transient search chrome. Field members render its anatomy and do not create competing primary field implementations."
+  },
+  "system": {
+    "name": "Field",
+    "states": [
+      "rest",
+      "focus",
+      "filled",
+      "error",
+      "disabled"
+    ],
+    "slots": [
+      "prefix",
+      "suffix"
+    ],
+    "props": [
+      {
+        "name": "label",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "help",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "error",
+        "tsType": "string",
+        "required": false
+      },
+      {
+        "name": "kind",
+        "tsType": "FieldKind",
+        "required": false
+      },
+      {
+        "name": "size",
+        "tsType": "\"lg\" | \"md\"",
+        "required": false
+      },
+      {
+        "name": "prefix",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "suffix",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "leadingIcon",
+        "tsType": "IconName",
+        "required": false
+      },
+      {
+        "name": "counter",
+        "tsType": "boolean",
+        "required": false
+      },
+      {
+        "name": "options",
+        "tsType": "Array<{ value: string; label: string; }>",
+        "required": false
+      },
+      {
+        "name": "length",
+        "tsType": "number",
+        "required": false
+      },
+      {
+        "name": "rows",
+        "tsType": "number",
+        "required": false
+      }
+    ]
+  }
+}

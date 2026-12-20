@@ -1,0 +1,17 @@
+{
+  "id": "catch.top_bar.sliver_header",
+  "symbol": "CatchSliverHeader",
+  "file": "packages/catch_ui/lib/src/patterns/catch_sliver_header.dart",
+  "summary": "Scroll-away title and optional pinned bottom using the existing two-sliver composition.",
+  "states": [
+    "title-only",
+    "pinned-bottom"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.top_bar",
+    "parentConceptId": "catch.top_bar",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.top_bar"
+  }
+}

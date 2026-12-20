@@ -1,0 +1,164 @@
+{
+  "id": "catch.notification_row",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "name": "NotificationRow",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T4",
+  "aliases": [
+    "NotificationTile",
+    "NotificationItem",
+    "ActivityRow",
+    "NotificationListItem"
+  ],
+  "summary": "Activity notification list row with type glyph, read/unread emphasis, timestamp, optional body, divider, and tap semantics.",
+  "dart": {
+    "symbol": "NotificationRow",
+    "file": "apps/consumer/lib/home/widgets/activity_section.dart",
+    "constructors": [
+      "NotificationRow"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/NotificationRow",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "NotificationRow",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "type",
+        "type": "enum",
+        "required": false,
+        "default": "eventReminder",
+        "dartType": "ActivityNotificationType",
+        "values": [
+          "message",
+          "match",
+          "eventReminder",
+          "eventSignup",
+          "waitlistPromotion",
+          "eventCancelled",
+          "eventUpdated",
+          "organizerUpdate"
+        ]
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": "",
+        "dartType": "String"
+      },
+      {
+        "name": "time",
+        "type": "string",
+        "required": false,
+        "default": "",
+        "dartType": "String"
+      },
+      {
+        "name": "body",
+        "type": "string",
+        "required": false,
+        "default": "",
+        "dartType": "String"
+      },
+      {
+        "name": "unread",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool"
+      },
+      {
+        "name": "divider",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool"
+      },
+      {
+        "name": "onTap",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?"
+      }
+    ],
+    "states": [
+      "unread",
+      "read",
+      "with-body",
+      "divider",
+      "non-navigable",
+      "long-copy"
+    ],
+    "slots": [],
+    "tokens": [
+      "space.s1",
+      "space.s2",
+      "space.s3",
+      "space.s4",
+      "radius.md",
+      "theme.light.color.ink",
+      "theme.light.color.ink2",
+      "theme.light.color.ink3",
+      "theme.light.color.line",
+      "theme.light.color.surface"
+    ],
+    "dartRoles": [
+      "ActivityNotificationType",
+      "CatchTextStyles.bodyLead",
+      "CatchTextStyles.monoLabelS"
+    ],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Product composition for notification rows; keep row semantics tied to notification type/read state."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.notification_row",
+    "publicApi": true,
+    "stateOwnership": "slot-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "composition",
+    "decisionRef": "concept-boundary:notification-row-field-composition"
+  },
+  "level": "L5",
+  "roleNoun": "Row"
+}

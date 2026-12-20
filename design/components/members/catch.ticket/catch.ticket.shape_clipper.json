@@ -1,0 +1,16 @@
+{
+  "id": "catch.ticket.shape_clipper",
+  "symbol": "CatchTicketShapeClipper",
+  "file": "packages/catch_ui/lib/src/components/catch_ticket_shape_clipper.dart",
+  "summary": "Notched ticket outline from caller-owned corner radius, notch geometry and notch center.",
+  "states": [
+    "notched-outline"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.ticket",
+    "parentConceptId": "catch.ticket",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.ticket"
+  }
+}

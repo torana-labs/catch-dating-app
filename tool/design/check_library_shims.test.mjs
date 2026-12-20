@@ -16,6 +16,7 @@ import {
   scanLibrary,
   scanRepository,
 } from "./check_library_shims.mjs";
+import {writeComponentRegistry} from "./lib/component_registry.mjs";
 
 const barrel = "packages/catch_ui/lib/catch_ui.dart";
 const reader = (files) => (file) => {
@@ -226,11 +227,11 @@ function seedRepository(files) {
 
 test("a legacy member under the new roots fails the scan, and so does an unexported one", (t) => {
   const root = seedRepository({
-    "design/components/catch.components.json": JSON.stringify(legacyRegistry),
     "packages/catch_ui/lib/src/legacy.dart": "class CatchLegacyCardSurface {}",
     "apps/host/lib/today/today_body.dart": `${importing}const a = CatchLegacyCardSurface();`,
   });
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  writeComponentRegistry(root, legacyRegistry);
   fs.writeFileSync(path.join(root, barrel), "export 'src/a.dart';\nexport 'src/legacy.dart';");
   const scan = scanRepository(root);
   assert.deepEqual(scan.violations.map((violation) => violation.text),
@@ -273,9 +274,11 @@ function runGate(root, ...args) {
   const here = path.dirname(fileURLToPath(import.meta.url));
   fs.copyFileSync(path.join(here, "check_library_shims.mjs"), tool);
   fs.mkdirSync(path.join(root, "tool/lib"), {recursive: true});
-  for (const helper of ["catch_source_roots.mjs", "flutter_source_roots.mjs", "repo_paths.mjs"]) {
+  for (const helper of ["catch_source_roots.mjs", "flutter_source_roots.mjs", "repo_paths.mjs", "split_registry.mjs"]) {
     fs.copyFileSync(path.join(here, "../lib", helper), path.join(root, "tool/lib", helper));
   }
+  fs.mkdirSync(path.join(root, "tool/design/lib"), {recursive: true});
+  fs.copyFileSync(path.join(here, "lib/component_registry.mjs"), path.join(root, "tool/design/lib/component_registry.mjs"));
   return spawnSync(process.execPath, [tool, ...args], {encoding: "utf8"});
 }
 

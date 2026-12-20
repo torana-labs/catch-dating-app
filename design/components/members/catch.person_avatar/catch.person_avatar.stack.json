@@ -1,0 +1,31 @@
+{
+  "id": "catch.person_avatar.stack",
+  "symbol": "CatchAvatarRow",
+  "file": "packages/catch_ui/lib/src/components/catch_avatar_row.dart",
+  "summary": "Overlapping avatar row with bounded identity slots, veiled identities and caller-formatted overflow.",
+  "states": [
+    "two-avatars",
+    "overflow-count",
+    "veiled",
+    "empty",
+    "count-only",
+    "overflow-hidden"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.person_avatar",
+    "parentConceptId": "catch.person_avatar",
+    "qualifier": "layout",
+    "decisionRef": "pattern-family:avatar-row-layout"
+  },
+  "level": "L3",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "Avatar",
+    "comparedWith": [
+      "catch.person_avatar",
+      "catch.meta_row"
+    ],
+    "reason": "Avatar owns one identity frame. This layout member arranges several of those frames with overlap, a bounded identity count and optional overflow. MetaRow arranges factual text and icons with separators; it does not own an identity-slot limit or avatar overlap."
+  }
+}

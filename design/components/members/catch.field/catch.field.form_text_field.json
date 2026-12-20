@@ -1,0 +1,30 @@
+{
+  "id": "catch.field.form_text_field",
+  "symbol": "CatchFormTextField",
+  "file": "packages/catch_ui/lib/src/patterns/catch_form_text_field.dart",
+  "summary": "Text drafts, normalization and validation with list-owned explicit confirmation or on-blur saves.",
+  "states": [
+    "ready",
+    "editing",
+    "saving",
+    "error"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "layout",
+    "decisionRef": "pattern-family:form-field-draft-editing"
+  },
+  "level": "L4",
+  "roleNoun": "Field",
+  "naming": {
+    "useCase": "FormText",
+    "comparedWith": [
+      "catch.field",
+      "catch.field.form_choice_field",
+      "catch.field.form_range_field"
+    ],
+    "reason": "Owns a form text draft, normalization and validation under the list-owned explicit or on-blur commit policy. The parent field owns native input and presentation; FormChoiceField edits typed selections and FormRangeField edits numeric bounds."
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "catch.form_step_list.review_item",
+  "symbol": "CatchFormStepReviewItem",
+  "file": "packages/catch_ui/lib/src/patterns/catch_form_step_review_item.dart",
+  "summary": "Indexed display item and its required-completion status.",
+  "states": [
+    "complete",
+    "needs-information",
+    "optional"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.form_step_list",
+    "parentConceptId": "catch.form_step_list",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.form_step_list"
+  }
+}

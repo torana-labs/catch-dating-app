@@ -1,0 +1,30 @@
+{
+  "id": "catch.section.focus_surface",
+  "symbol": "CatchSectionSurface",
+  "file": "packages/catch_ui/lib/src/components/catch_section_surface.dart",
+  "summary": "Section perimeter and focus/error chrome. The content recipe may reflect descendant focus; fieldRows owns the one group clip and keeps child active treatment within that boundary.",
+  "states": [
+    "default",
+    "focused",
+    "error",
+    "field-rows-child-active",
+    "field-rows-explicit-focused"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.section",
+    "parentConceptId": "catch.section",
+    "qualifier": "layout",
+    "decisionRef": "pattern-family:section-surface-boundary"
+  },
+  "level": "L3",
+  "roleNoun": "Surface",
+  "naming": {
+    "useCase": "Section",
+    "comparedWith": [
+      "catch.section",
+      "catch.surface"
+    ],
+    "reason": "Section owns grouping, headers and layout. This member owns the complete contained-group perimeter and explicit focus/error chrome; its fieldRows recipe publishes group clipping geometry. Surface paints a general box and optional tap interaction, while this member coordinates the section boundary with child fields."
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "catch.top_bar.control_metrics",
+  "symbol": "CatchToolbarMetrics",
+  "file": "packages/catch_ui/lib/src/components/catch_toolbar_metrics.dart",
+  "summary": "Shared 44-point visual, platform target and 8-point spacing metrics used by canonical app-bar controls.",
+  "states": [],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.top_bar",
+    "parentConceptId": "catch.top_bar",
+    "qualifier": "recipe",
+    "decisionRef": "contract-family:catch.top_bar"
+  }
+}

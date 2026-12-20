@@ -1,0 +1,28 @@
+{
+  "id": "catch.surface.staff_dispatch_car",
+  "symbol": "StaffDispatchCarCard",
+  "file": "packages/catch_programmes/lib/parts/staff_dispatch_car_card.dart",
+  "summary": "One suggested car at a pickup point as a system card: the vehicle and destination, the parties riding with whether each is ready, the seats, and Send.",
+  "states": [
+    "ready",
+    "waiting",
+    "sent"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.surface",
+    "parentConceptId": "catch.surface",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.surface"
+  },
+  "level": "L5",
+  "roleNoun": "Card",
+  "naming": {
+    "useCase": "StaffDispatchCar",
+    "comparedWith": [
+      "catch.surface",
+      "catch.index_row"
+    ],
+    "reason": "Binds a transport group suggestion and its parties to a system card with one dispatch action. CatchSurface owns the card block; the parties are system rows inside it. It paints nothing of its own."
+  }
+}

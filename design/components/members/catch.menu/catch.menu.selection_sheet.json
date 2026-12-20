@@ -1,0 +1,29 @@
+{
+  "id": "catch.menu.selection_sheet",
+  "symbol": "CatchSelectionSheet",
+  "file": "packages/catch_ui/lib/src/components/catch_selection_sheet.dart",
+  "summary": "Phone-friendly bottom sheet for typed mutually-exclusive choices with title and optional explanatory copy.",
+  "states": [
+    "selected-choice",
+    "disabled-choice",
+    "with-subtitle",
+    "scrolling"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.menu",
+    "parentConceptId": "catch.menu",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.menu"
+  },
+  "level": "L3",
+  "roleNoun": "Sheet",
+  "naming": {
+    "useCase": "Selection",
+    "comparedWith": [
+      "catch.menu",
+      "catch.sheet.picker"
+    ],
+    "reason": "The parent Menu owns shared command and choice row rendering. SelectionSheet presents mutually exclusive choices in a bounded phone sheet and returns a value immediately on row selection. Unlike WheelPickerSheet, it has no staged wheel value or separate Done/Cancel transaction; it reuses MenuRow selected, disabled and accessible-choice semantics."
+  }
+}

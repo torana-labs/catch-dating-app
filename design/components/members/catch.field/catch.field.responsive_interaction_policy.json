@@ -1,0 +1,17 @@
+{
+  "id": "catch.field.responsive_interaction_policy",
+  "symbol": "CatchResponsiveFieldInteractionPolicy",
+  "summary": "Typed single-column and split-pane interaction defaults.",
+  "states": [
+    "single-column",
+    "split-pane"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.field"
+  },
+  "file": "packages/catch_ui/lib/src/components/catch_responsive_field_interaction_policy.dart"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "catch.network_image.fallback",
+  "symbol": "CatchImageFallbackSurface",
+  "file": "packages/catch_ui/lib/src/primitives/catch_image_fallback_surface.dart",
+  "summary": "Missing-image paint with neutral-glyph and branded hero recipes; source loading and errors stay with the image owner.",
+  "states": [
+    "default",
+    "custom-icon",
+    "custom-color",
+    "hero"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.network_image",
+    "parentConceptId": "catch.network_image",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.network_image"
+  },
+  "level": "L2",
+  "roleNoun": "Surface",
+  "naming": {
+    "useCase": "ImageFallback",
+    "comparedWith": [
+      "catch.network_image"
+    ],
+    "reason": "Owns placeholder paint when no usable image exists: the default recipe renders a neutral fill and glyph, while hero renders the existing branded gradient. The parent Image owns loading, cache sizing and failure detection."
+  }
+}

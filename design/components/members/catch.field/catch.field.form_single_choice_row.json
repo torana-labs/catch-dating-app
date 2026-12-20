@@ -1,0 +1,17 @@
+{
+  "id": "catch.field.form_single_choice_row",
+  "symbol": "CatchFormSingleChoiceRow",
+  "file": "packages/catch_ui/lib/src/patterns/catch_form_row_descriptor.dart",
+  "summary": "Single-choice row description retaining the item and patch types.",
+  "states": [
+    "selected",
+    "expanded"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.field"
+  }
+}

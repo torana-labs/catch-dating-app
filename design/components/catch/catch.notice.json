@@ -1,0 +1,306 @@
+{
+  "id": "catch.notice",
+  "enforcement": {
+    "code": "catch_use_canonical_feedback",
+    "codes": [
+      "catch_notice_host_is_app_owned",
+      "catch_notification_delivery_is_service_owned"
+    ],
+    "vehicle": "plugin"
+  },
+  "name": "CatchNotice",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T1",
+  "aliases": [
+    "InAppNotification"
+  ],
+  "absorbs": [
+    "CatchBanner"
+  ],
+  "summary": "Configurable ambient notice family with one app-level safe-area overlay. Arrival notices open from the whole card and support swipe dismissal; ordinary notifications use explicit action and dismiss controls. Features own copy, identity, tone and routing; the shared renderer owns readable geometry and interaction.",
+  "dart": {
+    "symbol": "CatchNotice",
+    "file": "packages/catch_ui/lib/src/components/catch_notice.dart",
+    "constructors": [
+      "CatchNotice",
+      "CatchNotice.inline"
+    ]
+  },
+  "react": {
+    "symbol": "CatchNotice",
+    "file": "packages/web-ui/src/components/CatchNotice.tsx",
+    "api": "styled",
+    "additionalSymbols": [
+      "CatchNoticeRegion"
+    ],
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchNotice.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "status",
+        "success",
+        "warning",
+        "danger",
+        "event",
+        "with-action",
+        "dismissible",
+        "arrival-tap-to-open",
+        "arrival-swipe-to-dismiss",
+        "arrival-reduced-motion",
+        "dark",
+        "inline-info",
+        "inline-success",
+        "inline-neutral",
+        "inline-action",
+        "inline-footer"
+      ]
+    },
+    "notes": "CatchNoticeData is a plain object with icon as a node and accentColor as a CSS colour. The action is a D20 md secondary CatchButton and the dismiss control a 48px plain icon button. An arrival notice (onOpen) is one button that dismisses and opens; Escape dismisses it, standing in for the app's swipe. CatchNoticeRegion is the app-level overlay: one polite live region fixed above the bottom edge and safe area; the host owns timing, dedupe and priority."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Notice",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Notice",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "dismissLabel",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string"
+      },
+      {
+        "name": "notice",
+        "type": "object",
+        "required": true,
+        "dartType": "CatchNoticeData",
+        "tsType": "CatchNoticeData"
+      },
+      {
+        "name": "onDismiss",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?",
+        "tsType": "() => void"
+      },
+      {
+        "name": "body",
+        "type": "string",
+        "required": false,
+        "dartType": "String",
+        "tsType": "string",
+        "notes": "CatchNotice.inline only."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "CatchNotice.inline only."
+      },
+      {
+        "name": "tone",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchNoticeTone",
+        "tsType": "CatchNoticeTone",
+        "values": [
+          "status",
+          "success",
+          "warning",
+          "danger",
+          "event",
+          "neutral"
+        ],
+        "default": "status",
+        "notes": "CatchNotice.inline only: status is the system's info tone and neutral its grey tile."
+      },
+      {
+        "name": "icon",
+        "type": "object",
+        "required": false,
+        "dartType": "IconData?",
+        "tsType": "ReactNode",
+        "notes": "CatchNotice.inline only."
+      },
+      {
+        "name": "action",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchNoticeAction?",
+        "notes": "CatchNotice.inline only: a quiet small button under the copy (label, onPressed).",
+        "tsType": "CatchNoticeAction"
+      },
+      {
+        "name": "footer",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "notes": "CatchNotice.inline only: a row of buttons under the copy, in place of the single action.",
+        "tsType": "ReactNode"
+      }
+    ],
+    "states": [
+      "status",
+      "success",
+      "warning",
+      "danger",
+      "event",
+      "with-action",
+      "dismissible",
+      "arrival-tap-to-open",
+      "arrival-swipe-to-dismiss",
+      "arrival-reduced-motion",
+      "inline-info",
+      "inline-success",
+      "inline-neutral",
+      "inline-action",
+      "inline-footer"
+    ],
+    "slots": [],
+    "tokens": [
+      "space.s1",
+      "space.s2",
+      "space.s3",
+      "space.s4",
+      "radius.pill",
+      "theme.light.color.surface",
+      "theme.light.color.primary",
+      "theme.light.color.success",
+      "theme.light.color.warning",
+      "theme.light.color.danger",
+      "theme.light.color.line"
+    ],
+    "dartRoles": [
+      "CatchNoticeData",
+      "CatchNoticeTone",
+      "CatchNoticeQueue",
+      "CatchNoticeController",
+      "CatchNoticeOverlay",
+      "CatchAvatar",
+      "CatchPersonAvatarItem",
+      "CatchSurface",
+      "CatchButton",
+      "CatchIconAction",
+      "CatchTextStyles.titleS",
+      "CatchTextStyles.supporting"
+    ],
+    "goldens": [
+      "sheet_scan_result_board",
+      "wave2_board_family",
+      "wave3_board_family"
+    ],
+    "members": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.surface",
+      "catch.button",
+      "catch.person_avatar"
+    ],
+    "notes": [
+      "Use for ambient app-level notices that float above existing content.",
+      "Persistent offline and rehearsal context uses CatchBanner.statuses in the canonical screen header, never this overlay host.",
+      "CatchNoticeData owns caller-supplied title, message, icon, person, and accentColor; a supplied person takes precedence over the icon and uses CatchAvatar's circular image/initials fallback.",
+      "Keep match/message copy and identity in feature adapters. Do not fork the renderer for different strings, icons or colors. Accent overrides must be theme-derived and reviewed for contrast; geometry and typography remain renderer-owned.",
+      "Use CatchBanner.error for inline persistent form/section failures and CatchErrorState for blocking data-load failures.",
+      "Notice text wraps and action placement follows measured label widths at the active text scale. CatchIconAction.plain owns dismiss feedback; the overlay pauses expiry during pointer, hover and focus interaction, provides F6/Shift+F6 focus transfer without autofocus, and supplies the Tooltip overlay ancestor.",
+      "CatchNotice.inline is the system Notice: a tinted block in the flow with its icon, optional title and body. The unnamed constructor stays the floating, dismissible notice the notice host shows."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.notice",
+    "publicApi": true,
+    "stateOwnership": "screen-owned",
+    "asyncOwnership": "display-state-only",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.notice"
+  },
+  "level": "L3",
+  "roleNoun": "Notice",
+  "naming": {
+    "useCase": ""
+  },
+  "system": {
+    "name": "Notice",
+    "states": [
+      "rest"
+    ],
+    "slots": [
+      "title",
+      "children",
+      "action"
+    ],
+    "props": [
+      {
+        "name": "tone",
+        "tsType": "\"info\" | \"success\" | \"warning\" | \"danger\" | \"neutral\"",
+        "required": false
+      },
+      {
+        "name": "title",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "children",
+        "tsType": "React.ReactNode",
+        "required": false
+      },
+      {
+        "name": "icon",
+        "tsType": "IconName | false",
+        "required": false
+      },
+      {
+        "name": "action",
+        "tsType": "{ label: string; href?: string; onPressed?: () => void; }",
+        "required": false
+      },
+      {
+        "name": "layout",
+        "tsType": "\"inline\" | \"banner\"",
+        "required": false
+      },
+      {
+        "name": "onDismiss",
+        "tsType": "() => void",
+        "required": false
+      }
+    ]
+  }
+}

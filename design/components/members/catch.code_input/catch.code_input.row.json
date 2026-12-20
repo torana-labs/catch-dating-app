@@ -1,0 +1,27 @@
+{
+  "id": "catch.code_input.row",
+  "symbol": "CatchCodeInputRow",
+  "file": "packages/catch_ui/lib/src/components/catch_code_input_row.dart",
+  "summary": "Direct code-input row renderer for fixed-length verification cells.",
+  "states": [
+    "empty",
+    "partial",
+    "custom-prefix"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.code_input",
+    "parentConceptId": "catch.code_input",
+    "qualifier": "layout",
+    "decisionRef": "pattern-family:code-entry-canonical-input"
+  },
+  "level": "L3",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "CodeInput",
+    "comparedWith": [
+      "catch.code_input"
+    ],
+    "reason": "Display-only verification cells with explicit value and key prefix; the parent adds the platform editing contract."
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "catch.code_input.cell",
+  "symbol": "CatchCodeDigitSurface",
+  "file": "packages/catch_ui/lib/src/primitives/catch_code_digit_surface.dart",
+  "summary": "Direct single code-input cell renderer.",
+  "states": [
+    "digit",
+    "active-caret",
+    "inactive-empty"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.code_input",
+    "parentConceptId": "catch.code_input",
+    "qualifier": "anatomy",
+    "decisionRef": "pattern-family:code-entry-canonical-input"
+  },
+  "level": "L2",
+  "roleNoun": "Surface",
+  "naming": {
+    "useCase": "CodeDigit",
+    "comparedWith": [
+      "catch.code_input"
+    ],
+    "reason": "Paints one digit boundary, validation state, and insertion position; it owns no text editing or collection layout."
+  }
+}

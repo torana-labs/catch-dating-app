@@ -1,0 +1,30 @@
+{
+  "id": "catch.field.disclosure_drawer",
+  "symbol": "CatchFieldDrawer",
+  "summary": "Clipped height-and-opacity disclosure with ordered metadata, body, secondary actions and commit footer; isolates hidden content from pointer, focus and semantics while root validation remains outside.",
+  "states": [
+    "closed",
+    "open",
+    "meta",
+    "feedback",
+    "secondary-action",
+    "combined"
+  ],
+  "file": "packages/catch_ui/lib/src/components/catch_field_drawer.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "layout",
+    "decisionRef": "pattern-family:field-disclosure-actions"
+  },
+  "level": "L3",
+  "roleNoun": "Drawer",
+  "naming": {
+    "useCase": "Field",
+    "comparedWith": [
+      "catch.field"
+    ],
+    "reason": "Field owns editing and save state. This member owns the animated full-row reveal, clipping, pointer/focus isolation and supporting-content order below its persistent header. The former explicit-save content stack only arranged this drawer content and is absorbed into its standard slots."
+  }
+}

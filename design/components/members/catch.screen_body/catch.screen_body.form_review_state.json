@@ -1,0 +1,18 @@
+{
+  "id": "catch.screen_body.form_review_state",
+  "symbol": "CatchFormReviewState",
+  "file": "packages/catch_ui/lib/src/patterns/catch_form_review_state.dart",
+  "summary": "Ordered review readiness and the first incomplete step.",
+  "states": [
+    "complete",
+    "needs-information",
+    "optional"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen_body",
+    "parentConceptId": "catch.screen_body",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.screen_body"
+  }
+}

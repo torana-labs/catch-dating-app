@@ -1,0 +1,29 @@
+{
+  "id": "catch.error_state.framework_error_view",
+  "symbol": "CatchFrameworkErrorState",
+  "file": "packages/catch_ui/lib/src/components/catch_framework_error_state.dart",
+  "summary": "ErrorWidget.builder placement adapter: canonical CatchErrorState content on a Material page with the ground colour, a back action when a navigator can pop, and opt-in diagnostics in the footer.",
+  "states": [
+    "user-safe",
+    "with-back",
+    "debug-details",
+    "collapsed-details",
+    "expanded-details"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.error_state",
+    "parentConceptId": "catch.error_state",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.error_state"
+  },
+  "level": "L3",
+  "roleNoun": "ErrorState",
+  "naming": {
+    "useCase": "Framework",
+    "comparedWith": [
+      "catch.error_state"
+    ],
+    "reason": "Renders no anatomy of its own: CatchErrorState draws the content, CatchErrorBackButton the way out and CatchErrorDetailsAccordion the footer. It stays a separate member because ErrorWidget.builder mounts it wherever a subtree failed: it supplies a Material page on the ground and a safe area instead of a Scaffold, which cannot lay out in unbounded slots, falls back to the Catch theme and a text direction when the failure sits above the app, and reads no providers or router. Back pops the nearest navigator that can pop, else the root one, and is omitted when neither can."
+  }
+}

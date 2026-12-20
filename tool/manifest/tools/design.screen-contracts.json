@@ -20,6 +20,8 @@
     "apps/host/test/ui_captures/host_audience_capture_fixtures.dart",
     "apps/host/test/ui_captures/entries/**",
     "design/components/catch.components.json",
+    "design/components/catch/**",
+    "design/components/members/**",
     "tool/ui_capture/lib/capture_catalog_sources.mjs"
   ],
   "ciRequirements": {
