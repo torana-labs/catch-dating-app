@@ -52,24 +52,119 @@ List<Map<String, Object?>> _inventoryRows(Object? value) {
       .toList();
 }
 
-Map<String, bool> _coreGoldenDesignations() {
-  final fromWidgetbook = File('lib/main.directories.g.dart').existsSync();
-  final inventory = readWidgetbookInventory(
-    repoRoot: fromWidgetbook ? '..' : '.',
-  );
+final _repoRoot = File('lib/main.directories.g.dart').existsSync() ? '..' : '.';
+
+/// The designated cases, each mapped to whether it also renders at scale 2.0,
+/// and the `@widgetbook.UseCase` rows that join no generated registration.
+({Map<String, bool> designations, List<String> unjoined})
+_coreGoldenDesignations() {
+  final inventory = readWidgetbookInventory(repoRoot: _repoRoot);
   final registrations = {
     for (final row in _inventoryRows(inventory['generated']))
       _annotationKey(row): '${row['path']}/${row['name']}',
   };
-  return {
-    for (final row in _inventoryRows(inventory['cases']))
-      if (row['typeFile'] is String &&
-          _isGoldenSource(row['typeFile'] as String) &&
-          registrations.containsKey(_annotationKey(row)))
-        registrations[_annotationKey(row)]!:
-            (row['file'] as String).startsWith('widgetbook/lib/primitives/') ||
-            (row['file'] as String).startsWith('widgetbook/lib/geometry/'),
+  final cases = _inventoryRows(inventory['cases']);
+  return (
+    designations: {
+      for (final row in cases)
+        if (row['typeFile'] is String &&
+            _isGoldenSource(row['typeFile'] as String) &&
+            registrations.containsKey(_annotationKey(row)))
+          registrations[_annotationKey(row)]!:
+              (row['file'] as String).startsWith(
+                'widgetbook/lib/primitives/',
+              ) ||
+              (row['file'] as String).startsWith('widgetbook/lib/geometry/'),
+    },
+    unjoined: [
+      for (final row in cases)
+        if (!registrations.containsKey(_annotationKey(row)))
+          '${row['file']}:${row['line']} ${row['name']}',
+    ],
+  );
+}
+
+const _baselineRoot = 'test/goldens/baseline/widgetbook';
+final _baselineName = RegExp(
+  r'^([^@.]+)(@2\.0)?(?:\.page-([1-9][0-9]*))?\.(light|dark)\.png$',
+);
+
+/// What is wrong with the committed Widgetbook baselines: a file that belongs
+/// to no designated case, or to a scale its case does not render, and a set
+/// with light but not dark, pages with a gap, or 2.0 without 1.0. A new case
+/// may have no baselines yet; the macOS lane renders them.
+List<String> _baselineProblems(Map<String, bool> designations) {
+  final rendersDouble = {
+    for (final MapEntry(:key, :value) in designations.entries)
+      _corpusStem(key): value,
   };
+  final root = Directory('$_repoRoot/$_baselineRoot');
+  final problems = <String>[];
+  // Each stem and scale, to the frames it has in each theme: '' for one
+  // frame, or a page number.
+  final frames = <String, Map<String, Set<String>>>{};
+  for (final file in root.listSync(recursive: true).whereType<File>()) {
+    final relative = file.path
+        .substring(root.path.length + 1)
+        .replaceAll(r'\', '/');
+    if (relative.split('/').last.startsWith('.')) continue;
+    final match = _baselineName.firstMatch(relative);
+    if (match == null) {
+      problems.add(
+        '$relative is not named <stem>[@2.0][.page-N].<light|dark>.png.',
+      );
+      continue;
+    }
+    final stem = match[1]!;
+    final doubled = match[2] != null;
+    final hasDouble = rendersDouble[stem];
+    if (hasDouble == null) {
+      problems.add('$relative belongs to no designated case.');
+    } else if (doubled && !hasDouble) {
+      problems.add(
+        '$relative is at scale 2.0, which its case does not render.',
+      );
+    } else {
+      frames
+          .putIfAbsent(
+            doubled ? '$stem@2.0' : stem,
+            () => {'light': {}, 'dark': {}},
+          )[match[4]!]!
+          .add(match[3] ?? '');
+    }
+  }
+  for (final MapEntry(key: variant, value: themes) in frames.entries) {
+    final light = themes['light']!;
+    final dark = themes['dark']!;
+    String frameList(Set<String> set) => set.isEmpty
+        ? 'none'
+        : (set.toList()..sort())
+              .map((page) => page.isEmpty ? 'one frame' : 'page $page')
+              .join(', ');
+    if (light.length != dark.length || !light.containsAll(dark)) {
+      problems.add(
+        '$variant has light ${frameList(light)} but dark ${frameList(dark)}.',
+      );
+    }
+    final all = {...light, ...dark};
+    final pages = all.where((page) => page.isNotEmpty).map(int.parse).toSet();
+    if (pages.isNotEmpty && all.contains('')) {
+      problems.add('$variant has both one frame and pages.');
+    } else if (pages.isNotEmpty &&
+        !List.generate(
+          pages.length,
+          (index) => index + 1,
+        ).every(pages.contains)) {
+      problems.add(
+        '$variant has pages ${(pages.toList()..sort()).join(', ')}, not 1 to ${pages.length}.',
+      );
+    }
+    if (variant.endsWith('@2.0') &&
+        !frames.containsKey(variant.substring(0, variant.length - 4))) {
+      problems.add('$variant has no scale 1.0 baselines.');
+    }
+  }
+  return problems..sort();
 }
 
 bool _isGoldenSource(String path) =>
@@ -95,7 +190,8 @@ String _corpusStem(String id) {
 }
 
 void main() {
-  final coreGoldenDesignations = _coreGoldenDesignations();
+  final (designations: coreGoldenDesignations, :unjoined) =
+      _coreGoldenDesignations();
   final coreGoldenIds = coreGoldenDesignations.keys.toSet();
   final renderer = _CatchGoldenRenderer(coreGoldenDesignations);
   WidgetbookGoldenTestGenerator(
@@ -111,13 +207,25 @@ void main() {
     expect(registered, greaterThan(0));
     expect(renderer.visited.length, registered);
     expect(renderer.visited.toSet().length, registered);
-    // Pin the reviewed designation inventory, including toolbar inheritance.
-    // Exact visitation below also rejects missing or duplicate registrations.
-    expect(coreGoldenIds, hasLength(369));
+    expect(
+      unjoined,
+      isEmpty,
+      reason:
+          'Each @widgetbook.UseCase must join a generated registration; '
+          'rerun (cd widgetbook && dart run build_runner build).',
+    );
     expect(renderer.selected, unorderedEquals(coreGoldenIds));
     expect(
       coreGoldenIds.map(_corpusStem).toSet(),
       hasLength(coreGoldenIds.length),
+    );
+    // The committed baselines are the reviewed designation inventory: a case
+    // that stops being designated leaves baselines this rejects, so removing
+    // one on purpose means deleting its files, which the diff shows.
+    expect(
+      _baselineProblems(coreGoldenDesignations),
+      isEmpty,
+      reason: 'Under $_baselineRoot.',
     );
   });
 

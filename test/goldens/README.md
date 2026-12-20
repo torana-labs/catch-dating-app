@@ -53,13 +53,39 @@ Add coverage as components stabilize (ticket card, polaroid, profile sections, â
 
 ## Widgetbook corpus
 
-The separate Widgetbook package executes 249 designated `core/widgets` use
-cases through `widgetbook_golden_test_core`'s generated-directory traversal
-and a thin Catch renderer adapter. All designated cases render in light and
-dark; 217 text-bearing L2-L4 cases also render at text scale 2.0. The 944
-reviewed images live under `test/goldens/baseline/widgetbook/`. The original
-ten reference filenames remain stable, while the rest use deterministic
-source-derived ids. State declarations remain in Widgetbook source. Shared
+The separate Widgetbook package executes every designated use case through
+`widgetbook_golden_test_core`'s generated-directory traversal and a thin Catch
+renderer adapter. A case is designated when its type's file lives in a golden
+source root (`catch_ui` primitives, components and patterns, the Riverpod
+adapters, and app shared widgets). Every designated case renders in light and
+dark; cases under `widgetbook/lib/primitives/` and `widgetbook/lib/geometry/`
+also render at text scale 2.0. The reviewed images live under
+`test/goldens/baseline/widgetbook/`: the eight original reference filenames
+stay stable, and the rest use deterministic source-derived ids under
+`corpus/`.
+
+The inventory test (`generator visits every registered case and every
+designation once`, which pull requests run on Linux) holds the corpus to the
+designations rather than to a count:
+
+- every committed image is `<stem>[@2.0][.page-N].<light|dark>.png` of a
+  designated case, at a scale that case renders;
+- each scale has the same frames in light and dark, pages run from 1 with no
+  gap, and a case is either one frame or pages, never both;
+- a scale 2.0 set has a scale 1.0 set beside it;
+- every `@widgetbook.UseCase` joins a generated registration.
+
+`--update-goldens` writes images but never deletes them. A case that is
+renamed, removed, or moved out of a golden source root leaves images this test
+rejects, and so does a case that switches between one frame and pages: delete
+the old files in the same pull request. A new case needs no other edit; the
+macOS lane renders its images.
+
+The test does not require every designated case to have images: a new case
+has none until the macOS lane renders them. So a case whose images are all
+deleted by mistake still passes here. Only the macOS goldens run reports it,
+as a missing baseline. A green inventory test means no image is stale, not
+that every case has one. State declarations remain in Widgetbook source. Shared
 catalog, device, sheet, provider, and case scopes live in
 `widgetbook/lib/support/widgetbook_harness.dart`.
 
