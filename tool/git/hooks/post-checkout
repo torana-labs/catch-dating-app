@@ -1,0 +1,3 @@
+#!/bin/sh
+# See post-merge: rewrites the untracked catch_ui export list.
+exec sh "$(dirname "$0")/post-merge"

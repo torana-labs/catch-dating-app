@@ -524,7 +524,7 @@ test("freshness selection uses explicit graph requirements and never loses unava
     repositoryPaths, platform: "linux", fileAvailable: () => true,
     executableAvailable: () => true, packageAvailable: () => true};
   const available = planCodegenFreshness(options);
-  assert.equal(available.length, 7);
+  assert.equal(available.length, 8);
   assert.ok(available.every((check) => check.runnable), JSON.stringify(available));
   const noFlutter = planCodegenFreshness({...options,
     executableAvailable: (executable) => executable !== "flutter" && executable !== "dart"});
@@ -537,6 +537,9 @@ test("freshness selection uses explicit graph requirements and never loses unava
   // Untracked outputs have nothing to compare, so the check is a clean generate.
   const untracked = planCodegenFreshness(options).find((entry) => entry.codegenId === "contracts.schema-projections");
   assert.equal(untracked.command, untracked.writeCommand);
+  // The catch_ui export list too; the write still fails when the tracked stub differs.
+  const barrel = planCodegenFreshness(options).find((entry) => entry.codegenId === "catch_ui.barrel");
+  assert.equal(barrel.command, "node tool/design/generate_catch_ui_barrel.mjs");
   const noPackages = planCodegenFreshness({...options, packageAvailable: () => false});
   assert.deepEqual(noPackages.filter((check) => !check.runnable).map((check) => check.codegenId),
     ["contracts.schema-projections", "copy.structured-domain"]);

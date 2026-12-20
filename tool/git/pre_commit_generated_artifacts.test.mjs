@@ -24,6 +24,7 @@ test("every catalogued committed compile generator has a staged-source trigger",
     "copy/native_en.json",
     "copy/notifications_en.json",
     "copy/structured_domain_copy_en.json",
+    "packages/catch_ui/lib/src/components/catch_button.dart",
     "packages/l10n/lib/app_en.arb",
     "tool/platform/ios/Podfile.template",
   ];
@@ -33,6 +34,21 @@ test("every catalogued committed compile generator has a staged-source trigger",
     graph.compileCodegen.map((generator) => generator.id).sort(),
   );
   assert.equal(plan.l10nInputChanged, true);
+});
+
+test("a staged catch_ui library rewrites the untracked export list and stages none of it", () => {
+  const plan = planPreCommitActions({graph, stagedPaths: ["packages/catch_ui/lib/src/components/catch_new_row.dart"]});
+  assert.deepEqual(plan.triggeredGeneratorIds, ["catch_ui.barrel"]);
+  assert.deepEqual(plan.dartPaths, ["packages/catch_ui/lib/src/components/catch_new_row.dart"]);
+  const barrel = graph.compileCodegen.find((generator) => generator.id === "catch_ui.barrel");
+  assert.equal(barrel.tracked, false);
+  assert.equal(barrel.writeCommand, "node tool/design/generate_catch_ui_barrel.mjs");
+  // The export list is the family's untracked output, never one of its inputs,
+  // and the hook never formats it.
+  const generatedOnly = planPreCommitActions({graph,
+    stagedPaths: ["packages/catch_ui/lib/src/generated/catch_ui_exports.dart"]});
+  assert.deepEqual(generatedOnly.triggeredGeneratorIds, []);
+  assert.deepEqual(generatedOnly.dartPaths, []);
 });
 
 test("untracked localizations are generated, never formatted or staged", () => {

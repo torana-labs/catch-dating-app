@@ -1239,6 +1239,12 @@ formats staged Dart, and runs only the triggered committed-output freshness
 checks. It never runs the analyzer or a broad test lane, and it refuses to
 re-stage partially staged Dart files.
 
+The same setting installs `post-merge`, `post-checkout` and `post-rewrite`.
+They rewrite the untracked catch_ui export list
+(`node tool/design/generate_catch_ui_barrel.mjs`) after every pull, checkout
+and rebase, and never fail the git command. A clone without the hooks runs that
+command itself; the Flutter entry points name it when the list is missing.
+
 Repository hygiene (`tool/check_repository_root_hygiene.mjs`) keeps the
 deleted `docs/audit_registry/` ledgers and `docs/agent_regression_ledger.json`
 from returning. Active invariants belong in tests,

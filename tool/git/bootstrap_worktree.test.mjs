@@ -36,6 +36,9 @@ printf '%s|npm|%s\\n' "$PWD" "$*" >> "$CATCH_BOOTSTRAP_TEST_LOG"
   writeExecutable(path.join(binDirectory, "flutter"), `#!/usr/bin/env bash
 printf '%s|flutter|%s\\n' "$PWD" "$*" >> "$CATCH_BOOTSTRAP_TEST_LOG"
 `);
+  writeExecutable(path.join(binDirectory, "node"), `#!/usr/bin/env bash
+printf '%s|node|%s\\n' "$PWD" "$*" >> "$CATCH_BOOTSTRAP_TEST_LOG"
+`);
 
   const result = spawnSync("bash", [scriptPath, "--target", "all"], {
     cwd: fixtureRoot,
@@ -54,6 +57,7 @@ printf '%s|flutter|%s\\n' "$PWD" "$*" >> "$CATCH_BOOTSTRAP_TEST_LOG"
     `${fixtureRoot}|npm|ci`,
     `${fixtureRoot}|npm|--prefix functions ci`,
     `${fixtureRoot}|npm|run generate:contracts`,
+    `${fixtureRoot}|node|tool/design/generate_catch_ui_barrel.mjs`,
     `${fixtureRoot}|npm|--workspace catch-admin run generate`,
     `${path.join(fixtureRoot, "functions")}|npm|run generate`,
     `${fixtureRoot}|flutter|pub get`,
@@ -70,14 +74,15 @@ test("targeted bootstrap installs only its selected locked dependency family", (
   writeExecutable(path.join(binDirectory, "git"), "#!/usr/bin/env bash\nprintf '%s\\n' \"$CATCH_BOOTSTRAP_TEST_ROOT\"\n");
   writeExecutable(path.join(binDirectory, "npm"), "#!/usr/bin/env bash\nprintf '%s|npm|%s\\n' \"$PWD\" \"$*\" >> \"$CATCH_BOOTSTRAP_TEST_LOG\"\n");
   writeExecutable(path.join(binDirectory, "flutter"), "#!/usr/bin/env bash\nprintf '%s|flutter|%s\\n' \"$PWD\" \"$*\" >> \"$CATCH_BOOTSTRAP_TEST_LOG\"\n");
+  writeExecutable(path.join(binDirectory, "node"), "#!/usr/bin/env bash\nprintf '%s|node|%s\\n' \"$PWD\" \"$*\" >> \"$CATCH_BOOTSTRAP_TEST_LOG\"\n");
   const env = {...process.env, PATH: `${binDirectory}:${process.env.PATH}`,
     CATCH_BOOTSTRAP_TEST_ROOT: fixtureRoot, CATCH_BOOTSTRAP_TEST_LOG: logPath};
   const families = [
     {target: "root", locks: ["package.json", "package-lock.json"],
-      commands: [`${fixtureRoot}|npm|ci`, `${fixtureRoot}|npm|--prefix functions ci`, `${fixtureRoot}|npm|run generate:contracts`, `${fixtureRoot}|npm|--workspace catch-admin run generate`]},
+      commands: [`${fixtureRoot}|npm|ci`, `${fixtureRoot}|npm|--prefix functions ci`, `${fixtureRoot}|npm|run generate:contracts`, `${fixtureRoot}|node|tool/design/generate_catch_ui_barrel.mjs`, `${fixtureRoot}|npm|--workspace catch-admin run generate`]},
     {target: "functions", locks: ["functions/package.json", "functions/package-lock.json"],
-      commands: [`${path.join(fixtureRoot, "functions")}|npm|ci`, `${fixtureRoot}|npm|run generate:contracts`, `${path.join(fixtureRoot, "functions")}|npm|run generate`]},
-    {target: "flutter", locks: ["pubspec.yaml", "pubspec.lock"], commands: [`${fixtureRoot}|flutter|pub get`, `${fixtureRoot}|npm|--prefix functions ci`, `${fixtureRoot}|npm|run generate:contracts`]},
+      commands: [`${path.join(fixtureRoot, "functions")}|npm|ci`, `${fixtureRoot}|npm|run generate:contracts`, `${fixtureRoot}|node|tool/design/generate_catch_ui_barrel.mjs`, `${path.join(fixtureRoot, "functions")}|npm|run generate`]},
+    {target: "flutter", locks: ["pubspec.yaml", "pubspec.lock"], commands: [`${fixtureRoot}|flutter|pub get`, `${fixtureRoot}|npm|--prefix functions ci`, `${fixtureRoot}|npm|run generate:contracts`, `${fixtureRoot}|node|tool/design/generate_catch_ui_barrel.mjs`]},
   ];
 
   for (const {target, locks, commands} of families) {

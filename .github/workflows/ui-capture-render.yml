@@ -95,12 +95,13 @@ jobs:
           channel: stable
           cache: false
 
-      - name: Generate the schema contract outputs
+      - name: Generate the schema contract outputs and the catch_ui export list
         working-directory: target
         run: |
           set -euo pipefail
           npm --prefix functions ci --ignore-scripts --no-audit --no-fund
           node tool/contracts/generate_schema_contracts.mjs
+          node tool/design/generate_catch_ui_barrel.mjs
 
       - name: Resolve Flutter dependencies
         working-directory: target
