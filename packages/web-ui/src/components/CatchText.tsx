@@ -8,7 +8,7 @@ import styles from "./CatchText.module.css";
 export type CatchTextAs = "h1" | "h2" | "h3" | "p" | "span" | "label" | "div" | "strong";
 
 /**
- * Website-only roles beyond the shared 22 variants (which are pinned to the
+ * Website-only roles beyond the shared 25 variants (which are pinned to the
  * Flutter enum): display-giant, one figure carrying a band, such as the host
  * landing's "5%" (proposal L4). It is the hero face at 220px, 150px on a
  * phone-width band.
@@ -19,7 +19,7 @@ export type CatchWebTextVariant = (typeof catchWebTextVariants)[number];
 const isWebVariant = (variant: string): variant is CatchWebTextVariant => catchWebTextVariants.includes(variant as CatchWebTextVariant);
 
 export interface CatchTextProps extends HTMLAttributes<HTMLElement> {
-  /** The role (one of the 19 type roles, or page-title, section-title, hero). Pick a role, never a size. Defaults to body. */
+  /** The role (one of the 22 type roles, or page-title, section-title, hero). Pick a role, never a size. Defaults to body. */
   variant?: CatchTextVariant | CatchWebTextVariant;
   /** Defaults to inherit: the ink of the surface behind it. */
   tone?: CatchTextTone;

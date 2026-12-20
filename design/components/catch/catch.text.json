@@ -2,7 +2,7 @@
   "id": "catch.text",
   "verification": {
     "vehicle": "widgetbook-contract",
-    "reason": "The 22 roles, tones, alignment, line clamp and tabular figures render in the generated Widgetbook contract; text_roles goldens and coreLibraryParity pin the roles to GeneratedCatchTypeRoleTokens and the web vocabulary."
+    "reason": "The 25 roles, tones, alignment, line clamp and tabular figures render in the generated Widgetbook contract; text_roles goldens and coreLibraryParity pin the roles to GeneratedCatchTypeRoleTokens and the web vocabulary."
   },
   "name": "CatchText",
   "status": "active",
@@ -20,7 +20,7 @@
     "CatchMetadataText",
     "CatchCountText"
   ],
-  "summary": "Every piece of text, in one of the 19 generated type roles or the three responsive ones, coloured by its ground unless a tone is set.",
+  "summary": "Every piece of text, in one of the 22 generated type roles or the three responsive ones, coloured by its ground unless a tone is set.",
   "dart": {
     "symbol": "CatchText",
     "file": "packages/catch_ui/lib/src/primitives/catch_text.dart",
@@ -96,18 +96,21 @@
           "body",
           "bodySmall",
           "bodyMeta",
+          "bodyTopBarStatus",
           "titleBar",
           "titleRow",
+          "titleTopBar",
           "labelButton",
           "labelAction",
           "labelKicker",
+          "labelTopBarContext",
           "labelBadge",
           "labelCode",
           "pageTitle",
           "sectionTitle",
           "hero"
         ],
-        "notes": "The 19 roles of GeneratedCatchTypeRoleTokens, then pageTitle, sectionTitle and hero, which resolve through GeneratedCatchTypeVariantTokens by the scope's size class (compact outside a root). React spells them in kebab case."
+        "notes": "The 22 roles of GeneratedCatchTypeRoleTokens, then pageTitle, sectionTitle and hero, which resolve through GeneratedCatchTypeVariantTokens by the scope's size class (compact outside a root). React spells them in kebab case."
       },
       {
         "name": "tone",

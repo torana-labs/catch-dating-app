@@ -335,6 +335,11 @@
                 "name": "body-meta",
                 "role": "bodyMeta",
                 "sample": "2 days ago"
+              },
+              {
+                "name": "body-top-bar-status",
+                "role": "bodyTopBarStatus",
+                "sample": "Started 7:02 · 38 checked in"
               }
             ]
           },
@@ -351,6 +356,11 @@
                 "name": "title-row",
                 "role": "titleRow",
                 "sample": "Rhea Kapoor"
+              },
+              {
+                "name": "title-top-bar",
+                "role": "titleTopBar",
+                "sample": "Today"
               }
             ]
           },
@@ -372,6 +382,11 @@
                 "name": "label-kicker",
                 "role": "labelKicker",
                 "sample": "Step 4 of 5 · now"
+              },
+              {
+                "name": "label-top-bar-context",
+                "role": "labelTopBarContext",
+                "sample": "Sunday long run"
               },
               {
                 "name": "label-badge",
@@ -7396,8 +7411,31 @@
           }
         }
       },
+      "bodyTopBarStatus": {
+        "$description": "The status line under a top bar's title, such as a live night's start and count. Kept apart from bodyMeta so the bar can change alone; today it reads bodyMeta's values.",
+        "family": {
+          "$type": "fontFamily",
+          "$value": "{font.family.function}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": "{typography.role.bodyMeta.size}"
+        },
+        "lineHeight": {
+          "$type": "number",
+          "$value": "{typography.role.bodyMeta.lineHeight}"
+        },
+        "weight": {
+          "$type": "number",
+          "$value": "{typography.role.bodyMeta.weight}"
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": "{typography.role.bodyMeta.tracking}"
+        }
+      },
       "titleBar": {
-        "$description": "Top bar titles and card titles.",
+        "$description": "Card, sheet and panel titles. Top bars take titleTopBar.",
         "family": {
           "$type": "fontFamily",
           "$value": "{font.family.function}"
@@ -7451,6 +7489,35 @@
           "$value": {
             "value": 0,
             "unit": "px"
+          }
+        }
+      },
+      "titleTopBar": {
+        "$description": "Every top bar's title, on a tab's own screen and a pushed one, on phones and the wide row alike: one size, so the title never changes as you go deeper.",
+        "family": {
+          "$type": "fontFamily",
+          "$value": "{font.family.function}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 20,
+            "unit": "px"
+          }
+        },
+        "lineHeight": {
+          "$type": "number",
+          "$value": 1.25
+        },
+        "weight": {
+          "$type": "number",
+          "$value": 600
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": {
+            "value": -0.01,
+            "unit": "em"
           }
         }
       },
@@ -7539,6 +7606,29 @@
             "value": 0,
             "unit": "px"
           }
+        }
+      },
+      "labelTopBarContext": {
+        "$description": "The context line above a pushed top bar's title: the event, form or program the screen belongs to. Kept apart from labelKicker so the bar can change alone; today it reads labelKicker's values.",
+        "family": {
+          "$type": "fontFamily",
+          "$value": "{font.family.function}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": "{typography.role.labelKicker.size}"
+        },
+        "lineHeight": {
+          "$type": "number",
+          "$value": "{typography.role.labelKicker.lineHeight}"
+        },
+        "weight": {
+          "$type": "number",
+          "$value": "{typography.role.labelKicker.weight}"
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": "{typography.role.labelKicker.tracking}"
         }
       },
       "labelBadge": {

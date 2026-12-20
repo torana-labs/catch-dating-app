@@ -90,7 +90,7 @@ describe("core library vocabulary parity", () => {
     }
   });
 
-  it("names the same 22 text variants, in order, and the eight tones", () => {
+  it("names the same 25 text variants, in order, and the eight tones", () => {
     const variants = dartEnum(library("catch_text_variant.dart"), "CatchTextVariant");
     expect(variants).toEqual(catchTextVariants.map(camel));
     expect(variants.slice(0, catchTextRoles.length)).toEqual(catchTextRoles.map(camel));

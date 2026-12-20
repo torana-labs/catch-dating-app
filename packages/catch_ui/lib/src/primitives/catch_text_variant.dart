@@ -2,11 +2,11 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/foundations/catch_fonts.dart';
 import 'package:flutter/widgets.dart';
 
-/// The system's text roles: the 19 type roles of
+/// The system's text roles: the 22 type roles of
 /// `GeneratedCatchTypeRoleTokens`, in their order, then the three responsive
 /// roles that change size with the size class.
 ///
-/// `@catch/web-ui` names the same 22 in kebab case (`display-hero`,
+/// `@catch/web-ui` names the same 25 in kebab case (`display-hero`,
 /// `page-title`). Pick a role, never a size: the role carries size, line
 /// height, weight, tracking and family.
 enum CatchTextVariant {
@@ -22,11 +22,14 @@ enum CatchTextVariant {
   body,
   bodySmall,
   bodyMeta,
+  bodyTopBarStatus,
   titleBar,
   titleRow,
+  titleTopBar,
   labelButton,
   labelAction,
   labelKicker,
+  labelTopBarContext,
   labelBadge,
   labelCode,
 
@@ -57,11 +60,14 @@ enum CatchTextVariant {
     body => GeneratedCatchTypeRoleTokens.body,
     bodySmall => GeneratedCatchTypeRoleTokens.bodySmall,
     bodyMeta => GeneratedCatchTypeRoleTokens.bodyMeta,
+    bodyTopBarStatus => GeneratedCatchTypeRoleTokens.bodyTopBarStatus,
     titleBar => GeneratedCatchTypeRoleTokens.titleBar,
     titleRow => GeneratedCatchTypeRoleTokens.titleRow,
+    titleTopBar => GeneratedCatchTypeRoleTokens.titleTopBar,
     labelButton => GeneratedCatchTypeRoleTokens.labelButton,
     labelAction => GeneratedCatchTypeRoleTokens.labelAction,
     labelKicker => GeneratedCatchTypeRoleTokens.labelKicker,
+    labelTopBarContext => GeneratedCatchTypeRoleTokens.labelTopBarContext,
     labelBadge => GeneratedCatchTypeRoleTokens.labelBadge,
     labelCode => GeneratedCatchTypeRoleTokens.labelCode,
     pageTitle => switch (sizeClass) {

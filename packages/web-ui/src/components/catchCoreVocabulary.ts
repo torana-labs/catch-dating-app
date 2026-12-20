@@ -64,7 +64,7 @@ export type CatchSurfacePadding = (typeof catchSurfacePaddings)[number];
 /** Each padding step in pixels (the --catch-space-* variable it reads). */
 export const catchSurfacePaddingPixels = {none: 0, sm: 12, md: 16, lg: 20} as const satisfies Record<CatchSurfacePadding, number>;
 
-/** The 19 type roles, in the order of the token source (GeneratedCatchTypeRoleTokens). */
+/** The 22 type roles, in the order of the token source (GeneratedCatchTypeRoleTokens). */
 export const catchTextRoles = [
   "display-hero",
   "display-xl",
@@ -78,17 +78,20 @@ export const catchTextRoles = [
   "body",
   "body-small",
   "body-meta",
+  "body-top-bar-status",
   "title-bar",
   "title-row",
+  "title-top-bar",
   "label-button",
   "label-action",
   "label-kicker",
+  "label-top-bar-context",
   "label-badge",
   "label-code",
 ] as const;
 export type CatchTextRole = (typeof catchTextRoles)[number];
 
-/** Roles that change size with the size class; each resolves to one of the 19. */
+/** Roles that change size with the size class; each resolves to one of the 22. */
 export const catchTextResponsiveVariants = ["page-title", "section-title", "hero"] as const;
 export type CatchTextResponsiveVariant = (typeof catchTextResponsiveVariants)[number];
 

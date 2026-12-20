@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_count_badge.dart';
 import 'package:catch_ui/src/components/catch_toolbar_metrics.dart';
+import 'package:catch_ui/src/components/catch_top_bar_scope.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -146,6 +147,10 @@ class CatchIconAction extends StatefulWidget {
        foregroundColor = null;
 
   /// Required-tooltip toolbar action with the established navigation glyph.
+  ///
+  /// Inside a top bar it draws as the bar's own controls do, a bare glyph on
+  /// a solid bar and a translucent circle over media ([CatchTopBarScope]);
+  /// anywhere else it is the bordered square.
   const CatchIconAction.toolbar({
     super.key,
     required IconData icon,
@@ -218,13 +223,23 @@ class _CatchIconActionState extends State<CatchIconAction> {
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
     final onTap = widget.onPressed;
-    final variant = widget.variant;
+    // A toolbar action inside a top bar draws as the bar's own controls do.
+    final barSurface = widget._toolbarIcon == null
+        ? null
+        : CatchTopBarScope.surfaceOf(context);
+    final variant = switch (barSurface) {
+      null => widget.variant,
+      CatchTopBarSurface.solid => CatchIconActionVariant.plain,
+      CatchTopBarSurface.media => CatchIconActionVariant.float,
+    };
     final active = widget.active;
     final accent = widget.accent;
     final backgroundColor = widget.backgroundColor;
     final borderColor = widget.borderColor;
     final disabled = widget.status == CatchIconActionStatus.disabled;
-    final size = widget.size;
+    final size = barSurface == CatchTopBarSurface.media
+        ? CatchTopBarTokens.mediaControlExtent
+        : widget.size;
     final targetExtent = CatchIconAction.targetExtentFor(size);
     final radius = widget.borderRadius ?? CatchRadius.button;
     final palette = _IconActionPalette.from(
@@ -295,7 +310,9 @@ class _CatchIconActionState extends State<CatchIconAction> {
                 widget.child ??
                 Icon(
                   widget._toolbarIcon,
-                  size: CatchIconSize.md,
+                  size: barSurface == null
+                      ? CatchIconSize.md
+                      : CatchTopBarTokens.glyphSize,
                   color: widget.foregroundColor ?? (enabled ? t.ink : t.ink3),
                 ),
           ),

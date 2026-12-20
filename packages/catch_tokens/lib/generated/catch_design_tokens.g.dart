@@ -721,6 +721,12 @@ abstract final class GeneratedCatchTypeRoleTokens {
     fontWeight: FontWeight.w400,
     letterSpacing: 0.0,
   );
+  static const TextStyle bodyTopBarStatus = TextStyle(
+    fontSize: 13.0,
+    height: 1.38,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0.0,
+  );
   static const TextStyle titleBar = TextStyle(
     fontSize: 17.0,
     height: 1.3,
@@ -732,6 +738,12 @@ abstract final class GeneratedCatchTypeRoleTokens {
     height: 1.35,
     fontWeight: FontWeight.w600,
     letterSpacing: 0.0,
+  );
+  static const TextStyle titleTopBar = TextStyle(
+    fontSize: 20.0,
+    height: 1.25,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -0.2,
   );
   static const TextStyle labelButton = TextStyle(
     fontSize: 15.0,
@@ -746,6 +758,12 @@ abstract final class GeneratedCatchTypeRoleTokens {
     letterSpacing: 0.0,
   );
   static const TextStyle labelKicker = TextStyle(
+    fontSize: 13.0,
+    height: 1.35,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.0,
+  );
+  static const TextStyle labelTopBarContext = TextStyle(
     fontSize: 13.0,
     height: 1.35,
     fontWeight: FontWeight.w600,
