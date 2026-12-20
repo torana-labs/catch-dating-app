@@ -17,10 +17,9 @@
   "level": "L3",
   "roleNoun": "Scope",
   "naming": {
-    "useCase": "TopBarSurface",
+    "useCase": "TopBar",
     "comparedWith": [
-      "catch.top_bar",
-      "catch.icon_action"
+      "catch.top_bar"
     ],
     "reason": "The bar owns how its controls look; a toolbar or default icon action reads the tone from here instead of each screen picking a variant, and draws its bordered square outside any bar."
   }
