@@ -358,9 +358,11 @@ for (const [ownerId, proofPath] of restoredProofOwners) {
     assert.equal(owner.checks[0], `node --test ${proofPath}`);
     const fixture = createRunnerFixture(context);
     // Only the sentinel may decide the outcome: the other files its checks name
-    // get inert placeholders, and selection-only impactPaths are dropped, so the
-    // manifest's path rule passes in this isolated fixture.
+    // get inert placeholders, and selection-only impactPaths and rule globs are
+    // dropped, so the manifest's path and rule-coverage checks pass in this
+    // isolated fixture.
     delete owner.impactPaths;
+    delete owner.rules;
     // A live-system owner keeps its runbook; the fixture gets the file, not
     // the heading.
     if (owner.runbook) owner.runbook = owner.runbook.split("#")[0];
