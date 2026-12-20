@@ -63,7 +63,7 @@ export function fixture(t, {web = false, catalog = null} = {}) {
     "tool/design/component_concepts.mjs", "tool/design/lib/component_naming.mjs",
     "tool/design/lib/new_widget_inventory_declarations.mjs", "tool/design/lib/production_widget_roots.mjs", "tool/lib/catch_source_roots.mjs",
     "design/components/catch.components.schema.json",
-    "tool/marketing/lib/capture_provenance.mjs", "tool/marketing/lib/capture_seeds.mjs",
+    "tool/marketing/lib/capture_provenance.mjs", "tool/design/generate_catch_ui_barrel.mjs", "tool/marketing/lib/capture_seeds.mjs",
     "tool/marketing/lib/web_capture_inputs.mjs", "tool/marketing/lib/web_capture_render.mjs",
     "tool/marketing/lib/web_capture_screen.mjs", "tool/marketing/lib/capture_devices.mjs",
     "tool/ci/wait_main_marketing_validation.mjs", "tool/ci/required_ci_floor.mjs",

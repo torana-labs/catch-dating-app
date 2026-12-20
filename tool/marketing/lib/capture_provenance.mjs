@@ -174,6 +174,23 @@ function dartContext() {
   return {packages, manifests, sources: new Map()};
 }
 
+// The untracked catch_ui export list is a function of its generator and every
+// library under lib/src, internal ones included (a marker decides what it
+// exports), so those stand in for it as inputs, as catch_ui.barrel declares.
+function catchUiListSources() {
+  const src = 'packages/catch_ui/lib/src';
+  const found = ['tool/design/generate_catch_ui_barrel.mjs'];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(fromRepo(dir), {withFileTypes: true})) {
+      const file = `${dir}/${entry.name}`;
+      if (entry.isDirectory()) { if (file !== `${src}/generated`) walk(file); }
+      else if (entry.name.endsWith('.dart')) found.push(file);
+    }
+  };
+  walk(src);
+  return found;
+}
+
 // The catch_ui barrel stub exports an untracked list. It is rendered from the
 // libraries in memory, so a job without the generated file follows the same
 // exports, and the list itself is never an input: every library it exports is.
@@ -230,7 +247,7 @@ function closure(ctx, roots, kinds) {
 /** Adds manifests, declared assets/fonts and named data files; sorts. */
 function finalize(ctx, files) {
   const inputs = withGeneratedSources(files);
-  inputs.delete(catchUiExportList);
+  if (inputs.delete(catchUiExportList)) for (const input of catchUiListSources()) inputs.add(input);
   addManifestInputs(ctx, inputs);
   for (const file of [...inputs]) {
     if (file.endsWith('.dart')) for (const data of dataFilesNamedBy(source(ctx, file), file)) inputs.add(data);
