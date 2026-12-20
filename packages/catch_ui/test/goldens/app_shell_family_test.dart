@@ -108,8 +108,7 @@ Future<void> _shell(
       child: CatchScreen(
         topBar: const CatchTopBar(
           variant: CatchTopBarVariant.tabHome,
-          kicker: 'Tuesday 27 October',
-          title: 'Good evening, Meher',
+          title: 'Today',
         ),
         body: const Padding(
           padding: EdgeInsets.only(top: CatchSpacing.s4),

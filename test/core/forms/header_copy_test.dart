@@ -88,35 +88,4 @@ void main() {
     expect(find.text('Finished'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-
-  for (final interactive in [false, true]) {
-    testWidgets('identity label follows caller and interaction $interactive', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-      var opened = false;
-      await tester.pumpWidget(
-        _app(
-          CatchTopBar(
-            variant: CatchTopBarVariant.tabHome,
-            title: 'Profil',
-            identity: CatchTopBarIdentity(
-              name: 'Camille',
-              label: 'Ouvrir le profil de Camille',
-              onTap: interactive ? () => opened = true : null,
-            ),
-          ),
-        ),
-      );
-      final identity = find.bySemanticsLabel(
-        RegExp('Ouvrir le profil de Camille'),
-      );
-      expect(identity, findsOneWidget);
-      if (interactive) {
-        await tester.tap(identity);
-        expect(opened, isTrue);
-      }
-      semantics.dispose();
-    });
-  }
 }

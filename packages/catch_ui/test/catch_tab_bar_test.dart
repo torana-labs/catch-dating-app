@@ -200,6 +200,72 @@ void main() {
     );
   });
 
+  testWidgets('an avatar item draws the organizer, ringed while current', (
+    tester,
+  ) async {
+    List<CatchTabBarItem<String>> withAvatar() => [
+      for (final item in _items())
+        if (item.id == 'organizer')
+          CatchTabBarItem<String>(
+            id: item.id,
+            icon: item.icon,
+            label: item.label,
+            section: item.section,
+            avatar: const CatchTabBarAvatar(
+              name: 'Lantern Lane Social',
+              initials: 'LL',
+            ),
+          )
+        else
+          item,
+    ];
+    CatchAvatar avatar() => tester.widget<CatchAvatar>(
+      find.descendant(
+        of: find.byKey(
+          const ValueKey<Object>('catch_tab_bar.destination.organizer'),
+        ),
+        matching: find.byType(CatchAvatar),
+      ),
+    );
+
+    for (final layout in const [
+      CatchTabBarPlacement.bottom,
+      CatchTabBarPlacement.rail,
+      CatchTabBarPlacement.sidebar,
+    ]) {
+      await _pump(
+        tester,
+        CatchTabBar<String>(
+          layout: layout,
+          items: withAvatar(),
+          active: 'today',
+        ),
+        width: layout == CatchTabBarPlacement.bottom ? 400 : 1200,
+      );
+      expect(avatar().name, 'Lantern Lane Social', reason: '$layout');
+      expect(avatar().initials, 'LL', reason: '$layout');
+      expect(avatar().size, CatchLayout.tabBarAvatarExtent, reason: '$layout');
+      expect(avatar().borderWidth, 0, reason: '$layout');
+
+      await _pump(
+        tester,
+        CatchTabBar<String>(
+          layout: layout,
+          items: withAvatar(),
+          active: 'organizer',
+        ),
+        width: layout == CatchTabBarPlacement.bottom ? 400 : 1200,
+      );
+      expect(avatar().borderWidth, CatchLayout.tabBarAvatarRing);
+      expect(
+        avatar().size,
+        CatchLayout.tabBarAvatarExtent + CatchLayout.tabBarAvatarRing * 2,
+        reason: '$layout',
+      );
+    }
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('every destination shows its label under its icon at 390', (
     tester,
   ) async {

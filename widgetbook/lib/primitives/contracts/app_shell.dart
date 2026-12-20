@@ -13,8 +13,7 @@ class _TodayScreen extends StatelessWidget {
   Widget build(BuildContext context) => CatchScreen(
     topBar: const CatchTopBar(
       variant: CatchTopBarVariant.tabHome,
-      kicker: 'Tuesday 27 October',
-      title: 'Good evening, Meher',
+      title: 'Today',
     ),
     body: Padding(
       padding: const EdgeInsets.all(CatchSpacing.s5),

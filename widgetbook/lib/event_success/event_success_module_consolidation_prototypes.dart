@@ -96,7 +96,7 @@ class _EventSuccessModuleConsolidationPrototypeState
               const CatchTopBar(
                 variant: CatchTopBarVariant.tabHome,
                 title: 'Live event guide',
-                kicker: 'Owner review only · not wired to production',
+                status: 'Owner review only · not wired to production',
               ),
               gapH20,
               CatchSectionList(

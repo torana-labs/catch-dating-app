@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:catch_tokens/generated/catch_design_tokens.g.dart';
 import 'package:catch_tokens/src/primitives/catch_icon_size.dart';
+import 'package:catch_tokens/src/primitives/catch_radius.dart';
 import 'package:catch_tokens/src/primitives/catch_spacing.dart';
 import 'package:catch_tokens/src/semantic/catch_layout.dart';
 import 'package:catch_tokens/src/semantic/catch_platform_tokens.dart';
@@ -25,6 +26,9 @@ abstract final class CatchTopBarTokens {
   /// Back and icon actions over a photo: a translucent circle, so the glyph
   /// reads on any image. The touch target stays [glyphControlExtent].
   static const double mediaControlExtent = GeneratedCatchSizeTokens.controlMd;
+
+  /// The media control's corner: a full circle.
+  static const double mediaControlRadius = CatchRadius.pill;
 
   /// How far a leading glyph's touch target reaches into the gutter, so the
   /// glyph itself lines up with the body's edge. The target is the platform's

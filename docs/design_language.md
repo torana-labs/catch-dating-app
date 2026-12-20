@@ -233,13 +233,19 @@ These map onto semantic `CatchTextStyles` roles: display styles use Archivo, and
 everything else uses the platform font. App UI calls semantic
 `CatchTextStyles` roles; `CatchFonts` is an internal theme implementation detail.
 
-All app-bar text uses the platform function family. `CatchTopBar.route` and
-`.identity` use `CatchTextStyles.titleL`; root `.screen` and `.primaryRail` use
-`CatchTextStyles.headline`. Context always follows the primary title using
-`bodyS`. A screen's purpose is primary; an event or organizer name is
-secondary context. Person-identity destinations may use the person's name as
-the primary title. No app-bar eyebrow, kicker, Archivo, raw title
-widget or feature-owned typography/geometry is valid.
+All app-bar text uses the platform function family, at one size on every
+bar (20 Dec 2026): `title-top-bar` for the title on tab roots, pushed screens,
+steps and the wide row alike. A tab root's title is the tab's name and takes no
+context line. A pushed bar may add `label-top-bar-context` above the title,
+naming the event, form or program the screen belongs to (never the organizer,
+which the Organizer tab's icon carries), and `body-top-bar-status` under it.
+Large type belongs to branded surfaces, in the body. No Archivo, raw title
+widget or feature-owned typography or geometry in a bar.
+
+Back and close are bare glyphs at the start of the bar, and toolbar actions in
+a bar are bare glyphs too (`CatchTopBarScope`); over a hero they sit on
+translucent circles. The bordered square below applies to toolbar controls
+outside a top bar.
 
 Toolbar navigation, icon actions, menu triggers and collapsed search share a
 44-point visual extent, a platform-sized hit target, centered alignment and
@@ -275,7 +281,7 @@ only. Tracking is in em, so it scales with the size.
 | `display-xl` | 64px | 0.95 | 760 | −0.04em | Page titles on desktop; celebration numbers |
 | `display-lg` | 48px | 1.0 | 760 | −0.03em | Page titles on tablets; moments |
 | `display-title` | 38px | 1.0 | 760 | −0.03em | Page titles on phones; subject titles |
-| `display-section` | 30px | 1.05 | 760 | −0.02em | Tab-home section titles and step titles |
+| `display-section` | 30px | 1.05 | 760 | −0.02em | Section titles on branded surfaces |
 | `display-sm` | 24px | 1.1 | 760 | −0.01em | Section titles; big numbers in stats |
 | `display-xs` | 20px | 1.1 | 760 | 0 | Titles on small posters and cards |
 | `body-lead` | 19px | 1.5 | 400 | 0 | Website lead paragraphs (canvas-owned, D26) |
@@ -283,11 +289,14 @@ only. Tracking is in em, so it scales with the size.
 | `body` | 15px | 1.45 | 400 | 0 | Body copy |
 | `body-small` | 14px | 1.43 | 400 | 0 | Second lines and notes |
 | `body-meta` | 13px | 1.38 | 400 | 0 | Meta lines and timestamps |
-| `title-bar` | 17px | 1.3 | 700 | 0 | Top bar titles and card titles |
+| `body-top-bar-status` | 13px | 1.38 | 400 | 0 | A top bar's status line (reads body-meta's values) |
+| `title-bar` | 17px | 1.3 | 700 | 0 | Card, sheet and panel titles |
 | `title-row` | 16px | 1.35 | 600 | 0 | List row titles and names |
+| `title-top-bar` | 20px | 1.25 | 600 | −0.01em | Every top bar's title |
 | `label-button` | 15px | 1.3 | 600 | 0 | Large and medium button labels |
 | `label-action` | 14px | 1.3 | 600 | 0 | Small buttons, chips, text links |
 | `label-kicker` | 13px | 1.35 | 600 | 0 | Kickers, field labels, small grey labels |
+| `label-top-bar-context` | 13px | 1.35 | 600 | 0 | A pushed top bar's context line (reads label-kicker's values) |
 | `label-badge` | 12px | 1.2 | 700 | 0 | Badges and counts |
 | `label-code` | 13px | 1.35 | 500 | 0.12em | Ticket and join codes |
 

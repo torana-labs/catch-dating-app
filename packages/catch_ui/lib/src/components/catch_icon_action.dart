@@ -223,10 +223,15 @@ class _CatchIconActionState extends State<CatchIconAction> {
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
     final onTap = widget.onPressed;
-    // A toolbar action inside a top bar draws as the bar's own controls do.
-    final barSurface = widget._toolbarIcon == null
-        ? null
-        : CatchTopBarScope.surfaceOf(context);
+    // Inside a top bar, a toolbar action or a default bordered one draws as
+    // the bar's own controls do; an explicit plain or float variant, or a
+    // caller's own colors, keep their look.
+    final followsBar =
+        widget._toolbarIcon != null ||
+        (widget.variant == CatchIconActionVariant.bordered &&
+            widget.backgroundColor == null &&
+            widget.borderColor == null);
+    final barSurface = followsBar ? CatchTopBarScope.surfaceOf(context) : null;
     final variant = switch (barSurface) {
       null => widget.variant,
       CatchTopBarSurface.solid => CatchIconActionVariant.plain,
@@ -237,11 +242,15 @@ class _CatchIconActionState extends State<CatchIconAction> {
     final backgroundColor = widget.backgroundColor;
     final borderColor = widget.borderColor;
     final disabled = widget.status == CatchIconActionStatus.disabled;
-    final size = barSurface == CatchTopBarSurface.media
-        ? CatchTopBarTokens.mediaControlExtent
-        : widget.size;
+    final size = switch (barSurface) {
+      null => widget.size,
+      CatchTopBarSurface.solid => CatchTopBarTokens.glyphControlExtent,
+      CatchTopBarSurface.media => CatchTopBarTokens.mediaControlExtent,
+    };
     final targetExtent = CatchIconAction.targetExtentFor(size);
-    final radius = widget.borderRadius ?? CatchRadius.button;
+    final radius = barSurface == CatchTopBarSurface.media
+        ? CatchTopBarTokens.mediaControlRadius
+        : widget.borderRadius ?? CatchRadius.button;
     final palette = _IconActionPalette.from(
       tokens: t,
       variant: variant,
@@ -280,7 +289,9 @@ class _CatchIconActionState extends State<CatchIconAction> {
           );
     final iconTheme = IconThemeData(
       color: palette.foreground,
-      size: (size * CatchLayout.iconButtonGlyphScale).roundToDouble(),
+      size: barSurface == null
+          ? (size * CatchLayout.iconButtonGlyphScale).roundToDouble()
+          : CatchTopBarTokens.glyphSize,
       fill: filled ? 1.0 : null,
     );
 

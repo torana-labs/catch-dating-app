@@ -7180,7 +7180,7 @@
         }
       },
       "displaySection": {
-        "$description": "Tab-home section titles and step titles.",
+        "$description": "Section titles on branded surfaces; top bars take titleTopBar.",
         "family": {
           "$type": "fontFamily",
           "$value": "{font.family.voice}"

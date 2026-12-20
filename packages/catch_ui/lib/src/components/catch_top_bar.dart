@@ -255,6 +255,9 @@ class CatchTopBar extends StatelessWidget {
             size: overMedia
                 ? CatchTopBarTokens.mediaControlExtent
                 : CatchTopBarTokens.glyphControlExtent,
+            borderRadius: overMedia
+                ? CatchTopBarTokens.mediaControlRadius
+                : null,
             child: Icon(
               close ? CatchIcons.close : CatchIcons.back,
               size: CatchTopBarTokens.glyphSize,

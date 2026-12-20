@@ -180,6 +180,55 @@ void main() {
     expect(drawn(), CatchIconActionVariant.bordered);
   });
 
+  testWidgets('a bar owns its default icon actions, and draws circles over '
+      'media', (tester) async {
+    CatchPaintSurface surfaceOf(String tooltip) =>
+        tester.widget<CatchPaintSurface>(
+          find.descendant(
+            of: find.byWidgetPredicate(
+              (widget) =>
+                  widget is CatchIconAction && widget.tooltip == tooltip,
+            ),
+            matching: find.byType(CatchPaintSurface),
+          ),
+        );
+    CatchTopBar bar(CatchTopBarVariant variant) => CatchTopBar(
+      variant: variant,
+      title: 'Harbor Social',
+      back: CatchTopBarBack(onPressed: () {}),
+      actions: [
+        CatchIconAction.icon(
+          icon: CatchIcons.share,
+          tooltip: 'Share',
+          onPressed: () {},
+          size: GeneratedCatchSizeTokens.controlMd,
+        ),
+        CatchIconAction(
+          tooltip: 'Inked',
+          backgroundColor: const Color(0xFF000000),
+          onPressed: () {},
+          child: Icon(CatchIcons.add),
+        ),
+      ],
+    );
+
+    // On the ground: a bare glyph at the bar's extent, whatever size the
+    // screen asked for; a caller's own colors keep their look.
+    await _pumpScreen(tester, bar(CatchTopBarVariant.tool));
+    expect(surfaceOf('Share').borderSpec, isNull);
+    expect(surfaceOf('Share').width, CatchTopBarTokens.glyphControlExtent);
+    expect(surfaceOf('Inked').backgroundColor, const Color(0xFF000000));
+
+    // Over a hero: back and actions are translucent circles.
+    await _pumpScreen(tester, bar(CatchTopBarVariant.subject));
+    for (final tooltip in const ['Back', 'Share']) {
+      final surface = surfaceOf(tooltip);
+      expect(surface.width, CatchTopBarTokens.mediaControlExtent);
+      expect(surface.radius, CatchTopBarTokens.mediaControlRadius);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a wide bar is one 56 px row with a breadcrumb', (tester) async {
     await _pumpScreen(
       tester,

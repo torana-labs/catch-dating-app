@@ -282,31 +282,6 @@ void _dashboardFullHomeShellTests() {
       );
     });
 
-    testWidgets('the header identity opens the profile', (tester) async {
-      final user = buildUser(name: 'Tara Mehra');
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: _homeOverrides(user),
-          child: MaterialApp.router(
-            theme: AppTheme.light,
-            routerConfig: _homeRouter(),
-          ),
-        ),
-      );
-
-      await _pumpDashboardUi(tester);
-
-      final bar = tester.widget<CatchTopBar>(find.byType(CatchTopBar));
-      expect(bar.identity?.name, user.accountDisplayName);
-      expect(bar.identity?.label, 'You');
-
-      bar.identity!.onTap!();
-      await _pumpDashboardUi(tester);
-
-      expect(find.text('route: profile'), findsOneWidget);
-    });
-
     testWidgets('checks in from the next-up card and celebrates', (
       tester,
     ) async {
