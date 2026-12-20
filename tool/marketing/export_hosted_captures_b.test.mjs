@@ -128,7 +128,7 @@ test("a release import refuses images rendered from older capture inputs", async
 
 test("the consumer allows untracked only what the verified commit's catalog marks as regenerated", async t => {
   const f = fixture(t, {catalog: {compileCodegen: [
-    {id: "regenerated", tracked: false, outputs: ["website/src/shared/contracts/generated/**", "lib/contexts/*/data/generated/**"]},
+    {id: "regenerated", tracked: false, outputs: ["website/src/shared/contracts/generated/**", "packages/catch_*/lib/data/generated/**"]},
     {id: "committed", outputs: ["website/src/committed/**"]},
   ]}});
   const sha = f.options.sourceSha;
@@ -144,13 +144,13 @@ test("the consumer allows untracked only what the verified commit's catalog mark
     eventSha: sha, runHeadSha: sha, runId: receipt.runId, runAttempt: receipt.runAttempt,
     artifactId: "100", artifactDigest: `sha256:${"0".repeat(64)}`};
   f.write("website/src/shared/contracts/generated/nested/record.ts", "regenerated");
-  f.write("lib/contexts/events/data/generated/event.g.dart", "regenerated");
+  f.write("packages/catch_events/lib/data/generated/event.g.dart", "regenerated");
   assert.equal(consumer.verifyCaptureFiles({files, binding}).receipt.captures.length, 12);
   for (const refused of [
     "website/src/committed/output.ts", // a generator whose outputs are committed
     "website/src/shared/contracts/record.ts", // beside the tree
     "website/src/shared/contracts/generated_extra/record.ts", // a name that only starts the same
-    "lib/contexts/events/data/record.dart", // beside the wildcard's tree
+    "packages/catch_events/lib/data/record.dart", // beside the wildcard's tree
   ]) {
     f.write(refused, "authored");
     assert.throws(() => consumer.verifyCaptureFiles({files, binding}), /Untracked consumer source/, refused);

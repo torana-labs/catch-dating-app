@@ -10,6 +10,8 @@
     "tool/audit/backend_error_candidates.dart",
     "lib/**/*.dart",
     "packages/platform/lib/**/*.dart",
+    "packages/catch_*/lib/**/*.dart",
+    "tool/architecture/context_map.json",
     "test/**/*.dart"
   ],
   "ciRequirements": {

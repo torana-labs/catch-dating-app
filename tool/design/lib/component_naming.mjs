@@ -37,9 +37,8 @@ export function sharedWidgetLevel(file) {
 
 /**
  * App-coupled shared widgets: context parts, the shared media editor and the
- * startup page. Context parts sit in lib/contexts/<id>/parts/ or, once the
- * context is a package, packages/<package>/lib/parts/; the context map says
- * which. They bind app data and copy to catch_ui, are not
+ * startup page. Context parts sit in packages/<package>/lib/parts/, where the
+ * context map places each context. They bind app data and copy to catch_ui, are not
  * design-system symbols, and took over from lib/core/widgets.
  */
 export function isAppSharedWidgetSource(file) {

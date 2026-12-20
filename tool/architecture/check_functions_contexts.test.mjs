@@ -16,15 +16,14 @@ import {collectionWrites} from "./lib/functions_collection_writes.mjs";
 
 const appMap = loadContextMap(JSON.stringify({
   roots: {
-    contexts: "lib/contexts/",
     pages: "lib/pages/",
     kernel: "packages/kernel/lib/",
     platform: "packages/platform/lib/",
   },
   contexts: [
-    {id: "events", owns: "Events."},
-    {id: "payments", owns: "Payments."},
-    {id: "bookings", owns: "Bookings."},
+    {id: "events", owns: "Events.", package: "catch_events"},
+    {id: "payments", owns: "Payments.", package: "catch_payments"},
+    {id: "bookings", owns: "Bookings.", package: "catch_bookings"},
   ],
   legacy: [],
 }));
@@ -391,9 +390,10 @@ function scanFixture({sources, knownCrossContextWrites = []}) {
       legacy: [{path: "functions/src/events/", context: "events"},
         {path: "functions/src/bookings/", context: "bookings"}]}),
     "tool/architecture/context_map.json": JSON.stringify({
-      roots: {contexts: "lib/contexts/", pages: "lib/pages/",
+      roots: {pages: "lib/pages/",
         kernel: "packages/kernel/lib/", platform: "packages/platform/lib/"},
-      contexts: [{id: "events", owns: "Events."}, {id: "bookings", owns: "Bookings."}],
+      contexts: [{id: "events", owns: "Events.", package: "catch_events"},
+        {id: "bookings", owns: "Bookings.", package: "catch_bookings"}],
       legacy: [],
     }),
     "tool/contracts/firestore_contract/contract.json": JSON.stringify({schemaVersion: 2}),

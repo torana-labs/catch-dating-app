@@ -1,7 +1,16 @@
 import 'dart:convert';
 import 'dart:io';
 
-const defaultRoots = ['lib', 'packages/platform/lib', 'test'];
+import 'package:catch_ui_lints/source_roots.dart';
+
+// Every context package's lib/ joins the root package, the platform and the
+// tests, read from the context map's mirror so a new context is scanned too.
+final defaultRoots = [
+  'lib',
+  'packages/platform/lib',
+  for (final root in contextPackageRoots) root.substring(0, root.length - 1),
+  'test',
+];
 const generatedSuffixes = ['.g.dart', '.freezed.dart'];
 
 final rules = <CandidateRule>[

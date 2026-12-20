@@ -154,7 +154,7 @@ function buildOwnerDocs({task, selectionPaths, matchedSkills}) {
     addDoc(docs, "functions/README.md", "Cloud Functions inventory and backend write rules.");
   }
   if (matchesScopePatterns(selectionPaths, [
-    "lib/**/presentation/**", "lib/contexts/*/parts/**",
+    "lib/**/presentation/**",
     ...contextPackageRoots(fromRepo()).map((root) => `${root}/parts/**`), "lib/pages/**", "widgetbook/**",
     "docs/design_parity/**", "design/components/**", "design/screens/**", "design/tokens/**",
   ])) {

@@ -8,6 +8,7 @@
     "packages/l10n/lib/app_en.arb",
     "lib/**/*.dart",
     "packages/platform/lib/**/*.dart",
+    "packages/catch_*/lib/**/*.dart",
     "apps/*/lib/**/*.dart",
     "tool/lib/flutter_source_roots.mjs"
   ],

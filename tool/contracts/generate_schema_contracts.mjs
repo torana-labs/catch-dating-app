@@ -3405,7 +3405,7 @@ ${ungenerableRows}
 | \`packages/platform/lib/schema_contracts/generated/organizer_form_template_summaries.g.dart\` | Dart form template gallery summaries from the Functions template catalog. |
 | \`packages/platform/lib/schema_contracts/generated/field_constraints.g.dart\` | UI constraints for the schema fields declared in \`contracts/forms/field_constraint_bindings.json\`. |
 | \`packages/platform/lib/schema_contracts/generated/callable_request_dtos.g.dart\` | Generated Dart callable request and patch helper barrel. |
-| \`lib/contexts/*/data/generated/*.g.dart\`, \`packages/catch_*/lib/data/generated/*.g.dart\` | Generated Dart callable requests that carry a context's domain types, in the context's folder or its promoted package. |
+| \`packages/catch_*/lib/data/generated/*.g.dart\` | Generated Dart callable requests that carry a context's domain types, in the context's package. |
 | \`packages/platform/lib/schema_contracts/generated/callables/*.g.dart\` | One generated Dart callable request or patch helper file per schema-owned class. |
 `;
 }
