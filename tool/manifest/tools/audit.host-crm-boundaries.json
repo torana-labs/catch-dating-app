@@ -26,7 +26,6 @@
       "id": "HOST-CRM-AUTHORITY-001",
       "title": "Keep Host CRM identity, provenance, permission, intent, route, and delivery authorities separate",
       "appliesTo": [
-        "apps/host/lib/presentation/customers/**",
         "apps/host/lib/people/**",
         "apps/host/lib/people/host_audience_controller.dart",
         "packages/l10n/lib/app_en.arb",
@@ -41,7 +40,6 @@
         "functions/src/organizers/organizerSavedAudiences.ts",
         "functions/src/organizers/organizerWhatsappWebhook.ts",
         "functions/src/shared/organizerContactOrigins.ts",
-        "contracts/firestore/organizer_*communication*.schema.json",
         "contracts/firestore/organizer_contact_*.schema.json",
         "contracts/firestore/organizer_manual_send_tasks.schema.json",
         "tool/architecture/check_host_crm_boundaries.mjs"

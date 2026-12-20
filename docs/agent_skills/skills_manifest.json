@@ -9,7 +9,11 @@
       "version": "1.2.0",
       "updated": "2026-08-07",
       "applies_to": [
-        "lib/**",
+        "packages/catch_*/lib/domain/**",
+        "packages/catch_*/lib/data/**",
+        "packages/catch_*/lib/parts/**",
+        "packages/catch_*/lib/actions/**",
+        "packages/catch_pages/lib/**",
         "test/**",
         "docs/app_architecture.md",
         "packages/catch_pages/lib/README.md"
@@ -191,8 +195,8 @@
       "version": "1.1.0",
       "updated": "2026-08-07",
       "applies_to": [
-        "lib/**/presentation/**",
         "packages/catch_*/lib/parts/**",
+        "packages/catch_pages/lib/**",
         "widgetbook/**",
         "docs/design_parity/**"
       ],
@@ -301,8 +305,8 @@
         "functions/src/**",
         "firestore.rules",
         "storage.rules",
-        "lib/**/data/**",
-        "lib/**/domain/**"
+        "packages/catch_*/lib/data/**",
+        "packages/catch_*/lib/domain/**"
       ],
       "source_docs": [
         "AGENTS.md",
@@ -367,8 +371,8 @@
         ".firebaserc",
         "tool/firebase/**",
         "tool/deploy_firebase_targets.sh",
-        "ios/**",
-        "android/**",
+        "apps/*/ios/**",
+        "apps/*/android/**",
         "docs/release_operations.md"
       ],
       "source_docs": [

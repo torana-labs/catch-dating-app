@@ -102,6 +102,7 @@ function projectRule(rule) {
 }
 
 function buildOwnerDocs({task, selectionPaths, matchedSkills}) {
+  const contextLayers = (layer) => contextPackageRoots(fromRepo()).map((root) => `${root}/${layer}/**`);
   const docs = new Map();
   addDoc(docs, "AGENTS.md", "Agent routing entrypoint.");
   addDoc(docs, "docs/agent_operating_model.md", "Execution and collaboration guidance.");
@@ -124,7 +125,9 @@ function buildOwnerDocs({task, selectionPaths, matchedSkills}) {
     addDoc(docs, "TESTS.md", "Test commands and test-writing rules.");
     addDoc(docs, "docs/testing/functions.md", "Functions unit, emulator and contract-fixture tests.");
   }
-  if (matchesScopePatterns(selectionPaths, ["packages/catch_ui/**", "lib/**/presentation/**"])) {
+  if (matchesScopePatterns(selectionPaths, [
+    "packages/catch_ui/**", ...contextLayers("parts"), "packages/catch_pages/lib/**",
+  ])) {
     addDoc(docs, "docs/testing/catch_ui.md", "Catch UI analyzer enforcement.");
   }
   if (matchesScopePatterns(selectionPaths, [
@@ -145,7 +148,7 @@ function buildOwnerDocs({task, selectionPaths, matchedSkills}) {
   }
   if (matchesScopePatterns(selectionPaths, [
     "contracts/**", "functions/src/**", "firestore.rules", "storage.rules",
-    "lib/**/data/**", "lib/**/domain/**",
+    ...contextLayers("data"), ...contextLayers("domain"),
   ])) {
     addDoc(docs, "docs/data_contracts.md", "Data and rules contract source of truth.");
     addDoc(docs, "docs/backend_operation_catalog.md", "Backend operation ownership.");
@@ -154,8 +157,7 @@ function buildOwnerDocs({task, selectionPaths, matchedSkills}) {
     addDoc(docs, "functions/README.md", "Cloud Functions inventory and backend write rules.");
   }
   if (matchesScopePatterns(selectionPaths, [
-    "lib/**/presentation/**",
-    ...contextPackageRoots(fromRepo()).map((root) => `${root}/parts/**`), "packages/catch_pages/lib/**", "widgetbook/**",
+    ...contextLayers("parts"), "packages/catch_pages/lib/**", "widgetbook/**",
     "docs/design_parity/**", "design/components/**", "design/screens/**", "design/tokens/**",
   ])) {
     addDoc(docs, "docs/design_parity/README.md", "Design parity workflow.");

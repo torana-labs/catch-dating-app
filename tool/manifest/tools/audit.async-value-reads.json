@@ -17,7 +17,6 @@
       "id": "ASYNC-READ-001",
       "title": "Composed reads keep their loading and failure",
       "appliesTo": [
-        "lib/**",
         "apps/*/lib/**",
         "packages/*/lib/**",
         "tool/architecture/check_async_value_reads.dart"

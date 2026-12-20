@@ -25,7 +25,10 @@
       "id": "SCREEN-CHROME-001",
       "title": "Every screen declares one reviewed navigation-chrome owner",
       "appliesTo": [
-        "lib/**/*.dart",
+        "packages/catch_*/lib/domain/**/*.dart",
+        "packages/catch_*/lib/data/**/*.dart",
+        "packages/catch_*/lib/parts/**/*.dart",
+        "packages/catch_*/lib/actions/**/*.dart",
         "packages/catch_pages/lib/**/*.dart",
         "apps/*/lib/**/*.dart",
         "tool/design/check_screen_top_bar_contracts.mjs",

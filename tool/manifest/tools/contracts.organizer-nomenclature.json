@@ -49,7 +49,10 @@
       "appliesTo": [
         "contracts/**",
         "functions/src/**",
-        "lib/**",
+        "packages/catch_*/lib/domain/**",
+        "packages/catch_*/lib/data/**",
+        "packages/catch_*/lib/parts/**",
+        "packages/catch_*/lib/actions/**",
         "packages/catch_pages/lib/**",
         "packages/platform/lib/**",
         "website/src/**",

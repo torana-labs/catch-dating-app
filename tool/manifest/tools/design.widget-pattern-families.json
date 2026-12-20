@@ -25,7 +25,6 @@
         "packages/catch_*/lib/parts/**",
         "apps/*/lib/**",
         "packages/catch_pages/lib/**",
-        "lib/**/presentation/**",
         "widgetbook/**",
         "docs/design_parity/widget_consolidation/**",
         "tool/design/widgetbook_compare_server.mjs"

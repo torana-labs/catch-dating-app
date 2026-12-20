@@ -24,8 +24,7 @@
       "id": "FIRESTORE-READ-LIMIT-POLICY-001",
       "title": "Repository read limits use one reviewed surface policy",
       "appliesTo": [
-        "lib/**/data/*repository*.dart",
-        "packages/catch_pages/lib/**/data/*repository*.dart",
+        "packages/catch_*/lib/data/**/*repository*.dart",
         "packages/platform/lib/firebase/read_limit_policy.dart",
         "packages/platform/lib/firebase/cursor_page.dart"
       ],

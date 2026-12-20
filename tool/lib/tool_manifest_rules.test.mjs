@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {spawnSync} from "node:child_process";
+import {contextPackagesOf, placeContextPathIn, readContextMap} from "./catch_source_roots.mjs";
+import {matchesScopePath} from "./path_glob.mjs";
+import {repoRoot} from "./repo_paths.mjs";
+import {loadToolsManifest} from "./tools_manifest.mjs";
 import {
   buildOutputRoots,
   checkPathArguments,
@@ -13,6 +17,7 @@ import {
   validateToolRules,
   validateToolSurfaces,
   validateRemoteOpsEntrypoints,
+  validateRuleCoverage,
   toolSurfaces,
 } from "./tool_manifest_rules.mjs";
 
@@ -57,6 +62,61 @@ test("rule entries must be complete, unique and resolvable", () => {
     {id: "a", status: "active", rules: [rule("R-1")]},
     {id: "b", status: "active", alsoEnforces: ["R-1"]},
   ]), []);
+});
+
+test("a rule glob that matches no tracked file is an error", () => {
+  const files = ["packages/catch_events/lib/data/event_repository.dart", "apps/host/lib/main.dart"];
+  const tools = [
+    {id: "live", status: "active", rules: [rule("R-1", {appliesTo: [
+      "packages/catch_*/lib/data/**", "apps/host/lib", "apps/host/lib/main.dart"]})]},
+    {id: "moved", status: "active", rules: [rule("R-2", {appliesTo: ["lib/**/data/**", "apps/*/lib/**"]})]},
+    {id: "stale", status: "internal", rules: [rule("R-3", {appliesTo: ["lib/**"]})]},
+  ];
+  assert.deepEqual(validateRuleCoverage(tools, {files}),
+    ["moved: rule R-2 appliesTo lib/**/data/**, which matches no tracked file."]);
+});
+
+// The globs are checked against this checkout: each must reach real code, and
+// one written for a layer reaches that layer in every package that has it.
+test("the checked-in rules reach every context package and the shared pages", () => {
+  const listed = spawnSync("git", ["ls-files"], {cwd: repoRoot, encoding: "utf8", maxBuffer: 1 << 28});
+  assert.equal(listed.status, 0, listed.stderr);
+  const files = listed.stdout.trim().split("\n");
+  const {tools} = loadToolsManifest();
+  assert.deepEqual(validateRuleCoverage(tools, {files}), []);
+
+  const map = readContextMap(repoRoot);
+  const contextRoots = contextPackagesOf(map).map((entry) => `packages/${entry.package}/`);
+  const layers = new Map();
+  for (const file of files) {
+    const place = placeContextPathIn(map, file);
+    if (place?.layer == null) continue;
+    if (!layers.has(place.layer)) layers.set(place.layer, new Map());
+    const contexts = layers.get(place.layer);
+    if (!contexts.has(place.context)) contexts.set(place.context, []);
+    contexts.get(place.context).push(file);
+  }
+  assert.deepEqual([...layers.keys()].sort(), ["actions", "data", "domain", "parts"]);
+  const pages = files.filter((file) => file.startsWith("packages/catch_pages/lib/"));
+  assert.ok(pages.length > 0);
+
+  for (const [id, sourceRule] of Object.entries(sourceRulesFromManifest({tools}))) {
+    // A glob naming one package, such as packages/catch_organizers/lib/**, is
+    // meant for that package alone.
+    const shared = sourceRule.appliesTo.filter((pattern) =>
+      !contextRoots.some((root) => pattern.startsWith(root)));
+    const reaches = (file) => shared.some((pattern) => matchesScopePath(file, pattern));
+    for (const [layer, contexts] of layers) {
+      const reached = [...contexts].filter(([, layerFiles]) => layerFiles.some(reaches)).map(([context]) => context);
+      if (reached.length === 0) continue;
+      assert.deepEqual(reached, [...contexts.keys()], `${id} reaches ${layer}/ in only ${reached.join(", ")}`);
+    }
+    // The shared pages are presentation code, as the context packages' parts/ are.
+    if ([...layers.get("parts").values()].flat().some(reaches)) {
+      assert.ok(pages.some((file) => sourceRule.appliesTo.some((pattern) => matchesScopePath(file, pattern))),
+        `${id} reaches the context packages' parts/ but not packages/catch_pages/lib/`);
+    }
+  }
 });
 
 test("tools are sorted by id", () => {

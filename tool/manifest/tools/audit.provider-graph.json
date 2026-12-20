@@ -33,7 +33,10 @@
       "id": "PROVIDER-SEAM-001",
       "title": "Use feature-owned provider seams",
       "appliesTo": [
-        "lib/**",
+        "packages/catch_*/lib/domain/**",
+        "packages/catch_*/lib/data/**",
+        "packages/catch_*/lib/parts/**",
+        "packages/catch_*/lib/actions/**",
         "packages/catch_pages/lib/**",
         "packages/platform/lib/**",
         "apps/*/lib/**"
@@ -44,7 +47,10 @@
       "id": "PROVIDER-TOPOLOGY-001",
       "title": "Keep the static Riverpod topology current and reviewed",
       "appliesTo": [
-        "lib/**/*.dart",
+        "packages/catch_*/lib/domain/**/*.dart",
+        "packages/catch_*/lib/data/**/*.dart",
+        "packages/catch_*/lib/parts/**/*.dart",
+        "packages/catch_*/lib/actions/**/*.dart",
         "packages/catch_pages/lib/**/*.dart",
         "apps/*/lib/**/*.dart",
         "tool/architecture/provider_graph.dart"
@@ -55,7 +61,10 @@
       "id": "CACHE-LIFETIME-001",
       "title": "A read owner declares one lifetime",
       "appliesTo": [
-        "lib/**/*.dart",
+        "packages/catch_*/lib/domain/**/*.dart",
+        "packages/catch_*/lib/data/**/*.dart",
+        "packages/catch_*/lib/parts/**/*.dart",
+        "packages/catch_*/lib/actions/**/*.dart",
         "packages/catch_pages/lib/**/*.dart",
         "apps/*/lib/**/*.dart"
       ],
@@ -65,7 +74,10 @@
       "id": "CACHE-POLICY-001",
       "title": "A lifetime takes a CachePolicies member",
       "appliesTo": [
-        "lib/**/*.dart",
+        "packages/catch_*/lib/domain/**/*.dart",
+        "packages/catch_*/lib/data/**/*.dart",
+        "packages/catch_*/lib/parts/**/*.dart",
+        "packages/catch_*/lib/actions/**/*.dart",
         "packages/catch_pages/lib/**/*.dart",
         "apps/*/lib/**/*.dart"
       ],
@@ -75,7 +87,10 @@
       "id": "CACHE-ACCOUNT-001",
       "title": "Cached account data is keyed by session",
       "appliesTo": [
-        "lib/**/*.dart",
+        "packages/catch_*/lib/domain/**/*.dart",
+        "packages/catch_*/lib/data/**/*.dart",
+        "packages/catch_*/lib/parts/**/*.dart",
+        "packages/catch_*/lib/actions/**/*.dart",
         "packages/catch_pages/lib/**/*.dart",
         "apps/*/lib/**/*.dart"
       ],
@@ -85,7 +100,10 @@
       "id": "CACHE-KEY-001",
       "title": "No raw DateTime in a cached key",
       "appliesTo": [
-        "lib/**/*.dart",
+        "packages/catch_*/lib/domain/**/*.dart",
+        "packages/catch_*/lib/data/**/*.dart",
+        "packages/catch_*/lib/parts/**/*.dart",
+        "packages/catch_*/lib/actions/**/*.dart",
         "packages/catch_pages/lib/**/*.dart",
         "apps/*/lib/**/*.dart"
       ],
@@ -95,7 +113,10 @@
       "id": "CACHE-INVALIDATE-001",
       "title": "Presentation invalidates read owners only to retry",
       "appliesTo": [
-        "lib/**/*.dart",
+        "packages/catch_*/lib/domain/**/*.dart",
+        "packages/catch_*/lib/data/**/*.dart",
+        "packages/catch_*/lib/parts/**/*.dart",
+        "packages/catch_*/lib/actions/**/*.dart",
         "packages/catch_pages/lib/**/*.dart",
         "apps/*/lib/**/*.dart"
       ],
@@ -105,7 +126,10 @@
       "id": "CACHE-LISTENER-001",
       "title": "Listeners take no write invalidation or tags",
       "appliesTo": [
-        "lib/**/*.dart",
+        "packages/catch_*/lib/domain/**/*.dart",
+        "packages/catch_*/lib/data/**/*.dart",
+        "packages/catch_*/lib/parts/**/*.dart",
+        "packages/catch_*/lib/actions/**/*.dart",
         "packages/catch_pages/lib/**/*.dart",
         "apps/*/lib/**/*.dart"
       ],
@@ -115,7 +139,10 @@
       "id": "KEEPALIVE-MANUAL-001",
       "title": "A kept-alive handwritten provider says why",
       "appliesTo": [
-        "lib/**/*.dart",
+        "packages/catch_*/lib/domain/**/*.dart",
+        "packages/catch_*/lib/data/**/*.dart",
+        "packages/catch_*/lib/parts/**/*.dart",
+        "packages/catch_*/lib/actions/**/*.dart",
         "packages/catch_pages/lib/**/*.dart",
         "apps/*/lib/**/*.dart"
       ],

@@ -17,7 +17,10 @@
       "id": "APP-COPY-001",
       "title": "Product copy is owned by typed, reviewable locale catalogs",
       "appliesTo": [
-        "lib/**",
+        "packages/catch_*/lib/domain/**",
+        "packages/catch_*/lib/data/**",
+        "packages/catch_*/lib/parts/**",
+        "packages/catch_*/lib/actions/**",
         "packages/catch_pages/lib/**",
         "packages/platform/lib/**",
         "copy/**",

@@ -23,7 +23,6 @@
         "test/**/*_test.dart",
         "test/**/*_tests.dart",
         "integration_test/**/*_test.dart",
-        "integration_test/**/*_tests.dart",
         "tool/test/**",
         ".github/workflows/flutter-ci.yml"
       ],

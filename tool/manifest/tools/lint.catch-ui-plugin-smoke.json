@@ -45,7 +45,9 @@
         "tool/architecture/check_ui_composition_contracts.dart",
         "tool/check_riverpod_lint.sh",
         ".github/workflows/**",
-        "lib/**",
+        "packages/catch_*/lib/domain/**",
+        "packages/catch_*/lib/data/**",
+        "packages/catch_*/lib/actions/**",
         "packages/platform/lib/**",
         "packages/catch_*/lib/parts/**",
         "packages/catch_pages/lib/**",
@@ -58,7 +60,6 @@
       "id": "ASYNC-LOADING-PRESENTATION-001",
       "title": "Async loading states render credible data before blocking skeletons and always recover",
       "appliesTo": [
-        "lib/**/presentation/**",
         "packages/catch_*/lib/parts/**",
         "packages/catch_pages/lib/**",
         "test/**"
@@ -69,7 +70,6 @@
       "id": "ERROR-UI-002",
       "title": "Data-load errors must use a Catch primitive and blocking states must expose recovery",
       "appliesTo": [
-        "lib/**/presentation/**",
         "packages/catch_*/lib/parts/**",
         "packages/catch_pages/lib/**"
       ],
@@ -79,7 +79,6 @@
       "id": "IMAGE-NETWORK-PRIMITIVE-001",
       "title": "Network images go through a shared caching/decode-sized primitive",
       "appliesTo": [
-        "lib/**/presentation/**",
         "packages/catch_*/lib/parts/**",
         "packages/catch_pages/lib/**"
       ],
@@ -89,7 +88,10 @@
       "id": "CONTEXT-MAP-001",
       "title": "Code lives in a declared bounded context and depends only downward",
       "appliesTo": [
-        "lib/**",
+        "packages/catch_*/lib/domain/**",
+        "packages/catch_*/lib/data/**",
+        "packages/catch_*/lib/parts/**",
+        "packages/catch_*/lib/actions/**",
         "packages/catch_pages/lib/**",
         "packages/platform/lib/**",
         "tool/architecture/context_map.json",
@@ -102,7 +104,10 @@
       "id": "MANUAL-PROVIDER-001",
       "title": "Providers are declared only with @riverpod code generation",
       "appliesTo": [
-        "lib/**",
+        "packages/catch_*/lib/domain/**",
+        "packages/catch_*/lib/data/**",
+        "packages/catch_*/lib/parts/**",
+        "packages/catch_*/lib/actions/**",
         "packages/catch_pages/lib/**",
         "apps/*/lib/**",
         "packages/kernel/lib/**",
@@ -114,7 +119,10 @@
       "id": "FIRESTORE-DATA-LAYER-001",
       "title": "Firestore stays in the data layer",
       "appliesTo": [
-        "lib/**",
+        "packages/catch_*/lib/domain/**",
+        "packages/catch_*/lib/data/**",
+        "packages/catch_*/lib/parts/**",
+        "packages/catch_*/lib/actions/**",
         "packages/catch_pages/lib/**",
         "apps/*/lib/**",
         "packages/platform/lib/**"
@@ -125,8 +133,8 @@
       "id": "CONTROLLER-BOUNDARY-001",
       "title": "Keep product behavior out of presentation widgets",
       "appliesTo": [
-        "lib/**/presentation/**",
-        "packages/catch_pages/lib/**/presentation/**"
+        "packages/catch_*/lib/parts/**",
+        "packages/catch_pages/lib/**"
       ],
       "instruction": "Widgets may own focus, scroll, animations, navigation, temporary input state, and rendering. Move repository writes, repository-provider reads, validation decisions, mutation orchestration, product side effects, and WidgetRef-threaded provider access into controllers, view-model providers, or repositories. Business loaded data, cursors, pending/error/retry and completion identity remain controller responsibilities even when an injected callback or generated action performs the write. Consumer widgets and controller filenames do not exempt these responsibilities. Keep genuine mechanical feedback distinct; preserve domain currentness, cancellation, snapshot and idempotency fences when moving ownership."
     },
@@ -134,7 +142,10 @@
       "id": "DEPENDENCY-DIRECTION-001",
       "title": "Layer imports follow dependency direction",
       "appliesTo": [
-        "lib/**",
+        "packages/catch_*/lib/domain/**",
+        "packages/catch_*/lib/data/**",
+        "packages/catch_*/lib/parts/**",
+        "packages/catch_*/lib/actions/**",
         "packages/catch_pages/lib/**",
         "packages/platform/lib/**",
         "apps/*/lib/**"
@@ -145,10 +156,8 @@
       "id": "INJECTED-CLOCK-001",
       "title": "Time-dependent domain getters take an injected clock, not DateTime.now()",
       "appliesTo": [
-        "lib/**/domain/**",
-        "packages/catch_pages/lib/**/domain/**",
-        "lib/**/data/**",
-        "packages/catch_pages/lib/**/data/**"
+        "packages/catch_*/lib/domain/**",
+        "packages/catch_*/lib/data/**"
       ],
       "instruction": "Domain getters/predicates with time semantics must accept an injected DateTime/referenceNow when any caller threads one, instead of calling DateTime.now() internally — otherwise adjacent branches disagree and tests cannot pin time."
     },
@@ -156,10 +165,9 @@
       "id": "STREAM-LIFECYCLE-001",
       "title": "Do not idle-timeout realtime Firestore listeners",
       "appliesTo": [
-        "lib/**/data/**",
-        "packages/catch_pages/lib/**/data/**",
-        "lib/**/presentation/**",
-        "packages/catch_pages/lib/**/presentation/**",
+        "packages/catch_*/lib/data/**",
+        "packages/catch_*/lib/parts/**",
+        "packages/catch_pages/lib/**",
         "test/**/*.dart"
       ],
       "instruction": "Do not wrap Firestore snapshot streams in Stream.timeout to detect stalled loads; realtime streams may legitimately stay silent after initial data. Prefer Riverpod autoDispose, screen-active gating, explicit refresh/retry UI, and focused tests that advance fake time past prior timeout thresholds. Every keepAlive provider must carry a // keepalive: rationale marker within the three lines above the annotation or declaration."
