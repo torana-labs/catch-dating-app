@@ -3,6 +3,7 @@ import {HttpsError} from "firebase-functions/v2/https";
 import {SALES_ACTION_SCHEMAS, SALES_READ_SCHEMAS} from "../admin/sales/schemas";
 import type {SalesMutationAction, SalesReadAction} from "../admin/sales/types";
 import {ASSISTANT_ACTIONS, READ_ACTIONS} from "./actions";
+import {DEMO_SCHEMAS} from "./demoSchemas";
 import {DRAFTING_SCHEMAS} from "./draftingSchemas";
 import {
   assertPayload, chargeBudget, createSalesAssistantAuthorization,
@@ -51,6 +52,15 @@ const TOOL_DESCRIPTIONS: Record<string, string> = {
   "drafting.generate": "Ask for a draft built only from a host's approved " +
     "clauses. An employee reviews the exact text before it can be sent.",
   "drafting.job": "Read the draft a drafting_generate request made.",
+  "demos.capability": "Read the demo gate: the evidenceRevision a " +
+    "blueprint must carry and the reviewed form templates.",
+  "demos.blueprint": "Read one of a host's demo blueprints.",
+  "demos.saveBlueprint": "Save a draft demo blueprint for a host: the " +
+    "preview copy, the form review, field mappings and a setup plan. To " +
+    "rebuild the host's own form, give setupPlan {mode: imported, form} " +
+    "with every question as you read it; questions native forms can't " +
+    "hold are refused. The Admin Owner reviews every draft before any " +
+    "invitation; reviewed blueprints are read-only to you.",
 };
 
 const WRITE_NOTE = " Writes need a requestId you choose (8 to 96 letters, " +
@@ -75,7 +85,8 @@ export function toolsFor(allowedActions: readonly string[]) {
   return ASSISTANT_ACTIONS.filter((action) => allowedActions.includes(action))
     .map((action) => {
       const read = isRead(action);
-      const inputSchema = DRAFTING_SCHEMAS[action] ?? (read ?
+      const inputSchema = DRAFTING_SCHEMAS[action] ??
+    DEMO_SCHEMAS[action] ?? (read ?
         SALES_READ_SCHEMAS[action as SalesReadAction] :
         SALES_ACTION_SCHEMAS[action as SalesMutationAction]);
       return {

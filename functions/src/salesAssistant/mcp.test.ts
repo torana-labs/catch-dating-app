@@ -6,6 +6,10 @@ import type {Request, Response} from "express";
 import {BRAND} from "../shared/generated/brand";
 import type {AssistantGatewayDeps} from "./gateway";
 import {handleMcp, toolName, toolsFor} from "./mcp";
+import {readFileSync} from "node:fs";
+import {dirname, resolve} from "node:path";
+import {DEMO_MAPPINGS_SCHEMA, DEMO_PREVIEW_SCHEMA, DEMO_READ_FORM_SCHEMA,
+  DEMO_REVIEW_SCHEMA, DEMO_SCHEMAS} from "./demoSchemas";
 import {
   allowedRedirectUri, decideConnectionRequest, handleOAuth, issuerFor,
   readConnectionRequest,
@@ -388,4 +392,41 @@ test("drafting tools carry their own input schemas", () => {
   assert.deepEqual((generate?.inputSchema as {required: string[]}).required,
     ["requestId", "sourceRequest"]);
   assert.match(generate?.description ?? "", /An employee reviews the exact text/u);
+});
+
+/** A contract schema with every local and cross-file $ref inlined. */
+function inlined(file: string, pointer: string): unknown {
+  const read = (path: string) => JSON.parse(readFileSync(path, "utf8"));
+  const resolveRef = (from: string, root: unknown, node: unknown): unknown => {
+    if (Array.isArray(node)) return node.map((item) => resolveRef(from, root, item));
+    if (!node || typeof node !== "object") return node;
+    const {$ref: ref, ...rest} = node as Record<string, unknown>;
+    if (typeof ref === "string") {
+      const [path, fragment] = ref.split("#");
+      const target = path ? resolve(dirname(from), path) : from;
+      const doc = path ? read(target) : root;
+      const found = (fragment ?? "").split("/").filter(Boolean)
+        .reduce((value: Record<string, unknown>, key) => value[key] as Record<string, unknown>, doc);
+      return resolveRef(target, doc, {...found, ...rest});
+    }
+    return Object.fromEntries(Object.entries(rest).map(([key, value]) =>
+      [key, resolveRef(from, root, value)]));
+  };
+  const path = resolve(__dirname, "../../../contracts", file);
+  return resolveRef(path, read(path), {$ref: `#${pointer}`});
+}
+
+test("demo tools' input schemas repeat the blueprint contracts", () => {
+  const blueprint = "firestore/sales_demo_blueprints.schema.json";
+  assert.deepEqual(DEMO_PREVIEW_SCHEMA, inlined(blueprint, "/properties/preview"));
+  assert.deepEqual(DEMO_REVIEW_SCHEMA, inlined(blueprint, "/properties/formCapabilityReview"));
+  assert.deepEqual(DEMO_MAPPINGS_SCHEMA, inlined(blueprint, "/properties/fieldMappings"));
+  assert.deepEqual(DEMO_READ_FORM_SCHEMA,
+    inlined("shared/sales_demo_setup_plan.schema.json", "/definitions/readForm"));
+  const tools = toolsFor(["demos.capability", "demos.blueprint", "demos.saveBlueprint"]);
+  assert.deepEqual(tools.map((tool) => [tool.name, tool.annotations.readOnlyHint]),
+    [["demos_capability", true], ["demos_blueprint", true], ["demos_saveBlueprint", false]]);
+  const save = tools.find((tool) => tool.name === "demos_saveBlueprint");
+  assert.equal(save?.inputSchema, DEMO_SCHEMAS["demos.saveBlueprint"]);
+  assert.match(save?.description ?? "", /Admin Owner reviews every draft/u);
 });

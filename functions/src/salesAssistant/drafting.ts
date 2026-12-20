@@ -36,7 +36,9 @@ function draftingOrganizer(payload: Record<string, unknown>): unknown {
     (source as Record<string, unknown>).organizerId : payload.organizerId;
 }
 
-function scopedRequestId(principal: AssistantPrincipal, value: unknown) {
+/** Namespaces an agent's request ID (at most 80 characters) by client. */
+export function scopedRequestId(principal: AssistantPrincipal,
+  value: unknown): string {
   if (typeof value !== "string" || value.length > 80) {
     throw new GatewayError(400,
       "A requestId of at most 80 characters is required.");

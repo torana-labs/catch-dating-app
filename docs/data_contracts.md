@@ -8184,6 +8184,14 @@ employee-approved outreach draft; partner drafts keep their own copy flow.
   role, with request IDs namespaced by client, and save clauses unapproved
   unless they repeat a template. Draft review, copy and approval stay with
   employees in Admin.
+- Delegated agents save draft Sales demo blueprints through
+  `demos.capability`, `demos.blueprint` and `demos.saveBlueprint`, for named
+  organizers only, through the same `salesDemo` services as the Admin Owner.
+  A `salesDemoBlueprints` setup plan may be `mode: "imported"`: the
+  organizer's own form in the Forms AI reader's answer shape, checked by that
+  reader's parser and the form validator on save and built by the Forms
+  creator when the host claims. Reviewed blueprints, review and invitations
+  stay with the Admin Owner.
 - The same actions are MCP tools at the Admin origin's `/mcp`. An MCP client
   connects with OAuth 2.1 and the Admin Owner approves it for one assistant
   client at Settings → Assistants. Registrations, pending requests and

@@ -67,7 +67,10 @@
           "drafting.catalog",
           "drafting.job",
           "drafting.saveClause",
-          "drafting.generate"
+          "drafting.generate",
+          "demos.capability",
+          "demos.blueprint",
+          "demos.saveBlueprint"
         ]
       }
     },

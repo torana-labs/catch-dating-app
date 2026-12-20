@@ -157,6 +157,24 @@ async function owner(deps: DemoDeps, identity: Identity): Promise<void> {
     fail("permission-denied", "Current Admin Owner required.");
   }
 }
+/**
+ * A delegated assistant acting for an employee (salesAssistant/demos.ts).
+ * It may read the capability, read blueprints and save draft blueprints,
+ * for the one organizer its delegation names; authorize re-runs the live
+ * delegation check, inside the transaction when there is one. Review,
+ * withdrawal and invitations stay with the Admin Owner.
+ */
+export interface DemoActor {
+  organizerId: string;
+  roles: string[];
+  authorize(tx?: FirebaseFirestore.Transaction): Promise<void>;
+}
+async function caller(deps: DemoDeps, identity: Identity,
+  actor: DemoActor | undefined,
+  tx?: FirebaseFirestore.Transaction): Promise<void> {
+  if (actor) await actor.authorize(tx);
+  else await owner(deps, identity);
+}
 function material(action: string, target: string,
   payload: Record<string, unknown>): string {
   return hash(JSON.stringify({action, target, payload}));
@@ -212,8 +230,9 @@ async function adminMutation(deps: DemoDeps, identity: Identity,
   action: string, target: string, stableRequestId: string,
   input: Record<string, unknown>, apply: (tx: FirebaseFirestore.Transaction) =>
     Promise<MutationResult>,
-  actorFields: string[] = []): Promise<Record<string, unknown>> {
-  await owner(deps, identity);
+  actorFields: string[] = [],
+  actor?: DemoActor): Promise<Record<string, unknown>> {
+  await caller(deps, identity, actor);
   const digest = material(action, target, input);
   const receiptRef = receiptRefFor(deps, identity.uid, stableRequestId);
   const auditId = `sales_demo_${receiptId(identity.uid, stableRequestId)}`;
@@ -222,7 +241,7 @@ async function adminMutation(deps: DemoDeps, identity: Identity,
   const withActor = (result: Record<string, unknown>) => ({...result,
     ...Object.fromEntries(actorFields.map((field) => [field, identity.uid]))});
   return deps.db.runTransaction(async (tx) => {
-    await owner(deps, identity);
+    await caller(deps, identity, actor, tx);
     await assertSalesMaterialPrivacyOpen(deps.db, input, tx);
     const targetCollection = action.includes("blueprint") ?
       BLUEPRINTS : INVITATIONS;
@@ -245,7 +264,7 @@ async function adminMutation(deps: DemoDeps, identity: Identity,
       Object.fromEntries(Object.entries(changed.result)
         .filter(([field]) => !actorFields.includes(field))));
     createAdminAuditLogInTransaction(tx, deps.db,
-      {uid: identity.uid, roles: ["adminOwner"]}, {
+      {uid: identity.uid, roles: actor?.roles ?? ["adminOwner"]}, {
         action, targetPath: action.includes("blueprint") ?
           `${BLUEPRINTS}/${target}` : `${INVITATIONS}/${target}`,
         requestId: stableRequestId,
@@ -258,7 +277,7 @@ async function adminMutation(deps: DemoDeps, identity: Identity,
 
 /** Save a draft; editing a reviewed blueprint creates a new draft revision. */
 export async function saveBlueprint(deps: DemoDeps, identity: Identity,
-  raw: unknown): Promise<Record<string, unknown>> {
+  raw: unknown, actor?: DemoActor): Promise<Record<string, unknown>> {
   const body = record(raw);
   only(body, ["requestId", "blueprintId", "expectedRevision",
     "organizerId", "candidateId", "opportunityId", "evidenceRevision",
@@ -280,6 +299,9 @@ export async function saveBlueprint(deps: DemoDeps, identity: Identity,
   if (publicPreview.limitations.length === 0) {
     return fail("invalid-argument", "Disclose simulation limitations.");
   }
+  if (actor && organizerId !== actor.organizerId) {
+    return fail("permission-denied", "Host is outside delegation.");
+  }
   const ref = deps.db.collection(BLUEPRINTS).doc(blueprintId);
   return adminMutation(deps, identity, "salesDemo.blueprint.save",
     blueprintId, stableRequestId,
@@ -295,6 +317,13 @@ export async function saveBlueprint(deps: DemoDeps, identity: Identity,
       if (current?.state === "withdrawn" ||
           evidenceRevision !== gate.evidenceRevision) {
         return fail("failed-precondition", "Current evidence review required.");
+      }
+      // An assistant drafts; only the Owner reopens a reviewed blueprint,
+      // which would end its invitations.
+      if (actor && current && (current.state !== "draft" ||
+          current.organizerId !== actor.organizerId)) {
+        return fail("permission-denied",
+          "Only the Admin Owner changes a reviewed blueprint.");
       }
       await availableSalesAccount(deps, organizerId, tx);
       await checkDemoSalesLinks(tx, deps.db, organizerId, opportunityId);
@@ -312,7 +341,7 @@ export async function saveBlueprint(deps: DemoDeps, identity: Identity,
       return {result: {blueprintId, revision: next.revision,
         state: next.state}, beforeRevision: expected,
       afterRevision: next.revision};
-    });
+    }, [], actor);
 }
 
 export async function reviewBlueprint(deps: DemoDeps, identity: Identity,
@@ -822,14 +851,17 @@ export async function advanceSession(deps: DemoDeps, identity: Identity,
 }
 
 export async function adminGetBlueprint(deps: DemoDeps, identity: Identity,
-  raw: unknown): Promise<Blueprint> {
-  await owner(deps, identity);
+  raw: unknown, actor?: DemoActor): Promise<Blueprint> {
+  await caller(deps, identity, actor);
   const body = record(raw);
   only(body, ["blueprintId"]);
   const snap = await deps.db.collection(BLUEPRINTS)
     .doc(id(body.blueprintId)).get();
-  await owner(deps, identity);
-  if (!snap.exists) return fail("not-found", "Blueprint not found.");
+  await caller(deps, identity, actor);
+  if (!snap.exists ||
+      (actor && snap.data()?.organizerId !== actor.organizerId)) {
+    return fail("not-found", "Blueprint not found.");
+  }
   await assertSalesMaterialPrivacyOpen(deps.db, snap.data());
   return snap.data() as Blueprint;
 }
@@ -851,13 +883,14 @@ export async function adminGetInvitation(deps: DemoDeps, identity: Identity,
 }
 
 export async function adminGetCapability(deps: DemoDeps,
-  identity: Identity, raw: unknown): Promise<CapabilityGate & {
+  identity: Identity, raw: unknown, actor?: DemoActor):
+  Promise<CapabilityGate & {
     templateOptions: Array<{templateId: string; title: string}>}> {
-  await owner(deps, identity);
+  await caller(deps, identity, actor);
   const body = record(raw);
   only(body, []);
   const gate = await currentCapability(deps);
-  await owner(deps, identity);
+  await caller(deps, identity, actor);
   return {capability: gate.capability, revision: gate.revision,
     evidenceRevision: gate.evidenceRevision, enabled: true,
     templateOptions: organizerFormTemplateCatalog.templates.map((template) =>

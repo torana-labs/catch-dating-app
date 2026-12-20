@@ -1,12 +1,14 @@
 import {SALES_ACTION_SCHEMAS, SALES_READ_SCHEMAS} from
   "../admin/sales/schemas";
 import {ASSISTANT_ACTIONS, READ_ACTIONS} from "./actions";
+import {DEMO_SCHEMAS} from "./demoSchemas";
 import {DRAFTING_SCHEMAS} from "./draftingSchemas";
 import {BRAND} from "../shared/generated/brand";
 
 const actionPaths = Object.fromEntries(ASSISTANT_ACTIONS.map((action) => {
   const read = READ_ACTIONS.includes(action as typeof READ_ACTIONS[number]);
-  const schema = DRAFTING_SCHEMAS[action] ?? (read ? SALES_READ_SCHEMAS[
+  const schema = DRAFTING_SCHEMAS[action] ??
+    DEMO_SCHEMAS[action] ?? (read ? SALES_READ_SCHEMAS[
     action as keyof typeof SALES_READ_SCHEMAS] : SALES_ACTION_SCHEMAS[
     action as keyof typeof SALES_ACTION_SCHEMAS]);
   return [`/v1/actions/${action}`, {post: {

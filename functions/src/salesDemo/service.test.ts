@@ -11,7 +11,11 @@ import {DemoDeps, adminGetBlueprint, adminGetCapability, adminGetInvitation,
   advanceSession, createDemoContinuation, resumeDemoContinuation,
   getPreview, getSession,
   issueInvitation, reviewBlueprint, revokeInvitation, saveBlueprint,
-  salesDemoSetup, startSession, withdrawBlueprint} from "./service";
+  salesDemoSetup, startSession, withdrawBlueprint,
+  type DemoActor} from "./service";
+import {executeDemos} from "../salesAssistant/demos";
+import {GatewayError, type AssistantPrincipal} from
+  "../salesAssistant/gateway";
 import {BRAND} from "../shared/generated/brand";
 
 interface Ref {path: string; id: string}
@@ -1279,4 +1283,118 @@ test("personalized preview requires both the grant and current invited " +
   const deletedBefore = db.writes;
   await rejectsCode(getPreview(deps, input, intended), "permission-denied");
   assert.equal(db.writes, deletedBefore);
+});
+
+const draftInput = (blueprintId: string, expectedRevision: number,
+  organizerId = "organizer-001") => ({requestId: `assistant-save-${blueprintId}-${expectedRevision}`,
+  blueprintId, expectedRevision, organizerId, candidateId: null,
+  opportunityId: null, evidenceRevision: "evidence-001",
+  formCapabilityReview: {questionTypes: "manual", branching: "unsupported",
+    requiredFields: "manual", scoringApproval: "unsupported",
+    uploads: "retained"}, fieldMappings: [], preview: samplePreview,
+  setupPlan: {mode: "imported", requirements: [], form: readForm}});
+
+test("a delegated assistant saves draft blueprints for its organizer only " +
+  "and never reopens a reviewed one", async () => {
+  const {db, deps} = fixture();
+  const employee: Identity = {uid: "employee-uid", token: {}};
+  const calls: Array<"read" | "transaction"> = [];
+  let live = true;
+  const actor: DemoActor = {organizerId: "organizer-001",
+    roles: ["salesStaff"], authorize: async (tx) => {
+      calls.push(tx ? "transaction" : "read");
+      if (!live) throw new HttpsError("permission-denied", "Revoked.");
+    }};
+  const saved = await saveBlueprint(deps, employee,
+    draftInput("blueprint-010", 0), actor);
+  assert.deepEqual(saved, {blueprintId: "blueprint-010", revision: 1,
+    state: "draft"});
+  assert.deepEqual(calls, ["read", "transaction"]);
+  const audit = [...db.docs].find(([path]) =>
+    path.startsWith("adminAuditLogs/sales_demo_"))![1];
+  assert.deepEqual(audit.roles, ["salesStaff"]);
+  assert.equal(audit.uid ?? audit.actorUid, "employee-uid");
+  assert.equal((await saveBlueprint(deps, employee,
+    draftInput("blueprint-010", 1), actor)).revision, 2);
+  assert.equal((await adminGetBlueprint(deps, employee,
+    {blueprintId: "blueprint-010"}, actor)).organizerId, "organizer-001");
+  assert.equal((await adminGetCapability(deps, employee, {}, actor))
+    .evidenceRevision, "evidence-001");
+
+  const before = db.writes;
+  // Another organizer, a candidate, or another organizer's blueprint.
+  await rejectsCode(saveBlueprint(deps, employee,
+    draftInput("blueprint-011", 0, "organizer-002"), actor),
+  "permission-denied");
+  await rejectsCode(saveBlueprint(deps, employee, {...draftInput(
+    "blueprint-011", 0), organizerId: null, candidateId: "candidate-001"},
+  actor), "permission-denied");
+  await saveBlueprint(deps, owner, {...draftInput("blueprint-012", 0,
+    "organizer-002"), requestId: "owner-save-012"});
+  const ownerWrites = db.writes;
+  await rejectsCode(saveBlueprint(deps, employee,
+    draftInput("blueprint-012", 1), actor), "permission-denied");
+  await rejectsCode(adminGetBlueprint(deps, employee,
+    {blueprintId: "blueprint-012"}, actor), "not-found");
+  // Once the Owner reviews it, the draft is read-only to the assistant.
+  await reviewBlueprint(deps, owner, {requestId: "review-demo-010",
+    blueprintId: "blueprint-010", expectedRevision: 2});
+  const reviewed = db.writes;
+  await rejectsCode(saveBlueprint(deps, employee,
+    draftInput("blueprint-010", 3), actor), "permission-denied");
+  assert.equal(db.writes, reviewed);
+  assert.equal(ownerWrites > before, true);
+  // A revoked delegation stops it before anything is written.
+  live = false;
+  await assert.rejects(saveBlueprint(deps, employee,
+    draftInput("blueprint-013", 0), actor));
+  assert.equal(db.writes, reviewed);
+});
+
+test("the assistant door scopes demo actions to the delegation's organizers " +
+  "and namespaces request IDs by client", async () => {
+  const {db, deps} = fixture();
+  const principal: AssistantPrincipal = {uid: "employee-uid",
+    roles: ["adminOwner", "salesStaff"], clientId: "client-001",
+    clientAuthUid: "client-auth-uid", delegationId: "delegation-001",
+    organizerIds: ["organizer-001"],
+    allowedActions: ["demos.saveBlueprint", "demos.blueprint"],
+    fieldIds: [], readEndpoints: false};
+  const checked: Array<[string, string | null, boolean]> = [];
+  const authorization = {
+    authorizeRead: async (_db: unknown, _p: unknown, action: string,
+      organizerId: string | null) => {
+      checked.push([action, organizerId, false]);
+    },
+    authorizeInTransaction: async (_tx: unknown, _db: unknown, _p: unknown,
+      action: string, organizerId: string | null) => {
+      checked.push([action, organizerId, true]);
+    },
+  };
+  const run = (action: string, payload: Record<string, unknown>,
+    scope: Partial<AssistantPrincipal> = {}) => executeDemos(deps.db,
+    {...principal, ...scope}, action, payload, deps.now, authorization,
+    deps.getUser);
+  const {requestId: _unused, ...input} = draftInput("blueprint-020", 0);
+  await run("demos.saveBlueprint", {...input, requestId: "save-020-a"});
+  assert.deepEqual(checked, [["demos.saveBlueprint", "organizer-001", false],
+    ["demos.saveBlueprint", "organizer-001", true]]);
+  const receipts = [...db.docs.keys()].filter((path) =>
+    path.startsWith("commandReceipts/salesDemo_"));
+  assert.equal(receipts.length, 1);
+  const audit = [...db.docs].find(([path]) =>
+    path.startsWith("adminAuditLogs/sales_demo_"))![1];
+  assert.match(String(JSON.stringify(audit)), /asst-[a-f0-9]{8}:save-020-a/u);
+  assert.doesNotMatch(String(JSON.stringify(audit)), /adminOwner/u);
+  for (const [payload, scope] of [
+    [{...input, organizerId: "organizer-002", requestId: "save-020-b"}, {}],
+    [{...input, requestId: "save-020-c"}, {queueWide: true}],
+    [{blueprintId: "blueprint-020"}, {}],
+  ] as Array<[Record<string, unknown>, Partial<AssistantPrincipal>]>) {
+    await assert.rejects(run("demos.saveBlueprint", payload, scope),
+      (error: unknown) => error instanceof GatewayError &&
+        error.status === 403);
+  }
+  await assert.rejects(run("demos.saveBlueprint",
+    {...input, requestId: "x".repeat(81)}), GatewayError);
 });

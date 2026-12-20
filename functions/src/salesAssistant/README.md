@@ -83,6 +83,24 @@ the client ID, so an agent's receipts and draft jobs never meet the
 employee's own, and a job is read only under its own organizer. Request IDs
 here are at most 80 characters.
 
+## Demo blueprints
+
+`demos.capability`, `demos.blueprint` and `demos.saveBlueprint` (`demos.ts`)
+let an agent fill a Sales demo blueprint for an organizer its delegation
+names: the preview copy, the form review, field mappings and a setup plan.
+A setup plan can carry the organizer's own form as the agent read it
+(`salesDemo/setupPlan.ts`); the Forms reader's own parser and validator
+check it on save, and the Forms creator builds it as a private draft when
+the host claims.
+
+These call the Admin's own `salesDemo` services with a delegated actor in
+place of the Owner check, so the capability and evidence gates, Sales
+account and privacy checks, revisions, receipts and audit apply unchanged,
+and the actor's authorize hook re-runs the live delegation check before and
+inside each transaction. The agent only drafts: it can't change a reviewed
+or withdrawn blueprint, review one or issue an invitation. Request IDs are
+namespaced by client, as for drafting.
+
 ## MCP door
 
 The same delegated actions are MCP tools at `<Admin origin>/mcp` (Streamable
