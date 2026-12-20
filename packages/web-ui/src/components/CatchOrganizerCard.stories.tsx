@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryPage} from "../stories/websiteV2Story";
@@ -31,7 +32,7 @@ const organizers: CatchOrganizerCardProps[] = [
   {action: <a href="#claim">Is this you? Claim it</a>, footnote: "Not claimed yet", href: "#swap", monogramGround: "paper", name: "Bandra Book Swap",
     next: "Next: first Sunday of the month · listed from their Instagram", subtitle: "Monthly book swaps"},
   {footnote: "Joining at launch", monogramGround: "mint", name: "Jacaranda Park Runners",
-    next: "Next: first plan announced when Catch opens", subtitle: "Saturday social runs"},
+    next: `Next: first plan announced when ${brand.name} opens`, subtitle: "Saturday social runs"},
 ];
 
 const grid = (
@@ -78,7 +79,7 @@ export const KitFollow: Story = {
             name="Driftwood Bay Runners" next="Next: Sun 23 · Salt Air Social Run" subtitle="Sunday social runs" />
           <CatchOrganizerCard action={kitFollow("Evening Club", "#evening")} ground="white" href="#evening" monogramGround="yellow"
             name="Evening Club" next="Next: Sat 22 · Saturday Game Night" subtitle="Women-led · Trivia nights and socials" />
-          <CatchOrganizerCard ground="white" monogramGround="mint" name="Jacaranda Park Runners" next="Next: first plan announced when Catch opens"
+          <CatchOrganizerCard ground="white" monogramGround="mint" name="Jacaranda Park Runners" next={`Next: first plan announced when ${brand.name} opens`}
             subtitle="Saturday social runs" />
         </CatchGrid>
       </CatchBand>

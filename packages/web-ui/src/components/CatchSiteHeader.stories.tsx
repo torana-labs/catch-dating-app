@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {PageFrame, ReferenceComparison} from "../stories/referenceScreens";
 import {CatchButton} from "./CatchButton";
@@ -7,7 +8,7 @@ import {CatchSiteHeader, type CatchSiteHeaderProps} from "./CatchSiteHeader";
 const meta = {
   title: "Web UI/CatchSiteHeader",
   component: CatchSiteHeader,
-  args: {brandHref: "/", brandLabel: "Catch", links: [], navLabel: "Main"},
+  args: {brandHref: "/", brandLabel: brand.name, links: [], navLabel: "Main"},
   parameters: {layout: "fullscreen"},
 } satisfies Meta<typeof CatchSiteHeader>;
 
@@ -21,7 +22,7 @@ const storyRoutes = ["home", "visitor_discovery"];
 const header: CatchSiteHeaderProps = {
   actions: <CatchButton label="Mumbai" onPressed={() => undefined} size="md" variant="secondary" />,
   brandHref: "/",
-  brandLabel: "Catch",
+  brandLabel: brand.name,
   links: [
     {href: "/explore/", label: "Explore"},
     {href: "/organizers/", label: "Organisers"},

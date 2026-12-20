@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {expect, within} from "storybook/test";
 import {ReferenceComparison} from "../stories/referenceScreens";
@@ -41,9 +42,9 @@ export const Grounds: Story = {
 };
 
 const more: (CatchPreviewCardProps & {key: string})[] = [
-  {href: "#sunday", key: "sunday", label: "Sun 2 Nov · 6:30 AM", meta: "Free · On Catch", title: "Sunday Social Run"},
+  {href: "#sunday", key: "sunday", label: "Sun 2 Nov · 6:30 AM", meta: `Free · On ${brand.name}`, title: "Sunday Social Run"},
   {ground: "indigo", href: "#rave", key: "rave", label: "Sat 15 Nov · 5:30 PM", meta: "₹799 · Luma", title: "Run & Rave: Sunset Edition"},
-  {ground: "mint", href: "#tempo", key: "tempo", label: "Wed 5 Nov · 7:00 PM", meta: "Free · On Catch", title: "Wednesday Tempo 6K"},
+  {ground: "mint", href: "#tempo", key: "tempo", label: "Wed 5 Nov · 7:00 PM", meta: `Free · On ${brand.name}`, title: "Wednesday Tempo 6K"},
 ];
 
 /** The organiser page's "Next up" card: the feature size on ink, with a tag, a detail line and an action. */
@@ -54,7 +55,7 @@ export const Feature: Story = {
       <CatchBand aria-label="Feature" pb="compact" pt="compact">
         <CatchGrid columns={2} compactColumns={1}>
           <CatchPreviewCard action="Book" actionAccent="coral" detail="Sun 2 Nov, 6:30 AM · Lantern Lane jetty" ground="ink" href="#next"
-            label="Next up · in 2 days" labelAccent="coral" meta="Free · 31 spots left" size="feature" tag="On Catch" title="Sunday Social Run" />
+            label="Next up · in 2 days" labelAccent="coral" meta="Free · 31 spots left" size="feature" tag={`On ${brand.name}`} title="Sunday Social Run" />
           <CatchPreviewCard action="Get tickets" detail="Sat 15 Nov, 5:30 PM · Worli Sea Face" ground="paper" href="#luma"
             label="Next up · in 3 weeks" labelAccent="coral" meta="₹799 · Tickets on Luma" size="feature" tag="Luma" title="Sunset Run: Harbour Edition" />
         </CatchGrid>
