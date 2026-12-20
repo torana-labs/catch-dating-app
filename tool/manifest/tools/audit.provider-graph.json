@@ -11,7 +11,8 @@
     "test/tool/provider_graph_test.dart",
     "lib/**/*.dart",
     "apps/*/lib/**/*.dart",
-    "packages/platform/lib/**/*.dart"
+    "packages/platform/lib/**/*.dart",
+    "packages/catch_*/lib/**/*.dart"
   ],
   "ciRequirements": {
     "repositoryView": "full",

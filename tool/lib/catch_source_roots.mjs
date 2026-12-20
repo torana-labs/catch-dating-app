@@ -2,8 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 // Where each bounded context's Dart source lives. tool/architecture/context_map.json is
-// the one source: a context sits under roots.contexts (lib/contexts/<id>/) until
-// it names a package, and then in packages/<package>/lib/. Every tool that
+// the one source: every context names its package and lives in
+// packages/<package>/lib/. Every tool that
 // scans Catch source adds contextPackageRoots() to its roots, and every tool that
 // reads a context's layer asks placeContextPath(), so promoting a context into
 // its own package cannot quietly drop it out of a check. The catch_ui_lints
@@ -12,6 +12,11 @@ import path from "node:path";
 
 export const contextMapPath = "tool/architecture/context_map.json";
 export const contextLayers = Object.freeze(["domain", "data", "actions", "parts"]);
+
+// Where contexts lived before each became a package (#1481). It must stay
+// empty: tool/architecture/check_context_map.mjs fails any file under it.
+// The guard and the record of the seventeen moves are its only readers.
+export const retiredContextsRoot = "lib/contexts/";
 
 // Readers that cannot call this module: static config, shell, and Dart tools
 // that map package URIs by hand. A context promotion must update each of them;
@@ -22,8 +27,8 @@ export const manualSourceRootReaders = Object.freeze([
   {path: "nx.json", reason: "static input globs; --apply adds the package to the contracts inputs"},
   {path: "tool/nx/lanes.mjs", reason: "scan prefixes mirror nx.json; --apply adds the package"},
   {path: "tool/widget_cleanup_scan.sh", layers: ["parts", "actions"], reason: "rg roots inlined in shell; context packages' parts/ come from the map"},
-  {path: "tool/check_catch_ui_lints.sh", reason: "probe fixtures name lib/contexts paths; add probes by hand (docs/app_architecture.md, Phase 6)"},
-  {path: "packages/catch_ui_lints/lib/src/catch_ui_rules.dart", layers: ["parts"], reason: "parts rule matches /lib/contexts/<id>/parts/ and each context package's parts/ through the mirror"},
+  {path: "tool/check_catch_ui_lints.sh", reason: "probe fixtures name context package paths; add probes by hand (docs/app_architecture.md, Adding a context)"},
+  {path: "packages/catch_ui_lints/lib/src/catch_ui_rules.dart", layers: ["parts"], reason: "parts rule matches each context package's parts/ through the mirror"},
   {path: "tool/architecture/check_ui_composition_contracts.dart", layers: ["parts", "actions"], reason: "fixed root list and prefix test; context packages come from the lint mirror"},
   {path: "tool/design/lib/component_naming.mjs", layers: ["parts"], reason: "app-shared widgets are context parts, placed through the map"},
   {path: "tool/architecture/provider_graph.dart", layers: ["data", "actions"], reason: "scans and resolves context packages through the lint mirror"},
@@ -36,19 +41,19 @@ export const manualSourceRootReaders = Object.freeze([
   {path: "tool/ci/flutter_package_scope.mjs", layers: ["data/generated"], reason: "generated-contract targets include each promoted package from the map; pubspec closures cover the rest"},
   {path: "tool/ci/check_flutter_workspace_analysis.mjs", reason: "per-package analyze commands are listed"},
   {path: ".github/workflows/flutter-ci.yml", reason: "--coverage-package names the measured packages; --apply adds the package"},
-  {path: "tool/platform/check_app_package_graph.mjs", reason: "pins each package's allowed dependencies; write its policy by hand (docs/app_architecture.md, Phase 6)"},
+  {path: "tool/platform/check_app_package_graph.mjs", reason: "pins each package's allowed dependencies; the scaffolder writes a starter policy to widen by hand"},
   {path: ".github/workflows/host-website.yml", reason: "push paths list the packages the Host build depends on; --apply adds the package"},
 ]);
 
 const cache = new Map();
 
-// The layout before any context is promoted, for a tree without the map.
-const unpromotedContextMap = Object.freeze({roots: Object.freeze({contexts: "lib/contexts/"}), contexts: Object.freeze([])});
+// A tree without the map has no contexts to place.
+const emptyContextMap = Object.freeze({roots: Object.freeze({}), contexts: Object.freeze([])});
 
 /** The parsed context map at [root], reread when the file changes. */
 export function readContextMap(root) {
   const file = path.join(root, contextMapPath);
-  if (!fs.existsSync(file)) return unpromotedContextMap;
+  if (!fs.existsSync(file)) return emptyContextMap;
   const modified = fs.statSync(file).mtimeMs;
   const cached = cache.get(file);
   if (cached != null && cached.modified === modified) return cached.map;
@@ -57,14 +62,14 @@ export function readContextMap(root) {
   return map;
 }
 
-/** {id, package} for every context that names its package, in map order. */
+/** {id, package} for every context, in map order. */
 export function contextPackagesOf(map) {
   return (map?.contexts ?? [])
     .filter((context) => typeof context.package === "string")
     .map((context) => ({id: context.id, package: context.package}));
 }
 
-/** packages/<package>/lib for every promoted context; empty while none is. */
+/** packages/<package>/lib for every context. */
 export function contextPackageRootsOf(map) {
   return contextPackagesOf(map).map((entry) => `packages/${entry.package}/lib`);
 }
@@ -75,26 +80,19 @@ export function contextPackageRoots(root) {
 
 /** The repository folder (ending in /) that holds context [id]'s source. */
 export function contextRootOf(map, id) {
-  const promoted = contextPackagesOf(map).find((entry) => entry.id === id);
-  if (promoted != null) return `packages/${promoted.package}/lib/`;
-  return `${map.roots.contexts}${id}/`;
+  const entry = contextPackagesOf(map).find((candidate) => candidate.id === id);
+  if (entry == null) throw new Error(`${id} is not a declared context with a package.`);
+  return `packages/${entry.package}/lib/`;
 }
 
 /**
  * Where a repository-relative path sits inside a context: {context, layer, rest},
  * where layer is the folder under the context root (domain, data, actions,
  * parts, or a top-level file's name) and rest is the path below the root.
- * Null for a path outside every context root. Reads both shapes:
- * lib/contexts/<id>/... and packages/<package>/lib/....
+ * Null for a path outside every context package's lib/.
  */
 export function placeContextPathIn(map, relativePath) {
   if (map == null) return null;
-  const contexts = map.roots?.contexts;
-  if (typeof contexts === "string" && relativePath.startsWith(contexts)) {
-    const [context, ...below] = relativePath.slice(contexts.length).split("/");
-    if (context === "" || below.length === 0) return null;
-    return {context, layer: below.length > 1 ? below[0] : null, rest: below.join("/")};
-  }
   for (const entry of contextPackagesOf(map)) {
     const prefix = `packages/${entry.package}/lib/`;
     if (!relativePath.startsWith(prefix)) continue;

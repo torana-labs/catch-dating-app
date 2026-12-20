@@ -97,10 +97,10 @@ export function newRootMatcher(migrationScopeSource) {
 // under a new root. The carried list once kept such a file to its legacy
 // path's rules until its redraw; it is retired, so every file under a new root
 // meets the new-root rules and --plan refuses these moves instead.
-export function legacyRuleMoves({moves, isNewRoot, contextsRoot = "lib/contexts/"}) {
+export function legacyRuleMoves({moves, isNewRoot}) {
   return [...moves].sort()
     .filter(([from, to]) => from.endsWith(".dart") && !/\.(?:g|freezed)\.dart$/u.test(from) &&
-      from.startsWith("lib/") && !isNewRoot(from) && !to.startsWith(contextsRoot) && isNewRoot(to))
+      from.startsWith("lib/") && !isNewRoot(from) && isNewRoot(to))
     .map(([from, to]) => ({from, to}));
 }
 

@@ -182,7 +182,7 @@ String? architectureRelativePath(String absolutePath) {
 }
 
 // Places a file for the dependency-direction rules: legacy features use
-// lib/<feature>/<layer>/; bounded-context roots use lib/contexts/<context>/,
+// lib/<feature>/<layer>/; bounded-context roots use packages/catch_<context>/lib/,
 // packages/platform/lib/, lib/pages/<page>/ and apps/<app>/lib/<destination>/ (held to
 // screen rules). packages/kernel/lib/ is its own layer: its pubspec holds its
 // imports, and the clock rule, which no dependency can hold, still reads it.
@@ -350,9 +350,12 @@ List<ArchitectureFinding> dependencyDirectionFindings({
         'Domain files must import only the Dart SDK, app domain and core primitives, and approved pure Dart annotation or value packages.',
       );
     }
+    // A context package's own layers and other packages' are read by path,
+    // so the rule holds for package: URIs and relative imports alike.
+    final targetPath = resolveLibPath(relativePath, uri);
     if ((layer == 'data' || layer == 'domain') &&
-        target.startsWith(_appPackage) &&
-        _isPresentationLayer('lib/${target.substring(_appPackage.length)}')) {
+        targetPath != null &&
+        _isPresentationLayer(targetPath)) {
       addNode(
         ArchitectureCodes.dataDomainPresentationImport,
         node,

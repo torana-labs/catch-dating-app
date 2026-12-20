@@ -343,7 +343,7 @@ function componentPlan(options) {
       `Add "aliases" to that record: the other names an agent would write for ${symbol}. They land in this PR, and the schema rejects an empty list.`,
       ...reactNote,
       `Move the use case in ${useCaseFile} to the Widgetbook group it belongs in, then (cd widgetbook && dart run build_runner build) so widgetbook/lib/main.directories.g.dart lists it.`,
-      "Raise the count in widgetbook/test/primitive_goldens_test.dart by one and regenerate its goldens with --update-goldens.",
+      "Render its goldens: run the Widgetbook golden baselines workflow for the case, or (cd widgetbook && flutter test --update-goldens test/primitive_goldens_test.dart --name <case>) on macOS. No count to raise: widgetbook/test/primitive_goldens_test.dart checks that every committed baseline belongs to a designated case.",
       "node tool/design/generate_widget_catalog.mjs --write, then node tool/design/check_component_enforcement_coverage.mjs",
     ],
   };

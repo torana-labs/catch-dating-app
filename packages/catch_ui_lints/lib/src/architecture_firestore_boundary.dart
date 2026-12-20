@@ -6,7 +6,7 @@ import 'architecture_findings.dart';
 import 'source_roots.dart';
 
 const _reason =
-    'Firestore stays in the data layer: only lib/contexts/*/data/ and '
+    'Firestore stays in the data layer: only a context package\'s data/ and '
     'packages/platform/lib/firebase/ may import cloud_firestore or hold its '
     'types (DocumentSnapshot cursors, Timestamp, FieldValue, Query, '
     'FirebaseFirestore). Return domain values or an opaque PageCursor instead.';

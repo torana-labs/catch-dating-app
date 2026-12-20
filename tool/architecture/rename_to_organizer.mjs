@@ -5,7 +5,7 @@ import {execFileSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {fromRepo} from "../lib/repo_paths.mjs";
 import {scanDartSource} from "../lib/dart_source.mjs";
-import {rewriteDartDirectives, rewritePathMentions} from "./move_to_contexts.mjs";
+import {rewriteDartDirectives, rewritePathMentions} from "./lib/dart_moves.mjs";
 
 // Organizer is the product entity and club is one organizer subtype
 // (docs/app_architecture.md, Organizer Domain Cutover). This renames Club to
@@ -49,7 +49,7 @@ export const keptEnumConstants = new Map([
 const pathTextExtensions = /\.(?:arb|json|md|mjs|js|ts|tsx|yaml|yml|sh|dart|template)$/u;
 // The codemods' tests and the nomenclature gate's tests hold club paths and
 // names on purpose; design source packs are hashed inputs.
-const codemodTests = /^tool\/(?:architecture\/(?:move_to_contexts|rename_to_organizer)|check_organizer_nomenclature)\.test\.mjs$/u;
+const codemodTests = /^tool\/(?:architecture\/(?:rename_to_organizer)|check_organizer_nomenclature)\.test\.mjs$/u;
 const pathTextExcluded = [/(?:^|\/)node_modules\//u, /^lib\/l10n\/generated\//u, toolFixtures, codemodTests,
   /^design\/source_packs\//u];
 const symbolTextRoots = [/^design\/(?!source_packs\/)/u, /^tool\//u,

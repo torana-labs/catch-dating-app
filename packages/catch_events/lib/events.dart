@@ -1,6 +1,6 @@
 // Public API of the events context: what other contexts may import.
-// Written by tool/architecture/move_to_contexts.mjs from the imports that
-// crossed into this context; trim it as the context's API settles.
+// It began as the files other contexts imported when the context moved;
+// trim it as the context's API settles.
 export 'data/event_repository.dart';
 export 'data/event_stream_utils.dart';
 export 'data/private_event_preferences_repository.dart';

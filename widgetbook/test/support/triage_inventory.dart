@@ -35,9 +35,9 @@ Map<String, AstNode> _members(String path) =>
       return result;
     });
 
-/// The package each promoted context lives in, read from
-/// tool/architecture/context_map.json: a context that leaves lib/contexts/
-/// stays in the inventory.
+/// The package each context lives in, read from
+/// tool/architecture/context_map.json, so a new context package joins the
+/// inventory.
 final List<String> _contextPackages = () {
   // Widgetbook tests start in widgetbook/; the map is at the repository root.
   var directory = Directory.current.absolute;
@@ -304,7 +304,6 @@ class _GeneratedCases extends RecursiveAstVisitor<void> {
 /// startup page. They took over from lib/core/widgets; tool/design/lib/
 /// component_naming.mjs names the same homes.
 bool isAppSharedWidgetSource(String path) =>
-    RegExp(r'^lib/contexts/[^/]+/parts/').hasMatch(path) ||
     _contextPackages.any(
       (package) => path.startsWith('packages/$package/lib/parts/'),
     ) ||

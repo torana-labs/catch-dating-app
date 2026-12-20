@@ -18,7 +18,7 @@ void main() {
     expect(_findings(marked, source), 0);
     expect(_findings(marked, '$marker$source'), 1);
     expect(_findings('lib/events/presentation/e_state.dart', source), 1);
-    expect(_findings('lib/contexts/events/parts/row.dart', source), 1);
+    expect(_findings('packages/catch_events/lib/parts/row.dart', source), 1);
     // Screens named *_empty_state.dart are widgets, not display adapters.
     expect(
       _findings('lib/events/presentation/no_events_empty_state.dart', source),
@@ -76,8 +76,8 @@ void main() {
       'package:catch_dating_app/pages/frame/routing/router_frame.dart',
       'package:catch_dating_app/events/data/event_repository.dart',
       // The old path regex stopped matching data folders after the context move.
-      'package:catch_dating_app/contexts/events/data/event_dtos.dart',
-      'package:catch_dating_app/contexts/events/domain/event_repository_types.dart',
+      'package:catch_events/data/event_dtos.dart',
+      'package:catch_events/domain/event_repository_types.dart',
     ]) {
       expect(_findings(marked, "$marker import '$uri';\n"), 1, reason: uri);
     }
@@ -134,7 +134,7 @@ final text = 'WidgetRef ref.watch(p) GoRouter';
   test('state files and parts leave Riverpod to their own rules', () {
     for (final path in const [
       'lib/events/presentation/e_state.dart',
-      'lib/contexts/events/parts/row.dart',
+      'packages/catch_events/lib/parts/row.dart',
     ]) {
       expect(
         _findings(

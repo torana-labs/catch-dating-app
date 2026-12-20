@@ -7,7 +7,6 @@
     "packages/platform/lib/theme/**",
     "packages/catch_tokens/lib/**",
     "packages/catch_ui/**",
-    "lib/contexts/*/parts/**",
     "packages/catch_*/lib/parts/**",
     "packages/platform/lib/media/**",
     "lib/pages/startup/**",

@@ -26,7 +26,7 @@ features.
 | Cloud Functions | `functions/src/` | [docs/backend_operation_catalog.md](docs/backend_operation_catalog.md) |
 | Marketing website | `website/` | [docs/marketing_website_architecture.md](docs/marketing_website_architecture.md) |
 | Admin console | `admin/` | [docs/web_surface_architecture.md](docs/web_surface_architecture.md) |
-| Design system and Widgetbook | `packages/platform/lib/theme/`, `packages/catch_ui/`, `lib/contexts/*/parts/`, `widgetbook/` | [docs/design_language.md](docs/design_language.md), [docs/widget_catalog.md](docs/widget_catalog.md) |
+| Design system and Widgetbook | `packages/platform/lib/theme/`, `packages/catch_ui/`, `packages/catch_*/lib/parts/`, `widgetbook/` | [docs/design_language.md](docs/design_language.md), [docs/widget_catalog.md](docs/widget_catalog.md) |
 | Firebase environments | `firebase/`, `.firebaserc`, `firebase.json` | [firebase/README.md](firebase/README.md) |
 | CI and release operations | `.github/`, `tool/ci/`, `tool/platform/` | [docs/release_operations.md](docs/release_operations.md) |
 | Governed automation | `tool/` | [tool/README.md](tool/README.md) |

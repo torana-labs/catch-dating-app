@@ -2006,8 +2006,10 @@ bool _isPlatformFeature(String feature) =>
 bool _isScreenRoot(String relativePath) =>
     RegExp(r'^(?:apps/[^/]+/lib|lib/pages)/').hasMatch(relativePath);
 
-// A promoted context's files keep the feature ('contexts') and layer they had
-// under lib/contexts/<id>/, so promoting a context does not reshape the graph.
+// A context package's files keep the graph key they had before the
+// contexts became packages, feature 'contexts' under the logical path
+// lib/contexts/<id>/, so the graph's features stay stable. It is a key only:
+// lib/contexts/ is retired and holds no file.
 String _logicalPath(String relativePath) {
   if (!isContextPackageSource(relativePath)) return relativePath;
   final place = placeContextPath(relativePath);

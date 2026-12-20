@@ -190,7 +190,7 @@ test("a promoted context package needs a policy, and a context policy waits for 
     const mapPath = path.join(root, "tool/architecture/context_map.json");
     fs.mkdirSync(path.dirname(mapPath), {recursive: true});
     const writeMap = (contexts) => fs.writeFileSync(mapPath,
-      JSON.stringify({roots: {contexts: "lib/contexts/"}, contexts}));
+      JSON.stringify({roots: {}, contexts}));
     const contextPolicy = {
       catch_sample: {
         context: "sample",

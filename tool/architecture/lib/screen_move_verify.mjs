@@ -106,7 +106,7 @@ export function verifyScreenMove({changes, read, regenerated, packages}) {
       continue;
     }
     if (status === "A" && !sources.has(file)) {
-      if (!/^lib\/contexts\/([^/]+)\/\1\.dart$/u.test(file)) {
+      if (!/^packages\/catch_([^/]+)\/lib\/\1\.dart$/u.test(file)) {
         problems.push(`added a file the log does not move: ${file}`);
       } else if (!holdsOnlyExports(read("new", file).toString())) {
         problems.push(`public API file holds more than exports: ${file}`);

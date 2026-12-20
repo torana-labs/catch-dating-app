@@ -2,10 +2,11 @@
 // with its handwritten and generated parts), and whether the move keeps every
 // import legal: nothing left in lib/ imports a file leaving for an app, no
 // app imports another app's files, and a file moving into lib/pages or
-// lib/contexts imports only the layers below it.
+// a context package imports only the layers below it.
 import path from "node:path";
 import {packageOfPath, resolveUri} from "./dart_moves.mjs";
 import {placePath} from "../check_context_map.mjs";
+import {placeContextPathIn} from "../../lib/catch_source_roots.mjs";
 import {
   appWalks,
   closureOf,
@@ -38,8 +39,7 @@ function packageLibOf(file) {
 // Files left for the move PRs: everything under lib/ outside the target
 // roots.
 export function isLegacyFile(file, map) {
-  return file.startsWith("lib/") && !file.startsWith(map.roots.contexts) &&
-    !file.startsWith(map.roots.pages);
+  return file.startsWith("lib/") && !file.startsWith(map.roots.pages);
 }
 
 export function groupEntries(map, group) {
@@ -196,12 +196,11 @@ export function closureErrors({graph, moves, map, packages, widgetbookDependenci
 function ownImportErrors({graph, library, target, after, map, testMove = false}) {
   const errors = [];
   const targetApp = appOf(target);
+  const targetContext = placeContextPathIn(map, target);
   const into = target.startsWith(map.roots.pages)
     ? "pages"
-    : target.startsWith(map.roots.contexts) ? "context" : null;
-  const fromContext = into === "context"
-    ? target.slice(map.roots.contexts.length).split("/")[0]
-    : null;
+    : targetContext != null ? "context" : null;
+  const fromContext = into === "context" ? targetContext.context : null;
   for (const file of [library, ...(graph.parts.get(library) ?? [])]) {
     for (const directive of graph.files.get(file)?.directives ?? []) {
       if (!["import", "export"].includes(directive.kind)) continue;
@@ -223,15 +222,17 @@ function ownImportErrors({graph, library, target, after, map, testMove = false})
         }
         if (into == null) continue;
         if (usedApp != null) {
-          errors.push({kind: "upwardLayerImport", file: library, message: `${library} moves into ${into === "pages" ? "lib/pages" : "lib/contexts"} but imports ${location}, an app file.`});
+          errors.push({kind: "upwardLayerImport", file: library, message: `${library} moves into ${into === "pages" ? "lib/pages" : `its context package`} but imports ${location}, an app file.`});
           continue;
         }
-        const place = location.startsWith("lib/") ? placePath(location, map) : null;
+        const place = location.startsWith("lib/") || placeContextPathIn(map, location) != null
+          ? placePath(location, map)
+          : null;
         if (place == null) continue;
         const rank = {kernel: 0, platform: 1, context: 2, pages: 3, app: 4};
         const ownRank = into === "pages" ? 3 : 2;
         if (rank[place.layer] > ownRank) {
-          errors.push({kind: "upwardLayerImport", file: library, message: `${library} moves into ${into === "pages" ? "lib/pages" : "lib/contexts"} but imports ${location} (${place.layer} layer).`});
+          errors.push({kind: "upwardLayerImport", file: library, message: `${library} moves into ${into === "pages" ? "lib/pages" : `its context package`} but imports ${location} (${place.layer} layer).`});
         } else if (fromContext != null && place.layer === "context" && place.context !== fromContext &&
             (map.contextRank.get(place.context) ?? -1) > (map.contextRank.get(fromContext) ?? -1)) {
           errors.push({kind: "contextOrderImport", file: library, message: `${library} moves into the ${fromContext} context but imports ${location} from ${place.context}, which is declared after it.`});
@@ -244,7 +245,7 @@ function ownImportErrors({graph, library, target, after, map, testMove = false})
 
 // The lib/ files that would have to join the group to clear its closure
 // errors, found by following importers until none stays behind. Importers in
-// lib/contexts, lib/pages or lib/routing cannot follow a screen into an app;
+// a context package, lib/pages or lib/routing cannot follow a screen into an app;
 // they are reported as blockers.
 export function suggestClosure({graph, moves, errors, map}) {
   const additions = new Set();

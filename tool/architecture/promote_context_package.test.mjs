@@ -1,37 +1,41 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import test from "node:test";
 import {manualSourceRootReaders} from "../lib/catch_source_roots.mjs";
+import {loadContextMap} from "./check_context_map.mjs";
 import {
-  codegenOf,
   contextLayers,
   escapeRegExp,
-  importedPackages,
-  promotionMoves,
   promotionProblems,
   readerCoverageProblems,
   pubspecDependencyLines,
   readerSeesPackage,
+  renderPolicy,
   renderPubspec,
+  scaffoldDependencies,
 } from "./lib/context_promotion.mjs";
 import {
   bootstrapSteps,
+  buildPlan,
+  dependents,
   parseArgs,
-  publicApiOf,
+  withContextEntry,
   withCoveragePackage,
-  withNxContextFolder,
   withNxPackageInputs,
+  withPackagePolicy,
   withScanPrefix,
-  withContextPackage,
+  withSpecRow,
   withHostTrigger,
   withPathDependency,
   withWorkspaceMember,
 } from "./promote_context_package.mjs";
 
 const map = {
-  roots: {contexts: "lib/contexts/"},
+  roots: {},
   contexts: [
-    {id: "account", owns: "Accounts."},
+    {id: "account", owns: "Accounts.", package: "catch_account"},
     {id: "formats", owns: "Formats.", package: "catch_formats"},
   ],
 };
@@ -64,7 +68,7 @@ test("verify passes when every reader sees the promoted package", () => {
 });
 
 function assertEachSkippedReaderFails(files, expectedCount) {
-  const layers = contextLayers(map, "formats", files);
+  const layers = contextLayers("formats", files);
   const held = manualSourceRootReaders.filter((reader) =>
     reader.layers == null || reader.layers.some((layer) => layers.has(layer)));
   assert.equal(held.length, expectedCount);
@@ -93,11 +97,11 @@ test("verify holds a context with every layer to all the readers, and fails on e
 test("the generated layer, which is untracked, is read from the contract generator's targets", () => {
   const generator = (target) => (file) => file === "tool/contracts/generate_schema_contracts.mjs"
     ? `const owned = new Map([["Request", "${target}"]]);` : null;
-  assert.ok(!contextLayers(map, "formats", promotedFiles).has("data/generated"));
-  assert.ok(!contextLayers(map, "formats", promotedFiles, generator("lib/contexts/events/data/generated")).has("data/generated"));
-  for (const target of ["lib/contexts/formats/data/generated", "packages/catch_formats/lib/data/generated"]) {
-    assert.ok(contextLayers(map, "formats", promotedFiles, generator(target)).has("data/generated"), target);
-  }
+  assert.ok(!contextLayers("formats", promotedFiles).has("data/generated"));
+  assert.ok(!contextLayers("formats", promotedFiles, generator("packages/catch_events/lib/data/generated")).has("data/generated"));
+  // The retired root no longer counts.
+  assert.ok(!contextLayers("formats", promotedFiles, generator("lib/contexts/formats/data/generated")).has("data/generated"));
+  assert.ok(contextLayers("formats", promotedFiles, generator("packages/catch_formats/lib/data/generated")).has("data/generated"));
 });
 
 test("a reader of one layer is held only to contexts that have that layer", () => {
@@ -117,7 +121,7 @@ test("a reader sees a package by name or through the source-roots module", () =>
   assert.equal(readerSeesPackage("catch_formats_extra", "formats"), false);
 });
 
-test("verify reports what the move left behind", () => {
+test("verify reports a file under the retired folder, a missing package and a stale URI", () => {
   const unpromoted = {...map, contexts: map.contexts.map(({package: _, ...context}) => context)};
   const files = [...promotedFiles, "lib/contexts/formats/domain/left.dart", "apps/host/lib/a.dart"];
   const problems = promotionProblems({map: unpromoted, id: "formats", files,
@@ -136,19 +140,6 @@ test("verify reports what the move left behind", () => {
   // The new pubspec is read from disk, so verify passes before it is tracked.
   assert.deepEqual(promotionProblems({map, id: "formats",
     files: promotedFiles.filter((file) => file !== "packages/catch_formats/pubspec.yaml"), read: reading()}), []);
-});
-
-test("the plan moves the context folder into the package's lib/", () => {
-  const files = ["lib/contexts/formats/formats.dart", "lib/contexts/formats/domain/a.dart",
-    "lib/contexts/formatsx/b.dart"];
-  assert.deepEqual([...promotionMoves(map, "formats", files)], [
-    ["lib/contexts/formats/formats.dart", "packages/catch_formats/lib/formats.dart"],
-    ["lib/contexts/formats/domain/a.dart", "packages/catch_formats/lib/domain/a.dart"],
-  ]);
-  assert.deepEqual(importedPackages([
-    "import 'package:catch_kernel/a.dart';\nimport 'package:catch_dating_app/contexts/formats/b.dart';\n",
-    "export 'package:meta/meta.dart';\nimport 'dart:io';\n",
-  ], ["catch_formats", "catch_dating_app"]), ["catch_kernel", "meta"]);
 });
 
 test("the pubspec names workspace packages by path and others by the root's constraint", () => {
@@ -176,8 +167,6 @@ test("pubspec and map edits are textual and in place", () => {
     "dependencies:\n  catch_formats:\n    path: x\n  zed: any\n\nflutter:\n");
   assert.equal(withWorkspaceMember("workspace:\n  - apps/host\n  - packages/kernel\n\n", "packages/catch_formats"),
     "workspace:\n  - apps/host\n  - packages/catch_formats\n  - packages/kernel\n\n");
-  assert.equal(withContextPackage('    {"id": "formats", "owns": "A \\"b\\" c."},\n', "formats", "catch_formats"),
-    '    {"id": "formats", "owns": "A \\"b\\" c.", "package": "catch_formats"},\n');
 });
 
 test("the Host website's push paths gain the package among the package lines", () => {
@@ -201,9 +190,13 @@ test("the Host website's push paths gain the package among the package lines", (
 });
 
 test("a context id is a plain identifier, and regexes built from it match it literally", () => {
-  assert.equal(parseArgs(["--plan", "--context", "formats"]).context, "formats");
-  assert.throws(() => parseArgs(["--plan", "--context", "../formats"]), /context id/u);
-  assert.throws(() => parseArgs(["--plan", "--context", "a.b"]), /context id/u);
+  const owns = ["--owns", "Rooms."];
+  assert.equal(parseArgs(["--plan", "--context", "formats", ...owns]).context, "formats");
+  assert.throws(() => parseArgs(["--plan", "--context", "../formats", ...owns]), /context id/u);
+  assert.throws(() => parseArgs(["--plan", "--context", "a.b", ...owns]), /context id/u);
+  assert.throws(() => parseArgs(["--plan", "--context", "rooms"]), /--owns/u);
+  assert.throws(() => parseArgs(["--apply", "--context", "rooms", "--owns", "rooms"]), /one sentence/u);
+  assert.equal(parseArgs(["--verify"]).context, null);
   assert.equal(escapeRegExp("a.b*(c)[d]\\"), "a\\.b\\*\\(c\\)\\[d\\]\\\\");
   assert.equal(readerSeesPackage("catch_aXb", "a.b"), false);
 });
@@ -267,25 +260,14 @@ test("a Flutter context's pubspec takes flutter: sdk first and flutter_test: sdk
   /no constraint for absent/u);
 });
 
-test("codegen is read from the generator sections build_runner writes", () => {
-  const sources = {
-    "a.g.dart": "// GENERATED CODE - DO NOT MODIFY BY HAND\n\n// RiverpodGenerator\n",
-    "b.g.dart": "part of 'b.dart';\n\n// JsonSerializableGenerator\n",
-    "c.freezed.dart": "",
-  };
-  const read = (file) => sources[file];
-  assert.deepEqual(codegenOf(["a.g.dart"], read), {json: false, freezed: false, riverpod: true});
-  assert.deepEqual(codegenOf(["b.g.dart", "c.freezed.dart"], read), {json: true, freezed: true, riverpod: false});
-  assert.deepEqual(codegenOf(["d.dart"], read), {json: false, freezed: false, riverpod: false});
-});
-
-test("--apply regenerates contract Dart, resolves the workspace and rebuilds Widgetbook's catalog unless told not to", () => {
-  assert.equal(parseArgs(["--apply", "--context", "account"]).bootstrap, true);
-  assert.equal(parseArgs(["--apply", "--context", "account", "--no-bootstrap"]).bootstrap, false);
+test("--apply regenerates contract Dart and resolves the workspace and Widgetbook unless told not to", () => {
+  const owns = ["--owns", "Rooms."];
+  assert.equal(parseArgs(["--apply", "--context", "rooms", ...owns]).bootstrap, true);
+  assert.equal(parseArgs(["--apply", "--context", "rooms", ...owns, "--no-bootstrap"]).bootstrap, false);
   assert.deepEqual(bootstrapSteps.map((step) => `${step.cwd}: ${step.command} ${step.args.join(" ")}`), [
     ".: node tool/contracts/generate_schema_contracts.mjs",
     ".: flutter pub get",
-    "widgetbook: dart run build_runner build --delete-conflicting-outputs",
+    "widgetbook: flutter pub get",
   ]);
 });
 
@@ -318,15 +300,6 @@ test("--apply adds the package to every nx input list that names the kernel's li
   assert.throws(() => withNxPackageInputs('"{workspaceRoot}/lib/**/*",', "packages/catch_account/"), /no packages\/kernel/u);
 });
 
-test("--apply points nx inputs rooted at the context's folder at the package", () => {
-  const nx = '"inputs": [\n  "{workspaceRoot}/lib/contexts/events/parts/**/*",\n  "{workspaceRoot}/lib/contexts/eventsx/a",\n  "{workspaceRoot}/lib/**/*"\n]';
-  assert.equal(withNxContextFolder(nx, "lib/contexts/events/", "packages/catch_events/"),
-    '"inputs": [\n  "{workspaceRoot}/packages/catch_events/lib/parts/**/*",\n  "{workspaceRoot}/lib/contexts/eventsx/a",\n  "{workspaceRoot}/lib/**/*"\n]');
-  const left = promotionProblems({map, id: "formats", files: promotedFiles,
-    read: (file) => file === "nx.json" ? '"{workspaceRoot}/lib/contexts/formats/domain/**/*"' : reading()(file)});
-  assert.ok(left.includes("nx.json still has an input under {workspaceRoot}/lib/contexts/formats/."), left.join("\n"));
-});
-
 test("--apply adds the package to the lanes scan prefixes in order", () => {
   const lanes = 'const a = 1;\nexport const contractsConsumerScanPrefixes = ["lib/", "packages/kernel/lib/",\n  "tool/contracts/"];\n';
   assert.equal(withScanPrefix(lanes, "packages/catch_account/"),
@@ -345,20 +318,132 @@ test("--apply adds the package to Flutter CI's measured packages", () => {
   assert.throws(() => withCoveragePackage("run: tool\n", "catch_account"), /no --coverage-package/u);
 });
 
-test("the plan names a missing public API and what code outside the context imports", () => {
-  const sources = {
-    "lib/contexts/safety/data/safety_repository.dart": "import 'package:catch_dating_app/contexts/safety/domain/blocked_user.dart';\n",
-    "lib/contexts/safety/domain/blocked_user.dart": "class BlockedUser {}\n",
-    "lib/pages/report.dart": "import 'package:catch_dating_app/contexts/safety/data/safety_repository.dart';\n",
-    "apps/host/lib/guests.dart": "import \"package:catch_dating_app/contexts/safety/domain/blocked_user.dart\";\n" +
-      "import 'package:catch_dating_app/contexts/safetynet/x.dart';\n",
-    "lib/pages/report.g.dart": "import 'package:catch_dating_app/contexts/safety/domain/hidden.dart';\n",
+
+test("a new context is declared last in the map, on one line like the others", () => {
+  const source = [
+    "{",
+    '  "contexts": [',
+    '    {"id": "account", "owns": "Accounts.", "package": "catch_account"}',
+    "  ],",
+    '  "legacy": []',
+    "}",
+  ].join("\n");
+  const added = withContextEntry(source, {id: "rooms", owns: 'Rooms "a" host books.', package: "catch_rooms"});
+  assert.equal(added, source.replace('"catch_account"}\n',
+    '"catch_account"},\n    {"id": "rooms", "owns": "Rooms \\"a\\" host books.", "package": "catch_rooms"}\n'));
+  assert.deepEqual(JSON.parse(added).contexts.map((context) => context.id), ["account", "rooms"]);
+  assert.throws(() => withContextEntry("{}", {id: "rooms"}), /no contexts list/u);
+});
+
+test("the context table gains the new context's row after the last one", () => {
+  const spec = "### Contexts\n\n| # | Context | Owns |\n|---|---|---|\n| 1 | `account` | Accounts. |\n\nThe order.\n";
+  assert.equal(withSpecRow(spec, 2, "rooms", "Rooms."),
+    "### Contexts\n\n| # | Context | Owns |\n|---|---|---|\n| 1 | `account` | Accounts. |\n| 2 | `rooms` | Rooms. |\n\nThe order.\n");
+  assert.throws(() => withSpecRow("no table\n", 2, "rooms", "Rooms."), /no context table/u);
+});
+
+test("a starter policy follows the last context package's policy and allows only what the scaffold declares", () => {
+  const source = [
+    "export const packageGraphPolicy = Object.freeze({",
+    "  catch_account: {",
+    '    context: "account",',
+    "  },",
+    "  catch_ui: {",
+    "  },",
+    "});",
+  ].join("\n");
+  const policy = renderPolicy("rooms", "Rooms.");
+  const added = withPackagePolicy(source, policy);
+  assert.equal(added, source.replace('    context: "account",\n  },\n', `    context: "account",\n  },\n${policy}\n`));
+  assert.match(policy, /^ {2}catch_rooms: \{$/mu);
+  assert.match(policy, /projectRoot: "packages\/catch_rooms",/u);
+  assert.match(policy, new RegExp(`allowedPackages: ${escapeRegExp(JSON.stringify(scaffoldDependencies()).replaceAll(",", ", "))},`, "u"));
+  assert.throws(() => withPackagePolicy("export const p = {};", policy), /no context package policy/u);
+});
+
+// A checkout with one context package and every file --apply edits.
+function scaffoldFixture() {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "catch-context-scaffold-"));
+  const files = {
+    "pubspec.yaml": "name: catch_dating_app\n\nworkspace:\n  - packages/catch_account\n  - packages/catch_test_support\n\n" +
+      "dependencies:\n  catch_account:\n    path: packages/catch_account\n  freezed_annotation: ^3.0.0\n" +
+      "  json_annotation: ^4.12.0\n  riverpod_annotation: ^4.0.8\n\ndev_dependencies:\n  build_runner: ^2.17.2\n" +
+      "  flutter_lints: ^6.0.0\n  freezed: ^4.0.1\n  json_serializable: ^6.15.2\n  riverpod_generator: ^4.0.10\n",
+    "build.yaml": "targets:\n  $default:\n",
+    "packages/catch_account/pubspec.yaml": "name: catch_account\n",
+    "packages/catch_test_support/pubspec.yaml": "name: catch_test_support\n\ndependencies:\n  catch_account:\n    path: ../catch_account\n",
+    "apps/consumer/pubspec.yaml": "name: catch_consumer_app\n\ndependencies:\n  catch_account:\n    path: ../../packages/catch_account\n",
+    "apps/host/pubspec.yaml": "name: catch_host_app\n\ndependencies:\n  catch_account:\n    path: ../../packages/catch_account\n",
+    "widgetbook/pubspec.yaml": "name: widgetbook_workspace\n\ndependencies:\n  catch_account:\n    path: ../packages/catch_account\n",
+    "nx.json": '"inputs": [\n  "{workspaceRoot}/packages/catch_account/lib/**/*",\n  "{workspaceRoot}/packages/kernel/lib/**/*",\n]\n',
+    "tool/nx/lanes.mjs": 'export const contractsConsumerScanPrefixes = ["lib/", "packages/catch_account/lib/"];\n',
+    ".github/workflows/flutter-ci.yml": "run: x --coverage-package '^(catch_dating_app|catch_account)$'\n",
+    ".github/workflows/host-website.yml": 'on:\n  push:\n    paths:\n      - "packages/catch_account/**"\n',
+    "tool/platform/check_app_package_graph.mjs": 'export const packageGraphPolicy = Object.freeze({\n  catch_account: {\n    context: "account",\n  },\n});\n',
+    "docs/app_architecture.md": "### Contexts\n\n| # | Context | Owns |\n|---|---|---|\n| 1 | `account` | Accounts. |\n",
+    "tool/architecture/context_map.json": `${JSON.stringify({
+      roots: {pages: "lib/pages/", kernel: "packages/kernel/lib/", platform: "packages/platform/lib/"},
+      contexts: [{id: "account", owns: "Accounts.", package: "catch_account"}],
+      legacy: [],
+    }, null, 2).replace(/\{\n\s+"id": "account",\n\s+"owns": "Accounts.",\n\s+"package": "catch_account"\n\s+\}/u,
+      '{"id": "account", "owns": "Accounts.", "package": "catch_account"}')}\n`,
   };
-  const files = Object.keys(sources);
-  const api = publicApiOf({files, read: (file) => sources[file], id: "safety", from: "lib/contexts/safety/"});
-  assert.deepEqual(api, {barrel: "safety.dart", missing: true,
-    imported: ["data/safety_repository.dart", "domain/blocked_user.dart"]});
-  const withBarrel = publicApiOf({files: [...files, "lib/contexts/safety/safety.dart"],
-    read: (file) => sources[file] ?? "", id: "safety", from: "lib/contexts/safety/"});
-  assert.equal(withBarrel.missing, false);
+  for (const [file, text] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), {recursive: true});
+    fs.writeFileSync(path.join(root, file), text);
+  }
+  return {root, files: Object.keys(files)};
+}
+
+test("--plan scaffolds the package and registers it everywhere packages are listed by hand", (context) => {
+  const {root, files} = scaffoldFixture();
+  context.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  const map = loadContextMap(fs.readFileSync(path.join(root, "tool/architecture/context_map.json"), "utf8"));
+  const plan = buildPlan({root, files, map, id: "rooms", owns: "Rooms a host books."});
+  const writes = plan.writes;
+  assert.deepEqual(Object.keys(writes).sort(), [
+    ".github/workflows/flutter-ci.yml",
+    ".github/workflows/host-website.yml",
+    "apps/consumer/pubspec.yaml",
+    "apps/host/pubspec.yaml",
+    "docs/app_architecture.md",
+    "nx.json",
+    "packages/catch_rooms/analysis_options.yaml",
+    "packages/catch_rooms/build.yaml",
+    "packages/catch_rooms/lib/README.md",
+    "packages/catch_rooms/lib/rooms.dart",
+    "packages/catch_rooms/pubspec.yaml",
+    "packages/catch_test_support/pubspec.yaml",
+    "packages/catch_ui_lints/lib/src/source_roots.g.dart",
+    "pubspec.yaml",
+    "tool/architecture/context_map.json",
+    "tool/nx/lanes.mjs",
+    "tool/platform/check_app_package_graph.mjs",
+    "widgetbook/pubspec.yaml",
+  ]);
+  assert.deepEqual(dependents.map((dependent) => dependent.pubspec).filter((file) => !(file in writes)), []);
+  assert.match(writes["pubspec.yaml"], /^ {2}- packages\/catch_rooms$/mu);
+  assert.match(writes["pubspec.yaml"], /^ {2}catch_rooms:\n {4}path: packages\/catch_rooms$/mu);
+  assert.match(writes["apps/host/pubspec.yaml"], /^ {2}catch_rooms:\n {4}path: \.\.\/\.\.\/packages\/catch_rooms$/mu);
+  assert.match(writes["packages/catch_test_support/pubspec.yaml"], /^ {4}path: \.\.\/catch_rooms$/mu);
+  assert.match(writes["widgetbook/pubspec.yaml"], /^ {4}path: \.\.\/packages\/catch_rooms$/mu);
+  assert.match(writes["packages/catch_rooms/pubspec.yaml"], /^name: catch_rooms\n/u);
+  for (const name of scaffoldDependencies()) {
+    assert.match(writes["packages/catch_rooms/pubspec.yaml"], new RegExp(`^ {2}${name}: `, "mu"), name);
+  }
+  assert.match(writes["packages/catch_rooms/lib/rooms.dart"], /^\/\/ Public API of the rooms context/u);
+  assert.match(writes["packages/catch_rooms/lib/README.md"], /^---\nstatus: active\n---\n\n# Rooms\n\nRooms a host books\.\n/u);
+  assert.match(writes["nx.json"], /packages\/catch_rooms\/lib\/\*\*\/\*/u);
+  assert.match(writes["tool/nx/lanes.mjs"], /"packages\/catch_rooms\/lib\/"/u);
+  assert.match(writes[".github/workflows/flutter-ci.yml"], /catch_account\|catch_rooms\)\$/u);
+  assert.match(writes[".github/workflows/host-website.yml"], /"packages\/catch_rooms\/\*\*"/u);
+  assert.match(writes["tool/platform/check_app_package_graph.mjs"], /^ {2}catch_rooms: \{$/mu);
+  assert.match(writes["docs/app_architecture.md"], /^\| 2 \| `rooms` \| Rooms a host books\. \|$/mu);
+  const next = loadContextMap(writes["tool/architecture/context_map.json"]);
+  assert.deepEqual(next.contexts.at(-1), {id: "rooms", owns: "Rooms a host books.", package: "catch_rooms"});
+  assert.match(writes["packages/catch_ui_lints/lib/src/source_roots.g.dart"], /'rooms': 'catch_rooms'/u);
+
+  assert.throws(() => buildPlan({root, files, map, id: "account", owns: "Again."}), /already a context/u);
+  assert.throws(() => buildPlan({root, files: [...files, "packages/catch_rooms/x.dart"], map, id: "rooms", owns: "Rooms."}),
+    /already holds tracked files/u);
 });
