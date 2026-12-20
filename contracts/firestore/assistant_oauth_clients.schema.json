@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/assistant_oauth_clients.schema.json",
+  "title": "AssistantOAuthClientDocument",
+  "description": "A public OAuth client (an MCP client such as a chat assistant) registered for the Sales assistant MCP door. It holds no authority; the Owner binds each connection to an assistant client on approval. Expires when unused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "classification",
+    "oauthClientId",
+    "clientName",
+    "redirectUris",
+    "createdAt",
+    "lastUsedAt",
+    "expiresAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "classification": {
+      "const": "sales_private"
+    },
+    "oauthClientId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{22,64}$"
+    },
+    "clientName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "redirectUris": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      }
+    },
+    "createdAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    },
+    "lastUsedAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    },
+    "expiresAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    }
+  },
+  "x-firestore-collection": "assistantOAuthClients",
+  "x-firestore-path": "assistantOAuthClients/{oauthClientId}",
+  "x-document-id-field": "oauthClientId",
+  "x-owner": "sales assistant MCP door server-only OAuth registration"
+}

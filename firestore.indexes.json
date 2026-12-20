@@ -8705,6 +8705,24 @@
       "indexes": []
     },
     {
+      "collectionGroup": "assistantOAuthClients",
+      "fieldPath": "expiresAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "assistantOAuthGrants",
+      "fieldPath": "expiresAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "assistantOAuthRequests",
+      "fieldPath": "expiresAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
       "collectionGroup": "adConversionContexts",
       "fieldPath": "expiresAt",
       "ttl": true,

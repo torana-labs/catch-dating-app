@@ -1,0 +1,27 @@
+{
+  "id": "assistantOAuthRequests",
+  "path": "assistantOAuthRequests/{requestId}",
+  "rulesMatch": "/assistantOAuthRequests/{privateDocument=**}",
+  "typescriptInterface": "AssistantOAuthRequestDocument",
+  "dartModel": null,
+  "rulesTestFile": "functions/test/salesPrivate.rules.test.cjs",
+  "owner": "functions/src/salesAssistant/oauth.ts, the Sales assistant MCP door's OAuth server",
+  "writerContext": "sales",
+  "read": "server only; no client reads it",
+  "write": "server only",
+  "exportedFunctions": [
+    "salesAssistant",
+    "adminGetAssistantConnection",
+    "adminDecideAssistantConnection"
+  ],
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "A pending authorization lives ten minutes and is answered once by the Owner. assistantDelegations are Owner-issued authority with revisions and budgets, and assistantManagementReceipts record finished management writes; neither has a pending state a browser redirect can wait on.",
+    "readers": [
+      "salesAssistant",
+      "adminGetAssistantConnection",
+      "adminDecideAssistantConnection",
+      "functions/src/salesAssistant/oauth.ts",
+      "functions/src/salesAssistant/mcp.ts"
+    ]
+  }
+}

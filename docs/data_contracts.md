@@ -8167,6 +8167,13 @@ employee-approved outreach draft; partner drafts keep their own copy flow.
   holding only `outreach.status`, `outreach.next` and `outreach.confirm` may
   leave `organizerIds` empty and then covers the whole queue. A lease records
   `holderClientId`, so one client can't confirm another's message.
+- The same actions are MCP tools at the Admin origin's `/mcp`. An MCP client
+  connects with OAuth 2.1 and the Admin Owner approves it for one assistant
+  client at Settings → Assistants. Registrations, pending requests and
+  hashed codes and tokens live in the server-only `assistantOAuthClients`,
+  `assistantOAuthRequests` and `assistantOAuthGrants`, each expiring by TTL.
+  A token names only the client; each call resolves the client's newest live
+  delegation.
 - `sales.outreach.confirm` comes from the lease holder. A send writes an
   actor-attested `outreach_sent_manual` activity with `draftId` and
   `recipientType`, opens a follow-up task, and moves a `new_enquiry` or

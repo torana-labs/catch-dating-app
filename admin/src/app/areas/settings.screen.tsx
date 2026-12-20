@@ -8,6 +8,7 @@ const IntakeSettingsRouteScreen = lazy(() => import("../../features/intake/organ
 const SalesSettingsRouteScreen = lazy(() => import("../../features/sales/ui/SalesSettingsRouteScreen").then((m) => ({default: m.SalesSettingsRouteScreen})));
 const PaymentSettingsRouteScreen = lazy(() => import("../../features/settings/ui/PaymentSettingsRouteScreen").then((m) => ({default: m.PaymentSettingsRouteScreen})));
 const SafetySettingsRouteScreen = lazy(() => import("../../features/safety/ui/SafetySettingsRouteScreen").then((m) => ({default: m.SafetySettingsRouteScreen})));
+const AssistantConnectionRouteScreen = lazy(() => import("../../features/settings/ui/AssistantConnectionRouteScreen").then((m) => ({default: m.AssistantConnectionRouteScreen})));
 const DiscoverySettingsRouteScreen = lazy(() => import("../../features/discovery/ui/DiscoverySettingsRouteScreen").then((m) => ({default: m.DiscoverySettingsRouteScreen})));
 
 const render: AdminAreaRender = ({adminRoles: claims, canOpen, mode, navigate, route, setError, setNotice, userUid}) => {
@@ -51,6 +52,10 @@ const render: AdminAreaRender = ({adminRoles: claims, canOpen, mode, navigate, r
             termsOrganizerId={route.params.termsOrganizerId ?? null}
           />
         ),
+      }] : []),
+      ...(adminRoles.includes("adminOwner") ? [{
+        id: "assistants", title: "Assistants", subtitle: "Connect assistant apps to Sales",
+        render: () => <AssistantConnectionRouteScreen onError={setError} />,
       }] : []),
       ...(canOpen("safety") ? [{
         id: "safety", title: "Safety", subtitle: "Account actions, deadlines, grievance contact",

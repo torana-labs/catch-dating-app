@@ -61,3 +61,33 @@ token comes from `CATCH_ADMIN_ASSISTANT_ID_TOKEN`, which
 `tool/firebase/assistant_id_token.mjs` prints: the script signs in as the
 client's own Firebase account through the Admin SDK and refuses an account
 that holds any role.
+
+## MCP door
+
+The same delegated actions are MCP tools at `<Admin origin>/mcp` (Streamable
+HTTP, JSON responses, no server stream). The Admin site's Hosting rewrites send
+`/mcp`, `/oauth/*` and the OAuth discovery documents under `/.well-known/` to
+this function, so the issuer is the Admin origin.
+
+A client connects with OAuth 2.1 (`oauth.ts`): it registers itself
+(`POST /oauth/register`, public clients only), sends the browser to
+`/oauth/authorize` with PKCE S256, and the Admin Owner answers at
+Settings → Assistants (`adminGetAssistantConnection`,
+`adminDecideAssistantConnection`), choosing the assistant client the
+connection acts as. The code (two minutes, single use) is exchanged at
+`/oauth/token` for a one-hour access token and a 30-day refresh token that
+rotates on use; a replayed code or refresh token revokes the whole approval,
+and `/oauth/revoke` ends it too. Only SHA-256 hashes of codes and tokens are
+stored (`assistantOAuthGrants`), beside the registrations
+(`assistantOAuthClients`) and pending requests (`assistantOAuthRequests`);
+all three are server-only and expire by TTL.
+
+A token carries no authority of its own. Each MCP call resolves the client's
+newest live delegation and runs the HTTP API's checks: current employee and
+client users, the delegation's actions and scope, payload rules, budgets, and
+the in-transaction recheck, which re-reads the token, so a revoked token or a
+deactivated client stops a call mid-flight. `tools/list` returns only the
+delegation's actions; tool names replace dots with underscores
+(`outreach_next`). Deactivating the assistant client ends every connection
+bound to it.
+

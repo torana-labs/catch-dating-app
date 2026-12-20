@@ -65,7 +65,7 @@ export const firebaseAssistantGatewayDeps = {
   now: () => new Date(),
 };
 
-class GatewayError extends Error {
+export class GatewayError extends Error {
   constructor(public readonly status: number, message: string) {
     super(message);
   }
@@ -418,7 +418,7 @@ async function manageDelegation(req: Request, deps: AssistantGatewayDeps):
   throw new GatewayError(404, "Unknown endpoint.");
 }
 
-function assertPayload(action: string, payload: Record<string, unknown>,
+export function assertPayload(action: string, payload: Record<string, unknown>,
   principal: AssistantPrincipal): void {
   if (Buffer.byteLength(JSON.stringify(payload), "utf8") >
       MAX_BODY_BYTES) {
@@ -469,8 +469,12 @@ function assertPayload(action: string, payload: Record<string, unknown>,
 /** Revalidates live delegation immediately before a domain read or commit. */
 export function createSalesAssistantAuthorization(
   deps: Pick<AssistantGatewayDeps, "getUser" | "now" | "verifyIdToken">,
-  clientToken: string
+  clientIdentity: string | (() => Promise<string>)
 ): AssistantAuthorization {
+  // The HTTP API re-verifies the client's Firebase ID token; the MCP door
+  // re-reads its OAuth grant. Either way the answer is the client's uid now.
+  const currentClientUid = typeof clientIdentity === "string" ?
+    () => verifiedUid(clientIdentity, deps) : clientIdentity;
   const verify = async (db: FirebaseFirestore.Firestore,
     principal: SalesPrincipal, action: string,
     organizerId: string | null, fieldId: string | null | undefined,
@@ -479,7 +483,7 @@ export function createSalesAssistantAuthorization(
         !principal.delegationId) {
       throw new GatewayError(403, "Delegation identity required.");
     }
-    if (await verifiedUid(clientToken, deps) !== principal.clientAuthUid) {
+    if (await currentClientUid() !== principal.clientAuthUid) {
       throw new GatewayError(403, "Client identity changed.");
     }
     const clientRef = db.collection("assistantClients").doc(principal.clientId);
@@ -528,13 +532,32 @@ export function createSalesAssistantAuthorization(
   };
 }
 
+export interface DelegatedScope {
+  principal: AssistantPrincipal;
+  perMinute: number;
+  perDay: number;
+}
+
 async function principalFor(req: Request, deps: AssistantGatewayDeps,
-  action: string): Promise<{principal: AssistantPrincipal;
-    perMinute: number; perDay: number}> {
+  action: string): Promise<DelegatedScope> {
   const clientToken = token(req.headers.authorization, "Bearer ");
   const clientId = id(req.headers["x-assistant-client-id"]);
   const delegationId = id(req.headers["x-assistant-delegation-id"]);
   const clientUid = await verifiedUid(clientToken, deps);
+  return delegatedPrincipal(deps, {clientId, clientUid, delegationId}, action);
+}
+
+/**
+ * The principal one client acts as under one delegation, from the live
+ * client, delegation and both Firebase users. With an action, the delegation
+ * must hold it; without one (listing tools) any live delegation will do.
+ */
+export async function delegatedPrincipal(
+  deps: Pick<AssistantGatewayDeps, "db" | "getUser" | "now">,
+  {clientId, clientUid, delegationId}: {
+    clientId: string; clientUid: string; delegationId: string;
+  },
+  action: string | null): Promise<DelegatedScope> {
   const clientRef = deps.db.collection("assistantClients").doc(clientId);
   const delegationRef = deps.db.collection("assistantDelegations")
     .doc(delegationId);
@@ -569,7 +592,7 @@ async function principalFor(req: Request, deps: AssistantGatewayDeps,
     throw new GatewayError(403, "Active delegation required.");
   }
   const allowedActions = actions(delegation.allowedActions);
-  if (!allowedActions.includes(action)) {
+  if (action !== null && !allowedActions.includes(action)) {
     throw new GatewayError(403, "Action is outside delegation.");
   }
   const {queueWide, organizerIds} =
@@ -586,7 +609,7 @@ async function principalFor(req: Request, deps: AssistantGatewayDeps,
   };
 }
 
-async function chargeBudget(db: FirebaseFirestore.Firestore,
+export async function chargeBudget(db: FirebaseFirestore.Firestore,
   principal: AssistantPrincipal, limits: {perMinute: number; perDay: number},
   now: Date): Promise<void> {
   const digest = createHash("sha256")

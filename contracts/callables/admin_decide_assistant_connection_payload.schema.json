@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/admin_decide_assistant_connection_payload.schema.json",
+  "title": "AdminDecideAssistantConnectionCallablePayload",
+  "description": "Callable payload accepted by adminDecideAssistantConnection (Admin Owner).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "requestId",
+    "decision"
+  ],
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{22,64}$"
+    },
+    "decision": {
+      "enum": [
+        "approve",
+        "deny"
+      ]
+    },
+    "clientId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{3,128}$"
+    }
+  }
+}

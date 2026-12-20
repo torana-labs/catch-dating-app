@@ -2284,6 +2284,48 @@
           ]
         }
       }
+    },
+    {
+      "actionId": "sales.assistants.connection.get",
+      "callable": "adminGetAssistantConnection",
+      "workflowIds": [
+        "sales"
+      ],
+      "guiPath": "/settings/assistants",
+      "kind": "read",
+      "risk": "read",
+      "roles": [
+        "adminOwner"
+      ],
+      "requestSchema": "contracts/callables/admin_get_assistant_connection_payload.schema.json",
+      "summary": "Read a pending assistant connection request and the assistant accounts it could act as.",
+      "example": {
+        "requestId": "exampleConnectionRequest01"
+      },
+      "controlPlane": true
+    },
+    {
+      "actionId": "sales.assistants.connection.decide",
+      "callable": "adminDecideAssistantConnection",
+      "workflowIds": [
+        "sales"
+      ],
+      "guiPath": "/settings/assistants",
+      "kind": "mutation",
+      "risk": "high",
+      "roles": [
+        "adminOwner"
+      ],
+      "confirmation": "action-and-target",
+      "targetField": "requestId",
+      "requestSchema": "contracts/callables/admin_decide_assistant_connection_payload.schema.json",
+      "summary": "Approve a pending assistant connection for one assistant account, or deny it; returns where to send the browser.",
+      "example": {
+        "requestId": "exampleConnectionRequest01",
+        "decision": "approve",
+        "clientId": "example-agent"
+      },
+      "controlPlane": true
     }
   ]
 }
