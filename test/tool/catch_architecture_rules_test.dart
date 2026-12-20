@@ -31,7 +31,6 @@ List<String> _rules(String path, String source) => [
 final _map = ContextMap.parse(
   jsonEncode({
     'roots': {
-      'contexts': 'lib/contexts/',
       'pages': 'lib/pages/',
       'kernel': 'packages/kernel/lib/',
       'platform': 'packages/platform/lib/',
@@ -184,7 +183,7 @@ class Sample {}
     test('context domain files follow the domain rules', () {
       expect(
         _rules(
-          'lib/contexts/events/domain/event.dart',
+          'packages/catch_events/lib/domain/event.dart',
           "import 'package:cloud_firestore/cloud_firestore.dart';\n",
         ),
         [ArchitectureCodes.domainFrameworkImport],
@@ -194,7 +193,7 @@ class Sample {}
     test('domain files may import the kernel package', () {
       expect(
         _rules(
-          'lib/contexts/events/domain/event.dart',
+          'packages/catch_events/lib/domain/event.dart',
           "import 'package:catch_kernel/labelled.dart';\n",
         ),
         isEmpty,
@@ -204,7 +203,7 @@ class Sample {}
     test('domain files may read only the pure Dart file in catch_l10n', () {
       expect(
         _rules(
-          'lib/contexts/events/domain/event.dart',
+          'packages/catch_events/lib/domain/event.dart',
           "import 'package:catch_l10n/generated/structured_domain_copy.g.dart';\n",
         ),
         isEmpty,
@@ -214,7 +213,10 @@ class Sample {}
         'package:catch_l10n/generated/app_localizations.dart',
       ]) {
         expect(
-          _rules('lib/contexts/events/domain/event.dart', "import '$uri';\n"),
+          _rules(
+            'packages/catch_events/lib/domain/event.dart',
+            "import '$uri';\n",
+          ),
           [ArchitectureCodes.domainFrameworkImport],
           reason: uri,
         );
@@ -272,14 +274,14 @@ class Sample {}
 
     test('context data must not import actions, parts or screens', () {
       for (final target in const [
-        'package:catch_dating_app/contexts/bookings/actions/check_in_controller.dart',
-        'package:catch_dating_app/contexts/bookings/parts/guest_row.dart',
+        'package:catch_bookings/actions/check_in_controller.dart',
+        'package:catch_bookings/parts/guest_row.dart',
         'package:catch_dating_app/pages/event_page/event_page_body.dart',
         '../actions/check_in_controller.dart',
       ]) {
         expect(
           _rules(
-            'lib/contexts/bookings/data/booking_repository.dart',
+            'packages/catch_bookings/lib/data/booking_repository.dart',
             "import '$target';\n",
           ),
           [ArchitectureCodes.dataDomainPresentationImport],
@@ -393,7 +395,7 @@ import '../../other/presentation/other_controller.dart';
       );
       expect(
         _rules(
-          'lib/contexts/events/data/event_repository.dart',
+          'packages/catch_events/lib/data/event_repository.dart',
           'Stream<int> watch() => source.timeout(limit);\n',
         ),
         [ArchitectureCodes.dataStreamTimeout],
@@ -456,7 +458,7 @@ final stream = socketEvents.timeout(const Duration(seconds: 5));
         isEmpty,
       );
       expect(
-        _rules('lib/contexts/bookings/actions/check_in.dart', '''
+        _rules('packages/catch_bookings/lib/actions/check_in.dart', '''
 import 'package:mobile_scanner/mobile_scanner.dart';
 final repository = ref.read(bookingRepositoryProvider);
 '''),
@@ -578,14 +580,14 @@ final repository = ref.read(bookingRepositoryProvider);
       );
       expect(
         _rules(
-          'lib/contexts/events/parts/event_row.dart',
+          'packages/catch_events/lib/parts/event_row.dart',
           "import 'package:flutter_riverpod/flutter_riverpod.dart';\n",
         ),
         [ArchitectureCodes.partsProviderCoupling],
       );
       expect(
         _rules(
-          'lib/contexts/events/parts/event_row.dart',
+          'packages/catch_events/lib/parts/event_row.dart',
           'final row = ref.watch(eventProvider);\n',
         ),
         [ArchitectureCodes.partsProviderCoupling],
@@ -697,7 +699,7 @@ class HostOrganizersScreen extends ConsumerWidget {}
         [ArchitectureCodes.manualProviderDeclaration],
       );
       for (final path in const [
-        'lib/contexts/events/data/event_repository.dart',
+        'packages/catch_events/lib/data/event_repository.dart',
         'packages/platform/lib/firebase/firebase_providers.dart',
         'packages/kernel/lib/clock.dart',
         'apps/host/lib/today/today_view_model.dart',
@@ -783,9 +785,9 @@ final firstProvider = rp.FutureProvider.autoDispose.family<int, String>((ref, ke
         'lib/explore/presentation/explore_discovery_window_controller.dart',
         'lib/hosts/events/presentation/host_events_timeline_controller.dart',
         'lib/app_bootstrap.dart',
-        'lib/contexts/events/domain/event.dart',
-        'lib/contexts/events/actions/book_event.dart',
-        'lib/contexts/events/parts/event_row.dart',
+        'packages/catch_events/lib/domain/event.dart',
+        'packages/catch_events/lib/actions/book_event.dart',
+        'packages/catch_events/lib/parts/event_row.dart',
         'lib/pages/welcome/welcome_screen.dart',
         'apps/host/lib/today/today_view_model.dart',
         'packages/platform/lib/push/fcm_service.dart',
@@ -807,8 +809,8 @@ final firstProvider = rp.FutureProvider.autoDispose.family<int, String>((ref, ke
 
     test('the data layer and platform/firebase may use Firestore', () {
       for (final path in const [
-        'lib/contexts/events/data/event_repository.dart',
-        'lib/contexts/audience/data/crm/host_contacts_repository.dart',
+        'packages/catch_events/lib/data/event_repository.dart',
+        'packages/catch_audience/lib/data/crm/host_contacts_repository.dart',
         'packages/platform/lib/firebase/cursor_page.dart',
       ]) {
         expect(
@@ -878,7 +880,7 @@ final firstProvider = rp.FutureProvider.autoDispose.family<int, String>((ref, ke
       );
       expect(
         _map
-            .place('lib/contexts/bookings/data/booking_repository.dart')!
+            .place('packages/catch_bookings/lib/data/booking_repository.dart')!
             .legacy,
         isFalse,
       );
@@ -930,7 +932,7 @@ final firstProvider = rp.FutureProvider.autoDispose.family<int, String>((ref, ke
         expect(
           _contextRules(
             'packages/platform/lib/firebase.dart',
-            "import 'package:catch_dating_app/contexts/events/events.dart';\n",
+            "import 'package:catch_events/events.dart';\n",
           ),
           isEmpty,
         );
@@ -941,33 +943,32 @@ final firstProvider = rp.FutureProvider.autoDispose.family<int, String>((ref, ke
       expect(
         _contextRules('lib/events/presentation/event_screen.dart', '''
 import 'package:catch_dating_app/routing/host_router.dart';
-import 'package:catch_dating_app/contexts/bookings/data/booking_repository.dart';
+import 'package:catch_bookings/data/booking_repository.dart';
 '''),
         isEmpty,
       );
     });
 
     test('contexts cross through the public API file', () {
-      // Events' public API file is wherever the real map puts it, in
-      // lib/contexts/ or in its own package, so the URIs follow it.
+      // Events' public API file is in its package, so the URIs follow it.
       final events = _libUri(contextRootOf('events'));
       expect(
         _contextRules(
-          'lib/contexts/bookings/domain/booking.dart',
+          'packages/catch_bookings/lib/domain/booking.dart',
           "import '${events}domain/event.dart';\n",
         ),
         [ArchitectureCodes.contextBarrelBypass],
       );
       expect(
         _contextRules(
-          'lib/contexts/bookings/domain/booking.dart',
+          'packages/catch_bookings/lib/domain/booking.dart',
           "import '${events}events.dart';\n",
         ),
         isEmpty,
       );
       expect(
         _contextRules(
-          'lib/contexts/bookings/domain/booking.dart',
+          'packages/catch_bookings/lib/domain/booking.dart',
           "import '../data/booking_repository.dart';\n",
         ),
         isEmpty,
@@ -978,9 +979,19 @@ import 'package:catch_dating_app/contexts/bookings/data/booking_repository.dart'
       expect(_contextRules('lib/weddings/domain/wedding.dart', 'class W {}'), [
         ArchitectureCodes.unmappedFile,
       ]);
+      // The retired contexts root places nothing.
       expect(
         _contextRules(
           'lib/contexts/weddings/domain/wedding.dart',
+          'class W {}',
+        ),
+        [ArchitectureCodes.unmappedFile],
+      );
+      // A context package the map does not declare (this map declares only
+      // events and bookings).
+      expect(
+        _contextRules(
+          'packages/catch_audience/lib/domain/wedding.dart',
           'class W {}',
         ),
         [ArchitectureCodes.unknownContext],
@@ -1024,7 +1035,6 @@ import 'package:catch_dating_app/contexts/bookings/data/booking_repository.dart'
       final strict = ContextMap.parse(
         jsonEncode({
           'roots': {
-            'contexts': 'lib/contexts/',
             'pages': 'lib/pages/',
             'kernel': 'packages/kernel/lib/',
             'platform': 'packages/platform/lib/',
@@ -1049,7 +1059,7 @@ import 'package:catch_dating_app/contexts/bookings/data/booking_repository.dart'
       for (final path in const [
         'lib/events/events.dart',
         'lib/events/presentation/event_screen.dart',
-        'lib/contexts/events/domain/event.dart',
+        'packages/catch_events/lib/domain/event.dart',
       ]) {
         expect(
           _contextRules(path, 'class E {}', map: strict),
@@ -1149,7 +1159,7 @@ import 'package:catch_dating_app/contexts/bookings/data/booking_repository.dart'
     test('code under the bounded-context roots carries no exceptions', () {
       expect(
         _ignoreProblems(
-          'lib/contexts/events/domain/event.dart',
+          'packages/catch_events/lib/domain/event.dart',
           "// ignore: catch_ui_lints/catch_arch_domain_framework_import -- reason\nimport 'package:flutter/widgets.dart';\n",
         ),
         [contains('carries no architecture exceptions')],

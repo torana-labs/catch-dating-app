@@ -418,7 +418,7 @@ expect_code_count \
   "catch_no_shell_local_measurement" \
   1
 
-probe_path="$probe_root/lib/contexts/events/parts/drawing_migration_lint_probe.dart"
+probe_path="$probe_root/packages/catch_events/lib/parts/drawing_migration_lint_probe.dart"
 stage_probe "drawing steer rejects SDK constructors and inherited drawing" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart' as fw;
@@ -454,7 +454,7 @@ DART
 expect_probe exact catch_no_raw_surface_shell 0
 
 for drawing_scope in \
-  "lib/contexts/events/parts/drawing_boundary_probe.dart" \
+  "packages/catch_events/lib/parts/drawing_boundary_probe.dart" \
   "lib/events/presentation/drawing_boundary_probe.dart"; do
   probe_path="$probe_root/$drawing_scope"
   stage_probe "drawing boundary delegates existing diagnostics $drawing_scope" <<'DART'
@@ -884,7 +884,7 @@ for feedback_scope in \
   "lib/hosts/presentation/feedback_probe.dart" \
   "apps/consumer/lib/feedback_probe.dart" \
   "apps/host/lib/feedback_probe.dart" \
-  "lib/contexts/events/parts/feedback_probe.dart" \
+  "packages/catch_events/lib/parts/feedback_probe.dart" \
   "packages/catch_ui/lib/src/components/feedback_probe.dart"; do
   probe_path="$probe_root/$feedback_scope"
   stage_probe "resolved feedback $feedback_scope" <<'DART'
@@ -982,8 +982,8 @@ DART
 expect_probe exact catch_status_strip_is_layout_owned 0
 
 for non_status_owner in \
-  "lib/contexts/events/parts/catch_route_scaffold.dart" \
-  "lib/contexts/events/parts/catch_scaffold.dart" \
+  "packages/catch_events/lib/parts/catch_route_scaffold.dart" \
+  "packages/catch_events/lib/parts/catch_scaffold.dart" \
   "packages/catch_ui/lib/src/patterns/catch_view_screen.dart"; do
   probe_path="$probe_root/$non_status_owner"
   stage_probe "retired or delegating status non-owner $non_status_owner" <<'DART'
@@ -1004,7 +1004,7 @@ expect_probe exact catch_use_canonical_feedback 0
 # No source path grants an exemption for raw framework feedback.
 for feedback_scope in \
   "packages/catch_ui/lib/src/components/snack_bar_consumer.dart" \
-  "lib/contexts/events/parts/catch_error_notice_consumer.dart"; do
+  "packages/catch_events/lib/parts/catch_error_notice_consumer.dart"; do
   probe_path="$probe_root/$feedback_scope"
   stage_probe "feedback non-owner $feedback_scope" <<'DART'
 import 'package:material_ui/material_ui.dart';
@@ -1168,7 +1168,7 @@ expect_probe exact "catch_top_bar_button_uses_slot" 3
 for input_scope in \
   "packages/catch_ui/lib/src/primitives/catch_text_input.dart" \
   "packages/catch_ui/lib/src/primitives/text_input_consumer.dart" \
-  "lib/contexts/events/parts/catch_text_input.dart"; do
+  "packages/catch_events/lib/parts/catch_text_input.dart"; do
   probe_path="$probe_root/$input_scope"
   stage_probe "text input ownership $input_scope" <<'DART'
 import 'package:material_ui/material_ui.dart';
@@ -1187,7 +1187,7 @@ done
 for menu_scope in \
   "packages/catch_ui/lib/src/components/catch_menu.dart" \
   "packages/catch_ui/lib/src/components/menu_anchor_consumer.dart" \
-  "lib/contexts/events/parts/catch_menu.dart"; do
+  "packages/catch_events/lib/parts/catch_menu.dart"; do
   probe_path="$probe_root/$menu_scope"
   stage_probe "menu anchor ownership $menu_scope" <<'DART'
 import 'package:material_ui/material_ui.dart';
@@ -1334,11 +1334,11 @@ while IFS='|' read -r arch_path arch_code arch_source; do
   expect_probe exact "$arch_code" 1
 done <<'ARCH'
 lib/events/domain/event.dart|catch_arch_domain_framework_import|import 'package:cloud_firestore/cloud_firestore.dart';
-lib/contexts/events/domain/event.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
+packages/catch_events/lib/domain/event.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/kernel/lib/clock.dart|catch_arch_domain_clock_access|bool past(DateTime at) => at.isBefore(DateTime.now());
-lib/contexts/events/domain/event_time.dart|catch_arch_domain_clock_access|bool past(DateTime at) => at.isBefore(DateTime.now());
+packages/catch_events/lib/domain/event_time.dart|catch_arch_domain_clock_access|bool past(DateTime at) => at.isBefore(DateTime.now());
 lib/events/data/event_repository.dart|catch_arch_data_domain_presentation_import|import 'package:catch_dating_app/events/presentation/event_detail_screen.dart';
-lib/contexts/events/data/event_repository.dart|catch_arch_data_stream_timeout|Stream<int> watch(Stream<int> s) => s.timeout(const Duration(seconds: 5));
+packages/catch_events/lib/data/event_repository.dart|catch_arch_data_stream_timeout|Stream<int> watch(Stream<int> s) => s.timeout(const Duration(seconds: 5));
 lib/dashboard/presentation/widgets/dashboard_full.dart|catch_arch_cross_feature_presentation_import|import 'package:catch_dating_app/events/presentation/widgets/event_tiles/event_tiles.dart';
 lib/events/presentation/widgets/event_pins_map.dart|catch_arch_presentation_plugin_import|import 'package:google_maps_flutter/google_maps_flutter.dart' as gmaps;
 apps/consumer/lib/explore/widgets/map_button.dart|catch_arch_presentation_plugin_import|import 'package:url_launcher/url_launcher.dart';
@@ -1347,7 +1347,7 @@ lib/explore/presentation/widgets/explore_body.dart|catch_arch_widget_ref_paramet
 lib/explore/presentation/widgets/explore_city_picker.dart|catch_arch_widget_repository_provider_read|int read(dynamic ref) => ref\n    .watch(cityRepositoryProvider);
 lib/chats/presentation/chat_route_state.dart|catch_arch_state_file_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
 apps/host/lib/today/today_state.dart|catch_arch_state_file_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
-lib/contexts/events/parts/event_row.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
+packages/catch_events/lib/parts/event_row.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
 lib/hosts/presentation/host_operations_screen.dart|catch_arch_misplaced_state_class|class HostScreenState {\n  const HostScreenState();\n  factory HostScreenState.from(Object source) => const HostScreenState();\n}
 lib/hosts/presentation/host_operations_screen.dart|catch_arch_multi_route_screen_file|import 'package:flutter/widgets.dart';\nabstract class HomeScreen extends StatelessWidget {}\nabstract class OtherScreen extends StatelessWidget {}
 lib/chats/presentation/inbox/chats_list_view_model.dart|catch_arch_undocumented_keep_alive|const value = {'keepAlive': true};\nconst other = Object();\nvoid set({bool keepAlive = false}) {}\nvoid call() => set(keepAlive: true);
@@ -1358,15 +1358,15 @@ lib/explore/presentation/explore_discovery_window_controller.dart|catch_arch_fir
 packages/platform/lib/push/fcm_service.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 lib/hosts/events/presentation/host_events_cursor.dart|catch_arch_firestore_outside_data|import 'package:catch_platform/firebase/firebase_providers.dart';\nimport 'package:flutter_riverpod/flutter_riverpod.dart';\nObject read(ProviderContainer c) => c.read(firebaseFirestoreProvider).app;
 lib/force_update/presentation/force_update_diagnostics.dart|catch_arch_firestore_outside_data|import 'package:firebase_core/firebase_core.dart';\nbool failed(Object error) => error is FirebaseException;
-lib/contexts/events/parts/route_boundary.dart|catch_arch_provider_free_boundary|import 'package:catch_platform/routing/route_contract.dart';
-lib/contexts/events/data/event_store.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
-lib/contexts/account/data/session.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/events/events.dart';
-lib/contexts/bookings/domain/booking.dart|catch_arch_context_barrel_bypass|import 'package:catch_dating_app/contexts/events/domain/event.dart';
+packages/catch_events/lib/parts/route_boundary.dart|catch_arch_provider_free_boundary|import 'package:catch_platform/routing/route_contract.dart';
+packages/catch_events/lib/data/event_store.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_account/lib/data/session.dart|catch_arch_context_order_import|import 'package:catch_events/events.dart';
+packages/catch_bookings/lib/domain/booking.dart|catch_arch_context_barrel_bypass|import 'package:catch_events/domain/event.dart';
 lib/weddings/domain/wedding.dart|catch_arch_unmapped_file|class Wedding {}
-lib/contexts/weddings/domain/wedding.dart|catch_arch_unknown_context|class Wedding {}
+lib/contexts/weddings/domain/wedding.dart|catch_arch_unmapped_file|class Wedding {}
 lib/events/domain/event_model.dart|catch_arch_unmapped_file|class EventModel {}
 lib/events/presentation/event_list_state.dart|catch_arch_provider_free_boundary|import 'package:go_router/go_router.dart';
-lib/contexts/events/parts/row_boundary.dart|catch_arch_provider_free_boundary|import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
+packages/catch_events/lib/parts/row_boundary.dart|catch_arch_provider_free_boundary|import 'package:catch_events/data/event_repository.dart';
 lib/explore/presentation/widgets/marked_body.dart|catch_arch_provider_free_boundary|// architecture: provider-free\nimport 'package:flutter_riverpod/flutter_riverpod.dart';
 apps/host/lib/today/today_body.dart|catch_arch_provider_free_boundary|import 'package:flutter_riverpod/flutter_riverpod.dart';
 apps/host/lib/today/today_state.dart|catch_arch_provider_free_boundary|import 'package:go_router/go_router.dart';
@@ -1379,15 +1379,15 @@ lib/chats/presentation/chat_route_widget.dart|catch_arch_invalid_ignore|// ignor
 packages/catch_formats/lib/domain/format_plan.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_formats/lib/domain/format_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_formats/lib/domain/format_time.dart|catch_arch_domain_clock_access|bool past(DateTime at) => at.isBefore(DateTime.now());
-packages/catch_formats/lib/domain/format_events.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/events/events.dart';
+packages/catch_formats/lib/domain/format_events.dart|catch_arch_context_order_import|import 'package:catch_events/events.dart';
 packages/catch_formats/lib/domain/format_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
-lib/contexts/events/domain/event_format.dart|catch_arch_context_barrel_bypass|import 'package:catch_formats/domain/event_success_models.dart';
+packages/catch_events/lib/domain/event_format.dart|catch_arch_context_barrel_bypass|import 'package:catch_formats/domain/event_success_models.dart';
 packages/catch_account/lib/domain/account_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_account/lib/domain/account_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_account/lib/domain/account_time.dart|catch_arch_domain_clock_access|bool expired(DateTime at) => at.isBefore(DateTime.now());
-packages/catch_account/lib/data/account_profiles.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/profiles/profiles.dart';
+packages/catch_account/lib/data/account_profiles.dart|catch_arch_context_order_import|import 'package:catch_profiles/profiles.dart';
 packages/catch_account/lib/data/account_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
-lib/contexts/profiles/domain/profile_account.dart|catch_arch_context_barrel_bypass|import 'package:catch_account/domain/version.dart';
+packages/catch_profiles/lib/domain/profile_account.dart|catch_arch_context_barrel_bypass|import 'package:catch_account/domain/version.dart';
 packages/catch_reviews/lib/domain/review_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_reviews/lib/domain/review_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_reviews/lib/domain/review_time.dart|catch_arch_domain_clock_access|bool late(DateTime at) => at.isBefore(DateTime.now());
@@ -1397,10 +1397,10 @@ packages/catch_audience/lib/domain/audience_review.dart|catch_arch_context_barre
 packages/catch_safety/lib/domain/safety_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_safety/lib/domain/safety_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_safety/lib/domain/safety_time.dart|catch_arch_domain_clock_access|bool lapsed(DateTime at) => at.isBefore(DateTime.now());
-packages/catch_safety/lib/data/safety_events.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/events/events.dart';
+packages/catch_safety/lib/data/safety_events.dart|catch_arch_context_order_import|import 'package:catch_events/events.dart';
 packages/catch_safety/lib/data/safety_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 packages/catch_safety/lib/parts/block_row.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
-lib/contexts/events/domain/event_safety.dart|catch_arch_context_barrel_bypass|import 'package:catch_safety/domain/blocked_user.dart';
+packages/catch_events/lib/domain/event_safety.dart|catch_arch_context_barrel_bypass|import 'package:catch_safety/domain/blocked_user.dart';
 packages/catch_payments/lib/domain/payment_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_payments/lib/domain/payment_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_payments/lib/domain/payment_time.dart|catch_arch_domain_clock_access|bool overdue(DateTime at) => at.isBefore(DateTime.now());
@@ -1411,9 +1411,9 @@ packages/catch_bookings/lib/domain/booking_payment.dart|catch_arch_context_barre
 packages/catch_profiles/lib/domain/profile_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_profiles/lib/domain/profile_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_profiles/lib/domain/profile_time.dart|catch_arch_domain_clock_access|bool stale(DateTime at) => at.isBefore(DateTime.now());
-packages/catch_profiles/lib/data/profile_events.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/events/events.dart';
+packages/catch_profiles/lib/data/profile_events.dart|catch_arch_context_order_import|import 'package:catch_events/events.dart';
 packages/catch_profiles/lib/data/profile_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
-lib/contexts/events/domain/event_profile.dart|catch_arch_context_barrel_bypass|import 'package:catch_profiles/domain/user_profile.dart';
+packages/catch_events/lib/domain/event_profile.dart|catch_arch_context_barrel_bypass|import 'package:catch_profiles/domain/user_profile.dart';
 packages/catch_events/lib/domain/event_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_events/lib/domain/event_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_events/lib/domain/event_clock.dart|catch_arch_domain_clock_access|bool begun(DateTime at) => at.isBefore(DateTime.now());
@@ -1493,7 +1493,7 @@ ARCH
 
 # A context promoted to its own package is still a context: another context's
 # domain imports it through its public API, packages/catch_formats/lib/formats.dart.
-probe_path="$probe_root/arch/lib/contexts/events/domain/event_format_barrel.dart"
+probe_path="$probe_root/arch/packages/catch_events/lib/domain/event_format_barrel.dart"
 stage_probe "context package barrel import" <<'DART'
 import 'package:catch_formats/formats.dart';
 DART
@@ -1512,7 +1512,7 @@ DART
 expect_probe exact catch_arch_firestore_outside_data 0
 expect_probe exact catch_arch_upward_layer_import 0
 
-probe_path="$probe_root/arch/lib/contexts/profiles/domain/profile_account_barrel.dart"
+probe_path="$probe_root/arch/packages/catch_profiles/lib/domain/profile_account_barrel.dart"
 stage_probe "account package barrel import" <<'DART'
 import 'package:catch_account/account.dart';
 DART
@@ -1554,7 +1554,7 @@ expect_probe exact catch_arch_domain_framework_import 0
 expect_probe exact catch_arch_parts_provider_coupling 0
 expect_probe exact catch_arch_upward_layer_import 0
 
-probe_path="$probe_root/arch/lib/contexts/events/domain/event_safety_barrel.dart"
+probe_path="$probe_root/arch/packages/catch_events/lib/domain/event_safety_barrel.dart"
 stage_probe "safety package barrel import" <<'DART'
 import 'package:catch_safety/safety.dart';
 DART
@@ -1611,7 +1611,7 @@ DART
 expect_probe exact catch_arch_upward_layer_import 0
 expect_probe exact catch_arch_context_barrel_bypass 0
 
-probe_path="$probe_root/arch/lib/contexts/events/domain/event_profile_barrel.dart"
+probe_path="$probe_root/arch/packages/catch_events/lib/domain/event_profile_barrel.dart"
 stage_probe "profiles package barrel import" <<'DART'
 import 'package:catch_profiles/profiles.dart';
 DART
@@ -1976,7 +1976,7 @@ expect_probe exact catch_arch_invalid_ignore 1
 
 # Firestore stays in the data layer: a repository and the platform Firebase seam
 # may hold Firestore types, and platform/errors may read FirebaseException.
-probe_path="$probe_root/arch/lib/contexts/events/data/event_cursor_store.dart"
+probe_path="$probe_root/arch/packages/catch_events/lib/data/event_cursor_store.dart"
 stage_probe "data layer may use Firestore" <<'DART'
 import 'package:cloud_firestore/cloud_firestore.dart';
 

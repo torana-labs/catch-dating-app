@@ -142,7 +142,11 @@ List<ArchitectureFinding> contextMapFindings({
         ArchitectureCodes.unmappedFile,
         fileHead.offset,
         fileHead.length,
-        'Place this file under a target root or add its folder to $_contextMapPath.',
+        relativePath.startsWith(retiredContextsRoot)
+            ? '$retiredContextsRoot is retired: every bounded context is its own '
+                  'package, packages/catch_<context>/lib/. See '
+                  'docs/app_architecture.md, Adding a context.'
+            : 'Place this file under a target root or add its folder to $_contextMapPath.',
       ),
     ];
   }

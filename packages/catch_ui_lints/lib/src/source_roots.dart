@@ -32,6 +32,12 @@ final List<String> contextPackageRoots = [
   return null;
 }
 
+/// Where contexts lived before each became a package (#1481). It stays
+/// empty: a file under it is unmapped, and tool/architecture/check_context_map.mjs
+/// fails it too. The JavaScript twin is retiredContextsRoot in
+/// tool/lib/catch_source_roots.mjs.
+const retiredContextsRoot = 'lib/contexts/';
+
 /// Whether [relative] is in a context package's lib/.
 bool isContextPackageSource(String relative) =>
     contextPackageRoots.any(relative.startsWith);
