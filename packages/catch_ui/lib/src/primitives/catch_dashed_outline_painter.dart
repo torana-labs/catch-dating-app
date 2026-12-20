@@ -14,7 +14,7 @@ class CatchDashedOutlinePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const inset = CatchStroke.control / 2;
+    const inset = CatchLayout.dashedOutlineInset;
     final rect =
         const Offset(inset, inset) &
         Size(size.width - inset * 2, size.height - inset * 2);

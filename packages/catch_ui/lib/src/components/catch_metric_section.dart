@@ -95,7 +95,8 @@ class CatchMetricSection extends StatelessWidget {
       return LayoutBuilder(
         builder: (context, constraints) {
           final columns =
-              constraints.maxWidth < 320 ||
+              constraints.maxWidth <
+                      CatchLayout.metricSectionMultiColumnMinWidth ||
                   MediaQuery.textScalerOf(context).scale(1) >= 1.4
               ? 1
               : 2;

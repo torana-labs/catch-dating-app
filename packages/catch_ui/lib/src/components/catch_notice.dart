@@ -137,8 +137,7 @@ class CatchNotice extends StatelessWidget {
                 locale: Localizations.maybeLocaleOf(context),
               )..layout();
               final inlineWidth =
-                  CatchLayout.noticeIconExtent +
-                  CatchSpacing.s3 +
+                  CatchLayout.noticeCopyInset +
                   titlePainter.width.ceilToDouble() +
                   CatchSpacing.s2 +
                   CatchButton.minimumLabelWidth(
@@ -216,7 +215,7 @@ class CatchNotice extends StatelessWidget {
                 if (action != null && actionBelow)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(
-                      start: CatchLayout.noticeIconExtent + CatchSpacing.s3,
+                      start: CatchLayout.noticeCopyInset,
                       top: CatchSpacing.s2,
                     ),
                     child: action,

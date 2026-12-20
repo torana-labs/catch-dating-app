@@ -4,8 +4,9 @@ import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'support/tooltip_finder.dart';
+
 import 'support/pump_helpers.dart';
+import 'support/tooltip_finder.dart';
 
 /// A screen of [width] holding [topBar] over a long body.
 Future<void> _pumpScreen(

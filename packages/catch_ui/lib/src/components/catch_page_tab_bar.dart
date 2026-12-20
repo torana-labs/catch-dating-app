@@ -430,7 +430,6 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
     final count = option.count;
     return measure(option.label) +
         (count == null ? 0 : CatchSpacing.micro6 + measure('$count')) +
-        CatchSpacing.s3 * 2 +
-        CatchStroke.hairline;
+        CatchLayout.pageTabChromeWidth;
   }
 }

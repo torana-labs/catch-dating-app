@@ -2,8 +2,9 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'support/tooltip_finder.dart';
+
 import 'support/pump_helpers.dart';
+import 'support/tooltip_finder.dart';
 
 const _boxKey = ValueKey<String>('catch-field-input-box');
 

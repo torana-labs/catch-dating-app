@@ -44,13 +44,6 @@ class CatchMap extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
     final route = this.route;
-    final shadow = BoxShadow(
-      color: CatchTokens.editorialBlack.withValues(
-        alpha: CatchOpacity.subtleBorder,
-      ),
-      blurRadius: CatchSpacing.micro6,
-      offset: const Offset(0, CatchSpacing.micro2),
-    );
     final map = AspectRatio(
       aspectRatio: aspect,
       child: ClipRRect(
@@ -123,7 +116,7 @@ class CatchMap extends StatelessWidget {
                                 width: _ring,
                                 strokeAlign: BorderSide.strokeAlignInside,
                               ),
-                              boxShadow: [shadow],
+                              boxShadow: CatchElevation.mapPin,
                             ),
                           ),
                           if (pin.label case final label? when label.isNotEmpty)
@@ -140,7 +133,7 @@ class CatchMap extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(
                                   CatchRadius.pill,
                                 ),
-                                boxShadow: [shadow],
+                                boxShadow: CatchElevation.mapPin,
                               ),
                               child: DefaultTextStyle.merge(
                                 style: TextStyle(

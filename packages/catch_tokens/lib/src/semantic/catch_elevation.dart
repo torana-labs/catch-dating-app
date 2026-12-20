@@ -91,6 +91,22 @@ abstract final class CatchElevation {
     ),
   ];
 
+  /// The soft drop under a map pin's label.
+  static final List<BoxShadow> mapPin = <BoxShadow>[
+    BoxShadow(
+      color: CatchTokens.editorialBlack.withValues(
+        alpha: CatchOpacity.subtleBorder,
+      ),
+      blurRadius: CatchSpacing.micro6,
+      offset: const Offset(0, CatchSpacing.micro2),
+    ),
+  ];
+
+  /// A hard ring of [color] drawn [width] outside a shape, with no blur.
+  static List<BoxShadow> ring(Color color, double width) => <BoxShadow>[
+    BoxShadow(color: color, spreadRadius: width),
+  ];
+
   static List<BoxShadow> glow(
     Color color, {
     required double blurRadius,

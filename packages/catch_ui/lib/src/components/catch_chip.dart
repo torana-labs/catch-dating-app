@@ -637,7 +637,7 @@ class _ChipDot extends StatelessWidget {
           shape: BoxShape.circle,
           boxShadow: ring == null
               ? null
-              : [BoxShadow(color: ring, spreadRadius: CatchStroke.emphasis)],
+              : CatchElevation.ring(ring, CatchStroke.emphasis),
         ),
       ),
     );

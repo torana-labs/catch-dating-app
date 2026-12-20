@@ -73,6 +73,9 @@ class _CatchFeedbackVisitor extends SimpleAstVisitor<void> {
   final String path;
 
   void _check(AstNode node, Element? element) {
+    // A doc comment's [reference] resolves to the element it names, but
+    // naming a constructor in prose does not call it.
+    if (node.thisOrAncestorOfType<Comment>() != null) return;
     final uri = element?.library?.uri.toString();
     if (element is ConstructorElement &&
         element.enclosingElement.name == 'CatchNoticeOverlay' &&

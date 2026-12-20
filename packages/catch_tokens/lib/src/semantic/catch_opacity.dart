@@ -555,4 +555,8 @@ abstract final class CatchOpacity {
 
   /// Disabled/muted affordance inside Explore rows.
   static const double exploreMutedAffordance = 0.32;
+
+  /// The barrier behind a modal sheet: the SDK's black54, which material_ui's
+  /// lighter Material 3 scrim replaced.
+  static const double sheetBarrier = 138 / 255;
 }
