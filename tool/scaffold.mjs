@@ -8,7 +8,7 @@ import {fromRepo} from "./lib/repo_paths.mjs";
 import {componentAliasIndex, normalizeSymbol} from "./design/component_concepts.mjs";
 import {roleNounRedirectAdvice, roleNouns} from "./design/lib/component_naming.mjs";
 import {canonicalRouterFiles} from "./ui_capture/check_route_inventory.mjs";
-import {loadComponentRecords, loadComponentRegistry, registryPath} from "./design/lib/component_registry.mjs";
+import {componentFile as registryRecordFile, componentsDir, loadComponentRecords, loadComponentRegistry} from "./design/lib/component_registry.mjs";
 
 const usage = `Usage:
   node tool/scaffold.mjs context --name <ctx> [--dry-run]
@@ -332,6 +332,8 @@ function componentPlan(options) {
       [componentFile, template("component/component.dart", values)],
       [useCaseFile, template("component/use_case.dart", values)],
       [`test/core/${fileStem}_test.dart`, template("component/component_test.dart", values)],
+      // The registry is one file per record, so the new component is a new file.
+      [registryRecordFile(id), `${JSON.stringify(record, null, 2)}\n`],
     ],
     edits: [{
       file: "packages/catch_ui/lib/catch_ui.dart",
@@ -339,8 +341,7 @@ function componentPlan(options) {
       apply: (source) => insertSorted(source, `export 'src/components/${fileStem}.dart';`),
     }],
     next: [
-      `${registryPath}, under components:\n${JSON.stringify(record, null, 2)}`,
-      `Add "aliases" to that record: the other names an agent would write for ${symbol}. They land in this PR, and the schema rejects an empty list.`,
+      `Add "aliases" to ${registryRecordFile(id)}: the other names an agent would write for ${symbol}. They land in this PR, and the schema rejects an empty list.`,
       ...reactNote,
       `Move the use case in ${useCaseFile} to the Widgetbook group it belongs in, then (cd widgetbook && dart run build_runner build) so widgetbook/lib/main.directories.g.dart lists it.`,
       "Render its goldens: run the Widgetbook golden baselines workflow for the case, or (cd widgetbook && flutter test --update-goldens test/primitive_goldens_test.dart --name <case>) on macOS. No count to raise: widgetbook/test/primitive_goldens_test.dart checks that every committed baseline belongs to a designated case.",
@@ -370,7 +371,7 @@ function webComponentPlan(options) {
     ],
     next: [
       `packages/web-ui/src/index.ts, in its alphabetical place:\nexport {${name}} from "./components/${name}";\nexport type {${name}Props} from "./components/${name}";`,
-      `${registryPath}, on the T1 or T2 contract it implements, as react:\n${JSON.stringify(reactRecord, null, 2)}\nA T4 instead takes an entry in the registry of the one surface that renders it (design/website/components.json or design/admin/components/).`,
+      `${componentsDir}/<id>.json of the T1 or T2 contract it implements, as react:\n${JSON.stringify(reactRecord, null, 2)}\nA T4 instead takes an entry in the registry of the one surface that renders it (design/website/components.json or design/admin/components/).`,
     ],
   };
 }

@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import {after, before, describe, test} from "node:test";
 import {fromRepo, repoRoot} from "./lib/repo_paths.mjs";
-import {loadComponentRegistry, writeComponentRegistry} from "./design/lib/component_registry.mjs";
+import {loadComponentRegistry} from "./design/lib/component_registry.mjs";
 
 const scaffold = fromRepo("tool/scaffold.mjs");
 const templates = fromRepo("tool/scaffold/templates");
@@ -430,7 +430,9 @@ describe("a real run in a temp copy of the tree", {skip: toolchainMissing && "fl
     for (const args of commands) {
       const result = scaffoldIn(tree, ...args);
       assert.equal(result.status, 1, `${args.join(" ")} did not refuse`);
-      assert.match(result.stderr, /Refusing to overwrite/u);
+      // The first run wrote the component's registry record, so a second
+      // component run stops at the name before it reaches any file.
+      assert.match(result.stderr, args[0] === "component" ? /is already registered/u : /Refusing to overwrite/u);
     }
     assert.equal(fs.readFileSync(inTree("packages/catch_ui/lib/catch_ui.dart"), "utf8"), barrel);
   });
@@ -443,15 +445,19 @@ describe("a real run in a temp copy of the tree", {skip: toolchainMissing && "fl
     assert.equal(fs.existsSync(removed), false);
   });
 
-  test("the printed registry records satisfy the registry's checks", () => {
-    const registry = loadComponentRegistry(tree);
-    for (const command of ["component --name VenueProbeRow --tier T2", "component --name ProbeBadge --tier T4"]) {
-      const stdout = outputs.get(command);
-      const start = stdout.indexOf("{\n");
-      const end = stdout.indexOf("\n}\n", start) + 2;
-      registry.components.push(JSON.parse(stdout.slice(start, end)));
+  test("the written registry records satisfy the registry's checks", () => {
+    // Each component is its own record file, so the scaffold writes it and no
+    // shared registry file changes.
+    const ids = new Set(loadComponentRegistry(tree).components.map((component) => component.id));
+    for (const [command, id] of [
+      ["component --name VenueProbeRow --tier T2", "catch.venue_probe_row"],
+      ["component --name ProbeBadge --tier T4", "catch.probe_badge"],
+    ]) {
+      assert.ok(listedFiles(outputs.get(command)).includes(`design/components/catch/${id}.json`), command);
+      assert.ok(ids.has(id), id);
     }
-    writeComponentRegistry(tree, registry);
+    assert.equal(fs.readFileSync(inTree("design/components/catch.components.json"), "utf8"),
+      fs.readFileSync(fromRepo("design/components/catch.components.json"), "utf8"));
     assertOk(run(process.execPath, ["tool/design/check_component_contracts.mjs"], tree), "component contracts");
     assertOk(run(process.execPath, ["tool/design/check_component_lexicon.mjs", "--surfaces-only"], tree), "component lexicon");
   });
