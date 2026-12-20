@@ -49,6 +49,10 @@ describe("useSalesHostsController", () => {
 
     await act(async () => { await result.current.logActivity({type: "call", note: "Wants a demo"}); });
     expect(repository.recordSalesActivity.mock.calls[0][0]).toMatchObject({organizerId: "harbor", type: "call", note: "Wants a demo"});
+    expect(onNotice).toHaveBeenLastCalledWith("Logged.");
+    repository.recordSalesActivity.mockResolvedValueOnce({closedTaskIds: ["f1"], opportunityStage: "in_conversation"} as never);
+    await act(async () => { await result.current.logActivity({type: "reply", note: "They want a demo"}); });
+    expect(onNotice).toHaveBeenLastCalledWith("Logged. Closed 1 follow-up. Deal stage: In conversation.");
 
     await act(async () => { await result.current.addNextStep({kind: "demo", title: "Demo", dueAt: "2026-11-05T13:30:00.000Z"}); });
     expect(repository.upsertSalesTask.mock.calls[0][0]).toMatchObject({organizerId: "harbor", expectedRevision: 0,

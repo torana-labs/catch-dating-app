@@ -328,6 +328,8 @@ export async function upsertSalesTask(input: SalesUpsertTaskInput): Promise<{
 
 export async function recordSalesActivity(input: SalesRecordActivityInput): Promise<{
   activity: SalesActivity; receipt: MutationReceipt;
+  /** For a reply: the follow-ups it closed and where the deal now stands. */
+  closedTaskIds?: string[]; opportunityStage?: string | null;
 }> {
   if (dataMode() !== "sample") return call("adminRecordSalesActivity", input);
   return replayOrStore(input.requestId, () => {

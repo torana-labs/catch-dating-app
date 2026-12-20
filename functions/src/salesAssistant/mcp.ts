@@ -32,7 +32,9 @@ const TOOL_DESCRIPTIONS: Record<string, string> = {
   "receipts.get": "Read the receipt of an earlier write by its requestId.",
   "outreach.status": "Today's new-conversation count against the daily " +
     "limit, and how many approved messages are waiting.",
-  "activities.log": "Log a call, message or meeting on a host.",
+  "activities.log": "Log a call, message or meeting on a host. Log the " +
+    "host's reply as type reply: it closes the follow-ups of messages sent " +
+    "before it and moves the deal into conversation.",
   "tasks.upsert": "Create or update a Sales task.",
   "opportunities.upsert": "Create or update a deal.",
   "fields.create": "Create a private Sales field.",

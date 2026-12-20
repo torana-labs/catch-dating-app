@@ -1901,3 +1901,63 @@ test("a founding message is handed out only while its city has places",
     assert.deepEqual((open.items as Doc[]).map((item) => item.draftId),
       ["draft-1"]);
   });
+
+test("a logged reply closes the follow-up and moves the deal on",
+  async () => {
+    const {db, deps} = outreachFixture(1);
+    // The queue fixture's account is the minimum outreach reads; the log
+    // reads the whole account, so start from one Sales created.
+    const full = fixture();
+    await executeSalesAction(employee, "hosts.create", create, full.deps);
+    db.docs.set("organizerSalesAccounts/org-1", {
+      ...full.db.docs.get("organizerSalesAccounts/org-1"),
+      ...db.docs.get("organizerSalesAccounts/org-1")});
+    await executeSalesAction(owner, "outreach.policy.save",
+      {requestId: "req-policy-01", expectedRevision: 0, policy}, deps);
+    await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-0001", limit: 1}, deps);
+    const sent = (await executeSalesAction(employee, "outreach.confirm",
+      {requestId: "req-confirm-2", organizerId: "org-1", draftId: "draft-1",
+        outcome: "sent", occurredAt: "2026-12-21T04:00:00.000Z"}, deps))
+      .message as Doc;
+    // A reply dated before the send answers nothing from the queue.
+    const early = await executeSalesAction(employee, "activities.log",
+      {requestId: "req-reply-early", organizerId: "org-1", type: "reply",
+        occurredAt: "2026-12-21T03:00:00.000Z", note: "An older message."},
+      deps);
+    assert.deepEqual([early.closedTaskIds, early.opportunityStage], [[], null]);
+    assert.equal(db.docs.get(`salesTasks/${sent.followUpTaskId}`)?.status,
+      "open");
+
+    const result = await executeSalesAction(employee, "activities.log",
+      {requestId: "req-reply-0001", organizerId: "org-1", type: "reply",
+        occurredAt: "2026-12-21T04:30:00.000Z", note: "They want a demo."},
+      deps);
+    assert.deepEqual(result.closedTaskIds, [sent.followUpTaskId]);
+    assert.equal(result.opportunityStage, "in_conversation");
+    assert.equal((result.activity as Doc).opportunityId, "opp-1");
+    const task = db.docs.get(`salesTasks/${sent.followUpTaskId}`);
+    assert.deepEqual([task?.status, task?.revision, task?.updatedBy],
+      ["completed", 2, "admin-1"]);
+    const opportunity = db.docs.get("salesOpportunities/opp-1");
+    assert.deepEqual([opportunity?.stage, opportunity?.nextStep,
+      opportunity?.nextStepAt], ["in_conversation", "Answer their reply",
+      "2026-12-22T05:00:00.000Z"]);
+    assert.equal([...db.docs.keys()].filter((key) =>
+      key.startsWith("salesOpportunityStageHistory/")).length, 2);
+
+    // A second reply changes nothing more: no open follow-up, stage kept.
+    const again = await executeSalesAction(employee, "activities.log",
+      {requestId: "req-reply-0002", organizerId: "org-1", type: "reply",
+        occurredAt: "2026-12-21T04:40:00.000Z", note: "And a date."}, deps);
+    assert.deepEqual([again.closedTaskIds, again.opportunityStage],
+      [[], "in_conversation"]);
+    assert.equal(db.docs.get("salesOpportunities/opp-1")?.revision,
+      opportunity?.revision);
+
+    // Other activity types leave tasks and deals alone.
+    const note = await executeSalesAction(employee, "activities.log",
+      {requestId: "req-note-00001", organizerId: "org-1", type: "note",
+        occurredAt: "2026-12-21T04:50:00.000Z", note: "Noted."}, deps);
+    assert.deepEqual(Object.keys(note).sort(), ["activity", "receipt"]);
+  });

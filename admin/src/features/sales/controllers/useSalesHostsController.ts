@@ -1,6 +1,7 @@
 import {useInfiniteQuery, useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useState} from "react";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
+import {activityLoggedNotice} from "./salesLabels";
 import {
   addSalesEvidence,
   getSalesAccount,
@@ -119,13 +120,13 @@ export function useSalesHostsController({ownerUid, selectedOrganizerId, uid, onE
   const reviewingContact = useMutation({mutationFn: setSalesContactability});
   const savingValue = useMutation({mutationFn: setSalesCustomFieldValue});
 
-  const run = useCallback(async (action: () => Promise<unknown>, notice: string) => {
+  const run = useCallback(async <Result,>(action: () => Promise<Result>, notice: string | ((result: Result) => string)) => {
     const operation = beginOperation();
     if (!operation) return false;
     onError(null);
     try {
-      await action();
-      onNotice(notice);
+      const result = await action();
+      onNotice(typeof notice === "function" ? notice(result) : notice);
       await queryClient.invalidateQueries({queryKey: ["sales"]});
       return true;
     } catch (error) {
@@ -166,7 +167,7 @@ export function useSalesHostsController({ownerUid, selectedOrganizerId, uid, onE
       expectedRevision, status, reason, requestId: crypto.randomUUID(), ...(status === "draft_reviewed" && evidenceId ? {evidenceId} : {})}),
     "Contact review recorded. No send permission was granted."),
     logActivity: (input: HostActivityInput) => run(() => logging.mutateAsync({occurredAt: new Date().toISOString(), ...input, organizerId,
-      requestId: crypto.randomUUID()}), "Logged."),
+      requestId: crypto.randomUUID()}), activityLoggedNotice),
     addNextStep: (input: NextStepInput) => run(() => savingTask.mutateAsync({organizerId, requestId: crypto.randomUUID(),
       expectedRevision: 0, task: {...input, ownerUid: uid ?? "", status: "open"}}), "Next step added."),
     completeNextStep: (task: SalesTask) => run(() => savingTask.mutateAsync({organizerId, taskId: task.taskId,

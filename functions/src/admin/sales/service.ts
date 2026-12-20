@@ -48,6 +48,7 @@ import {
   type ContactInput,
   type EvidenceInput,
 } from "./records";
+import {prepareReply} from "./replies";
 import {OUTREACH_QUEUE_ACTIONS,
   confirmOutreach,
   nextOutreach,
@@ -939,7 +940,7 @@ async function logActivity(
   principal: SalesPrincipal,
   input: LogActivityPayload,
   now: string,
-): Promise<{ activity: SalesActivity }> {
+): Promise<Record<string, unknown>> {
   const accountRef = db.collection(accountCollection).doc(input.organizerId);
   const activityKey = `${principal.uid}\u0000${input.requestId}`;
   const activityId = `activity-${sha(activityKey).slice(0, 24)}`;
@@ -976,12 +977,18 @@ async function logActivity(
       );
     }
   }
+  // A reply answers the messages before it: their follow-ups close and the
+  // deal moves into conversation, in this same transaction.
+  const reply = input.type === "reply" ?
+    await prepareReply(tx, db, principal, {organizerId: input.organizerId,
+      opportunityId: input.opportunityId ?? null, requestId: input.requestId,
+      occurredAt: input.occurredAt, now}) : null;
   const activity: SalesActivity = {
     schemaVersion: 1,
     classification: "sales_private",
     activityId,
     organizerId: input.organizerId,
-    opportunityId: input.opportunityId ?? null,
+    opportunityId: input.opportunityId ?? reply?.opportunityId ?? null,
     type: input.type,
     channel: manualOutbound ? (input.channel ?? null) : null,
     outcome: manualOutbound ? "actor_attested_sent" : null,
@@ -992,7 +999,10 @@ async function logActivity(
     actorUid: principal.uid,
   };
   tx.create(activityRef, activity);
-  return {activity};
+  if (!reply) return {activity};
+  reply.apply();
+  return {activity, closedTaskIds: reply.closedTaskIds,
+    opportunityStage: reply.opportunityStage};
 }
 
 async function createField(

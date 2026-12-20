@@ -40,6 +40,7 @@ import {
   holdLabels,
   dealMotions,
   hostActivityTypes,
+  replyLogEffect,
   isoFrom,
   localInput,
   movableStages,
@@ -130,6 +131,7 @@ function LogActivitySheet({model, onClose}: {model: SalesHostsModel; onClose: ()
       <CatchGap size="related">
         <CatchField recipe="select" title="What happened" value={type} values={hostActivityTypes.map((entry) => entry.value)}
           itemLabelBuilder={(value) => hostActivityTypes.find((entry) => entry.value === value)?.label ?? value}
+          helperText={type === "reply" ? replyLogEffect : undefined}
           onChanged={(value) => setType((value ?? "note") as typeof type)} />
         {manual ? <CatchField recipe="select" title="Where" value={channel} values={["whatsapp", "instagram_dm", "email", "other"]}
           itemLabelBuilder={(value) => ({whatsapp: "WhatsApp", instagram_dm: "Instagram DM", email: "Email", other: "Somewhere else"})[value] ?? value}
