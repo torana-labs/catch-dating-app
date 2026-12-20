@@ -120,7 +120,7 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `adminGetAssistantConnection` / `adminDecideAssistantConnection` | `src/salesAssistant/connectionCallables.ts` | Admin Owner reads a pending MCP connection request and approves it for one assistant client or denies it; returns the client's redirect. |
 | `adminListSalesFitQueue` / `adminRefreshSalesFitQueue` / `adminRefreshSalesFitQueueBatch` | `src/admin/salesFitQueue/callables.ts` | Current evidence-qualified fit projections and bounded company-wide refresh/list operations. |
 | `adminPreviewSalesImportHistory` / `adminApplySalesImportHistory` / `adminListSalesImportHistory` / `adminListSalesImportHistoryRows` | `src/admin/sales/callables.ts` | Owner-reviewed historical source promotion and employee history reads; imported notes do not establish contact permission or delivery. |
-| `adminGetSalesFunnelReport` | `src/admin/salesReporting/callables.ts` | Employee-only bounded snapshot of company hosts, opportunities, stage entries and follow-up obligations; refuses partial totals. |
+| `adminGetSalesFunnelReport` | `src/admin/salesReporting/callables.ts` | Employee-only bounded snapshot of company hosts, opportunities, stage entries, follow-up obligations, lifecycle counts and reply rates by channel, recipient type and copy feature; refuses partial totals. |
 | `adminReviewSalesPrivacyPolicy` / `adminRestrictSalesOrganizer` / `adminPreviewSalesPrivacyPlan` / `adminReviewSalesPrivacyPlan` / `adminApplySalesPrivacyBatch` / `adminGetSalesPrivacyCase` | `src/admin/salesPrivacy/callables.ts` | Owner policy review, permanent restriction, exact cleanup inventory/review and bounded deletion batches; retained and external records remain explicit. |
 
 
