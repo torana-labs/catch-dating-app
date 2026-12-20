@@ -3,7 +3,13 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {fromRepo} from "../lib/repo_paths.mjs";
 import {createRepositorySnapshot} from "../lib/repository_snapshot.mjs";
-import {contextRootOf, placeContextPathIn, retiredContextsRoot} from "../lib/catch_source_roots.mjs";
+import {
+  contextRootOf,
+  placeContextPathIn,
+  retiredContextsRoot,
+  retiredPagesRoot,
+  retiredRootLib,
+} from "../lib/catch_source_roots.mjs";
 import {renderSourceRootsDart, sourceRootsDartPath} from "./generate_source_roots.mjs";
 
 const contextMapPath = "tool/architecture/context_map.json";
@@ -112,7 +118,7 @@ function checkMoveFields(entry) {
 // Where a moveTo may point: an app package's lib/, a shared page, a
 // context's actions/ or data/ folder, or the platform and test-support
 // packages. A root test file (test/ or integration_test/) may also move into
-// an app package's test/ or integration_test/ folder. Never the Widgetbook corpus sources lib/pages/startup/ and
+// an app package's test/ or integration_test/ folder. Never the Widgetbook corpus sources packages/catch_pages/lib/startup/ and
 // a context package's parts/, which a mechanical move cannot enter without new
 // golden baselines.
 export function checkMoveTargets({map, files}) {
@@ -159,7 +165,7 @@ function moveTargetProblem(target, map, appPackages, source) {
       : "a move into a context goes to its actions/ or data/ folder";
   }
   if (/^packages\/(?:platform|catch_test_support)\/lib\/./u.test(target)) return null;
-  return "a moveTo must sit under apps/<app>/lib/, lib/pages/, " +
+  return "a moveTo must sit under apps/<app>/lib/, packages/catch_pages/lib/, " +
     "packages/catch_<context>/lib/(actions|data)/ or packages/(platform|catch_test_support)/lib/, " +
     "or, for a root test file, apps/<app>/(test|integration_test)/";
 }
@@ -267,6 +273,25 @@ export function checkRetiredContextsRoot({map, files}) {
     });
 }
 
+// The rule holds once the map's pages root has left lib/, as it has in the
+// real map; a synthetic map that still places pages there is not held to it.
+export function checkRetiredRootLib({map, files}) {
+  if (map.roots.pages.startsWith(retiredRootLib)) return [];
+  return files
+    .filter((file) => file.startsWith(retiredRootLib) && !file.startsWith(retiredContextsRoot))
+    .map((file) => ({
+      rule: "retiredRootLib",
+      path: file,
+      line: 1,
+      reason: `${retiredRootLib} is retired: the root package holds no library code, and no app depends on it. ` +
+        (file.startsWith(retiredPagesRoot)
+          ? `Move this file to ${map.roots.pages}${file.slice(retiredPagesRoot.length)}.`
+          : `Shared pages live in ${map.roots.pages}, each bounded context in packages/catch_<context>/lib/ ` +
+            "and screens in apps/<app>/lib/.") +
+        " See docs/app_architecture.md, Adding a context.",
+    }));
+}
+
 // Legacy entries sit one per line with a blank line between neighbours, so
 // two moves that each drop an entry never edit adjacent lines and their pull
 // requests merge without conflict (tool/architecture/lib/dart_moves.mjs,
@@ -312,6 +337,7 @@ export function scanContextMap({snapshot}) {
       ...checkLegacyLayout(mapSource),
       ...checkMappedPaths({map, files: snapshot.files}),
       ...checkRetiredContextsRoot({map, files: snapshot.files}),
+      ...checkRetiredRootLib({map, files: snapshot.files}),
       ...checkMoveTargets({map, files: snapshot.files}),
       ...checkSpecTable({source: sources.get(specPath), map}),
       ...checkSourceRootsMirror({source: sources.get(sourceRootsDartPath), map}),

@@ -1,9 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
-import {contextPackageRoots} from "./catch_source_roots.mjs";
+import {contextPackageRoots, pagesPackageRoots} from "./catch_source_roots.mjs";
 
-// Screens live in lib/ until they are redrawn, then in apps/<app>/lib/. A check
+// Screens live in apps/<app>/lib/, and the pages both apps show in the pages
+// package (packages/catch_pages/lib, from the context map). A check
 // that reads screen code takes its roots from here, so a moved screen cannot
 // fall outside it. App packages are read from disk: a new one is covered on
 // arrival, and a fixture root without apps/ scans only lib/. Promoted packages that
@@ -32,8 +33,11 @@ export function appPackageTestRoots(root) {
     .sort();
 }
 
+// The root package's lib/ emptied when the pages moved into their package
+// (#3094); a fixture repository may still hold one.
 export function screenSourceRoots(root) {
-  return ["lib", ...promotedSourceRoots.filter((source) => fs.existsSync(path.join(root, source))),
+  return [...["lib"].filter((source) => fs.existsSync(path.join(root, source))), ...pagesPackageRoots(root).filter((source) => fs.existsSync(path.join(root, source))),
+    ...promotedSourceRoots.filter((source) => fs.existsSync(path.join(root, source))),
     ...contextPackageRoots(root).filter((source) => fs.existsSync(path.join(root, source))),
     ...appPackageSourceRoots(root)];
 }
@@ -44,6 +48,6 @@ export function isAppPackageSource(relativePath) {
 
 export function isScreenSource(relativePath, root = defaultRoot) {
   return relativePath.startsWith("lib/") || isAppPackageSource(relativePath) ||
-    [...promotedSourceRoots, ...contextPackageRoots(root)]
+    [...pagesPackageRoots(root), ...promotedSourceRoots, ...contextPackageRoots(root)]
       .some((source) => relativePath.startsWith(`${source}/`));
 }

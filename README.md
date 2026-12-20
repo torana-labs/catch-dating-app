@@ -11,7 +11,7 @@ Catch is a Flutter dating and social-events product with Firebase backends, a Re
 - [AGENTS.md](AGENTS.md): required agent workflow and source-of-truth routing.
 - [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md): concise product and repository map.
 - [docs/README.md](docs/README.md): canonical documentation index.
-- [lib/README.md](lib/README.md): Flutter feature ownership map.
+- [packages/catch_pages/lib/README.md](packages/catch_pages/lib/README.md): Flutter feature ownership map.
 - [firebase/README.md](firebase/README.md): Firebase environment setup.
 - [functions/README.md](functions/README.md): Functions architecture and security.
 - [TESTS.md](TESTS.md): maintained test strategy and common test commands.
@@ -38,7 +38,7 @@ an environment through `tool/firebase_with_env.sh`; see [firebase/README.md](fir
 
 | Surface | Source | Typical local command |
 |---|---|---|
-| Flutter consumer app | `apps/consumer/` + shared `lib/` | `./tool/flutter_with_env.sh local --role consumer run -d chrome` |
+| Flutter consumer app | `apps/consumer/` + shared `packages/catch_pages/` | `./tool/flutter_with_env.sh local --role consumer run -d chrome` |
 | Flutter host app | `apps/host/` + `apps/host/lib/` | `./tool/flutter_with_env.sh local --role host run -d chrome` |
 | Marketing website | `website/` | `npm run web:marketing:dev` |
 | Admin console | `admin/` | `npm run web:admin:dev` |
@@ -48,7 +48,8 @@ an environment through `tool/firebase_with_env.sh`; see [firebase/README.md](fir
 The folders separate runtime code from its contracts and tooling:
 
 - `apps/consumer/` and `apps/host/` own installable app shells and native projects;
-  `lib/` owns shared Flutter runtime code, features, and generated Dart bindings.
+  `packages/catch_pages/` owns the shared pages, and `packages/catch_<context>/`,
+  `packages/platform/` and `packages/kernel/` own the shared Flutter runtime code.
 - `website/` and `admin/` are React applications. `packages/web-ui/` owns their
   shared UI primitives; `packages/web-config/` owns shared web configuration.
 - `functions/` owns Firebase backend code. `operations/` owns durable operations

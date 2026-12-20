@@ -9,6 +9,7 @@
   "impactPaths": [
     "firestore.indexes.json",
     "lib/**/data/**/*repository*.dart",
+    "packages/catch_pages/lib/**/data/**/*repository*.dart",
     "packages/platform/lib/**/data/**/*repository*.dart",
     "functions/src/programs/**/*.ts",
     "functions/src/transport/**/*.ts"
@@ -31,6 +32,7 @@
       "title": "Composite Firestore queries stay synchronized with deployable index configuration",
       "appliesTo": [
         "lib/**/data/**",
+        "packages/catch_pages/lib/**/data/**",
         "firestore.indexes.json",
         "tool/contracts/check_firestore_query_indexes.mjs"
       ],

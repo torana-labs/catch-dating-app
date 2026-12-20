@@ -18,6 +18,7 @@
       "title": "Product copy is owned by typed, reviewable locale catalogs",
       "appliesTo": [
         "lib/**",
+        "packages/catch_pages/lib/**",
         "packages/platform/lib/**",
         "copy/**",
         "functions/src/**",

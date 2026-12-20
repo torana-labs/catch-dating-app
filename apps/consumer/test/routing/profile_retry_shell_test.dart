@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+import 'package:catch_pages/frame/routing/router_frame.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';

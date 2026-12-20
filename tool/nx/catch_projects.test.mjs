@@ -31,7 +31,7 @@ test("every tracked pubspec.yaml becomes a Dart project with analyze", async () 
     assert.match(project.targets.analyze.options.command, /^(flutter|dart) analyze --fatal-infos/);
   }
   assert.equal(projects["."].name, "catch_dating_app");
-  assert.equal(projects["."].targets.analyze.options.command, "flutter analyze --fatal-infos lib test integration_test");
+  assert.equal(projects["."].targets.analyze.options.command, "flutter analyze --fatal-infos test integration_test");
   assert.equal(projects["tool/widget_dedupe"].targets.test.options.command, "dart test");
 });
 
@@ -81,7 +81,9 @@ test("path dependencies and declared sources become graph edges", async () => {
   const edges = createDependencies(options, {workspaceRoot, projects})
     .map(({source, target, type}) => `${source} -> ${target} (${type})`);
   for (const edge of [
-    "catch_consumer_app -> catch_dating_app (static)",
+    "catch_consumer_app -> catch_pages (static)",
+    "catch_pages -> catch_ui (static)",
+    "catch_dating_app -> catch_pages (static)",
     "catch_dating_app -> catch_ui (static)",
     "catch_ui -> catch_tokens (static)",
     "catch_dating_app -> catch_kernel (static)",
@@ -96,7 +98,7 @@ test("path dependencies and declared sources become graph edges", async () => {
     "catch_platform -> catch_kernel (static)",
     "catch_platform -> catch_l10n (static)",
     "catch_platform -> contracts (implicit)",
-    "widgetbook_workspace -> catch_dating_app (static)",
+    "widgetbook_workspace -> catch_pages (static)",
     "catch_dating_app -> contracts (implicit)",
     "functions -> contracts (implicit)",
     "catch_tokens -> design-tokens (implicit)",
@@ -108,6 +110,10 @@ test("path dependencies and declared sources become graph edges", async () => {
   assert.ok(!edges.includes("catch_kernel -> contracts (implicit)"), "the kernel reads only the market catalog");
   assert.ok(!edges.some((edge) => edge.startsWith("catch_l10n -> catch_")), "the l10n package depends on no Dart package of ours");
   assert.ok(!edges.includes("catch_platform -> catch_dating_app (static)"), "the platform package must not depend on the root");
+  // The root package holds no library code since the pages moved out (#3094).
+  for (const app of ["catch_consumer_app", "catch_host_app", "widgetbook_workspace", "catch_pages"]) {
+    assert.ok(!edges.includes(`${app} -> catch_dating_app (static)`), `${app} must not depend on the root`);
+  }
 });
 
 test("a lane with dependencies is selected when they change", () => {

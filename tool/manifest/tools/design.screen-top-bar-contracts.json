@@ -26,6 +26,7 @@
       "title": "Every screen declares one reviewed navigation-chrome owner",
       "appliesTo": [
         "lib/**/*.dart",
+        "packages/catch_pages/lib/**/*.dart",
         "apps/*/lib/**/*.dart",
         "tool/design/check_screen_top_bar_contracts.mjs",
         "tool/design/screen_top_bar_contracts.json",

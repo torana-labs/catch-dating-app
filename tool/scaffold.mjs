@@ -4,7 +4,8 @@ import {createHash} from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import {isMain, parseCommonArgs} from "./lib/cli_args.mjs";
-import {fromRepo} from "./lib/repo_paths.mjs";
+import {fromRepo, repoRoot} from "./lib/repo_paths.mjs";
+import {pagesRoot} from "./lib/catch_source_roots.mjs";
 import {componentAliasIndex, normalizeSymbol} from "./design/component_concepts.mjs";
 import {roleNounRedirectAdvice, roleNouns} from "./design/lib/component_naming.mjs";
 import {canonicalRouterFiles} from "./ui_capture/check_route_inventory.mjs";
@@ -21,7 +22,7 @@ const usage = `Usage:
 Creates the files a new context package, screen, catch_ui component or web-ui
 component starts from, in the shape docs/app_architecture.md (App Roots) fixes.
 A screen goes in apps/<app>/lib/<destination>/, where a destination may nest
-(people/audience), or in lib/pages/<page>/.
+(people/audience), or in packages/catch_pages/lib/<page>/.
 --dry-run prints the files and their contents and writes nothing. Every command
 refuses to overwrite an existing file, and writes nothing when it refuses.`;
 
@@ -143,14 +144,14 @@ function screenPlan(options) {
     ? requireDestination(requireOption(options, "destination"))
     : name;
 
-  const packageName = app === null
-    ? "catch_dating_app"
-    : /^name:\s*(\S+)/mu.exec(fs.readFileSync(fromRepo(`apps/${app}/pubspec.yaml`), "utf8"))[1];
-  const libFolder = app === null ? `pages/${destination}` : destination;
-  const packageRoot = app === null ? "" : `apps/${app}/`;
-  const folder = `${packageRoot}lib/${libFolder}`;
-  const testFolder = `${packageRoot}test/${libFolder}`;
-  const libUri = (file) => `package:${packageName}/${libFolder}/${file}`;
+  // A page is source in the shared pages package (the context map's
+  // roots.pages), and its test stays in the root test/pages/ beside the
+  // others (#3094).
+  const packageDir = app === null ? pagesRoot(repoRoot).replace(/\/lib$/u, "") : `apps/${app}`;
+  const packageName = /^name:\s*(\S+)/mu.exec(fs.readFileSync(fromRepo(`${packageDir}/pubspec.yaml`), "utf8"))[1];
+  const folder = `${packageDir}/lib/${destination}`;
+  const testFolder = app === null ? `test/pages/${destination}` : `${packageDir}/test/${destination}`;
+  const libUri = (file) => `package:${packageName}/${destination}/${file}`;
 
   const Name = pascal(name);
   const camelName = camel(name);

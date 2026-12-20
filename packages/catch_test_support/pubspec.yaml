@@ -34,6 +34,8 @@ dependencies:
     path: ../catch_messaging
   catch_organizers:
     path: ../catch_organizers
+  catch_pages:
+    path: ../catch_pages
   catch_payments:
     path: ../catch_payments
   catch_profiles:
@@ -45,8 +47,6 @@ dependencies:
   catch_safety:
     path: ../catch_safety
   material_ui: ^1.14.0
-  catch_dating_app:
-    path: ../..
   catch_formats:
     path: ../catch_formats
   catch_kernel:

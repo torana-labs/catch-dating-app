@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Phase 4 screen move: moves legacy screens into their app package
-// (apps/<app>/lib), a shared page (lib/pages) or a context's actions/ and
+// (apps/<app>/lib), a shared page (packages/catch_pages/lib) or a context's actions/ and
 // data/ folders, one context map group at a time. See --help.
 import fs from "node:fs";
 import path from "node:path";

@@ -253,6 +253,8 @@ ScanResult scanMobileCopy(Directory root) {
   final apps = Directory('${root.path}/apps');
   final sourceRoots = [
     Directory('${root.path}/lib'),
+    for (final pagesRoot in pagesPackageRoots)
+      Directory('${root.path}/$pagesRoot'),
     if (apps.existsSync())
       for (final app in apps.listSync().whereType<Directory>())
         Directory('${app.path}/lib'),

@@ -35,26 +35,26 @@
     }
   ],
   "source": {
-    "file": "lib/pages/organizer/organizer_detail_screen.dart",
+    "file": "packages/catch_pages/lib/organizer/organizer_detail_screen.dart",
     "symbol": "OrganizerDetailScreen"
   },
   "stateController": {
     "primary": "organizerDetailViewModelProvider",
     "files": [
       {
-        "file": "lib/pages/organizer/organizer_detail_screen_state.dart",
+        "file": "packages/catch_pages/lib/organizer/organizer_detail_screen_state.dart",
         "symbol": "HostOrganizerDetailScreenState"
       },
       {
-        "file": "lib/pages/organizer/organizer_detail_view_model.dart",
+        "file": "packages/catch_pages/lib/organizer/organizer_detail_view_model.dart",
         "symbol": "organizerDetailViewModel"
       },
       {
-        "file": "lib/pages/organizer/widgets/organizer_detail_body.dart",
+        "file": "packages/catch_pages/lib/organizer/widgets/organizer_detail_body.dart",
         "symbol": "OrganizerDetailBody"
       },
       {
-        "file": "lib/pages/organizer/widgets/organizer_identity_section.dart",
+        "file": "packages/catch_pages/lib/organizer/widgets/organizer_identity_section.dart",
         "symbol": "OrganizerFollowSection"
       }
     ],
@@ -64,7 +64,7 @@
         "symbol": "OrganizerFollowController"
       },
       {
-        "file": "lib/pages/organizer/organizer_host_contact_controller.dart",
+        "file": "packages/catch_pages/lib/organizer/organizer_host_contact_controller.dart",
         "symbol": "OrganizerHostContactController"
       }
     ],
@@ -377,7 +377,7 @@
           "OrgCover"
         ],
         "flutter": {
-          "file": "lib/pages/organizer/widgets/organizer_identity_section.dart",
+          "file": "packages/catch_pages/lib/organizer/widgets/organizer_identity_section.dart",
           "symbol": "OrganizerPageCover"
         },
         "currentOwner": "OrganizerDetailBody",
@@ -403,7 +403,7 @@
           "OrgIdentity"
         ],
         "flutter": {
-          "file": "lib/pages/organizer/widgets/organizer_identity_section.dart",
+          "file": "packages/catch_pages/lib/organizer/widgets/organizer_identity_section.dart",
           "symbol": "OrganizerIdentitySection"
         },
         "currentOwner": "OrganizerDetailBody",
@@ -432,7 +432,7 @@
           "FollowShare"
         ],
         "flutter": {
-          "file": "lib/pages/organizer/widgets/organizer_identity_section.dart",
+          "file": "packages/catch_pages/lib/organizer/widgets/organizer_identity_section.dart",
           "symbol": "OrganizerFollowSection"
         },
         "currentOwner": "OrganizerDetailBody",
@@ -464,7 +464,7 @@
           "NextUp"
         ],
         "flutter": {
-          "file": "lib/pages/organizer/widgets/organizer_rail_section.dart",
+          "file": "packages/catch_pages/lib/organizer/widgets/organizer_rail_section.dart",
           "symbol": "OrganizerNextUpSection"
         },
         "currentOwner": "OrganizerDetailBody",
@@ -494,7 +494,7 @@
           "Socials"
         ],
         "flutter": {
-          "file": "lib/pages/organizer/widgets/organizer_rail_section.dart",
+          "file": "packages/catch_pages/lib/organizer/widgets/organizer_rail_section.dart",
           "symbol": "OrganizerSocialsSection"
         },
         "currentOwner": "OrganizerDetailBody",
@@ -522,7 +522,7 @@
           "EventsList"
         ],
         "flutter": {
-          "file": "lib/pages/organizer/widgets/organizer_events_section.dart",
+          "file": "packages/catch_pages/lib/organizer/widgets/organizer_events_section.dart",
           "symbol": "OrganizerEventsSection"
         },
         "currentOwner": "OrganizerDetailBody",
@@ -550,7 +550,7 @@
           "Moments"
         ],
         "flutter": {
-          "file": "lib/pages/organizer/widgets/organizer_events_section.dart",
+          "file": "packages/catch_pages/lib/organizer/widgets/organizer_events_section.dart",
           "symbol": "OrganizerMomentsSection"
         },
         "currentOwner": "OrganizerDetailBody",
@@ -578,7 +578,7 @@
           "Reviews"
         ],
         "flutter": {
-          "file": "lib/pages/organizer/widgets/organizer_about_section.dart",
+          "file": "packages/catch_pages/lib/organizer/widgets/organizer_about_section.dart",
           "symbol": "OrganizerRatingSection"
         },
         "currentOwner": "OrganizerDetailBody",
@@ -607,7 +607,7 @@
           "ReviewList"
         ],
         "flutter": {
-          "file": "lib/pages/reviews/reviews_section.dart",
+          "file": "packages/catch_pages/lib/reviews/reviews_section.dart",
           "symbol": "OrganizerReviewsSection"
         },
         "currentOwner": "OrganizerDetailBody",
@@ -634,7 +634,7 @@
           "HostCard"
         ],
         "flutter": {
-          "file": "lib/pages/organizer/widgets/organizer_about_section.dart",
+          "file": "packages/catch_pages/lib/organizer/widgets/organizer_about_section.dart",
           "symbol": "OrganizerAboutSection"
         },
         "currentOwner": "OrganizerDetailBody",

@@ -1,10 +1,10 @@
 import 'package:catch_consumer_app/memberships/host_membership_section.dart';
 import 'package:catch_consumer_app/memberships/my_memberships_screen.dart';
-import 'package:catch_dating_app/pages/memberships/host_membership_plan_sheet.dart';
-import 'package:catch_dating_app/pages/memberships/host_membership_plans_section.dart';
-import 'package:catch_dating_app/pages/memberships/host_membership_upsell_banner.dart';
 import 'package:catch_host_app/create/hosted_event_membership_rules_section.dart';
 import 'package:catch_host_app/organizer/memberships/host_membership_plan_editor_sheet.dart';
+import 'package:catch_pages/memberships/host_membership_plan_sheet.dart';
+import 'package:catch_pages/memberships/host_membership_plans_section.dart';
+import 'package:catch_pages/memberships/host_membership_upsell_banner.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_test/flutter_test.dart';

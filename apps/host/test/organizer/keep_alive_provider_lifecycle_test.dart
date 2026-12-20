@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
-import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
-import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
-import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
-import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
+import 'package:catch_pages/frame/routing/router_frame.dart';
+import 'package:catch_pages/inbox/chats_list_view_model.dart';
+import 'package:catch_pages/onboarding/onboarding_controller.dart';
+import 'package:catch_pages/onboarding/onboarding_step.dart';
+import 'package:catch_pages/sign_in/auth_controller.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

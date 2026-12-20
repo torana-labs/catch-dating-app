@@ -49,7 +49,7 @@
         "symbol": "SettingsAccountState"
       },
       {
-        "file": "lib/pages/account/settings_controller.dart",
+        "file": "packages/catch_pages/lib/account/settings_controller.dart",
         "symbol": "SettingsController"
       },
       {
@@ -65,17 +65,17 @@
         "symbol": "PublicProfilesQuery"
       },
       {
-        "file": "lib/pages/account/auth_session_controller.dart",
+        "file": "packages/catch_pages/lib/account/auth_session_controller.dart",
         "symbol": "AuthSessionController"
       }
     ],
     "mutationOwners": [
       {
-        "file": "lib/pages/account/settings_controller.dart",
+        "file": "packages/catch_pages/lib/account/settings_controller.dart",
         "symbol": "SettingsController"
       },
       {
-        "file": "lib/pages/account/auth_session_controller.dart",
+        "file": "packages/catch_pages/lib/account/auth_session_controller.dart",
         "symbol": "AuthSessionController"
       },
       {

@@ -1,11 +1,11 @@
 import 'package:catch_connections/domain/match.dart';
-import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
 import 'package:catch_host_app/people/conversation/conversation_body.dart';
 import 'package:catch_host_app/people/conversation/conversation_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_drafts.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/conversation/conversation_screen.dart';
 import 'package:catch_host_app/people/conversation/conversation_state.dart';
+import 'package:catch_pages/inbox/chats_list_view_model.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';

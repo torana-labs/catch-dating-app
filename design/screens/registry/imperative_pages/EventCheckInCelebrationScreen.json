@@ -1,7 +1,7 @@
 {
   "owners": [
     {
-      "file": "lib/pages/celebration/celebration_screen.dart",
+      "file": "packages/catch_pages/lib/celebration/celebration_screen.dart",
       "symbol": "_CatchCelebrationScreenState",
       "family": "standalone",
       "expression": "CatchScreen",

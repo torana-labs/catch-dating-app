@@ -27,6 +27,7 @@
         "packages/catch_ui/lib/src/components/catch_range_input.dart",
         "packages/catch_ui/lib/src/components/catch_toggle_input.dart",
         "lib/**/presentation/**",
+        "packages/catch_pages/lib/**/presentation/**",
         "apps/host/test/organizer/contract_alignment_test.dart",
         "apps/consumer/test/profile/profile_contract_alignment_test.dart",
         "tool/contracts/generate_flutter_form_contract_inventory.test.mjs",

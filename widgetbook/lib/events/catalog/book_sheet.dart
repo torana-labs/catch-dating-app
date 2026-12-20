@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/pages/event/event_book_sheet.dart';
+import 'package:catch_pages/event/event_book_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 

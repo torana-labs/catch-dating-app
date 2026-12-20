@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/pages/chat/chat_controller.dart';
-import 'package:catch_dating_app/pages/chat/widgets/chat_share_card.dart';
 import 'package:catch_host_app/people/conversation/conversation_body.dart';
 import 'package:catch_host_app/people/conversation/conversation_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_drafts.dart';
 import 'package:catch_host_app/people/conversation/conversation_history_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_pages/chat/chat_controller.dart';
+import 'package:catch_pages/chat/widgets/chat_share_card.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';

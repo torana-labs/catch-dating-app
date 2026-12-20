@@ -37,7 +37,7 @@
       "routes": [
         "paymentConfirmationScreen"
       ],
-      "file": "lib/pages/event/event_joined_celebration_screen.dart",
+      "file": "packages/catch_pages/lib/event/event_joined_celebration_screen.dart",
       "symbol": "EventJoinedCelebrationScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",

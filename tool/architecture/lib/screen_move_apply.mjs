@@ -214,7 +214,7 @@ function legacyRuleErrors({moves, read}) {
   return legacyRuleMoves({moves, isNewRoot}).map(({from, to}) => ({
     kind: "legacyRules",
     file: from,
-    message: `${from} would move to ${to}, a new root, from a legacy path. Redraw it to the new-root rules (docs/app_architecture.md, D24) and move it to lib/pages or apps/<app>/lib by hand, or move it into its context package.`,
+    message: `${from} would move to ${to}, a new root, from a legacy path. Redraw it to the new-root rules (docs/app_architecture.md, D24) and move it to packages/catch_pages/lib or apps/<app>/lib by hand, or move it into its context package.`,
   }));
 }
 
@@ -283,7 +283,7 @@ function applyOnCleanTree({root, plan, cleanupComments, external}) {
     if (cleanupComments) {
       // A moved file, or one whose imports the move rewrote: an importer that
       // reached a legacy folder through a reasoned exception may now reach
-      // lib/pages, where nothing reports it, so the exception goes stale.
+      // packages/catch_pages/lib, where nothing reports it, so the exception goes stale.
       const touchedDart = [...new Set([...plan.sourceMoves.values(), ...plan.writes.keys()])]
         .filter((file) => file.endsWith(".dart") && !/\.(?:g|freezed)\.dart$/u.test(file));
       const read = (file) => (fs.existsSync(path.join(root, file)) ? fs.readFileSync(path.join(root, file), "utf8") : null);

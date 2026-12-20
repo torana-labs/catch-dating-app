@@ -17,7 +17,7 @@
   "summary": "Branded app-start composition with the Catch logo and a delayed bounded loading indicator.",
   "dart": {
     "symbol": "SplashScreen",
-    "file": "lib/pages/startup/splash_screen.dart",
+    "file": "packages/catch_pages/lib/startup/splash_screen.dart",
     "constructors": [
       "SplashScreen"
     ]

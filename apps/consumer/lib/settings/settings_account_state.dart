@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/pages/account/settings_controller.dart';
+import 'package:catch_pages/account/settings_controller.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_safety/domain/blocked_user.dart';

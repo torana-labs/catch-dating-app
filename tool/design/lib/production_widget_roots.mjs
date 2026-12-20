@@ -1,4 +1,4 @@
-import {contextPackageRootsOf, isContextModelLayerIn, readContextMap} from "../../lib/catch_source_roots.mjs";
+import {contextPackageRootsOf, isContextModelLayerIn, pagesRootOf, readContextMap} from "../../lib/catch_source_roots.mjs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 
@@ -6,8 +6,12 @@ import {fileURLToPath} from "node:url";
 // so promoting a context cannot drop its parts/ and actions/ out of the widget checks.
 const contextMap = readContextMap(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.."));
 
+// The shared pages join from the map's pages root once it leaves lib/.
+const pagesPackage = pagesRootOf(contextMap);
+
 export const productionWidgetRoots = Object.freeze([
   "lib",
+  ...(pagesPackage == null || pagesPackage.startsWith("lib") ? [] : [pagesPackage]),
   "packages/catch_ui/lib",
   "packages/platform/lib",
   ...contextPackageRootsOf(contextMap),

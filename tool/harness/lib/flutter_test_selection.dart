@@ -35,7 +35,9 @@ bool needsUiLintSmoke({
       sourceChanges.any(
         (name) =>
             !name.endsWith('.dart') ||
-            !(name.startsWith('lib/') || name.startsWith('test/')),
+            !(name.startsWith('lib/') ||
+                isPagesSource(name) ||
+                name.startsWith('test/')),
       )) {
     return true;
   }

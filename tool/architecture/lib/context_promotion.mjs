@@ -112,13 +112,15 @@ const sdkFirst = (left, right) =>
  * The new package's pubspec. Workspace packages are path dependencies; SDK
  * packages copy the root's `sdk:` block; others take the root package's
  * constraint. A package that imports Flutter, or its Material or Cupertino
- * library, gets the Flutter SDK and flutter_test for its own tests. No analyzer pin: only the catch_ui lint plugin depends on the analyzer.
+ * library, gets the Flutter SDK and flutter_test for its own tests. A package
+ * that is not a context, such as the shared pages, passes its own description. No analyzer pin: only the catch_ui lint plugin depends on the analyzer.
  */
-export function renderPubspec({id, owns, imports, workspacePackages, rootPubspec, codegen}) {
+export function renderPubspec({id, owns, imports, workspacePackages, rootPubspec, codegen,
+  description = `The ${id} bounded context. ${owns}`}) {
   const dir = packageDirOf(id);
   const lines = [
     `name: ${packageNameOf(id)}`,
-    `description: ${JSON.stringify(`The ${id} bounded context. ${owns}`)}`,
+    `description: ${JSON.stringify(description)}`,
     "version: 0.1.0",
     "publish_to: 'none'",
     "resolution: workspace",
@@ -257,7 +259,7 @@ export function renderReadme(id, owns) {
     "  take values and callbacks and watch no provider.",
     "",
     "Add only the folders the context uses. Screens, view models and flow",
-    "controllers live in an app or in `lib/pages/`, never here. See",
+    "controllers live in an app or in `packages/catch_pages/lib/`, never here. See",
     "docs/app_architecture.md, Bounded Context Contract.",
     "",
   ].join("\n");

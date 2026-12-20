@@ -45,23 +45,23 @@
         "symbol": "ChatsListScreen"
       },
       {
-        "file": "lib/pages/inbox/chats_list_screen_state.dart",
+        "file": "packages/catch_pages/lib/inbox/chats_list_screen_state.dart",
         "symbol": "ChatsListScreenState"
       },
       {
-        "file": "lib/pages/inbox/chats_list_screen_state.dart",
+        "file": "packages/catch_pages/lib/inbox/chats_list_screen_state.dart",
         "symbol": "ChatsListDisplayState"
       },
       {
-        "file": "lib/pages/inbox/chats_list_celebration_controller.dart",
+        "file": "packages/catch_pages/lib/inbox/chats_list_celebration_controller.dart",
         "symbol": "ChatsListCelebrationController"
       },
       {
-        "file": "lib/pages/inbox/chats_list_view_model.dart",
+        "file": "packages/catch_pages/lib/inbox/chats_list_view_model.dart",
         "symbol": "ChatsListViewModel"
       },
       {
-        "file": "lib/pages/inbox/chats_list_view_model.dart",
+        "file": "packages/catch_pages/lib/inbox/chats_list_view_model.dart",
         "symbol": "ChatSearchQuery"
       },
       {
@@ -405,7 +405,7 @@
           "ChatsListStates"
         ],
         "flutter": {
-          "file": "lib/pages/inbox/chats_list_screen_state.dart",
+          "file": "packages/catch_pages/lib/inbox/chats_list_screen_state.dart",
           "symbol": "ChatsListDisplayState"
         },
         "currentOwner": "ChatsListScreenState + ChatsListDisplayState",
@@ -435,7 +435,7 @@
           "ThreadSectionLabel"
         ],
         "flutter": {
-          "file": "lib/pages/inbox/widgets/chat_conversations_list.dart",
+          "file": "packages/catch_pages/lib/inbox/widgets/chat_conversations_list.dart",
           "symbol": "ChatConversationsList"
         },
         "currentOwner": "ChatConversationsList + EventChatDirectorySection",
@@ -496,7 +496,7 @@
           "NoSearchResults"
         ],
         "flutter": {
-          "file": "lib/pages/inbox/widgets/chats_empty_state.dart",
+          "file": "packages/catch_pages/lib/inbox/widgets/chats_empty_state.dart",
           "symbol": "ChatsEmptyState"
         },
         "currentOwner": "ChatsList",
@@ -522,7 +522,7 @@
           "MatchCelebrationDialog"
         ],
         "flutter": {
-          "file": "lib/pages/inbox/match_celebration_dialog.dart",
+          "file": "packages/catch_pages/lib/inbox/match_celebration_dialog.dart",
           "symbol": "MatchCelebrationDialog"
         },
         "currentOwner": "ChatsList",

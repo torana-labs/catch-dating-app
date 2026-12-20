@@ -1,6 +1,6 @@
 part of 'catch_ui_rules.dart';
 
-// D24: what `apps/*/lib` and `lib/pages` reject beyond what the rest of `lib/`
+// D24: what `apps/*/lib` and `packages/catch_pages/lib` reject beyond what the rest of `lib/`
 // rejects. Each list holds only sites no other rule reports, so one mistake
 // gives one diagnostic.
 

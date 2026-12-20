@@ -10,6 +10,7 @@
     "tool/design/component_concepts.mjs",
     "tool/design/component_concepts.test.mjs",
     "lib/**",
+    "packages/catch_pages/lib/**",
     "packages/platform/lib/**",
     "apps/consumer/lib/**",
     "apps/host/lib/**",
@@ -48,7 +49,7 @@
       "appliesTo": [
         "lib/**/presentation/**",
         "packages/catch_*/lib/parts/**",
-        "lib/pages/**",
+        "packages/catch_pages/lib/**",
         "apps/consumer/lib/**",
         "apps/host/lib/**",
         "docs/widget_catalog.md",

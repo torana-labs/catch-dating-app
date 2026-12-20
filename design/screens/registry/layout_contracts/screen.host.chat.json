@@ -4,7 +4,7 @@
       "routes": [
         "hostChatScreen"
       ],
-      "file": "lib/pages/chat/chat_screen.dart",
+      "file": "packages/catch_pages/lib/chat/chat_screen.dart",
       "symbol": "_ChatScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",

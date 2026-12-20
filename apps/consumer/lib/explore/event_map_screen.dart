@@ -3,13 +3,13 @@ import 'package:catch_consumer_app/explore/explore_view_model.dart'
     show
         selectedExploreCityProvider,
         selectedExploreCityWasUserSelectedProvider;
-import 'package:catch_dating_app/pages/event_map/event_map_view_model.dart';
-import 'package:catch_dating_app/pages/event_map/widgets/event_map_loading_body.dart';
-import 'package:catch_dating_app/pages/event_map/widgets/event_pins_map.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/external_event.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_pages/event_map/event_map_view_model.dart';
+import 'package:catch_pages/event_map/widgets/event_map_loading_body.dart';
+import 'package:catch_pages/event_map/widgets/event_pins_map.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';

@@ -240,14 +240,14 @@ test("a legacy member under the new roots fails the scan, and so does an unexpor
   assert.equal(scan.shims.length, 3);
 });
 
-test("the scan covers both app packages and lib/pages, and no other folder", (t) => {
+test("the scan covers both app packages and the pages package, and no other folder", (t) => {
   const old = `${importing}const a = CatchOld();`;
   const root = seedRepository({
     "apps/host/lib/today/today_body.dart": old,
     "apps/consumer/lib/widgets/row.dart": old,
-    "lib/pages/welcome/welcome_screen.dart": old,
-    "lib/pages/moved/moved_screen.dart": old,
-    "lib/pages/welcome/welcome.g.dart": old,
+    "packages/catch_pages/lib/welcome/welcome_screen.dart": old,
+    "packages/catch_pages/lib/moved/moved_screen.dart": old,
+    "packages/catch_pages/lib/welcome/welcome.g.dart": old,
     "lib/hosts/presentation/host_screen.dart": old,
     "apps/host/test/today_test.dart": old,
   });
@@ -255,15 +255,15 @@ test("the scan covers both app packages and lib/pages, and no other folder", (t)
   assert.deepEqual(scanRepository(root).violations.map((violation) => violation.file), [
     "apps/consumer/lib/widgets/row.dart",
     "apps/host/lib/today/today_body.dart",
-    "lib/pages/moved/moved_screen.dart",
-    "lib/pages/welcome/welcome_screen.dart",
+    "packages/catch_pages/lib/moved/moved_screen.dart",
+    "packages/catch_pages/lib/welcome/welcome_screen.dart",
   ]);
   assert.equal(scanRepository(root).shims.length, 1);
   assert.deepEqual(newRootFiles(root), [
     "apps/consumer/lib/widgets/row.dart",
     "apps/host/lib/today/today_body.dart",
-    "lib/pages/moved/moved_screen.dart",
-    "lib/pages/welcome/welcome_screen.dart",
+    "packages/catch_pages/lib/moved/moved_screen.dart",
+    "packages/catch_pages/lib/welcome/welcome_screen.dart",
   ]);
 });
 

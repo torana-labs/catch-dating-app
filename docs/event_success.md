@@ -3692,7 +3692,7 @@ rather than embedded in event-type logic.
 | Attendee companion UI | `apps/consumer/lib/companion/event_success_companion_screen.dart` and `companion_parts/` |
 | Companion loading UI | `apps/consumer/lib/companion/event_success_companion_loading_page_body.dart` (page, stage, and primary-action skeletons) |
 | Companion moment presentation | `apps/consumer/lib/companion/event_success_moment_presentation_state.dart` (localized copy, icons, and choreography projection) |
-| Shared Host/attendee room map | `lib/pages/live_room/event_success_room_map.dart` |
+| Shared Host/attendee room map | `packages/catch_pages/lib/live_room/event_success_room_map.dart` |
 | Assignment overrides | `apps/host/lib/live/assistance/assignments/` (override sheets and typed draft models) |
 | Live reveal UI | `apps/consumer/lib/companion/reveal/` (attendee surfaces, countdown, assignments, standings, and shared clock state) |
 | Backend generators/wingman callables | `functions/src/eventSuccess/` |

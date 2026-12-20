@@ -1,7 +1,7 @@
 {
   "id": "catch.organizer_poster.artwork",
   "symbol": "OrganizerPlaceholderCover",
-  "file": "lib/pages/organizer/organizer_placeholder_cover.dart",
+  "file": "packages/catch_pages/lib/organizer/organizer_placeholder_cover.dart",
   "summary": "Deterministic no-photo organizer artwork used by poster and compact cover states.",
   "states": [
     "standard",

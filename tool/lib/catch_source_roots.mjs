@@ -18,6 +18,12 @@ export const contextLayers = Object.freeze(["domain", "data", "actions", "parts"
 // The guard and the record of the seventeen moves are its only readers.
 export const retiredContextsRoot = "lib/contexts/";
 
+// The root package's library folder. Once the shared pages left it for
+// packages/catch_pages/ (#3094) it held no code, and no app depends on the
+// root package: check_context_map.mjs fails any file under it.
+export const retiredRootLib = "lib/";
+export const retiredPagesRoot = "lib/pages/";
+
 // Readers that cannot call this module: static config, shell, and Dart tools
 // that map package URIs by hand. A context promotion must update each of them;
 // promote_context_package.mjs --verify fails while one does not name the new
@@ -60,6 +66,29 @@ export function readContextMap(root) {
   const map = JSON.parse(fs.readFileSync(file, "utf8"));
   cache.set(file, {modified, map});
   return map;
+}
+
+/**
+ * The shared pages' folder (packages/catch_pages/lib since #3094), from the
+ * map's pages root and without its trailing slash. Null for a tree without a
+ * map, such as a fixture.
+ */
+export function pagesRootOf(map) {
+  const root = map?.roots?.pages;
+  return typeof root === "string" ? root.replace(/\/$/u, "") : null;
+}
+
+export function pagesRoot(root) {
+  return pagesRootOf(readContextMap(root));
+}
+
+/**
+ * The shared pages' folder when it is a package of its own, not under lib/.
+ * A reader that lists "lib" adds these, so the pages stay in its scope.
+ */
+export function pagesPackageRoots(root) {
+  const pages = pagesRoot(root);
+  return pages == null || pages === "lib" || pages.startsWith("lib/") ? [] : [pages];
 }
 
 /** {id, package} for every context, in map order. */

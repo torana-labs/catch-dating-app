@@ -34,38 +34,38 @@
     }
   ],
   "source": {
-    "file": "lib/pages/organizer/organizer_detail_screen.dart",
+    "file": "packages/catch_pages/lib/organizer/organizer_detail_screen.dart",
     "symbol": "OrganizerDetailScreen"
   },
   "stateController": {
     "primary": "HostOrganizerDetailScreenState.fromState + organizerDetailViewModelProvider",
     "files": [
       {
-        "file": "lib/pages/organizer/organizer_detail_screen_state.dart",
+        "file": "packages/catch_pages/lib/organizer/organizer_detail_screen_state.dart",
         "symbol": "HostOrganizerDetailScreenState"
       },
       {
-        "file": "lib/pages/organizer/organizer_detail_screen.dart",
+        "file": "packages/catch_pages/lib/organizer/organizer_detail_screen.dart",
         "symbol": "OrganizerDetailScreen"
       },
       {
-        "file": "lib/pages/organizer/organizer_detail_view_model.dart",
+        "file": "packages/catch_pages/lib/organizer/organizer_detail_view_model.dart",
         "symbol": "organizerDetailViewModel"
       },
       {
-        "file": "lib/pages/organizer/widgets/organizer_detail_body.dart",
+        "file": "packages/catch_pages/lib/organizer/widgets/organizer_detail_body.dart",
         "symbol": "OrganizerDetailBody"
       },
       {
-        "file": "lib/pages/organizer/widgets/organizer_identity_section.dart",
+        "file": "packages/catch_pages/lib/organizer/widgets/organizer_identity_section.dart",
         "symbol": "OrganizerIdentitySection"
       },
       {
-        "file": "lib/pages/organizer/widgets/organizer_events_section.dart",
+        "file": "packages/catch_pages/lib/organizer/widgets/organizer_events_section.dart",
         "symbol": "OrganizerEventsSection"
       },
       {
-        "file": "lib/pages/reviews/reviews_section.dart",
+        "file": "packages/catch_pages/lib/reviews/reviews_section.dart",
         "symbol": "OrganizerReviewsSection"
       }
     ],
@@ -75,7 +75,7 @@
         "symbol": "OrganizerFollowController"
       },
       {
-        "file": "lib/pages/organizer/organizer_host_contact_controller.dart",
+        "file": "packages/catch_pages/lib/organizer/organizer_host_contact_controller.dart",
         "symbol": "OrganizerHostContactController"
       }
     ],
@@ -474,7 +474,7 @@
           "HostOrganizerDetailScreenState"
         ],
         "flutter": {
-          "file": "lib/pages/organizer/organizer_detail_screen_state.dart",
+          "file": "packages/catch_pages/lib/organizer/organizer_detail_screen_state.dart",
           "symbol": "HostOrganizerDetailScreenState"
         },
         "currentOwner": "HostOrganizerDetailScreenState",
@@ -505,7 +505,7 @@
           "OrganizerDetailBody"
         ],
         "flutter": {
-          "file": "lib/pages/organizer/widgets/organizer_detail_body.dart",
+          "file": "packages/catch_pages/lib/organizer/widgets/organizer_detail_body.dart",
           "symbol": "OrganizerDetailBody"
         },
         "currentOwner": "OrganizerDetailScreen",
@@ -535,7 +535,7 @@
           "OrganizerIdentitySection"
         ],
         "flutter": {
-          "file": "lib/pages/organizer/widgets/organizer_identity_section.dart",
+          "file": "packages/catch_pages/lib/organizer/widgets/organizer_identity_section.dart",
           "symbol": "OrganizerIdentitySection"
         },
         "currentOwner": "OrganizerDetailBody",
@@ -566,7 +566,7 @@
           "OrganizerAboutSection"
         ],
         "flutter": {
-          "file": "lib/pages/organizer/widgets/organizer_about_section.dart",
+          "file": "packages/catch_pages/lib/organizer/widgets/organizer_about_section.dart",
           "symbol": "OrganizerAboutSection"
         },
         "currentOwner": "OrganizerDetailBody",
@@ -599,7 +599,7 @@
           "OrganizerSocialsSection"
         ],
         "flutter": {
-          "file": "lib/pages/organizer/widgets/organizer_rail_section.dart",
+          "file": "packages/catch_pages/lib/organizer/widgets/organizer_rail_section.dart",
           "symbol": "OrganizerSocialsSection"
         },
         "currentOwner": "OrganizerDetailBody",
@@ -630,7 +630,7 @@
           "OrganizerEventsSection"
         ],
         "flutter": {
-          "file": "lib/pages/organizer/widgets/organizer_events_section.dart",
+          "file": "packages/catch_pages/lib/organizer/widgets/organizer_events_section.dart",
           "symbol": "OrganizerEventsSection"
         },
         "currentOwner": "OrganizerDetailBody",
@@ -659,7 +659,7 @@
           "OrganizerReviewsSection"
         ],
         "flutter": {
-          "file": "lib/pages/reviews/reviews_section.dart",
+          "file": "packages/catch_pages/lib/reviews/reviews_section.dart",
           "symbol": "OrganizerReviewsSection"
         },
         "currentOwner": "OrganizerDetailBody",
@@ -687,7 +687,7 @@
           "HostOrganizerDetailActions"
         ],
         "flutter": {
-          "file": "lib/pages/organizer/organizer_detail_screen.dart",
+          "file": "packages/catch_pages/lib/organizer/organizer_detail_screen.dart",
           "symbol": "OrganizerDetailScreen"
         },
         "currentOwner": "OrganizerDetailScreen",
@@ -718,7 +718,7 @@
           "HostOrganizerDetailErrorState"
         ],
         "flutter": {
-          "file": "lib/pages/organizer/organizer_detail_screen.dart",
+          "file": "packages/catch_pages/lib/organizer/organizer_detail_screen.dart",
           "symbol": "OrganizerDetailScreen"
         },
         "currentOwner": "HostOrganizerDetailScreenState",

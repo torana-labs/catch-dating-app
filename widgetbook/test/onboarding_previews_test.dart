@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
-import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
+import 'package:catch_pages/onboarding/onboarding_controller.dart';
+import 'package:catch_pages/onboarding/onboarding_step.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

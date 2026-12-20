@@ -1025,7 +1025,7 @@ fastlane lane, so such a build is never uploaded to TestFlight. The App Build
 Matrix's iOS simulator jobs run it with dev after their build, which puts it
 in the merge queue for every iOS build input (the native projects, every
 pubspec and lockfile, `tool/ci/toolchain.env`'s Flutter pin, and
-`lib/pages/frame/app_bootstrap.dart`) and in the nightly. Run it locally with
+`packages/catch_pages/lib/frame/app_bootstrap.dart`) and in the nightly. Run it locally with
 one simulator at a time; it uses a booted iPhone simulator if there is one,
 and replaces that simulator's installed copy of the app with the probe.
 

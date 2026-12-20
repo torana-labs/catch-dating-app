@@ -21,7 +21,7 @@ features.
 
 | Surface | Primary source | Owner document |
 |---|---|---|
-| Consumer and host Flutter apps | `apps/consumer/`, `apps/host/`, shared `lib/` | [docs/app_architecture.md](docs/app_architecture.md) |
+| Consumer and host Flutter apps | `apps/consumer/`, `apps/host/`, shared `packages/catch_pages/` and the context packages | [docs/app_architecture.md](docs/app_architecture.md) |
 | Firestore/data contracts | `contracts/`, `firestore.rules`, `storage.rules` | [docs/data_contracts.md](docs/data_contracts.md) |
 | Cloud Functions | `functions/src/` | [docs/backend_operation_catalog.md](docs/backend_operation_catalog.md) |
 | Marketing website | `website/` | [docs/marketing_website_architecture.md](docs/marketing_website_architecture.md) |
@@ -33,7 +33,7 @@ features.
 
 ## Runtime architecture
 
-Flutter code is organized into bounded contexts placed by `tool/architecture/context_map.json` (see the Bounded Context Contract in [docs/app_architecture.md](docs/app_architecture.md#bounded-context-contract)). Screens compose feature-owned controllers/providers, repositories own remote access, and shared UI belongs in canonical `Catch*` primitives when the concept repeats. `apps/<role>/lib/main*.dart` entrypoints build each application shell through `lib/pages/frame/app_bootstrap.dart`; route, authentication, onboarding, force-update, and role gates determine the visible feature graph.
+Flutter code is organized into bounded contexts placed by `tool/architecture/context_map.json` (see the Bounded Context Contract in [docs/app_architecture.md](docs/app_architecture.md#bounded-context-contract)). Screens compose feature-owned controllers/providers, repositories own remote access, and shared UI belongs in canonical `Catch*` primitives when the concept repeats. `apps/<role>/lib/main*.dart` entrypoints build each application shell through `packages/catch_pages/lib/frame/app_bootstrap.dart`; route, authentication, onboarding, force-update, and role gates determine the visible feature graph.
 
 Firebase Auth is phone-first. Profile creation is an onboarding responsibility, not an incidental auth side effect. Firestore is the operational store; callable Functions own privileged mutations and cross-document invariants. Generated schemas/types keep app, Functions, rules, admin, and website boundaries aligned.
 

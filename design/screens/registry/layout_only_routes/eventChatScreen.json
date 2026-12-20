@@ -4,7 +4,7 @@
       "routes": [
         "eventChatScreen"
       ],
-      "file": "lib/pages/chat/event_chat_screen.dart",
+      "file": "packages/catch_pages/lib/chat/event_chat_screen.dart",
       "symbol": "_EventChatScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",

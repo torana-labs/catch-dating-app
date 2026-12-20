@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/pages/chat/widgets/message_bubble.dart';
+import 'package:catch_pages/chat/widgets/message_bubble.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';

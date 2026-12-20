@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/pages/event/event_share_card.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_pages/event/event_share_card.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';

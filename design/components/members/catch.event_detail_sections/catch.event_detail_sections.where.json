@@ -1,7 +1,7 @@
 {
   "id": "catch.event_detail_sections.where",
   "symbol": "EventWhereSection",
-  "file": "lib/pages/event/widgets/event_page_section.dart",
+  "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
   "summary": "Meeting point, map preview and open-map action.",
   "states": [
     "map",

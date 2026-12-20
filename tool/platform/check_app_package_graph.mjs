@@ -258,6 +258,18 @@ export const packageGraphPolicy = Object.freeze({
     forbiddenPlugins: ["health", "razorpay_flutter"],
     boundary: "organizers context",
   },
+  // The pages both apps show (#3094): event, organizer, chat, sign-in, the
+  // app frame. A page composes any context with catch_ui, and no app or the
+  // root package may join it.
+  catch_pages: {
+    projectRoot: "packages/catch_pages",
+    requiredPackages: ["catch_platform", "catch_ui", "flutter"],
+    allowedPackages: ["audioplayers", "catch_account", "catch_bookings", "catch_connections", "catch_discovery", "catch_events", "catch_formats", "catch_kernel", "catch_l10n", "catch_live", "catch_messaging", "catch_organizers", "catch_payments", "catch_platform", "catch_profiles", "catch_reviews", "catch_safety", "catch_tokens", "catch_ui", "cloud_functions", "firebase_auth", "firebase_core", "firebase_messaging", "firebase_storage", "flutter", "flutter_riverpod", "freezed_annotation", "go_router", "material_ui", "riverpod_annotation"],
+    forbiddenPackages: ["catch_dating_app", "health", "razorpay_flutter"],
+    requiredPlugins: [],
+    forbiddenPlugins: [],
+    boundary: "shared pages",
+  },
   catch_l10n: {
     projectRoot: "packages/l10n",
     requiredPackages: ["flutter", "flutter_localizations", "intl"],
@@ -304,14 +316,14 @@ export const packageGraphPolicy = Object.freeze({
   consumer: {
     projectRoot: "apps/consumer",
     requiredPackages: ["health", "razorpay_flutter"],
-    forbiddenPackages: ["shimmer", "skeletonizer"],
+    forbiddenPackages: ["catch_dating_app", "shimmer", "skeletonizer"],
     requiredPlugins: ["health", "razorpay_flutter"],
     forbiddenPlugins: [],
   },
   host: {
     projectRoot: "apps/host",
     requiredPackages: [],
-    forbiddenPackages: ["health", "razorpay_flutter", "shimmer", "skeletonizer"],
+    forbiddenPackages: ["catch_dating_app", "health", "razorpay_flutter", "shimmer", "skeletonizer"],
     requiredPlugins: [],
     forbiddenPlugins: ["health", "razorpay_flutter"],
   },

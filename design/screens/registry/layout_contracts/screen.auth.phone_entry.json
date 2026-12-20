@@ -5,7 +5,7 @@
         "authScreen",
         "startScreen"
       ],
-      "file": "lib/pages/sign_in/sign_in_screen.dart",
+      "file": "packages/catch_pages/lib/sign_in/sign_in_screen.dart",
       "symbol": "_SignInScreenState",
       "family": "standalone",
       "expression": "CatchScreen",

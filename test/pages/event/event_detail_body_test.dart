@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/pages/event/event_detail_body.dart';
-import 'package:catch_dating_app/pages/event/event_page_state.dart';
-import 'package:catch_dating_app/pages/event/widgets/event_page_section.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
+import 'package:catch_pages/event/event_detail_body.dart';
+import 'package:catch_pages/event/event_page_state.dart';
+import 'package:catch_pages/event/widgets/event_page_section.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';

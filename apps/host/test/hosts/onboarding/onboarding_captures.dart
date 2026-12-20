@@ -1,4 +1,3 @@
-import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_host_app/forms/host_form_payment_controller.dart';
 import 'package:catch_host_app/onboarding/onboarding_controller.dart';
@@ -8,6 +7,7 @@ import 'package:catch_host_app/onboarding/sign_in_screen.dart';
 import 'package:catch_organizers/domain/claimable_organizer.dart';
 import 'package:catch_organizers/domain/organizer_authority.dart';
 import 'package:catch_organizers/organizers.dart';
+import 'package:catch_pages/sign_in/auth_controller.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:riverpod/misc.dart' show Override;

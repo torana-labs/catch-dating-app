@@ -86,7 +86,7 @@ flutter analyze --fatal-infos \
   apps/host/lib/onboarding/create_organizer_controller.dart \
   packages/catch_reviews/lib/data/reviews_repository.dart \
   packages/catch_reviews/lib/data/review_callable_adapters.dart \
-  lib/pages/reviews/reviews_section.dart \
+  packages/catch_pages/lib/reviews/reviews_section.dart \
   packages/catch_events/lib/data/event_repository.dart \
   packages/catch_events/lib/data/event_callable_adapters.dart \
   packages/catch_events/lib/data/event_callable_responses.dart \

@@ -325,6 +325,9 @@ test("an app-package build method is held to the same mutation error surface", (
 test("app-package roots are read from disk, so a new package is covered on arrival", (context) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "catch-source-roots-"));
   context.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  // The root lib/ is listed only while it exists (#3094 emptied it).
+  assert.deepEqual(screenSourceRoots(root), []);
+  writeFile(root, "lib/main.dart", "");
   assert.deepEqual(screenSourceRoots(root), ["lib"]);
   writeFile(root, "apps/zeta/lib/main.dart", "");
   writeFile(root, "apps/alpha/lib/main.dart", "");

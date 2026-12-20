@@ -4,6 +4,7 @@ import {
   checkMappedPaths,
   checkMoveTargets,
   checkRetiredContextsRoot,
+  checkRetiredRootLib,
   checkSpecTable,
   loadContextMap,
   placePath,
@@ -130,6 +131,21 @@ test("checkRetiredContextsRoot fails every file under lib/contexts/, with its pa
     /Scaffold packages\/catch_rooms\/ with node tool\/architecture\/promote_context_package\.mjs --apply --context rooms --owns "<what it owns>", which also declares it/u);
   // A sibling that merely shares the prefix is not under the root.
   assert.deepEqual(checkRetiredContextsRoot({map, files: ["lib/contexts_archive/a.dart"]}), []);
+});
+
+test("checkRetiredRootLib fails every file under the root lib/, and points pages at their package", () => {
+  const packaged = {...map, roots: {...map.roots, pages: "packages/catch_pages/lib/"}};
+  assert.deepEqual(checkRetiredRootLib({map: packaged,
+    files: ["packages/catch_pages/lib/event/event_screen.dart", "test/pages/a_test.dart", "lib_archive/a.dart"]}), []);
+  const findings = checkRetiredRootLib({map: packaged,
+    files: ["lib/pages/event/event_screen.dart", "lib/NOTES.md", "lib/contexts/events/a.dart"]});
+  assert.deepEqual(findings.map((finding) => [finding.rule, finding.path]), [
+    ["retiredRootLib", "lib/pages/event/event_screen.dart"],
+    ["retiredRootLib", "lib/NOTES.md"],
+  ]);
+  assert.match(findings[0].reason,
+    /lib\/ is retired: the root package holds no library code, and no app depends on it\. Move this file to packages\/catch_pages\/lib\/event\/event_screen\.dart\./u);
+  assert.match(findings[1].reason, /Shared pages live in packages\/catch_pages\/lib\/, each bounded context in packages\/catch_<context>\/lib\/ and screens in apps\/<app>\/lib\//u);
 });
 
 test("scanContextMap reports a spec table that drifts from the map", () => {

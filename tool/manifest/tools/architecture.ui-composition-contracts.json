@@ -22,6 +22,7 @@
     "apps/consumer/lib/routing/consumer_router.dart",
     "apps/host/lib/routing/host_router.dart",
     "lib/**",
+    "packages/catch_pages/lib/**",
     "packages/platform/lib/**",
     "apps/host/lib/**",
     "apps/consumer/lib/**"

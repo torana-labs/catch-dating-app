@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/pages/sign_in/auth_form_keys.dart';
-import 'package:catch_dating_app/pages/sign_in/auth_step_screen.dart';
-import 'package:catch_dating_app/pages/sign_in/sign_in_body.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_pages/sign_in/auth_form_keys.dart';
+import 'package:catch_pages/sign_in/auth_step_screen.dart';
+import 'package:catch_pages/sign_in/sign_in_body.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_tokens/catch_tokens.dart';

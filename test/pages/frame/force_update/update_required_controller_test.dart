@@ -1,5 +1,5 @@
 import 'package:catch_account/domain/app_version_config.dart';
-import 'package:catch_dating_app/pages/frame/force_update/update_required_controller.dart';
+import 'package:catch_pages/frame/force_update/update_required_controller.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

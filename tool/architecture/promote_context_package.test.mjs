@@ -372,6 +372,7 @@ function scaffoldFixture() {
     "build.yaml": "targets:\n  $default:\n",
     "packages/catch_account/pubspec.yaml": "name: catch_account\n",
     "packages/catch_test_support/pubspec.yaml": "name: catch_test_support\n\ndependencies:\n  catch_account:\n    path: ../catch_account\n",
+    "packages/catch_pages/pubspec.yaml": "name: catch_pages\n\ndependencies:\n  catch_account:\n    path: ../catch_account\n",
     "apps/consumer/pubspec.yaml": "name: catch_consumer_app\n\ndependencies:\n  catch_account:\n    path: ../../packages/catch_account\n",
     "apps/host/pubspec.yaml": "name: catch_host_app\n\ndependencies:\n  catch_account:\n    path: ../../packages/catch_account\n",
     "widgetbook/pubspec.yaml": "name: widgetbook_workspace\n\ndependencies:\n  catch_account:\n    path: ../packages/catch_account\n",
@@ -408,6 +409,7 @@ test("--plan scaffolds the package and registers it everywhere packages are list
     "apps/host/pubspec.yaml",
     "docs/app_architecture.md",
     "nx.json",
+    "packages/catch_pages/pubspec.yaml",
     "packages/catch_rooms/analysis_options.yaml",
     "packages/catch_rooms/build.yaml",
     "packages/catch_rooms/lib/README.md",
@@ -426,6 +428,7 @@ test("--plan scaffolds the package and registers it everywhere packages are list
   assert.match(writes["pubspec.yaml"], /^ {2}catch_rooms:\n {4}path: packages\/catch_rooms$/mu);
   assert.match(writes["apps/host/pubspec.yaml"], /^ {2}catch_rooms:\n {4}path: \.\.\/\.\.\/packages\/catch_rooms$/mu);
   assert.match(writes["packages/catch_test_support/pubspec.yaml"], /^ {4}path: \.\.\/catch_rooms$/mu);
+  assert.match(writes["packages/catch_pages/pubspec.yaml"], /^ {4}path: \.\.\/catch_rooms$/mu);
   assert.match(writes["widgetbook/pubspec.yaml"], /^ {4}path: \.\.\/packages\/catch_rooms$/mu);
   assert.match(writes["packages/catch_rooms/pubspec.yaml"], /^name: catch_rooms\n/u);
   for (const name of scaffoldDependencies()) {

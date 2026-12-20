@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/pages/frame/app_router_root.dart';
 import 'package:catch_host_app/routing/host_router.dart';
+import 'package:catch_pages/frame/app_router_root.dart';
 import 'package:flutter/widgets.dart';
 
 /// Host-owned app root selecting only the Host router and default capabilities.

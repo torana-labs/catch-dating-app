@@ -6,6 +6,7 @@
       "title": "Protect the submitted request snapshot while an operation is pending",
       "appliesTo": [
         "lib/**/presentation/**",
+        "packages/catch_pages/lib/**/presentation/**",
         "website/src/features/**",
         "admin/src/features/**",
         "design/screens/catch.screens.json",

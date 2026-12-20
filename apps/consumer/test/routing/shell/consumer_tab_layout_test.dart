@@ -1,6 +1,6 @@
 import 'package:catch_consumer_app/routing/shell/consumer_tab_layout.dart';
-import 'package:catch_dating_app/pages/frame/routing/shell/app_shell_keys.dart';
-import 'package:catch_dating_app/pages/frame/routing/shell/shell_chrome.dart';
+import 'package:catch_pages/frame/routing/shell/app_shell_keys.dart';
+import 'package:catch_pages/frame/routing/shell/shell_chrome.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';

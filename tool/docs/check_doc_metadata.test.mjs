@@ -301,7 +301,7 @@ function git(repo, args) {
 test("literal document references respect Markdown relativity and repository code paths", () => {
   const refs = documentReferences("docs/plans/current.md", [
     "[Owner](../owner.md#policy)",
-    "`docs/owner.md:42` and `../../lib/README.md`",
+    "`docs/owner.md:42` and `../../tool/README.md`",
     "[nested](docs/owner.md)",
     "[External](https://example.com/docs/owner.md)",
     "[space](<../old%20plan.md>)",
@@ -311,7 +311,7 @@ test("literal document references respect Markdown relativity and repository cod
   assert.deepEqual(refs, [
     {path: "docs/owner.md", line: 1},
     {path: "docs/owner.md", line: 2},
-    {path: "lib/README.md", line: 2},
+    {path: "tool/README.md", line: 2},
     {path: "docs/plans/docs/owner.md", line: 3},
     {path: "docs/old plan.md", line: 5},
     {path: "docs/owner.md", line: 6},
@@ -336,7 +336,7 @@ test("inventory includes ungoverned Markdown and exposes headings and incoming r
 
 test("retirement finds remaining references without blocking unrelated historical broken links", () => {
   const findings = retiredDocumentReferences({
-    paths: new Set(["docs/README.md", "lib/README.md"]),
+    paths: new Set(["docs/README.md", "tool/README.md"]),
     readSource: (p) => p === "docs/README.md"
       ? "[Old](plans/old.md#acceptance)\n[Existing broken](already-missing.md)"
       : "See `docs/plans/old.md`.\n",
@@ -344,7 +344,7 @@ test("retirement finds remaining references without blocking unrelated historica
   });
   assert.deepEqual(findings.map((f) => [f.path, f.line, f.target]), [
     ["docs/README.md", 1, "docs/plans/old.md"],
-    ["lib/README.md", 1, "docs/plans/old.md"],
+    ["tool/README.md", 1, "docs/plans/old.md"],
   ]);
 });
 
@@ -489,7 +489,7 @@ test("machine references to removed documents and headings fail; old gaps are ad
     matches,
     retiredPaths: ["docs/plans/old.md"],
     retiredByName: uniqueRetiredNames(
-      ["docs/plans/old.md", "docs/README.md", "lib/README.md", "docs/guide.md"],
+      ["docs/plans/old.md", "docs/README.md", "tool/README.md", "docs/guide.md"],
       ["docs/plans/old.md", "docs/README.md"]),
     changedPaths: ["docs/guide.md"],
     readBase: (file) => sources.base[file],

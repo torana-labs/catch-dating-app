@@ -9,7 +9,7 @@ import {
   rulesPathGoverns,
 } from "./lib/firestore_rules_blocks.mjs";
 import {firestoreContractDir, loadFirestoreContract} from "./lib/firestore_contract.mjs";
-import {contextPackageRoots} from "../lib/catch_source_roots.mjs";
+import {contextPackageRoots, pagesPackageRoots} from "../lib/catch_source_roots.mjs";
 
 const toolDir = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -228,13 +228,11 @@ function canonicalCallableName(title) {
 }
 
 function collectDartHttpsCallableUses() {
-  const libDir = path.join(repoRoot, "lib");
-  if (!fs.existsSync(libDir)) return [];
   const uses = [];
   const pattern = /httpsCallable\(\s*['"]([^'"]+)['"]/g;
-  const alsoDirs = ["packages/platform/lib", ...contextPackageRoots(repoRoot)]
+  const dirs = ["lib", ...pagesPackageRoots(repoRoot), "packages/platform/lib", ...contextPackageRoots(repoRoot)]
     .map((root) => path.join(repoRoot, root)).filter((dir) => fs.existsSync(dir));
-  for (const file of [...walkFiles(libDir), ...alsoDirs.flatMap((dir) => walkFiles(dir))]) {
+  for (const file of dirs.flatMap((dir) => walkFiles(dir))) {
     if (!file.endsWith(".dart") ||
         file.endsWith(".g.dart") ||
         file.endsWith(".freezed.dart")) {

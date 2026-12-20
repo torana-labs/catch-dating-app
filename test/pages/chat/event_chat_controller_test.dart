@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/pages/chat/event_chat_controller.dart';
 import 'package:catch_messaging/data/event_chat_repository.dart';
 import 'package:catch_messaging/data/event_chat_signals.dart';
 import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_messaging/domain/event_chat_timing.dart';
+import 'package:catch_pages/chat/event_chat_controller.dart';
 import 'package:catch_test_support/chats/event_chat_fixtures.dart'
     show roomAccess;
 import 'package:catch_test_support/test_pump_helpers.dart';

@@ -1,7 +1,7 @@
 {
   "id": "catch.event_detail_sections.intro",
   "symbol": "EventIntroSection",
-  "file": "lib/pages/event/widgets/event_page_section.dart",
+  "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
   "summary": "Kicker, title, host line and the when, where and price fact tiles, then the description.",
   "states": [
     "standard",

@@ -2,9 +2,9 @@
 // capture's inputs to its own imports; see docs/marketing_app_media_pipeline.md.
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/pages/chat/event_chat_controller.dart';
-import 'package:catch_dating_app/pages/chat/event_chat_screen.dart';
 import 'package:catch_messaging/domain/event_chat.dart';
+import 'package:catch_pages/chat/event_chat_controller.dart';
+import 'package:catch_pages/chat/event_chat_screen.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';

@@ -70,7 +70,7 @@ Typed handoffs:
 | `OrganizerLiveGuideScreen` | `apps/host/lib/organizer/live_guide_screen.dart` | Actions: save_event_defaults. |
 | `HostTeamManagementController` | `apps/host/lib/organizer/team/host_team_management_controller.dart` | Actions: add_host, remove_host, transfer_organizer_ownership. |
 | `HostProfileController` | `apps/host/lib/organizer/host_profile_controller.dart` | Actions: create_host_profile, save_host_profile. |
-| `AuthSessionController` | `lib/pages/account/auth_session_controller.dart` | Actions: sign_out. |
+| `AuthSessionController` | `packages/catch_pages/lib/account/auth_session_controller.dart` | Actions: sign_out. |
 | `HostShellScreen` | `apps/host/lib/routing/shell/host_shell_screen.dart` | Actions: switch_organizer. |
 
 ## Shared dependencies

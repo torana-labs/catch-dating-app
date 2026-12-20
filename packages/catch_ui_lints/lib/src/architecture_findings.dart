@@ -98,6 +98,8 @@ class ArchitectureFinding {
 }
 
 const _appPackage = 'package:catch_dating_app/';
+// The shared pages' package (#3094), resolved to the map's pages root.
+const _pagesPackage = 'package:catch_pages/';
 
 const _allowedDomainPackages = <String>{
   'catch_dating_app',
@@ -173,6 +175,7 @@ String? architectureRelativePath(String absolutePath) {
       .substring(root.length + 1)
       .replaceFirst(_probePrefix, '');
   return relative.startsWith('lib/') ||
+          isPagesSource(relative) ||
           relative.startsWith('packages/kernel/lib/') ||
           relative.startsWith('packages/platform/lib/') ||
           RegExp(r'^apps/[^/]+/lib/').hasMatch(relative) ||
@@ -183,7 +186,7 @@ String? architectureRelativePath(String absolutePath) {
 
 // Places a file for the dependency-direction rules: legacy features use
 // lib/<feature>/<layer>/; bounded-context roots use packages/catch_<context>/lib/,
-// packages/platform/lib/, lib/pages/<page>/ and apps/<app>/lib/<destination>/ (held to
+// packages/platform/lib/, packages/catch_pages/lib/<page>/ and apps/<app>/lib/<destination>/ (held to
 // screen rules). packages/kernel/lib/ is its own layer: its pubspec holds its
 // imports, and the clock rule, which no dependency can hold, still reads it.
 ({String root, String owner, String layer})? placeSource(String relativePath) {
@@ -203,7 +206,9 @@ String? architectureRelativePath(String absolutePath) {
   if (RegExp(r'^packages/platform/lib/.+\.dart$').hasMatch(relativePath)) {
     return (root: 'platform', owner: 'platform', layer: 'platform');
   }
-  var match = RegExp(r'^lib/pages/([^/]+)/.+\.dart$').firstMatch(relativePath);
+  var match = RegExp(
+    r'^packages/catch_pages/lib/([^/]+)/.+\.dart$',
+  ).firstMatch(relativePath);
   if (match != null) {
     return (root: 'pages', owner: 'pages/${match[1]}', layer: 'presentation');
   }
@@ -261,9 +266,14 @@ List<DirectiveUri> _namespaceUris(NamespaceDirective directive) => [
 String resolveAppImport(String relativePath, String uri) {
   if (RegExp(r'^[A-Za-z][A-Za-z0-9+.-]*:').hasMatch(uri)) return uri;
   final resolved = _resolvedPath(relativePath, uri);
-  return resolved.startsWith('/lib/')
-      ? '$_appPackage${resolved.substring('/lib/'.length)}'
-      : uri;
+  if (resolved.startsWith('/lib/')) {
+    return '$_appPackage${resolved.substring('/lib/'.length)}';
+  }
+  // A page's relative import names the pages package (#3094).
+  if (!pagesRoot.startsWith('lib/') && resolved.startsWith('/$pagesRoot')) {
+    return '$_pagesPackage${resolved.substring(pagesRoot.length + 1)}';
+  }
+  return uri;
 }
 
 String _resolvedPath(String relativePath, String uri) =>
@@ -274,12 +284,16 @@ String? resolveLibPath(String relativePath, String uri) {
   if (uri.startsWith(_appPackage)) {
     return 'lib/${uri.substring(_appPackage.length)}';
   }
+  if (uri.startsWith(_pagesPackage)) {
+    return '$pagesRoot${uri.substring(_pagesPackage.length)}';
+  }
   final contextPackagePath = contextPackageUriPath(uri);
   if (contextPackagePath != null) return contextPackagePath;
   if (RegExp(r'^[A-Za-z][A-Za-z0-9+.-]*:').hasMatch(uri)) return null;
   final resolved = _resolvedPath(relativePath, uri);
   if (resolved.startsWith('/lib/')) return resolved.substring(1);
-  return isContextPackageSource(resolved.substring(1))
+  return isContextPackageSource(resolved.substring(1)) ||
+          isPagesSource(resolved.substring(1))
       ? resolved.substring(1)
       : null;
 }

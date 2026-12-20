@@ -57,13 +57,13 @@
         "symbol": "watchOwnEventCardsForEvents"
       },
       {
-        "file": "lib/pages/reviews/write_review_sheet.dart",
+        "file": "packages/catch_pages/lib/reviews/write_review_sheet.dart",
         "symbol": "showWriteReviewSheet"
       }
     ],
     "mutationOwners": [
       {
-        "file": "lib/pages/reviews/write_review_sheet.dart",
+        "file": "packages/catch_pages/lib/reviews/write_review_sheet.dart",
         "symbol": "showWriteReviewSheet"
       },
       {

@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/pages/organizer/widgets/organizer_detail_body.dart';
+import 'package:catch_pages/organizer/widgets/organizer_detail_body.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 

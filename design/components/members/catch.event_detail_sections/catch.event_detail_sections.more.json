@@ -1,7 +1,7 @@
 {
   "id": "catch.event_detail_sections.more",
   "symbol": "EventMoreSection",
-  "file": "lib/pages/event/widgets/event_page_section.dart",
+  "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
   "summary": "A rail of the organiser's other upcoming events.",
   "states": [
     "rail"

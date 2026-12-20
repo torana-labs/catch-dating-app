@@ -719,7 +719,7 @@ CandidateDisposition _dispositionFor({
 
   // ── Bootstrap / framework / central logging seams ──────────────────────────
   if (rule.id == 'global_error_handler') {
-    if (path == 'lib/pages/frame/app_bootstrap.dart') {
+    if (path == 'packages/catch_pages/lib/frame/app_bootstrap.dart') {
       return const CandidateDisposition(
         status: CandidateStatus.intentional,
         reason: 'bootstrap owns framework/platform global error handlers',
@@ -816,7 +816,7 @@ CandidateDisposition _throwDisposition(
   }
 
   // Bootstrap config invariants are programmer/setup errors.
-  if (path == 'lib/pages/frame/app_bootstrap.dart') {
+  if (path == 'packages/catch_pages/lib/frame/app_bootstrap.dart') {
     return const CandidateDisposition(
       status: CandidateStatus.intentional,
       reason: 'bootstrap configuration invariant (programmer/setup error)',

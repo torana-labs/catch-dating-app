@@ -1,5 +1,5 @@
 import 'package:catch_consumer_app/home/dashboard_home_body.dart';
-import 'package:catch_dating_app/pages/check_in/event_check_in_qr_scanner.dart';
+import 'package:catch_pages/check_in/event_check_in_qr_scanner.dart';
 import 'package:catch_test_support/app_shell/app_shell_test_binding.dart';
 import 'package:catch_test_support/event_viewer_state_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart' as event_helpers;

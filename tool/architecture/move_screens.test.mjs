@@ -501,7 +501,9 @@ test("newRootMatcher reads the per-line _newRootPatterns list exactly as the old
     "lib/dashboard/presentation/dashboard_home_screen.dart",
     "packages/catch_ui/lib/catch_ui.dart",
   ]) {
-    assert.equal(listed(file), single(file), file);
+    // The pages left lib/pages for packages/catch_pages/lib (#3094); the old
+    // single RegExp predates that move.
+    assert.equal(listed(file.replace(/^lib\/pages\//u, "packages/catch_pages/lib/")), single(file), file);
   }
   assert.throws(() => newRootMatcher("const _newRootPatterns = <String>[\n];\n"), /lists no _newRootPatterns/u);
 });

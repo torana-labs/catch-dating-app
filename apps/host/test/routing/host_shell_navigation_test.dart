@@ -2,14 +2,14 @@ import 'dart:ui' show SemanticsAction, Tristate;
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_connections/data/match_repository.dart';
-import 'package:catch_dating_app/pages/frame/routing/shell/app_shell_keys.dart';
-import 'package:catch_dating_app/pages/frame/routing/shell/shell_chrome.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
 import 'package:catch_host_app/routing/host_router.dart';
 import 'package:catch_host_app/routing/shell/host_shell_navigation.dart';
 import 'package:catch_host_app/routing/shell/host_shell_screen.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_pages/frame/routing/shell/app_shell_keys.dart';
+import 'package:catch_pages/frame/routing/shell/shell_chrome.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/error_logger.dart';

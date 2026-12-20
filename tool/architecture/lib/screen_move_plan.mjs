@@ -1,7 +1,7 @@
 // Plans one Phase 4 screen-move group: which files move where (a library
 // with its handwritten and generated parts), and whether the move keeps every
 // import legal: nothing left in lib/ imports a file leaving for an app, no
-// app imports another app's files, and a file moving into lib/pages or
+// app imports another app's files, and a file moving into packages/catch_pages/lib or
 // a context package imports only the layers below it.
 import path from "node:path";
 import {packageOfPath, resolveUri} from "./dart_moves.mjs";
@@ -222,7 +222,7 @@ function ownImportErrors({graph, library, target, after, map, testMove = false})
         }
         if (into == null) continue;
         if (usedApp != null) {
-          errors.push({kind: "upwardLayerImport", file: library, message: `${library} moves into ${into === "pages" ? "lib/pages" : `its context package`} but imports ${location}, an app file.`});
+          errors.push({kind: "upwardLayerImport", file: library, message: `${library} moves into ${into === "pages" ? map.roots.pages.replace(/\/$/u, "") : `its context package`} but imports ${location}, an app file.`});
           continue;
         }
         const place = location.startsWith("lib/") || placeContextPathIn(map, location) != null
@@ -232,7 +232,7 @@ function ownImportErrors({graph, library, target, after, map, testMove = false})
         const rank = {kernel: 0, platform: 1, context: 2, pages: 3, app: 4};
         const ownRank = into === "pages" ? 3 : 2;
         if (rank[place.layer] > ownRank) {
-          errors.push({kind: "upwardLayerImport", file: library, message: `${library} moves into ${into === "pages" ? "lib/pages" : `its context package`} but imports ${location} (${place.layer} layer).`});
+          errors.push({kind: "upwardLayerImport", file: library, message: `${library} moves into ${into === "pages" ? map.roots.pages.replace(/\/$/u, "") : `its context package`} but imports ${location} (${place.layer} layer).`});
         } else if (fromContext != null && place.layer === "context" && place.context !== fromContext &&
             (map.contextRank.get(place.context) ?? -1) > (map.contextRank.get(fromContext) ?? -1)) {
           errors.push({kind: "contextOrderImport", file: library, message: `${library} moves into the ${fromContext} context but imports ${location} from ${place.context}, which is declared after it.`});
@@ -245,7 +245,7 @@ function ownImportErrors({graph, library, target, after, map, testMove = false})
 
 // The lib/ files that would have to join the group to clear its closure
 // errors, found by following importers until none stays behind. Importers in
-// a context package, lib/pages or lib/routing cannot follow a screen into an app;
+// a context package, packages/catch_pages/lib or lib/routing cannot follow a screen into an app;
 // they are reported as blockers.
 export function suggestClosure({graph, moves, errors, map}) {
   const additions = new Set();
@@ -376,17 +376,17 @@ function suggest(file, rules, app) {
 // The shared pages and the files that open them. A file both apps reach is
 // suggested for the first page whose closure holds it.
 export const pageSeeds = [
-  {page: "frame", files: ["lib/pages/frame/app.dart", "lib/pages/frame/app_bootstrap.dart", "lib/pages/frame/consumer_bootstrap.dart"]},
-  {page: "start", files: ["lib/pages/start/start_welcome_route_screen.dart"]},
-  {page: "sign_in", files: ["lib/pages/sign_in/auth_step_screen.dart"]},
-  {page: "event", files: ["lib/pages/event/event_detail_screen.dart"]},
-  {page: "event_map", files: ["lib/pages/event_map/event_location_map_screen.dart"]},
-  {page: "organizer", files: ["lib/pages/organizer/organizer_detail_screen.dart"]},
+  {page: "frame", files: ["packages/catch_pages/lib/frame/app.dart", "packages/catch_pages/lib/frame/app_bootstrap.dart", "packages/catch_pages/lib/frame/consumer_bootstrap.dart"]},
+  {page: "start", files: ["packages/catch_pages/lib/start/start_welcome_route_screen.dart"]},
+  {page: "sign_in", files: ["packages/catch_pages/lib/sign_in/auth_step_screen.dart"]},
+  {page: "event", files: ["packages/catch_pages/lib/event/event_detail_screen.dart"]},
+  {page: "event_map", files: ["packages/catch_pages/lib/event_map/event_location_map_screen.dart"]},
+  {page: "organizer", files: ["packages/catch_pages/lib/organizer/organizer_detail_screen.dart"]},
   {page: "chat", files: [
-    "lib/pages/chat/chat_screen.dart",
-    "lib/pages/chat/event_chat_screen.dart",
-    "lib/pages/chat/event_chat_participants_screen.dart",
-    "lib/pages/chat/event_profile_screen.dart",
+    "packages/catch_pages/lib/chat/chat_screen.dart",
+    "packages/catch_pages/lib/chat/event_chat_screen.dart",
+    "packages/catch_pages/lib/chat/event_chat_participants_screen.dart",
+    "packages/catch_pages/lib/chat/event_profile_screen.dart",
   ]},
 ];
 

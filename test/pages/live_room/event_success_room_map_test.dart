@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/pages/live_room/event_success_room_map.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_live/domain/event_success_layout.dart';
+import 'package:catch_pages/live_room/event_success_room_map.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';

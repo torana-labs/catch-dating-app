@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:catch_dating_app/pages/frame/app_bootstrap.dart';
+import 'package:catch_pages/frame/app_bootstrap.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/services.dart';
 

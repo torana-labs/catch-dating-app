@@ -20,7 +20,7 @@
 //
 // The count must match the baseline. It may fall: record that with --update. A
 // rise fails. A library PR that adds a shim raises `shims` by hand, so the rise
-// is in its diff. Nothing under apps/*/lib or lib/pages may use a deprecated
+// is in its diff. Nothing under apps/*/lib or packages/catch_pages/lib may use a deprecated
 // catch_ui symbol or silence a Catch lint.
 import fs from "node:fs";
 import path from "node:path";
@@ -35,10 +35,10 @@ export const baselinePath = "tool/design/library_shims_baseline.json";
 export {registryPath};
 const barrelPath = "packages/catch_ui/lib/catch_ui.dart";
 const libraryRoot = "packages/catch_ui/lib";
-// The app packages are new roots already (appPackageSourceRoots); lib/pages
+// The app packages are new roots already (appPackageSourceRoots); packages/catch_pages/lib
 // is the one shared folder that is (migration_scope.dart).
 const newRootFolders = [
-  "lib/pages",
+  "packages/catch_pages/lib",
 ];
 
 /** Blanks comments and string bodies, keeping every offset and line. */
@@ -385,7 +385,7 @@ function runCli(argv) {
     process.exit(1);
   }
   if (violations.length) {
-    console.error("Files under apps/*/lib and lib/pages use no deprecated or legacy catch_ui symbol and silence no Catch lint:");
+    console.error("Files under apps/*/lib and packages/catch_pages/lib use no deprecated or legacy catch_ui symbol and silence no Catch lint:");
     for (const {file, line, text} of violations) console.error(`- ${file}:${line} ${text}`);
     process.exit(1);
   }

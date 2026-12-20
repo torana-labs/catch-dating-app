@@ -51,37 +51,37 @@
         "symbol": "HostSignInScreen"
       },
       {
-        "file": "lib/pages/sign_in/sign_in_screen.dart",
+        "file": "packages/catch_pages/lib/sign_in/sign_in_screen.dart",
         "symbol": "SignInScreen"
       },
       {
-        "file": "lib/pages/sign_in/sign_in_body.dart",
+        "file": "packages/catch_pages/lib/sign_in/sign_in_body.dart",
         "symbol": "SignInBody"
       },
       {
-        "file": "lib/pages/sign_in/auth_controller.dart",
+        "file": "packages/catch_pages/lib/sign_in/auth_controller.dart",
         "symbol": "AuthController"
       },
       {
-        "file": "lib/pages/sign_in/auth_controller.dart",
+        "file": "packages/catch_pages/lib/sign_in/auth_controller.dart",
         "symbol": "AuthScreenState"
       },
       {
-        "file": "lib/pages/sign_in/auth_controller.dart",
+        "file": "packages/catch_pages/lib/sign_in/auth_controller.dart",
         "symbol": "AuthStep"
       },
       {
-        "file": "lib/pages/sign_in/auth_presentation_state.dart",
+        "file": "packages/catch_pages/lib/sign_in/auth_presentation_state.dart",
         "symbol": "AuthPhoneEntryViewState"
       },
       {
-        "file": "lib/pages/sign_in/auth_presentation_state.dart",
+        "file": "packages/catch_pages/lib/sign_in/auth_presentation_state.dart",
         "symbol": "AuthOtpEntryViewState"
       }
     ],
     "mutationOwners": [
       {
-        "file": "lib/pages/sign_in/auth_controller.dart",
+        "file": "packages/catch_pages/lib/sign_in/auth_controller.dart",
         "symbol": "AuthController"
       },
       {
@@ -394,7 +394,7 @@
           "AuthScreenState"
         ],
         "flutter": {
-          "file": "lib/pages/sign_in/auth_presentation_state.dart",
+          "file": "packages/catch_pages/lib/sign_in/auth_presentation_state.dart",
           "symbol": "AuthPhoneEntryViewState"
         },
         "currentOwner": "SignInScreen + AuthController + AuthPhoneEntryViewState + AuthOtpEntryViewState",
@@ -420,7 +420,7 @@
           "PhoneEntryStep"
         ],
         "flutter": {
-          "file": "lib/pages/sign_in/sign_in_body.dart",
+          "file": "packages/catch_pages/lib/sign_in/sign_in_body.dart",
           "symbol": "SignInBody"
         },
         "currentOwner": "SignInBody",
@@ -448,7 +448,7 @@
           "OtpEntryStep"
         ],
         "flutter": {
-          "file": "lib/pages/sign_in/sign_in_body.dart",
+          "file": "packages/catch_pages/lib/sign_in/sign_in_body.dart",
           "symbol": "SignInBody"
         },
         "currentOwner": "SignInBody",
@@ -474,7 +474,7 @@
           "AuthErrorFeedback"
         ],
         "flutter": {
-          "file": "lib/pages/sign_in/sign_in_body.dart",
+          "file": "packages/catch_pages/lib/sign_in/sign_in_body.dart",
           "symbol": "SignInBody"
         },
         "currentOwner": "SignInBody",

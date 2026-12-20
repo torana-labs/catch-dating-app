@@ -1,8 +1,8 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/force_update_provider.dart';
 import 'package:catch_consumer_app/routing/consumer_router.dart';
-import 'package:catch_dating_app/pages/frame/app_router_root.dart';
-import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+import 'package:catch_pages/frame/app_router_root.dart';
+import 'package:catch_pages/frame/routing/router_frame.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_ui/catch_ui.dart';

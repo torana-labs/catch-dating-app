@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/pages/reviews/write_review_controller.dart';
+import 'package:catch_pages/reviews/write_review_controller.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/events_test_helpers.dart';

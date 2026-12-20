@@ -1,8 +1,8 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/data/event_viewer_state_provider.dart';
 import 'package:catch_bookings/domain/event_viewer_state.dart';
-import 'package:catch_dating_app/pages/event/event_detail_dock.dart';
-import 'package:catch_dating_app/pages/event/widgets/event_booking_dock.dart';
+import 'package:catch_pages/event/event_detail_dock.dart';
+import 'package:catch_pages/event/widgets/event_booking_dock.dart';
 import 'package:catch_payments/data/payment_repository.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';

@@ -143,8 +143,9 @@ void main() {
   });
   test('app action rows do not directly navigate to routes', () {
     final violations = <String>[];
+    // The shared pages, once lib/pages/ (#3094).
     for (final file in repoDirectory(
-      'lib',
+      'packages/catch_pages/lib',
     ).listSync(recursive: true, followLinks: false).whereType<File>()) {
       final path = file.path;
       if (!path.endsWith('.dart') ||

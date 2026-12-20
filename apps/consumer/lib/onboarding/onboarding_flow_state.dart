@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
-import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_pages/onboarding/onboarding_controller.dart';
+import 'package:catch_pages/onboarding/onboarding_step.dart';
 
 enum OnboardingEntryMode {
   standard,

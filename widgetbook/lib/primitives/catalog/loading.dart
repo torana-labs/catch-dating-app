@@ -1,6 +1,6 @@
 import 'package:catch_consumer_app/routing/shell/app_shell_active_tab.dart';
-import 'package:catch_dating_app/pages/startup/splash_screen.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_pages/startup/splash_screen.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/startup/startup_animation_scope.dart';

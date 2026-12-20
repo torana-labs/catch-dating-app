@@ -43,15 +43,15 @@
         "symbol": "OnboardingScreen"
       },
       {
-        "file": "lib/pages/onboarding/onboarding_controller.dart",
+        "file": "packages/catch_pages/lib/onboarding/onboarding_controller.dart",
         "symbol": "OnboardingController"
       },
       {
-        "file": "lib/pages/onboarding/onboarding_controller.dart",
+        "file": "packages/catch_pages/lib/onboarding/onboarding_controller.dart",
         "symbol": "OnboardingData"
       },
       {
-        "file": "lib/pages/onboarding/onboarding_step.dart",
+        "file": "packages/catch_pages/lib/onboarding/onboarding_step.dart",
         "symbol": "OnboardingStep"
       },
       {
@@ -125,7 +125,7 @@
     ],
     "mutationOwners": [
       {
-        "file": "lib/pages/onboarding/onboarding_controller.dart",
+        "file": "packages/catch_pages/lib/onboarding/onboarding_controller.dart",
         "symbol": "OnboardingController"
       },
       {

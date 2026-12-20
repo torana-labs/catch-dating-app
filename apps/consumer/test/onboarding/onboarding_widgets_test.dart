@@ -10,9 +10,9 @@ import 'package:catch_consumer_app/onboarding/pages/onboarding_profile_prompts_s
 import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_consumer_app/profile/shared/photo_grid_keys.dart';
 import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
-import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
-import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
+import 'package:catch_pages/onboarding/onboarding_controller.dart';
+import 'package:catch_pages/onboarding/onboarding_step.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/theme/app_theme.dart';

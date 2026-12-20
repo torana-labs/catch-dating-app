@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/pages/frame/app_bootstrap.dart';
-import 'package:catch_dating_app/pages/frame/launch_boot_screen.dart';
-import 'package:catch_dating_app/pages/frame/launch_bootstrap_screen.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_pages/frame/app_bootstrap.dart';
+import 'package:catch_pages/frame/launch_boot_screen.dart';
+import 'package:catch_pages/frame/launch_bootstrap_screen.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/startup/startup_animation_scope.dart';
 import 'package:catch_platform/startup/startup_reel_memory.dart';

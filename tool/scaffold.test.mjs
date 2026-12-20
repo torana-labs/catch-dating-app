@@ -89,11 +89,11 @@ const dryRuns = [
   {
     args: ["screen", "--page", "page_probe"],
     files: [
-      "lib/pages/page_probe/page_probe_screen.dart",
-      "lib/pages/page_probe/page_probe_body.dart",
-      "lib/pages/page_probe/page_probe_view_model.dart",
-      "lib/pages/page_probe/page_probe_view_model.g.dart",
-      "lib/pages/page_probe/widgets/.gitkeep",
+      "packages/catch_pages/lib/page_probe/page_probe_screen.dart",
+      "packages/catch_pages/lib/page_probe/page_probe_body.dart",
+      "packages/catch_pages/lib/page_probe/page_probe_view_model.dart",
+      "packages/catch_pages/lib/page_probe/page_probe_view_model.g.dart",
+      "packages/catch_pages/lib/page_probe/widgets/.gitkeep",
       "test/pages/page_probe/page_probe_body_test.dart",
     ],
   },
@@ -379,7 +379,7 @@ describe("a real run in a temp copy of the tree", {skip: toolchainMissing && "fl
       "apps/consumer/lib/wallet_probe/widgets/probe_body.dart",
       "apps/host/lib/people/audience_probe/widgets/probe_body.dart",
       "packages/contexts/zebras/lib/src/parts/probe_body.dart",
-      "lib/pages/page_probe/widgets/probe_body.dart",
+      "packages/catch_pages/lib/page_probe/widgets/probe_body.dart",
     ];
     for (const file of probes) fs.writeFileSync(inTree(file), probe);
     const result = run("dart", ["analyze", "--format", "machine", "--fatal-infos"], tree);
@@ -394,7 +394,9 @@ describe("a real run in a temp copy of the tree", {skip: toolchainMissing && "fl
       assert.ok(findings.some((finding) => finding.file === file && finding.code === "CATCH_NO_RAW_COLOR"),
         `the plugins did not reach ${file}`);
     }
-    for (const file of probes.filter((candidate) => !candidate.startsWith("packages/"))) {
+    // The shared pages keep the zero-drawing rules they had under lib/ (#3094).
+    for (const file of probes.filter((candidate) => !candidate.startsWith("packages/") ||
+      candidate.startsWith("packages/catch_pages/"))) {
       assert.ok(findings.some((finding) => finding.file === file && finding.code === "CATCH_NO_RAW_SURFACE_SHELL"),
         `the zero-drawing rules did not reach ${file}`);
     }

@@ -1084,8 +1084,15 @@ test("the Host trigger follows every package its build depends on", () => {
   };
   visit("apps/host");
   // Pinned so a broken walk can't pass by finding nothing.
-  for (const expected of [".", "packages/catch_tokens", "packages/catch_ui", "packages/kernel", "packages/l10n"]) {
+  // The shared pages replaced the root package in the closure (#3094).
+  for (const expected of ["packages/catch_pages", "packages/catch_tokens", "packages/catch_ui", "packages/kernel",
+    "packages/l10n"]) {
     assert.ok(closure.has(expected), `Host build closure is missing ${expected}`);
+  }
+  assert.ok(!closure.has("."), "the Host build must not depend on the root package");
+  // The root pubspec is the workspace root, whose resolution the Host build uses.
+  for (const file of ["pubspec.yaml", "pubspec.lock"]) {
+    assert.ok(triggers(file), `${file} must release the Host website`);
   }
   for (const directory of closure) {
     for (const file of ["lib/example.dart", "pubspec.yaml"]) {

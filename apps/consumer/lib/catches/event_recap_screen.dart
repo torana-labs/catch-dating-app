@@ -9,7 +9,6 @@ import 'package:catch_consumer_app/catches/event_recap_host_photos_section.dart'
 import 'package:catch_consumer_app/catches/event_recap_screen_state.dart';
 import 'package:catch_consumer_app/catches/event_recap_view_model.dart';
 import 'package:catch_consumer_app/catches/swipe_keys.dart';
-import 'package:catch_dating_app/pages/reviews/review_star_copy.dart';
 import 'package:catch_events/data/event_host_photos_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
@@ -20,6 +19,7 @@ import 'package:catch_messaging/data/event_chat_repository.dart';
 import 'package:catch_organizers/actions/organizer_follow_controller.dart';
 import 'package:catch_organizers/data/organizer_follow_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_pages/reviews/review_star_copy.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';

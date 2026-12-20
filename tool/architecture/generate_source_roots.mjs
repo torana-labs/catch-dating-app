@@ -33,6 +33,11 @@ export function renderSourceRootsDart(map) {
     collection("const generatedContextPackages = <String, String>{",
       packages.map((entry) => `'${entry.id}': '${entry.package}'`), "};"),
     "",
+    ...(map.roots?.pages == null ? [] : [
+      "/// The folder that holds the pages both apps show.",
+      `const generatedPagesRoot = '${map.roots.pages}';`,
+      "",
+    ]),
   ];
   return lines.join("\n");
 }

@@ -48,7 +48,7 @@
         "lib/**",
         "packages/platform/lib/**",
         "packages/catch_*/lib/parts/**",
-        "lib/pages/**",
+        "packages/catch_pages/lib/**",
         "apps/consumer/lib/**",
         "apps/host/lib/**"
       ],
@@ -60,7 +60,7 @@
       "appliesTo": [
         "lib/**/presentation/**",
         "packages/catch_*/lib/parts/**",
-        "lib/pages/**",
+        "packages/catch_pages/lib/**",
         "test/**"
       ],
       "instruction": "When credible initial or fallback data is available (route extra, cached value, optimistic snapshot), render it ahead of blocking loading states. Known layouts use CatchSkeleton.content or the matching CatchSection loading constructor and real CatchFieldLayout. When fetched data determines the page structure, preserve its known chrome and center progress in CatchStateViewport.loading or .sliverLoading; unresolved sheet and inline sections use a bounded CatchLoadingIndicator. Initial provider loads must reach an actionable error state after the shared presentation deadline, and CatchAsyncBoundary and its sliver constructor call sites must supply onRetry that restarts the failing provider boundary."
@@ -71,7 +71,7 @@
       "appliesTo": [
         "lib/**/presentation/**",
         "packages/catch_*/lib/parts/**",
-        "lib/pages/**"
+        "packages/catch_pages/lib/**"
       ],
       "instruction": "AsyncValue/stream error branches must render CatchLocalizedErrorState (including inline/compact modes) or CatchLocalizedSliverErrorState with mapped copy. Provider failures use onRetry that invalidates the failing provider; terminal full-screen and sliver route errors use a truthful secondary action such as CatchErrorBackButton. Reserve CatchEmptyState for genuinely-empty success states; never route an error into an empty-state or a hand-rolled card that discards the error object."
     },
@@ -81,7 +81,7 @@
       "appliesTo": [
         "lib/**/presentation/**",
         "packages/catch_*/lib/parts/**",
-        "lib/pages/**"
+        "packages/catch_pages/lib/**"
       ],
       "instruction": "Remote images must render through a shared CatchNetworkImage primitive providing caching, cacheWidth/cacheHeight decode sizing, a branded errorBuilder, and a loading placeholder. Raw Image.network in feature code is forbidden."
     },
@@ -90,6 +90,7 @@
       "title": "Code lives in a declared bounded context and depends only downward",
       "appliesTo": [
         "lib/**",
+        "packages/catch_pages/lib/**",
         "packages/platform/lib/**",
         "tool/architecture/context_map.json",
         "tool/architecture/check_context_map.mjs",
@@ -102,6 +103,7 @@
       "title": "Providers are declared only with @riverpod code generation",
       "appliesTo": [
         "lib/**",
+        "packages/catch_pages/lib/**",
         "apps/*/lib/**",
         "packages/kernel/lib/**",
         "packages/platform/lib/**"
@@ -113,6 +115,7 @@
       "title": "Firestore stays in the data layer",
       "appliesTo": [
         "lib/**",
+        "packages/catch_pages/lib/**",
         "apps/*/lib/**",
         "packages/platform/lib/**"
       ],
@@ -122,7 +125,8 @@
       "id": "CONTROLLER-BOUNDARY-001",
       "title": "Keep product behavior out of presentation widgets",
       "appliesTo": [
-        "lib/**/presentation/**"
+        "lib/**/presentation/**",
+        "packages/catch_pages/lib/**/presentation/**"
       ],
       "instruction": "Widgets may own focus, scroll, animations, navigation, temporary input state, and rendering. Move repository writes, repository-provider reads, validation decisions, mutation orchestration, product side effects, and WidgetRef-threaded provider access into controllers, view-model providers, or repositories. Business loaded data, cursors, pending/error/retry and completion identity remain controller responsibilities even when an injected callback or generated action performs the write. Consumer widgets and controller filenames do not exempt these responsibilities. Keep genuine mechanical feedback distinct; preserve domain currentness, cancellation, snapshot and idempotency fences when moving ownership."
     },
@@ -131,17 +135,20 @@
       "title": "Layer imports follow dependency direction",
       "appliesTo": [
         "lib/**",
+        "packages/catch_pages/lib/**",
         "packages/platform/lib/**",
         "apps/*/lib/**"
       ],
-      "instruction": "Layer imports follow the declared dependency direction. lib/*/domain/** must not import Flutter, Riverpod, Firebase, routing, or platform plugin packages; Timestamp/serialization handling routes through packages/platform/lib/firebase/firestore_converters.dart, and new domain code must not add direct imports. lib/*/data/** and lib/*/domain/** must not import feature presentation code. Feature presentation must not import sibling feature presentation internals. Sanctioned seams are (a) a sibling feature public controller (presentation/*_controller.dart) imported from a route screen (*_screen.dart) or another controller, and (b) symbols exported by the sibling feature root barrel (lib/<feature>/<feature>.dart), where every presentation export in a barrel requires a // public-api: annotation. Direct deep imports of sibling presentation files remain violations. Widgets, bodies, state adapters, and view models are feature internals — when another feature needs a read model, expose a narrow public provider/contract or annotated barrel seam instead. The same rules apply by placement to the bounded-context packages: packages/catch_<context>/lib/domain/** and packages/kernel/** are domain, packages/catch_<context>/lib/data/** is data, actions/ are controllers, parts/ stay provider-free, and lib/pages/** and apps/<app>/lib/<destination>/** are screens; findings under these roots take no exceptions. These are catch_arch_* analyzer lints. Findings in the context packages, lib/pages/, packages/kernel/lib/, packages/platform/lib/ and the app destinations take no // ignore at all (catch_arch_invalid_ignore rejects it), and handwritten providers and Firestore outside the data layer take none anywhere: fix the code. Only a legacy feature folder may carry a reasoned // ignore: catch_ui_lints/<code> -- <reason> next to the code, which the lints reject when it is file-wide, unreasoned or stale. A provider-free file (a *_state.dart adapter, a context parts/ widget, or a file marked // architecture: provider-free) uses no Riverpod, routing, data-layer or repository API."
+      "instruction": "Layer imports follow the declared dependency direction. lib/*/domain/** must not import Flutter, Riverpod, Firebase, routing, or platform plugin packages; Timestamp/serialization handling routes through packages/platform/lib/firebase/firestore_converters.dart, and new domain code must not add direct imports. lib/*/data/** and lib/*/domain/** must not import feature presentation code. Feature presentation must not import sibling feature presentation internals. Sanctioned seams are (a) a sibling feature public controller (presentation/*_controller.dart) imported from a route screen (*_screen.dart) or another controller, and (b) symbols exported by the sibling feature root barrel (lib/<feature>/<feature>.dart), where every presentation export in a barrel requires a // public-api: annotation. Direct deep imports of sibling presentation files remain violations. Widgets, bodies, state adapters, and view models are feature internals — when another feature needs a read model, expose a narrow public provider/contract or annotated barrel seam instead. The same rules apply by placement to the bounded-context packages: packages/catch_<context>/lib/domain/** and packages/kernel/** are domain, packages/catch_<context>/lib/data/** is data, actions/ are controllers, parts/ stay provider-free, and packages/catch_pages/lib/** and apps/<app>/lib/<destination>/** are screens; findings under these roots take no exceptions. These are catch_arch_* analyzer lints. Findings in the context packages, packages/catch_pages/lib/, packages/kernel/lib/, packages/platform/lib/ and the app destinations take no // ignore at all (catch_arch_invalid_ignore rejects it), and handwritten providers and Firestore outside the data layer take none anywhere: fix the code. Only a legacy feature folder may carry a reasoned // ignore: catch_ui_lints/<code> -- <reason> next to the code, which the lints reject when it is file-wide, unreasoned or stale. A provider-free file (a *_state.dart adapter, a context parts/ widget, or a file marked // architecture: provider-free) uses no Riverpod, routing, data-layer or repository API."
     },
     {
       "id": "INJECTED-CLOCK-001",
       "title": "Time-dependent domain getters take an injected clock, not DateTime.now()",
       "appliesTo": [
         "lib/**/domain/**",
-        "lib/**/data/**"
+        "packages/catch_pages/lib/**/domain/**",
+        "lib/**/data/**",
+        "packages/catch_pages/lib/**/data/**"
       ],
       "instruction": "Domain getters/predicates with time semantics must accept an injected DateTime/referenceNow when any caller threads one, instead of calling DateTime.now() internally — otherwise adjacent branches disagree and tests cannot pin time."
     },
@@ -150,7 +157,9 @@
       "title": "Do not idle-timeout realtime Firestore listeners",
       "appliesTo": [
         "lib/**/data/**",
+        "packages/catch_pages/lib/**/data/**",
         "lib/**/presentation/**",
+        "packages/catch_pages/lib/**/presentation/**",
         "test/**/*.dart"
       ],
       "instruction": "Do not wrap Firestore snapshot streams in Stream.timeout to detect stalled loads; realtime streams may legitimately stay silent after initial data. Prefer Riverpod autoDispose, screen-active gating, explicit refresh/retry UI, and focused tests that advance fake time past prior timeout thresholds. Every keepAlive provider must carry a // keepalive: rationale marker within the three lines above the annotation or declaration."

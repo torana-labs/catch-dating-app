@@ -28,6 +28,7 @@
       "title": "Screen gutters use semantic body and section ownership",
       "appliesTo": [
         "lib/**/presentation/**",
+        "packages/catch_pages/lib/**/presentation/**",
         "apps/*/lib/**",
         "design/screens/**",
         "docs/design_parity/**",

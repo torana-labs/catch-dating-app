@@ -9,7 +9,7 @@
     "packages/catch_ui/**",
     "packages/catch_*/lib/parts/**",
     "packages/platform/lib/media/**",
-    "lib/pages/startup/**",
+    "packages/catch_pages/lib/startup/**",
     "test/core/widgets/platform_control_targets_test.dart",
     "test/core/platform_typography_test.dart",
     "test/core/widgets/catch_tab_bar_test.dart"

@@ -33,6 +33,7 @@
       "appliesTo": [
         "packages/platform/lib/errors/**",
         "lib/**/presentation/**",
+        "packages/catch_pages/lib/**/presentation/**",
         "docs/app_architecture.md"
       ],
       "instruction": "When adding, renaming, or removing an AppException subclass, stable error code, error mapper, AppErrorContext, branded error primitive, or repeated app-facing failure category, update the error handling contract and error quick-reference sections in docs/app_architecture.md in the same pass. Add typed exceptions only for stable product/domain errors that need branching, analytics, retry policy, or tests; use mapped copy for one-off message changes."

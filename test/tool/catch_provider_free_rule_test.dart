@@ -36,8 +36,8 @@ void main() {
       'apps/host/lib/today/today_body.dart',
       'apps/host/lib/today/widgets/today_row.dart',
       'apps/consumer/lib/explore/widgets/map/map_row.dart',
-      'lib/pages/welcome/welcome_body.dart',
-      'lib/pages/welcome/widgets/welcome_row.dart',
+      'packages/catch_pages/lib/welcome/welcome_body.dart',
+      'packages/catch_pages/lib/welcome/widgets/welcome_row.dart',
       // A file at the top of an app package has no destination, and still counts.
       'apps/host/lib/today_body.dart',
     ]) {
@@ -48,7 +48,7 @@ void main() {
     for (final path in const [
       'apps/host/lib/today/today_state.dart',
       'apps/host/lib/today/no_shifts_empty_state.dart',
-      'lib/pages/welcome/welcome_state.dart',
+      'packages/catch_pages/lib/welcome/welcome_state.dart',
     ]) {
       expect(_findings(path, router), 1, reason: path);
       expect(_findings(path, riverpod), 0, reason: path);
@@ -58,7 +58,7 @@ void main() {
     for (final path in const [
       'apps/host/lib/today/today_screen.dart',
       'apps/host/lib/today/today_view_model.dart',
-      'lib/pages/welcome/welcome_flow.dart',
+      'packages/catch_pages/lib/welcome/welcome_flow.dart',
       'lib/sample/presentation/widgets/sample_body.dart',
       'lib/sample/presentation/widgets/sample_row.dart',
       'lib/kernel/widgets/row.dart',
@@ -73,7 +73,7 @@ void main() {
       'package:hooks_riverpod/hooks_riverpod.dart',
       'package:riverpod_annotation/riverpod_annotation.dart',
       'package:go_router/go_router.dart',
-      'package:catch_dating_app/pages/frame/routing/router_frame.dart',
+      'package:catch_pages/frame/routing/router_frame.dart',
       'package:catch_dating_app/events/data/event_repository.dart',
       // The old path regex stopped matching data folders after the context move.
       'package:catch_events/data/event_dtos.dart',
@@ -83,8 +83,8 @@ void main() {
     }
     expect(
       _findings(
-        'lib/sample/presentation/a.dart',
-        "$marker import '../../pages/frame/routing/router_frame.dart';\n",
+        'packages/catch_pages/lib/sample/a.dart',
+        "$marker import '../frame/routing/router_frame.dart';\n",
       ),
       1,
     );

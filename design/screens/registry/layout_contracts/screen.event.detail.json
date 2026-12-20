@@ -8,7 +8,7 @@
         "dashboardEventDetailScreen",
         "hostAppEventDetailScreen"
       ],
-      "file": "lib/pages/event/event_detail_screen.dart",
+      "file": "packages/catch_pages/lib/event/event_detail_screen.dart",
       "symbol": "_EventDetailScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",

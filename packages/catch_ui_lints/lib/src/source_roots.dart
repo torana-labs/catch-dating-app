@@ -38,6 +38,21 @@ final List<String> contextPackageRoots = [
 /// tool/lib/catch_source_roots.mjs.
 const retiredContextsRoot = 'lib/contexts/';
 
+/// The folder of the pages both apps show, `packages/catch_pages/lib/` since
+/// #3094: the map's pages root. The JavaScript twin is pagesRootOf in
+/// tool/lib/catch_source_roots.mjs.
+const pagesRoot = generatedPagesRoot;
+
+/// The shared pages' folder, without its slash, when it is a package of its
+/// own: a tool that scans `lib` scans this too, so the pages stay in scope.
+final List<String> pagesPackageRoots = [
+  if (!pagesRoot.startsWith('lib/'))
+    pagesRoot.substring(0, pagesRoot.length - 1),
+];
+
+/// Whether [relative] is in the shared pages' folder.
+bool isPagesSource(String relative) => relative.startsWith(pagesRoot);
+
 /// Whether [relative] is in a context package's lib/.
 bool isContextPackageSource(String relative) =>
     contextPackageRoots.any(relative.startsWith);

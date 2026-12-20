@@ -67,6 +67,12 @@ String? _resolveUri(String from, String? uri) {
       'packages/platform/lib/',
     );
   }
+  if (uri.startsWith('package:catch_pages/')) {
+    return uri.replaceFirst(
+      'package:catch_pages/',
+      'packages/catch_pages/lib/',
+    );
+  }
   if (uri.startsWith('package:catch_dating_app/')) {
     return uri.replaceFirst('package:catch_dating_app/', 'lib/');
   }
@@ -187,6 +193,7 @@ Map<String, Object?> _reach(String path, String builder) {
       if (target.startsWith('widgetbook/lib/')) {
         pending.add((target, ref));
       } else if (target.startsWith('lib/') ||
+          target.startsWith('packages/catch_pages/lib/') ||
           target.startsWith('packages/catch_ui/lib/') ||
           target.startsWith('packages/platform/lib/') ||
           target.startsWith('packages/catch_tokens/lib/') ||
@@ -308,7 +315,7 @@ bool isAppSharedWidgetSource(String path) =>
       (package) => path.startsWith('packages/$package/lib/parts/'),
     ) ||
     path.startsWith('packages/platform/lib/media/') ||
-    path.startsWith('lib/pages/startup/');
+    path.startsWith('packages/catch_pages/lib/startup/');
 
 Map<String, Object?> readWidgetbookInventory({String repoRoot = '.'}) {
   final originalDirectory = Directory.current;

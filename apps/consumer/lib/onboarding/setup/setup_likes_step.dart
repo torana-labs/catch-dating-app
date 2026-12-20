@@ -1,8 +1,8 @@
 import 'package:catch_consumer_app/onboarding/onboarding_form_keys.dart';
 import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
-import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
-import 'package:catch_dating_app/pages/onboarding/setup_preferences.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_pages/onboarding/onboarding_controller.dart';
+import 'package:catch_pages/onboarding/setup_preferences.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

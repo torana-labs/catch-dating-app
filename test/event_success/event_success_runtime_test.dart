@@ -1,11 +1,11 @@
 import 'package:catch_bookings/domain/event_participation.dart';
-import 'package:catch_dating_app/pages/live_room/event_success_conversation_cue_copy.dart';
 import 'package:catch_formats/domain/event_success_playbooks.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_live/domain/event_success_conversation_cue.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_live/domain/event_success_runtime.dart';
+import 'package:catch_pages/live_room/event_success_conversation_cue_copy.dart';
 import 'package:catch_test_support/events_test_helpers.dart' show buildEvent;
 import 'package:flutter_test/flutter_test.dart';
 

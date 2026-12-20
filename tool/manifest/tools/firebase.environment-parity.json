@@ -16,6 +16,7 @@
     "firebase/remote_config.template.json",
     "functions/src/**/*.ts",
     "lib/**/*.dart",
+    "packages/catch_pages/lib/**/*.dart",
     "tool/env/dart_defines/*.json",
     "tool/firebase/check_deploy_parity.mjs",
     "tool/firebase/client_callable_dependencies.json",

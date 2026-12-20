@@ -1,7 +1,7 @@
 {
   "id": "catch.event_detail_sections.plan",
   "symbol": "EventPlanSection",
-  "file": "lib/pages/event/widgets/event_page_section.dart",
+  "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
   "summary": "The organiser's itinerary when it is visible to guests.",
   "states": [
     "parts"

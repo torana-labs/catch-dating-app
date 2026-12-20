@@ -63,7 +63,7 @@ export function scanFile({relativePath, source}) {
         route: match[2],
         expression: compactExpression(match[0]),
         reason:
-          "navigation outside lib/pages/frame/routing must use named routes or route constants instead of raw path strings",
+          "navigation outside packages/catch_pages/lib/frame/routing must use named routes or route constants instead of raw path strings",
       });
     }
   }
@@ -95,7 +95,7 @@ function walk(directory, files) {
 }
 
 function isRoutingFile(relativePath) {
-  return normalizePath(relativePath).startsWith("lib/pages/frame/routing/");
+  return normalizePath(relativePath).startsWith("packages/catch_pages/lib/frame/routing/");
 }
 
 function lineForOffset(source, offset) {
@@ -162,7 +162,7 @@ function printHelp() {
   node tool/architecture/check_route_string_literals.mjs
   node tool/architecture/check_route_string_literals.mjs --json
 
-Scans production lib/**/*.dart and apps/*/lib/**/*.dart files outside lib/pages/frame/routing/
+Scans production lib/**/*.dart and apps/*/lib/**/*.dart files outside packages/catch_pages/lib/frame/routing/
 for navigation calls that pass raw route path strings, such as context.push('/...') or
 GoRouter.of(context).go('/...'). Use named routes or route constants instead.`);
 }

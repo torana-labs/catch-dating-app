@@ -35,34 +35,34 @@
     }
   ],
   "source": {
-    "file": "lib/pages/chat/chat_screen.dart",
+    "file": "packages/catch_pages/lib/chat/chat_screen.dart",
     "symbol": "ChatScreen"
   },
   "stateController": {
     "primary": "ChatRouteState + HostChatScreenState + ChatReadMarkerController + ChatThreadActionController + ChatRetryController + ChatScreen + ChatController",
     "files": [
       {
-        "file": "lib/pages/chat/chat_route_state.dart",
+        "file": "packages/catch_pages/lib/chat/chat_route_state.dart",
         "symbol": "ChatRouteState"
       },
       {
-        "file": "lib/pages/chat/host_chat_screen_state.dart",
+        "file": "packages/catch_pages/lib/chat/host_chat_screen_state.dart",
         "symbol": "HostChatScreenState"
       },
       {
-        "file": "lib/pages/chat/chat_read_marker_controller.dart",
+        "file": "packages/catch_pages/lib/chat/chat_read_marker_controller.dart",
         "symbol": "ChatReadMarkerController"
       },
       {
-        "file": "lib/pages/chat/chat_thread_action_controller.dart",
+        "file": "packages/catch_pages/lib/chat/chat_thread_action_controller.dart",
         "symbol": "ChatThreadActionController"
       },
       {
-        "file": "lib/pages/chat/chat_retry_controller.dart",
+        "file": "packages/catch_pages/lib/chat/chat_retry_controller.dart",
         "symbol": "ChatRetryController"
       },
       {
-        "file": "lib/pages/chat/chat_screen.dart",
+        "file": "packages/catch_pages/lib/chat/chat_screen.dart",
         "symbol": "ChatScreen"
       },
       {
@@ -86,7 +86,7 @@
         "symbol": "watchPublicProfile"
       },
       {
-        "file": "lib/pages/chat/chat_controller.dart",
+        "file": "packages/catch_pages/lib/chat/chat_controller.dart",
         "symbol": "ChatController"
       },
       {
@@ -94,21 +94,21 @@
         "symbol": "CatchTopBar"
       },
       {
-        "file": "lib/pages/chat/widgets/chat_event_context_header.dart",
+        "file": "packages/catch_pages/lib/chat/widgets/chat_event_context_header.dart",
         "symbol": "ChatEventContextHeader"
       },
       {
-        "file": "lib/pages/chat/widgets/chat_message_list.dart",
+        "file": "packages/catch_pages/lib/chat/widgets/chat_message_list.dart",
         "symbol": "ChatMessageList"
       },
       {
-        "file": "lib/pages/chat/widgets/chat_input.dart",
+        "file": "packages/catch_pages/lib/chat/widgets/chat_input.dart",
         "symbol": "ChatInput"
       }
     ],
     "mutationOwners": [
       {
-        "file": "lib/pages/chat/chat_controller.dart",
+        "file": "packages/catch_pages/lib/chat/chat_controller.dart",
         "symbol": "ChatController"
       },
       {
@@ -649,7 +649,7 @@
           "HostChatScreenState"
         ],
         "flutter": {
-          "file": "lib/pages/chat/chat_route_state.dart",
+          "file": "packages/catch_pages/lib/chat/chat_route_state.dart",
           "symbol": "ChatRouteState"
         },
         "currentOwner": "ChatRouteState + HostChatScreenState + _ChatContent",
@@ -711,7 +711,7 @@
           "HostChatEventContextHeader"
         ],
         "flutter": {
-          "file": "lib/pages/chat/widgets/chat_event_context_header.dart",
+          "file": "packages/catch_pages/lib/chat/widgets/chat_event_context_header.dart",
           "symbol": "ChatEventContextHeader"
         },
         "currentOwner": "ChatScreen",
@@ -739,7 +739,7 @@
           "HostChatMessageList"
         ],
         "flutter": {
-          "file": "lib/pages/chat/widgets/chat_message_list.dart",
+          "file": "packages/catch_pages/lib/chat/widgets/chat_message_list.dart",
           "symbol": "ChatMessageList"
         },
         "currentOwner": "ChatMessageList",
@@ -770,7 +770,7 @@
           "HostChatBubble"
         ],
         "flutter": {
-          "file": "lib/pages/chat/widgets/message_bubble.dart",
+          "file": "packages/catch_pages/lib/chat/widgets/message_bubble.dart",
           "symbol": "MessageBubble"
         },
         "currentOwner": "MessageBubble",
@@ -801,7 +801,7 @@
           "HostChatComposer"
         ],
         "flutter": {
-          "file": "lib/pages/chat/widgets/chat_input.dart",
+          "file": "packages/catch_pages/lib/chat/widgets/chat_input.dart",
           "symbol": "ChatInput"
         },
         "currentOwner": "ChatInput",
@@ -834,7 +834,7 @@
           "HostChatSafetyActions"
         ],
         "flutter": {
-          "file": "lib/pages/chat/chat_screen.dart",
+          "file": "packages/catch_pages/lib/chat/chat_screen.dart",
           "symbol": "ChatScreen"
         },
         "currentOwner": "_ChatContent",
@@ -866,7 +866,7 @@
           "HostChatMutationBoundary"
         ],
         "flutter": {
-          "file": "lib/pages/chat/chat_screen.dart",
+          "file": "packages/catch_pages/lib/chat/chat_screen.dart",
           "symbol": "ChatScreen"
         },
         "currentOwner": "_ChatMutationListeners",
@@ -894,7 +894,7 @@
           "HostChatAccessState"
         ],
         "flutter": {
-          "file": "lib/pages/chat/chat_screen.dart",
+          "file": "packages/catch_pages/lib/chat/chat_screen.dart",
           "symbol": "ChatScreen"
         },
         "currentOwner": "_ChatContent",

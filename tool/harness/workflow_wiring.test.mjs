@@ -401,7 +401,8 @@ test("Flutter analysis covers every pubspec and empty test selections fail close
   // Without this the report measures nothing under packages/platform or the
   // app packages and still passes.
   // Promoted context packages (tool/architecture/context_map.json) join the measured packages.
-  const measured = ["catch_dating_app", "catch_platform", "catch_host_app", "catch_consumer_app",
+  // The shared pages left the root package for catch_pages (#3094).
+  const measured = ["catch_dating_app", "catch_pages", "catch_platform", "catch_host_app", "catch_consumer_app",
     ...contextPackagesOf(readContextMap(repositoryRoot)).map((entry) => entry.package)];
   const measuredCoverage = /--coverage-package '\^\(([^)]*)\)\$'/u.exec(shard);
   assert.ok(measuredCoverage, "flutter-ci.yml must pass --coverage-package");

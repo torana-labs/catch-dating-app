@@ -17,7 +17,7 @@
     "tool/lib/flutter_source_roots.mjs",
     "packages/catch_ui/lib/**/*.dart",
     "apps/**/lib/**/*.dart",
-    "lib/pages/**/*.dart"
+    "packages/catch_pages/lib/**/*.dart"
   ],
   "ciRequirements": {
     "repositoryView": "full",

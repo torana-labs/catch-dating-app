@@ -20,7 +20,7 @@ inventories, implementation plans, or domain-specific contracts elsewhere.
 
 This spec consolidates and normalizes guidance from:
 
-- `lib/README.md`: feature-first folder structure.
+- `packages/catch_pages/lib/README.md`: feature-first folder structure.
 - `PROJECT_CONTEXT.md`: current product/route/code map.
 - historical controller/view-model guidance: action, flow, async, view-model
   provider patterns, and realtime stream lifecycle.
@@ -55,7 +55,7 @@ section under 120 lines.
 | L4 | patterns | page-scale skeletons: scaffolds, section pages, tab scroll views, form-row orchestration, skeletons | `packages/catch_ui/lib/src/patterns` | `packages/catch_ui` | L0–L3 |
 | L4a | riverpod adapters | `CatchAsyncBoundary`, mutation error family, provider-backed notices | `packages/platform/lib/riverpod_ui/**` | `packages/platform/lib/riverpod_ui/` | L0–L4 + Riverpod |
 | L5 | feature UI | arranges L2–L4 components and binds domain data to their props; draws nothing itself (D18) | `lib/<feature>/presentation/widgets/**` | `packages/catch_<context>/lib/parts/` | L0–L4 + own context |
-| L6 | screens | route wiring, providers, view models, navigation | `lib/<feature>/presentation/**` | `apps/<app>/lib/<destination>/`, or `lib/pages/` when both apps show it | everything below |
+| L6 | screens | route wiring, providers, view models, navigation | `lib/<feature>/presentation/**` | `apps/<app>/lib/<destination>/`, or `packages/catch_pages/lib/` when both apps show it | everything below |
 
 Shared foundations are imported through `package:catch_ui/catch_ui.dart`.
 That barrel is a tracked stub that exports
@@ -126,7 +126,7 @@ in the shared package. Connectivity and rehearsal state remain app callers.
 4. Otherwise → the smallest layer that owns the job, arranging library
    components with the framework's layout widgets and token spacing.
 
-Under `apps/*/lib` and `lib/pages`, [App Roots](#app-roots) adds file kinds and zero drawing.
+Under `apps/*/lib` and `packages/catch_pages/lib`, [App Roots](#app-roots) adds file kinds and zero drawing.
 
 ### Naming grammar (summary — the Naming Grammar section below is binding)
 
@@ -328,7 +328,7 @@ tracked file, and that the table below matches it.
 ```text
 apps/host/lib/<destination>/      host screens and view models
 apps/consumer/lib/<destination>/  consumer screens and view models
-lib/pages/<page>/                 package:catch_dating_app: pages both apps show (#3094 gives them a package)
+packages/catch_pages/lib/<page>/                 package:catch_dating_app: pages both apps show (#3094 gives them a package)
 packages/catch_<context>/lib/     one package per bounded context below
 packages/kernel/lib/              ids and plain shared values: UserId, EventId, Money, Format, City
 packages/platform/lib/            Firebase, errors, analytics, l10n, media, device, push
@@ -399,7 +399,7 @@ packages/catch_bookings/lib/
 
 A context needs only the folders it uses. Screen-shaped code (screens, view
 models, typed screen state and multi-step flow controllers) lives in an app or
-in `lib/pages/`, never in a context. A `parts/` widget takes values, domain
+in `packages/catch_pages/lib/`, never in a context. A `parts/` widget takes values, domain
 models and callbacks; it does not watch providers (checked:
 `partsProviderCoupling`, a hard gate). `actions/` files are controllers: they
 may read repositories and platform plugins.
@@ -433,7 +433,7 @@ may read repositories and platform plugins.
 
 A legacy import that has to break rules 1 or 2 takes a reasoned `// ignore:`
 next to the import; see [Enforcement And Overrides](#enforcement-and-overrides).
-Files in the context packages, `lib/pages/`, `packages/kernel/lib/` and `packages/platform/lib/`
+Files in the context packages, `packages/catch_pages/lib/`, `packages/kernel/lib/` and `packages/platform/lib/`
 take no exceptions, and rules 3 to 5 take none anywhere.
 
 ### Placing legacy folders
@@ -553,7 +553,7 @@ The `catch_arch_*` lints place each file by layer rather than matching
 `domain/` and `data/` folders get the domain and data rules, `packages/kernel/lib/`
 the clock rule,
 `actions/` the controller exemptions, `parts/` the provider-free rule, and
-`lib/pages/` and `apps/<app>/lib/<destination>/` the screen rules. Findings
+`packages/catch_pages/lib/` and `apps/<app>/lib/<destination>/` the screen rules. Findings
 under these roots take no exceptions, so moved code arrives clean.
 
 The app packages include the root `analysis_options.yaml` and stay in the root
@@ -600,11 +600,11 @@ a time, so every legacy screen moves as it is, with no behavior change:
   `apps/host/lib/<destination>/`; one only the consumer app reaches goes to
   `apps/consumer/lib/<destination>/`; one both reach, or one a shared page
   (event, organizer, chat, sign-in, start, the app frame) reaches, goes to
-  `lib/pages/<page>/`. A mutation controller or query provider that more than
+  `packages/catch_pages/lib/<page>/`. A mutation controller or query provider that more than
   one of those uses, and whose imports keep context order, goes to
   `packages/catch_<context>/lib/actions/` or `data/`. A destination may nest, such as
   `apps/host/lib/people/audience/`. Nothing moves mechanically into
-  `lib/pages/startup/` or a context's `parts/`, which Widgetbook reads as its
+  `packages/catch_pages/lib/startup/` or a context's `parts/`, which Widgetbook reads as its
   corpus.
 - **Why app packages.** Screens go in the app packages, not `lib/apps/`: the
   package boundary makes the compiler hold that `lib/` never imports a screen
@@ -614,7 +614,7 @@ a time, so every legacy screen moves as it is, with no behavior change:
 - **Routers.** The two routers leave `lib/`: `apps/host/lib/routing/` holds the
   Host route graph and `apps/consumer/lib/routing/` the consumer one, each with
   its shell; what both apps draw around them (the app root, bootstraps, router
-  refresh and redirect, shell chrome) goes to `lib/pages/frame/`, and
+  refresh and redirect, shell chrome) goes to `packages/catch_pages/lib/frame/`, and
   `app_deep_links.dart` to `packages/platform/lib/routing/`. The role-selected
   router provider is already gone (each app's root passes its own), so once
   the routers move `lib/` cannot build either. Each router declares its own
@@ -643,7 +643,7 @@ a time, so every legacy screen moves as it is, with no behavior change:
 - **Order.** Infrastructure first (the codemod; lint and tool readiness; app
   test shards and coverage; app-package dependencies; shared test support in
   `packages/catch_test_support`; captures split per app), then the actions and
-  data sweep per context, the router split (hand-written, inside `lib/pages/frame/routing`,
+  data sweep per context, the router split (hand-written, inside `packages/catch_pages/lib/frame/routing`,
   then moved), the shared pages, and the Host and consumer waves, which run in
   parallel within a wave.
 - **Host journeys.** Host integration journeys run from an `apps/host/macos`
@@ -662,7 +662,7 @@ Done (#1481): all seventeen contexts left `lib/contexts/<id>/` for
 `tool/architecture/context_promotions/<id>.json` records each one's moves.
 Their tests stay in the root and app suites, which also measure their
 coverage; a context's tests move into its package only when most of them use
-nothing else. `lib/contexts/` is retired, and the shared pages in `lib/pages/`
+nothing else. `lib/contexts/` is retired, and the shared pages in `packages/catch_pages/lib/`
 get their own package in #3094.
 
 ### Adding a context
@@ -675,7 +675,7 @@ Scaffold it on a fresh worktree of main:
    owns, as in the table above. The apply step:
    - writes `packages/catch_<id>/`: a pubspec with the Freezed, JSON and
      Riverpod annotations and their generators, analysis and build options,
-     an empty public API (`lib/<id>.dart`) and `lib/README.md`;
+     an empty public API (`lib/<id>.dart`) and a `README.md` beside it;
    - declares the context last in the map and in the table above, and
      regenerates the lint mirror;
    - writes a starter policy in `tool/platform/check_app_package_graph.mjs`
@@ -703,8 +703,8 @@ Scaffold it on a fresh worktree of main:
 ### Screen state files
 
 Files ending in `_state.dart` under `lib/**/presentation/**`, `apps/*/lib/**`
-and `lib/pages/**` are provider-free display adapters by naming convention
-(`catch_arch_state_file_provider_coupling`; under `apps/*/lib` and `lib/pages`,
+and `packages/catch_pages/lib/**` are provider-free display adapters by naming convention
+(`catch_arch_state_file_provider_coupling`; under `apps/*/lib` and `packages/catch_pages/lib`,
 `catch_arch_provider_free_boundary` holds them too). They may depend on
 domain/core/value types and `CatchAsyncState`, but they must not import
 Riverpod, declare providers, or call `ref.watch/read/listen`; provider-owned
@@ -793,7 +793,7 @@ applied after this spec uses these owners:
   is an event agenda surface. Do not recreate top-level `lib/calendar`.
 - Chat and host-inbox list UI lives under `apps/consumer/lib/chats`.
   Match lifecycle data and domain behavior live in `packages/catch_connections/lib`;
-  `lib/pages/inbox` keeps match-specific screens such as the
+  `packages/catch_pages/lib/inbox` keeps match-specific screens such as the
   celebration dialog.
 - Event formatters, arrival policy, QR payloads, map links, calendar links,
   invite/share copy, and check-in location services live in
@@ -886,7 +886,7 @@ Hard rules:
 - `domain` must not import Flutter, Riverpod, Firebase, platform plugins, or
   feature presentation files. The layer rules apply by placement: context
   `domain/` folders are domain, context `data/` folders are
-  data, and `lib/pages/` and `apps/<app>/lib/<destination>/` are screens.
+  data, and `packages/catch_pages/lib/` and `apps/<app>/lib/<destination>/` are screens.
 - `data` must not import feature presentation files.
 - `presentation/widgets/**` must not call repository methods or watch
   repository providers directly.
@@ -957,7 +957,7 @@ provider exceptions, so moving a file moves its reviews:
 // provider-graph: cross-feature-presentation:lookupProvider->otherProvider planned CAT156 -- why this edge still exists
 ```
 
-A provider under `apps/*/lib` or `lib/pages` raises no cross-feature-presentation
+A provider under `apps/*/lib` or `packages/catch_pages/lib` raises no cross-feature-presentation
 candidate: composing several features is a screen's job, so a moved screen
 brings no new review with it. A move removes the reviews this makes stale.
 
@@ -2594,7 +2594,7 @@ Candidate patterns:
 | Error banner | `packages/catch_ui/lib/src/components/catch_banner.dart` |
 | Mutation helpers | `packages/platform/lib/riverpod_ui/mutation_error_util.dart` |
 | Mutation subscriptions and transient error notices | `packages/platform/lib/riverpod_ui/catch_notice_feedback.dart` |
-| Global error handlers | `lib/pages/frame/app_bootstrap.dart` |
+| Global error handlers | `packages/catch_pages/lib/frame/app_bootstrap.dart` |
 
 ### Event conversation session ownership
 
@@ -2714,9 +2714,9 @@ implementation.
 
 Reference files:
 
-- `lib/pages/sign_in/auth_controller.dart`
-- `lib/pages/sign_in/auth_presentation_state.dart`
-- `lib/pages/sign_in/sign_in_screen.dart`
+- `packages/catch_pages/lib/sign_in/auth_controller.dart`
+- `packages/catch_pages/lib/sign_in/auth_presentation_state.dart`
+- `packages/catch_pages/lib/sign_in/sign_in_screen.dart`
 - `test/pages/sign_in/auth_controller_test.dart`
 - `apps/consumer/test/auth/auth_screen_test.dart`
 
@@ -3114,7 +3114,7 @@ Widgets have two normal homes:
 - `packages/catch_<context>/lib/parts/**` for shared, app-coupled widgets that cannot
   live in `catch_ui` because they use one context's domain types or copy. The
   shared media editor lives in `packages/platform/lib/media/` and the startup page in
-  `lib/pages/startup/`. They follow feature naming (`<Feature><RoleNoun>`,
+  `packages/catch_pages/lib/startup/`. They follow feature naming (`<Feature><RoleNoun>`,
   never the `Catch` prefix) and are registered in the component registry. Like
   feature widgets they arrange and bind; what they draw lives in `catch_ui`
   (D18).
@@ -3159,7 +3159,7 @@ concept under different names.
 ## App Roots
 
 Ratified 2026-11-02 (blueprint D24 and D25). This section binds every file under
-`apps/host/lib/`, `apps/consumer/lib/` and `lib/pages/` from the first redesigned
+`apps/host/lib/`, `apps/consumer/lib/` and `packages/catch_pages/lib/` from the first redesigned
 screen, with no baseline and no exceptions. Legacy `presentation/` folders follow
 the rest of this document until they are redrawn. "PR 1.4" and the like use the
 numbering of the
@@ -3181,7 +3181,7 @@ It refines three sections, and everything they say that is not named here stands
 ### File kinds
 
 A destination folder (`apps/<app>/lib/<destination>/`) or a page folder
-(`lib/pages/<page>/`) holds these files. New ones come from `tool/scaffold.mjs`
+(`packages/catch_pages/lib/<page>/`) holds these files. New ones come from `tool/scaffold.mjs`
 once PR 1.7 lands it.
 
 | File | Declares | May import |
@@ -3293,20 +3293,27 @@ recovers it with `git show <lastCommit>:tool/design/rename_legacy_library_symbol
 | Promoted from `lib/l10n/` | `packages/l10n`, below platform |
 | Promoted from `lib/platform/`, with `schema_contracts` | `packages/platform` |
 | Each context, once in `lib/contexts/<ctx>/` (retired) | `packages/catch_<ctx>` |
+| The shared pages, once in `lib/pages/` (retired) | `packages/catch_pages` |
 
 - **Members.** Each is a pub-workspace member, moved in its own PR with no
-  behaviour change. The root package depends on them so legacy code keeps compiling.
+  behaviour change. The root package depends on them because its tests import them.
 - **Timing.** `kernel`, `l10n` and `platform` moved first. A context is promoted when its
   first redesigned screen lands, in its own PR ahead of that screen. The contexts
   that wave-1 screens read move in the programme's phase P1.
 - **Dependencies.** An app package depends on `catch_ui`, `kernel`, `platform` and
   the context packages it reads, and never on the root package. A context lists
-  only contexts declared before it. Every app lists the root package today, because
-  `lib/pages`, the routes, the shells and the legacy screens live there. PR 7.7
-  removes that edge, when the root package is only the workspace. Until then an app
-  imports from the root package only what has not moved. `platform` depends on
+  only contexts declared before it. The shared pages are `packages/catch_pages`
+  (#3094), which both apps, Widgetbook and `catch_test_support` depend on in
+  place of the root package. `platform` depends on
   `kernel`, `l10n`, `catch_ui` and `catch_tokens`; `kernel` and `l10n` depend on
   nothing of ours.
+- **The root package.** `pubspec.yaml` keeps the name `catch_dating_app` and
+  no `lib/`: it is the workspace root and the home of the root `test/` and
+  `integration_test/` suites and of `dart run tool/...`. Nothing can import a
+  package with no library, and `check_context_map.mjs` fails any file added
+  under `lib/`. Making it workspace-only would mean moving those suites, the nx
+  root project, coverage and the repository-root detection in
+  `catch_test_support`, for no change to the layering.
 - **Imports.** Once a context is promoted, code imports `package:<ctx>/<ctx>.dart`,
   not `package:catch_dating_app/contexts/<ctx>/<ctx>.dart`. The promoting PR
   rewrites every import. `packages/platform` cannot take the pub name `platform`,
@@ -3706,7 +3713,7 @@ Reference implementation:
 - `packages/l10n/l10n.yaml` — deterministic `gen_l10n` configuration;
 - `packages/l10n/lib/app_en.arb` — canonical typed English Flutter catalog;
 - `packages/l10n/lib/l10n.dart` — presentation access seam and isolated-preview fallback;
-- `lib/pages/frame/app_router_root.dart` — shared locale delegates, supported locales, and role-aware
+- `packages/catch_pages/lib/frame/app_router_root.dart` — shared locale delegates, supported locales, and role-aware
   app title;
 - `apps/consumer/lib/routing/shell/consumer_tab_layout.dart` and
   `apps/host/lib/routing/shell/host_shell_navigation.dart` (rendered by
@@ -3716,7 +3723,7 @@ Reference implementation:
   at the app boundary;
 - presentation-state factories such as
   `apps/consumer/lib/onboarding/onboarding_flow_state.dart`,
-  `lib/pages/event/event_detail_screen_state.dart`, and
+  `packages/catch_pages/lib/event/event_detail_screen_state.dart`, and
   `apps/consumer/lib/companion/event_success_companion_screen_state.dart`
   — receive `AppLocalizations` explicitly and return resolved display copy;
 - `packages/catch_events/lib/parts/event_activity_visuals.dart` — resolves semantic taxonomy
@@ -4208,7 +4215,7 @@ the resolver rather than reproduce suffix or role formulas.
 
 ## Routing And Navigation
 
-Each app declares its own route table in `lib/pages/frame/routing/`:
+Each app declares its own route table in `packages/catch_pages/lib/frame/routing/`:
 `consumer_router.dart` (`consumerGoRouterProvider`) and `host_router.dart`
 (`hostGoRouterProvider`, with its Host workspace parts). What both share sits in
 `router_frame.dart` (the refresh bridge, the auth and profile redirect, the
@@ -4226,7 +4233,7 @@ Rules:
 - Route definitions should construct screens and parse path/query parameters.
 - Route guards can redirect based on auth/profile/app state.
 - Route config should not perform repository mutations.
-- Production navigation outside `lib/pages/frame/routing/**` should use named routes, route
+- Production navigation outside `packages/catch_pages/lib/frame/routing/**` should use named routes, route
   constants, or typed route helpers instead of raw path string literals. Raw
   paths stay owned by route definitions and URL contract files.
 - Screen constructors receive simple route values, not repository instances.
@@ -4384,7 +4391,7 @@ The promise lives in the file, so it moves with the file.
 `catch_arch_invalid_ignore` rejects an exception that applies to the whole file,
 gives no reason after `--`, no longer matches a finding, names a rule that holds
 everywhere (barrel exports, parts stay provider-free, the public API rule,
-placement, handwritten providers, Firestore outside the data layer), or sits in a context package, `lib/pages/`, `packages/kernel/lib/`,
+placement, handwritten providers, Firestore outside the data layer), or sits in a context package, `packages/catch_pages/lib/`, `packages/kernel/lib/`,
 `packages/platform/lib/` or an app destination. `catch_no_allow_debt` still rejects
 ignores of the UI rules. `// keepalive:`, `// public-api:` and
 `// architecture:allow stream-timeout` markers keep their meaning.
@@ -4849,7 +4856,7 @@ final card = CatchPoster(
 ```
 
 The organiser page itself follows the website's page model instead of a
-poster: see `lib/pages/organizer/widgets/organizer_detail_body.dart`.
+poster: see `packages/catch_pages/lib/organizer/widgets/organizer_detail_body.dart`.
 
 The shared Profile reference composition is:
 
@@ -4907,9 +4914,9 @@ Reference files:
 - `packages/catch_connections/lib/domain/cross_paths_pair_hold.dart`
 - `apps/consumer/lib/cross_paths/cross_paths_invitation_controller.dart`
 - `apps/consumer/lib/cross_paths/cross_paths_invitation_screen.dart`
-- `lib/pages/event/cross_paths_event_consent_controller.dart`
-- `lib/pages/event/cross_paths_event_consent_state.dart`
-- `lib/pages/event/cross_paths_event_consent_section.dart`
+- `packages/catch_pages/lib/event/cross_paths_event_consent_controller.dart`
+- `packages/catch_pages/lib/event/cross_paths_event_consent_state.dart`
+- `packages/catch_pages/lib/event/cross_paths_event_consent_section.dart`
 - `packages/catch_events/lib/domain/event.dart`
 - `apps/consumer/lib/settings/settings_screen.dart`
 - `functions/src/crossPaths/pilotPolicy.ts`
@@ -5021,9 +5028,9 @@ Preserve these boundaries in later adopters:
 
 Reference files:
 
-- `lib/pages/event/event_detail_screen.dart`
-- `lib/pages/event/event_detail_controller.dart`
-- `lib/pages/event/widgets/event_detail_body.dart`
+- `packages/catch_pages/lib/event/event_detail_screen.dart`
+- `packages/catch_pages/lib/event/event_detail_controller.dart`
+- `packages/catch_pages/lib/event/widgets/event_detail_body.dart`
 - `test/pages/event/event_detail_controller_test.dart`
 - `test/events/event_detail_widgets_test.dart`
 - `design/screens/catch.screens.json`
@@ -5052,7 +5059,7 @@ provider fallbacks for route side effects.
 
 Current aligned adopters:
 
-- `lib/pages/event_map/event_location_map_screen.dart` uses
+- `packages/catch_pages/lib/event_map/event_location_map_screen.dart` uses
   `EventLocationMapRouteScreen` as the route shell. The route watches
   `EventDetailViewModel`, owns the chromeless `Scaffold`, floating back
   controls, loading/error/not-found branches, exact-coordinate gate, retry
@@ -5303,7 +5310,7 @@ Reference files:
 
 - `packages/catch_ui/lib/src/components/catch_top_bar.dart`
 - `apps/consumer/lib/home/dashboard_home_screen.dart`
-- `lib/pages/inbox/widgets/chats_sliver_header.dart`
+- `packages/catch_pages/lib/inbox/widgets/chats_sliver_header.dart`
 - `apps/consumer/lib/explore/widgets/explore_header.dart`
 - `apps/consumer/lib/profile/profile_screen.dart`
 

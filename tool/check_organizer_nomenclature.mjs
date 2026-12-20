@@ -5,6 +5,7 @@ import {execFileSync} from "node:child_process";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {fromRepo} from "./lib/repo_paths.mjs";
+import {contextPackageRoots, pagesPackageRoots} from "./lib/catch_source_roots.mjs";
 import {clubNameFindings} from "./architecture/rename_to_organizer.mjs";
 import {wireNameFindings} from "./architecture/rename_wire_to_organizer.mjs";
 
@@ -75,14 +76,18 @@ const forbiddenFunctionExports = [
   "adminUpdateClubDetails",
 ];
 
+// The shared pages and the context packages, read from the context map: Flutter
+// production code that once sat under lib/.
+const flutterPackageRoots = Symbol("flutterPackageRoots");
+
 const forbiddenClientAuthorityPatterns = [
   {
-    roots: ["lib", "packages/platform/lib", "website/src", "admin/src"],
+    roots: ["lib", "packages/platform/lib", flutterPackageRoots, "website/src", "admin/src"],
     pattern: /collection\s*\(\s*["']clubs["']\s*\)/gu,
     detail: "Production clients must not read or write the legacy clubs collection.",
   },
   {
-    roots: ["lib", "packages/platform/lib"],
+    roots: ["lib", "packages/platform/lib", flutterPackageRoots],
     pattern: /httpsCallable\s*\(\s*["'](?:createClub|updateClub|archiveClub|deleteClub|createClubPost|joinClub|leaveClub|setClubNotificationPreference|requestClubClaim|startClubHostConversation|adminGetClubDetails|adminListClubDetails|adminUpdateClubDetails)["']\s*\)/gu,
     detail: "Flutter production code must call the organizer-named callable.",
   },
@@ -258,7 +263,10 @@ function flutterNameFiles(root, relativeDir) {
 
 function checkClientAuthorityPatterns(root, findings) {
   for (const {roots, pattern, detail} of forbiddenClientAuthorityPatterns) {
-    for (const relativeRoot of roots) {
+    const expanded = roots.flatMap((entry) => entry === flutterPackageRoots
+      ? [...pagesPackageRoots(root), ...contextPackageRoots(root)]
+      : [entry]);
+    for (const relativeRoot of expanded) {
       for (const filePath of sourceFiles(path.join(root, relativeRoot))) {
         const source = fs.readFileSync(filePath, "utf8");
         pattern.lastIndex = 0;

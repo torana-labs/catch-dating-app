@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/pages/chat/chat_screen.dart';
 import 'package:catch_messaging/data/suvbot_repository.dart';
+import 'package:catch_pages/chat/chat_screen.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_test_support/design_fixtures/matches_chat_surface_fixtures.dart';
 import 'package:material_ui/material_ui.dart';

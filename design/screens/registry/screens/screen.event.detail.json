@@ -55,28 +55,28 @@
     }
   ],
   "source": {
-    "file": "lib/pages/event/event_detail_screen.dart",
+    "file": "packages/catch_pages/lib/event/event_detail_screen.dart",
     "symbol": "EventDetailScreen"
   },
   "stateController": {
     "primary": "eventDetailViewModelProvider",
     "files": [
       {
-        "file": "lib/pages/event/event_detail_view_model.dart",
+        "file": "packages/catch_pages/lib/event/event_detail_view_model.dart",
         "symbol": "eventDetailViewModel"
       },
       {
-        "file": "lib/pages/event/event_detail_body.dart",
+        "file": "packages/catch_pages/lib/event/event_detail_body.dart",
         "symbol": "EventDetailBody"
       },
       {
-        "file": "lib/pages/event/cross_paths_event_consent_state.dart",
+        "file": "packages/catch_pages/lib/event/cross_paths_event_consent_state.dart",
         "symbol": "CrossPathsEventConsentSectionState"
       }
     ],
     "mutationOwners": [
       {
-        "file": "lib/pages/event/event_detail_controller.dart",
+        "file": "packages/catch_pages/lib/event/event_detail_controller.dart",
         "symbol": "EventDetailController"
       },
       {
@@ -88,7 +88,7 @@
         "symbol": "EventCalendarController"
       },
       {
-        "file": "lib/pages/event/cross_paths_event_consent_controller.dart",
+        "file": "packages/catch_pages/lib/event/cross_paths_event_consent_controller.dart",
         "symbol": "CrossPathsEventConsentController"
       }
     ],
@@ -528,7 +528,7 @@
           "EventHero"
         ],
         "flutter": {
-          "file": "lib/pages/event/widgets/event_page_section.dart",
+          "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
           "symbol": "EventHeroImage"
         },
         "currentOwner": "EventDetailBody",
@@ -555,7 +555,7 @@
           "TicketStub"
         ],
         "flutter": {
-          "file": "lib/pages/event/widgets/event_page_section.dart",
+          "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
           "symbol": "EventIntroSection"
         },
         "currentOwner": "EventDetailBody",
@@ -582,7 +582,7 @@
         "layer": "section",
         "claudeComponents": [],
         "flutter": {
-          "file": "lib/pages/event/widgets/event_page_section.dart",
+          "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
           "symbol": "EventYourPlaceSection"
         },
         "currentOwner": "EventDetailBody",
@@ -609,7 +609,7 @@
         "layer": "section",
         "claudeComponents": [],
         "flutter": {
-          "file": "lib/pages/event/widgets/event_page_section.dart",
+          "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
           "symbol": "EventPlanSection"
         },
         "currentOwner": "EventDetailBody",
@@ -635,7 +635,7 @@
         "layer": "section",
         "claudeComponents": [],
         "flutter": {
-          "file": "lib/pages/event/widgets/event_page_section.dart",
+          "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
           "symbol": "EventWhereSection"
         },
         "currentOwner": "EventDetailBody",
@@ -661,7 +661,7 @@
         "layer": "section",
         "claudeComponents": [],
         "flutter": {
-          "file": "lib/pages/event/widgets/event_page_section.dart",
+          "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
           "symbol": "EventGoodToKnowSection"
         },
         "currentOwner": "EventDetailBody",
@@ -686,7 +686,7 @@
         "layer": "section",
         "claudeComponents": [],
         "flutter": {
-          "file": "lib/pages/event/widgets/event_page_section.dart",
+          "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
           "symbol": "EventGoingSection"
         },
         "currentOwner": "EventDetailBody",
@@ -712,7 +712,7 @@
         "layer": "section",
         "claudeComponents": [],
         "flutter": {
-          "file": "lib/pages/event/widgets/event_page_section.dart",
+          "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
           "symbol": "EventOrganizerCard"
         },
         "currentOwner": "EventDetailBody",
@@ -738,7 +738,7 @@
         "layer": "section",
         "claudeComponents": [],
         "flutter": {
-          "file": "lib/pages/event/widgets/event_page_section.dart",
+          "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
           "symbol": "EventPageReviewsSection"
         },
         "currentOwner": "EventDetailBody",
@@ -763,7 +763,7 @@
         "layer": "section",
         "claudeComponents": [],
         "flutter": {
-          "file": "lib/pages/event/widgets/event_page_section.dart",
+          "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
           "symbol": "EventMoreSection"
         },
         "currentOwner": "EventDetailBody",
@@ -790,7 +790,7 @@
           "Section"
         ],
         "flutter": {
-          "file": "lib/pages/event/cross_paths_event_consent_section.dart",
+          "file": "packages/catch_pages/lib/event/cross_paths_event_consent_section.dart",
           "symbol": "CrossPathsEventConsentSection"
         },
         "currentOwner": "EventDetailScreen + CrossPathsEventConsentSection",
@@ -822,7 +822,7 @@
           "BookingDock"
         ],
         "flutter": {
-          "file": "lib/pages/event/widgets/event_booking_dock.dart",
+          "file": "packages/catch_pages/lib/event/widgets/event_booking_dock.dart",
           "symbol": "EventBookingDock"
         },
         "currentOwner": "EventDetailBody",

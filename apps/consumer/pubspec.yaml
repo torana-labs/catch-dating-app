@@ -30,6 +30,8 @@ dependencies:
     path: ../../packages/catch_messaging
   catch_organizers:
     path: ../../packages/catch_organizers
+  catch_pages:
+    path: ../../packages/catch_pages
   catch_payments:
     path: ../../packages/catch_payments
   catch_profiles:
@@ -43,8 +45,6 @@ dependencies:
   material_ui: ^1.14.0
   cupertino_ui: ^1.1.8
   audioplayers: ^6.6.0
-  catch_dating_app:
-    path: ../..
   catch_formats:
     path: ../../packages/catch_formats
   catch_kernel:

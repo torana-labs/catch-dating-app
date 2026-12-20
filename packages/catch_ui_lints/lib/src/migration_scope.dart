@@ -3,6 +3,7 @@ import 'source_roots.dart';
 
 bool migrationScope(String relative) =>
     (relative.startsWith('lib/') ||
+        isPagesSource(relative) ||
         relative.startsWith('packages/platform/lib/') ||
         RegExp(r'^apps/[^/]+/lib/').hasMatch(relative) ||
         relative.startsWith('tool/catch_ui_lints_probe/') ||
@@ -20,7 +21,7 @@ final _probeRun = RegExp(r'^(tool/catch_ui_lints_probe/[^/]+)/\d+/(?:arch/)?');
 // lines and merge cleanly.
 const _newRootPatterns = <String>[
   r'apps/[^/]+/lib/',
-  r'lib/pages/',
+  r'packages/catch_pages/lib/',
   // Host destinations redrawn in place until the host router moves into
   // apps/host. apps/host/lib/events keeps its legacy presentation folder, which
   // still holds the routed moments screens.

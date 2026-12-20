@@ -229,8 +229,8 @@ class _GoldenAssetBundle extends CachingAssetBundle {
 
   @override
   Future<ByteData> load(String key) async {
-    final relative = key.startsWith('packages/catch_dating_app/')
-        ? key.substring('packages/catch_dating_app/'.length)
+    final relative = key.startsWith('packages/catch_pages/')
+        ? key.substring('packages/catch_pages/'.length)
         : key;
     final file = File('${_appRoot.path}/$relative');
     if (file.existsSync()) {

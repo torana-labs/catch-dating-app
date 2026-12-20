@@ -48,6 +48,7 @@
         "design/admin/**",
         "design/website/**",
         "lib/**",
+        "packages/catch_pages/lib/**",
         "packages/platform/lib/**",
         "admin/src/shared/ui/**",
         "packages/web-ui/**"

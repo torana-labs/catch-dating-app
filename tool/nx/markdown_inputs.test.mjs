@@ -56,7 +56,8 @@ export const markdownReaders = {
 // path filter that skips documents, an output, or a local-only tool.
 export const markdownMentions = {
   "tool/architecture/lib/screen_move_apply.mjs": "the Phase 4 screen move run by hand; it rewrites moved paths in documents and CI runs only its fixture tests",
-  "tool/architecture/promote_context_package.mjs": "the new-context scaffolder run by hand; it adds the context's row to docs/app_architecture.md and writes the package's lib/README.md, and CI runs only its fixture tests and --verify",
+  "tool/architecture/promote_pages_package.mjs": "the one-off pages move run by hand; it rewrites path mentions in Markdown and carries the code map into the package, and CI runs only its fixture tests and --verify",
+  "tool/architecture/promote_context_package.mjs": "the new-context scaffolder run by hand; it adds the context's row to docs/app_architecture.md and writes the package's README, and CI runs only its fixture tests and --verify",
   "tool/architecture/rename_to_organizer.mjs": "a path filter that leaves documents out of the rename",
   "tool/ci/flutter_package_scope.mjs": "classifies Markdown as outside package code",
   "tool/ci/ci_metrics.mjs": "names the ci-metrics.md report it writes; the file it reads is the previous run's JSON artifact",
@@ -195,9 +196,12 @@ test("every file a tool's impactPaths name is a lane-tools input", () => {
 
 test("negative control: dropping Dart sources from lane-tools is caught", () => {
   const nxJson = readJson("nx.json");
+  // The root lib/ is empty since the pages moved into their package (#3094),
+  // so the control drops the input that covers the packages' Dart.
   nxJson.namedInputs.toolImpactPaths = nxJson.namedInputs.toolImpactPaths
-    .filter((input) => input !== "{workspaceRoot}/lib/**/*.dart");
-  assert.ok(uncoveredImpactFiles(nxJson).some((line) => line.startsWith("audit:provider-graph: lib/**/*.dart")));
+    .filter((input) => input !== "{workspaceRoot}/packages/**/*.dart");
+  assert.ok(uncoveredImpactFiles(nxJson).some((line) =>
+    line.startsWith("audit:provider-graph: packages/platform/lib/**/*.dart")));
 });
 
 test("negative control: dropping a document from lane-tools is caught", () => {

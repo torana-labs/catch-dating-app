@@ -164,7 +164,7 @@ function importLine({directive, library, names, newFile, after, packages}) {
 
 // Whether the move makes `exporter`'s re-export of `library` an illegal
 // dependency: the library lands in a higher layer (a legacy feature barrel
-// placed in its context re-exporting a file that moves into lib/pages), or in
+// placed in its context re-exporting a file that moves into packages/catch_pages/lib), or in
 // a context declared after the exporter's (a barrel of events re-exporting a
 // controller that moves into bookings). The move deletes such an export, and
 // every import that reached the library through the barrel imports the

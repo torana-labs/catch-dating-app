@@ -1,7 +1,7 @@
 {
   "id": "catch.event_detail_sections.organizer",
   "symbol": "EventOrganizerCard",
-  "file": "lib/pages/event/widgets/event_page_section.dart",
+  "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
   "summary": "The organiser card with their page link and, when allowed, message host.",
   "states": [
     "standard",

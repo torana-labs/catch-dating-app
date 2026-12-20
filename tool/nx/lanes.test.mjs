@@ -28,7 +28,7 @@ test("app render inputs select capture freshness in the merge queue only", () =>
     assert.deepEqual(select({nxTasks: [], mode, changedFiles: ["lib/main.dart"]}).lanes, [], mode);
   }
   assert.deepEqual(select({nxTasks: [], mode: "merge_group", changedFiles: ["lib/main.dart"]}).lanes, ["capture_freshness"]);
-  assert.deepEqual(select({nxTasks: [], mode: "merge_group", changedFiles: ["lib/README.md"]}).lanes, []);
+  assert.deepEqual(select({nxTasks: [], mode: "merge_group", changedFiles: ["packages/catch_pages/lib/README.md"]}).lanes, []);
 });
 
 test("the queue builds iOS only for a native or build input, and pull requests leave the slow lanes to the queue", () => {

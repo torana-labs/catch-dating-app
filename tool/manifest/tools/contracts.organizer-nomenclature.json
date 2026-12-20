@@ -50,6 +50,7 @@
         "contracts/**",
         "functions/src/**",
         "lib/**",
+        "packages/catch_pages/lib/**",
         "packages/platform/lib/**",
         "website/src/**",
         "admin/src/**",

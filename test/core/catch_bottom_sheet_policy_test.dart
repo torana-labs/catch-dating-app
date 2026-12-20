@@ -142,7 +142,8 @@ void main() {
     final failures = <String>[];
     var hostSheets = 0;
     for (final root in [
-      'lib',
+      // The shared pages, once lib/pages/ (#3094).
+      'packages/catch_pages/lib',
       'packages/catch_ui/lib',
       // Live assistance, rehearsal and the guest companion moved out of lib/
       // and keep the scan they had there.
