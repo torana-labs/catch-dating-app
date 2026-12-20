@@ -13,6 +13,9 @@
   },
   "description": "Verifies app-role native SDK declarations, one workspace lock, the Flutter-only catch_tokens boundary, and the provider/backend/app-free catch_ui dependency boundary with Skeletonizer pinned to 2.1.3, and keeps every shared package free of app imports and every app free of the other app's.",
   "impactPaths": [
+    "pubspec.yaml",
+    "apps/*/pubspec.yaml",
+    "packages/*/pubspec.yaml",
     "packages/*/lib/**/*.dart",
     "apps/*/lib/**/*.dart",
     "apps/*/test/**/*.dart",
