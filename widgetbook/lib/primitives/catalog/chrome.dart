@@ -171,6 +171,52 @@ Widget catchTopBarButtonCatalogStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Catalog states',
+  type: CatchTopBarScope,
+  path: '[Core catalog]/Navigation',
+)
+Widget catchTopBarScopeCatalogStates(BuildContext context) {
+  Widget actions() => WidgetbookContractWrap(
+    children: [
+      CatchIconAction.toolbar(
+        icon: CatchIcons.share,
+        tooltip: 'Share',
+        onPressed: widgetbookNoop,
+      ),
+      CatchIconAction.icon(
+        icon: CatchIcons.bookmark,
+        tooltip: 'Save',
+        onPressed: widgetbookNoop,
+      ),
+    ],
+  );
+  return WidgetbookCatalogFrame(
+    title: 'CatchTopBarScope',
+    catalogId: 'core.widgets.catch_top_bar_scope',
+    children: [
+      WidgetbookCatalogStateCard(
+        label: 'outside a bar / bordered squares',
+        child: actions(),
+      ),
+      WidgetbookCatalogStateCard(
+        label: 'solid / bare glyphs',
+        child: CatchTopBarScope(tone: CatchTopBarTone.solid, child: actions()),
+      ),
+      WidgetbookCatalogStateCard(
+        label: 'media / translucent circles',
+        child: ColoredBox(
+          color: CatchTokens.of(context).tile,
+          child: CatchTopBarScope(
+            tone: CatchTopBarTone.media,
+            child: actions(),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Catalog states',
   type: CatchIconAction,
   path: '[Core catalog]/Navigation',
 )

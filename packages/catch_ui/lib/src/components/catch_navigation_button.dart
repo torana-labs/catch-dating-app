@@ -141,12 +141,12 @@ class _CatchNavigationButtonState<T> extends State<CatchNavigationButton<T>> {
       child: switch (widget.item.avatar) {
         final avatar? => CatchAvatar(
           size:
-              CatchLayout.tabBarAvatarExtent +
-              (selected ? CatchLayout.tabBarAvatarRing * 2 : 0),
+              CatchTabBarTokens.avatarExtent +
+              (selected ? CatchTabBarTokens.avatarRing * 2 : 0),
           name: avatar.name,
           imageUrl: avatar.photoUrl,
           initials: avatar.initials,
-          borderWidth: selected ? CatchLayout.tabBarAvatarRing : 0,
+          borderWidth: selected ? CatchTabBarTokens.avatarRing : 0,
           borderColor: t.ink,
         ),
         null =>

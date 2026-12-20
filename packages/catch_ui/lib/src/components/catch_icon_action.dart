@@ -231,24 +231,24 @@ class _CatchIconActionState extends State<CatchIconAction> {
         (widget.variant == CatchIconActionVariant.bordered &&
             widget.backgroundColor == null &&
             widget.borderColor == null);
-    final barSurface = followsBar ? CatchTopBarScope.surfaceOf(context) : null;
-    final variant = switch (barSurface) {
+    final barTone = followsBar ? CatchTopBarScope.toneOf(context) : null;
+    final variant = switch (barTone) {
       null => widget.variant,
-      CatchTopBarSurface.solid => CatchIconActionVariant.plain,
-      CatchTopBarSurface.media => CatchIconActionVariant.float,
+      CatchTopBarTone.solid => CatchIconActionVariant.plain,
+      CatchTopBarTone.media => CatchIconActionVariant.float,
     };
     final active = widget.active;
     final accent = widget.accent;
     final backgroundColor = widget.backgroundColor;
     final borderColor = widget.borderColor;
     final disabled = widget.status == CatchIconActionStatus.disabled;
-    final size = switch (barSurface) {
+    final size = switch (barTone) {
       null => widget.size,
-      CatchTopBarSurface.solid => CatchTopBarTokens.glyphControlExtent,
-      CatchTopBarSurface.media => CatchTopBarTokens.mediaControlExtent,
+      CatchTopBarTone.solid => CatchTopBarTokens.glyphControlExtent,
+      CatchTopBarTone.media => CatchTopBarTokens.mediaControlExtent,
     };
     final targetExtent = CatchIconAction.targetExtentFor(size);
-    final radius = barSurface == CatchTopBarSurface.media
+    final radius = barTone == CatchTopBarTone.media
         ? CatchTopBarTokens.mediaControlRadius
         : widget.borderRadius ?? CatchRadius.button;
     final palette = _IconActionPalette.from(
@@ -289,7 +289,7 @@ class _CatchIconActionState extends State<CatchIconAction> {
           );
     final iconTheme = IconThemeData(
       color: palette.foreground,
-      size: barSurface == null
+      size: barTone == null
           ? (size * CatchLayout.iconButtonGlyphScale).roundToDouble()
           : CatchTopBarTokens.glyphSize,
       fill: filled ? 1.0 : null,
@@ -321,7 +321,7 @@ class _CatchIconActionState extends State<CatchIconAction> {
                 widget.child ??
                 Icon(
                   widget._toolbarIcon,
-                  size: barSurface == null
+                  size: barTone == null
                       ? CatchIconSize.md
                       : CatchTopBarTokens.glyphSize,
                   color: widget.foregroundColor ?? (enabled ? t.ink : t.ink3),

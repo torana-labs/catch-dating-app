@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 /// What a top bar sits on: its own ground, or a photo it floats over.
-enum CatchTopBarSurface {
+enum CatchTopBarTone {
   /// The bar's ground: controls are bare glyphs.
   solid,
 
@@ -9,24 +9,19 @@ enum CatchTopBarSurface {
   media,
 }
 
-/// Publishes the surface of the `CatchTopBar` around its controls without
-/// drawing anything. Toolbar actions (`CatchIconAction.toolbar`) read it to
-/// draw as the bar's controls do: a bare glyph on a solid bar, a translucent
-/// circle over media, and their bordered square anywhere else.
+/// Publishes the tone of the `CatchTopBar` around its controls without
+/// drawing anything. Toolbar actions and default bordered icon actions read
+/// it to draw as the bar's controls do: a bare glyph on a solid bar, a
+/// translucent circle over media, and their bordered square anywhere else.
 class CatchTopBarScope extends InheritedWidget {
-  const CatchTopBarScope({
-    super.key,
-    required this.surface,
-    required super.child,
-  });
+  const CatchTopBarScope({super.key, required this.tone, required super.child});
 
-  final CatchTopBarSurface surface;
+  final CatchTopBarTone tone;
 
-  /// The enclosing bar's surface, or null outside a top bar.
-  static CatchTopBarSurface? surfaceOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<CatchTopBarScope>()?.surface;
+  /// The enclosing bar's tone, or null outside a top bar.
+  static CatchTopBarTone? toneOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<CatchTopBarScope>()?.tone;
 
   @override
-  bool updateShouldNotify(CatchTopBarScope oldWidget) =>
-      surface != oldWidget.surface;
+  bool updateShouldNotify(CatchTopBarScope oldWidget) => tone != oldWidget.tone;
 }

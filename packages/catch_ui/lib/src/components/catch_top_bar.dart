@@ -224,9 +224,7 @@ class CatchTopBar extends StatelessWidget {
     final wide = shapeClass != CatchWindowSize.compact && !moment;
     // A subject bar floats over its hero until the body scrolls under it.
     final overMedia = variant == CatchTopBarVariant.subject && !scrolled;
-    final surface = overMedia
-        ? CatchTopBarSurface.media
-        : CatchTopBarSurface.solid;
+    final tone = overMedia ? CatchTopBarTone.media : CatchTopBarTone.solid;
     final step = this.step;
     final contextLine = moment ? null : step?.label ?? kicker;
     final status = moment ? null : this.status;
@@ -545,7 +543,7 @@ class CatchTopBar extends StatelessWidget {
     // canvas, whatever their ancestors set, so bars in neighbouring panes
     // match. Compact bars keep what they inherit.
     return CatchTopBarScope(
-      surface: surface,
+      tone: tone,
       child: DefaultTextStyle.merge(
         style: TextStyle(
           leadingDistribution: wide ? TextLeadingDistribution.even : null,

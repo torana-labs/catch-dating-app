@@ -9,6 +9,7 @@ export 'src/components/catch_form_workspace_tokens.dart';
 export 'src/components/catch_record_tokens.dart';
 export 'src/components/catch_section_tokens.dart';
 export 'src/components/catch_startup_tokens.dart';
+export 'src/components/catch_tab_bar_tokens.dart';
 export 'src/components/catch_top_bar_tokens.dart';
 export 'src/components/catch_welcome_tokens.dart';
 export 'src/primitives/catch_aspect_ratio.dart';

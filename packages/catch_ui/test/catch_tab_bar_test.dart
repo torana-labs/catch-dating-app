@@ -244,7 +244,7 @@ void main() {
       );
       expect(avatar().name, 'Lantern Lane Social', reason: '$layout');
       expect(avatar().initials, 'LL', reason: '$layout');
-      expect(avatar().size, CatchLayout.tabBarAvatarExtent, reason: '$layout');
+      expect(avatar().size, CatchTabBarTokens.avatarExtent, reason: '$layout');
       expect(avatar().borderWidth, 0, reason: '$layout');
 
       await _pump(
@@ -256,10 +256,10 @@ void main() {
         ),
         width: layout == CatchTabBarPlacement.bottom ? 400 : 1200,
       );
-      expect(avatar().borderWidth, CatchLayout.tabBarAvatarRing);
+      expect(avatar().borderWidth, CatchTabBarTokens.avatarRing);
       expect(
         avatar().size,
-        CatchLayout.tabBarAvatarExtent + CatchLayout.tabBarAvatarRing * 2,
+        CatchTabBarTokens.avatarExtent + CatchTabBarTokens.avatarRing * 2,
         reason: '$layout',
       );
     }

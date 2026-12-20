@@ -271,15 +271,15 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                                   child: switch (item.avatar) {
                                     final avatar? => CatchAvatar(
                                       size:
-                                          CatchLayout.tabBarAvatarExtent +
+                                          CatchTabBarTokens.avatarExtent +
                                           (current
-                                              ? CatchLayout.tabBarAvatarRing * 2
+                                              ? CatchTabBarTokens.avatarRing * 2
                                               : 0),
                                       name: avatar.name,
                                       imageUrl: avatar.photoUrl,
                                       initials: avatar.initials,
                                       borderWidth: current
-                                          ? CatchLayout.tabBarAvatarRing
+                                          ? CatchTabBarTokens.avatarRing
                                           : 0,
                                       borderColor: t.ink,
                                     ),
