@@ -1076,13 +1076,16 @@ import 'package:catch_bookings/data/booking_repository.dart';
       );
     });
 
-    test('the checked-in map parses and places every lib file', () {
+    test('the checked-in map parses and places every page file', () {
       final map = ContextMap.parse(
         repoFile('tool/architecture/context_map.json').readAsStringSync(),
       );
       expect(map.forbidLegacy, isTrue);
       final unplaced = [
-        for (final entity in repoDirectory('lib').listSync(recursive: true))
+        // The shared pages, once lib/pages/ (#3094).
+        for (final entity in repoDirectory(
+          'packages/catch_pages/lib',
+        ).listSync(recursive: true))
           if (entity is File &&
               entity.path.endsWith('.dart') &&
               !entity.path.endsWith('.g.dart') &&

@@ -20,7 +20,8 @@ void main() {
       // This guard is intentionally scoped to executable app/catalog/test Dart.
       // The legacy route identity remains supported as a redirect to Events.
       for (final root in [
-        'lib',
+        // The shared pages, once lib/pages/ (#3094).
+        'packages/catch_pages/lib',
         'widgetbook/lib',
         'apps/host/test/programs',
         'apps/host/test',

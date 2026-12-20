@@ -7,7 +7,7 @@ void main() {
   test('explanatory production choices route through optionCards', () {
     // Host screens live in the Host app package since the cycle wave.
     final dartFiles = [
-      for (final root in const ['lib', 'apps/host/lib'])
+      for (final root in const ['packages/catch_pages/lib', 'apps/host/lib'])
         ...repoDirectory(root)
             .listSync(recursive: true)
             .whereType<File>()

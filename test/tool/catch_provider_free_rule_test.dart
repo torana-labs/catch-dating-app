@@ -83,8 +83,8 @@ void main() {
     }
     expect(
       _findings(
-        'lib/sample/presentation/a.dart',
-        "$marker import '../../pages/frame/routing/router_frame.dart';\n",
+        'packages/catch_pages/lib/sample/a.dart',
+        "$marker import '../frame/routing/router_frame.dart';\n",
       ),
       1,
     );

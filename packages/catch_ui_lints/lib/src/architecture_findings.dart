@@ -266,9 +266,14 @@ List<DirectiveUri> _namespaceUris(NamespaceDirective directive) => [
 String resolveAppImport(String relativePath, String uri) {
   if (RegExp(r'^[A-Za-z][A-Za-z0-9+.-]*:').hasMatch(uri)) return uri;
   final resolved = _resolvedPath(relativePath, uri);
-  return resolved.startsWith('/lib/')
-      ? '$_appPackage${resolved.substring('/lib/'.length)}'
-      : uri;
+  if (resolved.startsWith('/lib/')) {
+    return '$_appPackage${resolved.substring('/lib/'.length)}';
+  }
+  // A page's relative import names the pages package (#3094).
+  if (!pagesRoot.startsWith('lib/') && resolved.startsWith('/$pagesRoot')) {
+    return '$_pagesPackage${resolved.substring(pagesRoot.length + 1)}';
+  }
+  return uri;
 }
 
 String _resolvedPath(String relativePath, String uri) =>
