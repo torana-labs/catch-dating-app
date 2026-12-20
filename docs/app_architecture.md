@@ -58,6 +58,31 @@ section under 120 lines.
 | L6 | screens | route wiring, providers, view models, navigation | `lib/<feature>/presentation/**` | `apps/<app>/lib/<destination>/`, or `lib/pages/` when both apps show it | everything below |
 
 Shared foundations are imported through `package:catch_ui/catch_ui.dart`.
+That barrel is a tracked stub that exports
+`lib/src/generated/catch_ui_exports.dart`, which
+`node tool/design/generate_catch_ui_barrel.mjs` writes and git never tracks.
+Every library under `lib/src/` is exported, sorted, except `part of` files,
+generated `.g.dart` and `.freezed.dart` files, and libraries that mark
+themselves in their leading comment block:
+
+| First comment line | Export |
+|---|---|
+| none | the whole library |
+| `// catch_ui: internal` | none: only other `catch_ui` libraries import it |
+| `// catch_ui: export show A, B` | only `A` and `B` |
+| `// catch_ui: export hide x` | everything but `x` |
+
+A new component therefore adds its own file and edits no shared one. An
+unknown or doubled marker fails generation, naming the file. The repository
+hooks (`post-merge`, `post-checkout`, `post-rewrite` and, for a staged
+`lib/src` library, `pre-commit`), `tool/git/bootstrap_worktree.sh` and both
+`generate-contracts` actions write the list. `tool/test/run_flutter_tests.mjs`,
+`tool/ci/check_flutter_workspace_analysis.mjs` and `tool/run.mjs`, for checks
+that set up Flutter, run `--check` first and stop with the command to run.
+No run rewrites the stub: a hand edit to it fails `--check` and generation
+alike. Tools that follow the barrel read the list through `packageSource` in
+the generator, so they need no generated file on disk.
+
 The package owns its branded fonts, the vendored icon font and their licenses,
 and depends only on Flutter, `catch_tokens`, and `skeletonizer` pinned to
 2.1.3. Loading wrappers

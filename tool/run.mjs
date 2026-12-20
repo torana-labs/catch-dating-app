@@ -181,6 +181,14 @@ function deferredVisualReport({toolId, command}) {
     command === "npm --workspace catch-marketing run build:storybook && node tool/web/check_storybook_visuals.mjs --surface website --report";
 }
 
+// The generator runs as its own process: this runner also serves checkouts
+// without catch_ui, and those have nothing to check.
+function catchUiBarrelStale() {
+  const generator = path.join(repoRoot, "tool/design/generate_catch_ui_barrel.mjs");
+  if (!fs.existsSync(generator)) return false;
+  return spawnSync(process.execPath, [generator, "--check"], {cwd: repoRoot, stdio: ["ignore", "ignore", "inherit"]}).status !== 0;
+}
+
 async function runChecks(tools, {marketingChecksInReact = false, deferVisualReport = false} = {}) {
   if (marketingChecksInReact && process.env.GITHUB_ACTIONS !== "true") {
     console.error("--marketing-checks-in-react requires the same-run CI marketing lane.");
@@ -206,6 +214,13 @@ async function runChecks(tools, {marketingChecksInReact = false, deferVisualRepo
   const categoryOf = new Map(compatible.map((tool) => [tool.id, tool.category]));
   const failures = [];
   const failedTools = new Set();
+  // A missing or stale catch_ui export list makes Dart report a wall of
+  // undefined names. Check it once, and fail each check that sets up Flutter
+  // with the one command to run instead.
+  const dartTools = new Set(compatible
+    .filter((tool) => tool.ciRequirements?.setup?.includes("flutter")).map((tool) => tool.id));
+  const barrel = dartTools.size > 0 && catchUiBarrelStale();
+  if (barrel) console.error("The catch_ui export list is missing or stale; see above.");
   // A shared prerequisite (the Functions build) runs at the first check that
   // needs it, and again only if its inputs changed since. If it fails, every
   // check that needs it fails with it; none is skipped as passed.
@@ -225,6 +240,12 @@ async function runChecks(tools, {marketingChecksInReact = false, deferVisualRepo
   for (const {toolId, command} of uniqueToolChecks(compatible)) {
     if (failedTools.has(toolId)) {
       console.log(`    skipped, an earlier ${toolId} command failed: ${command}`);
+      continue;
+    }
+    if (barrel && dartTools.has(toolId)) {
+      console.error(`FAILED: ${toolId}: the catch_ui export list is missing or stale; run node tool/design/generate_catch_ui_barrel.mjs.`);
+      failures.push({toolId, category: categoryOf.get(toolId), command, status: 1});
+      failedTools.add(toolId);
       continue;
     }
     // CI's required aggregate owns the parallel React result. Match both the

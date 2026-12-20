@@ -5,15 +5,22 @@
   "command": "node tool/design/generate_catch_ui_barrel.mjs --check",
   "surface": "local-writes-repo",
   "status": "active",
-  "description": "Writes the export list of package:catch_ui from its libraries: every library under lib/src is exported unless it is a part, generated code, or marked `// catch_ui: internal`; a `// catch_ui: export show|hide` marker adds the clause. --check fails when the barrel differs.",
+  "description": "Writes the untracked export list behind the package:catch_ui barrel stub from its libraries: every library under lib/src is exported unless it is a part, generated code, or marked `// catch_ui: internal`; a `// catch_ui: export show|hide` marker adds the clause. Repository hooks, bootstrap and the generate-contracts actions run it. --check fails when the list is missing or stale or the tracked stub was edited; no run rewrites the stub.",
   "checks": [
     "node --check tool/design/generate_catch_ui_barrel.mjs",
     "node --test tool/design/generate_catch_ui_barrel.test.mjs",
+    "sh -n tool/git/hooks/post-merge",
+    "sh -n tool/git/hooks/post-checkout",
+    "sh -n tool/git/hooks/post-rewrite",
     "node tool/design/generate_catch_ui_barrel.mjs --check"
   ],
   "impactPaths": [
     "tool/design/generate_catch_ui_barrel.test.mjs",
-    "packages/catch_ui/lib/**/*.dart"
+    "packages/catch_ui/lib/**/*.dart",
+    "packages/catch_ui/.gitignore",
+    "tool/git/hooks/post-merge",
+    "tool/git/hooks/post-checkout",
+    "tool/git/hooks/post-rewrite"
   ],
   "role": "generator",
   "ciRequirements": {

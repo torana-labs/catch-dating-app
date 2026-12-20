@@ -50,7 +50,8 @@ for required_path in "${required_paths[@]}"; do
   fi
 done
 
-# The schema contract outputs aren't tracked, and every family reads them.
+# The schema contract outputs and the catch_ui export list aren't tracked, and
+# every family reads them.
 functions_installed=false
 contracts_generated=false
 generate_contracts() {
@@ -59,6 +60,7 @@ generate_contracts() {
     cd "$repo_root"
     $functions_installed || npm --prefix functions ci
     npm run generate:contracts
+    node tool/design/generate_catch_ui_barrel.mjs
   )
   functions_installed=true
   contracts_generated=true

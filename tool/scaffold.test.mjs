@@ -103,7 +103,7 @@ const dryRuns = [
       "packages/catch_ui/lib/src/components/catch_venue_probe_row.dart",
       "widgetbook/lib/primitives/contracts/venue_probe_row.dart",
       "test/core/catch_venue_probe_row_test.dart",
-      "packages/catch_ui/lib/catch_ui.dart: would add export 'src/components/catch_venue_probe_row.dart';",
+      "packages/catch_ui/lib/src/generated/catch_ui_exports.dart: would rewrite the export list (not committed)",
     ],
   },
   {
@@ -124,7 +124,7 @@ describe("dry runs", () => {
       assertOk(result, "dry run");
       const listed = listedFiles(result.stdout).filter((line) => files.includes(line));
       assert.deepEqual(listed, files);
-      for (const file of files.filter((entry) => !entry.includes(": would add"))) {
+      for (const file of files.filter((entry) => !entry.includes(": would "))) {
         assert.equal(fs.existsSync(fromRepo(file)), false, `${file} was written`);
       }
     });
@@ -308,6 +308,9 @@ describe("a real run in a temp copy of the tree", {skip: toolchainMissing && "fl
     fs.copyFileSync(scaffold, inTree("tool/scaffold.mjs"));
     fs.cpSync(fromRepo("tool/scaffold"), inTree("tool/scaffold"), {recursive: true});
     fs.copyFileSync(fromRepo("tool/design/lib/component_registry.mjs"), inTree("tool/design/lib/component_registry.mjs"));
+    for (const file of ["tool/design/generate_catch_ui_barrel.mjs", "packages/catch_ui/lib/catch_ui.dart"]) {
+      fs.copyFileSync(fromRepo(file), inTree(file));
+    }
     fs.symlinkSync(fromRepo("node_modules"), inTree("node_modules"));
 
     for (const args of commands) {
@@ -333,11 +336,15 @@ describe("a real run in a temp copy of the tree", {skip: toolchainMissing && "fl
     assertOk(run("dart", ["format", "--output=none", "--set-exit-if-changed", ...dart], tree), "dart format");
   });
 
-  test("the catch_ui barrel stays sorted", () => {
-    const exports = fs.readFileSync(inTree("packages/catch_ui/lib/catch_ui.dart"), "utf8")
+  test("a new component reaches the barrel with no edit to a tracked file", () => {
+    // The tracked barrel is a stub; the scaffold rewrites the untracked export list.
+    assert.equal(fs.readFileSync(inTree("packages/catch_ui/lib/catch_ui.dart"), "utf8"),
+      fs.readFileSync(fromRepo("packages/catch_ui/lib/catch_ui.dart"), "utf8"));
+    const exports = fs.readFileSync(inTree("packages/catch_ui/lib/src/generated/catch_ui_exports.dart"), "utf8")
       .split("\n").filter((line) => line.startsWith("export '"));
-    assert.ok(exports.includes("export 'src/components/catch_venue_probe_row.dart';"));
+    assert.ok(exports.includes("export '../components/catch_venue_probe_row.dart';"));
     assert.deepEqual(exports, [...exports].sort());
+    assertOk(run(process.execPath, ["tool/design/generate_catch_ui_barrel.mjs", "--check"], tree), "barrel --check");
   });
 
   test("the context package and catch_ui pass their own analysis gates", () => {
@@ -426,7 +433,8 @@ describe("a real run in a temp copy of the tree", {skip: toolchainMissing && "fl
   });
 
   test("a second run refuses and changes nothing", () => {
-    const barrel = fs.readFileSync(inTree("packages/catch_ui/lib/catch_ui.dart"), "utf8");
+    const barrelFiles = ["packages/catch_ui/lib/catch_ui.dart", "packages/catch_ui/lib/src/generated/catch_ui_exports.dart"];
+    const barrel = barrelFiles.map((file) => fs.readFileSync(inTree(file), "utf8"));
     for (const args of commands) {
       const result = scaffoldIn(tree, ...args);
       assert.equal(result.status, 1, `${args.join(" ")} did not refuse`);
@@ -434,7 +442,7 @@ describe("a real run in a temp copy of the tree", {skip: toolchainMissing && "fl
       // component run stops at the name before it reaches any file.
       assert.match(result.stderr, args[0] === "component" ? /is already registered/u : /Refusing to overwrite/u);
     }
-    assert.equal(fs.readFileSync(inTree("packages/catch_ui/lib/catch_ui.dart"), "utf8"), barrel);
+    assert.deepEqual(barrelFiles.map((file) => fs.readFileSync(inTree(file), "utf8")), barrel);
   });
 
   test("a refusal writes none of the missing files", () => {

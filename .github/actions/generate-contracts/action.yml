@@ -1,5 +1,5 @@
 name: Generate Contracts
-description: Generate the schema contract outputs, which are not tracked in git.
+description: Generate the schema contract outputs and the catch_ui export list, which are not tracked in git.
 
 inputs:
   root:
@@ -29,3 +29,9 @@ runs:
       env:
         ROOT: ${{ inputs.root }}
       run: node "$ROOT/tool/contracts/generate_schema_contracts.mjs"
+    # packages/catch_ui/lib/catch_ui.dart exports this list. It needs only node.
+    - name: Write the catch_ui export list
+      shell: bash
+      env:
+        ROOT: ${{ inputs.root }}
+      run: node "$ROOT/tool/design/generate_catch_ui_barrel.mjs"

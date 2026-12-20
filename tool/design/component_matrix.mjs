@@ -5,6 +5,7 @@ import {fileURLToPath} from "node:url";
 import {repoRoot} from "../lib/repo_paths.mjs";
 import {systemComponents} from "./lib/system_components.mjs";
 import {loadComponentRegistry} from "./lib/component_registry.mjs";
+import {packageSource} from "./generate_catch_ui_barrel.mjs";
 
 // Generates the redesign programme's component matrix: every system component,
 // its registry record, what each framework's public API exports today and what
@@ -69,9 +70,9 @@ export function dartBarrelExports(root, barrel) {
     const names = new Set();
     if (seen.has(relative)) return names;
     seen.add(relative);
-    const file = path.join(root, relative);
-    if (!fs.existsSync(file)) return names;
-    const source = fs.readFileSync(file, "utf8");
+    // The export list behind the barrel stub is rendered in memory.
+    const source = packageSource(root, relative);
+    if (source == null) return names;
     for (const match of source.matchAll(/^(?:(?:abstract|base|final|interface|mixin|sealed)\s+)*(?:class|enum|typedef|mixin|extension\s+type)\s+([A-Z]\w*)/gmu)) {
       names.add(match[1]);
     }

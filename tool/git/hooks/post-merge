@@ -1,0 +1,15 @@
+#!/bin/sh
+# Rewrites the untracked catch_ui export list after a merge, checkout or
+# rewrite, so package:catch_ui exports what this checkout's libraries declare
+# (packages/catch_ui/lib/catch_ui.dart). post-checkout and post-rewrite run
+# this file. The generator needs only node and takes milliseconds; a failure
+# never fails the git command, which has already finished.
+repo_root="$(git rev-parse --show-toplevel)" || exit 0
+generator="$repo_root/tool/design/generate_catch_ui_barrel.mjs"
+[ -f "$generator" ] || exit 0
+command -v node >/dev/null 2>&1 || {
+  echo "catch_ui barrel: node is not on PATH; run node tool/design/generate_catch_ui_barrel.mjs" >&2
+  exit 0
+}
+node "$generator" >/dev/null || echo "catch_ui barrel: run node tool/design/generate_catch_ui_barrel.mjs" >&2
+exit 0

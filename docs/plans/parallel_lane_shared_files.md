@@ -32,8 +32,9 @@ counts commits to `main` from 12 to 19 Dec.
 Build status, 20 Dec 2026: the carried list is retired (#3089), the registry
 readers share one loader (#3093), the barrel generator is in (#3097), the golden
 pin is replaced by a baseline check (#3100), and the registry is split one file
-per record (the PR that adds this line). The barrel stub, the matrix, the role
-nouns and the dry run remain (#3075).
+per record (#3101). The barrel is a tracked stub over a generated export list
+(the PR that adds this line). The matrix, the role nouns and the dry run remain
+(#3075).
 
 Two generated files also change when a component is added:
 `design/components/component_matrix.md` (5 a week, one table row per

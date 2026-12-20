@@ -6,6 +6,7 @@ import {fileURLToPath} from "node:url";
 import {performance} from "node:perf_hooks";
 import {createRepositorySnapshot} from "../lib/repository_snapshot.mjs";
 import {contextPackageRoots} from "../lib/catch_source_roots.mjs";
+import {barrelProblem} from "../design/generate_catch_ui_barrel.mjs";
 
 const scriptPath = fileURLToPath(import.meta.url);
 
@@ -120,6 +121,8 @@ if (process.argv[1] === scriptPath) {
     if (process.argv.includes("--list")) {
       for (const entry of plan.packages) console.log(entry.directory || ".");
     } else {
+      const barrel = barrelProblem({root: snapshot.root});
+      if (barrel) throw new Error(barrel);
       runWorkspaceAnalysis({snapshot, rootDiagnosticsDir});
     }
   } catch (error) {
