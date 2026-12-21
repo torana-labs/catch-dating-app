@@ -91,7 +91,8 @@ class ProfileSurfaceSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Inside a card, so it scrolls in its own pane as the profile does.
+    // It stands in for the profile, so it scrolls in its own pane as the
+    // profile does.
     return CatchPane(
       key: scrollViewKey,
       child: CatchPageBody.screen(
