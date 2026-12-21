@@ -73,7 +73,6 @@ class EditEventRouteScreen extends ConsumerWidget {
           back: CatchTopBarBack(label: l10n.hostEventsBack),
           title: l10n.hostsEditHostedEventScreenTitleEditEvent,
         ),
-        bodyScrolls: false,
         body: CatchPageBody.screen(child: body),
       ),
     );

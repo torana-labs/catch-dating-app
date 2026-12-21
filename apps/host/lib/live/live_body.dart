@@ -297,15 +297,13 @@ class HostLiveBody extends StatelessWidget {
         child: CatchPaneLayout(
           pattern: CatchPaneLayoutMode.operations,
           children: [
-            CatchScrollView(
-              primary: false,
+            CatchPane(
               child: CatchStack(
                 gap: CatchStackGap.g20,
                 children: [spotlight, ?actions, ?scores, message],
               ),
             ),
-            CatchScrollView(
-              primary: false,
+            CatchPane(
               child: CatchStack(
                 gap: CatchStackGap.g20,
                 children: [stats, needs, plan],

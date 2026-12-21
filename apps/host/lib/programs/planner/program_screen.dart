@@ -366,13 +366,11 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
               CatchScreenView(
                 value: HostProgramView.schedule,
                 label: l10n.hostProgramViewSchedule,
-                bodyScrolls: false,
                 body: HostProgramScheduleViewBody(programId: programId),
               ),
               CatchScreenView(
                 value: HostProgramView.guests,
                 label: l10n.hostProgramViewGuests,
-                bodyScrolls: false,
                 button: expanded && guestReads != null
                     ? HostProgramGuestsViewBody.headerButton(
                         context,
@@ -392,13 +390,11 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
               CatchScreenView(
                 value: HostProgramView.travel,
                 label: l10n.hostProgramViewTravel,
-                bodyScrolls: false,
                 body: HostProgramTravelViewBody(programId: programId),
               ),
               CatchScreenView(
                 value: HostProgramView.team,
                 label: l10n.hostProgramViewTeam,
-                bodyScrolls: false,
                 button: CatchTopBarButton(
                   key: const ValueKey<String>('host-programme-team-invite'),
                   label: l10n.hostProgramTeamInviteShort,

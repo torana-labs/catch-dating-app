@@ -130,7 +130,8 @@ test("host cancellation refunds an admitted payment without re-admission",
     assert.equal(result.settlement?.state, "reversed");
     assert.equal(result.refunds?.length, 1);
     assert.equal(result.refunds?.[0].state, "processed");
-    assert.equal(result.refunds?.[0].providerRefundId, result.providerRefundId);
+    assert.match(result.refunds?.[0].providerRefundId ?? "", /\S/u);
+    assert.equal("providerRefundId" in result, false);
     assert.equal(typeof result.refunds?.[0].settledAtMillis, "number");
     assert.equal(result.admissionReceiptId, admitted.admissionReceiptId);
     assert.equal(h.store.get(`eventSeatLedgers/${eventId}`)!.occupied, 0);

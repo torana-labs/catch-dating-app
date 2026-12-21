@@ -39,7 +39,6 @@ class EventRehearsalEntryScaffold extends StatelessWidget {
           title: l10n.hostEventRehearsalTitle,
           back: const CatchTopBarBack(),
         ),
-        bodyScrolls: false,
         body: CatchPageBody.screen(
           lane: CatchPageBodySize.reading,
           child: EventRehearsalEntryPageBody(

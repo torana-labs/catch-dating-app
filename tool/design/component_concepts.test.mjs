@@ -506,9 +506,9 @@ test("aliases are unique, never shadow a symbol, and never a bare role noun", ()
 
 test("role-noun redirects name only off-vocabulary nouns and real roles", () => {
   assert.deepEqual(roleNounRedirectProblems({Panel: ["Section", "Surface"]}), []);
-  assert.deepEqual(roleNounRedirectProblems({Card: ["Surface"], Panel: ["Pane"]}), [
+  assert.deepEqual(roleNounRedirectProblems({Card: ["Surface"], Panel: ["Gizmo"]}), [
     "roleNounRedirects.Card: already a role noun",
-    "roleNounRedirects.Panel: target Pane is not a role noun",
+    "roleNounRedirects.Panel: target Gizmo is not a role noun",
   ]);
 });
 

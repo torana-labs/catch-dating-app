@@ -55,6 +55,53 @@ Widget fillViewportStates(BuildContext context) => WidgetbookCatalogFrame(
 );
 
 @widgetbook.UseCase(
+  name: 'Alone and beside another pane',
+  type: CatchPane,
+  path: '[Core patterns]/Viewport',
+)
+Widget paneStates(BuildContext context) => WidgetbookCatalogFrame(
+  title: 'Panes',
+  catalogId: 'catch.screen_body.pane',
+  children: [
+    for (final split in [false, true]) ...[
+      CatchMetadataText(
+        split ? 'Beside another pane' : 'Alone on screen',
+        color: CatchTokens.of(context).ink2,
+      ),
+      WidgetbookLayoutViewport(
+        size: Size(
+          split
+              ? WidgetbookPreviewLayout.expandedWindowWidth
+              : WidgetbookPreviewLayout.standardContractWidth,
+          WidgetbookPreviewLayout.layoutStageHeight,
+        ),
+        child: CatchPaneLayout(
+          pattern: CatchPaneLayoutMode.listDetail,
+          children: [
+            CatchPane(
+              child: CatchPageBody(
+                child: SizedBox(
+                  height: WidgetbookPreviewLayout.contentStandInHeight,
+                  child: WidgetbookLayoutPane(label: 'List'),
+                ),
+              ),
+            ),
+            CatchPane(
+              child: CatchPageBody(
+                child: SizedBox(
+                  height: WidgetbookPreviewLayout.contentStandInHeight,
+                  child: WidgetbookLayoutPane(label: 'Detail', accent: false),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
+  ],
+);
+
+@widgetbook.UseCase(
   name: 'Bounded scene geometry',
   type: CatchViewport,
   path: '[Core patterns]/Viewport',

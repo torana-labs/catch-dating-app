@@ -79,7 +79,6 @@ class _HostEventCloseOutScreenState
           title: l10n.hostEventsCloseOutTitle,
           kicker: state.eventTitle,
         ),
-        bodyScrolls: false,
         body: HostEventCloseOutBody(
           state: state,
           marks: _marks,

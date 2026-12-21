@@ -61,7 +61,6 @@ class _OrganizerMomentsScreenState
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('host-moments-screen'),
-        bodyScrolls: false,
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           kicker: widget.scopeTitle,

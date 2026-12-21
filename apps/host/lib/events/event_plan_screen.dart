@@ -165,7 +165,6 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
               ),
             ),
           ),
-          bodyScrolls: false,
           body: HostEventPlanBody(
             state: state,
             options: options,

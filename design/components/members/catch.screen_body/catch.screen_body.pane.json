@@ -1,0 +1,23 @@
+{
+  "id": "catch.screen_body.pane",
+  "symbol": "CatchPane",
+  "file": "packages/catch_ui/lib/src/patterns/catch_pane_layout.dart",
+  "summary": "One full-height pane of a CatchPaneLayout split on a CatchScreen.fixed screen: it owns the pane's vertical scroll, ends it with the page's terminal clearance, holds short content open to the pane's height, and is the primary scroll only when no pane stands beside it. A CatchPageBody.screen inside adds no scroll of its own.",
+  "states": [
+    "alone",
+    "beside-another-pane",
+    "overflowing-content"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen_body",
+    "parentConceptId": "catch.screen_body",
+    "qualifier": "layout",
+    "decisionRef": "pattern-family:page-body-layout-recipes"
+  },
+  "level": "L4",
+  "roleNoun": "Pane",
+  "naming": {
+    "useCase": ""
+  }
+}

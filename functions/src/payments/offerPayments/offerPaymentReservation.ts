@@ -184,7 +184,7 @@ export async function reserveOfferPayment(params: {
       amountPaise: paymentTerms.expectedAmountMinor,
       currency: paymentTerms.currency, receipt: paymentId,
       status: "creatingOrder",
-      providerOrderId: null, providerPaymentId: null, providerRefundId: null,
+      providerOrderId: null, providerPaymentId: null, refunds: [],
       refundedAmountPaise: 0, admissionReceiptId: null,
       reservationReleased: false, leaseUntil: null,
       createdAt: now, updatedAt: now, capturedAt: null, admittedAt: null,

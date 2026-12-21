@@ -60,6 +60,13 @@ class DoorBody extends StatelessWidget {
     HostDoorGuestStatus.asked || HostDoorGuestStatus.waitlist => access.manage,
   };
 
+  /// Whether the body for [status] is the two live panes, which scroll
+  /// themselves: loaded content on an expanded window. Otherwise the screen
+  /// scrolls the body as one page.
+  static bool panesFor(BuildContext context, DoorStatus status) =>
+      status == DoorStatus.content &&
+      CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
+
   @override
   Widget build(BuildContext context) {
     if (state.status == DoorStatus.loading) {
@@ -184,7 +191,7 @@ class DoorBody extends StatelessWidget {
       ],
     );
 
-    if (CatchRootScope.sizeClassOf(context) != CatchWindowSize.expanded) {
+    if (!panesFor(context, state.status)) {
       return CatchPageBody.screen(
         child: CatchStack(
           gap: CatchStackGap.g20,
@@ -231,81 +238,85 @@ class DoorBody extends StatelessWidget {
       child: CatchPaneLayout(
         pattern: CatchPaneLayoutMode.operations,
         children: [
-          CatchPageBody.screen(
-            gutter: false,
-            child: CatchStack(
-              gap: CatchStackGap.g16,
-              children: [
-                CatchStack(
-                  gap: CatchStackGap.g4,
-                  children: [headline, sentence],
-                ),
-                meter,
-                ?accessLine,
-                search,
-                ?refused,
-                ?claims,
-                filters,
-                guests,
-              ],
+          CatchPane(
+            child: CatchPageBody.screen(
+              gutter: false,
+              child: CatchStack(
+                gap: CatchStackGap.g16,
+                children: [
+                  CatchStack(
+                    gap: CatchStackGap.g4,
+                    children: [headline, sentence],
+                  ),
+                  meter,
+                  ?accessLine,
+                  search,
+                  ?refused,
+                  ?claims,
+                  filters,
+                  guests,
+                ],
+              ),
             ),
           ),
-          CatchPageBody.screen(
-            gutter: false,
-            child: CatchStack(
-              gap: CatchStackGap.g16,
-              children: [
-                if (access.checkIn)
-                  CatchSurface(
-                    key: const ValueKey<String>('door-scan'),
-                    onPress: onScan,
-                    semanticLabel: l10n.doorScanTicket,
-                    child: CatchStack(
-                      gap: CatchStackGap.g8,
-                      align: CatchStackAlign.center,
-                      children: [
-                        CatchIcon(CatchIcons.scanQr, size: CatchIconSize.lg),
-                        CatchText(
-                          l10n.doorScannerTileTitle,
-                          variant: CatchTextVariant.titleRow,
-                          align: TextAlign.center,
-                        ),
-                        CatchText(
-                          l10n.doorScannerTileBody,
-                          variant: CatchTextVariant.bodySmall,
-                          tone: CatchTextTone.secondary,
-                          align: TextAlign.center,
-                        ),
-                      ],
+          CatchPane(
+            child: CatchPageBody.screen(
+              gutter: false,
+              child: CatchStack(
+                gap: CatchStackGap.g16,
+                children: [
+                  if (access.checkIn)
+                    CatchSurface(
+                      key: const ValueKey<String>('door-scan'),
+                      onPress: onScan,
+                      semanticLabel: l10n.doorScanTicket,
+                      child: CatchStack(
+                        gap: CatchStackGap.g8,
+                        align: CatchStackAlign.center,
+                        children: [
+                          CatchIcon(CatchIcons.scanQr, size: CatchIconSize.lg),
+                          CatchText(
+                            l10n.doorScannerTileTitle,
+                            variant: CatchTextVariant.titleRow,
+                            align: TextAlign.center,
+                          ),
+                          CatchText(
+                            l10n.doorScannerTileBody,
+                            variant: CatchTextVariant.bodySmall,
+                            tone: CatchTextTone.secondary,
+                            align: TextAlign.center,
+                          ),
+                        ],
+                      ),
                     ),
+                  if (latest != null)
+                    CatchNotice.inline(
+                      tone: CatchNoticeTone.success,
+                      icon: CatchIcons.checkIn,
+                      title: l10n.doorLatestTitle(name: latest.name),
+                      body: hostDoorGuestMeta(context, latest),
+                    ),
+                  CatchStack(
+                    direction: CatchStackDirection.row,
+                    equal: true,
+                    children: [
+                      CatchMetricTile.stat(
+                        label: l10n.doorStatToCome,
+                        value: '${state.countOf(DoorFilter.arriving)}',
+                      ),
+                      CatchMetricTile.stat(
+                        label: l10n.doorStatAsked,
+                        value: '${state.countOf(DoorFilter.asked)}',
+                      ),
+                      CatchMetricTile.stat(
+                        label: l10n.doorStatWaiting,
+                        value: '${state.countOf(DoorFilter.waitlist)}',
+                      ),
+                    ],
                   ),
-                if (latest != null)
-                  CatchNotice.inline(
-                    tone: CatchNoticeTone.success,
-                    icon: CatchIcons.checkIn,
-                    title: l10n.doorLatestTitle(name: latest.name),
-                    body: hostDoorGuestMeta(context, latest),
-                  ),
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  equal: true,
-                  children: [
-                    CatchMetricTile.stat(
-                      label: l10n.doorStatToCome,
-                      value: '${state.countOf(DoorFilter.arriving)}',
-                    ),
-                    CatchMetricTile.stat(
-                      label: l10n.doorStatAsked,
-                      value: '${state.countOf(DoorFilter.asked)}',
-                    ),
-                    CatchMetricTile.stat(
-                      label: l10n.doorStatWaiting,
-                      value: '${state.countOf(DoorFilter.waitlist)}',
-                    ),
-                  ],
-                ),
-                ?team,
-              ],
+                  ?team,
+                ],
+              ),
             ),
           ),
         ],

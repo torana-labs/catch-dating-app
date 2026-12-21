@@ -96,7 +96,6 @@ class HostEventManageRouteScreen extends ConsumerWidget {
             title: context.l10n.hostsHostEventManageRouteScreenTitleManageEvent,
             back: CatchTopBarBack(label: context.l10n.hostEventsBack),
           ),
-          bodyScrolls: false,
           body: const CatchPageBody.screen(child: CatchLoadingIndicator()),
         ),
       ),
@@ -107,7 +106,6 @@ class HostEventManageRouteScreen extends ConsumerWidget {
             title: context.l10n.hostsHostEventManageRouteScreenTitleManageEvent,
             back: CatchTopBarBack(label: context.l10n.hostEventsBack),
           ),
-          bodyScrolls: false,
           body: CatchPageBody.screen(
             child: CatchLocalizedErrorState(
               error,
@@ -131,7 +129,6 @@ class HostEventManageRouteScreen extends ConsumerWidget {
                     .hostsHostEventManageRouteScreenTitleManageEvent,
                 back: CatchTopBarBack(label: context.l10n.hostEventsBack),
               ),
-              bodyScrolls: false,
               body: CatchPageBody.screen(
                 child: CatchErrorState(
                   title: context
@@ -157,7 +154,6 @@ class HostEventManageRouteScreen extends ConsumerWidget {
                     .hostsHostEventManageRouteScreenTitleManageEvent,
                 back: CatchTopBarBack(label: context.l10n.hostEventsBack),
               ),
-              bodyScrolls: false,
               body: CatchPageBody.screen(
                 child: CatchErrorState(
                   title: context

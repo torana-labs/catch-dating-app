@@ -23,10 +23,9 @@ export interface CheckoutLedgerState {
   status: string;
   providerOrderId: string | null;
   providerPaymentId: string | null;
-  providerRefundId: string | null;
   refundedAmountPaise: number;
-  /** Every refund, in order; absent on records from before refunds[]. */
-  refunds?: PaymentRefund[];
+  /** Every refund, in order; empty until the first one. */
+  refunds: PaymentRefund[];
   reservationReleased: boolean;
   leaseUntil: FirebaseFirestore.Timestamp | null;
   capturedAt: FirebaseFirestore.Timestamp | null;
@@ -326,8 +325,10 @@ export class CheckoutProcessor<P extends CheckoutLedgerState> {
     if (!claim) return;
     try {
       const ledger = claim.payment;
-      const refund = ledger.providerRefundId ?
-        await this.deps.provider.fetchRefund(token, ledger.providerRefundId) :
+      const known = ledger.refunds.find((entry) =>
+        entry.idempotencyKey === port.refundIdempotencyKey)?.providerRefundId;
+      const refund = known ?
+        await this.deps.provider.fetchRefund(token, known) :
         await this.deps.provider.refundPayment(token, {
           paymentId: ledger.providerPaymentId!,
           checkoutId: ledger.providerOrderId!, amount: ledger.amountPaise,
@@ -349,8 +350,8 @@ export class CheckoutProcessor<P extends CheckoutLedgerState> {
         const extra = await port.onRefundRecorded?.(tx, current) ?? {};
         const settledAtMillis = refund.status === "pending" ? null :
           this.now();
-        tx.update(this.ref(), {...extra, providerRefundId: refund.id,
-          refunds: (current.refunds ?? []).map((entry) =>
+        tx.update(this.ref(), {...extra,
+          refunds: current.refunds.map((entry) =>
             entry.idempotencyKey === port.refundIdempotencyKey ?
               {...entry, providerRefundId: refund.id, state: refund.status,
                 settledAtMillis} : entry),
@@ -402,8 +403,7 @@ export type PaymentRefund =
 
 /**
  * The payment's refunds with this refund pending: the one already recorded
- * under the key, or a new full refund. A record from before refunds[] that
- * already names a provider refund starts its list with that refund.
+ * under the key, or a new full refund.
  * @param {CheckoutLedgerState} payment The payment being refunded.
  * @param {string} idempotencyKey The refund's frozen provider key.
  * @param {number} now Epoch milliseconds.
@@ -411,12 +411,12 @@ export type PaymentRefund =
  */
 export function pendingRefund(payment: CheckoutLedgerState,
   idempotencyKey: string, now: number): PaymentRefund[] {
-  const refunds = payment.refunds ?? [];
+  const {refunds} = payment;
   if (refunds.some((entry) => entry.idempotencyKey === idempotencyKey)) {
     return refunds;
   }
   return [...refunds, {amountMinor: payment.amountPaise, idempotencyKey,
-    providerRefundId: payment.providerRefundId, state: "pending",
+    providerRefundId: null, state: "pending",
     reason: payment.cancellation ? "cancellation" : "unfulfilled",
     startedAtMillis: now, settledAtMillis: null}];
 }

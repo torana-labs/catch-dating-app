@@ -76,7 +76,6 @@ class HostEventPublishScreen extends ConsumerWidget {
           title: l10n.hostEventsLinkPublish,
           kicker: state.eventTitle,
         ),
-        bodyScrolls: false,
         body: HostEventPublishBody(
           state: state,
           saving: saving,

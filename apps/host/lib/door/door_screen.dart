@@ -239,7 +239,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
       format: format,
       child: CatchScreen(
         key: const ValueKey<String>('door-screen'),
-        bodyScrolls: false,
+        bodyScrolls: !DoorBody.panesFor(context, state.status),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.live,
           title: event?.title ?? l10n.doorTitle,

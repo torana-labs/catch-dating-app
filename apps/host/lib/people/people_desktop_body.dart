@@ -67,8 +67,7 @@ class HostPeopleDesktopBody extends StatelessWidget {
       Localizations.localeOf(context).toLanguageTag(),
     );
     final total = state.total;
-    final list = CatchScrollView(
-      primary: false,
+    final list = CatchPane(
       child: CatchPageBody(
         child: CatchStack(
           gap: CatchStackGap.g16,
@@ -105,8 +104,7 @@ class HostPeopleDesktopBody extends StatelessWidget {
       ),
     );
     final selected = person;
-    final detail = CatchScrollView(
-      primary: false,
+    final detail = CatchPane(
       child: CatchPageBody(
         child: selected == null
             ? CatchEmptyState(

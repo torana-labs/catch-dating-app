@@ -60,9 +60,8 @@ class _HostProgramRoomsScreenState
         access?.view?.hasFullReach(access.evaluatedAt) ?? false;
     return CatchRoot(
       format: CatchFormat.nightsOut,
-      child: CatchScreen(
+      child: CatchScreen.fixed(
         key: const ValueKey<String>('host-programme-rooms-screen'),
-        bodyScrolls: false,
         body: HostProgramRoomsBody(
           state: state,
           selectedGuestId: _guestId,

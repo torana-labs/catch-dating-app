@@ -133,7 +133,6 @@ class _HostEventDefaultsScreenState
           title: l10n.hostEventsDefaultsTitle,
           status: l10n.hostEventsDefaultsKicker,
         ),
-        bodyScrolls: false,
         body: HostEventDefaultsBody(
           state: state,
           saving: saving,

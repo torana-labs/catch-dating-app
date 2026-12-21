@@ -74,10 +74,11 @@ class HostProgramInboxBody extends StatelessWidget {
     final l10n = context.l10n;
     final inbox = this.inbox;
     if (status != HostProgramStatus.ready || inbox == null) {
-      return HostProgramStateBody(status: status, onRetry: onRetry);
+      return CatchPane(
+        child: HostProgramStateBody(status: status, onRetry: onRetry),
+      );
     }
-    final list = CatchScrollView(
-      primary: false,
+    final list = CatchPane(
       child: CatchPageBody(
         child: CatchStack(
           gap: CatchStackGap.g16,
@@ -165,8 +166,7 @@ class HostProgramInboxBody extends StatelessWidget {
     );
     final selected = selectedThreadId;
     final thread = this.thread;
-    final detail = CatchScrollView(
-      primary: false,
+    final detail = CatchPane(
       child: CatchPageBody(
         child: selected == null
             ? CatchEmptyState(

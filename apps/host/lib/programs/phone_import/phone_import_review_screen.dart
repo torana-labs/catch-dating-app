@@ -44,7 +44,6 @@ class PhoneImportReviewScreen extends StatelessWidget {
       return CatchRoot(
         child: CatchScreen(
           key: const ValueKey<String>('phone-import-review-screen'),
-          bodyScrolls: false,
           topBar: CatchTopBar(
             variant: CatchTopBarVariant.tool,
             title: l10n.phoneImportTitle,
