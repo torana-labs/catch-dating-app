@@ -49,8 +49,8 @@ test("changed routing, source, quotas or unavailable seats never reserve",
         h.store.get("paymentRoutingPolicies/app")!.revision = 2;
       },
       (h) => {
-        h.store.get(`hostPaymentAccounts/${h.bindingId}`)!
-          .payoutsEnabled = false;
+        (h.store.get(`organizerPaymentConnections/${h.bindingId}`)!
+          .onboarding as Record<string, unknown>).payoutsEnabled = false;
       },
       (h) => {
         h.store.get(`organizerEventOffers/${offerId}`)!

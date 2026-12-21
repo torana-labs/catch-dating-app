@@ -6,8 +6,8 @@ import {
 } from "./createStripeCheckoutSession";
 import type {
   EventDocument,
-  HostPaymentAccountDocument,
   OrganizerDocument,
+  OrganizerPaymentConnectionDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import {
   StripeClient,
@@ -29,7 +29,8 @@ test("createStripeCheckoutSessionHandler creates trusted destination checkout",
         interestedInGenders: ["woman"],
       },
       "organizers/organizer-1": buildOrganizerDoc(),
-      "hostPaymentAccounts/host-1": buildHostAccountDoc(),
+      "organizerPaymentConnections/organizer-1_stripe_test":
+        buildStripeConnectionDoc(),
     });
     let capturedInput: StripeCheckoutSessionCreateInput | undefined;
 
@@ -56,6 +57,7 @@ test("createStripeCheckoutSessionHandler creates trusted destination checkout",
           },
         }),
         serverTimestamp: () => "server-now",
+        stripeMode: () => "test",
         checkRateLimit: async (_db, uid, action) => {
           assert.equal(uid, "runner-1");
           assert.equal(action, "createStripeCheckoutSession");
@@ -126,6 +128,7 @@ test("private or incomplete events never start Stripe checkout", async () => {
           },
         }),
         serverTimestamp: () => "server-now",
+        stripeMode: () => "test",
         checkRateLimit: async () => undefined,
       }
     ), isHttpsError("failed-precondition", message));
@@ -141,11 +144,12 @@ test("createStripeCheckoutSessionHandler rejects hosts without Stripe payouts",
         interestedInGenders: ["woman"],
       },
       "organizers/organizer-1": buildOrganizerDoc(),
-      "hostPaymentAccounts/host-1": buildHostAccountDoc({
-        chargesEnabled: false,
-        payoutsEnabled: false,
-        onboardingStatus: "pending",
-      }),
+      "organizerPaymentConnections/organizer-1_stripe_test":
+        buildStripeConnectionDoc({status: "connecting"}, {
+          chargesEnabled: false,
+          payoutsEnabled: false,
+          status: "pending",
+        }),
     });
 
     await assert.rejects(
@@ -163,6 +167,7 @@ test("createStripeCheckoutSessionHandler rejects hosts without Stripe payouts",
             },
           }),
           serverTimestamp: () => "server-now",
+          stripeMode: () => "test",
           checkRateLimit: async () => undefined,
         }
       ),
@@ -194,6 +199,7 @@ test("createStripeCheckoutSessionHandler routes INR back to Razorpay",
             firestore as unknown as FirebaseFirestore.Firestore,
           stripe: () => stripeClient({}),
           serverTimestamp: () => "server-now",
+          stripeMode: () => "test",
           checkRateLimit: async () => undefined,
         }
       ),
@@ -235,7 +241,8 @@ test("host-membership gates apply to Stripe checkout", async () => {
       "events/event-1": buildEventDoc(),
       "users/runner-1": {gender: "man", interestedInGenders: ["woman"]},
       "organizers/organizer-1": buildOrganizerDoc(),
-      "hostPaymentAccounts/host-1": buildHostAccountDoc(),
+      "organizerPaymentConnections/organizer-1_stripe_test":
+        buildStripeConnectionDoc(),
     });
     let charged: number | undefined;
     const run = createStripeCheckoutSessionHandler(
@@ -252,6 +259,7 @@ test("host-membership gates apply to Stripe checkout", async () => {
           },
         }),
         serverTimestamp: () => "server-now",
+        stripeMode: () => "test",
         checkRateLimit: async () => undefined,
         readMembershipContext: async (params) => {
           assert.equal(params.organizerId, "organizer-1");
@@ -441,28 +449,46 @@ function buildOrganizerDoc(
   } as OrganizerDocument;
 }
 
-function buildHostAccountDoc(
-  overrides: Partial<HostPaymentAccountDocument> = {}
-): HostPaymentAccountDocument {
+function buildStripeConnectionDoc(
+  overrides: Partial<OrganizerPaymentConnectionDocument> = {},
+  onboarding: Partial<
+    NonNullable<OrganizerPaymentConnectionDocument["onboarding"]>
+  > = {}
+): OrganizerPaymentConnectionDocument {
   return {
-    userId: "host-1",
-    provider: "stripe",
-    country: "US",
-    defaultCurrency: "USD",
-    providerAccountId: "acct_host_123",
-    stripeAccountId: "acct_host_123",
-    razorpayAccountId: "",
-    chargesEnabled: true,
-    payoutsEnabled: true,
-    detailsSubmitted: true,
-    onboardingStatus: "complete",
-    disabledReason: null,
-    requirementsCurrentlyDue: [],
-    requirementsPastDue: [],
-    requirementsPendingVerification: [],
-    lastStripeEventId: null,
+    organizerId: "organizer-1",
+    provider: "stripe", connection: "hostedOnboarding",
+    mode: "test",
+    status: "ready",
+    accountId: "acct_host_123",
+    publicToken: null,
+    secretVersionResource: null,
+    tokenExpiresAt: null,
+    webhookId: null,
+    webhookUrl: null,
+    webhookVerifiedAt: null,
+    connectedByUid: "host-2",
+    revision: 1,
+    refreshLeaseUntil: null,
     createdAt: timestamp("2026-01-01T00:00:00.000Z"),
     updatedAt: timestamp("2026-01-01T00:00:00.000Z"),
+    disconnectedAt: null,
+    lastErrorCode: null,
+    onboarding: {
+      country: "US",
+      defaultCurrency: "USD",
+      chargesEnabled: true,
+      payoutsEnabled: true,
+      detailsSubmitted: true,
+      status: "complete",
+      disabledReason: null,
+      requirementsCurrentlyDue: [],
+      requirementsPastDue: [],
+      requirementsPendingVerification: [],
+      razorpayProductId: null,
+      lastProviderEventId: null,
+      ...onboarding,
+    },
     ...overrides,
   };
 }

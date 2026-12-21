@@ -20,7 +20,8 @@ async function fixture(fee: {connectionId: string | null; currency: string},
       formFee: {route: "nepalDirect", mode: "test", currency: "NPR",
         merchantCountry: "NP"}},
     ...(khaltiReady ? {[`organizerPaymentConnections/${connectionId}`]: {
-      organizerId: "org1", provider: "khalti", mode: "test", status: "ready",
+      organizerId: "org1", provider: "khalti",
+      connection: "apiKeys", mode: "test", status: "ready",
       accountId: null, publicToken: null,
       secretVersionResource:
         "projects/catch-test/secrets/ORGANIZER_KHALTI_KEYS/versions/1",

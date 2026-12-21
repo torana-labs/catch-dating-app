@@ -151,7 +151,7 @@ export async function settleMembershipCharge(params: {
   try {
     // The destination must still be the organizer's ready Route account.
     const {account} = await params.runtime.readyRouteAccount({db,
-      organizerId: charge.organizerId});
+      organizerId: charge.organizerId, mode: charge.mode});
     if (account.providerAccountId !== charge.providerAccountId) {
       await finish({state: "failed", lastError: "destinationChanged"});
       return "failed";

@@ -71,7 +71,7 @@ export function readyConnection(overrides: Record<string, unknown> = {}):
   Record<string, Record<string, unknown>> {
   const at = Timestamp.fromMillis(now);
   return {[`organizerPaymentConnections/${connectionId}`]: {organizerId,
-    provider: "razorpay", mode: "test", status: "ready",
+    provider: "razorpay", connection: "oauth", mode: "test", status: "ready",
     accountId: merchantAccountId, publicToken: "rzp_test_oauth_Public1",
     secretVersionResource: "projects/catch-test/secrets/VAULT/versions/1",
     tokenExpiresAt: Timestamp.fromMillis(now + 90 * dayMillis),

@@ -4,7 +4,7 @@ import {fixture, org, eventId, contactId, actorUid, offerId, responseId} from
 import {issueOfferRecipientInvitation, claimOfferRecipientInvitation} from
   "../../organizerEventOfferRecipients/recipientGrant";
 import {CHECKOUT_HOLD_MILLIS} from "../../domain/payments/checkoutHold";
-import {hostPaymentAccountDocumentId} from "../hostPaymentAccounts";
+import {onboardedConnectionId} from "../hostPaymentAccounts";
 import type {PaymentRoutingSnapshot} from "../paymentRouting";
 import {reserveOfferPayment, OFFER_PAYMENT_COLLECTION} from
   "./offerPaymentReservation";
@@ -31,16 +31,22 @@ export async function setup() {
   await claimOfferRecipientInvitation({db: h.store.db(),
     token: invitation.token, uid, authTokenPhoneNumber: phone,
     nowMillis: () => now, loadCurrentAuthUser: auth});
-  const bindingId = hostPaymentAccountDocumentId(actorUid, "razorpay");
-  h.store.put(`hostPaymentAccounts/${bindingId}`, {
-    userId: actorUid, provider: "razorpay", country: "IN",
-    defaultCurrency: "INR", providerAccountId: "acc_host",
-    razorpayAccountId: "acc_host", razorpayProductId: "accprod_host",
-    stripeAccountId: "", chargesEnabled: true, payoutsEnabled: true,
-    detailsSubmitted: true, onboardingStatus: "complete",
-    requirementsCurrentlyDue: [], requirementsPastDue: [],
-    requirementsPendingVerification: [],
-    createdAt: Timestamp.fromMillis(now), updatedAt: Timestamp.fromMillis(now),
+  const bindingId = onboardedConnectionId(org, "razorpayRoute", "test");
+  h.store.put(`organizerPaymentConnections/${bindingId}`, {
+    organizerId: org, provider: "razorpay",
+    connection: "linkedAccount", mode: "test", status: "ready",
+    accountId: "acc_host", publicToken: null, secretVersionResource: null,
+    tokenExpiresAt: null, webhookId: null, webhookUrl: null,
+    webhookVerifiedAt: null, connectedByUid: actorUid, revision: 1,
+    refreshLeaseUntil: null, createdAt: Timestamp.fromMillis(now),
+    updatedAt: Timestamp.fromMillis(now),
+    disconnectedAt: null, lastErrorCode: null,
+    onboarding: {country: "IN",
+      defaultCurrency: "INR", chargesEnabled: true, payoutsEnabled: true,
+      detailsSubmitted: true, status: "complete", disabledReason: null,
+      requirementsCurrentlyDue: [], requirementsPastDue: [],
+      requirementsPendingVerification: [], razorpayProductId: "accprod_host",
+      lastProviderEventId: null},
   });
   const selection = {route: "razorpayRoute" as const, mode: "test" as const,
     currency: "INR", merchantCountry: "IN"};

@@ -345,14 +345,15 @@ reference in the matching GitHub deployment environment; the promotion workflow
 materializes it without copying secret values into dotenv output. Retain pinned
 versions needed by outstanding payments.
 
-Form-fee Route checkout uses Catch's platform profile and the canonical
-organizer owner's activated `hostPaymentAccounts/{uid}_razorpay` record. It
-checks the linked account/product with Razorpay before reservation, then
-rechecks the policy revision and owner/account binding in the transaction.
-The fee definition may have a null OAuth `connectionId`; it never needs a fake
-OAuth connection. Existing attempts resume their saved profile and allocation,
-including after a policy or owner change. New orders still require a ready
-organizer account. Publication checks the selected route and server account;
+Form-fee Route checkout uses Catch's platform profile and the organizer's
+activated Route linked account, the onboarded connection
+`organizerPaymentConnections/{organizerId}_razorpayRoute_{mode}` in the
+platform profile's mode. It checks the linked account/product with Razorpay
+before reservation, then rechecks the policy revision and account binding in
+the transaction. The fee definition may have a null OAuth `connectionId`; it
+never needs a fake OAuth connection. Existing attempts resume their saved
+profile and allocation, including after a policy change. New orders still
+require a ready organizer account. Publication checks the selected route and server account;
 checkout additionally verifies the provider and pinned runtime configuration.
 
 Configure the existing `organizerFormPaymentWebhook` endpoint with

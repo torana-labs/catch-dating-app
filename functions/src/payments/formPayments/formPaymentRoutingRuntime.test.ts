@@ -30,6 +30,7 @@ const profile: RazorpayPlatformPaymentConfig = {
   keySecret: "test-secret", webhookSecret: "webhook-secret",
 };
 const version = "projects/catch-test/secrets/PLATFORM/versions/1";
+const routePath = "organizerPaymentConnections/org_razorpayRoute_test";
 function fixture() {
   const h = createFormPaymentFixture();
   const paymentId = formPaymentId(h.data.draftId);
@@ -39,14 +40,20 @@ function fixture() {
   for (const [path, value] of Object.entries(commercialTermsRecords({
     platform: platformTermsDocument(testCommercialTerms({formFee: 250,
       eventAdmission: 500}))}))) h.store.records.set(path, value);
-  h.store.records.set("hostPaymentAccounts/host_razorpay", {
-    userId: "host", provider: "razorpay", country: "IN",
-    defaultCurrency: "INR", providerAccountId: "acc_host",
-    razorpayAccountId: "acc_host", razorpayProductId: "accprod_host",
-    stripeAccountId: "", chargesEnabled: true, payoutsEnabled: true,
-    detailsSubmitted: true, onboardingStatus: "complete",
-    requirementsCurrentlyDue: [], requirementsPastDue: [],
-    requirementsPendingVerification: [], createdAt: now, updatedAt: now,
+  h.store.records.set(routePath, {
+    organizerId: "org", provider: "razorpay",
+    connection: "linkedAccount", mode: "test", status: "ready",
+    accountId: "acc_host", publicToken: null, secretVersionResource: null,
+    tokenExpiresAt: null, webhookId: null, webhookUrl: null,
+    webhookVerifiedAt: null, connectedByUid: "host", revision: 1,
+    refreshLeaseUntil: null, createdAt: now, updatedAt: now,
+    disconnectedAt: null, lastErrorCode: null,
+    onboarding: {country: "IN",
+      defaultCurrency: "INR", chargesEnabled: true, payoutsEnabled: true,
+      detailsSubmitted: true, status: "complete", disabledReason: null,
+      requirementsCurrentlyDue: [], requirementsPastDue: [],
+      requirementsPendingVerification: [], razorpayProductId: "accprod_host",
+      lastProviderEventId: null},
   });
   h.store.records.set("paymentRoutingPolicies/app", {
     scope: "app", organizerId: null, revision: 1, updatedAt: now,
@@ -112,20 +119,22 @@ test("Route reserves, projects and submits without an OAuth connection",
 
 test("changed policy or destination prevents reservation without writes",
   async () => {
-    for (const change of ["policy", "owner", "destination", "eligibility"]) {
+    for (const change of ["policy", "removed", "destination", "eligibility"]) {
       const h = fixture();
       const prepared = await h.prepare();
       if (change === "policy") {
         const path = "paymentRoutingPolicies/app";
         h.store.records.set(path, {...h.store.records.get(path), revision: 2,
           formFee: {route: "disabled"}});
-      } else if (change === "owner") {
-        h.store.records.set("organizers/org", {ownerUserId: "other"});
+      } else if (change === "removed") {
+        h.store.records.delete(routePath);
       } else {
-        const path = "hostPaymentAccounts/host_razorpay";
-        h.store.records.set(path, {...h.store.records.get(path),
-          ...(change === "destination" ? {providerAccountId: "acc_other",
-            razorpayAccountId: "acc_other"} : {payoutsEnabled: false})});
+        const current = h.store.records.get(routePath) as
+          Record<string, unknown> & {onboarding: Record<string, unknown>};
+        h.store.records.set(routePath, change === "destination" ?
+          {...current, accountId: "acc_other"} :
+          {...current, onboarding: {...current.onboarding,
+            payoutsEnabled: false}});
       }
       const before = [...h.store.records];
       await assert.rejects(reserveFormPayment({db: h.db, request: h.request,
@@ -172,12 +181,18 @@ test("existing payment resumes its profile after defaults and owner change",
 
 test("unready or malformed payout records fail before provider work",
   async () => {
-    for (const patch of [{requirementsCurrentlyDue: ["kyc"]},
-      {defaultCurrency: null}, {razorpayAccountId: "acc_other"},
-      {provider: "stripe"}, {chargesEnabled: false}]) {
+    for (const [connectionPatch, onboardingPatch] of [
+      [{}, {requirementsCurrentlyDue: ["kyc"]}],
+      [{}, {defaultCurrency: null}], [{accountId: null}, {}],
+      [{provider: "stripe"}, {}], [{}, {chargesEnabled: false}],
+      [{organizerId: "other"}, {}], [{status: "needsAttention"}, {}],
+      [{connection: "oauth"}, {}], [{}, {razorpayProductId: null}],
+    ]) {
       const h = fixture();
-      const path = "hostPaymentAccounts/host_razorpay";
-      h.store.records.set(path, {...h.store.records.get(path), ...patch});
+      const current = h.store.records.get(routePath) as
+        Record<string, unknown> & {onboarding: Record<string, unknown>};
+      h.store.records.set(routePath, {...current, ...connectionPatch,
+        onboarding: {...current.onboarding, ...onboardingPatch}});
       await assert.rejects(h.prepare(), /not ready/u);
       assert.equal(h.verified(), 0);
     }

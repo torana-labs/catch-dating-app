@@ -11,9 +11,9 @@ import type {EventAssistanceDeliveryWork} from
 import type {
   EventDocument,
   EventBookingDocument,
-  HostPaymentAccountDocument,
   OrganizerApplicationDocument,
   OrganizerAttentionItemDocument,
+  OrganizerPaymentConnectionDocument,
   OrganizerDocument,
   OrganizerFormAutomationRuleDocument,
   OrganizerFormAutomationRunDocument,
@@ -23,7 +23,16 @@ import {
   hostAttentionPolicyCatalog,
 } from "../shared/generated/catalogs/hostAttentionPolicyCatalog";
 
-export type HostPaymentProvider = "razorpay" | "stripe";
+/** The payout provider an event's currency needs: Razorpay Route for the
+ *  Razorpay market's currency, Stripe Connect otherwise. */
+export type PayoutProvider = "razorpay" | "stripe";
+
+/** An organizer payment connection the provider onboarded (it carries
+ *  `onboarding`): a Razorpay Route linked account or a Stripe Connect
+ *  account. */
+export type OnboardedConnection = OrganizerPaymentConnectionDocument & {
+  onboarding: NonNullable<OrganizerPaymentConnectionDocument["onboarding"]>;
+};
 
 /** One open attention item as the derivation produces it, with millisecond
  *  times. The evaluator turns it into an `organizerAttentionItems` row. */
@@ -117,9 +126,11 @@ export interface OrganizerAttentionSources {
   automationRuns: Array<
     AttentionSourceRow<OrganizerFormAutomationRunDocument>
   >;
+  /** The organizer's onboarded connection (organizerPaymentConnections)
+   *  per payout provider. */
   paymentAccounts: Partial<Record<
-    HostPaymentProvider,
-    AttentionSourceRow<HostPaymentAccountDocument>
+    PayoutProvider,
+    AttentionSourceRow<OnboardedConnection>
   >>;
   momentAttentionSends: Array<
     AttentionSourceRow<MomentAttentionSendSource>
@@ -774,7 +785,7 @@ function derivePayoutItems(params: {
   paymentAccounts: OrganizerAttentionSources["paymentAccounts"];
 }): DesiredHostAttentionItem[] {
   const paidByProvider = new Map<
-    HostPaymentProvider,
+    PayoutProvider,
     Array<AttentionSourceRow<TimedEventDocument>>
   >();
   for (const row of params.activeEvents) {
@@ -802,19 +813,22 @@ function derivePayoutItems(params: {
     items.push(buildItem({
       kind: "payoutSetup",
       scope: "account",
+      // A persisted label older Host apps parse; the source is the
+      // organizer's onboarded connection in organizerPaymentConnections.
       sourceOwner: "hostPaymentAccounts",
-      sourceId: `${ownerUid ?? params.organizerId}:${provider}`,
+      sourceId: `${params.organizerId}:${provider}`,
       sourceRevision: revisionOf({
         ownerUid,
         provider,
         account: account ? {
           id: account.id,
-          chargesEnabled: account.data.chargesEnabled,
-          payoutsEnabled: account.data.payoutsEnabled,
-          detailsSubmitted: account.data.detailsSubmitted,
-          onboardingStatus: account.data.onboardingStatus,
-          requirementsCurrentlyDue: account.data.requirementsCurrentlyDue,
-          requirementsPastDue: account.data.requirementsPastDue,
+          chargesEnabled: account.data.onboarding.chargesEnabled,
+          payoutsEnabled: account.data.onboarding.payoutsEnabled,
+          detailsSubmitted: account.data.onboarding.detailsSubmitted,
+          onboardingStatus: account.data.onboarding.status,
+          requirementsCurrentlyDue:
+            account.data.onboarding.requirementsCurrentlyDue,
+          requirementsPastDue: account.data.onboarding.requirementsPastDue,
           updatedAtMillis: account.data.updatedAt.toMillis(),
         } : null,
         events: ordered.map((row) => ({
@@ -962,16 +976,18 @@ function automationRuleKey(
 
 function paymentProviderForCurrency(
   currency: string | undefined
-): HostPaymentProvider {
+): PayoutProvider {
   return !currency || currency.toUpperCase() === RAZORPAY_MARKET.currency ?
     "razorpay" : "stripe";
 }
 
-function paymentAccountReady(account: HostPaymentAccountDocument): boolean {
-  return account.chargesEnabled && account.payoutsEnabled &&
-    account.detailsSubmitted && account.onboardingStatus === "complete" &&
-    account.requirementsCurrentlyDue.length === 0 &&
-    account.requirementsPastDue.length === 0;
+function paymentAccountReady(account: OnboardedConnection): boolean {
+  const {onboarding} = account;
+  return account.status === "ready" &&
+    onboarding.chargesEnabled && onboarding.payoutsEnabled &&
+    onboarding.detailsSubmitted && onboarding.status === "complete" &&
+    onboarding.requirementsCurrentlyDue.length === 0 &&
+    onboarding.requirementsPastDue.length === 0;
 }
 
 function displayEventName(event: EventDocument): string {

@@ -7,7 +7,8 @@ import {BRAND} from "../../shared/generated/brand";
 const now = Timestamp.fromMillis(1000);
 const connection: NonNullable<Parameters<
   typeof requireReadyFormPaymentConnection>[0]> = {
-    organizerId: "organizer", provider: "razorpay", mode: "test",
+    organizerId: "organizer", provider: "razorpay",
+    connection: "oauth", mode: "test",
     status: "ready",
     accountId: "acc_merchant", publicToken: "rzp_test_oauth_public",
     secretVersionResource: "projects/catch-test/secrets/FORM_TOKENS/versions/1",

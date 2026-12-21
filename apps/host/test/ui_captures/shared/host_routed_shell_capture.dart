@@ -24,8 +24,6 @@ import 'package:catch_organizers/domain/host_profile.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/update_organizer_patch.dart';
 import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
-import 'package:catch_payments/data/host_payment_account_repository.dart';
-import 'package:catch_payments/domain/host_payment_account.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/schema_contracts/generated/host_attention_policies.g.dart';
@@ -34,7 +32,7 @@ import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
-    show AsyncData, AsyncError, AsyncLoading, AsyncValue;
+    show AsyncData, AsyncValue;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -125,7 +123,6 @@ List<Object> hostOperationsProviderOverrides({
   AsyncValue<List<Organizer>>? hostedOrganizersAsync,
   AsyncValue<List<Organizer>>? ownedOrganizersAsync,
   Map<String, AsyncValue<List<Event>>> organizerEvents = const {},
-  AsyncValue<HostPaymentAccount?>? paymentAccountValue,
   HostAnalyticsRepository analyticsRepository =
       const HostFixtureAnalyticsRepository(),
   Map<String, List<HostAttentionItem>>? attentionByOrganizer,
@@ -222,14 +219,6 @@ List<Object> hostOperationsProviderOverrides({
       watchOrganizersOwnedByProvider(
         uid,
       ).overrideWithValue(ownedOrganizersAsync),
-    watchHostPaymentAccountsProvider(
-      uid,
-    ).overrideWithValue(switch (paymentAccountValue) {
-      AsyncData(:final value) => AsyncData(value == null ? const [] : [value]),
-      AsyncError(:final error, :final stackTrace) =>
-        AsyncError<List<HostPaymentAccount>>(error, stackTrace),
-      _ => const AsyncLoading<List<HostPaymentAccount>>(),
-    }),
     hostOrganizerEditControllerProvider.overrideWithValue(
       const CaptureNoopHostOrganizerEditActions(),
     ),

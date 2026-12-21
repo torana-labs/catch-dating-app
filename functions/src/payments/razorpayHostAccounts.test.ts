@@ -9,10 +9,7 @@ import {
 test("creates a Razorpay Route linked account without persisting KYC data",
   async () => {
     const firestore = new FakeFirestore({
-      "accessGrants/organizer__club-1__host-1": {
-        scopeType: "organizer", scopeId: "club-1",
-        organizerId: "club-1", uid: "host-1", role: "owner", status: "active",
-      },
+      "organizers/club-1": organizerDoc(),
     });
     const accountInputs: Record<string, unknown>[] = [];
     const stakeholderInputs: Record<string, unknown>[] = [];
@@ -64,6 +61,7 @@ test("creates a Razorpay Route linked account without persisting KYC data",
           },
         }),
         serverTimestamp: () => "server-now",
+        mode: () => "test",
         checkRateLimit: async (_db, uid, action) => {
           assert.equal(uid, "host-1");
           assert.equal(action, "createRazorpayHostPaymentAccount");
@@ -90,27 +88,37 @@ test("creates a Razorpay Route linked account without persisting KYC data",
     }]);
     assert.equal(stakeholderInputs.length, 1);
 
+    assert.deepEqual(accountInputs[0].notes,
+      {catch_organizer_id: "club-1", catch_host_uid: "host-1"});
+
     const stored = firestore.data[
-      "hostPaymentAccounts/host-1_razorpay"
-    ] as Record<string, unknown>;
+      "organizerPaymentConnections/club-1_razorpayRoute_test"
+    ] as Record<string, unknown> & {onboarding: Record<string, unknown>};
+    assert.equal(stored.organizerId, "club-1");
     assert.equal(stored.provider, "razorpay");
-    assert.equal(stored.providerAccountId, "acc_route");
-    assert.equal(stored.razorpayProductId, "acc_prd_route");
-    assert.equal(stored.onboardingStatus, "pending");
+    assert.equal(stored.mode, "test");
+    assert.equal(stored.status, "connecting");
+    assert.equal(stored.accountId, "acc_route");
+    assert.equal(stored.connectedByUid, "host-1");
+    assert.equal(stored.revision, 3);
+    assert.equal(stored.connection, "linkedAccount");
+    assert.equal(stored.onboarding.country, "IN");
+    assert.equal(stored.onboarding.defaultCurrency, "INR");
+    assert.equal(stored.onboarding.razorpayProductId, "acc_prd_route");
+    assert.equal(stored.onboarding.status, "pending");
+    const serialized = JSON.stringify(stored);
     for (const forbidden of [
       "businessPan", "stakeholderPan", "bankAccountNumber", "ifscCode",
+      "ABCDE1234F", "123456789012", "HDFC0000317",
     ]) {
-      assert.equal(stored[forbidden], undefined);
+      assert.equal(serialized.includes(forbidden), false);
     }
   });
 
 test("retries continue the checkpointed Route account and product",
   async () => {
     const firestore = new FakeFirestore({
-      "accessGrants/organizer__club-1__host-1": {
-        scopeType: "organizer", scopeId: "club-1",
-        organizerId: "club-1", uid: "host-1", role: "owner", status: "active",
-      },
+      "organizers/club-1": organizerDoc(),
     });
     let accountCreates = 0;
     let productRequests = 0;
@@ -162,6 +170,7 @@ test("retries continue the checkpointed Route account and product",
       firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
       razorpay: () => razorpay,
       serverTimestamp: () => "server-now",
+      mode: () => "test" as const,
       checkRateLimit: async () => undefined,
     };
 
@@ -170,8 +179,9 @@ test("retries continue the checkpointed Route account and product",
       /temporary settlement update failure/
     );
     assert.equal(
-      (firestore.data["hostPaymentAccounts/host-1_razorpay"] as
-      Record<string, unknown>).razorpayProductId,
+      (firestore.data[
+        "organizerPaymentConnections/club-1_razorpayRoute_test"] as
+      {onboarding: Record<string, unknown>}).onboarding.razorpayProductId,
       "acc_prd_route"
     );
 
@@ -190,29 +200,45 @@ test(
   "refresh maps Razorpay clarification requirements to restricted",
   async () => {
     const firestore = new FakeFirestore({
-      "hostPaymentAccounts/host-1_razorpay": {
-        userId: "host-1",
-        provider: "razorpay",
-        country: "IN",
-        defaultCurrency: "INR",
-        providerAccountId: "acc_route",
-        stripeAccountId: "",
-        razorpayAccountId: "acc_route",
-        razorpayProductId: "acc_prd_route",
-        chargesEnabled: false,
-        payoutsEnabled: false,
-        detailsSubmitted: true,
-        onboardingStatus: "pending",
-        requirementsCurrentlyDue: [],
-        requirementsPastDue: [],
-        requirementsPendingVerification: [],
+      "organizers/club-1": organizerDoc(),
+      "organizerPaymentConnections/club-1_razorpayRoute_test": {
+        organizerId: "club-1",
+        provider: "razorpay", connection: "linkedAccount",
+        mode: "test",
+        status: "connecting",
+        accountId: "acc_route",
+        publicToken: null,
+        secretVersionResource: null,
+        tokenExpiresAt: null,
+        webhookId: null,
+        webhookUrl: null,
+        webhookVerifiedAt: null,
+        connectedByUid: "host-2",
+        revision: 4,
+        refreshLeaseUntil: null,
         createdAt: "created-at",
         updatedAt: "updated-at",
+        disconnectedAt: null,
+        lastErrorCode: null,
+        onboarding: {
+          country: "IN",
+          defaultCurrency: "INR",
+          chargesEnabled: false,
+          payoutsEnabled: false,
+          detailsSubmitted: true,
+          status: "pending",
+          disabledReason: null,
+          requirementsCurrentlyDue: [],
+          requirementsPastDue: [],
+          requirementsPendingVerification: [],
+          razorpayProductId: "acc_prd_route",
+          lastProviderEventId: null,
+        },
       },
     });
 
     const result = await refreshRazorpayHostPaymentAccountHandler(
-      request({}),
+      request({organizerId: "club-1"}),
       {
         firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
         razorpay: () => ({
@@ -241,46 +267,54 @@ test(
           },
         }),
         serverTimestamp: () => "server-now",
+        mode: () => "test",
         checkRateLimit: async () => undefined,
       }
     );
 
-    assert.equal(result.account?.onboardingStatus, "restricted");
-    assert.deepEqual(result.account?.requirementsCurrentlyDue, [
+    assert.equal(result.connection?.status, "needsAttention");
+    assert.equal(result.connection?.onboarding?.status, "restricted");
+    assert.deepEqual(result.connection?.onboarding?.requirementsCurrentlyDue, [
       "stakeholder.kyc.pan",
     ]);
+    assert.equal(result.connection?.revision, 5);
+    assert.equal(result.connection?.connectedByUid, "host-2");
+    assert.equal(result.connection?.createdAt, "created-at");
   }
 );
 
-test("refuses payout setup without an owner access document", async () => {
-  const firestore = new FakeFirestore({
-    "accessGrants/organizer__club-1__host-1": {
-      scopeType: "organizer", scopeId: "club-1",
-      organizerId: "club-1", uid: "host-1", role: "manager", status: "active",
-    },
-    "accessGrants/organizer__club-2__host-1": {
-      scopeType: "organizer", scopeId: "club-2",
-      organizerId: "club-2", uid: "host-1", role: "owner", status: "inactive",
-    },
+test("refuses payout setup by someone who does not manage the organizer",
+  async () => {
+    const firestore = new FakeFirestore({
+      "organizers/club-1": {ownerUserId: "host-9", hostUserId: "host-9",
+        hostUserIds: ["host-9"]},
+    });
+    await assert.rejects(
+      createRazorpayHostPaymentAccountHandler(request(validPayload()), {
+        firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
+        razorpay: () => {
+          throw new Error("Razorpay must not be called.");
+        },
+        serverTimestamp: () => "server-now",
+        mode: () => "test",
+        checkRateLimit: async () => undefined,
+      }),
+      (error: unknown) => error instanceof HttpsError &&
+        error.code === "permission-denied"
+    );
+    assert.equal(
+      firestore.data["organizerPaymentConnections/club-1_razorpayRoute_test"],
+      undefined);
   });
-  await assert.rejects(
-    createRazorpayHostPaymentAccountHandler(request(validPayload()), {
-      firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
-      razorpay: () => {
-        throw new Error("Razorpay must not be called.");
-      },
-      serverTimestamp: () => "server-now",
-      checkRateLimit: async () => undefined,
-    }),
-    (error: unknown) => error instanceof HttpsError &&
-      error.code === "permission-denied"
-  );
-  assert.equal(firestore.data["hostPaymentAccounts/host-1_razorpay"],
-    undefined);
-});
+
+function organizerDoc(): Record<string, unknown> {
+  return {ownerUserId: "host-2", hostUserId: "host-2",
+    hostUserIds: ["host-2", "host-1"]};
+}
 
 function validPayload(): Record<string, unknown> {
   return {
+    organizerId: "club-1",
     legalBusinessName: " Catch Events Pvt Ltd ",
     businessType: "private_limited",
     contactName: "Mira Shah",

@@ -2,17 +2,18 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/callables/create_razorpay_host_payment_account_payload.schema.json",
   "title": "CreateRazorpayHostPaymentAccountCallablePayload",
-  "description": "Creates or continues an India host's Razorpay Route linked-account setup. Legal, stakeholder, and settlement details are sent to Razorpay and are never persisted in Catch Firestore.",
+  "description": "Creates or continues an organizer's Razorpay Route linked-account setup in India. The caller must own or manage the organizer. Legal, stakeholder, and settlement details are sent to Razorpay and are never persisted in Catch Firestore.",
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "legalBusinessName", "businessType", "contactName", "email", "phone",
+    "organizerId", "legalBusinessName", "businessType", "contactName", "email", "phone",
     "businessModel", "businessPan", "bankAccountNumber", "ifscCode",
     "beneficiaryName", "stakeholderName", "stakeholderEmail",
     "stakeholderPhone", "stakeholderPan", "stakeholderOwnershipPercent",
     "stakeholderIsDirector", "stakeholderIsExecutive", "termsAccepted"
   ],
   "properties": {
+    "organizerId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
     "legalBusinessName": {"type": "string", "minLength": 4, "maxLength": 200},
     "businessType": {"type": "string", "enum": ["individual", "proprietorship", "partnership", "private_limited", "public_limited", "llp", "trust", "society", "ngo"]},
     "contactName": {"type": "string", "minLength": 4, "maxLength": 255},

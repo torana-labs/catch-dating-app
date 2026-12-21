@@ -60,7 +60,8 @@ async function readyConnectionId(db: FirebaseFirestore.Firestore,
   input: {organizerId: string; mode: KhaltiMode;
     tx?: FirebaseFirestore.Transaction}): Promise<string> {
   const query = paymentConnectionsQuery(db, {organizerId: input.organizerId,
-    mode: input.mode, status: "ready", provider: "khalti"}).limit(2);
+    mode: input.mode, status: "ready", provider: "khalti",
+    connection: "apiKeys"}).limit(2);
   const found = input.tx ? await input.tx.get(query) : await query.get();
   if (found.docs.length !== 1) unavailable();
   const [doc] = found.docs;
