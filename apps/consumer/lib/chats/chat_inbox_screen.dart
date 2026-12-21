@@ -120,7 +120,6 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
                 when search == null =>
               const ChatsEmptyState(),
             final display => CatchPageBody.screen(
-              primary: split ? false : null,
               children: [
                 ?search,
                 switch (display) {
@@ -199,20 +198,22 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
                 value: ChatsView.people,
                 label: l.chatsViewPeople,
                 count: peopleCount == 0 ? null : peopleCount,
-                bodyScrolls: false,
+                // The frame scrolls the list alone; split, the list and the
+                // conversation beside it each scroll in their own pane.
+                bodyScrolls: !split,
                 body: split
                     ? CatchPaneLayout(
                         pattern: CatchPaneLayoutMode.listDetail,
                         detailOpen: _matchId != null,
                         children: [
-                          people,
+                          CatchPane(child: people),
                           switch (_matchId) {
                             final matchId? => ChatScreen(
                               key: ValueKey<String>('chats-detail-$matchId'),
                               matchId: matchId,
                               embedded: true,
                             ),
-                            null => pick,
+                            null => CatchPane(child: pick),
                           },
                         ],
                       )
@@ -222,20 +223,20 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
                 value: ChatsView.groups,
                 label: l.chatsViewGroups,
                 count: groupCount == 0 ? null : groupCount,
-                bodyScrolls: false,
+                bodyScrolls: !split,
                 body: split
                     ? CatchPaneLayout(
                         pattern: CatchPaneLayoutMode.listDetail,
                         detailOpen: _eventId != null,
                         children: [
-                          groups,
+                          CatchPane(child: groups),
                           switch (_eventId) {
                             final eventId? => EventChatScreen(
                               key: ValueKey<String>('chats-detail-$eventId'),
                               eventId: eventId,
                               embedded: true,
                             ),
-                            null => pick,
+                            null => CatchPane(child: pick),
                           },
                         ],
                       )

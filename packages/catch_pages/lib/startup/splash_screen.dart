@@ -136,8 +136,7 @@ class _CatchStartupLoadingScreenState extends State<SplashScreen> {
     final t = CatchTokens.of(context);
     final isHost = AppConfig.appRole == AppRole.host;
 
-    return CatchScreen(
-      bodyScrolls: false,
+    return CatchScreen.fixed(
       body: Stack(
         alignment: Alignment.center,
         children: [

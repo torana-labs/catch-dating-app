@@ -49,8 +49,9 @@ void main() {
           child: child!,
         ),
         home: CatchRoot(
+          // As the sign-in screen frames it: the frame scrolls the body.
           child: CatchScreen(
-            bodyScrolls: false,
+            fill: true,
             body: SignInBody(
               role: role,
               onHeaderAction: () => calls.add('header'),
