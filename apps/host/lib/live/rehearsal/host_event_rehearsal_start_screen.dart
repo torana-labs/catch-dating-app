@@ -220,7 +220,8 @@ class EventRehearsalEntryStateScaffold extends StatelessWidget {
       title: context.l10n.hostEventRehearsalTitle,
       back: const CatchTopBarBack(),
     ),
-    bodyScrolls: false,
+    // The frame holds the state open to the page's height, so it centers.
+    fill: true,
     body: CatchPageBody.screen(
       variant: CatchPageBodyVariant.fixed,
       child: Center(child: child),
