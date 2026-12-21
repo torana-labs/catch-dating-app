@@ -29,6 +29,7 @@ Widget hostMembershipPlanEditorSheetStates(BuildContext context) =>
             child: WidgetbookUtilitySheetFrame(
               child: HostMembershipPlanEditorSheet(
                 organizerId: widgetbookMembershipOrganizerId,
+                currencyCode: 'INR',
               ),
             ),
           ),
@@ -37,6 +38,7 @@ Widget hostMembershipPlanEditorSheetStates(BuildContext context) =>
             child: WidgetbookUtilitySheetFrame(
               child: HostMembershipPlanEditorSheet(
                 organizerId: widgetbookMembershipOrganizerId,
+                currencyCode: 'INR',
                 plan: widgetbookMembershipPlan(),
               ),
             ),
