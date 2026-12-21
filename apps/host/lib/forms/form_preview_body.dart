@@ -32,8 +32,8 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
     final activity = definition.activityKind;
     return CatchPageBody.screen(
       // The form as guests will fill it in, in the guests' voice.
-      child: CatchRootScope.withRegister(
-        CatchRegister.app,
+      child: CatchRootScope(
+        data: CatchRootScope.of(context).copyWith(register: CatchRegister.app),
         child: CatchStack(
           gap: CatchStackGap.g24,
           children: [

@@ -32,7 +32,9 @@ class CatchRootScopeData {
   final bool reducedMotion;
 
   /// These values with [register] in place of this register: what a brand
-  /// island inside a quiet screen publishes ([CatchRootScope.withRegister]).
+  /// island inside a quiet Host screen publishes, as
+  /// `CatchRootScope(data: CatchRootScope.of(context).copyWith(register:
+  /// CatchRegister.app), child: ...)`.
   CatchRootScopeData copyWith({CatchRegister? register}) => CatchRootScopeData(
     theme: theme,
     sizeClass: sizeClass,
@@ -81,25 +83,10 @@ class CatchRootScope extends InheritedWidget {
   static CatchWindowSize sizeClassOf(BuildContext context) =>
       maybeOf(context)?.sizeClass ?? CatchWindowSize.compact;
 
-  /// The register text speaks in: the nearest scope's; outside every root,
-  /// as in a dialog, the island's around it, else the app's default
-  /// ([CatchRoot.defaultRegister]).
+  /// The register text speaks in: the nearest scope's, or the app's default
+  /// ([CatchRoot.defaultRegister]) outside every root, as in a dialog.
   static CatchRegister registerOf(BuildContext context) =>
-      maybeOf(context)?.register ??
-      context
-          .dependOnInheritedWidgetOfExactType<_CatchRegisterIslandScope>()
-          ?.register ??
-      CatchRoot.defaultRegister;
-
-  /// Puts [child] in [register] without painting: a brand island, such as a
-  /// preview of what guests see, inside a quiet Host screen, or a guest
-  /// screen Host shows as a preview. Under a root it republishes the nearest
-  /// scope in [register]; above one, the roots inside it take [register].
-  static Widget withRegister(
-    CatchRegister register, {
-    Key? key,
-    required Widget child,
-  }) => _CatchRegisterIsland(key: key, register: register, child: child);
+      maybeOf(context)?.register ?? CatchRoot.defaultRegister;
 
   /// The ground components paint for. Outside a root it follows the ambient
   /// theme: the night ground under a dark theme, the white ground otherwise.
@@ -116,8 +103,8 @@ class CatchRootScope extends InheritedWidget {
 /// Sets the theme, size class, format and register for everything inside it,
 /// and paints the ground. Wrap each screen (or the whole app) once.
 ///
-/// [register] null takes the register of the root or island around this one,
-/// else the app's [defaultRegister]: the guest app speaks in
+/// [register] null takes the register of the root or brand island around
+/// this one, else the app's [defaultRegister]: the guest app speaks in
 /// [CatchRegister.app], and the Host app sets [CatchRegister.quiet] once at
 /// its root, so its screens never pass it.
 ///
@@ -202,44 +189,6 @@ class CatchRoot extends StatelessWidget {
             ),
     );
   }
-}
-
-/// The nearest scope's values in another register, for
-/// [CatchRootScope.withRegister].
-class _CatchRegisterIsland extends StatelessWidget {
-  const _CatchRegisterIsland({
-    super.key,
-    required this.register,
-    required this.child,
-  });
-
-  final CatchRegister register;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final island = _CatchRegisterIslandScope(register: register, child: child);
-    final parent = CatchRootScope.maybeOf(context);
-    if (parent == null) return island;
-    return CatchRootScope(
-      data: parent.copyWith(register: register),
-      child: island,
-    );
-  }
-}
-
-/// The register an island sets for the roots inside it.
-class _CatchRegisterIslandScope extends InheritedWidget {
-  const _CatchRegisterIslandScope({
-    required this.register,
-    required super.child,
-  });
-
-  final CatchRegister register;
-
-  @override
-  bool updateShouldNotify(_CatchRegisterIslandScope oldWidget) =>
-      register != oldWidget.register;
 }
 
 /// The Catch theme for a resolved [CatchThemeMode].

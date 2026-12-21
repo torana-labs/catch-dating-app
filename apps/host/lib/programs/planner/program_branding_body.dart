@@ -134,8 +134,10 @@ class HostProgramBrandingBody extends StatelessWidget {
           dividers: CatchSectionPlacement.none,
           children: [
             // What guests see, in the guests' voice.
-            CatchRootScope.withRegister(
-              CatchRegister.app,
+            CatchRootScope(
+              data: CatchRootScope.of(
+                context,
+              ).copyWith(register: CatchRegister.app),
               child: CatchSurface(
                 block: CatchSurfaceBlock.spotlight,
                 color: CatchSurfaceColor.values.byName(

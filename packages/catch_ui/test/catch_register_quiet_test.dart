@@ -143,9 +143,13 @@ void main() {
             child: Column(
               children: [
                 const _Heading(key: Key('quiet')),
-                CatchRootScope.withRegister(
-                  CatchRegister.app,
-                  child: const CatchSurface(child: _Heading(key: Key('app'))),
+                Builder(
+                  builder: (context) => CatchRootScope(
+                    data: CatchRootScope.of(
+                      context,
+                    ).copyWith(register: CatchRegister.app),
+                    child: const CatchSurface(child: _Heading(key: Key('app'))),
+                  ),
                 ),
               ],
             ),
@@ -161,15 +165,21 @@ void main() {
       );
     });
 
-    testWidgets('an island above a root puts that root in its register', (
+    testWidgets('a root inside an island takes the island register', (
       tester,
     ) async {
       CatchRoot.defaultRegister = CatchRegister.quiet;
       await tester.pumpWidget(
         _app(
-          CatchRootScope.withRegister(
-            CatchRegister.app,
-            child: const CatchRoot(child: _Heading()),
+          CatchRoot(
+            child: Builder(
+              builder: (context) => CatchRootScope(
+                data: CatchRootScope.of(
+                  context,
+                ).copyWith(register: CatchRegister.app),
+                child: const CatchRoot(child: _Heading()),
+              ),
+            ),
           ),
         ),
       );

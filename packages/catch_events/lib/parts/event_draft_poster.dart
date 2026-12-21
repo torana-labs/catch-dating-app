@@ -37,8 +37,8 @@ class EventDraftPoster extends StatelessWidget {
     final name = (draft.name ?? '').trim();
     // The event as guests will see it, in the guests' voice wherever it is
     // shown, quiet Host included.
-    return CatchRootScope.withRegister(
-      CatchRegister.app,
+    return CatchRootScope(
+      data: CatchRootScope.of(context).copyWith(register: CatchRegister.app),
       child: CatchEventCard(
         title: name.isEmpty ? untitled : name,
         format: catchFormatForActivity(kind ?? ActivityKind.openActivity),

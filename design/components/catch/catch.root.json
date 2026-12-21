@@ -109,7 +109,7 @@
           "app",
           "quiet"
         ],
-        "notes": "Null takes the register of the root or island around this one, else CatchRoot.defaultRegister: app in the guest app, quiet in Host, which sets it once at its root. CatchRootScope.withRegister puts a brand island back in app."
+        "notes": "Null takes the register of the root or island around this one, else CatchRoot.defaultRegister: app in the guest app, quiet in Host, which sets it once at its root. A brand island republishes the nearest CatchRootScope with copyWith(register: app)."
       },
       {
         "name": "child",

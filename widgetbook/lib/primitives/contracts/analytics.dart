@@ -405,8 +405,12 @@ Widget catchMetricStripCellContractStates(BuildContext context) {
   path: '[Core primitives]/Data display',
 )
 Widget catchMetricTileQuietRegister(BuildContext context) {
-  Widget quiet(Widget child) =>
-      CatchRootScope.withRegister(CatchRegister.quiet, child: child);
+  Widget quiet(Widget child) => CatchRoot(
+    theme: CatchThemeMode.day,
+    size: CatchWindowSize.compact,
+    register: CatchRegister.quiet,
+    child: child,
+  );
   return WidgetbookContractFrame(
     title: 'CatchMetricTile · quiet register',
     contractId: 'catch.metric_strip.stat_column',

@@ -22,8 +22,8 @@ class CreateShareScreen extends StatelessWidget {
   // A brand moment: the event has just gone live, so the step speaks in the
   // brand voice inside quiet Host.
   @override
-  Widget build(BuildContext context) => CatchRootScope.withRegister(
-    CatchRegister.app,
+  Widget build(BuildContext context) => CatchRootScope(
+    data: CatchRootScope.of(context).copyWith(register: CatchRegister.app),
     child: CatchScreen(
       key: const ValueKey<String>('create-step-share'),
       topBar: CatchTopBar(
