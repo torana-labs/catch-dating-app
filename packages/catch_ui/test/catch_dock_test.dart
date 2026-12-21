@@ -70,7 +70,7 @@ void main() {
     final bar = tester.getRect(find.byKey(const ValueKey('catch_dock.bar')));
     expect(bar.bottom, 800);
     expect(
-      tester.getRect(find.byType(CatchButton).last).bottom,
+      tester.getRect(find.widgetWithText(CatchButton, 'Publish')).bottom,
       lessThanOrEqualTo(800 - 34),
     );
     await tester.tap(find.text('Publish'));

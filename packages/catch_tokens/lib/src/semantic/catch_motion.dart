@@ -121,6 +121,10 @@ abstract final class CatchMotion {
   static const Curve elasticOutCurve = Curves.elasticOut;
   static const Curve springCurve = GeneratedCatchMotionTokens.springCurve;
 
+  /// The share of the launch handover's fold that clearing the reel takes.
+  static double get launchHandoverClearShare =>
+      launchHandoverClear.inMicroseconds / launchHandoverFold.inMicroseconds;
+
   static Duration afterglowBeatDelay(int index) =>
       Duration(milliseconds: index * 1400);
 }

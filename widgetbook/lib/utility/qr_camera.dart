@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../support/page_preview.dart';
+import 'package:widgetbook_workspace/preview_layout_contracts.dart';
 
 @widgetbook.UseCase(
   name: 'Camera states',
@@ -26,7 +27,7 @@ Widget qrCameraViewportStates(BuildContext context) {
           child: CatchRoot(
             theme: theme,
             child: SizedBox.square(
-              dimension: CatchSpacing.s16 * 3,
+              dimension: WidgetbookPreviewLayout.qrCameraPreviewExtent,
               child: QrCameraViewport(active: false, onCode: (_) {}),
             ),
           ),

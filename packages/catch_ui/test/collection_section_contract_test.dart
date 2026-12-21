@@ -58,7 +58,7 @@ void main() {
             dark: dark,
           );
           final surface = tester.widget<CatchPaintSurface>(
-            find.byType(CatchPaintSurface).first,
+            find.byType(CatchPaintSurface),
           );
           expect(surface.tone, CatchSurfaceTone.primarySoft);
           expect(surface.emphasis, CatchSurfaceEmphasis.flat);

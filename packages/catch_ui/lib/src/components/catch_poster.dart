@@ -219,7 +219,9 @@ class CatchPosterHeader extends StatelessWidget {
     final colors = mode == CatchPosterHeaderMode.onPhoto
         ? resolved.copyWith(
             ink: CatchTokens.editorialWhite,
-            ink2: CatchTokens.editorialWhite.withValues(alpha: 0.86),
+            ink2: CatchTokens.editorialWhite.withValues(
+              alpha: _PosterColors.onPhotoSecondaryOpacity,
+            ),
           )
         : resolved;
     final compact = mode == CatchPosterHeaderMode.compact;
@@ -307,6 +309,18 @@ class _PosterColors {
   final Color border;
   final Color photoScrim;
 
+  /// Secondary ink over a photo.
+  static const double onPhotoSecondaryOpacity = 0.86;
+
+  /// Secondary ink on a colored poster.
+  static const double _secondaryOpacity = 0.78;
+
+  /// The scrim that keeps copy legible over a poster's photo.
+  static const double _scrimOpacity = 0.82;
+
+  /// The ink poster's photo scrim, darker to meet its ink ground.
+  static const double _inkScrimOpacity = 0.88;
+
   _PosterColors copyWith({Color? ink, Color? ink2}) {
     return _PosterColors(
       paper: paper,
@@ -328,25 +342,27 @@ class _PosterColors {
         ink2: t.ink2,
         accent: t.primary,
         border: t.line,
-        photoScrim: CatchTokens.editorialBlack.withValues(alpha: 0.82),
+        photoScrim: CatchTokens.editorialBlack.withValues(alpha: _scrimOpacity),
       ),
       CatchPosterTone.ink => _PosterColors(
         paper: t.ink,
         copyPlane: t.ink,
         ink: t.surface,
-        ink2: t.surface.withValues(alpha: 0.78),
+        ink2: t.surface.withValues(alpha: _secondaryOpacity),
         accent: t.primary,
         border: t.ink,
-        photoScrim: CatchTokens.editorialBlack.withValues(alpha: 0.88),
+        photoScrim: CatchTokens.editorialBlack.withValues(
+          alpha: _inkScrimOpacity,
+        ),
       ),
       CatchPosterTone.signal => _PosterColors(
         paper: t.primary,
         copyPlane: t.primary,
         ink: t.primaryInk,
-        ink2: t.primaryInk.withValues(alpha: 0.78),
+        ink2: t.primaryInk.withValues(alpha: _secondaryOpacity),
         accent: t.primaryInk,
         border: t.primary,
-        photoScrim: CatchTokens.editorialBlack.withValues(alpha: 0.82),
+        photoScrim: CatchTokens.editorialBlack.withValues(alpha: _scrimOpacity),
       ),
     };
   }

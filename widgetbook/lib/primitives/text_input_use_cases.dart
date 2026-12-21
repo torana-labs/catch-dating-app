@@ -1,3 +1,4 @@
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -32,7 +33,7 @@ Widget catchTextInputContractStates(BuildContext context) {
                     : CatchTextInputStatus.disabled,
                 showCursor: false,
                 decoration: const InputDecoration(hintText: 'Write a name'),
-                style: CatchTextStyles.bodyM(context),
+                style: _inputStyle(context),
               ),
             ],
           ),
@@ -54,7 +55,7 @@ Widget catchTextInputContractStates(BuildContext context) {
                   mode: mode,
                   variant: variant,
                   showCursor: false,
-                  style: CatchTextStyles.bodyM(context),
+                  style: _inputStyle(context),
                 ),
               ],
             ),
@@ -67,9 +68,14 @@ Widget catchTextInputContractStates(BuildContext context) {
           maxLines: 3,
           textAlign: TextAlign.center,
           showCursor: false,
-          style: CatchTextStyles.bodyM(context),
+          style: _inputStyle(context),
         ),
       ),
     ],
   );
 }
+
+// The ink body role an input preview sets its text in.
+TextStyle _inputStyle(BuildContext context) => CatchTextVariant.bodySmall
+    .style(CatchWindowSize.compact)
+    .copyWith(color: CatchTokens.of(context).ink);

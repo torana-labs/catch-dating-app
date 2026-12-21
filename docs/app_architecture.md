@@ -226,10 +226,14 @@ about real clubs (`/host/clubs/`), and in the clubs-to-organizers migration
 record. `contracts:organizer-nomenclature` fails on any other club name in
 Dart, contracts, TypeScript, file names or the warehouse; the one warehouse
 exception is the deploy scripts' `RENAME COLUMN club_id TO organizer_id`
-migration. Two committed codemods made the rename and
-prove their commits with `--verify`: `tool/architecture/rename_to_organizer.mjs`
-for Dart names and `tool/architecture/rename_wire_to_organizer.mjs` for the
-wire, which collapses a club field into its organizer twin.
+migration. Two codemods made the rename and proved their commits with
+`--verify`: `tool/architecture/rename_to_organizer.mjs` for Dart names and
+`tool/architecture/rename_wire_to_organizer.mjs` for the wire, which collapsed
+a club field into its organizer twin. Both retired once the rename was done;
+their last version is at commit `922406976c`
+(`git show 922406976c:tool/architecture/rename_to_organizer.mjs`). What
+either would still rename is the check's finding, and that detection lives on
+in `tool/lib/organizer_name_findings.mjs`.
 
 1. Inside a bounded context the folders are `domain`, `data`, `actions` and
    `parts` (see [Bounded Context Contract](#bounded-context-contract)). Legacy
@@ -443,9 +447,9 @@ prefix wins, so one file can be placed apart from its folder. Since the phase
 3 move, a legacy folder holds only `presentation/` and `shared/` folders, which
 count as app composition until they are redrawn, and its feature barrel, which
 may re-export its own screens and the moved files until it is split. A legacy
-entry may carry a `moveTo` target and a `group`; `move_screens.mjs` moves
-the group the verified way Phase 4 describes, and the entry goes once its files
-have moved.
+entry may carry a `moveTo` target and a `group`, which Phase 4's screen move
+read; the list is empty now, the move has retired, and `audit:context-map`
+still holds any new entry's `moveTo` to a destination a move may enter.
 
 `tool/architecture/move_to_contexts.mjs` ran the phase 3 moves into
 `lib/contexts/`, including its `--imports-only` replay for branches that
@@ -623,23 +627,33 @@ a time, so every legacy screen moves as it is, with no behavior change:
   `canonicalRouterFiles`, each as its own graph, and
   `test/routing/router_topology_test.dart` holds both routers' routes against
   committed snapshots, which the split must leave unchanged.
-- **The codemod.** `tool/architecture/move_screens.mjs` makes every move from
-  the `moveTo` and `group` fields of the map's legacy entries. A library moves
-  with its parts and generated parts, tests follow the files they import into
-  the app package, path mentions outside Dart are rewritten, generated outputs
-  are regenerated rather than edited, and `--plan` refuses a move that would
+- **The codemod.** `tool/architecture/move_screens.mjs` made every move from
+  the `moveTo` and `group` fields of the map's legacy entries. A library moved
+  with its parts and generated parts, tests followed the files they import into
+  the app package, path mentions outside Dart were rewritten, generated outputs
+  were regenerated rather than edited, and `--plan` refused a move that would
   land a legacy file under a new root (see [Carried screens](#carried-screens)).
-  Each move writes its
+  Each move wrote its
   own record, `tool/architecture/screen_moves/<group>.json`, so `--verify` and
-  `--imports-only` work after a squash merge, and replays follow each record's
-  `sequence`. Moves run in parallel: no two edit the same record, and the map's
-  legacy entries keep one entry per line with a blank line between neighbors,
-  so moves that drop different entries touch no shared line. A move PR's diff is renames plus directive and path lines; a
-  conflict is resolved by rerunning the codemod on the latest main, never by
-  hand. An entry may also move root test files into an app's `test/` or
-  `integration_test/` folder before their subjects move, such as the Host
+  `--imports-only` worked after a squash merge, and replays followed each record's
+  `sequence`. Moves ran in parallel: no two edited the same record, and the map's
+  legacy entries kept one entry per line with a blank line between neighbors,
+  so moves that dropped different entries touched no shared line. A move PR's diff was renames plus directive and path lines; a
+  conflict was resolved by rerunning the codemod on the latest main, never by
+  hand. An entry could also move root test files into an app's `test/` or
+  `integration_test/` folder before their subjects moved, such as the Host
   capture catalog with the Host tests that share its helpers. Every importer
-  then joins the group, and a moved test imports no root test file.
+  then joined the group, and a moved test imports no root test file.
+- **Retired.** The codemod retired once the last group moved (#3095). Its last
+  version is at commit `922406976c`
+  (`git show 922406976c:tool/architecture/move_screens.mjs`), with its
+  libraries under `tool/architecture/lib/screen_move_*.mjs` and the
+  analyzer-resolved import graph it planned with,
+  `tool/architecture/dart_symbol_imports.dart`. The records stay:
+  `design:new-widget-inventory` reads them so a carried widget keeps its name.
+  What `--check` held lives on: `platform:app-package-graphs` keeps every shared
+  package free of app imports and each app free of the other's, and
+  `audit:context-map` checks every `moveTo`.
 - **Order.** Infrastructure first (the codemod; lint and tool readiness; app
   test shards and coverage; app-package dependencies; shared test support in
   `packages/catch_test_support`; captures split per app), then the actions and
@@ -723,8 +737,7 @@ Until December 2026, `tool/architecture/carried_screens.json` held files that a
 Phase 4 move brought under a new root to the rules of their legacy path until
 their redraw; its last entry left with the phone step's redraw, and the list
 and `catch_arch_stale_carry` were retired with it. Every file under a new root
-now holds the new-root rules, and `tool/architecture/move_screens.mjs --plan`
-refuses a move that would land a legacy file under one.
+now holds the new-root rules.
 
 ### Event Dress Rehearsal Boundary
 

@@ -217,7 +217,11 @@ Widget catchFieldActionBarContractStates(BuildContext context) {
           doneLabel: context.l10n.coreCatchFieldLabelDone,
           savingLabel: context.l10n.coreCatchFieldLabelSaving,
 
-          leading: Text('19 / 300', style: CatchTextStyles.bodyM(context)),
+          leading: CatchText(
+            '19 / 300',
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.primary,
+          ),
           onCancel: widgetbookNoop,
           onSubmit: widgetbookNoop,
         ),
@@ -289,9 +293,10 @@ Widget catchFieldDisclosureDrawerContractStates(BuildContext context) {
         label: 'open',
         child: drawer(
           open: true,
-          body: Text(
+          body: CatchText(
             'Disclosure control',
-            style: CatchTextStyles.bodyM(context),
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.primary,
           ),
         ),
       ),
@@ -299,14 +304,22 @@ Widget catchFieldDisclosureDrawerContractStates(BuildContext context) {
         label: 'meta',
         child: drawer(
           open: true,
-          meta: Text('19 / 300', style: CatchTextStyles.bodyM(context)),
+          meta: CatchText(
+            '19 / 300',
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.primary,
+          ),
         ),
       ),
       WidgetbookContractStateCard(
         label: 'feedback',
         child: drawer(
           open: true,
-          body: Text('Draft restored.', style: CatchTextStyles.bodyM(context)),
+          body: CatchText(
+            'Draft restored.',
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.primary,
+          ),
         ),
       ),
       WidgetbookContractStateCard(
@@ -323,8 +336,16 @@ Widget catchFieldDisclosureDrawerContractStates(BuildContext context) {
         label: 'combined',
         child: drawer(
           open: true,
-          meta: Text('19 / 300', style: CatchTextStyles.bodyM(context)),
-          body: Text('Draft restored.', style: CatchTextStyles.bodyM(context)),
+          meta: CatchText(
+            '19 / 300',
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.primary,
+          ),
+          body: CatchText(
+            'Draft restored.',
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.primary,
+          ),
           actions: CatchButton.text(
             label: 'Change prompt',
             onPressed: widgetbookNoop,

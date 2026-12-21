@@ -2,6 +2,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:widgetbook_workspace/preview_layout_contracts.dart';
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
 @widgetbook.UseCase(
@@ -20,7 +21,7 @@ Widget bottomActionOverlayStates(BuildContext context) =>
             color: CatchTokens.of(context).ink2,
           ),
           SizedBox(
-            height: 360,
+            height: WidgetbookPreviewLayout.dockStageHeight,
             child: MediaQuery(
               data: MediaQuery.of(
                 context,
@@ -30,9 +31,10 @@ Widget bottomActionOverlayStates(BuildContext context) =>
                   padding: CatchInsets.formStepBodyWithBottomActions,
                   children: [
                     for (var index = 0; index < 8; index++) ...[
-                      Text(
+                      CatchText(
                         'Content row ${index + 1}',
-                        style: CatchTextStyles.bodyM(context),
+                        variant: CatchTextVariant.bodySmall,
+                        tone: CatchTextTone.primary,
                       ),
                       gapH24,
                     ],

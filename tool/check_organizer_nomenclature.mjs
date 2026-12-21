@@ -6,8 +6,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {fromRepo} from "./lib/repo_paths.mjs";
 import {contextPackageRoots, pagesPackageRoots} from "./lib/catch_source_roots.mjs";
-import {clubNameFindings} from "./architecture/rename_to_organizer.mjs";
-import {wireNameFindings} from "./architecture/rename_wire_to_organizer.mjs";
+import {clubNameFindings, wireNameFindings} from "./lib/organizer_name_findings.mjs";
 
 const taxonomy = [
   "club",
@@ -98,9 +97,9 @@ const forbiddenClientAuthorityPatterns = [
   },
 ];
 
-// Flutter code names say organizer. What tool/architecture/
-// rename_to_organizer.mjs would still rename is a finding; it keeps the club
-// subtype and the names the generated schema contracts declare.
+// Flutter code names say organizer. A club name the Club-to-Organizer rename
+// would still change is a finding (tool/lib/organizer_name_findings.mjs); it
+// keeps the club subtype and the names the generated schema contracts declare.
 const flutterNameRoots = ["lib", "test", "integration_test", "apps", "widgetbook", "packages", "tool"];
 const skippedDirectories = new Set(["node_modules", ".dart_tool", "build", ".git"]);
 
@@ -174,9 +173,9 @@ function checkFlutterNames(root, findings) {
   }
 }
 
-// Contract, TypeScript and rules names say organizer too. What
-// tool/architecture/rename_wire_to_organizer.mjs would still rename is a
-// finding; it keeps the club subtype and the warehouse columns.
+// Contract, TypeScript and rules names say organizer too. A club name the wire
+// rename would still change is a finding (tool/lib/organizer_name_findings.mjs);
+// it keeps the club subtype and the warehouse columns.
 const wireNameRoots = ["contracts", "functions", "website", "admin", "packages", "operations", "tool"];
 const wireNameFile = /\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs|json|css)$/u;
 

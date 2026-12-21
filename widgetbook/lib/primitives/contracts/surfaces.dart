@@ -67,9 +67,10 @@ Widget catchInternalPaintSurfaceContract(BuildContext context) {
         child: CatchPaintSurface(
           borderRole: CatchBorderRole.boundary,
           padding: CatchInsets.contentRelaxed,
-          child: Text(
+          child: CatchText(
             'Boundary role resolves color and width together.',
-            style: CatchTextStyles.bodyM(context),
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.primary,
           ),
         ),
       ),
@@ -78,9 +79,10 @@ Widget catchInternalPaintSurfaceContract(BuildContext context) {
         child: CatchPaintSurface(
           borderRole: CatchBorderRole.focus,
           padding: CatchInsets.contentRelaxed,
-          child: Text(
+          child: CatchText(
             'Focus role is intentionally thicker and geometry-stable.',
-            style: CatchTextStyles.bodyM(context),
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.primary,
           ),
         ),
       ),
@@ -119,7 +121,7 @@ Widget catchTicketContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'card recipe',
         child: SizedBox(
-          width: 340,
+          width: WidgetbookPreviewLayout.ticketPreviewWidth,
           child: CatchTicket.card(
             onTap: () {},
             mediaBuilder: (context, _) => ColoredBox(
@@ -152,7 +154,7 @@ Widget catchTicketContractStates(BuildContext context) {
         WidgetbookContractStateCard(
           label: '${height.toInt()} px hero',
           child: WidgetbookViewportFrame.device(
-            size: Size(340, height),
+            size: Size(WidgetbookPreviewLayout.ticketPreviewWidth, height),
             child: CatchTicket.hero(
               mediaBuilder: (context, compact) => ColoredBox(
                 color: t.bg,
@@ -186,13 +188,16 @@ Widget catchTicketContractStates(BuildContext context) {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             CatchTicketDivider(
-              height: 32,
+              height: WidgetbookPreviewLayout.ticketDividerPreviewHeight,
               notchRadius: 14,
               lineColor: t.primary,
             ),
             for (final radius in [4.0, 10.0, 14.0])
               CustomPaint(
-                size: const Size(320, 20),
+                size: const Size(
+                  WidgetbookPreviewLayout.perforationSampleWidth,
+                  WidgetbookPreviewLayout.perforationSampleHeight,
+                ),
                 painter: CatchTicketPerforationPainter(
                   lineColor: t.line2,
                   notchRadius: radius,
@@ -240,21 +245,24 @@ Widget catchViewportContractStates(
             width: width,
             child: CatchViewport(
               compactBuilder: (_) => CatchSurface(
-                child: Text(
+                child: CatchText(
                   'Compact layout',
-                  style: CatchTextStyles.bodyM(context),
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.primary,
                 ),
               ),
               mediumBuilder: (_) => CatchSurface(
-                child: Text(
+                child: CatchText(
                   'Medium layout',
-                  style: CatchTextStyles.bodyM(context),
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.primary,
                 ),
               ),
               expandedBuilder: (_) => CatchSurface(
-                child: Text(
+                child: CatchText(
                   'Expanded layout',
-                  style: CatchTextStyles.bodyM(context),
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.primary,
                 ),
               ),
             ),
@@ -269,19 +277,21 @@ Widget catchViewportContractStates(
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: SizedBox(
-            width: 840,
+            width: GeneratedCatchWindowSizeTokens.expandedMinWidth,
             child: CatchViewport(
               compactBuilder: (_) => CatchSurface(
-                child: Text(
+                child: CatchText(
                   'Compact fallback',
-                  style: CatchTextStyles.bodyM(context),
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.primary,
                 ),
               ),
               mediumBuilder: provideMedium
                   ? (_) => CatchSurface(
-                      child: Text(
+                      child: CatchText(
                         'Medium fallback',
-                        style: CatchTextStyles.bodyM(context),
+                        variant: CatchTextVariant.bodySmall,
+                        tone: CatchTextTone.primary,
                       ),
                     )
                   : null,
@@ -299,15 +309,17 @@ Widget catchViewportContractStates(
             child: CatchViewport.atWidth(
               breakpoint: 320,
               compactBuilder: (_) => CatchSurface(
-                child: Text(
+                child: CatchText(
                   'Compact component',
-                  style: CatchTextStyles.bodyM(context),
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.primary,
                 ),
               ),
               expandedBuilder: (_) => CatchSurface(
-                child: Text(
+                child: CatchText(
                   'Expanded component',
-                  style: CatchTextStyles.bodyM(context),
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.primary,
                 ),
               ),
             ),
@@ -321,15 +333,16 @@ Widget catchViewportContractStates(
           scrollDirection: Axis.horizontal,
           child: SizedBox(
             width: width,
-            height: 100,
+            height: WidgetbookPreviewLayout.sliverSweepHeight,
             child: CustomScrollView(
               slivers: [
                 CatchViewport.sliver(
                   sliverBuilder: (context, viewport) => SliverToBoxAdapter(
                     child: CatchSurface(
-                      child: Text(
+                      child: CatchText(
                         '${viewport.width.toInt()} px · ${viewport.sizeClass.name}',
-                        style: CatchTextStyles.bodyM(context),
+                        variant: CatchTextVariant.bodySmall,
+                        tone: CatchTextTone.primary,
                       ),
                     ),
                   ),
@@ -343,11 +356,14 @@ Widget catchViewportContractStates(
       WidgetbookContractStateCard(
         label: '${maximum.toInt()} px scene cap with safe-area metrics',
         child: MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(padding: const EdgeInsets.only(top: 24, bottom: 16)),
+          data: MediaQuery.of(context).copyWith(
+            padding: const EdgeInsets.only(
+              top: WidgetbookPreviewLayout.previewTopSafeAreaInset,
+              bottom: WidgetbookPreviewLayout.previewBottomSafeAreaInset,
+            ),
+          ),
           child: SizedBox(
-            height: 180,
+            height: WidgetbookPreviewLayout.layoutStageHeight,
             child: CatchViewport.scene(
               maxWidth: maximum,
               builder:
@@ -355,11 +371,12 @@ Widget catchViewportContractStates(
                     BuildContext context,
                     CatchViewportSceneData viewport,
                   ) => CatchSurface(
-                    child: Text(
+                    child: CatchText(
                       '${viewport.width.toInt()} × ${viewport.height.toInt()}\n'
                       'Insets ${viewport.mediaPadding.top.toInt()} / '
                       '${viewport.mediaPadding.bottom.toInt()}',
-                      style: CatchTextStyles.bodyM(context),
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.primary,
                     ),
                   ),
             ),
@@ -446,15 +463,16 @@ Widget catchMotionViewportContractStates(BuildContext context) {
           child: MediaQuery(
             data: MediaQuery.of(context).copyWith(disableAnimations: pose.$4),
             child: SizedBox(
-              height: CatchSpacing.s16 * 2,
+              height: WidgetbookPreviewLayout.revealStageHeight,
               width: double.infinity,
               child: CatchRevealViewport(
                 variant: pose.$2,
                 animation: AlwaysStoppedAnimation<double>(pose.$3),
                 child: CatchSurface(
-                  child: Text(
+                  child: CatchText(
                     'Route content',
-                    style: CatchTextStyles.bodyM(context),
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.primary,
                   ),
                 ),
               ),

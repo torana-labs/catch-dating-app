@@ -15,8 +15,8 @@ Widget distanceOverlayGeometryStates(BuildContext context) =>
       catalogId: 'catch.distance_ring',
       children: [
         Wrap(
-          spacing: 24,
-          runSpacing: 24,
+          spacing: CatchSpacing.s6,
+          runSpacing: CatchSpacing.s6,
           children: [
             const CatchDistanceOverlay(
               size: 128,

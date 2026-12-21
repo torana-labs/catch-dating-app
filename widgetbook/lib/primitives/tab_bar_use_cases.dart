@@ -21,7 +21,7 @@ Widget tabBarIndicatorStates(BuildContext context) => WidgetbookCatalogFrame(
     ]) ...[
       CatchMetadataText(state.$1, color: CatchTokens.of(context).ink2),
       SizedBox(
-        width: CatchLayout.tabBarMinimumTapExtent * 3,
+        width: _tabsWidth(3),
         height: CatchLayout.tabBarIndicatorExtent,
         child: MediaQuery(
           data: MediaQuery.of(context).copyWith(disableAnimations: state.$4),
@@ -34,3 +34,6 @@ Widget tabBarIndicatorStates(BuildContext context) => WidgetbookCatalogFrame(
     ],
   ],
 );
+
+// A tab bar's width for [count] tabs at their minimum tap extent.
+double _tabsWidth(int count) => count * CatchLayout.tabBarMinimumTapExtent;

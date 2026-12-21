@@ -88,8 +88,10 @@ export function loadContextMap(source) {
 }
 
 // A legacy entry may say where its files move ("moveTo") and which screen-move
-// group moves them ("group"); move_screens.mjs plans and applies a group. A
-// folder moves to a folder and a Dart file to a Dart file.
+// group moves them ("group"). The screen move retired with its last group
+// (docs/app_architecture.md, Phase 4); the fields stay checked so a new
+// legacy entry cannot name a destination no move may enter. A folder moves to
+// a folder and a Dart file to a Dart file.
 function checkMoveFields(entry) {
   const unknown = Object.keys(entry)
     .filter((key) => !["path", "context", "layer", "moveTo", "group"].includes(key));

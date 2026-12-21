@@ -73,7 +73,7 @@ Widget catchButtonContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'selection',
         child: SizedBox(
-          width: 132,
+          width: WidgetbookPreviewLayout.selectionLabelTruncationWidth,
           child: CatchButton.selection(
             label: 'Thiruvananthapuram',
             leading: Icon(CatchIcons.locationOnOutlined),

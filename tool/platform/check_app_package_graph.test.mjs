@@ -5,6 +5,7 @@ import path from "node:path";
 import test from "node:test";
 
 import {
+  appImportFindings,
   declaredPackageNamesFromPubspec,
   declaredPackageVersionsFromPubspec,
   pluginNamesFromMetadata,
@@ -218,6 +219,29 @@ test("a promoted context package needs a policy, and a context policy waits for 
     ]);
     assert.deepEqual(scanAppPackageGraphs({root, policy: contextPolicy}).findings, [
       "catch_sample: missing packages/catch_sample/pubspec.yaml.",
+    ]);
+  } finally {
+    fs.rmSync(root, {recursive: true, force: true});
+  }
+});
+
+test("no shared package imports an app, and no app imports another app", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "catch-app-imports-"));
+  try {
+    const write = (file, text) => {
+      fs.mkdirSync(path.dirname(path.join(root, file)), {recursive: true});
+      fs.writeFileSync(path.join(root, file), text);
+    };
+    write("apps/host/pubspec.yaml", "name: sample_host_app\n");
+    write("apps/consumer/pubspec.yaml", "name: sample_consumer_app\n");
+    write("apps/host/lib/main.dart", "import 'package:sample_host_app/app.dart';\nimport 'package:catch_ui/catch_ui.dart';\n");
+    write("apps/host/test/app_test.dart", "import 'package:sample_consumer_app/app.dart';\n");
+    write("apps/host/build/generated.dart", "import 'package:sample_consumer_app/app.dart';\n");
+    write("packages/catch_ui/lib/catch_ui.dart", "export 'package:sample_host_app/app.dart';\n");
+    write("packages/catch_ui/test/ui_test.dart", "import 'package:sample_host_app/app.dart';\n");
+    assert.deepEqual(appImportFindings({root}), [
+      "packages/catch_ui/lib/catch_ui.dart imports package:sample_host_app; the shared packages never import an app.",
+      "apps/host/test/app_test.dart (apps/host) imports package:sample_consumer_app (apps/consumer).",
     ]);
   } finally {
     fs.rmSync(root, {recursive: true, force: true});

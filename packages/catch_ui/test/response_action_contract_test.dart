@@ -5,6 +5,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/pump_helpers.dart';
+
 void main() {
   for (final dark in [false, true]) {
     // D20 folds dangerSecondary into secondary: the confirm step carries the
@@ -53,7 +55,7 @@ void main() {
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.addPointer(location: Offset.zero);
       await mouse.moveTo(tester.getCenter(label));
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       expect(tester.widget<Text>(label).style?.color, tokens.ink);
       await mouse.removePointer();
     });

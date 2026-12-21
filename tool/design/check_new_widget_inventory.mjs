@@ -71,7 +71,7 @@ const registryDocument = loadComponentRegistry();
 const aliasIndex = componentAliasIndex(registryDocument.components ?? []);
 const roleNounRedirects = registryDocument.roleNounRedirects ?? {};
 
-// A Phase 4 screen move (tool/architecture/move_screens.mjs) relocates a file
+// A Phase 4 screen move (retired; docs/app_architecture.md) relocated a file
 // unchanged apart from its directives and records the relocation in
 // tool/architecture/screen_moves/<group>.json; a Phase 6 context promotion
 // (tool/architecture/promote_context_package.mjs) does the same in

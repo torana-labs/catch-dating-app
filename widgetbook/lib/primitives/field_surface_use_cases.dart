@@ -73,7 +73,11 @@ Widget fieldSurfaceStates(BuildContext context) {
                 width: WidgetbookPreviewLayout.fieldFocusTargetWidth,
                 height: WidgetbookPreviewLayout.fieldFocusTargetHeight,
                 child: Center(
-                  child: Text('Target', style: CatchTextStyles.bodyM(context)),
+                  child: CatchText(
+                    'Target',
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.primary,
+                  ),
                 ),
               ),
             ),

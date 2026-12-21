@@ -4,12 +4,23 @@
 // checks --verify runs on every context package.
 import path from "node:path";
 import {manualSourceRootReaders, retiredContextsRoot} from "../../lib/catch_source_roots.mjs";
-import {mentionExcluded} from "./screen_move_rewrite.mjs";
+import {pathTextExcluded} from "./dart_moves.mjs";
 
 /** [text] with every regular-expression metacharacter escaped. */
 export function escapeRegExp(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
 }
+
+// Files that keep old package URIs on purpose: the path rewrite's exclusions,
+// the lint probe fixtures and rule tests (synthetic legacy-shaped paths), and
+// the screen move records, which name the paths their moves came from.
+export const mentionExcluded = [
+  ...pathTextExcluded,
+  /^tool\/check_catch_ui_lints\.sh$/u,
+  /^tool\/catch_ui_lints_probe\//u,
+  /^test\/tool\/catch_[a-z0-9_]+_test\.dart$/u,
+  /^tool\/architecture\/screen_moves\//u,
+];
 
 export const sourceRootModules = Object.freeze([
   "catch_source_roots.mjs",

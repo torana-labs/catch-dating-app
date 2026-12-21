@@ -56,7 +56,11 @@ Widget sectionRowListStates(BuildContext context) => WidgetbookCatalogFrame(
   catalogId: 'catch.section.body',
   children: [
     for (final mode in CatchSectionBodyMode.values) ...[
-      Text(mode.name, style: CatchTextStyles.bodyM(context)),
+      CatchText(
+        mode.name,
+        variant: CatchTextVariant.bodySmall,
+        tone: CatchTextTone.primary,
+      ),
       CatchSectionBody(
         mode: mode,
         dividerVariant: mode == CatchSectionBodyMode.content
@@ -83,7 +87,11 @@ Widget sectionRowListStates(BuildContext context) => WidgetbookCatalogFrame(
         for (final label in ['Adapter row', 'Fallback text lane'])
           Padding(
             padding: const EdgeInsets.all(CatchSpacing.s3),
-            child: Text(label, style: CatchTextStyles.bodyM(context)),
+            child: CatchText(
+              label,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.primary,
+            ),
           ),
       ],
     ),
@@ -91,13 +99,18 @@ Widget sectionRowListStates(BuildContext context) => WidgetbookCatalogFrame(
       showInternalDividers: false,
       children: [
         for (final label in ['Unseparated content', 'Second item'])
-          Text(label, style: CatchTextStyles.bodyM(context)),
+          CatchText(
+            label,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.primary,
+          ),
       ],
     ),
     CatchSectionBody(
-      child: Text(
+      child: CatchText(
         'Caller-owned direct child',
-        style: CatchTextStyles.bodyM(context),
+        variant: CatchTextVariant.bodySmall,
+        tone: CatchTextTone.primary,
       ),
     ),
     const CatchSectionBody(),
@@ -115,7 +128,11 @@ Widget fieldDividerGeometryStates(BuildContext context) =>
       catalogId: 'catch.field.divider_geometry',
       children: [
         for (final geometry in ['Plain', 'Icon', 'Custom leading', 'Add']) ...[
-          Text(geometry, style: CatchTextStyles.bodyM(context)),
+          CatchText(
+            geometry,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.primary,
+          ),
           CatchSection.fieldRows(
             first: true,
             children: [

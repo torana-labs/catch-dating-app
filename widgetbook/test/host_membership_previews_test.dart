@@ -52,7 +52,7 @@ void main() {
         ),
       );
       if (!alwaysAnimating.contains(builder)) await pumpFeatureUi(tester);
-      await tester.pump(const Duration(seconds: 1));
+      await pumpFeatureUiFor(tester, const Duration(seconds: 1));
       expect(tester.takeException(), isNull);
       expect(
         find.byType(type, skipOffstage: false),

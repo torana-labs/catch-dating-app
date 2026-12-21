@@ -84,9 +84,14 @@ class _RowVisitor extends SimpleAstVisitor<void> {
     final allowed = switch (element?.enclosingElement.name) {
       'CatchRowPressSurface' => const {
         '/lib/src/components/catch_button.dart',
+        '/lib/src/components/catch_calendar.dart',
         '/lib/src/components/catch_choice_button.dart',
+        '/lib/src/components/catch_choice_tile.dart',
         '/lib/src/components/catch_field_row.dart',
         '/lib/src/components/catch_index_row.dart',
+        '/lib/src/components/catch_map.dart',
+        '/lib/src/components/catch_table.dart',
+        '/lib/src/primitives/catch_surface.dart',
       },
       'CatchRowViewport' => const {
         '/lib/src/patterns/catch_navigation_viewport.dart',
@@ -127,6 +132,10 @@ class _RowVisitor extends SimpleAstVisitor<void> {
           .whereType<NamedArgument>()
           .any((argument) => argument.name.lexeme == 'content');
       var hasBoundary = owns(const {'/lib/src/components/catch_field.dart'});
+      // Section builds its own loading rows inside its private constructors.
+      final sectionOwnsRows = owns(const {
+        '/lib/src/components/catch_section.dart',
+      });
       for (
         var ancestor = node.parent;
         ancestor != null;
@@ -136,8 +145,9 @@ class _RowVisitor extends SimpleAstVisitor<void> {
             isUi(ancestor.constructorName.element, 'CatchSection')) {
           hasBoundary = true;
           final section = ancestor.constructorName.element?.name;
-          if (section == 'content' ||
-              structured &&
+          if (!sectionOwnsRows && section == 'content' ||
+              !sectionOwnsRows &&
+                  structured &&
                   !const {
                     'rows',
                     'containedRows',

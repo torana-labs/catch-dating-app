@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'goldens/support/catch_test_fonts.dart';
+import 'support/pump_helpers.dart';
 
 const _title = 'WhatsApp permissions';
 
@@ -37,7 +38,7 @@ Future<void> _pump(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await pumpUi(tester);
 }
 
 RenderParagraph _titleParagraph(WidgetTester tester) => tester

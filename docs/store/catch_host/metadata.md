@@ -94,8 +94,9 @@ The source supports a 13+ calculation from these answers:
 
 - User-generated content: Yes. Organizer pages and events are public.
 - Messaging and chat: Yes. Hosts have inbox conversations with guests.
-- Mature or suggestive themes: likely Infrequent, because the app includes
-  tooling for singles events.
+- Mature or suggestive themes: likely Infrequent, kept from the first rating
+  questionnaire; revisit it at the next update now that every event format is
+  a general social one.
 - Everything else: None.
 
 ## Google Play (Android)

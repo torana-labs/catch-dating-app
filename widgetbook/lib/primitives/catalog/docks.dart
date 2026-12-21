@@ -89,7 +89,7 @@ Widget catchDockCatalogStates(BuildContext context) {
       WidgetbookCatalogStateCard(
         label: 'dockless form actions over scrolling content',
         child: SizedBox(
-          height: 360,
+          height: WidgetbookPreviewLayout.dockStageHeight,
           child: CatchBottomActionOverlay(
             body: ListView(
               padding: CatchInsets.formStepBodyWithBottomActions,
@@ -201,7 +201,11 @@ Widget catchShareCardSheetSharingState(BuildContext context) =>
           isSharing: true,
           onShare: (_) {},
           media: WidgetbookFrame(
-            child: Text('Card preview', style: CatchTextStyles.bodyM(context)),
+            child: CatchText(
+              'Card preview',
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.primary,
+            ),
           ),
         ),
       ],

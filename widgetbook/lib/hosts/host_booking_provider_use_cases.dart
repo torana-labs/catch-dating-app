@@ -20,6 +20,8 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/page_preview.dart';
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
+import '../preview_layout_contracts.dart';
+
 @widgetbook.UseCase(
   name: 'Connection lifecycle states',
   type: HostBookingProviderSection,
@@ -72,7 +74,10 @@ Widget hostLumaConnectionSheetStates(BuildContext context) =>
         WidgetbookPageStateCard(
           label: 'Local credential form',
           child: WidgetbookViewportFrame.sheet(
-            size: Size(390, 760),
+            size: Size(
+              WidgetbookPreviewLayout.phoneChromeWidth,
+              WidgetbookPreviewLayout.phoneSheetHeight,
+            ),
             child: HostLumaConnectionSheet(
               organizerId: 'preview-organizer',
               eventId: 'preview-event',
@@ -97,11 +102,17 @@ Widget hostLumaEventChoiceSheetStates(BuildContext context) =>
           WidgetbookPageStateCard(
             label: populated ? 'Available events' : 'Empty calendar',
             child: WidgetbookViewportFrame.sheet(
-              size: const Size(390, 760),
+              size: const Size(
+                WidgetbookPreviewLayout.phoneChromeWidth,
+                WidgetbookPreviewLayout.phoneSheetHeight,
+              ),
               child: MediaQuery(
-                data: MediaQuery.of(
-                  context,
-                ).copyWith(size: const Size(390, 760)),
+                data: MediaQuery.of(context).copyWith(
+                  size: const Size(
+                    WidgetbookPreviewLayout.phoneChromeWidth,
+                    WidgetbookPreviewLayout.phoneSheetHeight,
+                  ),
+                ),
                 child: HostLumaEventChoiceSheet(
                   choices: populated
                       ? _choices
@@ -160,7 +171,10 @@ Widget hostAttendanceOutboxNoticeStates(BuildContext context) =>
 )
 Widget hostRosterHandoffSheetState(BuildContext context) =>
     WidgetbookViewportFrame.sheet(
-      size: const Size(390, 760),
+      size: const Size(
+        WidgetbookPreviewLayout.phoneChromeWidth,
+        WidgetbookPreviewLayout.phoneSheetHeight,
+      ),
       child: HostRosterHandoffSheet(
         instructions: EventRosterHandoffInstructions(
           eventId: 'preview-event',
@@ -182,7 +196,10 @@ Widget hostRosterHandoffSheetState(BuildContext context) =>
 )
 Widget hostManualAttendeeSheetState(BuildContext context) =>
     const WidgetbookViewportFrame.sheet(
-      size: Size(390, 760),
+      size: Size(
+        WidgetbookPreviewLayout.phoneChromeWidth,
+        WidgetbookPreviewLayout.phoneSheetHeight,
+      ),
       child: HostManualAttendeeSheet(),
     );
 

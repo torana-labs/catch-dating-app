@@ -3,6 +3,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/pump_helpers.dart';
+
 Widget _host(Widget child, {CatchThemeMode theme = CatchThemeMode.day}) =>
     MaterialApp(
       home: CatchRoot(
@@ -71,14 +73,14 @@ void main() {
           mainAxisSize: MainAxisSize.min,
           children: [
             CatchRating(value: 4, label: '4 out of 5'),
-            CatchRating(value: 2),
+            CatchRating(key: ValueKey('silent'), value: 2),
           ],
         ),
       ),
     );
 
     expect(find.bySemanticsLabel('4 out of 5'), findsOneWidget);
-    final silent = tester.getSemantics(find.byType(CatchRating).last);
+    final silent = tester.getSemantics(find.byKey(const ValueKey('silent')));
     expect(silent.label, isEmpty);
     handle.dispose();
   });
@@ -157,8 +159,8 @@ void main() {
 
     expect(find.byType(CatchTooltip), findsNWidgets(CatchRating.starCount));
     await tester.longPress(find.byKey(const ValueKey('star-3')));
-    await tester.pump(const Duration(milliseconds: 300));
+    await pumpUiFor(tester, const Duration(milliseconds: 300));
     expect(find.text('3 stars'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 2));
+    await pumpUiFor(tester, const Duration(seconds: 2));
   });
 }

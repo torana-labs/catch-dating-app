@@ -44,8 +44,6 @@
     "analytics:user-bigquery-live-status": 0,
     "architecture:dart-blast-radius": 0.2,
     "architecture:dispatch-registries": 0.4,
-    "architecture:screen-move": 13.6,
-    "architecture:symbol-imports": 29,
     "architecture:ui-composition-contracts": 190.1,
     "audit:app-architecture-exhibits": 0.2,
     "audit:backend-errors": 34.7,

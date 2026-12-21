@@ -306,9 +306,10 @@ Widget catchTicketHeroCatalogStates(BuildContext context) {
           prefix: 'event',
           id: 'widgetbook-ticket',
           child: WidgetbookFrame(
-            child: Text(
+            child: CatchText(
               'Ticket surface keeps the shared Hero tag and flight behavior.',
-              style: CatchTextStyles.bodyM(context),
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.primary,
             ),
           ),
         ),
@@ -340,10 +341,11 @@ Widget catchMapRevealTransitionCatalogStates(BuildContext context) {
                 animation: const AlwaysStoppedAnimation<double>(0.58),
                 child: WidgetbookFrame(
                   child: Center(
-                    child: Text(
+                    child: CatchText(
                       'Native map remains stationary below the veil.',
-                      style: CatchTextStyles.bodyM(context),
-                      textAlign: TextAlign.center,
+                      align: TextAlign.center,
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.primary,
                     ),
                   ),
                 ),
@@ -371,21 +373,24 @@ Widget responsiveBuilderCatalogStates(BuildContext context) {
           height: WidgetbookPreviewLayout.catalogSliverSpacerHeight,
           child: CatchViewport(
             compactBuilder: (_) => WidgetbookFrame(
-              child: Text(
+              child: CatchText(
                 'Compact layout',
-                style: CatchTextStyles.bodyM(context),
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.primary,
               ),
             ),
             mediumBuilder: (_) => WidgetbookFrame(
-              child: Text(
+              child: CatchText(
                 'Medium layout',
-                style: CatchTextStyles.bodyM(context),
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.primary,
               ),
             ),
             expandedBuilder: (_) => WidgetbookFrame(
-              child: Text(
+              child: CatchText(
                 'Expanded layout',
-                style: CatchTextStyles.bodyM(context),
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.primary,
               ),
             ),
           ),
@@ -415,15 +420,17 @@ Widget catchViewportBreakpointCatalogStates(BuildContext context) =>
                 child: CatchViewport.atWidth(
                   breakpoint: 320,
                   compactBuilder: (_) => WidgetbookFrame(
-                    child: Text(
+                    child: CatchText(
                       'Compact component',
-                      style: CatchTextStyles.bodyM(context),
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.primary,
                     ),
                   ),
                   expandedBuilder: (_) => WidgetbookFrame(
-                    child: Text(
+                    child: CatchText(
                       'Expanded component',
-                      style: CatchTextStyles.bodyM(context),
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.primary,
                     ),
                   ),
                 ),
@@ -451,7 +458,7 @@ Widget catchViewportSliverCatalogStates(
           scrollDirection: Axis.horizontal,
           child: SizedBox(
             width: width,
-            height: 100,
+            height: WidgetbookPreviewLayout.sliverSweepHeight,
             child: CustomScrollView(
               slivers: [
                 CatchViewport.sliver(
@@ -461,9 +468,10 @@ Widget catchViewportSliverCatalogStates(
                         CatchViewportGeometry viewport,
                       ) => SliverToBoxAdapter(
                         child: WidgetbookFrame(
-                          child: Text(
+                          child: CatchText(
                             '${viewport.width.toInt()} px · ${viewport.sizeClass.name}',
-                            style: CatchTextStyles.bodyM(context),
+                            variant: CatchTextVariant.bodySmall,
+                            tone: CatchTextTone.primary,
                           ),
                         ),
                       ),

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:catch_test_support/design_fixtures/widgetbook_palette_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,7 +9,7 @@ import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 const double _sceneWidth = 280;
 const double _sceneHeight = 200;
-const Color _accent = Color(0xFFE4572E);
+const Color _accent = WidgetbookPaletteFixtures.celebrationAccent;
 
 /// A ring of eight dots, six spokes and a scatter of particles around the
 /// scene's upper center, laid out the way the reveal marquee does it.
@@ -48,7 +49,10 @@ List<CatchCelebrationMark> _marks(Size size) {
 Widget _scene(CatchCelebrationOverlay overlay) => SizedBox(
   width: _sceneWidth,
   height: _sceneHeight,
-  child: ColoredBox(color: const Color(0xFF3A3A3A), child: overlay),
+  child: ColoredBox(
+    color: WidgetbookPaletteFixtures.celebrationBackdrop,
+    child: overlay,
+  ),
 );
 
 @widgetbook.UseCase(

@@ -46,7 +46,8 @@ component) and, when a record's `enforcement` block changes,
 
 **Component registry.** Writers: `tool/design/import_ds_props.mjs` (rewrites
 system blocks and guidelines), `tool/scaffold.mjs` (prints the record to add),
-the screen-move mention rewrite, and hand edits. Readers, 22 tools, each with
+the screen-move mention rewrite (retired with the screen move by #3095), and
+hand edits. Readers, 22 tools, each with
 its own `readFileSync`:
 
 - `tool/design/`: `build_lint_enforcement_tables`, `build_widget_similarity`,
@@ -78,16 +79,16 @@ already `design/components/**/*`, so new files there need no glob change.
 - `test/tool/catch_new_root_scope_test.dart`;
 - `screen_move_apply`, `screen_move_outputs`, `screen_move_rewrite` and
   `screen_move_verify` under `tool/architecture/lib/`, with
-  `move_screens.test.mjs`;
+  `move_screens.test.mjs` (all retired by #3095);
 - `tool/check_catch_ui_lints.sh` and `generate_widget_catalog.mjs`;
-- four manifests: `architecture.screen-move`, `design.library-shims`,
+- four manifests: `architecture.screen-move` (retired by #3095), `design.library-shims`,
   `design.widget-catalog` and `lint.catch-ui-plugin-smoke`.
 
 The only writer is the screen-move codemod. A redraw removes its entry by hand.
 
 **Barrel.** These read it as a file: `check_library_shims.mjs`,
-`component_matrix.mjs`, `screen_move_outputs.mjs`, and the tests
-`catch_architecture_rules_test.dart`, `move_screens.test.mjs`,
+`component_matrix.mjs`, `screen_move_outputs.mjs` (retired by #3095), and the
+tests `catch_architecture_rules_test.dart`, `move_screens.test.mjs` (retired),
 `shadow_plan.test.mjs` and `ios_build_inputs.test.mjs`. The writer is
 `tool/scaffold.mjs`, which inserts the export line. Every Dart consumer imports
 it.
@@ -262,7 +263,8 @@ the list is empty:
   and the list itself;
 - `check_library_shims.mjs` keeps every check and loses only its carried skip;
 - `move_screens.mjs --plan` reports any file that would need a carry as an
-  error to fix before the move, instead of writing an entry;
+  error to fix before the move, instead of writing an entry (the screen move
+  has since retired, #3095);
 - `docs/app_architecture.md` reduces "Carried screens" to one sentence of
   history.
 

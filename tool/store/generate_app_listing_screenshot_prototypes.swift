@@ -30,7 +30,7 @@ let specs = [
     fileName: "catch-consumer-01-events-before-matches-iphone-6_9.png",
     appLabel: "Catch",
     title: "Meet at real events. Match after.",
-    subtitle: "Browse hosted singles events near you.",
+    subtitle: "Find hosted events near you.",
     sourcePath: "artifacts/marketing/app-screenshots/member-event-discovery.png",
     treatment: .existingDeviceFrame,
     accent: "ff6b4a",

@@ -71,11 +71,12 @@ Widget formReviewReadinessStates(BuildContext context) =>
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
+                  CatchText(
                     review.firstIncompleteStep == null
                         ? 'Ready for submission'
                         : 'Required step ${review.firstIncompleteStep! + 1}',
-                    style: CatchTextStyles.bodyM(context),
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.primary,
                   ),
                   CatchFormStepList(
                     fieldCopy: catchFieldCopy(context.l10n),

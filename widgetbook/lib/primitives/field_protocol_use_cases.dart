@@ -4,6 +4,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:widgetbook_workspace/preview_layout_contracts.dart';
 import 'package:widgetbook_workspace/primitives/viewport_layout_use_cases.dart';
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
@@ -118,7 +119,11 @@ Widget fieldGeometryStates(BuildContext context) => WidgetbookCatalogFrame(
   catalogId: 'catch.field.geometry_scope',
   children: [
     for (final gutter in CatchFieldGeometryScopeMode.values) ...[
-      Text('${gutter.name} gutter', style: CatchTextStyles.bodyM(context)),
+      CatchText(
+        '${gutter.name} gutter',
+        variant: CatchTextVariant.bodySmall,
+        tone: CatchTextTone.primary,
+      ),
       CatchFieldGeometryScope(
         gutterOwnership: gutter,
         child: CatchField.read(
@@ -129,7 +134,11 @@ Widget fieldGeometryStates(BuildContext context) => WidgetbookCatalogFrame(
       ),
     ],
     for (final shape in CatchFieldGeometryScopeVariant.values) ...[
-      Text(shape.name, style: CatchTextStyles.bodyM(context)),
+      CatchText(
+        shape.name,
+        variant: CatchTextVariant.bodySmall,
+        tone: CatchTextTone.primary,
+      ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.s4),
         child: CatchFieldInteractionPlaneScope(
@@ -156,9 +165,10 @@ Widget fieldInteractionPlaneStates(BuildContext context) =>
       catalogId: 'catch.field.interaction_plane_scope',
       children: [
         for (final outset in [0.0, CatchSpacing.s6]) ...[
-          Text(
+          CatchText(
             outset == 0 ? 'Lane edge' : 'Page edge',
-            style: CatchTextStyles.bodyM(context),
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.primary,
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.s6),
@@ -186,7 +196,11 @@ Widget dividedFieldInteractionStates(BuildContext context) =>
       children: [
         for (final interaction
             in CatchDividedFieldInteractionScopeMode.values) ...[
-          Text(interaction.name, style: CatchTextStyles.bodyM(context)),
+          CatchText(
+            interaction.name,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.primary,
+          ),
           CatchPageBody.screen(
             variant: CatchPageBodyVariant.fixed,
             padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.s4),
@@ -210,9 +224,10 @@ Widget responsiveFieldInteractionStates(BuildContext context) =>
       catalogId: 'catch.field.responsive_interaction_policy',
       children: [
         for (final width in [360.0, 760.0]) ...[
-          Text(
+          CatchText(
             width < 660 ? 'Single column' : 'Split panes',
-            style: CatchTextStyles.bodyM(context),
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.primary,
           ),
           WidgetbookLayoutViewport(
             size: Size(width, width < 660 ? 560 : 280),
@@ -251,9 +266,10 @@ Widget fieldVisibilityStates(BuildContext context) => WidgetbookCatalogFrame(
   title: 'Disclosure visibility',
   catalogId: 'catch.field.visibility_scope',
   children: [
-    Text(
+    CatchText(
       'Open the editor: its actions clear the bottom overlay.',
-      style: CatchTextStyles.bodyM(context),
+      variant: CatchTextVariant.bodySmall,
+      tone: CatchTextTone.primary,
     ),
     const _ObstructedDisclosure(),
   ],
@@ -279,15 +295,22 @@ class _ObstructedDisclosureState extends State<_ObstructedDisclosure> {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 600,
+    height: WidgetbookPreviewLayout.obstructedStageHeight,
     child: Stack(
       children: [
         CatchFieldVisibilityScope(
-          bottomObstruction: 96,
+          bottomObstruction: WidgetbookPreviewLayout.obstructionStandInHeight,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 112),
+            padding: const EdgeInsets.fromLTRB(
+              CatchSpacing.s4,
+              0,
+              CatchSpacing.s4,
+              WidgetbookPreviewLayout.obstructedListEndInset,
+            ),
             children: [
-              const SizedBox(height: 380),
+              const SizedBox(
+                height: WidgetbookPreviewLayout.obstructedLeadHeight,
+              ),
               CatchSection.fieldRows(
                 children: [
                   CatchField<String>.choices(
@@ -312,14 +335,15 @@ class _ObstructedDisclosureState extends State<_ObstructedDisclosure> {
         Align(
           alignment: Alignment.bottomCenter,
           child: SizedBox(
-            height: 96,
+            height: WidgetbookPreviewLayout.obstructionStandInHeight,
             width: double.infinity,
             child: ColoredBox(
               color: CatchTokens.of(context).surface,
               child: Center(
-                child: Text(
+                child: CatchText(
                   'Shell obstruction',
-                  style: CatchTextStyles.bodyM(context),
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.primary,
                 ),
               ),
             ),

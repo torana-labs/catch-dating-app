@@ -631,6 +631,7 @@ class _CatchButtonState extends State<CatchButton> {
         ConstrainedBox(
           constraints: BoxConstraints(minHeight: spec.height),
           child: DecoratedBox(
+            key: const ValueKey('catch_button.face'),
             decoration: BoxDecoration(
               color: palette.background,
               borderRadius: BorderRadius.circular(radius),

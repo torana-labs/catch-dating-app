@@ -2056,6 +2056,102 @@ packages/catch_pages/lib/welcome/welcome_screen.dart|catch_no_raw_alpha|1|Color 
 apps/host/lib/today/today_screen.dart|catch_no_raw_alpha|1|Color fade(Color tone) => tone.withValues(alpha: 0.2);
 ZERO
 
+# Catch UI's own components are where the primitives live: a few rules hold
+# for the library's callers, not the library, and the owner files that resolve
+# typography, sliders and generated outlines are named exactly. Each entry is
+# repository path, code, count and source, as above; a literal value stays raw
+# everywhere.
+while IFS='|' read -r owner_path owner_code owner_count owner_source; do
+  [[ -z "$owner_path" ]] && continue
+  probe_path="$probe_root/$owner_path"
+  stage_probe "catch_ui owner $owner_path $owner_code $owner_count" <<< "$(printf '%b' "$new_root_prelude$owner_source")"
+  expect_probe exact "$owner_code" "$owner_count"
+done <<'OWNER'
+packages/catch_ui/lib/src/components/catch_probe.dart|catch_no_raw_content_dimension|0|BoxConstraints fit(double width) => BoxConstraints.tightFor(width: width);
+packages/catch_ui/lib/src/components/catch_probe.dart|catch_no_raw_content_dimension|2|const fit = BoxConstraints.tightFor(width: 56);
+apps/host/lib/today/today_screen.dart|catch_no_raw_content_dimension|1|BoxConstraints fit(double width) => BoxConstraints.tightFor(width: width);
+packages/catch_ui/lib/src/components/catch_probe.dart|catch_no_raw_motion|0|Duration length(int seconds) => Duration(seconds: seconds);
+packages/catch_ui/lib/src/components/catch_probe.dart|catch_no_raw_motion|1|const length = Duration(milliseconds: 120);
+apps/host/lib/today/today_screen.dart|catch_no_raw_motion|1|Duration length(int seconds) => Duration(seconds: seconds);
+packages/catch_ui/lib/src/components/catch_probe.dart|catch_no_raw_text_style|0|TextStyle ink(Color color) => TextStyle(color: color, leadingDistribution: TextLeadingDistribution.even);
+packages/catch_ui/lib/src/components/catch_probe.dart|catch_no_raw_text_style|1|TextStyle ink(Color color) => TextStyle(color: color, fontSize: 12);
+apps/host/lib/today/today_screen.dart|catch_no_raw_text_style|1|TextStyle ink(Color color) => TextStyle(color: color);
+packages/catch_ui/lib/src/primitives/catch_text_variant.dart|catch_no_raw_letter_spacing|0|const style = TextStyle(letterSpacing: 1);
+packages/catch_ui/lib/src/components/catch_probe.dart|catch_no_raw_letter_spacing|1|const style = TextStyle(letterSpacing: 1);
+packages/catch_ui/lib/src/components/catch_slider_input.dart|catch_no_raw_button_control|0|Widget slide() => Slider(value: 0, onChanged: (_) {});
+packages/catch_ui/lib/src/components/catch_probe.dart|catch_no_raw_button_control|1|Widget slide() => Slider(value: 0, onChanged: (_) {});
+packages/catch_ui/lib/src/components/catch_probe.dart|catch_status_strip_is_layout_owned|0|/// Says where [CatchBanner.statuses] goes.\nconst note = 0;
+packages/catch_ui/lib/src/components/catch_probe.dart|catch_status_strip_is_layout_owned|1|const strip = CatchBanner.statuses(statuses: []);
+packages/catch_ui/lib/src/components/catch_probe.dart|catch_no_low_level_typography_role|0|TextStyle role(BuildContext context) => CatchTextStyles.bodyS(context);
+apps/host/lib/today/today_screen.dart|catch_no_low_level_typography_role|1|TextStyle role(BuildContext context) => CatchTextStyles.bodyS(context);
+OWNER
+
+# Widgetbook's pages that show a library API by name own the calls they show:
+# the type specimen names every text role, the system Section's contract pages
+# call its unnamed constructor, and the provider-mounted notice host's page
+# mounts the host. Each exception is one exact file; its neighbours keep the
+# rule.
+while IFS='|' read -r page_path page_code page_count page_source; do
+  [[ -z "$page_path" ]] && continue
+  probe_path="$probe_root/$page_path"
+  stage_probe "widgetbook page $page_path $page_code $page_count" <<< "$(printf '%b' "$new_root_prelude$page_source")"
+  expect_probe exact "$page_code" "$page_count"
+done <<'PAGE'
+widgetbook/lib/foundation/specimens/typography.dart|catch_no_low_level_typography_role|0|TextStyle role(BuildContext context) => CatchTextStyles.bodyS(context);
+widgetbook/lib/foundation/specimens/colors.dart|catch_no_low_level_typography_role|1|TextStyle role(BuildContext context) => CatchTextStyles.bodyS(context);
+widgetbook/lib/primitives/contracts/list_section.dart|catch_use_named_catch_section_constructor|0|final section = CatchSection(children: const []);
+widgetbook/lib/primitives/contracts/baseline_overhang.dart|catch_use_named_catch_section_constructor|0|final section = CatchSection(children: const []);
+widgetbook/lib/primitives/contracts/section.dart|catch_use_named_catch_section_constructor|1|final section = CatchSection(children: const []);
+PAGE
+probe_path="$probe_root/widgetbook/lib/primitives/notice_provider_use_cases.dart"
+stage_probe "widgetbook provider-mounted notice host page" <<'DART'
+import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
+import 'package:flutter/widgets.dart';
+final host = CatchNoticeOverlay(child: const SizedBox());
+DART
+expect_probe exact catch_notice_host_is_app_owned 0
+probe_path="$probe_root/widgetbook/lib/primitives/notice_use_cases.dart"
+stage_probe "another widgetbook page keeps the app-owned notice host" <<'DART'
+import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
+import 'package:flutter/widgets.dart';
+final host = CatchNoticeOverlay(child: const SizedBox());
+DART
+expect_probe exact catch_notice_host_is_app_owned 1
+
+# The launch reel's outlines are its generator's data while their first line
+# says so. Nowhere else does the header exempt a file.
+probe_path="$probe_root/packages/catch_ui/lib/src/brand/catch_brand_reel_outlines.dart"
+stage_probe "generated outlines are the generator's data" <<'DART'
+// Generated by tool/branding/probe.py. Do not edit.
+import 'package:material_ui/material_ui.dart';
+
+const tone = Colors.red;
+DART
+expect_probe exact catch_no_raw_color 0
+stage_probe "a hand-written file with a generated-looking comment is checked" <<'DART'
+import 'package:material_ui/material_ui.dart';
+
+// Generated by tool/branding/probe.py. Do not edit.
+const tone = Colors.red;
+DART
+expect_probe exact catch_no_raw_color 1
+probe_path="$probe_root/packages/catch_ui/lib/src/brand/catch_probe_outlines.dart"
+stage_probe "another catch_ui file with the generated header is checked" <<'DART'
+// Generated by tool/branding/probe.py. Do not edit.
+import 'package:material_ui/material_ui.dart';
+
+const tone = Colors.red;
+DART
+expect_probe exact catch_no_raw_color 1
+probe_path="$probe_root/apps/host/lib/today/today_body.dart"
+stage_probe "an app file with the generated header is checked" <<'DART'
+// Generated by tool/branding/probe.py. Do not edit.
+import 'package:material_ui/material_ui.dart';
+
+const tone = Colors.red;
+DART
+expect_probe exact catch_no_raw_color 1
+
 probe_path="$probe_root/apps/host/lib/today/today_body.dart"
 stage_probe "new-root arrangement and tokens stay legal" <<'DART'
 import 'package:catch_ui/catch_ui.dart';

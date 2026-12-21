@@ -73,13 +73,18 @@ class _CatchFeedbackVisitor extends SimpleAstVisitor<void> {
   final String path;
 
   void _check(AstNode node, Element? element) {
+    // A doc comment's [reference] resolves to the element it names, but
+    // naming a constructor in prose does not call it.
+    if (node.thisOrAncestorOfType<Comment>() != null) return;
     final uri = element?.library?.uri.toString();
     if (element is ConstructorElement &&
         element.enclosingElement.name == 'CatchNoticeOverlay' &&
         uri == 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart' &&
         !const {
           '/packages/catch_pages/lib/frame/app_router_root.dart',
+          // Widgetbook's notice catalog and the provider-mounted host's page.
           '/widgetbook/lib/primitives/catalog/feedback.dart',
+          '/widgetbook/lib/primitives/notice_provider_use_cases.dart',
         }.any(path.endsWith)) {
       rule.reportAtNode(
         node,

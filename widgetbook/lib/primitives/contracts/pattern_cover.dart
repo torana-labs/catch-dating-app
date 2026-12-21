@@ -1,3 +1,4 @@
+import 'package:catch_test_support/design_fixtures/widgetbook_palette_fixtures.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -6,21 +7,14 @@ import 'package:widgetbook_workspace/support/contract_preview.dart';
 const double _coverWidth = 280;
 const double _coverHeight = 180;
 const double _compactExtent = 72;
-const Color _accent = Color(0xFFB4532A);
-
-const CatchPatternCoverColors _colors = CatchPatternCoverColors(
-  start: Color(0xFFF1E2D3),
-  end: Color(0xFFD7B394),
-  line: Color(0x80B4532A),
-  block: Color(0x2EB4532A),
-  accent: _accent,
-);
+const Color _accent = WidgetbookPaletteFixtures.patternCoverAccent;
+const CatchPatternCoverColors _colors = WidgetbookPaletteFixtures.patternCover;
 
 Widget _mark({required bool compact}) => CatchIconTile(
   icon: CatchIcons.location,
   iconColor: _accent,
-  backgroundColor: const Color(0xE6FFFFFF),
-  borderColor: const Color(0x52B4532A),
+  backgroundColor: WidgetbookPaletteFixtures.patternCoverMarkFill,
+  borderColor: WidgetbookPaletteFixtures.patternCoverMarkBorder,
   size: compact ? 42 : 62,
   iconSize: compact ? 23 : 32,
   radius: compact ? 16 : 22,
