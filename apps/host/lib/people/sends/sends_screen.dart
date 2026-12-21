@@ -112,123 +112,112 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
               ),
             ),
           );
-          final list = CatchScrollView(
-            primary: false,
-            child: HostSendsBody(
-              state: state,
-              busy: _busy,
-              replanning: _replanning,
-              onChoose: () => setState(() => _flow = const HostSendsChoose()),
-              onSettings: () => _openSettings(organizer.id),
-              onOpen: (send) => unawaited(_open(organizer, send)),
-              onLoadMore: () => ref
-                  .read(hostSendPagesProvider(organizer.id).notifier)
-                  .loadMore(),
-              onOpenTask: (task) => unawaited(_openTask(task)),
-              onReplan: (tasks) => unawaited(_replan(organizer.id, tasks)),
-              onLoadMoreTasks: () => ref
-                  .read(hostManualSendTaskPagesProvider(organizer.id).notifier)
-                  .loadMore(),
-              onRetry: () => ref
-                  .read(hostSendsReadActionsProvider)
-                  .retryHostSendsReads(organizer.id),
-            ),
+          final list = HostSendsBody(
+            state: state,
+            busy: _busy,
+            replanning: _replanning,
+            onChoose: () => setState(() => _flow = const HostSendsChoose()),
+            onSettings: () => _openSettings(organizer.id),
+            onOpen: (send) => unawaited(_open(organizer, send)),
+            onLoadMore: () => ref
+                .read(hostSendPagesProvider(organizer.id).notifier)
+                .loadMore(),
+            onOpenTask: (task) => unawaited(_openTask(task)),
+            onReplan: (tasks) => unawaited(_replan(organizer.id, tasks)),
+            onLoadMoreTasks: () => ref
+                .read(hostManualSendTaskPagesProvider(organizer.id).notifier)
+                .loadMore(),
+            onRetry: () => ref
+                .read(hostSendsReadActionsProvider)
+                .retryHostSendsReads(organizer.id),
           );
           final detail = flow == null
-              ? CatchScrollView(
-                  primary: false,
-                  child: CatchPageBody(
-                    child: CatchEmptyState(
-                      icon: CatchIcons.send,
-                      title: l10n.coreCatchFieldVisiblecopySelect,
-                    ),
+              ? CatchPageBody(
+                  child: CatchEmptyState(
+                    icon: CatchIcons.send,
+                    title: l10n.coreCatchFieldVisiblecopySelect,
                   ),
                 )
-              : CatchScrollView(
-                  primary: false,
-                  child: CatchPageBody(
-                    child: CatchStack(
-                      gap: CatchStackGap.g16,
-                      children: [
-                        CatchPaneHeader(
-                          title: hostSendsFlowTitle(l10n, flow),
-                          back: CatchTopBarBack(
-                            label: l10n.hostMessagingWorkspaceSends,
-                            onPressed: _busy ? null : _closeFlow,
-                          ),
+              : CatchPageBody(
+                  child: CatchStack(
+                    gap: CatchStackGap.g16,
+                    children: [
+                      CatchPaneHeader(
+                        title: hostSendsFlowTitle(l10n, flow),
+                        back: CatchTopBarBack(
+                          label: l10n.hostMessagingWorkspaceSends,
+                          onPressed: _busy ? null : _closeFlow,
                         ),
-                        switch (flow) {
-                          HostSendsChoose() => HostSendsChooseBody(
-                            state: state,
-                            onConversation: () => context.goNamed(
-                              Routes.hostInboxScreen.name,
-                              queryParameters: {'organizerId': organizer.id},
-                            ),
-                            onCampaign: () => setState(
-                              () => _flow = const HostSendsCompose(),
-                            ),
-                            onAnnouncement: () =>
-                                unawaited(_announce(organizer, state)),
-                            onFollowerUpdate: () => unawaited(
-                              _followerUpdate(organizer, state.quota ?? 0),
-                            ),
-                            onSettings: () => _openSettings(organizer.id),
+                      ),
+                      switch (flow) {
+                        HostSendsChoose() => HostSendsChooseBody(
+                          state: state,
+                          onConversation: () => context.goNamed(
+                            Routes.hostInboxScreen.name,
+                            queryParameters: {'organizerId': organizer.id},
                           ),
-                          HostSendsCompose(:final savedAudienceId) =>
-                            HostCampaignScreen(
-                              key: ValueKey<String?>(
-                                '${organizer.id}/$savedAudienceId',
-                              ),
-                              organizer: organizer,
-                              initialSavedAudienceId: savedAudienceId,
-                              onBusyChanged: _setBusy,
+                          onCampaign: () =>
+                              setState(() => _flow = const HostSendsCompose()),
+                          onAnnouncement: () =>
+                              unawaited(_announce(organizer, state)),
+                          onFollowerUpdate: () => unawaited(
+                            _followerUpdate(organizer, state.quota ?? 0),
+                          ),
+                          onSettings: () => _openSettings(organizer.id),
+                        ),
+                        HostSendsCompose(:final savedAudienceId) =>
+                          HostCampaignScreen(
+                            key: ValueKey<String?>(
+                              '${organizer.id}/$savedAudienceId',
                             ),
-                          HostSendsCampaignReport(:final campaign) =>
-                            HostSendsCampaignSection(
-                              campaign: campaign,
-                              busy: _busy,
-                              onApprove: campaign.canApprove
-                                  ? () => unawaited(
-                                      _campaignAction(
-                                        (commands) => commands.approveCampaign(
-                                          organizerId: organizer.id,
-                                          campaign: campaign,
-                                        ),
+                            organizer: organizer,
+                            initialSavedAudienceId: savedAudienceId,
+                            onBusyChanged: _setBusy,
+                          ),
+                        HostSendsCampaignReport(:final campaign) =>
+                          HostSendsCampaignSection(
+                            campaign: campaign,
+                            busy: _busy,
+                            onApprove: campaign.canApprove
+                                ? () => unawaited(
+                                    _campaignAction(
+                                      (commands) => commands.approveCampaign(
+                                        organizerId: organizer.id,
+                                        campaign: campaign,
                                       ),
-                                    )
-                                  : null,
-                              onSend: campaign.canDispatch
-                                  ? () => unawaited(
-                                      _campaignAction(
-                                        (commands) => commands.dispatchCampaign(
-                                          organizerId: organizer.id,
-                                          campaign: campaign,
-                                        ),
+                                    ),
+                                  )
+                                : null,
+                            onSend: campaign.canDispatch
+                                ? () => unawaited(
+                                    _campaignAction(
+                                      (commands) => commands.dispatchCampaign(
+                                        organizerId: organizer.id,
+                                        campaign: campaign,
                                       ),
-                                    )
-                                  : null,
-                              onRefresh: () => unawaited(
-                                _openCampaign(
-                                  organizer.id,
-                                  campaign.campaignId,
-                                ),
-                              ),
-                              onNew: () => setState(
-                                () => _flow = const HostSendsChoose(),
-                              ),
+                                    ),
+                                  )
+                                : null,
+                            onRefresh: () => unawaited(
+                              _openCampaign(organizer.id, campaign.campaignId),
                             ),
-                          HostSendsSummaryReport(:final send) =>
-                            HostSendsReportBody(send: send),
-                        },
-                      ],
-                    ),
+                            onNew: () =>
+                                setState(() => _flow = const HostSendsChoose()),
+                          ),
+                        HostSendsSummaryReport(:final send) =>
+                          HostSendsReportBody(send: send),
+                      },
+                    ],
                   ),
                 );
           body = split
               ? CatchPaneLayout(
                   pattern: CatchPaneLayoutMode.listDetail,
                   detailOpen: flow != null,
-                  children: [list, detail],
+                  children: [
+                    CatchPane(child: list),
+                    CatchPane(child: detail),
+                  ],
                 )
               : flow == null
               ? list
@@ -236,7 +225,7 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
         }
         return CatchScreen(
           key: const ValueKey<String>('host-sends-screen'),
-          bodyScrolls: organizer == null,
+          bodyScrolls: organizer == null || !split,
           topBar: CatchTopBar(
             variant: CatchTopBarVariant.tool,
             title: l10n.hostMessagingWorkspaceSends,

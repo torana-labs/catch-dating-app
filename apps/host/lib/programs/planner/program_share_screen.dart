@@ -23,7 +23,6 @@ class HostProgramShareScreen extends ConsumerWidget {
       format: CatchFormat.nightsOut,
       child: CatchScreen(
         key: const ValueKey<String>('host-programme-share-screen'),
-        bodyScrolls: false,
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           back: CatchTopBarBack(label: l10n.hostProgramBackToProgram),

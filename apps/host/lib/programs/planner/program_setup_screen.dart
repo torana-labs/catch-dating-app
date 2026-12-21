@@ -105,7 +105,6 @@ class _HostProgramSetupScreenState
       format: CatchFormat.nightsOut,
       child: CatchScreen(
         key: ValueKey<String>('host-programme-setup-${widget.kind.name}'),
-        bodyScrolls: false,
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           back: CatchTopBarBack(label: l10n.hostProgramBackToProgram),

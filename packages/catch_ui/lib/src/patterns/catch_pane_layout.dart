@@ -1,4 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/patterns/catch_screen.dart';
+import 'package:catch_ui/src/patterns/catch_scroll_view.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -188,37 +190,41 @@ class CatchPaneLayout extends StatelessWidget {
       }
       final line = BorderSide(color: Theme.of(context).dividerColor);
       if (pattern == CatchPaneLayoutMode.listDetail) {
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              width: secondPaneWidthOf(pattern, width),
-              child: DecoratedBox(
-                decoration: BoxDecoration(border: Border(right: line)),
-                child: main,
+        return PrimaryScrollController.none(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                width: secondPaneWidthOf(pattern, width),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(border: Border(right: line)),
+                  child: main,
+                ),
               ),
-            ),
-            Expanded(child: second),
-          ],
+              Expanded(child: second),
+            ],
+          ),
         );
       }
-      final row = Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: pattern == CatchPaneLayoutMode.operations
-            ? CatchSpacing.s6
-            : 0,
-        children: [
-          Expanded(child: main),
-          SizedBox(
-            width: secondPaneWidthOf(pattern, width),
-            child: pattern == CatchPaneLayoutMode.queue
-                ? DecoratedBox(
-                    decoration: BoxDecoration(border: Border(left: line)),
-                    child: second,
-                  )
-                : second,
-          ),
-        ],
+      final row = PrimaryScrollController.none(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: pattern == CatchPaneLayoutMode.operations
+              ? CatchSpacing.s6
+              : 0,
+          children: [
+            Expanded(child: main),
+            SizedBox(
+              width: secondPaneWidthOf(pattern, width),
+              child: pattern == CatchPaneLayoutMode.queue
+                  ? DecoratedBox(
+                      decoration: BoxDecoration(border: Border(left: line)),
+                      child: second,
+                    )
+                  : second,
+            ),
+          ],
+        ),
       );
       return pattern == CatchPaneLayoutMode.operations
           ? Align(
@@ -232,5 +238,35 @@ class CatchPaneLayout extends StatelessWidget {
             )
           : row;
     },
+  );
+}
+
+/// One full-height pane of a [CatchPaneLayout] split, such as a list, its
+/// detail or a live pane, on a [CatchScreen.fixed] screen: the pane owns its
+/// own vertical scroll, so a long list scrolls without moving its detail.
+///
+/// It ends [child] clear of whatever covers the bottom of the page
+/// (`CatchTabViewportScope.scrollTerminalClearanceOf`), as the screen frame
+/// ends a page, and holds short content open to the pane's height, so a sole
+/// empty state centers. A pane alone on screen (an unsplit layout's one
+/// pane, or a fixed screen's loading state) takes the screen's primary
+/// scroll, so a tap on the iOS status bar scrolls it to the top; the layout
+/// withholds it from panes side by side, so neither claims it. A drag
+/// dismisses the keyboard.
+///
+/// [child] brings its own insets, usually a `CatchPageBody`; a
+/// `CatchPageBody.screen` in it adds no scroll of its own.
+class CatchPane extends StatelessWidget {
+  const CatchPane({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => CatchScrollView(
+    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+    padding: EdgeInsets.only(
+      bottom: CatchTabViewportScope.scrollTerminalClearanceOf(context),
+    ),
+    child: child,
   );
 }

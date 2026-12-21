@@ -3377,6 +3377,12 @@
           "rationale": "Local viewport filling, overflow, width and alignment share one scroll owner; PageBody supplies semantic insets."
         },
         {
+          "symbol": "CatchPane",
+          "disposition": "canonical",
+          "preview": "required",
+          "rationale": "A split pane is the one scroll owner a fixed screen allows besides a message list: it ends with the page's terminal clearance and is primary only when alone."
+        },
+        {
           "symbol": "CatchFieldInteractionPlaneScope",
           "disposition": "canonical",
           "preview": "required",

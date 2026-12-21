@@ -53,14 +53,13 @@ class _CreateRoutePathScreenState extends State<CreateRoutePathScreen> {
     final coordinates = _coordinates;
     final empty = coordinates.isEmpty;
     return CatchRoot(
-      child: CatchScreen(
+      child: CatchScreen.fixed(
         key: const ValueKey<String>('create-route-path'),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: l10n.hostsRoutePathBuilderTitle,
           back: CatchTopBarBack(label: l10n.hostCreateClose, close: true),
         ),
-        bodyScrolls: false,
         body: LocationMap(
           initialCenter: empty ? widget.initialCenter : coordinates.first,
           initialZoom: empty ? 14 : 15,

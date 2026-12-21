@@ -69,7 +69,9 @@ class HostProgramIdTrackerBody extends StatelessWidget {
     final l10n = context.l10n;
     final tracker = this.tracker;
     if (status != HostProgramStatus.ready || tracker == null) {
-      return HostProgramStateBody(status: status, onRetry: onRetry);
+      return CatchPane(
+        child: HostProgramStateBody(status: status, onRetry: onRetry),
+      );
     }
     final rows = tracker.rows.where(filter.matches).toList();
     final selected = tracker.rows
@@ -93,8 +95,7 @@ class HostProgramIdTrackerBody extends StatelessWidget {
         tracker.passports,
       ),
     ];
-    final list = CatchScrollView(
-      primary: false,
+    final list = CatchPane(
       child: CatchPageBody(
         child: CatchStack(
           gap: CatchStackGap.g16,
@@ -209,8 +210,7 @@ class HostProgramIdTrackerBody extends StatelessWidget {
         ),
       ),
     );
-    final detail = CatchScrollView(
-      primary: false,
+    final detail = CatchPane(
       child: CatchPageBody(
         child: selected == null
             ? CatchEmptyState(

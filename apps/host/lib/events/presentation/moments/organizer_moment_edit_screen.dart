@@ -154,7 +154,6 @@ class _OrganizerMomentEditScreenState
       child: CatchRoot(
         child: CatchScreen(
           key: const ValueKey<String>('host-moment-edit-screen'),
-          bodyScrolls: false,
           topBar: CatchTopBar(
             variant: CatchTopBarVariant.tool,
             title: widget.initialMoment == null

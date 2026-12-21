@@ -48,7 +48,6 @@ class HostProgramCreateScreen extends ConsumerWidget {
         format: CatchFormat.nightsOut,
         child: CatchScreen(
           key: const ValueKey<String>('host-programme-create-screen'),
-          bodyScrolls: false,
           topBar: topBar,
           body: CatchPageBody.screen(
             child: error == null
@@ -188,7 +187,6 @@ class _HostProgramCreateFormState extends State<HostProgramCreateForm> {
       format: CatchFormat.nightsOut,
       child: CatchScreen(
         key: const ValueKey<String>('host-programme-create-screen'),
-        bodyScrolls: false,
         topBar: CatchTopBar(
           variant: widget.topBar.variant,
           title: widget.topBar.title,

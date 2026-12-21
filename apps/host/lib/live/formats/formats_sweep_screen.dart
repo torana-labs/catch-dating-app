@@ -88,7 +88,6 @@ class _HostFormatsSweepScreenState
           title: l10n.hostFormatsSweepTitle,
           back: CatchTopBarBack(label: l10n.hostFormatsBackToEvent),
         ),
-        bodyScrolls: false,
         body: HostFormatsSweepBody(
           state: state,
           marking: _marking,

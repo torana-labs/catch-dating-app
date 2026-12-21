@@ -60,7 +60,6 @@ class HostRehearsalScreen extends ConsumerWidget {
               close: true,
             ),
           ),
-          bodyScrolls: false,
           body: HostRehearsalBody(
             state: state,
             ending: ending,

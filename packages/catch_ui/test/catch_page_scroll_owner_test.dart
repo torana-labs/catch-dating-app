@@ -28,9 +28,9 @@ const _dock = CatchDock(
 
 const _topBar = CatchTopBar(variant: CatchTopBarVariant.tool, title: 'Page');
 
-List<Widget> _rowsList() => [
+List<Widget> _rowsList({String prefix = 'row'}) => [
   for (var index = 0; index < _rows; index++)
-    SizedBox(key: ValueKey('row-$index'), height: _rowHeight),
+    SizedBox(key: ValueKey('$prefix-$index'), height: _rowHeight),
 ];
 
 Widget _column() => Column(
@@ -44,9 +44,10 @@ Future<void> _pump(
   bool shell = true,
   TargetPlatform platform = TargetPlatform.iOS,
   double keyboard = 0,
+  Size size = const Size(400, 800),
 }) async {
   tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = const Size(400, 800);
+  tester.view.physicalSize = size;
   // As the engine reports it: the keyboard takes over the home indicator's
   // padding, and the view padding keeps it.
   tester.view.padding = FakeViewPadding(
@@ -347,5 +348,124 @@ void main() {
     await _scrollToEnd(tester);
 
     expect(_lastRowBottom(tester), _barTop(tester) - CatchSpacing.screenPb);
+  });
+
+  group('a page has one vertical scroll', () {
+    List<SingleChildScrollView> scrollViews(WidgetTester tester) => tester
+        .widgetList<SingleChildScrollView>(find.byType(SingleChildScrollView))
+        .toList();
+
+    // Whether each vertical scroll on screen runs on the screen's primary
+    // scroll controller, as a tap on the iOS status bar finds it.
+    List<bool> primaries(WidgetTester tester) {
+      final primary = PrimaryScrollController.of(
+        tester.element(find.byType(CatchTopBar)),
+      );
+      return [
+        for (final state in tester.stateList<ScrollableState>(
+          find.byType(Scrollable),
+        ))
+          if (state.position.axis == Axis.vertical)
+            primary.positions.contains(state.position),
+      ];
+    }
+
+    testWidgets('a page body in a scrolled screen adds none of its own', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        CatchScreen(
+          topBar: _topBar,
+          body: CatchPageBody.screen(
+            gap: CatchPageBodyGap.none,
+            children: _rowsList(),
+          ),
+        ),
+      );
+
+      expect(scrollViews(tester), hasLength(1));
+      await _scrollToEnd(tester);
+      expect(_lastRowBottom(tester), lessThanOrEqualTo(_barTop(tester)));
+    });
+
+    testWidgets('a pane alone on a fixed screen is the page scroll', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        CatchScreen.fixed(
+          topBar: _topBar,
+          body: CatchPane(
+            child: CatchPageBody.screen(
+              gap: CatchPageBodyGap.none,
+              children: _rowsList(),
+            ),
+          ),
+        ),
+      );
+
+      expect(scrollViews(tester), hasLength(1));
+      expect(primaries(tester), [true]);
+      await _scrollToEnd(tester);
+      expect(_lastRowBottom(tester), lessThanOrEqualTo(_barTop(tester)));
+    });
+
+    testWidgets('an unsplit list and detail shows one primary pane', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        CatchScreen.fixed(
+          topBar: _topBar,
+          body: CatchPaneLayout(
+            pattern: CatchPaneLayoutMode.listDetail,
+            children: [
+              CatchPane(child: Column(children: _rowsList())),
+              CatchPane(
+                child: Column(children: _rowsList(prefix: 'detail')),
+              ),
+            ],
+          ),
+        ),
+      );
+
+      expect(scrollViews(tester), hasLength(1));
+      expect(primaries(tester), [true]);
+      await _scrollToEnd(tester);
+      expect(_lastRowBottom(tester), lessThanOrEqualTo(_barTop(tester)));
+    });
+
+    testWidgets('split panes each scroll, end clear and are not primary', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        CatchScreen.fixed(
+          topBar: _topBar,
+          body: CatchPaneLayout(
+            pattern: CatchPaneLayoutMode.listDetail,
+            children: [
+              CatchPane(child: Column(children: _rowsList())),
+              CatchPane(
+                child: Column(children: _rowsList(prefix: 'detail')),
+              ),
+            ],
+          ),
+        ),
+        shell: false,
+        size: const Size(1000, 800),
+      );
+
+      expect(scrollViews(tester), hasLength(2));
+      expect(primaries(tester), [false, false]);
+      await _scrollToEnd(tester);
+      const safeBottom = 800 - _homeIndicator;
+      expect(_lastRowBottom(tester), lessThanOrEqualTo(safeBottom));
+      expect(
+        _lastRowBottom(tester, last: 'detail-29'),
+        lessThanOrEqualTo(safeBottom),
+      );
+    });
   });
 }

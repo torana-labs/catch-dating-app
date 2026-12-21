@@ -156,8 +156,7 @@ class HostFormatsCourtsBody extends StatelessWidget {
         child: CatchPaneLayout(
           pattern: CatchPaneLayoutMode.operations,
           children: [
-            CatchScrollView(
-              primary: false,
+            CatchPane(
               child: CatchStack(
                 gap: CatchStackGap.g16,
                 children: [
@@ -195,8 +194,7 @@ class HostFormatsCourtsBody extends StatelessWidget {
                 ],
               ),
             ),
-            CatchScrollView(
-              primary: false,
+            CatchPane(
               child: CatchStack(
                 gap: CatchStackGap.g20,
                 children: [

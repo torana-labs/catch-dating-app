@@ -97,7 +97,6 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
           kicker: event?.title,
           title: l10n.hostEventsLinkShare,
         ),
-        bodyScrolls: false,
         body: event == null
             ? const CatchPageBody.screen(child: CatchLoadingIndicator())
             : HostEventShareBody(

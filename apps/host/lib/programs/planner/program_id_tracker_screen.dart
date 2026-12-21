@@ -135,9 +135,8 @@ class _HostProgramIdTrackerScreenState
         : hotels.where((hotel) => hotel.hotelId == _hotelId).firstOrNull;
     return CatchRoot(
       format: CatchFormat.nightsOut,
-      child: CatchScreen(
+      child: CatchScreen.fixed(
         key: const ValueKey<String>('host-programme-id-tracker-screen'),
-        bodyScrolls: false,
         body: HostProgramIdTrackerBody(
           status: hostProgramStatusOf(read),
           tracker: tracker,

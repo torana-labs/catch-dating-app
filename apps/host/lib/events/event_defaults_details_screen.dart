@@ -45,7 +45,6 @@ class HostEventDefaultsDetailsScreen extends ConsumerWidget {
           title: l10n.hostEventsDefaultsTitle,
           status: l10n.hostEventsDefaultsKicker,
         ),
-        bodyScrolls: false,
         body: HostEventDefaultsDetailsBody(
           state: state,
           unresolved: unresolved,

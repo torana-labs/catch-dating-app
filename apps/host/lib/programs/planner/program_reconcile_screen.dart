@@ -167,7 +167,6 @@ class _HostProgramReconcileScreenState
           back: CatchTopBarBack(label: l10n.hostProgramBackToProgram),
           title: l10n.hostProgramBillTitle,
         ),
-        bodyScrolls: false,
         body: HostProgramReconcileBody(
           status: hostProgramStatusOf(read),
           view: view,
