@@ -46,9 +46,25 @@
       ]
     },
     "provider": {
+      "description": "The payments catalog providers (contracts/catalogs/payments.json). Only Razorpay runs memberships today.",
       "enum": [
-        "razorpay"
+        "razorpay",
+        "stripe",
+        "khalti",
+        "esewa"
       ]
+    },
+    "billing": {
+      "description": "How a membership is paid, derived from its provider's payments catalog recurring ability. subscription (recurring native): the provider charges each period and holds the subscription and plan. prepaid (recurring prepaid): each period is a one-off payment, with renewal reminders.",
+      "enum": [
+        "subscription",
+        "prepaid"
+      ]
+    },
+    "providerAccountId": {
+      "description": "The account a membership's money is collected on, in its provider's shape: a Razorpay account (acc_) or a Khalti connection (kpc_), which stands for the merchant because Khalti exposes no merchant id.",
+      "type": "string",
+      "pattern": "^(acc_[A-Za-z0-9]{4,40}|kpc_[a-f0-9]{32})$"
     },
     "providerMode": {
       "enum": [
@@ -221,7 +237,8 @@
         "paymentFailed",
         "memberCanceled",
         "planCompleted",
-        "providerCanceled"
+        "providerCanceled",
+        "notRenewed"
       ]
     },
     "pauseInitiator": {
@@ -316,7 +333,7 @@
       "$ref": "commercial_terms.schema.json#/definitions/moneyFlow"
     },
     "paymentBinding": {
-      "description": "The Razorpay account that owns a membership's provider plan and subscription. hostCollected: providerAccountId is the organizer's own merchant account and bindingId its organizerPaymentConnections id. platformSplit: the subscription lives on Catch's platform account, providerAccountId is the organizer's Route linked account and bindingId its organizerPaymentConnections id ({organizerId}_razorpayRoute_{mode}). Snapshotted on each checkout and membership so a later mode switch never moves an existing subscription.",
+      "description": "The account that owns a membership's payments. Razorpay subscriptions: hostCollected means providerAccountId is the organizer's own merchant account and bindingId its organizerPaymentConnections id; platformSplit means the subscription lives on Catch's platform account, providerAccountId is the organizer's Route linked account and bindingId its organizerPaymentConnections id ({organizerId}_razorpayRoute_{mode}). Khalti (hostCollected): providerAccountId and bindingId are both the kpc_ connection id. Snapshotted on each checkout and membership so a later mode switch never moves an existing membership.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -334,8 +351,7 @@
           "$ref": "#/definitions/moneyFlow"
         },
         "providerAccountId": {
-          "type": "string",
-          "pattern": "^acc_[A-Za-z0-9]{4,40}$"
+          "$ref": "#/definitions/providerAccountId"
         },
         "bindingId": {
           "$ref": "event_common.schema.json#/definitions/documentId"

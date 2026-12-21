@@ -99,6 +99,10 @@ test("hostCollected charges stay with the host and freeze the terms",
       {id: "pay_Charge1", amount: 49900}), "evt_1", provider);
     const charge = db.getDoc("hostMembershipCharges/pay_Charge1")!;
     assert.equal(charge.moneyFlow, "hostCollected");
+    // A charge records the currency its amounts are in: the membership's.
+    assert.equal(charge.currency, "INR");
+    assert.equal(db.getDoc(`hostMemberships/${charge.membershipId}`)!
+      .currency, "INR");
     assert.equal(charge.providerAccountId, merchantAccountId);
     assert.equal(charge.feePaise, 0);
     assert.equal(charge.transferAmountPaise, 0);

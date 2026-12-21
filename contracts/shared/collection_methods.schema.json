@@ -1,0 +1,104 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/shared/collection_methods.schema.json",
+  "title": "CollectionMethods",
+  "definitions": {
+    "collectionMethod": {
+      "description": "How money reaches an organizer. providerCheckout: the guest pays through a payment provider in Catch checkout. paymentLink: the guest pays on the organizer's own payment page. localTransfer: the guest sends money over a local transfer rail from contracts/catalogs/payments.json transferRails. cash: the guest pays in person.",
+      "type": "string",
+      "enum": [
+        "providerCheckout",
+        "paymentLink",
+        "localTransfer",
+        "cash"
+      ]
+    },
+    "paymentConfirmation": {
+      "description": "Who confirms a payment arrived. provider: the payment provider confirms it to Catch (providerCheckout only). hostAttested: the organizer confirms it themselves (paymentLink, localTransfer and cash).",
+      "type": "string",
+      "enum": [
+        "provider",
+        "hostAttested"
+      ]
+    },
+    "organizerCollectionMethods": {
+      "description": "The host-attested methods an organizer has turned on. The payments catalog says what the organizer's country can use, these settings say what the organizer offers, and each event picks from them. Provider checkout is not listed here: it follows the organizer's payment connections. Every method starts off, with no details.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "paymentLink",
+        "localTransfer",
+        "cash"
+      ],
+      "properties": {
+        "paymentLink": {
+          "description": "The organizer's own reusable payment page. Turning it on needs a url, which must be canonical public HTTPS (the one payment-link rule).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled",
+            "url"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          }
+        },
+        "localTransfer": {
+          "description": "A local transfer rail from the payments catalog that serves the organizer's country, and the organizer's payee on it. Turning it on needs a rail, and a payee when the rail takes one. The payee must fit the rail's payee pattern, and is null for a rail that takes no payee (one whose guests scan a QR the organizer uploads).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled",
+            "rail",
+            "payee"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "rail": {
+              "description": "A transferRails id from contracts/catalogs/payments.json.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[A-Za-z][A-Za-z0-9]{0,39}$"
+            },
+            "payee": {
+              "description": "Where guests send money on the rail, as the rail's payee label names it.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        },
+        "cash": {
+          "description": "Guests pay in person; the organizer records it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  }
+}
