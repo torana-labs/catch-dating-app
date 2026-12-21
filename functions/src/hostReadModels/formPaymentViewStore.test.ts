@@ -60,7 +60,7 @@ test("other checkouts get no view and a refund updates the row",
       refundedAmountPaise: 50_000, refunds: [{amountMinor: 50_000,
         idempotencyKey: "form_refund_fp_1", providerRefundId: "rfnd_1",
         state: "processed", reason: "unfulfilled", startedAtMillis: 8_000,
-        settledAtMillis: 9_000}],
+        settledAtMillis: 9_000, recordedByUid: null}],
       updatedAt: at(9_000)});
     await reconcileFormPaymentView(db.asFirestore(), paymentId);
     const view = db.docs[`hostFormPaymentViews/${paymentId}`];

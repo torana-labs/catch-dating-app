@@ -13,7 +13,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["issueId", "kind", "source", "targetId", "title", "subtitle", "organizerId", "organizerName", "amountMinor", "waitingSinceMillis", "status", "lastErrorCode", "providerPaymentId", "eventId", "canConfirmBooking", "resolution"],
+        "required": ["issueId", "kind", "source", "targetId", "title", "subtitle", "organizerId", "organizerName", "amountMinor", "currency", "waitingSinceMillis", "status", "lastErrorCode", "providerPaymentId", "eventId", "canConfirmBooking", "canSendRefund", "canRecordRefund", "resolution"],
         "properties": {
           "issueId": {"type": "string", "maxLength": 240},
           "kind": {"enum": ["payment", "refund", "review", "bill"]},
@@ -24,12 +24,15 @@
           "organizerId": {"type": ["string", "null"], "maxLength": 180},
           "organizerName": {"type": ["string", "null"], "maxLength": 160},
           "amountMinor": {"type": "integer", "minimum": 0},
+          "currency": {"description": "ISO 4217 code of amountMinor: the payment's own currency, or the home currency for bills.", "type": "string", "pattern": "^[A-Z]{3}$"},
           "waitingSinceMillis": {"type": "integer", "minimum": 0},
           "status": {"type": "string", "maxLength": 40},
           "lastErrorCode": {"type": ["string", "null"], "maxLength": 80},
           "providerPaymentId": {"type": ["string", "null"], "maxLength": 128},
           "eventId": {"type": ["string", "null"], "maxLength": 180},
           "canConfirmBooking": {"type": "boolean"},
+          "canSendRefund": {"description": "A refund is due and can be sent through the payment's provider now.", "type": "boolean"},
+          "canRecordRefund": {"description": "The payment is waiting for a refund that staff may record as made outside the provider.", "type": "boolean"},
           "resolution": {"anyOf": [{"type": "null"}, {"$ref": "../firestore/money_issue_resolutions.schema.json"}]}
         }
       }
@@ -49,7 +52,7 @@
         "required": ["issueId", "result", "statusAfter"],
         "properties": {
           "issueId": {"type": "string", "maxLength": 240},
-          "result": {"enum": ["admitted", "stillWaiting", "refunding", "closed"]},
+          "result": {"enum": ["admitted", "stillWaiting", "refunding", "refunded", "closed"]},
           "statusAfter": {"type": "string", "maxLength": 40}
         }
       }]
