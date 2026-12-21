@@ -11,7 +11,7 @@ const read = (relative: string) =>
   fs.readFileSync(fileURLToPath(new URL(relative, import.meta.url)), "utf8");
 
 const visualsDart = read("../../../../packages/catch_events/lib/parts/event_activity_visuals.dart");
-const backdropDart = read("../../../../packages/catch_events/lib/parts/event_backdrop_image.dart");
+const coverDart = read("../../../../packages/catch_ui/lib/src/components/catch_activity_cover.dart");
 const artworkTs = read("./activityArtwork.ts");
 const tokensCss = read("../../../web-config/generated/catch-tokens.css");
 
@@ -36,7 +36,7 @@ function cssToken(name: string) {
 describe("activity artwork parity with the Flutter painter", () => {
   it("draws every Flutter activity kind with the pattern the app assigns it", () => {
     const dartMap = Object.fromEntries([...visualsDart.matchAll(
-      /ActivityKind\.(\w+) => \(\s*label: [^,]+,\s*pattern: EventActivityPattern\.(\w+),/g,
+      /ActivityKind\.(\w+) => \(\s*label: [^,]+,\s*pattern: CatchActivityCoverVariant\.(\w+),/g,
     )].map((match) => [match[1], match[2]]));
     const dartKinds = visualsDart.match(/const allActivityKindsForVisuals = <ActivityKind>\[([^\]]+)\]/)?.[1]
       .match(/ActivityKind\.(\w+)/g)?.map((kind) => kind.replace("ActivityKind.", ""));
@@ -46,9 +46,9 @@ describe("activity artwork parity with the Flutter painter", () => {
   });
 
   it("uses the painter's geometry for each pattern", () => {
-    const dartSwitch = backdropDart.slice(backdropDart.indexOf("switch (pattern)"), backdropDart.indexOf("bool shouldRepaint"));
+    const dartSwitch = coverDart.slice(coverDart.indexOf("switch (pattern)"), coverDart.indexOf("bool shouldRepaint"));
     const tsSwitch = artworkTs.slice(artworkTs.indexOf("switch (pattern)"), artworkTs.indexOf("return marks;"));
-    const dartCases = caseBlocks(dartSwitch, /case EventActivityPattern\.(\w+):/g);
+    const dartCases = caseBlocks(dartSwitch, /case CatchActivityCoverVariant\.(\w+):/g);
     const tsCases = caseBlocks(tsSwitch, /case "(\w+)":/g);
 
     expect([...tsCases.keys()].sort()).toEqual([...dartCases.keys()].sort());
@@ -58,14 +58,14 @@ describe("activity artwork parity with the Flutter painter", () => {
   });
 
   it("strokes and grades the ground as the painter does", () => {
-    expect(backdropDart).toMatch(new RegExp(`\\.\\.strokeWidth = ${String(activityArtworkStrokeWidth).replace(".", "\\.")}\\s`));
-    expect(backdropDart).toContain("stops: dense ? const [0, 0.6, 1] : null");
+    expect(coverDart).toMatch(new RegExp(`\\.\\.strokeWidth = ${String(activityArtworkStrokeWidth).replace(".", "\\.")}\\s`));
+    expect(coverDart).toContain("stops: dense ? const [0, 0.6, 1] : null");
     expect(artworkTs).toContain('{offset: 0.6, color: "deep"}');
   });
 
   it("reads the same opacity tokens as the painter's defaults", () => {
     for (const [parameter, token] of [["patternOpacity", "activityArtworkPattern"], ["iconOpacity", "activityArtworkGlyph"]]) {
-      expect(backdropDart, parameter).toContain(`this.${parameter} = CatchOpacity.${token},`);
+      expect(coverDart, parameter).toContain(`this.${parameter} = CatchOpacity.${token},`);
       expect(cssToken(`--catch-opacity-${token.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`), token).toBeDefined();
     }
   });

@@ -917,10 +917,18 @@ function validateRoleCapabilities({root, manifest, findings}) {
       ? fs.readFileSync(androidManifestPath, "utf8")
       : "";
     const expectsConsumerCapabilities = role === "consumer";
+    // No screen reads workouts, so neither app may declare HealthKit or
+    // Health Connect: App Review rejects health access without a visible use.
     for (const [label, source, marker] of [
       ["HealthKit", entitlements, "com.apple.developer.healthkit"],
+      ["Health Connect", androidManifest, "android.permission.health."],
+    ]) {
+      if (source.includes(marker)) {
+        findings.push(`${role}: must not declare ${label} without a screen that uses it`);
+      }
+    }
+    for (const [label, source, marker] of [
       ["associated domains", entitlements, "com.apple.developer.associated-domains"],
-      ["Health Connect", androidManifest, "android.permission.health.READ_EXERCISE"],
       ["public app links", androidManifest, "android:autoVerify=\"true\""],
     ]) {
       if (expectsConsumerCapabilities && !source.includes(marker)) {

@@ -4171,9 +4171,11 @@ Current native policy:
   keep one `Runner` native target while its three schemes own explicit bundle
   ids, Firebase configuration, icons, and entitlements. Consumer and Host
   CocoaPods graphs must stay independent.
-- Consumer owns HealthKit/Health Connect and the current public event-link
-  association. Host must not inherit those capabilities until a Host-specific
-  product contract requires them.
+- Consumer owns the current public event-link association (Associated
+  Domains). Host must not inherit it until a Host-specific product contract
+  requires it. Neither app declares HealthKit or Health Connect until a screen
+  reads workouts, because App Review rejects health access without a visible
+  use (removed 2026-12-21).
 - Force-update minimum builds and store URLs are role-prefixed. Consumer may
   temporarily fall back to the legacy unprefixed remote values during rollout;
   Host never does.

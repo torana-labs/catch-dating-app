@@ -45,9 +45,15 @@ Widget catchFieldCountryCodePickerContractStates(BuildContext context) {
         label: 'other-market',
         child: picker(dialCode: '+61', countryIso: 'AU'),
       ),
+      // Disabled mutes the dial code and chevron in both variants.
       WidgetbookContractStateCard(
         label: 'disabled',
-        child: picker(enabled: false),
+        child: CatchStack(
+          children: [
+            picker(enabled: false),
+            picker(embedded: false, enabled: false),
+          ],
+        ),
       ),
     ],
   );

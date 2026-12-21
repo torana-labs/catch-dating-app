@@ -24,6 +24,7 @@ const _fixturePhoto = AssetImage('assets/fixtures/club_hero_portrait.jpg');
 const _precachedImages = <String, List<ImageProvider>>{
   'Core primitives/Media/CatchHeroImage/Contract states': [_fixturePhoto],
   'Core primitives/Media/CatchPhotoGridTile/Contract states': [_fixturePhoto],
+  'Core primitives/Media/CatchMediaTile/Contract states': [_fixturePhoto],
   'Core primitives/Inputs/CatchFieldCountryCodePicker/Contract states': [
     AssetImage('flags/in.png', package: 'country_code_picker'),
   ],

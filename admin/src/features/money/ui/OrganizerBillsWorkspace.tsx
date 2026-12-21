@@ -15,7 +15,7 @@ import {
   billState,
   moneyNowMillis,
   monthLabel,
-  rupees,
+  billAmount,
   trialLabel,
 } from "../controllers/moneyLabels";
 import {
@@ -91,8 +91,8 @@ export function OrganizerBillsWorkspace({
   return (
     <CatchGap size="majorSection">
       <CatchMetaRow entries={[
-        {label: "Ticket sales, all time", value: `${rupees(summary.salesMinor)} · ${summary.paymentCount.toLocaleString("en-IN")} tickets`},
-        {label: `${brand.name} earned, all time`, value: rupees(summary.earnedMinor)},
+        {label: "Ticket sales, all time", value: `${billAmount(summary.salesMinor)} · ${summary.paymentCount.toLocaleString("en-IN")} tickets`},
+        {label: `${brand.name} earned, all time`, value: billAmount(summary.earnedMinor)},
         ...(trial ? [{label: "Free trial", value: trial}] : []),
         {label: "Plan", value: plan},
         ...reviewEntries,
@@ -105,7 +105,7 @@ export function OrganizerBillsWorkspace({
               label: monthLabel(bill.month).slice(0, 3),
               value: Math.round(organizerSalesMinor(bill) / 100),
             }))}
-            label="Ticket sales each month, in rupees"
+            label="Ticket sales each month, in billAmount"
             recipe="chart"
           />
         </CatchSection>
@@ -117,9 +117,9 @@ export function OrganizerBillsWorkspace({
             <CatchIndexRow
               key={bill.billId}
               onTap={() => onOpenBill(bill.billId)}
-              subtitle={`${rupees(organizerSalesMinor(bill))} in ticket sales${bill.commission.capped ? " · capped" : ""}` +
-                (bill.refundCredit?.appliedMinor ? ` · ${rupees(bill.refundCredit.appliedMinor)} refund credit` : "")}
-              title={`${billPeriodName(bill)}: ${bill.status === "free" ? "free" : rupees(bill.totalMinor)}`}
+              subtitle={`${billAmount(organizerSalesMinor(bill))} in ticket sales${bill.commission.capped ? " · capped" : ""}` +
+                (bill.refundCredit?.appliedMinor ? ` · ${billAmount(bill.refundCredit.appliedMinor)} refund credit` : "")}
+              title={`${billPeriodName(bill)}: ${bill.status === "free" ? "free" : billAmount(bill.totalMinor)}`}
               titleVariant="bodyM"
               trailing={(
                 <CatchLegacyText as="span" color={state.tone ? stateColor[state.tone] : "ink"} variant="supportingStrong">
@@ -132,11 +132,11 @@ export function OrganizerBillsWorkspace({
       </CatchSection>
       {latest ? (
         <CatchSection title={`${monthLabel(latest.month)}, for them`}>
-          {amountRow("Ticket sales", rupees(latest.salesMinor),
-            latest.refundedMinor > 0 ? `After ${rupees(latest.refundedMinor)} refunded` : undefined)}
-          {amountRow("Razorpay fees", rupees(-latest.providerFeeMinor), "Taken by Razorpay")}
-          {amountRow(`${brand.name} bill`, rupees(-latest.billMinor), latest.writtenOff ? "Written off" : undefined)}
-          {amountRow("They kept", rupees(latest.keptMinor))}
+          {amountRow("Ticket sales", billAmount(latest.salesMinor),
+            latest.refundedMinor > 0 ? `After ${billAmount(latest.refundedMinor)} refunded` : undefined)}
+          {amountRow("Razorpay fees", billAmount(-latest.providerFeeMinor), "Taken by Razorpay")}
+          {amountRow(`${brand.name} bill`, billAmount(-latest.billMinor), latest.writtenOff ? "Written off" : undefined)}
+          {amountRow("They kept", billAmount(latest.keptMinor))}
         </CatchSection>
       ) : null}
     </CatchGap>

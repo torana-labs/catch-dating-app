@@ -315,10 +315,13 @@ export const packageGraphPolicy = Object.freeze({
   },
   consumer: {
     projectRoot: "apps/consumer",
-    requiredPackages: ["health", "razorpay_flutter"],
-    forbiddenPackages: ["catch_dating_app", "shimmer", "skeletonizer"],
-    requiredPlugins: ["health", "razorpay_flutter"],
-    forbiddenPlugins: [],
+    requiredPackages: ["razorpay_flutter"],
+    // The guest app dropped HealthKit and Health Connect for v1 (21 Dec 2026):
+    // App Review rejects health access with no visible use. Bringing it back
+    // is a product decision, so the graph forbids it until then.
+    forbiddenPackages: ["catch_dating_app", "health", "shimmer", "skeletonizer"],
+    requiredPlugins: ["razorpay_flutter"],
+    forbiddenPlugins: ["health"],
   },
   host: {
     projectRoot: "apps/host",

@@ -2,7 +2,7 @@
   "id": "catch.event_card.activity_backdrop",
   "symbol": "EventBackdropImage",
   "file": "packages/catch_events/lib/parts/event_backdrop_image.dart",
-  "summary": "Shared activity artwork backdrop used by event cards, thumbnails, and no-photo event media states.",
+  "summary": "Shared activity artwork backdrop used by event cards, thumbnails, and no-photo event media states. It passes the activity's colors, pattern and glyph to catch_ui's CatchActivityCover, which draws it.",
   "states": [
     "dense",
     "full-artwork",
