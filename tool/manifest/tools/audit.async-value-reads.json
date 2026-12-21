@@ -37,7 +37,8 @@
     "repositoryView": "full",
     "setup": [
       "node",
-      "flutter"
+      "flutter",
+      "flutter-pub"
     ]
   }
 }

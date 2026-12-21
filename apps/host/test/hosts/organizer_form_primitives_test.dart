@@ -108,11 +108,11 @@ void main() {
     );
 
     expect(choice('OPEN', selected: true), findsOneWidget);
-    expect(field('Cohort caps'), findsOneWidget);
+    expect(field('Separate caps'), findsOneWidget);
     expect(field('Max straight men'), findsNothing);
     expect(field('Max straight women'), findsNothing);
 
-    final cohortCaps = field('Cohort caps');
+    final cohortCaps = field('Separate caps');
     await tester.ensureVisible(cohortCaps);
     await tester.tap(cohortCaps);
     await tester.pump(CatchFieldTokens.standard);

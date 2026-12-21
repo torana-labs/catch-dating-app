@@ -1,0 +1,210 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import test from "node:test";
+import {loadRules, rulesSchemaPath, validateSchema} from "./lib/rules.mjs";
+import {CHECK_IDS, pyRound, scoreMeasurement} from "./lib/score.mjs";
+import {dedupeFit, fitIssues, kitFindings, screenIssues} from "./lib/rank.mjs";
+
+const {rules} = loadRules();
+const clone = value => structuredClone(value);
+
+/** A 390 by 812 page with one top bar, one section and nothing wrong. */
+function cleanPage() {
+  return {
+    w: 390,
+    h: 812,
+    pieces: [
+      {i: 0, n: "CatchTopBar", p: -1, r: [0, 44, 390, 56], variant: "tabHome"},
+      {i: 1, n: "CatchSection", p: -1, r: [20, 120, 350, 200]},
+      {i: 2, n: "CatchButton", p: 1, r: [20, 260, 350, 48], variant: "primary", size: "lg", label: "Save"},
+    ],
+    texts: [
+      {o: 0, r: [20, 60, 200, 36], s: 30, w: 760, f: "packages/catch_ui/Archivo", c: "ff141114", t: "Today"},
+      {o: 1, r: [20, 130, 300, 20], s: 15, w: 400, f: "SF Pro", c: "ff141114", t: "Body"},
+    ],
+    boxes: [
+      {o: 2, r: [20, 260, 350, 48], k: "bg", c: "ff141114", rad: 9999, bw: 0, bs: 0, bc: "", sh: 0},
+      {o: 1, r: [20, 120, 350, 200], k: "bg", c: "fff3f3f1", rad: 16, bw: 0, bs: 0, bc: "", sh: 0},
+    ],
+  };
+}
+
+const count = (m, r = rules) => {
+  const {findings} = scoreMeasurement(m, r);
+  return Object.fromEntries(CHECK_IDS.map(k => [k, findings[k].length]));
+};
+
+test("a clean page has no findings", () => {
+  const c = count(cleanPage());
+  assert.deepEqual(Object.entries(c).filter(([, n]) => n), []);
+});
+
+test("text sizes and weights outside the rules are found, bar titles apart", () => {
+  const m = cleanPage();
+  m.pieces.push({i: 3, n: "CatchText", p: 0, r: [20, 60, 200, 24], variant: "titleTopBar"});
+  m.texts.push({o: 3, r: [20, 60, 200, 24], s: 20, w: 600, f: "SF Pro", c: "", t: "Title"});
+  m.texts.push({o: 1, r: [20, 160, 200, 20], s: 19, w: 500, f: "SF Pro", c: "", t: "Lead"});
+  const c = count(m);
+  assert.equal(c.bar20, 1);
+  assert.equal(c.size, 1);
+  assert.equal(c.weight, 1);
+});
+
+test("avatar text is skipped", () => {
+  const m = cleanPage();
+  m.pieces.push({i: 3, n: "CatchAvatar", p: 1, r: [20, 200, 32, 32]});
+  m.texts.push({o: 3, r: [20, 200, 32, 32], s: 11, w: 700, f: "SF Pro", c: "", t: "AB"});
+  assert.equal(count(m).size, 0);
+});
+
+test("corner sizes come from the rules, pills and circles pass", () => {
+  const m = cleanPage();
+  m.pieces.push({i: 3, n: "CatchFieldInput", p: 1, r: [20, 200, 350, 48]});
+  m.boxes.push({o: 3, r: [20, 200, 350, 48], k: "bg", c: "ffffffff", rad: 12, bw: 1, bs: 4, bc: "ff141114", sh: 0});
+  m.boxes.push({o: 1, r: [20, 300, 40, 40], k: "bg", c: "ffffffff", rad: 20, bw: 0, bs: 0, bc: "", sh: 0});
+  m.boxes.push({o: 1, r: [20, 300, 40, 40], k: "bg", c: "ffffffff", rad: -1, bw: 0, bs: 0, bc: "", sh: 0});
+  assert.equal(count(m).corner, 1);
+  const r2 = clone(rules);
+  r2.corners.allowed.push(12);
+  assert.equal(count(m, r2).corner, 0, "a value added to the rules file is allowed");
+});
+
+test("button, chip and badge heights are read from the rules", () => {
+  const m = cleanPage();
+  m.pieces.push({i: 3, n: "CatchButton", p: 1, r: [20, 330, 80, 34], variant: "secondary", size: "sm", label: "Edit"});
+  m.boxes.push({o: 3, r: [20, 330, 80, 34], k: "bg", c: "ffffffff", rad: 9999, bw: 1, bs: 4, bc: "ff141114", sh: 0});
+  m.pieces.push({i: 4, n: "CatchChip", p: 1, r: [120, 330, 80, 42], size: "md", label: "All"});
+  m.boxes.push({o: 4, r: [120, 330, 80, 42], k: "bg", c: "ffffffff", rad: 9999, bw: 1, bs: 4, bc: "ff141114", sh: 0});
+  m.boxes.push({o: 4, r: [120, 330, 80, 42], k: "bg", c: "ffffffff", rad: 9999, bw: 1, bs: 4, bc: "ff141114", sh: 0});
+  m.pieces.push({i: 5, n: "CatchBadge", p: 1, r: [220, 330, 40, 24], size: "sm", label: "New"});
+  m.boxes.push({o: 5, r: [220, 330, 40, 24], k: "bg", c: "fff5c451", rad: 9999, bw: 0, bs: 0, bc: "", sh: 0});
+  const c = count(m);
+  assert.equal(c.btnH, 1);
+  assert.equal(c.chipH, 1, "one chip finding per height, size and label");
+  assert.equal(c.badgeH, 1);
+  const r2 = clone(rules);
+  r2.heights.button.allowed.push(34);
+  assert.equal(count(m, r2).btnH, 0);
+});
+
+test("outlines on non-controls and shadows on non-floating pieces are found", () => {
+  const m = cleanPage();
+  m.pieces.push({i: 3, n: "CatchBadge", p: 1, r: [20, 330, 60, 22], label: "Open"});
+  m.boxes.push({o: 3, r: [20, 330, 60, 22], k: "bg", c: "ffffffff", rad: 9999, bw: 1, bs: 4, bc: "ff141114", sh: 0});
+  m.pieces.push({i: 4, n: "CatchChip", p: 1, r: [100, 330, 60, 38]});
+  m.boxes.push({o: 4, r: [100, 330, 60, 38], k: "bg", c: "ff141114", rad: 9999, bw: 0, bs: 0, bc: "", sh: 1});
+  m.pieces.push({i: 5, n: "CatchDock", p: -1, r: [0, 700, 390, 112]});
+  m.boxes.push({o: 5, r: [0, 700, 390, 112], k: "bg", c: "ffffffff", rad: 0, bw: 0, bs: 0, bc: "", sh: 1});
+  const c = count(m);
+  assert.equal(c.outline, 1);
+  assert.equal(c.shadow, 1, "the dock floats");
+});
+
+test("primary buttons: two in one block, and two on the first screen", () => {
+  const m = cleanPage();
+  m.pieces.push({i: 3, n: "CatchButton", p: 1, r: [20, 200, 350, 48], variant: "primary", label: "Also"});
+  assert.equal(count(m).primary2, 1);
+  const n = cleanPage();
+  n.pieces.push({i: 3, n: "CatchSection", p: -1, r: [20, 400, 350, 200]});
+  n.pieces.push({i: 4, n: "CatchButton", p: 3, r: [20, 500, 350, 48], variant: "primary", label: "Other"});
+  assert.equal(count(n).primaryScreen, 1);
+  // Below the fold it no longer shows at once.
+  n.pieces[4].r = [20, 1500, 350, 48];
+  assert.equal(count(n).primaryScreen, 0);
+  // Inside a dock it shows on the first screen wherever the tall page puts it.
+  n.pieces.push({i: 5, n: "CatchDock", p: -1, r: [0, 1450, 390, 120]});
+  n.pieces[4].p = 5;
+  assert.equal(count(n).primaryScreen, 1);
+});
+
+test("spotlights, nesting, header, edge and gap", () => {
+  const m = cleanPage();
+  m.boxes.push({o: 1, r: [20, 120, 300, 100], k: "bg", c: "fff5c451", rad: 20, bw: 0, bs: 0, bc: "", sh: 0});
+  m.boxes.push({o: 1, r: [20, 240, 300, 100], k: "bg", c: "ff5ccb9f", rad: 20, bw: 0, bs: 0, bc: "", sh: 0});
+  assert.equal(count(m).spot2, 1);
+
+  const n = cleanPage();
+  n.boxes.push({o: 1, r: [30, 130, 200, 80], k: "bg", c: "fff3f3f1", rad: 16, bw: 0, bs: 0, bc: "", sh: 0});
+  assert.equal(count(n).nestSame, 1);
+
+  const h = cleanPage();
+  h.texts[0].s = 24;
+  assert.equal(count(h).header, 1, "a tab home bar wants a 30 point first display");
+
+  const e = cleanPage();
+  e.pieces.push({i: 3, n: "CatchSection", p: -1, r: [32, 336, 326, 100]});
+  const c = count(e);
+  assert.equal(c.edge, 1);
+  assert.equal(c.gap, 1, "16 between the sections instead of 28");
+});
+
+test("badge sentences and lists inside tiles", () => {
+  const m = cleanPage();
+  m.pieces.push({i: 3, n: "CatchBadge", p: 1, r: [20, 200, 200, 22], label: "Opens on Friday at six"});
+  m.pieces.push({i: 4, n: "CatchSurface", p: 1, r: [20, 230, 350, 120]});
+  m.pieces.push({i: 5, n: "CatchIndexRow", p: 4, r: [20, 230, 350, 56], title: "Ada"});
+  m.pieces.push({i: 6, n: "CatchIndexRow", p: 4, r: [20, 290, 350, 56], title: "Bea"});
+  const c = count(m);
+  assert.equal(c.badgeSentence, 1);
+  assert.equal(c.listInTile, 1);
+});
+
+test("pyRound rounds ties to even, as Python does", () => {
+  assert.equal(pyRound(29.5), 30);
+  assert.equal(pyRound(30.5), 30);
+  assert.equal(pyRound(16.25, 1), 16.2);
+  assert.equal(pyRound(17.04, 1), 17);
+});
+
+test("ranking splits a screen's own problems from kit-wide ones", () => {
+  const m = cleanPage();
+  m.pieces.push({i: 3, n: "CatchSection", p: -1, r: [20, 336, 350, 100]});
+  m.pieces.push({i: 4, n: "CatchButton", p: 1, r: [20, 200, 80, 34], variant: "secondary", size: "sm"});
+  m.boxes.push({o: 4, r: [20, 200, 80, 34], k: "bg", c: "ffffffff", rad: 9999, bw: 1, bs: 4, bc: "ff141114", sh: 0});
+  const {findings} = scoreMeasurement(m, rules);
+  const own = screenIssues(findings, 390, rules);
+  assert.deepEqual(own.map(i => [i.check, i.points]), [["gap", 2]]);
+  assert.deepEqual(screenIssues(findings, 1024, rules), [], "gap and edge count only on phone widths");
+  const kit = kitFindings(findings, rules);
+  assert.deepEqual(kit.map(k => k.key), ["btnH|CatchButton|34"]);
+  assert.match(kit[0].text, /34 tall; the rules allow 48, 40, 32/u);
+});
+
+test("fit points follow rank.py: the primary width first, else the narrow one", () => {
+  const cut = n => ({cut: Array.from({length: n}, (_, i) => ({kind: "cut", r: [0, i * 20, 100, 18], t: `t${i}`})), broken: [], errors: []});
+  const a = fitIssues({primary: cut(2), primaryLabel: "390", narrow: cut(5), narrowLabel: "320"}, rules);
+  assert.deepEqual(a.map(i => [i.variant, i.points]), [["390", 3]]);
+  const b = fitIssues({primary: cut(0), primaryLabel: "390", narrow: cut(5), narrowLabel: "320"}, rules);
+  assert.deepEqual(b.map(i => [i.variant, i.points]), [["320", 3]]);
+  const c = fitIssues({primary: cut(9), primaryLabel: "390", narrow: null, narrowLabel: null}, rules);
+  assert.equal(c[0].points, 4, "capped");
+  const over = {cut: [], broken: [], errors: [{kind: "overflow", t: "A RenderFlex overflowed by 4 pixels on the right.", r: [0, 0, 10, 10]}]};
+  const d = fitIssues({primary: cut(0), primaryLabel: "390", narrow: over, narrowLabel: "320"}, rules);
+  assert.deepEqual(d.map(i => [i.check, i.points]), [["overflow", 2]]);
+});
+
+test("identical fit findings at the same place count once", () => {
+  const x = {kind: "cut", r: [1, 2, 3, 4], t: "same"};
+  assert.equal(dedupeFit({cut: [x, {...x}], broken: [], errors: []}).cut.length, 1);
+});
+
+test("the rules file matches its schema and the schema catches mistakes", () => {
+  const {rules: r} = loadRules();
+  assert.match(r.comment, /rulebook owns/u);
+  const schema = rulesSchema();
+  const bad = clone(r);
+  bad.heights.button.allowed = "32";
+  bad.spotlight.formatColors.push("#fff");
+  bad.extra = true;
+  delete bad.sections.gap;
+  const errors = validateSchema(bad, schema);
+  assert.ok(errors.some(e => e.includes("$.heights.button.allowed must be array")), errors.join("\n"));
+  assert.ok(errors.some(e => e.includes("formatColors[6] must match")));
+  assert.ok(errors.some(e => e.includes("$.extra is not allowed")));
+  assert.ok(errors.some(e => e.includes("$.sections.gap is required")));
+  assert.deepEqual(validateSchema(r, schema), []);
+});
+
+function rulesSchema() {
+  return JSON.parse(fs.readFileSync(rulesSchemaPath, "utf8"));
+}

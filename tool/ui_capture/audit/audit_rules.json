@@ -1,0 +1,85 @@
+{
+  "$schema": "./audit_rules.schema.json",
+  "comment": "The design rulebook owns every value in this file. The UI audit (tool/ui_capture/audit/run.mjs) reads its thresholds and piece lists only from here, so change a rule here, not in code. Seeded from the design review prototype's score.py and rank.py.",
+  "version": 1,
+  "pieces": {
+    "ownerSkipSuffixes": ["Scope", "Viewport", "Root", "Overlay", "Inset", "Layout", "ContentRow", "PressSurface"],
+    "controls": ["CatchButton", "CatchChip", "CatchFieldInput", "CatchChoiceTile", "CatchFieldSurface", "CatchIconAction", "CatchCodeDigitSurface", "CatchControlSurface", "CatchTextInput", "CatchToggleInput", "CatchSearchField", "CatchStepperRepeatButton", "CatchComposerInput", "CatchPageTabBar", "CatchCalendar", "CatchFieldCountryCodePicker", "CatchSelectionControl"],
+    "floating": ["CatchSheet", "CatchDock", "CatchMenu", "CatchDialog", "CatchToast", "CatchTabBar", "CatchNoticeOverlay", "CatchBottomActionBar", "CatchTicket", "CatchNavigationBar"]
+  },
+  "text": {
+    "sizes": [12, 13, 14, 15, 16, 17, 24, 30, 38, 48, 72],
+    "weights": [400, 600, 700, 760],
+    "barTitleVariant": "titleTopBar",
+    "skipOwnersContaining": ["Avatar"]
+  },
+  "corners": {
+    "allowed": [0, 10, 16, 20, 24],
+    "minSide": 8,
+    "pillTolerance": 0.6
+  },
+  "heights": {
+    "button": {"piece": "CatchButton", "allowed": [48, 40, 32], "minWidth": 24, "minHeight": 20},
+    "chip": {"piece": "CatchChip", "allowed": [38], "minWidth": 24, "minHeight": 20},
+    "badge": {"piece": "CatchBadge", "allowed": [22], "minWidth": 14, "minHeight": 14}
+  },
+  "outline": {"minBorderWidth": 1, "ancestorDepth": 3},
+  "shadow": {"alsoAllowedOwners": ["CatchToggleInput"]},
+  "primary": {
+    "piece": "CatchButton",
+    "variant": "primary",
+    "blocks": ["CatchSection", "CatchSurface", "CatchDock", "CatchSheet", "CatchEventCard", "CatchIndexRow", "CatchNotice", "CatchBanner", "CatchEmptyState", "CatchErrorState", "CatchBottomActionBar"]
+  },
+  "spotlight": {
+    "formatColors": ["fff5c451", "ff5ccb9f", "ffe58ac8", "fff07a55", "fff08aa0", "ff8c9bf2"],
+    "inkColors": ["ff141114"],
+    "minWidth": 200,
+    "minHeight": 72,
+    "minRadius": 16,
+    "excludeAncestors": ["CatchButton", "CatchSheet", "CatchDock"],
+    "ancestorDepth": 3
+  },
+  "nesting": {"minWidth": 120, "minHeight": 44, "minRadius": 16, "ignoreColors": ["ffffffff"], "insideTolerance": 1},
+  "header": {
+    "topBar": "CatchTopBar",
+    "topLimit": 420,
+    "displayFamily": "Archivo",
+    "displaySizes": {"tabHome": [30], "subject": [38], "step": [30], "moment": [48]}
+  },
+  "sections": {"piece": "CatchSection", "minWidthShare": 0.6, "pageEdge": 20, "gap": 28},
+  "badgeSentence": {"piece": "CatchBadge", "minWords": 4},
+  "listInTile": {"row": "CatchIndexRow", "tile": "CatchSurface", "stopAt": ["CatchSheet", "CatchMenu"], "exemptWith": ["CatchToggleInput"], "minRows": 2},
+  "textMix": {
+    "greyColors": ["ff5a5450", "ffbdb3a7", "ff767069", "ff948a80"],
+    "smallMaxSize": 14,
+    "metricTile": "CatchMetricTile"
+  },
+  "ranking": {
+    "screen": [
+      {"check": "primaryScreen", "points": 3},
+      {"check": "primary2", "points": 3},
+      {"check": "spot2", "points": 3},
+      {"check": "gap", "points": 2, "maxPageWidth": 500, "min": 0, "max": 80},
+      {"check": "edge", "points": 2, "maxPageWidth": 500},
+      {"check": "badgeSentence", "points": 1},
+      {"check": "listInTile", "points": 2},
+      {"check": "outline", "points": 2, "pieces": ["CatchSectionSurface"]},
+      {"check": "size", "points": 1, "variants": ["displayXs", "bodyLead", "displayXl"]}
+    ],
+    "kit": [
+      {"check": "bar20"},
+      {"check": "btnH"},
+      {"check": "chipH"},
+      {"check": "badgeH"},
+      {"check": "corner", "pieces": ["CatchFieldInput"]},
+      {"check": "weight"},
+      {"check": "outline", "pieces": ["CatchBadge"]},
+      {"check": "shadow", "pieces": ["CatchChip"]}
+    ],
+    "fit": {
+      "primary": {"base": 1, "perFindings": 1, "max": 4},
+      "narrow": {"base": 1, "perFindings": 2, "max": 3},
+      "overflowPoints": 2
+    }
+  }
+}
