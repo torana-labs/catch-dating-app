@@ -63,7 +63,7 @@ class _ScanResult extends StatelessWidget {
           padding: const EdgeInsets.all(CatchSpacing.s5),
           child: CatchStack(
             children: [
-              const CatchBadge(label: '19 of 26 in', size: CatchBadgeSize.md),
+              const CatchBadge(label: '19 of 26 in'),
               CatchNotice.inline(
                 body:
                     'Guests pay into your own Razorpay account. After 30 '

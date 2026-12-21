@@ -91,11 +91,7 @@ class WidgetbookContractFrame extends StatelessWidget {
                   crossAxisAlignment: _stateAlignment,
                   children: [
                     for (final state in states)
-                      CatchBadge(
-                        label: state,
-                        size: CatchBadgeSize.md,
-                        tone: CatchBadgeTone.neutral,
-                      ),
+                      CatchBadge(label: state, tone: CatchBadgeTone.neutral),
                   ],
                 ),
                 const SizedBox(height: CatchSpacing.s6),

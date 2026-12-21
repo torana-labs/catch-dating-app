@@ -40,7 +40,6 @@ class CreateShareBody extends StatelessWidget {
             CatchBadge(
               label: context.l10n.hostCreatePublished,
               tone: CatchBadgeTone.success,
-              size: CatchBadgeSize.md,
               icon: CatchIcons.success,
             ),
           ],

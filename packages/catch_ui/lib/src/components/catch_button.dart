@@ -18,7 +18,8 @@ enum CatchButtonVariant { primary, secondary, quiet, danger, light }
 
 enum CatchButtonSize { sm, md, lg }
 
-/// Retiring: since D20 both modes draw 4px corners; the D20 rename removes it.
+/// Retiring: both modes draw the button's 10 px corners; the D20 rename
+/// removes it.
 enum CatchButtonMode { pill, rounded }
 
 enum CatchButtonStatus { idle, loading }
@@ -543,7 +544,7 @@ class _CatchButtonState extends State<CatchButton> {
       );
     }
     // On a tile or a format-colour spotlight the system draws a secondary
-    // button as a white pill with no outline; on a night tile, a faint
+    // button white, with no outline; on a night tile, a faint
     // cream fill. On the page it keeps its outline.
     final ground = CatchRootScope.groundOf(context);
     final filledSecondary =

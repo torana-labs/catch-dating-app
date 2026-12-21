@@ -48,7 +48,7 @@ class CatchFieldSupportRow extends StatelessWidget {
       // recover. They must remain readable at narrow widths and large text.
       style: CatchTextStyles.supporting(context, color: color).copyWith(
         fontSize: CatchFieldTokens.captionFontSize,
-        fontWeight: FontWeight.w500,
+        fontWeight: FontWeight.w400,
         height: CatchFieldTokens.supportLineHeight,
       ),
     );
