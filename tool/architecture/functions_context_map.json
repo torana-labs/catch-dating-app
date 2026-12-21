@@ -196,6 +196,7 @@
     "functions/src/payments/offerPayments/offerPaymentReservation.ts imports functions/src/organizerFormAdmission/admissionService.ts",
     "functions/src/payments/offerPayments/offerPaymentTestFixture.ts imports functions/src/organizerEventOfferRecipients/recipientGrant.ts",
     "functions/src/payments/offerPayments/offerPaymentTestFixture.ts imports functions/src/organizerFormAdmission/admissionTestFixture.ts",
+    "functions/src/payments/organizerRefunds/manageOrganizerRefunds.ts imports functions/src/events/publicRegistration/runtime.ts",
     "functions/src/payments/stripeWebhook.ts imports functions/src/crossPaths/pairHolds.ts",
     "functions/src/payments/stripeWebhook.ts imports functions/src/events/signUpUserForEvent.ts",
     "functions/src/profiles/claimFormProfile.ts imports functions/src/organizers/organizerFormProfileProposals.ts",
