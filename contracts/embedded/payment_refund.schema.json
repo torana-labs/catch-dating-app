@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/embedded/payment_refund.schema.json",
+  "title": "PaymentRefund",
+  "description": "One refund of a guest payment, on any provider. A payment embeds its refunds in order; refundedAmountPaise is the sum of the processed ones. The idempotency key is frozen before the provider call, so an uncertain request is looked up, never repeated as a second refund.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["amountMinor", "idempotencyKey", "providerRefundId", "state", "reason", "startedAtMillis", "settledAtMillis"],
+  "properties": {
+    "amountMinor": {"type": "integer", "minimum": 1, "maximum": 100000000},
+    "idempotencyKey": {"type": "string", "pattern": "^[A-Za-z0-9_:.-]{10,120}$"},
+    "providerRefundId": {"anyOf": [{"$ref": "../shared/payment_routing.schema.json#/definitions/providerReference"}, {"type": "null"}]},
+    "state": {"enum": ["pending", "processed", "failed"]},
+    "reason": {"description": "cancellation: the guest or organizer cancelled under the refund policy. unfulfilled: the payment was captured but could not admit or submit.", "enum": ["cancellation", "unfulfilled"]},
+    "startedAtMillis": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+    "settledAtMillis": {"anyOf": [{"type": "integer", "minimum": 0, "maximum": 9007199254740991}, {"type": "null"}]}
+  }
+}

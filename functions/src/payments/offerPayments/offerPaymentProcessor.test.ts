@@ -119,10 +119,19 @@ test("host cancellation refunds an admitted payment without re-admission",
     h.store.get(`events/${eventId}`)!.status = "cancelled";
     h.loseRefund();
     await assert.rejects(h.processor.reconcile(), /Lost refund response/u);
-    assert.equal((await h.processor.read()).status, "refundPending");
+    const pending = await h.processor.read();
+    assert.equal(pending.status, "refundPending");
+    // The refund is on the record, with its key, before any answer arrives.
+    assert.deepEqual(pending.refunds?.map((entry) => [entry.state,
+      entry.reason, entry.amountMinor, entry.providerRefundId]),
+    [["pending", "cancellation", 10000, null]]);
     const result = await h.processor.reconcile();
     assert.equal(result.status, "refunded");
     assert.equal(result.settlement?.state, "reversed");
+    assert.equal(result.refunds?.length, 1);
+    assert.equal(result.refunds?.[0].state, "processed");
+    assert.equal(result.refunds?.[0].providerRefundId, result.providerRefundId);
+    assert.equal(typeof result.refunds?.[0].settledAtMillis, "number");
     assert.equal(result.admissionReceiptId, admitted.admissionReceiptId);
     assert.equal(h.store.get(`eventSeatLedgers/${eventId}`)!.occupied, 0);
     await h.processor.reconcile();
@@ -217,6 +226,10 @@ test("late capture refunds on a stable key after an uncertain refund",
     const refunded = await h.processor.reconcile();
     assert.equal(refunded.status, "refunded");
     assert.equal(refunded.refundedAmountPaise, 10000);
+    // One refund, recorded once across the lost answer and the retry.
+    assert.deepEqual(refunded.refunds?.map((entry) => [entry.state,
+      entry.reason, entry.idempotencyKey]),
+    [["processed", "unfulfilled", `offer_refund_${h.paymentId}`]]);
     assert.deepEqual(h.calls.refund, Array(2).fill(
       `offer_refund_${h.paymentId}`));
     assert.equal(h.store.get(`eventSeatLedgers/${eventId}`)!.occupied, 0);

@@ -129,6 +129,7 @@
       "minimum": 0,
       "maximum": 10000000
     },
+    "refunds": {"description": "Every refund of this payment, in order. Absent on records written before refunds were recorded one by one.", "type": "array", "maxItems": 10, "items": {"$ref": "../embedded/payment_refund.schema.json"}},
     "providerFees": {
       "$ref": "../shared/event_common.schema.json#/definitions/providerFees"
     },
