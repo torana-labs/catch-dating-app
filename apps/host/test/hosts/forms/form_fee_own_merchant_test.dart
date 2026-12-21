@@ -106,6 +106,28 @@ void main() {
     expect(edit.onPressed, isNull);
   });
 
+  testWidgets('a route the app cannot set up yet says fees are not ready, '
+      'without asking a Stripe organizer to connect Razorpay', (tester) async {
+    final l10n = await _pumpSection(
+      tester,
+      const HostFormPaymentSetupState(
+        setup: HostFormPaymentSetup(
+          available: true,
+          connections: [],
+          collection: HostFormPaymentCollection(
+            route: HostFormCollectionRoute.stripeConnectDirect,
+            mode: HostFormPaymentMode.test,
+            currency: 'USD',
+            ready: false,
+          ),
+        ),
+      ),
+    );
+    expect(find.text(l10n.hostFormPaymentNotReadyTitle), findsOne);
+    expect(find.text(l10n.hostFormPaymentCollectionUnavailable), findsOne);
+    expect(find.text(l10n.hostFormPaymentConnect), findsNothing);
+  });
+
   testWidgets('the fee sheet prices the fee in the route currency and names '
       'no account', (tester) async {
     HostFormPayment? saved;

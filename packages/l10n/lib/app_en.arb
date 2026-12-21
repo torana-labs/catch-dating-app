@@ -13779,9 +13779,9 @@
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyOrganizerPaymentsNotReady": "Paid booking is unavailable until the organiser connects their Razorpay account. You have not been charged.",
+  "coreAppErrorMessageVisiblecopyOrganizerPaymentsNotReady": "Paid booking is unavailable until the organizer connects their payment account. You have not been charged.",
   "@coreAppErrorMessageVisiblecopyOrganizerPaymentsNotReady": {
-    "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy): paid booking refused because the organiser's own payment account is not ready.",
+    "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy): paid booking refused because the organizer's own payment account is not ready.",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
@@ -19881,8 +19881,8 @@
   "@hostOrganizerRunningTitle": {"description": "Organiser tab section title over the organizer settings rows.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer", "placeholders": {"name": {"type": "String"}}},
   "hostOrganizerRowPayments": "Payments and billing",
   "@hostOrganizerRowPayments": {"description": "Organiser tab row that opens Payments and billing.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
-  "hostOrganizerRowPaymentsNote": "Guests pay your Razorpay; your Outmore bill",
-  "@hostOrganizerRowPaymentsNote": {"description": "Organiser tab Payments row subtitle.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
+  "hostOrganizerRowPaymentsNote": "Guests pay you directly; your Outmore bill",
+  "@hostOrganizerRowPaymentsNote": {"description": "Organizer tab Payments row subtitle; names no payment provider because every market's provider is set up there.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerRowTeam": "Team",
   "@hostOrganizerRowTeam": {"description": "Organiser tab row that opens Team.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerRowTeamNote": "Who can run the door and live screens",
@@ -19981,7 +19981,7 @@
   "@hostOrganizerPaymentsTitle": {"description": "Payments and billing top bar title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerPaymentsOwnerOnlyTitle": "Only the owner sees money",
   "@hostOrganizerPaymentsOwnerOnlyTitle": {"description": "Payments notice title for a host who is not the owner.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
-  "hostOrganizerPaymentsOwnerOnlyBody": "Razorpay, your Outmore bill and the plan are for the organiser’s owner.",
+  "hostOrganizerPaymentsOwnerOnlyBody": "Payment accounts, your Outmore bill and the plan are for the organizer’s owner.",
   "@hostOrganizerPaymentsOwnerOnlyBody": {"description": "Payments notice body for a host who is not the owner.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerRazorpayTitle": "Guests pay you directly",
   "@hostOrganizerRazorpayTitle": {"description": "Payments Razorpay tile title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
@@ -20191,7 +20191,7 @@
   "@hostOrganizerTeamMakeOwner": {"description": "Team action that hands ownership to someone.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerTeamMakeOwnerTitle": "Make {name} the owner?",
   "@hostOrganizerTeamMakeOwnerTitle": {"description": "Team dialog title before handing over ownership.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer", "placeholders": {"name": {"type": "String"}}},
-  "hostOrganizerTeamMakeOwnerBody": "They get Razorpay, the Outmore bill and the team. You stay on as a host.",
+  "hostOrganizerTeamMakeOwnerBody": "They get the payment accounts, the Outmore bill and the team. You stay on as a host.",
   "@hostOrganizerTeamMakeOwnerBody": {"description": "Team dialog body before handing over ownership.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerTeamRemove": "Remove",
   "@hostOrganizerTeamRemove": {"description": "Team action that takes someone off the team.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
@@ -20908,14 +20908,14 @@
     "x-owner": "product",
     "x-surface": "host.forms.payments"
   },
-  "hostFormPaymentsRefundHelp": "Check the refund in the connected Razorpay account using the references below. Withdrawing a response or declining an application does not automatically refund a fee.",
+  "hostFormPaymentsRefundHelp": "Check the refund in your connected payment account using the references below. Withdrawing a response or declining an application does not automatically refund a fee.",
   "@hostFormPaymentsRefundHelp": {
     "description": "Host form payment history and verified payment details.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "host.forms.payments"
   },
-  "hostFormPaymentsReviewHelp": "Automatic recovery needs attention. Check the connected Razorpay account using these references before taking further action.",
+  "hostFormPaymentsReviewHelp": "Automatic recovery needs attention. Check your connected payment account using these references before taking further action.",
   "@hostFormPaymentsReviewHelp": {
     "description": "Host form payment history and verified payment details.",
     "x-audience": "host",
@@ -20978,21 +20978,21 @@
     "x-owner": "product",
     "x-surface": "host.forms.payments"
   },
-  "hostFormPaymentsOrderReference": "Razorpay order",
+  "hostFormPaymentsOrderReference": "Provider order",
   "@hostFormPaymentsOrderReference": {
     "description": "Host form payment history and verified payment details.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "host.forms.payments"
   },
-  "hostFormPaymentsPaymentReference": "Razorpay payment",
+  "hostFormPaymentsPaymentReference": "Provider payment",
   "@hostFormPaymentsPaymentReference": {
     "description": "Host form payment history and verified payment details.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "host.forms.payments"
   },
-  "hostFormPaymentsRefundReference": "Razorpay refund",
+  "hostFormPaymentsRefundReference": "Provider refund",
   "@hostFormPaymentsRefundReference": {
     "description": "Host form payment history and verified payment details.",
     "x-audience": "host",
@@ -22576,6 +22576,8 @@
   "@hostFormPaymentOwnMerchantCollectionHelp": {"description": "Host form payment setup: how a fee is collected through the organizer's own merchant account once it is ready.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms.host_form_payment_section"},
   "hostFormPaymentOwnMerchantSetupRequired": "Connect your merchant account in Payments and billing before adding a fee.",
   "@hostFormPaymentOwnMerchantSetupRequired": {"description": "Host form payment setup: the organizer's own merchant account is not connected or not ready, so a fee cannot be added yet.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms.host_form_payment_section"},
+  "hostFormPaymentNotReadyTitle": "Fees aren’t ready yet",
+  "@hostFormPaymentNotReadyTitle": {"description": "Form fee setup: notice title when the collection method or the connection setup is not ready; names no payment provider.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms.host_form_payment_section"},
   "hostFormPaymentCollectionUnavailable": "The selected collection method is not ready. Ask Outmore to review your payment configuration.",
   "@hostFormPaymentCollectionUnavailable": {"description": "Selected form collection method is disabled or unsupported.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms.host_form_payment_section"},
   "programsWorkspaceFunctionSave": "Save",
@@ -24006,7 +24008,7 @@
   "@hostEventsDefaultsHowGuestsPayBody": {"description": "Event defaults choice group note.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
   "hostEventsDefaultsCheckout": "Outmore checkout",
   "@hostEventsDefaultsCheckout": {"description": "Collection choice: Outmore checkout.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
-  "hostEventsDefaultsCheckoutBody": "Guests pay when they book, to your Razorpay",
+  "hostEventsDefaultsCheckoutBody": "Guests pay you directly when they book",
   "@hostEventsDefaultsCheckoutBody": {"description": "Collection choice subtitle: Outmore checkout.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
   "hostEventsDefaultsPage": "Your payment page",
   "@hostEventsDefaultsPage": {"description": "Collection choice: a reusable payment page.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
@@ -26064,7 +26066,7 @@
   "@hostCreateAdmissionTitle": {"description": "Create tickets admission option title, by admission.", "placeholders": {"admission": {}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateAdmissionNote": "{admission, select, open{Paid places are confirmed straight away} other{Only people with your link can book}}",
   "@hostCreateAdmissionNote": {"description": "Create tickets admission option note, by admission.", "placeholders": {"admission": {}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
-  "hostCreatePayoutNotice": "Guests pay into your own Razorpay account. After 30 days free, Outmore bills you 5% of ticket sales, never more than ₹10,000 a cycle.",
+  "hostCreatePayoutNotice": "Guests pay into your own payment account. After 30 days free, Outmore bills you 5% of ticket sales, never more than ₹10,000 a cycle.",
   "@hostCreatePayoutNotice": {"description": "Create tickets notice on payouts and the Outmore fee.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreatePlanIntro": "The plan runs your live screen on the night: what''s now, what''s next, and when to move on.",
   "@hostCreatePlanIntro": {"description": "Create plan step introduction.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},

@@ -354,7 +354,7 @@
           {
             "tone": "m-yellow",
             "title": "Paid booking is unavailable",
-            "sub": "Until the organiser connects their Razorpay account, you can’t pay here. You have not been charged."
+            "sub": "Until the organizer connects their payment account, you can’t pay here. You have not been charged."
           },
           {
             "title": "Already booked?",
