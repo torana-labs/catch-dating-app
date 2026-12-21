@@ -2380,16 +2380,21 @@ that active-match participant may create or compensate-delete the object, and
 client updates are denied. Prove this boundary with both emulator rules tests
 and the authenticated live upload/delete canary.
 
-### Host Payment Account Provider Boundary
+### Organizer Payment Account Boundary
 
-`hostPaymentAccounts` is a user-and-provider projection owned by payment
-callables. New documents use `{uid}_{provider}` ids and must carry the explicit
-`provider`, generic `providerAccountId`, and provider-specific identifier
-fields from `contracts/firestore/host_payment_accounts.schema.json`. The
-provider enum is currently `razorpay | stripe`. Legacy Stripe documents at
-`{uid}` remain readable and refreshable; new Stripe and Razorpay writes use the
-provider-scoped ids so one host can retain both accounts without overwriting
-either state.
+Every organizer payment account is one `organizerPaymentConnections` document
+(`contracts/firestore/organizer_payment_connections.schema.json`), keyed by
+organizer and provider. `connection` says how the account was connected:
+`oauth` (Razorpay), `apiKeys` (Khalti, eSewa), `hostedOnboarding` (Stripe
+Connect) or `linkedAccount` (a Razorpay Route linked account). Readers of one
+kind filter on it, so a Route linked account is never taken for an OAuth
+merchant. Onboarded accounts carry `onboarding` (country, currency, charges and
+payouts enabled, requirements) and use the ids `{organizerId}_stripe_{mode}`
+and `{organizerId}_razorpayRoute_{mode}`. The onboarding callables take the
+organizer id and require an organizer manager. The user-keyed
+`hostPaymentAccounts` collection was retired on 21 Dec 2026, when dev and prod
+held no document in it or in `organizerPaymentConnections`, so nothing needed
+moving.
 
 Razorpay Route setup accepts legal-business, stakeholder, PAN, and bank details
 through the callable payload contract. Those values are transient provider
@@ -2399,8 +2404,9 @@ activation state, and bounded requirements. Each provider-created id is
 checkpointed before later provider calls so an exact retry resumes the same
 linked account or product.
 
-The Flutter repository returns a list of provider accounts. Country-based
-recommendation is presentation policy only: India recommends Razorpay and
+Payment connections are server-only, so the Flutter repository starts and
+refreshes onboarding through the callables and reads no account state from
+Firestore. Country-based recommendation is presentation policy only: India recommends Razorpay and
 other countries recommend Stripe, while both setup paths remain available.
 Checkout routing and eventual settlement remain server-authoritative and must
 not infer readiness from the recommendation badge alone.
