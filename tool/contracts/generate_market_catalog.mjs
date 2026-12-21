@@ -126,6 +126,9 @@ export const generatedMarketCountries = ${JSON.stringify(countryRecordsFromCatal
 
 /** Every currency Catch prices or formats in, with its decimal places. */
 export const generatedCurrencies = ${JSON.stringify(currencyRecordsFromCatalog(catalog), null, 2)} as const;
+
+/** The country whose currency Catch bills organizers in and keeps its books in. */
+export const generatedDefaultCountryIsoCode = ${JSON.stringify(catalog.defaultCountryIsoCode)};
 `;
 }
 

@@ -167,8 +167,9 @@ Widget countryDialCodePickerStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'standalone',
         description:
-            'Standing alone, the country list draws its own closed '
-            'state on the field surface.',
+            'Standing alone, the field draws the closed state on its '
+            "surface: the flag, the dial code and Catch's chevron. The "
+            'adapted country picker draws only the open list.',
         child: Align(
           alignment: Alignment.centerLeft,
           child: CountryDialCodePicker(

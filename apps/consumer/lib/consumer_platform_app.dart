@@ -1,5 +1,3 @@
-import 'package:catch_bookings/data/health_activity_client_provider.dart';
-import 'package:catch_consumer_app/mobile_health_activity_client.dart';
 import 'package:catch_consumer_app/razorpay_checkout_adapter.dart';
 import 'package:catch_consumer_app/routing/consumer_router.dart';
 import 'package:catch_pages/frame/app_router_root.dart';
@@ -22,9 +20,6 @@ class ConsumerPlatformApp extends StatelessWidget {
 /// Keeping these bindings in one list prevents an acceptance harness from
 /// substituting a fake checkout while leaving the shipped app unchanged.
 List<Override> consumerPlatformOverrides() => [
-  healthActivityClientProvider.overrideWith(
-    (ref) => MobileHealthActivityClient(),
-  ),
   razorpayCheckoutFactoryProvider.overrideWith(_nativeCheckoutFactory),
 ];
 

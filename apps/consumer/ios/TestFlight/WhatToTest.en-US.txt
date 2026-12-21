@@ -1,1 +1,1 @@
-Please test onboarding, phone sign-in, profile setup, browsing runs and clubs, joining flows, catches, chats, notifications, profile photos, and the new weekly running activity card with Apple Health access. Send feedback through TestFlight screenshots or directly to Suvrat.
+Please test onboarding, phone sign-in, profile setup, browsing runs and clubs, joining flows, catches, chats, notifications, and profile photos. Send feedback through TestFlight screenshots or directly to Suvrat.

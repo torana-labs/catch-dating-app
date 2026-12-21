@@ -1,4 +1,5 @@
 import {brand} from "@catch/brand";
+import {currencyExponent, currencySymbol, formatHomeAmount, homeCurrency} from "../../../shared/config/money";
 import {
   CatchButton,
   CatchCheckboxInput,
@@ -84,8 +85,12 @@ function percentOf(basisPoints: number): string {
   return `${(basisPoints / 100).toLocaleString("en-IN", {maximumFractionDigits: 2})}%`;
 }
 
-function rupees(minor: number): string {
-  return `₹${Math.round(minor / 100).toLocaleString("en-IN")}`;
+/** The platform's own amounts (terms, partner payouts) are in the home currency. */
+const homeSymbol = currencySymbol(homeCurrency).trim();
+const homeMinorPerMajor = 10 ** currencyExponent(homeCurrency);
+
+function homeAmount(minor: number): string {
+  return formatHomeAmount(minor, {whole: true});
 }
 
 /** Settings → Payments as drawn: terms, who collects, partner credit, tax and invoices, own terms. */
@@ -145,7 +150,7 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
           />
           <Row
             action={change(() => onEdit("credit"))}
-            subtitle={`Only on bills the organizer has paid; under ${rupees(credit.minimumPayoutMinor)} rolls over`}
+            subtitle={`Only on bills the organizer has paid; under ${homeAmount(credit.minimumPayoutMinor)} rolls over`}
             title="Paid"
             value={<Value>{`Monthly, on day ${credit.payoutDayOfMonth}`}</Value>}
           />
@@ -276,7 +281,7 @@ function TermsFieldInput({field, value, onChange}: {field: TermsField; value: st
       />
     );
   }
-  const parsed = value.trim() === "" && field.kind !== "rupeesOrNoCap" ? null : parseTermsField(field.id, value);
+  const parsed = value.trim() === "" && field.kind !== "moneyOrNoCap" ? null : parseTermsField(field.id, value);
   const errorText = parsed && "error" in parsed ? parsed.error : undefined;
   return (
     <CatchField
@@ -284,7 +289,7 @@ function TermsFieldInput({field, value, onChange}: {field: TermsField; value: st
       helperText={errorText ? undefined : field.helperText}
       keyboardType="decimal"
       onChanged={onChange}
-      prefixText={field.kind === "rupees" || field.kind === "rupeesOrNoCap" ? "₹" : undefined}
+      prefixText={field.kind === "money" || field.kind === "moneyOrNoCap" ? homeSymbol : undefined}
       recipe="input"
       suffixText={field.kind === "percent" ? "%" : field.kind === "days" ? "days" : undefined}
       title={field.label}
@@ -513,16 +518,16 @@ function CreditEditor({controller, settings, onDone}: {controller: PaymentSettin
   const [rate, setRate] = useState(String(credit.rateBasisPoints / 100));
   const [months, setMonths] = useState(String(credit.months));
   const [lapse, setLapse] = useState(String(credit.lapseDays));
-  const [minimum, setMinimum] = useState(String(credit.minimumPayoutMinor / 100));
+  const [minimum, setMinimum] = useState(String(credit.minimumPayoutMinor / homeMinorPerMajor));
   const [payoutDay, setPayoutDay] = useState(String(credit.payoutDayOfMonth));
   const [dueDay, setDueDay] = useState(String(settings.billDueDayOfMonth));
   const [roles, setRoles] = useState(credit.earningRoles);
-  const number = (text: string) => Number(text.replace(/[,₹%\s]/gu, ""));
+  const number = (text: string) => Number(text.split(homeSymbol).join("").replace(/[,%\s]/gu, ""));
   const errors = [
     !(number(rate) >= 0 && number(rate) <= 50) ? "Credit is a percentage from 0 to 50." : null,
     !(Number.isInteger(number(months)) && number(months) >= 1 && number(months) <= 60) ? "Months is a whole number from 1 to 60." : null,
     !(Number.isInteger(number(lapse)) && number(lapse) >= 1 && number(lapse) <= 365) ? "Lapse is a whole number of days from 1 to 365." : null,
-    !(number(minimum) >= 0) ? "The minimum payout is an amount in rupees." : null,
+    !(number(minimum) >= 0) ? `The minimum payout is an amount in ${homeCurrency}.` : null,
     !(Number.isInteger(number(payoutDay)) && number(payoutDay) >= 1 && number(payoutDay) <= 28) ? "The payout day is from 1 to 28." : null,
     !(Number.isInteger(number(dueDay)) && number(dueDay) >= 1 && number(dueDay) <= 28) ? "The due day is from 1 to 28." : null,
   ].filter((error): error is string => error !== null);
@@ -535,7 +540,7 @@ function CreditEditor({controller, settings, onDone}: {controller: PaymentSettin
         rateBasisPoints: Math.round(number(rate) * 100),
         months: number(months),
         lapseDays: number(lapse),
-        minimumPayoutMinor: Math.round(number(minimum) * 100),
+        minimumPayoutMinor: Math.round(number(minimum) * homeMinorPerMajor),
         payoutDayOfMonth: number(payoutDay),
         earningRoles: roles,
       },
@@ -550,7 +555,7 @@ function CreditEditor({controller, settings, onDone}: {controller: PaymentSettin
           <CatchField keyboardType="decimal" onChanged={setRate} recipe="input" suffixText="%" title={`Credit, of what the organizer pays ${brand.name} before GST`} value={rate} />
           <CatchField keyboardType="number" onChanged={setMonths} recipe="input" suffixText="months" title="For, from their first paid bill" value={months} />
           <CatchField keyboardType="number" onChanged={setLapse} recipe="input" suffixText="days" title="A nomination lapses after" value={lapse} />
-          <CatchField keyboardType="decimal" onChanged={setMinimum} prefixText="₹" recipe="input" title="Smallest payout; less rolls over" value={minimum} />
+          <CatchField keyboardType="decimal" onChanged={setMinimum} prefixText={homeSymbol} recipe="input" title="Smallest payout; less rolls over" value={minimum} />
           <CatchField keyboardType="number" onChanged={setPayoutDay} recipe="input" title="Paid on this day of the month" value={payoutDay} />
           {roleOptions.map((role) => (
             <CatchCheckboxInput
