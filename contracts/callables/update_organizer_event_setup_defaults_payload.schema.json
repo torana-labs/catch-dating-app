@@ -644,6 +644,24 @@
               }
             }
           ]
+        },
+        "collectionMethods": {
+          "description": "Optional. Replaces every collection method at once; there is no clear, since an organizer always has the all-off default.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "value"
+          ],
+          "properties": {
+            "mode": {
+              "const": "set",
+              "type": "string"
+            },
+            "value": {
+              "$ref": "../shared/collection_methods.schema.json#/definitions/organizerCollectionMethods"
+            }
+          }
         }
       },
       "minProperties": 1,

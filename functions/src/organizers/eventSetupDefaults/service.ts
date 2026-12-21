@@ -9,6 +9,10 @@ import {
   writeCommandReceipt,
 } from "../../shared/commandReceipts";
 import {isOrganizerManager} from "../../shared/organizerHosts";
+import {
+  defaultCollectionMethods, OrganizerCollectionMethods, organizerCountry,
+  parseCollectionMethods, validateCollectionMethods,
+} from "./collectionMethods";
 
 export interface EventSetupPreferences {
   timezone?: string;
@@ -30,6 +34,8 @@ export interface EventSetupPreferences {
   refundPolicy?: "flexible" | "standard" | "strict";
   askedAtBooking?: string[];
   autoMessages?: {thankYou: boolean; arrival: boolean};
+  /** Always present once projected: older documents read as all off. */
+  collectionMethods?: OrganizerCollectionMethods;
 }
 
 type PreferenceField = keyof EventSetupPreferences;
@@ -85,7 +91,7 @@ const fields = new Set<PreferenceField>([
   "collectionPreference", "currency", "offerMessageTemplate",
   "paymentInstructions", "reusablePaymentPage", "timezone",
   "bookingMode", "startingPriceMinor", "places", "waitlistEnabled",
-  "refundPolicy", "askedAtBooking", "autoMessages",
+  "refundPolicy", "askedAtBooking", "autoMessages", "collectionMethods",
 ]);
 
 /** Current-manager read of one public organizer and its private suggestions. */
@@ -165,6 +171,10 @@ export async function updateManagerEventSetupDefaults(params: {
     for (const [field, change] of Object.entries(changes)) {
       if (change.mode === "clear") {
         delete nextPreferences[field as PreferenceField];
+      } else if (field === "collectionMethods") {
+        // Checked against the catalog rails of the organizer's country.
+        nextPreferences.collectionMethods = validateCollectionMethods(
+          change.value, organizerCountry(organizer));
       } else {
         // The required pure validator checks the complete candidate below.
         Object.assign(nextPreferences, {[field]: change.value});
@@ -234,6 +244,16 @@ export function projectManagerEventSetupDefaults(
     throw new HttpsError("failed-precondition",
       "Organizer event defaults need review.");
   }
+  // Documents written before collection methods read as all off, and the
+  // next save stores them.
+  const collectionMethods = preferences.collectionMethods === undefined ?
+    defaultCollectionMethods() :
+    parseCollectionMethods(preferences.collectionMethods);
+  if (collectionMethods === null) {
+    throw new HttpsError("failed-precondition",
+      "Organizer event defaults need review.");
+  }
+  preferences.collectionMethods = collectionMethods;
   const revision = raw ? raw.revision as number : 0;
   const timezone = preferences.timezone ?? null;
   if (Object.hasOwn(preferences, "timezone") &&
@@ -299,6 +319,10 @@ function validatedChanges(input: UpdateManagerEventSetupDefaultsCommand[
     }
     if (change.mode === "clear" && "value" in change) {
       throw new HttpsError("invalid-argument", "Clear cannot set a value.");
+    }
+    if (change.mode === "clear" && field === "collectionMethods") {
+      throw new HttpsError("invalid-argument",
+        "Turn collection methods off instead of clearing them.");
     }
     changes[field] = change;
   }

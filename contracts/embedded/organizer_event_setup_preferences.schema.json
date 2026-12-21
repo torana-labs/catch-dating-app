@@ -4,7 +4,9 @@
   "title": "OrganizerEventSetupPreferences",
   "type": "object",
   "additionalProperties": false,
-  "required": [],
+  "required": [
+    "collectionMethods"
+  ],
   "properties": {
     "usualDurationMinutes": {
       "type": "integer",
@@ -127,6 +129,10 @@
         }
       },
       "description": "Which automatic messages new events send: the thank-you the morning after and the reminder the day before."
+    },
+    "collectionMethods": {
+      "$ref": "../shared/collection_methods.schema.json#/definitions/organizerCollectionMethods",
+      "description": "The host-attested ways the organizer collects money. Every method is off until the organizer turns it on."
     }
   }
 }
