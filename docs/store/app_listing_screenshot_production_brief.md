@@ -121,14 +121,14 @@ control.
 | Field | Production decision |
 | --- | --- |
 | Headline | **Meet at real events. Match after.** |
-| Support | Browse hosted singles events near you. |
+| Support | Find hosted events near you. |
 | Route | `exploreScreen` / `/organizers` |
 | Source capture | `member_event_discovery` |
 | Source status | Active marketing capture; refresh rather than redesign. |
 | Required state | Populated Explore feed with at least four visually distinct event types, clear dates, prices, organizer names, and availability. |
 | Fixture requirements | One city; coherent future dates; one free and two paid events; no empty, loading, or unclaimed-organizer emphasis. |
 | Composition | Keep `Explore`, the time filters, and at least three event rows legible. The first event must begin above the fold. |
-| Proof | A viewer can identify Catch as an events-first singles product without reading any other frame. |
+| Proof | A viewer can identify Outmore as an events-first social product without reading any other frame. |
 
 ### C02 - Event confidence
 
@@ -357,7 +357,7 @@ screenshots.
 - Visual: one editorial event ticket or event-feed crop transitioning into one
   restrained mutual-match cue.
 - Avoid profile-card grids that make the product look like a conventional
-  swipe-first dating app.
+  swipe-first app.
 
 ### Catch Host
 
