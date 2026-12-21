@@ -14,12 +14,16 @@ import {isMainModule} from "../../packages/command-client/src/argv.mjs";
 // Client-side parity for contracts/commands/catalog.json. Functions'
 // catalog.test.ts keeps the catalog in step with the callables; this keeps it
 // in step with the clients: every command must load, carry the shared
-// envelope, have an input object a CLI or model can fill, and an effect class
-// every client knows how to confirm.
+// envelope, have an input object a CLI or model can fill, an effect class
+// every client knows how to confirm, and a scope the agent consent screen can
+// show. An agent acts for one team member of one organizer, so only commands
+// for organizer managers may open the agent surface: commands for
+// phone_verified callers write into the caller's own try-it workspace.
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const defaultRepoRoot = path.resolve(scriptDirectory, "..", "..");
 const ENVELOPE_REF = "../shared/command_envelope.schema.json#/definitions/";
+const SCOPE_ID = /^[a-z][a-z.]*:(?:read|write)$/u;
 const RESPONSE_REQUIRED = ["commandId", "status", "previewHash", "summary", "effects", "next",
   "receiptId"];
 
@@ -51,6 +55,21 @@ export async function checkCommandCatalog({repoRoot = defaultRepoRoot, catalogPa
         message: "The confirmation policy names an effect class the catalog no longer declares."});
     }
   }
+  const scopes = raw.scopes ?? {};
+  const usedScopes = new Set((raw.commands ?? []).map((command) => command.scope));
+  for (const [scope, entry] of Object.entries(scopes)) {
+    if (!SCOPE_ID.test(scope)) findings.push({id: "scope-id", scope});
+    if (typeof entry?.title !== "string" || entry.title.length < 1 || entry.title.length > 60) {
+      findings.push({id: "scope-title", scope, message: "A scope needs a title of 1 to 60 characters."});
+    }
+    if (typeof entry?.description !== "string" || entry.description.length < 1 ||
+      entry.description.length > 240) {
+      findings.push({id: "scope-description", scope,
+        message: "A scope needs a consent-screen description of 1 to 240 characters."});
+    }
+    if (typeof entry?.sensitive !== "boolean") findings.push({id: "scope-sensitive", scope});
+    if (!usedScopes.has(scope)) findings.push({id: "scope-unused", scope});
+  }
   const seen = new Set();
   for (const command of raw.commands ?? []) {
     const at = command.commandId ?? "(missing commandId)";
@@ -61,6 +80,13 @@ export async function checkCommandCatalog({repoRoot = defaultRepoRoot, catalogPa
     }
     for (const surface of command.surfaces ?? []) {
       if (!surfaces.has(surface)) findings.push({id: "unknown-surface", commandId: at, surface});
+    }
+    if (!Object.hasOwn(scopes, command.scope)) {
+      findings.push({id: "unknown-scope", commandId: at, scope: command.scope ?? null});
+    }
+    if ((command.surfaces ?? []).includes("agent") && command.caller !== "organizer_manager") {
+      findings.push({id: "agent-surface-caller", commandId: at, caller: command.caller,
+        message: "Only organizer_manager commands may list the agent surface."});
     }
   }
   let catalog = null;

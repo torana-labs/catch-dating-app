@@ -52,3 +52,29 @@ test("parity fails for an unknown surface or a duplicate command", async () => {
   assert.ok(ids.includes("unknown-surface"));
   assert.ok(ids.includes("duplicate-command"));
 });
+
+test("parity fails for a missing or undescribed scope", async () => {
+  const catalogPath = await variant((catalog) => {
+    catalog.commands[0].scope = "guests:delete";
+    catalog.scopes["people:read"] = {title: "", description: "Read people.", sensitive: "no"};
+  });
+  const result = await checkCommandCatalog({repoRoot, catalogPath});
+  const ids = result.findings.map((finding) => finding.id);
+  assert.ok(ids.includes("unknown-scope"));
+  assert.ok(ids.includes("scope-title"));
+  assert.ok(ids.includes("scope-sensitive"));
+  assert.ok(ids.includes("scope-unused"));
+});
+
+test("parity keeps try-it commands off the agent surface", async () => {
+  const catalogPath = await variant((catalog) => {
+    const tryIt = catalog.commands.find((command) => command.caller === "phone_verified");
+    tryIt.surfaces = [...tryIt.surfaces, "agent"];
+    const managed = catalog.commands.find((command) => command.caller === "organizer_manager");
+    managed.surfaces = [...managed.surfaces, "agent"];
+  });
+  const result = await checkCommandCatalog({repoRoot, catalogPath});
+  const offending = result.findings.filter((finding) => finding.id === "agent-surface-caller");
+  assert.equal(offending.length, 1);
+  assert.equal(offending[0].caller, "phone_verified");
+});

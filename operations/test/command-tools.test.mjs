@@ -90,6 +90,38 @@ test("a command is not offered on a surface the catalog has not opened", async (
   assert.throws(() => buildToolDefinitions(catalog, {}), {code: "COMMAND_TOOL_SURFACE_REQUIRED"});
 });
 
+// A catalog where the organizer-manager commands are open to the agent
+// surface, as they will be once the MCP door calls them.
+async function catalogWithAgentSurface() {
+  const catalog = await loadCommandCatalog();
+  const commands = catalog.commands.map((command) =>
+    command.caller === "organizer_manager" ?
+      {...command, surfaces: [...command.surfaces, "agent"]} : command);
+  return {...catalog, commands,
+    commandsById: new Map(commands.map((command) => [command.commandId, command]))};
+}
+
+test("an agent is offered only the commands its grant's scopes cover", async () => {
+  const catalog = await catalogWithAgentSurface();
+  const offered = buildToolDefinitions(catalog, {surface: "agent", scopes: ["drafts:write"]});
+  assert.ok(offered.length > 0);
+  for (const tool of offered) {
+    assert.equal(tool.scope, "drafts:write");
+    assert.equal(catalog.commandsById.get(tool.commandId).caller, "organizer_manager");
+  }
+  assert.deepEqual(buildToolDefinitions(catalog, {surface: "agent", scopes: []}), []);
+});
+
+test("the agent surface needs the grant's scopes, and they must be known", async () => {
+  const catalog = await catalogWithAgentSurface();
+  assert.throws(() => buildToolDefinitions(catalog, {surface: "agent"}),
+    {code: "COMMAND_TOOL_SCOPES_REQUIRED"});
+  assert.throws(() => new CommandToolSession({catalog, client: fakeClient(), surface: "agent"}),
+    {code: "COMMAND_TOOL_SCOPES_REQUIRED"});
+  assert.throws(() => buildToolDefinitions(catalog, {surface: "agent", scopes: ["guests:delete"]}),
+    {code: "COMMAND_TOOL_SCOPE_UNKNOWN"});
+});
+
 test("a model tool call previews only and returns no hash or key", async () => {
   const catalog = await loadCommandCatalog();
   const client = fakeClient();

@@ -1,11 +1,18 @@
 {
   "schemaVersion": 1,
-  "description": "Every command the website try-it tools, Catch Host, the catch CLI and later WhatsApp call. One entry per command: one callable, its payload and response schemas (which share contracts/shared/command_envelope.schema.json), what it may change, who may call it and which surfaces call it today (a surface is listed only once its client calls the command; Catch Host still reaches the other capabilities through the older callables that share each command's core). functions/src/commands/catalog.test.ts keeps this file, the schemas and the Functions exports in step.",
+  "description": "Every command the website try-it tools, Catch Host, the catch CLI, organizers' connected agents and later WhatsApp call. One entry per command: one callable, its payload and response schemas (which share contracts/shared/command_envelope.schema.json), what it may change, the scope an agent's grant needs to call it, who may call it and which surfaces call it today (a surface is listed only once its client calls the command; Catch Host still reaches the other capabilities through the older callables that share each command's core). functions/src/commands/catalog.test.ts keeps this file, the schemas and the Functions exports in step.",
   "effectClasses": {
     "draft": "Writes only the caller's own private, unpublished records.",
     "publishes": "Makes something visible to the public or to guests.",
     "messages-guests": "Sends a message to guests. Needs confirm with the reviewed preview's hash.",
     "moves-money": "Charges, refunds or pays out. Needs confirm with the reviewed preview's hash."
+  },
+  "scopes": {
+    "drafts:write": {
+      "title": "Create private drafts",
+      "description": "Create and change private drafts, such as draft events, forms, guest lists, plans and tracked links. Nothing is published or sent to guests.",
+      "sensitive": false
+    }
   },
   "commands": [
     {
@@ -15,6 +22,7 @@
       "payloadSchema": "contracts/callables/ensure_try_it_workspace_payload.schema.json",
       "responseSchema": "contracts/callable_responses/ensure_try_it_workspace_response.schema.json",
       "effect": "draft",
+      "scope": "drafts:write",
       "caller": "phone_verified",
       "surfaces": ["website", "cli"],
       "linkAllowance": null,
@@ -27,6 +35,7 @@
       "payloadSchema": "contracts/callables/import_organizer_from_link_payload.schema.json",
       "responseSchema": "contracts/callable_responses/import_organizer_from_link_response.schema.json",
       "effect": "draft",
+      "scope": "drafts:write",
       "caller": "phone_verified",
       "surfaces": ["website", "cli"],
       "linkAllowance": "web_instant_draft",
@@ -39,6 +48,7 @@
       "payloadSchema": "contracts/callables/import_guest_list_payload.schema.json",
       "responseSchema": "contracts/callable_responses/import_guest_list_response.schema.json",
       "effect": "draft",
+      "scope": "drafts:write",
       "caller": "organizer_manager",
       "surfaces": ["catch_host", "cli", "website"],
       "linkAllowance": null,
@@ -51,6 +61,7 @@
       "payloadSchema": "contracts/callables/import_event_from_link_payload.schema.json",
       "responseSchema": "contracts/callable_responses/import_event_from_link_response.schema.json",
       "effect": "draft",
+      "scope": "drafts:write",
       "caller": "phone_verified",
       "surfaces": ["website", "cli"],
       "linkAllowance": "web_instant_draft",
@@ -63,6 +74,7 @@
       "payloadSchema": "contracts/callables/create_promotion_kit_payload.schema.json",
       "responseSchema": "contracts/callable_responses/create_promotion_kit_response.schema.json",
       "effect": "draft",
+      "scope": "drafts:write",
       "caller": "organizer_manager",
       "surfaces": ["website", "cli"],
       "linkAllowance": null,
@@ -75,6 +87,7 @@
       "payloadSchema": "contracts/callables/import_form_from_link_payload.schema.json",
       "responseSchema": "contracts/callable_responses/import_form_from_link_response.schema.json",
       "effect": "draft",
+      "scope": "drafts:write",
       "caller": "phone_verified",
       "surfaces": ["website", "cli"],
       "linkAllowance": "web_instant_draft",
@@ -87,6 +100,7 @@
       "payloadSchema": "contracts/callables/plan_night_payload.schema.json",
       "responseSchema": "contracts/callable_responses/plan_night_response.schema.json",
       "effect": "draft",
+      "scope": "drafts:write",
       "caller": "phone_verified",
       "surfaces": ["website", "cli"],
       "linkAllowance": null,
@@ -99,6 +113,7 @@
       "payloadSchema": "contracts/callables/import_past_sales_payload.schema.json",
       "responseSchema": "contracts/callable_responses/import_past_sales_response.schema.json",
       "effect": "draft",
+      "scope": "drafts:write",
       "caller": "phone_verified",
       "surfaces": ["website", "cli"],
       "linkAllowance": null,

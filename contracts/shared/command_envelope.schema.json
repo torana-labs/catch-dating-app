@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/shared/command_envelope.schema.json",
   "title": "Command envelope definitions",
-  "description": "The request and response fields every command in contracts/commands/ shares. The website try-it tools, Catch Host, the catch CLI and later WhatsApp send the same envelope to the same callable. Preview writes nothing durable; apply recomputes and refuses when the result changed since a confirmed preview; a repeated idempotency key replays its stored result.",
+  "description": "The request and response fields every command in contracts/commands/ shares. The website try-it tools, Catch Host, the catch CLI, connected agents and later WhatsApp send the same envelope to the same callable. Preview writes nothing durable; apply recomputes and refuses when the result changed since a confirmed preview; a repeated idempotency key replays its stored result.",
   "definitions": {
     "mode": {
       "type": "string",
@@ -16,8 +16,8 @@
     },
     "surface": {
       "type": "string",
-      "enum": ["website", "catch_host", "cli", "whatsapp"],
-      "description": "The client that sent the command. Recorded for attribution only; it never changes what the command does."
+      "enum": ["website", "catch_host", "cli", "agent", "whatsapp"],
+      "description": "The client that sent the command. agent is the MCP door an organizer's connected agent calls through. Recorded for attribution only; it never changes what the command does."
     },
     "previewHash": {
       "type": "string",
