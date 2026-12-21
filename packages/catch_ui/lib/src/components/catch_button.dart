@@ -613,7 +613,7 @@ class _CatchButtonState extends State<CatchButton> {
         Padding(
           padding: EdgeInsets.symmetric(
             horizontal: spec.padding,
-            vertical: CatchSpacing.s2,
+            vertical: spec.paddingY,
           ),
           child: AnimatedSwitcher(
             duration: transitionDuration,

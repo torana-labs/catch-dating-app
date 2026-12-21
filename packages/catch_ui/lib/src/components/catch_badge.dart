@@ -275,6 +275,7 @@ class CatchBadge extends StatelessWidget {
       recipe: _recipe,
       accentColor: accentColor,
       emphasis: emphasis,
+      ground: CatchRootScope.groundOf(context),
       // The live badge takes the night's format colour, as the system top
       // bar draws it; outside a format it keeps the primary fill.
       format:
@@ -599,6 +600,7 @@ class _BadgePalette {
     Color? accentColor,
     CatchBadgeEmphasis emphasis = CatchBadgeEmphasis.soft,
     CatchFormat? format,
+    CatchGround ground = CatchGround.ground,
   }) {
     if (recipe == _CatchBadgeRecipe.ticketSoft ||
         recipe == _CatchBadgeRecipe.ticketStrong) {
@@ -703,12 +705,20 @@ class _BadgePalette {
       );
     }
     return switch (tone) {
-      // Neutral keeps its hairline: its fill is the white raised surface,
-      // which on a white bar or card would leave the label bare.
+      // Neutral shows by a pale fill that differs from the ground under it,
+      // with no outline: grey on a white ground, white inside a grey tile.
       CatchBadgeTone.neutral => _BadgePalette(
-        background: t.raised,
+        background: switch (ground) {
+          CatchGround.ground ||
+          CatchGround.nested ||
+          CatchGround.night => t.tile,
+          CatchGround.tile || CatchGround.nightTile => t.nested,
+          CatchGround.colour => CatchTokens.editorialWhite.withValues(
+            alpha: GeneratedCatchOpacityTokens.onColour,
+          ),
+        },
         foreground: t.ink2,
-        border: t.line2,
+        border: Colors.transparent,
       ),
       CatchBadgeTone.brand => _BadgePalette(
         background: t.primarySoft,
