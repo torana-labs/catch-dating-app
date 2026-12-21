@@ -616,7 +616,7 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
     if (_isTestPath(path)) {
       registry.addCompilationUnit(
         this,
-        _CatchUiTestVisitor(this, source: context.definingUnit.content),
+        _CatchUiTestVisitor(this, ruleContext: context),
       );
       return;
     }
@@ -626,7 +626,6 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
     final visitor = _CatchUiLayoutVisitor(
       this,
       ruleContext: context,
-      source: context.definingUnit.content,
       path: path,
       isEventDetailPath: _isEventDetailPath(path),
       isColorExemptPath: false,
@@ -722,7 +721,6 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
   _CatchUiLayoutVisitor(
     this.rule, {
     required this.ruleContext,
-    required this.source,
     required this.path,
     required this.isEventDetailPath,
     required this.isColorExemptPath,
@@ -731,11 +729,10 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
     required this.isSizingScannerPath,
     required this.isUiSystemScannerPath,
     required this.isZeroDrawingPath,
-  }) : _lineStarts = _computeLineStarts(source);
+  });
 
   final CatchUiLayoutRules rule;
   final RuleContext ruleContext;
-  final String source;
   final String path;
   final bool isEventDetailPath;
   final bool isColorExemptPath;
@@ -744,17 +741,25 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
   final bool isSizingScannerPath;
   final bool isUiSystemScannerPath;
   final bool isZeroDrawingPath;
-  final List<int> _lineStarts;
+
+  // The analyzer visits a library's defining file and then each of its part
+  // files, and reports to whichever is current. Every text scan and line
+  // lookup reads that file, so a part file's findings land in the part file.
+  // visitCompilationUnit runs before any node of its unit is visited.
+  late String source;
+  late List<int> _lineStarts;
   Set<String> _locallyShadowedTokenNames = const <String>{};
   final Set<String> _watchedProviderVariables = <String>{};
   final Set<String> _watchedMutationVariables = <String>{};
 
   @override
   void visitCompilationUnit(CompilationUnit node) {
+    final unit = ruleContext.currentUnit ?? ruleContext.definingUnit;
+    source = unit.content;
+    _lineStarts = _computeLineStarts(source);
     _locallyShadowedTokenNames = _declaredTokenShadows(node);
 
-    final currentPath =
-        ruleContext.currentUnit?.file.path.replaceAll(r'\', '/') ?? path;
+    final currentPath = unit.file.path.replaceAll(r'\', '/');
     if (isZeroDrawingPath &&
         !currentPath.endsWith('.g.dart') &&
         !currentPath.endsWith('.freezed.dart')) {
@@ -787,8 +792,7 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
       );
     }
     if (isZeroDrawingPath) {
-      final content = ruleContext.currentUnit?.content ?? source;
-      for (final match in _newRootDebtPattern.allMatches(content)) {
+      for (final match in _newRootDebtPattern.allMatches(source)) {
         rule.reportAtOffset(
           match.start,
           match.end - match.start,
@@ -798,7 +802,7 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
     } else {
       for (final comment in invalidDrawingIgnores(
         node,
-        ruleContext.currentUnit?.content ?? source,
+        source,
         reportedDrawing,
       )) {
         rule.reportAtOffset(

@@ -902,6 +902,46 @@ expect_code_count \
   "catch_no_async_flush_hack" \
   1
 
+# The analyzer hands a library's part files to the rules after its defining
+# file, and each finding belongs to the file that holds it. The two files hold
+# different counts, so a scan that reads only the defining file fails here.
+probe_path="$probe_root/test/catch_ui_part_library_probe_test.dart"
+stage_probe "a test library holding part files" <<'DART'
+import 'package:flutter_test/flutter_test.dart';
+
+part 'catch_ui_part_library_probe_cases.dart';
+
+Future<void> main() async {
+  testWidgets('seed one diagnostic of each kind', (tester) async {
+    await tester.pumpAndSettle();
+    find.text('Save').first;
+    await Future<void>.delayed(Duration.zero);
+  });
+}
+DART
+expect_probe exact catch_no_brittle_pump_timing 1
+expect_probe exact catch_no_positional_widget_finder 1
+expect_probe exact catch_no_async_flush_hack 1
+part_probe_file="$(dirname "$current_probe_file")/catch_ui_part_library_probe_cases.dart"
+cat >"$part_probe_file" <<'DART'
+part of 'catch_ui_part_library_probe_test.dart';
+
+Future<void> seedCases(WidgetTester tester) async {
+  await tester.pumpAndSettle();
+  await tester.pumpAndSettle();
+  find.text('Save').last;
+  find.text('Save').at(1);
+  await Future<void>.delayed(Duration.zero);
+  await Future<void>.delayed(Duration.zero);
+  await Future<void>.delayed(Duration.zero);
+}
+DART
+current_probe_file="$part_probe_file"
+printf '%s\tcase\t%s\t0\n' "$current_probe_file" "a part file of a test library" >> "$probe_manifest"
+expect_probe exact catch_no_brittle_pump_timing 2
+expect_probe exact catch_no_positional_widget_finder 2
+expect_probe exact catch_no_async_flush_hack 3
+
 # The feedback rule blocks generic Flutter messenger access across app and
 # package roots, including aliases, tear-offs, actions, and clearing APIs.
 for feedback_scope in \
