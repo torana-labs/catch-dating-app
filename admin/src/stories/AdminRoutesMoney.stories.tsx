@@ -64,6 +64,8 @@ const moneyIssuesController: MoneyIssuesController = {
   setSearch: noop,
   select: noop,
   confirmBooking: () => Promise.resolve(true),
+  sendRefund: () => Promise.resolve(true),
+  recordRefund: () => Promise.resolve(true),
   close: () => Promise.resolve(true),
 };
 

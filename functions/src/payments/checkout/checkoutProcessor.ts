@@ -379,6 +379,50 @@ export class CheckoutProcessor<P extends CheckoutLedgerState> {
     }
   }
 
+  /**
+   * Records a full refund made outside the provider, such as a bank transfer
+   * from the organizer, on a payment the processor would refund itself. It
+   * is refused while a provider refund may still be on its way, so the guest
+   * is never refunded twice.
+   * @param {string} byUid The staff member recording it.
+   * @return {Promise<P>} The payment afterwards.
+   */
+  async recordOutsideRefund(byUid: string): Promise<P> {
+    const {port} = this.deps;
+    await this.deps.db.runTransaction(async (tx) => {
+      const current = this.bound((await tx.get(this.ref())).data());
+      const now = this.now();
+      if (!["refundPending", "reviewRequired"].includes(current.status) ||
+          current.refundedAmountPaise !== 0 ||
+          current.providerPaymentId === null || !port.canRefund(current)) {
+        throw new HttpsError("failed-precondition",
+          "This payment is not waiting for a refund.");
+      }
+      if (current.refunds.some((entry) => entry.state === "pending") ||
+          current.leaseUntil && current.leaseUntil.toMillis() > now ||
+          (current.settlement?.leaseUntilMillis ?? 0) > now) {
+        throw new HttpsError("failed-precondition",
+          "A refund through the provider may still be on its way. " +
+          "Check the payment again first.");
+      }
+      const extra = await port.onRefundRecorded?.(tx, current) ?? {};
+      tx.update(this.ref(), {...extra,
+        refunds: [...current.refunds, {amountMinor: current.amountPaise,
+          idempotencyKey: `${port.refundIdempotencyKey}:outside`,
+          providerRefundId: null, state: "processed",
+          reason: current.cancellation ? "cancellation" : "unfulfilled",
+          startedAtMillis: now, settledAtMillis: now,
+          recordedByUid: byUid}],
+        ...(current.cancellation && current.settlement ? {
+          settlement: {...current.settlement, state: "reversed"},
+        } : {}),
+        status: "refunded", refundedAmountPaise: current.amountPaise,
+        leaseUntil: null, lastErrorCode: null,
+        updatedAt: Timestamp.fromMillis(now)});
+    });
+    return this.read();
+  }
+
   private bound(raw: unknown): P {
     const payment = this.deps.port.parse(raw, this.deps.paymentId);
     const expected = this.deps.routing;
@@ -418,5 +462,5 @@ export function pendingRefund(payment: CheckoutLedgerState,
   return [...refunds, {amountMinor: payment.amountPaise, idempotencyKey,
     providerRefundId: null, state: "pending",
     reason: payment.cancellation ? "cancellation" : "unfulfilled",
-    startedAtMillis: now, settledAtMillis: null}];
+    startedAtMillis: now, settledAtMillis: null, recordedByUid: null}];
 }
