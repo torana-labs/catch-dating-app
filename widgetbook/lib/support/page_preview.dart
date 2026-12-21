@@ -2,6 +2,8 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'widgetbook_frame.dart';
+
 /// A catalog page whose lazy list stretches each preview to the available width.
 class WidgetbookPageCatalogFrame extends StatelessWidget {
   const WidgetbookPageCatalogFrame({
@@ -159,17 +161,7 @@ class WidgetbookContentFrame extends StatelessWidget {
     final t = CatchTokens.of(context);
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 390),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: t.surface,
-          border: Border.all(color: t.line),
-          borderRadius: BorderRadius.circular(CatchRadius.lg),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(CatchRadius.lg),
-          child: child,
-        ),
-      ),
+      child: WidgetbookOutlinedStage(color: t.surface, child: child),
     );
   }
 }

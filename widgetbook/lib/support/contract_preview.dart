@@ -248,16 +248,10 @@ class WidgetbookContractBodyFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
 
-    return Container(
+    return SizedBox(
       width: WidgetbookPreviewLayout.standardContractWidth,
       height: WidgetbookPreviewLayout.bodyFrameExtent,
-      decoration: BoxDecoration(
-        color: t.bg,
-        border: Border.all(color: t.line),
-        borderRadius: BorderRadius.circular(CatchRadius.lg),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: child,
+      child: WidgetbookOutlinedStage(color: t.bg, child: child),
     );
   }
 }
