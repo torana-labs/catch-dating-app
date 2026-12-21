@@ -138,7 +138,7 @@ export const publicPaymentLedger = {
 
 /** What a booking knows when it opens a public event payment. */
 export type PublicEventPaymentFacts = Omit<Payment, "purpose" | "receipt" |
-  "status" | "providerOrderId" | "providerPaymentId" | "providerRefundId" |
+  "status" | "providerOrderId" | "providerPaymentId" | "refunds" |
   "refundedAmountPaise" | "admissionReceiptId" | "reservationReleased" |
   "leaseUntil" | "createdAt" | "updatedAt" | "capturedAt" | "admittedAt" |
   "checkoutExpiresAt" | "lastErrorCode">;
@@ -162,8 +162,8 @@ export function openPublicEventPayment(
     status: "creatingOrder",
     providerOrderId: null,
     providerPaymentId: null,
-    providerRefundId: null,
     refundedAmountPaise: 0,
+    refunds: [],
     admissionReceiptId: null,
     reservationReleased: false,
     leaseUntil: null,

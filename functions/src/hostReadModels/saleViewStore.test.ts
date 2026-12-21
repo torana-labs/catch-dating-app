@@ -18,7 +18,7 @@ function publicEvent(overrides: Record<string, unknown> = {}) {
     providerFees: {feePaise: 3_540, taxPaise: 540},
     routing: {selection: {route: "oauth"}, accountId: "acc_private"},
     providerOrderId: "order_private", providerPaymentId: "pay_ABC",
-    providerRefundId: null, receipt: `pp_${"a".repeat(32)}`,
+    refunds: [], receipt: `pp_${"a".repeat(32)}`,
     status: "admitted", createdAt: at(captured - 60_000),
     capturedAt: at(captured), ...overrides};
 }

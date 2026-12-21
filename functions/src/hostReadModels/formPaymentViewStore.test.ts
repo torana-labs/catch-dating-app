@@ -17,7 +17,7 @@ function payment(overrides: Record<string, unknown> = {}) {
     amountPaise: 50_000, currency: "INR", description: "Trail day",
     refundPolicy: "none", receipt: "rcpt_1", status: "submitted",
     providerOrderId: "order_1", providerPaymentId: "pay_1",
-    providerRefundId: null, refundedAmountPaise: 0, responseId: "response-1",
+    refunds: [], refundedAmountPaise: 0, responseId: "response-1",
     createdAt: at(1_000), updatedAt: at(3_000), capturedAt: at(2_000),
     submittedAt: at(3_000), ...overrides};
 }
@@ -57,7 +57,10 @@ test("other checkouts get no view and a refund updates the row",
     await reconcileFormPaymentView(db.asFirestore(), paymentId);
     assert.equal(db.docs[`hostFormPaymentViews/${paymentId}`], first);
     db.docs[`guestPayments/${paymentId}`] = payment({status: "refunded",
-      refundedAmountPaise: 50_000, providerRefundId: "rfnd_1",
+      refundedAmountPaise: 50_000, refunds: [{amountMinor: 50_000,
+        idempotencyKey: "form_refund_fp_1", providerRefundId: "rfnd_1",
+        state: "processed", reason: "unfulfilled", startedAtMillis: 8_000,
+        settledAtMillis: 9_000}],
       updatedAt: at(9_000)});
     await reconcileFormPaymentView(db.asFirestore(), paymentId);
     const view = db.docs[`hostFormPaymentViews/${paymentId}`];

@@ -2522,6 +2522,24 @@ The contract layer owns:
 - migration metadata for path/storage renames;
 - valid and invalid fixtures.
 
+### Guest Checkout Refunds
+
+Event, offer and form payments on `guestPayments/{paymentId}` (purposes
+`publicEvent`, `offer` and `form`) record every refund in `refunds[]`
+(`contracts/embedded/payment_refund.schema.json`): amount, the frozen provider
+idempotency key, the provider's refund id once known, state (`pending`,
+`processed` or `failed`), reason and times. A payment opens with an empty
+list. The checkout processor writes the pending entry before it asks the
+provider, so a lost answer is looked up by that entry's refund id rather than
+refunded twice. `refundedAmountPaise` is the projection of processed refunds.
+Host form payment rows show the latest entry's refund id.
+
+These payments no longer carry a payment-level `providerRefundId`; the
+callable and view rows that show one take it from `refunds[]`. When the field
+was removed (21 Dec 2026) dev and prod held no event, offer or form payment at
+all, only older `booking` payments, which keep their own refund contract, so
+nothing needed a backfill.
+
 ### Progressive Event Setup Contracts
 
 Every event document has one shape in one of two states. `publicationState`

@@ -30,8 +30,8 @@
     "status",
     "providerOrderId",
     "providerPaymentId",
-    "providerRefundId",
     "refundedAmountPaise",
+    "refunds",
     "admissionReceiptId",
     "reservationReleased",
     "leaseUntil",
@@ -121,13 +121,12 @@
     },
     "providerOrderId": {"anyOf": [{"$ref": "../shared/payment_routing.schema.json#/definitions/providerReference"}, {"type": "null"}]},
     "providerPaymentId": {"anyOf": [{"$ref": "../shared/payment_routing.schema.json#/definitions/providerReference"}, {"type": "null"}]},
-    "providerRefundId": {"anyOf": [{"$ref": "../shared/payment_routing.schema.json#/definitions/providerReference"}, {"type": "null"}]},
     "refundedAmountPaise": {
       "type": "integer",
       "minimum": 0,
       "maximum": 100000000
     },
-    "refunds": {"description": "Every refund of this payment, in order. Absent on records written before refunds were recorded one by one.", "type": "array", "maxItems": 10, "items": {"$ref": "../embedded/payment_refund.schema.json"}},
+    "refunds": {"description": "Every refund of this payment, in order. Written empty when the payment opens.", "type": "array", "maxItems": 10, "items": {"$ref": "../embedded/payment_refund.schema.json"}},
     "providerFees": {
       "$ref": "../shared/event_common.schema.json#/definitions/providerFees"
     },

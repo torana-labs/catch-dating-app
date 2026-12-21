@@ -177,7 +177,7 @@ export async function reserveFormPayment(params: {
       description: fee.description, refundPolicy: fee.refundPolicy,
       receipt: `cfp_${digest(paymentId).slice(0, 32)}`,
       status: "creatingOrder", providerOrderId: null, providerPaymentId: null,
-      providerRefundId: null, refundedAmountPaise: 0, responseId: null,
+      refundedAmountPaise: 0, refunds: [], responseId: null,
       reservationReleased: false, leaseUntil: null,
       createdAt: now, updatedAt: now,
       checkoutExpiresAt: Timestamp.fromMillis(now.toMillis() + 30 * 60_000),
