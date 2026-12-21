@@ -10,6 +10,8 @@ import 'package:flutter/widgets.dart';
 /// [countryIso] picks the starting country, [favorites] pins ISO codes to the
 /// top of the list, [searchHint] is the list's search line, and [onChanged]
 /// receives the dial code of the country the reader picks, never an empty one.
+/// The field draws the closed state, with its own chevron, through the look's
+/// closed builder; the package draws only the open list.
 class CountryDialCodePicker extends StatelessWidget {
   const CountryDialCodePicker({
     super.key,
@@ -42,7 +44,6 @@ class CountryDialCodePicker extends StatelessWidget {
     enabled: enabled,
     embedded: embedded,
     pickerBuilder: (context, look) {
-      final chip = look.chip;
       return CountryCodePicker(
         enabled: enabled,
         initialSelection: countryIso,
@@ -53,7 +54,6 @@ class CountryDialCodePicker extends StatelessWidget {
         },
         showFlagMain: true,
         showFlagDialog: true,
-        showDropDownButton: true,
         favorite: favorites,
         textStyle: look.textStyle,
         dialogTextStyle: look.dialogTextStyle,
@@ -69,9 +69,14 @@ class CountryDialCodePicker extends StatelessWidget {
         margin: look.margin,
         flagWidth: look.flagWidth,
         flagDecoration: look.flagDecoration,
-        builder: chip == null
-            ? null
-            : (selected) => chip(selected?.dialCode ?? dialCode),
+        // The field draws the closed state; the adapter hands it the chosen
+        // country's dial code and the flag the package ships.
+        builder: (selected) => look.closed(
+          dialCode: selected?.dialCode ?? dialCode,
+          flag: selected?.flagUri == null
+              ? null
+              : AssetImage(selected!.flagUri!, package: 'country_code_picker'),
+        ),
       );
     },
   );

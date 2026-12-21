@@ -19,6 +19,11 @@ import 'package:material_ui/material_ui.dart';
 typedef CatchFieldCountryCodePickerBuilder =
     Widget Function(BuildContext context, CatchFieldCountryCodePickerLook look);
 
+/// Draws a closed country picker for the chosen country's [dialCode], such as
+/// "+91", with its [flag] when the picker stands alone.
+typedef CatchFieldCountryCodeClosedBuilder =
+    Widget Function({required String dialCode, ImageProvider? flag});
+
 /// The dial code of a phone field: it shows the chosen country and opens the
 /// country list, with search, to change it.
 ///
@@ -31,7 +36,9 @@ typedef CatchFieldCountryCodePickerBuilder =
 /// [embedded] draws the website's phone chip (`CatchFieldPhone`): the dial
 /// code in a grey block inside the field, at the number's size, with a chevron
 /// that says it opens. Otherwise the picker stands alone on a control surface
-/// as wide as a country name.
+/// as wide as a country name: the flag, the dial code and the same chevron.
+/// Disabled, it ignores taps and mutes its text and chevron, as other disabled
+/// fields do.
 class CatchFieldCountryCodePicker extends StatelessWidget {
   const CatchFieldCountryCodePicker({
     super.key,
@@ -58,12 +65,18 @@ class CatchFieldCountryCodePicker extends StatelessWidget {
       context,
       searchHint: searchHint,
       embedded: embedded,
+      enabled: enabled,
     );
 
-    // The picker's own InkWell asserts an SDK Material ancestor.
-    final bridgedPicker = legacy.Material(
-      type: legacy.MaterialType.transparency,
-      child: pickerBuilder(context, look),
+    // The picker's own InkWell asserts an SDK Material ancestor. Drawn
+    // through the look's closed builder, that InkWell opens the list whether
+    // or not the picker is enabled, so a disabled field ignores taps itself.
+    final bridgedPicker = IgnorePointer(
+      ignoring: !enabled,
+      child: legacy.Material(
+        type: legacy.MaterialType.transparency,
+        child: pickerBuilder(context, look),
+      ),
     );
 
     return ConstrainedBox(
@@ -74,7 +87,7 @@ class CatchFieldCountryCodePicker extends StatelessWidget {
               minHeight: CatchField.mdControlHeight,
             ),
       child: embedded
-          ? IgnorePointer(ignoring: !enabled, child: bridgedPicker)
+          ? bridgedPicker
           : CatchControlSurface(
               enabled: enabled,
               padding: EdgeInsets.zero,
@@ -85,8 +98,8 @@ class CatchFieldCountryCodePicker extends StatelessWidget {
 }
 
 /// What a [CatchFieldCountryCodePicker] gives its country picker to draw
-/// with: text styles, colors, decorations, sizes and, when embedded, the chip
-/// that stands in for the picker's own closed state.
+/// with: text styles, colors, decorations, sizes and the closed state that
+/// stands in for the picker's own.
 @immutable
 class CatchFieldCountryCodePickerLook {
   const CatchFieldCountryCodePickerLook._({
@@ -104,22 +117,29 @@ class CatchFieldCountryCodePickerLook {
     required this.margin,
     required this.flagWidth,
     required this.flagDecoration,
-    required this.chip,
+    required this.closed,
   });
 
   factory CatchFieldCountryCodePickerLook._resolve(
     BuildContext context, {
     required String searchHint,
     required bool embedded,
+    required bool enabled,
   }) {
     final t = CatchTokens.of(context);
+    final ink = enabled ? t.ink : t.ink3;
     final body = CatchTextStyles.bodyLead(context, color: t.ink);
+    final closedText = CatchTextStyles.bodyLead(context, color: ink);
+    final chevron = Icon(CatchIcons.expand, size: CatchIconSize.sm, color: ink);
+    const flagMargin = CatchInsets.countryCodeFlagMargin;
+    const flagWidth = CatchSpacing.s6;
+    const flagRadius = BorderRadius.all(Radius.circular(CatchRadius.xs));
     final searchBorder = legacy.OutlineInputBorder(
       borderRadius: BorderRadius.circular(CatchRadius.sm),
       borderSide: BorderSide(color: t.line),
     );
     return CatchFieldCountryCodePickerLook._(
-      textStyle: body,
+      textStyle: closedText,
       dialogTextStyle: body,
       searchStyle: body,
       headerTextStyle: CatchTextStyles.sectionTitle(context, color: t.ink),
@@ -147,13 +167,11 @@ class CatchFieldCountryCodePickerLook {
       ),
       closeIcon: Icon(CatchIcons.close, color: t.ink2),
       padding: CatchInsets.inlineHorizontal,
-      margin: CatchInsets.countryCodeFlagMargin,
-      flagWidth: CatchSpacing.s6,
-      flagDecoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(CatchRadius.xs),
-      ),
-      chip: embedded
-          ? (dialCode) => Padding(
+      margin: flagMargin,
+      flagWidth: flagWidth,
+      flagDecoration: const BoxDecoration(borderRadius: flagRadius),
+      closed: embedded
+          ? ({required dialCode, flag}) => Padding(
               padding: CatchInsets.authCountryCodeChipMargin,
               child: Center(
                 widthFactor: 1,
@@ -173,15 +191,11 @@ class CatchFieldCountryCodePickerLook {
                             dialCode,
                             style: CatchTextStyles.fieldRowValue(
                               context,
-                              color: t.ink,
+                              color: ink,
                             ),
                           ),
                           gapW2,
-                          Icon(
-                            CatchIcons.expand,
-                            size: CatchIconSize.sm,
-                            color: t.ink,
-                          ),
+                          chevron,
                         ],
                       ),
                     ),
@@ -189,11 +203,32 @@ class CatchFieldCountryCodePickerLook {
                 ),
               ),
             )
-          : null,
+          // Inset like the other boxed controls' content.
+          : ({required dialCode, flag}) => Padding(
+              padding: CatchControlMetrics.contentPadding(
+                CatchControlSurfaceSize.md,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (flag != null)
+                    Padding(
+                      padding: flagMargin,
+                      child: ClipRRect(
+                        borderRadius: flagRadius,
+                        child: Image(image: flag, width: flagWidth),
+                      ),
+                    ),
+                  Text(dialCode, style: closedText),
+                  gapW2,
+                  chevron,
+                ],
+              ),
+            ),
     );
   }
 
-  /// The closed picker's country text.
+  /// The closed picker's dial-code text, muted when the picker is disabled.
   final TextStyle textStyle;
 
   /// A country row's text in the open list.
@@ -228,7 +263,8 @@ class CatchFieldCountryCodePickerLook {
   final double flagWidth;
   final BoxDecoration flagDecoration;
 
-  /// When embedded, draws the closed picker as the grey chip for a dial code,
-  /// such as "+91"; otherwise null, and the picker draws its own closed state.
-  final Widget Function(String dialCode)? chip;
+  /// Draws the closed picker in place of the picker's own: the grey chip when
+  /// embedded, otherwise the flag, the dial code and the chevron. Both mute
+  /// their text and chevron when the picker is disabled.
+  final CatchFieldCountryCodeClosedBuilder closed;
 }
