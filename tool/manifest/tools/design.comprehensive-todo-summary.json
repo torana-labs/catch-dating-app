@@ -3,7 +3,7 @@
   "category": "design",
   "path": "tool/design/check_comprehensive_todo_summary.mjs",
   "status": "retired",
-  "description": "Validated the screen index table in docs/design_parity/comprehensive_todo.md against the P1 screen registry and printed open-gap counts derived from the registry.",
+  "description": "Validated the screen index table of the design-parity comprehensive to-do document against the P1 screen registry and printed open-gap counts derived from the registry.",
   "role": "finder",
   "retiredOn": "2026-12-22",
   "reason": "It checked only the shape of the to-do document it read, and that document is deleted. The screen registry stays checked by design:screen-contracts and design:screen-coverage, and node tool/ui_capture/audit/run.mjs --app host reports what the to-do list tracked.",
