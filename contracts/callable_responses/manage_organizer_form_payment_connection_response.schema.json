@@ -125,6 +125,7 @@
           "required": [
             "route",
             "mode",
+            "currency",
             "ready"
           ],
           "properties": {
@@ -148,6 +149,13 @@
                 "test",
                 "live",
                 null
+              ]
+            },
+            "currency": {
+              "description": "The currency the selected route charges, which a new fee must use. Null when no route is selected.",
+              "anyOf": [
+                {"$ref": "../shared/payment_routing.schema.json#/definitions/paymentCurrency"},
+                {"type": "null"}
               ]
             },
             "ready": {

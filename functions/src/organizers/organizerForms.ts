@@ -7,6 +7,7 @@ import {createHash, randomBytes} from "crypto";
 import {authorizeFormMutation, requireOrganizerFormEventTarget} from
   "./organizerFormTarget";
 import {validateFormCapabilities} from "./organizerFormCapabilities";
+import {khaltiCollectionReady} from "../payments/khalti/khaltiCollection";
 import {requireReadyFormPaymentConnection} from
   "../payments/formPayments/formPaymentConnectionPolicy";
 import * as admin from "firebase-admin";
@@ -588,7 +589,8 @@ export async function publishOrganizerFormHandler(
         legacySelection: connection ? {route: "razorpayOAuth",
           mode: connection.mode, ...RAZORPAY_MARKET} :
           undefined});
-      if (!selectionServesRouteMarket(selection)) {
+      if (!selectionServesRouteMarket(selection) ||
+          payment.currency !== selection.currency) {
         throw new HttpsError("failed-precondition",
           "Unsupported fee currency.");
       }
@@ -599,6 +601,15 @@ export async function publishOrganizerFormHandler(
           data.organizerId, deps.timestamp().toMillis());
         if (ready.mode !== selection.mode) {
           throw new HttpsError("failed-precondition", "Payment mode mismatch.");
+        }
+      } else if (selection.route === "nepalDirect") {
+        // Paid into the organizer's one ready Khalti account; the fee names
+        // no connection of its own.
+        if (payment.connectionId !== null ||
+            !await khaltiCollectionReady(db, {organizerId: data.organizerId,
+              mode: selection.mode})) {
+          throw new HttpsError("failed-precondition",
+            "Connect Khalti before enabling fees.");
         }
       } else {
         throw new HttpsError("failed-precondition",
