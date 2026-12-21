@@ -641,6 +641,30 @@ expect_code_count \
   "catch_async_requires_state_surface" \
   1
 
+probe_path="$probe_root/lib/events/presentation/composed_async_state_lint_probe.dart"
+stage_probe "composed CatchAsyncState clean case" <<'DART'
+import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final composedProvider = Provider<CatchAsyncState<int>>(
+  (ref) => const CatchAsyncState.loading(),
+);
+
+class ComposedAsyncStateLintProbe extends ConsumerWidget {
+  const ComposedAsyncStateLintProbe({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final composed = ref.watch(composedProvider);
+    return CatchText(composed.hasError ? 'Unavailable' : 'Ready');
+  }
+}
+DART
+
+expect_probe clean
+
 probe_path="$probe_root/lib/events/presentation/generated/prefixed_constructor_probe.dart"
 stage_probe "prefixed constructor in authored generated-named directory" <<'DART'
 import 'package:material_ui/material_ui.dart' as material;

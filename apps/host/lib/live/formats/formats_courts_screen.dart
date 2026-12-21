@@ -16,6 +16,7 @@ import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -96,8 +97,10 @@ class _HostFormatsCourtsScreenState
             onRotate: () => unawaited(_rotate(state)),
             onEditRotations: () => unawaited(_editRotations(state)),
             onSetUp: _openSetup,
-            onRetry: () =>
-                ref.invalidate(watchEventSuccessPlanProvider(event.id)),
+            onRetry: () => ref.retryFailedReads(
+              state.error,
+              composition: hostFormatsCourtsControllerProvider(event),
+            ),
           ),
         ),
       ),

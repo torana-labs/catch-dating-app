@@ -3,6 +3,7 @@ import 'package:catch_host_app/live/formats/formats_pods_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/parts/formats_court_row.dart';
 import 'package:catch_live/parts/formats_person_row.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -131,9 +132,17 @@ class HostFormatsPodsBody extends StatelessWidget {
           ),
         CatchSection(
           title: l10n.hostFormatsNeedsPod,
-          note: state.checking ? l10n.hostFormatsChecking : null,
+          note: state.checking && state.podsError == null
+              ? l10n.hostFormatsChecking
+              : null,
           empty: state.checking ? null : l10n.hostFormatsNeedsPodNone,
           children: [
+            if (state.podsError case final error?)
+              CatchLocalizedErrorBanner(
+                error,
+                key: const ValueKey<String>('formats-pods-error'),
+                onRetry: onRetry,
+              ),
             for (final runner in state.unplaced)
               FormatsPersonRow(
                 key: ValueKey<String>('formats-unplaced-${runner.attendeeId}'),

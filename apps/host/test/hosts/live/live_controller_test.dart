@@ -67,7 +67,11 @@ final _standings = EventSuccessStandings(
   updatedAt: liveDoors,
 );
 
-ProviderContainer _container({EventSuccessPlan? plan, bool planRead = true}) {
+ProviderContainer _container({
+  EventSuccessPlan? plan,
+  bool planRead = true,
+  AsyncValue<EventSuccessPresenceSummary>? presence,
+}) {
   final container = ProviderContainer.test(
     overrides: [
       uidProvider.overrideWith((ref) => Stream.value('host-1')),
@@ -91,19 +95,20 @@ ProviderContainer _container({EventSuccessPlan? plan, bool planRead = true}) {
         eventId: liveEvent.id,
         eventStartMillis: liveEvent.startTime.millisecondsSinceEpoch,
       ).overrideWithValue(
-        AsyncData(
-          EventSuccessPresenceSummary(
-            liveControlRevision: 7,
-            nextRoundIndex: 1,
-            policy: const EventSuccessPresencePolicy(
-              heartbeatIntervalSeconds: 30,
-              presentWindowSeconds: 90,
-              likelyDepartedAfterSeconds: 300,
+        presence ??
+            AsyncData(
+              EventSuccessPresenceSummary(
+                liveControlRevision: 7,
+                nextRoundIndex: 1,
+                policy: const EventSuccessPresencePolicy(
+                  heartbeatIntervalSeconds: 30,
+                  presentWindowSeconds: 90,
+                  likelyDepartedAfterSeconds: 300,
+                ),
+                entries: const [],
+                lateArrivals: [liveArrival],
+              ),
             ),
-            entries: const [],
-            lateArrivals: [liveArrival],
-          ),
-        ),
       ),
       eventAssistanceCasesRepositoryProvider.overrideWithValue(_Cases()),
       eventAssistanceDeliveriesRepositoryProvider.overrideWithValue(
@@ -163,6 +168,25 @@ void main() {
       'arrival-guest-rhea',
       'delivery-${deliveryId()}',
     ]);
+  });
+
+  test('a needs source still read is checking; one that failed is an error, '
+      'not an all-clear', () async {
+    final checking = await _settle(
+      _container(plan: livePlan(), presence: const AsyncLoading()),
+    );
+    expect(checking.needsChecking, isTrue);
+    expect(checking.needsError, isNull);
+
+    final offline = StateError('offline');
+    final failed = await _settle(
+      _container(
+        plan: livePlan(),
+        presence: AsyncError(offline, StackTrace.empty),
+      ),
+    );
+    expect(failed.needsChecking, isFalse);
+    expect(failed.needsError, same(offline));
   });
 
   test('a complete plan is finished with every step done', () async {

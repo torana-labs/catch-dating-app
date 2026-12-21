@@ -12,6 +12,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_membership_change.dart';
 import 'package:catch_live/domain/event_assistance_participation.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,7 +66,11 @@ class _HostFormatsPodsScreenState extends ConsumerState<HostFormatsPodsScreen> {
               ),
             ),
           ),
-          onRetry: () => ref.invalidate(watchEventAttendeesProvider(event.id)),
+          onRetry: () => switch (state.podsError) {
+            // A runner's pod that failed starts again by itself.
+            final error? => readsThatFailedWith(error).forEach(ref.invalidate),
+            null => ref.invalidate(watchEventAttendeesProvider(event.id)),
+          },
         ),
       ),
     );

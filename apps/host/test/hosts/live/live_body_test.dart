@@ -208,6 +208,27 @@ void main() {
     expect(calls.retry, 1);
   });
 
+  testWidgets('a needs read that failed says so and offers a retry', (
+    tester,
+  ) async {
+    final calls = await _pump(
+      tester,
+      HostLiveState(
+        status: HostLiveStatus.running,
+        steps: livePlanSteps(1),
+        activeIndex: 1,
+        needsError: StateError('offline'),
+      ),
+      now: liveDoors,
+    );
+
+    expect(find.byKey(const ValueKey('host-live-needs-error')), findsOneWidget);
+    expect(find.text('Nothing needs you right now.'), findsNothing);
+    await tester.ensureVisible(find.text('Try again'));
+    await tester.tap(find.text('Try again'));
+    expect(calls.retry, 1);
+  });
+
   testWidgets('a landscape tablet splits the stage from the side pane', (
     tester,
   ) async {

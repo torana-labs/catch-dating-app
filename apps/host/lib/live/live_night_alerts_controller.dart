@@ -6,6 +6,8 @@ import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_live/domain/event_success_exclusion_ledger.dart';
 import 'package:catch_live/domain/event_success_wingman_request.dart';
+import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -20,21 +22,38 @@ part 'live_night_alerts_controller.g.dart';
 /// through the profile read the old console used.
 @riverpod
 HostLiveNightAlerts hostLiveNightAlerts(Ref ref, Event event, DateTime now) {
-  final plan = ref.watch(watchEventSuccessPlanProvider(event.id)).value;
+  // Without a plan there are no alerts to raise: the console itself waits
+  // for the plan, or shows its failure.
+  final plan = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventSuccessPlanProvider(event.id)),
+  ).value;
   if (plan == null) return const HostLiveNightAlerts();
-  final requests = plan.wingmanRequestsEnabled
-      ? ref.watch(watchEventSuccessWingmanRequestsProvider(event.id)).value ??
-            const <EventSuccessWingmanRequest>[]
-      : const <EventSuccessWingmanRequest>[];
-  final assignments =
-      ref.watch(watchEventSuccessAssignmentsProvider(event.id)).value ??
-      const <EventSuccessAssignment>[];
-  final rotations =
-      ref.watch(watchEventSuccessRotationAssignmentsProvider(event.id)).value ??
-      const <EventSuccessAssignment>[];
-  final roster = ref
-      .watch(watchEventParticipationRosterProvider(event.id))
-      .value;
+  // The reads that decide the alerts: until they answer, no alerts is not an
+  // all-clear, and one that failed says so with Try again.
+  final requestsRead = plan.wingmanRequestsEnabled
+      ? catchAsyncStateFromAsyncValue(
+          ref.watch(watchEventSuccessWingmanRequestsProvider(event.id)),
+        )
+      : const CatchAsyncState<List<EventSuccessWingmanRequest>>.data([]);
+  final assignmentsRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventSuccessAssignmentsProvider(event.id)),
+  );
+  final rotationsRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventSuccessRotationAssignmentsProvider(event.id)),
+  );
+  final rosterRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventParticipationRosterProvider(event.id)),
+  );
+  final reads = <CatchAsyncState<Object?>>[
+    requestsRead,
+    assignmentsRead,
+    rotationsRead,
+    rosterRead,
+  ];
+  final requests = requestsRead.value ?? const <EventSuccessWingmanRequest>[];
+  final assignments = assignmentsRead.value ?? const <EventSuccessAssignment>[];
+  final rotations = rotationsRead.value ?? const <EventSuccessAssignment>[];
+  final roster = rosterRead.value;
   final leftOutUids = hostLiveLeftOutUids(
     event: event,
     roster: roster,
@@ -47,14 +66,19 @@ HostLiveNightAlerts hostLiveNightAlerts(Ref ref, Event event, DateTime now) {
       if (request.isActive) ...[request.requesterUid, request.targetUid],
   }.toList();
   final key = eventSuccessPeerUidsKey(uids);
+  // Names and photos are details: each row reads "Attendee" until they load.
   final profiles = key.isEmpty
       ? const <PublicProfile>[]
-      : ref.watch(eventSuccessAssignmentPeerProfilesProvider(key)).value ??
+      : catchAsyncStateFromAsyncValue(
+              ref.watch(eventSuccessAssignmentPeerProfilesProvider(key)),
+            ).value ??
             const <PublicProfile>[];
   return hostLiveNightAlertsFrom(
     requests: requests,
     leftOutUids: leftOutUids,
     profiles: profiles,
+    checking: reads.any((read) => read.isLoading),
+    error: reads.where((read) => read.hasError).firstOrNull?.error,
   );
 }
 
@@ -85,6 +109,8 @@ HostLiveNightAlerts hostLiveNightAlertsFrom({
   required List<EventSuccessWingmanRequest> requests,
   required List<String> leftOutUids,
   required List<PublicProfile> profiles,
+  bool checking = false,
+  Object? error,
 }) {
   final byUid = {for (final profile in profiles) profile.uid: profile};
   final open = requests.where((request) => request.isActive).toList()
@@ -112,5 +138,7 @@ HostLiveNightAlerts hostLiveNightAlertsFrom({
         ),
     ],
     leftOutMinutes: defaultEventSuccessExclusionAlertThreshold.inMinutes,
+    checking: checking,
+    error: error,
   );
 }

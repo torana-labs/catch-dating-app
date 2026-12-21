@@ -13,6 +13,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_success_runtime.dart';
 import 'package:catch_pages/live_room/event_success_conversation_cue_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,7 +71,11 @@ class HostLiveToolsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final plan = ref.watch(watchEventSuccessPlanProvider(event.id)).value;
+    // The cues tool is a detail: it shows once the plan answers. The console
+    // that opens this screen shows the plan's failure.
+    final plan = catchAsyncStateFromAsyncValue(
+      ref.watch(watchEventSuccessPlanProvider(event.id)),
+    ).value;
     final runtime = plan == null
         ? null
         : EventSuccessRuntime(plan: plan, event: event, now: event.startTime);

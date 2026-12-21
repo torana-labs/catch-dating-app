@@ -25,7 +25,9 @@ import 'package:catch_live/domain/event_success_presence.dart';
 import 'package:catch_live/domain/event_success_runtime.dart';
 import 'package:catch_live/domain/event_success_standings.dart';
 import 'package:catch_live/parts/live_plan_step_row.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'live_controller.g.dart';
@@ -51,30 +53,39 @@ bool hostLiveConsoleFits(Event event, {EventSuccessPlan? plan}) {
 /// invalidates a read; each listener delivers the result.
 @riverpod
 HostLiveState hostLiveController(Ref ref, Event event) {
-  final planValue = ref.watch(watchEventSuccessPlanProvider(event.id));
-  final plan = planValue.value;
+  // The plan decides the whole console: it waits, fails or says there is no
+  // plan as one screen.
+  final planRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventSuccessPlanProvider(event.id)),
+  );
+  final plan = planRead.value;
   if (plan == null) {
-    return switch (planValue) {
-      AsyncValue(:final error?) => HostLiveState(
-        status: HostLiveStatus.error,
-        error: error,
-      ),
-      AsyncValue(hasValue: true) => const HostLiveState(
-        status: HostLiveStatus.noPlan,
-      ),
-      _ => const HostLiveState.loading(),
-    };
+    if (planRead.hasError) {
+      return HostLiveState(status: HostLiveStatus.error, error: planRead.error);
+    }
+    return planRead.hasData
+        ? const HostLiveState(status: HostLiveStatus.noPlan)
+        : const HostLiveState.loading();
   }
-  final roster = ref
-      .watch(watchEventParticipationRosterProvider(event.id))
-      .value;
+  // Details: the counts fall back to the event's own until the roster
+  // answers, and the leader, rounds and team count stay hidden until the
+  // scoreboard and the teams do. The scores screen shows their failures.
+  final roster = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventParticipationRosterProvider(event.id)),
+  ).value;
   final profile = EventSuccessActivityProfile.forFormat(event.eventFormat);
   final standings = profile.unitOutcome == EventSuccessUnitOutcome.score
-      ? ref.watch(watchEventSuccessStandingsProvider(event.id)).value
+      ? catchAsyncStateFromAsyncValue(
+          ref.watch(watchEventSuccessStandingsProvider(event.id)),
+        ).value
       : null;
   final assignments =
-      ref.watch(watchEventSuccessAssignmentsProvider(event.id)).value ??
+      catchAsyncStateFromAsyncValue(
+        ref.watch(watchEventSuccessAssignmentsProvider(event.id)),
+      ).value ??
       const <EventSuccessAssignment>[];
+  // The needs section: until every source answers, an empty list is not an
+  // all-clear, and a source that failed says so with Try again.
   final presence = ref.watch(
     eventSuccessPresenceSummaryProvider(
       organizerId: event.organizerId,
@@ -98,28 +109,35 @@ HostLiveState hostLiveController(Ref ref, Event event) {
       ),
     ),
   );
+  final presenceRead = catchAsyncStateFromAsyncValue(presence);
+  final casesRead = catchAsyncStateFromAsyncValue(cases);
+  final deliveriesRead = catchAsyncStateFromAsyncValue(deliveries);
+  final needsReads = <CatchAsyncState<Object?>>[
+    casesRead,
+    deliveriesRead,
+    presenceRead,
+  ];
   return hostLiveState(
     event: event,
     plan: plan,
     roster: roster,
     standings: standings,
     assignments: assignments,
-    presence: presence.value,
-    cases: cases.value?.page.cases ?? const <AssistanceHostCase>[],
+    presence: presenceRead.value,
+    cases: casesRead.value?.page.cases ?? const <AssistanceHostCase>[],
     deliveries:
-        deliveries.value?.page.deliveries ?? const <AssistanceHostDelivery>[],
-    needsChecking: [
-      cases,
-      deliveries,
-      presence,
-    ].any((value) => catchAsyncStateFromAsyncValue(value).value == null),
+        deliveriesRead.value?.page.deliveries ??
+        const <AssistanceHostDelivery>[],
+    needsChecking: needsReads.any((read) => read.isLoading),
+    needsError: needsReads.where((read) => read.hasError).firstOrNull?.error,
   );
 }
 
 /// The live console from plain values: the plan and the event's own
 /// counts, the roster, the scoreboard (for a format that keeps score), the
 /// teams, presence and its late arrivals, help requests and deliveries.
-/// [needsChecking] says a needs source has not answered yet. Without
+/// [needsChecking] says a needs source has not answered yet, and
+/// [needsError] is the failure of one that could not be read. Without
 /// [boards] the console offers neither the room nor the format's board,
 /// which read and move a real event's guests. The live listeners and the
 /// rehearsal's practice console both build it here.
@@ -133,6 +151,7 @@ HostLiveState hostLiveState({
   List<AssistanceHostCase> cases = const [],
   List<AssistanceHostDelivery> deliveries = const [],
   bool needsChecking = false,
+  Object? needsError,
   bool boards = true,
 }) {
   final format = catchFormatForActivity(event.activityKind);
@@ -199,6 +218,7 @@ HostLiveState hostLiveState({
           .map(HostLiveDeliveryNeed.new),
     ]),
     needsChecking: needsChecking,
+    needsError: needsError,
     standings: List.unmodifiable(ranked),
     scoredRounds: !scores || standings == null
         ? 0
@@ -228,31 +248,36 @@ HostLiveFormatView? hostLiveFormatView(Event event) =>
 /// the checked-in guests (whose arrival groups are teams too).
 @riverpod
 HostLiveScoresState hostLiveScoresController(Ref ref, Event event) {
-  final planValue = ref.watch(watchEventSuccessPlanProvider(event.id));
-  final standingsValue = ref.watch(
-    watchEventSuccessStandingsProvider(event.id),
+  // Every read is the screen: the first failure fails it, and it waits for
+  // all four. The scoreboard alone may answer with nothing before round one.
+  final planRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventSuccessPlanProvider(event.id)),
   );
-  final assignmentsValue = ref.watch(
-    watchEventSuccessAssignmentsProvider(event.id),
+  final standingsState = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventSuccessStandingsProvider(event.id)),
   );
-  final attendeesValue = ref.watch(watchEventAttendeesProvider(event.id));
-  for (final value in <AsyncValue<Object?>>[
-    planValue,
-    standingsValue,
-    assignmentsValue,
-    attendeesValue,
+  final assignmentsRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventSuccessAssignmentsProvider(event.id)),
+  );
+  final attendeesRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventAttendeesProvider(event.id)),
+  );
+  for (final read in <CatchAsyncState<Object?>>[
+    planRead,
+    standingsState,
+    assignmentsRead,
+    attendeesRead,
   ]) {
-    if (value case AsyncValue(:final error?, hasValue: false)) {
+    if (read.hasError) {
       return HostLiveScoresState(
         status: HostLiveScoresStatus.error,
-        error: error,
+        error: read.error,
       );
     }
   }
-  final plan = planValue.value;
-  final assignments = assignmentsValue.value;
-  final attendees = attendeesValue.value;
-  final standingsState = catchAsyncStateFromAsyncValue(standingsValue);
+  final plan = planRead.value;
+  final assignments = assignmentsRead.value;
+  final attendees = attendeesRead.value;
   if (plan == null ||
       standingsState.isLoading ||
       assignments == null ||
@@ -349,8 +374,11 @@ class HostLiveReadActions {
 
   final Ref _ref;
 
-  /// Starts again the reads behind the console after one failed.
-  void retry(Event event) {
+  /// Starts again the reads behind the console after one failed. [error] is
+  /// the failure the screen shows; the reads that raised it start again too,
+  /// such as a presence source behind the needs section.
+  void retry(Event event, {Object? error}) {
+    if (error != null) readsThatFailedWith(error).forEach(_ref.invalidate);
     _ref.invalidate(watchEventSuccessPlanProvider(event.id));
     final cases = eventAssistanceCasesProvider(
       EventAssistanceCaseQuery(

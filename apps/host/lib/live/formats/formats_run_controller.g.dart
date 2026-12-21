@@ -84,7 +84,7 @@ final class HostFormatsRunControllerProvider
 }
 
 String _$hostFormatsRunControllerHash() =>
-    r'89b970a3fa85e07c9ece8955a9831aa01996d8c6';
+    r'f3aa24e78488722b25d4643c746e37f289fbb3a6';
 
 /// The run console, composed from listeners only: the plan (the step on
 /// now), the sweep (who is checked in and who is back) and, for each runner

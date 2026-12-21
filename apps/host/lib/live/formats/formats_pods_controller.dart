@@ -6,6 +6,7 @@ import 'package:catch_host_app/live/assistance/event_assistance_membership_provi
 import 'package:catch_host_app/live/formats/formats_pods_state.dart';
 import 'package:catch_live/domain/event_assistance_membership.dart';
 import 'package:catch_live/domain/event_assistance_participation.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'formats_pods_controller.g.dart';
@@ -16,14 +17,17 @@ part 'formats_pods_controller.g.dart';
 /// are the route's pace groups.
 @riverpod
 HostFormatsPodsState hostFormatsPodsController(Ref ref, Event event) {
-  final attendeesValue = ref.watch(watchEventAttendeesProvider(event.id));
-  if (attendeesValue case AsyncValue(:final error?, hasValue: false)) {
+  // The guest list is the board: it waits for it, and its failure fails it.
+  final attendeesRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventAttendeesProvider(event.id)),
+  );
+  if (attendeesRead.hasError) {
     return HostFormatsPodsState(
       status: HostFormatsPodsStatus.error,
-      error: error,
+      error: attendeesRead.error,
     );
   }
-  final attendees = attendeesValue.value;
+  final attendees = attendeesRead.value;
   if (attendees == null) return const HostFormatsPodsState.loading();
   final runners = attendees
       .where(
@@ -120,5 +124,9 @@ HostFormatsPodsState hostFormatsPodsState({
     ),
     runners: runners.length,
     checking: checking,
+    podsError: [
+      for (final read in memberships.values)
+        catchAsyncStateFromAsyncValue(read),
+    ].where((read) => read.hasError).firstOrNull?.error,
   );
 }

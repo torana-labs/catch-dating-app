@@ -40,6 +40,7 @@ class HostFormatsRunState {
     this.pods = const <HostFormatsRunPod>[],
     this.sweep = const HostFormatsSweepState.loading(),
     this.checking = false,
+    this.podsError,
     this.error,
   });
 
@@ -63,6 +64,9 @@ class HostFormatsRunState {
 
   /// Some runners' pods are still being read.
   final bool checking;
+
+  /// A runner's pod could not be read; the pods say so with Try again.
+  final Object? podsError;
   final Object? error;
 
   /// The run is on its last step: the way back.
