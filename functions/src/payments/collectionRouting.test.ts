@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
 import {createFormPaymentFixture} from "./formPayments/formPaymentTestStore";
-import {eventAdmissionCollectionReady, prepareRazorpayCollectionRouting,
-  type RazorpayCollectionRoutingDeps} from "./razorpayCollectionRouting";
+import {eventAdmissionCollectionReady, prepareCollectionRouting,
+  type CollectionRoutingDeps} from "./collectionRouting";
 import type {RazorpayPlatformPaymentConfig} from
   "./razorpayPlatformPaymentConfig";
 import {commercialTermsRecords, platformTermsDocument, testCommercialTerms} from
@@ -46,11 +46,11 @@ function fixture(eventAdmission: unknown) {
     });
   }
   const platformLoads: string[] = [];
-  const deps: RazorpayCollectionRoutingDeps = {
+  const deps: CollectionRoutingDeps = {
     oauth: (async () => ({mode: "test",
       configurationVersion: "projects/catch-test/secrets/OAUTH/versions/1",
       credentials: {access: async () => ({})}})) as unknown as
-      RazorpayCollectionRoutingDeps["oauth"],
+      CollectionRoutingDeps["oauth"],
     platformVersion: () => "projects/catch-test/secrets/PLATFORM/versions/1",
     platform: async (version) => {
       platformLoads.push(version);
@@ -61,7 +61,7 @@ function fixture(eventAdmission: unknown) {
   };
   const ready = () => eventAdmissionCollectionReady({db: h.db,
     organizerId: "org", nowMillis: 1000});
-  const prepare = () => prepareRazorpayCollectionRouting({db: h.db,
+  const prepare = () => prepareCollectionRouting({db: h.db,
     organizerId: "org", purpose: "eventAdmission", connectionId: null,
     amountMinor: 10000}, deps);
   const setConnection = (patch: Record<string, unknown>) => {
@@ -133,6 +133,55 @@ test("only an explicit Route policy collects through Catch's account",
     notReady.store.records.delete("hostPaymentAccounts/host_razorpay");
     assert.equal(await notReady.ready(), false);
   });
+
+const nepalRoute = {route: "nepalDirect", mode: "test", currency: "NPR",
+  merchantCountry: "NP"};
+const khaltiId = (n: number) => `kpc_${String(n).padStart(32, "0")}`;
+function khaltiConnection(patch: Record<string, unknown> = {}) {
+  return {organizerId: "org", provider: "khalti", mode: "test",
+    status: "ready", accountId: null, publicToken: null,
+    secretVersionResource:
+      "projects/catch-test/secrets/ORGANIZER_KHALTI_KEYS/versions/1",
+    tokenExpiresAt: null, webhookId: null, webhookUrl: null,
+    webhookVerifiedAt: null, connectedByUid: "host", revision: 1,
+    refreshLeaseUntil: null, createdAt: now, updatedAt: now,
+    disconnectedAt: null, lastErrorCode: null, ...patch};
+}
+
+test("the Nepal route collects on the organizer's one ready Khalti account",
+  async () => {
+    const h = fixture(nepalRoute);
+    // A Razorpay connection never stands in for a Khalti one.
+    assert.equal(await h.ready(), false);
+    h.store.records.set(`organizerPaymentConnections/${khaltiId(1)}`,
+      khaltiConnection());
+    assert.equal(await h.ready(), true);
+    const snapshot = await h.prepare();
+    assert.equal(snapshot.selection.route, "nepalDirect");
+    assert.equal(snapshot.provider, "khalti");
+    assert.equal(snapshot.bindingId, khaltiId(1));
+    assert.equal(snapshot.merchantAccountId, khaltiId(1));
+    assert.equal(snapshot.checkoutKey, null);
+    assert.equal(snapshot.destinationAccountId, null);
+    assert.deepEqual(h.platformLoads, []);
+  });
+
+test("the Nepal route needs exactly one ready Khalti connection", async () => {
+  const cases: Array<[string, Array<Record<string, unknown>>]> = [
+    ["needs attention", [khaltiConnection({status: "needsAttention",
+      lastErrorCode: "keyRejected"})]],
+    ["disconnected", [khaltiConnection({status: "disconnected"})]],
+    ["other mode", [khaltiConnection({mode: "live"})]],
+    ["two accounts", [khaltiConnection(), khaltiConnection()]],
+  ];
+  for (const [name, connections] of cases) {
+    const h = fixture(nepalRoute);
+    connections.forEach((connection, index) => h.store.records.set(
+      `organizerPaymentConnections/${khaltiId(index + 1)}`, connection));
+    assert.equal(await h.ready(), false, name);
+    await assert.rejects(h.prepare(), /Khalti account is not ready/u, name);
+  }
+});
 
 test("readiness reads no credentials and changes nothing", async () => {
   const h = fixture(oauthRoute);

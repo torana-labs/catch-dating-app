@@ -30,8 +30,8 @@ import {formConversionReceiptId} from
   "../../organizers/organizerFormAdmissionIdentity";
 import {assertPaymentRouteSnapshot, type PaymentRoutingSnapshot} from
   "../paymentRouting";
-import {assertRazorpayCollectionRoutingCurrent} from
-  "../razorpayCollectionRouting";
+import {assertCollectionRoutingCurrent} from
+  "../collectionRouting";
 
 export const OFFER_PAYMENT_COLLECTION = GUEST_PAYMENTS;
 export function offerPaymentId(grantId: string, uid: string,
@@ -121,7 +121,7 @@ export async function reserveOfferPayment(params: {
     assertPaymentRouteSnapshot(routing, {organizerId, purpose: "eventAdmission",
       currency: paymentTerms.currency,
       amountMinor: paymentTerms.expectedAmountMinor});
-    await assertRazorpayCollectionRoutingCurrent({db, tx, snapshot: routing,
+    await assertCollectionRoutingCurrent({db, tx, snapshot: routing,
       nowMillis});
     // These event policies use different eligibility/quota authorities. Never
     // let an approved form bypass them while that shared integration is absent.

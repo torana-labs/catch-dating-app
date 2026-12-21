@@ -10,7 +10,7 @@ import {formPaymentId} from "./formPaymentIdentity";
 import {projectFormPayment} from "./formPaymentProjection";
 import type {RazorpayPlatformPaymentConfig} from
   "../razorpayPlatformPaymentConfig";
-import {prepareRazorpayCollectionRouting} from "../razorpayCollectionRouting";
+import {prepareCollectionRouting} from "../collectionRouting";
 import {organizerPaymentPolicyId} from "../paymentRouting";
 import {commercialTermsRecords, platformTermsDocument, testCommercialTerms} from
   "../../commercialTerms/testFixture";
@@ -204,7 +204,7 @@ test("event collection uses its own fee and holds settlement",
     h.store.records.set(path, {...h.store.records.get(path),
       eventAdmission: {route: "razorpayRoute", mode: "test", currency: "INR",
         merchantCountry: "IN"}});
-    const event = await prepareRazorpayCollectionRouting({db: h.db,
+    const event = await prepareCollectionRouting({db: h.db,
       organizerId: "org", purpose: "eventAdmission", connectionId: null,
       amountMinor: 10000}, h.deps);
     assert.equal(event.purpose, "eventAdmission");
@@ -224,7 +224,7 @@ test("event collection never falls back to form fees or an unavailable rail",
       const path = "paymentRoutingPolicies/app";
       h.store.records.set(path, {...h.store.records.get(path),
         eventAdmission: selection});
-      await assert.rejects(prepareRazorpayCollectionRouting({db: h.db,
+      await assert.rejects(prepareCollectionRouting({db: h.db,
         organizerId: "org", purpose: "eventAdmission", connectionId: null,
         amountMinor: 10000}, h.deps));
       assert.equal(h.verified(), 0);
@@ -241,7 +241,7 @@ test("organizer event override is independent of the app form route",
         formFee: null, eventAdmission: {route: "razorpayRoute", mode: "test",
           currency: "INR", merchantCountry: "IN"},
       });
-    const event = await prepareRazorpayCollectionRouting({db: h.db,
+    const event = await prepareCollectionRouting({db: h.db,
       organizerId: "org", purpose: "eventAdmission", connectionId: null,
       amountMinor: 10000}, h.deps);
     assert.equal(event.policySource, "organizer");
@@ -270,8 +270,8 @@ test("event OAuth selects one ready organizer merchant and rejects ambiguity",
         configurationVersion: version, credentials: {access: async () => {
           accesses++;
         }}})} as unknown as NonNullable<Parameters<
-          typeof prepareRazorpayCollectionRouting>[1]>;
-      const prepare = () => prepareRazorpayCollectionRouting({db: h.db,
+          typeof prepareCollectionRouting>[1]>;
+      const prepare = () => prepareCollectionRouting({db: h.db,
         organizerId: "org", purpose: "eventAdmission", connectionId: null,
         amountMinor: 10000}, deps);
       if (count === 1) {
@@ -327,8 +327,8 @@ test("hostCollected tickets freeze terms when configured, never block",
       const deps = {...fixture().deps, now: () => 4242,
         oauth: async () => ({mode: "test", configurationVersion: version,
           credentials: {access: async () => undefined}})} as unknown as
-        NonNullable<Parameters<typeof prepareRazorpayCollectionRouting>[1]>;
-      const snapshot = await prepareRazorpayCollectionRouting({db: h.db,
+        NonNullable<Parameters<typeof prepareCollectionRouting>[1]>;
+      const snapshot = await prepareCollectionRouting({db: h.db,
         organizerId: "org", purpose: "eventAdmission", connectionId: null,
         amountMinor: 10000}, deps);
       // Guest money goes to the organizer's own account either way.

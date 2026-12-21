@@ -22,6 +22,15 @@ import {requireReadyFormPaymentConnection} from
   "./formPayments/formPaymentConnectionPolicy";
 import {readReadyRouteAccount} from
   "./formPayments/razorpayRouteFormAuthority";
+import {assertKhaltiBindingReady, khaltiCollectionReady,
+  prepareKhaltiBinding} from "./khalti/khaltiCollection";
+
+/**
+ * Collection routing for every route: which merchant a new payment is bound
+ * to, whether one could start now, and whether a saved binding is still
+ * ready. Each route's account reads live with its provider; this module only
+ * dispatches on the route.
+ */
 
 let platformConfig: RazorpayPlatformPaymentConfigLoader | undefined;
 
@@ -32,7 +41,7 @@ function platformLoader(): RazorpayPlatformPaymentConfigLoader {
   return platformConfig;
 }
 
-export interface RazorpayCollectionRoutingDeps {
+export interface CollectionRoutingDeps {
   oauth: typeof formPaymentRuntime;
   platformVersion: () => string;
   platform: (version: string) => Promise<RazorpayPlatformPaymentConfig>;
@@ -41,8 +50,8 @@ export interface RazorpayCollectionRoutingDeps {
   /** Injectable clock for the commercial terms snapshot. */
   now?: () => number;
 }
-export const razorpayCollectionRoutingDefaults:
-  RazorpayCollectionRoutingDeps = {
+export const collectionRoutingDefaults:
+  CollectionRoutingDeps = {
     oauth: formPaymentRuntime,
     platformVersion: () => razorpayPlatformPaymentConfigVersion.value().trim(),
     platform: (version) => platformLoader().load(version),
@@ -69,10 +78,10 @@ export const razorpayCollectionRoutingDefaults:
   };
 
 /** Only new attempts choose policy. */
-export async function prepareRazorpayCollectionRouting(input: {
+export async function prepareCollectionRouting(input: {
   db: FirebaseFirestore.Firestore; organizerId: string;
   purpose: PaymentPurpose; connectionId: string | null; amountMinor: number;
-}, deps: RazorpayCollectionRoutingDeps = razorpayCollectionRoutingDefaults):
+}, deps: CollectionRoutingDeps = collectionRoutingDefaults):
   Promise<PaymentRoutingSnapshot> {
   const {db, organizerId, purpose, amountMinor} = input;
   let {connectionId} = input;
@@ -146,6 +155,12 @@ export async function prepareRazorpayCollectionRouting(input: {
       },
       resume: async (snapshot) => snapshot,
     },
+    // Only Khalti is built behind the Nepal route; eSewa joins it (#2716).
+    nepalDirect: {
+      prepare: ({selection}) => prepareKhaltiBinding(db, {organizerId,
+        mode: selection.mode}),
+      resume: async (snapshot) => snapshot,
+    },
   });
   // The route rule ties each route to its market; the payment charges in the
   // currency the organizer's selected route serves.
@@ -196,6 +211,10 @@ export async function eventAdmissionCollectionReady(input: {
       await readReadyRouteAccount({db, organizerId});
       return true;
     }
+    if (selection.route === "nepalDirect") {
+      return await khaltiCollectionReady(db, {organizerId,
+        mode: selection.mode});
+    }
     return false;
   } catch {
     return false;
@@ -209,7 +228,7 @@ export function loadRazorpayPlatformProfile(configurationVersion: string) {
 /** Recheck server-owned selection and account binding before a new hold/order.
  * Existing payment recovery uses its snapshot, never current policy selection.
  */
-export async function assertRazorpayCollectionRoutingCurrent(params: {
+export async function assertCollectionRoutingCurrent(params: {
   db: FirebaseFirestore.Firestore; tx: FirebaseFirestore.Transaction;
   snapshot: PaymentRoutingSnapshot; nowMillis: number;
 }): Promise<void> {
@@ -225,17 +244,21 @@ export async function assertRazorpayCollectionRoutingCurrent(params: {
     if (candidates.docs.length !== 1 ||
         candidates.docs[0].id !== snapshot.bindingId) unavailable();
   }
-  await assertRazorpayCollectionBindingReady(params);
+  await assertCollectionBindingReady(params);
 }
 
 /** Existing attempts retain policy; new orders check account readiness. */
-export async function assertRazorpayCollectionBindingReady(params: {
+export async function assertCollectionBindingReady(params: {
   db: FirebaseFirestore.Firestore; tx: FirebaseFirestore.Transaction;
   snapshot: PaymentRoutingSnapshot; nowMillis: number;
 }): Promise<void> {
   const {db, tx, snapshot, nowMillis} = params;
   assertPaymentRouteSnapshot(snapshot, {organizerId: snapshot.organizerId,
     purpose: snapshot.purpose, currency: snapshot.selection.currency});
+  if (snapshot.selection.route === "nepalDirect") {
+    await assertKhaltiBindingReady({db, tx, snapshot});
+    return;
+  }
   if (snapshot.selection.route === "razorpayRoute") {
     const {account} = await readReadyRouteAccount({db, tx,
       organizerId: snapshot.organizerId,

@@ -50,7 +50,7 @@ const STATED_ROUTES: Readonly<Record<PaymentRoute, StatedRoute>> = {
     providers: ["razorpay"], checkoutKeyPrefix: "rzp_"},
   razorpayRoute: {moneyFlow: "platformSplit", built: true,
     providers: ["razorpay"], checkoutKeyPrefix: "rzp_"},
-  nepalDirect: {moneyFlow: "hostCollected", built: false,
+  nepalDirect: {moneyFlow: "hostCollected", built: true,
     providers: ["khalti", "esewa"]},
   stripeConnectDirect: {moneyFlow: "hostCollected", built: false,
     providers: ["stripe"]},

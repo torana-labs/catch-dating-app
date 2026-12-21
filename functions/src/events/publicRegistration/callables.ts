@@ -24,8 +24,8 @@ import type {ManagePublicEventCheckoutCallableResponse as Response} from
   "../../shared/generated/managePublicEventCheckoutCallableResponse";
 import {
   eventAdmissionCollectionReady,
-  prepareRazorpayCollectionRouting,
-} from "../../payments/razorpayCollectionRouting";
+  prepareCollectionRouting,
+} from "../../payments/collectionRouting";
 import {cancelPaidEventAdmission} from
   "../../payments/eventCheckout/eventPaymentCancellation";
 import {resolveInviteAttributionToken} from "../inviteLinks";
@@ -94,7 +94,7 @@ export const publicCheckoutDefaults = {
   now: Date.now,
   guest: assertCurrentPublicGuest,
   source: readPublicEventSource,
-  prepareRouting: prepareRazorpayCollectionRouting,
+  prepareRouting: prepareCollectionRouting,
   collectionReady: eventAdmissionCollectionReady,
   reserve: reservePublicPayment,
   execution: publicPaymentExecutionFor,
@@ -371,7 +371,7 @@ export async function configureEventRegistrationHandler(
   }
   const routing =
     command.mode === "paid" ?
-      await routingOrNotReady(() => prepareRazorpayCollectionRouting({
+      await routingOrNotReady(() => prepareCollectionRouting({
         db,
         organizerId: command.organizerId,
         purpose: "eventAdmission",
