@@ -2,7 +2,7 @@ import {RAZORPAY_MARKET} from "../platform/paymentRoutes";
 import {CallableRequest, HttpsError, onCall} from
   "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import {createRazorpayClient, razorpayKeySecret} from
+import {createRazorpayClient, razorpayKeyId, razorpayKeySecret} from
   "./razorpay";
 import {requireAuth} from "../shared/auth";
 import {appCheckCallableOptionsWithSecrets} from "../shared/callableOptions";
@@ -23,10 +23,17 @@ import {
 } from
   "../shared/generated/validators/refreshRazorpayHostPaymentAccountInput";
 import type {
-  HostPaymentAccountDocument,
+  OrganizerPaymentConnectionDocument,
 } from "../shared/generated/firestoreAdminTypes";
-import {findHostPaymentAccount} from "./hostPaymentAccounts";
-import {ownsAnOrganizer} from "./hostPayoutAuthority";
+import {requireOrganizerManager} from "../shared/organizerManagerAuthority";
+import {
+  type ConnectionOnboarding,
+  findOnboardedConnection,
+  type OnboardedConnection,
+  onboardedConnectionDocument,
+  type PaymentMode,
+  razorpayModeFromKeyId,
+} from "./hostPaymentAccounts";
 
 interface RazorpayLinkedAccountSnapshot {
   id: string;
@@ -75,7 +82,10 @@ interface RazorpayHostAccountDeps {
   firestore: () => FirebaseFirestore.Firestore;
   razorpay: () => RazorpayHostAccountClient;
   serverTimestamp: () => unknown;
+  /** Test or live, from the configured Razorpay key id. */
+  mode: () => PaymentMode;
   checkRateLimit?: typeof defaultCheckRateLimit;
+  requireManager?: typeof requireOrganizerManager;
 }
 
 const defaultDeps: RazorpayHostAccountDeps = {
@@ -83,7 +93,9 @@ const defaultDeps: RazorpayHostAccountDeps = {
   razorpay: () => createRazorpayClient() as unknown as
     RazorpayHostAccountClient,
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
+  mode: () => razorpayModeFromKeyId(razorpayKeyId.value()),
   checkRateLimit: defaultCheckRateLimit,
+  requireManager: requireOrganizerManager,
 };
 
 export async function createRazorpayHostPaymentAccountHandler(
@@ -105,26 +117,31 @@ export async function createRazorpayHostPaymentAccountHandler(
     );
   }
 
+  const {organizerId} = payload;
   const db = deps.firestore();
   await deps.checkRateLimit?.(db, uid, "createRazorpayHostPaymentAccount", {
     maxRequests: 5, windowMs: 60 * 1000,
   });
-  if (!(await ownsAnOrganizer(db, uid))) {
-    throw new HttpsError(
-      "permission-denied",
-      "Only organizer owners can set up payouts."
-    );
-  }
+  await (deps.requireManager ?? requireOrganizerManager)({
+    db, organizerId, actorUid: uid,
+  });
+  const mode = deps.mode();
 
-  const existing = await findHostPaymentAccount(db, uid, "razorpay");
+  const existing = await findOnboardedConnection(db, organizerId,
+    "razorpayRoute", mode);
   const razorpay = deps.razorpay();
-  let accountId = existing.account ?
-    existing.account.razorpayAccountId ||
-      existing.account.providerAccountId :
-    "";
-  let productId = existing.account?.razorpayProductId ?? null;
-  const createdAt = existing.account?.createdAt ?? deps.serverTimestamp();
+  let previous = existing.connection;
+  let accountId = previous?.accountId ?? "";
+  let productId = previous?.onboarding.razorpayProductId ?? null;
   let accountStatus = "created";
+  const write = async (onboarding: ConnectionOnboarding) => {
+    const next = routeConnectionDocument({organizerId, mode,
+      connectedByUid: uid, accountId, onboarding, previous,
+      now: deps.serverTimestamp()});
+    await existing.ref.set(next);
+    previous = next;
+    return next;
+  };
 
   if (!accountId) {
     const account = await razorpay.accounts.create({
@@ -137,17 +154,11 @@ export async function createRazorpayHostPaymentAccountHandler(
       contact_name: payload.contactName,
       profile: {business_model: payload.businessModel},
       legal_info: {pan: payload.businessPan},
-      notes: {catch_host_uid: uid},
+      notes: {catch_organizer_id: organizerId, catch_host_uid: uid},
     });
     accountId = account.id;
     accountStatus = account.status;
-    await existing.ref.set(baseRazorpayDocument({
-      uid,
-      accountId,
-      productId: null,
-      createdAt,
-      updatedAt: deps.serverTimestamp(),
-    }));
+    await write(pendingOnboarding(null));
   }
 
   const stakeholders = await razorpay.stakeholders.all(accountId);
@@ -174,10 +185,10 @@ export async function createRazorpayHostPaymentAccountHandler(
     // Persist each provider-side identifier as soon as it exists. A retry after
     // a later settlement-details failure can then continue the same Route
     // product instead of requesting a duplicate configuration.
-    await existing.ref.set({
+    await write({
+      ...(previous?.onboarding ?? pendingOnboarding(null)),
       razorpayProductId: productId,
-      updatedAt: deps.serverTimestamp(),
-    }, {merge: true});
+    });
   }
 
   const product = await razorpay.products.edit(accountId, productId, {
@@ -188,113 +199,94 @@ export async function createRazorpayHostPaymentAccountHandler(
     },
     tnc_accepted: true,
   });
-  const next = razorpayDocument({
-    uid,
-    accountId,
-    productId,
-    accountStatus,
-    product,
-    createdAt,
-    updatedAt: deps.serverTimestamp(),
-  });
-  await existing.ref.set(next, {merge: true});
-  return {accountId, onboardingStatus: next.onboardingStatus};
+  const next = await write(routeOnboarding({productId, accountStatus,
+    product}));
+  return {accountId, onboardingStatus: next.onboarding.status};
 }
 
 export async function refreshRazorpayHostPaymentAccountHandler(
   request: CallableRequest<unknown>,
   deps: RazorpayHostAccountDeps = defaultDeps
-): Promise<{account: HostPaymentAccountDocument | null}> {
+): Promise<{connection: OrganizerPaymentConnectionDocument | null}> {
   const uid = requireAuth(request);
-  validateCallableWithAjv<RefreshRazorpayHostPaymentAccountCallablePayload>(
+  const {organizerId} = validateCallableWithAjv<
+    RefreshRazorpayHostPaymentAccountCallablePayload
+  >(
     request,
     validateRefreshRazorpayHostPaymentAccountCallablePayload,
-    (data) => data ?? {}
+    (data) => normalizePayloadStrings(data ?? {},
+      {stringFields: ["organizerId"]})
   );
   const db = deps.firestore();
   await deps.checkRateLimit?.(db, uid, "refreshRazorpayHostPaymentAccount", {
     maxRequests: 20, windowMs: 60 * 1000,
   });
-  const existing = await findHostPaymentAccount(db, uid, "razorpay");
-  if (!existing.account) return {account: null};
+  await (deps.requireManager ?? requireOrganizerManager)({
+    db, organizerId, actorUid: uid,
+  });
+  const mode = deps.mode();
+  const existing = await findOnboardedConnection(db, organizerId,
+    "razorpayRoute", mode);
+  const previous = existing.connection;
+  if (!previous) return {connection: null};
 
-  const accountId = existing.account.razorpayAccountId ||
-    existing.account.providerAccountId;
-  const productId = existing.account.razorpayProductId;
+  const accountId = previous.accountId;
+  const productId = previous.onboarding.razorpayProductId;
   if (!accountId || !productId) {
-    return {account: existing.account};
+    return {connection: previous};
   }
   const razorpay = deps.razorpay();
   const [account, product] = await Promise.all([
     razorpay.accounts.fetch(accountId),
     razorpay.products.fetch(accountId, productId),
   ]);
-  const next = razorpayDocument({
-    uid,
-    accountId,
-    productId,
-    accountStatus: account.status,
-    product,
-    createdAt: existing.account.createdAt,
-    updatedAt: deps.serverTimestamp(),
-  });
-  await existing.ref.set(next, {merge: true});
-  return {account: next};
+  const next = routeConnectionDocument({organizerId, mode,
+    connectedByUid: previous.connectedByUid, accountId,
+    onboarding: routeOnboarding({productId, accountStatus: account.status,
+      product}),
+    previous, now: deps.serverTimestamp()});
+  await existing.ref.set(next);
+  return {connection: next};
 }
 
-function baseRazorpayDocument({
-  uid,
-  accountId,
-  productId,
-  createdAt,
-  updatedAt,
-}: {
-  uid: string;
+function routeConnectionDocument(params: {
+  organizerId: string;
+  mode: PaymentMode;
+  connectedByUid: string;
   accountId: string;
-  productId: string | null;
-  createdAt: unknown;
-  updatedAt: unknown;
-}): HostPaymentAccountDocument {
+  onboarding: ConnectionOnboarding;
+  previous: OnboardedConnection | null;
+  now: unknown;
+}): OnboardedConnection {
+  return onboardedConnectionDocument({...params, provider: "razorpayRoute"});
+}
+
+function pendingOnboarding(productId: string | null): ConnectionOnboarding {
   return {
-    userId: uid,
-    provider: "razorpay",
     country: RAZORPAY_MARKET.merchantCountry,
     defaultCurrency: RAZORPAY_MARKET.currency,
-    providerAccountId: accountId,
-    stripeAccountId: "",
-    razorpayAccountId: accountId,
-    razorpayProductId: productId,
     chargesEnabled: false,
     payoutsEnabled: false,
     detailsSubmitted: false,
-    onboardingStatus: "pending",
+    status: "pending",
     disabledReason: null,
     requirementsCurrentlyDue: [],
     requirementsPastDue: [],
     requirementsPendingVerification: [],
-    lastStripeEventId: null,
-    createdAt: createdAt as FirebaseFirestore.Timestamp,
-    updatedAt: updatedAt as FirebaseFirestore.Timestamp,
+    razorpayProductId: productId,
+    lastProviderEventId: null,
   };
 }
 
-function razorpayDocument({
-  uid,
-  accountId,
+function routeOnboarding({
   productId,
   accountStatus,
   product,
-  createdAt,
-  updatedAt,
 }: {
-  uid: string;
-  accountId: string;
   productId: string;
   accountStatus: string;
   product: RazorpayRouteProductSnapshot;
-  createdAt: unknown;
-  updatedAt: unknown;
-}): HostPaymentAccountDocument {
+}): ConnectionOnboarding {
   const requirements = (product.requirements ?? [])
     .map((requirement) =>
       requirement.field_reference ?? requirement.reason_code
@@ -306,18 +298,11 @@ function razorpayDocument({
   const complete = accountStatus !== "suspended" &&
     product.activation_status === "activated";
   return {
-    ...baseRazorpayDocument({
-      uid,
-      accountId,
-      productId,
-      createdAt,
-      updatedAt,
-    }),
+    ...pendingOnboarding(productId),
     chargesEnabled: complete,
     payoutsEnabled: complete,
     detailsSubmitted: true,
-    onboardingStatus: complete ? "complete" : restricted ? "restricted" :
-      "pending",
+    status: complete ? "complete" : restricted ? "restricted" : "pending",
     disabledReason: restricted ?
       "Razorpay needs more information before Route payouts can be enabled." :
       null,
@@ -329,7 +314,8 @@ function razorpayDocument({
 function normalizeRazorpayHostPayload(data: unknown): unknown {
   const normalized = normalizePayloadStrings(data, {
     stringFields: [
-      "legalBusinessName", "businessType", "contactName", "email", "phone",
+      "organizerId", "legalBusinessName", "businessType", "contactName",
+      "email", "phone",
       "businessModel", "businessPan", "bankAccountNumber", "ifscCode",
       "beneficiaryName", "stakeholderName", "stakeholderEmail",
       "stakeholderPhone", "stakeholderPan",

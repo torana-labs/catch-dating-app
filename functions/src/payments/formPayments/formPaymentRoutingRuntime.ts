@@ -170,9 +170,9 @@ export async function formPaymentCollectionSetup(input: {
     if (route === "razorpayRoute") {
       const profile = await deps.platform(deps.platformVersion());
       if (profile.mode !== mode) return result;
-      const {account} = await readReadyRouteAccount(input);
+      const {account} = await readReadyRouteAccount({...input, mode});
       await deps.verifyDestination(profile, account.providerAccountId,
-        account.razorpayProductId!);
+        account.razorpayProductId);
       return {...result, ready: true};
     }
     if (route === "razorpayOAuth") {

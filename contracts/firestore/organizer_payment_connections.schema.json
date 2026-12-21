@@ -2,12 +2,13 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/organizer_payment_connections.schema.json",
   "title": "OrganizerPaymentConnectionDocument",
-  "description": "An organizer's own merchant account: Razorpay through OAuth in India, or Khalti or eSewa keys the organizer entered in Nepal. Secret values are held in the bound credential vault; this server-only document contains pinned references. Token, refresh and webhook fields apply to Razorpay only and stay null for Khalti and eSewa.",
+  "description": "An organizer's own payment account. Razorpay through OAuth in India, or Khalti or eSewa keys the organizer entered in Nepal; and accounts the provider onboards for the organizer (Stripe Connect hosted onboarding, Razorpay Route linked accounts), which carry `onboarding` and use the deterministic id {organizerId}_stripe_{mode} or {organizerId}_razorpayRoute_{mode}. Secret values are held in the bound credential vault; this server-only document contains pinned references. Token, refresh and webhook fields apply to Razorpay OAuth only and stay null for every other connection.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "organizerId",
     "provider",
+    "connection",
     "mode",
     "status",
     "accountId",
@@ -33,7 +34,18 @@
       "enum": [
         "razorpay",
         "khalti",
-        "esewa"
+        "esewa",
+        "stripe"
+      ]
+    },
+    "connection": {
+      "description": "How the organizer's account was connected. Matches the payments catalog's accountConnection ability (oauth, apiKeys, hostedOnboarding), plus linkedAccount for a Razorpay Route linked account. Readers of one kind filter on it, so a Route linked account is never taken for a Razorpay OAuth merchant.",
+      "type": "string",
+      "enum": [
+        "oauth",
+        "apiKeys",
+        "hostedOnboarding",
+        "linkedAccount"
       ]
     },
     "mode": {
@@ -125,12 +137,106 @@
       ],
       "minLength": 1,
       "maxLength": 80
+    },
+    "onboarding": {
+      "description": "Provider onboarding state, present exactly when connection is hostedOnboarding (Stripe Connect) or linkedAccount (a Razorpay Route linked account).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "country",
+        "defaultCurrency",
+        "chargesEnabled",
+        "payoutsEnabled",
+        "detailsSubmitted",
+        "status",
+        "disabledReason",
+        "requirementsCurrentlyDue",
+        "requirementsPastDue",
+        "requirementsPendingVerification",
+        "razorpayProductId",
+        "lastProviderEventId"
+      ],
+      "properties": {
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "defaultCurrency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "chargesEnabled": {
+          "type": "boolean"
+        },
+        "payoutsEnabled": {
+          "type": "boolean"
+        },
+        "detailsSubmitted": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "complete",
+            "restricted"
+          ]
+        },
+        "disabledReason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 240
+        },
+        "requirementsCurrentlyDue": {
+          "type": "array",
+          "maxItems": 80,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "requirementsPastDue": {
+          "type": "array",
+          "maxItems": 80,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "requirementsPendingVerification": {
+          "type": "array",
+          "maxItems": 80,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "razorpayProductId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 120
+        },
+        "lastProviderEventId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 180
+        }
+      }
     }
   },
   "x-firestore-collection": "organizerPaymentConnections",
   "x-firestore-path": "organizerPaymentConnections/{connectionId}",
   "x-document-id-field": "connectionId",
-  "x-owner": "organizer form payment server operations",
+  "x-owner": "organizer payment server operations: Razorpay OAuth, Khalti and eSewa keys, and Stripe Connect and Razorpay Route onboarding",
   "allOf": [
     {
       "if": {
@@ -175,6 +281,84 @@
           "refreshLeaseUntil": {
             "type": "null"
           }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "provider": {
+            "const": "razorpay"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "connection": {
+            "enum": [
+              "oauth",
+              "linkedAccount"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "provider": {
+            "const": "stripe"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "connection": {
+            "const": "hostedOnboarding"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "provider": {
+            "enum": [
+              "khalti",
+              "esewa"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "connection": {
+            "const": "apiKeys"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "connection": {
+            "enum": [
+              "hostedOnboarding",
+              "linkedAccount"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "onboarding"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "onboarding"
+          ]
         }
       }
     }

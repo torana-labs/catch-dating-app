@@ -3972,18 +3972,6 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // ── Payments ──────────────────────────────────────────────────────────────
-    // Server-owned Stripe Connect and Razorpay Route account state. New ids are
-    // {uid}_{provider}; resource ownership keeps both direct reads and the
-    // host's provider-list query scoped to the signed-in user. Legacy Stripe
-    // documents keyed by uid remain readable during migration.
-    match /hostPaymentAccounts/{accountId} {
-      allow read: if isAuthed() &&
-        (resource.data.userId == request.auth.uid ||
-          accountId == request.auth.uid);
-      allow write: if false;
-    }
-
     // ── Paid host memberships (docs/plans/host_memberships_spec.md) ────────
     // Every membership document is server-owned. Members read only their own
     // membership, checkout and booking savings; signed-in users read

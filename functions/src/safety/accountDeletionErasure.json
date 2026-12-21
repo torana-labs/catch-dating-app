@@ -650,10 +650,6 @@
       "needsDecision": true,
       "reason": "Projection of an organiser's website owner page naming ownerUid. Deletion clears organizers.ownerUserId, but only this view's own writer refreshes it. Proposed: refresh or clear it at deletion."
     },
-    "hostPaymentAccounts": {
-      "handling": "kept",
-      "reason": "Payout-provider account state of a host. Financial record kept for payments and fraud (deletedUsers.retainedFor); the uid ties the ledger entry to the account that paid, earned or was charged."
-    },
     "hostProfiles": {
       "handling": "deleted",
       "how": "Deleted at the start of account deletion, with the avatar file."

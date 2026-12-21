@@ -175,7 +175,7 @@ export async function membershipReadiness(runtime: Pick<
         .catch(() => membershipUnavailable("payoutAccountNotReady"));
       if (config.mode !== mode) membershipUnavailable("payoutAccountNotReady");
       const {bindingId, account} = await runtime.readyRouteAccount({db,
-        organizerId}).catch(() =>
+        organizerId, mode}).catch(() =>
         membershipUnavailable("payoutAccountNotReady"));
       result.binding = {provider: "razorpay", moneyFlow,
         providerAccountId: account.providerAccountId, bindingId, mode};

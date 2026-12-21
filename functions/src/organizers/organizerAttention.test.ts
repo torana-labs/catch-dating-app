@@ -14,7 +14,6 @@ import type {EventAssistanceCaseDocument} from
 import type {
   EventDocument,
   EventBookingDocument,
-  HostPaymentAccountDocument,
   OrganizerApplicationDocument,
   OrganizerAttentionItemDocument,
   OrganizerDocument,
@@ -38,6 +37,7 @@ import {
   deriveOrganizerAttentionItems,
   DesiredHostAttentionItem,
   OfferAttentionSource,
+  OnboardedConnection,
   OrganizerAttentionSources,
 } from "./organizerAttentionPolicy";
 
@@ -238,7 +238,7 @@ test("latest terminal outcomes resolve failures without weak proxies", () => {
     nowMillis - 25 * hourMillis
   )];
   base.paymentAccounts.razorpay = row(
-    "owner-1_razorpay",
+    "organizer-1_razorpayRoute_live",
     paymentAccount({ready: true}),
     nowMillis
   );
@@ -1262,19 +1262,26 @@ function automationRun(overrides: {
   } as unknown as OrganizerFormAutomationRunDocument;
 }
 
-function paymentAccount(params: {ready: boolean}): HostPaymentAccountDocument {
+function paymentAccount(params: {ready: boolean}): OnboardedConnection {
   return {
-    userId: "owner-1",
+    organizerId: "organizer-1",
     provider: "razorpay",
-    chargesEnabled: params.ready,
-    payoutsEnabled: params.ready,
-    detailsSubmitted: params.ready,
-    onboardingStatus: params.ready ? "complete" : "restricted",
-    requirementsCurrentlyDue: params.ready ? [] : ["bank_account"],
-    requirementsPastDue: [],
-    requirementsPendingVerification: [],
+    connection: "linkedAccount",
+    mode: "live",
+    status: params.ready ? "ready" : "needsAttention",
+    accountId: "acc_route",
+    connectedByUid: "owner-1",
     updatedAt: timestamp(nowMillis),
-  } as unknown as HostPaymentAccountDocument;
+    onboarding: {
+      chargesEnabled: params.ready,
+      payoutsEnabled: params.ready,
+      detailsSubmitted: params.ready,
+      status: params.ready ? "complete" : "restricted",
+      requirementsCurrentlyDue: params.ready ? [] : ["bank_account"],
+      requirementsPastDue: [],
+      requirementsPendingVerification: [],
+    },
+  } as unknown as OnboardedConnection;
 }
 
 function offer(overrides: Partial<OfferAttentionSource> = {}):

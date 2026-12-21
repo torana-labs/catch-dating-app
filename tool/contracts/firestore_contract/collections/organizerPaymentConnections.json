@@ -8,7 +8,7 @@
   "rulesTestNames": [
     "keeps guest payment state server-only"
   ],
-  "owner": "organizer form payment server operations",
+  "owner": "organizer payment server operations: Razorpay OAuth, Khalti and eSewa keys, and Stripe Connect and Razorpay Route onboarding",
   "writerContext": "payments",
   "read": "server only; owner and manager callable projections omit credentials",
   "write": "server only",
@@ -20,6 +20,13 @@
     "organizerRazorpayPartnerWebhook",
     "managePublicEventCheckout",
     "manageEventOfferCheckout",
-    "prepareOrganizerFormPayment"
+    "prepareOrganizerFormPayment",
+    "createStripeHostOnboardingLink",
+    "refreshStripeHostPaymentAccount",
+    "createRazorpayHostPaymentAccount",
+    "refreshRazorpayHostPaymentAccount",
+    "stripeWebhook",
+    "createStripeCheckoutSession",
+    "onOrganizerAttentionPaymentAccountChanged"
   ]
 }

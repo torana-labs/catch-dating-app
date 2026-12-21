@@ -101,18 +101,17 @@ test("a move between organizers evaluates both", async () => {
     {organizerId: "old"}, {organizerId: "new"}), ["old", "new"]);
 });
 
-test("payment accounts evaluate every organizer the owner could own",
+test("payment connections evaluate their organizer when onboarding changes",
   async () => {
-    const store = new AudienceTestStore({
-      "organizers/by-ownership": {ownership: {ownerUserId: "owner-1"}},
-      "organizers/by-owner": {ownerUserId: "owner-1"},
-      "organizers/by-host": {hostUserId: "owner-1", ownerUserId: "owner-1"},
-      "organizers/other": {ownerUserId: "owner-2"},
-    });
-    const ids = await resolveAttentionOrganizerIds(store.asFirestore(),
-      "hostPaymentAccounts", "owner-1_razorpay", {userId: "owner-1"},
-      {userId: "owner-1", chargesEnabled: true});
-    assert.deepEqual(ids.sort(), ["by-host", "by-owner", "by-ownership"]);
-    assert.deepEqual(await resolveAttentionOrganizerIds(store.asFirestore(),
-      "hostPaymentAccounts", "x", undefined, {provider: "stripe"}), []);
+    const onboarding = {status: "pending"};
+    assert.deepEqual(await resolve("organizerPaymentConnections",
+      {organizerId: "org", onboarding},
+      {organizerId: "org", onboarding: {...onboarding, status: "complete"}},
+      "org_razorpayRoute_test"), ["org"]);
+    // Creates always run; OAuth token refreshes skip.
+    assert.deepEqual(await resolve("organizerPaymentConnections", undefined,
+      {organizerId: "org", provider: "stripe", onboarding}), ["org"]);
+    assert.deepEqual(await resolve("organizerPaymentConnections",
+      {organizerId: "org", provider: "razorpay", publicToken: "a"},
+      {organizerId: "org", provider: "razorpay", publicToken: "b"}), []);
   });

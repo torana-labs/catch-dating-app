@@ -117,9 +117,11 @@ test("other organizers' and Razorpay connections are out of reach",
   async () => {
     const h = harness({
       [`organizerPaymentConnections/${first}`]: {organizerId: "someone_else",
-        provider: "khalti", mode: "live", status: "ready",
+        provider: "khalti",
+        connection: "apiKeys", mode: "live", status: "ready",
         secretVersionResource: null},
       "organizerPaymentConnections/rpc_x": {organizerId, provider: "razorpay",
+        connection: "oauth",
         mode: "live", status: "ready"},
     });
     await assert.rejects(h.call({action: "disconnect", connectionId: first}),

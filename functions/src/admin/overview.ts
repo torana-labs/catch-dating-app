@@ -388,19 +388,20 @@ async function countCollection(
 }
 
 /**
- * Counts hosts whose payment account is not complete.
+ * Counts organizers whose onboarded payout account (Stripe Connect or
+ * Razorpay Route, in organizerPaymentConnections) is not complete.
  * @param {FirebaseFirestore.Firestore} db Firestore instance.
- * @return {Promise<number>} Restricted or incomplete host account count.
+ * @return {Promise<number>} Restricted or incomplete payout account count.
  */
 async function countPayoutRestrictedHosts(
   db: FirebaseFirestore.Firestore
 ): Promise<number> {
-  const statuses = ["notStarted", "pending", "restricted"];
+  const statuses = ["pending", "restricted"];
   const counts = await Promise.all(
     statuses.map((status) =>
       countCollection(
-        db.collection("hostPaymentAccounts")
-          .where("onboardingStatus", "==", status)
+        db.collection("organizerPaymentConnections")
+          .where("onboarding.status", "==", status)
       )
     )
   );
