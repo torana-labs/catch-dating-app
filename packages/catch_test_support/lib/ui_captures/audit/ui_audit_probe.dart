@@ -241,9 +241,12 @@ Future<void> _auditOne(
         providerOverrides: entry.providerOverrides,
         themes: const [CaptureTheme.light],
       );
+      // What each pass measured, so a run shows what the taller render added.
       passes.add({
         'height': height,
         'scrollLeft': extent.isFinite ? extent : -1,
+        'texts': (row['texts'] as List?)?.length ?? 0,
+        'pieces': (row['pieces'] as List?)?.length ?? 0,
       });
       if (settle || !fullPage || extent <= 1) break;
       if (passes.length >= 2 &&

@@ -71,7 +71,7 @@ code{font:12px/18px var(--mono)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .legend span::before{content:"";display:inline-block;width:12px;height:12px;border:2px solid var(--rule);border-radius:3px;margin-right:6px;vertical-align:-2px}
 .legend span.fit::before{border-color:var(--fit)}
-.legend span.fold::before{border:0;border-top:2px dashed #E0457B;height:0;width:16px;vertical-align:3px}
+.legend span.lfold::before{border:0;border-top:2px dashed #E0457B;height:0;width:16px;vertical-align:3px}
 details summary{cursor:pointer;color:var(--muted)}
 .linkish{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .linkish:focus-visible{outline:2px solid currentColor;outline-offset:2px}
@@ -106,7 +106,7 @@ dialog::backdrop{background:rgba(20,17,20,.6)}
 <section id="top" aria-labelledby="top-h"></section>
 <section id="screens-sec" aria-labelledby="screens-h">
 <h2 id="screens-h">Screens</h2>
-<div class="legend"><span class="fit">Text cut off, a word broken, or a layout overflow</span><span>A rule finding with a position</span><span class="fold">Where the first screen ends</span></div>
+<div class="legend"><span class="fit">Text cut off, a word broken, or a layout overflow</span><span>A rule finding with a position</span><span class="lfold">Where the first screen ends</span></div>
 <div class="bar" id="bar" role="group" aria-label="Filters"></div>
 <div class="grid" id="grid"></div>
 </section>
@@ -142,7 +142,8 @@ const el = (tag, attrs = {}, ...kids) => {
   for (const k of kids) if (k !== null && k !== undefined && k !== false) n.append(k);
   return n;
 };
-const labels = Object.keys(R.summary);
+const labels = R.summary.map(s => s.label);
+const summaryOf = label => R.summary.find(s => s.label === label);
 const primaryLabel = labels.includes("390") ? "390" : labels[0];
 const state = {width: primaryLabel, sort: "worst", q: "", only: false, label: primaryLabel};
 let visible = [];
@@ -212,7 +213,7 @@ function renderChecks() {
   const holder = el("div");
   const draw = () => {
     holder.replaceChildren();
-    const s = R.summary[state.label];
+    const s = summaryOf(state.label);
     const rows = s.checks.map(c => [el("code", {text: c.check}), c.title, c.breaks, c.screens, c.mostly.map(m => m[0] + " (" + m[1] + ")").join("; ")]);
     rows.push([el("code", {text: "fit"}), "Text is not cut off, no word breaks across lines, no layout overflow", s.fit.cut + s.fit.broken + s.fit.overflow, s.fit.screens, "cut off " + s.fit.cut + "; broken words " + s.fit.broken + "; overflows " + s.fit.overflow + "; other errors " + s.fit.errors]);
     holder.append(el("p", {class: "lead", text: plural(s.screens, "screen", "screens") + " at " + (s.label === "wide" ? "their own wide size" : s.label + " wide") + ". " + plural(s.stats.fullPage.taller, "page was", "pages were") + " taller than one screen and rendered in full."}));
@@ -363,7 +364,7 @@ function openAt(i) {
     if (v.threw) notes.push(v.label + ": the render failed: " + v.threw);
     if (v.fullPageStop) notes.push(v.label + ": full page stopped early: " + v.fullPageStop);
   }
-  if (b64(s)) notes.push("Before images come from run " + R.baseline.baseRunId + ".");
+  if (R.baseline && BASE_IMG[s.id]) notes.push("Before images come from run " + R.baseline.baseRunId + ".");
   list("Notes", notes, true);
   if (!panel.children.length) panel.append(el("p", {text: "No problems measured on this screen."}));
   body.append(panel);
@@ -383,7 +384,6 @@ function openAt(i) {
   if (!dlg.open) dlg.showModal();
   body.scrollTop = 0;
 }
-const b64 = s => R.baseline && BASE_IMG[s.id];
 document.getElementById("close").onclick = () => dlg.close();
 document.getElementById("prev").onclick = () => openAt(openIndex - 1);
 document.getElementById("next").onclick = () => openAt(openIndex + 1);

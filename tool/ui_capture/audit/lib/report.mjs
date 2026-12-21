@@ -166,7 +166,7 @@ export function buildReport({runDir, rules, rulesInfo, app, runId, options, cove
       clean: screens.filter(s => s.score === 0 && !s.failed).length,
       points: screens.reduce((n, s) => n + s.score, 0),
     },
-    summary: Object.fromEntries(labels.map(label => [label, summarize(screens, label)])),
+    summary: labels.map(label => summarize(screens, label)),
     kitWide: [...kitWide.values()].sort((a, b) => b.screens.length - a.screens.length || a.key.localeCompare(b.key)),
     top,
     failures,

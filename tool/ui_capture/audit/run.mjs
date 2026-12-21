@@ -179,7 +179,8 @@ export function printSummary(report, runDir) {
   const t = report.totals;
   lines.push("", `UI audit ${report.app} · run ${report.runId}`);
   lines.push(`Screens ${t.screens} · renders ${t.renders} · failures ${t.failures} · own problems on ${t.screensWithOwnProblems} · text fit on ${t.screensWithFitProblems} · clean ${t.clean} · points ${t.points}`);
-  for (const [label, s] of Object.entries(report.summary)) {
+  for (const s of report.summary) {
+    const label = s.label;
     lines.push("", `Checks at ${label === "wide" ? "own wide size" : label + " wide"} (${s.screens} screens): breaks / screens`);
     for (const c of s.checks) if (c.breaks) lines.push(`  ${c.check.padEnd(14)} ${String(c.breaks).padStart(5)} ${String(c.screens).padStart(5)}   ${c.mostly.slice(0, 3).map(m => `${m[0]} (${m[1]})`).join("; ")}`);
     lines.push(`  ${"fit".padEnd(14)} ${String(s.fit.cut + s.fit.broken + s.fit.overflow).padStart(5)} ${String(s.fit.screens).padStart(5)}   cut ${s.fit.cut}; broken ${s.fit.broken}; overflow ${s.fit.overflow}; other errors ${s.fit.errors}`);
