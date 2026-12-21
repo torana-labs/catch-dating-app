@@ -1,4 +1,6 @@
 import {Timestamp} from "firebase-admin/firestore";
+import type {PublicEventPaymentDocument} from
+  "../../shared/generated/firestoreAdminTypes";
 import {HttpsError} from "firebase-functions/v2/https";
 import {paymentRoutingSnapshotsMatch, type PaymentRoutingSnapshot} from
   "../paymentRouting";
@@ -23,6 +25,8 @@ export interface CheckoutLedgerState {
   providerPaymentId: string | null;
   providerRefundId: string | null;
   refundedAmountPaise: number;
+  /** Every refund, in order; absent on records from before refunds[]. */
+  refunds?: PaymentRefund[];
   reservationReleased: boolean;
   leaseUntil: FirebaseFirestore.Timestamp | null;
   capturedAt: FirebaseFirestore.Timestamp | null;
@@ -313,8 +317,11 @@ export class CheckoutProcessor<P extends CheckoutLedgerState> {
           payment.leaseUntil && payment.leaseUntil.toMillis() > now ||
           (payment.settlement?.leaseUntilMillis ?? 0) > now) return null;
       const leaseUntil = Timestamp.fromMillis(now + 180_000);
-      tx.update(this.ref(), {leaseUntil});
-      return {payment, leaseUntil};
+      // The refund is recorded, with its frozen key, before the provider is
+      // asked, so a lost answer is looked up rather than refunded twice.
+      const refunds = pendingRefund(payment, port.refundIdempotencyKey, now);
+      tx.update(this.ref(), {leaseUntil, refunds});
+      return {payment: {...payment, refunds}, leaseUntil};
     });
     if (!claim) return;
     try {
@@ -340,7 +347,13 @@ export class CheckoutProcessor<P extends CheckoutLedgerState> {
           return;
         }
         const extra = await port.onRefundRecorded?.(tx, current) ?? {};
+        const settledAtMillis = refund.status === "pending" ? null :
+          this.now();
         tx.update(this.ref(), {...extra, providerRefundId: refund.id,
+          refunds: (current.refunds ?? []).map((entry) =>
+            entry.idempotencyKey === port.refundIdempotencyKey ?
+              {...entry, providerRefundId: refund.id, state: refund.status,
+                settledAtMillis} : entry),
           leaseUntil: null,
           ...(current.cancellation && current.settlement &&
             refund.status === "processed" ? {
@@ -381,4 +394,29 @@ export class CheckoutProcessor<P extends CheckoutLedgerState> {
   private expire() {
     return this.deps.port.expire(this.now());
   }
+}
+
+/** One refund of a payment, as every payment record embeds it. */
+export type PaymentRefund =
+  NonNullable<PublicEventPaymentDocument["refunds"]>[number];
+
+/**
+ * The payment's refunds with this refund pending: the one already recorded
+ * under the key, or a new full refund. A record from before refunds[] that
+ * already names a provider refund starts its list with that refund.
+ * @param {CheckoutLedgerState} payment The payment being refunded.
+ * @param {string} idempotencyKey The refund's frozen provider key.
+ * @param {number} now Epoch milliseconds.
+ * @return {PaymentRefund[]} The refunds to store.
+ */
+export function pendingRefund(payment: CheckoutLedgerState,
+  idempotencyKey: string, now: number): PaymentRefund[] {
+  const refunds = payment.refunds ?? [];
+  if (refunds.some((entry) => entry.idempotencyKey === idempotencyKey)) {
+    return refunds;
+  }
+  return [...refunds, {amountMinor: payment.amountPaise, idempotencyKey,
+    providerRefundId: payment.providerRefundId, state: "pending",
+    reason: payment.cancellation ? "cancellation" : "unfulfilled",
+    startedAtMillis: now, settledAtMillis: null}];
 }

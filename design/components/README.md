@@ -230,8 +230,11 @@ its `states`, the `slots` that are its named composition regions, and its own
 documents that have no registry symbol of their own, such as `DateTile` on
 `catch.index_row`.
 
-`node tool/design/import_ds_props.mjs` writes this block from the design source;
-nobody edits it by hand. `tool/design/lib/system_components.mjs` says which records
+`node tool/design/import_ds_props.mjs --source <catch-design-source>` writes this
+block from the design source; nobody edits it by hand. The tool reads a source
+only when `--source` names one, never a checkout it finds beside the repo, which
+may be stale. Without it, `--check` compares props, slots and Flutter sections
+against the committed copies, as CI does. `tool/design/lib/system_components.mjs` says which records
 carry which system component, as the redesign programme's component matrix assigns
 them. `check_component_contracts.mjs` requires a T1 or T2 record the table assigns
 to keep its block, and fails a block whose name `system/index.d.ts` does not declare.

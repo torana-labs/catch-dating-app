@@ -144,15 +144,21 @@ test("UI, kernel and l10n source and tests receive explicit analyzer targets", (
   });
 });
 
-// Catch UI is excluded from root analysis, so its own options keep the
-// semantic plugin block. Analyzers before Dart 3.14 ignored it; 3.14 honours it
-// and reports findings in library code that was never held to these rules, so
-// the block stays parked (commented) until those are cleared.
-test("the shared UI package keeps the Catch semantic lint plugin block", () => {
+// Catch UI is excluded from root analysis and Widgetbook sits outside the
+// workspace, so each one's own options must load the semantic plugin. A
+// commented-out block would let a package read clean without running a rule.
+test("the shared UI package enables the Catch semantic lint plugin", () => {
   const optionsUrl = new URL("../../packages/catch_ui/analysis_options.yaml", import.meta.url);
   const options = fs.readFileSync(optionsUrl, "utf8");
-  assert.match(options, /^(?:# )?plugins:\n(?:# )?  catch_ui_lints:\n(?:# )?    path: \.\.\/catch_ui_lints$/mu);
+  assert.match(options, /^plugins:\n  catch_ui_lints:\n    path: \.\.\/catch_ui_lints$/mu);
   assert.ok(fs.existsSync(new URL("../catch_ui_lints/pubspec.yaml", optionsUrl)));
+});
+
+test("Widgetbook enables the Catch semantic lint plugin", () => {
+  const optionsUrl = new URL("../../widgetbook/analysis_options.yaml", import.meta.url);
+  const options = fs.readFileSync(optionsUrl, "utf8");
+  assert.match(options, /^plugins:\n  catch_ui_lints:\n    path: \.\.\/packages\/catch_ui_lints$/mu);
+  assert.ok(fs.existsSync(new URL("../packages/catch_ui_lints/pubspec.yaml", optionsUrl)));
 });
 
 // The analyzer loads plugins only from the workspace root and warns on a

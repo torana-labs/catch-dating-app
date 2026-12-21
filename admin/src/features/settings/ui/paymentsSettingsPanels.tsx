@@ -25,15 +25,30 @@ import type {PaymentRoutingController} from "../controllers/usePaymentRoutingCon
 import {
   describeSelection,
   followsLegacyConnections,
+  followsMarketDefault,
+  isEnabledChoice,
   legacyFormFeeLabel,
   livePurposes,
+  marketDefaultLabel,
   modeOptions,
-  routeOptions,
+  routeChoices,
   routingPurposeLabels,
   routingPurposes,
   storedSelection,
   type RoutingChoice,
+  type RoutingScope,
 } from "../controllers/paymentRoutingForm";
+import {generatedMarketCountries} from "../../../shared/config/generated/marketCatalog";
+
+const everyMarket = "all";
+const scopeValues = [everyMarket, ...generatedMarketCountries.map((country) => country.isoCode)];
+function scopeLabel(value: string): string {
+  return value === everyMarket ? "Every market (default)" :
+    generatedMarketCountries.find((country) => country.isoCode === value)?.name ?? value;
+}
+function scopeOf(value: string | null): RoutingScope {
+  return !value || value === everyMarket ? null : value;
+}
 
 /** The editors Settings → Payments opens in its detail pane. */
 export type PaymentsEdit = "terms" | "organizer-terms" | "collection" | "credit" | "plans" | "messaging";
@@ -121,15 +136,25 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
         <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Tools only, no ticketing" value={<Value>{platform ? `${value("toolsOnlyFee")} a cycle` : "Not set"}</Value>} />
       </CatchSection>
       <CatchSection container="tile" note="who takes each kind of payment, and whether it is real money" title="Who collects what">
+        <CatchField
+          helperText="A market's own policy replaces the default for organizers in that country."
+          itemLabelBuilder={scopeLabel}
+          onChanged={(value) => routing.setScope(scopeOf(value))}
+          recipe="select"
+          title="Market"
+          value={routing.scope ?? everyMarket}
+          values={scopeValues}
+        />
         {routing.policy ? routingPurposes.map((purpose) => {
+          const inherits = followsMarketDefault(routing.policy!);
           const legacy = followsLegacyConnections(routing.policy!, purpose);
-          const current = describeSelection(storedSelection(routing.policy!, purpose));
-          const mode = legacy ? "Each connection's mode" : current.mode === "live" ? "Live" : current.mode === "test" ? "Test mode" : "Off";
+          const current = describeSelection(routing.policy!, storedSelection(routing.policy!, purpose));
+          const mode = inherits ? "Default" : legacy ? "Each connection's mode" : current.mode === "live" ? "Live" : current.mode === "test" ? "Test mode" : "Off";
           return (
             <Row
               action={change(routing.canManage ? () => onEdit("collection") : null)}
               key={purpose}
-              subtitle={legacy ? legacyFormFeeLabel : current.route}
+              subtitle={inherits ? marketDefaultLabel : legacy ? legacyFormFeeLabel : current.route}
               title={routingPurposeLabels[purpose]}
               value={<Value tone={mode === "Live" ? "positiveText" : mode === "Off" ? "ink2" : "attentionText"}>{mode}</Value>}
             />
@@ -416,7 +441,8 @@ export function renderRoutingEditor(controller: PaymentRoutingController, onDone
 
 function RoutingEditor({controller, onDone}: {controller: PaymentRoutingController; onDone: () => void}) {
   const editor = controller.editor;
-  const header = <CatchWorkspaceHeader back={{label: "Back to Payments", onPressed: () => { controller.cancelEdit(); onDone(); }}} kicker="Settings · Payments" title="Who collects what" />;
+  const market = controller.scope === null ? "every market" : scopeLabel(controller.scope);
+  const header = <CatchWorkspaceHeader back={{label: "Back to Payments", onPressed: () => { controller.cancelEdit(); onDone(); }}} kicker={`Settings · Payments · ${controller.scope === null ? "Every market" : market}`} title="Who collects what" />;
   if (!editor) {
     return <>{header}<CatchLegacyText as="p" color={controller.loadState === "error" ? "danger" : "ink2"} variant="bodyM">
       {controller.loadState === "error" ? controller.loadError ?? "Payment routing could not load." : "Loading who collects"}
@@ -460,12 +486,13 @@ function RoutingEditor({controller, onDone}: {controller: PaymentRoutingControll
       {header}
       <CatchGap size="section">
         <CatchLegacyText as="p" color="ink2" variant="bodyM">
-          Who collects each kind of payment, and whether it is real money. An organizer override still takes precedence, and a route here does not prove the Razorpay account behind it is ready.
+          {`Who collects each kind of payment in ${market}, and whether it is real money. Only routes built for this market are offered. An organizer override still takes precedence, and a route here does not prove the account behind it is ready.`}
         </CatchLegacyText>
         {routingPurposes.map((purpose) => {
           const draft = editor.draft[purpose];
-          const stored = describeSelection(storedSelection(editor.base, purpose));
-          const choices = draft.route === "unsupported" ? [{value: "unsupported", label: `Keep ${stored.route}`}, ...routeOptions] : [...routeOptions];
+          const stored = describeSelection(editor.base, storedSelection(editor.base, purpose));
+          const offered = routeChoices(editor.base);
+          const choices = draft.route === "unsupported" ? [{value: "unsupported" as const, label: `Keep ${stored.route}`}, ...offered] : offered;
           return (
             <CatchSection key={purpose} title={routingPurposeLabels[purpose]}>
               <CatchField
@@ -476,7 +503,7 @@ function RoutingEditor({controller, onDone}: {controller: PaymentRoutingControll
                 title="Who collects"
                 value={draft.route}
               />
-              {draft.route === "razorpayOAuth" || draft.route === "razorpayRoute" ? (
+              {isEnabledChoice(draft.route) ? (
                 <CatchField
                   onChanged={(value) => controller.setPurpose(purpose, {mode: value === "live" ? "live" : "test"})}
                   itemLabelBuilder={(option) => modeOptions.find((entry) => entry.value === option)?.label ?? option}

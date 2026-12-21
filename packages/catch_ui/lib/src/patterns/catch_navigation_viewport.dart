@@ -409,18 +409,24 @@ class _WorkspaceLayout extends MultiChildLayoutDelegate {
       );
       x += widths[index];
       if (expanded) {
-        layoutChild((
-          'divider',
-          index,
-        ), BoxConstraints.tight(Size(CatchSpacing.s3, size.height)));
+        layoutChild(
+          ('divider', index),
+          BoxConstraints.tight(
+            Size(
+              CatchComponentLayout.navigationViewportDividerWidth,
+              size.height,
+            ),
+          ),
+        );
         positionChild(
           ('divider', index),
           Offset(
             (direction == TextDirection.rtl ? size.width - x : x).clamp(
-                  CatchSpacing.s3 / 2,
-                  size.width - CatchSpacing.s3 / 2,
+                  CatchComponentLayout.navigationViewportDividerHalfWidth,
+                  size.width -
+                      CatchComponentLayout.navigationViewportDividerHalfWidth,
                 ) -
-                CatchSpacing.s3 / 2,
+                CatchComponentLayout.navigationViewportDividerHalfWidth,
             0,
           ),
         );

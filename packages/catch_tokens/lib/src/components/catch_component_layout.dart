@@ -54,4 +54,12 @@ abstract final class CatchComponentLayout {
   /// and detail panes side by side.
   static const double navigationViewportSplitMinWidth =
       CatchLayout.workspaceDirectoryWidth + CatchLayout.workspaceDetailMinWidth;
+
+  /// The draggable seam between a navigation viewport's panes: a column wide
+  /// enough to grab, centered on the line where the panes meet.
+  static const double navigationViewportDividerWidth = CatchSpacing.s3;
+
+  /// How far a navigation viewport's divider reaches either side of its seam.
+  static const double navigationViewportDividerHalfWidth =
+      navigationViewportDividerWidth / 2;
 }

@@ -13,7 +13,7 @@ const terms = {scope: "platform", organizerId: null, canManage: true, listing: n
   refresh: vi.fn(), startEdit: vi.fn(), startFromOwnerDecision: vi.fn(), cancelEdit: vi.fn(), setField: vi.fn(),
   setInherited: vi.fn(), setReason: vi.fn(), review: vi.fn(() => true), backToEdit: vi.fn(),
   save: vi.fn(async () => true), setSearchText: vi.fn(), search: vi.fn()} as CommercialTermsController;
-const routing = {canManage: true, policy: null, loadState: "loading", loadError: null, editor: null,
+const routing = {canManage: true, scope: null, setScope: vi.fn(), policy: null, loadState: "loading", loadError: null, editor: null,
   isSaving: false, confirmed: false, refresh: vi.fn(), startEdit: vi.fn(), cancelEdit: vi.fn(),
   setPurpose: vi.fn(), review: vi.fn(() => true), backToEdit: vi.fn(), setTyped: vi.fn(),
   save: vi.fn(async () => true)} as PaymentRoutingController;
