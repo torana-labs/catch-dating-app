@@ -90,44 +90,50 @@ abstract final class CatchTextStyles {
 
   /// 24px display (`display-sm`): compact brand headings, card and room titles.
   static TextStyle displayXs(BuildContext context, {Color? color}) => _display(
+    GeneratedCatchTypeRoleTokens.displaySm,
     context,
-    CatchTextVariant.displaySm,
+    quiet: CatchTextVariant.displaySm,
     color: color ?? _ink(context),
   );
 
   /// 30px display (`display-section`): event and club titles in lists and hero
   /// bars.
   static TextStyle displayS(BuildContext context, {Color? color}) => _display(
+    GeneratedCatchTypeRoleTokens.displaySection,
     context,
-    CatchTextVariant.displaySection,
+    quiet: CatchTextVariant.displaySection,
     color: color ?? _ink(context),
   );
 
   /// 38px display (`display-title`): page heroes and the welcome reel.
   static TextStyle displayM(BuildContext context, {Color? color}) => _display(
+    GeneratedCatchTypeRoleTokens.displayTitle,
     context,
-    CatchTextVariant.displayTitle,
+    quiet: CatchTextVariant.displayTitle,
     color: color ?? _ink(context),
   );
 
   /// 48px display (`display-lg`): celebration and live-countdown moments.
   static TextStyle displayL(BuildContext context, {Color? color}) => _display(
+    GeneratedCatchTypeRoleTokens.displayLg,
     context,
-    CatchTextVariant.displayLg,
+    quiet: CatchTextVariant.displayLg,
     color: color ?? _ink(context),
   );
 
   /// 64px display (`display-xl`): poster-scale moments.
   static TextStyle displayXl(BuildContext context, {Color? color}) => _display(
+    GeneratedCatchTypeRoleTokens.displayXl,
     context,
-    CatchTextVariant.displayXl,
+    quiet: CatchTextVariant.displayXl,
     color: color ?? _ink(context),
   );
 
   /// 96px display (`display-hero`): the largest poster moment.
   static TextStyle displayXxl(BuildContext context, {Color? color}) => _display(
+    GeneratedCatchTypeRoleTokens.displayHero,
     context,
-    CatchTextVariant.displayHero,
+    quiet: CatchTextVariant.displayHero,
     color: color ?? _ink(context),
   );
 
@@ -521,16 +527,22 @@ abstract final class CatchTextStyles {
 
   static Color _ink(BuildContext context) => CatchTokens.of(context).ink;
 
-  /// A display role in the context's register: Archivo in the app register,
-  /// the platform font in the quiet one ([CatchTextVariant.style]).
+  /// A display role: Archivo from its system role in the app register, or
+  /// [quiet]'s platform-font style in the quiet one ([CatchTextVariant.style]).
   static TextStyle _display(
-    BuildContext context,
-    CatchTextVariant role, {
+    TextStyle role,
+    BuildContext context, {
+    required CatchTextVariant quiet,
     required Color color,
-  }) => role
-      .style(
-        CatchWindowSize.compact,
-        register: CatchRootScope.registerOf(context),
-      )
-      .copyWith(color: color);
+  }) => CatchRootScope.registerOf(context) == CatchRegister.quiet
+      ? quiet
+            .style(CatchWindowSize.compact, register: CatchRegister.quiet)
+            .copyWith(color: color)
+      : CatchFonts.voice(
+          fontSize: role.fontSize!,
+          fontWeight: role.fontWeight!,
+          height: role.height!,
+          letterSpacing: role.letterSpacing!,
+          color: color,
+        );
 }
