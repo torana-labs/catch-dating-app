@@ -4,15 +4,15 @@ import {HttpsError} from "firebase-functions/v2/https";
 import {operationContentHash} from "../operations/durableActions";
 import {validateOperationWorkItem} from "../operations/validation";
 import {
-  hostPaymentAccountDocumentId,
-  type HostPaymentProvider,
+  isOnboardedConnection,
+  type OnboardedConnection,
+  onboardedConnectionRef,
 } from "../payments/hostPaymentAccounts";
 import type {EventAssistanceCaseDocument} from
   "../shared/generated/eventAssistanceCaseDocument";
 import type {
   EventDocument,
   EventBookingDocument,
-  HostPaymentAccountDocument,
   OrganizerApplicationDocument,
   OrganizerAttentionItemDocument,
   OrganizerDocument,
@@ -34,6 +34,7 @@ import {
   MomentAttentionSendSource,
   OfferAttentionSource,
   OrganizerAttentionSources,
+  type PayoutProvider,
 } from "./organizerAttentionPolicy";
 
 export const maxAttentionSourceRows = 400;
@@ -242,17 +243,13 @@ export async function loadOrganizerAttentionSources(
   );
 
   const organizer = sourceRow<OrganizerDocument>(organizerSnap, "organizers");
-  const ownerUid = organizer.data.ownership?.ownerUserId ??
-    organizer.data.ownerUserId ?? organizer.data.hostUserId ?? null;
   const paymentAccounts: OrganizerAttentionSources["paymentAccounts"] = {};
-  if (ownerUid) {
-    const [razorpay, stripe] = await Promise.all([
-      loadHostPaymentAccount(db, reader, ownerUid, "razorpay"),
-      loadHostPaymentAccount(db, reader, ownerUid, "stripe"),
-    ]);
-    if (razorpay) paymentAccounts.razorpay = razorpay;
-    if (stripe) paymentAccounts.stripe = stripe;
-  }
+  const [razorpay, stripe] = await Promise.all([
+    loadOnboardedConnection(db, reader, organizerId, "razorpay"),
+    loadOnboardedConnection(db, reader, organizerId, "stripe"),
+  ]);
+  if (razorpay) paymentAccounts.razorpay = razorpay;
+  if (stripe) paymentAccounts.stripe = stripe;
 
   return {
     organizer,
@@ -322,32 +319,29 @@ async function loadCurrentAutomationRuns(
   return runs;
 }
 
-/** Same lookup as findHostPaymentAccount (canonical id, then the legacy
- *  Stripe id), routed through the reader so a transaction sees it. */
-async function loadHostPaymentAccount(
+/** The organizer's onboarded payout account for one provider: Razorpay
+ *  Route for INR events, Stripe Connect otherwise. Attention runs without
+ *  provider keys, so it cannot tell the deployment's mode; a project holds
+ *  accounts in one mode, and live wins if both exist. Routed through the
+ *  reader so a transaction sees it. */
+async function loadOnboardedConnection(
   db: FirebaseFirestore.Firestore,
   reader: AttentionSourceReader,
-  uid: string,
-  provider: HostPaymentProvider
-): Promise<AttentionSourceRow<HostPaymentAccountDocument> | null> {
-  const accounts = db.collection("hostPaymentAccounts");
-  const canonical = await reader.getDoc(
-    accounts.doc(hostPaymentAccountDocumentId(uid, provider))
-  );
-  if (canonical.exists) {
-    return sourceRowFromSnapshot(
-      canonical,
-      canonical.data() as HostPaymentAccountDocument,
-      "hostPaymentAccounts"
-    );
+  organizerId: string,
+  provider: PayoutProvider
+): Promise<AttentionSourceRow<OnboardedConnection> | null> {
+  const onboarded = provider === "razorpay" ? "razorpayRoute" : "stripe";
+  for (const mode of ["live", "test"] as const) {
+    const snapshot = await reader.getDoc(
+      onboardedConnectionRef(db, organizerId, onboarded, mode));
+    const data = snapshot.data();
+    if (isOnboardedConnection(data, onboarded) &&
+        data.organizerId === organizerId) {
+      return sourceRowFromSnapshot(snapshot, data,
+        "organizerPaymentConnections");
+    }
   }
-  if (provider !== "stripe") return null;
-  const legacy = await reader.getDoc(accounts.doc(uid));
-  return legacy.exists ? sourceRowFromSnapshot(
-    legacy,
-    legacy.data() as HostPaymentAccountDocument,
-    "hostPaymentAccounts"
-  ) : null;
+  return null;
 }
 
 /** Lenient journal parse: staffAttention sends missing projection fields

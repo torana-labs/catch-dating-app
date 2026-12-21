@@ -1,4 +1,5 @@
 import {GUEST_PAYMENTS} from "../../payments/guestPayments";
+import {isRazorpayConnection} from "./razorpayConnections";
 import * as admin from "firebase-admin";
 import {onCall, HttpsError, type CallableRequest} from
   "firebase-functions/v2/https";
@@ -222,7 +223,10 @@ export async function manageOrganizerFormPaymentConnectionHandler(
   const snaps = await db.collection("organizerPaymentConnections")
     .where("organizerId", "==", data.organizerId)
     .orderBy("createdAt", "desc").limit(100).get();
-  result.connections = snaps.docs.map((snap) => {
+  // The Razorpay OAuth list: key and onboarded connections have their own
+  // screens. They share the organizer index and are dropped here.
+  result.connections = snaps.docs.filter((snap) =>
+    isRazorpayConnection(snap.data())).map((snap) => {
     const value = requireDoc<Connection>(snap,
       "OrganizerPaymentConnectionDocument");
     return {connectionId: snap.id, status: value.status, mode: value.mode,

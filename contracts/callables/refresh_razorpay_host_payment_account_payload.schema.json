@@ -2,8 +2,15 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/callables/refresh_razorpay_host_payment_account_payload.schema.json",
   "title": "RefreshRazorpayHostPaymentAccountCallablePayload",
-  "description": "Refreshes the authenticated host's Razorpay Route activation state.",
+  "description": "Refreshes the organizer's Razorpay Route activation state. The caller must own or manage the organizer.",
   "type": "object",
   "additionalProperties": false,
-  "properties": {}
+  "required": [
+    "organizerId"
+  ],
+  "properties": {
+    "organizerId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+    }
+  }
 }

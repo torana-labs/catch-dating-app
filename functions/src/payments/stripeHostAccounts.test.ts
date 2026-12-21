@@ -4,10 +4,12 @@ import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {
   createStripeHostOnboardingLinkHandler,
   refreshStripeHostPaymentAccountHandler,
+  syncStripeConnectionByAccountId,
 } from "./stripeHostAccounts";
 import type {
-  HostPaymentAccountDocument,
+  OrganizerPaymentConnectionDocument,
 } from "../shared/generated/firestoreAdminTypes";
+import type {ConnectionOnboarding} from "./hostPaymentAccounts";
 import {
   StripeAccountCreateInput,
   StripeAccountLinkInput,
@@ -16,53 +18,42 @@ import {
 } from "./stripe";
 import {BRAND} from "../shared/generated/brand";
 
-test("createStripeHostOnboardingLinkHandler creates and stores host account",
+test("createStripeHostOnboardingLinkHandler stores the organizer's account",
   async () => {
     const firestore = new FakeFirestore({
-      "users/host-1": {
-        email: "host@example.com",
-        displayName: "Catch Host",
+      "users/host-2": {
+        email: "manager@example.com",
+        displayName: "Juniper Vale",
       },
-      "accessGrants/organizer__club-1__host-1": {
-        scopeType: "organizer", scopeId: "club-1",
-        organizerId: "club-1",
-        uid: "host-1",
-        role: "owner",
-        status: "active",
-      },
+      "organizers/club-1": organizerDoc(),
     });
     const accountInputs: StripeAccountCreateInput[] = [];
     const linkInputs: StripeAccountLinkInput[] = [];
 
     const response = await createStripeHostOnboardingLinkHandler(
       buildRequest({
-        data: {country: " us ", defaultCurrency: " usd "},
-        auth: {uid: "host-1"},
+        data: {organizerId: " club-1 ", country: " us ",
+          defaultCurrency: " usd "},
+        auth: {uid: "host-2"},
       }),
-      {
-        firestore: () =>
-          firestore as unknown as FirebaseFirestore.Firestore,
-        stripe: () => stripeClient({
-          createConnectedAccount: async (input) => {
-            accountInputs.push(input);
-            return accountSnapshot();
-          },
-          createAccountLink: async (input) => {
-            linkInputs.push(input);
-            return {url: "https://connect.stripe.com/setup/c/acct_host"};
-          },
-        }),
-        serverTimestamp: () => "server-now",
-        checkRateLimit: async (_db, uid, action) => {
-          assert.equal(uid, "host-1");
-          assert.equal(action, "createStripeHostOnboardingLink");
+      deps(firestore, {
+        createConnectedAccount: async (input) => {
+          accountInputs.push(input);
+          return accountSnapshot();
         },
-      }
+        createAccountLink: async (input) => {
+          linkInputs.push(input);
+          return {url: "https://connect.stripe.com/setup/c/acct_host"};
+        },
+      }, async (_db, uid, action) => {
+        assert.equal(uid, "host-2");
+        assert.equal(action, "createStripeHostOnboardingLink");
+      })
     );
 
     assert.deepEqual(accountInputs, [{
-      contactEmail: "host@example.com",
-      displayName: "Catch Host",
+      contactEmail: "manager@example.com",
+      displayName: "Juniper Vale",
       country: "US",
       defaultCurrency: "USD",
     }]);
@@ -75,122 +66,203 @@ test("createStripeHostOnboardingLinkHandler creates and stores host account",
       accountId: "acct_host",
       onboardingUrl: "https://connect.stripe.com/setup/c/acct_host",
     });
-    assert.deepEqual(firestore.data["hostPaymentAccounts/host-1_stripe"], {
-      userId: "host-1",
-      provider: "stripe",
-      country: "US",
-      defaultCurrency: "USD",
-      providerAccountId: "acct_host",
-      stripeAccountId: "acct_host",
-      razorpayAccountId: "",
-      razorpayProductId: null,
-      chargesEnabled: false,
-      payoutsEnabled: false,
-      detailsSubmitted: false,
-      onboardingStatus: "pending",
-      disabledReason: null,
-      requirementsCurrentlyDue: ["external_account"],
-      requirementsPastDue: [],
-      requirementsPendingVerification: [],
-      lastStripeEventId: null,
-      createdAt: "server-now",
-      updatedAt: "server-now",
-    });
+    assert.deepEqual(
+      firestore.data["organizerPaymentConnections/club-1_stripe_test"],
+      connectionDoc({
+        connectedByUid: "host-2",
+        revision: 1,
+        createdAt: "server-now" as unknown as FirebaseFirestore.Timestamp,
+        updatedAt: "server-now" as unknown as FirebaseFirestore.Timestamp,
+        onboarding: onboarding({lastProviderEventId: null}),
+      })
+    );
+    assert.equal(
+      (firestore.data["organizerPaymentConnections/club-1_stripe_test"] as
+        OrganizerPaymentConnectionDocument).connection,
+      "hostedOnboarding"
+    );
   });
 
-test("createStripeHostOnboardingLinkHandler requires an active owner seat",
+test("createStripeHostOnboardingLinkHandler resumes the existing account",
   async () => {
     const firestore = new FakeFirestore({
-      "users/host-1": {
-        email: "host@example.com",
-        displayName: "Catch Host",
-      },
-      "accessGrants/organizer__club-1__host-1": {
-        scopeType: "organizer", scopeId: "club-1",
-        organizerId: "club-1",
-        uid: "host-1",
-        role: "owner",
-        status: "inactive",
-      },
-      "accessGrants/organizer__club-2__host-1": {
-        scopeType: "organizer", scopeId: "club-2",
-        organizerId: "club-2",
-        uid: "host-1",
-        role: "manager",
-        status: "active",
-      },
+      "users/host-1": {email: "owner@example.com", displayName: "Rowan Pike"},
+      "organizers/club-1": organizerDoc(),
+      "organizerPaymentConnections/club-1_stripe_test": connectionDoc(),
+    });
+
+    await createStripeHostOnboardingLinkHandler(
+      buildRequest({data: {organizerId: "club-1"}, auth: {uid: "host-1"}}),
+      deps(firestore, {
+        retrieveConnectedAccount: async (accountId) => {
+          assert.equal(accountId, "acct_host");
+          return accountSnapshot();
+        },
+        createAccountLink: async () => ({url: "https://connect.stripe.com/x"}),
+      })
+    );
+
+    const stored = firestore.data[
+      "organizerPaymentConnections/club-1_stripe_test"] as
+      OrganizerPaymentConnectionDocument;
+    assert.equal(stored.revision, 3);
+    assert.equal(stored.createdAt, "created-at");
+    assert.equal(stored.connectedByUid, "host-1");
+    assert.equal(stored.onboarding?.lastProviderEventId, "evt_old");
+  });
+
+test("createStripeHostOnboardingLinkHandler refuses a non-manager",
+  async () => {
+    const firestore = new FakeFirestore({
+      "users/guest-1": {email: "guest@example.com", displayName: "Ash Lowe"},
+      "organizers/club-1": organizerDoc(),
     });
 
     await assert.rejects(
       createStripeHostOnboardingLinkHandler(
-        buildRequest({
-          data: {},
-          auth: {uid: "host-1"},
-        }),
-        {
-          firestore: () =>
-            firestore as unknown as FirebaseFirestore.Firestore,
-          stripe: () => stripeClient({}),
-          serverTimestamp: () => "server-now",
-          checkRateLimit: async () => undefined,
-        }
+        buildRequest({data: {organizerId: "club-1"}, auth: {uid: "guest-1"}}),
+        deps(firestore, {})
       ),
       isHttpsError(
         "permission-denied",
-        "Only organizer owners can set up payouts."
+        "Only organizer owners and managers can access this organizer."
       )
+    );
+    assert.equal(
+      firestore.data["organizerPaymentConnections/club-1_stripe_test"],
+      undefined
     );
   });
 
-test("refreshStripeHostPaymentAccountHandler refreshes existing account state",
+test("createStripeHostOnboardingLinkHandler requires an organizer",
   async () => {
     const firestore = new FakeFirestore({
-      "hostPaymentAccounts/host-1": hostAccountDoc(),
+      "users/host-1": {email: "owner@example.com", displayName: "Rowan Pike"},
+    });
+
+    await assert.rejects(
+      createStripeHostOnboardingLinkHandler(
+        buildRequest({data: {}, auth: {uid: "host-1"}}),
+        deps(firestore, {})
+      ),
+      (error: unknown) => error instanceof HttpsError &&
+        error.code === "invalid-argument"
+    );
+  });
+
+test("refreshStripeHostPaymentAccountHandler refreshes the connection",
+  async () => {
+    const firestore = new FakeFirestore({
+      "organizers/club-1": organizerDoc(),
+      "organizerPaymentConnections/club-1_stripe_test": connectionDoc(),
     });
 
     const response = await refreshStripeHostPaymentAccountHandler(
       buildRequest({
-        data: {},
-        auth: {uid: "host-1"},
+        data: {organizerId: "club-1"},
+        auth: {uid: "host-2"},
       }),
-      {
-        firestore: () =>
-          firestore as unknown as FirebaseFirestore.Firestore,
-        stripe: () => stripeClient({
-          retrieveConnectedAccount: async (accountId) => {
-            assert.equal(accountId, "acct_host");
-            return accountSnapshot({
-              chargesEnabled: true,
-              payoutsEnabled: true,
-              detailsSubmitted: true,
-              requirements: {
-                currentlyDue: [],
-                pastDue: [],
-                pendingVerification: [],
-                disabledReason: null,
-              },
-            });
-          },
-        }),
-        serverTimestamp: () => "server-now",
-        checkRateLimit: async (_db, uid, action) => {
-          assert.equal(uid, "host-1");
-          assert.equal(action, "refreshStripeHostPaymentAccount");
+      deps(firestore, {
+        retrieveConnectedAccount: async (accountId) => {
+          assert.equal(accountId, "acct_host");
+          return accountSnapshot({
+            chargesEnabled: true,
+            payoutsEnabled: true,
+            detailsSubmitted: true,
+            requirements: {
+              currentlyDue: [],
+              pastDue: [],
+              pendingVerification: [],
+              disabledReason: null,
+            },
+          });
         },
-      }
+      }, async (_db, uid, action) => {
+        assert.equal(uid, "host-2");
+        assert.equal(action, "refreshStripeHostPaymentAccount");
+      })
     );
 
-    assert.equal(response.account?.onboardingStatus, "complete");
-    assert.deepEqual(firestore.data["hostPaymentAccounts/host-1"], {
-      ...hostAccountDoc(),
-      chargesEnabled: true,
-      payoutsEnabled: true,
-      detailsSubmitted: true,
-      onboardingStatus: "complete",
-      requirementsCurrentlyDue: [],
-      updatedAt: "server-now",
+    const expected = connectionDoc({
+      status: "ready",
+      revision: 3,
+      updatedAt: "server-now" as unknown as FirebaseFirestore.Timestamp,
+      onboarding: onboarding({
+        chargesEnabled: true,
+        payoutsEnabled: true,
+        detailsSubmitted: true,
+        status: "complete",
+        requirementsCurrentlyDue: [],
+      }),
     });
+    assert.deepEqual(response.connection, expected);
+    assert.deepEqual(
+      firestore.data["organizerPaymentConnections/club-1_stripe_test"],
+      expected
+    );
   });
+
+test("refreshStripeHostPaymentAccountHandler returns null with no account",
+  async () => {
+    const firestore = new FakeFirestore({
+      "organizers/club-1": organizerDoc(),
+    });
+    const response = await refreshStripeHostPaymentAccountHandler(
+      buildRequest({data: {organizerId: "club-1"}, auth: {uid: "host-1"}}),
+      deps(firestore, {})
+    );
+    assert.deepEqual(response, {connection: null});
+  });
+
+test("syncStripeConnectionByAccountId applies a webhook to the connection",
+  async () => {
+    const firestore = new FakeFirestore({
+      "organizerPaymentConnections/club-1_stripe_test": connectionDoc(),
+      "organizerPaymentConnections/rpc_other": {
+        provider: "razorpay", connection: "oauth", accountId: "acct_host",
+      },
+    });
+    await syncStripeConnectionByAccountId({
+      db: firestore as unknown as FirebaseFirestore.Firestore,
+      stripeAccountId: "acct_host",
+      account: accountSnapshot({
+        requirements: {currentlyDue: [], pastDue: ["external_account"],
+          pendingVerification: [], disabledReason: "requirements.past_due"},
+      }),
+      serverTimestamp: "server-now",
+      lastProviderEventId: "evt_new",
+    });
+    const stored = firestore.data[
+      "organizerPaymentConnections/club-1_stripe_test"] as
+      OrganizerPaymentConnectionDocument;
+    assert.equal(stored.status, "needsAttention");
+    assert.equal(stored.onboarding?.status, "restricted");
+    assert.equal(stored.onboarding?.lastProviderEventId, "evt_new");
+    assert.equal(stored.connectedByUid, "host-1");
+    assert.deepEqual(firestore.data["organizerPaymentConnections/rpc_other"],
+      {provider: "razorpay", connection: "oauth", accountId: "acct_host"});
+  });
+
+function deps(
+  firestore: FakeFirestore,
+  stripe: Partial<StripeClient>,
+  checkRateLimit: NonNullable<
+    Parameters<typeof createStripeHostOnboardingLinkHandler>[1]
+  >["checkRateLimit"] = async () => undefined
+): NonNullable<Parameters<typeof createStripeHostOnboardingLinkHandler>[1]> {
+  return {
+    firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
+    stripe: () => stripeClient(stripe),
+    serverTimestamp: () => "server-now",
+    mode: () => "test",
+    checkRateLimit,
+  };
+}
+
+function organizerDoc(): Record<string, unknown> {
+  return {ownerUserId: "host-1", hostUserId: "host-1",
+    hostUserIds: ["host-1", "host-2"]};
+}
 
 function buildRequest({
   data,
@@ -229,29 +301,49 @@ function accountSnapshot(
   };
 }
 
-function hostAccountDoc(
-  overrides: Partial<HostPaymentAccountDocument> = {}
-): HostPaymentAccountDocument {
+function onboarding(
+  overrides: Partial<ConnectionOnboarding> = {}
+): ConnectionOnboarding {
   return {
-    userId: "host-1",
-    provider: "stripe",
     country: "US",
     defaultCurrency: "USD",
-    providerAccountId: "acct_host",
-    stripeAccountId: "acct_host",
-    razorpayAccountId: "",
-    razorpayProductId: null,
     chargesEnabled: false,
     payoutsEnabled: false,
     detailsSubmitted: false,
-    onboardingStatus: "pending",
+    status: "pending",
     disabledReason: null,
     requirementsCurrentlyDue: ["external_account"],
     requirementsPastDue: [],
     requirementsPendingVerification: [],
-    lastStripeEventId: "evt_old",
+    razorpayProductId: null,
+    lastProviderEventId: "evt_old",
+    ...overrides,
+  };
+}
+
+function connectionDoc(
+  overrides: Partial<OrganizerPaymentConnectionDocument> = {}
+): OrganizerPaymentConnectionDocument {
+  return {
+    organizerId: "club-1",
+    provider: "stripe", connection: "hostedOnboarding",
+    mode: "test",
+    status: "connecting",
+    accountId: "acct_host",
+    publicToken: null,
+    secretVersionResource: null,
+    tokenExpiresAt: null,
+    webhookId: null,
+    webhookUrl: null,
+    webhookVerifiedAt: null,
+    connectedByUid: "host-1",
+    revision: 2,
+    refreshLeaseUntil: null,
     createdAt: "created-at" as unknown as FirebaseFirestore.Timestamp,
     updatedAt: "updated-at" as unknown as FirebaseFirestore.Timestamp,
+    disconnectedAt: null,
+    lastErrorCode: null,
+    onboarding: onboarding(),
     ...overrides,
   };
 }

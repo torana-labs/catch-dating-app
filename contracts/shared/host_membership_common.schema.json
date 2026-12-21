@@ -316,7 +316,7 @@
       "$ref": "commercial_terms.schema.json#/definitions/moneyFlow"
     },
     "paymentBinding": {
-      "description": "The Razorpay account that owns a membership's provider plan and subscription. hostCollected: providerAccountId is the organizer's own merchant account and bindingId its organizerPaymentConnections id. platformSplit: the subscription lives on Catch's platform account, providerAccountId is the organizer's Route linked account and bindingId its hostPaymentAccounts id. Snapshotted on each checkout and membership so a later mode switch never moves an existing subscription.",
+      "description": "The Razorpay account that owns a membership's provider plan and subscription. hostCollected: providerAccountId is the organizer's own merchant account and bindingId its organizerPaymentConnections id. platformSplit: the subscription lives on Catch's platform account, providerAccountId is the organizer's Route linked account and bindingId its organizerPaymentConnections id ({organizerId}_razorpayRoute_{mode}). Snapshotted on each checkout and membership so a later mode switch never moves an existing subscription.",
       "type": "object",
       "additionalProperties": false,
       "required": [

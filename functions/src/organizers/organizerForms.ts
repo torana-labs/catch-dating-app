@@ -595,7 +595,8 @@ export async function publishOrganizerFormHandler(
           "Unsupported fee currency.");
       }
       if (selection.route === "razorpayRoute") {
-        await readReadyRouteAccount({db, tx, organizerId: data.organizerId});
+        await readReadyRouteAccount({db, tx, organizerId: data.organizerId,
+          mode: selection.mode});
       } else if (selection.route === "razorpayOAuth") {
         const ready = requireReadyFormPaymentConnection(connection,
           data.organizerId, deps.timestamp().toMillis());

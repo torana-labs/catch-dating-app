@@ -28,7 +28,7 @@ export type AttentionSource =
   | "organizerFormAutomationRuns"
   | "organizerMomentSends"
   | "organizerEventOffers"
-  | "hostPaymentAccounts";
+  | "organizerPaymentConnections";
 
 /**
  * Event fields the attention derivation reads: lifecycle and schedule, the
@@ -55,7 +55,6 @@ export const attentionEventFields = [
 const terminalAutomationStatuses =
   new Set(["succeeded", "partiallyFailed", "failed", "skipped"]);
 const openApplicationStatuses = new Set(["submitted", "inReview"]);
-const ownerQueryLimit = 30;
 
 function valueAt(data: SourceData, path: string): unknown {
   return path.split(".").reduce<unknown>((value, key) =>
@@ -81,8 +80,7 @@ interface AttentionRoute {
   skipUpdate?: (before: SourceData, after: SourceData) => boolean;
 }
 
-type FieldRoutedSource =
-  Exclude<AttentionSource, "organizers" | "hostPaymentAccounts">;
+type FieldRoutedSource = Exclude<AttentionSource, "organizers">;
 
 const routes: Record<FieldRoutedSource, AttentionRoute> = {
   events: {
@@ -122,6 +120,13 @@ const routes: Record<FieldRoutedSource, AttentionRoute> = {
     skipUpdate: neither((data) => data?.actionKind === "staffAttention"),
   },
   organizerEventOffers: {organizerIds: organizerIdsAt("organizerId")},
+  // Only onboarded payout accounts (Stripe Connect, Razorpay Route) feed the
+  // queue; OAuth and key connection updates, such as token refreshes, skip.
+  organizerPaymentConnections: {
+    organizerIds: organizerIdsAt("organizerId"),
+    skipUpdate: neither((data) =>
+      typeof data?.onboarding === "object" && data.onboarding !== null),
+  },
 };
 
 function distinctIds(values: unknown[]): string[] {
@@ -142,26 +147,9 @@ export async function resolveAttentionOrganizerIds(
   after: SourceData
 ): Promise<string[]> {
   if (source === "organizers") return [documentId];
-  if (source === "hostPaymentAccounts") {
-    return organizersOwnedBy(db, distinctIds([before?.userId, after?.userId]));
-  }
   const route = routes[source];
   if (before && after && route.skipUpdate?.(before, after)) return [];
   return distinctIds(route.organizerIds(before, after));
-}
-
-/** Every organizer the derivation could treat as owned by one of these uids:
- *  it reads ownership.ownerUserId, then ownerUserId, then hostUserId. */
-async function organizersOwnedBy(
-  db: FirebaseFirestore.Firestore,
-  uids: string[]
-): Promise<string[]> {
-  const organizers = db.collection("organizers");
-  const snapshots = await Promise.all(uids.flatMap((uid) =>
-    ["ownership.ownerUserId", "ownerUserId", "hostUserId"].map((field) =>
-      organizers.where(field, "==", uid).limit(ownerQueryLimit).get())));
-  return distinctIds(snapshots.flatMap((snapshot) =>
-    snapshot.docs.map((doc) => doc.id)));
 }
 
 const options = {retry: true, memory: "512MiB" as const};
@@ -233,8 +221,8 @@ export const onOrganizerAttentionEventOfferChanged = onDocumentWritten({
   ...options, document: "organizerEventOffers/{documentId}",
 }, (event) => reconcileForWrite("organizerEventOffers", event));
 export const onOrganizerAttentionPaymentAccountChanged = onDocumentWritten({
-  ...options, document: "hostPaymentAccounts/{documentId}",
-}, (event) => reconcileForWrite("hostPaymentAccounts", event));
+  ...options, document: "organizerPaymentConnections/{documentId}",
+}, (event) => reconcileForWrite("organizerPaymentConnections", event));
 
 /** Items that become due, change urgency or expire with no source write. */
 export const sweepOrganizerAttention = onSchedule({

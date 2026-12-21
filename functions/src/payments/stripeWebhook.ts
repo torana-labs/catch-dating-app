@@ -20,7 +20,7 @@ import {
 import {NativePaidBooking, stageRejectedNativeBooking} from "./nativeBooking";
 import {releaseCrossPathsPairHold} from "../crossPaths/pairHolds";
 import {
-  syncHostPaymentAccountByStripeAccountId,
+  syncStripeConnectionByAccountId,
 } from "./stripeHostAccounts";
 
 interface StripeWebhookDeps {
@@ -79,12 +79,12 @@ export async function stripeWebhookHandler(
   if (event.type.startsWith("account.") ||
       event.type.startsWith("v2.core.account")) {
     const account = normalizeStripeAccount(event.data.object);
-    await syncHostPaymentAccountByStripeAccountId({
+    await syncStripeConnectionByAccountId({
       db,
       stripeAccountId: account.id,
       account,
       serverTimestamp: deps.serverTimestamp(),
-      lastStripeEventId: event.id,
+      lastProviderEventId: event.id,
     });
   }
 }

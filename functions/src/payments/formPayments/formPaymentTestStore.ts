@@ -199,7 +199,8 @@ export function createFormPaymentFixture() {
     publishedAt: now, pausedAt: null, archivedAt: null, lastResponseAt: null,
   };
   const connection: Connection = {
-    organizerId: "org", provider: "razorpay", mode: "test", status: "ready",
+    organizerId: "org", provider: "razorpay",
+    connection: "oauth", mode: "test", status: "ready",
     accountId: "acc_merchant", publicToken: "rzp_test_oauth_public",
     secretVersionResource: "projects/catch-test/secrets/TOKENS/versions/1",
     tokenExpiresAt: Timestamp.fromMillis(10_000_000), webhookId: "webhook1",
