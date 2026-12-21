@@ -3,6 +3,7 @@ import 'package:catch_account/data/require_signed_in_uid.dart';
 import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/generated/structured_domain_copy.g.dart';
 import 'package:catch_payments/data/organizer_event_checkout.dart';
 import 'package:catch_payments/data/payment_repository.dart';
@@ -15,11 +16,24 @@ part 'organizer_event_checkout_controller.g.dart';
 
 /// Paid seats for this event are sold through the organizer's own provider
 /// account, so Catch never collects the guest's money. The checkout then
-/// follows the server's `nextAction`. Routing still keys on the event's
-/// currency until the server's viewer state names the route.
+/// follows the server's `nextAction`: Razorpay in India, a hosted page such
+/// as Khalti in Nepal. The server opens paid public registration only in a
+/// currency one of its built payment routes charges, so the mode alone
+/// decides; the route itself comes from the server's quote.
 bool usesOrganizerCheckout(Event event) =>
-    event.publicRegistrationMode == EventPublicRegistrationMode.paid &&
-    event.currency.trim().toUpperCase() == 'INR';
+    event.publicRegistrationMode == EventPublicRegistrationMode.paid;
+
+/// What the app may sell for this event: paid seats, and paid waitlist
+/// offers. An organizer-collected event sells seats through the organizer's
+/// checkout; its offers are paid on the website, since the app cannot pay
+/// an organizer offer yet. Other paid seats are the legacy Catch-collected
+/// path, which never runs in the default market's currency.
+({bool seats, bool offers}) paidSalesInApp(Event event) {
+  if (usesOrganizerCheckout(event)) return (seats: true, offers: false);
+  final catchCollects =
+      event.currency.trim().toUpperCase() != defaultCurrencyCode;
+  return (seats: catchCollects, offers: catchCollects);
+}
 
 /// The booking was paid to the organizer and is refunded from their account.
 bool isOrganizerBooking(EventParticipation? participation) =>

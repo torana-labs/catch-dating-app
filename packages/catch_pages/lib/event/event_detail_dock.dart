@@ -109,9 +109,7 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
     final supportsPaid = ref.watch(
       eventPaidBookingSupportProvider(event.currency),
     );
-    // INR seats are sold only through the organizer's own Razorpay checkout;
-    // Catch never collects them, so other INR paid seats are unavailable.
-    final inr = event.currency.trim().toUpperCase() == 'INR';
+    final paidSales = paidSalesInApp(event);
 
     final authState = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
     final uid = authState.isSettledData ? authState.value : null;
@@ -187,8 +185,8 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
       now: referenceNow,
       hasInviteCode: inviteCode?.trim().isNotEmpty ?? false,
       supportsPaidBookings: supportsPaid,
-      paidSeatsSoldInApp: !inr || usesOrganizerCheckout(event),
-      paidOffersSoldInApp: !inr,
+      paidSeatsSoldInApp: paidSales.seats,
+      paidOffersSoldInApp: paidSales.offers,
       organizerCapabilities: organizerCapabilities,
       mutationState: EventDetailBookingDockMutationState(
         bookPending: bookMutation.isPending,
