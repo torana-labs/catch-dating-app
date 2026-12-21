@@ -5,7 +5,7 @@
   "typescriptInterface": "AssistantOAuthClientDocument",
   "dartModel": null,
   "rulesTestFile": "functions/test/salesPrivate.rules.test.cjs",
-  "owner": "functions/src/salesAssistant/oauth.ts, the Sales assistant MCP door's OAuth server",
+  "owner": "functions/src/salesAssistant/oauth.ts, the Sales door's settings for the agent-door OAuth server in functions/src/platform/agentAccess/oauth.ts",
   "writerContext": "sales",
   "read": "server only; no client reads it",
   "write": "server only",
@@ -21,7 +21,8 @@
       "adminGetAssistantConnection",
       "adminDecideAssistantConnection",
       "functions/src/salesAssistant/oauth.ts",
-      "functions/src/salesAssistant/mcp.ts"
+      "functions/src/salesAssistant/mcp.ts",
+      "functions/src/platform/agentAccess/oauth.ts"
     ]
   }
 }

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {test} from "node:test";
-import type {Request, Response} from "express";
+import type {DoorRequest, DoorResponse} from "../platform/agentAccess/oauth";
 import {BRAND} from "../shared/generated/brand";
 import type {AssistantGatewayDeps} from "./gateway";
 import {handleMcp, toolName, toolsFor} from "./mcp";
@@ -109,7 +109,7 @@ function call(method: string, path: string, options: {
   const req = {method, path, body: options.body ?? {},
     query: options.query ?? {}, protocol: "https",
     headers: {"x-forwarded-host": "admin.example.test",
-      ...(options.headers ?? {})}} as unknown as Request;
+      ...(options.headers ?? {})}} as unknown as DoorRequest;
   const res = {
     status(code: number) {
       reply.status = code; return this;
@@ -126,7 +126,7 @@ function call(method: string, path: string, options: {
     redirect(code: number, location: string) {
       reply.status = code; reply.location = location; return this;
     },
-  } as unknown as Response;
+  } as unknown as DoorResponse;
   return {req, res, reply};
 }
 
@@ -235,7 +235,7 @@ test("metadata names the Admin origin as issuer and the MCP resource", async () 
     ["S256"]);
   // A forged host never becomes the issuer.
   assert.equal(issuerFor({headers: {"x-forwarded-host": "evil.example"},
-    protocol: "https"} as unknown as Request, HOSTS),
+    protocol: "https"} as unknown as DoorRequest, HOSTS),
   BRAND.web.adminOrigin);
 });
 
