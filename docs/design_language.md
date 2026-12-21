@@ -8,15 +8,12 @@ status: active # identity locked; Phase 0–1 complete (bundled optical-sized fo
 
 Source of truth for Catch's **visual identity**: palette, typography, photographic
 treatment, metaphors, surfaces, and motion. Pairs with `docs/app_architecture.md`
-(layout/scroll/sizing architecture) and `docs/widget_catalog.md` (component inventory). The
-multi-phase rollout + **live status** lives in
-[`docs/ui_elevation_implementation.md`](ui_elevation_implementation.md).
+(layout/scroll/sizing architecture) and `docs/widget_catalog.md` (component inventory).
 
 > **Status (2026-05-31):** The "Sunset" cream+orange palette is **retired**; the direction
 > below is **locked** (see §9). Phases 0–1 are implemented (fonts bundled + optically sized,
 > B&W tokens, ActivityPalette routing, matte-duotone grade, Catch UI analyzer lints,
-> and the zero-diagnostic Catch UI gate) and the **Phase 2 flagship Profile** is built — see
-> [`ui_elevation_implementation.md`](ui_elevation_implementation.md) for the per-phase status.
+> and the zero-diagnostic Catch UI gate) and the **Phase 2 flagship Profile** is built.
 > Some choices stay **tunable** (activity pigments, photo grade, the display face).
 
 ---

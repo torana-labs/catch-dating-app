@@ -2,27 +2,10 @@
   "id": "design:comprehensive-todo-summary",
   "category": "design",
   "path": "tool/design/check_comprehensive_todo_summary.mjs",
-  "command": "node tool/design/check_comprehensive_todo_summary.mjs --check",
-  "surface": "local-read",
-  "status": "active",
-  "description": "Validates authored design decisions and P1 screen coverage; derives current gap and migration summaries without duplicated Markdown counts.",
-  "checks": [
-    "node --check tool/design/check_comprehensive_todo_summary.mjs",
-    "node --test tool/design/check_comprehensive_todo_summary.test.mjs",
-    "node tool/design/check_comprehensive_todo_summary.mjs --check"
-  ],
+  "status": "retired",
+  "description": "Validated the screen index table in docs/design_parity/comprehensive_todo.md against the P1 screen registry and printed open-gap counts derived from the registry.",
   "role": "finder",
-  "ciRequirements": {
-    "repositoryView": "full",
-    "setup": [
-      "node"
-    ]
-  },
-  "impactPaths": [
-    "tool/lib/split_registry.mjs",
-    "tool/design/lib/screen_registries.mjs",
-    "docs/design_parity/comprehensive_todo.md",
-    "design/screens/catch.screens.json",
-    "design/screens/registry/**"
-  ]
+  "retiredOn": "2026-12-22",
+  "reason": "It checked only the shape of the to-do document it read, and that document is deleted. The screen registry stays checked by design:screen-contracts and design:screen-coverage, and node tool/ui_capture/audit/run.mjs --app host reports what the to-do list tracked.",
+  "lastCommit": "f7d91a17f05d895f92f51077ea216906d33dc8f8"
 }

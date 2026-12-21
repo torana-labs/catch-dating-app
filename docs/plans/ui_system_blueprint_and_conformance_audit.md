@@ -2588,8 +2588,8 @@ those are owner decisions, not implementation details.
 | In-flight | Relationship |
 |---|---|
 | widget_consolidation_pipeline_spec.md (since retired) | Unchanged owner of dedupe (K/R/D). Phase 4's grammar reduces its future intake. |
-| `catch_ui_lint_rules_plan.md` | Phase 1.5 scanner retirements merge into D8's estate shrink; probe harness gains the package roots. |
-| `ui_capture_pipeline_plan.md` | Shares the golden harness; capture consumers unaffected. |
+| catch_ui_lint_rules_plan.md (since retired) | Phase 1.5 scanner retirements merge into D8's estate shrink; probe harness gains the package roots. |
+| ui_capture_pipeline_plan.md (since retired) | Shares the golden harness; capture consumers unaffected. |
 | ds_resync_audit_2026-06.md (since retired) | Porting work continues; new ports land directly in `catch_ui` once 3b is closed. |
 | composition_migration_spec.md (since retired) | This program is the executor of its layer-model "needed work"; that spec stays the cross-tool contract owner. |
 | Host adaptive workspace slices | Unaffected; they consume patterns (L4) wherever those live. |
