@@ -366,7 +366,6 @@ class _CatchChipState extends State<CatchChip> {
     late final Color background;
     late final Color foreground;
     late final Color border;
-    late final List<BoxShadow> shadow;
     late final Widget? leading;
     late final TextStyle textStyle;
     late final EdgeInsetsGeometry padding;
@@ -382,7 +381,6 @@ class _CatchChipState extends State<CatchChip> {
         background = widget._tintColor ?? t.surface;
         foreground = widget._inkColor ?? t.ink;
         border = hasTint ? Colors.transparent : t.line2;
-        shadow = CatchElevation.none;
         leading = dot != null ? _ChipDot(color: dot.accent) : widget.leading;
         textStyle = small
             ? _smallLabel(foreground)
@@ -407,11 +405,8 @@ class _CatchChipState extends State<CatchChip> {
             ? _inkForFill(t, accent)
             : t.ink;
         border = widget._selected ? Colors.transparent : t.line2;
-        shadow = widget._selected
-            ? CatchElevation.segmentedSelected(t)
-            : CatchElevation.none;
-        // A selected chip shows by its fill, as the system draws it, not
-        // by a tick; a format chip keeps its dot.
+        // A selected chip shows by its fill alone, as the system draws it:
+        // no tick and no shadow; a format chip keeps its dot.
         leading = dot != null
             ? _ChipDot(
                 color: dot.accent,
@@ -425,7 +420,7 @@ class _CatchChipState extends State<CatchChip> {
             ? _smallPadding
             : const EdgeInsets.symmetric(
                 horizontal: CatchSpacing.s4,
-                vertical: CatchSpacing.micro10,
+                vertical: CatchSpacing.s2,
               );
         break;
       case _CatchChipVariant.activity:
@@ -438,7 +433,6 @@ class _CatchChipState extends State<CatchChip> {
             ? t.ink
             : data.deep;
         border = Colors.transparent;
-        shadow = CatchElevation.none;
         leading = Icon(data.icon, color: !solid && dark ? data.accent : null);
         textStyle = CatchTextStyles.bodyLead(context, color: foreground);
         padding = const EdgeInsets.symmetric(
@@ -529,7 +523,7 @@ class _CatchChipState extends State<CatchChip> {
               )
             : background,
         borderRadius: radius,
-        boxShadow: _focused ? CatchElevation.focusRing(t) : shadow,
+        boxShadow: _focused ? CatchElevation.focusRing(t) : CatchElevation.none,
       ),
       foregroundDecoration: BoxDecoration(
         borderRadius: radius,

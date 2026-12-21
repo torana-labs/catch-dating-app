@@ -7,7 +7,8 @@ import 'package:catch_tokens/src/primitives/catch_stroke.dart';
 /// One shape, three heights and one state model for every labelled action.
 /// The web reads the same values as `--catch-button-*`.
 abstract final class CatchButtonTokens {
-  /// Every button is a pill, as the design canvas draws actions (D26).
+  /// Every button has 10 px corners ([CatchRadius.button]; owner decision
+  /// 14 Dec 2026, amending D26).
   static const double radius = CatchRadius.button;
 
   static const double largeHeight = CatchSpacing.s12;

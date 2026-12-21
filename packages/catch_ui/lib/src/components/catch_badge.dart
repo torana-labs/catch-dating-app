@@ -18,7 +18,8 @@ enum CatchBadgeTone {
   social,
 }
 
-enum CatchBadgeSize { sm, md, action }
+/// One badge size, 22 tall, and the taller [action] badge.
+enum CatchBadgeSize { sm, action }
 
 /// [soft] is the pale tint. [solid] is the tone at full strength (ink for
 /// neutral, the event colour for a format); [strong] is the ticket recipe's
@@ -106,7 +107,7 @@ class CatchBadge extends StatelessWidget {
   const CatchBadge.solid({
     super.key,
     required this.label,
-    this.size = CatchBadgeSize.md,
+    this.size = CatchBadgeSize.sm,
     this.icon,
   }) : tone = CatchBadgeTone.neutral,
        _functional = false,
@@ -159,7 +160,7 @@ class CatchBadge extends StatelessWidget {
   /// Fixed treatment for compact metadata over dark, media, or art surfaces.
   const CatchBadge.onDark({super.key, required this.label, this.icon})
     : tone = CatchBadgeTone.neutral,
-      size = CatchBadgeSize.md,
+      size = CatchBadgeSize.sm,
       _functional = false,
       accentColor = null,
       backgroundColor = null,
@@ -174,7 +175,7 @@ class CatchBadge extends StatelessWidget {
   /// Fixed on-dark chrome with normalized functional-status typography.
   const CatchBadge.onDarkStatus({super.key, required this.label, this.icon})
     : tone = CatchBadgeTone.neutral,
-      size = CatchBadgeSize.md,
+      size = CatchBadgeSize.sm,
       _functional = true,
       accentColor = null,
       backgroundColor = null,
@@ -274,6 +275,7 @@ class CatchBadge extends StatelessWidget {
       recipe: _recipe,
       accentColor: accentColor,
       emphasis: emphasis,
+      ground: CatchRootScope.groundOf(context),
       // The live badge takes the night's format colour, as the system top
       // bar draws it; outside a format it keeps the primary fill.
       format:
@@ -504,10 +506,12 @@ class _BadgeMetrics {
       );
     }
     return switch (size) {
+      // The system badge is 22 tall: 3 above and below the 16 px status
+      // line, 4 around the 14 px caps line.
       CatchBadgeSize.sm => _BadgeMetrics(
-        padding: const EdgeInsets.symmetric(
+        padding: EdgeInsets.symmetric(
           horizontal: CatchSpacing.micro10,
-          vertical: CatchSpacing.s1,
+          vertical: functional ? CatchSpacing.s1 : CatchSpacing.micro3,
         ),
         minHeight: 0,
         gap: CatchSpacing.s1,
@@ -519,20 +523,6 @@ class _BadgeMetrics {
                   CatchTextStyles.badgeCaps(context, color: color)
             : (context, color) =>
                   CatchTextStyles.statusLabel(context, color: color),
-      ),
-      CatchBadgeSize.md => _BadgeMetrics(
-        padding: const EdgeInsets.symmetric(
-          horizontal: CatchSpacing.s3,
-          vertical: CatchLayout.badgeMdVerticalPadding,
-        ),
-        minHeight: 0,
-        gap: CatchSpacing.s1,
-        iconSize: CatchIconSize.sm,
-        dotSize: CatchLayout.badgeMdDotExtent,
-        centerContent: false,
-        textStyle: functional
-            ? (context, color) => CatchTextStyles.kicker(context, color: color)
-            : (context, color) => CatchTextStyles.titleS(context, color: color),
       ),
       CatchBadgeSize.action => _BadgeMetrics(
         padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.micro14),
@@ -610,6 +600,7 @@ class _BadgePalette {
     Color? accentColor,
     CatchBadgeEmphasis emphasis = CatchBadgeEmphasis.soft,
     CatchFormat? format,
+    CatchGround ground = CatchGround.ground,
   }) {
     if (recipe == _CatchBadgeRecipe.ticketSoft ||
         recipe == _CatchBadgeRecipe.ticketStrong) {
@@ -705,29 +696,38 @@ class _BadgePalette {
         border: Colors.transparent,
       );
     }
+    // A tinted badge shows by its pale fill alone, with no outline.
     if (accentColor != null) {
       return _BadgePalette(
         background: accentColor.withValues(alpha: CatchOpacity.subtleFill),
         foreground: accentColor,
-        border: accentColor.withValues(alpha: CatchOpacity.subtleBorder),
+        border: Colors.transparent,
       );
     }
     return switch (tone) {
+      // Neutral shows by a pale fill that differs from the ground under it,
+      // with no outline: grey on a white ground, white inside a grey tile.
+      // On a format colour it takes the white wash and the ink the system
+      // uses on a format colour, in both themes.
       CatchBadgeTone.neutral => _BadgePalette(
-        background: t.raised,
-        foreground: t.ink2,
-        border: t.line2,
+        background: switch (ground) {
+          CatchGround.ground ||
+          CatchGround.nested ||
+          CatchGround.night => t.tile,
+          CatchGround.tile || CatchGround.nightTile => t.nested,
+          CatchGround.colour => CatchTokens.editorialWhite.withValues(
+            alpha: GeneratedCatchOpacityTokens.onColour,
+          ),
+        },
+        foreground: ground == CatchGround.colour ? t.onFormat : t.ink2,
+        border: Colors.transparent,
       ),
       CatchBadgeTone.brand => _BadgePalette(
         background: t.primarySoft,
         foreground: t.primary,
         border: Colors.transparent,
       ),
-      CatchBadgeTone.gold => _BadgePalette(
-        background: t.tintYellow,
-        foreground: t.deepYellow,
-        border: t.deepYellow.withValues(alpha: CatchOpacity.subtleBorder),
-      ),
+      CatchBadgeTone.gold ||
       CatchBadgeTone.success ||
       CatchBadgeTone.warning ||
       CatchBadgeTone.danger ||
