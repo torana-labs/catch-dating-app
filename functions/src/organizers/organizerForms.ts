@@ -7,8 +7,8 @@ import {createHash, randomBytes} from "crypto";
 import {authorizeFormMutation, requireOrganizerFormEventTarget} from
   "./organizerFormTarget";
 import {validateFormCapabilities} from "./organizerFormCapabilities";
-import {khaltiCollectionReady} from "../payments/khalti/khaltiCollection";
-import {requireReadyFormPaymentConnection} from
+import {requireReadyFormPaymentConnection,
+  requireReadyFormKhaltiCollection} from
   "../payments/formPayments/formPaymentConnectionPolicy";
 import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError, onCall} from
@@ -605,12 +605,9 @@ export async function publishOrganizerFormHandler(
       } else if (selection.route === "nepalDirect") {
         // Paid into the organizer's one ready Khalti account; the fee names
         // no connection of its own.
-        if (payment.connectionId !== null ||
-            !await khaltiCollectionReady(db, {organizerId: data.organizerId,
-              mode: selection.mode})) {
-          throw new HttpsError("failed-precondition",
-            "Connect Khalti before enabling fees.");
-        }
+        await requireReadyFormKhaltiCollection(db, {
+          connectionId: payment.connectionId,
+          organizerId: data.organizerId, mode: selection.mode});
       } else {
         throw new HttpsError("failed-precondition",
           "Payment route unavailable.");

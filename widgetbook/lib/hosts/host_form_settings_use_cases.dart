@@ -281,6 +281,34 @@ Widget hostFormPaymentSetupSectionPreview(BuildContext context) => _frame(
   ),
 );
 
+@widgetbook.UseCase(
+  name: 'Payment setup, own merchant account',
+  type: HostFormFeeSection,
+  path: _path,
+)
+Widget hostFormPaymentOwnMerchantSectionPreview(BuildContext context) => _frame(
+  HostFormFeeSection(
+    state: const HostFormPaymentSetupState(
+      setup: HostFormPaymentSetup(
+        available: true,
+        connections: [],
+        collection: HostFormPaymentCollection(
+          route: HostFormCollectionRoute.nepalDirect,
+          mode: HostFormPaymentMode.test,
+          currency: 'NPR',
+          ready: true,
+        ),
+      ),
+    ),
+    definition: hostFormPreviewState.editor.definition,
+    onChanged: (_) {},
+    onConnect: () {},
+    onReconnect: () {},
+    onRefresh: () {},
+    onDisconnect: (_) {},
+  ),
+);
+
 @widgetbook.UseCase(name: 'Fee sheet', type: HostFormFeeSheet, path: _path)
 Widget hostFormFeeSheetPreview(BuildContext context) => _frame(
   const HostFormFeeSheet(

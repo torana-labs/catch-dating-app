@@ -855,7 +855,10 @@
         "onCancelledPublicEventPayments",
         "manageEventOfferCheckout",
         "reconcileOrganizerEventOfferPayments",
-        "onCancelledEventOfferPayments"
+        "onCancelledEventOfferPayments",
+        "prepareOrganizerFormPayment",
+        "getOrganizerFormPayment",
+        "reconcileOrganizerFormPayments"
       ],
       "binding": {
         "kind": "record",

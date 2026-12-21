@@ -24,7 +24,8 @@ const connectionId = `kpc_${"c".repeat(32)}`;
 const pidx = "KhaltiFormPidx000001";
 
 type Stored = Awaited<ReturnType<typeof reserveFormPayment>>["payment"];
-const stored = (h: {store: {records: Map<string, unknown>}; paymentId: string}) =>
+const stored = (h: {store: {records: Map<string, unknown>};
+  paymentId: string}) =>
   h.store.records.get(`guestPayments/${h.paymentId}`) as Stored;
 
 /** An NPR form fee whose organizer collects through one Khalti account. */
