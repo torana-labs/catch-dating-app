@@ -138,11 +138,7 @@ class CatchScreen extends StatefulWidget {
     this.dock,
     this.overlay,
     this.fill = false,
-    this.bodyScrolls = true,
-  }) : assert(
-         bodyScrolls || !fill,
-         'A fixed body cannot fill: it is the page.',
-       ),
+  }) : _fixed = false,
        _fullBleed = false;
 
   /// A body that fills the frame and owns its scrolling: a message list, a
@@ -153,7 +149,7 @@ class CatchScreen extends StatefulWidget {
     required this.body,
     this.dock,
     this.overlay,
-  }) : bodyScrolls = false,
+  }) : _fixed = true,
        fill = false,
        _fullBleed = false;
 
@@ -163,7 +159,7 @@ class CatchScreen extends StatefulWidget {
   const CatchScreen.fullBleed({super.key, required this.body, this.overlay})
     : topBar = null,
       dock = null,
-      bodyScrolls = false,
+      _fixed = true,
       fill = false,
       _fullBleed = true;
 
@@ -178,9 +174,7 @@ class CatchScreen extends StatefulWidget {
   /// it can share the height with Expanded and Spacer.
   final bool fill;
 
-  /// False for a body that owns its scrolling. Use [CatchScreen.fixed]: this
-  /// goes once its last caller moves to it.
-  final bool bodyScrolls;
+  final bool _fixed;
   final bool _fullBleed;
 
   @override
@@ -207,15 +201,15 @@ class _CatchScreenState extends State<CatchScreen> {
     final shellInset = CatchTabViewportScope.bottomOverlayInsetOf(context);
     final overHero = topBar?.variant == CatchTopBarVariant.subject;
     final fullBleed = widget._fullBleed;
-    final Widget scrolled = widget.bodyScrolls
-        ? CatchScreenBodyViewport(
+    final Widget scrolled = widget._fixed
+        ? widget.body
+        : CatchScreenBodyViewport(
             clearance: dock == null
                 ? CatchTabViewportScope.scrollTerminalClearanceOf(context)
                 : 0,
             fill: widget.fill,
             child: widget.body,
-          )
-        : widget.body;
+          );
     final body = CatchScreenBodyInset(
       unobstructed: dock != null,
       child: scrolled,

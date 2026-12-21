@@ -155,6 +155,9 @@
     "catch_notification_delivery_is_service_owned": [
       "catch.notice"
     ],
+    "catch_one_page_scroll_owner": [
+      "catch.screen_body"
+    ],
     "catch_prefer_semantic_insets": [
       "catch.screen_body"
     ],

@@ -399,7 +399,6 @@ Widget catchNetworkImageWave2States(BuildContext context) {
 Widget catchPageBodyWave2States(BuildContext context) {
   Widget body(CatchPageBodyGap gap) => CatchPageBody.screen(
     gap: gap,
-    variant: CatchPageBodyVariant.fixed,
     children: const [
       CatchText('Tonight', variant: CatchTextVariant.sectionTitle),
       CatchText('This week', variant: CatchTextVariant.sectionTitle),
