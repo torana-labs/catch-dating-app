@@ -19,7 +19,8 @@ export const CHECKS = [
   ["spot2", "One spotlight block on screen at once"],
   ["nest3", "Blocks nest at most once"],
   ["nestSame", "A tile does not sit in a tile of the same color"],
-  ["header", "The page opens with the header its top bar kind asks for"],
+  ["header", "The page has a top bar"],
+  ["brandFont", "The brand font appears only where the rules allow"],
   ["edge", "Sections start at the page edge inset"],
   ["gap", "Sections are the section gap apart"],
   ["badgeSentence", "Badges hold a short state, not a sentence"],
@@ -242,18 +243,27 @@ export function scoreMeasurement(measurement, rules) {
     else if (par.length === 1 && par[0].c === b.c) out.nestSame.push(f("nestSame", {piece: owner(d, b.o, rules), value: b.c, r: b.r}));
   }
 
-  // Rule 4: what opens the page.
+  // Rule 4: every page has a top bar.
   const hd = rules.header;
   const tb = d.pieces.filter(p => p.n === hd.topBar && p.r && p.r[3] > 0);
   const bar = tb.length ? (tb[0].variant ?? null) : "none";
   stats.bar = bar;
-  const top = d.texts.filter(t => t.r[1] < hd.topLimit && t.s !== null && t.s !== undefined);
-  const display = top.filter(t => (t.f ?? "").includes(hd.displayFamily)).map(t => pyRound(t.s));
-  const big = display.length ? Math.max(...display) : 0;
-  stats.firstDisplay = big;
-  const need = bar === null ? undefined : hd.displaySizes[bar];
-  if (need && !need.includes(big)) out.header.push(f("header", {piece: hd.topBar, value: big, label: bar}));
-  if (bar === "none") out.header.push(f("header", {piece: "none", value: big, label: "none"}));
+  if (bar === "none") out.header.push(f("header", {piece: "none", label: "none"}));
+
+  // The brand font only where the rules allow: on a screen whose top bar kind
+  // is listed, or inside a listed piece (a preview of what guests see).
+  const bf = rules.brandFont;
+  if (!bf.allowedBars.includes(bar)) {
+    for (const t of d.texts) {
+      if (t.s === null || t.s === undefined || !(t.f ?? "").includes(bf.family)) continue;
+      const ch = realChain(d, t.o, rules);
+      const own = ch[0]?.n ?? "";
+      if (rules.text.skipOwnersContaining.some(s => own.includes(s))) continue;
+      if (chain(d, t.o).some(p => bf.allowedOwners.includes(p.n))) continue;
+      const v = ch[0]?.variant ?? null;
+      out.brandFont.push(f("brandFont", {value: pyRound(t.s, 1), piece: v ?? (own || "(none)"), owner: own, variant: v, label: t.t, r: t.r}));
+    }
+  }
 
   // Rule 9: page edge and section gaps.
   const se = rules.sections;
@@ -362,7 +372,9 @@ export function findingKey(x) {
     case "nestSame":
       return x.piece;
     case "header":
-      return `${x.label} bar · ${x.value} pt first display`;
+      return "no top bar";
+    case "brandFont":
+      return `${x.value} · ${x.piece}`;
     case "edge":
     case "gap":
       return String(x.value);

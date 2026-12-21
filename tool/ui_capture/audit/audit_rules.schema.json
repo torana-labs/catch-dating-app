@@ -5,7 +5,7 @@
   "description": "Thresholds and piece lists the UI audit scores captures against. tool/ui_capture/audit/lib/rules.mjs validates audit_rules.json against this schema before every run.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["comment", "version", "pieces", "text", "corners", "heights", "outline", "shadow", "primary", "spotlight", "nesting", "header", "sections", "badgeSentence", "listInTile", "textMix", "ranking"],
+  "required": ["comment", "version", "pieces", "text", "corners", "heights", "outline", "shadow", "primary", "spotlight", "nesting", "header", "brandFont", "sections", "badgeSentence", "listInTile", "textMix", "ranking"],
   "properties": {
     "$schema": {"type": "string"},
     "comment": {"type": "string", "minLength": 1},
@@ -106,12 +106,20 @@
     "header": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["topBar", "topLimit", "displayFamily", "displaySizes"],
+      "required": ["topBar"],
       "properties": {
-        "topBar": {"type": "string"},
-        "topLimit": {"type": "number", "minimum": 0},
-        "displayFamily": {"type": "string"},
-        "displaySizes": {"type": "object", "additionalProperties": {"$ref": "#/$defs/numbers"}}
+        "topBar": {"type": "string"}
+      }
+    },
+    "brandFont": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["family", "allowedBars", "allowedOwners"],
+      "properties": {
+        "comment": {"type": "string"},
+        "family": {"type": "string", "minLength": 1},
+        "allowedBars": {"$ref": "#/$defs/names"},
+        "allowedOwners": {"$ref": "#/$defs/names"}
       }
     },
     "sections": {
@@ -196,7 +204,7 @@
       "additionalProperties": false,
       "required": ["check"],
       "properties": {
-        "check": {"enum": ["size", "bar20", "weight", "corner", "btnH", "chipH", "badgeH", "outline", "shadow", "primary2", "primaryScreen", "spot2", "nest3", "nestSame", "header", "edge", "gap", "badgeSentence", "listInTile"]},
+        "check": {"enum": ["size", "bar20", "weight", "corner", "btnH", "chipH", "badgeH", "outline", "shadow", "primary2", "primaryScreen", "spot2", "nest3", "nestSame", "header", "brandFont", "edge", "gap", "badgeSentence", "listInTile"]},
         "points": {"type": "number", "minimum": 0},
         "pieces": {"$ref": "#/$defs/names"},
         "variants": {"$ref": "#/$defs/names"},
