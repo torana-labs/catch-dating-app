@@ -65,7 +65,6 @@ class UpdateRequiredBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchScreen(
-      bodyScrolls: false,
       body: CatchEmptyState(
         icon: CatchIcons.appUpdate,
         title: l10n.forceUpdateUpdateRequiredScreenTextUpdateRequired,

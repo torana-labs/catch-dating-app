@@ -247,9 +247,8 @@ class _OrderedPhotoManagerScreenState extends State<OrderedPhotoManagerScreen> {
     // A tool top bar that closes; Done joins it unless the caller's dock owns
     // the transaction.
     return CatchRoot(
-      child: CatchScreen(
+      child: CatchScreen.fixed(
         key: OrderedPhotoPickerKeys.managerScreen,
-        bodyScrolls: false,
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: context.l10n.coreOrderedPhotoPickerTitlePhotoManager,

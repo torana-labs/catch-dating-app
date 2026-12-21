@@ -48,8 +48,7 @@ class ChatMessageList extends StatelessWidget {
           )
         : null;
     if (messages.isEmpty) {
-      return CatchScrollView(
-        controller: scrollController,
+      return CatchPane(
         child: CatchPageBody(
           child: CatchStack(
             gap: CatchStackGap.section,

@@ -243,7 +243,6 @@
         "AGENTS.md",
         "docs/agent_operating_model.md",
         "docs/design_parity/README.md",
-        "docs/design_parity/composition_migration_spec.md",
         "docs/widget_catalog.md"
       ],
       "required_tools": [

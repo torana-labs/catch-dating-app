@@ -255,7 +255,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen>
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('sign-in'),
-        bodyScrolls: false,
+        // The send button stands at the foot of the page until the keyboard
+        // or a large text size pushes it below, and then the frame scrolls.
+        fill: true,
         body: SignInBody(
           role: widget.role,
           onHeaderAction: _headerAction,

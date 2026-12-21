@@ -17,9 +17,6 @@ changing the UI; do not repeat the old token, font, profile, or sandbox migratio
 - [App architecture](app_architecture.md): sizing, scrolling, state ownership,
   and component composition.
 - [Widget catalog](widget_catalog.md): current reusable components and APIs.
-- [Design-system resync tracker](ds_resync_audit_2026-06.md): unresolved
-  conformance work from the later design-system pass. Its current type language
-  supersedes the earlier rollout's examples.
 - [UI capture pipeline](plans/ui_capture_pipeline_plan.md) and
   [golden harness](../test/goldens/README.md): deterministic visual review.
 

@@ -315,99 +315,97 @@ class SignInBody extends StatelessWidget {
       size: CatchButtonSize.sm,
     );
 
-    return CatchScrollView.fill(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: CatchLayout.maxContentWidth,
-          ),
-          child: Padding(
-            padding: CatchInsets.signInBody,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: CatchLayout.topBarHeight,
-                  ),
-                  child: reflow
-                      ? Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [wordmark, headerAction],
-                        )
-                      : Row(
-                          children: [
-                            Expanded(
-                              child: Align(
-                                alignment: AlignmentDirectional.centerStart,
-                                child: wordmark,
-                              ),
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          maxWidth: CatchLayout.maxContentWidth,
+        ),
+        child: Padding(
+          padding: CatchInsets.signInBody,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: CatchLayout.topBarHeight,
+                ),
+                child: reflow
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [wordmark, headerAction],
+                      )
+                    : Row(
+                        children: [
+                          Expanded(
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: wordmark,
                             ),
-                            headerAction,
-                          ],
-                        ),
+                          ),
+                          headerAction,
+                        ],
+                      ),
+              ),
+              gapH24,
+              CatchRevealViewport(
+                animation: blocks[0],
+                child: ExcludeSemantics(
+                  child: CatchText(
+                    l10n.authPhoneFieldLabel,
+                    variant: CatchTextVariant.labelAction,
+                  ),
                 ),
-                gapH24,
+              ),
+              gapH8,
+              CatchRevealViewport(
+                animation: blocks[1],
+                child: AnimatedSwitcher(
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : CatchMotion.pageStep,
+                  switchInCurve: CatchMotion.standardCurve,
+                  switchOutCurve: CatchMotion.standardCurve,
+                  layoutBuilder: (current, previous) => Stack(
+                    alignment: Alignment.topCenter,
+                    children: [...previous, ?current],
+                  ),
+                  child: codeSent ? codeForm : phoneForm,
+                ),
+              ),
+              gapH24,
+              const Spacer(),
+              if (!codeSent)
                 CatchRevealViewport(
-                  animation: blocks[0],
-                  child: ExcludeSemantics(
-                    child: CatchText(
-                      l10n.authPhoneFieldLabel,
-                      variant: CatchTextVariant.labelAction,
-                    ),
+                  animation: blocks[2],
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AuthLegalText(
+                        key: AuthFormKeys.legal,
+                        termsUri: termsUri,
+                        privacyUri: privacyUri,
+                        onOpen: onOpenLink,
+                      ),
+                      gapH12,
+                      CatchButton(
+                        key: AuthFormKeys.sendCode,
+                        label: l10n.authSendCodeAction,
+                        onPressed: canSend ? onSend : null,
+                        status: sending
+                            ? CatchButtonStatus.loading
+                            : CatchButtonStatus.idle,
+                        fullWidth: true,
+                      ),
+                    ],
                   ),
                 ),
-                gapH8,
-                CatchRevealViewport(
-                  animation: blocks[1],
-                  child: AnimatedSwitcher(
-                    duration: MediaQuery.disableAnimationsOf(context)
-                        ? Duration.zero
-                        : CatchMotion.pageStep,
-                    switchInCurve: CatchMotion.standardCurve,
-                    switchOutCurve: CatchMotion.standardCurve,
-                    layoutBuilder: (current, previous) => Stack(
-                      alignment: Alignment.topCenter,
-                      children: [...previous, ?current],
-                    ),
-                    child: codeSent ? codeForm : phoneForm,
-                  ),
-                ),
-                gapH24,
-                const Spacer(),
-                if (!codeSent)
-                  CatchRevealViewport(
-                    animation: blocks[2],
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        AuthLegalText(
-                          key: AuthFormKeys.legal,
-                          termsUri: termsUri,
-                          privacyUri: privacyUri,
-                          onOpen: onOpenLink,
-                        ),
-                        gapH12,
-                        CatchButton(
-                          key: AuthFormKeys.sendCode,
-                          label: l10n.authSendCodeAction,
-                          onPressed: canSend ? onSend : null,
-                          status: sending
-                              ? CatchButtonStatus.loading
-                              : CatchButtonStatus.idle,
-                          fullWidth: true,
-                        ),
-                      ],
-                    ),
-                  ),
-                const CatchScrollTerminalGap(),
-              ],
-            ),
+              // The frame clears the inset below; this is the page's foot.
+              const CatchScrollTerminalGap(includeSafeArea: false),
+            ],
           ),
         ),
       ),
