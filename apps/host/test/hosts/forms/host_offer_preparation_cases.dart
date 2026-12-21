@@ -27,7 +27,7 @@ void _preparationRegressionTests() {
       final configuration = Completer<void>();
       targets.gate = configuration.future;
       final preparing = workspace.previewPersonal();
-      await Future<void>.delayed(Duration.zero);
+      await flushTestEventQueue();
       expect(reads, 2);
       expect(targets.configurationCalls, 2);
       expect(workspace.stage, HostOfferWorkspaceStage.preparingOffer);
@@ -197,7 +197,7 @@ void _preparationRegressionTests() {
       await workspace.start();
       final event = workspace.events.single;
       final preparing = workspace.choose(event);
-      await Future<void>.delayed(Duration.zero);
+      await flushTestEventQueue();
       expect(workspace.canCancelPreparation, isFalse);
       query.clearSelection();
       outbox.saved = HostOfferPendingCommit(
@@ -270,7 +270,7 @@ void _preparationRegressionTests() {
         eventStartsAt: _start,
       );
       await offers.commit(workspace.commitRequestId!);
-      await Future<void>.delayed(Duration.zero);
+      await flushTestEventQueue();
       // The offers listener fails when the host listens again.
       failList = true;
       await workspace.refreshOffers();
@@ -307,7 +307,7 @@ void _preparationRegressionTests() {
     final first = workspace.choose(event);
     expect(workspace.event, same(event));
     expect(workspace.stage, HostOfferWorkspaceStage.preparingOffer);
-    await Future<void>.delayed(Duration.zero);
+    await flushTestEventQueue();
     expect(targets.configurationCalls, 1);
     expect(responseReads, 1);
     // The offers listener needs the selected contacts first.
@@ -319,12 +319,12 @@ void _preparationRegressionTests() {
     expect(workspace.stage, HostOfferWorkspaceStage.idle);
     expect(workspace.events.single, same(event));
     final second = workspace.choose(event);
-    await Future<void>.delayed(Duration.zero);
+    await flushTestEventQueue();
     responses[1].complete(_detail('contact-current'));
     targets.configurations[1].complete(
       await _Targets().configuration(organizerId: 'org', eventId: 'event-one'),
     );
-    await Future<void>.delayed(Duration.zero);
+    await flushTestEventQueue();
     expect(offerReads, 1);
     existing[0].complete(const {'items': <Object>[], 'nextCursor': null});
     await second;
@@ -348,7 +348,7 @@ void _preparationRegressionTests() {
       final workspace = _preparationWorkspace(targets: targets);
       await workspace.start();
       final first = workspace.choose(workspace.events.single);
-      await Future<void>.delayed(Duration.zero);
+      await flushTestEventQueue();
       targets.configurations.single.completeError(
         FirebaseFunctionsException(
           code: 'permission-denied',
@@ -360,7 +360,7 @@ void _preparationRegressionTests() {
       expect(workspace.draft, isNull);
       expect(workspace.hasError, isTrue);
       final retry = workspace.retry();
-      await Future<void>.delayed(Duration.zero);
+      await flushTestEventQueue();
       targets.configurations.last.complete(
         await _Targets().configuration(
           organizerId: 'org',
@@ -386,7 +386,7 @@ void _preparationRegressionTests() {
       );
       await workspace.start();
       final preparing = workspace.choose(workspace.events.single);
-      await Future<void>.delayed(Duration.zero);
+      await flushTestEventQueue();
       expect(workspace.draft, isNull);
       approval.complete(false);
       await preparing;
@@ -429,7 +429,7 @@ void _preparationRegressionTests() {
     var notifications = 0;
     workspace.addListener(() => notifications++);
     final preparing = workspace.choose(workspace.events.single);
-    await Future<void>.delayed(Duration.zero);
+    await flushTestEventQueue();
     final notifier = workspace.notifier;
     final selected = workspace.events.single;
     workspace.dispose();
