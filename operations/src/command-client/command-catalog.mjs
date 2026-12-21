@@ -53,6 +53,7 @@ export async function loadCommandCatalog({
   return {
     schemaVersion: catalog.schemaVersion,
     effectClasses: catalog.effectClasses,
+    scopes: catalog.scopes ?? {},
     commands: [...commandsById.values()],
     commandsById,
     schemaFiles: files,
@@ -102,6 +103,7 @@ export function publicCommand(command) {
     version: command.version,
     callable: command.callable,
     effect: command.effect,
+    scope: command.scope,
     caller: command.caller,
     surfaces: command.surfaces,
     summary: command.summary,

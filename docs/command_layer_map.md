@@ -16,7 +16,7 @@ this page is the map reviewers check a change against.
 
 One capability has one backend implementation (owner decision, 18 Nov 2026;
 issue #2058). A surface (website try-it, Catch Host, the `catch` CLI, AI
-tools, later WhatsApp) calls the command listed in
+tools for connected agents, later WhatsApp) calls the command listed in
 `contracts/commands/catalog.json`. It never adds its own callable, parser,
 page reader, AI client or write path for the same job. Shared plumbing lives
 in one module each, listed below.
@@ -99,7 +99,12 @@ table records who calls each one on main.
 | `night.plan` | `planNight` | yes | no (calls `saveEventSuccessPlanSetup`, which shares `planSetup`) | yes |
 
 AI tools (`operations/src/command-tools`) turn the catalog into tool
-definitions; nothing outside their tests calls them yet. No WhatsApp path
+definitions; nothing outside their tests calls them yet. They offer an agent
+only the commands whose `scope` its grant holds. The MCP door that will call
+them for organizers' connected agents is #3132 (surface `agent`). A command
+lists `agent` only once the door calls it, and only `organizer_manager`
+commands may: try-it commands write into the caller's own workspace.
+`operations/scripts/check-command-catalog.mjs` enforces both. No WhatsApp path
 calls a command yet.
 
 ## Shared modules: one each
@@ -142,3 +147,7 @@ stays until no supported app build calls it.
    core.
 5. Keep the catalog's `surfaces` truthful and update the tables above in the
    same PR.
+6. Give the command a `scope` from the catalog's `scopes`. Add a new scope only
+   with the first command that needs it, with the title and description the
+   agent consent screen shows, and mark it `sensitive` when it covers contact
+   details or money.
