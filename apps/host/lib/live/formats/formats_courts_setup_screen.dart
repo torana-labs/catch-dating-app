@@ -9,9 +9,9 @@ import 'package:catch_host_app/live/formats/formats_top_bar.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/actions/event_success_controller.dart';
 import 'package:catch_live/actions/formats_plan_actions.dart';
-import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -84,8 +84,10 @@ class _HostFormatsCourtsSetupScreenState
               ),
             ),
           ),
-          onRetry: () =>
-              ref.invalidate(watchEventSuccessPlanProvider(event.id)),
+          onRetry: () => ref.retryFailedReads(
+            state.error,
+            composition: hostFormatsCourtsSetupControllerProvider(event),
+          ),
         ),
         dock: !ready
             ? null

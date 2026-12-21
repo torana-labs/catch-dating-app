@@ -85,7 +85,7 @@ final class HostFormatsCourtsControllerProvider
 }
 
 String _$hostFormatsCourtsControllerHash() =>
-    r'31b7d26cae08874374bce5d80415506c07babbf6';
+    r'dd7abf0576bffc07dcba153149bfa38d7149196b';
 
 /// The court board, composed from listeners only: the plan (the round
 /// playing now and its fence), the rotation assignments, the rounds made
@@ -187,7 +187,7 @@ final class HostFormatsCourtsSetupControllerProvider
 }
 
 String _$hostFormatsCourtsSetupControllerHash() =>
-    r'78784decd85dd070dc453cd3a393e10ffa48a838';
+    r'd6728f1c26e296bd444aaeae17c992b9628566e2';
 
 /// The court setup, composed from the plan, the rotations already made
 /// (for the preview) and the roster (for how many play).

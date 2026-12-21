@@ -87,7 +87,7 @@ final class HostFormatsCrawlControllerProvider
 }
 
 String _$hostFormatsCrawlControllerHash() =>
-    r'9ceb2eb8a5b85502e699f8a660f9f22ae600ad03';
+    r'8d81d7245778e9d99e4b1981ebfa5afce54fe14a';
 
 /// The crawl board, composed from the event's route, the plan listener
 /// (stops changed on the night) and the guest list listener: who is with

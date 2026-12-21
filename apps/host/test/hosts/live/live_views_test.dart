@@ -5,6 +5,7 @@ import 'package:catch_host_app/live/live_room_map_controller.dart';
 import 'package:catch_host_app/live/live_scores_body.dart';
 import 'package:catch_host_app/live/live_screen.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -51,7 +52,9 @@ void main() {
       ProviderScope(
         overrides: [
           ...hostLiveCaptureOverrides(),
-          hostLiveRoomMapProvider(liveEvent).overrideWithValue(null),
+          hostLiveRoomMapProvider(
+            liveEvent,
+          ).overrideWithValue(const CatchAsyncState.data(null)),
           hostLiveNightAlertsProvider(
             liveEvent,
             hostLiveAlertMinute(now),

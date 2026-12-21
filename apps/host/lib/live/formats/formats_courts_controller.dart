@@ -10,6 +10,7 @@ import 'package:catch_host_app/live/formats/formats_courts_state.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -20,43 +21,46 @@ part 'formats_courts_controller.g.dart';
 /// but not sent yet, and the guest list for names.
 @riverpod
 HostFormatsCourtsState hostFormatsCourtsController(Ref ref, Event event) {
-  final planValue = ref.watch(watchEventSuccessPlanProvider(event.id));
-  final assignmentsValue = ref.watch(
-    watchEventSuccessRotationAssignmentsProvider(event.id),
+  // The board waits for the plan, the rotations and the drafts, and any
+  // failure fails it. Names are a detail: a court shows guest ids until the
+  // guest list answers, but a guest list that failed fails the board too.
+  final planRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventSuccessPlanProvider(event.id)),
   );
-  final draftsValue = ref.watch(
-    watchEventSuccessRotationDraftsProvider(event.id),
+  final assignmentsRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventSuccessRotationAssignmentsProvider(event.id)),
   );
-  final attendeesValue = ref.watch(watchEventAttendeesProvider(event.id));
-  for (final value in <AsyncValue<Object?>>[
-    planValue,
-    assignmentsValue,
-    draftsValue,
-    attendeesValue,
+  final draftsRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventSuccessRotationDraftsProvider(event.id)),
+  );
+  final attendeesRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventAttendeesProvider(event.id)),
+  );
+  for (final read in <CatchAsyncState<Object?>>[
+    planRead,
+    assignmentsRead,
+    draftsRead,
+    attendeesRead,
   ]) {
-    if (value case AsyncValue(:final error?, hasValue: false)) {
+    if (read.hasError) {
       return HostFormatsCourtsState(
         status: HostFormatsCourtsStatus.error,
-        error: error,
+        error: read.error,
       );
     }
   }
-  if ([
-    planValue,
-    assignmentsValue,
-    draftsValue,
-  ].any((value) => catchAsyncStateFromAsyncValue(value).isLoading)) {
+  if (planRead.isLoading || assignmentsRead.isLoading || draftsRead.isLoading) {
     return const HostFormatsCourtsState.loading();
   }
-  final plan = planValue.value;
+  final plan = planRead.value;
   if (plan == null) {
     return const HostFormatsCourtsState(status: HostFormatsCourtsStatus.noPlan);
   }
   return hostFormatsCourtsState(
     plan: plan,
-    assignments: assignmentsValue.value ?? const [],
-    drafts: draftsValue.value ?? const [],
-    attendees: attendeesValue.value ?? const [],
+    assignments: assignmentsRead.value ?? const [],
+    drafts: draftsRead.value ?? const [],
+    attendees: attendeesRead.value ?? const [],
   );
 }
 
@@ -206,35 +210,43 @@ HostFormatsCourtsSetupState hostFormatsCourtsSetupController(
   Ref ref,
   Event event,
 ) {
-  final planValue = ref.watch(watchEventSuccessPlanProvider(event.id));
-  final assignmentsValue = ref.watch(
-    watchEventSuccessRotationAssignmentsProvider(event.id),
+  // The plan and the rotations made so far are the setup: a rotation read
+  // that failed would read as a fair night with no repeats, so it fails the
+  // screen with the plan's.
+  final planRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventSuccessPlanProvider(event.id)),
   );
-  if (planValue case AsyncValue(:final error?, hasValue: false)) {
-    return HostFormatsCourtsSetupState(
-      status: HostFormatsCourtsSetupStatus.error,
-      error: error,
-    );
+  final assignmentsRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventSuccessRotationAssignmentsProvider(event.id)),
+  );
+  for (final read in <CatchAsyncState<Object?>>[planRead, assignmentsRead]) {
+    if (read.hasError) {
+      return HostFormatsCourtsSetupState(
+        status: HostFormatsCourtsSetupStatus.error,
+        error: read.error,
+      );
+    }
   }
-  if (catchAsyncStateFromAsyncValue(planValue).isLoading) {
+  if (planRead.isLoading || assignmentsRead.isLoading) {
     return const HostFormatsCourtsSetupState.loading();
   }
-  final plan = planValue.value;
+  final plan = planRead.value;
   if (plan == null) {
     return const HostFormatsCourtsSetupState(
       status: HostFormatsCourtsSetupStatus.noPlan,
     );
   }
-  final roster = ref
-      .watch(watchEventParticipationRosterProvider(event.id))
-      .value;
+  // The player count falls back to the event's own until the roster answers.
+  final roster = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventParticipationRosterProvider(event.id)),
+  ).value;
   return hostFormatsCourtsSetupState(
     plan: plan,
     eventMinutes: event.endTime.difference(event.startTime).inMinutes,
     players: roster == null || roster.bookedCount == 0
         ? event.signedUpCount
         : roster.bookedCount,
-    assignments: assignmentsValue.value ?? const [],
+    assignments: assignmentsRead.value ?? const [],
   );
 }
 

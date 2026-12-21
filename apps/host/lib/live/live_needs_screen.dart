@@ -32,6 +32,10 @@ class HostLiveNeedsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(hostLiveControllerProvider(event));
     final clock = now ?? ref.read(appClockProvider).now();
+    final alerts = ref.watch(
+      hostLiveNightAlertsProvider(event, hostLiveAlertMinute(clock)),
+    );
+    final needsError = state.needsError ?? alerts.error;
     final actions = HostLiveActions(
       context: context,
       ref: ref,
@@ -48,11 +52,13 @@ class HostLiveNeedsScreen extends ConsumerWidget {
         body: HostLiveNeedsBody(
           needs: state.needs,
           now: clock,
-          checking: state.needsChecking,
+          checking: state.needsChecking || alerts.checking,
+          error: needsError,
+          onRetry: () => ref
+              .read(hostLiveReadActionsProvider)
+              .retry(event, error: needsError),
           onOpenNeed: (need) => actions.openNeed(state, need),
-          alerts: ref.watch(
-            hostLiveNightAlertsProvider(event, hostLiveAlertMinute(clock)),
-          ),
+          alerts: alerts,
         ),
       ),
     );

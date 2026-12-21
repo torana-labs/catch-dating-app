@@ -6,6 +6,8 @@ import 'package:catch_host_app/live/formats/formats_crawl_state.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'formats_crawl_controller.g.dart';
@@ -20,17 +22,26 @@ HostFormatsCrawlState hostFormatsCrawlController(
   Organizer organizer,
   Event event,
 ) {
-  final attendeesValue = ref.watch(watchEventAttendeesProvider(event.id));
-  if (attendeesValue case AsyncValue(:final error?, hasValue: false)) {
-    return HostFormatsCrawlState(
-      status: HostFormatsCrawlStatus.error,
-      error: error,
-    );
+  // The guest list is the board. The plan holds tonight's stop changes: a
+  // plan not read yet, or none, leaves the route as published, but one that
+  // failed fails the board rather than showing stops that may have moved.
+  final attendeesRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventAttendeesProvider(event.id)),
+  );
+  final planRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventSuccessPlanProvider(event.id)),
+  );
+  for (final read in <CatchAsyncState<Object?>>[attendeesRead, planRead]) {
+    if (read.hasError) {
+      return HostFormatsCrawlState(
+        status: HostFormatsCrawlStatus.error,
+        error: read.error,
+      );
+    }
   }
-  final attendees = attendeesValue.value;
+  final attendees = attendeesRead.value;
   if (attendees == null) return const HostFormatsCrawlState.loading();
-  // A plan not read yet, or none, leaves the route as published.
-  final plan = ref.watch(watchEventSuccessPlanProvider(event.id)).value;
+  final plan = planRead.value;
   return hostFormatsCrawlState(
     event: event,
     host: organizer.name,

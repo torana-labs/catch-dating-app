@@ -84,7 +84,7 @@ final class HostFormatsMixControllerProvider
 }
 
 String _$hostFormatsMixControllerHash() =>
-    r'd668c883008a9313d36b0c820fd01144dea06778';
+    r'e8c73317dc9cf59bcbe878c7d7a78034ac720443';
 
 /// Team mixing, composed from listeners only: the plan (the step, the
 /// reveal and its fence, the first-hello switch), the new tables and the

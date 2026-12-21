@@ -3,6 +3,7 @@ import 'package:catch_host_app/live/formats/formats_run_state.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_body.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -142,10 +143,18 @@ class HostFormatsRunBody extends StatelessWidget {
           ),
         ),
         ?location,
+        if (state.podsError case final error?)
+          CatchLocalizedErrorBanner(
+            error,
+            key: const ValueKey<String>('formats-run-pods-error'),
+            onRetry: onRetry,
+          ),
         if (state.pods.isNotEmpty)
           CatchSection(
             title: l10n.hostFormatsRunPods,
-            note: state.checking ? l10n.hostFormatsChecking : null,
+            note: state.checking && state.podsError == null
+                ? l10n.hostFormatsChecking
+                : null,
             children: [
               for (final pod in state.pods)
                 CatchIndexRow(

@@ -87,7 +87,7 @@ final class HostFormatsPodsControllerProvider
 }
 
 String _$hostFormatsPodsControllerHash() =>
-    r'bf52c8d13bde932acad53939f347bbbebd4eff4c';
+    r'e027e602ed83a717ce2f70f3f2942f60932a639a';
 
 /// Pace pods, composed from listeners only: the guest list, and for each
 /// runner booked the membership view that says which pod they are in

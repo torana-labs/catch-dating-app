@@ -7,6 +7,8 @@ import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_live/domain/event_success_layout.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_live/domain/event_success_runtime.dart';
+import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -40,32 +42,51 @@ bool hostLiveSeatsByLayout(EventSuccessPlan? plan) =>
     plan?.layoutId != null &&
     plan?.structureConfig.unitKind != EventSuccessUnitKind.wholeGroup;
 
-/// The seat map for [event], or null when the night has no saved layout or
-/// it is still read. It reads the plan, the selected layout, the group and
-/// rotation assignments and the seated guests' names through the listeners
-/// and profile read the old console used.
+/// The seat map for [event]: null data when the night has no saved layout,
+/// and the layout's and the seats' own loading or failure otherwise, so a
+/// seat read that failed is not drawn as an empty room. It reads the plan,
+/// the selected layout, the group and rotation assignments and the seated
+/// guests' names through the listeners and profile read the old console
+/// used.
 @riverpod
-HostLiveRoomMap? hostLiveRoomMap(Ref ref, Event event) {
-  final plan = ref.watch(watchEventSuccessPlanProvider(event.id)).value;
+CatchAsyncState<HostLiveRoomMap?> hostLiveRoomMap(Ref ref, Event event) {
+  // The console itself waits for the plan or shows its failure; until it
+  // answers, the night has no seat map to offer.
+  final plan = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventSuccessPlanProvider(event.id)),
+  ).value;
   final layoutId = plan?.layoutId;
   if (plan == null || layoutId == null || !hostLiveSeatsByLayout(plan)) {
-    return null;
+    return const CatchAsyncState.data(null);
   }
-  final layout = ref
-      .watch(
-        watchEventSuccessSelectedLayoutProvider(
-          organizerId: event.organizerId,
-          layoutId: layoutId,
-        ),
-      )
-      .value;
-  if (layout == null) return null;
-  final groups =
-      ref.watch(watchEventSuccessAssignmentsProvider(event.id)).value ??
-      const <EventSuccessAssignment>[];
-  final rotations =
-      ref.watch(watchEventSuccessRotationAssignmentsProvider(event.id)).value ??
-      const <EventSuccessAssignment>[];
+  final layoutRead = catchAsyncStateFromAsyncValue(
+    ref.watch(
+      watchEventSuccessSelectedLayoutProvider(
+        organizerId: event.organizerId,
+        layoutId: layoutId,
+      ),
+    ),
+  );
+  final groupsRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventSuccessAssignmentsProvider(event.id)),
+  );
+  final rotationsRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventSuccessRotationAssignmentsProvider(event.id)),
+  );
+  for (final read in <CatchAsyncState<Object?>>[
+    layoutRead,
+    groupsRead,
+    rotationsRead,
+  ]) {
+    if (read.hasError) return CatchAsyncState.error(read.error);
+  }
+  if (layoutRead.isLoading || groupsRead.isLoading || rotationsRead.isLoading) {
+    return const CatchAsyncState.loading();
+  }
+  final layout = layoutRead.value;
+  if (layout == null) return const CatchAsyncState.data(null);
+  final groups = groupsRead.value ?? const <EventSuccessAssignment>[];
+  final rotations = rotationsRead.value ?? const <EventSuccessAssignment>[];
   final assignments = hostLiveRoomSeats(
     steps: EventSuccessRuntime(
       plan: plan,
@@ -83,15 +104,20 @@ HostLiveRoomMap? hostLiveRoomMap(Ref ref, Event event) {
     ],
   }.toList();
   final key = eventSuccessPeerUidsKey(uids);
+  // Names are details: a seat shows its guest's initials until they load.
   final profiles = key.isEmpty
       ? const <PublicProfile>[]
-      : ref.watch(eventSuccessAssignmentPeerProfilesProvider(key)).value ??
+      : catchAsyncStateFromAsyncValue(
+              ref.watch(eventSuccessAssignmentPeerProfilesProvider(key)),
+            ).value ??
             const <PublicProfile>[];
-  return HostLiveRoomMap(
-    layout: layout,
-    assignments: assignments,
-    profiles: profiles,
-    revision: plan.liveControlRevision,
+  return CatchAsyncState.data(
+    HostLiveRoomMap(
+      layout: layout,
+      assignments: assignments,
+      profiles: profiles,
+      revision: plan.liveControlRevision,
+    ),
   );
 }
 

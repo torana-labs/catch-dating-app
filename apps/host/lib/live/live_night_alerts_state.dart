@@ -41,6 +41,8 @@ class HostLiveNightAlerts {
     this.intros = const <HostLiveIntroRequest>[],
     this.leftOut = const <HostLiveLeftOut>[],
     this.leftOutMinutes = 40,
+    this.checking = false,
+    this.error,
   });
 
   /// Open intro requests, newest first.
@@ -51,6 +53,12 @@ class HostLiveNightAlerts {
 
   /// How long counts as left out.
   final int leftOutMinutes;
+
+  /// A source has not answered yet, so no alerts is not an all-clear.
+  final bool checking;
+
+  /// A source failed before it answered; the needs section offers Try again.
+  final Object? error;
 
   bool get isEmpty => intros.isEmpty && leftOut.isEmpty;
 }

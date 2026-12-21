@@ -8,6 +8,7 @@ import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_live/domain/event_success_preference.dart';
 import 'package:catch_live/domain/event_success_runtime.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -18,36 +19,50 @@ part 'formats_mix_controller.g.dart';
 /// guest list for names.
 @riverpod
 HostFormatsMixState hostFormatsMixController(Ref ref, Event event) {
-  final planValue = ref.watch(watchEventSuccessPlanProvider(event.id));
-  final assignmentsValue = ref.watch(
-    watchEventSuccessAssignmentsProvider(event.id),
+  // The board waits for the plan, the teams and who opted out of pods, and
+  // any failure fails it: without the opt-outs a guest who asked to stay out
+  // would be mixed in. Names are a detail until the guest list answers, but
+  // a guest list that failed fails the board too.
+  final planRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventSuccessPlanProvider(event.id)),
   );
-  final attendeesValue = ref.watch(watchEventAttendeesProvider(event.id));
-  final preferences =
-      ref.watch(watchEventSuccessPreferencesProvider(event.id)).value ??
-      const <EventSuccessPreference>[];
-  for (final value in <AsyncValue<Object?>>[planValue, assignmentsValue]) {
-    if (value case AsyncValue(:final error?, hasValue: false)) {
+  final assignmentsRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventSuccessAssignmentsProvider(event.id)),
+  );
+  final attendeesRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventAttendeesProvider(event.id)),
+  );
+  final preferencesRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventSuccessPreferencesProvider(event.id)),
+  );
+  for (final read in <CatchAsyncState<Object?>>[
+    planRead,
+    assignmentsRead,
+    preferencesRead,
+    attendeesRead,
+  ]) {
+    if (read.hasError) {
       return HostFormatsMixState(
         status: HostFormatsMixStatus.error,
-        error: error,
+        error: read.error,
       );
     }
   }
-  if (catchAsyncStateFromAsyncValue(planValue).isLoading ||
-      catchAsyncStateFromAsyncValue(assignmentsValue).isLoading) {
+  if (planRead.isLoading ||
+      assignmentsRead.isLoading ||
+      preferencesRead.isLoading) {
     return const HostFormatsMixState.loading();
   }
-  final plan = planValue.value;
+  final plan = planRead.value;
   if (plan == null) {
     return const HostFormatsMixState(status: HostFormatsMixStatus.noPlan);
   }
   return hostFormatsMixState(
     event: event,
     plan: plan,
-    assignments: assignmentsValue.value ?? const [],
-    attendees: attendeesValue.value ?? const [],
-    preferences: preferences,
+    assignments: assignmentsRead.value ?? const [],
+    attendees: attendeesRead.value ?? const [],
+    preferences: preferencesRead.value ?? const <EventSuccessPreference>[],
   );
 }
 
