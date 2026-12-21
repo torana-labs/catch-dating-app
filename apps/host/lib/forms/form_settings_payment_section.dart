@@ -15,7 +15,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The form's fee and the Razorpay account it collects through.
+/// The form's fee and the payment account it collects through: the app's,
+/// the organizer's own merchant account, or their Razorpay connection.
 ///
 /// Reads the organizer's payment setup (the same single account as
 /// Payouts) and runs its connect, reconnect, refresh and disconnect
@@ -181,7 +182,8 @@ class HostFormFeeSection extends StatelessWidget {
           )
         else if (!oauth || !setup.available)
           CatchNotice.inline(
-            title: l10n.hostFormPaymentConnect,
+            key: const ValueKey<String>('host-form-payment-not-ready'),
+            title: l10n.hostFormPaymentNotReadyTitle,
             body: !oauth
                 ? l10n.hostFormPaymentCollectionUnavailable
                 : l10n.hostFormPaymentUnavailable,
