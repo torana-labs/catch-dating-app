@@ -165,6 +165,9 @@ class OrganizerDetailScreen extends ConsumerWidget {
       );
       final followMutating = bodyState.isMutating;
       return CatchRoot(
+        // The public page always speaks in the guests' voice, also where
+        // quiet Host opens it as a preview.
+        register: CatchRegister.app,
         child: CatchScreen(
           // A phone's bar sits over the cover until the page scrolls; wider
           // windows keep the tool bar.

@@ -429,7 +429,8 @@ Widget catchMetricTileQuietRegister(BuildContext context) {
       ),
       WidgetbookContractStateCard(
         label: 'stat',
-        description: 'The system Stat, as a tile and inline: both at 28.',
+        description:
+            'The system Stat: a tile at 28, inline in its section role at 17.',
         child: quiet(
           const SizedBox(
             width: WidgetbookPreviewLayout.standardContractWidth,

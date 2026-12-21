@@ -178,9 +178,8 @@ void main() {
   });
 
   group('pieces that build their own value style', () {
-    testWidgets('a metric tile value is 28 at 600 with tabular figures', (
-      tester,
-    ) async {
+    testWidgets('a metric tile value is 28 at 600 with tabular figures; an '
+        'inline stat keeps its section role at 17', (tester) async {
       await tester.pumpWidget(
         _app(
           const CatchRoot(
@@ -199,7 +198,10 @@ void main() {
           ),
         ),
       );
-      for (final value in ['29', '998', '12']) {
+      final inline = tester.widget<Text>(find.text('998')).style!;
+      expect(inline.fontSize, 17);
+      expect(inline.fontWeight, FontWeight.w600);
+      for (final value in ['29', '12']) {
         final style = tester.widget<Text>(find.text(value)).style!;
         expect(style.fontSize, 28, reason: value);
         expect(style.fontWeight, FontWeight.w600, reason: value);

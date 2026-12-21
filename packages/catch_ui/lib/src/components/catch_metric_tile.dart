@@ -118,9 +118,6 @@ class CatchMetricTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The quiet register sets every value in the title role, 28 in the
-    // platform font, as `@catch/web-ui` sets its metric values.
-    final quiet = CatchRootScope.registerOf(context) == CatchRegister.quiet;
     if (_stat) {
       final note = this.note;
       final inline = mode == CatchMetricTileMode.plain;
@@ -140,7 +137,7 @@ class CatchMetricTile extends StatelessWidget {
             ),
           CatchText(
             value!,
-            variant: inline && !quiet
+            variant: inline
                 ? CatchTextVariant.displaySection
                 : CatchTextVariant.displayTitle,
             numeric: true,
@@ -167,6 +164,9 @@ class CatchMetricTile extends StatelessWidget {
       );
     }
     final t = CatchTokens.of(context);
+    // The quiet register sets a display value in the title role, 28 in the
+    // platform font, as `@catch/web-ui` sets CatchMetricSection values.
+    final quiet = CatchRootScope.registerOf(context) == CatchRegister.quiet;
     final compact = item;
     final reflow = MediaQuery.textScalerOf(context).scale(1) >= 1.4;
     final displayValue = value;
