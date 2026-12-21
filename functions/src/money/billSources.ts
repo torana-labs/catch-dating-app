@@ -63,14 +63,16 @@ export function checkoutBillable(data: Raw,
 }
 
 /**
- * A membership charge as a billable payment.
+ * A membership charge as a billable payment. Charges in a fee-waived
+ * currency are never billed, the same as checkouts.
  * @param {Raw} data hostMembershipCharges document.
  * @return {object|null} Organizer and payment, or null when unusable.
  */
 export function membershipBillable(data: Raw):
   {organizerId: string; payment: BillablePayment} | null {
   if (typeof data.organizerId !== "string" ||
-      typeof data.createdAtMillis !== "number") return null;
+      typeof data.createdAtMillis !== "number" ||
+      feeWaivedCurrencies.has(String(data.currency))) return null;
   const flow = data.moneyFlow;
   return {organizerId: data.organizerId, payment: {purpose: "hostMembership",
     moneyFlow: flow === "hostCollected" || flow === "platformSplit" ?

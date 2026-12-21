@@ -4,8 +4,12 @@ import {validateHostMembershipDocument} from
   "../shared/generated/validators/hostMembershipDocument";
 import {validateHostMembershipProgramDocument} from
   "../shared/generated/validators/hostMembershipProgramDocument";
-import {applySubscriptionSnapshot, collections, readProgram} from
-  "./membershipStore";
+import {
+  applySubscriptionSnapshot,
+  collections,
+  readProgram,
+  subscriptionIdOf,
+} from "./membershipStore";
 import {
   bindingOf,
   defaultHostMembershipRuntime,
@@ -54,9 +58,9 @@ export async function advanceHostBillingPause(organizerId: string,
         providers.set(key, providerFor(runtime, organizerId, binding));
       }
       const provider = await providers.get(key)!;
-      const snapshot = pausing ?
-        await provider.pause(membership.providerSubscriptionId) :
-        await provider.resume(membership.providerSubscriptionId);
+      const id = subscriptionIdOf(membership);
+      const snapshot = pausing ? await provider.pause(id) :
+        await provider.resume(id);
       const nowMillis = runtime.nowMillis();
       await applySubscriptionSnapshot({db, snapshot,
         observedAtMillis: nowMillis, nowMillis,

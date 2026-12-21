@@ -320,7 +320,8 @@ function membershipContext(options: {
       trialEndsAtMillis: null, cancelAtPeriodEnd: false, pause: null,
       pastDueSinceMillis: null, memberSinceMillis: 0,
       tenure: {accumulatedMillis: 0, stretchStartedAtMillis: 0},
-      provider: "razorpay", providerSubscriptionId: "sub_TestSub1",
+      provider: "razorpay", billing: "subscription",
+      providerSubscriptionId: "sub_TestSub1",
       providerPlanId: "plan_TestPlan1", providerEventAtMillis: 0,
       lastCheckoutId: "hmc_AbCdEfGhIjKlMnOpQrSt", revision: 1,
       createdAtMillis: 1, updatedAtMillis: 1} : null};

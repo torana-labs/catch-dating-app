@@ -72,8 +72,8 @@ export async function recordMembershipCharge(params: {
       payment.amount - feePaise : 0;
     const charge: HostMembershipChargeDocument = {
       schemaVersion: 1, membershipId, organizerId, uid, provider: "razorpay",
-      providerSubscriptionId: snapshot.id, amountPaise: payment.amount,
-      feePaise, transferAmountPaise,
+      providerSubscriptionId: snapshot.id, currency: membership.currency,
+      amountPaise: payment.amount, feePaise, transferAmountPaise,
       periodStartMillis: snapshot.currentStartMillis,
       periodEndMillis: snapshot.currentEndMillis,
       providerAccountId: binding.providerAccountId, mode: binding.mode,

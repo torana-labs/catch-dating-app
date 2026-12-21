@@ -3,8 +3,12 @@ import {validateHostMembershipDocument} from
   "../shared/generated/validators/hostMembershipDocument";
 import type {HostMembershipDocument} from
   "../shared/generated/firestoreAdminTypes";
-import {applySubscriptionSnapshot, collections, readProgram} from
-  "./membershipStore";
+import {
+  applySubscriptionSnapshot,
+  collections,
+  readProgram,
+  subscriptionIdOf,
+} from "./membershipStore";
 import {
   bindingOf,
   defaultHostMembershipRuntime,
@@ -41,7 +45,7 @@ export async function endAccountHostMemberships(uid: string,
       const provider = await providerFor(runtime, membership.organizerId,
         binding);
       const snapshot = await provider.cancelImmediately(
-        membership.providerSubscriptionId);
+        subscriptionIdOf(membership));
       const nowMillis = runtime.nowMillis();
       await applySubscriptionSnapshot({db, snapshot,
         observedAtMillis: nowMillis, nowMillis,

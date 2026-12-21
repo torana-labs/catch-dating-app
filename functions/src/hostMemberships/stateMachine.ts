@@ -1,4 +1,3 @@
-import {RAZORPAY_MARKET} from "../platform/paymentRoutes";
 import type {HostMembershipDocument} from
   "../shared/generated/firestoreAdminTypes";
 import type {ProviderSubscriptionSnapshot} from "./billingProvider";
@@ -17,6 +16,8 @@ export interface MembershipSeed {
   planName: string;
   interval: HostMembershipDocument["interval"];
   priceInPaise: number;
+  /** ISO 4217 code the purchase bills in; priceInPaise is its minor units. */
+  currency: string;
   checkoutId: string;
 }
 
@@ -186,8 +187,8 @@ export function nextMembershipState(params: {
     status,
     statusReason: mapped.reason,
     priceInPaise: fresh ? seed!.priceInPaise : base!.priceInPaise,
-    // Razorpay Subscriptions bill in the market Razorpay serves.
-    currency: RAZORPAY_MARKET.currency,
+    // A membership keeps the currency it was bought in.
+    currency: fresh ? seed!.currency : base!.currency,
     currentPeriodStartMillis,
     currentPeriodEndMillis,
     trialEndsAtMillis,
@@ -198,6 +199,9 @@ export function nextMembershipState(params: {
     memberSinceMillis,
     tenure,
     provider: "razorpay",
+    // Provider subscription snapshots only exist for providers whose
+    // payments catalog recurring ability is native.
+    billing: "subscription",
     providerSubscriptionId: snapshot.id,
     providerPlanId: snapshot.planId,
     providerEventAtMillis: Math.max(previous?.providerEventAtMillis ?? 0,
