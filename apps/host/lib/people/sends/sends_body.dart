@@ -103,7 +103,6 @@ class HostSendsBody extends StatelessWidget {
       ),
     };
     return CatchPageBody.screen(
-      variant: CatchPageBodyVariant.fixed,
       gap: CatchPageBodyGap.tight,
       children: [
         CatchStack(

@@ -77,7 +77,6 @@ Widget hostStaffHotelRoomListBodyUseCase(BuildContext context) => CatchRoot(
   theme: CatchThemeMode.night,
   format: CatchFormat.nightsOut,
   child: CatchScreen(
-    bodyScrolls: false,
     body: StaffHotelRoomListBody(
       state: StaffHotelRoomListState.fromBoard(_board, query: 'mehra'),
       onSearch: (_) {},

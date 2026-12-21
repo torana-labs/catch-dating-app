@@ -76,7 +76,6 @@ Future<void> _pumpBody(
       CatchRoot(
         theme: CatchThemeMode.night,
         child: CatchScreen(
-          bodyScrolls: false,
           body: StaffHotelRoomListBody(
             state: state,
             onSearch: onSearch ?? (_) {},

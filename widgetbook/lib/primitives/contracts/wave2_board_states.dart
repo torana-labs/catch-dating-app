@@ -153,7 +153,6 @@ Widget catchBadgeWave2States(BuildContext context) {
           CatchBadge(
             label: 'Taking answers',
             tone: CatchBadgeTone.success,
-            size: CatchBadgeSize.md,
             dot: true,
           ),
         ]),

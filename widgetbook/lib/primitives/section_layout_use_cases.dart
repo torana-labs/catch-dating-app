@@ -190,7 +190,6 @@ class _WidgetbookScrolledSectionPageState
             controller: _controller,
             child: CatchScreen(
               body: CatchPageBody.screen(
-                variant: CatchPageBodyVariant.fixed,
                 child: CatchSectionList.responsive(
                   emptyStateOmitted: true,
                   items: [

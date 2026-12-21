@@ -71,9 +71,9 @@ class _HostFormatsCourtsScreenState
       theme: CatchThemeMode.night,
       format: CatchFormat.courts,
       child: Builder(
-        builder: (context) => CatchScreen(
-          key: const ValueKey<String>('host-formats-courts-screen'),
-          topBar: hostFormatsLiveTopBar(
+        builder: (context) {
+          const key = ValueKey<String>('host-formats-courts-screen');
+          final topBar = hostFormatsLiveTopBar(
             context,
             event: event,
             now: now,
@@ -87,10 +87,8 @@ class _HostFormatsCourtsScreenState
               label: l10n.hostFormatsCourtsSetUp,
               onPressed: _openSetup,
             ),
-          ),
-          bodyScrolls:
-              CatchRootScope.sizeClassOf(context) != CatchWindowSize.expanded,
-          body: HostFormatsCourtsBody(
+          );
+          final body = HostFormatsCourtsBody(
             state: state,
             now: now,
             rotating: rotating,
@@ -101,8 +99,12 @@ class _HostFormatsCourtsScreenState
               state.error,
               composition: hostFormatsCourtsControllerProvider(event),
             ),
-          ),
-        ),
+          );
+          // On a tablet the body's panes scroll on their own.
+          return CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded
+              ? CatchScreen.fixed(key: key, topBar: topBar, body: body)
+              : CatchScreen(key: key, topBar: topBar, body: body);
+        },
       ),
     );
   }

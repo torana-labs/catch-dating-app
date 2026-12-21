@@ -37,7 +37,6 @@ class HostResponseBody extends StatelessWidget {
     final l10n = context.l10n;
     if (state.status == HostResponseStatus.loading) {
       return CatchPageBody.screen(
-        variant: CatchPageBodyVariant.fixed,
         gap: CatchPageBodyGap.tight,
         children: [
           CatchSkeleton.content(
@@ -70,7 +69,6 @@ class HostResponseBody extends StatelessWidget {
           )
         : null;
     return CatchPageBody.screen(
-      variant: CatchPageBodyVariant.fixed,
       gap: CatchPageBodyGap.tight,
       children: [
         CatchStack(

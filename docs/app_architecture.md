@@ -1125,7 +1125,7 @@ Screen composition is a closed family, not a per-feature assembly exercise:
   under one top bar and keeps each view's scroll position. The body picks its
   `CatchPageBody` recipe, which owns the readable lane and gutters.
 - A section-composed page puts `CatchSectionList.responsive` in
-  `CatchPageBody.screen` with the fixed variant; the screen frame scrolls
+  `CatchPageBody.screen`; the screen frame scrolls
   it. Navigation depth uses `CatchNavigationViewport`
   with route-owned ordered levels; expanded layouts retain the entire path in
   a horizontally scrollable strip with pointer/keyboard resizing. Compact
@@ -1493,7 +1493,7 @@ or explicit omission; a recipe must not duplicate its parent's gutter or scroll
 owner. Section delimiters stay with `CatchSection`.
 
 Section-based non-sliver routes put `CatchSectionList.responsive` in
-`CatchPageBody.screen` (fixed variant) instead of rebuilding screen gutters, a
+`CatchPageBody.screen` instead of rebuilding screen gutters, a
 content clamp, field visibility, and terminal shell clearance independently:
 the body owns gutters, and the screen frame owns the page scroll, its terminal
 clearance and the field-visibility obstruction. The route explicitly chooses either a centered
@@ -4450,9 +4450,10 @@ owns surface color and the scroll-under divider. Loading, empty, error, and
 content branches retain the same title voice and back behavior instead of
 building competing scaffolds.
 
-`CatchScreen` scrolls its body by default; `bodyScrolls: false` hands
-scrolling to a body that owns its own scroll view, and `CatchScreen.fullBleed`
-is the deliberate edge-owned exception. The body's `CatchPageBody` recipe owns
+`CatchScreen` scrolls its body by default, and a page body never scrolls
+itself. `CatchScreen.fixed` holds a body that owns its scroll (a message list,
+a map, or `CatchPane`s in a split), and `CatchScreen.fullBleed` is the
+deliberate edge-owned exception. The body's `CatchPageBody` recipe owns
 the lane and gutters, so feature routes cannot toggle responsive width or
 terminal-padding policy with booleans. Every variant publishes the same shell
 obstruction to expanding fields.

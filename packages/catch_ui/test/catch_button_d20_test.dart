@@ -37,7 +37,7 @@ void main() {
   Size buttonSize(WidgetTester tester) => tester.getSize(face);
 
   for (final mode in CatchButtonMode.values) {
-    testWidgets('$mode draws 4px corners', (tester) async {
+    testWidgets('$mode draws 10 px corners', (tester) async {
       await pump(
         tester,
         CatchButton(label: 'Continue', onPressed: () {}, mode: mode),
@@ -62,6 +62,45 @@ void main() {
       );
       expect(buttonSize(tester).height, entry.value, reason: '${entry.key}');
     }
+  });
+
+  testWidgets('a two-line small label grows the face; the tap area stays 44', (
+    tester,
+  ) async {
+    // A label wraps only at large text sizes.
+    await pump(
+      tester,
+      MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+        child: SizedBox(
+          width: 120,
+          child: CatchButton(
+            label: 'Send the reminder to every guest',
+            onPressed: () {},
+            size: CatchButtonSize.sm,
+            fullWidth: true,
+          ),
+        ),
+      ),
+    );
+    expect(
+      buttonSize(tester).height,
+      greaterThan(CatchButtonTokens.smallHeight),
+    );
+    expect(
+      tester.getSize(find.byType(CatchButton)).height,
+      greaterThanOrEqualTo(CatchPlatformTokens.minimumInteractiveExtent),
+    );
+
+    await pump(
+      tester,
+      CatchButton(label: 'Edit', onPressed: () {}, size: CatchButtonSize.sm),
+    );
+    expect(buttonSize(tester).height, CatchButtonTokens.smallHeight);
+    expect(
+      tester.getSize(find.byType(CatchButton)).height,
+      greaterThanOrEqualTo(CatchPlatformTokens.minimumInteractiveExtent),
+    );
   });
 
   testWidgets('secondary has no fill and the shared control outline', (

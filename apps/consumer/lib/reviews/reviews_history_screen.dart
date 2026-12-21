@@ -126,10 +126,7 @@ class ReviewsHistoryBody extends StatelessWidget {
         onEditReview: onEditReview,
       ),
     };
-    return CatchPageBody.screen(
-      variant: CatchPageBodyVariant.fixed,
-      children: [child],
-    );
+    return CatchPageBody.screen(children: [child]);
   }
 }
 

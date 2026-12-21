@@ -69,7 +69,7 @@ void main() {
             child: child!,
           ),
           home: const CatchRoot(
-            child: CatchScreen(
+            child: CatchScreen.fixed(
               topBar: CatchTopBar(
                 variant: CatchTopBarVariant.tool,
                 title: 'Customers',
@@ -81,7 +81,6 @@ void main() {
                   ],
                 ),
               ),
-              bodyScrolls: false,
               body: SizedBox.expand(key: ValueKey('scaled-header-body')),
             ),
           ),

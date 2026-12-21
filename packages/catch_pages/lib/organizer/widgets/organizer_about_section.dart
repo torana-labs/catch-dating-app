@@ -199,11 +199,7 @@ class OrganizerAboutSection extends StatelessWidget {
           children: [
             if (text.isNotEmpty) CatchText(text),
             if (tags.isNotEmpty)
-              OrganizerTagList(
-                tags: tags,
-                tone: CatchBadgeTone.neutral,
-                size: CatchBadgeSize.md,
-              ),
+              OrganizerTagList(tags: tags, tone: CatchBadgeTone.neutral),
             if (hosts.isNotEmpty)
               CatchSection(
                 kicker: l10n.organizerPageWhoRunsIt,

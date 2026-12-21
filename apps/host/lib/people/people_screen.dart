@@ -117,6 +117,62 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                   onSignIn: () => context.go(Routes.authScreen.path),
                 );
           final organizerId = organizer?.id;
+          final peopleButton = organizerId == null
+              ? null
+              : CatchTopBarButton(
+                  key: const ValueKey<String>('host-people-add'),
+                  label: l10n.hostPeopleAdd,
+                  icon: CatchIcons.add,
+                  onPressed: () => unawaited(_add(organizerId)),
+                );
+          final peopleActions = [
+            if (organizerId != null) ...[
+              CatchIconAction.icon(
+                key: const ValueKey<String>('host-people-export'),
+                icon: CatchIcons.download,
+                tooltip: l10n.hostsHostAudienceExport,
+                onPressed: _exporting
+                    ? null
+                    : () => unawaited(
+                        _export(organizerId, search: expanded ? _search : ''),
+                      ),
+              ),
+            ],
+          ];
+          final peopleBody =
+              pending ??
+              HostPeopleListBody(
+                organizerId: organizerId!,
+                expanded: expanded,
+                filter: _filter,
+                search: _search,
+                selectedContactId: _selectedContactId,
+                onFilter: (filter) => setState(() => _filter = filter),
+                onSearch: (value) => setState(() {
+                  _search = value;
+                  _selectedContactId = null;
+                }),
+                onSelectPerson: (contact) =>
+                    setState(() => _selectedContactId = contact.contactId),
+              );
+          final messagesButton = organizerId == null
+              ? null
+              : CatchTopBarButton(
+                  key: const ValueKey<String>('host-messages-compose'),
+                  label: l10n.hostPeopleMessage,
+                  icon: CatchIcons.add,
+                  onPressed: () => openHostCompose(context, organizerId),
+                );
+          final messagesBody =
+              pending ??
+              HostMessagesInboxBody(
+                organizerId: organizerId!,
+                threadId: widget.threadId,
+                threadScope: widget.threadScope,
+                initialScope: widget.messagesScope,
+                initialSegment: widget.messagesSegment,
+                now: widget.now,
+              );
           return CatchViewScreen<HostAudienceView>(
             key: const ValueKey<String>('host-people-screen'),
             topBar: topBar,
@@ -132,76 +188,36 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
               );
             },
             views: [
-              CatchScreenView(
-                value: HostAudienceView.people,
-                label: l10n.hostPeopleViewPeople,
-                bodyScrolls: !expanded || !ready,
-                button: organizerId == null
-                    ? null
-                    : CatchTopBarButton(
-                        key: const ValueKey<String>('host-people-add'),
-                        label: l10n.hostPeopleAdd,
-                        icon: CatchIcons.add,
-                        onPressed: () => unawaited(_add(organizerId)),
-                      ),
-                actions: [
-                  if (organizerId != null) ...[
-                    CatchIconAction.icon(
-                      key: const ValueKey<String>('host-people-export'),
-                      icon: CatchIcons.download,
-                      tooltip: l10n.hostsHostAudienceExport,
-                      onPressed: _exporting
-                          ? null
-                          : () => unawaited(
-                              _export(
-                                organizerId,
-                                search: expanded ? _search : '',
-                              ),
-                            ),
-                    ),
-                  ],
-                ],
-                body:
-                    pending ??
-                    HostPeopleListBody(
-                      organizerId: organizerId!,
-                      expanded: expanded,
-                      filter: _filter,
-                      search: _search,
-                      selectedContactId: _selectedContactId,
-                      onFilter: (filter) => setState(() => _filter = filter),
-                      onSearch: (value) => setState(() {
-                        _search = value;
-                        _selectedContactId = null;
-                      }),
-                      onSelectPerson: (contact) => setState(
-                        () => _selectedContactId = contact.contactId,
-                      ),
-                    ),
-              ),
-              CatchScreenView(
-                value: HostAudienceView.messages,
-                label: l10n.hostPeopleViewMessages,
-                bodyScrolls: !ready || !HostMessagesInboxBody.splitOf(context),
-                button: organizerId == null
-                    ? null
-                    : CatchTopBarButton(
-                        key: const ValueKey<String>('host-messages-compose'),
-                        label: l10n.hostPeopleMessage,
-                        icon: CatchIcons.add,
-                        onPressed: () => openHostCompose(context, organizerId),
-                      ),
-                body:
-                    pending ??
-                    HostMessagesInboxBody(
-                      organizerId: organizerId!,
-                      threadId: widget.threadId,
-                      threadScope: widget.threadScope,
-                      initialScope: widget.messagesScope,
-                      initialSegment: widget.messagesSegment,
-                      now: widget.now,
-                    ),
-              ),
+              if (expanded && ready)
+                CatchScreenView.fixed(
+                  value: HostAudienceView.people,
+                  label: l10n.hostPeopleViewPeople,
+                  button: peopleButton,
+                  actions: peopleActions,
+                  body: peopleBody,
+                )
+              else
+                CatchScreenView(
+                  value: HostAudienceView.people,
+                  label: l10n.hostPeopleViewPeople,
+                  button: peopleButton,
+                  actions: peopleActions,
+                  body: peopleBody,
+                ),
+              if (ready && HostMessagesInboxBody.splitOf(context))
+                CatchScreenView.fixed(
+                  value: HostAudienceView.messages,
+                  label: l10n.hostPeopleViewMessages,
+                  button: messagesButton,
+                  body: messagesBody,
+                )
+              else
+                CatchScreenView(
+                  value: HostAudienceView.messages,
+                  label: l10n.hostPeopleViewMessages,
+                  button: messagesButton,
+                  body: messagesBody,
+                ),
               CatchScreenView(
                 value: HostAudienceView.forms,
                 label: l10n.hostPeopleViewForms,

@@ -210,7 +210,14 @@ HostProgramLodgingState get _state => HostProgramLodgingState(
 
 Widget _frame(Widget child) => CatchRoot(
   format: CatchFormat.nightsOut,
-  child: CatchScreen(bodyScrolls: false, body: child),
+  child: CatchScreen(body: child),
+);
+
+/// As the lodging screen frames its board: the list and rooms are panes that
+/// scroll themselves.
+Widget _boardFrame(Widget child) => CatchRoot(
+  format: CatchFormat.nightsOut,
+  child: CatchScreen.fixed(body: child),
 );
 
 /// Answers the planner's reads with the sample proposal; writes do nothing.
@@ -255,7 +262,7 @@ Widget hostProgramLodgingScreenUseCase(BuildContext context) => ProviderScope(
   type: HostProgramLodgingBody,
   path: _path,
 )
-Widget hostProgramLodgingBodyUseCase(BuildContext context) => _frame(
+Widget hostProgramLodgingBodyUseCase(BuildContext context) => _boardFrame(
   HostProgramLodgingBody(
     state: _state,
     review: _review,

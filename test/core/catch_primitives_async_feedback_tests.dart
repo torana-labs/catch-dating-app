@@ -414,7 +414,9 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
     },
   );
 
-  testWidgets('CatchPageBody owns the scrolling page gutter', (tester) async {
+  testWidgets('CatchPageBody owns the page gutter in a pane scroll', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
@@ -422,10 +424,12 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
           body: SizedBox(
             width: 320,
             height: 480,
-            child: CatchPageBody.screen(
-              pt: CatchSpacing.s2,
-              pb: CatchSpacing.s8,
-              child: SizedBox(height: 900, child: Text('Body')),
+            child: CatchPane(
+              child: CatchPageBody.screen(
+                pt: CatchSpacing.s2,
+                pb: CatchSpacing.s8,
+                child: SizedBox(height: 900, child: Text('Body')),
+              ),
             ),
           ),
         ),
@@ -445,10 +449,14 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
     );
     final minHeight = tester.widget<ConstrainedBox>(
       find
-          .descendant(of: bodyFinder, matching: find.byType(ConstrainedBox))
+          .descendant(
+            of: find.byType(CatchPane),
+            matching: find.byType(ConstrainedBox),
+          )
           .first,
     );
 
+    // The pane is the one scroll; the body adds none.
     expect(find.byType(SingleChildScrollView), findsOneWidget);
     expect(
       padding.padding,
@@ -469,7 +477,6 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
       _wrap(
         const CatchPageBody.screen(
           gutter: false,
-          variant: CatchPageBodyVariant.fixed,
           child: Text('Full bleed body'),
         ),
       ),

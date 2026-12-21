@@ -225,13 +225,21 @@ class _HostRehearsalPracticeScreenState
                   ).where((view) => view != HostLiveView.room).toList()
                 : const [HostLiveView.now];
             if (views.length < 2) {
-              return CatchScreen(
-                key: const ValueKey<String>('host-rehearsal-practice-screen'),
-                topBar: topBar,
-                bodyScrolls: !live || !expanded,
-                body: body,
-                overlay: overlay,
-              );
+              const key = ValueKey<String>('host-rehearsal-practice-screen');
+              // The tablet's two live panes scroll on their own.
+              return live && expanded
+                  ? CatchScreen.fixed(
+                      key: key,
+                      topBar: topBar,
+                      body: body,
+                      overlay: overlay,
+                    )
+                  : CatchScreen(
+                      key: key,
+                      topBar: topBar,
+                      body: body,
+                      overlay: overlay,
+                    );
             }
             // view-switch: local -- a rehearsal is a throwaway practice
             // run, so which view it shows is not worth keeping in its link.
@@ -244,18 +252,24 @@ class _HostRehearsalPracticeScreenState
               overlay: overlay,
               views: [
                 for (final view in views)
-                  CatchScreenView<HostLiveView>(
-                    value: view,
-                    label: hostLiveViewLabel(l10n, view),
-                    // The tablet's two panes scroll on their own.
-                    bodyScrolls: view != HostLiveView.now || !expanded,
-                    body: view == HostLiveView.now
-                        ? body
-                        : HostRehearsalPracticeScoresSection(
-                            organizerId: widget.organizerId,
-                            sessionId: widget.sessionId,
-                          ),
-                  ),
+                  // The tablet's two panes scroll on their own.
+                  if (view == HostLiveView.now && expanded)
+                    CatchScreenView<HostLiveView>.fixed(
+                      value: view,
+                      label: hostLiveViewLabel(l10n, view),
+                      body: body,
+                    )
+                  else
+                    CatchScreenView<HostLiveView>(
+                      value: view,
+                      label: hostLiveViewLabel(l10n, view),
+                      body: view == HostLiveView.now
+                          ? body
+                          : HostRehearsalPracticeScoresSection(
+                              organizerId: widget.organizerId,
+                              sessionId: widget.sessionId,
+                            ),
+                    ),
               ],
             );
           },

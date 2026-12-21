@@ -8114,7 +8114,7 @@
         },
         {
           "name": "CatchScrollView",
-          "action": "keep"
+          "action": "absorb"
         },
         {
           "name": "CatchFieldInteractionPlaneScope",

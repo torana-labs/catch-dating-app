@@ -22,35 +22,38 @@ class _Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CatchRoot(
     theme: _themeOf(context),
-    child: CatchPageBody.screen(
-      lane: lane,
-      children: [
-        CatchSection(
-          title: lane == CatchPageBodySize.reading
-              ? 'In the reading lane'
-              : 'Full width',
-          children: [
-            CatchIndexRow(
-              title: 'Your plans',
-              subtitle: '2 coming up',
-              chevron: true,
-              onTap: () {},
-            ),
-            CatchIndexRow(
-              title: 'Payments and refunds',
-              subtitle: 'Last paid ₹998 on 27 Oct',
-              chevron: true,
-              onTap: () {},
-            ),
-          ],
-        ),
-        const CatchSurface(
-          child: CatchText(
-            'Gutters are 20 on phones, 32 on tablets and 48 on desktops.',
-            variant: CatchTextVariant.bodySmall,
+    // The pane holds the page open to the window, as a screen does.
+    child: CatchPane(
+      child: CatchPageBody.screen(
+        lane: lane,
+        children: [
+          CatchSection(
+            title: lane == CatchPageBodySize.reading
+                ? 'In the reading lane'
+                : 'Full width',
+            children: [
+              CatchIndexRow(
+                title: 'Your plans',
+                subtitle: '2 coming up',
+                chevron: true,
+                onTap: () {},
+              ),
+              CatchIndexRow(
+                title: 'Payments and refunds',
+                subtitle: 'Last paid ₹998 on 27 Oct',
+                chevron: true,
+                onTap: () {},
+              ),
+            ],
           ),
-        ),
-      ],
+          const CatchSurface(
+            child: CatchText(
+              'Gutters are 20 on phones, 32 on tablets and 48 on desktops.',
+              variant: CatchTextVariant.bodySmall,
+            ),
+          ),
+        ],
+      ),
     ),
   );
 }

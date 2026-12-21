@@ -221,13 +221,8 @@ class _EventProfileScreenState extends ConsumerState<EventProfileScreen>
                                                 ).pop(true),
                                               ),
                                             ],
-                                            child: Flexible(
-                                              child: CatchScrollView(
-                                                child:
-                                                    EventProfileIdentitySection(
-                                                      profile: preview,
-                                                    ),
-                                              ),
+                                            child: EventProfileIdentitySection(
+                                              profile: preview,
                                             ),
                                           );
                                         },

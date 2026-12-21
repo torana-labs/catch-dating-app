@@ -50,9 +50,8 @@ void main() {
   ) async {
     await _pump(
       tester,
-      CatchScreen(
+      CatchScreen.fixed(
         topBar: _topBar,
-        bodyScrolls: false,
         body: CatchPageBody.screen(child: _empty),
       ),
     );
@@ -74,9 +73,8 @@ void main() {
   ) async {
     await _pump(
       tester,
-      CatchScreen(
+      CatchScreen.fixed(
         topBar: _topBar,
-        bodyScrolls: false,
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

@@ -27,7 +27,6 @@ class OrganizerSettingsBody extends StatelessWidget {
     final version = state.version;
     final busy = state.busy;
     return CatchPageBody.screen(
-      variant: CatchPageBodyVariant.fixed,
       gap: CatchPageBodyGap.tight,
       children: [
         if (messagesOn != null)

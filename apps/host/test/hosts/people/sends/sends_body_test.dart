@@ -18,9 +18,7 @@ Widget _frame(Widget child) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   home: CatchRoot(
-    child: CatchScreen(
-      body: CatchScrollView(child: CatchPageBody(child: child)),
-    ),
+    child: CatchScreen(body: CatchPageBody(child: child)),
   ),
 );
 

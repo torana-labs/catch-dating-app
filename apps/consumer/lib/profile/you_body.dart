@@ -32,7 +32,6 @@ class YouBody extends StatelessWidget {
     return switch (state.status) {
       YouStatus.loading => const CatchPageBody.screen(
         lane: CatchPageBodySize.reading,
-        variant: CatchPageBodyVariant.fixed,
         children: [YouSkeleton()],
       ),
       YouStatus.error => CatchLocalizedErrorState(
@@ -42,7 +41,6 @@ class YouBody extends StatelessWidget {
       ),
       YouStatus.unavailable => CatchPageBody.screen(
         lane: CatchPageBodySize.reading,
-        variant: CatchPageBodyVariant.fixed,
         children: [
           CatchEmptyState(
             icon: CatchIcons.personRemoved,
@@ -54,7 +52,6 @@ class YouBody extends StatelessWidget {
       ),
       YouStatus.content => CatchPageBody.screen(
         lane: CatchPageBodySize.reading,
-        variant: CatchPageBodyVariant.fixed,
         children: [
           YouIdentity(
             user: state.user!,

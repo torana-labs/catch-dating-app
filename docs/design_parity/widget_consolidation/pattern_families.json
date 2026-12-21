@@ -3353,7 +3353,7 @@
     {
       "id": "page-body-layout-recipes",
       "title": "Page geometry, viewport scrolling and field paint publication",
-      "intent": "One page-body API preserves form, screen and sliver geometry; one scroll view fills the local viewport; the inherited scope owns padding-derived paint extents.",
+      "intent": "One page-body API preserves form, screen and sliver geometry; the screen frame scrolls a page and CatchPane a pane; the inherited scope owns padding-derived paint extents.",
       "priority": "P1",
       "status": "approved",
       "targetContract": "catch.screen_body",
@@ -3372,15 +3372,16 @@
         },
         {
           "symbol": "CatchScrollView",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Local viewport filling, overflow, width and alignment share one scroll owner; PageBody supplies semantic insets."
+          "disposition": "unify",
+          "target": "CatchPane",
+          "preview": "not-applicable",
+          "rationale": "Retired on 2026-12-21 once the screen frame scrolled every page: its viewport filling and overflow moved into CatchPane, the one scroll a frame holds besides its own; its width cap, alignment and fill constructor had no caller left, and the frame's fill took over the last."
         },
         {
           "symbol": "CatchPane",
           "disposition": "canonical",
           "preview": "required",
-          "rationale": "A split pane is the one scroll owner a fixed screen allows besides a message list: it ends with the page's terminal clearance and is primary only when alone."
+          "rationale": "A split pane, or a card that scrolls a page of its own, is the one scroll owner a fixed screen allows besides a message list: it holds short content open, ends with the page's terminal clearance and is primary only when alone."
         },
         {
           "symbol": "CatchFieldInteractionPlaneScope",
@@ -3418,7 +3419,7 @@
         {
           "symbol": "CatchFillViewportScrollView",
           "disposition": "unify",
-          "target": "CatchScrollView",
+          "target": "CatchPane",
           "preview": "not-applicable",
           "rationale": "Absorb the same body, scroll or scope responsibility into its canonical owner and remove the redundant Widget."
         },

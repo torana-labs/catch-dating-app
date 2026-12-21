@@ -24,7 +24,6 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: CatchRoot(
           child: CatchScreen(
-            bodyScrolls: false,
             body: HostEventCloseOutBody(
               state: closeOutReady(),
               marks: const {},
@@ -100,7 +99,6 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: CatchRoot(
           child: CatchScreen(
-            bodyScrolls: false,
             body: HostEventCloseOutBody(
               state: state,
               marks: const {},

@@ -1,3 +1,7 @@
+import 'package:catch_host_app/programs/planner/inbox/program_inbox_body.dart';
+import 'package:catch_host_app/programs/planner/lodging/program_lodging_body.dart';
+import 'package:catch_host_app/programs/planner/program_id_tracker_body.dart';
+import 'package:catch_host_app/programs/planner/program_rooms_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,7 +23,17 @@ Future<void> pumpPlannerBody(
     MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: CatchRoot(child: CatchScreen(bodyScrolls: false, body: body)),
+      home: CatchRoot(
+        // As their screens frame them: these bodies are panes that scroll
+        // on their own, and the frame scrolls every other body.
+        child:
+            body is HostProgramRoomsBody ||
+                body is HostProgramIdTrackerBody ||
+                body is HostProgramInboxBody ||
+                body is HostProgramLodgingBody
+            ? CatchScreen.fixed(body: body)
+            : CatchScreen(body: body),
+      ),
     ),
   );
   await tester.pump();
