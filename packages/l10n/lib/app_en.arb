@@ -4534,14 +4534,14 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.organizer_management.create.widgets.organizer_host_defaults_step"
   },
-  "hostsOrganizerHostDefaultsStepTitleCohortCaps": "Cohort caps",
+  "hostsOrganizerHostDefaultsStepTitleCohortCaps": "Separate caps",
   "@hostsOrganizerHostDefaultsStepTitleCohortCaps": {
     "description": "Product copy used by apps/host/lib/presentation/organizer_management/create/widgets/organizer_host_defaults_step.dart (title).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.organizer_management.create.widgets.organizer_host_defaults_step"
   },
-  "hostsOrganizerHostDefaultsStepBodyOptionallyPrefillStraightMen": "Optionally prefill straight men and straight women caps for open events.",
+  "hostsOrganizerHostDefaultsStepBodyOptionallyPrefillStraightMen": "New open events start with a cap for straight men and a cap for straight women.",
   "@hostsOrganizerHostDefaultsStepBodyOptionallyPrefillStraightMen": {
     "description": "Product copy used by apps/host/lib/presentation/organizer_management/create/widgets/organizer_host_defaults_step.dart (body).",
     "x-audience": "host",
@@ -4569,7 +4569,7 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.organizer_management.create.widgets.organizer_host_defaults_step"
   },
-  "hostsOrganizerHostDefaultsStepBodyPrefillDynamicPricingControls": "Prefill dynamic pricing controls for balanced singles events.",
+  "hostsOrganizerHostDefaultsStepBodyPrefillDynamicPricingControls": "New Balanced singles events start with this demand pricing.",
   "@hostsOrganizerHostDefaultsStepBodyPrefillDynamicPricingControls": {
     "description": "Product copy used by apps/host/lib/presentation/organizer_management/create/widgets/organizer_host_defaults_step.dart (body).",
     "x-audience": "host",
@@ -4723,14 +4723,14 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsEditHostedEventScreenTitleCohortCaps": "Cohort caps",
+  "hostsEditHostedEventScreenTitleCohortCaps": "Separate caps",
   "@hostsEditHostedEventScreenTitleCohortCaps": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (title).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsEditHostedEventScreenBodyOptionallyCapStraightMen": "Optionally cap straight men and straight women without making this a separate admission format.",
+  "hostsEditHostedEventScreenBodyOptionallyCapStraightMen": "Set the most places straight men can take and the most straight women can take. Everyone else books within the total.",
   "@hostsEditHostedEventScreenBodyOptionallyCapStraightMen": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (body).",
     "x-audience": "host",
@@ -4765,7 +4765,7 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsEditHostedEventScreenBodyIncreasePriceForThe": "Increase price for the over-demand cohort while preserving the event balance.",
+  "hostsEditHostedEventScreenBodyIncreasePriceForThe": "Straight men pay more when they outnumber straight women by more than one, counting bookings and the waitlist. The price rises in steps, up to the most you set.",
   "@hostsEditHostedEventScreenBodyIncreasePriceForThe": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (body).",
     "x-audience": "host",
@@ -10832,7 +10832,7 @@
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_design_primitives"
   },
-  "eventsEventDetailDesignPrimitivesVisiblecopyCohortCaps": "Cohort caps",
+  "eventsEventDetailDesignPrimitivesVisiblecopyCohortCaps": "Separate caps",
   "@eventsEventDetailDesignPrimitivesVisiblecopyCohortCaps": {
     "description": "Product copy used by packages/catch_pages/lib/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
     "x-audience": "consumer",
@@ -10863,14 +10863,14 @@
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_design_primitives"
   },
-  "eventsEventDetailDesignPrimitivesVisiblecopyBookWithinTotalCapacity": "Book within total capacity while cohort caps keep the room balanced.",
+  "eventsEventDetailDesignPrimitivesVisiblecopyBookWithinTotalCapacity": "Straight men and straight women each have a cap. Everyone else books within the total.",
   "@eventsEventDetailDesignPrimitivesVisiblecopyBookWithinTotalCapacity": {
     "description": "Product copy used by packages/catch_pages/lib/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_design_primitives"
   },
-  "eventsEventDetailDesignPrimitivesVisiblecopyStraightMenAndWomen": "Straight men and women are balanced within a small tolerance; other cohorts book within total capacity.",
+  "eventsEventDetailDesignPrimitivesVisiblecopyStraightMenAndWomen": "Straight men and straight women are kept within one spot of each other. Everyone else books within the total.",
   "@eventsEventDetailDesignPrimitivesVisiblecopyStraightMenAndWomen": {
     "description": "Product copy used by packages/catch_pages/lib/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
     "x-audience": "consumer",
@@ -11427,14 +11427,14 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.organizer_management.create.widgets.organizer_host_defaults_step"
   },
-  "hostsOrganizerHostDefaultsStepDescriptionStraightMenAndWomen": "Straight men and women are kept within one spot of each other.",
+  "hostsOrganizerHostDefaultsStepDescriptionStraightMenAndWomen": "Straight men and straight women are kept within one spot of each other.",
   "@hostsOrganizerHostDefaultsStepDescriptionStraightMenAndWomen": {
     "description": "Product copy used by apps/host/lib/presentation/organizer_management/create/widgets/organizer_host_defaults_step.dart (description).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.organizer_management.create.widgets.organizer_host_defaults_step"
   },
-  "hostsOrganizerHostDefaultsStepDescriptionNewEventsStartOpen": "New events start open with optional straight men and straight women caps.",
+  "hostsOrganizerHostDefaultsStepDescriptionNewEventsStartOpen": "New events start open, with separate caps for straight men and straight women.",
   "@hostsOrganizerHostDefaultsStepDescriptionNewEventsStartOpen": {
     "description": "Product copy used by apps/host/lib/presentation/organizer_management/create/widgets/organizer_host_defaults_step.dart (description).",
     "x-audience": "host",
@@ -11462,7 +11462,7 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.create.create_event_policy_state"
   },
-  "hostsCreateEventPolicyStateDescriptionStraightMenAndWomen": "Straight men and women are kept within one spot of each other. Queer, open, non-binary, and other attendees can book within total capacity.",
+  "hostsCreateEventPolicyStateDescriptionStraightMenAndWomen": "Straight men and straight women are kept within one spot of each other. Everyone else books within the total.",
   "@hostsCreateEventPolicyStateDescriptionStraightMenAndWomen": {
     "description": "Product copy used by apps/host/lib/presentation/event_management/create/create_event_policy_state.dart (description).",
     "x-audience": "host",
@@ -14433,11 +14433,11 @@
   "@hostsAdmissionOpenCapacityDescription": {"description": "Host admission-default explanation.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_organizer_edit_helpers"},
   "hostsAdmissionInviteOnlyDescription": "New invite-only events ask for an event-specific code.",
   "@hostsAdmissionInviteOnlyDescription": {"description": "Host admission-default explanation.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_organizer_edit_helpers"},
-  "hostsAdmissionBalancedSinglesDescription": "Straight men and women are kept within one spot of each other.",
+  "hostsAdmissionBalancedSinglesDescription": "Straight men and straight women are kept within one spot of each other.",
   "@hostsAdmissionBalancedSinglesDescription": {"description": "Host admission-default explanation.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_organizer_edit_helpers"},
-  "hostsAdmissionFixedCohortCapsLabel": "Fixed cohort caps",
+  "hostsAdmissionFixedCohortCapsLabel": "Separate caps",
   "@hostsAdmissionFixedCohortCapsLabel": {"description": "Host admission-default label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_organizer_edit_helpers"},
-  "hostsAdmissionFixedCohortCapsDescription": "Open booking with optional straight men and straight women caps.",
+  "hostsAdmissionFixedCohortCapsDescription": "Open booking, with separate caps for straight men and straight women.",
   "@hostsAdmissionFixedCohortCapsDescription": {"description": "Host admission-default explanation.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_organizer_edit_helpers"},
   "hostsValidationEnterValidEmail": "Enter a valid email.",
   "@hostsValidationEnterValidEmail": {"description": "Host form validation for an invalid optional email.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_organizer_edit_helpers"},
