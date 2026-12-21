@@ -17,8 +17,7 @@ multi-phase rollout + **live status** lives in
 > B&W tokens, ActivityPalette routing, matte-duotone grade, Catch UI analyzer lints,
 > and the zero-diagnostic Catch UI gate) and the **Phase 2 flagship Profile** is built — see
 > [`ui_elevation_implementation.md`](ui_elevation_implementation.md) for the per-phase status.
-> Some choices stay **tunable** (activity pigments, photo grade, the display face). Visual
-> studies live in [`docs/visual_references/`](visual_references/) as runnable HTML.
+> Some choices stay **tunable** (activity pigments, photo grade, the display face).
 
 ---
 
@@ -164,7 +163,7 @@ the single most systematic asset in the app. **Keep it.** Three refinements:
 
 2. **Bespoke emblems** (deferred — see §8/task). Replace abstract patterns + generic
    Phosphor glyphs with a **symbolic mark per activity** (route, plate, paddle, lotus,
-   martini…). SVG drafts in `catch_activity_grading.html`. Ship on Phosphor glyphs now,
+   martini…). Ship on Phosphor glyphs now,
    swap emblems in later.
 
 3. **Formalize as a token-keyed, dark-aware `ThemeExtension`** (the sanctioned
@@ -563,9 +562,6 @@ Additional rules:
   includes its border), skeletons (mimics follow whatever their subject
   does), and the immersive stage/paper/celebration grammars (their own
   ratified languages).
-
-The audited application of this doctrine lives in
-`docs/design_parity/containment_audit.md`.
 
 Body compositions selecta semantic recipe before paint. Ordinary informational
 sections and successful-empty content stay flat; emptiness alone never earns a
@@ -1054,9 +1050,7 @@ What we tried and why, so we don't relitigate it:
   platform system for function/body, and IBM Plex Mono for data.
 - **References studied:** Roadbook (warm-desaturated editorial, sans-leaning) + Wallpaper
   (monochrome restraint). Catch = their restraint + a typographic voice + meaningful color.
-- **Visual studies (runnable):** `visual_references/catch_identity_mock.html` (light+dark
-  direction), `catch_activity_grading.html` (pigment + emblems + grading), `catch_typography.html`
-  (type specimen). `lib/labs/identity_candidate_lab_app.dart` is **superseded** (old
+- `lib/labs/identity_candidate_lab_app.dart` is **superseded** (old
   A/B/C palettes) and should be refreshed or removed in Phase-0 closeout.
 
 ---
