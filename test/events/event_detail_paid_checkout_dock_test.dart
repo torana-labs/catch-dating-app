@@ -1,13 +1,17 @@
 import 'package:catch_bookings/domain/event_participation.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_pages/event/event_detail_screen_state.dart';
+import 'package:catch_pages/event/organizer_event_checkout_controller.dart';
 import 'package:catch_test_support/events_test_helpers.dart' as events;
 import 'package:flutter_test/flutter_test.dart';
 
 final _l10n = AppLocalizationsEn();
 
-/// INR paid seats are sold only through the organizer's own Razorpay
-/// checkout. Anything else is unavailable up front, never charged by Catch.
+/// Paid seats with paid public registration are sold through the
+/// organizer's own checkout in any currency the server opens it in. Other
+/// paid seats in the default market's currency are unavailable up front,
+/// never charged by Catch.
 void main() {
   final now = DateTime(2026, 7, 21, 9);
   final event = events.buildEvent(
@@ -74,5 +78,44 @@ void main() {
       allowed.primaryAction,
       EventDetailBookingDockAction.acceptWaitlistOffer,
     );
+  });
+
+  group('paidSalesInApp', () {
+    Event paid(String currency, {required bool publicPaid}) => events
+        .buildEvent(priceInPaise: 15000, currency: currency, startTime: now)
+        .copyWith(
+          publicRegistrationEnabled: publicPaid,
+          publicRegistrationMode: publicPaid
+              ? EventPublicRegistrationMode.paid
+              : null,
+        );
+
+    test(
+      'a Nepal event with paid registration uses the organizer checkout',
+      () {
+        final event = paid('NPR', publicPaid: true);
+        expect(usesOrganizerCheckout(event), isTrue);
+        // Its waitlist offers are paid on the website, not on the old path.
+        expect(paidSalesInApp(event), (seats: true, offers: false));
+      },
+    );
+
+    test('an Indian event with paid registration sells the same way', () {
+      final event = paid('INR', publicPaid: true);
+      expect(usesOrganizerCheckout(event), isTrue);
+      expect(paidSalesInApp(event), (seats: true, offers: false));
+    });
+
+    test('other paid seats in the default currency are unavailable', () {
+      final event = paid('INR', publicPaid: false);
+      expect(usesOrganizerCheckout(event), isFalse);
+      expect(paidSalesInApp(event), (seats: false, offers: false));
+    });
+
+    test('other paid seats elsewhere keep the Catch-collected path', () {
+      final event = paid('USD', publicPaid: false);
+      expect(usesOrganizerCheckout(event), isFalse);
+      expect(paidSalesInApp(event), (seats: true, offers: true));
+    });
   });
 }
