@@ -1,0 +1,372 @@
+// The rule checks, ported from the design review prototype's score.py. Each
+// check reads one screen's measurement (texts, boxes and kit pieces, as the
+// probe writes them) and returns findings. Every threshold comes from the
+// rules file (audit_rules.json); nothing here decides what is allowed.
+
+/** Check ids in report order, with what each one asks. */
+export const CHECKS = [
+  ["size", "Text sizes come from the scale"],
+  ["bar20", "The top bar title uses a size from the scale"],
+  ["weight", "Text weights come from the allowed weights"],
+  ["corner", "Corners come from the allowed corner sizes (or a pill or circle)"],
+  ["btnH", "Buttons are one of the allowed heights"],
+  ["chipH", "Chips are the allowed height"],
+  ["badgeH", "Badges are the allowed height"],
+  ["outline", "Only controls carry an outline"],
+  ["shadow", "Only floating pieces cast a shadow"],
+  ["primary2", "One filled main button per block"],
+  ["primaryScreen", "One filled main button on screen at once"],
+  ["spot2", "One spotlight block on screen at once"],
+  ["nest3", "Blocks nest at most once"],
+  ["nestSame", "A tile does not sit in a tile of the same color"],
+  ["header", "The page opens with the header its top bar kind asks for"],
+  ["edge", "Sections start at the page edge inset"],
+  ["gap", "Sections are the section gap apart"],
+  ["badgeSentence", "Badges hold a short state, not a sentence"],
+  ["listInTile", "No list of rows inside a tile"],
+];
+export const CHECK_IDS = CHECKS.map(([id]) => id);
+
+/** Indexes a measurement once: pieces by id and their children. */
+export function indexMeasurement(m) {
+  const byId = new Map();
+  const kids = new Map();
+  for (const p of m.pieces ?? []) {
+    byId.set(p.i, p);
+    if (!kids.has(p.p)) kids.set(p.p, []);
+    kids.get(p.p).push(p);
+  }
+  return {...m, texts: m.texts ?? [], boxes: m.boxes ?? [], pieces: m.pieces ?? [], byId, kids};
+}
+
+/** Catch ancestors of piece `o`, innermost first (load.py chain). */
+export function chain(d, o) {
+  const out = [];
+  while (o !== null && o !== undefined && o >= 0) {
+    const p = d.byId.get(o);
+    if (!p) break;
+    out.push(p);
+    o = p.p;
+  }
+  return out;
+}
+
+function realChain(d, o, rules) {
+  const skip = rules.pieces.ownerSkipSuffixes;
+  return chain(d, o).filter(p => !skip.some(s => p.n.endsWith(s)));
+}
+
+/** The innermost `n` meaningful owners of piece `o`, joined (load.py owner). */
+export function owner(d, o, rules, n = 1) {
+  const names = realChain(d, o, rules).map(p => p.n);
+  return names.length ? names.slice(0, n).join(" < ") : "(none)";
+}
+
+/** Python's round(x, digits): ties to even, so 29.5 and 30.5 both give 30. */
+export function pyRound(x, digits = 0) {
+  const f = 10 ** digits;
+  const v = x * f;
+  const r = Math.round(v);
+  const tie = Math.abs(v - Math.trunc(v)) === 0.5;
+  const out = tie ? (Math.trunc(v) % 2 === 0 ? Math.trunc(v) : Math.trunc(v) + Math.sign(v)) : r;
+  return out / f;
+}
+
+function inside(a, b, t) {
+  return a[0] >= b[0] - t && a[1] >= b[1] - t && a[0] + a[2] <= b[0] + b[2] + t && a[1] + a[3] <= b[1] + b[3] + t;
+}
+
+/**
+ * Whether a rect shows on the first screen: it overlaps the viewport (the
+ * fold), or it belongs to a floating piece such as a dock or tab bar, which
+ * the app keeps on screen while the page scrolls. Full-page renders put those
+ * at the bottom of the tall page.
+ */
+function onFirstScreen(d, r, ownerId, rules, {horizontal = false} = {}) {
+  const fold = d.h;
+  const floating = rules.pieces.floating;
+  const vertical = r[1] < fold && r[1] + r[3] > 0;
+  const across = !horizontal || (r[0] < d.w && r[0] + r[2] > 0);
+  if (vertical && across) return true;
+  if (!across) return false;
+  return chain(d, ownerId).some(p => floating.includes(p.n));
+}
+
+function counter(values) {
+  const c = new Map();
+  for (const v of values) c.set(v, (c.get(v) ?? 0) + 1);
+  return c;
+}
+
+const f = (check, fields) => ({check, ...fields});
+
+/** Every check on one measurement. Returns {findings, stats}. */
+export function scoreMeasurement(measurement, rules) {
+  const d = measurement.byId ? measurement : indexMeasurement(measurement);
+  const W = d.w;
+  const H = d.h;
+  const out = Object.fromEntries(CHECK_IDS.map(id => [id, []]));
+  const stats = {};
+
+  // Rule 5: text sizes and weights.
+  const sizes = rules.text.sizes;
+  const weights = rules.text.weights;
+  for (const t of d.texts) {
+    if (t.s === null || t.s === undefined) continue;
+    const ch = realChain(d, t.o, rules);
+    const own = ch[0]?.n ?? "";
+    if (rules.text.skipOwnersContaining.some(s => own.includes(s))) continue;
+    const s = pyRound(t.s, 1);
+    const v = ch[0]?.variant ?? null;
+    if (!sizes.includes(s)) {
+      const key = v === rules.text.barTitleVariant ? "bar20" : "size";
+      out[key].push(f(key, {value: s, piece: own, variant: v, label: t.t, r: t.r}));
+    }
+    if (!weights.includes(t.w)) out.weight.push(f("weight", {value: t.w, piece: own, variant: v, label: t.t, r: t.r}));
+  }
+
+  // Rule 9: corners.
+  const corners = rules.corners;
+  for (const b of d.boxes) {
+    const r = b.rad;
+    const [, , w, h] = b.r;
+    if (r === null || r === undefined || r === -1 || Math.min(w, h) < corners.minSide) continue;
+    if (r >= Math.min(w, h) / 2 - corners.pillTolerance) continue;
+    if (!corners.allowed.includes(pyRound(r, 1))) {
+      out.corner.push(f("corner", {value: r, piece: owner(d, b.o, rules), r: b.r}));
+    }
+  }
+
+  // Rule 7: button, chip and badge heights.
+  const {button, chip, badge} = rules.heights;
+  const chipSeen = new Set();
+  for (const b of d.boxes) {
+    if (b.k !== "bg") continue;
+    const ch = realChain(d, b.o, rules);
+    if (!ch.length) continue;
+    const p = ch[0];
+    const h = b.r[3];
+    const w = b.r[2];
+    if (p.n === button.piece && w >= button.minWidth && h >= button.minHeight && !button.allowed.includes(h)) {
+      out.btnH.push(f("btnH", {value: h, piece: p.n, size: p.size ?? null, label: p.label ?? null, r: b.r}));
+    }
+    if (p.n === chip.piece && h >= chip.minHeight && w >= chip.minWidth &&
+        (b.bs === 4 || (b.c ?? "").slice(0, 2) === "ff") && !chip.allowed.includes(h)) {
+      // score.py keeps one chip finding per (height, size, label).
+      const key = JSON.stringify([h, p.size ?? null, p.label ?? null]);
+      if (!chipSeen.has(key)) {
+        chipSeen.add(key);
+        out.chipH.push(f("chipH", {value: h, piece: p.n, size: p.size ?? null, label: p.label ?? null, r: b.r}));
+      }
+    }
+    if (p.n === badge.piece && h >= badge.minHeight && w >= badge.minWidth && !badge.allowed.includes(h)) {
+      out.badgeH.push(f("badgeH", {value: h, piece: p.n, size: p.size ?? null, label: p.label ?? null, r: b.r}));
+    }
+  }
+
+  // Rule 3: outlines on things that are not controls.
+  const controls = rules.pieces.controls;
+  for (const b of d.boxes) {
+    if (b.bs === 4 && b.bw >= rules.outline.minBorderWidth && !["", "00"].includes((b.bc ?? "").slice(0, 2))) {
+      const ns = realChain(d, b.o, rules).map(p => p.n);
+      if (!ns.slice(0, rules.outline.ancestorDepth).some(n => controls.includes(n))) {
+        out.outline.push(f("outline", {piece: ns[0] ?? "(none)", value: b.bw, r: b.r}));
+      }
+    }
+  }
+
+  // Rule 1: shadows on things that do not float.
+  const floating = rules.pieces.floating;
+  for (const b of d.boxes) {
+    if (!b.sh) continue;
+    const ns = realChain(d, b.o, rules).map(p => p.n);
+    if (ns.some(n => floating.includes(n)) || (ns.length && rules.shadow.alsoAllowedOwners.includes(ns[0]))) continue;
+    out.shadow.push(f("shadow", {piece: ns[0] ?? "(none)", r: b.r}));
+  }
+
+  // Rule 7: one primary per block, and per screen.
+  const prim = rules.primary;
+  const blocks = new Map();
+  for (const p of d.pieces) {
+    if (p.n === prim.piece && p.variant === prim.variant && p.r && p.r[3] > 0) {
+      let blk = -1;
+      for (const a of chain(d, p.p)) {
+        if (prim.blocks.includes(a.n)) {
+          blk = a.i;
+          break;
+        }
+      }
+      if (!blocks.has(blk)) blocks.set(blk, []);
+      blocks.get(blk).push(p);
+    }
+  }
+  const allp = [...blocks.values()].flat();
+  stats.primaries = allp.length;
+  stats.primVisible = allp.filter(p => onFirstScreen(d, p.r, p.i, rules)).length;
+  for (const [blk, v] of blocks) {
+    if (v.length > 1) {
+      out.primary2.push(f("primary2", {
+        piece: blk >= 0 ? d.byId.get(blk).n : "page",
+        value: v.length,
+        label: v.map(p => p.label ?? null).join(" | "),
+        r: blk >= 0 ? d.byId.get(blk).r : null,
+      }));
+    }
+  }
+  const vis = allp.filter(p => onFirstScreen(d, p.r, p.i, rules, {horizontal: true}));
+  if (vis.length > 1 && !out.primary2.length) {
+    out.primaryScreen.push(f("primaryScreen", {piece: prim.piece, value: vis.length, label: vis.map(p => p.label ?? null).join(" | "), rects: vis.map(p => p.r)}));
+  }
+
+  // Rule 1: one spotlight per screen.
+  const sp = rules.spotlight;
+  let spots = d.boxes.filter(b => b.k === "bg" && (sp.formatColors.includes(b.c) || sp.inkColors.includes(b.c)) &&
+    b.r[2] >= sp.minWidth && b.r[3] >= sp.minHeight && (b.rad ?? 0) >= sp.minRadius && b.r[2] < W - 2);
+  spots = spots.filter(b => !chain(d, b.o).map(p => p.n).slice(0, sp.ancestorDepth).some(n => sp.excludeAncestors.includes(n)));
+  stats.spots = spots.length;
+  const visS = spots.filter(b => onFirstScreen(d, b.r, b.o, rules, {horizontal: true}));
+  stats.spotsVisible = visS.length;
+  if (visS.length > 1) {
+    out.spot2.push(f("spot2", {piece: "(spotlight)", value: visS.length, label: visS.map(b => b.c).join(" "), rects: visS.map(b => b.r)}));
+  }
+
+  // Rule 2: nesting.
+  const ne = rules.nesting;
+  const tiles = d.boxes.filter(b => b.k === "bg" && (b.c ?? "").slice(0, 2) === "ff" && !ne.ignoreColors.includes(b.c) &&
+    (b.rad ?? 0) >= ne.minRadius && b.r[2] >= ne.minWidth && b.r[3] >= ne.minHeight && b.r[2] < W - 2);
+  for (const b of tiles) {
+    const par = tiles.filter(a => a !== b && inside(b.r, a.r, ne.insideTolerance) && a.r[2] * a.r[3] > b.r[2] * b.r[3]);
+    if (par.length >= 2) out.nest3.push(f("nest3", {piece: owner(d, b.o, rules), value: b.c, r: b.r}));
+    else if (par.length === 1 && par[0].c === b.c) out.nestSame.push(f("nestSame", {piece: owner(d, b.o, rules), value: b.c, r: b.r}));
+  }
+
+  // Rule 4: what opens the page.
+  const hd = rules.header;
+  const tb = d.pieces.filter(p => p.n === hd.topBar && p.r && p.r[3] > 0);
+  const bar = tb.length ? (tb[0].variant ?? null) : "none";
+  stats.bar = bar;
+  const top = d.texts.filter(t => t.r[1] < hd.topLimit && t.s !== null && t.s !== undefined);
+  const display = top.filter(t => (t.f ?? "").includes(hd.displayFamily)).map(t => pyRound(t.s));
+  const big = display.length ? Math.max(...display) : 0;
+  stats.firstDisplay = big;
+  const need = bar === null ? undefined : hd.displaySizes[bar];
+  if (need && !need.includes(big)) out.header.push(f("header", {piece: hd.topBar, value: big, label: bar}));
+  if (bar === "none") out.header.push(f("header", {piece: "none", value: big, label: "none"}));
+
+  // Rule 9: page edge and section gaps.
+  const se = rules.sections;
+  const secs = d.pieces.filter(p => p.n === se.piece && p.r && p.r[3] > 0 && p.r[2] > W * se.minWidthShare);
+  const xs = counter(secs.map(p => p.r[0]));
+  stats.edge = mostCommon(xs);
+  for (const [x, n] of xs) {
+    if (x !== se.pageEdge) out.edge.push(f("edge", {piece: se.piece, value: x, count: n, r: secs.find(p => p.r[0] === x).r}));
+  }
+  const byParent = new Map();
+  for (const p of secs) {
+    if (!byParent.has(p.p)) byParent.set(p.p, []);
+    byParent.get(p.p).push(p);
+  }
+  const gaps = [];
+  for (const v of byParent.values()) {
+    v.sort((a, b) => a.r[1] - b.r[1]);
+    for (let i = 0; i + 1 < v.length; i++) {
+      const a = v[i];
+      const b = v[i + 1];
+      const g = b.r[1] - (a.r[1] + a.r[3]);
+      gaps.push(g);
+      if (g !== se.gap) out.gap.push(f("gap", {piece: se.piece, value: g, r: [b.r[0], a.r[1] + a.r[3], b.r[2], Math.max(1, g)]}));
+    }
+  }
+  stats.gaps = gaps;
+
+  // Rule 11: badges holding sentences, and lists inside tiles.
+  const bs = rules.badgeSentence;
+  for (const p of d.pieces) {
+    if (p.n === bs.piece && p.label && p.label.split(/\s+/u).filter(Boolean).length >= bs.minWords && p.r && p.r[3] > 0) {
+      out.badgeSentence.push(f("badgeSentence", {piece: p.n, label: p.label, r: p.r}));
+    }
+  }
+  const lt = rules.listInTile;
+  const has = (p, names) => {
+    const stack = [p];
+    while (stack.length) {
+      const q = stack.pop();
+      if (names.includes(q.n)) return true;
+      stack.push(...(d.kids.get(q.i) ?? []));
+    }
+    return false;
+  };
+  const inTile = new Map();
+  for (const row of d.pieces.filter(p => p.n === lt.row && p.r && p.r[3] > 0)) {
+    for (const a of chain(d, row.p)) {
+      if (a.n === lt.tile) {
+        if (!inTile.has(a.i)) inTile.set(a.i, []);
+        inTile.get(a.i).push(row);
+        break;
+      }
+      if (lt.stopAt.includes(a.n)) break;
+    }
+  }
+  for (const [tileId, rows] of inTile) {
+    const plain = rows.filter(r => !has(r, lt.exemptWith));
+    if (plain.length >= lt.minRows) {
+      out.listInTile.push(f("listInTile", {piece: lt.tile, value: plain.length, label: plain.slice(0, 3).map(r => r.title ?? null).join(" | "), r: d.byId.get(tileId)?.r ?? null}));
+    }
+  }
+  stats.metricTiles = d.pieces.filter(p => p.n === rules.textMix.metricTile && p.r && p.r[3] > 0).length;
+
+  // Text mix on the first screen.
+  const tm = rules.textMix;
+  const tx = d.texts.filter(t => t.r[1] < H && t.r[1] + t.r[3] > 0 && t.s !== null && t.s !== undefined &&
+    !rules.text.skipOwnersContaining.some(s => owner(d, t.o, rules).includes(s)));
+  stats.styles = new Set(tx.map(t => `${pyRound(t.s, 1)}/${t.w}`)).size;
+  stats.runs = tx.length;
+  stats.smallGrey = tx.filter(t => tm.greyColors.includes(t.c) && t.s <= tm.smallMaxSize).length;
+  stats.grey = tx.filter(t => tm.greyColors.includes(t.c)).length;
+  stats.small = tx.filter(t => t.s <= tm.smallMaxSize).length;
+  const skip = rules.pieces.ownerSkipSuffixes;
+  stats.pieces = Object.fromEntries(counter(d.pieces.map(p => p.n).filter(n => !skip.some(s => n.endsWith(s)))));
+  return {findings: out, stats};
+}
+
+/** Counter.most_common(1)[0][0]: the first value seen among the most common. */
+function mostCommon(c) {
+  let best = null;
+  let n = 0;
+  for (const [k, v] of c) {
+    if (v > n) {
+      best = k;
+      n = v;
+    }
+  }
+  return best;
+}
+
+/** The short key the summary groups a finding by (score.py's x[:2]). */
+export function findingKey(x) {
+  switch (x.check) {
+    case "size":
+    case "bar20":
+    case "weight":
+    case "corner":
+      return `${x.value} · ${x.piece}`;
+    case "btnH":
+    case "chipH":
+    case "badgeH":
+      return `${x.value} · ${x.size ?? "default"} size`;
+    case "outline":
+    case "shadow":
+    case "nest3":
+    case "nestSame":
+      return x.piece;
+    case "header":
+      return `${x.label} bar · ${x.value} pt first display`;
+    case "edge":
+    case "gap":
+      return String(x.value);
+    case "primary2":
+      return x.piece;
+    default:
+      return x.label ?? String(x.value ?? x.piece);
+  }
+}
