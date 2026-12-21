@@ -1,1 +1,1 @@
-singles,events,dating,meetups,connections,activities,matches,chat,social
+meetups,social,clubs,friends,community,things to do,activities,run club,weekend,hosts,city,tickets
