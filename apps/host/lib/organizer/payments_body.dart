@@ -4,13 +4,15 @@ import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
+import 'package:catch_payments/domain/organizer_key_connection.dart';
 import 'package:catch_payments/parts/host_organizer_bill_row.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-/// Payments and billing in board order: the Razorpay tile, the latest Catch
-/// bill's status, the plan, the bills and what to set up. Status only: the
+/// Payments and billing in board order: the key-based provider sections the
+/// organizer's market offers (Khalti in Nepal), the Razorpay tile, the latest
+/// Catch bill's status, the plan, the bills and what to set up. Status only: the
 /// app shows no Catch prices and no way to pay Catch or buy a plan (App Store
 /// guideline 3.1.3(f)); bills and plans are handled on the web.
 class OrganizerPaymentsBody extends StatelessWidget {
@@ -18,10 +20,15 @@ class OrganizerPaymentsBody extends StatelessWidget {
     super.key,
     required this.state,
     required this.onAction,
+    this.keyConnection,
   });
 
   final OrganizerPaymentsState state;
   final ValueChanged<OrganizerPaymentsAction> onAction;
+
+  /// Builds the connection section of each key provider in [state]; none
+  /// shows without it.
+  final Widget Function(OrganizerKeyPaymentProvider provider)? keyConnection;
 
   @override
   Widget build(BuildContext context) {
@@ -98,6 +105,8 @@ class OrganizerPaymentsBody extends StatelessWidget {
       variant: CatchPageBodyVariant.fixed,
       gap: CatchPageBodyGap.tight,
       children: [
+        if (keyConnection case final section?)
+          for (final provider in state.keyProviders) section(provider),
         _RazorpayTile(state: state, onAction: onAction),
         salesTile,
         if (state.billsError != null && bills == null)
