@@ -1160,6 +1160,55 @@ Widget filter() => CatchPageTabBar<ProbeFilter>.segmented(
 DART
 expect_probe exact "catch_view_switch_requires_view_screen" 2
 
+# The screen frame is the one owner of a page scroll: CatchScreen and
+# CatchScreenView scroll their body, so a body that scrolls itself goes in
+# their fixed forms. A horizontal list, a fixed screen's pane and a page body
+# under the scrolling frame stay legal.
+probe_path="$probe_root/apps/host/lib/events/scroll_owner_probe_screen.dart"
+stage_probe "second page scroll" <<'DART'
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+
+enum ProbeScrollView { first, second }
+
+Widget paneUnderScrollingFrame() =>
+    CatchScreen(body: CatchPane(child: const SizedBox()));
+
+Widget listUnderScrollingFrame(bool wide) => CatchScreen(
+  body: wide ? ListView(children: const []) : const SizedBox(),
+);
+
+Widget scrollViewUnderScrollingView() => CatchViewScreen<ProbeScrollView>(
+  topBar: CatchTopBar(variant: CatchTopBarVariant.tool, title: 'Views'),
+  label: 'Views',
+  selected: ProbeScrollView.first,
+  onSelected: (_) {},
+  views: [
+    CatchScreenView(
+      value: ProbeScrollView.first,
+      label: 'First',
+      body: SingleChildScrollView(child: const SizedBox()),
+    ),
+    CatchScreenView.fixed(
+      value: ProbeScrollView.second,
+      label: 'Second',
+      body: CatchPane(child: const SizedBox()),
+    ),
+  ],
+);
+
+Widget horizontalStrip() => CatchScreen(
+  body: ListView(scrollDirection: Axis.horizontal, children: const []),
+);
+
+Widget paneOnFixedFrame() =>
+    CatchScreen.fixed(body: CatchPane(child: const SizedBox()));
+
+Widget pageBodyOnScrollingFrame() =>
+    CatchScreen(body: CatchPageBody.screen(child: const SizedBox()));
+DART
+expect_probe exact "catch_one_page_scroll_owner" 3
+
 # A top bar's labelled button goes in its button slot, which sizes it for the
 # window and holds one; a quiet text button is its action. A CatchButton built
 # anywhere in actions, in any branch or constructor, is a second, hand-sized

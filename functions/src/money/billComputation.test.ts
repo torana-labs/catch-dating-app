@@ -143,6 +143,14 @@ test("Nepali organisers' NPR sales are never billed", () => {
     ?.payment.amountMinor, 150_000);
 });
 
+test("membership charges in NPR are never billed; INR charges are", () => {
+  const charge = {organizerId: "org", createdAtMillis: 5, amountPaise: 50_000,
+    moneyFlow: "hostCollected"};
+  assert.equal(membershipBillable({...charge, currency: "NPR"}), null);
+  assert.equal(membershipBillable({...charge, currency: "INR"})
+    ?.payment.amountMinor, 50_000);
+});
+
 const paidBill = (overrides: Partial<OrganizerBillDocument> = {}):
   OrganizerBillDocument => ({schemaVersion: 1, billId: "org_2026-10",
   organizerId: "org", organizerName: "Moonmoth", month: "2026-10",

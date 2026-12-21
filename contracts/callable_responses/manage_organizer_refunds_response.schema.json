@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/manage_organizer_refunds_response.schema.json",
+  "title": "ManageOrganizerRefundsCallableResponse",
+  "description": "The refunds the organizer still has to make by hand, oldest due first, and for confirm the confirmed payment's status afterwards. Carries no guest contact details or provider ids.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["refunds", "confirmedStatus"],
+  "properties": {
+    "refunds": {
+      "type": "array",
+      "maxItems": 300,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "paymentId", "amountMinor", "currency", "dueSinceMillis"],
+        "properties": {
+          "source": {"type": "string", "enum": ["publicEvent", "offer", "form"]},
+          "paymentId": {"type": "string", "pattern": "^(pp|ep|fp)_[a-f0-9]{32}$"},
+          "amountMinor": {"description": "The full amount to refund, in the currency's minor units.", "type": "integer", "minimum": 1, "maximum": 100000000},
+          "currency": {"description": "ISO 4217 code of amountMinor: the payment's own currency.", "type": "string", "pattern": "^[A-Z]{3}$"},
+          "dueSinceMillis": {"description": "When the refund became due: the cancellation request when there is one, otherwise the payment's last update.", "type": "integer", "minimum": 0, "maximum": 9007199254740991}
+        }
+      }
+    },
+    "confirmedStatus": {
+      "description": "The confirmed payment's status after confirm; null for list.",
+      "anyOf": [{"type": "string", "minLength": 1, "maxLength": 40}, {"type": "null"}]
+    }
+  }
+}

@@ -3,7 +3,6 @@ import 'package:catch_ui/src/components/catch_field_interaction_plane_scope.dart
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_page_body_gap.dart';
 import 'package:catch_ui/src/patterns/catch_page_body_size.dart';
-import 'package:catch_ui/src/patterns/catch_page_body_variant.dart';
 import 'package:catch_ui/src/patterns/catch_pane_layout.dart';
 import 'package:catch_ui/src/primitives/catch_stack.dart';
 import 'package:flutter/widgets.dart';
@@ -56,9 +55,6 @@ class CatchPageBody extends StatelessWidget {
     double? pt,
     double? pb,
     EdgeInsetsGeometry? padding,
-    // Has no effect: a page body never scrolls. It goes once its last caller
-    // drops it.
-    CatchPageBodyVariant? variant,
   }) : assert(
          (child == null) != (children == null),
          'CatchPageBody.screen takes a child or children, not both.',

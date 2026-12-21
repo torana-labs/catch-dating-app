@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/manage_organizer_refunds_payload.schema.json",
+  "title": "ManageOrganizerRefundsCallablePayload",
+  "description": "Owner-only refunds the organizer makes by hand: where a payment's provider has no refund API, the organizer refunds the guest in their own dashboard and confirms it here. list returns the refunds still to make; confirm records one as made, and only then does the guest see it as refunded.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["organizerId", "action", "source", "paymentId"],
+  "properties": {
+    "organizerId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+    "action": {"type": "string", "enum": ["list", "confirm"]},
+    "source": {
+      "description": "The ledger the payment belongs to: a public event checkout, an event offer or a paid form. Sent only with confirm.",
+      "anyOf": [{"type": "string", "enum": ["publicEvent", "offer", "form"]}, {"type": "null"}]
+    },
+    "paymentId": {
+      "description": "The payment whose refund the organizer made. Sent only with confirm.",
+      "anyOf": [{"type": "string", "pattern": "^(pp|ep|fp)_[a-f0-9]{32}$"}, {"type": "null"}]
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"action": {"const": "list"}}},
+      "then": {"properties": {"source": {"type": "null"}, "paymentId": {"type": "null"}}}
+    },
+    {
+      "if": {"properties": {"action": {"const": "confirm"}}},
+      "then": {"properties": {"source": {"type": "string"}, "paymentId": {"type": "string"}}}
+    },
+    {
+      "if": {"properties": {"source": {"const": "publicEvent"}}},
+      "then": {"properties": {"paymentId": {"pattern": "^pp_"}}}
+    },
+    {
+      "if": {"properties": {"source": {"const": "offer"}}},
+      "then": {"properties": {"paymentId": {"pattern": "^ep_"}}}
+    },
+    {
+      "if": {"properties": {"source": {"const": "form"}}},
+      "then": {"properties": {"paymentId": {"pattern": "^fp_"}}}
+    }
+  ]
+}

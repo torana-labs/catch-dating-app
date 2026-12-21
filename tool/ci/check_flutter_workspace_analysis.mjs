@@ -15,6 +15,39 @@ const scriptPath = fileURLToPath(import.meta.url);
 // and before analysis; skipping it would report the missing file instead.
 export const untrackedCodegenPackages = ["widgetbook"];
 
+// `dart analyze` and `flutter analyze` exit before analyzer plugins finish and
+// drop the findings still in flight, so a package whose options load a plugin
+// is analyzed by the runner that waits for every plugin result.
+export const completeAnalysisScript = "tool/ci/complete_dart_analysis.mjs";
+
+/** The analysis options file the analyzer uses for a package: its own, or the nearest above it. */
+function analysisOptionsFor(snapshot, directory) {
+  for (let current = directory; ; current = path.posix.dirname(current)) {
+    const candidate = current === "" || current === "." ? "analysis_options.yaml" : `${current}/analysis_options.yaml`;
+    if (snapshot.listFiles().includes(candidate)) return candidate;
+    if (current === "" || current === ".") return null;
+  }
+}
+
+/** Whether an options file, or a file it includes from the repository, declares an analyzer plugin. */
+export function analysisOptionsLoadPlugins(snapshot, optionsPath, seen = new Set()) {
+  if (!optionsPath || seen.has(optionsPath)) return false;
+  seen.add(optionsPath);
+  const source = snapshot.readText(optionsPath) ?? "";
+  const lines = source.split(/\r?\n/u).map((line) => line.replace(/(^|\s)#.*$/u, "")).filter((line) => line.trim());
+  const pluginsAt = lines.findIndex((line) => /^plugins:\s*$/u.test(line));
+  if (pluginsAt >= 0 && /^\s+\S/u.test(lines[pluginsAt + 1] ?? "")) return true;
+  const include = lines.map((line) => line.match(/^include:\s*['"]?([^'"\s]+)/u)?.[1]).find(Boolean);
+  if (!include || include.startsWith("package:")) return false;
+  const included = path.posix.normalize(path.posix.join(path.posix.dirname(optionsPath), include));
+  return analysisOptionsLoadPlugins(snapshot, included, seen);
+}
+
+function completeAnalysisStep(directory, args) {
+  const script = directory === "" ? completeAnalysisScript : path.posix.relative(directory, completeAnalysisScript);
+  return {phase: "analyze", directory, command: "node", args: [script, ...args]};
+}
+
 export function buildWorkspaceAnalysisPlan(snapshot = createRepositorySnapshot()) {
   const pubspecPaths = snapshot.listFiles()
     .filter((relativePath) => relativePath === "pubspec.yaml" || relativePath.endsWith("/pubspec.yaml"))
@@ -44,20 +77,24 @@ export function buildWorkspaceAnalysisPlan(snapshot = createRepositorySnapshot()
       ...packages
         .filter((entry) => untrackedCodegenPackages.includes(entry.directory))
         .map((entry) => ({phase: "generate", directory: entry.directory, command: "dart", args: ["run", "build_runner", "build"]})),
-      ...packages.map((entry) => entry.directory === ""
-        ? {
-            phase: "analyze",
-            directory: "",
-            command: "dart",
-            args: ["analyze", "--format", "machine", "--fatal-infos"],
-          }
+      ...packages.map((entry) => {
+        const plugins = analysisOptionsLoadPlugins(snapshot, analysisOptionsFor(snapshot, entry.directory));
+        if (entry.directory === "") {
+          const args = ["--format", "machine", "--fatal-infos"];
+          return plugins ? completeAnalysisStep("", args) : {phase: "analyze", directory: "", command: "dart", args: ["analyze", ...args]};
+        }
         // The root excludes nested packages. Flutter's directory-wide analyzer
         // can report success without visiting design packages; an explicit Dart
         // source target is required (verified with a seeded unresolved symbol).
-        : ["packages/catch_test_support", "packages/catch_tokens", "packages/catch_ui", "packages/kernel", "packages/l10n", "packages/platform",
-          ...contextPackageRoots(snapshot.root).map((root) => root.replace(/\/lib$/u, ""))].includes(entry.directory)
-          ? {phase: "analyze", directory: entry.directory, command: "dart", args: ["analyze", "lib", ...(snapshot.listFiles().some((file) => file.startsWith(`${entry.directory}/test/`)) ? ["test"] : []), "--fatal-infos"]}
-          : {phase: "analyze", directory: entry.directory, command: "flutter", args: ["analyze", "--fatal-infos", "--no-pub"]}),
+        if (["packages/catch_test_support", "packages/catch_tokens", "packages/catch_ui", "packages/kernel", "packages/l10n", "packages/platform",
+          ...contextPackageRoots(snapshot.root).map((root) => root.replace(/\/lib$/u, ""))].includes(entry.directory)) {
+          const args = ["lib", ...(snapshot.listFiles().some((file) => file.startsWith(`${entry.directory}/test/`)) ? ["test"] : []), "--fatal-infos"];
+          return plugins ? completeAnalysisStep(entry.directory, args) : {phase: "analyze", directory: entry.directory, command: "dart", args: ["analyze", ...args]};
+        }
+        return plugins
+          ? completeAnalysisStep(entry.directory, [".", "--fatal-infos"])
+          : {phase: "analyze", directory: entry.directory, command: "flutter", args: ["analyze", "--fatal-infos", "--no-pub"]};
+      }),
     ],
   };
 }

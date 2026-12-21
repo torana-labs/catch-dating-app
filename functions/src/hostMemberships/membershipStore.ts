@@ -64,6 +64,18 @@ export const readCheckout = (db: Db, tx: Tx, id: string) =>
     db.collection(collections.checkouts).doc(id),
     validateHostMembershipCheckoutDocument);
 
+/**
+ * The provider subscription of a subscription-billed membership. A prepaid
+ * membership has none, so subscription actions never reach it.
+ */
+export function subscriptionIdOf(membership: HostMembershipDocument): string {
+  if (membership.billing !== "subscription" ||
+      !membership.providerSubscriptionId) {
+    integrity("Membership has no provider subscription.");
+  }
+  return membership.providerSubscriptionId;
+}
+
 export interface AppliedSnapshot {
   membershipId: string | null;
   membership: HostMembershipDocument | null;
@@ -140,7 +152,7 @@ export async function applySubscriptionSnapshot(params: {
       seed: plan ? {organizerId: checkout.organizerId, uid: checkout.uid,
         planId: checkout.planId, planName: plan.name,
         interval: checkout.interval, priceInPaise: checkout.priceInPaise,
-        checkoutId} : null});
+        currency: snapshot.currency, checkoutId} : null});
     let next = transition.next;
     // The membership records the account its current subscription lives on.
     if (next && checkout.payment &&

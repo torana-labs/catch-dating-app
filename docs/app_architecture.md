@@ -1170,6 +1170,19 @@ The composition scanner checks
 all declarations and the canonical navigation viewport. The adaptive app shell
 remains the separate owner of bottom navigation and its obstruction.
 
+A page has one vertical scroll, and the screen frame owns it. `CatchScreen`
+and `CatchScreenView` scroll their body and end it clear of whatever covers
+the bottom of the page (`CatchTabViewportScope.scrollTerminalClearanceOf`: a
+floating bar, or the device's bottom inset); a page body never scrolls
+itself. A body that scrolls itself (a message list, a navigation viewport, a
+`CatchPane` or panes of them) goes in `CatchScreen.fixed` or
+`CatchScreenView.fixed`, and ends its own scroll with the same clearance.
+Nothing nests a vertical scroll inside the scrolling frame.
+`catch_one_page_scroll_owner` rejects a body that scrolls itself passed
+straight to the scrolling frame. The tab-root scroll tests pump every tab
+root of both apps on iOS, under the floating bar, and fail on a second page
+scroll or on content left under the bar.
+
 `CatchPageBody` is the one regular body contract: 20 pt phone gutters and
 16 pt from the preceding title/tab boundary to the standard body content box.
 Call sites select a recipe rather than combining layout booleans. An

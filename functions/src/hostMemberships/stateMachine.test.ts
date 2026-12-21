@@ -11,7 +11,7 @@ import {dayMillis, now, subscription} from "./testFixture";
 
 const seed: MembershipSeed = {organizerId: "organizer-1", uid: "member-1",
   planId: "hmp_AbCdEfGhIjKlMnOpQrSt", planName: "Sunday Runners",
-  interval: "monthly", priceInPaise: 49900,
+  interval: "monthly", priceInPaise: 49900, currency: "INR",
   checkoutId: "hmc_AbCdEfGhIjKlMnOpQrSt"};
 
 function apply(current: HostMembershipDocument | null,
@@ -37,6 +37,39 @@ test("activation creates a valid counted membership", () => {
   assert.equal(result.next.memberSinceMillis, now);
   assert.equal(result.next.tenure.stretchStartedAtMillis, now);
   assert.equal(result.next.currentPeriodEndMillis, now + 30 * dayMillis);
+});
+
+test("a membership takes its currency from the purchase and keeps it", () => {
+  const bought = nextMembershipState({current: null, snapshot: subscription(),
+    observedAtMillis: now, nowMillis: now,
+    seed: {...seed, currency: "NPR"}}).next!;
+  assert.equal(bought.currency, "NPR");
+  assert.equal(bought.billing, "subscription");
+  assert.ok(validateHostMembershipDocument(bought));
+  // Later evidence about the same subscription never changes the currency.
+  const later = nextMembershipState({current: bought,
+    snapshot: subscription({status: "pending"}), observedAtMillis: now + 1,
+    nowMillis: now + 1, seed}).next!;
+  assert.equal(later.currency, "NPR");
+});
+
+test("only subscription billing carries a provider subscription", () => {
+  const doc = activeMembership();
+  assert.equal(validateHostMembershipDocument({...doc,
+    providerSubscriptionId: null}), false);
+  const prepaid = {...doc, billing: "prepaid", provider: "khalti",
+    providerSubscriptionId: null, providerPlanId: null,
+    statusReason: "notRenewed", status: "expired",
+    payment: {provider: "khalti", moneyFlow: "hostCollected",
+      providerAccountId: `kpc_${"a".repeat(32)}`,
+      bindingId: `kpc_${"a".repeat(32)}`, mode: "test"},
+    prepaid: {lastPaymentId: null, atPeriodEnd: "remind",
+      remindedPeriodEndMillis: null}};
+  assert.ok(validateHostMembershipDocument(prepaid));
+  assert.equal(validateHostMembershipDocument({...prepaid,
+    providerSubscriptionId: "sub_TestSub1"}), false);
+  assert.equal(validateHostMembershipDocument({...doc,
+    prepaid: prepaid.prepaid}), false);
 });
 
 test("provider statuses map to membership statuses", () => {

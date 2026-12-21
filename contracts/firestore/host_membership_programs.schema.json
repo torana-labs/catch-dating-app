@@ -19,7 +19,7 @@
       "required": ["provider", "providerAccountId", "bindingId", "mode"],
       "properties": {
         "provider": {"$ref": "../shared/host_membership_common.schema.json#/definitions/provider"},
-        "providerAccountId": {"type": "string", "pattern": "^acc_[A-Za-z0-9]{4,40}$"},
+        "providerAccountId": {"$ref": "../shared/host_membership_common.schema.json#/definitions/providerAccountId"},
         "bindingId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
         "mode": {"$ref": "../shared/host_membership_common.schema.json#/definitions/providerMode"},
         "moneyFlow": {"description": "Absent on programs enabled under the original platform-account model, which is platformSplit.", "$ref": "../shared/host_membership_common.schema.json#/definitions/moneyFlow"},

@@ -14,6 +14,7 @@ import 'package:catch_payments/data/host_sales_repository.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_payments/domain/organizer_key_connection.dart';
+import 'package:catch_payments/domain/razorpay_market.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -128,6 +129,7 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
                 .value
           : null;
       final setupState = connection?.value;
+      final country = countryIsoCodeForCityName(organizer.location);
       final state = OrganizerPaymentsState(
         isOwner: isOwner,
         currencyCode: currencyCodeForCityName(organizer.location),
@@ -140,9 +142,8 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
         trial: trial?.trial,
         plan: trial?.plan ?? HostPlanStatus.ticketing,
         sales: sales,
-        keyProviders: OrganizerKeyPaymentProvider.forCountry(
-          countryIsoCodeForCityName(organizer.location),
-        ),
+        keyProviders: OrganizerKeyPaymentProvider.forCountry(country),
+        offersRazorpay: offersRazorpay(country),
       );
       // Route's Catch-collected payout (KYC) card stays hidden: its
       // organizerHostClaims precondition fails for new hosts, and the payout

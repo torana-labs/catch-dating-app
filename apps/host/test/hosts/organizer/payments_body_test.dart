@@ -202,6 +202,40 @@ void main() {
     expect(find.byKey(const ValueKey('key-khalti')), findsOneWidget);
   });
 
+  testWidgets(
+    'a market Razorpay does not serve shows no Razorpay tile or row',
+    (tester) async {
+      await pumpOrganizerBody(
+        tester,
+        OrganizerPaymentsBody(
+          state: OrganizerPaymentsState(
+            isOwner: true,
+            currencyCode: 'NPR',
+            now: organizerNow,
+            setup: razorpaySetup(connected: false),
+            bills: const [],
+            keyProviders: OrganizerKeyPaymentProvider.forCountry('NP'),
+            offersRazorpay: false,
+          ),
+          onAction: (_) {},
+          keyConnection: (provider) =>
+              SizedBox.shrink(key: ValueKey('key-${provider.name}')),
+        ),
+      );
+
+      expect(find.byKey(const ValueKey('key-khalti')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('payments-razorpay-connect')),
+        findsNothing,
+      );
+      expect(find.byKey(const ValueKey('payments-row-razorpay')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('payments-row-refunds')),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets('a market without one shows no key-based section', (
     tester,
   ) async {

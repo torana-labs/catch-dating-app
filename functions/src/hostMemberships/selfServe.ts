@@ -15,8 +15,12 @@ import {
   defaultHostMembershipCallableDeps,
   type HostMembershipCallableDeps,
 } from "./callableDeps";
-import {applySubscriptionSnapshot, readMembership, readProgram} from
-  "./membershipStore";
+import {
+  applySubscriptionSnapshot,
+  readMembership,
+  readProgram,
+  subscriptionIdOf,
+} from "./membershipStore";
 import {bindingOf, membershipsUnavailable, providerFor} from "./runtime";
 import type {MembershipIntent} from "./stateMachine";
 
@@ -61,7 +65,7 @@ export async function manageMyHostMembershipHandler(
   if (!program) membershipsUnavailable();
   const binding = bindingOf(membership.payment ?? program.payment);
   const provider = await providerFor(deps, membership.organizerId, binding);
-  const id = membership.providerSubscriptionId;
+  const id = subscriptionIdOf(membership);
   const snapshot = data.action === "pause" ? await provider.pause(id) :
     data.action === "resume" ? await provider.resume(id) :
       await provider.cancelAtPeriodEnd(id);

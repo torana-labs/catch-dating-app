@@ -11,10 +11,11 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 /// Payments and billing in board order: the key-based provider sections the
-/// organizer's market offers (Khalti in Nepal), the Razorpay tile, the latest
-/// Catch bill's status, the plan, the bills and what to set up. Status only: the
-/// app shows no Catch prices and no way to pay Catch or buy a plan (App Store
-/// guideline 3.1.3(f)); bills and plans are handled on the web.
+/// organizer's market offers (Khalti in Nepal), the Razorpay tile where
+/// Razorpay serves the market, the latest Catch bill's status, the plan, the
+/// bills and what to set up. Status only: the app shows no Catch prices and no
+/// way to pay Catch or buy a plan (App Store guideline 3.1.3(f)); bills and
+/// plans are handled on the web.
 class OrganizerPaymentsBody extends StatelessWidget {
   const OrganizerPaymentsBody({
     super.key,
@@ -105,7 +106,8 @@ class OrganizerPaymentsBody extends StatelessWidget {
       children: [
         if (keyConnection case final section?)
           for (final provider in state.keyProviders) section(provider),
-        _RazorpayTile(state: state, onAction: onAction),
+        if (state.offersRazorpay)
+          _RazorpayTile(state: state, onAction: onAction),
         salesTile,
         if (state.billsError != null && bills == null)
           CatchNotice.inline(
@@ -158,27 +160,28 @@ class OrganizerPaymentsBody extends StatelessWidget {
         CatchSection(
           title: l10n.hostOrganizerSetUpTitle,
           children: [
-            CatchIndexRow(
-              key: const ValueKey<String>('payments-row-razorpay'),
-              title: l10n.hostOrganizerSetUpRazorpay,
-              subtitle: ready
-                  ? state.readyConnection?.accountId
-                  : l10n.hostOrganizerSetUpRazorpayNote,
-              value: ready
-                  ? l10n.hostOrganizerRazorpayConnected
-                  : l10n.hostOrganizerRazorpayNotConnected,
-              density: CatchIndexRowSize.regular,
-              chevron: true,
-              onTap: state.connectionPending || state.setup?.available != true
-                  ? null
-                  : () => onAction(switch (state.connection) {
-                      HostRazorpayConnectionState.ready =>
-                        OrganizerPaymentsAction.disconnect,
-                      HostRazorpayConnectionState.notConnected ||
-                      null => OrganizerPaymentsAction.connect,
-                      _ => OrganizerPaymentsAction.reconnect,
-                    }),
-            ),
+            if (state.offersRazorpay)
+              CatchIndexRow(
+                key: const ValueKey<String>('payments-row-razorpay'),
+                title: l10n.hostOrganizerSetUpRazorpay,
+                subtitle: ready
+                    ? state.readyConnection?.accountId
+                    : l10n.hostOrganizerSetUpRazorpayNote,
+                value: ready
+                    ? l10n.hostOrganizerRazorpayConnected
+                    : l10n.hostOrganizerRazorpayNotConnected,
+                density: CatchIndexRowSize.regular,
+                chevron: true,
+                onTap: state.connectionPending || state.setup?.available != true
+                    ? null
+                    : () => onAction(switch (state.connection) {
+                        HostRazorpayConnectionState.ready =>
+                          OrganizerPaymentsAction.disconnect,
+                        HostRazorpayConnectionState.notConnected ||
+                        null => OrganizerPaymentsAction.connect,
+                        _ => OrganizerPaymentsAction.reconnect,
+                      }),
+              ),
             CatchIndexRow(
               key: const ValueKey<String>('payments-row-refunds'),
               title: l10n.hostOrganizerSetUpRefunds,

@@ -187,3 +187,59 @@ test("app packages reach the plugins through the root options, not a block of th
     assert.doesNotMatch(options, /^plugins:/mu, name);
   }
 });
+
+// `dart analyze` exits before analyzer plugins finish and drops their late
+// findings, so every package whose options load a plugin, directly or through
+// an include, is analyzed by the runner that waits for all plugin results.
+const pluginOptions = {
+  ...repositoryPubspecs,
+  "analysis_options.yaml": "include: package:flutter_lints/flutter.yaml\n\nplugins:\n  catch_ui_lints:\n    path: packages/catch_ui_lints\n",
+  "apps/host/analysis_options.yaml": "include: ../../analysis_options.yaml\n",
+  "packages/catch_ui/analysis_options.yaml": "include: package:flutter_lints/flutter.yaml\nplugins:\n  catch_ui_lints:\n    path: ../catch_ui_lints\n",
+  "packages/catch_tokens/analysis_options.yaml": "include: package:flutter_lints/flutter.yaml\n# plugins:\n#   catch_ui_lints:\n",
+  "tool/widget_dedupe/analysis_options.yaml": "linter:\n  rules:\n    - prefer_single_quotes\n",
+};
+
+test("a package whose options load a plugin is analyzed by the complete-analysis runner", () => {
+  const steps = Object.fromEntries(buildWorkspaceAnalysisPlan(snapshot(pluginOptions)).steps
+    .filter((step) => step.phase === "analyze").map((step) => [step.directory, [step.command, ...step.args].join(" ")]));
+  assert.equal(steps[""], "node tool/ci/complete_dart_analysis.mjs --format machine --fatal-infos");
+  assert.equal(steps["apps/host"], "node ../../tool/ci/complete_dart_analysis.mjs . --fatal-infos", "plugins through the root include");
+  assert.equal(steps["packages/catch_ui"], "node ../../tool/ci/complete_dart_analysis.mjs lib test --fatal-infos");
+  assert.equal(steps["packages/kernel"], "node ../../tool/ci/complete_dart_analysis.mjs lib test --fatal-infos", "no options file: the root's apply");
+  assert.equal(steps["packages/catch_tokens"], "dart analyze lib --fatal-infos", "a commented-out plugin block loads nothing");
+  assert.equal(steps["tool/widget_dedupe"], "flutter analyze --fatal-infos --no-pub", "its own options, no plugin");
+  assert.equal(steps.widgetbook, "node ../tool/ci/complete_dart_analysis.mjs . --fatal-infos");
+});
+
+test("the repository's plugin-enabled packages, the root included, use the complete-analysis runner", () => {
+  const steps = buildWorkspaceAnalysisPlan().steps.filter((step) => step.phase === "analyze");
+  const runner = (directory) => steps.find((step) => step.directory === directory).command === "node";
+  for (const directory of ["", "apps/consumer", "apps/host", "packages/catch_pages", "packages/catch_ui", "packages/platform", "widgetbook"]) {
+    assert.ok(runner(directory), directory || ".");
+  }
+  for (const directory of ["packages/catch_tokens", "packages/catch_ui_lints", "tool/widget_dedupe"]) {
+    assert.ok(!runner(directory), directory);
+  }
+});
+
+test("root diagnostics are captured from the complete-analysis runner", (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "catch-root-analysis-"));
+  t.after(() => fs.rmSync(directory, {recursive: true, force: true}));
+  const finding = "INFO|LINT|CATCH_NO_ASYNC_FLUSH_HACK|/repo/test/a_test.dart|1|1|1|m\n";
+  let rootCalls = 0;
+  assert.throws(() => runWorkspaceAnalysis({snapshot: snapshot(pluginOptions), rootDiagnosticsDir: directory,
+    runner(command, args, options) {
+      if (options.cwd === "/repo" && command === "node") {
+        rootCalls += 1;
+        assert.deepEqual(args, ["tool/ci/complete_dart_analysis.mjs", "--format", "machine", "--fatal-infos"]);
+        assert.deepEqual(options.stdio, ["inherit", "pipe", "pipe"]);
+        return {status: 1, stdout: finding, stderr: ""};
+      }
+      return {status: 0};
+    },
+  }), /analyze failed for \. with status 1/u);
+  assert.equal(rootCalls, 1);
+  assert.equal(fs.readFileSync(path.join(directory, "analyze.status"), "utf8"), "1\n");
+  assert.equal(fs.readFileSync(path.join(directory, "analyze.machine"), "utf8"), finding);
+});

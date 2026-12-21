@@ -28,6 +28,8 @@ export interface ProviderSubscriptionSnapshot {
   startAtMillis: number | null;
   endedAtMillis: number | null;
   paidCount: number;
+  /** ISO 4217 code the subscription's plan bills in. */
+  currency: string;
   notes: Record<string, string>;
 }
 

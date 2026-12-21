@@ -593,9 +593,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: CatchTheme.dark,
-        home: CatchScreen(
-          bodyScrolls: false,
-
+        home: CatchScreen.fixed(
           body: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: CatchSection.rows(children: [record('inset', () {})]),
@@ -621,9 +619,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: CatchTheme.dark,
-          home: CatchScreen(
-            bodyScrolls: false,
-
+          home: CatchScreen.fixed(
             body: CatchNavigationViewport(
               panes: [
                 CatchWorkspacePane(

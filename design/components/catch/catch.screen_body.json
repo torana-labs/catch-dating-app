@@ -3,6 +3,7 @@
   "enforcement": {
     "code": "catch_prefer_semantic_insets",
     "codes": [
+      "catch_one_page_scroll_owner",
       "catch_no_raw_breakpoint",
       "catch_no_raw_ui_spacing",
       "catch_no_token_arithmetic",
@@ -133,19 +134,6 @@
         "dartType": "double?",
         "tsType": "CatchSpacingStep",
         "token": "space"
-      },
-      {
-        "name": "variant",
-        "type": "enum",
-        "required": false,
-        "default": "scrolling",
-        "values": [
-          "scrolling",
-          "fixed"
-        ],
-        "dartType": "CatchPageBodyVariant",
-        "tsType": "CatchPageBodyVariant",
-        "notes": "Screen recipe only. Inert in Flutter, where a page body never scrolls: the screen frame or a CatchPane scrolls it. Transitional: it goes once its last Flutter caller drops it."
       },
       {
         "name": "constrainToContentWidth",

@@ -106,6 +106,8 @@ export function parseSubscription(body: unknown):
     startAtMillis: secondsToMillis(raw.start_at),
     endedAtMillis: secondsToMillis(raw.ended_at),
     paidCount,
+    // Razorpay plans are created, and checked on read, in this currency.
+    currency: SUBSCRIPTION_CURRENCY,
     notes: notesOf(raw.notes ?? {}),
   };
 }

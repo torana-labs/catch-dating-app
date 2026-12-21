@@ -146,7 +146,7 @@ export function subscription(overrides: Partial<ProviderSubscriptionSnapshot>
 = {}): ProviderSubscriptionSnapshot {
   return {id: "sub_TestSub1", status: "active", planId: "plan_TestMonthly1",
     currentStartMillis: now, currentEndMillis: now + 30 * dayMillis,
-    startAtMillis: now, endedAtMillis: null, paidCount: 1,
+    startAtMillis: now, endedAtMillis: null, paidCount: 1, currency: "INR",
     notes: {catchProject, catchCheckoutId: "hmc_AbCdEfGhIjKlMnOpQrSt",
       organizerId, planId, uid: "member-1"}, ...overrides};
 }

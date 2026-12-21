@@ -1,6 +1,7 @@
 import * as admin from "firebase-admin";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {
+  HostMembershipDocument,
   HostMembershipProgramDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import type {MoneyFlow} from "../commercialTerms/terms";
@@ -16,7 +17,8 @@ import {RazorpaySubscriptionProvider} from "./razorpaySubscriptionProvider";
 
 /** The account a membership's subscription lives on; see the contract. */
 export interface MembershipPaymentBinding {
-  provider: "razorpay";
+  /** A payments catalog provider; Razorpay is the only one that runs. */
+  provider: HostMembershipDocument["provider"];
   moneyFlow: MoneyFlow;
   providerAccountId: string;
   bindingId: string;

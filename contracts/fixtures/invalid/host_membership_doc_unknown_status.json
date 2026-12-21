@@ -21,6 +21,7 @@
     "stretchStartedAtMillis": 1761600000000
   },
   "provider": "razorpay",
+  "billing": "subscription",
   "providerSubscriptionId": "sub_TestSubscription1",
   "providerPlanId": "plan_TestMonthly1",
   "providerEventAtMillis": 1761600000000,

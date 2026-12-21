@@ -17,7 +17,6 @@ class %%Name%%Screen extends ConsumerWidget {
         title: title,
         back: const CatchTopBarBack(),
       ),
-      bodyScrolls: false,
       body: CatchAsyncBoundary<%%Name%%ViewModel>(
         value: viewModel,
         onRetry: () => ref.invalidate(%%camel%%ViewModelProvider),

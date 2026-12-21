@@ -34,6 +34,7 @@ class OrganizerPaymentsState {
     this.plan = HostPlanStatus.ticketing,
     this.sales,
     this.keyProviders = const [],
+    this.offersRazorpay = true,
   });
 
   /// Only the owner sees money; everyone else sees why not.
@@ -68,6 +69,10 @@ class OrganizerPaymentsState {
   /// The key-based providers (Khalti in Nepal) the organizer's market
   /// offers; each gets its own connection section.
   final List<OrganizerKeyPaymentProvider> keyProviders;
+
+  /// Whether Razorpay serves the organizer's market. Outside it the screen
+  /// shows no Razorpay tile and no Razorpay setup row.
+  final bool offersRazorpay;
 
   HostRazorpayConnectionState? get connection => setup?.razorpayConnectionState;
 
