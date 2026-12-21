@@ -439,8 +439,22 @@ export async function decideConnection(deps: OAuthDeps, door: OAuthDoor,
   });
 }
 
-function grantRef(deps: OAuthDeps, door: OAuthDoor, token: string) {
-  return deps.db.collection(door.collections.grants).doc(sha256(token));
+/**
+ * The random part of a presented code ("code") or token ("at" for access,
+ * "rt" for refresh), or null. A grant is keyed by the hash of that part
+ * alone; the door's prefix only labels the token.
+ */
+function secretOf(door: OAuthDoor, token: unknown,
+  kind: "code" | "at" | "rt"): string | null {
+  if (typeof token !== "string") return null;
+  if (kind === "code") return SECRET.test(token) ? token : null;
+  const parts = /^([a-z]{1,8})_(at|rt)_([A-Za-z0-9_-]{43})$/u.exec(token);
+  return parts && parts[1] === door.tokenPrefix && parts[2] === kind ?
+    parts[3] : null;
+}
+
+function grantRef(deps: OAuthDeps, door: OAuthDoor, tokenSecret: string) {
+  return deps.db.collection(door.collections.grants).doc(sha256(tokenSecret));
 }
 
 /** Revokes every token of one approval (code, access and refresh). */
@@ -467,25 +481,26 @@ function subjectOf(grant: Data): Record<string, unknown> {
 
 function issuePair(tx: FirebaseFirestore.Transaction, deps: OAuthDeps,
   door: OAuthDoor, grant: Data, now: Date) {
-  const accessToken = `${door.tokenPrefix}_at_${secret()}`;
-  const refreshToken = `${door.tokenPrefix}_rt_${secret()}`;
+  const accessSecret = secret();
+  const refreshSecret = secret();
   const common = {...subjectOf(grant), schemaVersion: 1,
     classification: door.classification, familyId: grant.familyId,
     oauthClientId: grant.oauthClientId, approvedBy: grant.approvedBy,
     redirectUri: null, codeChallenge: null, resource: grant.resource,
     issuer: grant.issuer, used: false, revoked: false,
     createdAt: Timestamp.fromDate(now)};
-  tx.create(grantRef(deps, door, accessToken), {...common,
-    grantId: sha256(accessToken), kind: "access",
+  tx.create(grantRef(deps, door, accessSecret), {...common,
+    grantId: sha256(accessSecret), kind: "access",
     expiresAt: at(now, ACCESS_SECONDS)});
-  tx.create(grantRef(deps, door, refreshToken), {...common,
-    grantId: sha256(refreshToken), kind: "refresh",
+  tx.create(grantRef(deps, door, refreshSecret), {...common,
+    grantId: sha256(refreshSecret), kind: "refresh",
     expiresAt: at(now, REFRESH_SECONDS)});
   tx.update(deps.db.collection(door.collections.clients)
     .doc(grant.oauthClientId), {lastUsedAt: Timestamp.fromDate(now),
     expiresAt: at(now, CLIENT_IDLE_SECONDS)});
-  return {access_token: accessToken, token_type: "Bearer",
-    expires_in: ACCESS_SECONDS, refresh_token: refreshToken,
+  return {access_token: `${door.tokenPrefix}_at_${accessSecret}`,
+    token_type: "Bearer", expires_in: ACCESS_SECONDS,
+    refresh_token: `${door.tokenPrefix}_rt_${refreshSecret}`,
     scope: typeof grant.scope === "string" ? grant.scope :
       door.scopes.join(" ")};
 }
@@ -504,13 +519,13 @@ export async function exchangeToken(deps: OAuthDeps, door: OAuthDoor,
     throw new OAuthError(400, "unsupported_grant_type",
       "Use authorization_code or refresh_token.");
   }
-  const raw = typeof presented === "string" ?
-    presented.replace(new RegExp(`^${door.tokenPrefix}_rt_`, "u"), "") : "";
-  if (!SECRET.test(raw)) {
+  const raw = secretOf(door, presented,
+    grantType === "authorization_code" ? "code" : "rt");
+  if (!raw) {
     throw new OAuthError(400, "invalid_grant", "Invalid grant.");
   }
   const now = deps.now();
-  const ref = grantRef(deps, door, presented as string);
+  const ref = grantRef(deps, door, raw);
   let replayedFamily: string | null = null;
   try {
     return await deps.db.runTransaction(async (tx) => {
@@ -551,8 +566,10 @@ export async function exchangeToken(deps: OAuthDeps, door: OAuthDoor,
 /** RFC 7009 revocation: any token of an approval ends the approval. */
 export async function revokeToken(deps: OAuthDeps, door: OAuthDoor,
   body: Record<string, unknown>): Promise<void> {
-  if (typeof body.token !== "string" || body.token.length > 128) return;
-  const grant = (await grantRef(deps, door, body.token).get()).data();
+  const raw = secretOf(door, body.token, "at") ??
+    secretOf(door, body.token, "rt") ?? secretOf(door, body.token, "code");
+  if (!raw) return;
+  const grant = (await grantRef(deps, door, raw).get()).data();
   if (grant && (body.client_id === undefined ||
       grant.oauthClientId === body.client_id)) {
     await revokeFamily(deps, door, String(grant.familyId));
@@ -571,11 +588,9 @@ export interface AccessGrant {
 /** The approval a live access token for this resource belongs to, or null. */
 export async function accessGrant(deps: OAuthDeps, door: OAuthDoor,
   token: string, resource: string): Promise<AccessGrant | null> {
-  if (!new RegExp(`^${door.tokenPrefix}_at_[A-Za-z0-9_-]{43}$`, "u")
-    .test(token)) {
-    return null;
-  }
-  const grant = (await grantRef(deps, door, token).get()).data();
+  const raw = secretOf(door, token, "at");
+  if (!raw) return null;
+  const grant = (await grantRef(deps, door, raw).get()).data();
   if (!grant || grant.kind !== "access" || grant.revoked === true ||
       millis(grant.expiresAt) <= deps.now().getTime() ||
       grant.resource !== resource) {
