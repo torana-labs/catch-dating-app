@@ -36,8 +36,7 @@ import {
 import {adminRoles} from "../platform/callables/policies";
 import type {AdminContext} from "../platform/adminAuth";
 import {BRAND} from "../shared/generated/brand";
-import {formatMinorAmount} from "../messaging/transactional/money";
-import {HOME_CURRENCY} from "../locations/marketConfig";
+import {formatMinorAmount, HOME_CURRENCY} from "../locations/marketConfig";
 
 /**
  * Money's issues: a guest paid and has no booking, a refund was asked and
