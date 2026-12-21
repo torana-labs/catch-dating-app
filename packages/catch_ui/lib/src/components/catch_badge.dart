@@ -505,15 +505,14 @@ class _BadgeMetrics {
       );
     }
     return switch (size) {
-      // The system badge is 22 tall on its pale fill, with no outline: 3
-      // above and below the 16 px status line.
+      // The system badge is 22 tall: 3 above and below the 16 px status
+      // line, 4 around the 14 px caps line.
       CatchBadgeSize.sm => _BadgeMetrics(
-        padding: const EdgeInsets.symmetric(
+        padding: EdgeInsets.symmetric(
           horizontal: CatchSpacing.micro10,
-          vertical: CatchSpacing.micro3,
+          vertical: functional ? CatchSpacing.s1 : CatchSpacing.micro3,
         ),
         minHeight: 0,
-        bordered: false,
         gap: CatchSpacing.s1,
         iconSize: CatchIconSize.badge,
         dotSize: CatchSpacing.micro6,
@@ -695,14 +694,17 @@ class _BadgePalette {
         border: Colors.transparent,
       );
     }
+    // A tinted badge shows by its pale fill alone, with no outline.
     if (accentColor != null) {
       return _BadgePalette(
         background: accentColor.withValues(alpha: CatchOpacity.subtleFill),
         foreground: accentColor,
-        border: accentColor.withValues(alpha: CatchOpacity.subtleBorder),
+        border: Colors.transparent,
       );
     }
     return switch (tone) {
+      // Neutral keeps its hairline: its fill is the white raised surface,
+      // which on a white bar or card would leave the label bare.
       CatchBadgeTone.neutral => _BadgePalette(
         background: t.raised,
         foreground: t.ink2,
@@ -713,11 +715,7 @@ class _BadgePalette {
         foreground: t.primary,
         border: Colors.transparent,
       ),
-      CatchBadgeTone.gold => _BadgePalette(
-        background: t.tintYellow,
-        foreground: t.deepYellow,
-        border: t.deepYellow.withValues(alpha: CatchOpacity.subtleBorder),
-      ),
+      CatchBadgeTone.gold ||
       CatchBadgeTone.success ||
       CatchBadgeTone.warning ||
       CatchBadgeTone.danger ||
