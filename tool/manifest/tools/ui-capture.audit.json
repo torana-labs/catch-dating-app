@@ -1,0 +1,24 @@
+{
+  "id": "ui-capture:audit",
+  "category": "ui-capture",
+  "path": "tool/ui_capture/audit/run.mjs",
+  "impactPaths": [
+    "tool/ui_capture/audit/**",
+    "packages/catch_test_support/lib/ui_captures/audit/**"
+  ],
+  "command": "node tool/ui_capture/audit/run.mjs --app host",
+  "surface": "local-writes-scratch",
+  "status": "active",
+  "role": "finder",
+  "description": "Report-only Host UI audit: renders every Host capture full page at 390 and 320 wide (wide entries at their own size), scores the measurements against tool/ui_capture/audit/audit_rules.json and writes report.json and a static index.html under build/ui_audit/host/<run-id>/, with --baseline to diff an earlier run. Exits 0 unless --strict. The checks below test the scoring only; the Flutter render is never a CI gate.",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  },
+  "checks": [
+    "node --check tool/ui_capture/audit/run.mjs",
+    "node --test tool/ui_capture/audit/score.test.mjs tool/ui_capture/audit/report.test.mjs"
+  ]
+}
