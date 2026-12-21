@@ -1,10 +1,11 @@
 import {eventPaymentProviderFor} from
   "../../payments/eventCheckout/eventPaymentRuntime";
 import {
-  razorpayCollectionRoutingDefaults,
-  type RazorpayCollectionRoutingDeps,
-} from "../../payments/razorpayCollectionRouting";
+  collectionRoutingDefaults,
+  type CollectionRoutingDeps,
+} from "../../payments/collectionRouting";
 import {PublicPaymentProcessor} from "./paymentProcessor";
+import {brandWebUrl} from "../../shared/generated/brand";
 import {
   PUBLIC_PAYMENT_COLLECTION,
   parsePublicPayment,
@@ -15,7 +16,7 @@ export async function publicPaymentExecutionFor(
     db: FirebaseFirestore.Firestore;
     paymentId: string;
   },
-  deps: RazorpayCollectionRoutingDeps = razorpayCollectionRoutingDefaults,
+  deps: CollectionRoutingDeps = collectionRoutingDefaults,
 ) {
   const {db, paymentId} = input;
   const payment = parsePublicPayment(
@@ -32,6 +33,15 @@ export async function publicPaymentExecutionFor(
         organizerId: payment.organizerId,
         currency: payment.currency,
         amountPaise: payment.amountPaise,
+        receipt: payment.receipt,
+        // A hosted checkout returns the guest to the booking page, which
+        // asks the server for the payment's status.
+        page: {
+          returnUrl: brandWebUrl(`/booking/${encodeURIComponent(
+            payment.eventId)}?payment=${encodeURIComponent(paymentId)}`),
+          websiteUrl: brandWebUrl("/"),
+          title: payment.eventName,
+        },
       },
       deps,
     )),

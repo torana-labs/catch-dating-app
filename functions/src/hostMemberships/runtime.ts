@@ -4,8 +4,8 @@ import type {
   HostMembershipProgramDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import type {MoneyFlow} from "../commercialTerms/terms";
-import {razorpayCollectionRoutingDefaults} from
-  "../payments/razorpayCollectionRouting";
+import {collectionRoutingDefaults} from
+  "../payments/collectionRouting";
 import type {RazorpayPlatformPaymentConfig} from
   "../payments/razorpayPlatformPaymentConfig";
 import {formPaymentRuntime} from "../payments/formPayments/formPaymentRuntime";
@@ -86,9 +86,9 @@ function projectId(): string {
 }
 
 async function platformConfig(): Promise<RazorpayPlatformPaymentConfig> {
-  const version = razorpayCollectionRoutingDefaults.platformVersion();
+  const version = collectionRoutingDefaults.platformVersion();
   if (!version) membershipsUnavailable();
-  return razorpayCollectionRoutingDefaults.platform(version);
+  return collectionRoutingDefaults.platform(version);
 }
 
 export const defaultHostMembershipRuntime: HostMembershipRuntime = {

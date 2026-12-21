@@ -3,8 +3,8 @@ import {
   assertPaymentRouteSnapshot,
   type PaymentRoutingSnapshot,
 } from "../../payments/paymentRouting";
-import {assertRazorpayCollectionRoutingCurrent} from
-  "../../payments/razorpayCollectionRouting";
+import {assertCollectionRoutingCurrent} from
+  "../../payments/collectionRouting";
 import {createHash} from "node:crypto";
 import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
@@ -110,7 +110,7 @@ export async function configureEventRegistration(input: {
             event.discoveryMarketId}),
         amountMinor: event.priceInPaise!,
       });
-      await assertRazorpayCollectionRoutingCurrent({
+      await assertCollectionRoutingCurrent({
         db,
         tx,
         snapshot: input.routing,

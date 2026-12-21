@@ -299,7 +299,8 @@ export class CheckoutProcessor<P extends CheckoutLedgerState> {
   private async refund(): Promise<void> {
     const {port} = this.deps;
     const eligible = (payment: P) => payment.status === "refundPending" &&
-      payment.providerPaymentId !== null && payment.refundedAmountPaise === 0 &&
+      payment.providerPaymentId !== null && payment.providerOrderId !== null &&
+      payment.refundedAmountPaise === 0 &&
       port.canRefund(payment);
     const initial = await this.read();
     if (!eligible(initial)) return;
@@ -321,7 +322,8 @@ export class CheckoutProcessor<P extends CheckoutLedgerState> {
       const refund = ledger.providerRefundId ?
         await this.deps.provider.fetchRefund(token, ledger.providerRefundId) :
         await this.deps.provider.refundPayment(token, {
-          paymentId: ledger.providerPaymentId!, amount: ledger.amountPaise,
+          paymentId: ledger.providerPaymentId!,
+          checkoutId: ledger.providerOrderId!, amount: ledger.amountPaise,
           idempotencyKey: port.refundIdempotencyKey});
       if (refund.paymentId !== ledger.providerPaymentId ||
           refund.amount !== ledger.amountPaise ||

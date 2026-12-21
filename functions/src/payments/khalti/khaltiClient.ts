@@ -20,6 +20,20 @@ const paymentPageHosts: Readonly<Record<KhaltiMode, string>> = {
   live: "pay.khalti.com",
 };
 
+/**
+ * The page a guest opens to pay a checkout. Khalti's initiate answer names
+ * it too; Catch rebuilds it from the pidx so a payment saves nothing else.
+ * @param {KhaltiMode} mode Sandbox or live.
+ * @param {string} pidx The checkout.
+ * @return {string} The payment page URL.
+ */
+export function khaltiPaymentPageUrl(mode: KhaltiMode, pidx: string): string {
+  if (!isPidx(pidx)) {
+    throw new PaymentProviderError("Khalti pidx is invalid.", "requestNotSent");
+  }
+  return `https://${paymentPageHosts[mode]}/?pidx=${pidx}`;
+}
+
 /** Khalti's smallest charge, in paisa (ten rupees). */
 export const KHALTI_MINIMUM_AMOUNT_PAISA = 1000;
 

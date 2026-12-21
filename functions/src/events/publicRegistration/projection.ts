@@ -1,4 +1,5 @@
-import {checkoutNextAction} from "../../payments/checkout/nextAction";
+import {checkoutNextAction, hostedCheckoutNextAction, paysOnHostedPage,
+  type PaymentNextAction} from "../../payments/checkout/nextAction";
 import type {LoadRecipientAuth} from
   "../../organizerEventOfferRecipients/recipientGrant";
 import {HttpsError} from "firebase-functions/v2/https";
@@ -6,8 +7,8 @@ import type {PublicEventPaymentDocument as Payment} from
   "../../shared/generated/firestoreAdminTypes";
 import type {ManagePublicEventCheckoutCallableResponse as Response} from
   "../../shared/generated/managePublicEventCheckoutCallableResponse";
-import {assertRazorpayCollectionBindingReady} from
-  "../../payments/razorpayCollectionRouting";
+import {assertCollectionBindingReady} from
+  "../../payments/collectionRouting";
 import {eventGuestCancellationQuote} from
   "../../payments/eventCheckout/eventCancellationPolicy";
 import {
@@ -54,15 +55,20 @@ export async function projectPublicPayment(input: {
       throw new HttpsError("permission-denied", "Payment unavailable.");
     }
     let checkout: NonNullable<Response["payment"]>["checkout"] = null;
+    let hosted: PaymentNextAction | null = null;
     let admission: Response["admission"] = null;
+    // A failed hosted checkout (an expired or cancelled provider page)
+    // cannot be paid again; a failed SDK attempt can retry on its order.
+    const hostedPage = paysOnHostedPage(p.routing);
     if (
       input.includeCheckout !== false &&
-      ["checkoutReady", "failed"].includes(p.status) &&
+      (hostedPage ? p.status === "checkoutReady" :
+        ["checkoutReady", "failed"].includes(p.status)) &&
       !p.capturedAt &&
       !p.admissionReceiptId &&
       !p.reservationReleased &&
       p.providerOrderId &&
-      p.routing.checkoutKey &&
+      (hostedPage || p.routing.checkoutKey) &&
       p.checkoutExpiresAt.toMillis() > nowMillis
     ) {
       try {
@@ -84,20 +90,24 @@ export async function projectPublicPayment(input: {
           event.startTime.toMillis() ===
           p.cancellationPolicy.eventStartsAtMillis
         ) {
-          await assertRazorpayCollectionBindingReady({
+          await assertCollectionBindingReady({
             db,
             tx,
             snapshot: p.routing,
             nowMillis,
           });
-          checkout = {
-            publicToken: p.routing.checkoutKey,
-            orderId: p.providerOrderId,
-            amountPaise: p.amountPaise,
-            currency: p.currency,
-            description: checkoutDescription(p),
-            expiresAtMillis: p.checkoutExpiresAt.toMillis(),
-          };
+          if (hostedPage) {
+            hosted = hostedCheckoutNextAction(p.routing, p.providerOrderId);
+          } else if (p.routing.checkoutKey) {
+            checkout = {
+              publicToken: p.routing.checkoutKey,
+              orderId: p.providerOrderId,
+              amountPaise: p.amountPaise,
+              currency: p.currency,
+              description: checkoutDescription(p),
+              expiresAtMillis: p.checkoutExpiresAt.toMillis(),
+            };
+          }
         }
       } catch (error) {
         if (
@@ -149,7 +159,8 @@ export async function projectPublicPayment(input: {
       }
     }
     return {
-      payment: paymentProjection(p, paymentId, checkout, cancellationQuote),
+      payment: paymentProjection(p, paymentId, checkout, hosted,
+        cancellationQuote),
       admission,
     };
   };
@@ -168,6 +179,7 @@ function paymentProjection(
   p: Payment,
   paymentId: string,
   checkout: NonNullable<Response["payment"]>["checkout"],
+  hosted: PaymentNextAction | null,
   cancellationQuote: NonNullable<Response["payment"]>["cancellationQuote"],
 ): NonNullable<Response["payment"]> {
   const {placeCount, unitAmountPaise, memberPlaceCount, guestUnitAmountPaise} =
@@ -188,7 +200,7 @@ function paymentProjection(
     cancellationQuote,
     expiresAtMillis: p.checkoutExpiresAt.toMillis(),
     checkout,
-    ...checkoutNextAction(checkout),
+    ...checkoutNextAction(checkout, hosted),
     eventId: p.eventId,
     eventName: p.eventName,
     startTimeMillis: p.cancellationPolicy.eventStartsAtMillis,

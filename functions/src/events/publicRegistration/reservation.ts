@@ -6,8 +6,8 @@ import type {PublicEventPaymentDocument as Payment} from
 import type {LoadRecipientAuth} from
   "../../organizerEventOfferRecipients/recipientGrant";
 import type {PaymentRoutingSnapshot} from "../../payments/paymentRouting";
-import {assertRazorpayCollectionRoutingCurrent} from
-  "../../payments/razorpayCollectionRouting";
+import {assertCollectionRoutingCurrent} from
+  "../../payments/collectionRouting";
 import {assertPaymentRouteSnapshot} from "../../payments/paymentRouting";
 import {canonicalJson} from
   "../../domain/formats/eventSetupPreferences/resolve";
@@ -187,7 +187,7 @@ export async function reservePublicPayment(input: {
       currency: quote.currency,
       amountMinor: quote.amountPaise,
     });
-    await assertRazorpayCollectionRoutingCurrent({
+    await assertCollectionRoutingCurrent({
       db,
       tx,
       snapshot: routing,

@@ -73,12 +73,12 @@
       "pattern": "^pp_[a-f0-9]{32}$"
     },
     "providerOrderId": {
-      "type": "string",
-      "pattern": "^order_[A-Za-z0-9]+$"
+      "description": "The provider's own id; each provider adapter checks its shape.",
+      "$ref": "../shared/payment_routing.schema.json#/definitions/providerReference"
     },
     "providerPaymentId": {
-      "type": "string",
-      "pattern": "^pay_[A-Za-z0-9]+$"
+      "description": "The provider's own id; each provider adapter checks its shape.",
+      "$ref": "../shared/payment_routing.schema.json#/definitions/providerReference"
     },
     "admittedAtMillis": {
       "type": "integer",

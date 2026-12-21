@@ -849,7 +849,10 @@
       "owner": "payments",
       "credentialClass": "provider-key",
       "consumers": [
-        "manageOrganizerKhaltiConnection"
+        "manageOrganizerKhaltiConnection",
+        "managePublicEventCheckout",
+        "reconcilePublicEventPayments",
+        "onCancelledPublicEventPayments"
       ],
       "binding": {
         "kind": "record",

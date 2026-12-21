@@ -6,8 +6,8 @@ import type {ManageEventOfferCheckoutCallableResponse as Response} from
   "../../shared/generated/manageEventOfferCheckoutCallableResponse";
 import {readVerifiedOfferRecipient} from
   "../../organizerEventOfferRecipients/recipientGrant";
-import {assertRazorpayCollectionBindingReady} from
-  "../razorpayCollectionRouting";
+import {assertCollectionBindingReady} from
+  "../collectionRouting";
 
 import {offerGuestCancellationQuote} from "./offerCancellationPolicy";
 
@@ -30,7 +30,7 @@ export async function projectOfferPayment(input: {
       await db.runTransaction(async (tx) => {
         await readVerifiedOfferRecipient({db, tx, grantId: payment.grantId,
           uid, nowMillis});
-        await assertRazorpayCollectionBindingReady({db, tx,
+        await assertCollectionBindingReady({db, tx,
           snapshot: payment.routing, nowMillis});
       });
       checkout = {publicToken: payment.routing.checkoutKey,

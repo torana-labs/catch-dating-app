@@ -2,21 +2,28 @@ import {watchConnectionAuthorization} from
   "../formPayments/razorpayAuthorizationRevocation";
 import {HttpsError} from "firebase-functions/v2/https";
 import {assertPaymentRouteSnapshot} from "../paymentRouting";
-import {razorpayCollectionRoutingDefaults,
-  assertRazorpayCollectionBindingReady,
-  type RazorpayCollectionRoutingDeps} from "../razorpayCollectionRouting";
+import {collectionRoutingDefaults,
+  assertCollectionBindingReady,
+  type CollectionRoutingDeps} from "../collectionRouting";
 import {RazorpayRouteProvider} from "../formPayments/razorpayRouteProvider";
 import type {EventPaymentAuthority, EventPaymentProcessorDeps} from
   "./eventPaymentProcessor";
 import type {EventPaymentState} from "./eventPaymentState";
 import type {PaymentRoutingSnapshot} from "../paymentRouting";
 import type {PaymentCurrency} from "../../platform/paymentRoutes";
+import {KhaltiCheckoutProvider, type KhaltiCheckoutPage} from
+  "../khalti/khaltiCheckoutProvider";
+import {resolveKhaltiMerchant} from "../khalti/khaltiCollection";
 
 /** Recovery loads the frozen configuration, regardless of today's default. */
 export async function eventPaymentProviderFor(input: {
   db: FirebaseFirestore.Firestore; routing: PaymentRoutingSnapshot;
   organizerId: string; currency: PaymentCurrency; amountPaise: number;
-}, deps: RazorpayCollectionRoutingDeps = razorpayCollectionRoutingDefaults) {
+  receipt: string;
+  /** Where a hosted checkout returns the guest. Absent for runtimes that
+   * only recover or settle existing payments. */
+  page?: KhaltiCheckoutPage | null;
+}, deps: CollectionRoutingDeps = collectionRoutingDefaults) {
   const {db, routing: snapshot, organizerId, currency, amountPaise} = input;
   assertPaymentRouteSnapshot(snapshot, {organizerId,
     purpose: "eventAdmission", currency, amountMinor: amountPaise});
@@ -57,11 +64,16 @@ export async function eventPaymentProviderFor(input: {
         checkoutKey: credential.token.publicToken,
         expiresAtMillis: credential.token.expiresAt};
     };
+  } else if (snapshot.selection.route === "nepalDirect" &&
+      snapshot.provider === "khalti") {
+    provider = new KhaltiCheckoutProvider({mode: snapshot.selection.mode,
+      receipt: input.receipt, page: input.page ?? null});
+    resolve = () => resolveKhaltiMerchant(db, snapshot);
   } else {
     unavailable();
   }
   const authority: EventPaymentAuthority = {resolve,
-    assertReady: (tx) => assertRazorpayCollectionBindingReady({db, tx,
+    assertReady: (tx) => assertCollectionBindingReady({db, tx,
       snapshot, nowMillis: Date.now()})};
   return {db, routing: snapshot, authority, provider};
 }

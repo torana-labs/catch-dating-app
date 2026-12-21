@@ -1,3 +1,5 @@
+import {paymentConnectionsQuery} from "../paymentConnections";
+
 /**
  * organizerPaymentConnections holds every provider's organizer accounts:
  * Razorpay OAuth connections today, Khalti and eSewa keys next (#2714).
@@ -25,9 +27,6 @@ export function isRazorpayConnection(connection: unknown): boolean {
 export function razorpayConnectionsQuery(db: FirebaseFirestore.Firestore,
   filter: {organizerId: string; mode: "test" | "live";
     status?: "ready"}): FirebaseFirestore.Query {
-  let query = db.collection("organizerPaymentConnections")
-    .where("organizerId", "==", filter.organizerId);
-  if (filter.status) query = query.where("status", "==", filter.status);
-  return query.where("mode", "==", filter.mode)
-    .where("provider", "==", RAZORPAY_CONNECTION_PROVIDER);
+  return paymentConnectionsQuery(db, {...filter,
+    provider: RAZORPAY_CONNECTION_PROVIDER});
 }

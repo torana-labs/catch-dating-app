@@ -124,8 +124,11 @@ export interface CheckoutProvider {
   /** Only called when the provider's capabilities say `capture: manual`. */
   capturePayment(credential: string, paymentId: string, amount: number,
     currency: string): Promise<ProviderPayment>;
+  /** `checkoutId` is the checkout the payment belongs to; providers that
+   * track refunds on the checkout (Khalti) read it there. */
   refundPayment(credential: string, input: {
-    paymentId: string; amount: number; idempotencyKey: string;
+    paymentId: string; checkoutId: string; amount: number;
+    idempotencyKey: string;
   }): Promise<ProviderRefund>;
   fetchRefund(credential: string, refundId: string): Promise<ProviderRefund>;
   /** Checks what the guest's client returned. A true result only says which

@@ -8,10 +8,10 @@ import type {OrganizerFormPaymentDocument as Payment} from
 import {requireDoc} from "../../shared/validation";
 import {readPaymentRoute, assertPaymentRouteSnapshot,
   type PaymentRoutingSnapshot} from "../paymentRouting";
-import {prepareRazorpayCollectionRouting, loadRazorpayPlatformProfile,
-  razorpayCollectionRoutingDefaults as defaults,
-  type RazorpayCollectionRoutingDeps as RoutingDeps} from
-  "../razorpayCollectionRouting";
+import {prepareCollectionRouting, loadRazorpayPlatformProfile,
+  collectionRoutingDefaults as defaults,
+  type CollectionRoutingDeps as RoutingDeps} from
+  "../collectionRouting";
 import {FormPaymentProcessor, type FormPaymentAuthority} from
   "./formPaymentProcessor";
 import {RazorpayRouteProvider} from "./razorpayRouteProvider";
@@ -29,7 +29,7 @@ export async function prepareFormPaymentRouting(input: {
   connectionId: string | null; amountPaise: number;
 }, deps: RoutingDeps = defaults):
   Promise<{snapshot: PaymentRoutingSnapshot; runtime: FormPaymentExecution}> {
-  const snapshot = await prepareRazorpayCollectionRouting({
+  const snapshot = await prepareCollectionRouting({
     db: input.db, organizerId: input.organizerId, purpose: "formFee",
     connectionId: input.connectionId, amountMinor: input.amountPaise}, deps);
   const runtime = await executionForSnapshot(input.db, input.paymentId,
