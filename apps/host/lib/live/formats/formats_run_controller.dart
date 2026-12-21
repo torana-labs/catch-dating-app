@@ -11,6 +11,8 @@ import 'package:catch_live/domain/event_assistance_membership.dart';
 import 'package:catch_live/domain/event_assistance_participation.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_live/domain/event_success_runtime.dart';
+import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'formats_run_controller.g.dart';
@@ -20,7 +22,9 @@ part 'formats_run_controller.g.dart';
 /// checked in, the membership view that says which pace pod they are in.
 @riverpod
 HostFormatsRunState hostFormatsRunController(Ref ref, Event event) {
-  final planValue = ref.watch(watchEventSuccessPlanProvider(event.id));
+  final planRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventSuccessPlanProvider(event.id)),
+  );
   final sweep = ref.watch(hostFormatsSweepControllerProvider(event));
   if (sweep.status == HostFormatsSweepStatus.error) {
     return HostFormatsRunState(
@@ -28,48 +32,59 @@ HostFormatsRunState hostFormatsRunController(Ref ref, Event event) {
       error: sweep.error,
     );
   }
-  final plan = planValue.value;
+  final plan = planRead.value;
   if (plan == null) {
-    return switch (planValue) {
-      AsyncValue(hasValue: true) => const HostFormatsRunState(
-        status: HostFormatsRunStatus.noPlan,
-      ),
-      AsyncValue(:final error?) => HostFormatsRunState(
+    if (planRead.hasError) {
+      return HostFormatsRunState(
         status: HostFormatsRunStatus.error,
-        error: error,
-      ),
-      _ => const HostFormatsRunState.loading(),
-    };
+        error: planRead.error,
+      );
+    }
+    return planRead.hasData
+        ? const HostFormatsRunState(status: HostFormatsRunStatus.noPlan)
+        : const HostFormatsRunState.loading();
   }
   if (sweep.status == HostFormatsSweepStatus.loading) {
     return const HostFormatsRunState.loading();
   }
+  // The sweep above already failed the board on a guest-list failure, and
+  // waited for it; here the list is only who to place.
   final attendees =
-      ref.watch(watchEventAttendeesProvider(event.id)).value ??
+      catchAsyncStateFromAsyncValue(
+        ref.watch(watchEventAttendeesProvider(event.id)),
+      ).value ??
       const <EventAttendee>[];
   final runners = attendees.where((a) => a.isCheckedIn).toList();
-  final memberships = <String, AssistanceMembershipFacts?>{
-    for (final runner in runners)
-      runner.id: ref
-          .watch(
-            eventAssistanceMembershipProvider(
-              EventAssistanceGuestScope(
-                organizerId: event.organizerId,
-                eventId: event.id,
-                attendeeId: runner.id,
+  // Each runner's pod: a runner still read is "checking", and one that
+  // failed says so with Try again rather than checking forever.
+  final membershipReads =
+      <String, CatchAsyncState<EventAssistanceMembershipSession>>{
+        for (final runner in runners)
+          runner.id: catchAsyncStateFromAsyncValue(
+            ref.watch(
+              eventAssistanceMembershipProvider(
+                EventAssistanceGuestScope(
+                  organizerId: event.organizerId,
+                  eventId: event.id,
+                  attendeeId: runner.id,
+                ),
               ),
             ),
-          )
-          .value
-          ?.view
-          .facts,
-  };
+          ),
+      };
   return hostFormatsRunState(
     event: event,
     plan: plan,
     sweep: sweep,
     runners: runners,
-    memberships: memberships,
+    memberships: {
+      for (final MapEntry(:key, :value) in membershipReads.entries)
+        key: value.value?.view.facts,
+    },
+    podsError: membershipReads.values
+        .where((read) => read.hasError)
+        .firstOrNull
+        ?.error,
   );
 }
 
@@ -82,6 +97,7 @@ HostFormatsRunState hostFormatsRunState({
   required HostFormatsSweepState sweep,
   required List<EventAttendee> runners,
   required Map<String, AssistanceMembershipFacts?> memberships,
+  Object? podsError,
 }) {
   final steps = EventSuccessRuntime(
     plan: plan,
@@ -156,5 +172,6 @@ HostFormatsRunState hostFormatsRunState({
     pods: List<HostFormatsRunPod>.unmodifiable(pods),
     sweep: sweep,
     checking: checking,
+    podsError: podsError,
   );
 }

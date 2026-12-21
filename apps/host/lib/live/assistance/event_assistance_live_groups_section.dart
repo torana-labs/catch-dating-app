@@ -5,6 +5,7 @@ import 'package:catch_host_app/live/assistance/event_assistance_group_roster_sec
 import 'package:catch_host_app/live/assistance/event_assistance_membership_provider.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_membership_sheet.dart';
 import 'package:catch_live/domain/event_assistance_participation.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,7 +22,10 @@ class EventAssistanceLiveGroupsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) =>
       EventAssistanceGroupRosterSection(
         guests: [
-          for (final a in attendees.asData?.value ?? const <EventAttendee>[])
+          // The section shows the list's own loading and failure below.
+          for (final a
+              in catchAsyncStateFromAsyncValue(attendees).value ??
+                  const <EventAttendee>[])
             (id: a.id, name: a.displayName),
         ],
         loading: attendees.isLoading,

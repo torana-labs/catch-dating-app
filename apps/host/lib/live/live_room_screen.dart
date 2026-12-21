@@ -7,7 +7,9 @@ import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_live/domain/event_success_layout.dart';
 import 'package:catch_pages/live_room/event_success_room_map.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -53,9 +55,19 @@ class HostLiveRoomSection extends ConsumerWidget {
           ),
     );
 
+    final roomMap = ref.watch(hostLiveRoomMapProvider(event));
     return HostLiveRoomBody(
       state: state,
-      seatMap: switch (ref.watch(hostLiveRoomMapProvider(event))) {
+      seatMap: switch (roomMap.value) {
+        _ when roomMap.hasError => CatchLocalizedErrorBanner(
+          roomMap.error!,
+          key: const ValueKey<String>('host-live-room-map-error'),
+          context: AppErrorContext.event,
+          onRetry: () => ref.retryFailedReads(
+            roomMap.error,
+            composition: hostLiveRoomMapProvider(event),
+          ),
+        ),
         final map? when map.assignments.isNotEmpty => EventSuccessRoomMap(
           key: const ValueKey<String>('host-live-room-map'),
           layout: map.layout,

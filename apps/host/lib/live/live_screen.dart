@@ -147,7 +147,9 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
       now: widget.now,
       onOpenGuests: widget.onOpenGuests,
     );
-    final seats = ref.watch(hostLiveRoomMapProvider(event)) != null;
+    // The room view shows once the night has a seat map, or its failure.
+    final roomMap = ref.watch(hostLiveRoomMapProvider(event));
+    final seats = roomMap.value != null || roomMap.hasError;
     // The format's own board, when the night shows one.
     final format = state.formatView;
     return CatchRoot(
@@ -178,6 +180,9 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
                 ),
             ],
           );
+          final alerts = ref.watch(
+            hostLiveNightAlertsProvider(event, hostLiveAlertMinute(_now)),
+          );
           final now = HostLiveBody(
             state: state,
             now: _now,
@@ -192,10 +197,13 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
             onTools: () => openHostLiveTools(context, event),
             onEnterScores: () => _select(HostLiveView.scores),
             onMessage: actions.messageEveryone,
-            onRetry: () => ref.read(hostLiveReadActionsProvider).retry(event),
-            alerts: ref.watch(
-              hostLiveNightAlertsProvider(event, hostLiveAlertMinute(_now)),
-            ),
+            onRetry: () => ref
+                .read(hostLiveReadActionsProvider)
+                .retry(
+                  event,
+                  error: state.needsError ?? alerts.error ?? state.error,
+                ),
+            alerts: alerts,
           );
           final views = hostLiveViews(state, expanded: expanded, seats: seats);
           if (views.length < 2) {

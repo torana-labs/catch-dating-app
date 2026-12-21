@@ -1452,6 +1452,9 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
         target == null) {
       return false;
     }
+    // A provider that already composes its reads into a CatchAsyncState is
+    // the state surface this rule asks for; its flags are the contract.
+    if (target.staticType?.element?.name == 'CatchAsyncState') return false;
     if (target is SimpleIdentifier) {
       return _watchedProviderVariables.contains(target.name) &&
           !_watchedMutationVariables.contains(target.name);

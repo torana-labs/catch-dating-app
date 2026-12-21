@@ -95,7 +95,7 @@ final class HostLiveNightAlertsProvider
 }
 
 String _$hostLiveNightAlertsHash() =>
-    r'e255e5a288e0265f53b57785cac0c10f3c6f4d07';
+    r'70eefb2122f2926a9878397feb5d4f35a3854462';
 
 /// The night alerts for [event] as of [now], which the console passes to
 /// the minute: open intro requests while the plan takes them, and guests

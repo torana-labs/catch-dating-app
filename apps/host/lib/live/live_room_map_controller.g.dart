@@ -8,31 +8,37 @@ part of 'live_room_map_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The seat map for [event], or null when the night has no saved layout or
-/// it is still read. It reads the plan, the selected layout, the group and
-/// rotation assignments and the seated guests' names through the listeners
-/// and profile read the old console used.
+/// The seat map for [event]: null data when the night has no saved layout,
+/// and the layout's and the seats' own loading or failure otherwise, so a
+/// seat read that failed is not drawn as an empty room. It reads the plan,
+/// the selected layout, the group and rotation assignments and the seated
+/// guests' names through the listeners and profile read the old console
+/// used.
 
 @ProviderFor(hostLiveRoomMap)
 final hostLiveRoomMapProvider = HostLiveRoomMapFamily._();
 
-/// The seat map for [event], or null when the night has no saved layout or
-/// it is still read. It reads the plan, the selected layout, the group and
-/// rotation assignments and the seated guests' names through the listeners
-/// and profile read the old console used.
+/// The seat map for [event]: null data when the night has no saved layout,
+/// and the layout's and the seats' own loading or failure otherwise, so a
+/// seat read that failed is not drawn as an empty room. It reads the plan,
+/// the selected layout, the group and rotation assignments and the seated
+/// guests' names through the listeners and profile read the old console
+/// used.
 
 final class HostLiveRoomMapProvider
     extends
         $FunctionalProvider<
-          HostLiveRoomMap?,
-          HostLiveRoomMap?,
-          HostLiveRoomMap?
+          CatchAsyncState<HostLiveRoomMap?>,
+          CatchAsyncState<HostLiveRoomMap?>,
+          CatchAsyncState<HostLiveRoomMap?>
         >
-    with $Provider<HostLiveRoomMap?> {
-  /// The seat map for [event], or null when the night has no saved layout or
-  /// it is still read. It reads the plan, the selected layout, the group and
-  /// rotation assignments and the seated guests' names through the listeners
-  /// and profile read the old console used.
+    with $Provider<CatchAsyncState<HostLiveRoomMap?>> {
+  /// The seat map for [event]: null data when the night has no saved layout,
+  /// and the layout's and the seats' own loading or failure otherwise, so a
+  /// seat read that failed is not drawn as an empty room. It reads the plan,
+  /// the selected layout, the group and rotation assignments and the seated
+  /// guests' names through the listeners and profile read the old console
+  /// used.
   HostLiveRoomMapProvider._({
     required HostLiveRoomMapFamily super.from,
     required Event super.argument,
@@ -56,20 +62,23 @@ final class HostLiveRoomMapProvider
 
   @$internal
   @override
-  $ProviderElement<HostLiveRoomMap?> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
+  $ProviderElement<CatchAsyncState<HostLiveRoomMap?>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
 
   @override
-  HostLiveRoomMap? create(Ref ref) {
+  CatchAsyncState<HostLiveRoomMap?> create(Ref ref) {
     final argument = this.argument as Event;
     return hostLiveRoomMap(ref, argument);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(HostLiveRoomMap? value) {
+  Override overrideWithValue(CatchAsyncState<HostLiveRoomMap?> value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<HostLiveRoomMap?>(value),
+      providerOverride: $SyncValueProvider<CatchAsyncState<HostLiveRoomMap?>>(
+        value,
+      ),
     );
   }
 
@@ -84,15 +93,17 @@ final class HostLiveRoomMapProvider
   }
 }
 
-String _$hostLiveRoomMapHash() => r'0f9d65ee0469d54c639a45ad00581af69a4e623c';
+String _$hostLiveRoomMapHash() => r'a0d4fff239381fd2aed7c9b5763c8097c5cdea59';
 
-/// The seat map for [event], or null when the night has no saved layout or
-/// it is still read. It reads the plan, the selected layout, the group and
-/// rotation assignments and the seated guests' names through the listeners
-/// and profile read the old console used.
+/// The seat map for [event]: null data when the night has no saved layout,
+/// and the layout's and the seats' own loading or failure otherwise, so a
+/// seat read that failed is not drawn as an empty room. It reads the plan,
+/// the selected layout, the group and rotation assignments and the seated
+/// guests' names through the listeners and profile read the old console
+/// used.
 
 final class HostLiveRoomMapFamily extends $Family
-    with $FunctionalFamilyOverride<HostLiveRoomMap?, Event> {
+    with $FunctionalFamilyOverride<CatchAsyncState<HostLiveRoomMap?>, Event> {
   HostLiveRoomMapFamily._()
     : super(
         retry: null,
@@ -102,10 +113,12 @@ final class HostLiveRoomMapFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The seat map for [event], or null when the night has no saved layout or
-  /// it is still read. It reads the plan, the selected layout, the group and
-  /// rotation assignments and the seated guests' names through the listeners
-  /// and profile read the old console used.
+  /// The seat map for [event]: null data when the night has no saved layout,
+  /// and the layout's and the seats' own loading or failure otherwise, so a
+  /// seat read that failed is not drawn as an empty room. It reads the plan,
+  /// the selected layout, the group and rotation assignments and the seated
+  /// guests' names through the listeners and profile read the old console
+  /// used.
 
   HostLiveRoomMapProvider call(Event event) =>
       HostLiveRoomMapProvider._(argument: event, from: this);

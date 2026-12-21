@@ -4,6 +4,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/parts/live_need_row.dart';
 import 'package:catch_live/parts/live_plan_step_row.dart';
 import 'package:catch_live/parts/live_score_row.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -165,9 +166,11 @@ class HostLiveBody extends StatelessWidget {
             onResume: onResume,
           );
     final stats = _HostLiveStats(state: state);
+    final needsChecking = state.needsChecking || alerts.checking;
+    final needsError = state.needsError ?? alerts.error;
     final needs = CatchSection(
       title: l10n.hostLiveNeedsTitle,
-      note: state.needsChecking ? l10n.hostLiveNeedsChecking : null,
+      note: needsChecking ? l10n.hostLiveNeedsChecking : null,
       action: state.needs.length > needsShown || !alerts.isEmpty
           ? CatchSectionAction(
               label: l10n.hostLiveNeedsAll(
@@ -179,8 +182,16 @@ class HostLiveBody extends StatelessWidget {
               onPressed: onAllNeeds,
             )
           : null,
-      empty: state.needsChecking ? null : l10n.hostLiveNeedsEmpty,
+      empty: needsChecking || needsError != null
+          ? null
+          : l10n.hostLiveNeedsEmpty,
       children: [
+        if (needsError case final error?)
+          CatchLocalizedErrorBanner(
+            error,
+            key: const ValueKey<String>('host-live-needs-error'),
+            onRetry: onRetry,
+          ),
         if (alerts.leftOut.isNotEmpty)
           CatchIndexRow(
             key: const ValueKey<String>('host-live-left-out'),

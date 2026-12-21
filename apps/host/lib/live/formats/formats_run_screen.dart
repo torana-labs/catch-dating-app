@@ -19,6 +19,7 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -115,6 +116,11 @@ class _HostFormatsRunScreenState extends ConsumerState<HostFormatsRunScreen>
             ),
           ),
           onRetry: () {
+            // A runner's pod that failed starts again by itself.
+            if (state.podsError case final error?) {
+              readsThatFailedWith(error).forEach(ref.invalidate);
+              return;
+            }
             ref.invalidate(watchEventAttendeesProvider(event.id));
             ref.invalidate(watchEventSuccessPlanProvider(event.id));
           },

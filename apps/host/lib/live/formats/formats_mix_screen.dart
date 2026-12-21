@@ -14,6 +14,7 @@ import 'package:catch_live/actions/formats_plan_actions.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -87,8 +88,10 @@ class _HostFormatsMixScreenState extends ConsumerState<HostFormatsMixScreen>
             onShuffle: () => unawaited(_shuffle()),
             onOpeners: (on) => unawaited(_openers(state, on)),
             onEditTables: () => unawaited(_editTables(state)),
-            onRetry: () =>
-                ref.invalidate(watchEventSuccessPlanProvider(event.id)),
+            onRetry: () => ref.retryFailedReads(
+              state.error,
+              composition: hostFormatsMixControllerProvider(event),
+            ),
           ),
           dock: !running
               ? null

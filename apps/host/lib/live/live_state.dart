@@ -100,6 +100,7 @@ class HostLiveState {
     this.leader,
     this.needs = const <HostLiveNeed>[],
     this.needsChecking = false,
+    this.needsError,
     this.standings = const <EventSuccessStandingEntry>[],
     this.scoredRounds = 0,
     this.scores = false,
@@ -138,6 +139,10 @@ class HostLiveState {
   /// A needs source has not answered yet, so an empty list is not an
   /// all-clear.
   final bool needsChecking;
+
+  /// A needs source failed before it answered, so an empty list is not an
+  /// all-clear either; the needs section offers Try again.
+  final Object? needsError;
 
   /// The scoreboard after the last scored round, first place first.
   final List<EventSuccessStandingEntry> standings;

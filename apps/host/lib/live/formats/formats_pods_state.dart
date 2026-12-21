@@ -54,6 +54,7 @@ class HostFormatsPodsState {
     this.unplaced = const <HostFormatsUnplaced>[],
     this.runners = 0,
     this.checking = false,
+    this.podsError,
     this.error,
   });
 
@@ -69,6 +70,9 @@ class HostFormatsPodsState {
 
   /// Some runners' pods are still being read, so the lists may grow.
   final bool checking;
+
+  /// A runner's pod could not be read; the pods say so with Try again.
+  final Object? podsError;
   final Object? error;
 
   /// The pod with the fewest runners: where someone with no pace goes.
