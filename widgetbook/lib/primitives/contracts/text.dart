@@ -91,15 +91,63 @@ Widget catchTextContractStates(BuildContext context) {
   );
 }
 
-class _Root extends StatelessWidget {
-  const _Root({required this.child});
+@widgetbook.UseCase(
+  name: 'Quiet register',
+  type: CatchText,
+  path: '[Core primitives]/Typography',
+)
+Widget catchTextQuietRegister(BuildContext context) {
+  return WidgetbookContractFrame(
+    title: 'CatchText · quiet register',
+    contractId: 'catch.text',
+    states: const ['roles', 'numeric'],
+    children: [
+      WidgetbookContractStateCard(
+        label: 'roles',
+        description:
+            'Host: the display roles in the platform font at 600, 17, 28 '
+            'and 38; every other role as in the app register.',
+        child: _Root(
+          register: CatchRegister.quiet,
+          child: CatchStack(
+            gap: CatchStackGap.g6,
+            children: [
+              for (final variant in CatchTextVariant.values)
+                CatchText(variant.name, variant: variant, maxLines: 1),
+            ],
+          ),
+        ),
+      ),
+      const WidgetbookContractStateCard(
+        label: 'numeric',
+        description: 'Numbers at 28 and 38 take tabular figures.',
+        child: _Root(
+          register: CatchRegister.quiet,
+          child: CatchStack(
+            gap: CatchStackGap.g4,
+            children: [
+              CatchText('1,204', variant: CatchTextVariant.displayTitle),
+              CatchText('19 of 26 in', variant: CatchTextVariant.displayTitle),
+              CatchText('Rotate in 9:40', variant: CatchTextVariant.displayLg),
+            ],
+          ),
+        ),
+      ),
+    ],
+  );
+}
 
+class _Root extends StatelessWidget {
+  const _Root({this.register = CatchRegister.app, required this.child});
+
+  final CatchRegister register;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => CatchRoot(
     theme: CatchThemeMode.day,
     size: CatchWindowSize.compact,
+    register: register,
     child: child,
   );
 }

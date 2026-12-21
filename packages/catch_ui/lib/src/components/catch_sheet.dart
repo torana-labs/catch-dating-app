@@ -541,6 +541,7 @@ class CatchSheet extends StatelessWidget {
           data: CatchRootScopeData(
             theme: CatchThemeMode.day,
             sizeClass: CatchRootScope.sizeClassOf(context),
+            register: CatchRootScope.registerOf(context),
             ground: CatchGround.colour,
           ),
           child: panel,

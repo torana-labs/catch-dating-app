@@ -1,6 +1,7 @@
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -34,13 +35,18 @@ class EventDraftPoster extends StatelessWidget {
         .where((kind) => kind.name == draft.activityKind)
         .firstOrNull;
     final name = (draft.name ?? '').trim();
-    return CatchEventCard(
-      title: name.isEmpty ? untitled : name,
-      format: catchFormatForActivity(kind ?? ActivityKind.openActivity),
-      formatLabel: formatLabel,
-      when: when,
-      place: place,
-      counts: counts,
+    // The event as guests will see it, in the guests' voice wherever it is
+    // shown, quiet Host included.
+    return CatchRootScope.withRegister(
+      CatchRegister.app,
+      child: CatchEventCard(
+        title: name.isEmpty ? untitled : name,
+        format: catchFormatForActivity(kind ?? ActivityKind.openActivity),
+        formatLabel: formatLabel,
+        when: when,
+        place: place,
+        counts: counts,
+      ),
     );
   }
 }

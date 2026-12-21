@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_metric_value.dart';
+import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
@@ -117,6 +118,9 @@ class CatchMetricTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The quiet register sets every value in the title role, 28 in the
+    // platform font, as `@catch/web-ui` sets its metric values.
+    final quiet = CatchRootScope.registerOf(context) == CatchRegister.quiet;
     if (_stat) {
       final note = this.note;
       final inline = mode == CatchMetricTileMode.plain;
@@ -136,7 +140,7 @@ class CatchMetricTile extends StatelessWidget {
             ),
           CatchText(
             value!,
-            variant: inline
+            variant: inline && !quiet
                 ? CatchTextVariant.displaySection
                 : CatchTextVariant.displayTitle,
             numeric: true,
@@ -209,6 +213,13 @@ class CatchMetricTile extends StatelessWidget {
                     context,
                     color: highlight ? t.primary : t.ink,
                   )
+                : quiet
+                ? CatchTextVariant.displayTitle
+                      .style(
+                        CatchWindowSize.compact,
+                        register: CatchRegister.quiet,
+                      )
+                      .copyWith(color: highlight ? t.primary : t.ink)
                 : CatchTextStyles.metric(
                     context,
                     color: highlight ? t.primary : t.ink,

@@ -73,6 +73,7 @@ import 'package:catch_host_app/forms/form_settings_screen.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_host_app/forms/host_form_payment_controller.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
+import 'package:catch_host_app/host_platform_app.dart';
 import 'package:catch_host_app/insights/host_event_photos_controller.dart';
 import 'package:catch_host_app/insights/host_event_photos_state.dart';
 import 'package:catch_host_app/insights/host_event_report_screen.dart';
@@ -4690,6 +4691,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
 ];
 
 ScreenCaptureEntry findScreenCapture(String id) {
+  // Host captures speak in Host's register, as HostPlatformApp sets it.
+  CatchRoot.defaultRegister = hostRegister;
   final marketing = marketingScreenCaptures[id];
   if (marketing != null) return marketing();
   for (final entry in screenCaptureCatalog) {

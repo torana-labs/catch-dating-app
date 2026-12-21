@@ -398,3 +398,56 @@ Widget catchMetricStripCellContractStates(BuildContext context) {
     ],
   );
 }
+
+@widgetbook.UseCase(
+  name: 'Quiet register',
+  type: CatchMetricTile,
+  path: '[Core primitives]/Data display',
+)
+Widget catchMetricTileQuietRegister(BuildContext context) {
+  Widget quiet(Widget child) =>
+      CatchRootScope.withRegister(CatchRegister.quiet, child: child);
+  return WidgetbookContractFrame(
+    title: 'CatchMetricTile · quiet register',
+    contractId: 'catch.metric_strip.stat_column',
+    states: const ['plain', 'surfaced', 'stat'],
+    children: [
+      WidgetbookContractStateCard(
+        label: 'plain',
+        description: 'Host: the value at 28 in the platform font, 600.',
+        child: quiet(const CatchMetricTile(value: '24', label: 'Guests')),
+      ),
+      WidgetbookContractStateCard(
+        label: 'surfaced',
+        child: quiet(
+          const CatchMetricTile(
+            value: '24',
+            label: 'Guests',
+            mode: CatchMetricTileMode.surface,
+          ),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'stat',
+        description: 'The system Stat, as a tile and inline: both at 28.',
+        child: quiet(
+          const SizedBox(
+            width: WidgetbookPreviewLayout.standardContractWidth,
+            child: CatchStack(
+              direction: CatchStackDirection.row,
+              equal: true,
+              children: [
+                CatchMetricTile.stat(label: 'Ticket sales', value: '₹1.48L'),
+                CatchMetricTile.stat(
+                  label: 'Paid',
+                  value: '₹998',
+                  mode: CatchMetricTileMode.plain,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+}

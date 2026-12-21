@@ -100,6 +100,7 @@ import 'package:catch_pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -799,9 +800,13 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     root: HostWorkspaceRoot.organizer,
     path: Routes.hostOrganizerDetailScreen.path,
     name: Routes.hostOrganizerDetailScreen.name,
-    builder: (context, state) => OrganizerDetailScreen(
-      organizerId: state.pathParameters['organizerId']!,
-      initialOrganizer: routeOrganizerExtra(state),
+    // The public page as guests see it: a preview, in the guests' voice.
+    builder: (context, state) => CatchRootScope.withRegister(
+      CatchRegister.app,
+      child: OrganizerDetailScreen(
+        organizerId: state.pathParameters['organizerId']!,
+        initialOrganizer: routeOrganizerExtra(state),
+      ),
     ),
   ),
   HostWorkspaceDestination(
@@ -868,7 +873,11 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     parent: Routes.hostAppEventManageScreen,
     path: Routes.hostAppEventDetailScreen.path,
     name: Routes.hostAppEventDetailScreen.name,
-    builder: (context, state) => _eventDetailScreen(state),
+    // The event page as guests see it: a preview, in the guests' voice.
+    builder: (context, state) => CatchRootScope.withRegister(
+      CatchRegister.app,
+      child: _eventDetailScreen(state),
+    ),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.events,

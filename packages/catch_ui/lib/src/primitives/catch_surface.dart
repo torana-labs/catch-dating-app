@@ -135,7 +135,7 @@ class CatchSurface extends StatelessWidget {
         theme: childTheme,
         sizeClass: parent?.sizeClass ?? CatchWindowSize.compact,
         format: childFormat,
-        register: parent?.register ?? CatchRegister.app,
+        register: CatchRootScope.registerOf(context),
         ground: look.childGround,
         reducedMotion:
             parent?.reducedMotion ??

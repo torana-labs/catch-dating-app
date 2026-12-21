@@ -4,6 +4,7 @@ import 'package:catch_forms/domain/forms/host_form_question.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -30,67 +31,75 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
     final sections = definition.reachableSections(_answers);
     final activity = definition.activityKind;
     return CatchPageBody.screen(
-      child: CatchStack(
-        gap: CatchStackGap.g24,
-        children: [
-          CatchText(
-            l10n.hostFormPreviewSubtitle,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-          CatchStack(
-            gap: CatchStackGap.g8,
-            children: [
-              CatchText(definition.title, variant: CatchTextVariant.pageTitle),
-              if (definition.description case final description?)
-                CatchText(description, tone: CatchTextTone.secondary),
-              if (definition.appearancePreset ==
-                      HostFormAppearancePreset.activity &&
-                  activity != null)
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  children: [CatchChip.tag(label: activity)],
-                ),
-            ],
-          ),
-          for (final section in sections)
-            CatchSection(
-              key: ValueKey('host-form-preview-section-${section.sectionId}'),
-              title: section.title,
-              dividers: CatchSectionPlacement.none,
+      // The form as guests will fill it in, in the guests' voice.
+      child: CatchRootScope.withRegister(
+        CatchRegister.app,
+        child: CatchStack(
+          gap: CatchStackGap.g24,
+          children: [
+            CatchText(
+              l10n.hostFormPreviewSubtitle,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+            CatchStack(
+              gap: CatchStackGap.g8,
               children: [
-                if (section.description case final description?)
-                  CatchText(
-                    description,
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
-                  ),
-                for (final question in section.questions)
-                  HostFormPreviewField(
-                    question: question,
-                    answer: _answers[question.questionId],
-                    onChanged: (answer) =>
-                        setState(() => _answers[question.questionId] = answer),
+                CatchText(
+                  definition.title,
+                  variant: CatchTextVariant.pageTitle,
+                ),
+                if (definition.description case final description?)
+                  CatchText(description, tone: CatchTextTone.secondary),
+                if (definition.appearancePreset ==
+                        HostFormAppearancePreset.activity &&
+                    activity != null)
+                  CatchStack(
+                    direction: CatchStackDirection.row,
+                    children: [CatchChip.tag(label: activity)],
                   ),
               ],
             ),
-          CatchStack(
-            gap: CatchStackGap.g8,
-            children: [
-              CatchButton(
-                label: l10n.hostFormPreviewSubmitDisabled,
-                fullWidth: true,
-                onPressed: null,
+            for (final section in sections)
+              CatchSection(
+                key: ValueKey('host-form-preview-section-${section.sectionId}'),
+                title: section.title,
+                dividers: CatchSectionPlacement.none,
+                children: [
+                  if (section.description case final description?)
+                    CatchText(
+                      description,
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.secondary,
+                    ),
+                  for (final question in section.questions)
+                    HostFormPreviewField(
+                      question: question,
+                      answer: _answers[question.questionId],
+                      onChanged: (answer) => setState(
+                        () => _answers[question.questionId] = answer,
+                      ),
+                    ),
+                ],
               ),
-              CatchText(
-                l10n.hostFormPreviewNoResponses,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-                align: TextAlign.center,
-              ),
-            ],
-          ),
-        ],
+            CatchStack(
+              gap: CatchStackGap.g8,
+              children: [
+                CatchButton(
+                  label: l10n.hostFormPreviewSubmitDisabled,
+                  fullWidth: true,
+                  onPressed: null,
+                ),
+                CatchText(
+                  l10n.hostFormPreviewNoResponses,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                  align: TextAlign.center,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

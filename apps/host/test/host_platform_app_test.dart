@@ -1,15 +1,64 @@
+import 'package:catch_events/domain/event_draft.dart';
+import 'package:catch_events/parts/event_draft_poster.dart';
 import 'package:catch_host_app/host_platform_app.dart';
 import 'package:catch_host_app/routing/host_router.dart';
 import 'package:catch_pages/frame/app_router_root.dart';
-import 'package:flutter/widgets.dart';
+import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  tearDown(() => CatchRoot.defaultRegister = CatchRegister.app);
+
   test('Host root installs only the Host router', () {
     final root = const HostPlatformApp().build(_FakeBuildContext());
 
     expect(root, isA<AppRouterRoot>());
     expect((root as AppRouterRoot).routerProvider, same(hostGoRouterProvider));
+  });
+
+  testWidgets('Host speaks in the quiet register; a guest preview in the app '
+      'register', (tester) async {
+    const HostPlatformApp().build(_FakeBuildContext());
+    expect(CatchRoot.defaultRegister, CatchRegister.quiet);
+
+    late CatchRegister screen;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CatchRoot(
+          child: Builder(
+            builder: (context) {
+              screen = CatchRootScope.registerOf(context);
+              return Column(
+                children: [
+                  const CatchText(
+                    'Details',
+                    variant: CatchTextVariant.sectionTitle,
+                  ),
+                  EventDraftPoster(
+                    draft: EventDraft(
+                      id: 'draft-1',
+                      organizerId: 'organizer-1',
+                      savedAt: DateTime(2026, 12, 22),
+                      name: 'Tuesday Trivia Night',
+                    ),
+                    untitled: 'Untitled',
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+
+    expect(screen, CatchRegister.quiet);
+    final heading = tester.widget<Text>(find.text('Details')).style!;
+    expect(heading.fontSize, 17);
+    expect(CatchFonts.platformFunctionFamilies, contains(heading.fontFamily));
+    final poster = tester.widget<Text>(find.text('Tuesday Trivia Night'));
+    expect(poster.style!.fontFamily, contains(CatchFonts.voiceFamily));
   });
 }
 

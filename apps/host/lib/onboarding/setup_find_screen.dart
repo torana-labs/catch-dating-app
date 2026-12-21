@@ -7,6 +7,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/claimable_organizer.dart';
 import 'package:catch_organizers/domain/organizer_draft.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -68,6 +69,8 @@ class HostSetupFindScreen extends ConsumerWidget {
     );
     final backFromForm = send.isPending ? null : setup.cancelClaim;
     return CatchRoot(
+      // The claim sent is setup's closing moment, as setup done is.
+      register: phase == _Phase.sent ? CatchRegister.app : null,
       child: CatchScreen(
         key: ValueKey<String>(switch (phase) {
           _Phase.start => 'host-setup-find',
