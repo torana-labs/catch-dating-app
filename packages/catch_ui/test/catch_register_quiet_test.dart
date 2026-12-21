@@ -50,9 +50,13 @@ void main() {
             contains(quiet.fontFamily),
           );
           expect(quiet.fontWeight, FontWeight.w600);
-          expect(quiet.letterSpacing, 0);
-          final (fontSize, height, tabular) = headings.contains(variant)
-              ? (17.0, 1.3, false)
+          final bar = CatchTextVariant.titleTopBar.metrics(
+            CatchWindowSize.compact,
+          );
+          final heading = headings.contains(variant);
+          expect(quiet.letterSpacing, heading ? bar.letterSpacing : 0);
+          final (fontSize, height, tabular) = heading
+              ? (20.0, bar.height!, false)
               : titles.contains(variant)
               ? (28.0, 1.1, true)
               : (38.0, 1.1, true);
@@ -104,7 +108,7 @@ void main() {
       );
       for (final key in ['nested', 'outside']) {
         final style = _style(tester, find.byKey(Key(key)));
-        expect(style.fontSize, 17, reason: key);
+        expect(style.fontSize, 20, reason: key);
         expect(CatchFonts.platformFunctionFamilies, contains(style.fontFamily));
       }
     });
@@ -130,7 +134,7 @@ void main() {
           ),
         ),
       );
-      expect(_style(tester).fontSize, 17);
+      expect(_style(tester).fontSize, 20);
     });
 
     testWidgets('an island under a quiet root speaks in the app register', (
@@ -156,7 +160,7 @@ void main() {
           ),
         ),
       );
-      expect(_style(tester, find.byKey(const Key('quiet'))).fontSize, 17);
+      expect(_style(tester, find.byKey(const Key('quiet'))).fontSize, 20);
       final island = _style(tester, find.byKey(const Key('app')));
       expect(island.fontFamily, contains(CatchFonts.voiceFamily));
       expect(
@@ -189,7 +193,7 @@ void main() {
 
   group('pieces that build their own value style', () {
     testWidgets('a metric tile value is 28 at 600 with tabular figures; an '
-        'inline stat keeps its section role at 17', (tester) async {
+        'inline stat keeps its section role at 20', (tester) async {
       await tester.pumpWidget(
         _app(
           const CatchRoot(
@@ -209,7 +213,7 @@ void main() {
         ),
       );
       final inline = tester.widget<Text>(find.text('998')).style!;
-      expect(inline.fontSize, 17);
+      expect(inline.fontSize, 20);
       expect(inline.fontWeight, FontWeight.w600);
       for (final value in ['29', '12']) {
         final style = tester.widget<Text>(find.text(value)).style!;

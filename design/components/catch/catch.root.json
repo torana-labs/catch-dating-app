@@ -109,7 +109,7 @@
           "app",
           "quiet"
         ],
-        "notes": "Null takes the register of the root or island around this one, else CatchRoot.defaultRegister: app in the guest app, quiet in Host, which sets it once at its root. A brand island republishes the nearest CatchRootScope with copyWith(register: app)."
+        "notes": "Null takes the register of the root or island around this one, else CatchRoot.defaultRegister: app in the guest app, quiet in Host, which sets it once at its root. A brand island republishes the nearest CatchRootScope with copyWith(register: app). In quiet, display headings take the bar title style (platform font 20 / 600), titles and numbers 28 / 600 and the largest lines 38 / 600, both with tabular figures."
       },
       {
         "name": "child",

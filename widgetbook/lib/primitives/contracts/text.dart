@@ -105,7 +105,7 @@ Widget catchTextQuietRegister(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'roles',
         description:
-            'Host: the display roles in the platform font at 600, 17, 28 '
+            'Host: the display roles in the platform font at 600, 20, 28 '
             'and 38; every other role as in the app register.',
         child: _Root(
           register: CatchRegister.quiet,

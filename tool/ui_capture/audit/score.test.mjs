@@ -50,14 +50,14 @@ test("text sizes and weights outside the rules are found, bar titles apart", () 
   assert.equal(c.weight, 1);
 });
 
-test("a bar title at the bar title size passes, and that size fails elsewhere", () => {
+test("a bar title at the bar title size passes, and that size is on the scale elsewhere", () => {
   const m = cleanPage();
   m.pieces.push({i: 3, n: "CatchText", p: 0, r: [20, 60, 200, 24], variant: "titleTopBar"});
   m.texts.push({o: 3, r: [20, 60, 200, 24], s: 20, w: 600, f: "SF Pro", c: "", t: "Title"});
   assert.equal(count(m).bar20, 0);
   assert.equal(count(m).size, 0);
-  m.texts.push({o: 1, r: [20, 160, 200, 20], s: 20, w: 400, f: "SF Pro", c: "", t: "Lead"});
-  assert.equal(count(m).size, 1);
+  m.texts.push({o: 1, r: [20, 160, 200, 20], s: 20, w: 600, f: "SF Pro", c: "", t: "Heading"});
+  assert.equal(count(m).size, 0);
 });
 
 test("avatar text is skipped", () => {

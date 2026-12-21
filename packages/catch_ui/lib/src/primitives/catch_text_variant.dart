@@ -115,8 +115,9 @@ enum CatchTextVariant {
   ///
   /// In [CatchRegister.quiet] (Host, and Admin on the web) the display roles
   /// take the platform font at 600 in three steps that do not grow with the
-  /// size class: 17 for headings, 28 for page titles and numbers, 38 for the
-  /// largest lines, with tabular figures from 28 up. Every other role is the
+  /// size class: headings in the Host bar title style ([titleTopBar], 20),
+  /// 28 for page titles and numbers, 38 for the largest lines, with tabular
+  /// figures from 28 up. Every other role is the
   /// same in both registers.
   TextStyle style(
     CatchWindowSize sizeClass, {
@@ -140,15 +141,14 @@ enum CatchTextVariant {
     );
   }
 
-  /// A display role in the quiet register. `@catch/web-ui` sets the same
-  /// heading under `[data-register="quiet"]` (CatchSection: 17 / 600 / 1.3,
-  /// tracking 0; CatchMetricSection: 28 at 600).
+  /// A display role in the quiet register. Headings take the bar title
+  /// style, so a section heading sits above a 16 row title the way the bar
+  /// title does; titles and numbers step to 28 and 38.
   TextStyle get _quietStyle => switch (this) {
-    sectionTitle || displaySm || displaySection || displayXs => CatchFonts.sans(
-      fontSize: _quietHeadingSize,
-      height: _quietHeadingHeight,
-      fontWeight: FontWeight.w600,
-    ),
+    sectionTitle ||
+    displaySm ||
+    displaySection ||
+    displayXs => titleTopBar.style(CatchWindowSize.compact),
     displayTitle || pageTitle => _quietFigures(_quietTitleSize),
     _ => _quietFigures(_quietLineSize),
   };
@@ -159,8 +159,6 @@ enum CatchTextVariant {
     fontWeight: FontWeight.w600,
   ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 
-  static const double _quietHeadingSize = 17;
-  static const double _quietHeadingHeight = 1.3;
   static const double _quietTitleSize = 28;
   static const double _quietLineSize = 38;
   static const double _quietTitleHeight = 1.1;
