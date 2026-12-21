@@ -1,42 +1,56 @@
-import {checkoutNextAction} from "../checkout/nextAction";
+import {checkoutNextAction, hostedCheckoutNextAction, paysOnHostedPage,
+  type PaymentNextAction} from "../checkout/nextAction";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {OrganizerEventOfferPaymentDocument as Payment} from
   "../../shared/generated/firestoreAdminTypes";
 import type {ManageEventOfferCheckoutCallableResponse as Response} from
   "../../shared/generated/manageEventOfferCheckoutCallableResponse";
-import {readVerifiedOfferRecipient} from
+import {readVerifiedOfferRecipient, type LoadRecipientAuth} from
   "../../organizerEventOfferRecipients/recipientGrant";
 import {assertCollectionBindingReady} from
   "../collectionRouting";
 
 import {offerGuestCancellationQuote} from "./offerCancellationPolicy";
 
+/** What the guest is paying for, on the checkout and the provider page. */
+export const OFFER_CHECKOUT_TITLE = "Event admission";
+
 /** Account-owned financial history remains readable after invitation expiry. */
 export async function projectOfferPayment(input: {
   db: FirebaseFirestore.Firestore; paymentId: string; payment: Payment;
-  uid: string; nowMillis: number;
+  uid: string; nowMillis: number; loadCurrentAuthUser?: LoadRecipientAuth;
 }): Promise<NonNullable<Response["payment"]>> {
   const {db, paymentId, payment, uid, nowMillis} = input;
   if (payment.recipientUid !== uid) {
     throw new HttpsError("permission-denied", "Payment unavailable.");
   }
   let checkout: NonNullable<Response["payment"]>["checkout"] = null;
-  if (["checkoutReady", "failed"].includes(payment.status) &&
+  let hosted: PaymentNextAction | null = null;
+  // A failed hosted checkout (an expired or cancelled provider page)
+  // cannot be paid again; a failed SDK attempt can retry on its order.
+  const hostedPage = paysOnHostedPage(payment.routing);
+  if ((hostedPage ? payment.status === "checkoutReady" :
+    ["checkoutReady", "failed"].includes(payment.status)) &&
       !payment.capturedAt && !payment.admissionReceiptId &&
       !payment.reservationReleased && payment.providerOrderId &&
-      typeof payment.routing.checkoutKey === "string" &&
+      (hostedPage || typeof payment.routing.checkoutKey === "string") &&
       payment.checkoutExpiresAt.toMillis() > nowMillis) {
     try {
       await db.runTransaction(async (tx) => {
         await readVerifiedOfferRecipient({db, tx, grantId: payment.grantId,
-          uid, nowMillis});
+          uid, nowMillis, loadCurrentAuthUser: input.loadCurrentAuthUser});
         await assertCollectionBindingReady({db, tx,
           snapshot: payment.routing, nowMillis});
       });
-      checkout = {publicToken: payment.routing.checkoutKey,
-        orderId: payment.providerOrderId, amountPaise: payment.amountPaise,
-        currency: payment.currency, description: "Event admission",
-        expiresAtMillis: payment.checkoutExpiresAt.toMillis()};
+      if (hostedPage) {
+        hosted = hostedCheckoutNextAction(payment.routing,
+          payment.providerOrderId);
+      } else if (typeof payment.routing.checkoutKey === "string") {
+        checkout = {publicToken: payment.routing.checkoutKey,
+          orderId: payment.providerOrderId, amountPaise: payment.amountPaise,
+          currency: payment.currency, description: OFFER_CHECKOUT_TITLE,
+          expiresAtMillis: payment.checkoutExpiresAt.toMillis()};
+      }
     } catch (error) {
       if (!(error instanceof HttpsError) ||
           !["failed-precondition", "permission-denied"].includes(error.code)) {
@@ -70,5 +84,5 @@ export async function projectOfferPayment(input: {
     cancellationReason: payment.cancellation?.reason ?? null,
     cancellationPolicy: payment.cancellationPolicy ?? null, cancellationQuote,
     expiresAtMillis: payment.checkoutExpiresAt.toMillis(), checkout,
-    ...checkoutNextAction(checkout)};
+    ...checkoutNextAction(checkout, hosted)};
 }

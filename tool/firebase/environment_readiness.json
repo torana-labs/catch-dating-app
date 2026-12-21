@@ -852,7 +852,10 @@
         "manageOrganizerKhaltiConnection",
         "managePublicEventCheckout",
         "reconcilePublicEventPayments",
-        "onCancelledPublicEventPayments"
+        "onCancelledPublicEventPayments",
+        "manageEventOfferCheckout",
+        "reconcileOrganizerEventOfferPayments",
+        "onCancelledEventOfferPayments"
       ],
       "binding": {
         "kind": "record",

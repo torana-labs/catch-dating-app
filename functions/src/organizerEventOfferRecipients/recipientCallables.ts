@@ -20,7 +20,6 @@ import {validateManageEventOfferCheckoutCallablePayload as validateInput} from
   "../shared/generated/validators/manageEventOfferCheckoutInput";
 import {validateManageEventOfferCheckoutCallableResponse as validateResponse}
   from "../shared/generated/validators/manageEventOfferCheckoutOutput";
-import {paysOnHostedPage} from "../payments/checkout/nextAction";
 import {prepareCollectionRouting} from
   "../payments/collectionRouting";
 import {offerPaymentId, OFFER_PAYMENT_COLLECTION, parseOfferPayment,
@@ -125,9 +124,6 @@ export async function manageEventOfferCheckoutHandler(
         organizerId: grant.organizerId, purpose: "eventAdmission",
         connectionId: null,
         amountMinor: terms.expectedAmountMinor});
-      // An offer page cannot yet take a guest back from a provider's own
-      // page, so offers run only where the checkout opens over it (#2955).
-      if (paysOnHostedPage(routing)) unavailable();
       payment = (await deps.reserve({db, grantId: data.grantId,
         uid, requestId: data.requestId, routing,
         cancellationPolicy: data.cancellationPolicy,
