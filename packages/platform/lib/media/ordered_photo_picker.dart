@@ -265,7 +265,6 @@ class _OrderedPhotoManagerScreenState extends State<OrderedPhotoManagerScreen> {
         ),
         dock: widget.footer,
         body: CatchPageBody.screen(
-          variant: CatchPageBodyVariant.fixed,
           pb: CatchSpacing.screenPb,
           child: Column(
             children: [

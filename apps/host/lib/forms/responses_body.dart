@@ -49,7 +49,6 @@ class HostResponsesBody extends StatelessWidget {
     final l10n = context.l10n;
     final filter = state.filter;
     return CatchPageBody.screen(
-      variant: CatchPageBodyVariant.fixed,
       gap: CatchPageBodyGap.tight,
       children: [
         if (filter != null)
@@ -211,7 +210,6 @@ class HostResponsesResultsBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CatchPageBody.screen(
-    variant: CatchPageBodyVariant.fixed,
     gap: CatchPageBodyGap.tight,
     children: [_HostResponsesResults(state: state)],
   );

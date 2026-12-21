@@ -27,7 +27,6 @@ class OrganizerMembershipsBody extends StatelessWidget {
     final program = state.program;
     if (program == null) {
       return CatchPageBody.screen(
-        variant: CatchPageBodyVariant.fixed,
         children: [
           if (state.error != null)
             CatchNotice.inline(
@@ -47,7 +46,6 @@ class OrganizerMembershipsBody extends StatelessWidget {
     final paused = program.billingPause.isPausedOrPausing;
     final unavailable = program.unavailableReason;
     return CatchPageBody.screen(
-      variant: CatchPageBodyVariant.fixed,
       gap: CatchPageBodyGap.tight,
       children: [
         CatchSurface(

@@ -182,7 +182,6 @@ class OrganizerPageEditBody extends StatelessWidget {
       onChanged: (value) => onField(id, value),
     );
     return CatchPageBody.screen(
-      variant: CatchPageBodyVariant.fixed,
       gap: CatchPageBodyGap.tight,
       children: [
         if (!state.isOwner)

@@ -39,11 +39,10 @@ Future<void> _pump(
       supportedLocales: AppLocalizations.supportedLocales,
       home: CatchRoot(
         theme: theme,
-        child: CatchScreen(
-          bodyScrolls: size.width < 1024,
-          body: body,
-          overlay: overlay,
-        ),
+        // As the screen frames it: wide, the panes scroll on their own.
+        child: size.width >= 1024
+            ? CatchScreen.fixed(body: body, overlay: overlay)
+            : CatchScreen(body: body, overlay: overlay),
       ),
     ),
   );

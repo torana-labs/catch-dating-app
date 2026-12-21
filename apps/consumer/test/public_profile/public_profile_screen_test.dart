@@ -86,6 +86,41 @@ void main() {
     expect(find.text('Reload profile'), findsOneWidget);
   });
 
+  testWidgets('PublicProfileScreen scrolls the page in one vertical scroll', (
+    tester,
+  ) async {
+    int verticalScrolls() => tester
+        .stateList<ScrollableState>(find.byType(Scrollable))
+        .where((state) => state.position.axis == Axis.vertical)
+        .length;
+
+    final loading = StreamController<PublicProfile?>();
+    addTearDown(loading.close);
+    await _pumpPublicProfile(tester, targetStream: loading.stream);
+    await tester.pump();
+    expect(find.byType(ProfileSurfaceSkeleton), findsOneWidget);
+    expect(verticalScrolls(), 1);
+
+    final ready = StreamController<PublicProfile?>();
+    addTearDown(ready.close);
+    await _pumpPublicProfile(
+      tester,
+      targetStream: ready.stream,
+      initialProfile: buildPublicProfile(name: 'Riya'),
+    );
+    await tester.pump();
+    expect(find.byType(PublicProfileBody), findsOneWidget);
+    expect(verticalScrolls(), 1);
+
+    await _pumpPublicProfile(
+      tester,
+      targetStream: Stream<PublicProfile?>.value(null),
+    );
+    await pumpFeatureUi(tester);
+    expect(find.byType(CatchEmptyState), findsOneWidget);
+    expect(verticalScrolls(), 1);
+  });
+
   testWidgets('PublicProfileScreen report sheet uses shared action rows', (
     tester,
   ) async {

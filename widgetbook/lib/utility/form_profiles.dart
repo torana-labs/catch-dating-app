@@ -114,10 +114,7 @@ Widget formProfileRowStates(BuildContext context) => WidgetbookPageCatalogFrame(
 Widget formProfilesSkeletonPreview(BuildContext context) =>
     const WidgetbookUtilityDeviceFrame(
       child: CatchRoot(
-        child: CatchPageBody.screen(
-          variant: CatchPageBodyVariant.fixed,
-          children: [FormProfilesSkeleton()],
-        ),
+        child: CatchPageBody.screen(children: [FormProfilesSkeleton()]),
       ),
     );
 

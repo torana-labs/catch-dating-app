@@ -62,7 +62,6 @@ void main() {
         home: CatchRoot(
           theme: CatchThemeMode.day,
           child: CatchScreen(
-            bodyScrolls: false,
             body: HostEventPlanBody(
               state: planReady(),
               options: const {},

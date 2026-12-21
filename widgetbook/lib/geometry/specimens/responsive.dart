@@ -477,7 +477,6 @@ Widget _responsiveGeometryShell(
         title: 'Event settings',
       ),
       body: CatchPageBody.screen(
-        variant: CatchPageBodyVariant.fixed,
         child: CatchSectionList.responsive(
           emptyStateOmitted: true,
           mode: composition,

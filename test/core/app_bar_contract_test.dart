@@ -22,12 +22,11 @@ void main() {
               width: 360,
               height: 600,
               child: CatchRoot(
-                child: CatchScreen(
+                child: CatchScreen.fixed(
                   topBar: CatchTopBar(
                     variant: CatchTopBarVariant.tool,
                     title: 'Edge-owned route',
                   ),
-                  bodyScrolls: false,
                   body: SizedBox.expand(key: bodyKey),
                 ),
               ),

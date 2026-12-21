@@ -307,7 +307,6 @@ Widget catchSectionContractStates(BuildContext context) {
             'The section-wide compact default reaches the nearest page interaction plane.',
         child: WidgetbookContractFieldWidth(
           child: CatchPageBody.screen(
-            variant: CatchPageBodyVariant.fixed,
             padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.s4),
             child: CatchSection.fieldRows(
               title: 'Notifications',
@@ -331,7 +330,6 @@ Widget catchSectionContractStates(BuildContext context) {
             'The retained section-level alternative uses one inset perimeter.',
         child: WidgetbookContractFieldWidth(
           child: CatchPageBody.screen(
-            variant: CatchPageBodyVariant.fixed,
             padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.s4),
             child: CatchSection.fieldRows(
               title: 'Notifications',
@@ -355,7 +353,6 @@ Widget catchSectionContractStates(BuildContext context) {
             'Keyboard focus adds the approved 2 px inset perimeter to the same full-bleed plane.',
         child: WidgetbookContractFieldWidth(
           child: CatchPageBody.screen(
-            variant: CatchPageBodyVariant.fixed,
             padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.s4),
             child: CatchSection.fieldRows(
               title: 'Profile',

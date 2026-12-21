@@ -199,7 +199,6 @@ void main() {
       _app(
         CatchRoot(
           child: CatchScreen(
-            bodyScrolls: false,
             body: HostEventDefaultsBody(
               state: const HostEventDefaultsState(
                 status: HostEventDefaultsStatus.ready,
@@ -253,7 +252,6 @@ Future<void> _pump(
     _app(
       CatchRoot(
         child: CatchScreen(
-          bodyScrolls: false,
           body: HostEventDefaultsDetailsBody(
             state: HostEventDefaultsState(
               status: HostEventDefaultsStatus.ready,

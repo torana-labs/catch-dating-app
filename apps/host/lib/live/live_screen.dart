@@ -207,13 +207,11 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
           );
           final views = hostLiveViews(state, expanded: expanded, seats: seats);
           if (views.length < 2) {
-            return CatchScreen(
-              key: const ValueKey<String>('host-live-screen'),
-              topBar: topBar,
-              // The tablet's two panes scroll on their own.
-              bodyScrolls: !expanded,
-              body: now,
-            );
+            const key = ValueKey<String>('host-live-screen');
+            // The tablet's two panes scroll on their own.
+            return expanded
+                ? CatchScreen.fixed(key: key, topBar: topBar, body: now)
+                : CatchScreen(key: key, topBar: topBar, body: now);
           }
           return CatchViewScreen<HostLiveView>(
             key: const ValueKey<String>('host-live-screen'),
@@ -223,17 +221,25 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
             onSelected: _select,
             views: [
               for (final view in views)
-                CatchScreenView<HostLiveView>(
-                  value: view,
-                  label: hostLiveViewLabel(l10n, view),
-                  // The tablet's two panes scroll on their own.
-                  bodyScrolls: view != HostLiveView.now || !expanded,
-                  body: switch (view) {
-                    HostLiveView.now => now,
-                    HostLiveView.scores => HostLiveScoresSection(event: event),
-                    HostLiveView.room => HostLiveRoomSection(event: event),
-                  },
-                ),
+                // The tablet's two panes scroll on their own.
+                if (view == HostLiveView.now && expanded)
+                  CatchScreenView<HostLiveView>.fixed(
+                    value: view,
+                    label: hostLiveViewLabel(l10n, view),
+                    body: now,
+                  )
+                else
+                  CatchScreenView<HostLiveView>(
+                    value: view,
+                    label: hostLiveViewLabel(l10n, view),
+                    body: switch (view) {
+                      HostLiveView.now => now,
+                      HostLiveView.scores => HostLiveScoresSection(
+                        event: event,
+                      ),
+                      HostLiveView.room => HostLiveRoomSection(event: event),
+                    },
+                  ),
             ],
           );
         },

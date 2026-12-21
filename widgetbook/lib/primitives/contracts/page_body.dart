@@ -29,18 +29,21 @@ Widget catchPageBodyContractStates(BuildContext context) {
     children: [
       WidgetbookContractStateCard(
         label: 'scrolling-gutter',
+        // The page scrolls in a pane, as on a split screen.
         child: WidgetbookContractBodyFrame(
-          child: CatchPageBody.screen(
-            child: CatchSectionList(
-              emptyStateOmitted: true,
-              gap: CatchGaps.section,
-              children: const [
-                WidgetbookContractBodySpec(label: 'Top section'),
-                WidgetbookContractBodySpec(label: 'Scrollable body content'),
-                WidgetbookContractBodySpec(
-                  label: 'Bottom padding remains tokenized',
-                ),
-              ],
+          child: CatchPane(
+            child: CatchPageBody.screen(
+              child: CatchSectionList(
+                emptyStateOmitted: true,
+                gap: CatchGaps.section,
+                children: const [
+                  WidgetbookContractBodySpec(label: 'Top section'),
+                  WidgetbookContractBodySpec(label: 'Scrollable body content'),
+                  WidgetbookContractBodySpec(
+                    label: 'Bottom padding remains tokenized',
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -49,7 +52,6 @@ Widget catchPageBodyContractStates(BuildContext context) {
         label: 'non-scroll',
         child: WidgetbookContractBodyFrame(
           child: CatchPageBody.screen(
-            variant: CatchPageBodyVariant.fixed,
             child: WidgetbookContractBodySpec(
               label: 'Static body with standard gutter',
             ),
@@ -61,7 +63,6 @@ Widget catchPageBodyContractStates(BuildContext context) {
         child: WidgetbookContractBodyFrame(
           child: CatchPageBody.screen(
             gutter: false,
-            variant: CatchPageBodyVariant.fixed,
             pt: 0,
             pb: 0,
             child: WidgetbookContractBodySpec(
@@ -74,7 +75,6 @@ Widget catchPageBodyContractStates(BuildContext context) {
         label: 'custom-padding',
         child: WidgetbookContractBodyFrame(
           child: CatchPageBody.screen(
-            variant: CatchPageBodyVariant.fixed,
             padding: EdgeInsets.all(CatchSpacing.s4),
             child: WidgetbookContractBodySpec(
               label: 'Body with explicit inset override',
@@ -135,7 +135,6 @@ Widget catchPageBodyContractStates(BuildContext context) {
               child: CatchRoot(
                 child: CatchPageBody.screen(
                   lane: lane,
-                  variant: CatchPageBodyVariant.fixed,
                   children: const [
                     WidgetbookContractBodySpec(label: 'First section'),
                     WidgetbookContractBodySpec(label: 'Second section'),

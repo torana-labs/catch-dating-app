@@ -35,7 +35,6 @@ class OrganizerTeamBody extends StatelessWidget {
       (l10n.hostOrganizerRoleMoney, l10n.hostOrganizerTeamRoleOwner),
     ];
     return CatchPageBody.screen(
-      variant: CatchPageBodyVariant.fixed,
       gap: CatchPageBodyGap.tight,
       children: [
         CatchSection(

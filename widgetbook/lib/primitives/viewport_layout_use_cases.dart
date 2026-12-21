@@ -6,55 +6,6 @@ import 'package:widgetbook_workspace/preview_layout_contracts.dart';
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
 @widgetbook.UseCase(
-  name: 'Short and overflowing content',
-  type: CatchScrollView,
-  path: '[Core patterns]/Viewport',
-)
-Widget fillViewportStates(BuildContext context) => WidgetbookCatalogFrame(
-  title: 'Viewport scrolling',
-  catalogId: 'catch.screen_body.scroll_view',
-  children: [
-    for (final tall in [false, true]) ...[
-      CatchMetadataText(
-        tall ? 'Overflowing content' : 'Short content',
-        color: CatchTokens.of(context).ink2,
-      ),
-      SizedBox(
-        height: WidgetbookPreviewLayout.layoutStageHeight,
-        child: CatchScrollView(
-          maxContentWidth: 280,
-          child: SizedBox(
-            height: tall ? 340 : null,
-            child: ColoredBox(
-              color: CatchTokens.of(context).primarySoft,
-              child: Padding(
-                padding: const EdgeInsets.all(CatchSpacing.s4),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    CatchText(
-                      'Start',
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.primary,
-                    ),
-                    CatchText(
-                      'End',
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.primary,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    ],
-  ],
-);
-
-@widgetbook.UseCase(
   name: 'Alone and beside another pane',
   type: CatchPane,
   path: '[Core patterns]/Viewport',

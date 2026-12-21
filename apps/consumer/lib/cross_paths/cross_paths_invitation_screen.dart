@@ -42,7 +42,6 @@ class CrossPathsInvitationScreen extends ConsumerWidget {
           back: const CatchTopBarBack(),
         ),
         body: CatchPageBody.screen(
-          variant: CatchPageBodyVariant.fixed,
           child: invitationAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (error, _) => CatchLocalizedErrorState(

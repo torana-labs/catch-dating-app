@@ -85,7 +85,7 @@
         "default": true,
         "dartType": "bool",
         "tsType": "boolean",
-        "notes": "true: the screen scrolls the body and ends it clear of the floating bar or the safe area. false: the body fills the frame and owns its scrolling; the web body always scrolls. Transitional: stage 4 deletes it, and CatchScreen.fixed takes its place."
+        "notes": "true: the screen scrolls the body and ends it clear of the floating bar or the safe area. false: the body fills the frame and owns its scrolling; the web body always scrolls. Transitional: CatchScreen.fixed has taken its place, and it goes once its last caller moves."
       },
       {
         "name": "fill",

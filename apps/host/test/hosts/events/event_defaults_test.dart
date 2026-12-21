@@ -22,7 +22,6 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: CatchRoot(
           child: CatchScreen(
-            bodyScrolls: false,
             body: HostEventDefaultsBody(
               state: const HostEventDefaultsState(
                 status: HostEventDefaultsStatus.ready,

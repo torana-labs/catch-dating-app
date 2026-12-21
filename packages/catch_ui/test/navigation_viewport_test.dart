@@ -22,9 +22,7 @@ void main() {
           theme: CatchTheme.dark,
           home: Directionality(
             textDirection: direction,
-            child: CatchScreen(
-              bodyScrolls: false,
-
+            child: CatchScreen.fixed(
               body: CatchNavigationViewport(
                 resizeLabel: 'Resize column',
                 panes: [
@@ -99,9 +97,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: CatchTheme.light,
-          home: CatchScreen(
-            bodyScrolls: false,
-
+          home: CatchScreen.fixed(
             body: CatchNavigationViewport(
               panes: [
                 CatchWorkspacePane(

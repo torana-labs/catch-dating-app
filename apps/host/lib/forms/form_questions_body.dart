@@ -71,7 +71,6 @@ class HostFormQuestionsBody extends StatelessWidget {
     );
     if (state.status == HostFormQuestionsStatus.loading) {
       return CatchPageBody.screen(
-        variant: CatchPageBodyVariant.fixed,
         gap: CatchPageBodyGap.tight,
         children: [
           lead,
@@ -91,7 +90,6 @@ class HostFormQuestionsBody extends StatelessWidget {
     final sections = state.sections;
     final issues = state.issues;
     return CatchPageBody.screen(
-      variant: CatchPageBodyVariant.fixed,
       gap: CatchPageBodyGap.tight,
       children: [
         lead,

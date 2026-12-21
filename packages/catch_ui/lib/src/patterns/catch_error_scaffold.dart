@@ -33,8 +33,8 @@ class CatchErrorScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The frame holds the body open to the page, so the error centers in it.
     return CatchScreen(
-      bodyScrolls: false,
       body: CatchErrorState(
         title: title,
         message: message,

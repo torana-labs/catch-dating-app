@@ -234,7 +234,6 @@ class DoorBody extends StatelessWidget {
         )
         .firstOrNull;
     return CatchPageBody.screen(
-      variant: CatchPageBodyVariant.fixed,
       child: CatchPaneLayout(
         pattern: CatchPaneLayoutMode.operations,
         children: [

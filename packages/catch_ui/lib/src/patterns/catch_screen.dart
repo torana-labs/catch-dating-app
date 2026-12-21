@@ -178,7 +178,8 @@ class CatchScreen extends StatefulWidget {
   /// it can share the height with Expanded and Spacer.
   final bool fill;
 
-  /// False for a body that owns its scrolling; [CatchScreen.fixed] says so.
+  /// False for a body that owns its scrolling. Use [CatchScreen.fixed]: this
+  /// goes once its last caller moves to it.
   final bool bodyScrolls;
   final bool _fullBleed;
 

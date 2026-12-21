@@ -560,15 +560,14 @@ void main() {
           ),
         ),
       );
-      final plain = tester.widget<Icon>(
-        find.descendant(
-          of: find.byKey(const ValueKey('plain')),
-          matching: find.byType(Icon),
-        ),
+      final plainIcon = find.descendant(
+        of: find.byKey(const ValueKey('plain')),
+        matching: find.byType(Icon),
       );
+      final plain = tester.widget<Icon>(plainIcon);
       expect(plain.size, CatchIconSize.control);
       expect(
-        IconTheme.of(tester.element(find.byType(Icon).first)).color,
+        IconTheme.of(tester.element(plainIcon)).color,
         CatchTokens.dark.ink,
       );
       expect(find.bySemanticsLabel('Back'), findsOneWidget);

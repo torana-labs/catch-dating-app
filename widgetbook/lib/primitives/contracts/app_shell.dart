@@ -51,8 +51,7 @@ class _ScopeReadout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shell = CatchShellScope.maybeOf(context);
-    return CatchScreen(
-      bodyScrolls: false,
+    return CatchScreen.fixed(
       body: Padding(
         padding: const EdgeInsets.all(CatchSpacing.s5),
         child: CatchStack(

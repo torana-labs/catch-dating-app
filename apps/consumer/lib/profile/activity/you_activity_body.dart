@@ -90,7 +90,6 @@ class YouActivityBody extends StatelessWidget {
     };
     return CatchPageBody.screen(
       lane: CatchPageBodySize.reading,
-      variant: CatchPageBodyVariant.fixed,
       children: [
         ranges,
         ...switch (state.status) {

@@ -223,24 +223,25 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
               ? list
               : detail;
         }
-        return CatchScreen(
-          key: const ValueKey<String>('host-sends-screen'),
-          bodyScrolls: organizer == null || !split,
-          topBar: CatchTopBar(
-            variant: CatchTopBarVariant.tool,
-            title: l10n.hostMessagingWorkspaceSends,
-            back: CatchTopBarBack(
-              label: l10n.hostPeopleBack,
-              onPressed: _busy
-                  ? null
-                  : () => context.goNamed(
-                      Routes.hostInboxScreen.name,
-                      queryParameters: {'organizerId': ?organizer?.id},
-                    ),
-            ),
+        const key = ValueKey<String>('host-sends-screen');
+        final topBar = CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          title: l10n.hostMessagingWorkspaceSends,
+          back: CatchTopBarBack(
+            label: l10n.hostPeopleBack,
+            onPressed: _busy
+                ? null
+                : () => context.goNamed(
+                    Routes.hostInboxScreen.name,
+                    queryParameters: {'organizerId': ?organizer?.id},
+                  ),
           ),
-          body: body,
         );
+        // Split, the list and the open send are panes that scroll on their
+        // own.
+        return organizer != null && split
+            ? CatchScreen.fixed(key: key, topBar: topBar, body: body)
+            : CatchScreen(key: key, topBar: topBar, body: body);
       },
     ),
   );

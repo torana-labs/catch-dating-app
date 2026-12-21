@@ -128,9 +128,9 @@ class CatchEmptyState extends StatelessWidget {
             ? SizedBox(width: constraints.maxWidth, child: child)
             : child;
         if (!constraints.hasBoundedHeight) {
-          // In a scroll view that holds the page open to its viewport (a
-          // screen body, CatchScrollView), a page's sole empty state is
-          // handed that minimum height and centres in it. Inside a stack or
+          // In a scroll view that holds the page open to its viewport (the
+          // screen frame's or a CatchPane's), a page's sole empty state is
+          // handed that minimum height and centers in it. Inside a stack or
           // section the minimum is gone, so it keeps its own height.
           return constraints.minHeight > 0 && !surface
               ? Align(child: constrainedChild)
