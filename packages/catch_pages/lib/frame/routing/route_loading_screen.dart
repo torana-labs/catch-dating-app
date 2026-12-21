@@ -25,8 +25,7 @@ class RouteLoadingScreen extends ConsumerWidget {
     // Host holds its startup frame instead: the wordmark in the brand band on
     // white, where its startup screen draws it.
     final holdHostBrand = isHostApp && auth.isFetching;
-    return CatchScreen(
-      bodyScrolls: false,
+    return CatchScreen.fixed(
       body: holdHostBrand
           ? const Align(
               alignment: Alignment.topCenter,

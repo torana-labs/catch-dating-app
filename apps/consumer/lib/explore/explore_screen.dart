@@ -217,7 +217,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       child: CatchScreen(
         key: const ValueKey<String>('explore-screen'),
         topBar: topBar,
-        bodyScrolls: false,
         body: body,
       ),
     );

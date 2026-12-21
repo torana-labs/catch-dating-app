@@ -62,7 +62,7 @@ class EventChatPageBody extends StatelessWidget {
       final busy = state.busy
           ? CatchButtonStatus.loading
           : CatchButtonStatus.idle;
-      return CatchScrollView(
+      return CatchPane(
         child: CatchPageBody.screen(
           lane: CatchPageBodySize.reading,
           child: CatchStack(
@@ -143,7 +143,7 @@ class EventChatPageBody extends StatelessWidget {
       children: [
         Expanded(
           child: state.messages.isEmpty
-              ? CatchScrollView(
+              ? CatchPane(
                   child: CatchPageBody(
                     child: CatchEmptyState(
                       icon: CatchIcons.chat,

@@ -36,6 +36,7 @@ class CompanionStageScaffold extends StatelessWidget {
     final stageTheme = _stageTheme;
     return CompanionScaffold(
       key: const ValueKey('eventSuccessCompanionStage'),
+      fixed: true,
       format: catchFormatForActivity(event.activityKind),
       title: event.title,
       kicker: context.l10n
@@ -60,10 +61,8 @@ class CompanionStageScaffold extends StatelessWidget {
             ),
           ),
           Positioned.fill(
-            child: CatchScrollView(
-              scrollViewKey: EventSuccessCompanionKeys.scrollView,
+            child: CatchPane(
               child: CatchPageBody.screen(
-                variant: CatchPageBodyVariant.fixed,
                 lane: CatchPageBodySize.reading,
                 child: CompanionMomentViewport._(
                   event: event,
