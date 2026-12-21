@@ -11,6 +11,7 @@
     "sizes": [12, 13, 14, 15, 16, 17, 24, 30, 38, 48, 72],
     "weights": [400, 600, 700, 760],
     "barTitleVariant": "titleTopBar",
+    "barTitleSizes": [20],
     "skipOwnersContaining": ["Avatar"]
   },
   "corners": {
