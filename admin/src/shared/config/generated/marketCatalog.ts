@@ -424,3 +424,6 @@ export const generatedCurrencies = [
     "minorUnitExponent": 0
   }
 ] as const;
+
+/** The country whose currency Catch bills organizers in and keeps its books in. */
+export const generatedDefaultCountryIsoCode = "IN";

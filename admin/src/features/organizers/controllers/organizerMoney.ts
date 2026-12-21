@@ -1,8 +1,9 @@
-const inr = new Intl.NumberFormat("en-IN", {
-  style: "currency", currency: "INR", maximumFractionDigits: 0,
-});
+import {formatHomeAmount} from "../../../shared/config/money";
 
-/** "₹10,000" from paise, in Indian digit grouping. */
-export function formatInr(minor: number): string {
-  return inr.format(Math.round(minor / 100));
+/**
+ * A commission cap or other billing amount in whole units of the home
+ * currency, from the market catalog: "₹10,000".
+ */
+export function formatBillingAmount(minor: number): string {
+  return formatHomeAmount(minor, {whole: true});
 }
