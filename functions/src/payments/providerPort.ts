@@ -63,6 +63,9 @@ export interface ProviderCheckout {
   currency: string;
   receipt: string;
   status: "created" | "attempted" | "paid";
+  /** The provider's page for this checkout when its id alone does not give
+   * it (Stripe's hosted Checkout); absent for every other provider. */
+  pageUrl?: string | null;
 }
 
 export interface ProviderPayment {
