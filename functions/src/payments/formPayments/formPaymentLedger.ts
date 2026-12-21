@@ -87,7 +87,8 @@ export function projectLedgerRow(paymentId: string, payment: Payment):
     submittedAtMillis: payment.submittedAt?.toMillis() ?? null,
     responseId: payment.responseId, providerOrderId: payment.providerOrderId,
     providerPaymentId: payment.providerPaymentId,
-    providerRefundId: payment.providerRefundId, receipt: payment.receipt};
+    providerRefundId: payment.refunds.at(-1)?.providerRefundId ?? null,
+    receipt: payment.receipt};
 }
 
 /** Called only after manager and response ownership checks. One point read,

@@ -1,6 +1,7 @@
 import {Timestamp} from "firebase-admin/firestore";
 import type {PaymentRoutingSnapshot} from "../paymentRouting";
 import type {PaymentCurrency} from "../../platform/paymentRoutes";
+import type {PaymentRefund} from "../checkout/checkoutProcessor";
 
 /** Financial state shared by event checkouts. Source-specific ledgers validate
  * their complete persisted contracts before returning this projection.
@@ -17,8 +18,8 @@ export interface EventPaymentState {
     "reviewRequired" | "failed" | "cancelled";
   providerOrderId: string | null;
   providerPaymentId: string | null;
-  providerRefundId: string | null;
   refundedAmountPaise: number;
+  refunds: PaymentRefund[];
   admissionReceiptId: string | null;
   reservationReleased: boolean;
   leaseUntil: FirebaseFirestore.Timestamp | null;

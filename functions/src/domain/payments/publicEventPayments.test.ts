@@ -23,7 +23,7 @@ test("a booking opens the same payment the reservation stores", async () => {
   const {paymentId, payment: stored} = result;
   const facts = {...stored} as Record<string, unknown>;
   for (const key of ["purpose", "receipt", "status", "providerOrderId",
-    "providerPaymentId", "providerRefundId", "refundedAmountPaise",
+    "providerPaymentId", "refunds", "refundedAmountPaise",
     "admissionReceiptId", "reservationReleased", "leaseUntil", "createdAt",
     "updatedAt", "capturedAt", "admittedAt", "checkoutExpiresAt",
     "lastErrorCode"]) delete facts[key];
