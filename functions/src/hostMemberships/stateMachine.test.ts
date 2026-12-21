@@ -4,8 +4,13 @@ import type {HostMembershipDocument} from
   "../shared/generated/firestoreAdminTypes";
 import {validateHostMembershipDocument} from
   "../shared/generated/validators/hostMembershipDocument";
-import {nextMembershipState, tenureMillis, type MembershipSeed} from
-  "./stateMachine";
+import {
+  nextMembershipState,
+  nextPrepaidState,
+  tenureMillis,
+  type MembershipSeed,
+  type PrepaidMembershipIntent,
+} from "./stateMachine";
 import type {ProviderSubscriptionStatus} from "./billingProvider";
 import {dayMillis, now, subscription} from "./testFixture";
 
@@ -204,4 +209,134 @@ test("a halted subscription that recovers is revived", () => {
   const revived = apply(halted.next, "active", now + 2);
   assert.equal(revived.next?.status, "active");
   assert.equal(revived.countDelta, 1);
+});
+
+const khaltiConnection = `kpc_${"a".repeat(32)}`;
+
+function prepaidMembership(overrides: Partial<HostMembershipDocument> = {}):
+  HostMembershipDocument {
+  return {...activeMembership(), billing: "prepaid", provider: "khalti",
+    currency: "NPR", providerSubscriptionId: null, providerPlanId: null,
+    payment: {provider: "khalti", moneyFlow: "hostCollected",
+      providerAccountId: khaltiConnection, bindingId: khaltiConnection,
+      mode: "test"},
+    prepaid: {lastPaymentId: "mp_TestPayment1", atPeriodEnd: "remind",
+      remindedPeriodEndMillis: null}, ...overrides};
+}
+
+function prepaid(current: HostMembershipDocument,
+  intent: PrepaidMembershipIntent, at = now + dayMillis, hostPaused = false) {
+  const result = nextPrepaidState({current, intent, nowMillis: at,
+    hostPaused});
+  if (result.next) assert.ok(validateHostMembershipDocument(result.next));
+  return result;
+}
+
+test("prepaid intents never touch a subscription-billed membership", () => {
+  const active = activeMembership();
+  for (const intent of ["memberPause", "memberCancel", "hostPause",
+    "accountDeleted"] as const) {
+    const result = prepaid(active, intent);
+    assert.equal(result.outcome, "ignored", intent);
+    assert.equal(result.next, active, intent);
+  }
+});
+
+test("a prepaid cancel runs to the period end and can be undone", () => {
+  const canceling = prepaid(prepaidMembership(), "memberCancel");
+  assert.equal(canceling.next?.status, "canceling");
+  assert.equal(canceling.next?.cancelAtPeriodEnd, true);
+  assert.equal(canceling.next?.prepaid?.atPeriodEnd, "expire");
+  assert.equal(canceling.countDelta, 0);
+  // Period dates are untouched: nothing is refunded or shortened.
+  assert.equal(canceling.next?.currentPeriodEndMillis, now + 30 * dayMillis);
+  const kept = prepaid(canceling.next!, "memberResume");
+  assert.equal(kept.next?.status, "active");
+  assert.equal(kept.next?.cancelAtPeriodEnd, false);
+  assert.equal(kept.next?.prepaid?.atPeriodEnd, "remind");
+  // Undoing during a host billing pause restores the host's suppression.
+  assert.equal(prepaid(canceling.next!, "memberResume", now + dayMillis,
+    true).next?.prepaid?.atPeriodEnd, "hostPause");
+  // A past-due member who cancels stays due until the job expires them.
+  const due = prepaid(prepaidMembership({status: "past_due",
+    pastDueSinceMillis: now}), "memberCancel").next!;
+  assert.equal(due.status, "past_due");
+  assert.equal(due.prepaid?.atPeriodEnd, "expire");
+});
+
+test("a prepaid pause is recorded for the end, or applies once it passed",
+  () => {
+    const pending = prepaid(prepaidMembership(), "memberPause").next!;
+    assert.equal(pending.status, "active");
+    assert.equal(pending.pause, null);
+    assert.equal(pending.prepaid?.atPeriodEnd, "pause");
+    assert.equal(prepaid(pending, "memberResume").next?.prepaid?.atPeriodEnd,
+      "remind");
+    const late = now + 31 * dayMillis;
+    const paused = prepaid(prepaidMembership(), "memberPause", late).next!;
+    assert.equal(paused.status, "paused");
+    assert.equal(paused.statusReason, "memberPaused");
+    assert.deepEqual(paused.pause, {initiator: "member",
+      pausedAtMillis: late});
+    assert.equal(paused.tenure.stretchStartedAtMillis, null);
+    // A paused prepaid member resumes by paying a renewal, not an intent.
+    assert.equal(prepaid(paused, "memberResume", late + 1).outcome,
+      "ignored");
+  });
+
+test("a prepaid host pause suppresses reminders, then resumes due", () => {
+  const suppressed = prepaid(prepaidMembership(), "hostPause").next!;
+  assert.equal(suppressed.status, "active");
+  assert.equal(suppressed.prepaid?.atPeriodEnd, "hostPause");
+  // Resumed before the period end: reminders simply resume.
+  const back = prepaid(suppressed, "hostResume").next!;
+  assert.equal(back.status, "active");
+  assert.equal(back.prepaid?.atPeriodEnd, "remind");
+  // Paused after the end (or while due): paused at once and still counted.
+  const late = now + 31 * dayMillis;
+  const paused = prepaid(prepaidMembership(), "hostPause", late);
+  assert.equal(paused.next?.status, "paused");
+  assert.equal(paused.next?.statusReason, "hostPaused");
+  assert.equal(paused.countDelta, 0);
+  assert.notEqual(paused.next?.tenure.stretchStartedAtMillis, null);
+  const resumeAt = late + 40 * dayMillis;
+  const due = prepaid(paused.next!, "hostResume", resumeAt).next!;
+  assert.equal(due.status, "past_due");
+  assert.equal(due.pause, null);
+  assert.equal(due.pastDueSinceMillis, resumeAt);
+  // The paused stretch is not billed: the due period ends at the resume, so
+  // the renewal reminder is fresh and grace runs from here.
+  assert.equal(due.currentPeriodEndMillis, resumeAt);
+  // A suppressed member whose period ended before the job paused them
+  // falls due on resume too.
+  assert.equal(prepaid(suppressed, "hostResume", late).next?.status,
+    "past_due");
+  // A member's own pending pause or cancel outlasts the host's pause.
+  const ownPause = prepaid(prepaidMembership(), "memberPause").next!;
+  assert.equal(prepaid(ownPause, "hostPause").outcome, "ignored");
+  const memberPaused = prepaid(prepaidMembership(), "memberPause",
+    late).next!;
+  assert.equal(prepaid(memberPaused, "hostResume", late + 1).outcome,
+    "ignored");
+});
+
+test("account deletion expires a prepaid membership at once", () => {
+  for (const current of [prepaidMembership(),
+    prepaidMembership({status: "canceling", cancelAtPeriodEnd: true})]) {
+    const ended = prepaid(current, "accountDeleted");
+    assert.equal(ended.next?.status, "expired");
+    assert.equal(ended.next?.statusReason, "memberCanceled");
+    assert.equal(ended.next?.cancelAtPeriodEnd, false);
+    assert.equal(ended.countDelta, -1);
+    assert.equal(prepaid(ended.next!, "accountDeleted").outcome, "ignored");
+  }
+});
+
+test("a prepaid membership without a ledger block reads as remind", () => {
+  const bare = prepaidMembership();
+  delete bare.prepaid;
+  assert.ok(validateHostMembershipDocument(bare));
+  const pending = prepaid(bare, "memberPause").next!;
+  assert.deepEqual(pending.prepaid, {lastPaymentId: null,
+    atPeriodEnd: "pause", remindedPeriodEndMillis: null});
 });

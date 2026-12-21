@@ -15,14 +15,23 @@ import {
   defaultHostMembershipCallableDeps,
   type HostMembershipCallableDeps,
 } from "./callableDeps";
+import type {
+  HostMembershipDocument,
+  HostMembershipProgramDocument,
+} from "../shared/generated/firestoreAdminTypes";
 import {
+  applyPrepaidIntent,
   applySubscriptionSnapshot,
   readMembership,
   readProgram,
   subscriptionIdOf,
 } from "./membershipStore";
 import {bindingOf, membershipsUnavailable, providerFor} from "./runtime";
-import type {MembershipIntent} from "./stateMachine";
+import {
+  prepaidStateOf,
+  type MembershipIntent,
+  type PrepaidMembershipIntent,
+} from "./stateMachine";
 
 const allowed: Record<Payload["action"], readonly string[]> = {
   pause: ["active"],
@@ -49,6 +58,9 @@ export async function manageMyHostMembershipHandler(
   });
   if (!membership || membership.uid !== uid) {
     throw new HttpsError("not-found", "Membership not found.");
+  }
+  if (membership.billing === "prepaid") {
+    return managePrepaidMembership(data, membership, program, deps);
   }
   if (!allowed[data.action].includes(membership.status)) {
     throw new HttpsError("failed-precondition",
@@ -82,12 +94,77 @@ export async function manageMyHostMembershipHandler(
   return respond(data.membershipId, applied.membership);
 }
 
+const prepaidIntents: Record<Payload["action"], PrepaidMembershipIntent> = {
+  pause: "memberPause",
+  resume: "memberResume",
+  cancelAtPeriodEnd: "memberCancel",
+};
+
+function unchangeable(): never {
+  throw new HttpsError("failed-precondition",
+    "This membership cannot be changed that way right now.");
+}
+
+/**
+ * Prepaid billing: each period is a one-off payment, so a member action only
+ * changes the membership record. Pause and cancel take effect at the period
+ * end, resume undoes either before then, and nothing is refunded.
+ */
+async function managePrepaidMembership(data: Payload,
+  membership: HostMembershipDocument,
+  program: HostMembershipProgramDocument | null,
+  deps: HostMembershipCallableDeps): Promise<Response> {
+  const atPeriodEnd = prepaidStateOf(membership).atPeriodEnd;
+  const status = membership.status;
+  switch (data.action) {
+  case "pause":
+    if (status !== "active") unchangeable();
+    if (atPeriodEnd === "pause") return respond(data.membershipId, membership);
+    break;
+  case "cancelAtPeriodEnd":
+    if (!["active", "trialing", "past_due"].includes(status)) unchangeable();
+    if (membership.cancelAtPeriodEnd) {
+      return respond(data.membershipId, membership);
+    }
+    break;
+  case "resume":
+    if (status === "paused") {
+      if (membership.pause?.initiator === "host" &&
+          program?.billingPause.state !== "active") {
+        throw new HttpsError("failed-precondition",
+          "Your organizer has paused billing. It resumes when they " +
+          "restart it.");
+      }
+      throw new HttpsError("failed-precondition",
+        "Renew your membership to resume it.");
+    }
+    if (!membership.cancelAtPeriodEnd && atPeriodEnd !== "pause") {
+      unchangeable();
+    }
+    break;
+  }
+  if (!program) membershipsUnavailable();
+  const applied = await applyPrepaidIntent({db: deps.db(),
+    membershipId: data.membershipId, intent: prepaidIntents[data.action],
+    nowMillis: deps.nowMillis()});
+  if (!applied.membership) {
+    throw new HttpsError("internal", "Membership could not be updated.");
+  }
+  return respond(data.membershipId, applied.membership);
+}
+
 function respond(membershipId: string, membership: {
   status: Response["status"]; cancelAtPeriodEnd: boolean;
-  currentPeriodEndMillis: number | null}): Response {
+  currentPeriodEndMillis: number | null;
+  billing?: HostMembershipDocument["billing"];
+  prepaid?: HostMembershipDocument["prepaid"]}): Response {
   const response: Response = {membershipId, status: membership.status,
     cancelAtPeriodEnd: membership.cancelAtPeriodEnd,
     currentPeriodEndMillis: membership.currentPeriodEndMillis};
+  if (membership.billing === "prepaid") {
+    response.atPeriodEnd = (membership.prepaid ?? {atPeriodEnd: "remind"})
+      .atPeriodEnd;
+  }
   if (!validateManageMyHostMembershipCallableResponse(response)) {
     throw new HttpsError("internal", "Invalid membership.");
   }

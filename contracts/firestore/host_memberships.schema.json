@@ -76,7 +76,7 @@
       "required": ["lastPaymentId", "atPeriodEnd", "remindedPeriodEndMillis"],
       "properties": {
         "lastPaymentId": {"description": "The guestPayments id of the last payment applied to a period; null before the first.", "type": ["string", "null"], "minLength": 1, "maxLength": 128},
-        "atPeriodEnd": {"description": "remind: send a renewal reminder and fall due. pause: the member paused, so benefits end with the period. expire: the member canceled, so the membership ends with the period.", "enum": ["remind", "pause", "expire"]},
+        "atPeriodEnd": {"description": "What happens when the paid period ends; see prepaidAtPeriodEnd. Member self-serve sets pause and expire, the host billing pause sets hostPause, and the daily renewal job applies it.", "$ref": "../shared/host_membership_common.schema.json#/definitions/prepaidAtPeriodEnd"},
         "remindedPeriodEndMillis": {"description": "The period end the last renewal reminder was sent for, so each period is reminded once.", "$ref": "../shared/host_membership_common.schema.json#/definitions/nullableMillis"}
       },
       "x-catch-ownership": "server-only"

@@ -241,6 +241,15 @@
         "notRenewed"
       ]
     },
+    "prepaidAtPeriodEnd": {
+      "description": "Prepaid billing only: what happens when the paid period ends. remind: send a renewal reminder and fall due. pause: the member paused, so benefits end with the period and the member moves to paused (memberPaused). expire: the member canceled, so the membership ends with the period, with no grace. hostPause: the organizer paused billing, so no reminder is sent and the member moves to paused (hostPaused), still entitled.",
+      "enum": [
+        "remind",
+        "pause",
+        "expire",
+        "hostPause"
+      ]
+    },
     "pauseInitiator": {
       "enum": [
         "member",
