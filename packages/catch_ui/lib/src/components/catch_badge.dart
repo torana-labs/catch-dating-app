@@ -707,6 +707,8 @@ class _BadgePalette {
     return switch (tone) {
       // Neutral shows by a pale fill that differs from the ground under it,
       // with no outline: grey on a white ground, white inside a grey tile.
+      // On a format colour it takes the white wash and the ink the system
+      // uses on a format colour, in both themes.
       CatchBadgeTone.neutral => _BadgePalette(
         background: switch (ground) {
           CatchGround.ground ||
@@ -717,7 +719,7 @@ class _BadgePalette {
             alpha: GeneratedCatchOpacityTokens.onColour,
           ),
         },
-        foreground: t.ink2,
+        foreground: ground == CatchGround.colour ? t.onFormat : t.ink2,
         border: Colors.transparent,
       ),
       CatchBadgeTone.brand => _BadgePalette(
