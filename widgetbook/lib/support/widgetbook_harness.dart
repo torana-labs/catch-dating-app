@@ -123,27 +123,19 @@ class WidgetbookViewportFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = CatchTokens.of(context);
-    final radius = BorderRadius.circular(CatchRadius.lg);
-    final frame = DecoratedBox(
-      decoration: BoxDecoration(
-        color: _sheet ? tokens.bg : tokens.surface,
-        border: Border.all(color: tokens.line),
-        borderRadius: radius,
-      ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: SizedBox(
-          width: _constrainWidth ? null : size.width,
-          height: size.height,
-          child: _sheet
-              ? Align(alignment: Alignment.bottomCenter, child: child)
-              : _scaled
-              ? MediaQuery(
-                  data: MediaQuery.of(context).copyWith(size: size),
-                  child: child,
-                )
-              : child,
-        ),
+    final frame = WidgetbookOutlinedStage(
+      color: _sheet ? tokens.bg : tokens.surface,
+      child: SizedBox(
+        width: _constrainWidth ? null : size.width,
+        height: size.height,
+        child: _sheet
+            ? Align(alignment: Alignment.bottomCenter, child: child)
+            : _scaled
+            ? MediaQuery(
+                data: MediaQuery.of(context).copyWith(size: size),
+                child: child,
+              )
+            : child,
       ),
     );
     if (_scaled) {

@@ -23,9 +23,6 @@ Widget catchPageBodyContractStates(BuildContext context) {
       'page-insets',
       'form-step-insets',
       'sliver-insets',
-      'standard-slivers',
-      'full-bleed-slivers',
-      'responsive-sliver-width',
       'screen-lane',
       'screen-gutters',
     ],
@@ -119,60 +116,13 @@ Widget catchPageBodyContractStates(BuildContext context) {
           ),
         ),
       ),
-      for (final mode in CatchPageBodyMode.values)
-        WidgetbookContractStateCard(
-          label: mode == CatchPageBodyMode.standard
-              ? 'standard-slivers'
-              : 'full-bleed-slivers',
-          child: WidgetbookContractBodyFrame(
-            child: CustomScrollView(
-              slivers: [
-                CatchPageBody.slivers(
-                  mode: mode,
-                  children: const [
-                    SliverToBoxAdapter(
-                      child: WidgetbookContractBodySpec(
-                        label: 'Semantic sliver content',
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      const WidgetbookContractStateCard(
-        label: 'responsive-sliver-width',
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: WidgetbookViewportFrame.device(
-            size: Size(760, 240),
-            child: CustomScrollView(
-              slivers: [
-                CatchPageBody.slivers(
-                  mode: CatchPageBodyMode.standard,
-                  constrainToContentWidth: true,
-                  maxContentExtent: 520,
-                  children: [
-                    SliverToBoxAdapter(
-                      child: WidgetbookContractBodySpec(
-                        label: 'Centered readable sliver lane',
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
       for (final lane in CatchPageBodySize.values)
         WidgetbookContractStateCard(
           label: lane == CatchPageBodySize.reading
               ? 'screen-lane'
               : 'screen-gutters',
           description: lane == CatchPageBodySize.reading
-              ? 'The reading lane caps the sections at 600 and centres them '
+              ? 'The reading lane caps the sections at 600 and centers them '
                     'on a desktop window.'
               : 'Without a lane the sections fill the 48 desktop gutters.',
           child: FittedBox(

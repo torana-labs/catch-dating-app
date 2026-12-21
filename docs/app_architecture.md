@@ -1124,8 +1124,9 @@ Screen composition is a closed family, not a per-feature assembly exercise:
   tabs) draws `CatchViewScreen`, which switches each view's body in place
   under one top bar and keeps each view's scroll position. The body picks its
   `CatchPageBody` recipe, which owns the readable lane and gutters.
-- A section-composed page without root-title chrome uses
-  `CatchSectionList.page`. Navigation depth uses `CatchNavigationViewport`
+- A section-composed page puts `CatchSectionList.responsive` in
+  `CatchPageBody.screen` with the fixed variant; the screen frame scrolls
+  it. Navigation depth uses `CatchNavigationViewport`
   with route-owned ordered levels; expanded layouts retain the entire path in
   a horizontally scrollable strip with pointer/keyboard resizing. Compact
   layouts show the active pane without changing the navigation destination.
@@ -1169,13 +1170,12 @@ The composition scanner checks
 all declarations and the canonical navigation viewport. The adaptive app shell
 remains the separate owner of bottom navigation and its obstruction.
 
-`CatchPageBodyMode.standard` is the one regular body contract: 20 pt phone
-gutters and 16 pt from the preceding title/tab boundary to the standard body
-content box. Call sites select it through `CatchPageBody` rather than
-combining layout booleans. `fullBleed` is the explicit alternative for
-intrinsically edge-owned slivers such as a conversation canvas, media hero,
-map, or embedded preview. Full bleed removes the outer page inset; it does not
-create a second body standard. A nested content lane may use a named semantic gutter, such as
+`CatchPageBody` is the one regular body contract: 20 pt phone gutters and
+16 pt from the preceding title/tab boundary to the standard body content box.
+Call sites select a recipe rather than combining layout booleans. An
+intrinsically edge-owned body, such as a conversation canvas, media hero, map,
+or embedded preview, omits the page inset; it does not create a second body
+standard. A nested content lane may use a named semantic gutter, such as
 `CatchInsets.chatListGutter`, which maps Consumer Chats and Host Inbox to the
 same 20 pt horizontal rhythm. There is no compact body role. Feature code
 selects one of these semantic roles; it does not restate its horizontal gutter,
@@ -1487,14 +1487,16 @@ captures. Reference images alone cannot reopen or bypass this boundary.
 **Section-page composition**
 
 `CatchSectionList` owns ordered complete sections. Its `.inset`, `.sliver`,
-`.responsive`, `.panes`, and `.page` recipes preserve their distinct layout protocols
+`.responsive`, and `.panes` recipes preserve their distinct layout protocols
 through named constructors. Every constructor declares an empty-state owner
 or explicit omission; a recipe must not duplicate its parent's gutter or scroll
 owner. Section delimiters stay with `CatchSection`.
 
-Section-based non-sliver routes use `CatchSectionList.page` instead of
-rebuilding screen gutters, a content clamp, field visibility, and terminal
-shell clearance independently. The route explicitly chooses either a centered
+Section-based non-sliver routes put `CatchSectionList.responsive` in
+`CatchPageBody.screen` (fixed variant) instead of rebuilding screen gutters, a
+content clamp, field visibility, and terminal shell clearance independently:
+the body owns gutters, and the screen frame owns the page scroll, its terminal
+clearance and the field-visibility obstruction. The route explicitly chooses either a centered
 reading lane or `adaptiveTwoColumn`; there is no automatic rule that turns
 every wide form into two columns. Adaptive composition measures the page's
 remaining local width after rail/sidebar chrome and screen gutters. At the

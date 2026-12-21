@@ -77,3 +77,35 @@ class WidgetbookThemeBrightness extends StatelessWidget {
     );
   }
 }
+
+/// A rounded, outlined stage that a specimen fills edge to edge.
+///
+/// The outline paints after the specimen. A specimen that fills the stage,
+/// such as a screen frame with its own background, would otherwise cover the
+/// outline's straight sides and leave only its anti-aliased corners showing.
+class WidgetbookOutlinedStage extends StatelessWidget {
+  const WidgetbookOutlinedStage({
+    super.key,
+    required this.color,
+    required this.child,
+  });
+
+  final Color color;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(CatchRadius.lg);
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        border: Border.all(color: CatchTokens.of(context).line),
+        borderRadius: radius,
+      ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: color, borderRadius: radius),
+        child: ClipRRect(borderRadius: radius, child: child),
+      ),
+    );
+  }
+}

@@ -184,24 +184,33 @@ class _WidgetbookScrolledSectionPageState
           bottomBarPlacement: widget.floating
               ? CatchTabViewportScopePlacement.floating
               : CatchTabViewportScopePlacement.none,
-          child: CatchSectionList.page(
-            emptyStateOmitted: true,
+          // The screen frame scrolls the page of sections; its scroll is
+          // the primary one, so this controller reaches it.
+          child: PrimaryScrollController(
             controller: _controller,
-            items: [
-              for (var index = 0; index < 8; index++)
-                CatchSectionListItem(
-                  child: CatchSection.fieldRows(
-                    title: 'Section ${index + 1}',
-                    children: [
-                      CatchField.read(
-                        copy: catchFieldCopy(context.l10n),
-                        title: 'Detail',
-                        body: 'Complete body block',
+            child: CatchScreen(
+              body: CatchPageBody.screen(
+                variant: CatchPageBodyVariant.fixed,
+                child: CatchSectionList.responsive(
+                  emptyStateOmitted: true,
+                  items: [
+                    for (var index = 0; index < 8; index++)
+                      CatchSectionListItem(
+                        child: CatchSection.fieldRows(
+                          title: 'Section ${index + 1}',
+                          children: [
+                            CatchField.read(
+                              copy: catchFieldCopy(context.l10n),
+                              title: 'Detail',
+                              body: 'Complete body block',
+                            ),
+                          ],
+                        ),
                       ),
-                    ],
-                  ),
+                  ],
                 ),
-            ],
+              ),
+            ),
           ),
         ),
         if (widget.floating)
@@ -226,55 +235,6 @@ class _WidgetbookScrolledSectionPageState
     ),
   );
 }
-
-@widgetbook.UseCase(
-  name: 'Standard and full-bleed sliver roles',
-  type: CatchPageBody,
-  path: '[Core patterns]/Section layout',
-)
-Widget sliverScreenBodyStates(BuildContext context) => WidgetbookCatalogFrame(
-  title: 'Semantic sliver bodies',
-  catalogId: 'catch.screen_body',
-  children: [
-    for (final layout in CatchPageBodyMode.values) ...[
-      CatchText(
-        layout.name,
-        variant: CatchTextVariant.bodySmall,
-        tone: CatchTextTone.primary,
-      ),
-      WidgetbookViewportFrame.device(
-        size: const Size(
-          WidgetbookPreviewLayout.standardContractWidth,
-          WidgetbookPreviewLayout.layoutStageHeight,
-        ),
-        child: CustomScrollView(
-          slivers: [
-            CatchPageBody.slivers(
-              mode: layout,
-              children: [
-                SliverToBoxAdapter(
-                  child: SizedBox(
-                    height: WidgetbookPreviewLayout.contentStandInHeight,
-                    child: ColoredBox(
-                      color: CatchTokens.of(context).primarySoft,
-                      child: Center(
-                        child: CatchText(
-                          'Content',
-                          variant: CatchTextVariant.bodySmall,
-                          tone: CatchTextTone.primary,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    ],
-  ],
-);
 
 @widgetbook.UseCase(
   name: 'Extra and shell-aware terminal space',

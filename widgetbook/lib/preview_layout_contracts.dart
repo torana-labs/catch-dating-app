@@ -192,6 +192,7 @@ abstract final class WidgetbookPreviewLayout {
   static const double sliverSweepHeight = 100;
   static const double floatingBarStandInHeight = 88;
   static const double contentStandInHeight = 96;
+  static const double heroBandStandInHeight = 192;
   static const double shortContentStandInHeight = 60;
   static const double obstructedStageHeight = 600;
   static const double obstructedLeadHeight = 380;

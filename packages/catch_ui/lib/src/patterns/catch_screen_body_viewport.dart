@@ -1,6 +1,7 @@
 // catch_ui: internal
 import 'dart:math' as math;
 
+import 'package:catch_ui/src/components/catch_field_visibility_scope.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:flutter/widgets.dart';
 
@@ -68,6 +69,7 @@ class CatchScreenBodyViewport extends StatelessWidget {
 /// that ends a scroll or places an overlay: with [unobstructed], nothing, as
 /// for a body above a dock, which stands clear of the shell's bar and the
 /// device inset itself; otherwise what the shell and the device report.
+/// An opening field reveals its commit controls above the same obstruction.
 ///
 /// It is always in the frame and only its data changes, so a dock coming or
 /// going never changes the body's ancestry or loses its state.
@@ -86,15 +88,21 @@ class CatchScreenBodyInset extends StatelessWidget {
     final scope = context
         .dependOnInheritedWidgetOfExactType<CatchTabViewportScope>();
     final media = MediaQuery.of(context);
+    final bottomOverlayInset = unobstructed
+        ? 0.0
+        : scope?.bottomOverlayInset ?? 0;
     return MediaQuery(
       data: unobstructed ? media.removePadding(removeBottom: true) : media,
       child: CatchTabViewportScope(
         index: scope?.index ?? 0,
-        bottomOverlayInset: unobstructed ? 0 : scope?.bottomOverlayInset ?? 0,
+        bottomOverlayInset: bottomOverlayInset,
         bottomBarPlacement: unobstructed
             ? CatchTabViewportScopePlacement.anchored
             : scope?.bottomBarPlacement ?? CatchTabViewportScopePlacement.none,
-        child: child,
+        child: CatchFieldVisibilityScope(
+          bottomObstruction: bottomOverlayInset,
+          child: child,
+        ),
       ),
     );
   }

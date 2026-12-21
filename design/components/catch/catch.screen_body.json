@@ -38,8 +38,7 @@
       "CatchPageBody",
       "CatchPageBody.formStep",
       "CatchPageBody.screen",
-      "CatchPageBody.sliver",
-      "CatchPageBody.slivers"
+      "CatchPageBody.sliver"
     ]
   },
   "react": {
@@ -155,19 +154,7 @@
         "default": false,
         "dartType": "bool",
         "tsType": "boolean",
-        "notes": "Slivers recipe in Flutter; bounds the body to the page content width and centres it."
-      },
-      {
-        "name": "mode",
-        "type": "enum",
-        "required": true,
-        "values": [
-          "standard",
-          "fullBleed"
-        ],
-        "dartType": "CatchPageBodyMode",
-        "tsType": "CatchPageBodyMode",
-        "notes": "Slivers recipe only; explicitly selects standard page insets or an edge-owned body."
+        "notes": "React only; bounds the body to the page content width and centers it. In Flutter the screen recipe's reading lane caps the content."
       },
       {
         "name": "children",
@@ -175,7 +162,7 @@
         "required": true,
         "dartType": "List<Widget>",
         "tsType": "ReactNode",
-        "notes": "CatchPageBody.slivers takes slivers; CatchPageBody.screen takes the sections straight in, in place of child, spaced by gap."
+        "notes": "CatchPageBody.screen takes the sections straight in, in place of child, spaced by gap."
       },
       {
         "name": "gap",
@@ -200,9 +187,6 @@
       "page-insets",
       "form-step-insets",
       "sliver-insets",
-      "standard-slivers",
-      "full-bleed-slivers",
-      "responsive-sliver-width",
       "screen-lane",
       "screen-gutters",
       "screen-gap-section",
@@ -230,9 +214,7 @@
       "CatchSpacing.screenPb",
       "CatchPageBody",
       "CatchPageBody.sliver",
-      "CatchPageBody.slivers",
-      "CatchPageBody.formStep",
-      "CatchSectionList.page"
+      "CatchPageBody.formStep"
     ],
     "goldens": [
       "screen_body_lane"
@@ -263,9 +245,9 @@
       "Use for regular non-sliver route bodies before composing ad hoc page padding.",
       "Every full-screen composition is one CatchScreen (CatchViewScreen when it switches views), which hosts the one Material Scaffold: keyboard resize, safe areas, the primary scroll controller and snackbars hang off it. CatchPageBody owns the body's gutters and rhythm inside that frame.",
       "Regular root bodies may not override the 16-point standard start; specialized full-bleed or intrinsic families and named semantic primitives own any alternate rhythm.",
-      "Use CatchSectionList.page when a route is composed from complete sections and must share one centered or adaptive two-column layout plus shell-aware terminal behavior.",
+      "A route composed from complete sections puts CatchSectionList.responsive in CatchPageBody.screen with the fixed variant: the screen frame scrolls the page, ends it clear of the shell and tells opening fields what covers the bottom.",
       "Screen-body governance covers non-sliver and sliver placement members; screens should not hand-roll page gutters or form-step padding.",
-      "CatchPageBody default, formStep, screen, sliver and slivers are one body contract. The screen recipe delegates viewport filling to CatchScrollView; its typed variant explicitly retains or omits scrolling.",
+      "CatchPageBody default, formStep, screen and sliver are one body contract. The screen recipe delegates viewport filling to CatchScrollView; its typed variant explicitly retains or omits scrolling.",
       "CatchPageBody.screen is the system ScreenBody: put the sections straight in children and pick the rhythm with gap (section, tight, none); a single child keeps its own spacing."
     ]
   },

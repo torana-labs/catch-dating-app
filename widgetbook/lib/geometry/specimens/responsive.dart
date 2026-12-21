@@ -476,18 +476,22 @@ Widget _responsiveGeometryShell(
         variant: CatchTopBarVariant.tool,
         title: 'Event settings',
       ),
-      bodyScrolls: false,
-      body: CatchSectionList.page(
-        emptyStateOmitted: true,
-        mode: composition,
-        items: [
-          CatchSectionListItem(child: _responsiveEventSettingsSection(context)),
-          CatchSectionListItem(
-            lane: CatchSectionListPlacement.secondary,
-            child: _responsiveNotificationSection(context),
-          ),
-          CatchSectionListItem(child: _responsivePrivacySection(context)),
-        ],
+      body: CatchPageBody.screen(
+        variant: CatchPageBodyVariant.fixed,
+        child: CatchSectionList.responsive(
+          emptyStateOmitted: true,
+          mode: composition,
+          items: [
+            CatchSectionListItem(
+              child: _responsiveEventSettingsSection(context),
+            ),
+            CatchSectionListItem(
+              lane: CatchSectionListPlacement.secondary,
+              child: _responsiveNotificationSection(context),
+            ),
+            CatchSectionListItem(child: _responsivePrivacySection(context)),
+          ],
+        ),
       ),
     ),
   );

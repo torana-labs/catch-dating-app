@@ -22,7 +22,6 @@ Pull to refresh in apps.
 - `CatchPageBody.formStep`
 - `CatchPageBody.screen`
 - `CatchPageBody.sliver`
-- `CatchPageBody.slivers`
 <!-- generated:flutter:end -->
 
 ## Replaces

@@ -44,7 +44,6 @@ Static; rows animate in.
 - `CatchSectionList.inset`
 - `CatchSectionList.sliver`
 - `CatchSectionList.responsive`
-- `CatchSectionList.page`
 - `CatchSectionList.panes`
 <!-- generated:flutter:end -->
 

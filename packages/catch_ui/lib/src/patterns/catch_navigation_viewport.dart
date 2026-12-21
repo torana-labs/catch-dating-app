@@ -116,8 +116,7 @@ class _CatchNavigationViewportState extends State<CatchNavigationViewport> {
         assert(compact >= 0, 'The compact pane must belong to the route path.');
         final expanded =
             constraints.maxWidth >=
-            CatchLayout.workspaceDirectoryWidth +
-                CatchLayout.workspaceDetailMinWidth;
+            CatchComponentLayout.navigationViewportSplitMinWidth;
         _visited.removeWhere((id) => !panes.any((pane) => pane.id == id));
         _widths.removeWhere((id, _) => !panes.any((pane) => pane.id == id));
         final widths = <double>[];
