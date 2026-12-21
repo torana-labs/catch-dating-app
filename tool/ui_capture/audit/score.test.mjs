@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import {loadRules, rulesSchemaPath, validateSchema} from "./lib/rules.mjs";
-import {CHECK_IDS, pyRound, scoreMeasurement} from "./lib/score.mjs";
+import {CHECK_IDS, findingKey, pyRound, scoreMeasurement} from "./lib/score.mjs";
 import {dedupeFit, fitIssues, kitFindings, screenIssues} from "./lib/rank.mjs";
 
 const {rules} = loadRules();
@@ -19,7 +19,7 @@ function cleanPage() {
       {i: 2, n: "CatchButton", p: 1, r: [20, 260, 350, 48], variant: "primary", size: "lg", label: "Save"},
     ],
     texts: [
-      {o: 0, r: [20, 60, 200, 36], s: 30, w: 760, f: "packages/catch_ui/Archivo", c: "ff141114", t: "Today"},
+      {o: 0, r: [20, 60, 200, 24], s: 17, w: 600, f: "SF Pro", c: "ff141114", t: "Today"},
       {o: 1, r: [20, 130, 300, 20], s: 15, w: 400, f: "SF Pro", c: "ff141114", t: "Body"},
     ],
     boxes: [
@@ -64,6 +64,39 @@ test("avatar text is skipped", () => {
   const m = cleanPage();
   m.pieces.push({i: 3, n: "CatchAvatar", p: 1, r: [20, 200, 32, 32]});
   m.texts.push({o: 3, r: [20, 200, 32, 32], s: 11, w: 700, f: "SF Pro", c: "", t: "AB"});
+  assert.equal(count(m).size, 0);
+});
+
+test("the brand font is found outside the allowed bars and pieces", () => {
+  const m = cleanPage();
+  m.pieces.push({i: 3, n: "CatchText", p: 1, r: [20, 130, 300, 36], variant: "displayTitle"});
+  m.pieces.push({i: 4, n: "CatchMetricTile", p: 1, r: [20, 200, 160, 80]});
+  m.texts.push({o: 3, r: [20, 130, 300, 36], s: 38, w: 760, f: "packages/catch_ui/Archivo", c: "", t: "1,204"});
+  m.texts.push({o: 4, r: [20, 210, 140, 30], s: 30, w: 760, f: "packages/catch_ui/Archivo", c: "", t: "₹998"});
+  const {findings} = scoreMeasurement(m, rules);
+  assert.deepEqual(findings.brandFont.map(x => [x.value, x.piece]), [[38, "displayTitle"], [30, "CatchMetricTile"]], "keyed by the text variant, else the owner piece");
+  assert.deepEqual(findings.brandFont.map(x => findingKey(x)), ["38 · displayTitle", "30 · CatchMetricTile"]);
+  assert.equal(count(m).size, 0, "brand-font text at scale sizes adds no size finding");
+
+  const moment = clone(m);
+  moment.pieces[0].variant = "moment";
+  assert.equal(count(moment).brandFont, 0, "a moment screen may use the brand font");
+
+  const r2 = clone(rules);
+  r2.brandFont.allowedOwners.push("CatchMetricTile");
+  assert.deepEqual(scoreMeasurement(m, r2).findings.brandFont.map(x => x.piece), ["displayTitle"], "a listed piece anywhere in the owner chain allows it");
+  m.pieces[3].p = 4;
+  assert.equal(count(m, r2).brandFont, 0, "a text nested inside a listed piece is allowed too");
+
+  const a = cleanPage();
+  a.pieces.push({i: 3, n: "CatchAvatar", p: 1, r: [20, 200, 40, 40]});
+  a.texts.push({o: 3, r: [20, 200, 40, 40], s: 24, w: 600, f: "packages/catch_ui/Archivo", c: "", t: "AB"});
+  assert.equal(count(a).brandFont, 0, "avatar initials are skipped");
+});
+
+test("28 is on the text scale", () => {
+  const m = cleanPage();
+  m.texts.push({o: 1, r: [20, 160, 200, 30], s: 28, w: 600, f: "SF Pro", c: "", t: "₹998"});
   assert.equal(count(m).size, 0);
 });
 
@@ -138,8 +171,10 @@ test("spotlights, nesting, header, edge and gap", () => {
   assert.equal(count(n).nestSame, 1);
 
   const h = cleanPage();
-  h.texts[0].s = 24;
-  assert.equal(count(h).header, 1, "a tab home bar wants a 30 point first display");
+  h.texts.push({o: 1, r: [20, 130, 300, 36], s: 38, w: 760, f: "packages/catch_ui/Archivo", c: "", t: "1,204"});
+  assert.equal(count(h).header, 0, "a display headline is no longer asked for, nor its size checked");
+  h.pieces[0].r = [0, 44, 390, 0];
+  assert.equal(count(h).header, 1, "a page with no top bar is found");
 
   const e = cleanPage();
   e.pieces.push({i: 3, n: "CatchSection", p: -1, r: [32, 336, 326, 100]});
@@ -178,6 +213,18 @@ test("ranking splits a screen's own problems from kit-wide ones", () => {
   const kit = kitFindings(findings, rules);
   assert.deepEqual(kit.map(k => k.key), ["btnH|CatchButton|34"]);
   assert.match(kit[0].text, /34 tall; the rules allow 48, 40, 32/u);
+});
+
+test("brand-font findings are kit-wide work and carry no screen points", () => {
+  const m = cleanPage();
+  m.pieces.push({i: 3, n: "CatchText", p: 1, r: [20, 130, 300, 36], variant: "displayTitle"});
+  m.texts.push({o: 3, r: [20, 130, 300, 36], s: 38, w: 760, f: "packages/catch_ui/Archivo", c: "", t: "1,204"});
+  m.texts.push({o: 3, r: [20, 170, 300, 36], s: 38, w: 760, f: "packages/catch_ui/Archivo", c: "", t: "19 of 26 in"});
+  const {findings} = scoreMeasurement(m, rules);
+  assert.deepEqual(screenIssues(findings, 390, rules), []);
+  const kit = kitFindings(findings, rules);
+  assert.deepEqual(kit.map(k => [k.key, k.count]), [["brandFont|displayTitle|38", 2]]);
+  assert.match(kit[0].text, /displayTitle text at 38 pt is in the brand font; the brand font is for moment screens only\./u);
 });
 
 test("fit points follow rank.py: the primary width first, else the narrow one", () => {
