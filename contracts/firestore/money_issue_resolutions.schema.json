@@ -16,7 +16,7 @@
     "issueId": {"type": "string", "minLength": 1, "maxLength": 240},
     "kind": {"enum": ["payment", "refund", "review", "bill"]},
     "statusAtResolution": {"type": "string", "maxLength": 40},
-    "action": {"enum": ["confirmedBooking", "closed"]},
+    "action": {"enum": ["confirmedBooking", "sentRefund", "recordedRefund", "closed"]},
     "note": {"type": ["string", "null"], "maxLength": 500},
     "resolvedAtMillis": {"type": "integer", "minimum": 1},
     "resolvedByUid": {"type": "string", "minLength": 1, "maxLength": 128},

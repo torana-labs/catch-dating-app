@@ -25,6 +25,7 @@ function issuesController(issueIndex: number, overrides: Partial<MoneyIssuesCont
     rows: open.issues, selected: open.issues[issueIndex] ?? null, next: open.issues[issueIndex + 1] ?? null,
     isActing: false, actionError: null, lastOutcome: null, setView: vi.fn(), setKind: vi.fn(),
     setSearch: vi.fn(), select: vi.fn(), confirmBooking: vi.fn(async () => true),
+    sendRefund: vi.fn(async () => true), recordRefund: vi.fn(async () => true),
     close: vi.fn(async () => true), ...overrides};
 }
 
@@ -122,14 +123,23 @@ describe("Money", () => {
     expect(issues.confirmBooking).toHaveBeenCalledWith("");
   });
 
-  it("closes a refund issue only with a note saying what was done", () => {
+  it("sends a due refund through the provider from the decision bar", () => {
     const issues = issuesController(1);
     renderMoney("issues", billsController("sample-lantern"), issues);
+    fireEvent.click(screen.getByRole("button", {name: "Send the refund"}));
+    expect(issues.sendRefund).toHaveBeenCalledWith("");
+  });
+
+  it("records a refund made elsewhere, or closes one, only with a note", () => {
+    const issues = issuesController(1);
+    renderMoney("issues", billsController("sample-lantern"), issues);
+    const record = screen.getByRole("button", {name: "Record a refund made elsewhere"}) as HTMLButtonElement;
     const close = screen.getByRole("button", {name: "Close"}) as HTMLButtonElement;
-    expect(close.disabled).toBe(true);
-    fireEvent.change(screen.getByRole("textbox", {name: /Note/u}), {target: {value: "Refunded in Razorpay"}});
-    fireEvent.click(screen.getByRole("button", {name: "Close"}));
-    expect(issues.close).toHaveBeenCalledWith("Refunded in Razorpay");
+    expect([record.disabled, close.disabled]).toEqual([true, true]);
+    fireEvent.change(screen.getByRole("textbox", {name: /Note/u}), {target: {value: "Bank transfer, ref 4471"}});
+    fireEvent.click(screen.getByRole("button", {name: "Record a refund made elsewhere"}));
+    expect(issues.recordRefund).toHaveBeenCalledWith("Bank transfer, ref 4471");
+    expect(issues.close).not.toHaveBeenCalled();
   });
 
   it("sends an unpaid-bill issue to its bill", () => {

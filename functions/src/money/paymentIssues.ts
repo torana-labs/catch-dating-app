@@ -36,11 +36,14 @@ import {
 import {adminRoles} from "../platform/callables/policies";
 import type {AdminContext} from "../platform/adminAuth";
 import {BRAND} from "../shared/generated/brand";
+import {formatMinorAmount, HOME_CURRENCY} from "../locations/marketConfig";
 
 /**
  * Money's issues: a guest paid and has no booking, a refund was asked and
  * not sent, a payment needs review, or an organizer's bill is overdue.
- * Website and offer checkouts can be re-checked with Razorpay at once.
+ * Website and offer checkouts can be re-checked with their own provider at
+ * once, and a refund the provider could not make can be recorded once the
+ * organizer has made it another way.
  */
 export const issueResolutionsCollection = "moneyIssueResolutions";
 type Issue = Result["issues"][number];
@@ -62,6 +65,10 @@ const refundGraceMillis = 24 * 60 * minute;
 export function resolutionId(issueId: string): string {
   return Buffer.from(issueId).toString("base64url");
 }
+
+/** A record's currency code, or the home currency when it has none. */
+const currencyOf = (value: unknown) => typeof value === "string" &&
+  /^[A-Za-z]{3}$/u.test(value) ? value.toUpperCase() : HOME_CURRENCY;
 
 const millisOf = (value: unknown) => value instanceof Timestamp ?
   value.toMillis() : typeof value === "number" ? value : null;
@@ -99,18 +106,19 @@ export function checkoutIssue(source: CheckoutSource, id: string, data: Raw,
   let kind: Issue["kind"];
   let title: string;
   const amount = Number(data.amountPaise) || 0;
-  const rupees = `₹${(amount / 100).toLocaleString("en-IN")}`;
+  const currency = currencyOf(data.currency);
+  const money = formatMinorAmount(amount, currency);
   if (status === "captured" && !data.admissionReceiptId && captured !== null &&
       nowMillis - captured >= capturedGraceMillis) {
     kind = "payment";
-    title = `${rupees} paid, booking not confirmed`;
+    title = `${money} paid, booking not confirmed`;
   } else if (status === "refundPending" &&
       nowMillis - refundDue >= refundGraceMillis) {
     kind = "refund";
     title = "Refund asked, not sent";
   } else if (status === "reviewRequired") {
     kind = "review";
-    title = `${rupees} payment needs a look`;
+    title = `${money} payment needs a look`;
   } else {
     return null;
   }
@@ -121,7 +129,7 @@ export function checkoutIssue(source: CheckoutSource, id: string, data: Raw,
   return {issueId: `${source}:${id}`, kind, source, targetId: id, title,
     subtitle: `${guest} · ${event}`.slice(0, 200),
     organizerId: typeof data.organizerId === "string" ? data.organizerId : null,
-    organizerName: null, amountMinor: amount,
+    organizerName: null, amountMinor: amount, currency,
     waitingSinceMillis: kind === "payment" ? captured! :
       kind === "refund" ? refundDue : updated, status,
     lastErrorCode: typeof data.lastErrorCode === "string" ?
@@ -129,13 +137,18 @@ export function checkoutIssue(source: CheckoutSource, id: string, data: Raw,
     providerPaymentId: typeof data.providerPaymentId === "string" ?
       data.providerPaymentId : null,
     eventId: typeof data.eventId === "string" ? data.eventId : null,
-    canConfirmBooking: kind === "payment", resolution: null};
+    canConfirmBooking: kind === "payment",
+    canSendRefund: kind === "refund",
+    canRecordRefund: kind !== "payment" &&
+      Number(data.refundedAmountPaise) === 0 &&
+      typeof data.providerPaymentId === "string",
+    resolution: null};
 }
 
 /**
  * A native app payment that charged a guest without a booking, or whose
  * refund failed. These came through Catch's own account (now retired) and
- * are handled in Razorpay, then closed here.
+ * are handled in that provider's dashboard, then closed here.
  * @param {string} id Payment id.
  * @param {Raw} data Payment record.
  * @return {Issue|null} Issue.
@@ -144,21 +157,23 @@ export function nativeIssue(id: string, data: Raw): Issue | null {
   const refundFailed = data.status === "refundFailed";
   if (!refundFailed && data.signUpFailed !== true) return null;
   const amount = Number(data.amountMinor ?? data.amount) || 0;
+  const currency = currencyOf(data.currency);
   return {issueId: `payments:${id}`, kind: refundFailed ? "refund" : "payment",
     source: "payments", targetId: id,
     title: refundFailed ? "Refund failed" :
-      `₹${(amount / 100).toLocaleString("en-IN")} paid in the app, ` +
+      `${formatMinorAmount(amount, currency)} paid in the app, ` +
         "no booking",
     subtitle: `App payment · ${String(data.eventId ?? "an event")}`
       .slice(0, 200),
-    organizerId: null, organizerName: null, amountMinor: amount,
+    organizerId: null, organizerName: null, amountMinor: amount, currency,
     waitingSinceMillis: millisOf(data.updatedAt) ??
       millisOf(data.createdAt) ?? 0,
     status: String(data.status), lastErrorCode: null,
     providerPaymentId: typeof data.paymentId === "string" ?
       data.paymentId : id,
     eventId: typeof data.eventId === "string" ? data.eventId : null,
-    canConfirmBooking: false, resolution: null};
+    canConfirmBooking: false, canSendRefund: false, canRecordRefund: false,
+    resolution: null};
 }
 
 /**
@@ -174,12 +189,14 @@ export function billIssue(bill: OrganizerBillDocument, nowMillis: number):
   return {issueId: `organizerBills:${bill.billId}`, kind: "bill",
     source: "organizerBills", targetId: bill.billId,
     title: `${BRAND.name} bill unpaid`,
-    subtitle: `${bill.month} · ₹${(bill.totalMinor / 100)
-      .toLocaleString("en-IN")} · ${bill.invoiceNumber ?? ""}`.slice(0, 200),
+    subtitle: `${bill.month} · ${formatMinorAmount(bill.totalMinor,
+      HOME_CURRENCY)} · ${bill.invoiceNumber ?? ""}`.slice(0, 200),
     organizerId: bill.organizerId, organizerName: bill.organizerName,
-    amountMinor: bill.totalMinor, waitingSinceMillis: bill.dueAtMillis,
+    amountMinor: bill.totalMinor, currency: HOME_CURRENCY,
+    waitingSinceMillis: bill.dueAtMillis,
     status: "overdue", lastErrorCode: null, providerPaymentId: null,
-    eventId: null, canConfirmBooking: false, resolution: null};
+    eventId: null, canConfirmBooking: false, canSendRefund: false,
+    canRecordRefund: false, resolution: null};
 }
 
 /**
@@ -195,12 +212,14 @@ export function overCapWithholdingIssue(bill: OrganizerBillDocument):
   return {issueId: `organizerBills:${bill.billId}:overCapWithheld`,
     kind: "bill", source: "organizerBills", targetId: bill.billId,
     title: "Fees withheld over the cap",
-    subtitle: `${bill.month} · return ₹${(owedMinor / 100)
-      .toLocaleString("en-IN")} to the organizer`.slice(0, 200),
+    subtitle: `${bill.month} · return ${formatMinorAmount(owedMinor,
+      HOME_CURRENCY)} to the organizer`.slice(0, 200),
     organizerId: bill.organizerId, organizerName: bill.organizerName,
-    amountMinor: owedMinor, waitingSinceMillis: bill.periodEndMillis,
+    amountMinor: owedMinor, currency: HOME_CURRENCY,
+    waitingSinceMillis: bill.periodEndMillis,
     status: "creditOwed", lastErrorCode: null, providerPaymentId: null,
-    eventId: null, canConfirmBooking: false, resolution: null};
+    eventId: null, canConfirmBooking: false, canSendRefund: false,
+    canRecordRefund: false, resolution: null};
 }
 
 /**
@@ -270,10 +289,15 @@ function counts(issues: Issue[]): Result["counts"] {
   return result;
 }
 
+const executionFor = (db: FirebaseFirestore.Firestore,
+  source: CheckoutSource, paymentId: string) => source === "publicEvent" ?
+  publicPaymentExecutionFor({db, paymentId}) :
+  offerPaymentExecutionFor({db, paymentId});
+
 /**
- * Re-checks a checkout with Razorpay now; the processor admits the guest
- * when the payment is captured and the seat is still held, or starts the
- * refund when it is not.
+ * Re-checks a checkout with its own provider now; the processor admits the
+ * guest when the payment is captured and the seat is still held, starts the
+ * refund when it is not, and sends a refund that is due.
  * @param {FirebaseFirestore.Firestore} db Firestore.
  * @param {CheckoutSource} source Guest payment purpose.
  * @param {string} paymentId Payment id.
@@ -281,10 +305,22 @@ function counts(issues: Issue[]): Result["counts"] {
  */
 async function reconcileCheckout(db: FirebaseFirestore.Firestore,
   source: CheckoutSource, paymentId: string): Promise<string> {
-  const execution = source === "publicEvent" ?
-    await publicPaymentExecutionFor({db, paymentId}) :
-    await offerPaymentExecutionFor({db, paymentId});
-  const after = await execution.reconcile();
+  const after = await (await executionFor(db, source, paymentId)).reconcile();
+  return after.status;
+}
+
+/**
+ * Records a refund the organizer made outside the provider.
+ * @param {FirebaseFirestore.Firestore} db Firestore.
+ * @param {CheckoutSource} source Guest payment purpose.
+ * @param {string} paymentId Payment id.
+ * @param {string} byUid Staff member recording it.
+ * @return {Promise<string>} Status afterwards.
+ */
+async function recordCheckoutRefund(db: FirebaseFirestore.Firestore,
+  source: CheckoutSource, paymentId: string, byUid: string): Promise<string> {
+  const after = await (await executionFor(db, source, paymentId))
+    .recordOutsideRefund(byUid);
   return after.status;
 }
 
@@ -292,9 +328,10 @@ interface Dependencies {
   db: () => FirebaseFirestore.Firestore;
   now: () => number;
   reconcile: typeof reconcileCheckout;
+  recordRefund: typeof recordCheckoutRefund;
 }
 const defaults: Dependencies = {db: () => admin.firestore(), now: Date.now,
-  reconcile: reconcileCheckout};
+  reconcile: reconcileCheckout, recordRefund: recordCheckoutRefund};
 
 /**
  * The owner reads Money's issues or acts on one.
@@ -339,27 +376,57 @@ async function adminManagePaymentIssuesWork(
     }
     let action: MoneyIssueResolutionDocument["action"] = "closed";
     let statusAfter = issue.status;
-    if (data.action === "confirmBooking") {
-      if (!issue.canConfirmBooking) {
-        throw new HttpsError("failed-precondition",
-          "Only a website or offer payment can be confirmed here.");
-      }
+    const source = issue.source as CheckoutSource;
+    const recheck = async () => {
       try {
-        statusAfter = await deps.reconcile(db, issue.source as CheckoutSource,
-          issue.targetId);
+        return await deps.reconcile(db, source, issue.targetId);
       } catch (error) {
         logger.warn("Payment issue reconciliation failed.", {
           issueId: issue.issueId,
           error: error instanceof Error ? error.message : String(error)});
         throw new HttpsError("unavailable",
-          "Razorpay could not be checked just now. Try again shortly.");
+          "The payment provider could not be checked just now. " +
+          "Try again shortly.");
       }
+    };
+    if (data.action === "confirmBooking") {
+      if (!issue.canConfirmBooking) {
+        throw new HttpsError("failed-precondition",
+          "Only a website or offer payment can be confirmed here.");
+      }
+      statusAfter = await recheck();
       outcome = {issueId: issue.issueId, statusAfter,
         result: statusAfter === "admitted" ? "admitted" :
           ["refundPending", "refunded"].includes(statusAfter) ? "refunding" :
             "stillWaiting"};
       action = "confirmedBooking";
       if (outcome.result === "stillWaiting") statusAfter = "";
+    } else if (data.action === "sendRefund") {
+      if (!issue.canSendRefund) {
+        throw new HttpsError("failed-precondition",
+          "Only a refund that is due can be sent here.");
+      }
+      statusAfter = await recheck();
+      outcome = {issueId: issue.issueId, statusAfter,
+        result: statusAfter === "refunded" ? "refunded" : "stillWaiting"};
+      action = "sentRefund";
+      // A refund still on its way, or one that failed into review, stays
+      // open (or opens as a review issue) instead of being closed here.
+      if (outcome.result === "stillWaiting") statusAfter = "";
+    } else if (data.action === "recordRefund") {
+      if (!issue.canRecordRefund) {
+        throw new HttpsError("failed-precondition",
+          "Only a website or offer payment waiting for a refund can be " +
+          "recorded as refunded.");
+      }
+      if (!data.note?.trim()) {
+        throw new HttpsError("invalid-argument",
+          "Say how the organizer refunded the guest.");
+      }
+      statusAfter = await deps.recordRefund(db, source, issue.targetId,
+        actor.uid);
+      outcome = {issueId: issue.issueId, result: "refunded", statusAfter};
+      action = "recordedRefund";
     } else {
       outcome = {issueId: issue.issueId, result: "closed", statusAfter};
     }
@@ -401,10 +468,11 @@ async function adminManagePaymentIssuesWork(
         source: source as Issue["source"], targetId: rest.join(":"),
         title: resolution.title, subtitle: resolution.note ?? "",
         organizerId: null, organizerName: resolution.organizerName,
-        amountMinor: 0, waitingSinceMillis: resolution.resolvedAtMillis,
+        amountMinor: 0, currency: HOME_CURRENCY,
+        waitingSinceMillis: resolution.resolvedAtMillis,
         status: resolution.statusAtResolution, lastErrorCode: null,
         providerPaymentId: null, eventId: null, canConfirmBooking: false,
-        resolution};
+        canSendRefund: false, canRecordRefund: false, resolution};
     });
   }
   const result: Result = {view: data.view, issues, counts: counts(issues),

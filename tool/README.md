@@ -287,7 +287,7 @@ adoption ledger after the bounded decision is complete.
 - `platform/`: Apple/platform configuration helpers.
 - `store/`: deterministic App Store and Google Play asset generators.
 - `test/`: Flutter coverage reporting and test-maintainability ratchets.
-- `ui_capture/`: route inventory, capture coverage, and deterministic screen capture tooling.
+- `ui_capture/`: route inventory, capture coverage, deterministic screen capture tooling, and the report-only UI audit (`ui_capture/audit/`).
 - `remote_ops_manifest.json`: consolidated index for Firebase, App Check, data,
   CI/CD, and App Store/TestFlight operational surfaces.
 - Completed one-time migration tools are retired after production verification;
@@ -972,6 +972,26 @@ inventory to `build/generated/widget_catalog.md`. `docs/widget_catalog.md`
 holds only authored usage decisions, and the doc-metadata check fails if a
 generated inventory is committed there again. `tool/ci/generated_inventories.mjs`,
 which materialized both into tracked files in CI, is retired.
+
+## Host UI Audit
+
+`node tool/ui_capture/audit/run.mjs --app host` (`ui-capture:audit`) renders
+every Host catalog capture with a measuring probe
+(`packages/catch_test_support/lib/ui_captures/audit/ui_audit_probe.dart`) at
+390x812 and 320x568, and wide entries at their own size, light theme. A page
+that scrolls renders again as tall as its content, so the PNG and the
+text-fit check cover the whole page; the report marks where the first screen
+ends. The Node side scores each measurement against
+`tool/ui_capture/audit/audit_rules.json`, which the design rulebook owns and
+`audit_rules.schema.json` validates: no threshold lives in code. Output goes
+to the ignored `build/ui_audit/host/<run-id>/`: per screen and width the
+measurement JSON, the fit findings and a PNG, plus `report.json` and an
+`index.html` that opens from disk. `--ids`, `--text-scale 1.3`,
+`--baseline <run-dir|previous>` (what improved, regressed or is new),
+`--rescore <run-dir>` (new rules, no Flutter) and `--strict` (exit 1 on any
+problem) are the main options; `--help` lists the rest. It is report only and
+never a CI gate; its tests cover the scoring, ranking, baseline diff,
+coverage and page.
 
 ## Marketing App Screenshot Context
 

@@ -8,8 +8,9 @@ export type {MoneyView} from "./MoneyScreen";
 
 const outcomeNotices = {
   admitted: "Booking confirmed. The guest gets their ticket.",
-  stillWaiting: "Razorpay hasn't settled this payment yet, so it stays open.",
+  stillWaiting: "The payment provider hasn't settled this yet, so it stays open.",
   refunding: "There was no room left, so their refund has started.",
+  refunded: "Refunded. The issue is closed.",
   closed: "Closed.",
 } as const;
 

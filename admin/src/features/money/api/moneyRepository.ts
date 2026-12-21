@@ -87,9 +87,14 @@ export function loadIssues(view: IssuesView["view"]): Promise<IssuesView> {
       note: null}, sampleManagePaymentIssues);
 }
 
-/** Confirms a booking or closes an issue, then rereads the open view. */
-export function actOnIssue(issueId: string,
-  action: "confirmBooking" | "close", note: string | null):
+/** What staff can do about one open issue. */
+export type IssueAction = Exclude<
+  AdminManagePaymentIssuesCallablePayload["action"], "list">;
+
+/** Confirms a booking, sends or records a refund, or closes an issue, then
+ * rereads the open view. */
+export function actOnIssue(issueId: string, action: IssueAction,
+  note: string | null):
   Promise<IssuesView> {
   return call<AdminManagePaymentIssuesCallablePayload, IssuesView>(
     "adminManagePaymentIssues", {action, view: "open", issueId,

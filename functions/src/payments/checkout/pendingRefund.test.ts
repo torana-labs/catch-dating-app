@@ -9,7 +9,7 @@ test("a first refund is a full, pending refund under its frozen key", () => {
   assert.deepEqual(pendingRefund(payment, "form_refund_fp_1", 7), [{
     amountMinor: 25000, idempotencyKey: "form_refund_fp_1",
     providerRefundId: null, state: "pending", reason: "unfulfilled",
-    startedAtMillis: 7, settledAtMillis: null}]);
+    startedAtMillis: 7, settledAtMillis: null, recordedByUid: null}]);
   const cancelled = {...payment, cancellation: {refundAmountPaise: 25000}};
   assert.equal(pendingRefund(cancelled, "form_refund_fp_1", 7)[0].reason,
     "cancellation");
