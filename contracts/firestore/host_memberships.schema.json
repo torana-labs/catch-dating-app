@@ -9,7 +9,20 @@
   "x-firestore-path": "hostMemberships/{membershipId}",
   "x-document-id-field": "membershipId",
   "x-owner": "host membership state machine (webhook, checkout refresh, self-serve and billing-pause callables); savings fields: onHostMembershipBenefitUseWritten",
-  "required": ["schemaVersion", "organizerId", "uid", "planId", "planName", "interval", "status", "statusReason", "priceInPaise", "currency", "currentPeriodStartMillis", "currentPeriodEndMillis", "trialEndsAtMillis", "cancelAtPeriodEnd", "pause", "pastDueSinceMillis", "memberSinceMillis", "tenure", "provider", "providerSubscriptionId", "providerPlanId", "providerEventAtMillis", "lastCheckoutId", "revision", "createdAtMillis", "updatedAtMillis"],
+  "required": ["schemaVersion", "organizerId", "uid", "planId", "planName", "interval", "status", "statusReason", "priceInPaise", "currency", "currentPeriodStartMillis", "currentPeriodEndMillis", "trialEndsAtMillis", "cancelAtPeriodEnd", "pause", "pastDueSinceMillis", "memberSinceMillis", "tenure", "provider", "billing", "providerEventAtMillis", "lastCheckoutId", "revision", "createdAtMillis", "updatedAtMillis"],
+  "allOf": [
+    {
+      "if": {"properties": {"billing": {"const": "subscription"}}, "required": ["billing"]},
+      "then": {
+        "required": ["providerSubscriptionId", "providerPlanId"],
+        "properties": {"providerSubscriptionId": {"type": "string"}, "providerPlanId": {"type": "string"}},
+        "not": {"required": ["prepaid"]}
+      },
+      "else": {
+        "properties": {"providerSubscriptionId": {"type": "null"}, "providerPlanId": {"type": "null"}}
+      }
+    }
+  ],
   "properties": {
     "schemaVersion": {"const": 1, "x-catch-ownership": "server-only"},
     "organizerId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId", "x-catch-ownership": "server-only"},
@@ -53,9 +66,22 @@
       "x-catch-ownership": "server-only"
     },
     "provider": {"$ref": "../shared/host_membership_common.schema.json#/definitions/provider", "x-catch-ownership": "server-only"},
-    "providerSubscriptionId": {"type": "string", "pattern": "^sub_[A-Za-z0-9]{6,40}$", "x-catch-ownership": "server-only"},
-    "providerPlanId": {"type": "string", "pattern": "^plan_[A-Za-z0-9]{6,40}$", "x-catch-ownership": "server-only"},
-    "payment": {"description": "The account that owns this subscription, copied from the checkout that created it. Absent on memberships created under the original platform-account model.", "$ref": "../shared/host_membership_common.schema.json#/definitions/paymentBinding", "x-catch-ownership": "server-only"},
+    "billing": {"$ref": "../shared/host_membership_common.schema.json#/definitions/billing", "x-catch-ownership": "server-only"},
+    "providerSubscriptionId": {"description": "The provider subscription. Required on subscription billing; null or absent on prepaid billing.", "type": ["string", "null"], "pattern": "^sub_[A-Za-z0-9]{6,40}$", "x-catch-ownership": "server-only"},
+    "providerPlanId": {"description": "The provider plan the subscription bills. Required on subscription billing; null or absent on prepaid billing.", "type": ["string", "null"], "pattern": "^plan_[A-Za-z0-9]{6,40}$", "x-catch-ownership": "server-only"},
+    "prepaid": {
+      "description": "Prepaid billing only: the period ledger's last applied payment and what happens when the paid period ends. Never present on subscription billing.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lastPaymentId", "atPeriodEnd", "remindedPeriodEndMillis"],
+      "properties": {
+        "lastPaymentId": {"description": "The guestPayments id of the last payment applied to a period; null before the first.", "type": ["string", "null"], "minLength": 1, "maxLength": 128},
+        "atPeriodEnd": {"description": "remind: send a renewal reminder and fall due. pause: the member paused, so benefits end with the period. expire: the member canceled, so the membership ends with the period.", "enum": ["remind", "pause", "expire"]},
+        "remindedPeriodEndMillis": {"description": "The period end the last renewal reminder was sent for, so each period is reminded once.", "$ref": "../shared/host_membership_common.schema.json#/definitions/nullableMillis"}
+      },
+      "x-catch-ownership": "server-only"
+    },
+    "payment": {"description": "The account that owns this membership's payments, copied from the checkout that created it. Absent on memberships created under the original platform-account model.", "$ref": "../shared/host_membership_common.schema.json#/definitions/paymentBinding", "x-catch-ownership": "server-only"},
     "providerEventAtMillis": {"$ref": "../shared/host_membership_common.schema.json#/definitions/millis", "x-catch-ownership": "server-only"},
     "lastCheckoutId": {"$ref": "../shared/host_membership_common.schema.json#/definitions/checkoutId", "x-catch-ownership": "server-only"},
     "savedInPaise": {"description": "Total savingsInPaise of this membership's benefit uses that are not released. Kept by the onHostMembershipBenefitUseWritten trigger; absent until the first member-priced booking or the host-membership-savings backfill, read as 0.", "type": "integer", "minimum": 0, "maximum": 9007199254740991, "x-catch-ownership": "server-only"},
