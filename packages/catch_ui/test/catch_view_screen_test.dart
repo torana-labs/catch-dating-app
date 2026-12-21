@@ -3,6 +3,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/pump_helpers.dart';
+
 /// Counts its own builds and taps, so a test can tell a kept view from a
 /// rebuilt one.
 class _Counter extends StatefulWidget {
@@ -198,7 +200,7 @@ void main() {
     }
 
     await tester.drag(find.text('people 0'), const Offset(0, -300));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(_scrolled(tester), isTrue);
 
     views.select('forms');
