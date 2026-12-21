@@ -83,6 +83,30 @@ function mappedStatus(params: {
   }
 }
 
+/** Tenure accumulates across stretches and survives a rejoin. */
+function nextTenure(previous: HostMembershipDocument | null,
+  status: HostMembershipDocument["status"],
+  pause: HostMembershipDocument["pause"], nowMillis: number):
+  Pick<HostMembershipDocument, "tenure" | "memberSinceMillis"> {
+  const priorTenure = previous?.tenure ??
+    {accumulatedMillis: 0, stretchStartedAtMillis: null};
+  const wasAccruing = previous !== null &&
+    accruesTenure(previous.status, previous.pause) &&
+    priorTenure.stretchStartedAtMillis !== null;
+  const accrues = accruesTenure(status, pause);
+  let tenure = priorTenure;
+  if (accrues && !wasAccruing) {
+    tenure = {accumulatedMillis: priorTenure.accumulatedMillis,
+      stretchStartedAtMillis: nowMillis};
+  } else if (!accrues && wasAccruing) {
+    tenure = {accumulatedMillis: priorTenure.accumulatedMillis +
+      Math.max(0, nowMillis - priorTenure.stretchStartedAtMillis!),
+    stretchStartedAtMillis: null};
+  }
+  return {tenure, memberSinceMillis: previous?.memberSinceMillis ??
+    (accrues ? nowMillis : null)};
+}
+
 function carriedSavings(previous: HostMembershipDocument | null):
   Pick<HostMembershipDocument, "savedInPaise" | "memberPricedBookings"> {
   return {
@@ -158,24 +182,8 @@ export function nextMembershipState(params: {
   const currentPeriodStartMillis = snapshot.currentStartMillis ??
     (fresh ? null : base!.currentPeriodStartMillis);
 
-  // Tenure accumulates across stretches and survives a rejoin.
-  const priorTenure = previous?.tenure ??
-    {accumulatedMillis: 0, stretchStartedAtMillis: null};
-  const wasAccruing = previous !== null &&
-    accruesTenure(previous.status, previous.pause) &&
-    priorTenure.stretchStartedAtMillis !== null;
-  const accrues = accruesTenure(status, pause);
-  let tenure = priorTenure;
-  if (accrues && !wasAccruing) {
-    tenure = {accumulatedMillis: priorTenure.accumulatedMillis,
-      stretchStartedAtMillis: nowMillis};
-  } else if (!accrues && wasAccruing) {
-    tenure = {accumulatedMillis: priorTenure.accumulatedMillis +
-      Math.max(0, nowMillis - priorTenure.stretchStartedAtMillis!),
-    stretchStartedAtMillis: null};
-  }
-  const memberSinceMillis = previous?.memberSinceMillis ??
-    (accrues ? nowMillis : null);
+  const {tenure, memberSinceMillis} = nextTenure(previous, status, pause,
+    nowMillis);
 
   const next: HostMembershipDocument = {
     schemaVersion: 1,
@@ -222,6 +230,141 @@ export function nextMembershipState(params: {
   const counted = (doc: HostMembershipDocument | null) =>
     doc !== null && doc.status !== "expired" ? 1 : 0;
   return {next, changed: true, countDelta: counted(next) - counted(previous),
+    outcome: "applied"};
+}
+
+/** A local change to a prepaid membership; none reaches a provider. */
+export type PrepaidMembershipIntent = MembershipIntent | "accountDeleted";
+
+export type PrepaidState = NonNullable<HostMembershipDocument["prepaid"]>;
+export type PrepaidAtPeriodEnd = PrepaidState["atPeriodEnd"];
+
+/** A prepaid membership before its first ledger write carries no block. */
+export function prepaidStateOf(membership: HostMembershipDocument):
+  PrepaidState {
+  return membership.prepaid ?? {lastPaymentId: null, atPeriodEnd: "remind",
+    remindedPeriodEndMillis: null};
+}
+
+/**
+ * Whether the paid period is over. The daily renewal job applies
+ * prepaid.atPeriodEnd once it is; an intent that arrives after the end but
+ * before that job applies it at once.
+ */
+export function prepaidPeriodEnded(membership: Pick<HostMembershipDocument,
+  "currentPeriodEndMillis">, nowMillis: number): boolean {
+  return membership.currentPeriodEndMillis === null ||
+    membership.currentPeriodEndMillis <= nowMillis;
+}
+
+/**
+ * Pure transition of a prepaid membership from a member, host or account
+ * intent. Each period is a one-off payment, so nothing is asked of the
+ * provider and nothing is refunded: a pause or cancel takes effect when the
+ * paid period ends, recorded in prepaid.atPeriodEnd for the daily renewal
+ * job. Intents that do not apply to the current state are ignored.
+ *
+ * - memberCancel: canceling with cancelAtPeriodEnd; expires at the end.
+ * - memberPause: benefits run to the end, then paused (memberPaused).
+ * - memberResume: undoes a pending cancel or pause. A paused member resumes
+ *   by paying a renewal, which the period ledger applies.
+ * - hostPause: no reminder while the host is paused; at the end, paused
+ *   (hostPaused) and still entitled. Past-due members pause at once. A
+ *   pending member pause or cancel is the member's own and is kept.
+ * - hostResume: host-paused members fall due now, with a fresh reminder; the
+ *   paused stretch is not billed, so the due period ends at the resume.
+ * - accountDeleted: expires at once.
+ *
+ * `hostPaused` says whether the organizer's billing pause is pausing or
+ * paused, so undoing a member intent restores the host's suppression.
+ */
+export function nextPrepaidState(params: {
+  current: HostMembershipDocument;
+  intent: PrepaidMembershipIntent;
+  nowMillis: number;
+  hostPaused: boolean;
+}): MembershipTransition {
+  const {current, intent, nowMillis} = params;
+  const ignored: MembershipTransition = {next: current, changed: false,
+    countDelta: 0, outcome: "ignored"};
+  if (current.billing !== "prepaid" || current.status === "expired") {
+    return ignored;
+  }
+  const prepaid = prepaidStateOf(current);
+  const ended = prepaidPeriodEnded(current, nowMillis);
+  const restored: PrepaidAtPeriodEnd = params.hostPaused ? "hostPause" :
+    "remind";
+  const reachable = ["active", "trialing", "past_due"]
+    .includes(current.status);
+  type Change = Partial<Pick<HostMembershipDocument, "status" |
+    "statusReason" | "cancelAtPeriodEnd" | "pause" | "pastDueSinceMillis" |
+    "currentPeriodEndMillis">> & {atPeriodEnd?: PrepaidAtPeriodEnd};
+  const pausedNow = (initiator: "member" | "host"): Change => ({
+    status: "paused",
+    statusReason: initiator === "host" ? "hostPaused" : "memberPaused",
+    pause: {initiator, pausedAtMillis: nowMillis}, pastDueSinceMillis: null,
+    cancelAtPeriodEnd: false, atPeriodEnd: "remind"});
+  const dueNow: Change = {status: "past_due", statusReason: null,
+    pause: null, cancelAtPeriodEnd: false, pastDueSinceMillis: nowMillis,
+    currentPeriodEndMillis: nowMillis, atPeriodEnd: "remind"};
+  let change: Change | null = null;
+  switch (intent) {
+  case "memberCancel":
+    if (!reachable || current.cancelAtPeriodEnd) break;
+    change = {cancelAtPeriodEnd: true, atPeriodEnd: "expire",
+      status: current.status === "past_due" ? "past_due" : "canceling"};
+    break;
+  case "memberPause":
+    if (current.status !== "active") break;
+    change = ended ? pausedNow("member") : {atPeriodEnd: "pause"};
+    break;
+  case "memberResume":
+    if (current.cancelAtPeriodEnd) {
+      const trialing = current.trialEndsAtMillis !== null &&
+        current.trialEndsAtMillis > nowMillis;
+      change = {cancelAtPeriodEnd: false, atPeriodEnd: restored,
+        status: current.status !== "canceling" ? current.status :
+          trialing ? "trialing" : "active"};
+    } else if (prepaid.atPeriodEnd === "pause" && reachable) {
+      change = {atPeriodEnd: restored};
+    }
+    break;
+  case "hostPause":
+    if (!reachable || prepaid.atPeriodEnd !== "remind" &&
+        prepaid.atPeriodEnd !== "hostPause") break;
+    change = current.status === "past_due" || ended ? pausedNow("host") :
+      {atPeriodEnd: "hostPause"};
+    break;
+  case "hostResume":
+    if (current.status === "paused") {
+      if (current.pause?.initiator === "host") change = dueNow;
+    } else if (reachable && prepaid.atPeriodEnd === "hostPause") {
+      change = ended ? dueNow : {atPeriodEnd: "remind"};
+    }
+    break;
+  case "accountDeleted":
+    change = {status: "expired", statusReason: "memberCanceled",
+      cancelAtPeriodEnd: false, pause: null, pastDueSinceMillis: null};
+    break;
+  }
+  if (!change) return ignored;
+  const {atPeriodEnd, ...fields} = change;
+  const status = fields.status ?? current.status;
+  const pause = fields.pause === undefined ? current.pause : fields.pause;
+  const next: HostMembershipDocument = {
+    ...current,
+    ...fields,
+    ...nextTenure(current, status, pause, nowMillis),
+    prepaid: {...prepaid, atPeriodEnd: atPeriodEnd ?? prepaid.atPeriodEnd},
+    revision: current.revision + 1,
+    updatedAtMillis: nowMillis,
+  };
+  if (materialFields(current) === materialFields(next)) {
+    return {...ignored, outcome: "applied"};
+  }
+  const counted = (doc: HostMembershipDocument) =>
+    doc.status !== "expired" ? 1 : 0;
+  return {next, changed: true, countDelta: counted(next) - counted(current),
     outcome: "applied"};
 }
 

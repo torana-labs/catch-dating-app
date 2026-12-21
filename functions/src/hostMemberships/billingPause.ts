@@ -5,6 +5,7 @@ import {validateHostMembershipDocument} from
 import {validateHostMembershipProgramDocument} from
   "../shared/generated/validators/hostMembershipProgramDocument";
 import {
+  applyPrepaidIntent,
   applySubscriptionSnapshot,
   collections,
   readProgram,
@@ -23,6 +24,9 @@ export const billingPauseBatchSize = 50;
  * Advances one organizer's host-wide billing pause or resume by one page.
  * Pausing touches active, trialing and past-due members; resuming touches
  * only members the host paused, never those who paused themselves.
+ * Prepaid members never reach the provider: pausing stops their renewal
+ * reminders and pauses them when their paid period ends (past-due ones at
+ * once), and resuming makes host-paused ones due with a fresh reminder.
  */
 export async function advanceHostBillingPause(organizerId: string,
   runtime: HostMembershipRuntime = defaultHostMembershipRuntime,
@@ -46,6 +50,17 @@ export async function advanceHostBillingPause(organizerId: string,
   for (const doc of page.docs) {
     const membership = doc.data();
     if (!validateHostMembershipDocument(membership)) continue;
+    if (membership.billing === "prepaid") {
+      try {
+        const applied = await applyPrepaidIntent({db, membershipId: doc.id,
+          intent: pausing ? "hostPause" : "hostResume",
+          nowMillis: runtime.nowMillis()});
+        if (applied.changed) processed++;
+      } catch {
+        // One membership's failure must not stall the program.
+      }
+      continue;
+    }
     const eligible = pausing ?
       ["active", "trialing", "past_due"].includes(membership.status) :
       membership.status === "paused" &&

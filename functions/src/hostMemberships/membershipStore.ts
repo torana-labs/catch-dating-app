@@ -15,7 +15,12 @@ import {validateHostMembershipProgramDocument} from
 import type {ProviderSubscriptionSnapshot} from "./billingProvider";
 import {hostMembershipId, isHostMembershipCheckoutId} from "./ids";
 import type {MembershipPaymentBinding} from "./runtime";
-import {nextMembershipState, type MembershipIntent} from "./stateMachine";
+import {
+  nextMembershipState,
+  nextPrepaidState,
+  type MembershipIntent,
+  type PrepaidMembershipIntent,
+} from "./stateMachine";
 
 export const collections = {
   programs: "hostMembershipPrograms",
@@ -76,6 +81,78 @@ export function subscriptionIdOf(membership: HostMembershipDocument): string {
   return membership.providerSubscriptionId;
 }
 
+/** Moves the plan and program non-expired member counts together. */
+function moveMemberCounts(tx: Tx, params: {
+  planRef: FirebaseFirestore.DocumentReference;
+  plan: HostMembershipPlanDocument | null;
+  programRef: FirebaseFirestore.DocumentReference;
+  program: HostMembershipProgramDocument | null;
+  delta: number;
+  nowMillis: number;
+}): void {
+  const {plan, program, delta} = params;
+  if (delta === 0) return;
+  if (plan) {
+    tx.update(params.planRef, {activeMemberCount: Math.max(0,
+      plan.activeMemberCount + delta)});
+  }
+  if (program) {
+    tx.update(params.programRef, {memberCount: Math.max(0,
+      program.memberCount + delta), updatedAtMillis: params.nowMillis});
+  }
+}
+
+export interface AppliedPrepaidIntent {
+  membership: HostMembershipDocument | null;
+  changed: boolean;
+}
+
+/**
+ * The prepaid counterpart of applySubscriptionSnapshot: applies a member,
+ * host or account intent to a prepaid membership and moves member counters
+ * in the same transaction. Prepaid billing has no provider subscription, so
+ * this never calls a provider; a subscription-billed membership is left as
+ * it is.
+ */
+export async function applyPrepaidIntent(params: {
+  db: Db;
+  membershipId: string;
+  intent: PrepaidMembershipIntent;
+  nowMillis: number;
+}): Promise<AppliedPrepaidIntent> {
+  const {db, membershipId, nowMillis} = params;
+  return db.runTransaction(async (tx) => {
+    const membershipRef = db.collection(collections.memberships)
+      .doc(membershipId);
+    const current = await readMembership(db, tx, membershipId);
+    if (!current || current.billing !== "prepaid") {
+      return {membership: current, changed: false};
+    }
+    const planRef = db.collection(collections.plans).doc(current.planId);
+    const programRef = db.collection(collections.programs)
+      .doc(current.organizerId);
+    const [plan, program] = await Promise.all([
+      readPlan(db, tx, current.planId),
+      readProgram(db, tx, current.organizerId),
+    ]);
+    const pauseState = program?.billingPause.state;
+    const transition = nextPrepaidState({current, intent: params.intent,
+      nowMillis, hostPaused: pauseState === "pausing" ||
+        pauseState === "paused"});
+    const next = transition.next;
+    if (!transition.changed || !next) {
+      return {membership: current, changed: false};
+    }
+    if (!validateHostMembershipDocument(next)) {
+      integrity("Prepaid transition produced an invalid document.");
+    }
+    tx.set(membershipRef, next);
+    moveMemberCounts(tx, {planRef, plan, programRef, program,
+      delta: transition.countDelta, nowMillis});
+    return {membership: next, changed: true};
+  });
+}
+
 export interface AppliedSnapshot {
   membershipId: string | null;
   membership: HostMembershipDocument | null;
@@ -84,7 +161,8 @@ export interface AppliedSnapshot {
 }
 
 /**
- * The only writer of hostMemberships apart from the savings totals, which
+ * The writer of subscription-billed hostMemberships (applyPrepaidIntent
+ * writes prepaid ones) apart from the savings totals, which
  * onHostMembershipBenefitUseWritten keeps and every transition carries.
  * Resolves the purchase from the provider subscription's Catch notes,
  * applies the pure transition and moves member counters in the same
@@ -164,17 +242,8 @@ export async function applySubscriptionSnapshot(params: {
         integrity("Membership transition produced an invalid document.");
       }
       tx.set(membershipRef, next);
-      if (transition.countDelta !== 0) {
-        if (plan) {
-          tx.update(planRef, {activeMemberCount: Math.max(0,
-            plan.activeMemberCount + transition.countDelta)});
-        }
-        if (program) {
-          tx.update(programRef, {memberCount: Math.max(0,
-            program.memberCount + transition.countDelta),
-          updatedAtMillis: nowMillis});
-        }
-      }
+      moveMemberCounts(tx, {planRef, plan, programRef, program,
+        delta: transition.countDelta, nowMillis});
     }
     const owned = next?.providerSubscriptionId === snapshot.id;
     const checkoutState: HostMembershipCheckoutDocument["state"] =

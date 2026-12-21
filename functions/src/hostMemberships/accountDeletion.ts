@@ -4,6 +4,7 @@ import {validateHostMembershipDocument} from
 import type {HostMembershipDocument} from
   "../shared/generated/firestoreAdminTypes";
 import {
+  applyPrepaidIntent,
   applySubscriptionSnapshot,
   collections,
   readProgram,
@@ -20,6 +21,8 @@ import {
  * Stops billing for every membership of a deleted account before its
  * membership records are erased, so counters stay correct and no renewal is
  * collected afterwards. Charge ledgers are retained as payment records.
+ * A prepaid membership has nothing to stop at the provider, so it expires
+ * at once and is never refunded.
  */
 export async function endAccountHostMemberships(uid: string,
   runtime: HostMembershipRuntime = defaultHostMembershipRuntime):
@@ -36,6 +39,12 @@ export async function endAccountHostMemberships(uid: string,
   for (const doc of live) {
     try {
       const membership = doc.data() as HostMembershipDocument;
+      if (membership.billing === "prepaid") {
+        await applyPrepaidIntent({db, membershipId: doc.id,
+          intent: "accountDeleted", nowMillis: runtime.nowMillis()});
+        ended++;
+        continue;
+      }
       const program = membership.payment ? null :
         await db.runTransaction((tx) =>
           readProgram(db, tx, membership.organizerId));
