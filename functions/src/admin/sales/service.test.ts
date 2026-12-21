@@ -9,9 +9,13 @@ import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
 import {assertSalesFinanceAuthority, executeSalesAction,
   executeSalesRead} from "./service";
-import {qualificationPolicyHash} from "./qualificationPolicy";
+import {evaluateQualification, matchingHold, qualificationPolicyHash} from
+  "./qualificationPolicy";
 import type {SalesServiceDeps} from "./service";
 import type {SalesPrincipal} from "./types";
+import {dailyNewThreadCap, localDate, queueEntryForApprovedDraft} from
+  "./outreach";
+import {salesRelationshipId} from "./records";
 
 type Doc = Record<string, unknown>;
 class FakeRef {
@@ -1434,4 +1438,594 @@ test("history promotion rechecks Owner, account state and replay scope",
       payload, deps), /Sales processing is restricted/u);
     assert.equal([...db.docs.keys()].filter((key) =>
       key.startsWith("salesImportHistoryRecords/")).length, 1);
+  });
+
+// The outreach queue (outreach.ts): leases under the private daily cap, and
+// confirmations that log the send and open the follow-up.
+const owner: SalesPrincipal = {uid: "owner-1", roles: ["adminOwner"]};
+const clearList = async () => ({state: "clear" as const});
+function outreachFixture(organizers = 3) {
+  const {db, deps} = fixture();
+  deps.now = () => new Date("2026-12-21T05:00:00.000Z");
+  deps.outreachSuppression = clearList;
+  const rules = [{ruleId: "activity", claimKey: "recurrence",
+    sourceTypes: ["public_web"], confidence: ["high"], minimumCount: 1,
+    distinctSignalIds: false, distinctSourceRoots: false, maxAgeDays: 30}];
+  const qualification = {policyId: "synthetic-outreach", version: "v1",
+    policyHash: qualificationPolicyHash({policyId: "synthetic-outreach",
+      version: "v1", rules})};
+  db.docs.set("salesSettings/qualificationPolicy", {schemaVersion: 1,
+    classification: "sales_private", status: "active", rules,
+    ...qualification});
+  for (let index = 1; index <= organizers; index++) {
+    const organizerId = `org-${index}`;
+    db.docs.set(`salesEvidence/activity-${index}`, {
+      classification: "sales_private", evidenceId: `activity-${index}`,
+      organizerId, contactId: null, claimKey: "recurrence",
+      sourceType: "public_web", sourceRef: "https://example.com/events",
+      confidence: "high", observedAt: "2026-12-15T00:00:00.000Z",
+      validThrough: null});
+    db.docs.set(`organizers/${organizerId}`, {name: `Lantern Club ${index}`,
+      instagramHandle: `lantern.club${index}`});
+    db.docs.set(`organizerSalesAccounts/${organizerId}`, {
+      classification: "sales_private", organizerId, revision: 1,
+      researchStatus: "qualified", suppressionStatus: "clear",
+      duplicateReviewRequired: false, qualificationPolicy: qualification});
+    db.docs.set(`salesContactRelationships/${salesRelationshipId(organizerId,
+      "contact-1")}`, {classification: "sales_private", organizerId,
+      contactId: "contact-1", contactabilityStatus: "draft_reviewed",
+      draftReviewEvidenceId: `evidence-${index}`,
+      endpoints: [{kind: "email", value: `host${index}@example.com`,
+        verificationStatus: "unverified"}]});
+    db.docs.set(`salesEvidence/evidence-${index}`, {
+      classification: "sales_private", organizerId, contactId: "contact-1",
+      observedAt: "2026-12-01T00:00:00.000Z", validThrough: null});
+    db.docs.set(`salesOpportunities/opp-${index}`, {schemaVersion: 1,
+      classification: "sales_private", opportunityId: `opp-${index}`,
+      organizerId, revision: 1, motion: "host", stage: "ready_to_contact",
+      ownerUid: "admin-1", nextStep: null, nextStepAt: null,
+      stageEnteredAt: "2026-12-01T00:00:00.000Z",
+      createdAt: "2026-12-01T00:00:00.000Z",
+      updatedAt: "2026-12-01T00:00:00.000Z", updatedBy: "admin-1"});
+    const contentHash = String(index).repeat(64).slice(0, 64);
+    db.docs.set(`salesOutreachDrafts/draft-${index}`, {
+      classification: "sales_private", draftId: `draft-${index}`, organizerId,
+      status: "approved", draft: {channel: "message", subject: null,
+        text: `Hello, club ${index}.`, contentHash}});
+    db.docs.set(`salesOutreachQueue/draft-${index}`,
+      queueEntryForApprovedDraft({draftId: `draft-${index}`, organizerId,
+        contactId: "contact-1", opportunityId: `opp-${index}`,
+        channel: "message", contentHash},
+      `2026-12-20T0${index}:00:00.000Z`) as unknown as Doc);
+  }
+  return {db, deps};
+}
+const policy = {timeZone: "Asia/Kolkata", rampStartsOn: "2026-12-14",
+  startingDailyCap: 1, weeklyIncrease: 1, maximumDailyCap: 5,
+  followUpDays: 3};
+
+test("the ramp grows weekly up to its maximum, and is zero before it starts",
+  () => {
+    assert.equal(dailyNewThreadCap(policy, "2026-12-13"), 0);
+    assert.equal(dailyNewThreadCap(policy, "2026-12-14"), 1);
+    assert.equal(dailyNewThreadCap(policy, "2026-12-21"), 2);
+    assert.equal(dailyNewThreadCap(policy, "2027-06-01"), 5);
+    assert.equal(localDate(new Date("2026-12-20T20:00:00.000Z"),
+      "Asia/Kolkata"), "2026-12-21");
+  });
+
+test("no policy, no messages; only the Admin Owner saves one", async () => {
+  const {db, deps} = outreachFixture();
+  await assert.rejects(executeSalesAction(employee, "outreach.next",
+    {requestId: "req-next-0001", limit: 5}, deps),
+  /outreach policy isn't set/u);
+  await assert.rejects(executeSalesAction(employee, "outreach.policy.save",
+    {requestId: "req-policy-01", expectedRevision: 0, policy}, deps),
+  /Admin Owner/u);
+  await assert.rejects(executeSalesAction({...owner, clientId: "cli",
+    delegationId: "d", allowedActions: ["outreach.policy.save"],
+    organizerIds: []}, "outreach.policy.save",
+  {requestId: "req-policy-02", expectedRevision: 0, policy}, deps),
+  /Admin Owner|delegation/u);
+  await executeSalesAction(owner, "outreach.policy.save",
+    {requestId: "req-policy-03", expectedRevision: 0, policy}, deps);
+  assert.equal((db.docs.get("salesSettings/outreachPolicy")?.outreach as
+    Doc).maximumDailyCap, 5);
+  await assert.rejects(executeSalesAction(owner, "outreach.policy.save",
+    {requestId: "req-policy-04", expectedRevision: 0, policy}, deps),
+  /changed since review/u);
+});
+
+test("next leases up to the cap of new conversations, one per organizer",
+  async () => {
+    const {db, deps} = outreachFixture();
+    await executeSalesAction(owner, "outreach.policy.save",
+      {requestId: "req-policy-01", expectedRevision: 0, policy}, deps);
+    const first = await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-0001", limit: 5}, deps);
+    const items = first.items as Doc[];
+    assert.deepEqual(items.map((item) => [item.draftId, item.channel,
+      item.instagramHandle, item.newThread]), [
+      ["draft-1", "instagram_dm", "lantern.club1", true],
+      ["draft-2", "instagram_dm", "lantern.club2", true],
+    ], "the cap on 21 Dec is two new conversations");
+    assert.equal(items[0].text, "Hello, club 1.");
+    assert.deepEqual((first.held as Doc[]).map((row) => row.reason),
+      ["daily_cap_reached"]);
+    assert.deepEqual(first.quota, {date: "2026-12-21",
+      timeZone: "Asia/Kolkata", cap: 2, used: 2, left: 0});
+    assert.equal(db.docs.get("salesOutreachQueue/draft-1")?.state, "leased");
+
+    // A second agent sees nothing new: the leases hold and the cap is spent.
+    const other = await executeSalesAction({uid: "admin-2", roles: ["admin"]},
+      "outreach.next", {requestId: "req-next-0002", limit: 5}, deps);
+    assert.deepEqual(other.items, []);
+
+    // Replaying the same request returns the same lease, writing nothing.
+    const replay = await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-0001", limit: 5}, deps);
+    assert.deepEqual(replay.items, first.items);
+  });
+
+test("a send logs the activity, opens the follow-up and moves the stage",
+  async () => {
+    const {db, deps} = outreachFixture(1);
+    await executeSalesAction(owner, "outreach.policy.save",
+      {requestId: "req-policy-01", expectedRevision: 0, policy}, deps);
+    await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-0001", limit: 1}, deps);
+    await assert.rejects(executeSalesAction({uid: "admin-2", roles: ["admin"]},
+      "outreach.confirm", {requestId: "req-confirm-1", organizerId: "org-1",
+        draftId: "draft-1", outcome: "sent",
+        occurredAt: "2026-12-21T04:59:00.000Z"}, deps),
+    /isn't leased to you/u);
+    const result = await executeSalesAction(employee, "outreach.confirm",
+      {requestId: "req-confirm-2", organizerId: "org-1", draftId: "draft-1",
+        outcome: "sent", occurredAt: "2026-12-21T04:59:00.000Z"}, deps);
+    const message = result.message as Doc;
+    assert.equal(message.state, "sent");
+    assert.equal(message.opportunityStage, "contacted");
+    const activity = db.docs.get(`salesActivities/${message.activityId}`);
+    assert.deepEqual([activity?.type, activity?.channel, activity?.draftId,
+      activity?.recipientType, activity?.providerConfirmed], [
+      "outreach_sent_manual", "instagram_dm", "draft-1",
+      "organizer_account", false]);
+    const task = db.docs.get(`salesTasks/${message.followUpTaskId}`);
+    assert.deepEqual([task?.kind, task?.status, task?.dueAt], ["follow_up",
+      "open", "2026-12-24T04:59:00.000Z"]);
+    const opportunity = db.docs.get("salesOpportunities/opp-1");
+    assert.deepEqual([opportunity?.stage, opportunity?.nextStepAt],
+      ["contacted", "2026-12-24T04:59:00.000Z"]);
+    assert.equal([...db.docs.keys()].filter((key) =>
+      key.startsWith("salesOpportunityStageHistory/")).length, 1);
+    await assert.rejects(executeSalesAction(employee, "outreach.confirm",
+      {requestId: "req-confirm-3", organizerId: "org-1", draftId: "draft-1",
+        outcome: "sent", occurredAt: "2026-12-21T04:59:00.000Z"}, deps),
+    /isn't leased to you/u, "a message is confirmed once");
+
+    // A later draft to the same organizer is a follow-up, outside the cap.
+    db.docs.set("salesOutreachDrafts/draft-9", {
+      classification: "sales_private", draftId: "draft-9",
+      organizerId: "org-1", status: "approved", draft: {channel: "message",
+        subject: null, text: "A second note.", contentHash: "9".repeat(64)}});
+    db.docs.set("salesOutreachQueue/draft-9", queueEntryForApprovedDraft({
+      draftId: "draft-9", organizerId: "org-1", contactId: "contact-1",
+      opportunityId: "opp-1", channel: "message",
+      contentHash: "9".repeat(64)}, "2026-12-21T05:00:00.000Z") as unknown as
+      Doc);
+    const next = await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-0002", limit: 1}, deps);
+    assert.deepEqual((next.items as Doc[]).map((item) =>
+      [item.draftId, item.newThread]), [["draft-9", false]]);
+  });
+
+test("not sending gives the place back; expired leases return to the queue",
+  async () => {
+    const {db, deps} = outreachFixture(2);
+    await executeSalesAction(owner, "outreach.policy.save", {
+      requestId: "req-policy-01", expectedRevision: 0,
+      policy: {...policy, weeklyIncrease: 0}}, deps);
+    const first = await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-0001", limit: 5}, deps);
+    assert.deepEqual((first.items as Doc[]).map((item) => item.draftId),
+      ["draft-1"]);
+    await assert.rejects(executeSalesAction(employee, "outreach.confirm",
+      {requestId: "req-confirm-1", organizerId: "org-1", draftId: "draft-1",
+        outcome: "not_sent", occurredAt: "2026-12-21T04:59:00.000Z"}, deps),
+    /reason goes with not_sent/u);
+    await executeSalesAction(employee, "outreach.confirm",
+      {requestId: "req-confirm-2", organizerId: "org-1", draftId: "draft-1",
+        outcome: "not_sent", reason: "recipient_unavailable",
+        occurredAt: "2026-12-21T04:59:00.000Z"}, deps);
+    const second = await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-0002", limit: 5}, deps);
+    assert.deepEqual((second.items as Doc[]).map((item) => item.draftId),
+      ["draft-2"], "the place draft-1 gave back goes to draft-2");
+
+    deps.now = () => new Date("2026-12-21T06:00:00.000Z");
+    const later = await executeSalesAction({uid: "admin-2", roles: ["admin"]},
+      "outreach.next", {requestId: "req-next-0003", limit: 5}, deps);
+    assert.deepEqual((later.items as Doc[]).map((item) => item.draftId),
+      ["draft-2"], "an expired lease is handed out again");
+    assert.equal((db.docs.get("salesOutreachQueue/draft-2")?.lease as Doc)
+      .holderUid, "admin-2");
+  });
+
+test("a message is held, not leased, when anything about it changed",
+  async () => {
+    const {db, deps} = outreachFixture(5);
+    await executeSalesAction(owner, "outreach.policy.save", {
+      requestId: "req-policy-01", expectedRevision: 0,
+      policy: {...policy, startingDailyCap: 5}}, deps);
+    db.docs.set("organizerSalesAccounts/org-1", {
+      ...db.docs.get("organizerSalesAccounts/org-1"),
+      suppressionStatus: "held"});
+    db.docs.set("salesOutreachDrafts/draft-2", {
+      ...db.docs.get("salesOutreachDrafts/draft-2"), status: "pending_review"});
+    db.docs.set("organizers/org-3", {name: "Lantern Club 3"});
+    db.docs.set("salesPrivacyRestrictions/org-4", {organizerId: "org-4"});
+    deps.outreachSuppression = async (_reader, _db, organizer) =>
+      organizer.name === "Lantern Club 5" ?
+        {state: "suppressed", match: {caseId: "case-1", reason: "x",
+          ref: {} as FirebaseFirestore.DocumentReference, data: {}}} :
+        {state: "clear"};
+    const result = await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-0001", limit: 5}, deps);
+    assert.deepEqual(result.items, []);
+    assert.deepEqual((result.held as Doc[]).map((row) =>
+      [row.draftId, row.reason]), [
+      ["draft-1", "account_suppressed"],
+      ["draft-2", "draft_changed"],
+      ["draft-3", "no_recipient"],
+      ["draft-4", "privacy_restricted"],
+      ["draft-5", "listing_suppressed"],
+    ]);
+  });
+
+test("a message waits when its activity evidence has gone stale", async () => {
+  const {db, deps} = outreachFixture(2);
+  await executeSalesAction(owner, "outreach.policy.save", {
+    requestId: "req-policy-01", expectedRevision: 0,
+    policy: {...policy, startingDailyCap: 5}}, deps);
+  db.docs.set("salesEvidence/activity-1", {
+    ...db.docs.get("salesEvidence/activity-1"),
+    observedAt: "2026-10-01T00:00:00.000Z"});
+  const result = await executeSalesAction(employee, "outreach.next",
+    {requestId: "req-next-0001", limit: 5}, deps);
+  assert.deepEqual((result.items as Doc[]).map((row) => row.draftId),
+    ["draft-2"]);
+  assert.deepEqual((result.held as Doc[]).map((row) =>
+    [row.draftId, row.reason]), [["draft-1", "qualification_expired"]]);
+});
+
+const holdRules = [{ruleId: "activity", claimKey: "recurrence" as const,
+  sourceTypes: ["first_party", "public_web"], confidence: ["high", "medium"],
+  minimumCount: 1, distinctSignalIds: false, distinctSourceRoots: false,
+  maxAgeDays: 30, signalIds: ["event-seen"], observedOnly: true}];
+const holds = [{holdId: "adjacent", claimKey: "other",
+  signalIds: ["watch-a"], confidence: ["high", "medium"]}];
+const holdPolicy = {schemaVersion: 1, classification: "sales_private",
+  status: "active", policyId: "synthetic-holds", version: "v1",
+  rules: holdRules, holds, policyHash: qualificationPolicyHash({
+    policyId: "synthetic-holds", version: "v1", rules: holdRules, holds})};
+
+test("rules can count only some signals, and only observed evidence", () => {
+  const row = {classification: "sales_private", organizerId: "org-1",
+    contactId: null, claimKey: "recurrence", sourceType: "public_web",
+    sourceRef: "https://example.com/a", confidence: "high",
+    observedAt: "2026-12-10T00:00:00.000Z", validThrough: null};
+  const at = "2026-12-20T00:00:00.000Z";
+  const check = (rows: Doc[]) =>
+    evaluateQualification(holdPolicy, "org-1", rows, at).qualified;
+  assert.equal(check([{...row, signalId: "other-signal"}]), false);
+  assert.equal(check([{...row, signalId: "event-seen", basis: "inferred"}]),
+    false);
+  assert.equal(check([{...row, signalId: "event-seen"}]), true);
+  assert.equal(check([{...row, signalId: "event-seen",
+    observedAt: "2026-11-01T00:00:00.000Z"}]), false, "older than 30 days");
+  // A policy written before holds keeps its hash.
+  const {holds: _unused, ...withoutHolds} = holdPolicy;
+  void _unused;
+  assert.equal(qualificationPolicyHash(withoutHolds),
+    qualificationPolicyHash({policyId: "synthetic-holds", version: "v1",
+      rules: holdRules}));
+  assert.equal(matchingHold(holdPolicy, "org-1",
+    [{...row, claimKey: "other", signalId: "watch-a", evidenceId: "e-1"}], at)
+    ?.holdId, "adjacent");
+  assert.equal(matchingHold(holdPolicy, "org-1",
+    [{...row, claimKey: "other", signalId: "watch-a", confidence: "low"}], at),
+  null, "low confidence does not hold");
+});
+
+test("evidence that meets a hold holds the account until it is corrected",
+  async () => {
+    const {db, deps} = fixture();
+    await executeSalesAction(employee, "hosts.create", create, deps);
+    db.docs.set("salesSettings/qualificationPolicy", holdPolicy);
+    const evidence = {organizerId: "org-1", claimKey: "other",
+      sourceType: "public_web", sourceRef: "https://example.com/about",
+      observedAt: "2026-09-27T00:00:00.000Z", confidence: "high"};
+    const quiet = await executeSalesAction(employee, "evidence.add", {
+      ...evidence, requestId: "req-evidence-1", signalId: "unrelated"}, deps);
+    assert.equal(quiet.hold, undefined);
+    assert.equal(db.docs.get("organizerSalesAccounts/org-1")
+      ?.suppressionStatus, "clear");
+    const held = await executeSalesAction(employee, "evidence.add", {
+      ...evidence, requestId: "req-evidence-2", signalId: "watch-a"}, deps);
+    const account = db.docs.get("organizerSalesAccounts/org-1")!;
+    assert.equal(account.suppressionStatus, "held");
+    assert.equal(account.revision, 2);
+    const decision = db.docs.get(`salesSuppressionDecisions/${
+      (held.hold as Doc).decisionId}`)!;
+    assert.equal(decision.status, "held");
+    assert.equal(decision.evidenceId, (held.evidence as Doc).evidenceId);
+    await assert.rejects(executeSalesAction(employee,
+      "accounts.setSuppression", {organizerId: "org-1",
+        requestId: "req-clear-0001", expectedRevision: 2, status: "clear",
+        reason: "Reviewed"}, deps), /policy hold still applies/u);
+    // Correcting the evidence lifts the block on clearing it.
+    db.docs.set(`salesEvidence/${(held.evidence as Doc).evidenceId}`, {
+      ...db.docs.get(`salesEvidence/${(held.evidence as Doc).evidenceId}`),
+      validThrough: "2026-09-27T12:00:00.000Z"});
+    await executeSalesAction(employee, "accounts.setSuppression", {
+      organizerId: "org-1", requestId: "req-clear-0002", expectedRevision: 2,
+      status: "clear", reason: "Reviewed"}, deps);
+  });
+
+const queueAgent: SalesPrincipal = {uid: "admin-1", roles: ["admin"],
+  clientId: "agent-a", clientAuthUid: "agent-a-uid", delegationId: "queue-a",
+  allowedActions: ["outreach.status", "outreach.next", "outreach.confirm"],
+  organizerIds: [], queueWide: true, readEndpoints: false};
+
+test("a queue-wide agent works the whole queue, and only the queue",
+  async () => {
+    const {deps} = outreachFixture(2);
+    // The gateway's live delegation check, which the service requires.
+    const checked: string[] = [];
+    deps.authorizeInTransaction = async (_tx, _db, principal, action) => {
+      checked.push(`${principal.clientId}:${action}`);
+    };
+    deps.authorizeRead = async () => undefined;
+    await executeSalesAction(owner, "outreach.policy.save", {
+      requestId: "req-policy-01", expectedRevision: 0,
+      policy: {...policy, startingDailyCap: 5}}, deps);
+    const leased = await executeSalesAction(queueAgent, "outreach.next",
+      {requestId: "req-next-0001", limit: 5}, deps);
+    assert.deepEqual((leased.items as Doc[]).map((row) =>
+      [row.draftId, row.channel]), [["draft-1", "instagram_dm"],
+      ["draft-2", "instagram_dm"]]);
+    // Another agent acting for the same employee holds no lease.
+    await assert.rejects(executeSalesAction({...queueAgent,
+      clientId: "agent-b", delegationId: "queue-b"}, "outreach.confirm",
+    {requestId: "req-confirm-1", organizerId: "org-1", draftId: "draft-1",
+      outcome: "sent", occurredAt: "2026-12-21T04:59:00.000Z"}, deps),
+    /isn't leased to you/u);
+    await assert.rejects(executeSalesAction(employee, "outreach.confirm",
+      {requestId: "req-confirm-2", organizerId: "org-1", draftId: "draft-1",
+        outcome: "sent", occurredAt: "2026-12-21T04:59:00.000Z"}, deps),
+    /isn't leased to you/u, "nor does the employee's own session");
+    const sent = await executeSalesAction(queueAgent, "outreach.confirm",
+      {requestId: "req-confirm-3", organizerId: "org-1", draftId: "draft-1",
+        outcome: "sent", occurredAt: "2026-12-21T04:59:00.000Z"}, deps);
+    assert.equal((sent.message as Doc).state, "sent");
+    assert.ok(checked.includes("agent-a:outreach.next"));
+    await assert.rejects(executeSalesAction({...queueAgent,
+      allowedActions: [...queueAgent.allowedActions!, "tasks.upsert"]},
+    "tasks.upsert", {organizerId: "org-1", requestId: "req-task-0001",
+      expectedRevision: 0, task: {kind: "research", title: "Look again",
+        dueAt: "2026-12-22T00:00:00.000Z", status: "open",
+        ownerUid: "admin-1"}}, deps),
+    /covers only the outreach queue/u);
+  });
+
+test("the Admin Owner saves the qualification policy and the server hashes it",
+  async () => {
+    const {db, deps} = fixture();
+    const policyInput = {policyId: "synthetic-saved", version: "v1",
+      rules: holdRules, holds};
+    const save = (requestId: string, expectedRevision: number,
+      policyValue: Record<string, unknown> = policyInput) =>
+      executeSalesAction(owner, "qualification.policy.save",
+        {requestId, expectedRevision, policy: policyValue}, deps);
+    await assert.rejects(executeSalesAction(employee,
+      "qualification.policy.save", {requestId: "req-qual-0001",
+        expectedRevision: 0, policy: policyInput}, deps), /Admin Owner/u);
+    const saved = await save("req-qual-0002", 0);
+    const stored = db.docs.get("salesSettings/qualificationPolicy")!;
+    assert.equal(stored.policyHash, qualificationPolicyHash(policyInput));
+    assert.equal(stored.revision, 1);
+    assert.equal((saved.policy as Doc).policyHash, stored.policyHash);
+    // The stored document still reads as a valid policy.
+    assert.equal(matchingHold(stored, "org-1", [], "2026-09-28T00:00:00.000Z"),
+      null);
+    await assert.rejects(save("req-qual-0003", 0), /changed since review/u);
+    await assert.rejects(save("req-qual-0004", 1, {...policyInput,
+      rules: [{...holdRules[0], maxAgeDays: 10}]}), /new version/u);
+    await save("req-qual-0005", 1, {...policyInput, version: "v2",
+      rules: [{...holdRules[0], maxAgeDays: 10}]});
+    assert.equal(db.docs.get("salesSettings/qualificationPolicy")?.revision, 2);
+    await assert.rejects(save("req-qual-0006", 2, {...policyInput,
+      version: "v3", policyHash: "0".repeat(64)}));
+  });
+
+test("only the Admin Owner saves templates, and status shows them",
+  async () => {
+    const {db, deps} = outreachFixture(1);
+    const templates = [{templateId: "example-cta", kind: "cta",
+      text: "Example closing line.", offer: null}];
+    await assert.rejects(executeSalesAction(employee,
+      "outreach.templates.save", {requestId: "req-templates-1",
+        expectedRevision: 0, templates}, deps), /Admin Owner/u);
+    await assert.rejects(executeSalesAction(owner, "outreach.templates.save",
+      {requestId: "req-templates-2", expectedRevision: 0,
+        templates: [...templates, ...templates]}, deps), /its own id/u);
+    await assert.rejects(executeSalesAction(owner, "outreach.templates.save",
+      {requestId: "req-templates-3", expectedRevision: 0,
+        templates: [{...templates[0], offer: "founding_place"}]}, deps),
+    /Only a capability template/u);
+    await executeSalesAction(owner, "outreach.templates.save",
+      {requestId: "req-templates-4", expectedRevision: 0, templates}, deps);
+    const stored = db.docs.get("salesSettings/outreachTemplates") as Doc;
+    assert.equal(stored.revision, 1);
+    assert.equal(stored.updatedBy, owner.uid);
+    await assert.rejects(executeSalesAction(owner, "outreach.templates.save",
+      {requestId: "req-templates-5", expectedRevision: 0, templates}, deps),
+    /changed since review/u);
+    const status = await executeSalesRead(employee, "outreach.status", {},
+      deps);
+    assert.deepEqual(status.templates, {revision: 1, items: templates});
+  });
+
+test("a founding message is handed out only while its city has places",
+  async () => {
+    const {db, deps} = outreachFixture(1);
+    await executeSalesAction(owner, "outreach.policy.save", {
+      requestId: "req-policy-01", expectedRevision: 0, policy}, deps);
+    db.docs.set("salesOutreachQueue/draft-1", {
+      ...db.docs.get("salesOutreachQueue/draft-1"), foundingOffer: true});
+    db.docs.set("organizers/org-1", {...db.docs.get("organizers/org-1"),
+      locationMarketId: "in-mh-mumbai"});
+    const offer = {schemaVersion: 1, marketId: "in-mh-mumbai", revision: 1,
+      cap: 50, endsAtMillis: null, trialDays: 90, takenCount: 50,
+      openedAtMillis: 1, lastPlaceAtMillis: 2, reason: "Example reason",
+      updatedByUid: "owner", updatedAtMillis: 1};
+    db.docs.set("foundingHostOffers/in-mh-mumbai", offer);
+    const soldOut = await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-0001", limit: 5}, deps);
+    assert.deepEqual(soldOut.items, []);
+    assert.deepEqual((soldOut.held as Doc[]).map((row) => row.reason),
+      ["founding_places_gone"]);
+    db.docs.set("foundingHostOffers/in-mh-mumbai", {...offer, takenCount: 3});
+    const open = await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-0002", limit: 5}, deps);
+    assert.deepEqual((open.items as Doc[]).map((item) => item.draftId),
+      ["draft-1"]);
+  });
+
+test("a logged reply closes the follow-up and moves the deal on",
+  async () => {
+    const {db, deps} = outreachFixture(1);
+    // The queue fixture's account is the minimum outreach reads; the log
+    // reads the whole account, so start from one Sales created.
+    const full = fixture();
+    await executeSalesAction(employee, "hosts.create", create, full.deps);
+    db.docs.set("organizerSalesAccounts/org-1", {
+      ...full.db.docs.get("organizerSalesAccounts/org-1"),
+      ...db.docs.get("organizerSalesAccounts/org-1")});
+    await executeSalesAction(owner, "outreach.policy.save",
+      {requestId: "req-policy-01", expectedRevision: 0, policy}, deps);
+    await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-0001", limit: 1}, deps);
+    const sent = (await executeSalesAction(employee, "outreach.confirm",
+      {requestId: "req-confirm-2", organizerId: "org-1", draftId: "draft-1",
+        outcome: "sent", occurredAt: "2026-12-21T04:00:00.000Z"}, deps))
+      .message as Doc;
+    // A reply dated before the send answers nothing from the queue.
+    const early = await executeSalesAction(employee, "activities.log",
+      {requestId: "req-reply-early", organizerId: "org-1", type: "reply",
+        occurredAt: "2026-12-21T03:00:00.000Z", note: "An older message."},
+      deps);
+    assert.deepEqual([early.closedTaskIds, early.opportunityStage], [[], null]);
+    assert.equal(db.docs.get(`salesTasks/${sent.followUpTaskId}`)?.status,
+      "open");
+
+    const result = await executeSalesAction(employee, "activities.log",
+      {requestId: "req-reply-0001", organizerId: "org-1", type: "reply",
+        occurredAt: "2026-12-21T04:30:00.000Z", note: "They want a demo."},
+      deps);
+    assert.deepEqual(result.closedTaskIds, [sent.followUpTaskId]);
+    assert.equal(result.opportunityStage, "in_conversation");
+    assert.equal((result.activity as Doc).opportunityId, "opp-1");
+    const task = db.docs.get(`salesTasks/${sent.followUpTaskId}`);
+    assert.deepEqual([task?.status, task?.revision, task?.updatedBy],
+      ["completed", 2, "admin-1"]);
+    const opportunity = db.docs.get("salesOpportunities/opp-1");
+    assert.deepEqual([opportunity?.stage, opportunity?.nextStep,
+      opportunity?.nextStepAt], ["in_conversation", "Answer their reply",
+      "2026-12-22T05:00:00.000Z"]);
+    assert.equal([...db.docs.keys()].filter((key) =>
+      key.startsWith("salesOpportunityStageHistory/")).length, 2);
+
+    // A second reply changes nothing more: no open follow-up, stage kept.
+    const again = await executeSalesAction(employee, "activities.log",
+      {requestId: "req-reply-0002", organizerId: "org-1", type: "reply",
+        occurredAt: "2026-12-21T04:40:00.000Z", note: "And a date."}, deps);
+    assert.deepEqual([again.closedTaskIds, again.opportunityStage],
+      [[], "in_conversation"]);
+    assert.equal(db.docs.get("salesOpportunities/opp-1")?.revision,
+      opportunity?.revision);
+
+    // Other activity types leave tasks and deals alone.
+    const note = await executeSalesAction(employee, "activities.log",
+      {requestId: "req-note-00001", organizerId: "org-1", type: "note",
+        occurredAt: "2026-12-21T04:50:00.000Z", note: "Noted."}, deps);
+    assert.deepEqual(Object.keys(note).sort(), ["activity", "receipt"]);
+  });
+
+test("an import's emails and phones are offered and added with evidence",
+  async () => {
+    const {db, deps} = fixture();
+    await executeSalesAction(employee, "hosts.create", create, deps);
+    const rowId = "c".repeat(64);
+    db.docs.set(`salesImportRows/${rowId}`, {classification: "sales_private",
+      organizerId: "org-1", sourceId: "source-a",
+      importedAt: "2026-09-20T00:00:00.000Z", contactRoutes: [
+        {kind: "email", value: "hello@example.test"},
+        {kind: "phone", value: "+919876543210"}]});
+    db.docs.set(`salesImportRows/${"d".repeat(64)}`, {
+      classification: "sales_private", organizerId: "org-other",
+      sourceId: "source-a", importedAt: "2026-09-20T00:00:00.000Z",
+      contactRoutes: [{kind: "email", value: "other@example.test"}]});
+    const listed = await executeSalesRead(employee, "contacts.list",
+      {organizerId: "org-1"}, deps);
+    assert.deepEqual((listed.importedRoutes as Doc[]).map((route) =>
+      [route.importRowId, route.kind, route.value]), [
+      [rowId, "email", "hello@example.test"],
+      [rowId, "phone", "+919876543210"]]);
+
+    const contact = (endpoints: Doc[], requestId: string,
+      importRowId = rowId) =>
+      executeSalesAction(employee, "contacts.upsert", {organizerId: "org-1",
+        requestId, expectedRevision: 0, importRowId,
+        contact: {displayName: "Example Host"},
+        relationship: {role: "Listed business contact",
+          decisionInfluence: "unknown", primary: true, endpoints}}, deps);
+    await assert.rejects(contact([{kind: "email", value: "typed@example.test",
+      verificationStatus: "unverified"}], "req-import-bad1"),
+    /one the import listed/u);
+    await assert.rejects(contact([{kind: "email", value: "other@example.test",
+      verificationStatus: "unverified"}], "req-import-bad2", "d".repeat(64)),
+    /doesn't belong to this host/u);
+
+    const added = await contact([{kind: "email", value: "hello@example.test",
+      verificationStatus: "unverified"}], "req-import-0001");
+    const contactId = (added.contact as Doc).contactId as string;
+    const endpoint = ((added.relationship as Doc).endpoints as Doc[])[0];
+    const evidence = db.docs.get(`salesEvidence/${endpoint.evidenceId}`);
+    assert.deepEqual([evidence?.contactId, evidence?.sourceType,
+      evidence?.sourceRef, evidence?.observedAt], [contactId,
+      "import_artifact", `salesImportRows/${rowId}`,
+      "2026-09-20T00:00:00.000Z"]);
+
+    // The added email leaves the list; the phone is still offered.
+    const after = await executeSalesRead(employee, "contacts.list",
+      {organizerId: "org-1"}, deps);
+    assert.deepEqual((after.importedRoutes as Doc[]).map((route) =>
+      route.value), ["+919876543210"]);
+    // The import evidence is enough to review the contact for drafts.
+    const reviewed = await executeSalesAction(employee,
+      "contacts.setContactability", {organizerId: "org-1", contactId,
+        requestId: "req-review-imp1", expectedRevision: 1,
+        status: "draft_reviewed", reason: "Listed on their own page",
+        evidenceId: endpoint.evidenceId}, deps);
+    assert.equal((reviewed.relationship as Doc).contactabilityStatus,
+      "draft_reviewed");
+    // A reader without endpoints gets no imported routes either.
+    const blind = await executeSalesRead({...employee, clientId: "client-1",
+      clientAuthUid: "service-1", delegationId: "grant-1",
+      organizerIds: ["org-1"], allowedActions: ["contacts.list"],
+      readEndpoints: false}, "contacts.list", {organizerId: "org-1"},
+    {...deps, authorizeRead: async () => undefined,
+      authorizeInTransaction: async () => undefined});
+    assert.equal("importedRoutes" in blind, false);
   });

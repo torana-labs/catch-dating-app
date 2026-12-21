@@ -1,8 +1,10 @@
 import {brand} from "@catch/brand";
-import {CatchButton, CatchEmptyState, CatchGap, CatchSection, CatchTable, CatchLegacyText, type CatchTableColumn} from "@catch/web-ui";
+import {CatchButton, CatchEmptyState, CatchSection, CatchStack, CatchTable, CatchText, type CatchTableColumn} from "@catch/web-ui";
 import {dataMode} from "../../../shared/api/dataMode";
 import {lifecycleLabels, stageLabel} from "../controllers/salesLabels";
 import {useSalesFunnelController} from "../controllers/useSalesFunnelController";
+import type {SalesOutreachReport} from "../api/salesFunnelRepository";
+import {MIN_SENDS_FOR_RATE, replyRate, salesChannelLabels, salesCopySlotLabels, salesRecipientLabels} from "../controllers/salesReplyRates";
 
 interface StageRow {
   key: string;
@@ -42,28 +44,72 @@ function SalesFunnelWorkspace({actorUid}: {actorUid: string}) {
   const value = report.isSuccess ? report.data : null;
   return (
     <CatchSection title="Company pipeline" dividers="none">
-      <CatchGap size="related">
-        <CatchLegacyText as="p" variant="supporting">All active Sales hosts at one snapshot, including hosts on an outreach hold.
-          Archived and privacy-restricted hosts are excluded.</CatchLegacyText>
-        {report.isPending ? <CatchLegacyText as="p" variant="supporting">Loading company totals…</CatchLegacyText> : null}
+      <CatchStack gap={12}>
+        <CatchText as="p" tone="secondary" variant="body-small">All active Sales hosts at one snapshot, including hosts on an outreach hold.
+          Archived and privacy-restricted hosts are excluded.</CatchText>
+        {report.isPending ? <CatchText as="p" tone="secondary" variant="body-small">Loading company totals…</CatchText> : null}
         {report.isError ? <CatchEmptyState title="Company totals could not be verified" message="No partial totals are shown."
           actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void report.refetch()} />} /> : null}
         {value ? <>
-          <CatchLegacyText as="p" variant="supporting">{value.activeHosts} hosts · {value.opportunities} opportunities across {value.hostsWithOpportunities} hosts.
-        {" "}As of {new Date(value.asOf).toLocaleString()}.</CatchLegacyText>
-          <CatchLegacyText as="p" variant="supporting">{value.overdueOpportunities} opportunities overdue · {value.opportunitiesMissingNextStep} missing a next step/date · {value.overdueObligations} overdue service, reply or review tasks.</CatchLegacyText>
+          <CatchText as="p" tone="secondary" variant="body-small">{value.activeHosts} hosts · {value.opportunities} opportunities across {value.hostsWithOpportunities} hosts.
+        {" "}As of {new Date(value.asOf).toLocaleString()}.</CatchText>
+          <CatchText as="p" tone="secondary" variant="body-small">{value.overdueOpportunities} opportunities overdue · {value.opportunitiesMissingNextStep} missing a next step/date · {value.overdueObligations} overdue service, reply or review tasks.</CatchText>
                 <CatchTable columns={columns} label="Company pipeline stages" rowKey="key" density="compact"
             rows={value.stages.map((row) => ({key: row.stage, stage: stageLabel(row.stage), opportunities: String(row.opportunities),
               hosts: String(row.distinctHosts), entered: String(row.distinctHostsEntered)}))} />
-          <CatchLegacyText as="p" variant="supporting">A host can have several opportunities and appear in several stages.
+          <CatchText as="p" tone="secondary" variant="body-small">A host can have several opportunities and appear in several stages.
         Stage entries since {new Date(value.since).toLocaleDateString()} describe recorded movement, including reopens; these are
-        not conversion rates. Revenue is verified separately, under each deal's payment.</CatchLegacyText>
+        not conversion rates. Revenue is verified separately, under each deal's payment.</CatchText>
           {value.lifecycle ? <CatchTable columns={lifecycleColumns} label={`Hosts on ${brand.name}`} rowKey="key" density="compact"
             rows={value.lifecycle.map((row) => ({key: row.stage, stage: lifecycleLabels[row.stage], hosts: String(row.hosts)}))} /> : null}
-          <CatchLegacyText as="p" variant="supporting">{value.heldHosts} hosts on hold · {value.duplicateReviewHosts} identity reviews · {value.excludedArchivedOrRestrictedHosts} archived or restricted hosts excluded.</CatchLegacyText>
+          {value.outreach ? <SalesOutreachReplies outreach={value.outreach} since={value.since} /> : null}
+          <CatchText as="p" tone="secondary" variant="body-small">{value.heldHosts} hosts on hold · {value.duplicateReviewHosts} identity reviews · {value.excludedArchivedOrRestrictedHosts} archived or restricted hosts excluded.</CatchText>
                 <CatchButton label="Refresh totals" variant="secondary" size="sm" onPressed={report.isFetching ? null : () => void report.refetch()} />
         </> : null}
-      </CatchGap>
+      </CatchStack>
     </CatchSection>
   );
+}
+
+interface RateRow {key: string; label: string; detail?: string; sends: string; replied: string; rate: string}
+
+const rateColumns = (first: string): CatchTableColumn<RateRow>[] => [
+  {key: "label", label: first, kind: "title"},
+  {key: "sends", label: "Sent", width: "90px"},
+  {key: "replied", label: "Replied", width: "90px"},
+  {key: "rate", label: "Reply rate", width: "110px"},
+];
+
+const row = (key: string, label: string, sends: number, replied: number): RateRow =>
+  ({key, label, sends: String(sends), replied: String(replied), rate: replyRate(sends, replied)});
+
+/** Reply rates by channel, recipient and copy feature, for the funnel's window. */
+function SalesOutreachReplies({outreach, since}: {outreach: SalesOutreachReport; since: string}) {
+  const sinceLabel = new Date(since).toLocaleDateString();
+  if (outreach.sends === 0) {
+    return <CatchText as="p" tone="secondary" variant="body-small">No confirmed sends since {sinceLabel}.</CatchText>;
+  }
+  return <CatchStack gap={16}>
+    <CatchStack gap={4}>
+      <CatchText as="h3" variant="title-row">Replies</CatchText>
+      <CatchText as="p" variant="body">
+        {outreach.sends} messages sent since {sinceLabel} · {outreach.replied} replied ({replyRate(outreach.sends, outreach.replied)}).
+      </CatchText>
+      <CatchText as="p" tone="secondary" variant="body-small">
+        A send counts as replied when the host replied before the next message to them. Rates show from {MIN_SENDS_FOR_RATE} sends.
+      </CatchText>
+    </CatchStack>
+    <CatchTable columns={rateColumns("Channel")} density="compact" label="Replies by channel" rowKey="key"
+      rows={outreach.byChannel.map((group) => row(group.key, salesChannelLabels[group.key] ?? group.key, group.sends, group.replied))} />
+    <CatchTable columns={rateColumns("Sent to")} density="compact" label="Replies by recipient" rowKey="key"
+      rows={outreach.byRecipientType.map((group) => row(group.key, salesRecipientLabels[group.key] ?? group.key, group.sends, group.replied))} />
+    <CatchTable columns={rateColumns("Line in the message")} density="compact" label="Replies by copy feature" rowKey="key"
+      rows={outreach.byCopyFeature.map((feature) => row(`${feature.slot}-${feature.templateId ?? "own"}`,
+        `${salesCopySlotLabels[feature.slot]}: ${feature.templateText ?? (feature.templateId ? feature.templateId : "written for each host")}`,
+        feature.sends, feature.replied))} />
+    {outreach.sendsWithoutDraft ? <CatchText as="p" tone="secondary" variant="body-small">
+      {outreach.sendsWithoutDraft === 1 ? "1 send had" : `${outreach.sendsWithoutDraft} sends had`} no readable draft,
+      {" "}so {outreach.sendsWithoutDraft === 1 ? "it counts" : "they count"} everywhere except the copy table.
+    </CatchText> : null}
+  </CatchStack>;
 }

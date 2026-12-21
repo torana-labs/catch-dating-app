@@ -1,0 +1,25 @@
+{
+  "id": "firebase:assistant-id-token",
+  "category": "firebase",
+  "path": "tool/firebase/assistant_id_token.mjs",
+  "command": "node tool/firebase/assistant_id_token.mjs --uid <agent uid> --project <id> --web-api-key <key>",
+  "surface": "remote-read",
+  "status": "active",
+  "role": "operator",
+  "description": "Signs in as a Sales assistant's own Firebase account, refusing any account with a role, and prints its one-hour ID token for catch-admin assistant calls.",
+  "checks": [
+    "node --check tool/firebase/assistant_id_token.mjs",
+    "node --test tool/firebase/assistant_id_token.test.mjs"
+  ],
+  "impactPaths": [
+    "packages/command-client/**",
+    "tool/lib/repo_paths.mjs"
+  ],
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  },
+  "runbook": "functions/src/salesAssistant/README.md"
+}

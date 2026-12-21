@@ -202,12 +202,14 @@ test("apply deletes the closure, redacts audit logs, patches peers, keeps unrela
     "organizerClaimRequests/claim-1", `organizerSalesAccounts/${CASE_ORGANIZER}`,
     `organizerSalesAccounts/${CASE_ORGANIZER}/customValues/sales.language`, "salesOpportunities/opp-1",
     `publicPageBuilds/${CASE_ORGANIZER}`, `organizerPublicPage/${CASE_ORGANIZER}`, `publicOrganizers/${CASE_ORGANIZER}`,
-    "adminInboxItems/item-1"]) {
+    "adminInboxItems/item-1", "salesDemoBlueprints/blueprint-lantern", "salesDemoInvitations/invite-lantern",
+    "salesDemoSessions/session-lantern"]) {
     assert.ok(!docs.has(gone), `${gone} deleted`);
   }
   for (const kept of [`organizers/${UNRELATED_ORGANIZER}`, `organizers/${NAME_ONLY_ORGANIZER}`, "externalEvents/evt-harbour-1",
     "supplyIntakeRequests/nom-harbour", "salesOpportunities/opp-harbour", "adminAuditLogs/log-harbour",
-    "supportConversations/conv-1", "guestPayments/pay-1", `organizerPublicPage/${PEER_ORGANIZER}`]) {
+    "supportConversations/conv-1", "guestPayments/pay-1", `organizerPublicPage/${PEER_ORGANIZER}`,
+    "salesDemoBlueprints/blueprint-harbour", "salesDemoInvitations/invite-harbour"]) {
     assert.ok(docs.has(kept), `${kept} kept`);
   }
   assert.deepEqual(docs.get("adminAuditLogs/log-1"), {actorUid: "admin-1", roles: ["admin"],

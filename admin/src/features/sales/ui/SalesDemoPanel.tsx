@@ -1,4 +1,5 @@
-import {CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchGap, CatchIndexRow, CatchMetaRow, CatchSection, CatchLegacyText} from "@catch/web-ui";
+import {CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchGap, CatchIndexRow, CatchMetaRow, CatchSection, CatchLegacyText,
+  CatchStack, CatchText} from "@catch/web-ui";
 import {useAdminOperationPending} from "../../../shared/pendingOperation";
 import {useSalesDemoPartnerReviewController} from "../controllers/useSalesDemoPartnerReviewController";
 import type {SalesDemoPartnerReviewApi} from "../api/salesDemoPartnerReview";
@@ -9,7 +10,7 @@ import {selectChoices} from "../controllers/salesLabels";
 import type {DemoBlueprint, DemoCapabilityReview, DemoDisposition,
   DemoFieldMapping, DemoManagementApi, DemoPreviewCopy} from
   "../api/salesDemoManagement";
-import type {DemoSetupPlanInput} from "../api/salesDemoManagement";
+import type {DemoReadForm, DemoSetupPlanInput} from "../api/salesDemoManagement";
 import {useSalesDemoManagementController} from
   "../controllers/useSalesDemoManagementController";
 import {brand} from "@catch/brand";
@@ -32,6 +33,8 @@ function editablePlan(plan: DemoBlueprint["setupPlan"]): DemoSetupPlanInput {
   if (plan?.mode === "template") return {mode: "template",
     requirements: [...plan.requirements], templateId: plan.templateId,
     title: plan.title};
+  if (plan?.mode === "imported") return {mode: "imported",
+    requirements: [...plan.requirements], form: plan.form};
   return {mode: "manual", requirements: plan?.requirements ??
     [`Review requirements with the ${brand.name} team before creating a form.`]};
 }
@@ -140,6 +143,7 @@ function OwnerDemoPanel({organizerId, organizerName, currentUserUid, api}: {
   const setupValid = requirements.length <= 12 &&
     requirements.every((part) => part.length <= 160) &&
     (form.setupPlan.mode === "manual" ? requirements.length > 0 :
+      form.setupPlan.mode === "imported" ? true :
       Boolean(templateId && form.setupPlan.title.trim() &&
       controller.capability.data?.templateOptions.some((option) =>
         option.templateId === templateId)));
@@ -160,8 +164,10 @@ function OwnerDemoPanel({organizerId, organizerName, currentUserUid, api}: {
       fieldMappings: form.mappings,
       setupPlan: form.setupPlan.mode === "manual" ?
         {mode: "manual", requirements} :
-        {mode: "template", requirements, templateId: form.setupPlan.templateId,
-          title: form.setupPlan.title.trim()}});
+        form.setupPlan.mode === "imported" ?
+          {mode: "imported", requirements, form: form.setupPlan.form} :
+          {mode: "template", requirements, templateId: form.setupPlan.templateId,
+            title: form.setupPlan.title.trim()}});
   };
   const issue = async () => {
     if (!selected || selected.state !== "reviewed" || locked || stale ||
@@ -235,6 +241,8 @@ function OwnerDemoPanel({organizerId, organizerName, currentUserUid, api}: {
             {stale ? <CatchLegacyText as="p" variant="supporting" role="alert">This blueprint changed while you were editing.
               Review the current version before saving.</CatchLegacyText> : null}
             <BlueprintEditor form={form} edit={edit} templateOptions={controller.capability.data?.templateOptions ?? []}
+              readForm={form.setupPlan.mode === "imported" ? form.setupPlan.form :
+                selected?.setupPlan?.mode === "imported" ? selected.setupPlan.form : null}
               disabled={locked || selected?.state === "withdrawn"} />
             <CatchGap size="inline" direction="horizontal" wrap>
               <CatchButton size="sm" label="Save draft" onPressed={locked || !capabilityReady || !previewValid || !setupValid || stale ||
@@ -291,9 +299,30 @@ function OwnerDemoPanel({organizerId, organizerName, currentUserUid, api}: {
   </CatchSection>;
 }
 
-function BlueprintEditor({form, edit, disabled, templateOptions}: {form: FormState;
+/** One line per question of the host's own form, as it will be rebuilt. */
+function ReadFormOutline({form}: {form: DemoReadForm}) {
+  const questions = form.sections.flatMap((section) => section.questions);
+  return <CatchStack gap={4}>
+    <CatchText as="p" variant="body">{form.title || "Untitled form"}</CatchText>
+    <CatchText as="p" variant="body-small" tone="secondary">
+      {questions.length} {questions.length === 1 ? "question" : "questions"} in {form.sections.length}{" "}
+      {form.sections.length === 1 ? "section" : "sections"}. It becomes a private draft when the host claims;
+      they check every question before publishing.
+      {form.conditional ? " Some questions depend on earlier answers; the host rebuilds that logic by hand." : ""}
+    </CatchText>
+    <CatchStack as="ul" gap={2}>{questions.map((question, index) =>
+      <CatchText as="span" variant="body-small" key={index}>
+        {question.label} · {question.kind}{question.required ? " · required" : ""}
+        {question.options.length ? ` · ${question.options.join(", ")}` : ""}
+      </CatchText>)}</CatchStack>
+  </CatchStack>;
+}
+
+function BlueprintEditor({form, edit, disabled, templateOptions, readForm}: {form: FormState;
   edit: (next: FormState) => void; disabled: boolean;
-  templateOptions: Array<{templateId: string; title: string}>}) {
+  templateOptions: Array<{templateId: string; title: string}>;
+  /** The host's own form saved on this blueprint, kept while other modes are tried. */
+  readForm: DemoReadForm | null}) {
   const setPreview = (patch: Partial<DemoPreviewCopy>) => edit({...form,
     preview: {...form.preview, ...patch}});
   return <CatchGap size="related">
@@ -306,12 +335,16 @@ function BlueprintEditor({form, edit, disabled, templateOptions}: {form: FormSta
       value={form.setupPlan.mode}
       inputMode={disabled ? "inactive" : "editable"}
       {...selectChoices([{value: "manual", label: "Manual handoff"},
-        {value: "template", label: "Prepare a reviewed form template"}])}
+        {value: "template", label: "Prepare a reviewed form template"},
+        ...(readForm ? [{value: "imported", label: "Rebuild the host's own form"}] : [])])}
       onChanged={(value) => edit({...form, setupPlan: (value ?? "") === "template" ?
         {mode: "template", requirements: form.setupPlan.requirements,
           templateId: "", title: ""} :
-        {mode: "manual", requirements: form.setupPlan.requirements}})}
+        value === "imported" && readForm ?
+          {mode: "imported", requirements: form.setupPlan.requirements, form: readForm} :
+          {mode: "manual", requirements: form.setupPlan.requirements}})}
     />
+    {form.setupPlan.mode === "imported" ? <ReadFormOutline form={form.setupPlan.form} /> : null}
     {form.setupPlan.mode === "template" ? <>
       <CatchField
         recipe="select"

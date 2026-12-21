@@ -342,6 +342,14 @@ test("qualification proof expires independently of otherwise fresh scored eviden
       {organizerId: "org-a", requestId: "expired-qual-001"});
     assert.equal(expired.entry.score, 80);
     assert.equal(expired.entry.eligibleForOutreachReview, false);
+    const researchTasks = () => [...db.rows.entries()].filter(([path, row]) =>
+      path.startsWith("salesTasks/") && row.kind === "research" &&
+      row.status === "open");
+    assert.equal(researchTasks().length, 1, "a failed gate opens research");
+    assert.equal(researchTasks()[0][1].organizerId, "org-a");
+    await refreshFitQueue(deps(db), employee,
+      {organizerId: "org-a", requestId: "expired-qual-002"});
+    assert.equal(researchTasks().length, 1, "one open research task at a time");
     assert.equal((await listFitQueue(deps(db), employee,
       {view: "outreach_review_candidate"})).rows.length, 0);
     db.rows.set("salesEvidence/identity-source", {...identityEvidence,

@@ -5,6 +5,8 @@ import {
   CatchIndexRow,
   CatchMetaRow,
   CatchSection,
+  CatchStack,
+  CatchText,
   type CatchMetaEntry,
 } from "@catch/web-ui";
 import type {TakedownDeclineReason, TakedownInfoTemplate, TakedownOutcome, TakedownRequest} from "../api/takedownRepository";
@@ -15,6 +17,7 @@ import {
   takedownInfoTemplates,
   takedownOutcomeLabels,
   takedownStatusLabels,
+  takedownSuspendScope,
   takedownTypeLabels,
   verificationFacts,
 } from "../controllers/takedownLabels";
@@ -83,7 +86,10 @@ function Steps({controller, request}: {controller: TakedownRequestController; re
         </>
       ) : null}
       {isOpen && controller.suspendOrganizer ? (
-        <CatchButton label="Suspend the organiser page" onPressed={controller.suspendOrganizer} variant="secondary" />
+        <CatchStack gap={8}>
+          <CatchText tone="secondary" variant="body-small">{takedownSuspendScope}</CatchText>
+          <CatchButton label="Suspend the organizer page" onPressed={controller.suspendOrganizer} variant="secondary" />
+        </CatchStack>
       ) : null}
       {isOpen && detail.canDecide ? (
         <>

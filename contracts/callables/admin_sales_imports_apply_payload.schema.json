@@ -40,6 +40,9 @@
       "maxLength": 96,
       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
     },
+    "createMissing": {
+      "type": "boolean"
+    },
     "rows": {
       "type": "array",
       "minItems": 1,
@@ -95,6 +98,61 @@
               "null"
             ],
             "maxLength": 1200
+          },
+          "identity": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "instagram": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500
+                  },
+                  "website": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500
+                  },
+                  "email": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500
+                  },
+                  "phone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 200
+                  },
+                  "city": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 160
+                  },
+                  "contact": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 2000
+                  }
+                }
+              }
+            ]
           },
           "originalScore": {
             "anyOf": [

@@ -29,10 +29,18 @@ export interface DemoCapability {
   enabled: boolean;
   templateOptions: Array<{templateId: string; title: string}>;
 }
+/** The host's own form as a reader saw it; the Forms reader's answer shape. */
+export interface DemoReadForm {
+  title: string; description: string; conditional: boolean;
+  sections: Array<{title: string; questions: Array<{label: string;
+    helpText: string; kind: string; required: boolean; options: string[]}>}>;
+}
 export type DemoSetupPlanInput = {mode: "manual"; requirements: string[]} |
-  {mode: "template"; requirements: string[]; templateId: string; title: string};
+  {mode: "template"; requirements: string[]; templateId: string; title: string} |
+  {mode: "imported"; requirements: string[]; form: DemoReadForm};
 export type DemoSetupPlan = DemoSetupPlanInput & {
   templateVersion?: number; templateHash?: string; materializerVersion?: 1;
+  parserVersion?: 1;
 };
 export interface DemoBlueprint {
   blueprintId: string;

@@ -1,0 +1,24 @@
+{
+  "id": "salesOutreachQueue",
+  "path": "salesOutreachQueue/{draftId}",
+  "rulesMatch": "/salesOutreachQueue/{privateDocument=**}",
+  "typescriptInterface": "SalesOutreachQueueEntryDocument",
+  "rulesTestFile": "functions/test/salesPrivate.rules.test.cjs",
+  "owner": "private Sales outreach queue",
+  "writerContext": "sales",
+  "read": "server only",
+  "write": "server only",
+  "exportedFunctions": [
+    "adminNextSalesOutreach",
+    "adminConfirmSalesOutreach",
+    "adminGetSalesOutreachStatus",
+    "adminReviewSalesOutreachDraft"
+  ],
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "salesOutreachDrafts holds the frozen draft and its review; its content and status are integrity-checked against its sources, so send state can't be written onto it. salesActivities and salesTasks record what happened after a send. The queue holds the short send lease that stops two senders taking one message, and the local date each new conversation counts against the daily cap, one row per approved draft.",
+    "readers": [
+      "functions/src/admin/sales/outreach.ts",
+      "functions/src/admin/salesIntelligence/service.ts"
+    ]
+  }
+}

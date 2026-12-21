@@ -21,6 +21,7 @@ const privatePaths = [
   "salesHostSettlementIdentities/synthetic-private",
 
   "salesOutreachJobs/synthetic-private",
+  "salesOutreachQueue/synthetic-private",
   "salesProviderAttempts/synthetic-private",
   "salesProviderBudgets/synthetic-private",
   "salesEvidenceProposals/synthetic-private",
@@ -49,6 +50,8 @@ const privatePaths = [
   "assistantClients/client-one", "assistantDelegations/delegation-one",
   "assistantGatewayBudgets/budget-one",
   "assistantManagementReceipts/receipt-one",
+  "assistantOAuthClients/client-one", "assistantOAuthGrants/grant-one",
+  "assistantOAuthRequests/request-one",
   "salesDemoBlueprints/blueprint-one", "salesDemoCapabilities/capability-one",
   "salesDemoInvitations/invitation-one", "salesDemoSessions/session-one",
   "salesDemoContinuations/continuation-one", "salesDemoSetups/setup-one", "salesImportCompensations/effect-one",

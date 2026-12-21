@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/sales_settings.schema.json",
   "title": "SalesSettingDocument",
-  "description": "Private runtime configuration; qualification rule values are not embedded in public source.",
+  "description": "Private runtime configuration; qualification rule and hold values are not embedded in public source; sales.qualification.policy.save writes them with a revision and computes the policy hash. The outreach policy (salesSettings/outreachPolicy) holds the daily new-conversation ramp and follow-up delay. The template library (salesSettings/outreachTemplates) holds Owner-approved copy, written by sales.outreach.templates.save.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "salesSettings",
@@ -120,6 +120,78 @@
                 "type": "null"
               }
             ]
+          },
+          "signalIds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+            }
+          },
+          "observedOnly": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "holds": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "holdId",
+          "claimKey",
+          "signalIds",
+          "confidence"
+        ],
+        "properties": {
+          "holdId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "claimKey": {
+            "enum": [
+              "identity",
+              "recurrence",
+              "operation",
+              "stack",
+              "other"
+            ]
+          },
+          "signalIds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+            }
+          },
+          "confidence": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ]
+            }
           }
         }
       }
@@ -138,6 +210,99 @@
       "type": "string",
       "format": "date-time",
       "maxLength": 48
+    },
+    "outreach": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "timeZone",
+        "rampStartsOn",
+        "startingDailyCap",
+        "weeklyIncrease",
+        "maximumDailyCap",
+        "followUpDays"
+      ],
+      "properties": {
+        "timeZone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "rampStartsOn": {
+          "type": "string",
+          "format": "date"
+        },
+        "startingDailyCap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "weeklyIncrease": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "maximumDailyCap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "followUpDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        }
+      }
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000000
+    },
+    "updatedBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "templates": {
+      "type": "array",
+      "maxItems": 40,
+      "description": "salesSettings/outreachTemplates: Owner-approved copy any organizer's clauses may repeat exactly.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "templateId",
+          "kind",
+          "text",
+          "offer"
+        ],
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "kind": {
+            "enum": [
+              "capability",
+              "cta"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "offer": {
+            "enum": [
+              "founding_place",
+              null
+            ]
+          }
+        }
+      }
     }
   },
   "allOf": [
@@ -160,7 +325,7 @@
               },
               {
                 "required": [
-                  "updatedAt"
+                  "outreach"
                 ]
               }
             ]
@@ -196,6 +361,73 @@
               {
                 "required": [
                   "rules"
+                ]
+              },
+              {
+                "required": [
+                  "outreach"
+                ]
+              },
+              {
+                "required": [
+                  "revision"
+                ]
+              },
+              {
+                "required": [
+                  "updatedBy"
+                ]
+              },
+              {
+                "required": [
+                  "holds"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "outreach",
+            "revision",
+            "updatedAt",
+            "updatedBy"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "status"
+                ]
+              },
+              {
+                "required": [
+                  "policyId"
+                ]
+              },
+              {
+                "required": [
+                  "version"
+                ]
+              },
+              {
+                "required": [
+                  "policyHash"
+                ]
+              },
+              {
+                "required": [
+                  "rules"
+                ]
+              },
+              {
+                "required": [
+                  "normalizedLabels"
+                ]
+              },
+              {
+                "required": [
+                  "holds"
                 ]
               }
             ]

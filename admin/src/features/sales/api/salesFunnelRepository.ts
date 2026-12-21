@@ -17,6 +17,18 @@ export interface SalesFunnelReport {
   revenueStatus: "not_calculated";
   /** Hosts at each lifecycle stage, from growth facts. Absent from older reports. */
   lifecycle?: Array<{stage: SalesLifecycleStage; hosts: number}>;
+  /** Confirmed sends in the window and the replies that followed them. Absent from older reports. */
+  outreach?: SalesOutreachReport;
+}
+export interface SalesOutreachGroup {key: string; sends: number; replied: number}
+export type SalesCopySlot = "observation" | "capability" | "reference" | "cta";
+export interface SalesOutreachReport {
+  attribution: "reply_before_next_send";
+  sends: number; replied: number; sendsWithoutDraft: number;
+  byChannel: SalesOutreachGroup[];
+  byRecipientType: SalesOutreachGroup[];
+  byCopyFeature: Array<{slot: SalesCopySlot; templateId: string | null;
+    templateText: string | null; sends: number; replied: number}>;
 }
 export async function getSalesFunnelReport(since: string): Promise<SalesFunnelReport> {
   if (dataMode() === "sample") throw new Error("Company reporting requires live Sales records.");

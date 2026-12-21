@@ -35,7 +35,7 @@ test("every command names a known effect, caller and surfaces", () => {
     assert.ok(["phone_verified", "organizer_manager"].includes(command.caller),
       command.commandId);
     assert.ok(command.surfaces.length > 0 && command.surfaces.every((surface) =>
-      ["website", "catch_host", "cli", "whatsapp"].includes(surface)));
+      ["website", "catch_host", "cli", "agent", "whatsapp"].includes(surface)));
     assert.ok(command.linkAllowance === null ||
       /^[a-z][a-z0-9_-]*$/u.test(command.linkAllowance));
   }

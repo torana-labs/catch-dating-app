@@ -23,6 +23,7 @@ import {
   runCallable,
 } from "../platform/callables/callable";
 import {adminRoles} from "../platform/callables/policies";
+import {prepareSalesTakedown} from "../salesDemo/takedown";
 
 /**
  * Admin's steps on a listing request. Ops and support acknowledge, ask for
@@ -337,13 +338,18 @@ async function adminUpdateTakedownRequestWork(
     const before = snap.data() as Stored;
     const {changes, status, detail} = nextTakedownState(before, step, context, now);
     const suspension = step.action === "suspendOrganizer" ? await readOrganizerSuspension(tx, db, before) : null;
+    // The same step switches off everything Sales holds for the organizer:
+    // its account, its demo blueprints and its pitch links.
+    const sales = suspension ? await prepareSalesTakedown(tx, db, {organizerId: suspension.organizerId,
+      takedownRequestId: before.requestId, actorUid: context.uid, now}) : null;
     // Repeating a suspension that already holds changes nothing and audits nothing.
-    if (suspension?.done) return before;
+    if (suspension?.done && !sales?.changes) return before;
     const stamp = admin.firestore.Timestamp.fromDate(now) as unknown as Stored["createdAt"];
     const entry = {at: stamp, action: historyActions[step.action], byUid: context.uid, status,
       detail: [suspension?.detail ?? detail, step.note?.trim()].filter(Boolean).join(" · ").slice(0, 500) || null};
     const next: Stored = {...before, ...changes, history: [...before.history, entry].slice(-maxHistory), updatedAt: stamp};
     tx.set(ref, next);
+    sales?.apply();
     if (suspension?.write) {
       tx.update(suspension.ref, organizerSuspensionPatch);
       setAdminAuditLogInTransaction(tx, db, context, {
@@ -362,7 +368,9 @@ async function adminUpdateTakedownRequestWork(
       request,
       before: {status: before.status, outcome: before.outcome, declineReason: before.declineReason, caseId: before.caseId},
       after: {status: next.status, outcome: next.outcome, declineReason: next.declineReason, caseId: next.caseId,
-        ...(suspension ? {suspendedOrganizerId: suspension.organizerId, organizerWritten: suspension.write} : {})},
+        ...(suspension ? {suspendedOrganizerId: suspension.organizerId, organizerWritten: suspension.write} : {}),
+        ...(sales ? {salesAccountSuppressed: sales.accountSuppressed, salesBlueprintsWithdrawn: sales.blueprintsWithdrawn,
+          salesInvitationsRevoked: sales.invitationsRevoked} : {})},
       note: step.note,
       serverTimestamp: deps.serverTimestamp,
     });

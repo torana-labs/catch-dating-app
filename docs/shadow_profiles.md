@@ -19,10 +19,13 @@ stay off.
 
 ## How it works
 
-1. **The index.** `organizerPhoneLeads/{leadId}` maps one phone number to the
-   unclaimed organizers it was seen with.
-   - The id is a keyed hash of the E.164 number. No document stores the number
-     itself.
+1. **The index.** `organizerPhoneLeads/{leadId}` maps one identity key to the
+   organizers it was seen with. A key is a phone number or an email address,
+   normalized by `functions/src/organizers/phoneLeads/identityKeys.ts`.
+   - The id is a keyed hash of the key. No document stores the number or the
+     address itself.
+   - Only phone leads are read here, at sign-up. Email leads are read by Sales
+     identity matching (lead import), never offered to a signed-in caller.
    - Each entry names one organizer, the source that saw the number, how
      strong that source is, and when it last saw it.
    - The collection is server-only: client rules deny every read and write.
@@ -31,8 +34,8 @@ stay off.
    | Source | Strength | Where it comes from | Wired |
    |---|---|---|---|
    | `self_verified_submitter` | strong | A number the submitter verified themselves while sending in their own page | Not now. Its only feeder, the website instant-draft tool, was retired in Nov 2026; a try-it import fills the visitor's own workspace, so there is nothing to claim. The source waits for a front door that collects a submitter's verified phone for a page they do not yet own. |
-   | `sales_crm_verified` | strong | A phone endpoint staff marked verified on a sales contact relationship (`salesContactRelationships`) | Yes |
-   | `staff_entered` | medium | A phone endpoint staff entered but did not verify, on the same records | Yes |
+   | `sales_crm_verified` | strong | A phone or email endpoint staff marked verified on a sales contact relationship (`salesContactRelationships`) | Yes |
+   | `staff_entered` | medium | A phone or email endpoint staff entered but did not verify, on the same records | Yes |
    | `public_page` | weak | A number printed on the organizer's public page | Not yet. No import keeps page phones today (listing approval clears `phoneNumber`), so the source has nothing to read until one does. |
 3. **Finding a match.** Catch Host calls `findClaimableOrganizers` after sign-in.
    - The phone comes only from the caller's verified Firebase token, never from
@@ -72,13 +75,18 @@ stay off.
 
 ## Privacy
 
-- The phone is hashed with the server-held key, and no document stores it.
+- The phone or email is hashed with the server-held key, and no document
+  stores it.
 - The index is server-only and is never shown to clients.
 - It is used only to suggest a claim to the verified owner of that number.
-- Logs carry counts, never the phone or the lead id.
+- Logs carry counts, never a phone, an email or a lead id.
 - The hash key is the do-not-list key (`LISTING_SUPPRESSION_HMAC_KEY`) under
-  its own `phone-lead:` namespace. No new secret is needed before a deploy,
-  and no lead id can equal a do-not-list hash.
+  its own namespaces: `phone-lead:` for phones (unchanged, so existing ids
+  stay) and `identity-lead:` for every other key kind. No new secret is
+  needed before a deploy, and no lead id can equal a do-not-list hash.
+- A phone without its country code is completed only from a known market and
+  only when its length leaves no doubt; the Sales trigger passes no market, so
+  it indexes only numbers typed with their country code, as before.
 
 ## Switching it on
 

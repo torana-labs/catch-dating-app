@@ -8,13 +8,15 @@ import {
 } from "../shared/commandReceipts";
 
 // The command layer (contracts/commands/catalog.json): every surface (the
-// website try-it tools, Catch Host, the catch CLI, later WhatsApp) calls the
+// website try-it tools, Catch Host, the catch CLI, connected agents, later
+// WhatsApp) calls the
 // same callable with the same envelope (contracts/shared/
 // command_envelope.schema.json). This module holds what every command shares:
 // the caller check, the preview hash, and replay through commandReceipts.
 
 export type CommandMode = "preview" | "apply";
-export type CommandSurface = "website" | "catch_host" | "cli" | "whatsapp";
+export type CommandSurface =
+  "website" | "catch_host" | "cli" | "agent" | "whatsapp";
 
 export interface CommandSummary {
   headline: string;

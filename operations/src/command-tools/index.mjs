@@ -4,8 +4,9 @@ import {confirmationPolicy} from "../../../packages/command-client/src/confirmat
 import {OperationsError} from "../platform/errors.mjs";
 
 // Turns contracts/commands/catalog.json into AI tool definitions, and runs the
-// preview-then-confirm protocol around them, for an agent client such as the
-// later WhatsApp surface.
+// preview-then-confirm protocol around them, for an agent client: an
+// organizer's connected agent (the agent surface) or the later WhatsApp
+// surface.
 //
 // The protocol keeps the model out of the decision to change anything:
 // 1. A tool's input schema is the command's `input` only. The model cannot set
@@ -51,21 +52,44 @@ export function toolDescription(command, effectClasses = {}) {
 
 // Provider-neutral tool definitions ({name, description, inputSchema}) for the
 // commands a surface exposes. `surface` is required so a command is never
-// offered on a surface the catalog has not opened it to.
-export function buildToolDefinitions(catalog, {surface}) {
+// offered on a surface the catalog has not opened it to. `scopes` are the
+// scopes a grant holds: when given, only commands whose scope the grant holds
+// are offered. The agent surface always needs them, because an organizer's
+// connected agent gets only what the organizer approved.
+export function buildToolDefinitions(catalog, {surface, scopes} = {}) {
   if (!surface) {
     throw new OperationsError("COMMAND_TOOL_SURFACE_REQUIRED",
       "Name the surface the tools are for.");
   }
+  const granted = grantedScopes(catalog, surface, scopes);
   return catalog.commands
     .filter((command) => command.surfaces.includes(surface))
+    .filter((command) => !granted || granted.has(command.scope))
     .map((command) => ({
       name: toolNameFor(command.commandId),
       commandId: command.commandId,
       effect: command.effect,
+      scope: command.scope,
       description: toolDescription(command, catalog.effectClasses),
       inputSchema: inputJsonSchema(catalog, command),
     }));
+}
+
+function grantedScopes(catalog, surface, scopes) {
+  if (scopes === undefined || scopes === null) {
+    if (surface === "agent") {
+      throw new OperationsError("COMMAND_TOOL_SCOPES_REQUIRED",
+        "Name the scopes the agent's grant holds.");
+    }
+    return null;
+  }
+  const granted = new Set(scopes);
+  const unknown = [...granted].filter((scope) => !Object.hasOwn(catalog.scopes ?? {}, scope));
+  if (unknown.length > 0) {
+    throw new OperationsError("COMMAND_TOOL_SCOPE_UNKNOWN",
+      `Unknown scope: ${unknown.join(", ")}.`, {details: {unknown}});
+  }
+  return granted;
 }
 
 export function anthropicTool(definition) {
@@ -81,6 +105,7 @@ export class CommandToolSession {
     catalog,
     client,
     surface,
+    scopes,
     now = () => Date.now(),
     newKey = () => `ai_${crypto.randomUUID().replace(/-/gu, "")}`,
     pendingTtlMs = DEFAULT_PENDING_TTL_MS,
@@ -96,7 +121,7 @@ export class CommandToolSession {
     this.newKey = newKey;
     this.pendingTtlMs = pendingTtlMs;
     this.pending = new Map();
-    this.definitions = buildToolDefinitions(catalog, {surface});
+    this.definitions = buildToolDefinitions(catalog, {surface, scopes});
     this.byName = new Map(this.definitions.map((definition) => [definition.name, definition]));
   }
 

@@ -275,6 +275,24 @@ export function newGrowthFacts(organizerId: string, marketId: string | null,
     firstEventId: null, createdAt: now, updatedAt: now};
 }
 
+/**
+ * Creates the facts document for an organizer created outside a Supply
+ * Intake listing, inside the caller's transaction, with its channel decided
+ * from provenance.
+ * @param {FirebaseFirestore.Transaction} tx Caller's transaction.
+ * @param {FirebaseFirestore.Firestore} db Firestore.
+ * @param {string} organizerId Organizer id.
+ * @param {Record<string, unknown>} organizer New organizer document.
+ * @param {Timestamp} now Write time.
+ */
+export function stageGrowthFactsCreate(tx: FirebaseFirestore.Transaction,
+  db: FirebaseFirestore.Firestore, organizerId: string,
+  organizer: Record<string, unknown>, now: Timestamp): void {
+  tx.create(db.collection(growthFactsCollection).doc(organizerId),
+    newGrowthFacts(organizerId, marketOf(organizer),
+      provenanceChannel(organizer), now));
+}
+
 export type ObservedMilestones = Partial<Record<GrowthMilestone, Timestamp>>;
 
 /**

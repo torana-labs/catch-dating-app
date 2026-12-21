@@ -10,6 +10,12 @@ import {
 } from "../admin/callable-client.mjs";
 import {AdminActionReceiptStore} from "../admin/receipt-store.mjs";
 import {
+  assistantAction,
+  assistantBaseUrl,
+  isIndeterminateAssistantError,
+  SalesAssistantClient,
+} from "../admin/assistant-client.mjs";
+import {
   isMainModule,
   parseCommandLine,
   positiveInteger as sharedPositiveInteger,
@@ -88,6 +94,8 @@ export async function runAction({
   const payload = await readPayload(flags, action);
   catalog.validateRequest(action.actionId, payload);
   const target = action.targetField ? valueAt(payload, action.targetField) : null;
+  const assistant = assistantMode(flags);
+  const gatewayAction = assistant ? assistantAction(action.actionId) : null;
   const apply = action.kind === "read" ? !flags.dryRun : flags.apply === true;
   if (!apply) {
     return {
@@ -96,7 +104,8 @@ export async function runAction({
       target,
       requestHash: hashValue(payload),
       confirmationRequired: action.confirmation ?? "none",
-      wouldInvoke: action.callable,
+      wouldInvoke: assistant ? `salesAssistant /v1/actions/${gatewayAction}` :
+        action.callable,
     };
   }
   assertConfirmation(action, target, flags);
@@ -104,7 +113,10 @@ export async function runAction({
   const now = dependencies.now ?? (() => new Date());
   const startedAt = now().toISOString();
   const requestHash = hashValue(payload);
-  const client = dependencies.client ?? liveClient(flags, dependencies);
+  const client = assistant ?
+    dependencies.assistantClient ?? await liveAssistantClient(
+      flags, dependencies, gatewayAction) :
+    dependencies.client ?? liveClient(flags, dependencies);
   const receiptStore = dependencies.receiptStore ?? new AdminActionReceiptStore(
     path.resolve(flags.receiptDir ?? path.join(operationsRoot, ".state", "admin-actions"))
   );
@@ -126,8 +138,12 @@ export async function runAction({
     baseReceipt,
     now,
     hash: hashValue,
-    isIndeterminate: isIndeterminateCallableError,
-    remoteRecorder: (update) => recordRemote(client, {
+    isIndeterminate: assistant ? isIndeterminateAssistantError :
+      isIndeterminateCallableError,
+    // The assistant API keeps its own receipt per requestId and audit trail,
+    // and can't reach the Admin execution log, so only the local receipt is
+    // written here.
+    remoteRecorder: assistant ? null : (update) => recordRemote(client, {
       executionId,
       actionId: action.actionId,
       callable: action.callable,
@@ -151,8 +167,46 @@ export async function runAction({
     requestHash,
     responseHash,
     receiptPath,
-    remotelyVisible: true,
+    remotelyVisible: !assistant,
+    ...(assistant ? {assistant: {clientId: flags.assistantClient,
+      delegationId: flags.assistantDelegation}} : {}),
   };
+}
+
+function assistantMode(flags) {
+  const named = [flags.assistantClient, flags.assistantDelegation]
+    .filter((value) => value !== undefined);
+  if (named.length === 0) return false;
+  if (named.length !== 2) {
+    throw new OperationsError(
+      "ADMIN_CLI_ASSISTANT_INCOMPLETE",
+      "Assistant calls need --assistant-client and --assistant-delegation " +
+        "together.",
+      {exitCode: 2}
+    );
+  }
+  return true;
+}
+
+async function liveAssistantClient(flags, dependencies, action) {
+  const env = dependencies.env ?? process.env;
+  const project = flags.project ?? env.CATCH_ADMIN_FIREBASE_PROJECT;
+  const fetchImpl = dependencies.fetchImpl ?? globalThis.fetch;
+  // The agent's own ID token, from tool/firebase/assistant_id_token.mjs.
+  const idToken = flags.assistantIdToken ?? env.CATCH_ADMIN_ASSISTANT_ID_TOKEN;
+  return new SalesAssistantClient({
+    baseUrl: assistantBaseUrl({
+      baseUrl: flags.assistantBaseUrl ?? env.CATCH_ADMIN_ASSISTANT_BASE_URL,
+      project,
+      region: flags.region ?? env.CATCH_ADMIN_FIREBASE_REGION,
+    }),
+    action,
+    clientId: flags.assistantClient,
+    delegationId: flags.assistantDelegation,
+    idToken,
+    fetchImpl,
+    timeoutMs: positiveInteger(flags.timeoutMs, 30_000, 1_000, 120_000),
+  });
 }
 
 function listActions(catalog, flags) {
@@ -324,7 +378,9 @@ function parseArguments(argv) {
       "--pretty",
     ],
     values: [
-      "--app-check-token", "--base-url", "--confirm", "--confirm-target",
+      "--app-check-token", "--assistant-base-url", "--assistant-client",
+      "--assistant-delegation", "--assistant-id-token", "--base-url", "--confirm",
+      "--confirm-target",
       "--execution-id", "--id-token", "--input", "--json", "--kind",
       "--project", "--receipt-dir", "--region", "--repo-root", "--timeout-ms",
       "--workflow",
@@ -353,5 +409,6 @@ function helpData() {
     ],
     safety: "Reads execute unless --dry-run is set. Mutations are dry-run unless --apply and the catalog confirmation policy are satisfied.",
     authentication: "Live calls require CATCH_ADMIN_ID_TOKEN and CATCH_ADMIN_APP_CHECK_TOKEN (or matching flags).",
+    assistant: "With --assistant-client and --assistant-delegation, a Sales action runs through the Sales assistant API as that agent's own account, under its delegation. Set CATCH_ADMIN_ASSISTANT_ID_TOKEN from tool/firebase/assistant_id_token.mjs.",
   };
 }

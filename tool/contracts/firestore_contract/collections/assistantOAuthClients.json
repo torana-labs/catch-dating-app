@@ -1,0 +1,27 @@
+{
+  "id": "assistantOAuthClients",
+  "path": "assistantOAuthClients/{oauthClientId}",
+  "rulesMatch": "/assistantOAuthClients/{privateDocument=**}",
+  "typescriptInterface": "AssistantOAuthClientDocument",
+  "dartModel": null,
+  "rulesTestFile": "functions/test/salesPrivate.rules.test.cjs",
+  "owner": "functions/src/salesAssistant/oauth.ts, the Sales assistant MCP door's OAuth server",
+  "writerContext": "sales",
+  "read": "server only; no client reads it",
+  "write": "server only",
+  "exportedFunctions": [
+    "salesAssistant",
+    "adminGetAssistantConnection",
+    "adminDecideAssistantConnection"
+  ],
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "An MCP client registers itself before anyone approves it, so its registration carries no authority. assistantClients holds approved assistant accounts with authority bound by the Owner, and mixing unapproved, self-named registrations into it would put unreviewed records beside the ones every delegation check trusts.",
+    "readers": [
+      "salesAssistant",
+      "adminGetAssistantConnection",
+      "adminDecideAssistantConnection",
+      "functions/src/salesAssistant/oauth.ts",
+      "functions/src/salesAssistant/mcp.ts"
+    ]
+  }
+}

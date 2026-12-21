@@ -477,3 +477,44 @@ test("owner can read exact connection state and own receipt", async () => {
   other.method = "GET";
   assert.equal((await call(deps, other)).status, 403);
 });
+
+test("an outreach-only delegation may cover the whole queue, nothing else",
+  async () => {
+    const {db, deps, dispatched} = fixture();
+    const issue = (delegationId: string, allowedActions: string[]) =>
+      ownerRequest("/v1/delegations", {
+        requestId: `request-${delegationId}`, expectedRevision: 0,
+        delegationId, actorUid: "employee-uid", clientId: "client-1",
+        organizerIds: [], allowedActions,
+        expiresAt: "2026-09-29T10:00:00.000Z",
+        maxRequestsPerMinute: 2, maxRequestsPerDay: 10});
+    assert.equal((await call(deps, issue("queue-mixed",
+      ["outreach.next", "hosts.get"]))).status, 403,
+    "a host action needs named organizers");
+    assert.equal(db.docs.has("assistantDelegations/queue-mixed"), false);
+    const issued = await call(deps, issue("queue-only",
+      ["outreach.status", "outreach.next", "outreach.confirm"]));
+    assert.equal(issued.status, 200, JSON.stringify(issued.body));
+    let seen: Record<string, unknown> = {};
+    deps.executeAction = async (_db, principal, action) => {
+      seen = {...principal};
+      dispatched.push({action, uid: principal.uid});
+      return {items: []};
+    };
+    const next = await call(deps, request("/v1/actions/outreach.next",
+      {requestId: "req-next-0001", limit: 5},
+      {"x-assistant-delegation-id": "queue-only"}));
+    assert.equal(next.status, 200, JSON.stringify(next.body));
+    assert.equal(seen.queueWide, true);
+    assert.deepEqual(seen.organizerIds, []);
+    assert.equal(seen.readEndpoints, false);
+    const confirm = await call(deps, request("/v1/actions/outreach.confirm",
+      {requestId: "req-confirm-01", organizerId: "any-organizer",
+        draftId: "draft-1", outcome: "sent",
+        occurredAt: "2026-09-28T09:59:00.000Z"},
+      {"x-assistant-delegation-id": "queue-only"}));
+    assert.equal(confirm.status, 200, "the queue reaches any organizer");
+    assert.equal((await call(deps, request("/v1/actions/hosts.get",
+      {organizerId: "host-one"},
+      {"x-assistant-delegation-id": "queue-only"}))).status, 403);
+  });

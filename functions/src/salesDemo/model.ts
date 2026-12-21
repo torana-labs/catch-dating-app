@@ -7,7 +7,7 @@ import {HttpsError} from "firebase-functions/v2/https";
 
 export const DEMO_CAPABILITY = "synthetic_forms_v1";
 export const DEMO_ACTIONS = ["reviewApplication", "prepareReply", "admitGuest",
-  "requestAssistance"] as const;
+  "requestAssistance", "skipSample"] as const;
 export type DemoAction = typeof DEMO_ACTIONS[number];
 export type ContactKind = "email" | "phone";
 export interface ContactBinding {kind: ContactKind; digest: string}

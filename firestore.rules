@@ -4217,6 +4217,15 @@ service cloud.firestore {
     match /assistantManagementReceipts/{privateDocument=**} {
       allow read, write: if false;
     }
+    match /assistantOAuthClients/{privateDocument=**} {
+      allow read, write: if false;
+    }
+    match /assistantOAuthGrants/{privateDocument=**} {
+      allow read, write: if false;
+    }
+    match /assistantOAuthRequests/{privateDocument=**} {
+      allow read, write: if false;
+    }
     match /salesDemoBlueprints/{privateDocument=**} {
       allow read, write: if false;
     }
@@ -4263,6 +4272,9 @@ service cloud.firestore {
       allow read, write: if false;
     }
     match /salesPilotPlans/{privateDocument=**} {
+      allow read, write: if false;
+    }
+    match /salesOutreachQueue/{privateDocument=**} {
       allow read, write: if false;
     }
     match /salesQuotes/{privateDocument=**} {

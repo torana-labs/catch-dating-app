@@ -58,13 +58,19 @@ export function salesImportSummary(group: SalesImportGroup, currentUserUid: stri
 }
 
 const skipReasons: Record<string, string> = {
-  identity_unresolved: `no ${brand.name} host ID, so it waits for identity review`,
+  identity_unresolved: `no ${brand.name} host matches it yet, so it waits for identity review`,
+  identity_ambiguous: `more than one ${brand.name} host could be this one, so it waits for identity review`,
   repeated_source_row: "the same row appears twice",
   source_row_imported: "already imported",
   source_content_conflict: "already imported with different content",
   canonical_organizer_missing: `no ${brand.name} host has this ID`,
   account_contract_invalid: "this host's Sales record can't take an import",
   private_account_archived: "this host is archived in Sales",
+  new_organizer_needs_city: "a new host needs a city we know, so it waits for identity review",
+  new_organizer_needs_identity: "a new host needs an Instagram, site, email or phone, not only a name",
+  listing_suppressed: "this host is on the do-not-list, so it can't be added",
+  suppression_check_unavailable: "the do-not-list check is unavailable, so no new host was added",
+  organizer_id_in_use: "this row's new host ID is already taken",
 };
 
 export function salesImportRowProblem(reason: string): string {

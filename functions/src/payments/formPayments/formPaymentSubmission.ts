@@ -1,5 +1,6 @@
 import {GUEST_PAYMENTS} from "../../payments/guestPayments";
 import {PAYMENT_ROUTE_RULES} from "../../platform/paymentRoutes";
+import {assertKhaltiBindingReady} from "../khalti/khaltiCollection";
 import {organizerFormEventTargetAvailable, requireOrganizerFormEventTarget}
   from "../../organizers/organizerFormTarget";
 import {createHash} from "node:crypto";
@@ -115,14 +116,22 @@ export async function reserveFormPayment(params: {
         purpose: "formFee", currency: fee.currency,
         amountMinor: fee.amountPaise});
       await assertPaymentRouteCurrent({db, tx, snapshot: routing});
-      if (!["razorpayRoute", "razorpayOAuth"]
+      if (!["razorpayRoute", "razorpayOAuth", "nepalDirect"]
         .includes(routing.selection.route)) {
         throw new HttpsError("failed-precondition",
           "Payment route unavailable.");
       }
     }
     const platform = routing?.selection.route === "razorpayRoute";
-    if (!platform) {
+    // A Nepal fee names no connection: it is paid into the organizer's one
+    // ready Khalti account, which the route bound when it was prepared.
+    const nepal = routing?.selection.route === "nepalDirect";
+    if (routing && nepal) {
+      if (fee.connectionId !== null && fee.connectionId !== routing.bindingId) {
+        throw new HttpsError("aborted", "Payment account changed.");
+      }
+      await assertKhaltiBindingReady({db, tx, snapshot: routing});
+    } else if (!platform) {
       if (!fee.connectionId) {
         throw new HttpsError("failed-precondition",
           "Connect a payment account.");
@@ -157,7 +166,8 @@ export async function reserveFormPayment(params: {
     const payment: Payment = {purpose: "form",
       organizerId: draft.organizerId, formId: draft.formId,
       versionId: draft.versionId, draftId: data.draftId, respondentUid: uid,
-      connectionId: platform ? null : fee.connectionId,
+      connectionId: platform ? null : nepal ? routing!.bindingId :
+        fee.connectionId,
       accountId: routing?.merchantAccountId ?? connection!.accountId!,
       mode: routing?.selection.mode ?? connection!.mode,
       ...(routing ? {routing} : {}), draftRevision: draft.revision,
@@ -317,7 +327,11 @@ export function canFinalizeFrozenForm(params: {
     (form.pendingPaymentCount ?? 0) > 0 &&
     (payment.routing?.selection.route === "razorpayRoute" ?
       payment.connectionId === null :
-      fee.connectionId === payment.connectionId) &&
+      payment.routing?.selection.route === "nepalDirect" ?
+        payment.connectionId === payment.routing.bindingId &&
+          (fee.connectionId === null ||
+            fee.connectionId === payment.connectionId) :
+        fee.connectionId === payment.connectionId) &&
     fee.amountPaise === payment.amountPaise &&
     fee.currency === payment.currency &&
     frozenFormContentHash(draft, version) === payment.answersHash;

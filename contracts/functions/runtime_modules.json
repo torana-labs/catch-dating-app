@@ -793,7 +793,9 @@
     "EventSeatLedgerDocument",
     "EventSeatReservationDocument",
     "EventSeatVerifiedPhoneDocument",
-    "EventCohortCountsDocument"
+    "EventCohortCountsDocument",
+    "AdminDecideAssistantConnectionCallablePayload",
+    "AdminGetAssistantConnectionCallablePayload"
   ],
   "types": [
     "ActOnEventChatMessageCallableResponse",

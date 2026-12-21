@@ -230,6 +230,10 @@
                 "type": "null"
               }
             ]
+          },
+          "organizerCreated": {
+            "type": "boolean",
+            "description": "True when this import created the organizer itself (a private organizer with no public page) as well as its Sales account. Absent for an organizer that already existed."
           }
         }
       }

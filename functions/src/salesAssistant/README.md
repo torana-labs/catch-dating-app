@@ -44,3 +44,89 @@ Budget documents include `expiresAt` for the same TTL maintenance process used
 by rate-limit counters.
 No assistant route can send, publish, approve claims, change payment state,
 merge identities, or export a contact list.
+
+The outreach queue actions (`outreach.status`, `outreach.next`,
+`outreach.confirm`) hand out and confirm messages an employee has already
+approved; the assistant sends them itself and reports the result. A
+delegation that holds only those actions may give an empty `organizerIds`,
+and then covers the whole queue; any other action needs named organizers. A
+lease records the client that took it, and only that client can confirm it.
+Delegated clients never read contact endpoints, so they get Instagram
+messages to an organizer's own handle, not emails. The function binds the
+do-not-list key for `outreach.next`.
+
+`catch-admin run <sales action> --assistant-client <id>
+--assistant-delegation <id>` calls this API as a registered client. Its ID
+token comes from `CATCH_ADMIN_ASSISTANT_ID_TOKEN`, which
+`tool/firebase/assistant_id_token.mjs` prints: the script signs in as the
+client's own Firebase account through the Admin SDK and refuses an account
+that holds any role.
+
+## Drafting
+
+`drafting.catalog`, `drafting.saveClause`, `drafting.generate` and
+`drafting.job` (`drafting.ts`) let an agent prepare outreach for the
+organizers its delegation names; a queue-wide delegation can't hold them.
+The agent reads an organizer's clauses and evidence, saves clauses, and asks
+for a draft built only from approved clauses. A clause in the agent's own
+words is saved unapproved; one that repeats an Owner template
+(`salesSettings/outreachTemplates`, read through `outreach.status`) word for
+word, with its `templateId`, is approved by the template. The agent can't
+approve, copy or send a draft: an employee reviews the exact text in Admin,
+and only an approved draft enters the outreach queue.
+
+The Sales intelligence services take employee principals only, so these
+actions run as the delegation's employee with the Owner role removed, and
+the services' authorize hook re-runs the delegation check for the organizer
+the request names. `drafting.ts` prefixes each request ID with a digest of
+the client ID, so an agent's receipts and draft jobs never meet the
+employee's own, and a job is read only under its own organizer. Request IDs
+here are at most 80 characters.
+
+## Demo blueprints
+
+`demos.capability`, `demos.blueprint` and `demos.saveBlueprint` (`demos.ts`)
+let an agent fill a Sales demo blueprint for an organizer its delegation
+names: the preview copy, the form review, field mappings and a setup plan.
+A setup plan can carry the organizer's own form as the agent read it
+(`salesDemo/setupPlan.ts`); the Forms reader's own parser and validator
+check it on save, and the Forms creator builds it as a private draft when
+the host claims.
+
+These call the Admin's own `salesDemo` services with a delegated actor in
+place of the Owner check, so the capability and evidence gates, Sales
+account and privacy checks, revisions, receipts and audit apply unchanged,
+and the actor's authorize hook re-runs the live delegation check before and
+inside each transaction. The agent only drafts: it can't change a reviewed
+or withdrawn blueprint, review one or issue an invitation. Request IDs are
+namespaced by client, as for drafting.
+
+## MCP door
+
+The same delegated actions are MCP tools at `<Admin origin>/mcp` (Streamable
+HTTP, JSON responses, no server stream). The Admin site's Hosting rewrites send
+`/mcp`, `/oauth/*` and the OAuth discovery documents under `/.well-known/` to
+this function, so the issuer is the Admin origin.
+
+A client connects with OAuth 2.1 (`oauth.ts`): it registers itself
+(`POST /oauth/register`, public clients only), sends the browser to
+`/oauth/authorize` with PKCE S256, and the Admin Owner answers at
+Settings → Assistants (`adminGetAssistantConnection`,
+`adminDecideAssistantConnection`), choosing the assistant client the
+connection acts as. The code (two minutes, single use) is exchanged at
+`/oauth/token` for a one-hour access token and a 30-day refresh token that
+rotates on use; a replayed code or refresh token revokes the whole approval,
+and `/oauth/revoke` ends it too. Only SHA-256 hashes of codes and tokens are
+stored (`assistantOAuthGrants`), beside the registrations
+(`assistantOAuthClients`) and pending requests (`assistantOAuthRequests`);
+all three are server-only and expire by TTL.
+
+A token carries no authority of its own. Each MCP call resolves the client's
+newest live delegation and runs the HTTP API's checks: current employee and
+client users, the delegation's actions and scope, payload rules, budgets, and
+the in-transaction recheck, which re-reads the token, so a revoked token or a
+deactivated client stops a call mid-flight. `tools/list` returns only the
+delegation's actions; tool names replace dots with underscores
+(`outreach_next`). Deactivating the assistant client ends every connection
+bound to it.
+

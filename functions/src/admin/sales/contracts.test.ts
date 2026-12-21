@@ -47,7 +47,8 @@ test("Sales catalog requests match the runtime validator authority", () => {
     !entry.actionId.startsWith("sales.intake.") &&
     !entry.actionId.startsWith("sales.fitQueue.") &&
     !entry.actionId.startsWith("sales.reporting.") &&
-    !entry.actionId.startsWith("sales.privacy."));
+    !entry.actionId.startsWith("sales.privacy.") &&
+    !entry.actionId.startsWith("sales.assistants."));
   assert.equal(entries.length, Object.keys(actions).length);
   for (const entry of entries) {
     const action = entry.actionId.slice("sales.".length);

@@ -1,5 +1,6 @@
 /* eslint-disable max-len */
 import {HttpsError} from "firebase-functions/v2/https";
+import {SALES_LIFECYCLE_STAGES, salesLifecycle, type SalesLifecycleStage} from "../sales/lifecycle";
 
 export const stages = ["new_enquiry", "ready_to_contact", "contacted",
   "in_conversation", "demo_arranged", "demo_completed", "pilot_agreed",
@@ -18,14 +19,31 @@ export function validateInput(value: unknown, now: string): FunnelInput {
   return input;
 }
 
+/** The hosts a report counts: current, unarchived, unrestricted Sales accounts. */
+export function reportableHosts(accounts: ReportRow[],
+  restrictedIds: Set<string> = new Set()): Map<string, Record<string, unknown>> {
+  return new Map(accounts.filter(({id, data}) =>
+    data.organizerId === id && data.classification === "sales_private" &&
+    data.researchStatus !== "archived" && !restrictedIds.has(id))
+    .map(({id, data}) => [id, data]));
+}
+
+/** Hosts at each lifecycle stage; a host with no growth facts is not counted. */
+export function summarizeLifecycle(facts: Iterable<unknown>) {
+  const counts = new Map<SalesLifecycleStage, number>(
+    SALES_LIFECYCLE_STAGES.map((stage) => [stage, 0]));
+  for (const fact of facts) {
+    const lifecycle = salesLifecycle(fact);
+    if (lifecycle) counts.set(lifecycle.stage, (counts.get(lifecycle.stage) ?? 0) + 1);
+  }
+  return SALES_LIFECYCLE_STAGES.map((stage) => ({stage, hosts: counts.get(stage) ?? 0}));
+}
+
 /** Counts all loaded records, never a UI page. Each metric states its grain. */
 export function summarizeFunnel(input: FunnelInput, now: string,
   accounts: ReportRow[], opportunities: ReportRow[], tasks: ReportRow[],
   history: ReportRow[], restrictedIds: Set<string> = new Set()) {
-  const known = new Map(accounts.filter(({id, data}) =>
-    data.organizerId === id && data.classification === "sales_private" &&
-    data.researchStatus !== "archived" && !restrictedIds.has(id))
-    .map(({id, data}) => [id, data]));
+  const known = reportableHosts(accounts, restrictedIds);
   const current = opportunities.filter(({id, data}) =>
     data.opportunityId === id && data.classification === "sales_private" &&
     known.has(String(data.organizerId)));

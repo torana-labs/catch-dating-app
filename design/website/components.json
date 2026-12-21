@@ -572,6 +572,32 @@
       "notes": "A booking or guest step with no event page around it: a payment receipt, an offer, an invitation on its way to its event, an event whose public page is gone, the guest's event update, a rehearsal or the private sales demo. The page's step on the flow layout: a kicker, a heading that says what the booking is for, an optional banner, and the card (or bare blocks with card={false}), with no event detail beyond what its steps show."
     },
     {
+      "id": "shared_host_app_handoff",
+      "kind": "supporting-component",
+      "routeIds": [
+        "sales_demo",
+        "claim"
+      ],
+      "owner": "shared/site",
+      "source": "website/src/shared/site/HostAppHandoff.tsx",
+      "exportName": "HostAppHandoff",
+      "comparedWith": [
+        "catch.button",
+        "catch.stack",
+        "catch.text"
+      ],
+      "comparisonReason": "A website block that ends a web flow continuing in the Host app: a heading, one line and the store buttons in a white outlined CatchGroundCard. It composes CatchStack, CatchText and CatchButton and implements none of their contracts.",
+      "css": [],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "stores",
+          "stores-and-web"
+        ]
+      },
+      "notes": "Callers pass its words and links from content (content/hostAppHandoff.ts), so shared UI owns no route copy."
+    },
+    {
       "id": "event_booking_card",
       "kind": "section",
       "routeIds": [

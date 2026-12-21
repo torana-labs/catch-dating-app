@@ -19,7 +19,8 @@ import {invalidateFitQueueInTransaction} from "../salesFitQueue/service";
 import {proposeSalesEvidence, reviewSalesEvidenceProposal,
   listSalesEvidenceProposals, type ReviewProposalInput} from
   "./evidenceProposals";
-import {assertQualifiedByRuntimePolicy} from "./qualificationPolicy";
+import {assertQualifiedByRuntimePolicy, saveQualificationPolicy,
+  type QualificationPolicyInput} from "./qualificationPolicy";
 import {
   applySalesImport,
   listSalesImportHosts,
@@ -47,6 +48,19 @@ import {
   type ContactInput,
   type EvidenceInput,
 } from "./records";
+import {prepareReply} from "./replies";
+import {OUTREACH_QUEUE_ACTIONS,
+  confirmOutreach,
+  nextOutreach,
+  outreachStatus,
+  saveOutreachPolicy,
+  saveOutreachTemplates,
+  type OutreachConfirmInput,
+  type OutreachNextInput,
+  type OutreachPolicyInput,
+  type OutreachSuppressionCheck,
+  type OutreachTemplatesInput,
+} from "./outreach";
 import {
   setAccountSuppression,
   setContactability,
@@ -80,6 +94,8 @@ const maxScopedOrganizers = 30;
 export interface SalesServiceDeps {
   firestore: () => FirebaseFirestore.Firestore;
   now: () => Date;
+  /** The do-not-list check for outreach; tests stand in for the registry. */
+  outreachSuppression?: OutreachSuppressionCheck;
   authorizeInTransaction?: (
     tx: FirebaseFirestore.Transaction,
     db: FirebaseFirestore.Firestore,
@@ -179,7 +195,10 @@ type MutationPayload =
   | EvidenceInput
   | ReviewProposalInput
   | AccountSuppressionInput
-  | ContactabilityInput;
+  | ContactabilityInput
+  | OutreachNextInput
+  | OutreachConfirmInput
+  | OutreachPolicyInput;
 
 /** Required again with fresh Auth roles inside each transaction attempt. */
 export function assertSalesFinanceAuthority(
@@ -221,6 +240,13 @@ export async function executeSalesAction(
       (principal.clientId || !principal.roles.includes("adminOwner"))) {
     throw new HttpsError("permission-denied",
       "Current Admin Owner authority is required for compensation.");
+  }
+  if ((action === "outreach.policy.save" ||
+      action === "outreach.templates.save" ||
+      action === "qualification.policy.save") &&
+      (principal.clientId || !principal.roles.includes("adminOwner"))) {
+    throw new HttpsError("permission-denied",
+      "Current Admin Owner authority is required for Sales policies.");
   }
   requireDelegationHooks(principal, deps, true);
   const fieldId =
@@ -427,6 +453,26 @@ export async function executeSalesAction(
           timestamp,
       );
       break;
+    case "outreach.next":
+      result = await nextOutreach(tx, db, principal,
+        input as OutreachNextInput, timestamp, deps.outreachSuppression);
+      break;
+    case "outreach.confirm":
+      result = await confirmOutreach(tx, db, principal,
+        input as OutreachConfirmInput, timestamp);
+      break;
+    case "outreach.policy.save":
+      result = await saveOutreachPolicy(tx, db, principal,
+        input as OutreachPolicyInput, timestamp);
+      break;
+    case "outreach.templates.save":
+      result = await saveOutreachTemplates(tx, db, principal,
+        input as unknown as OutreachTemplatesInput, timestamp);
+      break;
+    case "qualification.policy.save":
+      result = await saveQualificationPolicy(tx, db, principal,
+        input as unknown as QualificationPolicyInput, timestamp);
+      break;
     default:
       throw new HttpsError(
         "unimplemented",
@@ -571,6 +617,9 @@ export async function executeSalesRead(
     break;
   case "evidence.list":
     response = await listSalesEvidence(db, input);
+    break;
+  case "outreach.status":
+    response = await outreachStatus(db, principal, deps.now().toISOString());
     break;
   case "fields.list": {
     const snapshot = await db
@@ -891,7 +940,7 @@ async function logActivity(
   principal: SalesPrincipal,
   input: LogActivityPayload,
   now: string,
-): Promise<{ activity: SalesActivity }> {
+): Promise<Record<string, unknown>> {
   const accountRef = db.collection(accountCollection).doc(input.organizerId);
   const activityKey = `${principal.uid}\u0000${input.requestId}`;
   const activityId = `activity-${sha(activityKey).slice(0, 24)}`;
@@ -928,12 +977,18 @@ async function logActivity(
       );
     }
   }
+  // A reply answers the messages before it: their follow-ups close and the
+  // deal moves into conversation, in this same transaction.
+  const reply = input.type === "reply" ?
+    await prepareReply(tx, db, principal, {organizerId: input.organizerId,
+      opportunityId: input.opportunityId ?? null, requestId: input.requestId,
+      occurredAt: input.occurredAt, now}) : null;
   const activity: SalesActivity = {
     schemaVersion: 1,
     classification: "sales_private",
     activityId,
     organizerId: input.organizerId,
-    opportunityId: input.opportunityId ?? null,
+    opportunityId: input.opportunityId ?? reply?.opportunityId ?? null,
     type: input.type,
     channel: manualOutbound ? (input.channel ?? null) : null,
     outcome: manualOutbound ? "actor_attested_sent" : null,
@@ -944,7 +999,10 @@ async function logActivity(
     actorUid: principal.uid,
   };
   tx.create(activityRef, activity);
-  return {activity};
+  if (!reply) return {activity};
+  reply.apply();
+  return {activity, closedTaskIds: reply.closedTaskIds,
+    opportunityStage: reply.opportunityStage};
 }
 
 async function createField(
@@ -1528,9 +1586,17 @@ function authorize(
       );
     }
   }
+  // A queue-wide client reaches only the outreach queue, whose messages an
+  // employee has already approved one by one.
+  if (principal.queueWide &&
+      (!principal.clientId || !OUTREACH_QUEUE_ACTIONS.includes(action))) {
+    throw new HttpsError("permission-denied",
+      "A queue delegation covers only the outreach queue.");
+  }
   if (
     principal.organizerIds &&
     organizerId &&
+    !principal.queueWide &&
     !principal.organizerIds.includes(organizerId)
   ) {
     throw new HttpsError(

@@ -36,6 +36,34 @@ describe("Sales CSV import mapping", () => {
     expect(packet.rows[0].organizerId).toBeNull();
   });
 
+  it("sends identity cells only for rows with no host ID", () => {
+    const rows = [["id", "Organiser", "Instagram", "Contact route", "City"],
+      ["", "North Club", "@lantern.north", "DM or host@example.com", "Mumbai"],
+      ["host-9", "South Club", "@lantern.south", "", "Pune"],
+      ["", "East Club", "", "", ""]];
+    const mapping = {organizerId: 0, name: 1, researchStatus: -1, summary: -1,
+      instagram: 2, contact: 3, city: 4};
+    const packet = salesImportPacket(rows, mapping, "file", "a".repeat(64), 0);
+    expect(packet.mappingVersion).toBe("csv-v2");
+    expect(packet.rows[0].identity).toEqual({instagram: "@lantern.north", city: "Mumbai",
+      contact: "DM or host@example.com"});
+    expect(packet.rows[1].identity).toBeUndefined();
+    expect(packet.rows[2].identity).toBeUndefined();
+    const plain = salesImportPacket(rows, {organizerId: 0, name: 1, researchStatus: -1, summary: -1},
+      "file", "a".repeat(64), 0);
+    expect(plain.mappingVersion).toBe("csv-v1");
+  });
+
+  it("asks the server to add new hosts only when identity columns are mapped", () => {
+    const rows = [["Organiser", "Instagram"], ["North Club", "@lantern.north"]];
+    const withIdentity = {organizerId: -1, name: 0, researchStatus: -1, summary: -1, instagram: 1};
+    expect(salesImportPacket(rows, withIdentity, "file", "a".repeat(64), 0, {createMissing: true}).createMissing)
+      .toBe(true);
+    expect(salesImportPacket(rows, withIdentity, "file", "a".repeat(64), 0).createMissing).toBeUndefined();
+    expect(salesImportPacket(rows, {organizerId: -1, name: 0, researchStatus: -1, summary: -1}, "file",
+      "a".repeat(64), 0, {createMissing: true}).createMissing).toBeUndefined();
+  });
+
   it("needs only a name column and normalizes familiar status labels", () => {
     const rows = [["Host", "Old status", "Old score"], ["North Club", "Ready for review", "85"]];
     const unmapped = salesImportPacket(rows,

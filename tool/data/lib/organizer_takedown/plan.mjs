@@ -231,6 +231,7 @@ export async function buildTakedownPlan({db, bucket, caseFile, inventory, extraO
   // 4. Everything keyed by or carrying a case organiser id.
   const eventIds = new Set();
   const catchEventIds = new Set();
+  const blueprintIds = new Set();
   for (const organizerId of organizerIds) {
     await safely("externalEvents", async () => {
       for await (const doc of paged(db.collection("externalEvents").where("canonicalHostId", "==", organizerId))) {
@@ -247,6 +248,19 @@ export async function buildTakedownPlan({db, bucket, caseFile, inventory, extraO
           add(doc, "scanned");
           if (collection === "events") catchEventIds.add(doc.id);
           if (collection === "eventPublicPage") eventIds.add(doc.id);
+          if (collection === "salesDemoBlueprints") blueprintIds.add(doc.id);
+        }
+      });
+    }
+    // Pitch links and their sample sessions point at a blueprint, not the
+    // organiser, and hold the invited contact's digest and account id.
+    for (const blueprintId of blueprintIds) {
+      await safely("salesDemoInvitations", async () => {
+        for await (const invitation of paged(db.collection("salesDemoInvitations").where("blueprintId", "==", blueprintId))) {
+          add(invitation, "sales");
+          for await (const session of paged(db.collection("salesDemoSessions").where("invitationId", "==", invitation.id))) {
+            add(session, "sales");
+          }
         }
       });
     }

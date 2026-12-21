@@ -1,0 +1,111 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/assistant_oauth_grants.schema.json",
+  "title": "AssistantOAuthGrantDocument",
+  "description": "One authorization code, access token or refresh token of an approved Sales assistant MCP connection, keyed by the SHA-256 of the secret, which is never stored. Every grant of one approval shares a familyId; a replayed code or refresh token revokes the family.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "classification",
+    "grantId",
+    "kind",
+    "familyId",
+    "oauthClientId",
+    "clientId",
+    "approvedBy",
+    "redirectUri",
+    "codeChallenge",
+    "resource",
+    "issuer",
+    "used",
+    "revoked",
+    "createdAt",
+    "expiresAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "classification": {
+      "const": "sales_private"
+    },
+    "grantId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "kind": {
+      "enum": [
+        "code",
+        "access",
+        "refresh"
+      ]
+    },
+    "familyId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{22,64}$"
+    },
+    "oauthClientId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{22,64}$"
+    },
+    "clientId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{3,128}$"
+    },
+    "approvedBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "redirectUri": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "codeChallenge": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "resource": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 200
+    },
+    "issuer": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 200
+    },
+    "used": {
+      "type": "boolean"
+    },
+    "revoked": {
+      "type": "boolean"
+    },
+    "createdAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    },
+    "expiresAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    }
+  },
+  "x-firestore-collection": "assistantOAuthGrants",
+  "x-firestore-path": "assistantOAuthGrants/{grantId}",
+  "x-document-id-field": "grantId",
+  "x-owner": "sales assistant MCP door server-only OAuth grant"
+}

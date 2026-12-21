@@ -4,3 +4,6 @@
 export {
   salesAssistant,
 } from "./http";
+export {
+  adminDecideAssistantConnection, adminGetAssistantConnection,
+} from "./connectionCallables";

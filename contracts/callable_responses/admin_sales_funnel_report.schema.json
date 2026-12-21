@@ -166,6 +166,150 @@
           }
         }
       }
+    },
+    "outreach": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Confirmed sends in the window and how many a reply followed before that host's next send, by channel, recipient type and copy feature. Absent from older reports.",
+      "required": [
+        "attribution",
+        "sends",
+        "replied",
+        "sendsWithoutDraft",
+        "byChannel",
+        "byRecipientType",
+        "byCopyFeature"
+      ],
+      "properties": {
+        "attribution": {
+          "const": "reply_before_next_send"
+        },
+        "sends": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "replied": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sendsWithoutDraft": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "byChannel": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "sends",
+              "replied"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "sends": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "replied": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "byRecipientType": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "sends",
+              "replied"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "sends": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "replied": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "byCopyFeature": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "slot",
+              "templateId",
+              "templateText",
+              "sends",
+              "replied"
+            ],
+            "properties": {
+              "slot": {
+                "enum": [
+                  "observation",
+                  "capability",
+                  "reference",
+                  "cta"
+                ]
+              },
+              "templateId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 96
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "templateText": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "sends": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "replied": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
     }
   },
   "$id": "https://catch.app/contracts/callable_responses/admin_sales_funnel_report.schema.json",

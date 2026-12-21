@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {pathToFileURL} from "node:url";
+import type {OrganizerReference} from "../../organizers/organizerInventory";
 import type {LinkSearchPort, WebSearchPolicy} from "./linkSearch";
 
 // The packaged Operations runtime that the build copies into lib (see
@@ -107,15 +108,8 @@ interface GatheredEvidence {
   stoppedReason: string | null;
 }
 
-/** An organizer Catch already lists, in the shape the organizer matcher reads. */
-export interface OrganizerReference {
-  organizerId: string;
-  name: string | null;
-  slug: string | null;
-  markets: string[];
-  instagramHandle: string | null;
-  links: string[];
-}
+/** An organizer already kept, in the shape the organizer matcher reads. */
+export type {OrganizerReference} from "../../organizers/organizerInventory";
 
 export interface IntakeDuplicateCheck {
   policyId: string;

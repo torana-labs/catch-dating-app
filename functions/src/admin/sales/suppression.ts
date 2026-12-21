@@ -1,3 +1,4 @@
+import {currentHold} from "./qualificationPolicy";
 import {invalidateFitQueueInTransaction} from "../salesFitQueue/service";
 import {createHash} from "node:crypto";
 import {HttpsError} from "firebase-functions/v2/https";
@@ -83,6 +84,11 @@ export async function setAccountSuppression(
   const current = snap.data() as SalesAccount;
   if (current.revision !== input.expectedRevision) {
     throw new HttpsError("aborted", "Sales account changed since review.");
+  }
+  if (input.status === "clear" &&
+      await currentHold(tx, db, input.organizerId, now)) {
+    throw new HttpsError("failed-precondition",
+      "A policy hold still applies. Correct or expire its evidence first.");
   }
   const next: SalesAccount = {
     ...current,

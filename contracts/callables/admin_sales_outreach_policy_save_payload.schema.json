@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/admin_sales_outreach_policy_save_payload.schema.json",
+  "title": "AdminSaveSalesOutreachPolicyCallablePayload",
+  "description": "Private bounded Sales callable request. Server authorization and transaction policy are enforced separately.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "requestId",
+    "expectedRevision",
+    "policy"
+  ],
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 96,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "expectedRevision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "timeZone",
+        "rampStartsOn",
+        "startingDailyCap",
+        "weeklyIncrease",
+        "maximumDailyCap",
+        "followUpDays"
+      ],
+      "properties": {
+        "timeZone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z_]+(?:/[A-Za-z0-9_+-]+){0,2}$"
+        },
+        "rampStartsOn": {
+          "type": "string",
+          "format": "date"
+        },
+        "startingDailyCap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "weeklyIncrease": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "maximumDailyCap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "followUpDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        }
+      }
+    }
+  }
+}

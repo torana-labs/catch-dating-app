@@ -152,6 +152,14 @@ export {
   adminAttestSalesHostSettlement,
 } from "./sales/callables";
 export {
+  adminNextSalesOutreach,
+  adminConfirmSalesOutreach,
+  adminSaveSalesOutreachPolicy,
+  adminSaveSalesOutreachTemplates,
+  adminSaveSalesQualificationPolicy,
+  adminGetSalesOutreachStatus,
+} from "./sales/outreachCallables";
+export {
   adminSaveSalesIntelligencePolicy,
   adminSaveSalesFactorAssessment,
   adminSaveSalesIntelligenceClause,

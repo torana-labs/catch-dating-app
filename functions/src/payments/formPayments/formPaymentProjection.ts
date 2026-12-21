@@ -1,4 +1,6 @@
-import {checkoutNextAction} from "../checkout/nextAction";
+import {checkoutNextAction, hostedCheckoutNextAction,
+  type PaymentNextAction} from "../checkout/nextAction";
+import {assertKhaltiBindingReady} from "../khalti/khaltiCollection";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {GetOrganizerFormPaymentCallableResponse} from
   "../../shared/generated/getOrganizerFormPaymentCallableResponse";
@@ -23,6 +25,7 @@ export async function projectFormPayment(input: {
   }
   let receipt: GetOrganizerFormPaymentCallableResponse["receipt"] = null;
   let checkout: GetOrganizerFormPaymentCallableResponse["checkout"] = null;
+  let hosted: PaymentNextAction | null = null;
   if (payment.responseId) {
     const [responseSnap, versionSnap] = await Promise.all([
       db.collection("organizerFormResponses").doc(payment.responseId).get(),
@@ -59,6 +62,23 @@ export async function projectFormPayment(input: {
           payment.connectionId === null) {
         checkoutKey = payment.routing.checkoutKey;
       }
+      // A failed hosted checkout (an expired or cancelled Khalti page)
+      // cannot be paid again; only a ready one names the page.
+      if (payment.routing.selection.route === "nepalDirect" &&
+          payment.status === "checkoutReady" &&
+          payment.connectionId === payment.routing.bindingId) {
+        const routing = payment.routing;
+        const ready = await db.runTransaction((tx) =>
+          assertKhaltiBindingReady({db, tx, snapshot: routing}))
+          .then(() => true, (error: unknown) => {
+            if (error instanceof HttpsError &&
+                error.code === "failed-precondition") return false;
+            throw error;
+          });
+        if (ready) {
+          hosted = hostedCheckoutNextAction(routing, payment.providerOrderId);
+        }
+      }
     }
     if (payment.connectionId && (!payment.routing ||
         payment.routing.selection.route === "razorpayOAuth")) {
@@ -89,5 +109,5 @@ export async function projectFormPayment(input: {
     currency: payment.currency, mode: payment.mode,
     refundPolicy: payment.refundPolicy,
     refundedAmountPaise: payment.refundedAmountPaise, checkout,
-    ...checkoutNextAction(checkout), receipt};
+    ...checkoutNextAction(checkout, hosted), receipt};
 }
