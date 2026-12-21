@@ -52,8 +52,9 @@ export const adminQueryKeys = {
       [...adminQueryKeys.all, "finance", "commercial-terms-search", query] as const,
     commercialTermsReplace: () =>
       [...adminQueryKeys.all, "finance", "commercial-terms-replace"] as const,
-    paymentRouting: () =>
-      [...adminQueryKeys.all, "finance", "payment-routing"] as const,
+    paymentRouting: (countryIsoCode: string | null = null) =>
+      [...adminQueryKeys.all, "finance", "payment-routing",
+        countryIsoCode ?? "all"] as const,
     paymentRoutingReplace: () =>
       [...adminQueryKeys.all, "finance", "payment-routing-replace"] as const,
   },

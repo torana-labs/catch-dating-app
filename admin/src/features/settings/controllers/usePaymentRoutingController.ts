@@ -20,6 +20,7 @@ import {
   type RoutingPolicy,
   type RoutingPurpose,
   type RoutingReplacement,
+  type RoutingScope,
 } from "./paymentRoutingForm";
 
 export interface PaymentRoutingEditor {
@@ -35,6 +36,10 @@ export interface PaymentRoutingEditor {
 
 export interface PaymentRoutingController {
   canManage: boolean;
+  /** The market being shown and edited: null is every market's default. */
+  scope: RoutingScope;
+  /** Shows another market's policy; ignored while an edit is open. */
+  setScope: (scope: RoutingScope) => void;
   policy: RoutingPolicy | null;
   loadState: "loading" | "error" | "ready";
   loadError: string | null;
@@ -62,9 +67,10 @@ export function usePaymentRoutingController({
 }): PaymentRoutingController {
   const queryClient = useQueryClient();
   const {beginOperation, endOperation} = useAdminPendingOperationGuard();
+  const [scope, setScopeState] = useState<RoutingScope>(null);
   const policyQuery = useQuery({
-    queryKey: adminQueryKeys.finance.paymentRouting(),
-    queryFn: loadAppPaymentRouting,
+    queryKey: adminQueryKeys.finance.paymentRouting(scope),
+    queryFn: () => loadAppPaymentRouting(scope),
     enabled: canManage,
     retry: false,
   });
@@ -115,7 +121,8 @@ export function usePaymentRoutingController({
     if (!operation) return false;
     try {
       const result = await saveMutation.mutateAsync(payload);
-      queryClient.setQueryData(adminQueryKeys.finance.paymentRouting(), result);
+      queryClient.setQueryData(adminQueryKeys.finance.paymentRouting(
+        result.countryIsoCode ?? null), result);
       setEditor(null);
       onError(null);
       onNotice(`Payment routing saved as revision ${result.revision}. ` +
@@ -148,6 +155,8 @@ export function usePaymentRoutingController({
 
   return {
     canManage,
+    scope,
+    setScope: (next) => { if (!editor) setScopeState(next); },
     policy,
     loadState: !canManage ? "error" : policyQuery.isPending ? "loading" :
       policyQuery.isError ? "error" : "ready",
