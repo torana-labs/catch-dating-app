@@ -166,3 +166,32 @@ test("market policies name a catalog country and no organizer", async () => {
   await assert.rejects(manage(request({...change, organizerId: "org",
     countryIsoCode: "NP"}), deps), /Invalid payment policy market/);
 });
+
+test("each scope lists its built routes and refuses any other", async () => {
+  const {deps} = fixture();
+  const app = await manage(request(read), deps);
+  assert.deepEqual(app.routeOptions?.map((option) =>
+    [option.route, option.currency, option.merchantCountry]), [
+    ["razorpayOAuth", "INR", "IN"], ["razorpayRoute", "INR", "IN"],
+    ["nepalDirect", "NPR", "NP"]]);
+  const nepalRead = {...read, countryIsoCode: "NP"};
+  const nepal = await manage(request(nepalRead), deps);
+  assert.deepEqual(nepal.routeOptions, [{route: "nepalDirect",
+    moneyFlow: "hostCollected", providerLabels: ["Khalti", "eSewa"],
+    currency: "NPR", merchantCountry: "NP"}]);
+  const direct = {route: "nepalDirect", mode: "test", currency: "NPR",
+    merchantCountry: "NP"};
+  const nepalChange = {...change, countryIsoCode: "NP", formFee: direct};
+  // Razorpay does not serve Nepal, an unbuilt route is never offered, and a
+  // built route must keep its own market's currency.
+  for (const formFee of [route,
+    {route: "stripeConnectDirect", mode: "test", currency: "USD",
+      merchantCountry: "US"},
+    {...direct, currency: "INR"}]) {
+    await assert.rejects(manage(request({...nepalChange, formFee}), deps),
+      /not built for this market/);
+  }
+  const saved = await manage(request(nepalChange), deps);
+  assert.deepEqual(saved.formFee, direct);
+  assert.equal(saved.revision, 1);
+});

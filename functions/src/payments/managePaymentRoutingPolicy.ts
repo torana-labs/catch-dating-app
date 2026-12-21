@@ -16,6 +16,7 @@ import {validateManagePaymentRoutingPolicyCallablePayload} from
 import {marketPaymentPolicyId, organizerPaymentPolicyId,
   parsePaymentRoutingPolicy} from "./paymentRouting";
 import {canonicalMarkets} from "../locations/marketConfig";
+import {builtRouteOptions} from "../platform/paymentRoutes";
 import {
   callableWithLimits,
   type CallableContext,
@@ -101,6 +102,22 @@ async function managePaymentRoutingPolicyWork(
     // keeps the stored membership route instead of clearing it.
     const hostMembership = data.hostMembership === undefined ?
       before?.hostMembership ?? null : data.hostMembership;
+    // A changed selection must be a built route serving this scope's market,
+    // in that market's currency. An unchanged one is kept as stored.
+    const options = builtRouteOptions(countryIsoCode);
+    for (const [next, stored] of [[data.formFee, before?.formFee],
+      [data.eventAdmission, before?.eventAdmission],
+      [hostMembership, before?.hostMembership]] as const) {
+      if (!next || next.route === "disabled" ||
+          JSON.stringify(selectionKey(next)) ===
+            JSON.stringify(selectionKey(stored ?? null))) continue;
+      if (!options.some((option) => option.route === next.route &&
+          option.currency === next.currency &&
+          option.merchantCountry === next.merchantCountry)) {
+        throw new HttpsError("invalid-argument",
+          "That payment route is not built for this market.");
+      }
+    }
     const mutationHash = createHash("sha256").update(JSON.stringify([
       actor.uid, data.organizerId,
       ...(countryIsoCode === null ? [] : [countryIsoCode]),
@@ -149,7 +166,8 @@ function project(policyId: string, organizerId: string | null,
     formFee: policy?.formFee ?? null,
     eventAdmission: policy?.eventAdmission ?? null,
     hostMembership: policy?.hostMembership ?? null,
-    updatedAtMillis: policy?.updatedAt.toMillis() ?? null};
+    updatedAtMillis: policy?.updatedAt.toMillis() ?? null,
+    routeOptions: builtRouteOptions(countryIsoCode)};
 }
 
 function selectionKey(value: Payload["formFee"]): unknown {

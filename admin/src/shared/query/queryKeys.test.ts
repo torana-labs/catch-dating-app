@@ -7,6 +7,13 @@ describe("adminQueryKeys", () => {
       "admin",
       "finance",
       "payment-routing",
+      "all",
+    ]);
+    expect(adminQueryKeys.finance.paymentRouting("NP")).toEqual([
+      "admin",
+      "finance",
+      "payment-routing",
+      "NP",
     ]);
     expect(adminQueryKeys.organizerIntake.policyDecision()).toEqual([
       "admin",

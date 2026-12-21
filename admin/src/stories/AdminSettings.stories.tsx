@@ -147,10 +147,21 @@ const routingPolicy: RoutingPolicy = {
     merchantCountry: "IN"},
   hostMembership: null,
   updatedAtMillis: savedAt,
+  routeOptions: [
+    {route: "razorpayOAuth", moneyFlow: "hostCollected",
+      providerLabels: ["Razorpay"], currency: "INR", merchantCountry: "IN"},
+    {route: "razorpayRoute", moneyFlow: "platformSplit",
+      providerLabels: ["Razorpay"], currency: "INR", merchantCountry: "IN"},
+    {route: "nepalDirect", moneyFlow: "hostCollected",
+      providerLabels: ["Khalti", "eSewa"], currency: "NPR",
+      merchantCountry: "NP"},
+  ],
 };
 
 const routingController: PaymentRoutingController = {
   canManage: true,
+  scope: null,
+  setScope: noop,
   policy: routingPolicy,
   loadState: "ready",
   loadError: null,
@@ -180,6 +191,25 @@ const routingPreviewController: PaymentRoutingController = {
     error: null,
     unconfirmed: null,
   },
+};
+
+const nepalPolicy: RoutingPolicy = {
+  policyId: "market_NP", organizerId: null, countryIsoCode: "NP", revision: 0,
+  formFee: null, eventAdmission: null, hostMembership: null,
+  updatedAtMillis: null,
+  routeOptions: [{route: "nepalDirect", moneyFlow: "hostCollected",
+    providerLabels: ["Khalti", "eSewa"], currency: "NPR",
+    merchantCountry: "NP"}],
+};
+const nepalDraft = {...draftFromPolicy(nepalPolicy),
+  eventAdmission: {route: "nepalDirect" as const, mode: "test" as const},
+  formFee: {route: "nepalDirect" as const, mode: "test" as const}};
+const nepalEditController: PaymentRoutingController = {
+  ...routingController,
+  scope: "NP",
+  policy: nepalPolicy,
+  editor: {base: nepalPolicy, draft: nepalDraft, preview: null,
+    confirmations: [], typed: {}, error: null, unconfirmed: null},
 };
 
 const moneyController: PaymentSettingsController = {
@@ -227,6 +257,11 @@ export const SettingsOrganizerTermsStory: Story = {
   render: () => <PaymentsPage>{renderTermsEditor({...organizerController, editor: {
     baseRevision: 1, draft: {rate: "3", trialDays: "60"}, reason: "", errors: [], preview: null, unconfirmed: null,
   }}, noop)}</PaymentsPage>,
+};
+
+export const SettingsRoutingNepalMarketStory: Story = {
+  name: "Settings · Payments, who collects in one market",
+  render: () => <PaymentsPage>{renderRoutingEditor(nepalEditController, noop)}</PaymentsPage>,
 };
 
 export const SettingsRoutingReviewStory: Story = {

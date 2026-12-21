@@ -103,6 +103,35 @@ export const CATCH_CHECKOUT_CURRENCIES: ReadonlySet<string> = new Set(
   Object.values(PAYMENT_ROUTE_RULES).flatMap((rule) =>
     rule.built && rule.domestic ? [rule.domestic.currency] : []));
 
+/** A built route an operator may select, with its market and providers. */
+export interface PaymentRouteOption {
+  route: PaymentRoute;
+  moneyFlow: PaymentRouteRule["moneyFlow"];
+  providerLabels: string[];
+  currency: string;
+  merchantCountry: string;
+}
+
+/**
+ * The built routes a routing policy may select: those serving one country
+ * for a market policy, every built route for the app default. A route
+ * without a single domestic market is never offered.
+ * @param {string | null} countryIsoCode The market policy's country.
+ * @return {PaymentRouteOption[]} The routes, in the order rules list them.
+ */
+export function builtRouteOptions(countryIsoCode: string | null):
+  PaymentRouteOption[] {
+  return (Object.entries(PAYMENT_ROUTE_RULES) as [PaymentRoute,
+    PaymentRouteRule][]).flatMap(([route, rule]) =>
+    rule.built && rule.domestic && (countryIsoCode === null ||
+      rule.domestic.merchantCountry === countryIsoCode) ? [{route,
+        moneyFlow: rule.moneyFlow,
+        providerLabels: rule.providers.map((id) =>
+          paymentsCatalog.providers[id].label),
+        currency: rule.domestic.currency,
+        merchantCountry: rule.domestic.merchantCountry}] : []);
+}
+
 /** Whether Catch checkout can charge in this currency today. */
 export function isCatchCheckoutCurrency(currency: unknown):
   currency is string {

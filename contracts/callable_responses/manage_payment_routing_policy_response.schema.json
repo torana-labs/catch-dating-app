@@ -12,6 +12,21 @@
     "formFee": {"anyOf": [{"$ref": "../shared/payment_routing.schema.json#/definitions/selection"}, {"type": "null"}]},
     "eventAdmission": {"anyOf": [{"$ref": "../shared/payment_routing.schema.json#/definitions/selection"}, {"type": "null"}]},
     "hostMembership": {"anyOf": [{"$ref": "../shared/payment_routing.schema.json#/definitions/selection"}, {"type": "null"}]},
-    "updatedAtMillis": {"type": ["integer", "null"], "minimum": 0}
+    "updatedAtMillis": {"type": ["integer", "null"], "minimum": 0},
+    "routeOptions": {
+      "description": "The built payment routes this policy may select: at market scope those serving that country, otherwise every built route. Each carries its market and its providers' display labels. Absent from older servers.",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["route", "moneyFlow", "providerLabels", "currency", "merchantCountry"],
+        "properties": {
+          "route": {"$ref": "../shared/payment_routing.schema.json#/definitions/enabledSelection/properties/route"},
+          "moneyFlow": {"enum": ["hostCollected", "platformSplit"]},
+          "providerLabels": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1, "maxLength": 40}},
+          "currency": {"$ref": "../shared/payment_routing.schema.json#/definitions/paymentCurrency"},
+          "merchantCountry": {"type": "string", "pattern": "^[A-Z]{2}$"}
+        }
+      }
+    }
   }
 }
