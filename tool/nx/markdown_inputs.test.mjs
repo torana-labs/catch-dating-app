@@ -43,7 +43,6 @@ export const markdownReaders = {
   // The kit token importer rewrites and checks the mapping table in the source pack README.
   "tool/design/playbook/import_kit_tokens.mjs": {"design/source_packs/website-playbook/README.md": ["tools"]},
   "tool/design/build_host_feature_responsibilities.mjs": {"apps/host/lib/**/README.md": ["tools"]},
-  "tool/design/component_matrix.mjs": {"design/components/component_matrix.md": ["tools"]},
   // The component READMEs it reads come from the design source (--source), not the repository.
   "tool/design/import_ds_props.mjs": {"design/components/guidelines/*.md": ["tools"]},
   "tool/design/publish_design_system.mjs": {"design/components/guidelines/*.md": ["tools"]},
@@ -62,6 +61,7 @@ export const markdownMentions = {
   "tool/contracts/generate_market_catalog.mjs": "a path filter that leaves documents out of the scan",
   "tool/contracts/generate_schema_contracts.mjs": "names the generated INDEX.md it writes",
   "tool/design/check_new_widget_inventory.mjs": "names docs/app_architecture.md in its advice",
+  "tool/design/component_matrix.mjs": "names the ignored build/generated/component_matrix.md it writes; it reads no document",
   "tool/design/generate_widget_catalog.mjs": "names docs/widget_catalog.md in the ignored inventory it writes; it reads no document",
   "tool/design/lib/design_system_manifest.mjs": "README paths inside the hosted design-system artifact, not the repository",
   "tool/design/widgetbook_compare_server.mjs": "a local review server; CI does not run it",

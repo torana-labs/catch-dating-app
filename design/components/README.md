@@ -319,7 +319,7 @@ fixed finding that is still listed also fails until
 |---|---|
 | `catch.components.json` | Authoritative component contract registry. |
 | `catch.components.schema.json` | JSON Schema for the registry shape. |
-| `component_matrix.md` | Generated: every system component, what each framework exports today, and what is left to align, port or absorb. `node tool/design/component_matrix.mjs` writes it. |
+| `../../build/generated/component_matrix.md` | Not committed: every system component, what each framework exports today, and what is left to align, port or absorb. `node tool/design/component_matrix.mjs` writes it on demand; `--check` builds it, which fails when a system-table name has no record. |
 | `guidelines/<registry-id>.md` | Per-component usage guidance, with a generated Flutter section. |
 | `system/index.d.ts` | Committed copy of the design source's component types, written by `import_ds_props.mjs`. |
 | `widget_naming_baseline.json` | Decrease-only ratchet of existing naming debt. |

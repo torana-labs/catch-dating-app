@@ -8,15 +8,14 @@
     "design/components/catch.components.json",
     "design/components/catch/**",
     "design/components/members/**",
-    "design/components/component_matrix.md",
     "packages/web-ui/src/index.ts",
     "packages/catch_ui/lib/**"
   ],
   "command": "node tool/design/component_matrix.mjs",
-  "surface": "local-writes-repo",
+  "surface": "local-writes-scratch",
   "status": "active",
   "role": "generator",
-  "description": "Generates the redesign programme's component matrix from the registry and the two frameworks' public barrels: what exists today and what is left to align, port or absorb.",
+  "description": "Generates the redesign programme's component matrix from the registry and the two frameworks' public barrels, on demand under build/generated/: what exists today and what is left to align, port or absorb. --check builds it, which fails when a system-table name has no record.",
   "checks": [
     "node --check tool/design/component_matrix.mjs",
     "node --test tool/design/component_matrix.test.mjs",

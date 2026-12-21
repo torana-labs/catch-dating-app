@@ -109,10 +109,12 @@ test("the table renders the plan's columns with a dash for what is missing", () 
   assert.match(text, /\| Neither \| `catch\.neither` \| T1 \| — \| — \| port both \|/u);
 });
 
-test("the committed matrix is what the registry and barrels generate", () => {
-  assert.equal(fs.readFileSync(matrixPath, "utf8"), generateMatrix(process.cwd()));
+test("the matrix is an ignored output that --check builds from the registry and barrels", () => {
+  assert.equal(matrixPath, "build/generated/component_matrix.md");
+  assert.match(generateMatrix(process.cwd()), /^\| System \| Registry \| Tier \|/mu);
   const result = spawnSync(process.execPath, ["tool/design/component_matrix.mjs", "--check"], {encoding: "utf8"});
   assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Component matrix builds \(\d+ records\)\./u);
 });
 
 test("the command line rejects unknown flags", () => {
