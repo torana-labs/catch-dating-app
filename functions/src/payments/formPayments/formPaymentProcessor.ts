@@ -67,6 +67,13 @@ export class FormPaymentProcessor {
     return this.checkout(paymentId).read();
   }
 
+  /** Records a full refund made outside the provider (see
+   * CheckoutProcessor.recordOutsideRefund). */
+  async recordOutsideRefund(paymentId: string, byUid: string):
+    Promise<Payment> {
+    return this.checkout(paymentId).recordOutsideRefund(byUid);
+  }
+
   private checkout(paymentId: string): CheckoutProcessor<Payment> {
     if (this.deps.boundPaymentId && paymentId !== this.deps.boundPaymentId) {
       throw new HttpsError("permission-denied", "Payment runtime mismatch.");

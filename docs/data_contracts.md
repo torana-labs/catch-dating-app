@@ -2548,6 +2548,14 @@ the processor would refund itself, with nothing refunded yet, and refuses
 while any entry is still `pending`, so a provider refund that may still land
 is never doubled.
 
+Where the payment's provider has no refund API (its `abilities.refund` in
+`contracts/catalogs/payments.json` is `manual`), the processor asks the
+provider nothing and writes no pending entry: the payment stays
+`refundPending`. The organizer refunds the guest in their own dashboard, and
+the organizer's owner confirms it in Host through `manageOrganizerRefunds`,
+which records the same outside entry with the owner's `recordedByUid`. Only
+then is the payment `refunded`.
+
 These payments no longer carry a payment-level `providerRefundId`; the
 callable and view rows that show one take it from `refunds[]`. When the field
 was removed (21 Dec 2026) dev and prod held no event, offer or form payment at

@@ -311,6 +311,11 @@ export class CheckoutProcessor<P extends CheckoutLedgerState> {
 
   private async refund(): Promise<void> {
     const {port} = this.deps;
+    // A provider with no refund API leaves the refund to the organizer, who
+    // refunds in their own dashboard and confirms it in Host
+    // (recordOutsideRefund). Nothing is asked of the provider and no pending
+    // entry is written, so the payment stays refundPending until then.
+    if (this.deps.provider.capabilities.refund === "manual") return;
     const eligible = (payment: P) => payment.status === "refundPending" &&
       payment.providerPaymentId !== null && payment.providerOrderId !== null &&
       payment.refundedAmountPaise === 0 &&
@@ -391,10 +396,12 @@ export class CheckoutProcessor<P extends CheckoutLedgerState> {
 
   /**
    * Records a full refund made outside the provider, such as a bank transfer
-   * from the organizer, on a payment the processor would refund itself. It
-   * is refused while a provider refund may still be on its way, so the guest
-   * is never refunded twice.
-   * @param {string} byUid The staff member recording it.
+   * from the organizer, on a payment the processor would refund itself. Staff
+   * record one after a provider refund failed; an organizer's owner confirms
+   * one they made in their own dashboard when the provider has no refund API.
+   * It is refused while a provider refund may still be on its way, so the
+   * guest is never refunded twice.
+   * @param {string} byUid The staff member or organizer owner recording it.
    * @return {Promise<P>} The payment afterwards.
    */
   async recordOutsideRefund(byUid: string): Promise<P> {

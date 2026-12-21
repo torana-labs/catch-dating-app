@@ -474,6 +474,8 @@
     "ManageOrganizerBillingPlanCallableResponse",
     "ManageOrganizerFormPaymentConnectionCallablePayload",
     "ManageOrganizerKhaltiConnectionCallablePayload",
+    "ManageOrganizerRefundsCallablePayload",
+    "ManageOrganizerRefundsCallableResponse",
     "ManageOrganizerGuestBlockCallablePayload",
     "ManagePaymentRoutingPolicyCallablePayload",
     "ManageProgramLodgingCallablePayload",

@@ -1,7 +1,7 @@
 import {PaymentProviderError, PROVIDER_CAPABILITIES} from
   "../../payments/providerPort";
 import assert from "node:assert/strict";
-import type {ProviderCheckout, ProviderPayment} from
+import type {ProviderCapabilities, ProviderCheckout, ProviderPayment} from
   "../../payments/providerPort";
 import {PublicPaymentProcessor} from "./paymentProcessor";
 import {publicFixture, now} from "./testFixture";
@@ -14,7 +14,14 @@ import {reservePublicPayment} from "./reservation";
 import {projectPublicPayment} from "./projection";
 import {publicCheckoutDefaults} from "./callables";
 
-export async function processorFixture() {
+/**
+ * A public checkout on a fake provider with Razorpay's abilities.
+ * @param {object} options `refund: "manual"` stands in for a provider with
+ *   no refund API (eSewa's adapter is not built yet).
+ * @return {Promise<object>} The fixture.
+ */
+export async function processorFixture(
+  options: {refund?: ProviderCapabilities["refund"]} = {}) {
   const h = await publicFixture();
   let time = now + 20;
   let order: ProviderCheckout | null = null;
@@ -87,7 +94,8 @@ export async function processorFixture() {
         assertReady: async () => undefined,
       },
       provider: {
-        capabilities: PROVIDER_CAPABILITIES.razorpay,
+        capabilities: {...PROVIDER_CAPABILITIES.razorpay,
+          ...(options.refund ? {refund: options.refund} : {})},
         createCheckout: async (_token, input) => {
           calls.orders++;
           if (rejectOrder) {
