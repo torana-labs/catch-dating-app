@@ -426,7 +426,10 @@ Widget catchSectionListContractStates(BuildContext context) {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: WidgetbookViewportFrame.device(
-              size: Size(setup.width, 320),
+              size: Size(
+                setup.width,
+                WidgetbookPreviewLayout.sectionListStageHeight,
+              ),
               child: CatchSectionList.responsive(
                 emptyStateOmitted: true,
                 mode: setup.mode,

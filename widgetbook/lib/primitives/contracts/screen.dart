@@ -11,6 +11,8 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/primitives/contracts/shell_preview.dart';
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
+import '../../preview_layout_contracts.dart';
+
 /// Rows of guests: enough body to scroll.
 class _Guests extends StatelessWidget {
   const _Guests({this.hero = false});
@@ -25,7 +27,9 @@ class _Guests extends StatelessWidget {
         const CatchSurface(
           block: CatchSurfaceBlock.band,
           color: CatchSurfaceColor.run,
-          child: SizedBox(height: CatchSpacing.s16 * 3),
+          child: SizedBox(
+            height: WidgetbookPreviewLayout.heroBandStandInHeight,
+          ),
         ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.s5),
