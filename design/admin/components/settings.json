@@ -68,6 +68,39 @@
         ]
       },
       "notes": "Settings → Payments: platform terms, who collects what, partner credit, tax and invoices (the GST confirmation in a CatchDialog, the next invoice number, the monthly ledger download), organizers on their own terms and plans and messaging budgets granted by hand. Change opens the editors in the detail pane. It replaces the Commercial terms, Payment routing and Finance workspaces. Previews live in admin/src/stories/AdminSettings.stories.tsx."
+    },
+    {
+      "id": "route_settings_assistants",
+      "kind": "route",
+      "owner": "features/settings",
+      "source": "admin/src/features/settings/ui/AssistantConnectionRouteScreen.tsx",
+      "exportName": "AssistantConnectionRouteScreen",
+      "css": [],
+      "preview": {
+        "status": "planned",
+        "states": [
+          "no-request"
+        ]
+      },
+      "notes": "Settings → Assistants wired to ?connect= and the browser location; an assistant app's OAuth sign-in lands here."
+    },
+    {
+      "id": "workspace_assistant_connection",
+      "kind": "workspace",
+      "owner": "features/settings",
+      "source": "admin/src/features/settings/ui/AssistantConnectionWorkspace.tsx",
+      "exportName": "AssistantConnectionWorkspace",
+      "css": [],
+      "preview": {
+        "status": "planned",
+        "states": [
+          "no-request",
+          "pending-request",
+          "expired",
+          "no-assistants"
+        ]
+      },
+      "notes": "The Owner's answer to an assistant app connecting to the Sales MCP address: which assistant account it acts as, approve or deny."
     }
   ]
 }

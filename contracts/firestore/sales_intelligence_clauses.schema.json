@@ -127,6 +127,31 @@
           }
         }
       }
+    },
+    "template": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "templateId",
+        "revision"
+      ],
+      "properties": {
+        "templateId": {
+          "$ref": "#/definitions/id"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "description": "The Owner template the clause was saved from; it counts as approved only while the template keeps this kind and text."
+    },
+    "offer": {
+      "enum": [
+        "founding_place",
+        null
+      ],
+      "description": "Copy that names the founding offer, used only while the organizer's market has places left."
     }
   },
   "definitions": {

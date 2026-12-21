@@ -1243,6 +1243,10 @@
       "handling": "kept",
       "reason": "Names the Catch staff member who acted; kept as the operator audit trail of that action. It carries no guest profile data."
     },
+    "salesOutreachQueue": {
+      "handling": "kept",
+      "reason": "Names the Catch staff member who held or confirmed a send; kept as the operator audit trail of that action. It carries no guest profile data."
+    },
     "salesPartnerAssignments": {
       "handling": "kept",
       "reason": "Names the Catch staff member who acted; kept as the operator audit trail of that action. It carries no guest profile data."

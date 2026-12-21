@@ -85,13 +85,13 @@ describe("takedown request workspace", () => {
 
   it("suspends the named organiser's page in one click, only where the server allows it", async () => {
     const {notices} = draw(sampleTakedownDetail);
-    fireEvent.click(await screen.findByRole("button", {name: "Suspend the organiser page"}));
+    fireEvent.click(await screen.findByRole("button", {name: "Suspend the organizer page"}));
     await waitFor(() => expect(repository.steps).toEqual([{requestId: sampleTakedownDetail.request.requestId, action: "suspendOrganizer"}]));
     await waitFor(() => expect(notices[0]).toMatch(/Page suspended/u));
     cleanup();
     draw(withRequest({}, {canSuspendOrganizer: false}));
     await screen.findByText("Ask for more");
-    expect(screen.queryByRole("button", {name: "Suspend the organiser page"})).toBeNull();
+    expect(screen.queryByRole("button", {name: "Suspend the organizer page"})).toBeNull();
   });
 
   it("hides decisions from support and leaves the appeal to a second reviewer", async () => {

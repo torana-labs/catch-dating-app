@@ -63,7 +63,7 @@ describe("private demo landing", () => {
   it("requests only the generic shell while signed out and never opens a session automatically", async () => {
     window.history.replaceState(null, "", `/demo/invite-1#grant=${grant}`);
     const generic: SalesDemoPreview = {...preview, interactiveAvailable: false, expiresAt: null,
-      preview: {...preview.preview, brandName: "Catch", headline: "Private workflow preview", scenario: "Verify the invited contact", steps: [], retainedTools: [], limitations: [], cta: "Verify contact"}};
+      preview: {...preview.preview, brandName: "Catch", headline: "Private preview for you", scenario: "Verify the invited contact", steps: [], retainedTools: [], limitations: [], cta: "Verify contact"}};
     const api: SalesDemoApi = {preview: vi.fn().mockResolvedValue(generic), start: vi.fn(),
       getSession: vi.fn(), advance: vi.fn(), getSetup: vi.fn(), prepareSetup: vi.fn()};
     const auth: SalesDemoAuth = {watch: (callback) => {callback(null); return () => undefined;},
@@ -75,7 +75,7 @@ describe("private demo landing", () => {
     await screen.findByText("Verify the invited contact");
     expect(api.preview).toHaveBeenCalledExactlyOnceWith({invitationId: "invite-1"});
     expect(screen.queryByText("Sample Host")).toBeNull();
-    expect(screen.queryByRole("button", {name: "Open interactive example"})).toBeNull();
+    expect(screen.queryByRole("button", {name: "Try a sample first"})).toBeNull();
     expect(api.start).not.toHaveBeenCalled(); expect(window.location.hash).toBe("");
   });
 
@@ -98,7 +98,7 @@ describe("private demo landing", () => {
     expect(window.location.hash).toBe("");
     expect(api.preview).toHaveBeenCalledWith({invitationId: "invite-1", grantToken: grant});
     expect(api.start).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", {name: "Open interactive example"}));
+    fireEvent.click(screen.getByRole("button", {name: "Try a sample first"}));
     await waitFor(() => expect(api.start).toHaveBeenCalledWith({
       invitationId: "invite-1", grantToken: grant, requestId: expect.any(String),
     }));
@@ -123,7 +123,7 @@ describe("private demo landing", () => {
     render(<QueryClientProvider client={client}><BrowserRouter><Routes>
       <Route path="/demo/:invitationId" element={<SalesDemoPage api={api} auth={auth} />} />
     </Routes></BrowserRouter></QueryClientProvider>);
-    fireEvent.click(await screen.findByRole("button", {name: "Open interactive example"}));
+    fireEvent.click(await screen.findByRole("button", {name: "Try a sample first"}));
     await screen.findByText(/This account does not match/);
     expect(auth.signInGoogle).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", {name: "Sign out to recover a different account"}));
@@ -131,13 +131,13 @@ describe("private demo landing", () => {
     fireEvent.click(await screen.findByRole("button", {name: "Continue with Google"}));
     await waitFor(() => expect(auth.signInGoogle).toHaveBeenCalledOnce());
     await screen.findByText(/invited@example.test/);
-    fireEvent.click(screen.getByRole("button", {name: "Open interactive example"}));
+    fireEvent.click(screen.getByRole("button", {name: "Try a sample first"}));
     await waitFor(() => expect(api.start).toHaveBeenCalledTimes(2));
     const calls = vi.mocked(api.start).mock.calls;
     expect(calls[1][0].grantToken).toBe(grant);
     expect(calls[1][0].requestId).not.toBe(calls[0][0].requestId);
     expect(window.location.hash).toBe("");
-    expect(screen.getByLabelText("Or verify phone (international format)")).toBeTruthy();
+    expect(screen.getByLabelText("Your phone number")).toBeTruthy();
   });
 
   it("recovers an expired SMS challenge in place without sending automatically", async () => {
@@ -154,7 +154,7 @@ describe("private demo landing", () => {
     render(<QueryClientProvider client={client}><BrowserRouter><Routes>
       <Route path="/demo/:invitationId" element={<SalesDemoPage api={api} auth={auth} />} />
     </Routes></BrowserRouter></QueryClientProvider>);
-    fireEvent.change(await screen.findByLabelText("Or verify phone (international format)"),
+    fireEvent.change(await screen.findByLabelText("Your phone number"),
       {target: {value: "+919876543210"}});
     fireEvent.click(screen.getByRole("button", {name: "Send verification code"}));
     fireEvent.change(await screen.findByLabelText("Verification code"),
@@ -172,23 +172,23 @@ describe("private demo landing", () => {
 
   it("shows manual handoff only after explicit completed-session review", async () => {
     const api = renderCompleted(manualSetup);
-    fireEvent.click(await screen.findByRole("button", {name: "Open interactive example"}));
-    expect(await screen.findByText(/completed this synthetic workflow/u)).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", {name: "Try a sample first"}));
+    expect(await screen.findByText(/That’s the sample/u)).toBeTruthy();
     expect(api.getSetup).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", {name: "Review setup options"}));
+    fireEvent.click(screen.getByRole("button", {name: "Continue"}));
     expect(await screen.findByText("Meet the Catch team")).toBeTruthy();
-    expect(screen.queryByRole("button", {name: "Prepare template draft"})).toBeNull();
+    expect(screen.queryByRole("button", {name: "Add my form as a draft"})).toBeNull();
     expect(api.prepareSetup).not.toHaveBeenCalled();
   });
 
   it("preserves claim-required setup only explicitly before the protected claim entry", async () => {
     const api = renderCompleted({...templateSetup, status: "claim_required"});
-    fireEvent.click(await screen.findByRole("button", {name: "Open interactive example"}));
-    fireEvent.click(await screen.findByRole("button", {name: "Review setup options"}));
+    fireEvent.click(await screen.findByRole("button", {name: "Try a sample first"}));
+    fireEvent.click(await screen.findByRole("button", {name: "Continue"}));
     expect(api.preserve).not.toHaveBeenCalled();
-    expect(screen.queryByRole("link", {name: "Open organizer claim"})).toBeNull();
-    fireEvent.click(await screen.findByRole("button", {name: "Preserve this setup for claim review"}));
-    const link = await screen.findByRole("link", {name: "Open organizer claim"});
+    expect(screen.queryByRole("link", {name: "Confirm it’s yours"})).toBeNull();
+    fireEvent.click(await screen.findByRole("button", {name: "Continue to confirm it’s yours"}));
+    const link = await screen.findByRole("link", {name: "Confirm it’s yours"});
     expect(link.getAttribute("href")).toBe(`/claim/?continuation=${"c".repeat(64)}`);
     expect(api.preserve).toHaveBeenCalledExactlyOnceWith({sessionId: "session-1", grantToken: grant});
     expect(api.prepareSetup).not.toHaveBeenCalled();
@@ -197,14 +197,14 @@ describe("private demo landing", () => {
   it("confirms a reviewed template and links to the Host Forms origin", async () => {
     vi.stubEnv("VITE_CONSUMER_APP_URL", brand.web.appOrigin);
     const api = renderCompleted(templateSetup);
-    fireEvent.click(await screen.findByRole("button", {name: "Open interactive example"}));
-    fireEvent.click(await screen.findByRole("button", {name: "Review setup options"}));
+    fireEvent.click(await screen.findByRole("button", {name: "Try a sample first"}));
+    fireEvent.click(await screen.findByRole("button", {name: "Continue"}));
     expect(await screen.findByText(/Real host form/u)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", {name: "Prepare template draft"}));
+    fireEvent.click(screen.getByRole("button", {name: "Add my form as a draft"}));
     expect(api.prepareSetup).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", {
-      name: "Prepare template draft; finish setup in Forms"}));
-    const link = await screen.findByRole("link", {name: "Finish setup in Forms"});
+      name: "Yes, add it as a draft"}));
+    const link = await screen.findByRole("link", {name: "Or open it on the web"});
     expect(link.getAttribute("href")).toBe(
       `${brand.web.appOrigin}/#/host/audience/forms/demo_123`);
     expect(api.prepareSetup).toHaveBeenCalledOnce();
@@ -220,5 +220,55 @@ describe("Host Forms editor link", () => {
       .toBe(`${brand.web.appOrigin}/#/host/audience/forms/demo_123`);
     vi.stubEnv("VITE_CONSUMER_APP_URL", "https://evil.test/path");
     expect(salesDemoFormEditorUrl("/host/audience/forms/demo_123")).toBeNull();
+  });
+
+  it("shows the host their own page and form, skips the sample on request, and hands off to the Host app", async () => {
+    window.history.replaceState(null, "", `/demo/invite-1#grant=${grant}`);
+    const ready: SalesDemoPreview = {...preview, ready: {
+      organizer: {name: "Example Run Club", description: "Saturday runs by the lake.",
+        cityName: "Example City", area: "Lakeside", instagramHandle: "example.runs",
+        imageUrl: null, categoryLabel: "Run club"},
+      form: {title: "Example sign-up", source: "imported", conditional: true, questions: [
+        {label: "Your name", kind: "shortText", required: true, options: []},
+        {label: "Your level", kind: "singleChoice", required: false, options: ["New", "Regular"]}]}}};
+    const active: SalesDemoSession = {...completed, status: "active", step: "application", revision: 1,
+      actionCount: 0, allowedActions: ["reviewApplication", "prepareReply", "admitGuest", "requestAssistance", "skipSample"],
+      application: {...completed.application, review: "pending"}, reply: {status: "none", template: "none"},
+      guest: {status: "not_admitted", displayName: "Sample Applicant"}};
+    const skipped: SalesDemoSession = {...active, status: "completed", step: "complete", revision: 2, actionCount: 1};
+    const importedSetup: SalesDemoSetup = {...manualSetup, status: "ready",
+      plan: {mode: "imported", requirements: ["Check each question."], parserVersion: 1, materializerVersion: 1,
+        form: {title: "Example sign-up", description: "", conditional: true, sections: []}}};
+    const api: SalesDemoApi = {preview: vi.fn().mockResolvedValue(ready),
+      start: vi.fn().mockResolvedValue(active), getSession: vi.fn().mockResolvedValue(skipped),
+      advance: vi.fn().mockResolvedValue(skipped), getSetup: vi.fn().mockResolvedValue(importedSetup),
+      prepareSetup: vi.fn().mockResolvedValue({...importedSetup, status: "prepared",
+        formId: "demo_123", editorPath: "/host/audience/forms/demo_123"})};
+    const auth: SalesDemoAuth = {watch: (callback) => {
+      callback({uid: "user-one", email: null, emailVerified: false, phoneNumber: "+15555550100"});
+      return () => undefined;}, signInGoogle: vi.fn(), beginPhone: vi.fn()};
+    vi.stubEnv("VITE_CONSUMER_APP_URL", "https://app.example.test/");
+    const client = new QueryClient({defaultOptions: {queries: {retry: false}}});
+    render(<QueryClientProvider client={client}><BrowserRouter><Routes>
+      <Route path="/demo/:invitationId" element={<SalesDemoPage api={api} auth={auth} />} />
+    </Routes></BrowserRouter></QueryClientProvider>);
+    expect(await screen.findByRole("heading", {name: "Example Run Club is ready for you"})).toBeTruthy();
+    expect(screen.getByText("Saturday runs by the lake.")).toBeTruthy();
+    expect(screen.getByText("Your name (required)")).toBeTruthy();
+    expect(screen.getByText("New · Regular")).toBeTruthy();
+    expect(screen.queryByText("Sample workflow only. No real messages, charges or admission.")).toBeNull();
+    expect(api.start).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", {name: "Set it up now"}));
+    await waitFor(() => expect(api.getSetup).toHaveBeenCalledOnce());
+    expect(api.advance).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({action: "skipSample", expectedRevision: 1}));
+    expect(await screen.findByText("Your form, rebuilt")).toBeTruthy();
+    expect(screen.queryByText("The sample")).toBeNull();
+    fireEvent.click(screen.getByRole("button", {name: "Add my form as a draft"}));
+    fireEvent.click(await screen.findByRole("button", {name: "Yes, add it as a draft"}));
+    await waitFor(() => expect(api.prepareSetup).toHaveBeenCalledOnce());
+    expect((await screen.findByRole("link", {name: "App Store"})).getAttribute("href")).toBe(brand.stores.host.ios);
+    expect(screen.getByRole("link", {name: "Google Play"}).getAttribute("href")).toBe(brand.stores.host.android);
+    expect(screen.getByRole("link", {name: "Or open it on the web"}).getAttribute("href"))
+      .toBe("https://app.example.test/#/host/audience/forms/demo_123");
   });
 });

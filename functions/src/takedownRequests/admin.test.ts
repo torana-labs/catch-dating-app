@@ -140,6 +140,63 @@ test("a page someone already suppressed is recorded without a second organiser w
   assert.equal(logs.at(-1)?.after?.organizerWritten, false);
 });
 
+function seedSales(f: Awaited<ReturnType<typeof filed>>) {
+  const organizerId = "lantern-lane-social";
+  f.h.db.put(`organizerSalesAccounts/${organizerId}`, {organizerId, classification: "sales_private",
+    suppressionStatus: "clear", suppressionReason: null, suppressionAt: null, suppressionBy: null, revision: 3});
+  const blueprint = (blueprintId: string, state: string) => f.h.db.put(`salesDemoBlueprints/${blueprintId}`,
+    {blueprintId, organizerId, state, revision: 2});
+  blueprint("blueprint-live", "reviewed");
+  blueprint("blueprint-draft", "draft");
+  blueprint("blueprint-old", "withdrawn");
+  f.h.db.put("salesDemoBlueprints/blueprint-other", {blueprintId: "blueprint-other", organizerId: "another-club",
+    state: "reviewed", revision: 1});
+  const invitation = (invitationId: string, blueprintId: string, revoked: boolean) =>
+    f.h.db.put(`salesDemoInvitations/${invitationId}`, {invitationId, blueprintId, revoked, revision: 1});
+  invitation("invite-a", "blueprint-live", false);
+  invitation("invite-b", "blueprint-live", false);
+  invitation("invite-done", "blueprint-live", true);
+  invitation("invite-other", "blueprint-other", false);
+}
+
+test("suspending a page also suppresses its Sales account and withdraws its demos and pitch links", async () => {
+  const f = await filed("impersonation");
+  seedOrganizer(f);
+  seedSales(f);
+  await f.step({action: "suspendOrganizer"});
+  const account = f.h.db.get("organizerSalesAccounts/lantern-lane-social") as Record<string, unknown>;
+  assert.deepEqual([account.suppressionStatus, account.suppressionBy, account.revision], ["suppressed", STAFF_UID, 4]);
+  assert.match(String(account.suppressionReason), new RegExp(f.requestId));
+  const decisions = f.h.db.paths("salesSuppressionDecisions/").map((path) => f.h.db.get(path) as Record<string, unknown>);
+  assert.equal(decisions.length, 1);
+  assertContract("SalesSuppressionDecisionDocument", clone(decisions[0]));
+  const state = (id: string) => (f.h.db.get(`salesDemoBlueprints/${id}`) as {state: string}).state;
+  assert.deepEqual(["blueprint-live", "blueprint-draft", "blueprint-old", "blueprint-other"].map(state),
+    ["withdrawn", "withdrawn", "withdrawn", "reviewed"]);
+  const revoked = (id: string) => (f.h.db.get(`salesDemoInvitations/${id}`) as {revoked: boolean}).revoked;
+  assert.deepEqual(["invite-a", "invite-b", "invite-done", "invite-other"].map(revoked), [true, true, true, false]);
+  const requestLog = audits(f).find((log) => log.targetPath === `takedownRequests/${f.requestId}`)!;
+  assert.deepEqual([requestLog.after?.salesAccountSuppressed, requestLog.after?.salesBlueprintsWithdrawn,
+    requestLog.after?.salesInvitationsRevoked], [true, 2, 2]);
+  // Pressing it again finds nothing left to switch off.
+  const auditCount = audits(f).length;
+  await f.step({action: "suspendOrganizer"});
+  assert.equal(audits(f).length, auditCount);
+});
+
+test("a page already off the site still has its Sales records switched off", async () => {
+  const f = await filed();
+  seedOrganizer(f, "removed");
+  seedSales(f);
+  await f.step({action: "suspendOrganizer"});
+  await f.step({action: "suspendOrganizer"});
+  assert.equal((f.h.db.get("salesDemoInvitations/invite-a") as {revoked: boolean}).revoked, true);
+  assert.equal((f.h.db.get("organizerSalesAccounts/lantern-lane-social") as {suppressionStatus: string})
+    .suppressionStatus, "suppressed");
+  // The organiser page itself is not written a second time.
+  assert.equal((f.h.db.get(organizerPath) as {publicPage: {publishStatus: string}}).publicPage.publishStatus, "removed");
+});
+
 test("a missing organiser, or one with no public page, refuses the suspension and changes nothing", async () => {
   const f = await filed();
   const before = clone(f.h.db.get(`takedownRequests/${f.requestId}`));

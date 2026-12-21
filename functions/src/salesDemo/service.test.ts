@@ -11,7 +11,11 @@ import {DemoDeps, adminGetBlueprint, adminGetCapability, adminGetInvitation,
   advanceSession, createDemoContinuation, resumeDemoContinuation,
   getPreview, getSession,
   issueInvitation, reviewBlueprint, revokeInvitation, saveBlueprint,
-  salesDemoSetup, startSession, withdrawBlueprint} from "./service";
+  salesDemoSetup, startSession, withdrawBlueprint,
+  type DemoActor} from "./service";
+import {executeDemos} from "../salesAssistant/demos";
+import {GatewayError, type AssistantPrincipal} from
+  "../salesAssistant/gateway";
 import {BRAND} from "../shared/generated/brand";
 
 interface Ref {path: string; id: string}
@@ -172,7 +176,8 @@ test("preview is minimal and does not mutate or consume an invitation",
     assert.equal(db.writes, before);
     assert.deepEqual(Object.keys(first).sort(),
       ["expiresAt", "interactiveAvailable", "invitationId", "notice",
-        "preview", "schemaVersion", "synthetic"]);
+        "preview", "ready", "schemaVersion", "synthetic"]);
+    assert.equal(first.ready, null);
     assert.equal(JSON.stringify(first).includes("host@example.invalid"),
       false);
     assert.equal([...db.docs.keys()].some((key) =>
@@ -970,6 +975,96 @@ test("reviewed setup read is inert and preparation preserves subsequent edits",
     JSON.stringify(validate.errors));
   });
 
+const readForm = {title: "Example sign-up", description: "Tell us about you.",
+  conditional: true, sections: [{title: "About you", questions: [
+    {label: "Your name", helpText: "", kind: "shortText", required: true,
+      options: []},
+    {label: "Your level", helpText: "Pick one.", kind: "singleChoice",
+      required: false, options: ["New", "Regular"]},
+  ]}]};
+
+test("an imported setup plan rebuilds the organizer's own form as a " +
+  "native draft at claim", async () => {
+  const context = fixture();
+  const {db, deps} = context;
+  db.put("organizers/organizer-001", {ownerUserId: intended.uid,
+    hostUserIds: [intended.uid], hostProfiles: [], claim: {state: "claimed"}});
+  await blueprint(deps, "organizer-001", null, {mode: "imported",
+    requirements: ["Check each question against your current form."],
+    form: readForm});
+  const stored = db.docs.get("salesDemoBlueprints/blueprint-001")!;
+  assert.deepEqual(stored.setupPlan, {mode: "imported", requirements: [
+    "Check each question against your current form."], form: readForm,
+  parserVersion: 1, materializerVersion: 1});
+  const ajv = new Ajv({allErrors: true, strict: false});
+  addFormats(ajv);
+  ajv.addSchema(JSON.parse(readFileSync(resolve(__dirname,
+    "../../../contracts/shared/sales_demo_setup_plan.schema.json"), "utf8")));
+  const validate = ajv.compile(JSON.parse(readFileSync(resolve(__dirname,
+    "../../../contracts/firestore/sales_demo_blueprints.schema.json"),
+  "utf8")));
+  assert.ok(validate(stored), JSON.stringify(validate.errors));
+  const issued = await invite(deps);
+  const started = await startSession(deps, intended, {
+    invitationId: issued.invitationId, grantToken: issued.grantToken,
+    requestId: "start-demo-001"});
+  const input = {sessionId: started.sessionId, grantToken: issued.grantToken};
+  await advanceSession(deps, intended, {...input,
+    requestId: "review-step-001", expectedRevision: 1,
+    action: "reviewApplication", choice: "needs_info"});
+  await advanceSession(deps, intended, {...input,
+    requestId: "reply-step-001", expectedRevision: 2,
+    action: "prepareReply", choice: "clarify"});
+  const view = await salesDemoSetup(deps, intended, input, false);
+  assert.equal(view.status, "ready");
+  const result = await salesDemoSetup(deps, intended,
+    {...input, setupHash: view.setupHash}, true);
+  assert.equal(result.status, "prepared");
+  const form = db.docs.get(`organizerForms/${result.formId}`)!;
+  assert.equal(form.title, "Example sign-up");
+  assert.equal(form.status, "draft");
+  assert.equal(form.publishedVersion, 0);
+  const draft = db.docs.get(`organizerFormDrafts/${result.formId}`)!;
+  const definition = draft.definition as {sections: Array<{questions:
+    Array<{label: string; kind: string; required: boolean;
+      options: unknown[]}>}>};
+  const questions = definition.sections.flatMap((section) =>
+    section.questions);
+  assert.deepEqual(questions.filter((question) =>
+    ["Your name", "Your level"].includes(question.label)).map((question) =>
+    [question.label, question.kind, question.required,
+      question.options.length]),
+  [["Your name", "shortText", true, 0], ["Your level", "singleChoice",
+    false, 2]]);
+});
+
+test("an imported setup plan refuses a question native forms can't hold",
+  async () => {
+    const {db, deps} = fixture();
+    const save = (form: unknown) => saveBlueprint(deps, owner, {
+      requestId: "save-demo-002", blueprintId: "blueprint-002",
+      expectedRevision: 0, organizerId: null, candidateId: "candidate-001",
+      opportunityId: null, evidenceRevision: "evidence-001",
+      formCapabilityReview: {questionTypes: "manual",
+        branching: "unsupported", requiredFields: "manual",
+        scoringApproval: "unsupported", uploads: "retained"},
+      fieldMappings: [], preview: samplePreview,
+      setupPlan: {mode: "imported", requirements: [], form}});
+    const before = db.writes;
+    const question = readForm.sections[0].questions[0];
+    for (const form of [
+      {...readForm, sections: [{title: "", questions: [
+        {...question, kind: "fileUpload"}]}]},
+      {...readForm, sections: [{title: "", questions: [
+        {...question, label: " "}]}]},
+      {...readForm, sections: []},
+      {...readForm, extra: true},
+    ]) {
+      await rejectsCode(save(form), "invalid-argument");
+    }
+    assert.equal(db.writes, before);
+  });
+
 test("setup denies stale review, claim and manager loss before replay",
   async () => {
     const {db, deps, input} = await completedSetupFixture();
@@ -1189,4 +1284,180 @@ test("personalized preview requires both the grant and current invited " +
   const deletedBefore = db.writes;
   await rejectsCode(getPreview(deps, input, intended), "permission-denied");
   assert.equal(db.writes, deletedBefore);
+});
+
+const draftInput = (blueprintId: string, expectedRevision: number,
+  organizerId = "organizer-001") => ({
+  requestId: `assistant-save-${blueprintId}-${expectedRevision}`,
+  blueprintId, expectedRevision, organizerId, candidateId: null,
+  opportunityId: null, evidenceRevision: "evidence-001",
+  formCapabilityReview: {questionTypes: "manual", branching: "unsupported",
+    requiredFields: "manual", scoringApproval: "unsupported",
+    uploads: "retained"}, fieldMappings: [], preview: samplePreview,
+  setupPlan: {mode: "imported", requirements: [], form: readForm}});
+
+test("a delegated assistant saves draft blueprints for its organizer only " +
+  "and never reopens a reviewed one", async () => {
+  const {db, deps} = fixture();
+  const employee: Identity = {uid: "employee-uid", token: {}};
+  const calls: Array<"read" | "transaction"> = [];
+  let live = true;
+  const actor: DemoActor = {organizerId: "organizer-001",
+    roles: ["salesStaff"], authorize: async (tx) => {
+      calls.push(tx ? "transaction" : "read");
+      if (!live) throw new HttpsError("permission-denied", "Revoked.");
+    }};
+  const saved = await saveBlueprint(deps, employee,
+    draftInput("blueprint-010", 0), actor);
+  assert.deepEqual(saved, {blueprintId: "blueprint-010", revision: 1,
+    state: "draft"});
+  assert.deepEqual(calls, ["read", "transaction"]);
+  const audit = [...db.docs].find(([path]) =>
+    path.startsWith("adminAuditLogs/sales_demo_"))![1];
+  assert.deepEqual(audit.roles, ["salesStaff"]);
+  assert.equal(audit.uid ?? audit.actorUid, "employee-uid");
+  assert.equal((await saveBlueprint(deps, employee,
+    draftInput("blueprint-010", 1), actor)).revision, 2);
+  assert.equal((await adminGetBlueprint(deps, employee,
+    {blueprintId: "blueprint-010"}, actor)).organizerId, "organizer-001");
+  assert.equal((await adminGetCapability(deps, employee, {}, actor))
+    .evidenceRevision, "evidence-001");
+
+  const before = db.writes;
+  // Another organizer, a candidate, or another organizer's blueprint.
+  await rejectsCode(saveBlueprint(deps, employee,
+    draftInput("blueprint-011", 0, "organizer-002"), actor),
+  "permission-denied");
+  await rejectsCode(saveBlueprint(deps, employee, {...draftInput(
+    "blueprint-011", 0), organizerId: null, candidateId: "candidate-001"},
+  actor), "permission-denied");
+  await saveBlueprint(deps, owner, {...draftInput("blueprint-012", 0,
+    "organizer-002"), requestId: "owner-save-012"});
+  const ownerWrites = db.writes;
+  await rejectsCode(saveBlueprint(deps, employee,
+    draftInput("blueprint-012", 1), actor), "permission-denied");
+  await rejectsCode(adminGetBlueprint(deps, employee,
+    {blueprintId: "blueprint-012"}, actor), "not-found");
+  // Once the Owner reviews it, the draft is read-only to the assistant.
+  await reviewBlueprint(deps, owner, {requestId: "review-demo-010",
+    blueprintId: "blueprint-010", expectedRevision: 2});
+  const reviewed = db.writes;
+  await rejectsCode(saveBlueprint(deps, employee,
+    draftInput("blueprint-010", 3), actor), "permission-denied");
+  assert.equal(db.writes, reviewed);
+  assert.equal(ownerWrites > before, true);
+  // A revoked delegation stops it before anything is written.
+  live = false;
+  await assert.rejects(saveBlueprint(deps, employee,
+    draftInput("blueprint-013", 0), actor));
+  assert.equal(db.writes, reviewed);
+});
+
+test("the assistant door scopes demo actions to the delegation's organizers " +
+  "and namespaces request IDs by client", async () => {
+  const {db, deps} = fixture();
+  const principal: AssistantPrincipal = {uid: "employee-uid",
+    roles: ["adminOwner", "salesStaff"], clientId: "client-001",
+    clientAuthUid: "client-auth-uid", delegationId: "delegation-001",
+    organizerIds: ["organizer-001"],
+    allowedActions: ["demos.saveBlueprint", "demos.blueprint"],
+    fieldIds: [], readEndpoints: false};
+  const checked: Array<[string, string | null, boolean]> = [];
+  const authorization = {
+    authorizeRead: async (_db: unknown, _p: unknown, action: string,
+      organizerId: string | null) => {
+      checked.push([action, organizerId, false]);
+    },
+    authorizeInTransaction: async (_tx: unknown, _db: unknown, _p: unknown,
+      action: string, organizerId: string | null) => {
+      checked.push([action, organizerId, true]);
+    },
+  };
+  const run = (action: string, payload: Record<string, unknown>,
+    scope: Partial<AssistantPrincipal> = {}) => executeDemos(deps.db,
+    {...principal, ...scope}, action, payload, deps.now, authorization,
+    deps.getUser);
+  const input: Record<string, unknown> = {...draftInput("blueprint-020", 0)};
+  delete input.requestId;
+  await run("demos.saveBlueprint", {...input, requestId: "save-020-a"});
+  assert.deepEqual(checked, [["demos.saveBlueprint", "organizer-001", false],
+    ["demos.saveBlueprint", "organizer-001", true]]);
+  const receipts = [...db.docs.keys()].filter((path) =>
+    path.startsWith("commandReceipts/salesDemo_"));
+  assert.equal(receipts.length, 1);
+  const audit = [...db.docs].find(([path]) =>
+    path.startsWith("adminAuditLogs/sales_demo_"))![1];
+  assert.match(String(JSON.stringify(audit)), /asst-[a-f0-9]{8}:save-020-a/u);
+  assert.doesNotMatch(String(JSON.stringify(audit)), /adminOwner/u);
+  for (const [payload, scope] of [
+    [{...input, organizerId: "organizer-002", requestId: "save-020-b"}, {}],
+    [{...input, requestId: "save-020-c"}, {queueWide: true}],
+    [{blueprintId: "blueprint-020"}, {}],
+  ] as Array<[Record<string, unknown>, Partial<AssistantPrincipal>]>) {
+    await assert.rejects(run("demos.saveBlueprint", payload, scope),
+      (error: unknown) => error instanceof GatewayError &&
+        error.status === 403);
+  }
+  await assert.rejects(run("demos.saveBlueprint",
+    {...input, requestId: "x".repeat(81)}), GatewayError);
+});
+
+test("the verified host sees their own profile and rebuilt form; nobody " +
+  "else does", async () => {
+  const {db, deps} = fixture();
+  db.put("organizers/organizer-001", {name: "Example Run Club",
+    description: "Saturday runs by the lake.", cityName: "Example City",
+    area: "Lakeside", instagramHandle: "example.runs", imageUrl: null,
+    publicCategoryLabel: "Run club", ownerUserId: null, hostUserIds: [],
+    hostProfiles: [], claim: {state: "unclaimed"}});
+  await blueprint(deps, "organizer-001", null, {mode: "imported",
+    requirements: ["Check each question."], form: readForm});
+  const issued = await invite(deps);
+  const unverified = await getPreview(deps,
+    {invitationId: issued.invitationId});
+  assert.equal(unverified.ready, null);
+  await rejectsCode(getPreview(deps, {invitationId: issued.invitationId,
+    grantToken: issued.grantToken}, other), "permission-denied");
+  const view = await getPreview(deps, {invitationId: issued.invitationId,
+    grantToken: issued.grantToken}, intended);
+  assert.deepEqual(view.ready, {
+    organizer: {name: "Example Run Club",
+      description: "Saturday runs by the lake.", cityName: "Example City",
+      area: "Lakeside", instagramHandle: "example.runs", imageUrl: null,
+      categoryLabel: "Run club"},
+    form: {title: "Example sign-up", source: "imported", conditional: true,
+      questions: [
+        {label: "Your name", kind: "shortText", required: true, options: []},
+        {label: "Your level", kind: "singleChoice", required: false,
+          options: ["New", "Regular"]},
+      ]},
+  });
+});
+
+test("a host can skip the sample and go straight to setup", async () => {
+  const {db, deps} = fixture();
+  db.put("organizers/organizer-001", {ownerUserId: intended.uid,
+    hostUserIds: [intended.uid], hostProfiles: [], claim: {state: "claimed"}});
+  salesAccount(db);
+  await blueprint(deps, "organizer-001", null, {mode: "imported",
+    requirements: [], form: readForm});
+  const issued = await invite(deps);
+  const started = await startSession(deps, intended, {
+    invitationId: issued.invitationId, grantToken: issued.grantToken,
+    requestId: "start-demo-001"});
+  const input = {sessionId: started.sessionId, grantToken: issued.grantToken};
+  const skipped = await advanceSession(deps, intended, {...input,
+    requestId: "skip-step-001", expectedRevision: 1, action: "skipSample"});
+  assert.equal(skipped.status, "completed");
+  assert.equal(skipped.step, "complete");
+  assert.equal((skipped.application as {review: string}).review, "pending");
+  await rejectsCode(advanceSession(deps, intended, {...input,
+    requestId: "skip-step-002", expectedRevision: 2, action: "skipSample"}),
+  "failed-precondition");
+  const view = await salesDemoSetup(deps, intended, input, false);
+  assert.equal(view.status, "ready");
+  const notes = [...db.docs].filter(([path]) =>
+    path.startsWith("salesActivities/")).map(([, doc]) => doc.note);
+  assert.ok(notes.includes(
+    "The invited contact skipped the sample and went to setup."), notes.join());
 });

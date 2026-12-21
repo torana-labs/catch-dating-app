@@ -77,7 +77,8 @@ export function useSalesTodayController({ownerUid, onError, onNotice, selectedTa
     /** Records what happened on the host and completes the task. */
     logAndComplete: (task: SalesTask, note: string) => finish(async () => {
       await log.mutateAsync({organizerId: task.organizerId, requestId: crypto.randomUUID(),
-        type: task.kind === "reply" ? "reply" : task.kind === "demo" ? "demo" : "note",
+        // A reply task is the team answering; "reply" is reserved for the host replying.
+        type: task.kind === "demo" ? "demo" : "note",
         occurredAt: new Date().toISOString(), note});
       await save.mutateAsync(taskUpdate(task, {status: "completed"}));
     }, "Logged and done."),

@@ -27,7 +27,8 @@ export type OrganizerAdminSearchSource =
   "adminApproveOrganizerListing" |
   "adminUpdateOrganizerDetails" |
   "adminSetOrganizerIndexStatus" |
-  "adminOrganizerSearchBackfill";
+  "adminOrganizerSearchBackfill" |
+  "adminApplySalesImport";
 
 export interface OrganizerAdminSearchProjection {
   tokens: string[];

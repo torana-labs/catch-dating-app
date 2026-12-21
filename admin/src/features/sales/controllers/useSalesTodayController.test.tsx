@@ -44,7 +44,7 @@ describe("useSalesTodayController", () => {
       selectedTaskId: "late", onSelect}), {wrapper});
     await waitFor(() => expect(result.current.selected?.taskId).toBe("late"));
     await act(async () => { expect(await result.current.logAndComplete(result.current.selected!, "Called Kavya")).toBe(true); });
-    expect(repository.recordSalesActivity.mock.calls[0]![0]).toMatchObject({organizerId: "org-late", type: "reply", note: "Called Kavya"});
+    expect(repository.recordSalesActivity.mock.calls[0]![0]).toMatchObject({organizerId: "org-late", type: "note", note: "Called Kavya"});
     expect(repository.upsertSalesTask.mock.calls[0]![0]).toMatchObject({taskId: "late", expectedRevision: 3, task: {status: "completed"}});
     expect(onSelect).toHaveBeenCalledWith("soon");
   });

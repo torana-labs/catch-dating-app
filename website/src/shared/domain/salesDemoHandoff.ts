@@ -3,7 +3,13 @@ import {brand} from "@catch/brand";
 export type SalesDemoSetupPlan = {mode: "manual"; requirements: string[]} |
   {mode: "template"; requirements: string[]; templateId: string;
     templateVersion: number; templateHash: string;
-    materializerVersion: 1; title: string};
+    materializerVersion: 1; title: string} |
+  /** The organizer's own form, rebuilt as a private draft when they claim. */
+  {mode: "imported"; requirements: string[]; parserVersion: 1;
+    materializerVersion: 1; form: {title: string; description: string;
+      conditional: boolean; sections: Array<{title: string;
+        questions: Array<{label: string; helpText: string; kind: string;
+          required: boolean; options: string[]}>}>}};
 export interface SalesDemoSetup {
   schemaVersion: 1;
   setupHash: string;

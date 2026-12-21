@@ -1,10 +1,11 @@
 import {CatchButton, CatchField, CatchFlowLayout, CatchForm, CatchGroundCard, CatchLoadingIndicator, CatchStack, CatchText} from "@catch/web-ui";
 import type {ReactNode} from "react";
 import {continuationCopy} from "../../content/salesDemoContinuation";
+import {hostAppHandoffProps} from "../../content/hostAppHandoff";
 import {claimAccountLinkingErrorMessage} from "../../shared/auth/claimAccountLinking";
 import {useEffect, useRef, useState} from "react";
 import {invokeSalesDemoCallable} from "../../firebase";
-import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../shared/site";
+import {HostAppHandoff, PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../shared/site";
 import {claimContactValidationMessage, claimRoleOptions, parseProofUrls,
   type ClaimRole} from "./claimModel";
 import {useClaimRequestMutation} from "./useClaimRequestMutation";
@@ -151,9 +152,7 @@ function ContinuationWorkspace({continuationId, api, auth}: {
           </> : null}
           {c.current.setup.status === "prepared" ? <>
             <Line>{continuationCopy.prepared}</Line>
-            {salesDemoFormEditorUrl(c.current.setup.editorPath) ?
-              <CatchStack align="start"><CatchButton href={salesDemoFormEditorUrl(c.current.setup.editorPath)!} label={continuationCopy.finishForms} /></CatchStack> :
-              <Line>{continuationCopy.openForms}</Line>}
+            <HostAppHandoff {...hostAppHandoffProps(salesDemoFormEditorUrl(c.current.setup.editorPath))} />
           </> : null}
           <CatchStack align="start"><CatchButton label={continuationCopy.checkStatus}
             onPressed={c.pending ? null : () => void c.query.refetch()} variant="secondary" /></CatchStack>

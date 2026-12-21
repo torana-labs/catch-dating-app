@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/admin_get_assistant_connection_payload.schema.json",
+  "title": "AdminGetAssistantConnectionCallablePayload",
+  "description": "Callable payload accepted by adminGetAssistantConnection (Admin Owner).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "requestId"
+  ],
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{22,64}$"
+    }
+  }
+}

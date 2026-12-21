@@ -9,6 +9,8 @@ const repository = vi.hoisted(() => ({
   applySalesImport: vi.fn(), applySalesImportCompensation: vi.fn(), createSalesCustomField: vi.fn(),
   listSalesCustomFields: vi.fn(), listSalesImports: vi.fn(), listSalesImportHosts: vi.fn(),
   previewSalesImport: vi.fn(), previewSalesImportCompensation: vi.fn(), searchCanonicalOrganizers: vi.fn(),
+  confirmSalesOutreach: vi.fn(), getSalesOutreachStatus: vi.fn(), nextSalesOutreach: vi.fn(),
+  saveSalesOutreachPolicy: vi.fn(), saveSalesOutreachTemplates: vi.fn(), saveSalesQualificationPolicy: vi.fn(),
 }));
 vi.mock("../api/salesRepository", () => repository);
 
@@ -24,6 +26,7 @@ beforeEach(() => {
   repository.listSalesImports.mockResolvedValue({nextCursor: null, rows: [{importId: "import-1", sourceId: "october-list", rowCount: 25,
     counts: {created: 20, matched: 2, duplicate: 1, unresolved: 2, rejected: 0}, appliedAt: "2026-10-28T10:00:00.000Z", appliedBy: "owner"}]});
   repository.createSalesCustomField.mockResolvedValue({});
+  repository.getSalesOutreachStatus.mockResolvedValue({policy: null, quota: null, waiting: 0, leased: 0, qualification: null, templates: null});
 });
 
 const draw = (canCorrect = true, onOpenPrivacy = vi.fn()) => render(
@@ -87,7 +90,7 @@ it("shows skipped rows from the preview and keeps every row reachable", async ()
   const file = new File([csv], "hosts.csv", {type: "text/csv"});
   Object.defineProperties(file, {text: {value: async () => csv}, arrayBuffer: {value: async () => new TextEncoder().encode(csv).buffer}});
   fireEvent.change(screen.getByLabelText("Choose CSV"), {target: {files: [file]}});
-  expect(await screen.findByText(`Row 3: no ${brand.name} host ID, so it waits for identity review`)).toBeTruthy();
+  expect(await screen.findByText(`Row 3: no ${brand.name} host matches it yet, so it waits for identity review`)).toBeTruthy();
   const apply = screen.getByRole("button", {name: "Apply batch 1: add 1, update 0"}) as HTMLButtonElement;
   expect(apply.disabled).toBe(true);
   fireEvent.click(screen.getByRole("button", {name: "See all 2 rows in this batch"}));

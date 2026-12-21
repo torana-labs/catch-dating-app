@@ -179,3 +179,30 @@ it("saves a reviewed catalog template without stored revision metadata", async (
     title: "Reviewed handoff form", requirements: ["Review answers"],
   });
 });
+
+it("shows the host's own form and saves it back unchanged", async () => {
+  const {api, view} = fixture();
+  const form = {title: "Example sign-up", description: "", conditional: false,
+    sections: [{title: "About you", questions: [
+      {label: "Your name", helpText: "", kind: "shortText", required: true, options: []},
+      {label: "Your level", helpText: "", kind: "singleChoice", required: false, options: ["New", "Regular"]},
+    ]}]};
+  const stored = {...blueprint, setupPlan: {mode: "imported" as const,
+    requirements: ["Check each question"], form, parserVersion: 1 as const,
+    materializerVersion: 1 as const}};
+  vi.mocked(api.listBlueprints).mockResolvedValue({rows: [stored], nextCursor: null});
+  vi.mocked(api.getBlueprint).mockResolvedValue(stored);
+  vi.mocked(api.saveBlueprint).mockResolvedValue({blueprintId: blueprint.blueprintId,
+    revision: 3, state: "draft"});
+  view(true);
+  fireEvent.click(await screen.findByRole("button", {name: "Open"}));
+  expect(await screen.findByText("Example sign-up")).toBeTruthy();
+  expect(screen.getByText(/2 questions in 1 section/u)).toBeTruthy();
+  expect(screen.getByText(/Your level · singleChoice · New, Regular/u)).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Setup steps (one per line)"),
+    {target: {value: "Check each question\nPublish when ready"}});
+  fireEvent.click(screen.getByRole("button", {name: "Save draft"}));
+  await waitFor(() => expect(api.saveBlueprint).toHaveBeenCalledOnce());
+  expect(vi.mocked(api.saveBlueprint).mock.calls[0][0].setupPlan).toEqual({
+    mode: "imported", requirements: ["Check each question", "Publish when ready"], form});
+});

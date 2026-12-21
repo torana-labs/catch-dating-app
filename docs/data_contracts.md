@@ -8105,8 +8105,105 @@ receipt replay and at transaction execution; stage history retains its finance
 proof. Loss and reopening require a reason, and reopening needs a dated next step.
 
 Sales imports retain every reviewed cohort/source-row relationship and union cohort IDs
-once per account, fenced by the preview's account revision. Unresolved identities
-remain in offline review; neither import nor an assistant invents canonical IDs.
+once per account, fenced by the preview's account revision. A row with no
+organizer ID may carry identity cells (Instagram, site, email, phone, city,
+contact text). Preview and apply resolve it to an existing organizer through
+the identity-lead index (phone and email, keyed hashes only) or through Supply
+Intake's organizer matcher, when the matcher's single strong candidate shares an
+identity key with the row. The two must agree. A name alone never resolves a
+row. The row lineage records the method in `identityMethod`, and the preview
+hash proves apply resolved every row as the reviewed preview did. Rows that match
+no organizer, or more than one (`identity_ambiguous`, with candidates), remain in
+review.
+
+A batch may set `createMissing`. Each row that matched no organizer then creates
+one, which is private Sales supply and not a listing:
+- It has no `publicPage`, so nothing renders, indexes or reserves a route.
+- It's hidden in the app, unclaimed and programmatic, with provenance `import`.
+- It holds only name, market, Instagram handle and site links. Phones and emails
+  stay in the row's lineage.
+- Its id is derived from the source row (`import-…`), so preview and apply plan
+  the same organizer.
+
+A row needs a known city and an identity key; a name alone never creates one.
+Rows in one batch that share a key become one organizer. The do-not-list is read
+first; a match or an unavailable check rejects the rows. The job's account effect
+records `organizerCreated`, and growth facts start as `imported`. Neither import
+nor an assistant invents canonical IDs for existing organizers.
+
+Sales evidence (`salesEvidence`) may carry `basis`: `observed`, or `inferred`
+for a worked-out value such as an estimate. Absent means observed.
+- Qualification rules in `salesSettings/qualificationPolicy` may count only
+  certain `signalIds`, and only observed evidence (`observedOnly`). A rule's
+  `maxAgeDays` makes old evidence stop counting.
+- `sales.qualification.policy.save` (Admin Owner) writes the policy with a
+  revision and computes its hash. Changed rules need a new version, so
+  accounts qualified under the old version are qualified again before
+  outreach.
+- The same policy's `holds` name evidence that holds an account. Adding such
+  evidence sets the account to `held` and records a suppression decision with
+  its `evidenceId`. The account can't be cleared while current evidence still
+  meets a hold.
+- A Fit Queue refresh that fails qualification opens one `research` task for a
+  clear account, unless one is open already.
+- An outreach clause cites only observed evidence.
+
+The outreach queue (`salesOutreachQueue/{draftId}`) holds one entry per
+employee-approved outreach draft; partner drafts keep their own copy flow.
+- `sales.outreach.next` leases up to ten entries to the caller for 30 minutes,
+  one per organizer. Before each lease it rechecks the Sales account, the draft,
+  the contact review, qualification against the current evidence, privacy
+  restrictions and the do-not-list. A message that fails a check is held with a
+  reason, not leased.
+- A message to an organizer never messaged before is a new conversation. New
+  conversations count against a daily cap in the policy's time zone; follow-ups
+  don't. The cap and its weekly ramp live in `salesSettings/outreachPolicy`,
+  which only the Admin Owner saves. With no policy, nothing is handed out.
+- Instagram DMs go to the organizer's own handle (`organizer_account`); email
+  goes to the reviewed contact's endpoint (`person`), and only to a caller who
+  may read endpoints.
+- Agents reach the queue through the Sales assistant API
+  (`functions/src/salesAssistant`) as their own client accounts. A delegation
+  holding only `outreach.status`, `outreach.next` and `outreach.confirm` may
+  leave `organizerIds` empty and then covers the whole queue. A lease records
+  `holderClientId`, so one client can't confirm another's message.
+- The Owner's template library (`salesSettings/outreachTemplates`,
+  `sales.outreach.templates.save`) holds copy any organizer's clauses may
+  repeat. A clause saved with a `templateId` must match the template's kind
+  and text exactly and is saved approved, recording `template` and the
+  template's `offer`; editing or removing the template stops it counting at
+  drafting. A clause whose `offer` is `founding_place` is drafted only while
+  `foundingHostOffers/{marketId}` for the organizer's market is open; the
+  queue entry records `foundingOffer` and `outreach.next` holds it as
+  `founding_places_gone` once the places run out. The send activity names its
+  draft, and the draft's sentences name their clauses, so reports read copy
+  features from there.
+- Delegated agents prepare drafts through `drafting.catalog`,
+  `drafting.saveClause`, `drafting.generate` and `drafting.job`, for named
+  organizers only. They run as the delegation's employee without the Owner
+  role, with request IDs namespaced by client, and save clauses unapproved
+  unless they repeat a template. Draft review, copy and approval stay with
+  employees in Admin.
+- Delegated agents save draft Sales demo blueprints through
+  `demos.capability`, `demos.blueprint` and `demos.saveBlueprint`, for named
+  organizers only, through the same `salesDemo` services as the Admin Owner.
+  A `salesDemoBlueprints` setup plan may be `mode: "imported"`: the
+  organizer's own form in the Forms AI reader's answer shape, checked by that
+  reader's parser and the form validator on save and built by the Forms
+  creator when the host claims. Reviewed blueprints, review and invitations
+  stay with the Admin Owner.
+- The same actions are MCP tools at the Admin origin's `/mcp`. An MCP client
+  connects with OAuth 2.1 and the Admin Owner approves it for one assistant
+  client at Settings → Assistants. Registrations, pending requests and
+  hashed codes and tokens live in the server-only `assistantOAuthClients`,
+  `assistantOAuthRequests` and `assistantOAuthGrants`, each expiring by TTL.
+  A token names only the client; each call resolves the client's newest live
+  delegation.
+- `sales.outreach.confirm` comes from the lease holder. A send writes an
+  actor-attested `outreach_sent_manual` activity with `draftId` and
+  `recipientType`, opens a follow-up task, and moves a `new_enquiry` or
+  `ready_to_contact` opportunity to `contacted`. `not_sent` gives a new
+  conversation's place back.
 
 ### Reviewed demo setup
 

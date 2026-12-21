@@ -1,0 +1,27 @@
+{
+  "id": "assistantOAuthGrants",
+  "path": "assistantOAuthGrants/{grantId}",
+  "rulesMatch": "/assistantOAuthGrants/{privateDocument=**}",
+  "typescriptInterface": "AssistantOAuthGrantDocument",
+  "dartModel": null,
+  "rulesTestFile": "functions/test/salesPrivate.rules.test.cjs",
+  "owner": "functions/src/salesAssistant/oauth.ts, the Sales assistant MCP door's OAuth server",
+  "writerContext": "sales",
+  "read": "server only; no client reads it",
+  "write": "server only",
+  "exportedFunctions": [
+    "salesAssistant",
+    "adminGetAssistantConnection",
+    "adminDecideAssistantConnection"
+  ],
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "Codes and tokens are looked up by the hash of a secret on every MCP call and revoked as a family. assistantClients and assistantDelegations are keyed by stable ids and edited by the Owner; storing per-connection secrets there would rewrite authority documents on every token refresh.",
+    "readers": [
+      "salesAssistant",
+      "adminGetAssistantConnection",
+      "adminDecideAssistantConnection",
+      "functions/src/salesAssistant/oauth.ts",
+      "functions/src/salesAssistant/mcp.ts"
+    ]
+  }
+}

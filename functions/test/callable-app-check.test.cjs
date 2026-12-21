@@ -222,17 +222,33 @@ function callableViolations(source, filePath, wrappers = new Set(), moduleSource
   const callableWrapperName = (node) => importedName(node, (module) =>
     module.startsWith(".") &&
     path.resolve(path.dirname(filePath), module).replace(/\.ts$/, "") === wrapperModule);
+  // callableWithSecrets(secrets, limits, spec) forwards its first two
+  // parameters to appCheckCallableOptionsWithSecrets the same way; its call
+  // sites must pass a literal list of secret identifiers and literal limits.
   function wrapperForwardsLimits(call) {
     if (filePath.replace(/\.ts$/, "") !== wrapperModule) return false;
     const options = unwrap(call.arguments[0]);
-    if (!options || !ts.isCallExpression(options) ||
-      sharedName(unwrap(options.expression)) !== "appCheckCallableOptionsWithLimits" ||
-      options.arguments.length !== 1 || !ts.isIdentifier(options.arguments[0])) return false;
+    if (!options || !ts.isCallExpression(options)) return false;
+    const helper = sharedName(unwrap(options.expression));
+    const forms = {
+      appCheckCallableOptionsWithLimits: {wrapper: "callableWithLimits", forwarded: 1, parameters: 2},
+      appCheckCallableOptionsWithSecrets: {wrapper: "callableWithSecrets", forwarded: 2, parameters: 3},
+    };
+    const form = forms[helper];
+    if (!form || options.arguments.length !== form.forwarded ||
+      !options.arguments.every((argument) => ts.isIdentifier(argument))) return false;
     let fn = call.parent;
     while (fn && !ts.isFunctionDeclaration(fn)) fn = fn.parent;
-    return !!fn && fn.name?.text === "callableWithLimits" &&
-      fn.parameters.length === 2 && ts.isIdentifier(fn.parameters[0].name) &&
-      fn.parameters[0].name.text === options.arguments[0].text;
+    return !!fn && fn.name?.text === form.wrapper &&
+      fn.parameters.length === form.parameters &&
+      options.arguments.every((argument, index) =>
+        ts.isIdentifier(fn.parameters[index].name) &&
+        fn.parameters[index].name.text === argument.text);
+  }
+  function literalSecrets(node) {
+    node = unwrap(node);
+    return !!node && ts.isArrayLiteralExpression(node) && node.elements.length > 0 &&
+      node.elements.every((element) => ts.isIdentifier(element));
   }
   const violations = [];
   function visit(node) {
@@ -242,6 +258,13 @@ function callableViolations(source, filePath, wrappers = new Set(), moduleSource
         ["concurrency", "maxInstances", "memory", "timeoutSeconds"])) {
       const {line} = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile));
       violations.push(`${path.relative(sourceRoot, filePath)}:${line + 1}: callableWithLimits(${node.arguments[0]?.getText(sourceFile) || "missing limits"})`);
+    }
+    if (ts.isCallExpression(node) &&
+      callableWrapperName(unwrap(node.expression)) === "callableWithSecrets" &&
+      (!literalSecrets(node.arguments[0]) ||
+        !safeLimits(node.arguments[1], ["concurrency", "maxInstances", "timeoutSeconds"]))) {
+      const {line} = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile));
+      violations.push(`${path.relative(sourceRoot, filePath)}:${line + 1}: callableWithSecrets(${node.arguments.slice(0, 2).map((argument) => argument.getText(sourceFile)).join(", ") || "missing secrets and limits"})`);
     }
     if (ts.isCallExpression(node) &&
       isOnCall(node.expression) &&
@@ -400,6 +423,35 @@ import {appCheckCallableOptions, appCheckCallableOptionsWithLimits} from "../../
     "export function other(limits: any, spec: any) " +
     "{ return onCall(appCheckCallableOptionsWithLimits(limits), handler); }",
   wrapperPath).length, 1);
+});
+
+test("callableWithSecrets call sites pass literal secrets and limits; only the wrapper forwards them", () => {
+  const wrapperImports = `
+import {callableWithSecrets} from "../platform/callables/callable";
+`;
+  assert.deepEqual(fixtureViolations(
+    "export const a = callableWithSecrets([key], {timeoutSeconds: 30, maxInstances: 5}, spec);",
+    wrapperImports), []);
+  for (const body of [
+    "export const a = callableWithSecrets(secretsFromElsewhere, {timeoutSeconds: 30}, spec);",
+    "export const a = callableWithSecrets([], {timeoutSeconds: 30}, spec);",
+    "export const a = callableWithSecrets([key], {enforceAppCheck: false} as any, spec);",
+    "export const a = callableWithSecrets([key], limitsFromElsewhere, spec);",
+  ]) {
+    assert.equal(fixtureViolations(body, wrapperImports).length, 1, body);
+  }
+  const wrapperPath = path.join(sourceRoot, "platform", "callables", "callable.ts");
+  const wrapperFixture = `import {onCall} from "firebase-functions/v2/https";
+import {appCheckCallableOptionsWithSecrets} from "../../shared/callableOptions";
+`;
+  const forward = "export function callableWithSecrets(secrets: any, limits: any, spec: any) " +
+    "{ return onCall(appCheckCallableOptionsWithSecrets(secrets, limits), handler); }";
+  assert.deepEqual(callableViolations(wrapperFixture + forward, wrapperPath), []);
+  assert.equal(fixtureViolations(forward).length, 1, "forwarding outside the wrapper module");
+  assert.equal(callableViolations(wrapperFixture +
+    "export function callableWithSecrets(secrets: any, limits: any, spec: any) " +
+    "{ return onCall(appCheckCallableOptionsWithSecrets(limits, secrets), handler); }",
+  wrapperPath).length, 1, "parameters forwarded out of place");
 });
 
 test("scanner proves imported legacy wrapper implementations", () => {

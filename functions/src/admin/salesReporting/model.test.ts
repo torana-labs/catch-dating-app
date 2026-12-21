@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {summarizeFunnel, validateInput, type ReportRow} from "./model";
 import {getSalesFunnel, type FunnelDeps} from "./service";
+import {summarizeOutreach} from "./outreach";
+import {contractValidator} from "../../shared/contractTestValidators";
+import {schemaErrorMessages} from "../../shared/generated/schemaValidationRuntime";
 const now = "2026-09-28T10:00:00.000Z";
 const since = "2026-09-21T10:00:00.000Z";
 const row = (id: string, data: Record<string, unknown>): ReportRow =>
@@ -52,22 +55,28 @@ test("missing steps differ from overdue, and malformed or unbounded dates fail",
     assert.throws(() => validateInput(value, now), /reporting start/u);
   }
 });
-function fakeDeps(overflow = false) {
+function fakeDeps(overflow = false, seeded: Record<string, ReportRow[]> = {},
+  docs: Record<string, Record<string, unknown>> = {}) {
   const calls: string[] = [];
   const query = (name: string) => ({where: () => query(name),
-    limit: (limit: number) => ({name, limit})});
+    limit: (limit: number) => ({name, limit}),
+    doc: (id: string) => ({path: `${name}/${id}`, id})});
+  const snap = ({path, id}: {path: string; id: string}) =>
+    ({id, exists: path in docs, data: () => docs[path]});
   const deps = {now: () => new Date(now), authorize: async () => {
     calls.push("auth");
   },
   db: {collection: query, runTransaction: async (fn: (tx: unknown) => unknown,
     options: unknown) => {
     assert.deepEqual(options, {readOnly: true});
-    return fn({get: async ({name, limit}: {name: string; limit: number}) => {
+    return fn({get: async (target: {name?: string; limit?: number; path?: string; id: string}) => {
+      if (target.path) return snap(target as {path: string; id: string});
+      const name = String(target.name);
       calls.push(name);
-      const records = name === "organizerSalesAccounts" ? accounts : [];
-      return {size: overflow ? limit : records.length,
+      const records = name === "organizerSalesAccounts" ? accounts : seeded[name] ?? [];
+      return {size: overflow ? Number(target.limit) : records.length,
         docs: records.map((record) => ({id: record.id, data: () => record.data}))};
-    }});
+    }, getAll: async (...refs: Array<{path: string; id: string}>) => refs.map(snap)});
   }}} as unknown as FunnelDeps;
   return {deps, calls};
 }
@@ -91,4 +100,58 @@ test("overflow, delegated scope and revoked employee fail without partial totals
   };
   await assert.rejects(getSalesFunnel(fresh.deps,
     {uid: "employee", roles: ["admin"]}, {since}), /Role revoked/u);
+});
+
+const at = (day: number) => `2026-09-${String(day).padStart(2, "0")}T10:00:00.000Z`;
+const activity = (id: string, organizerId: string, type: string, day: number, extra: Record<string, unknown> = {}) =>
+  row(id, {organizerId, type, occurredAt: at(day), ...extra});
+const send = (id: string, organizerId: string, day: number, extra: Record<string, unknown> = {}) =>
+  activity(id, organizerId, "outreach_sent_manual", day, {channel: "instagram_dm",
+    recipientType: "organizer_account", draftId: `draft-${id}`, ...extra});
+const draft = (capabilityId: string | null, referenceId: string | null) => ({draft: {selection: {
+  observationId: "clause-obs", capabilityId, referenceId, ctaId: "clause-cta"}}});
+
+test("a reply counts for the latest send before it, and only sends in the window count", () => {
+  const known = new Set(["a", "b", "c"]);
+  const result = summarizeOutreach({since}, now, known, [
+    send("old", "a", 10), activity("r-old", "a", "reply", 11),
+    send("s1", "a", 22), send("s2", "a", 24), activity("r1", "a", "reply", 25),
+    send("s3", "b", 23, {channel: "email", recipientType: "person"}),
+    send("s4", "c", 23), activity("r4", "c", "reply", 26), activity("r4b", "c", "reply", 27),
+    send("x", "z", 23), activity("note", "a", "note", 25),
+  ], new Map([
+    ["draft-s1", draft("clause-cap-a", null)], ["draft-s2", draft("clause-cap-a", "clause-ref")],
+    ["draft-s4", draft("clause-cap-c", null)],
+  ]), new Map([
+    ["clause-cap-a", {template: {templateId: "tpl-forms", revision: 1}}],
+    ["clause-cap-c", {template: {templateId: "tpl-forms", revision: 1}}],
+    ["clause-cta", {template: {templateId: "tpl-cta", revision: 2}}],
+  ]), new Map([["tpl-forms", "Forms that sort applicants for you."]]));
+  assert.deepEqual([result.sends, result.replied, result.sendsWithoutDraft], [4, 2, 1]);
+  assert.deepEqual(result.byChannel, [{key: "instagram_dm", sends: 3, replied: 2}, {key: "email", sends: 1, replied: 0}]);
+  assert.deepEqual(result.byRecipientType, [{key: "organizer_account", sends: 3, replied: 2}, {key: "person", sends: 1, replied: 0}]);
+  assert.deepEqual(result.byCopyFeature, [
+    {slot: "observation", templateId: null, templateText: null, sends: 3, replied: 2},
+    {slot: "capability", templateId: "tpl-forms", templateText: "Forms that sort applicants for you.", sends: 3, replied: 2},
+    {slot: "reference", templateId: null, templateText: null, sends: 1, replied: 1},
+    {slot: "cta", templateId: "tpl-cta", templateText: null, sends: 3, replied: 2},
+  ]);
+});
+
+test("the report adds lifecycle and outreach and meets its contract", async () => {
+  const timestamp = (iso: string) => ({toDate: () => new Date(iso)});
+  const {deps} = fakeDeps(false, {salesActivities: [send("s1", "a", 22), activity("r1", "a", "reply", 23)]}, {
+    "organizerGrowthFacts/a": {milestones: {listedAt: timestamp(at(1)), claimedAt: timestamp(at(5))}},
+    "organizerGrowthFacts/b": {milestones: {}},
+    "salesOutreachDrafts/draft-s1": draft("clause-cap", null),
+    "salesIntelligenceClauses/clause-cap": {template: {templateId: "tpl-forms", revision: 1}},
+    "salesSettings/outreachTemplates": {templates: [{templateId: "tpl-forms", kind: "capability", text: "Forms.", offer: null}]},
+  });
+  const report = await getSalesFunnel(deps, {uid: "employee", roles: ["admin"]}, {since});
+  assert.deepEqual(report.lifecycle.filter((item) => item.hosts > 0),
+    [{stage: "listed", hosts: 1}, {stage: "claimed", hosts: 1}]);
+  assert.deepEqual([report.outreach.sends, report.outreach.replied], [1, 1]);
+  assert.equal(report.outreach.byCopyFeature.find((item) => item.slot === "capability")?.templateText, "Forms.");
+  const validate = contractValidator("AdminGetSalesFunnelReportResponse");
+  assert.equal(validate(JSON.parse(JSON.stringify(report))), true, schemaErrorMessages(validate as never).join("; "));
 });

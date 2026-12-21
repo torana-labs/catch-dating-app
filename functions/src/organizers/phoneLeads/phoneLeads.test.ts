@@ -9,7 +9,7 @@ import {
   type ShadowProfilePolicy,
 } from "./policy";
 import {e164, enabledEntries, entryKey} from "./store";
-import {salesRelationshipPhones, syncObservations, syncRelationshipFromStore} from "./sync";
+import {salesRelationshipKeys, syncObservations, syncRelationshipFromStore} from "./sync";
 import {
   findClaimableOrganizersHandler,
   organizerPrefill,
@@ -19,7 +19,11 @@ import {
 const ON: ShadowProfilePolicy = {enabled: true, decisionId: "test-decision",
   sources: {self_verified_submitter: true, sales_crm_verified: true,
     public_page: false, staff_entered: true}};
-const hash = async (phone: string) => e164(phone) ? `lead-${e164(phone)?.slice(1)}` : null;
+// Test stand-ins for the keyed hash: a phone lead id for find and claims, and
+// an identity-key lead id for sync (a phone key lands on the same id).
+const phoneHash = async (phone: string) => e164(phone) ? `lead-${e164(phone)?.slice(1)}` : null;
+const hash = async (key: string) => key.startsWith("phone:") ? phoneHash(key.slice(6)) :
+  `lead-${key.replace(/[^a-z0-9]+/gu, "-")}`;
 const db = (seed = {}) => new FakeFirestore(seed) as unknown as FirebaseFirestore.Firestore;
 const NOW = new Date("2026-11-20T12:00:00.000Z");
 
@@ -41,23 +45,36 @@ test("phones normalise to E.164 or nothing", () => {
   assert.equal(e164(42), null);
 });
 
-test("sales relationships split verified and staff-entered phones", () => {
-  const observations = salesRelationshipPhones({organizerId: "org-lantern", endpoints: [
+test("sales relationships split verified and staff-entered phones and emails", () => {
+  const observations = salesRelationshipKeys({organizerId: "org-lantern", endpoints: [
     {kind: "phone", value: "+919000000001", verificationStatus: "verified"},
     {kind: "phone", value: "+919000000002", verificationStatus: "unverified"},
-    {kind: "email", value: "host@example.com", verificationStatus: "verified"},
+    {kind: "email", value: " Host@Example.com ", verificationStatus: "verified"},
+    {kind: "email", value: "not an address", verificationStatus: "verified"},
+    {kind: "phone", value: "98765 43210", verificationStatus: "unverified"},
   ]});
   assert.deepEqual(observations, [
-    {organizerId: "org-lantern", source: "sales_crm_verified", phones: ["+919000000001"]},
-    {organizerId: "org-lantern", source: "staff_entered", phones: ["+919000000002"]},
+    {organizerId: "org-lantern", source: "sales_crm_verified",
+      keys: ["phone:+919000000001", "email:host@example.com"]},
+    {organizerId: "org-lantern", source: "staff_entered", keys: ["phone:+919000000002"]},
   ]);
+});
+
+test("an email lead is stored by its keyed hash only", async () => {
+  const store = db();
+  const after = salesRelationshipKeys({organizerId: "org-lantern", endpoints: [
+    {kind: "email", value: "host@example.com", verificationStatus: "verified"}]});
+  assert.equal(await syncObservations(store, [], after, NOW, {hash, policy: ON}), 1);
+  const lead = (await store.collection("organizerPhoneLeads").doc("lead-email-host-example-com").get()).data();
+  assert.ok(lead?.entries[entryKey("org-lantern", "sales_crm_verified")]);
+  assert.equal(JSON.stringify(lead).includes("host@example.com"), false, "no raw address stored");
 });
 
 test("sync writes nothing while off, then adds and removes entries", async () => {
   const store = db();
-  const before = salesRelationshipPhones({organizerId: "org-lantern", endpoints: [
+  const before = salesRelationshipKeys({organizerId: "org-lantern", endpoints: [
     {kind: "phone", value: "+919000000001", verificationStatus: "verified"}]});
-  const after = salesRelationshipPhones({organizerId: "org-lantern", endpoints: [
+  const after = salesRelationshipKeys({organizerId: "org-lantern", endpoints: [
     {kind: "phone", value: "+919000000009", verificationStatus: "verified"}]});
   assert.equal(await syncObservations(store, [], before, NOW,
     {hash, policy: {...ON, enabled: false}}), 0);
@@ -151,7 +168,7 @@ test("find answers off, then only claimable organizers with a prefill", async ()
   await assert.rejects(findClaimableOrganizersHandler(request(null),
     {firestore: () => db(leadSeed), policy: ON}), /Confirm your phone/);
   const on = await findClaimableOrganizersHandler(request("+919000000001"), {
-    firestore: () => db(leadSeed), policy: ON, leadId: hash,
+    firestore: () => db(leadSeed), policy: ON, leadId: phoneHash,
     suppressionKeys: async () => []});
   assert.equal(on.enabled, true);
   assert.deepEqual(on.candidates.map((item) => item.organizerId), ["org-open"]);
@@ -166,8 +183,8 @@ test("a claim records phone-match evidence only for a matching organizer", async
   assert.equal(await phoneMatchEvidence(reader, store, {phone: "+919000000001",
     organizerId: "org-open"}), null, "off by default");
   assert.deepEqual(await phoneMatchEvidence(reader, store, {phone: "+919000000001",
-    organizerId: "org-open", policy: ON, leadId: hash}),
+    organizerId: "org-open", policy: ON, leadId: phoneHash}),
   {kind: "phone_match", sources: ["sales_crm_verified"], strength: "strong"});
   assert.equal(await phoneMatchEvidence(reader, store, {phone: "+919000000001",
-    organizerId: "org-elsewhere", policy: ON, leadId: hash}), null);
+    organizerId: "org-elsewhere", policy: ON, leadId: phoneHash}), null);
 });

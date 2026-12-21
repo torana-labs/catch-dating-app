@@ -180,3 +180,19 @@ export const settlementMethodLabels: Record<CommercialSettlementInput["settlemen
 };
 export const moneyLabel = (amountMinor: number, currency: string) =>
   new Intl.NumberFormat("en-IN", {style: "currency", currency}).format(amountMinor / 100);
+
+/**
+ * What logging an activity changed. A reply closes the follow-ups of the
+ * messages before it and moves the deal into conversation, so say so.
+ */
+export function activityLoggedNotice(result?: {closedTaskIds?: string[]; opportunityStage?: string | null}): string {
+  const closed = result?.closedTaskIds?.length ?? 0;
+  const parts = [closed === 1 ? "Closed 1 follow-up." : closed > 1 ? `Closed ${closed} follow-ups.` : null,
+    result?.opportunityStage ? `Deal stage: ${stageLabel(result.opportunityStage)}.` : null].filter(Boolean);
+  return ["Logged.", ...parts].join(" ");
+}
+
+/** What the "They replied" choice will do, shown before it is logged. */
+export const replyLogEffect =
+  "Logging a reply closes the follow-ups from messages sent before it and moves the deal to In conversation.";
+

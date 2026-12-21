@@ -451,6 +451,11 @@
         }
       ],
       "rewrites": [
+        {"source": "/mcp", "function": {"functionId": "salesAssistant", "region": "asia-south1"}},
+        {"source": "/oauth/**", "function": {"functionId": "salesAssistant", "region": "asia-south1"}},
+        {"source": "/.well-known/oauth-protected-resource{,/**}", "function": {"functionId": "salesAssistant", "region": "asia-south1"}},
+        {"source": "/.well-known/oauth-authorization-server{,/**}", "function": {"functionId": "salesAssistant", "region": "asia-south1"}},
+        {"source": "/.well-known/openid-configuration", "function": {"functionId": "salesAssistant", "region": "asia-south1"}},
         {
           "source": "!/assets/**",
           "destination": "/index.html"

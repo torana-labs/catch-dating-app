@@ -1,6 +1,7 @@
 import Ajv from "ajv";
 import {createHash} from "node:crypto";
 import {HttpsError} from "firebase-functions/v2/https";
+import type {SalesPrincipal} from "./types";
 
 interface Rule {
   ruleId: string;
@@ -11,6 +12,22 @@ interface Rule {
   distinctSignalIds: boolean;
   distinctSourceRoots: boolean;
   maxAgeDays: number | null;
+  /** Only evidence with one of these private signal ids counts. */
+  signalIds?: string[];
+  /** Inferred evidence (an estimate, a guess) doesn't count. */
+  observedOnly?: boolean;
+}
+
+/**
+ * Current evidence matching a hold puts the Sales account on hold, so the
+ * organizer is never contacted while it stands. Which signals hold is
+ * private configuration, like every rule here.
+ */
+interface Hold {
+  holdId: string;
+  claimKey: string;
+  signalIds: string[];
+  confidence: string[];
 }
 
 interface QualificationPolicy {
@@ -21,6 +38,10 @@ interface QualificationPolicy {
   version: string;
   policyHash: string;
   rules: Rule[];
+  holds?: Hold[];
+  revision?: number;
+  updatedAt?: string;
+  updatedBy?: string;
 }
 
 const id = {
@@ -28,6 +49,23 @@ const id = {
   minLength: 1,
   maxLength: 96,
   pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+};
+const claimKey = {
+  enum: ["identity", "recurrence", "operation", "stack", "other"],
+};
+const confidence = {
+  type: "array",
+  minItems: 1,
+  maxItems: 3,
+  uniqueItems: true,
+  items: {enum: ["high", "medium", "low"]},
+};
+const signalIds = {
+  type: "array",
+  minItems: 1,
+  maxItems: 20,
+  uniqueItems: true,
+  items: id,
 };
 const policySchema = {
   type: "object",
@@ -67,9 +105,7 @@ const policySchema = {
         ],
         properties: {
           ruleId: id,
-          claimKey: {
-            enum: ["identity", "recurrence", "operation", "stack", "other"],
-          },
+          claimKey,
           sourceTypes: {
             type: "array",
             minItems: 1,
@@ -84,28 +120,55 @@ const policySchema = {
               ],
             },
           },
-          confidence: {
-            type: "array",
-            minItems: 1,
-            maxItems: 3,
-            uniqueItems: true,
-            items: {enum: ["high", "medium", "low"]},
-          },
+          confidence,
           minimumCount: {type: "integer", minimum: 1, maximum: 5},
           distinctSignalIds: {type: "boolean"},
           distinctSourceRoots: {type: "boolean"},
           maxAgeDays: {type: ["integer", "null"], minimum: 0, maximum: 365},
+          signalIds,
+          observedOnly: {type: "boolean"},
         },
       },
     },
+    holds: {
+      type: "array",
+      minItems: 1,
+      maxItems: 8,
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["holdId", "claimKey", "signalIds", "confidence"],
+        properties: {
+          holdId: id,
+          claimKey,
+          signalIds,
+          confidence,
+        },
+      },
+    },
+    // Written by sales.qualification.policy.save; not part of the hash.
+    revision: {type: "integer", minimum: 1, maximum: 1_000_000_000},
+    updatedAt: {type: "string", minLength: 1, maxLength: 48},
+    updatedBy: {type: "string", minLength: 1, maxLength: 180},
   },
+};
+const rulesSchema = policySchema.properties.rules;
+const holdsSchema = policySchema.properties.holds;
+/** The part of the policy its owner writes; the server adds the rest. */
+export const qualificationPolicyInputSchema = {
+  type: "object",
+  additionalProperties: false,
+  required: ["policyId", "version", "rules"],
+  properties: {policyId: id, version: id, rules: rulesSchema,
+    holds: holdsSchema},
 };
 const validate = new Ajv({allErrors: true, strict: true}).compile(
   policySchema,
 );
 
 export function qualificationPolicyHash(
-  policy: Pick<QualificationPolicy, "policyId" | "version" | "rules">,
+  policy: Pick<QualificationPolicy, "policyId" | "version" | "rules"> &
+    Pick<Partial<QualificationPolicy>, "holds">,
 ): string {
   return createHash("sha256")
     .update(
@@ -113,6 +176,8 @@ export function qualificationPolicyHash(
         policyId: policy.policyId,
         version: policy.version,
         rules: policy.rules,
+        // Absent for policies written before holds, so their hash is kept.
+        ...(policy.holds ? {holds: policy.holds} : {}),
       }),
     )
     .digest("hex");
@@ -126,7 +191,9 @@ export function readQualificationPolicy(rawPolicy: unknown):
   }
   const policy = rawPolicy as unknown as QualificationPolicy;
   if (new Set(policy.rules.map((rule) => rule.ruleId)).size !==
-      policy.rules.length || qualificationPolicyHash(policy) !==
+      policy.rules.length || new Set((policy.holds ?? []).map((hold) =>
+    hold.holdId)).size !== (policy.holds ?? []).length ||
+      qualificationPolicyHash(policy) !==
       policy.policyHash) {
     throw new HttpsError("failed-precondition",
       "Qualification policy integrity check failed.");
@@ -148,18 +215,14 @@ export function evaluateQualification(rawPolicy: unknown,
   const identity = {policyId: policy.policyId, version: policy.version,
     policyHash: policy.policyHash};
   const nowMs = Date.parse(now);
-  const evidence = rows.filter((row) =>
-    row.classification === "sales_private" &&
-    row.organizerId === organizerId && !row.contactId &&
-    typeof row.observedAt === "string" &&
-    Number.isFinite(Date.parse(row.observedAt)) &&
-    Date.parse(row.observedAt) <= nowMs &&
-    (!row.validThrough || Date.parse(row.validThrough) >= nowMs));
+  const evidence = currentEvidence(organizerId, rows, nowMs);
   let expiry = Infinity;
   for (const rule of policy.rules) {
     const matches = evidence.filter((row) => row.claimKey === rule.claimKey &&
       rule.sourceTypes.includes(row.sourceType) &&
       rule.confidence.includes(row.confidence) &&
+      (!rule.signalIds || rule.signalIds.includes(String(row.signalId))) &&
+      (!rule.observedOnly || row.basis !== "inferred") &&
       (rule.maxAgeDays === null || nowMs - Date.parse(row.observedAt) <=
         rule.maxAgeDays * 86_400_000));
     const witness = independentWitness(matches, rule, 0, new Set(),
@@ -181,6 +244,91 @@ export function evaluateQualification(rawPolicy: unknown,
   }
   return {...identity, qualified: true, failedRuleId: null,
     expiresAt: Number.isFinite(expiry) ? new Date(expiry).toISOString() : null};
+}
+
+function currentEvidence(organizerId: string,
+  rows: FirebaseFirestore.DocumentData[], nowMs: number):
+  FirebaseFirestore.DocumentData[] {
+  return rows.filter((row) =>
+    row.classification === "sales_private" &&
+    row.organizerId === organizerId && !row.contactId &&
+    typeof row.observedAt === "string" &&
+    Number.isFinite(Date.parse(row.observedAt)) &&
+    Date.parse(row.observedAt) <= nowMs &&
+    (!row.validThrough || Date.parse(row.validThrough) >= nowMs));
+}
+
+/** The first hold that current evidence meets, or null. */
+export function matchingHold(rawPolicy: unknown, organizerId: string,
+  rows: FirebaseFirestore.DocumentData[], now: string):
+  {holdId: string; evidenceId: string} | null {
+  const policy = readQualificationPolicy(rawPolicy);
+  const evidence = currentEvidence(organizerId, rows, Date.parse(now));
+  for (const hold of policy.holds ?? []) {
+    const row = evidence.find((item) => item.claimKey === hold.claimKey &&
+      hold.signalIds.includes(String(item.signalId)) &&
+      hold.confidence.includes(item.confidence));
+    if (row) return {holdId: hold.holdId, evidenceId: String(row.evidenceId)};
+  }
+  return null;
+}
+
+/**
+ * The hold the organizer's current evidence meets, if a policy is set. A
+ * missing policy holds nothing; a policy that fails its checks throws.
+ */
+export async function currentHold(tx: FirebaseFirestore.Transaction,
+  db: FirebaseFirestore.Firestore, organizerId: string, now: string,
+  extra: FirebaseFirestore.DocumentData[] = []):
+  Promise<{holdId: string; evidenceId: string} | null> {
+  const policySnap = await tx.get(db.collection("salesSettings")
+    .doc("qualificationPolicy"));
+  if (!policySnap.exists) return null;
+  readQualificationPolicy(policySnap.data());
+  const evidenceSnap = await tx.get(db.collection("salesEvidence")
+    .where("organizerId", "==", organizerId).limit(51));
+  return matchingHold(policySnap.data(), organizerId,
+    [...evidenceSnap.docs.map((doc) => doc.data()), ...extra], now);
+}
+
+export interface QualificationPolicyInput {
+  requestId: string;
+  expectedRevision: number;
+  policy: Pick<QualificationPolicy, "policyId" | "version" | "rules" | "holds">;
+}
+
+/**
+ * Saves the private qualification policy and computes its hash. Changed rules
+ * need a new version, so every account qualified under the old rules is
+ * re-qualified before outreach rather than silently judged by new ones.
+ */
+export async function saveQualificationPolicy(
+  tx: FirebaseFirestore.Transaction, db: FirebaseFirestore.Firestore,
+  principal: SalesPrincipal, input: QualificationPolicyInput, now: string,
+): Promise<Record<string, unknown>> {
+  const ref = db.collection("salesSettings").doc("qualificationPolicy");
+  const prior = (await tx.get(ref)).data();
+  const revision = Number(prior?.revision ?? 0);
+  if (revision !== input.expectedRevision) {
+    throw new HttpsError("aborted",
+      "The qualification policy changed since review.");
+  }
+  const {policyId, version, rules, holds} = input.policy;
+  const policyHash = qualificationPolicyHash({policyId, version, rules,
+    ...(holds ? {holds} : {})});
+  if (prior?.policyId === policyId && prior?.version === version &&
+      prior?.policyHash !== policyHash) {
+    throw new HttpsError("invalid-argument",
+      "The rules changed, so give the policy a new version.");
+  }
+  const document = {schemaVersion: 1, classification: "sales_private",
+    status: "active", policyId, version, rules, ...(holds ? {holds} : {}),
+    policyHash, revision: revision + 1, updatedAt: now,
+    updatedBy: principal.uid};
+  readQualificationPolicy(document);
+  tx.set(ref, document);
+  return {policy: {policyId, version, policyHash, revision: revision + 1,
+    updatedAt: now, rules: rules.length, holds: holds?.length ?? 0}};
 }
 
 export async function assertQualifiedByRuntimePolicy(

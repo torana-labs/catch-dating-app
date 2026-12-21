@@ -111,5 +111,13 @@ test("firebase.json gives Admin no-cache HTML, immutable chunks and no asset rew
     ?.headers.find((header) => header.key === "Cache-Control")?.value;
   assert.equal(cacheFor("!/assets/**"), "no-cache");
   assert.equal(cacheFor("/assets/**"), "public, max-age=31536000, immutable");
-  assert.deepEqual(admin.rewrites, [{source: "!/assets/**", destination: "/index.html"}]);
+  // The Sales assistant's MCP endpoint and OAuth server are on the Admin
+  // origin (functions/src/salesAssistant); everything else is the app.
+  const assistant = {function: {functionId: "salesAssistant", region: "asia-south1"}};
+  assert.deepEqual(admin.rewrites, [
+    ...["/mcp", "/oauth/**", "/.well-known/oauth-protected-resource{,/**}",
+      "/.well-known/oauth-authorization-server{,/**}",
+      "/.well-known/openid-configuration"].map((source) => ({source, ...assistant})),
+    {source: "!/assets/**", destination: "/index.html"},
+  ]);
 });

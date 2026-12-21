@@ -81,3 +81,31 @@ one private draft and the Sales setup receipt in the same transaction. Exact
 retries return that draft without overwriting later edits. Unsupported or manual
 plans return explicit review requirements. Publishing and real guest data remain
 separate product actions.
+
+A setup plan can instead carry the organizer's own form (`mode: "imported"`),
+as a reader saw it, in the answer shape of the Forms AI reader
+(`formImport/aiForm.ts`). Saving runs it through that reader's own parser,
+`materializeImportedForm` and `validateOrganizerFormDefinition`, and refuses it
+if any question would be dropped or the draft would not be valid; review and
+preparation check it again. Preparation builds it on the blank template through
+the same Forms creator, so the host gets a private draft to check, with branching
+flagged for them to rebuild. Nothing reads a page here: whoever saves the plan
+read the form.
+
+Once the invited contact is verified, the preview also carries `ready`: the
+organizer's own profile fields and the questions the setup plan will prepare,
+read inside the same transaction as the grant check. Before verification
+`ready` is always null. The `skipSample` action ends a session's sample at
+once (completed, review still pending), so a host can go straight to setup;
+the same claim and draft rules apply after it.
+
+A pitch never reaches the public listing, and a takedown reaches the pitch.
+No demo code writes `publicPage` or the events collections, and listing
+approval never reads a blueprint (`rules.test.ts` checks the source). When a
+listing request's suspend step takes an organizer page down, the same
+transaction runs `prepareSalesTakedown` (`takedown.ts`): the Sales account is
+suppressed with a decision record, every live blueprint is withdrawn and every
+live pitch link revoked. A page that is off the site by any other route also
+closes its demos, because each demo read checks it. The organizer takedown
+tool (`tool/data/organizer_takedown.mjs`) deletes blueprints with the
+organizer, and pitch links and sample sessions with their blueprint.

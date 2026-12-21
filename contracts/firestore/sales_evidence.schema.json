@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/sales_evidence.schema.json",
   "title": "SalesEvidenceDocument",
-  "description": "Reviewed source lineage for Sales claims; not provider consent or ownership verification.",
+  "description": "Reviewed source lineage for Sales claims; not provider consent or ownership verification. Basis says whether the source was seen directly or worked out; absent means observed, and only observed evidence can back an outreach clause.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "salesEvidence",
@@ -141,6 +141,12 @@
         {
           "type": "null"
         }
+      ]
+    },
+    "basis": {
+      "enum": [
+        "observed",
+        "inferred"
       ]
     },
     "reviewedAt": {

@@ -1,0 +1,122 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/assistant_oauth_requests.schema.json",
+  "title": "AssistantOAuthRequestDocument",
+  "description": "One pending OAuth authorization request for the Sales assistant MCP door, waiting for the Admin Owner to approve or deny it in the Admin console. Closes on the answer or after ten minutes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "classification",
+    "requestId",
+    "oauthClientId",
+    "clientName",
+    "redirectUri",
+    "codeChallenge",
+    "state",
+    "scope",
+    "resource",
+    "issuer",
+    "status",
+    "clientId",
+    "decidedBy",
+    "decidedAt",
+    "createdAt",
+    "expiresAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "classification": {
+      "const": "sales_private"
+    },
+    "requestId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{22,64}$"
+    },
+    "oauthClientId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{22,64}$"
+    },
+    "clientName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "redirectUri": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "codeChallenge": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$"
+    },
+    "state": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 512
+    },
+    "scope": {
+      "const": "sales.assistant"
+    },
+    "resource": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 200
+    },
+    "issuer": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 200
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "approved",
+        "denied"
+      ]
+    },
+    "clientId": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{3,128}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "decidedBy": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "decidedAt": {
+      "anyOf": [
+        {
+          "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "createdAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    },
+    "expiresAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    }
+  },
+  "x-firestore-collection": "assistantOAuthRequests",
+  "x-firestore-path": "assistantOAuthRequests/{requestId}",
+  "x-document-id-field": "requestId",
+  "x-owner": "sales assistant MCP door server-only OAuth request"
+}

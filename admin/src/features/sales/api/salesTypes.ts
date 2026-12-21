@@ -60,7 +60,7 @@ export interface SalesActivity {
   type: SalesActivityType;
   occurredAt: string;
   note: string;
-  channel?: "email" | "whatsapp" | "other" | null;
+  channel?: "email" | "whatsapp" | "instagram_dm" | "other" | null;
   outcome?: "actor_attested_sent" | null;
   providerConfirmed?: boolean;
 }
@@ -134,12 +134,23 @@ export interface SalesEvidence {
   excerpt: string | null;
 }
 
+/** An email or phone a Sales import listed for this host that no contact here holds yet. */
+export interface SalesImportedRoute {
+  importRowId: string;
+  kind: "email" | "phone";
+  value: string;
+  sourceId: string | null;
+  importedAt: string | null;
+}
+
 export interface SalesContactInput {
   organizerId: string;
   requestId: string;
   contactId?: string;
   expectedRevision: number;
   linkExisting?: boolean;
+  /** The import row the endpoint came from; the server records it as the contact's evidence. */
+  importRowId?: string;
   contact: {displayName: string};
   relationship: Pick<SalesContact["relationship"],
     "role" | "decisionInfluence" | "primary" | "endpoints">;
@@ -164,17 +175,31 @@ export interface SalesImportPacket {
   sourceId: string;
   contentHash: string;
   mappingVersion: string;
+  /** Create a private host, with no public page, for each row that matches none. */
+  createMissing?: boolean;
   rows: Array<{sourceRowId: string; organizerId: string | null;
     name: string; researchStatus: SalesResearchStatus; summary?: string | null;
     originalScore?: Record<string, string | number | boolean | null> | null;
-    originalCells?: Array<{column: string; value: string}>}>;
+    originalCells?: Array<{column: string; value: string}>;
+    identity?: SalesImportIdentity | null}>;
+}
+
+/** Identity cells for a row with no host ID; the server matches them to a host. */
+export interface SalesImportIdentity {
+  instagram?: string | null;
+  website?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  city?: string | null;
+  contact?: string | null;
 }
 
 export interface SalesImportPreview {
   previewHash: string;
   rows: Array<{sourceRowId: string; organizerId: string | null;
     disposition: "created" | "matched" | "duplicate" | "unresolved" | "rejected";
-    reason: string; accountRevision: number | null}>;
+    reason: string; accountRevision: number | null;
+    identityMethod?: "lead_index" | "organizer_match"; candidateIds?: string[]}>;
   counts: Record<string, number>;
   effectsApplied: false;
 }
@@ -339,7 +364,7 @@ export interface SalesRecordActivityInput {
   occurredAt: string;
   note: string;
   opportunityId?: string;
-  channel?: "email" | "whatsapp" | "other";
+  channel?: "email" | "whatsapp" | "instagram_dm" | "other";
   attestation?: "sent_elsewhere_by_actor";
 }
 

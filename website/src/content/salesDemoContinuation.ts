@@ -2,9 +2,9 @@ import {brand} from "./brand.ts";
 
 /** Copy for the account-bound continuation of a reviewed private sample. */
 export const continuationCopy = {
-  kicker: "Private Host setup",
-  title: "Continue your organizer onboarding",
-  body: "Your practice example remains synthetic. Claim review, preparing a real draft and publishing an event require separate actions.",
+  kicker: "Private setup for you",
+  title: "Pick up where you left off",
+  body: "Confirm this page is yours, then add your form as a private draft. Nothing is published until you choose to.",
   checkingAccount: "Checking your account",
   checkingSetup: "Checking current private setup",
   sameAccount: "Keep the same account in Host",
@@ -27,11 +27,9 @@ export const continuationCopy = {
   claimPending: "Organizer ownership is already under review. Check status after the review; no new request is needed.",
   hasOwner: "This organizer has an owner. Ask that owner for the appropriate team invitation before preparing a draft.",
   manualReview: `This setup needs the ${brand.name} team's review.`,
-  prepareGuidance: "Prepare a private draft from the reviewed template. Review its questions and consent in Host before publishing.",
+  prepareGuidance: "We’ll add your form as a private draft. Check its questions and consent in the Host app before you publish.",
   prepareDraft: "Prepare reviewed private draft",
   prepared: "Your private draft is prepared. It has not been published.",
-  finishForms: "Finish in Host Forms",
-  openForms: `Open Host Forms in the ${brand.name} app to continue.`,
   checkStatus: "Check claim and setup status",
   ownershipGuidance: "The completed demo does not prove ownership. This is a request for organizer ownership, subject to review. Add your ownership authority and evidence. It does not publish your organizer. Non-owner collaborators should ask the organizer owner for a team invitation.",
   submitClaim: "Submit claim for review",

@@ -6,7 +6,8 @@ import {
   listSalesImports,
   previewSalesImport,
 } from "./imports";
-import type {ImportPacket} from "./imports";
+import type {ImportDeps, ImportPacket} from "./imports";
+import type {IdentityLookup} from "./importIdentity";
 import type {SalesPrincipal} from "./types";
 
 type Doc = Record<string, unknown>;
@@ -310,3 +311,217 @@ test("import lists refuse a client session", async () => {
   await assert.rejects(
     listSalesImportHosts(db, client, {importId: "batch"}), /employee session/);
 });
+
+const identityLookup = (byInstagram: Record<string, string>,
+  leads: Record<string, string[]> = {}): IdentityLookup => ({
+  async leadOrganizers(keys) {
+    return new Map(keys.filter((key) => leads[key])
+      .map((key) => [key, leads[key]]));
+  },
+  async match(subject) {
+    const key = subject.identityKeys.find((value) => byInstagram[value]);
+    return key ? {verdict: "match", candidates: [{organizerId: byInstagram[key],
+      band: "match", sharedIdentityKeys: [key]}]} :
+      {verdict: "none", candidates: []};
+  },
+});
+
+const identityPacket: ImportPacket = {sourceId: "source-identity",
+  contentHash: "b".repeat(64), mappingVersion: "csv-v2", rows: [
+    {sourceRowId: "row-2", organizerId: null, name: "Example Club",
+      researchStatus: "new", identity: {instagram: "@example.club"}},
+    {sourceRowId: "row-3", organizerId: null, name: "Other Club",
+      researchStatus: "new", identity: {phone: "98765 43210", city: "Mumbai"}},
+    {sourceRowId: "row-4", organizerId: null, name: "Unknown Club",
+      researchStatus: "new", identity: {instagram: "@moonmoth.club"}},
+    {sourceRowId: "row-5", organizerId: null, name: "No Identity",
+      researchStatus: "new"},
+  ]};
+
+test("rows with no id resolve through identity and say how", async () => {
+  const db = new Db();
+  db.docs.set("organizers/org-ig", {name: "Example Club"});
+  db.docs.set("organizers/org-phone", {name: "Other Club"});
+  const firestore = db as unknown as FirebaseFirestore.Firestore;
+  const lookup = identityLookup({"instagram:example.club": "org-ig"},
+    {"phone:+919876543210": ["org-phone"]});
+  const preview = await previewSalesImport(firestore, employee, identityPacket,
+    {lookup});
+  const rows = preview.rows as Array<Doc>;
+  assert.deepEqual(rows.map((row) => [row.organizerId, row.disposition,
+    row.reason, row.identityMethod ?? null]), [
+    ["org-ig", "created", "new_private_companion", "organizer_match"],
+    ["org-phone", "created", "new_private_companion", "lead_index"],
+    [null, "unresolved", "identity_unresolved", null],
+    [null, "unresolved", "identity_unresolved", null],
+  ]);
+
+  const tx = new Tx(db);
+  await applySalesImport(tx as unknown as FirebaseFirestore.Transaction,
+    firestore, employee, {...identityPacket, requestId: "request-identity",
+      previewHash: preview.previewHash as string},
+    "2026-12-19T00:00:00.000Z", {lookup});
+  tx.commit();
+  assert.ok(db.docs.has("organizerSalesAccounts/org-ig"));
+  assert.ok(db.docs.has("organizerSalesAccounts/org-phone"));
+  const lineage = [...db.docs.entries()].filter(([path]) =>
+    path.startsWith("salesImportRows/")).map(([, value]) => value);
+  assert.deepEqual(lineage.map((value) => [value.organizerId,
+    value.identityMethod]).sort(), [["org-ig", "organizer_match"],
+    ["org-phone", "lead_index"]]);
+  // The phone the row named is kept, normalized, for the People tab.
+  assert.deepEqual(lineage.map((value) => [value.organizerId,
+    value.contactRoutes ?? null]).sort(), [["org-ig", null],
+    ["org-phone", [{kind: "phone", value: "+919876543210"}]]]);
+});
+
+test("an ambiguous row lists its candidates and is never applied", async () => {
+  const db = new Db();
+  const firestore = db as unknown as FirebaseFirestore.Firestore;
+  const lookup = identityLookup({},
+    {"email:host@example.com": ["org-b", "org-a"]});
+  const preview = await previewSalesImport(firestore, employee, {
+    ...identityPacket, rows: [{sourceRowId: "row-9", organizerId: null,
+      name: "Example Club", researchStatus: "new",
+      identity: {email: "host@example.com"}}]}, {lookup});
+  assert.deepEqual((preview.rows as Doc[])[0], {sourceRowId: "row-9",
+    organizerId: null, disposition: "unresolved",
+    reason: "identity_ambiguous", accountRevision: null,
+    candidateIds: ["org-a", "org-b"]});
+});
+
+test("apply refuses when identity resolves differently from the preview",
+  async () => {
+    const db = new Db();
+    db.docs.set("organizers/org-ig", {name: "Example Club"});
+    db.docs.set("organizers/org-new", {name: "Example Club"});
+    const firestore = db as unknown as FirebaseFirestore.Firestore;
+    const rows = identityPacket.rows.slice(0, 1);
+    const preview = await previewSalesImport(firestore, employee,
+      {...identityPacket, rows},
+      {lookup: identityLookup({"instagram:example.club": "org-ig"})});
+    await assert.rejects(applySalesImport(
+      new Tx(db) as unknown as FirebaseFirestore.Transaction, firestore,
+      employee, {...identityPacket, rows, requestId: "request-drift",
+        previewHash: preview.previewHash as string},
+      "2026-12-19T00:00:00.000Z",
+      {lookup: identityLookup({"instagram:example.club": "org-new"})}),
+    /changed since the reviewed preview/);
+  });
+
+const clear: ImportDeps["suppression"] = async () => ({state: "clear"});
+const unmatchedLookup = identityLookup({});
+const createPacket: ImportPacket = {sourceId: "source-new", contentHash:
+  "c".repeat(64), mappingVersion: "csv-v2", createMissing: true, rows: [
+  {sourceRowId: "row-2", organizerId: null, name: "Example Club",
+    researchStatus: "new", cohortIds: ["wave-1"],
+    identity: {instagram: "@example.club", city: "Mumbai"}},
+  {sourceRowId: "row-3", organizerId: null, name: "Example Club",
+    researchStatus: "new", identity: {contact: "DM @example.club",
+      city: "Mumbai"}},
+  {sourceRowId: "row-4", organizerId: null, name: "Name Only",
+    researchStatus: "new", identity: {city: "Mumbai"}},
+]};
+
+test("createMissing creates one private organizer per unmatched identity",
+  async () => {
+    const db = new Db();
+    const firestore = db as unknown as FirebaseFirestore.Firestore;
+    const deps = {lookup: unmatchedLookup, suppression: clear};
+    const preview = await previewSalesImport(firestore, employee, createPacket,
+      deps);
+    const rows = preview.rows as Doc[];
+    assert.deepEqual(rows.map((row) => [row.disposition, row.reason]), [
+      ["created", "new_organizer"],
+      ["matched", "same_batch_organizer"],
+      ["unresolved", "new_organizer_needs_identity"],
+    ]);
+    const organizerId = rows[0].organizerId as string;
+    assert.match(organizerId, /^import-/u);
+    assert.equal(rows[1].organizerId, organizerId);
+
+    const tx = new Tx(db);
+    const result = await applySalesImport(
+      tx as unknown as FirebaseFirestore.Transaction, firestore, employee,
+      {...createPacket, requestId: "request-create",
+        previewHash: preview.previewHash as string},
+      "2026-12-20T00:00:00.000Z", deps);
+    tx.commit();
+    const organizer = db.docs.get(`organizers/${organizerId}`);
+    assert.ok(organizer);
+    assert.equal("publicPage" in organizer, false);
+    assert.equal(organizer.appVisibility, "hidden");
+    assert.equal(organizer.instagramHandle, "example.club");
+    assert.equal((organizer.provenance as Doc).origin, "import");
+    assert.equal((organizer.adminSearch as Doc).updatedBySource,
+      "adminApplySalesImport");
+    assert.equal(db.docs.get(`organizerGrowthFacts/${organizerId}`)?.channel,
+      "imported");
+    const account = db.docs.get(`organizerSalesAccounts/${organizerId}`);
+    assert.equal(account?.researchStatus, "needs_research");
+    assert.deepEqual(account?.cohortIds, ["wave-1"]);
+    const job = db.docs.get(`salesImportJobs/${result.importId as string}`);
+    assert.deepEqual((job?.accountEffects as Doc[]).map((effect) =>
+      [effect.organizerId, effect.organizerCreated]), [[organizerId, true]]);
+    const organizers = [...db.docs.keys()].filter((path) =>
+      path.startsWith("organizers/"));
+    assert.equal(organizers.length, 1, "the name-only row created nothing");
+
+    // Replaying the same rows finds them imported and creates nothing new.
+    const again = await previewSalesImport(firestore, employee, createPacket,
+      deps);
+    assert.deepEqual((again.rows as Doc[]).slice(0, 2).map((row) =>
+      row.reason), ["source_row_imported", "source_row_imported"]);
+  });
+
+test("without createMissing an unmatched row stays in identity review",
+  async () => {
+    const db = new Db();
+    const preview = await previewSalesImport(
+      db as unknown as FirebaseFirestore.Firestore, employee,
+      {...createPacket, createMissing: false},
+      {lookup: unmatchedLookup, suppression: clear});
+    assert.deepEqual((preview.rows as Doc[]).map((row) => row.reason),
+      ["identity_unresolved", "identity_unresolved", "identity_unresolved"]);
+  });
+
+test("the do-not-list stops a new organizer before any write", async () => {
+  const db = new Db();
+  const firestore = db as unknown as FirebaseFirestore.Firestore;
+  for (const [state, reason] of [["suppressed", "listing_suppressed"],
+    ["unavailable", "suppression_check_unavailable"]] as const) {
+    const suppression: ImportDeps["suppression"] = async () =>
+      state === "suppressed" ? {state, match: {caseId: "case-1", reason: "x",
+        ref: {} as FirebaseFirestore.DocumentReference, data: {}}} : {state};
+    const deps = {lookup: unmatchedLookup, suppression};
+    const preview = await previewSalesImport(firestore, employee,
+      createPacket, deps);
+    const rows = preview.rows as Doc[];
+    assert.deepEqual(rows.slice(0, 2).map((row) =>
+      [row.disposition, row.reason, row.organizerId]), [
+      ["rejected", reason, null], ["rejected", reason, null]]);
+    const tx = new Tx(db);
+    await applySalesImport(tx as unknown as FirebaseFirestore.Transaction,
+      firestore, employee, {...createPacket, requestId: `request-${state}`,
+        previewHash: preview.previewHash as string},
+      "2026-12-20T00:00:00.000Z", deps);
+    tx.commit();
+    assert.equal([...db.docs.keys()].some((path) =>
+      path.startsWith("organizers/") ||
+      path.startsWith("organizerSalesAccounts/")), false);
+  }
+});
+
+test("a preview without createMissing does not authorize creation",
+  async () => {
+    const db = new Db();
+    const firestore = db as unknown as FirebaseFirestore.Firestore;
+    const deps = {lookup: unmatchedLookup, suppression: clear};
+    const preview = await previewSalesImport(firestore, employee,
+      {...createPacket, createMissing: false}, deps);
+    await assert.rejects(applySalesImport(
+      new Tx(db) as unknown as FirebaseFirestore.Transaction, firestore,
+      employee, {...createPacket, requestId: "request-flip",
+        previewHash: preview.previewHash as string},
+      "2026-12-20T00:00:00.000Z", deps), /changed since the reviewed preview/);
+  });

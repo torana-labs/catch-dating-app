@@ -5,7 +5,8 @@ import path from "node:path";
 import {test} from "node:test";
 import Ajv from "ajv";
 import addFormats from "ajv-formats";
-import {evaluateScore, hash, parsePolicy, type Assessment,
+import {currentClauseEvidence, currentReviewedEvidence, evaluateScore, hash,
+  parsePolicy, type Assessment,
   type IntelligencePolicy} from "./model";
 import {getIntelligenceCatalog, getIntelligenceScore, listOutreachDrafts,
   saveIntelligencePolicy, saveFactorAssessment,
@@ -316,4 +317,18 @@ test("persisted policy, assessment and score satisfy their strict source contrac
   valid("sales_intelligence_assessments.schema.json", assessments[0]);
   valid("sales_intelligence_score_snapshots.schema.json",
     evaluateScore(storedPolicy, "org-one", 3, assessments, evidence, at));
+});
+
+test("inferred evidence can score an organizer but never back a clause", () => {
+  const row = {classification: "sales_private", organizerId: "org-1",
+    reviewerUid: "admin-1", observedAt: "2026-12-01T00:00:00.000Z",
+    reviewedAt: "2026-12-02T00:00:00.000Z", validThrough: null};
+  const at = "2026-12-20T00:00:00.000Z";
+  assert.equal(currentClauseEvidence(row, "org-1", at), true);
+  assert.equal(currentClauseEvidence({...row, basis: "observed"}, "org-1", at),
+    true);
+  assert.equal(currentReviewedEvidence({...row, basis: "inferred"}, "org-1",
+    at), true);
+  assert.equal(currentClauseEvidence({...row, basis: "inferred"}, "org-1", at),
+    false);
 });

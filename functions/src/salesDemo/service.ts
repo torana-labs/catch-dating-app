@@ -19,8 +19,8 @@ import {
 } from "../shared/commandReceipts";
 import {authorizeFormMutation} from "../organizers/organizerFormTarget";
 import {createOrganizerFormInTransaction} from "../organizers/organizerForms";
-import {currentSetupPlan, reviewedSetupPlan, setupPlanHash} from
-  "./setupPlan";
+import {currentSetupPlan, importedSetupForm, reviewedSetupPlan,
+  setupPlanHash} from "./setupPlan";
 import {createHash, createHmac, timingSafeEqual, randomBytes} from
   "node:crypto";
 import {DEMO_ACTIONS, DEMO_CAPABILITY, Blueprint, ContactBinding,
@@ -29,6 +29,7 @@ import {DEMO_ACTIONS, DEMO_CAPABILITY, Blueprint, ContactBinding,
   optionalId, positive, preview,
   record, requestId, revision} from "./model";
 import {BRAND} from "../shared/generated/brand";
+import {organizerPageOff} from "../organizers/pageStatus";
 
 const BLUEPRINTS = "salesDemoBlueprints";
 const INVITATIONS = "salesDemoInvitations";
@@ -157,6 +158,24 @@ async function owner(deps: DemoDeps, identity: Identity): Promise<void> {
     fail("permission-denied", "Current Admin Owner required.");
   }
 }
+/**
+ * A delegated assistant acting for an employee (salesAssistant/demos.ts).
+ * It may read the capability, read blueprints and save draft blueprints,
+ * for the one organizer its delegation names; authorize re-runs the live
+ * delegation check, inside the transaction when there is one. Review,
+ * withdrawal and invitations stay with the Admin Owner.
+ */
+export interface DemoActor {
+  organizerId: string;
+  roles: string[];
+  authorize(tx?: FirebaseFirestore.Transaction): Promise<void>;
+}
+async function caller(deps: DemoDeps, identity: Identity,
+  actor: DemoActor | undefined,
+  tx?: FirebaseFirestore.Transaction): Promise<void> {
+  if (actor) await actor.authorize(tx);
+  else await owner(deps, identity);
+}
 function material(action: string, target: string,
   payload: Record<string, unknown>): string {
   return hash(JSON.stringify({action, target, payload}));
@@ -172,7 +191,16 @@ async function availableSalesAccount(deps: DemoDeps,
   if (tx) await assertSalesPrivacyOpen(tx, deps.db, organizerId);
   else await assertSalesPrivacyOpenRead(deps.db, organizerId);
   const ref = deps.db.collection("organizerSalesAccounts").doc(organizerId);
-  const account = (tx ? await tx.get(ref) : await ref.get()).data();
+  const pageRef = deps.db.collection("organizers").doc(organizerId);
+  const [accountSnap, pageSnap] = tx ?
+    [await tx.get(ref), await tx.get(pageRef)] :
+    await Promise.all([ref.get(), pageRef.get()]);
+  // A page taken down by any route takes its demos and pitch links with it.
+  if (organizerPageOff(pageSnap.data())) {
+    fail("failed-precondition",
+      "This organizer's page was taken down; its demos are closed.");
+  }
+  const account = accountSnap.data();
   if (account && (account.classification !== "sales_private" ||
       account.organizerId !== organizerId ||
       account.researchStatus === "archived" ||
@@ -212,8 +240,9 @@ async function adminMutation(deps: DemoDeps, identity: Identity,
   action: string, target: string, stableRequestId: string,
   input: Record<string, unknown>, apply: (tx: FirebaseFirestore.Transaction) =>
     Promise<MutationResult>,
-  actorFields: string[] = []): Promise<Record<string, unknown>> {
-  await owner(deps, identity);
+  actorFields: string[] = [],
+  actor?: DemoActor): Promise<Record<string, unknown>> {
+  await caller(deps, identity, actor);
   const digest = material(action, target, input);
   const receiptRef = receiptRefFor(deps, identity.uid, stableRequestId);
   const auditId = `sales_demo_${receiptId(identity.uid, stableRequestId)}`;
@@ -222,7 +251,7 @@ async function adminMutation(deps: DemoDeps, identity: Identity,
   const withActor = (result: Record<string, unknown>) => ({...result,
     ...Object.fromEntries(actorFields.map((field) => [field, identity.uid]))});
   return deps.db.runTransaction(async (tx) => {
-    await owner(deps, identity);
+    await caller(deps, identity, actor, tx);
     await assertSalesMaterialPrivacyOpen(deps.db, input, tx);
     const targetCollection = action.includes("blueprint") ?
       BLUEPRINTS : INVITATIONS;
@@ -245,7 +274,7 @@ async function adminMutation(deps: DemoDeps, identity: Identity,
       Object.fromEntries(Object.entries(changed.result)
         .filter(([field]) => !actorFields.includes(field))));
     createAdminAuditLogInTransaction(tx, deps.db,
-      {uid: identity.uid, roles: ["adminOwner"]}, {
+      {uid: identity.uid, roles: actor?.roles ?? ["adminOwner"]}, {
         action, targetPath: action.includes("blueprint") ?
           `${BLUEPRINTS}/${target}` : `${INVITATIONS}/${target}`,
         requestId: stableRequestId,
@@ -258,7 +287,7 @@ async function adminMutation(deps: DemoDeps, identity: Identity,
 
 /** Save a draft; editing a reviewed blueprint creates a new draft revision. */
 export async function saveBlueprint(deps: DemoDeps, identity: Identity,
-  raw: unknown): Promise<Record<string, unknown>> {
+  raw: unknown, actor?: DemoActor): Promise<Record<string, unknown>> {
   const body = record(raw);
   only(body, ["requestId", "blueprintId", "expectedRevision",
     "organizerId", "candidateId", "opportunityId", "evidenceRevision",
@@ -280,6 +309,9 @@ export async function saveBlueprint(deps: DemoDeps, identity: Identity,
   if (publicPreview.limitations.length === 0) {
     return fail("invalid-argument", "Disclose simulation limitations.");
   }
+  if (actor && organizerId !== actor.organizerId) {
+    return fail("permission-denied", "Host is outside delegation.");
+  }
   const ref = deps.db.collection(BLUEPRINTS).doc(blueprintId);
   return adminMutation(deps, identity, "salesDemo.blueprint.save",
     blueprintId, stableRequestId,
@@ -295,6 +327,13 @@ export async function saveBlueprint(deps: DemoDeps, identity: Identity,
       if (current?.state === "withdrawn" ||
           evidenceRevision !== gate.evidenceRevision) {
         return fail("failed-precondition", "Current evidence review required.");
+      }
+      // An assistant drafts; only the Owner reopens a reviewed blueprint,
+      // which would end its invitations.
+      if (actor && current && (current.state !== "draft" ||
+          current.organizerId !== actor.organizerId)) {
+        return fail("permission-denied",
+          "Only the Admin Owner changes a reviewed blueprint.");
       }
       await availableSalesAccount(deps, organizerId, tx);
       await checkDemoSalesLinks(tx, deps.db, organizerId, opportunityId);
@@ -312,7 +351,7 @@ export async function saveBlueprint(deps: DemoDeps, identity: Identity,
       return {result: {blueprintId, revision: next.revision,
         state: next.state}, beforeRevision: expected,
       afterRevision: next.revision};
-    });
+    }, [], actor);
 }
 
 export async function reviewBlueprint(deps: DemoDeps, identity: Identity,
@@ -505,6 +544,45 @@ async function validInvitation(deps: DemoDeps,
 }
 
 /**
+ * What the verified host sees first: their own organizer's profile as it
+ * stands, and the form the reviewed setup plan will prepare for them.
+ */
+interface ReadyProjection {
+  organizer: {name: string; description: string; cityName: string | null;
+    area: string; instagramHandle: string | null; imageUrl: string | null;
+    categoryLabel: string | null} | null;
+  form: {title: string; source: "imported" | "template";
+    conditional: boolean; questions: Array<{label: string; kind: string;
+      required: boolean; options: string[]}>} | null;
+}
+async function readyProjection(deps: DemoDeps,
+  tx: FirebaseFirestore.Transaction,
+  blueprint: Blueprint): Promise<ReadyProjection | null> {
+  if (!blueprint.organizerId) return null;
+  const source = (await tx.get(deps.db.collection("organizers")
+    .doc(blueprint.organizerId))).data();
+  const text = (value: unknown) =>
+    typeof value === "string" && value.trim() ? value : null;
+  const organizer = source && source.archived !== true &&
+    source.status !== "archived" && text(source.name) ? {
+      name: String(source.name), description: text(source.description) ?? "",
+      cityName: text(source.cityName), area: text(source.area) ?? "",
+      instagramHandle: text(source.instagramHandle),
+      imageUrl: text(source.imageUrl),
+      categoryLabel: text(source.publicCategoryLabel)} : null;
+  const plan = blueprint.setupPlan;
+  const form = plan?.mode === "imported" ? {title: plan.form.title,
+    source: "imported" as const, conditional: plan.form.conditional,
+    questions: plan.form.sections.flatMap((section) =>
+      section.questions.map(({label, kind, required, options}) =>
+        ({label, kind, required, options})))} :
+    plan?.mode === "template" ? {title: plan.title,
+      source: "template" as const, conditional: false, questions: []} :
+      null;
+  return {organizer, form};
+}
+
+/**
  * Anonymous unfurls show a generic sample; personalized material requires
  * current contact and grant.
  */
@@ -512,7 +590,7 @@ export async function getPreview(deps: DemoDeps, raw: unknown,
   identity?: Identity): Promise<{
   schemaVersion: 1; invitationId: string; preview: Preview;
   interactiveAvailable: boolean; expiresAt: string | null;
-  synthetic: true; notice: string}> {
+  synthetic: true; notice: string; ready: ReadyProjection | null}> {
   const body = record(raw);
   only(body, ["invitationId", "grantToken"]);
   const invitationId = id(body.invitationId);
@@ -521,14 +599,15 @@ export async function getPreview(deps: DemoDeps, raw: unknown,
     return {schemaVersion: 1, invitationId, synthetic: true,
       interactiveAvailable: false, expiresAt: null,
       preview: {brandName: BRAND.stores.hostAppName,
-        headline: "Explore a private sample",
-        scenario: "Sign in with the invited contact to review your " +
-          "personalized example.",
-        steps: ["Review a fictional application", "Prepare an example reply"],
+        headline: "We set something up for you",
+        scenario: "Check it’s you to see your page and your sign-up " +
+          "form, ready to use.",
+        steps: ["See your page", "See your sign-up form, rebuilt"],
         retainedTools: [],
-        limitations: ["This is a synthetic practice workflow."],
-        cta: "Review private sample"},
-      notice: "Sample workflow only. No real messages, charges or admission."};
+        limitations: [],
+        cta: "Check it’s you to see your page."},
+      notice: "Sample workflow only. No real messages, charges or admission.",
+      ready: null};
   }
   return deps.db.runTransaction(async (tx) => {
     const invitation = (await tx.get(deps.db.collection(INVITATIONS)
@@ -538,10 +617,13 @@ export async function getPreview(deps: DemoDeps, raw: unknown,
       .doc(invitation.blueprintId))).data() as Blueprint | undefined;
     await grant(deps, identity, invitation, blueprint,
       String(body.grantToken), tx);
+    // Only after the invited contact is verified: their own profile and form.
+    const ready = await readyProjection(deps, tx, blueprint!);
     return {schemaVersion: 1, invitationId, preview: blueprint!.preview,
       interactiveAvailable: true, expiresAt: invitation.expiresAt,
       synthetic: true,
-      notice: "Sample workflow only. No real messages, charges or admission."};
+      notice: "Sample workflow only. No real messages, charges or admission.",
+      ready};
   });
 }
 
@@ -749,6 +831,16 @@ export function reduceSyntheticForms(session: Session, action: DemoAction,
     next.step = "complete";
     next.status = "completed";
     return next;
+  case "skipSample":
+    // The host goes straight to setting up their own club. The sample ends
+    // as completed with its review still pending, which is how a skipped
+    // sample reads everywhere after.
+    if (choice !== undefined || session.step === "complete") {
+      return fail("failed-precondition", "The sample is already finished.");
+    }
+    next.step = "complete";
+    next.status = "completed";
+    return next;
   case "requestAssistance":
     if (choice !== undefined || session.assistanceRequested) {
       return fail("failed-precondition", "Assistance already requested.");
@@ -822,14 +914,17 @@ export async function advanceSession(deps: DemoDeps, identity: Identity,
 }
 
 export async function adminGetBlueprint(deps: DemoDeps, identity: Identity,
-  raw: unknown): Promise<Blueprint> {
-  await owner(deps, identity);
+  raw: unknown, actor?: DemoActor): Promise<Blueprint> {
+  await caller(deps, identity, actor);
   const body = record(raw);
   only(body, ["blueprintId"]);
   const snap = await deps.db.collection(BLUEPRINTS)
     .doc(id(body.blueprintId)).get();
-  await owner(deps, identity);
-  if (!snap.exists) return fail("not-found", "Blueprint not found.");
+  await caller(deps, identity, actor);
+  if (!snap.exists ||
+      (actor && snap.data()?.organizerId !== actor.organizerId)) {
+    return fail("not-found", "Blueprint not found.");
+  }
   await assertSalesMaterialPrivacyOpen(deps.db, snap.data());
   return snap.data() as Blueprint;
 }
@@ -851,13 +946,14 @@ export async function adminGetInvitation(deps: DemoDeps, identity: Identity,
 }
 
 export async function adminGetCapability(deps: DemoDeps,
-  identity: Identity, raw: unknown): Promise<CapabilityGate & {
+  identity: Identity, raw: unknown, actor?: DemoActor):
+  Promise<CapabilityGate & {
     templateOptions: Array<{templateId: string; title: string}>}> {
-  await owner(deps, identity);
+  await caller(deps, identity, actor);
   const body = record(raw);
   only(body, []);
   const gate = await currentCapability(deps);
-  await owner(deps, identity);
+  await caller(deps, identity, actor);
   return {capability: gate.capability, revision: gate.revision,
     evidenceRevision: gate.evidenceRevision, enabled: true,
     templateOptions: organizerFormTemplateCatalog.templates.map((template) =>
@@ -1024,9 +1120,14 @@ async function reviewedOrganizerSetup(deps: DemoDeps, identity: Identity,
   // Read every Sales/grant/receipt gate before the Forms owner's first write.
   await createOrganizerFormInTransaction({db: deps.db, tx,
     actorUid: identity.uid, organizerId, formId,
-    templateId: plan.templateId, title: plan.title,
+    // A reviewed template, or the organizer's own form rebuilt on the
+    // blank template; both through the Forms owner's own creator.
+    templateId: plan.mode === "template" ? plan.templateId : "blank",
+    title: plan.mode === "template" ? plan.title : null,
     defaultTargetKind: "organizer", defaultTargetId: null, publicFormId,
-    timestamp: () => Timestamp.fromDate(deps.now())});
+    timestamp: () => Timestamp.fromDate(deps.now()),
+    ...(plan.mode === "imported" ?
+      {imported: importedSetupForm(plan.form)} : {})});
   tx.create(setupRef, {schemaVersion: 1, classification: "sales_private",
     setupId, organizerId, blueprintId: blueprint.blueprintId,
     blueprintRevision: blueprint.revision, setupHash, formId,

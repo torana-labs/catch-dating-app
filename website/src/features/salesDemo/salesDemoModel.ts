@@ -2,7 +2,20 @@ import type {SalesDemoSetup} from "../../shared/domain/salesDemoHandoff";
 export type {SalesDemoSetup} from "../../shared/domain/salesDemoHandoff";
 export {salesDemoFormEditorUrl} from "../../shared/domain/salesDemoHandoff";
 export type SalesDemoAction = "reviewApplication" | "prepareReply" |
-  "admitGuest" | "requestAssistance";
+  "admitGuest" | "requestAssistance" | "skipSample";
+
+/**
+ * What the invited host sees once their phone or email is verified: their
+ * own organizer profile, and the form their reviewed setup will prepare.
+ */
+export interface SalesDemoReady {
+  organizer: {name: string; description: string; cityName: string | null;
+    area: string; instagramHandle: string | null; imageUrl: string | null;
+    categoryLabel: string | null} | null;
+  form: {title: string; source: "imported" | "template"; conditional: boolean;
+    questions: Array<{label: string; kind: string; required: boolean;
+      options: string[]}>} | null;
+}
 
 export interface SalesDemoPreview {
   schemaVersion: 1;
@@ -19,6 +32,8 @@ export interface SalesDemoPreview {
   };
   interactiveAvailable: boolean;
   expiresAt: string | null;
+  /** Null until the invited contact is verified. */
+  ready?: SalesDemoReady | null;
   notice: string;
 }
 
@@ -94,5 +109,6 @@ export function salesDemoActionTitle(action: SalesDemoAction,
   if (action === "prepareReply") return choice === "welcome" ?
     "Prepare welcome example" : "Prepare clarification example";
   if (action === "admitGuest") return "Admit sample guest";
+  if (action === "skipSample") return "Set it up now";
   return "Request help with this demo";
 }

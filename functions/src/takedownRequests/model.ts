@@ -5,6 +5,7 @@ import type {TakedownRequestDocument} from
   "../shared/generated/firestoreAdminTypes";
 import {staffReviewMethod} from
   "../organizers/identityVerification/staffReviewMethods";
+import {ORGANIZER_PAGE_OFF_STATUSES} from "../organizers/pageStatus";
 
 /**
  * Structured listing requests: the fixed menu behind /listings/request/.
@@ -93,7 +94,7 @@ export const SUSPEND_REQUEST_TYPES: readonly RequestType[] = [
 
 /** Publish states in which an organiser page is already off the site. */
 export const SUSPENDED_PUBLISH_STATUSES: readonly string[] =
-  ["suppressed", "removed"];
+  ORGANIZER_PAGE_OFF_STATUSES;
 
 /** The outcomes that need the takedown tool's case id. */
 export const CASE_OUTCOMES: readonly RequestOutcome[] =

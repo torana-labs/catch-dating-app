@@ -20,8 +20,7 @@ import type {
   SalesImportBatch, SalesImportCompensationInput, SalesImportCompensationPreview,
   SalesImportHost,
   SalesImportCompensationResult,
-  SalesSetContactabilityInput, SalesEvidenceProposal, SalesReviewEvidenceProposalInput,
-} from "./salesTypes";
+  SalesSetContactabilityInput, SalesEvidenceProposal, SalesReviewEvidenceProposalInput, SalesImportedRoute} from "./salesTypes";
 
 type MutationReceipt = {requestId: string; revision: number};
 
@@ -328,6 +327,8 @@ export async function upsertSalesTask(input: SalesUpsertTaskInput): Promise<{
 
 export async function recordSalesActivity(input: SalesRecordActivityInput): Promise<{
   activity: SalesActivity; receipt: MutationReceipt;
+  /** For a reply: the follow-ups it closed and where the deal now stands. */
+  closedTaskIds?: string[]; opportunityStage?: string | null;
 }> {
   if (dataMode() !== "sample") return call("adminRecordSalesActivity", input);
   return replayOrStore(input.requestId, () => {
@@ -369,7 +370,7 @@ export async function upsertSalesOpportunity(
 }
 
 export async function listSalesContacts(organizerId: string, cursor?: string):
-Promise<SalesPage<SalesContact>> {
+Promise<SalesPage<SalesContact> & {importedRoutes?: SalesImportedRoute[]}> {
   if (dataMode() !== "sample") return call("adminListSalesContacts", {
     organizerId, limit: 25, cursor,
   });
@@ -601,4 +602,75 @@ Promise<{proposal: SalesEvidenceProposal; receipt: MutationReceipt}> {
     }
     return {proposal: structuredClone(proposal), receipt: {requestId: input.requestId, revision: proposal.revision}};
   });
+}
+
+// The outreach queue. Agents work it through the Admin action CLI or the
+// Sales assistant API; Admin reads its status and saves its policy.
+export type SalesOutreachStatus = {
+  policy: (SalesOutreachPolicy & {revision: number}) | null;
+  quota: {date: string; timeZone: string; cap: number; used: number; left: number} | null;
+  waiting: number;
+  leased: number;
+  /** Which qualification policy is active, never its rules. */
+  qualification: {policyId: string | null; version: string | null; policyHash: string | null;
+    revision: number; rules: number; holds: number} | null;
+  /** The Owner's template library: copy clauses may repeat exactly. */
+  templates: {revision: number; items: SalesOutreachTemplate[]} | null;
+};
+export type SalesOutreachTemplate = {
+  templateId: string; kind: "capability" | "cta"; text: string; offer: "founding_place" | null;
+};
+export type SalesOutreachPolicy = {
+  timeZone: string; rampStartsOn: string; startingDailyCap: number;
+  weeklyIncrease: number; maximumDailyCap: number; followUpDays: number;
+};
+
+export async function getSalesOutreachStatus(): Promise<SalesOutreachStatus> {
+  if (dataMode() !== "sample") return call("adminGetSalesOutreachStatus", {});
+  return {policy: null, quota: null, waiting: 0, leased: 0, qualification: null, templates: null};
+}
+
+/** One approved message leased to the caller: send it exactly as written, then confirm it. */
+export type SalesOutreachItem = {
+  draftId: string; organizerId: string; organizerName: string; opportunityId: string | null;
+  channel: "instagram_dm" | "email"; recipientType: "organizer_account" | "person";
+  instagramHandle?: string; email?: string; subject: string | null; text: string;
+  contentHash: string; newThread: boolean; leaseExpiresAt: string;
+};
+
+type SalesOutreachLease = {
+  items: SalesOutreachItem[];
+  held: Array<{draftId: string; organizerId: string; reason: string}>;
+  quota: {date: string; timeZone: string; cap: number; used: number; left: number} | null;
+};
+
+export async function nextSalesOutreach(input: {requestId: string; limit: number;
+  channel?: "email" | "message"}): Promise<SalesOutreachLease> {
+  if (dataMode() !== "sample") return call("adminNextSalesOutreach", input);
+  return {items: [], held: [], quota: null};
+}
+
+export async function confirmSalesOutreach(input: {requestId: string; organizerId: string;
+  draftId: string; outcome: "sent" | "not_sent"; occurredAt: string; reason?: string;
+  note?: string}): Promise<Record<string, unknown>> {
+  if (dataMode() !== "sample") return call("adminConfirmSalesOutreach", input);
+  throw new Error("The outreach queue isn't available with sample data.");
+}
+
+export async function saveSalesQualificationPolicy(input: {requestId: string;
+  expectedRevision: number; policy: Record<string, unknown>}): Promise<Record<string, unknown>> {
+  if (dataMode() !== "sample") return call("adminSaveSalesQualificationPolicy", input);
+  throw new Error("The qualification policy isn't available with sample data.");
+}
+
+export async function saveSalesOutreachTemplates(input: {requestId: string;
+  expectedRevision: number; templates: SalesOutreachTemplate[]}): Promise<Record<string, unknown>> {
+  if (dataMode() !== "sample") return call("adminSaveSalesOutreachTemplates", input);
+  throw new Error("The template library isn't available with sample data.");
+}
+
+export async function saveSalesOutreachPolicy(input: {requestId: string;
+  expectedRevision: number; policy: SalesOutreachPolicy}): Promise<Record<string, unknown>> {
+  if (dataMode() !== "sample") return call("adminSaveSalesOutreachPolicy", input);
+  throw new Error("The outreach policy isn't available with sample data.");
 }

@@ -46,6 +46,7 @@
       "enum": [
         "email",
         "whatsapp",
+        "instagram_dm",
         "other"
       ]
     },
