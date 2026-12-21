@@ -55,12 +55,13 @@ class HostProgramRoomsBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     if (state.status != HostProgramStatus.ready) {
-      return HostProgramStateBody(status: state.status, onRetry: onRetry);
+      return CatchPane(
+        child: HostProgramStateBody(status: state.status, onRetry: onRetry),
+      );
     }
     final hotelId = state.hotelId;
     final hotel = state.hotels.where((h) => h.hotelId == hotelId).firstOrNull;
-    final list = CatchScrollView(
-      primary: false,
+    final list = CatchPane(
       child: CatchPageBody(
         child: CatchStack(
           gap: CatchStackGap.g16,
@@ -166,8 +167,7 @@ class HostProgramRoomsBody extends StatelessWidget {
         ),
       ),
     );
-    final detail = CatchScrollView(
-      primary: false,
+    final detail = CatchPane(
       child: CatchPageBody(
         child: hotel == null
             ? const CatchStack(children: [])

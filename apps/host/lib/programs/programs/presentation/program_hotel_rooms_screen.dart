@@ -40,7 +40,6 @@ class ProgramHotelRoomsScreen extends ConsumerWidget {
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('program-hotel-rooms-screen'),
-        bodyScrolls: false,
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           kicker: l10n.programsRoomsSubtitle,

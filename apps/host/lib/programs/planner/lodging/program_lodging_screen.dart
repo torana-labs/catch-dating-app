@@ -168,7 +168,9 @@ class _HostProgramLodgingScreenState
       format: CatchFormat.nightsOut,
       child: CatchScreen(
         key: const ValueKey<String>('host-programme-lodging-screen'),
-        bodyScrolls: false,
+        // The board's list and rooms are panes that scroll themselves; the
+        // frame scrolls every other view.
+        bodyScrolls: body is! HostProgramLodgingBody,
         topBar: switch (bar) {
           null => null,
           (:final title, :final close) => CatchTopBar(

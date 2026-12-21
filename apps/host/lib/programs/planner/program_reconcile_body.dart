@@ -259,13 +259,10 @@ class HostProgramReconcileBody extends StatelessWidget {
         ),
       ],
     );
-    return CatchScrollView(
-      primary: false,
-      child: CatchPageBody(
-        child: CatchPaneLayout(
-          pattern: CatchPaneLayoutMode.feed,
-          children: [main, aside],
-        ),
+    return CatchPageBody(
+      child: CatchPaneLayout(
+        pattern: CatchPaneLayoutMode.feed,
+        children: [main, aside],
       ),
     );
   }

@@ -164,7 +164,6 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
                 HostEventsView.past => l10n.hostEventsTabPast,
               },
               count: ready ? state.countFor(view) : null,
-              bodyScrolls: false,
               body:
                   pending ??
                   HostEventsBody(

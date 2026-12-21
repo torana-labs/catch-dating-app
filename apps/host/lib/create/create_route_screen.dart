@@ -167,7 +167,6 @@ class CreateRouteScreen extends ConsumerWidget {
           title: l10n.hostCreateNewEvent,
           back: CatchTopBarBack(label: l10n.hostCreateClose, close: true),
         ),
-        bodyScrolls: false,
         body: CatchPageBody.screen(child: body),
       ),
     );

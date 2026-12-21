@@ -505,14 +505,8 @@ class _HostProgramLodgingBodyState extends State<HostProgramLodgingBody> {
         ],
       ],
     );
-    final list = CatchScrollView(
-      primary: false,
-      child: CatchPageBody(child: listPane),
-    );
-    final detail = CatchScrollView(
-      primary: false,
-      child: CatchPageBody(child: boardPane),
-    );
+    final list = CatchPane(child: CatchPageBody(child: listPane));
+    final detail = CatchPane(child: CatchPageBody(child: boardPane));
     return CatchPaneLayout(
       pattern: CatchPaneLayoutMode.listDetail,
       detailOpen: _partyId != null || _boardOpen,

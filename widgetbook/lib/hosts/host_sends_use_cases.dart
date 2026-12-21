@@ -82,9 +82,7 @@ Widget _phone(Widget child) => SizedBox(
   width: WidgetbookPreviewLayout.phoneChromeWidth,
   height: WidgetbookPreviewLayout.hostEditorViewportHeight,
   child: CatchRoot(
-    child: CatchScreen(
-      body: CatchScrollView(child: CatchPageBody(child: child)),
-    ),
+    child: CatchScreen(body: CatchPageBody(child: child)),
   ),
 );
 

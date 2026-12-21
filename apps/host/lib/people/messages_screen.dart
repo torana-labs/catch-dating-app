@@ -95,9 +95,8 @@ class _HostMessagesScreenState extends ConsumerState<HostMessagesScreen> {
           );
           // The conversation's pane header carries the person, back and
           // the actions.
-          return CatchScreen(
+          return CatchScreen.fixed(
             key: const ValueKey<String>('host-messages-screen'),
-            bodyScrolls: false,
             body: HostConversationScreen(
               key: ValueKey<HostConversationRequest>(conversation),
               request: conversation,
@@ -288,7 +287,7 @@ class _HostMessagesInboxBodyState extends ConsumerState<HostMessagesInboxBody> {
       pattern: CatchPaneLayoutMode.listDetail,
       detailOpen: conversation != null,
       children: [
-        CatchScrollView(primary: false, child: list),
+        CatchPane(child: list),
         if (conversation != null)
           HostConversationScreen(
             key: ValueKey<HostConversationRequest>(conversation),
@@ -298,8 +297,7 @@ class _HostMessagesInboxBodyState extends ConsumerState<HostMessagesInboxBody> {
             onBack: () => _closeThread(),
           )
         else
-          CatchScrollView(
-            primary: false,
+          CatchPane(
             child: CatchPageBody(
               child: CatchEmptyState(
                 icon: CatchIcons.chat,

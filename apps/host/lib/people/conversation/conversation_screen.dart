@@ -243,9 +243,8 @@ class _HostConversationScreenState
     );
     if (widget.presentation == HostConversationPresentation.pane) return body;
     final person = state.person;
-    return CatchScreen(
+    return CatchScreen.fixed(
       key: const ValueKey<String>('host-conversation-screen'),
-      bodyScrolls: false,
       topBar: CatchTopBar(
         variant: CatchTopBarVariant.tool,
         back: CatchTopBarBack(

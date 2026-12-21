@@ -67,9 +67,8 @@ class _DoorScanScreenState extends State<DoorScanScreen> {
     );
     return CatchRoot(
       theme: CatchThemeMode.night,
-      child: CatchScreen(
+      child: CatchScreen.fixed(
         key: const ValueKey<String>('door-scan-screen'),
-        bodyScrolls: false,
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: l10n.doorScanTitle,

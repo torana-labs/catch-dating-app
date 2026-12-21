@@ -197,7 +197,6 @@ class _PhoneImportScreenState extends ConsumerState<PhoneImportScreen>
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('phone-import-screen'),
-        bodyScrolls: false,
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: context.l10n.phoneImportTitle,

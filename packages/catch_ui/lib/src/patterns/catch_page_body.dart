@@ -4,6 +4,7 @@ import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_page_body_gap.dart';
 import 'package:catch_ui/src/patterns/catch_page_body_size.dart';
 import 'package:catch_ui/src/patterns/catch_page_body_variant.dart';
+import 'package:catch_ui/src/patterns/catch_pane_layout.dart';
 import 'package:catch_ui/src/patterns/catch_scroll_view.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:catch_ui/src/primitives/catch_stack.dart';
@@ -14,9 +15,10 @@ import 'package:flutter/widgets.dart';
 ///
 /// Use one semantic body owner at each page boundary. Nested component content
 /// keeps its own geometry; terminal shell clearance belongs to the scroll
-/// owner. The screen recipe's scrolling variant is one (until the screen
-/// frame takes every page scroll), so it ends below its bottom inset with
-/// `CatchTabViewportScope.scrollTerminalClearanceOf`.
+/// owner. Inside a vertical scroll, its screen frame's or a [CatchPane]'s,
+/// the screen recipe adds none of its own. Elsewhere its scrolling variant is
+/// one (until the screen frame takes every page scroll), so it ends below its
+/// bottom inset with `CatchTabViewportScope.scrollTerminalClearanceOf`.
 class CatchPageBody extends StatelessWidget {
   const CatchPageBody({
     super.key,
@@ -155,6 +157,16 @@ class CatchPageBody extends StatelessWidget {
         ),
       );
       if (screen.variant == CatchPageBodyVariant.fixed) return body;
+      // The frame or a pane already scrolls it: a second scroll inside would
+      // never end clear of the bar and would split the primary scroll.
+      if (Scrollable.maybeOf(context, axis: Axis.vertical) != null) {
+        assert(
+          screen.controller == null && screen.physics == null,
+          'This page body is inside its screen frame or pane scroll, which '
+          'ignores a controller or physics here.',
+        );
+        return body;
+      }
       return CatchScrollView(
         padding: EdgeInsets.only(
           bottom: CatchTabViewportScope.scrollTerminalClearanceOf(context),

@@ -107,7 +107,7 @@ class HostConversationBody extends StatelessWidget {
         Expanded(
           child: ready
               ? content
-              : CatchScrollView(child: CatchPageBody(child: content)),
+              : CatchPane(child: CatchPageBody(child: content)),
         ),
       ],
     );

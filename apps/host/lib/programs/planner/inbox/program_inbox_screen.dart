@@ -220,9 +220,8 @@ class _HostProgramInboxScreenState
         : HostProgramStatus.ready;
     return CatchRoot(
       format: CatchFormat.nightsOut,
-      child: CatchScreen(
+      child: CatchScreen.fixed(
         key: const ValueKey<String>('host-programme-inbox-screen'),
-        bodyScrolls: false,
         // Once the inbox is ready its pane header carries the title, back
         // and settings, as on Rooms and the ID tracker; a top bar as well
         // would show "Guest messages" twice. While it loads or fails the

@@ -150,7 +150,6 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
           CatchScreenView(
             value: HostEventView.overview,
             label: l10n.hostEventsViewOverview,
-            bodyScrolls: false,
             body: denied
                 ? deniedBody
                 : HostEventWorkspaceBody(
@@ -166,7 +165,6 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
           CatchScreenView(
             value: HostEventView.guests,
             label: l10n.hostEventsViewGuests,
-            bodyScrolls: false,
             body: denied
                 ? deniedBody
                 : HostEventGuestsSection(request: request),
