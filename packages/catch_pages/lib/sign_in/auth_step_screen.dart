@@ -100,7 +100,11 @@ class _AuthPhoneNumberFieldState extends State<AuthPhoneNumberField> {
           LengthLimitingTextInputFormatter(_maxPhoneInputLength),
         ],
         textAlignVertical: TextAlignVertical.center,
-        style: CatchTextStyles.fieldRowValue(context, color: t.ink),
+        // Muted with the dial-code chip while the field is disabled.
+        style: CatchTextStyles.fieldRowValue(
+          context,
+          color: widget.enabled ? t.ink : t.ink3,
+        ),
         cursorColor: t.ink,
         decoration: InputDecoration(
           isCollapsed: true,

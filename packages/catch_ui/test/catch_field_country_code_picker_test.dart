@@ -9,9 +9,15 @@ import 'package:material_ui/material_ui.dart';
 const _field = ValueKey('field');
 
 // Stands in for the third-party picker catch_platform adapts: it draws the
-// look's chip when embedded, and its own text otherwise.
+// look's closed state for the chosen country.
 Widget _picker(BuildContext context, CatchFieldCountryCodePickerLook look) =>
-    look.chip?.call('+91') ?? Text('India', style: look.textStyle);
+    look.closed(dialCode: '+91');
+
+Color? _textColor(WidgetTester tester, String text) =>
+    tester.widget<Text>(find.text(text)).style?.color;
+
+Color? _chevronColor(WidgetTester tester) =>
+    tester.widget<Icon>(find.byIcon(CatchIcons.expand)).color;
 
 Widget _host({
   bool embedded = true,
@@ -52,14 +58,11 @@ void main() {
   });
 
   testWidgets('standing alone, the picker sits on a control surface a name '
-      'wide, and the look has no chip', (tester) async {
-    CatchFieldCountryCodePickerLook? look;
-    await tester.pumpWidget(
-      _host(embedded: false, onLook: (resolved) => look = resolved),
-    );
+      'wide, with the dial code and the same chevron', (tester) async {
+    await tester.pumpWidget(_host(embedded: false));
 
-    expect(look!.chip, isNull);
-    expect(find.text('India'), findsOneWidget);
+    expect(find.text('+91'), findsOneWidget);
+    expect(find.byIcon(CatchIcons.expand), findsOneWidget);
     expect(find.byType(CatchControlSurface), findsOneWidget);
     expect(
       tester.getSize(find.byKey(_field)).width,
@@ -91,12 +94,43 @@ void main() {
     );
   });
 
-  testWidgets('disabled and embedded, the chip ignores taps', (tester) async {
-    await tester.pumpWidget(_host(enabled: false));
+  testWidgets('enabled, the closed state draws in ink', (tester) async {
+    for (final embedded in [true, false]) {
+      await tester.pumpWidget(_host(embedded: embedded));
 
-    final ignoring = tester.widgetList<IgnorePointer>(
-      find.ancestor(of: find.text('+91'), matching: find.byType(IgnorePointer)),
-    );
-    expect(ignoring.any((widget) => widget.ignoring), isTrue);
+      final t = CatchTokens.of(tester.element(find.byKey(_field)));
+      expect(_textColor(tester, '+91'), t.ink, reason: 'embedded: $embedded');
+      expect(_chevronColor(tester), t.ink, reason: 'embedded: $embedded');
+    }
+  });
+
+  testWidgets('disabled, the closed state ignores taps and mutes its text and '
+      'chevron, embedded or standing alone', (tester) async {
+    for (final embedded in [true, false]) {
+      CatchFieldCountryCodePickerLook? look;
+      await tester.pumpWidget(
+        _host(
+          embedded: embedded,
+          enabled: false,
+          onLook: (resolved) => look = resolved,
+        ),
+      );
+
+      final t = CatchTokens.of(tester.element(find.byKey(_field)));
+      final reason = 'embedded: $embedded';
+      expect(_textColor(tester, '+91'), t.ink3, reason: reason);
+      expect(_chevronColor(tester), t.ink3, reason: reason);
+      expect(look!.textStyle.color, t.ink3, reason: reason);
+      // The open list keeps its own ink: only the closed state mutes.
+      expect(look!.dialogTextStyle.color, t.ink, reason: reason);
+
+      final ignoring = tester.widgetList<IgnorePointer>(
+        find.ancestor(
+          of: find.text('+91'),
+          matching: find.byType(IgnorePointer),
+        ),
+      );
+      expect(ignoring.any((widget) => widget.ignoring), isTrue, reason: reason);
+    }
   });
 }

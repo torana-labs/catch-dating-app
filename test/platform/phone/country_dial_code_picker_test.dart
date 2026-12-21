@@ -65,13 +65,14 @@ void main() {
     expect(picker.favorite, ['IN', 'NP']);
   });
 
-  testWidgets('standing alone, it sits on a control surface a name wide', (
-    tester,
-  ) async {
+  testWidgets('standing alone, it sits on a control surface a name wide, with '
+      "the flag, the dial code and Catch's chevron", (tester) async {
     await tester.pumpWidget(_host(picked: [], embedded: false));
 
     expect(find.byType(CatchControlSurface), findsOneWidget);
-    expect(find.byIcon(CatchIcons.expand), findsNothing);
+    expect(find.text('+91'), findsOneWidget);
+    expect(find.byIcon(CatchIcons.expand), findsOneWidget);
+    expect(find.byType(Image), findsOneWidget);
     expect(
       tester.getSize(find.byKey(_picker)).width,
       greaterThanOrEqualTo(CatchLayout.countryCodeSelectorWidth),
@@ -96,13 +97,24 @@ void main() {
     expect(find.text('+977'), findsOneWidget);
   });
 
-  testWidgets('disabled, a tap opens nothing', (tester) async {
-    await tester.pumpWidget(_host(picked: [], enabled: false));
+  testWidgets('disabled, a tap opens nothing, embedded or standing alone', (
+    tester,
+  ) async {
+    for (final embedded in [true, false]) {
+      await tester.pumpWidget(
+        _host(picked: [], enabled: false, embedded: embedded),
+      );
 
-    // The chip ignores pointers, so tap its place rather than the widget.
-    await tester.tapAt(tester.getCenter(find.byKey(_picker)));
-    await pumpFeatureUi(tester);
+      // The closed state ignores pointers, so tap its place rather than the
+      // widget.
+      await tester.tapAt(tester.getCenter(find.byKey(_picker)));
+      await pumpFeatureUi(tester);
 
-    expect(find.text('Search countries'), findsNothing);
+      expect(
+        find.text('Search countries'),
+        findsNothing,
+        reason: 'embedded: $embedded',
+      );
+    }
   });
 }
