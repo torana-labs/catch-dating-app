@@ -1,1 +1,1 @@
-meetups,social,clubs,friends,community,things to do,activities,run club,weekend,hosts,city,tickets
+run club,social,meetups,things to do,activities,community,tickets,nearby,friends,weekend,plans
