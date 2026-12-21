@@ -12,8 +12,9 @@
 // two notifications, the server's and the plugins'. The exception is a file
 // its analysis options exclude, such as a generated part of an analyzed
 // library: the server reports it, the plugins skip it. The runner reports only
-// after the server is idle and every other Dart file has both, and fails closed
-// on a timeout instead of passing on partial results.
+// after the server is idle and every other Dart file has both, held for a quiet
+// period with nothing new arriving, and fails closed on a timeout instead of
+// passing on partial results.
 //
 // Output and exit codes follow `dart analyze`: the default and machine
 // formats, and 3 for errors, 2 for warnings, 1 for infos under --fatal-infos.
@@ -24,6 +25,10 @@ import {fileURLToPath} from "node:url";
 
 const scriptPath = fileURLToPath(import.meta.url);
 export const pluginNotificationsPerFile = 2;
+// The protocol does not say which source sent a notification, so a file the
+// server reports twice before the plugins do would look complete. Results are
+// taken only after this long with the count rule met and nothing new arriving.
+export const quietMilliseconds = 2000;
 const severityRank = {ERROR: 3, WARNING: 2, INFO: 1};
 
 export function parseArguments(argv) {
@@ -212,10 +217,12 @@ export function analyzeCompletely({cwd = process.cwd(), targets, timeoutSeconds,
     let settled = false;
     let nextId = 0;
     const send = (method, params) => server.stdin.write(`${JSON.stringify({id: String(++nextId), method, params})}\n`);
+    let quiet = null;
     const finish = (error) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      clearTimeout(quiet);
       server.kill();
       if (error) reject(error); else resolve(ledger);
     };
@@ -248,7 +255,10 @@ export function analyzeCompletely({cwd = process.cwd(), targets, timeoutSeconds,
           return finish(new Error(`An error occurred while executing an analyzer plugin or the server: ` +
             JSON.stringify(ledger.serverErrors[0])));
         }
-        if (ledger.complete()) return finish();
+        // Any message restarts the quiet period; it ends only with the count
+        // rule still met and the server still idle.
+        clearTimeout(quiet);
+        if (ledger.complete()) quiet = setTimeout(() => ledger.complete() && finish(), quietMilliseconds);
       }
     });
   });
