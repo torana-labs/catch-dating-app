@@ -6,7 +6,7 @@
 /** Check ids in report order, with what each one asks. */
 export const CHECKS = [
   ["size", "Text sizes come from the scale"],
-  ["bar20", "The top bar title uses a size from the scale"],
+  ["bar20", "The top bar title is the bar title size"],
   ["weight", "Text weights come from the allowed weights"],
   ["corner", "Corners come from the allowed corner sizes (or a pill or circle)"],
   ["btnH", "Buttons are one of the allowed heights"],
@@ -118,8 +118,10 @@ export function scoreMeasurement(measurement, rules) {
     if (rules.text.skipOwnersContaining.some(s => own.includes(s))) continue;
     const s = pyRound(t.s, 1);
     const v = ch[0]?.variant ?? null;
-    if (!sizes.includes(s)) {
-      const key = v === rules.text.barTitleVariant ? "bar20" : "size";
+    // The bar title has its own size, which is not on the body scale.
+    const bar = v === rules.text.barTitleVariant;
+    if (!(bar ? rules.text.barTitleSizes : sizes).includes(s)) {
+      const key = bar ? "bar20" : "size";
       out[key].push(f(key, {value: s, piece: own, variant: v, label: t.t, r: t.r}));
     }
     if (!weights.includes(t.w)) out.weight.push(f("weight", {value: t.w, piece: own, variant: v, label: t.t, r: t.r}));
