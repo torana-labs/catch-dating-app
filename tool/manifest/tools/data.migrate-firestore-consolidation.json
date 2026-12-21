@@ -22,6 +22,13 @@
     "tool/data/lib/firestore_consolidation_migrations.mjs",
     "tool/data/lib/copy_forward.mjs",
     "functions/src/events/eventPolicy.ts",
+    "functions/src/hostReadModels/**",
+    "functions/src/programs/**",
+    "functions/src/events/**",
+    "functions/src/guestEvents/**",
+    "functions/src/domain/access/**",
+    "functions/src/shared/eventContactPermissions.ts",
+    "contracts/firestore/**",
     "tool/data/migrate_firestore_consolidation_run_record.test.mjs",
     "tool/data/lib/run_record.mjs",
     "tool/data/lib/run_record_test_support.mjs"

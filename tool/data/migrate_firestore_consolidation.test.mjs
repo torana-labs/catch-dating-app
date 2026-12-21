@@ -1693,7 +1693,7 @@ test("host-form-payment-views creates each form fee's view once, without the gue
       respondentUid: "guest-1", identity: {name: "Asha Rao", email: "asha@example.com"},
       accountId: "acc_private", mode: "test", amountPaise: 20_000, currency: "INR",
       refundedAmountPaise: 0, status: "checkoutReady", receipt: "rcpt_9",
-      providerOrderId: "order_9", providerPaymentId: null, providerRefundId: null,
+      providerOrderId: "order_9", providerPaymentId: null, refunds: [],
       responseId: null, createdAt: at(5), updatedAt: at(6), capturedAt: null,
       submittedAt: null},
     "guestPayments/pay_booking": {purpose: "booking", userId: "guest-1"},
