@@ -33,12 +33,13 @@ Build status, 20 Dec 2026: the carried list is retired (#3089), the registry
 readers share one loader (#3093), the barrel generator is in (#3097), the golden
 pin is replaced by a baseline check (#3100), and the registry is split one file
 per record (#3101). The barrel is a tracked stub over a generated export list
-(the PR that adds this line). The matrix, the role nouns and the dry run remain
-(#3075).
+(the PR that adds this line). The component matrix is written on demand
+(#3174). The role nouns and the dry run remain (#3075).
 
-Two generated files also change when a component is added:
-`design/components/component_matrix.md` (5 a week, one table row per
-component) and, when a record's `enforcement` block changes,
+Two generated files also changed when a component was added: the committed
+component matrix (5 a week, one table row per component; written on demand to
+`build/generated/component_matrix.md` since #3174) and, when a record's
+`enforcement` block changes,
 `packages/catch_ui_lints/lib/src/catch_ui_rules_tables.g.dart` with
 `tool/design/generated/enforcement_expectations.json` (3–4 a week).
 
@@ -297,10 +298,10 @@ that #3064 changed.
 
 ### Generated outputs that a new component changes
 
-- `design/components/component_matrix.md` becomes an on-demand output under
-  `build/generated/`, like the widget and route inventories. `--check` keeps
-  its validation (every system-table name has a record) without comparing
-  against a tracked copy.
+- Done (#3174): the component matrix is an on-demand output,
+  `build/generated/component_matrix.md`, like the widget and route
+  inventories. `--check` keeps its validation (every system-table name has a
+  record) without comparing against a tracked copy.
 - The lint tables stay tracked, because the analyzer plugin needs them when it
   loads. They change only when an `enforcement` block changes, which is a
   registry review. A conflict there is resolved by regenerating.

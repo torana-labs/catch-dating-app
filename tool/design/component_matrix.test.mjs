@@ -110,8 +110,7 @@ test("the table renders the plan's columns with a dash for what is missing", () 
 });
 
 test("the matrix is an ignored output that --check builds from the registry and barrels", () => {
-  assert.match(matrixPath, /^build\/generated\//u);
-  assert.equal(fs.existsSync("design/components/component_matrix.md"), false);
+  assert.equal(matrixPath, "build/generated/component_matrix.md");
   assert.match(generateMatrix(process.cwd()), /^\| System \| Registry \| Tier \|/mu);
   const result = spawnSync(process.execPath, ["tool/design/component_matrix.mjs", "--check"], {encoding: "utf8"});
   assert.equal(result.status, 0, result.stderr);
