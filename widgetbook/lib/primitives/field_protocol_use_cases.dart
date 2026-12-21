@@ -202,7 +202,6 @@ Widget dividedFieldInteractionStates(BuildContext context) =>
             tone: CatchTextTone.primary,
           ),
           CatchPageBody.screen(
-            variant: CatchPageBodyVariant.fixed,
             padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.s4),
             child: CatchDividedFieldInteractionScope(
               interaction: interaction,
@@ -232,7 +231,6 @@ Widget responsiveFieldInteractionStates(BuildContext context) =>
           WidgetbookLayoutViewport(
             size: Size(width, width < 660 ? 560 : 280),
             child: CatchPageBody.screen(
-              variant: CatchPageBodyVariant.fixed,
               child: CatchSectionList.responsive(
                 emptyStateOmitted: true,
                 mode: CatchSectionListMode.adaptiveTwoColumn,

@@ -270,7 +270,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           body: CatchPageBody.screen(
             lane: CatchPageBodySize.reading,
-            variant: CatchPageBodyVariant.fixed,
             children: [
               SettingsNotificationsSection(
                 state: state,

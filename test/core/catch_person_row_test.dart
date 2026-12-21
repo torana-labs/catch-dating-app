@@ -6,10 +6,7 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   Widget screen(CatchField field) => MaterialApp(
     theme: AppTheme.light,
-    home: CatchScreen(
-      bodyScrolls: false,
-      body: CatchSection.rows(children: [field]),
-    ),
+    home: CatchScreen.fixed(body: CatchSection.rows(children: [field])),
   );
 
   testWidgets(

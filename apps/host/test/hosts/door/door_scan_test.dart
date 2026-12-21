@@ -119,8 +119,7 @@ void main() {
       tester,
       const CatchRoot(
         theme: CatchThemeMode.night,
-        child: CatchScreen(
-          bodyScrolls: false,
+        child: CatchScreen.fixed(
           body: DoorScanBody(
             state: DoorScanState(
               checkedIn: 19,

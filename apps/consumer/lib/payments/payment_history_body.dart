@@ -31,13 +31,9 @@ class PaymentHistoryBody extends StatelessWidget {
     final history = state.history;
     switch (state.status) {
       case PaymentHistoryStatus.loading:
-        return const CatchPageBody.screen(
-          variant: CatchPageBodyVariant.fixed,
-          children: [PaymentHistorySkeleton()],
-        );
+        return const CatchPageBody.screen(children: [PaymentHistorySkeleton()]);
       case PaymentHistoryStatus.signedOut:
         return CatchPageBody.screen(
-          variant: CatchPageBodyVariant.fixed,
           children: [
             CatchEmptyState(
               icon: CatchIcons.locked,
@@ -58,7 +54,6 @@ class PaymentHistoryBody extends StatelessWidget {
     }
     if (history == null || history.isEmpty) {
       return CatchPageBody.screen(
-        variant: CatchPageBodyVariant.fixed,
         children: [
           CatchEmptyState(
             icon: CatchIcons.receipt,
@@ -71,7 +66,6 @@ class PaymentHistoryBody extends StatelessWidget {
     }
     final refunds = _refundsCopy(l10n, history.refundsOnTheirWay);
     return CatchPageBody.screen(
-      variant: CatchPageBodyVariant.fixed,
       children: [
         if (refunds != null)
           CatchNotice.inline(

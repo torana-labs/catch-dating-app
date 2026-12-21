@@ -71,31 +71,19 @@ void main() {
     },
   );
 
-  testWidgets(
-    'screen variant changes scroll ownership without losing content',
-    (tester) async {
-      final key = GlobalKey();
-      const childKey = ValueKey('retained-body-child');
-      Future<void> pump(CatchPageBodyVariant variant) => tester.pumpWidget(
-        MaterialApp(
-          home: CatchPageBody.screen(
-            key: key,
-            variant: variant,
-            child: const SizedBox(key: childKey, height: 200),
-          ),
-        ),
-      );
-      await pump(CatchPageBodyVariant.scrolling);
-      final element = tester.element(find.byKey(key));
-      expect(find.byType(SingleChildScrollView), findsOneWidget);
-      expect(find.byKey(childKey), findsOneWidget);
-      await pump(CatchPageBodyVariant.fixed);
-      expect(tester.element(find.byKey(key)), same(element));
-      expect(find.byType(SingleChildScrollView), findsNothing);
-      expect(find.byKey(childKey), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
+  testWidgets('a screen body never scrolls, even in a bounded box', (
+    tester,
+  ) async {
+    const childKey = ValueKey('screen-body-child');
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: CatchPageBody.screen(child: SizedBox(key: childKey, height: 200)),
+      ),
+    );
+
+    expect(find.byKey(childKey), findsOneWidget);
+    expect(find.byType(Scrollable), findsNothing);
+  });
 
   group('screen gutters and lane', () {
     const contentKey = ValueKey('screen-body-content');
@@ -114,7 +102,6 @@ void main() {
           home: CatchRoot(
             child: CatchPageBody.screen(
               lane: lane,
-              variant: CatchPageBodyVariant.fixed,
               child: const SizedBox(key: contentKey, height: 40),
             ),
           ),

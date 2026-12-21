@@ -30,27 +30,28 @@ Future<_Calls> _pump(
   addTearDown(tester.view.reset);
   final calls = _Calls();
   final expanded = size.width >= 1024;
+  final body = HostLiveBody(
+    state: state,
+    now: now,
+    onNext: () => calls.next++,
+    onBack: () => calls.back++,
+    onFinish: () => calls.finish++,
+    onOpenNeed: calls.needs.add,
+    onAllNeeds: () => calls.allNeeds++,
+    onEnterScores: () => calls.scores++,
+    onMessage: () => calls.message++,
+    onRetry: () => calls.retry++,
+  );
   await tester.pumpWidget(
     MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: CatchRoot(
         theme: CatchThemeMode.night,
-        child: CatchScreen(
-          bodyScrolls: !expanded,
-          body: HostLiveBody(
-            state: state,
-            now: now,
-            onNext: () => calls.next++,
-            onBack: () => calls.back++,
-            onFinish: () => calls.finish++,
-            onOpenNeed: calls.needs.add,
-            onAllNeeds: () => calls.allNeeds++,
-            onEnterScores: () => calls.scores++,
-            onMessage: () => calls.message++,
-            onRetry: () => calls.retry++,
-          ),
-        ),
+        // As the screen frames it: wide, the panes scroll on their own.
+        child: expanded
+            ? CatchScreen.fixed(body: body)
+            : CatchScreen(body: body),
       ),
     ),
   );

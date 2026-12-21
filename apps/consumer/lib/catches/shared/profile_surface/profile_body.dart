@@ -56,27 +56,30 @@ class ProfileBody extends StatelessWidget {
         }
         return false;
       },
-      child: CatchPageBody.screen(
+      // The card scrolls the profile in its own pane.
+      child: CatchPane(
         key: scrollViewKey,
-        lane: CatchPageBodySize.reading,
         controller: scrollController,
         physics: scrollPhysics,
-        children: [
-          ProfileHeader(
-            data: data,
-            accent: activity?.accent,
-            onReact: onReact,
-            reactionsEnabled: reactionsEnabled,
-            reactionsPending: reactionsPending,
-          ),
-          for (final section in data.sections)
-            ProfileSection(
-              section: section,
+        child: CatchPageBody.screen(
+          lane: CatchPageBodySize.reading,
+          children: [
+            ProfileHeader(
+              data: data,
+              accent: activity?.accent,
               onReact: onReact,
               reactionsEnabled: reactionsEnabled,
               reactionsPending: reactionsPending,
             ),
-        ],
+            for (final section in data.sections)
+              ProfileSection(
+                section: section,
+                onReact: onReact,
+                reactionsEnabled: reactionsEnabled,
+                reactionsPending: reactionsPending,
+              ),
+          ],
+        ),
       ),
     );
   }

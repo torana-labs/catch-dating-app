@@ -36,8 +36,7 @@ Future<_Calls> _pump(
       supportedLocales: AppLocalizations.supportedLocales,
       home: CatchRoot(
         theme: CatchThemeMode.night,
-        child: CatchScreen(
-          bodyScrolls: false,
+        child: CatchScreen.fixed(
           body: DoorBody(
             state: state,
             onFilter: calls.filters.add,

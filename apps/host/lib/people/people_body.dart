@@ -42,7 +42,6 @@ class HostPeopleBody extends StatelessWidget {
       Localizations.localeOf(context).toLanguageTag(),
     );
     return CatchPageBody.screen(
-      variant: CatchPageBodyVariant.fixed,
       gap: CatchPageBodyGap.tight,
       children: [
         CatchRail(

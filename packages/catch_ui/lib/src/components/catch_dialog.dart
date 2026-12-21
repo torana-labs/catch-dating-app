@@ -184,7 +184,11 @@ class CatchDialog<T> extends StatelessWidget {
               ),
             ] else ...[
               gapH16,
-              child!,
+              // A tall child scrolls inside the dialog; the title and the
+              // actions stay put.
+              Flexible(
+                child: SingleChildScrollView(primary: false, child: child),
+              ),
               if (actions.isNotEmpty) ...[
                 gapH20,
                 Row(

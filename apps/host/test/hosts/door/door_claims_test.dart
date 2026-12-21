@@ -24,8 +24,7 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: CatchRoot(
           theme: CatchThemeMode.night,
-          child: CatchScreen(
-            bodyScrolls: false,
+          child: CatchScreen.fixed(
             body: DoorBody(
               state: doorBoardState(),
               onFilter: (_) {},

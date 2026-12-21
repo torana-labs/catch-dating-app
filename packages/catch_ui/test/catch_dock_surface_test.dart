@@ -19,8 +19,7 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
   await tester.pump();
 }
 
-Widget _page({required double contentHeight}) => CatchScreen(
-  bodyScrolls: false,
+Widget _page({required double contentHeight}) => CatchScreen.fixed(
   dock: const CatchDock(primary: CatchDockAction(label: 'Continue with phone')),
   body: ListView(
     children: [SizedBox(key: const ValueKey('content'), height: contentHeight)],
@@ -76,8 +75,7 @@ void main() {
     var bodyBuilds = 0;
     await _pump(
       tester,
-      CatchScreen(
-        bodyScrolls: false,
+      CatchScreen.fixed(
         dock: const CatchDock(
           primary: CatchDockAction(label: 'Continue with phone'),
         ),
@@ -156,8 +154,7 @@ void main() {
   testWidgets('custom content sits on the same surface', (tester) async {
     await _pump(
       tester,
-      CatchScreen(
-        bodyScrolls: false,
+      CatchScreen.fixed(
         body: ListView(children: const [SizedBox(height: 100)]),
         dock: const CatchDock.custom(child: Text('Demo controls')),
       ),

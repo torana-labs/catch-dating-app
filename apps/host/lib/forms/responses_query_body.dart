@@ -90,7 +90,6 @@ class HostResponsesQueryBody extends StatelessWidget {
         export?.status == HostResponseExportStatus.pending ||
         export?.status == HostResponseExportStatus.stale;
     return CatchPageBody.screen(
-      variant: CatchPageBodyVariant.fixed,
       gap: CatchPageBodyGap.tight,
       children: [
         CatchText(

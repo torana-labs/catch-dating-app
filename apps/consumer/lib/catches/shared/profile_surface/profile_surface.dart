@@ -91,34 +91,37 @@ class ProfileSurfaceSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchPageBody.screen(
+    // Inside a card, so it scrolls in its own pane as the profile does.
+    return CatchPane(
       key: scrollViewKey,
-      lane: CatchPageBodySize.reading,
-      children: [
-        CatchStack(
-          gap: CatchStackGap.g8,
-          children: [
-            AspectRatio(
-              aspectRatio: CatchAspectRatio.portrait4x5,
-              child: CatchSkeleton.box(
-                width: double.infinity,
-                height: double.infinity,
-                radius: CatchRadius.md,
-              ),
-            ),
-            CatchSkeleton.text(width: CatchLayout.skeletonTextTitleWidth),
-            CatchSkeleton.text(width: CatchLayout.skeletonTextShortWidth),
-          ],
-        ),
-        for (final lines in const [3, 2, 4])
+      child: CatchPageBody.screen(
+        lane: CatchPageBodySize.reading,
+        children: [
           CatchStack(
             gap: CatchStackGap.g8,
             children: [
+              AspectRatio(
+                aspectRatio: CatchAspectRatio.portrait4x5,
+                child: CatchSkeleton.box(
+                  width: double.infinity,
+                  height: double.infinity,
+                  radius: CatchRadius.md,
+                ),
+              ),
               CatchSkeleton.text(width: CatchLayout.skeletonTextTitleWidth),
-              CatchSkeleton.textBlock(lines: lines),
+              CatchSkeleton.text(width: CatchLayout.skeletonTextShortWidth),
             ],
           ),
-      ],
+          for (final lines in const [3, 2, 4])
+            CatchStack(
+              gap: CatchStackGap.g8,
+              children: [
+                CatchSkeleton.text(width: CatchLayout.skeletonTextTitleWidth),
+                CatchSkeleton.textBlock(lines: lines),
+              ],
+            ),
+        ],
+      ),
     );
   }
 }

@@ -93,7 +93,6 @@ class HostOfferBody extends StatelessWidget {
     final event = state.event;
     final selected = state.selected;
     return CatchPageBody.screen(
-      variant: CatchPageBodyVariant.fixed,
       gap: CatchPageBodyGap.tight,
       children: [
         CatchStack(

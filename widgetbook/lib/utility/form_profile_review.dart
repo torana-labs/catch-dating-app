@@ -84,7 +84,6 @@ Widget formProfilePhotoFieldPreview(BuildContext context) =>
               back: CatchTopBarBack(label: 'Back'),
             ),
             body: CatchPageBody.screen(
-              variant: CatchPageBodyVariant.fixed,
               children: [
                 FormProfilePhotoField(
                   responseId: 'response',
@@ -116,10 +115,7 @@ Widget formProfilePhotoSelectionPreview(BuildContext context) =>
 Widget formProfileReviewSkeletonPreview(BuildContext context) =>
     const WidgetbookUtilityDeviceFrame(
       child: CatchRoot(
-        child: CatchPageBody.screen(
-          variant: CatchPageBodyVariant.fixed,
-          children: [FormProfileReviewSkeleton()],
-        ),
+        child: CatchPageBody.screen(children: [FormProfileReviewSkeleton()]),
       ),
     );
 

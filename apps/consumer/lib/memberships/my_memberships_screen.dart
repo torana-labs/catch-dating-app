@@ -36,7 +36,6 @@ class MyMembershipsScreen extends ConsumerWidget {
           onRetry: () => ref.invalidate(uidProvider),
           builder: (context, uid) => uid == null
               ? CatchPageBody.screen(
-                  variant: CatchPageBodyVariant.fixed,
                   children: [
                     CatchEmptyState(
                       icon: CatchIcons.locked,
@@ -143,7 +142,6 @@ class MyMembershipsList extends StatelessWidget {
     final l10n = context.l10n;
     if (state.isEmpty) {
       return CatchPageBody.screen(
-        variant: CatchPageBodyVariant.fixed,
         children: [
           CatchEmptyState(
             icon: CatchIcons.membership,
@@ -154,7 +152,6 @@ class MyMembershipsList extends StatelessWidget {
       );
     }
     return CatchPageBody.screen(
-      variant: CatchPageBodyVariant.fixed,
       children: [
         ?error,
         CatchSurface(

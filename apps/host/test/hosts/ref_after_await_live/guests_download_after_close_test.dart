@@ -87,10 +87,7 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: CatchRoot(
-            child: CatchScreen(
-              bodyScrolls: false,
-              body: HostEventGuestsSection(request: request),
-            ),
+            child: CatchScreen(body: HostEventGuestsSection(request: request)),
           ),
         ),
       ),

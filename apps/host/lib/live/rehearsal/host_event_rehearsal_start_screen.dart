@@ -222,9 +222,6 @@ class EventRehearsalEntryStateScaffold extends StatelessWidget {
     ),
     // The frame holds the state open to the page's height, so it centers.
     fill: true,
-    body: CatchPageBody.screen(
-      variant: CatchPageBodyVariant.fixed,
-      child: Center(child: child),
-    ),
+    body: CatchPageBody.screen(child: Center(child: child)),
   );
 }

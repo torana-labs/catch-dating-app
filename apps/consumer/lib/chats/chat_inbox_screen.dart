@@ -193,16 +193,15 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
               variant: CatchTopBarVariant.tabHome,
               title: l.consumerChatsTitle,
             ),
-            views: [
-              CatchScreenView(
-                value: ChatsView.people,
-                label: l.chatsViewPeople,
-                count: peopleCount == 0 ? null : peopleCount,
-                // The frame scrolls the list alone; split, the list and the
-                // conversation beside it each scroll in their own pane.
-                bodyScrolls: !split,
-                body: split
-                    ? CatchPaneLayout(
+            // The frame scrolls a list alone; split, the list and the
+            // conversation beside it each scroll in their own pane.
+            views: split
+                ? [
+                    CatchScreenView.fixed(
+                      value: ChatsView.people,
+                      label: l.chatsViewPeople,
+                      count: peopleCount == 0 ? null : peopleCount,
+                      body: CatchPaneLayout(
                         pattern: CatchPaneLayoutMode.listDetail,
                         detailOpen: _matchId != null,
                         children: [
@@ -216,16 +215,13 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
                             null => CatchPane(child: pick),
                           },
                         ],
-                      )
-                    : people,
-              ),
-              CatchScreenView(
-                value: ChatsView.groups,
-                label: l.chatsViewGroups,
-                count: groupCount == 0 ? null : groupCount,
-                bodyScrolls: !split,
-                body: split
-                    ? CatchPaneLayout(
+                      ),
+                    ),
+                    CatchScreenView.fixed(
+                      value: ChatsView.groups,
+                      label: l.chatsViewGroups,
+                      count: groupCount == 0 ? null : groupCount,
+                      body: CatchPaneLayout(
                         pattern: CatchPaneLayoutMode.listDetail,
                         detailOpen: _eventId != null,
                         children: [
@@ -239,10 +235,23 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
                             null => CatchPane(child: pick),
                           },
                         ],
-                      )
-                    : groups,
-              ),
-            ],
+                      ),
+                    ),
+                  ]
+                : [
+                    CatchScreenView(
+                      value: ChatsView.people,
+                      label: l.chatsViewPeople,
+                      count: peopleCount == 0 ? null : peopleCount,
+                      body: people,
+                    ),
+                    CatchScreenView(
+                      value: ChatsView.groups,
+                      label: l.chatsViewGroups,
+                      count: groupCount == 0 ? null : groupCount,
+                      body: groups,
+                    ),
+                  ],
           );
         },
       ),

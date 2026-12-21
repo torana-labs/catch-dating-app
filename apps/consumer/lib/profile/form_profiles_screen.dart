@@ -78,7 +78,6 @@ class FormProfilesBody extends StatelessWidget {
     if (state == null) {
       return const CatchPageBody.screen(
         lane: CatchPageBodySize.reading,
-        variant: CatchPageBodyVariant.fixed,
         children: [FormProfilesSkeleton()],
       );
     }
@@ -86,7 +85,6 @@ class FormProfilesBody extends StatelessWidget {
     if (page.items.isEmpty && page.nextCursor == null) {
       return CatchPageBody.screen(
         lane: CatchPageBodySize.reading,
-        variant: CatchPageBodyVariant.fixed,
         children: [
           CatchEmptyState(
             icon: CatchIcons.person,
@@ -100,7 +98,6 @@ class FormProfilesBody extends StatelessWidget {
       ..sort((a, b) => b.submittedAt.compareTo(a.submittedAt));
     return CatchPageBody.screen(
       lane: CatchPageBodySize.reading,
-      variant: CatchPageBodyVariant.fixed,
       children: [
         if (rows.isNotEmpty)
           CatchSection(

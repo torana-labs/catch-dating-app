@@ -31,7 +31,6 @@ class HostFormPaymentsBody extends StatelessWidget {
     final l10n = context.l10n;
     final filtered = state.filter != HostFormPaymentFilter.all;
     return CatchPageBody.screen(
-      variant: CatchPageBodyVariant.fixed,
       gap: CatchPageBodyGap.tight,
       children: [
         CatchText(l10n.hostFormPaymentsHelp, tone: CatchTextTone.secondary),

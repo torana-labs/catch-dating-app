@@ -42,7 +42,6 @@ class ProfileEditScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(watchUserProfileProvider),
       ),
       SelfProfileRouteStatus.unavailable => CatchPageBody.screen(
-        variant: CatchPageBodyVariant.fixed,
         children: [
           CatchEmptyState(
             icon: CatchIcons.personRemoved,
