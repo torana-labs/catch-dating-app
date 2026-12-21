@@ -10,10 +10,6 @@
 		<string>Outmore uses calendar access to let you review and save booked events to your calendar.</string>
 		<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
 		<string>Outmore uses calendar access to let you review and save booked events to your calendar.</string>
-		<key>NSHealthShareUsageDescription</key>
-		<string>Outmore uses read-only access to your workouts to show optional activity insights.</string>
-		<key>NSHealthUpdateUsageDescription</key>
-		<string>Outmore does not write to Apple Health; HealthKit is enabled only to read workouts for optional activity insights.</string>
 		<key>NSMotionUsageDescription</key>
 		<string>Outmore uses motion on Explore to let a quick wrist lift reveal the nearby event map.</string>
 		<key>NSPhotoLibraryUsageDescription</key>

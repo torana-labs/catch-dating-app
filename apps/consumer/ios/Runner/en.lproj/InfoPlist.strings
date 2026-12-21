@@ -2,8 +2,6 @@
 "NSCalendarsUsageDescription" = "Outmore uses calendar access to let you review and save booked events to your calendar.";
 "NSCalendarsWriteOnlyAccessUsageDescription" = "Outmore uses calendar access to let you review and save booked events to your calendar.";
 "NSCameraUsageDescription" = "Outmore uses the camera to scan host QR codes for event check-in.";
-"NSHealthShareUsageDescription" = "Outmore uses read-only access to your workouts to show optional activity insights.";
-"NSHealthUpdateUsageDescription" = "Outmore does not write to Apple Health; HealthKit is enabled only to read workouts for optional activity insights.";
 "NSLocationWhenInUseUsageDescription" = "Outmore uses your location to find nearby events and show distance to event locations.";
 "NSMotionUsageDescription" = "Outmore uses motion on Explore to let a quick wrist lift reveal the nearby event map.";
 "NSPhotoLibraryAddUsageDescription" = "Outmore needs permission to save and manage photos you add to your profile or events.";

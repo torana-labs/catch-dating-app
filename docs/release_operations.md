@@ -4864,9 +4864,11 @@ IAM denial, unexpected success, and 5xx all stop the build before upload.
 `verify_ios_release_identity.mjs` checks the exported IPA for the target
 marker, compiled Flutter entrypoint, bundle/display identity, version/build,
 embedded Firebase bundle/app/project identity, Firebase OAuth URL scheme, and
-role-specific signed entitlements. Consumer requires HealthKit and Associated
-Domains. Host intentionally has neither; both roles require their Push/App
-Attest contract. Production entitlement values and an explicit
+role-specific signed entitlements. Consumer requires Associated Domains;
+Host intentionally lacks it. Neither app may carry HealthKit (or Health
+Connect on Android) while no screen reads workouts, because App Review
+rejects health access without a visible use (removed 2026-12-21). Both roles
+require their Push/App Attest contract. Production entitlement values and an explicit
 `get-task-allow=false` are required. Archives stay on Xcode automatic signing
 with the reusable Apple Development identity; Apple's cloud signing re-signs
 the App Store export through the API key and
