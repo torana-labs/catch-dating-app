@@ -93,7 +93,7 @@ const VERIFIER = "v".repeat(48);
 const CHALLENGE = createHash("sha256").update(VERIFIER).digest("base64url");
 const REDIRECT = "https://agent.example.test/callback";
 
-async function oauth(f: ReturnType<typeof fixture>, method: string,
+async function authServer(f: ReturnType<typeof fixture>, method: string,
   path: string, options: Parameters<typeof call>[2] = {}) {
   const request = call(method, path, options);
   assert.equal(await handleOAuth(request.req, request.res, f.deps, DOOR), true);
@@ -110,10 +110,10 @@ async function mcp(f: ReturnType<typeof fixture>, token: string,
 }
 
 async function connect(f: ReturnType<typeof fixture>, scope?: string) {
-  const registered = await oauth(f, "POST", "/oauth/register", {body: {
+  const registered = await authServer(f, "POST", "/oauth/register", {body: {
     client_name: "Example Agent", redirect_uris: [REDIRECT]}});
   const clientId = (registered.body as {client_id: string}).client_id;
-  const authorized = await oauth(f, "GET", "/oauth/authorize", {query: {
+  const authorized = await authServer(f, "GET", "/oauth/authorize", {query: {
     response_type: "code", client_id: clientId, redirect_uri: REDIRECT,
     code_challenge: CHALLENGE, code_challenge_method: "S256",
     state: "s", ...(scope === undefined ? {} : {scope})}});
@@ -131,9 +131,9 @@ test("a client asks for any of the door's scopes, or all of them", () => {
 
 test("metadata lists the door's scopes and an unknown scope goes back to the client", async () => {
   const f = fixture();
-  const metadata = await oauth(f, "GET", "/.well-known/oauth-authorization-server");
+  const metadata = await authServer(f, "GET", "/.well-known/oauth-authorization-server");
   assert.deepEqual((metadata.body as Data).scopes_supported, DOOR.scopes);
-  const resource = await oauth(f, "GET", "/.well-known/oauth-protected-resource/mcp");
+  const resource = await authServer(f, "GET", "/.well-known/oauth-protected-resource/mcp");
   assert.equal((resource.body as Data).resource_name, "Example door");
   const {location} = await connect(f, "events:read money:read");
   assert.equal(location.origin + location.pathname, REDIRECT);
@@ -159,7 +159,7 @@ test("an approval binds the door's own subject, and tokens carry it to MCP", asy
         scope: "events:read"};
     }});
   const code = new URL(redirectUrl).searchParams.get("code") as string;
-  const token = await oauth(f, "POST", "/oauth/token", {body: {
+  const token = await authServer(f, "POST", "/oauth/token", {body: {
     grant_type: "authorization_code", code, code_verifier: VERIFIER,
     redirect_uri: REDIRECT, client_id: clientId}});
   const tokens = token.body as {access_token: string; refresh_token: string;
@@ -199,14 +199,14 @@ test("an approval binds the door's own subject, and tokens carry it to MCP", asy
     [{type: "text", text: "Unavailable."}]);
 
   // Refresh keeps the subject; revoking any token ends the approval.
-  const refreshed = await oauth(f, "POST", "/oauth/token", {body: {
+  const refreshed = await authServer(f, "POST", "/oauth/token", {body: {
     grant_type: "refresh_token", refresh_token: tokens.refresh_token,
     client_id: clientId}});
   const next = refreshed.body as {access_token: string; scope: string};
   assert.equal(next.scope, "events:read");
   assert.deepEqual((await accessGrant(f.deps, DOOR, next.access_token,
     `${ISSUER}/mcp`))?.subject.organizerId, "organizer-one");
-  await oauth(f, "POST", "/oauth/revoke", {body: {token: next.access_token}});
+  await authServer(f, "POST", "/oauth/revoke", {body: {token: next.access_token}});
   const after = await mcp(f, next.access_token, {jsonrpc: "2.0", id: 7,
     method: "ping"});
   assert.equal(after.status, 401);
