@@ -1,0 +1,26 @@
+{
+  "id": "ci:complete-dart-analysis",
+  "category": "ci",
+  "path": "tool/ci/complete_dart_analysis.mjs",
+  "command": "node tool/ci/complete_dart_analysis.mjs <targets> --fatal-infos",
+  "surface": "local-read",
+  "status": "active",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node",
+      "flutter"
+    ]
+  },
+  "impactPaths": [
+    "tool/ci/complete_dart_analysis.test.mjs",
+    "tool/ci/check_flutter_workspace_analysis.mjs",
+    "**/analysis_options.yaml"
+  ],
+  "description": "Analyzes Dart targets like dart analyze, but through the analysis server protocol, and reports only once every analyzer plugin result has arrived: dart analyze exits before plugins finish and drops their late findings. Fails closed when plugin results stay incomplete.",
+  "checks": [
+    "node --check tool/ci/complete_dart_analysis.mjs",
+    "node --test tool/ci/complete_dart_analysis.test.mjs"
+  ],
+  "role": "gate"
+}
