@@ -5,6 +5,7 @@ import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/organizer/payments_body.dart';
 import 'package:catch_host_app/organizer/payments_state.dart';
+import 'package:catch_host_app/presentation/payments/host_key_connection_section.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
@@ -12,6 +13,7 @@ import 'package:catch_payments/data/host_organizer_bills_repository.dart';
 import 'package:catch_payments/data/host_sales_repository.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_payments/domain/host_sales.dart';
+import 'package:catch_payments/domain/organizer_key_connection.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -138,6 +140,9 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
         trial: trial?.trial,
         plan: trial?.plan ?? HostPlanStatus.ticketing,
         sales: sales,
+        keyProviders: OrganizerKeyPaymentProvider.forCountry(
+          countryIsoCodeForCityName(organizer.location),
+        ),
       );
       // Route's Catch-collected payout (KYC) card stays hidden: its
       // organizerHostClaims precondition fails for new hosts, and the payout
@@ -145,6 +150,10 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
       body = OrganizerPaymentsBody(
         state: state,
         onAction: (action) => unawaited(act(context, organizer, state, action)),
+        keyConnection: (provider) => HostKeyConnectionCard(
+          organizerId: organizer.id,
+          provider: provider,
+        ),
       );
     }
     return CatchRoot(

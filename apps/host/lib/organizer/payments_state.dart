@@ -2,6 +2,7 @@ import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_payments/domain/host_sales.dart';
+import 'package:catch_payments/domain/organizer_key_connection.dart';
 import 'package:flutter/foundation.dart';
 
 /// What a control on Payments and billing asks for.
@@ -32,6 +33,7 @@ class OrganizerPaymentsState {
     this.trial,
     this.plan = HostPlanStatus.ticketing,
     this.sales,
+    this.keyProviders = const [],
   });
 
   /// Only the owner sees money; everyone else sees why not.
@@ -62,6 +64,10 @@ class OrganizerPaymentsState {
 
   /// This month's own sales so far; null while read or unreadable.
   final HostSalesSummary? sales;
+
+  /// The key-based providers (Khalti in Nepal) the organizer's market
+  /// offers; each gets its own connection section.
+  final List<OrganizerKeyPaymentProvider> keyProviders;
 
   HostRazorpayConnectionState? get connection => setup?.razorpayConnectionState;
 

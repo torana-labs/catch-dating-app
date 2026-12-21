@@ -1,7 +1,8 @@
 export 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show
         CreateStripeCheckoutSessionCallableRequest,
-        CreateStripeHostOnboardingLinkCallableRequest;
+        CreateStripeHostOnboardingLinkCallableRequest,
+        ManageOrganizerKhaltiConnectionCallableRequest;
 
 // EventBookingCallableRequest is hand-written because it normalizes inviteCode
 // via .trim() before serialization.

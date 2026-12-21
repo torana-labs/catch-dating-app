@@ -3,6 +3,7 @@ import 'package:catch_host_app/organizer/payments_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
+import 'package:catch_payments/domain/organizer_key_connection.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -172,6 +173,55 @@ void main() {
     expect(find.text('Needs reconnecting'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('payments-razorpay-reconnect')));
     expect(calls.actions, [OrganizerPaymentsAction.reconnect]);
+  });
+
+  testWidgets('a key-based provider of the market gets its own section', (
+    tester,
+  ) async {
+    final built = <OrganizerKeyPaymentProvider>[];
+    await pumpOrganizerBody(
+      tester,
+      OrganizerPaymentsBody(
+        state: OrganizerPaymentsState(
+          isOwner: true,
+          currencyCode: 'NPR',
+          now: organizerNow,
+          setup: razorpaySetup(connected: false),
+          bills: const [],
+          keyProviders: OrganizerKeyPaymentProvider.forCountry('NP'),
+        ),
+        onAction: (_) {},
+        keyConnection: (provider) {
+          built.add(provider);
+          return SizedBox.shrink(key: ValueKey('key-${provider.name}'));
+        },
+      ),
+    );
+
+    expect(built, [OrganizerKeyPaymentProvider.khalti]);
+    expect(find.byKey(const ValueKey('key-khalti')), findsOneWidget);
+  });
+
+  testWidgets('a market without one shows no key-based section', (
+    tester,
+  ) async {
+    await pumpOrganizerBody(
+      tester,
+      OrganizerPaymentsBody(
+        state: OrganizerPaymentsState(
+          isOwner: true,
+          currencyCode: 'INR',
+          now: organizerNow,
+          setup: razorpaySetup(),
+          bills: const [],
+          keyProviders: OrganizerKeyPaymentProvider.forCountry('IN'),
+        ),
+        onAction: (_) {},
+        keyConnection: (_) => fail('India has no key-based provider'),
+      ),
+    );
+
+    expect(find.text('Guests pay you directly'), findsOneWidget);
   });
 
   testWidgets('failed bills offer a retry', (tester) async {
