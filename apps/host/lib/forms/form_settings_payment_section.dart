@@ -99,6 +99,7 @@ class HostFormFeeSection extends StatelessWidget {
     final setup = state.setup;
     final collection = setup.collection;
     final throughCatch = collection?.throughCatch ?? false;
+    final ownMerchant = collection?.throughOwnMerchant ?? false;
     final oauth = collection == null || collection.throughOrganizer;
     final ready = [
       for (final connection in setup.connections)
@@ -106,7 +107,7 @@ class HostFormFeeSection extends StatelessWidget {
             (collection?.mode == null || connection.mode == collection!.mode))
           connection,
     ];
-    final canCollect = throughCatch
+    final canCollect = throughCatch || ownMerchant
         ? collection!.ready
         : oauth &&
               setup.available &&
@@ -166,6 +167,17 @@ class HostFormFeeSection extends StatelessWidget {
             body: collection!.ready
                 ? l10n.hostFormPaymentCatchCollectionHelp
                 : l10n.hostFormPaymentCatchSetupRequired,
+          )
+        else if (ownMerchant)
+          CatchNotice.inline(
+            key: const ValueKey<String>('host-form-own-merchant'),
+            title: l10n.hostFormPaymentOwnMerchantCollection,
+            body: collection!.ready
+                ? l10n.hostFormPaymentOwnMerchantCollectionHelp
+                : l10n.hostFormPaymentOwnMerchantSetupRequired,
+            tone: collection.ready
+                ? CatchNoticeTone.status
+                : CatchNoticeTone.warning,
           )
         else if (!oauth || !setup.available)
           CatchNotice.inline(
@@ -266,7 +278,10 @@ class HostFormFeeSection extends StatelessWidget {
         payment: definition.payment,
         connections: ready,
         collectThroughCatch: state.setup.collection?.throughCatch ?? false,
+        collectThroughOwnMerchant:
+            state.setup.collection?.throughOwnMerchant ?? false,
         collectionMode: state.setup.collection?.mode,
+        currency: state.setup.collection?.currency,
       ),
     );
     if (fee != null) onChanged(fee);
@@ -321,7 +336,9 @@ class HostFormFeeSheet extends StatefulWidget {
     required this.payment,
     required this.connections,
     this.collectThroughCatch = false,
+    this.collectThroughOwnMerchant = false,
     this.collectionMode,
+    this.currency,
   });
 
   final HostFormPayment? payment;
@@ -331,14 +348,23 @@ class HostFormFeeSheet extends StatefulWidget {
 
   /// Catch collects instead of an organizer account.
   final bool collectThroughCatch;
+
+  /// The organizer's own merchant account from Payments and billing collects;
+  /// the server binds it, so the sheet offers no account choice.
+  final bool collectThroughOwnMerchant;
   final HostFormPaymentMode? collectionMode;
+
+  /// The currency the collection route charges; the fee is priced in it.
+  final String? currency;
+
+  bool get _fixedAccount => collectThroughCatch || collectThroughOwnMerchant;
 
   @override
   State<HostFormFeeSheet> createState() => _HostFormFeeSheetState();
 }
 
 class _HostFormFeeSheetState extends State<HostFormFeeSheet> {
-  late String? _connectionId = widget.collectThroughCatch
+  late String? _connectionId = widget._fixedAccount
       ? null
       : widget.connections.any(
           (c) => c.connectionId == widget.payment?.connectionId,
@@ -358,7 +384,7 @@ class _HostFormFeeSheetState extends State<HostFormFeeSheet> {
         .trim();
     final refund = _refundPolicy.trim();
     final canSave =
-        (widget.collectThroughCatch || _connectionId != null) &&
+        (widget._fixedAccount || _connectionId != null) &&
         amount != null &&
         description.isNotEmpty &&
         description.length <= 160 &&
@@ -380,7 +406,10 @@ class _HostFormFeeSheetState extends State<HostFormFeeSheet> {
                 HostFormPayment(
                   connectionId: _connectionId,
                   amountPaise: amount,
-                  currency: widget.payment?.currency ?? defaultCurrencyCode,
+                  currency:
+                      widget.currency ??
+                      widget.payment?.currency ??
+                      defaultCurrencyCode,
                   description: description,
                   refundPolicy: refund,
                 ),
@@ -389,10 +418,12 @@ class _HostFormFeeSheetState extends State<HostFormFeeSheet> {
       child: CatchSection(
         dividers: CatchSectionPlacement.none,
         children: [
-          if (widget.collectThroughCatch)
+          if (widget._fixedAccount)
             CatchField.read(
               copy: copy,
-              title: l10n.hostFormPaymentCatchCollection,
+              title: widget.collectThroughCatch
+                  ? l10n.hostFormPaymentCatchCollection
+                  : l10n.hostFormPaymentOwnMerchantCollection,
               body: widget.collectionMode == HostFormPaymentMode.test
                   ? l10n.hostFormPaymentTest
                   : l10n.hostFormPaymentLive,
@@ -427,8 +458,8 @@ class _HostFormFeeSheetState extends State<HostFormFeeSheet> {
             initialValue: _amount,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             contractExemption:
-                'Exact decimal INR input maps to contract-validated integer '
-                'paise.',
+                'Exact decimal input in the fee currency maps to '
+                'contract-validated integer minor units.',
             helperText: l10n.hostFormPaymentAmountHelp,
             errorText: amount == null ? l10n.hostFormPaymentAmountHelp : null,
             onChanged: (value) => setState(() => _amount = value),

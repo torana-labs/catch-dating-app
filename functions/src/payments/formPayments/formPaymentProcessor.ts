@@ -124,10 +124,12 @@ function parseFormPayment(raw: unknown): Payment {
     assertPaymentRouteSnapshot(payment.routing, {
       organizerId: payment.organizerId, purpose: "formFee",
       currency: payment.currency, amountMinor: payment.amountPaise});
-    const oauth = payment.routing.selection.route === "razorpayOAuth";
+    // Routes that collect into the organizer's own connection name it.
+    const ownConnection = ["razorpayOAuth", "nepalDirect"]
+      .includes(payment.routing.selection.route);
     if (payment.accountId !== payment.routing.merchantAccountId ||
         payment.mode !== payment.routing.selection.mode ||
-        (oauth ? payment.connectionId !== payment.routing.bindingId :
+        (ownConnection ? payment.connectionId !== payment.routing.bindingId :
           payment.connectionId !== null)) {
       throw new HttpsError("failed-precondition", "Payment binding changed.");
     }

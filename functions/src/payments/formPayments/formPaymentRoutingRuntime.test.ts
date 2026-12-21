@@ -188,13 +188,13 @@ test("Host Route readiness stays independent of partner OAuth setup",
     const h = fixture();
     assert.deepEqual(await formPaymentCollectionSetup({db: h.db,
       organizerId: "org"}, h.deps),
-    {route: "razorpayRoute", mode: "test", ready: true});
+    {route: "razorpayRoute", mode: "test", currency: "INR", ready: true});
     h.deps.platform = async () => {
       throw new Error("Missing profile");
     };
     assert.deepEqual(await formPaymentCollectionSetup({db: h.db,
       organizerId: "org"}, h.deps),
-    {route: "razorpayRoute", mode: "test", ready: false});
+    {route: "razorpayRoute", mode: "test", currency: "INR", ready: false});
   });
 
 test("event collection uses its own fee and holds settlement",

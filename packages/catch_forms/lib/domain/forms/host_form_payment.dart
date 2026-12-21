@@ -244,6 +244,7 @@ class HostFormPaymentCollection {
     required this.route,
     required this.mode,
     required this.ready,
+    this.currency,
   });
   factory HostFormPaymentCollection.fromMap(Map<Object?, Object?> map) {
     if (map['ready'] is! bool) {
@@ -263,11 +264,28 @@ class HostFormPaymentCollection {
               'collection mode',
             ),
       ready: map['ready']! as bool,
+      currency: switch (map['currency']) {
+        null => null,
+        final Object code when isPaymentCurrencyCode(code) => code as String,
+        _ => throw const FormatException('Invalid collection currency.'),
+      },
     );
   }
   final HostFormCollectionRoute route;
   final HostFormPaymentMode? mode;
   final bool ready;
+
+  /// The currency the route charges, which a new fee must use. Null from a
+  /// server that predates it, or when no route is selected.
+  final String? currency;
   bool get throughCatch => route == HostFormCollectionRoute.razorpayRoute;
   bool get throughOrganizer => route == HostFormCollectionRoute.razorpayOAuth;
+
+  /// Paid into the organizer's own merchant account at a provider they
+  /// connected with a key (Khalti in Nepal). Payments and billing owns that
+  /// connection, so a fee names no account of its own.
+  bool get throughOwnMerchant => route == HostFormCollectionRoute.nepalDirect;
+
+  /// The server picks the account, so the fee sheet offers no choice.
+  bool get fixedAccount => throughCatch || throughOwnMerchant;
 }

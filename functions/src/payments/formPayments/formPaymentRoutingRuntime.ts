@@ -18,6 +18,11 @@ import {RazorpayRouteProvider} from "./razorpayRouteProvider";
 import {PAYMENT_ROUTE_RULES} from "../../platform/paymentRoutes";
 import {RazorpayRouteFormAuthority, readReadyRouteAccount} from
   "./razorpayRouteFormAuthority";
+import {KhaltiCheckoutProvider, type KhaltiCheckoutPage} from
+  "../khalti/khaltiCheckoutProvider";
+import {KhaltiFormAuthority} from "./khaltiFormAuthority";
+import {khaltiCollectionReady} from "../khalti/khaltiCollection";
+import {BRAND} from "../../shared/generated/brand";
 
 export interface FormPaymentExecution {
   processor: FormPaymentProcessor;
@@ -55,11 +60,37 @@ export async function formPaymentExecutionFor(input: {
     organizerId: payment.organizerId,
     purpose: "formFee", currency: payment.currency,
     amountMinor: payment.amountPaise});
-  return executionForSnapshot(db, paymentId, payment.routing, deps);
+  const hosted = payment.routing.selection.route === "nepalDirect" ?
+    {receipt: payment.receipt, page: await formReturnPage(db, payment)} :
+    undefined;
+  return executionForSnapshot(db, paymentId, payment.routing, deps, hosted);
+}
+
+/**
+ * Where a hosted checkout returns the guest: the public form they paid from,
+ * which asks the server for the payment's status.
+ * @param {FirebaseFirestore.Firestore} db Firestore.
+ * @param {Payment} payment The form payment.
+ * @return {Promise<KhaltiCheckoutPage>} The return page.
+ */
+async function formReturnPage(db: FirebaseFirestore.Firestore,
+  payment: Payment): Promise<KhaltiCheckoutPage> {
+  const form = (await db.collection("organizerForms").doc(payment.formId)
+    .get()).data();
+  const publicFormId = form?.publicFormId;
+  if (form?.organizerId !== payment.organizerId ||
+      typeof publicFormId !== "string") unavailable();
+  return {
+    returnUrl: new URL(`/f/${encodeURIComponent(publicFormId)}/`,
+      BRAND.web.origin).toString(),
+    websiteUrl: new URL("/", BRAND.web.origin).toString(),
+    title: payment.description,
+  };
 }
 
 async function executionForSnapshot(db: FirebaseFirestore.Firestore,
-  paymentId: string, snapshot: PaymentRoutingSnapshot, deps: RoutingDeps):
+  paymentId: string, snapshot: PaymentRoutingSnapshot, deps: RoutingDeps,
+  hosted?: {receipt: string; page: KhaltiCheckoutPage}):
   Promise<FormPaymentExecution> {
   assertPaymentRouteSnapshot(snapshot, {organizerId: snapshot.organizerId,
     purpose: "formFee", currency: snapshot.selection.currency});
@@ -71,6 +102,17 @@ async function executionForSnapshot(db: FirebaseFirestore.Firestore,
       provider: watchConnectionAuthorization(runtime.provider,
         snapshot.bindingId),
       boundPaymentId: paymentId, expectedRouting: snapshot})};
+  }
+  if (snapshot.selection.route === "nepalDirect" &&
+      snapshot.provider === "khalti") {
+    // Before a payment exists (route preparation) only the authority is
+    // used; its provider has no page and cannot open a checkout.
+    const authority = new KhaltiFormAuthority(db, snapshot);
+    const provider = new KhaltiCheckoutProvider({
+      mode: snapshot.selection.mode, receipt: hosted?.receipt ?? "",
+      page: hosted?.page ?? null});
+    return {authority, processor: new FormPaymentProcessor({db, provider,
+      authority, boundPaymentId: paymentId, expectedRouting: snapshot})};
   }
   if (snapshot.selection.route !== "razorpayRoute") unavailable();
   const profile = await deps.platform(snapshot.configurationVersion);
@@ -108,7 +150,7 @@ export async function formPaymentCollectionSetup(input: {
   db: FirebaseFirestore.Firestore; organizerId: string;
 }, deps: RoutingDeps = defaults): Promise<{
   route: "disabled" | PaymentRoutingSnapshot["selection"]["route"];
-  mode: "test" | "live" | null; ready: boolean;
+  mode: "test" | "live" | null; currency: string | null; ready: boolean;
 } | null> {
   let selected;
   try {
@@ -116,11 +158,11 @@ export async function formPaymentCollectionSetup(input: {
       legacySelection: {route: "razorpayOAuth", mode: "test",
         ...PAYMENT_ROUTE_RULES.razorpayOAuth.domestic!}});
   } catch {
-    return {route: "disabled", mode: null, ready: false};
+    return {route: "disabled", mode: null, currency: null, ready: false};
   }
   if (selected.policySource === "legacy") return null;
   const {route, mode, currency, merchantCountry} = selected.selection;
-  const result = {route, mode, ready: false};
+  const result = {route, mode, currency, ready: false};
   if (!selectionServesRouteMarket({route, currency, merchantCountry})) {
     return result;
   }
@@ -136,6 +178,10 @@ export async function formPaymentCollectionSetup(input: {
     if (route === "razorpayOAuth") {
       const runtime = await deps.oauth();
       return {...result, ready: runtime.mode === mode};
+    }
+    if (route === "nepalDirect") {
+      return {...result, ready: await khaltiCollectionReady(input.db,
+        {organizerId: input.organizerId, mode})};
     }
   } catch {
     return result;
