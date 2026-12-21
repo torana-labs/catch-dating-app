@@ -41,8 +41,8 @@ test("a silent dispatcher opens one alert, and later silent runs keep it without
   assert.deepEqual(issue.comments, []);
   assert.match(issue.body, /since 2026-12-20T23:00:00\.000Z/u);
   assert.match(issue.body, /infra\/cron-dispatcher\/README\.md/u);
-  assert.match(issue.body, /#2651/u);
-  assert.ok(issue.body.includes(runUrl));
+  assert.equal(issue.body.split("\n").find((line) => line.startsWith("Dispatcher history:")),
+    `Dispatcher history: #2651. Found by ${runUrl}.`);
 });
 
 test("the first run that hears the dispatcher closes the alert with one comment", () => {
