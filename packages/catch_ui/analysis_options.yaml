@@ -1,13 +1,10 @@
 include: package:flutter_lints/flutter.yaml
 
-# The Catch UI lint plugin is off here for now. Before Dart 3.14 the analyzer
-# ignored this nested plugins block inside the workspace, so the library was
-# never held to these rules; 3.14 honours it and reports findings in unchanged
-# library code. Turning it on, and clearing those findings, is its own change
-# (issue #2926).
-# plugins:
-#   catch_ui_lints:
-#     path: ../catch_ui_lints
+# Catch UI sits outside root analysis, so it loads the Catch UI lint plugin
+# itself and holds its own library code to the same rules as the apps.
+plugins:
+  catch_ui_lints:
+    path: ../catch_ui_lints
 
 linter:
   rules:

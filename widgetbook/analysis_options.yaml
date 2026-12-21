@@ -4,10 +4,8 @@ analyzer:
     - web/**
 include: package:flutter_lints/flutter.yaml
 
-# The Catch UI lint plugin is off here for now, as in packages/catch_ui. Before
-# Dart 3.14 the analyzer ignored this block, so Widgetbook was never held to
-# these rules; 3.14 honours it and reports findings in unchanged preview code.
-# Turning it on, and clearing those findings, is its own change (issue #2926).
-# plugins:
-#   catch_ui_lints:
-#     path: ../packages/catch_ui_lints
+# Widgetbook sits outside the workspace, so it loads the Catch UI lint plugin
+# itself and holds its previews to the same rules as the apps.
+plugins:
+  catch_ui_lints:
+    path: ../packages/catch_ui_lints
