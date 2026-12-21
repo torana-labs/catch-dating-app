@@ -1,0 +1,27 @@
+{
+  "id": "catch.pattern_cover.activity_cover",
+  "symbol": "CatchActivityCover",
+  "file": "packages/catch_ui/lib/src/components/catch_activity_cover.dart",
+  "summary": "Artwork for an event that has no photo: a duotone in the activity's two colors, its line pattern in white over it and its glyph large in a corner, with a third band for dense thumbnails. catch_events' EventBackdropImage passes an activity's colors, pattern and glyph to it.",
+  "states": [
+    "full-artwork",
+    "dense",
+    "activity-pigment"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.pattern_cover",
+    "parentConceptId": "catch.pattern_cover",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.pattern_cover"
+  },
+  "level": "L3",
+  "roleNoun": "Cover",
+  "naming": {
+    "useCase": "Activity",
+    "comparedWith": [
+      "catch.pattern_cover"
+    ],
+    "reason": "A pattern cover draws one fixed motif from five colors the caller picks, for an organizer with no photo. An activity cover draws the motif of an event's activity, one of sixteen, from the activity's two colors, with the activity's glyph."
+  }
+}

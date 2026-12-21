@@ -1,6 +1,7 @@
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Presentation-only visual taxonomy for event activity surfaces.
@@ -8,25 +9,6 @@ import 'package:material_ui/material_ui.dart';
 /// This is intentionally separate from the persisted event schema. Production
 /// events stay keyed by [ActivityKind], while the colors, patterns, labels, and
 /// glyph choices here can evolve as the Explore direction matures.
-enum EventActivityPattern {
-  routeDots,
-  routeDashes,
-  stepDots,
-  courtLines,
-  glassGrid,
-  courtArcs,
-  shuttleStrokes,
-  wheelArcs,
-  rhythmRings,
-  mandalaArcs,
-  barMarks,
-  plateCircles,
-  quizCards,
-  neonDots,
-  overlapCircles,
-  stampGrid,
-}
-
 class EventActivityVisualSpec {
   const EventActivityVisualSpec({
     required this.activityKind,
@@ -38,7 +20,7 @@ class EventActivityVisualSpec {
   final ActivityKind activityKind;
   final String label;
   final List<Color> colors;
-  final EventActivityPattern pattern;
+  final CatchActivityCoverVariant pattern;
 
   Color get accent => colors.first;
   Color get deep => colors.length > 1 ? colors[1] : colors.first;
@@ -105,72 +87,72 @@ EventActivityVisualSpec eventActivityVisual(
   );
 }
 
-typedef _ActivityMeta = ({String label, EventActivityPattern pattern});
+typedef _ActivityMeta = ({String label, CatchActivityCoverVariant pattern});
 
 _ActivityMeta _activityMeta(ActivityKind kind, AppLocalizations l10n) =>
     switch (kind) {
       ActivityKind.socialRun => (
         label: l10n.coreEventActivityVisualsLabelSocialRun,
-        pattern: EventActivityPattern.routeDots,
+        pattern: CatchActivityCoverVariant.routeDots,
       ),
       ActivityKind.running => (
         label: l10n.coreEventActivityVisualsLabelRunning,
-        pattern: EventActivityPattern.routeDashes,
+        pattern: CatchActivityCoverVariant.routeDashes,
       ),
       ActivityKind.walking => (
         label: l10n.coreEventActivityVisualsLabelWalking,
-        pattern: EventActivityPattern.stepDots,
+        pattern: CatchActivityCoverVariant.stepDots,
       ),
       ActivityKind.pickleball => (
         label: l10n.coreEventActivityVisualsLabelPickleball,
-        pattern: EventActivityPattern.courtLines,
+        pattern: CatchActivityCoverVariant.courtLines,
       ),
       ActivityKind.padel => (
         label: l10n.coreEventActivityVisualsLabelPadel,
-        pattern: EventActivityPattern.glassGrid,
+        pattern: CatchActivityCoverVariant.glassGrid,
       ),
       ActivityKind.tennis => (
         label: l10n.coreEventActivityVisualsLabelTennis,
-        pattern: EventActivityPattern.courtArcs,
+        pattern: CatchActivityCoverVariant.courtArcs,
       ),
       ActivityKind.badminton => (
         label: l10n.coreEventActivityVisualsLabelBadminton,
-        pattern: EventActivityPattern.shuttleStrokes,
+        pattern: CatchActivityCoverVariant.shuttleStrokes,
       ),
       ActivityKind.cycling => (
         label: l10n.coreEventActivityVisualsLabelCycling,
-        pattern: EventActivityPattern.wheelArcs,
+        pattern: CatchActivityCoverVariant.wheelArcs,
       ),
       ActivityKind.spinClass => (
         label: l10n.coreEventActivityVisualsLabelSpinClass,
-        pattern: EventActivityPattern.rhythmRings,
+        pattern: CatchActivityCoverVariant.rhythmRings,
       ),
       ActivityKind.yoga => (
         label: l10n.coreEventActivityVisualsLabelYoga,
-        pattern: EventActivityPattern.mandalaArcs,
+        pattern: CatchActivityCoverVariant.mandalaArcs,
       ),
       ActivityKind.strengthTraining => (
         label: l10n.coreEventActivityVisualsLabelStrength,
-        pattern: EventActivityPattern.barMarks,
+        pattern: CatchActivityCoverVariant.barMarks,
       ),
       ActivityKind.dinner => (
         label: l10n.coreEventActivityVisualsLabelDinner,
-        pattern: EventActivityPattern.plateCircles,
+        pattern: CatchActivityCoverVariant.plateCircles,
       ),
       ActivityKind.pubQuiz => (
         label: l10n.coreEventActivityVisualsLabelPubQuiz,
-        pattern: EventActivityPattern.quizCards,
+        pattern: CatchActivityCoverVariant.quizCards,
       ),
       ActivityKind.barCrawl => (
         label: l10n.coreEventActivityVisualsLabelBarCrawl,
-        pattern: EventActivityPattern.neonDots,
+        pattern: CatchActivityCoverVariant.neonDots,
       ),
       ActivityKind.singlesMixer => (
         label: l10n.coreEventActivityVisualsLabelSinglesMixer,
-        pattern: EventActivityPattern.overlapCircles,
+        pattern: CatchActivityCoverVariant.overlapCircles,
       ),
       ActivityKind.openActivity => (
         label: l10n.coreEventActivityVisualsLabelOpenFormat,
-        pattern: EventActivityPattern.stampGrid,
+        pattern: CatchActivityCoverVariant.stampGrid,
       ),
     };

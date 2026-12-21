@@ -1,0 +1,27 @@
+{
+  "id": "catch.photo_grid_tile.media_status_banner",
+  "symbol": "CatchMediaStatusBanner",
+  "file": "packages/catch_ui/lib/src/components/catch_media_tile.dart",
+  "summary": "A photo's upload state along the foot of its media tile: a label on an ink scrim, after a spinner while busy and on a danger scrim once failed, pressable to retry a failed upload.",
+  "states": [
+    "queued",
+    "uploading",
+    "failed-retry"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.photo_grid_tile",
+    "parentConceptId": "catch.photo_grid_tile",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.photo_grid_tile"
+  },
+  "level": "L3",
+  "roleNoun": "Banner",
+  "naming": {
+    "useCase": "MediaStatus",
+    "comparedWith": [
+      "catch.photo_grid_tile"
+    ],
+    "reason": "The photo grid tile shows an upload as a spinner over a dimmed photo. A media status banner names the state in words along the tile's foot, queued, uploading with progress or failed, and is the retry button when an upload fails."
+  }
+}
