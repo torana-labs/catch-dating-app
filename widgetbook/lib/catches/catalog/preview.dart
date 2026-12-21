@@ -15,7 +15,7 @@ class WidgetbookCatchesSectionFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       WidgetbookViewportFrame.constrainedDevice(
-        size: Size(390, height),
+        size: Size(WidgetbookPreviewLayout.phoneChromeWidth, height),
         child: child,
       );
 }
@@ -57,7 +57,7 @@ class WidgetbookCatchesDeviceFrame extends StatelessWidget {
   Widget build(BuildContext context) =>
       WidgetbookViewportFrame.constrainedDevice(
         size: const Size(
-          390,
+          WidgetbookPreviewLayout.phoneChromeWidth,
           WidgetbookPreviewLayout.paperScaffoldViewportHeight,
         ),
         child: child,

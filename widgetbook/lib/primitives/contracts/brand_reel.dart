@@ -1,3 +1,4 @@
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -46,16 +47,16 @@ Widget catchBrandReelContractStates(BuildContext context) {
           child: CatchBrandReel(frame: CatchBrandReelFrame.settled.withJoin(1)),
         ),
       ),
-      const WidgetbookContractStateCard(
+      WidgetbookContractStateCard(
         label: 'fold',
         description: 'Halfway into a header while the night ground clears.',
         child: _Phone(
           child: CatchBrandReel.handover(
             from: CatchBrandReelMode.joined,
             landing: CatchBrandLanding(
-              origin: Offset(24, 96),
+              origin: const Offset(24, 96),
               scale: 0.032,
-              color: Color(0xFF141114),
+              color: CatchTokens.light.ink,
             ),
             progress: 0.5,
             ground: 0.4,
@@ -75,7 +76,7 @@ Widget catchBrandReelContractStates(BuildContext context) {
           ),
         ),
       ),
-      const WidgetbookContractStateCard(
+      WidgetbookContractStateCard(
         label: 'host fold',
         description:
             'Halfway from the Host stack into the Host header, host '
@@ -85,10 +86,10 @@ Widget catchBrandReelContractStates(BuildContext context) {
             from: CatchBrandReelMode.stacked,
             variant: CatchBrandReelVariant.host,
             landing: CatchBrandLanding(
-              origin: Offset(24, 96),
+              origin: const Offset(24, 96),
               scale: 0.032,
-              color: Color(0xFF141114),
-              hostColor: Color(0xFFB5451F),
+              color: CatchTokens.light.ink,
+              hostColor: CatchTokens.light.deepCoral,
             ),
             progress: 0.5,
             ground: 0.4,

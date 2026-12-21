@@ -294,9 +294,10 @@ Widget catchNoticeOverlayCatalogStates(BuildContext context) {
               height: WidgetbookPreviewLayout.mediaPanelHeight,
               child: WidgetbookFrame(
                 child: Center(
-                  child: Text(
+                  child: CatchText(
                     'App content under ambient notices',
-                    style: CatchTextStyles.bodyM(context),
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.primary,
                   ),
                 ),
               ),

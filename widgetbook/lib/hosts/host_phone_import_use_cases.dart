@@ -19,6 +19,8 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/page_preview.dart';
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
+import '../preview_layout_contracts.dart';
+
 @widgetbook.UseCase(
   name: 'Local demo · empty and selected guests',
   type: PhoneImportReviewScreen,
@@ -34,7 +36,10 @@ Widget hostPhoneImportReviewStates(BuildContext context) =>
             label: selected ? 'Guests need review' : 'Choose contacts',
             description: 'Synthetic contacts only. No save or CRM transport.',
             child: WidgetbookViewportFrame.constrainedDevice(
-              size: const Size(390, 812),
+              size: const Size(
+                WidgetbookPreviewLayout.phoneChromeWidth,
+                WidgetbookPreviewLayout.phoneDeviceHeight,
+              ),
               child: _PhoneImportDemo(selected: selected),
             ),
           ),
@@ -205,7 +210,10 @@ Widget hostPhoneImportAccessUnavailableState(
       description:
           'Synthetic failure seam. No grant, Contacts permission or CRM transport.',
       child: WidgetbookViewportFrame.constrainedDevice(
-        size: const Size(390, 812),
+        size: const Size(
+          WidgetbookPreviewLayout.phoneChromeWidth,
+          WidgetbookPreviewLayout.phoneDeviceHeight,
+        ),
         child: ProviderScope(
           overrides: [
             phoneImportRouteControllerProvider.overrideWith(

@@ -9,6 +9,7 @@ import 'package:catch_programmes/data/program_operations_outbox.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/programs/program_operations_fixture.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -102,9 +103,9 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
       await tester.tap(find.text('Review changes'));
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
       expect(find.text('Demo Guest'), findsNWidgets(2));
       expect(find.text('Claim guest'), findsOneWidget);
       expect(find.text('Guest ready at curb'), findsOneWidget);
@@ -113,8 +114,17 @@ void main() {
         find.byType(MaterialApp),
         matchesGoldenFile('program_screens/program_operations_review.png'),
       );
-      await tester.tap(find.text('Dismiss this saved change').first);
-      await tester.pumpAndSettle();
+      // Dismiss the claim, the entry the conflict left first.
+      await tester.tap(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text('Claim guest'),
+            matching: find.byType(CatchSurface),
+          ),
+          matching: find.text('Dismiss this saved change'),
+        ),
+      );
+      await pumpFeatureUi(tester);
       expect(
         (await journal.load('acct')).single.clientOperationId,
         'markReady',

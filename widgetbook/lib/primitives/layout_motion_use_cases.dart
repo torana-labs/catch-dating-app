@@ -3,7 +3,9 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
+
 import '../support/widgetbook_frame.dart';
+import 'package:widgetbook_workspace/preview_layout_contracts.dart';
 
 @widgetbook.UseCase(
   name: 'Fraction and absolute cap',
@@ -19,9 +21,10 @@ Widget fractionalWidthStates(BuildContext context) => WidgetbookCatalogFrame(
         fraction: fraction,
         maxWidth: 280,
         child: WidgetbookFrame(
-          child: Text(
+          child: CatchText(
             'Fraction $fraction; maximum 280',
-            style: CatchTextStyles.bodyM(context),
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.primary,
           ),
         ),
       ),
@@ -70,9 +73,10 @@ Widget revealViewportStates(BuildContext context) => WidgetbookCatalogFrame(
             child: CatchRevealViewport(
               animation: AlwaysStoppedAnimation<double>(value),
               child: WidgetbookFrame(
-                child: Text(
+                child: CatchText(
                   'Route content',
-                  style: CatchTextStyles.bodyM(context),
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.primary,
                 ),
               ),
             ),
@@ -94,9 +98,10 @@ Widget heroViewportStates(BuildContext context) => WidgetbookCatalogFrame(
     CatchHeroViewport(
       tag: 'hero-viewport-catalog',
       child: WidgetbookFrame(
-        child: Text(
+        child: CatchText(
           'Card flight surface',
-          style: CatchTextStyles.bodyM(context),
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.primary,
         ),
       ),
     ),
@@ -123,7 +128,7 @@ Widget tabViewportContractStates(BuildContext context) =>
               ),
               gapH8,
               SizedBox(
-                height: 160,
+                height: WidgetbookPreviewLayout.tabViewportStageHeight,
                 child: WidgetbookFrame(
                   padding: CatchSurfacePadding.none,
                   child: CatchTabViewportScope(
@@ -137,10 +142,11 @@ Widget tabViewportContractStates(BuildContext context) =>
                       child: ColoredBox(
                         color: CatchTokens.of(context).primarySoft,
                         child: Center(
-                          child: Text(
+                          child: CatchText(
                             'Visible state region',
-                            style: CatchTextStyles.bodyM(context),
-                            textAlign: TextAlign.center,
+                            align: TextAlign.center,
+                            variant: CatchTextVariant.bodySmall,
+                            tone: CatchTextTone.primary,
                           ),
                         ),
                       ),

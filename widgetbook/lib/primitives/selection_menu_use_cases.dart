@@ -2,6 +2,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:widgetbook_workspace/preview_layout_contracts.dart';
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
 const _choices = [
@@ -27,7 +28,7 @@ Widget selectionSheetStates(BuildContext context) => WidgetbookCatalogFrame(
     for (final selected in ['recent', 'attended'])
       Align(
         child: SizedBox(
-          width: 390,
+          width: WidgetbookPreviewLayout.phoneChromeWidth,
           child: CatchSelectionSheet<String>(
             title: 'Sort customers',
             subtitle: 'Choose how this list is ordered.',
@@ -56,7 +57,9 @@ Widget adaptiveSelectionMenuStates(BuildContext context) {
           color: CatchTokens.of(context).ink2,
         ),
         MediaQuery(
-          data: MediaQuery.of(context).copyWith(size: Size(width, 800)),
+          data: MediaQuery.of(context).copyWith(
+            size: Size(width, WidgetbookPreviewLayout.previewWindowHeight),
+          ),
           child: StatefulBuilder(
             builder: (context, setState) => CatchSelectionMenu<String>.adaptive(
               title: 'Sort customers',
@@ -90,7 +93,9 @@ Widget adaptiveSelectionControlStates(BuildContext context) {
           color: CatchTokens.of(context).ink2,
         ),
         MediaQuery(
-          data: MediaQuery.of(context).copyWith(size: Size(width, 800)),
+          data: MediaQuery.of(context).copyWith(
+            size: Size(width, WidgetbookPreviewLayout.previewWindowHeight),
+          ),
           child: StatefulBuilder(
             builder: (context, setState) => CatchSelectionMenu<String>.control(
               title: 'Sort customers',

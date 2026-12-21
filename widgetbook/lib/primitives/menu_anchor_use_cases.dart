@@ -1,6 +1,7 @@
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:widgetbook_workspace/preview_layout_contracts.dart';
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
 @widgetbook.UseCase(
@@ -32,17 +33,20 @@ class WidgetbookMenuAnchorCanvas extends StatelessWidget {
       catalogId: 'catch.menu',
       children: [
         SizedBox(
-          height: 720,
+          height: WidgetbookPreviewLayout.menuStageHeight,
           child: CatchTabViewportScope(
             index: 0,
             bottomOverlayInset: 100,
             bottomBarPlacement: CatchTabViewportScopePlacement.floating,
             child: Padding(
-              padding: const EdgeInsets.only(top: 40, bottom: 140),
+              padding: const EdgeInsets.only(
+                top: CatchSpacing.s10,
+                bottom: WidgetbookPreviewLayout.menuStageBottomInset,
+              ),
               child: Align(
                 alignment: alignment,
                 child: SizedBox(
-                  width: 320,
+                  width: WidgetbookPreviewLayout.menuAnchorWidth,
                   child: WidgetbookOpenMenuScope(
                     builder: (context, controller) => CatchMenu<int>.anchored(
                       controller: controller,

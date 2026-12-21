@@ -2,6 +2,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:widgetbook_workspace/preview_layout_contracts.dart';
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
 @widgetbook.UseCase(
@@ -19,7 +20,7 @@ Widget fillViewportStates(BuildContext context) => WidgetbookCatalogFrame(
         color: CatchTokens.of(context).ink2,
       ),
       SizedBox(
-        height: 180,
+        height: WidgetbookPreviewLayout.layoutStageHeight,
         child: CatchScrollView(
           maxContentWidth: 280,
           child: SizedBox(
@@ -32,8 +33,16 @@ Widget fillViewportStates(BuildContext context) => WidgetbookCatalogFrame(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Start', style: CatchTextStyles.bodyM(context)),
-                    Text('End', style: CatchTextStyles.bodyM(context)),
+                    CatchText(
+                      'Start',
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.primary,
+                    ),
+                    CatchText(
+                      'End',
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.primary,
+                    ),
                   ],
                 ),
               ),
@@ -60,11 +69,14 @@ Widget sceneViewportStates(BuildContext context) => WidgetbookCatalogFrame(
         color: CatchTokens.of(context).ink2,
       ),
       MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(padding: const EdgeInsets.only(top: 24, bottom: 16)),
+        data: MediaQuery.of(context).copyWith(
+          padding: const EdgeInsets.only(
+            top: WidgetbookPreviewLayout.previewTopSafeAreaInset,
+            bottom: WidgetbookPreviewLayout.previewBottomSafeAreaInset,
+          ),
+        ),
         child: SizedBox(
-          height: 180,
+          height: WidgetbookPreviewLayout.layoutStageHeight,
           child: CatchViewport.scene(
             maxWidth: maximum,
             builder: (BuildContext context, CatchViewportSceneData viewport) =>
@@ -96,7 +108,12 @@ Widget masterDetailStates(BuildContext context) => WidgetbookCatalogFrame(
         color: CatchTokens.of(context).ink2,
       ),
       WidgetbookLayoutViewport(
-        size: Size(expanded ? 1100 : 360, 180),
+        size: Size(
+          expanded
+              ? WidgetbookPreviewLayout.expandedWindowWidth
+              : WidgetbookPreviewLayout.standardContractWidth,
+          WidgetbookPreviewLayout.layoutStageHeight,
+        ),
         child: CatchNavigationViewport(
           panes: [
             CatchWorkspacePane(
@@ -125,20 +142,16 @@ Widget adaptiveMasterDetailStates(BuildContext context) =>
       catalogId: 'catch.screen_body.navigation_workspace',
       children: [
         for (final width in [
-          CatchLayout.workspaceDirectoryWidth +
-              CatchLayout.workspaceDetailMinWidth -
-              1,
-          CatchLayout.workspaceDirectoryWidth +
-              CatchLayout.workspaceDetailMinWidth +
-              1,
-          1400.0,
+          _justBelow(CatchComponentLayout.navigationViewportSplitMinWidth),
+          _justAbove(CatchComponentLayout.navigationViewportSplitMinWidth),
+          WidgetbookPreviewLayout.wideDesktopWindowWidth,
         ]) ...[
           CatchMetadataText(
             'Route body ${width.toInt()}',
             color: CatchTokens.of(context).ink2,
           ),
           WidgetbookLayoutViewport(
-            size: Size(width, 180),
+            size: Size(width, WidgetbookPreviewLayout.layoutStageHeight),
             child: CatchNavigationViewport(
               panes: [
                 CatchWorkspacePane(
@@ -200,13 +213,19 @@ class WidgetbookLayoutPane extends StatelessWidget {
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(CatchSpacing.s4),
-          child: Text(
+          child: CatchText(
             label,
-            textAlign: TextAlign.center,
-            style: CatchTextStyles.bodyM(context),
+            align: TextAlign.center,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.primary,
           ),
         ),
       ),
     );
   }
 }
+
+// A width a pixel either side of a breakpoint, so the sweep shows both of the
+// layouts it switches between.
+double _justBelow(double breakpoint) => breakpoint - 1;
+double _justAbove(double breakpoint) => breakpoint + 1;

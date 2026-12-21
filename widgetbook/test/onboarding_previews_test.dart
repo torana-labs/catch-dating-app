@@ -1,6 +1,7 @@
 import 'package:catch_pages/onboarding/onboarding_controller.dart';
 import 'package:catch_pages/onboarding/onboarding_step.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,9 +42,7 @@ void main() {
               ),
             ),
           );
-          for (var frame = 0; frame < 5; frame++) {
-            await tester.pump(const Duration(milliseconds: 16));
-          }
+          await pumpFeatureUi(tester);
           expect(tester.takeException(), isNull);
           expect(find.byType(WidgetbookOnboardingScope), findsWidgets);
         }

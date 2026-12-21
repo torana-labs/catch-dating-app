@@ -11,7 +11,7 @@ class WidgetbookEventDeviceFrame extends StatelessWidget {
   Widget build(BuildContext context) =>
       WidgetbookViewportFrame.constrainedDevice(
         size: const Size(
-          390,
+          WidgetbookPreviewLayout.phoneChromeWidth,
           WidgetbookPreviewLayout.paperScaffoldViewportHeight,
         ),
         child: child,

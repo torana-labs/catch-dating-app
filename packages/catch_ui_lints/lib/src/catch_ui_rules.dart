@@ -19,6 +19,7 @@ part 'catch_ui_test_rules.dart';
 part 'catch_ui_mutation_rules.dart';
 part 'catch_ui_feedback_rules.dart';
 part 'catch_ui_text_rules.dart';
+part 'catch_ui_owner_paths.dart';
 
 // The Event Detail page: its screen, body and state files, and the dock.
 const _eventDetailPathFragments = <String>[
@@ -166,21 +167,6 @@ const _manualAsyncSnapshotMembers = <String>{
 };
 
 const _lowLevelTypographyRoles = <String>{'bodyS', 'bodyM', 'titleS'};
-
-// The files that resolve a font's identity: CatchText's role resolver and the
-// wordmark. They are where CatchFonts and letter spacing are applied.
-const _typographyOwnerPaths = <String>{
-  '/packages/catch_ui/lib/src/primitives/catch_text_variant.dart',
-  '/packages/catch_ui/lib/src/primitives/catch_wordmark.dart',
-};
-
-const _generatedCatchUiSourcePaths = <String>{
-  '/packages/catch_ui/lib/src/brand/catch_brand_reel_outlines.dart',
-};
-
-// The only TextStyle arguments a library component may hand its descendants
-// itself: ink and line leading, which set no typography.
-const _inkOnlyTextStyleArguments = <String>{'color', 'leadingDistribution'};
 
 final _legacySpacingNamePattern = RegExp(
   r'^p(?:2|3|4|6|8|10|12|14|16|18|20|24|32|40|48|64)$',
@@ -963,7 +949,8 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
     if (typeName == 'CatchSection' &&
         constructorName == null &&
         !isZeroDrawingPath &&
-        !_isCatchSectionImplementationPath) {
+        !_isCatchSectionImplementationPath &&
+        !_systemSectionContractPaths.any(path.endsWith)) {
       _reportAtNode(node, CatchUiLayoutRules.useNamedCatchSectionConstructor);
     }
 
@@ -1436,6 +1423,7 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
     // Inside Catch UI each component is the surface that owns its roles, so
     // the rule holds for the library's callers, not the library.
     if (_isCatchUiLibraryPath) return false;
+    if (_typographySpecimenPaths.any(path.endsWith)) return false;
     return node.target?.toSource() == 'CatchTextStyles' &&
         _lowLevelTypographyRoles.contains(node.methodName.name);
   }

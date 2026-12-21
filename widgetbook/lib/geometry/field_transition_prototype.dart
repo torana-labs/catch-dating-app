@@ -46,9 +46,10 @@ class _ProductionInteractionTransitionPageState
             style: CatchTextStyles.headline(context, color: t.ink),
           ),
           const SizedBox(height: CatchSpacing.s2),
-          Text(
+          CatchText(
             'Press, hold, release, select, and close each real field. There is no prototype timeline: the two samples execute the production motion and geometry directly.',
-            style: CatchTextStyles.bodyM(context, color: t.ink2),
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
           const SizedBox(height: CatchSpacing.s6),
           CatchSectionList.responsive(

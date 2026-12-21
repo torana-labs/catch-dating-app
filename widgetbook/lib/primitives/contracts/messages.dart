@@ -3,6 +3,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/activity_notification.dart';
 import 'package:catch_pages/chat/widgets/chat_input.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -439,7 +440,7 @@ Widget catchTimestampedMessageContractStates(BuildContext context) {
             child: CatchTimestampedMessageText(
               text: example.$2,
               timestamp: example.$3,
-              textStyle: CatchTextStyles.bodyM(context),
+              textStyle: _messageStyle(context),
               timestampStyle: CatchTextStyles.numericMeta(context),
             ),
           ),
@@ -500,3 +501,8 @@ class _ChatComposerContractPreviewState
     );
   }
 }
+
+// The ink body role a message preview sets its text in.
+TextStyle _messageStyle(BuildContext context) => CatchTextVariant.bodySmall
+    .style(CatchWindowSize.compact)
+    .copyWith(color: CatchTokens.of(context).ink);

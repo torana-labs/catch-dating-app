@@ -5,6 +5,7 @@ import 'package:catch_consumer_app/profile/form_profiles_controller.dart';
 import 'package:catch_consumer_app/profile/widgets/form_profile_value_field.dart';
 import 'package:catch_profiles/domain/form_profile.dart';
 import 'package:catch_profiles/domain/form_profile_photo_preview.dart';
+import 'package:catch_test_support/form_profile_review_fixture.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -124,10 +125,8 @@ Widget formProfileReviewSkeletonPreview(BuildContext context) =>
 
 Future<FormProfilePhotoPreview> _photo() async {
   final bytes = await rootBundle.load('assets/fixtures/club_hero_portrait.jpg');
-  return FormProfilePhotoPreview(
-    bytes: bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
-    width: 160,
-    height: 200,
+  return photoPreviewFixture(
+    bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
   );
 }
 
