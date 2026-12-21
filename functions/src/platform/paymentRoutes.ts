@@ -20,8 +20,12 @@ export type NepalPaymentProvider = NonNullable<
  * - `moneyFlow`: hostCollected routes charge on the organizer's own merchant
  *   account; platformSplit routes charge on Catch's account and transfer the
  *   organizer's share.
- * - `domestic`: a route whose providers all serve one country settles in
- *   that country's currency to merchants there. Absent means no such limit.
+ * - `markets`: the countries every one of the route's providers serves, each
+ *   with its currency. A payment on the route settles in one of them, in
+ *   that country's currency, to a merchant there.
+ * - `domestic`: the one market of a route that serves a single country.
+ *   Absent for a route serving several (Stripe: Australia and the United
+ *   States), whose market is the selection's own.
  * - `checkoutKeyPrefix`: the publishable key prefix the route's client SDK
  *   needs, without the mode (`rzp_` becomes `rzp_test_` / `rzp_live_`).
  *   Absent means the route needs no client key (a redirect checkout).
@@ -30,13 +34,17 @@ export type NepalPaymentProvider = NonNullable<
  * - `minimumAmountMinor`: the smallest charge every one of the route's
  *   providers accepts, in the domestic currency's minor units.
  */
+/** A country a route charges in, with that country's currency. */
+export interface PaymentRouteMarket {currency: string; merchantCountry: string}
+
 export interface PaymentRouteRule {
   moneyFlow: "hostCollected" | "platformSplit";
   /** Whether Catch has a provider adapter for this route. Policies may name
    * an unbuilt route, but no checkout runs on it. */
   built: boolean;
   providers: readonly PaymentProvider[];
-  domestic?: {currency: string; merchantCountry: string};
+  markets: readonly PaymentRouteMarket[];
+  domestic?: PaymentRouteMarket;
   checkoutKeyPrefix?: string;
   providerChoice?: readonly NepalPaymentProvider[];
   minimumAmountMinor?: number;
@@ -52,9 +60,9 @@ const STATED_ROUTES: Readonly<Record<PaymentRoute, StatedRoute>> = {
     providers: ["razorpay"], checkoutKeyPrefix: "rzp_"},
   nepalDirect: {moneyFlow: "hostCollected", built: true,
     providers: ["khalti", "esewa"]},
-  stripeConnectDirect: {moneyFlow: "hostCollected", built: false,
+  stripeConnectDirect: {moneyFlow: "hostCollected", built: true,
     providers: ["stripe"]},
-  stripeConnectDestination: {moneyFlow: "platformSplit", built: false,
+  stripeConnectDestination: {moneyFlow: "platformSplit", built: true,
     providers: ["stripe"]},
 };
 
@@ -65,13 +73,18 @@ const STATED_ROUTES: Readonly<Record<PaymentRoute, StatedRoute>> = {
  */
 export function derivedRouteRule(stated: StatedRoute): PaymentRouteRule {
   const providers = stated.providers.map((id) => paymentsCatalog.providers[id]);
-  const countries = new Set(providers.flatMap((provider) =>
-    provider.countries as readonly string[]));
-  const [country] = countries;
-  const currency = countries.size === 1 ? currencyForCountry(country) : null;
-  const rule: PaymentRouteRule = {...stated};
-  if (currency) {
-    rule.domestic = {currency, merchantCountry: country};
+  // A route charges only where every one of its providers works.
+  const [first, ...rest] = providers.map((provider) =>
+    provider.countries as readonly string[]);
+  const markets = (first ?? []).filter((country) =>
+    rest.every((countries) => countries.includes(country)))
+    .flatMap((merchantCountry) => {
+      const currency = currencyForCountry(merchantCountry);
+      return currency ? [{currency, merchantCountry}] : [];
+    });
+  const rule: PaymentRouteRule = {...stated, markets};
+  if (markets.length === 1) rule.domestic = markets[0];
+  if (markets.length > 0) {
     rule.minimumAmountMinor = Math.max(...providers.map((provider) =>
       provider.abilities.minimumAmountMinor));
   }
@@ -101,7 +114,7 @@ export const RAZORPAY_MARKET: Readonly<{currency: string;
  */
 export const CATCH_CHECKOUT_CURRENCIES: ReadonlySet<string> = new Set(
   Object.values(PAYMENT_ROUTE_RULES).flatMap((rule) =>
-    rule.built && rule.domestic ? [rule.domestic.currency] : []));
+    rule.built ? rule.markets.map((market) => market.currency) : []));
 
 /** A built route an operator may select, with its market and providers. */
 export interface PaymentRouteOption {
@@ -114,22 +127,26 @@ export interface PaymentRouteOption {
 
 /**
  * The built routes a routing policy may select: those serving one country
- * for a market policy, every built route for the app default. A route
- * without a single domestic market is never offered.
+ * for a market policy, in that country's currency. The app default spans
+ * countries, so it offers only routes with a single domestic market; a route
+ * serving several countries is chosen per market.
  * @param {string | null} countryIsoCode The market policy's country.
  * @return {PaymentRouteOption[]} The routes, in the order rules list them.
  */
 export function builtRouteOptions(countryIsoCode: string | null):
   PaymentRouteOption[] {
   return (Object.entries(PAYMENT_ROUTE_RULES) as [PaymentRoute,
-    PaymentRouteRule][]).flatMap(([route, rule]) =>
-    rule.built && rule.domestic && (countryIsoCode === null ||
-      rule.domestic.merchantCountry === countryIsoCode) ? [{route,
-        moneyFlow: rule.moneyFlow,
-        providerLabels: rule.providers.map((id) =>
-          paymentsCatalog.providers[id].label),
-        currency: rule.domestic.currency,
-        merchantCountry: rule.domestic.merchantCountry}] : []);
+    PaymentRouteRule][]).flatMap(([route, rule]) => {
+    if (!rule.built) return [];
+    const markets = countryIsoCode === null ?
+      rule.domestic ? [rule.domestic] : [] :
+      rule.markets.filter((market) =>
+        market.merchantCountry === countryIsoCode);
+    return markets.map((market) => ({route, moneyFlow: rule.moneyFlow,
+      providerLabels: rule.providers.map((id) =>
+        paymentsCatalog.providers[id].label),
+      currency: market.currency, merchantCountry: market.merchantCountry}));
+  });
 }
 
 /** Whether Catch checkout can charge in this currency today. */
@@ -143,9 +160,14 @@ export function isCatchCheckoutCurrency(currency: unknown):
 export function selectionServesRouteMarket(selection: {route: PaymentRoute;
   currency: string; merchantCountry: string}): boolean {
   const rule = PAYMENT_ROUTE_RULES[selection.route];
-  return rule.built && !!rule.domestic &&
-    selection.currency === rule.domestic.currency &&
-    selection.merchantCountry === rule.domestic.merchantCountry;
+  return rule.built && routeServesMarket(rule, selection);
+}
+
+/** Whether a route charges in this currency to merchants in this country. */
+export function routeServesMarket(rule: PaymentRouteRule,
+  market: PaymentRouteMarket): boolean {
+  return rule.markets.some((served) => served.currency === market.currency &&
+    served.merchantCountry === market.merchantCountry);
 }
 
 export function isPaymentRoute(value: unknown): value is PaymentRoute {

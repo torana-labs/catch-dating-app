@@ -97,7 +97,8 @@ export async function projectPublicPayment(input: {
             nowMillis,
           });
           if (hostedPage) {
-            hosted = hostedCheckoutNextAction(p.routing, p.providerOrderId);
+            hosted = hostedCheckoutNextAction(p.routing, p.providerOrderId,
+              p.providerPageUrl);
           } else if (p.routing.checkoutKey) {
             checkout = {
               publicToken: p.routing.checkoutKey,

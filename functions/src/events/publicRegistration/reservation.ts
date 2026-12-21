@@ -16,7 +16,8 @@ import {
   assertCurrentReadySeatSnapshot,
 } from "../seatAuthority/firestoreAdapter";
 import {heldSeatCount} from "../seatAuthority/seatAuthority";
-import {CHECKOUT_HOLD_MILLIS} from "../../domain/payments/checkoutHold";
+import {checkoutHoldMillisForRouting} from
+  "../../domain/payments/checkoutHold";
 import {
   prepareCheckoutHold,
   applyCheckoutHold,
@@ -133,7 +134,9 @@ export async function reservePublicPayment(input: {
         nowMillis}), places);
     assertReviewedPublicQuote(reviewedQuote, quote);
     const organizerId = event.organizerId!;
-    if (nowMillis + CHECKOUT_HOLD_MILLIS >= quote.startTimeMillis) {
+    // The seat is held as long as the provider's checkout page lasts.
+    const holdMillis = checkoutHoldMillisForRouting(routing);
+    if (nowMillis + holdMillis >= quote.startTimeMillis) {
       registrationUnavailable("Checkout is closed for this event.");
     }
     const identity = await preparePublicGuestIdentity({
@@ -229,6 +232,7 @@ export async function reservePublicPayment(input: {
         expectedMigrationRevision: ledger.migrationRevision,
         expectedReservationRevision: reservation?.revision ?? 0,
         nowMillis,
+        holdMillis,
       },
       resolveIdentity: async () => identity.identity,
     });

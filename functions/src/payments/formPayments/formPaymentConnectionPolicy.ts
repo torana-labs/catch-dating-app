@@ -2,6 +2,7 @@ import {HttpsError} from "firebase-functions/v2/https";
 import type {OrganizerPaymentConnectionDocument} from
   "../../shared/generated/firestoreAdminTypes";
 import {khaltiCollectionReady} from "../khalti/khaltiCollection";
+import {stripeCollectionReady} from "../stripe/stripeCollection";
 
 export function requireReadyFormPaymentConnection(
   connection: OrganizerPaymentConnectionDocument | null,
@@ -41,5 +42,25 @@ export async function requireReadyFormKhaltiCollection(
         mode: input.mode})) {
     throw new HttpsError("failed-precondition",
       "Connect Khalti before enabling fees.");
+  }
+}
+
+/**
+ * A Stripe form fee names no connection: it is paid through the organizer's
+ * one Stripe account in the route's mode and market, which must be ready.
+ * @param {FirebaseFirestore.Firestore} db Firestore.
+ * @param {object} input The fee's connection, the organizer and the route.
+ * @return {Promise<void>} Resolves when a fee can be collected.
+ */
+export async function requireReadyFormStripeCollection(
+  db: FirebaseFirestore.Firestore,
+  input: {connectionId: string | null; organizerId: string;
+    mode: "test" | "live"; market: {currency: string; merchantCountry: string}},
+): Promise<void> {
+  if (input.connectionId !== null ||
+      !await stripeCollectionReady(db, {organizerId: input.organizerId,
+        mode: input.mode, market: input.market})) {
+    throw new HttpsError("failed-precondition",
+      "Finish Stripe setup before enabling fees.");
   }
 }

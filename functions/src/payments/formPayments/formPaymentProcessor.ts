@@ -124,8 +124,9 @@ function parseFormPayment(raw: unknown): Payment {
     assertPaymentRouteSnapshot(payment.routing, {
       organizerId: payment.organizerId, purpose: "formFee",
       currency: payment.currency, amountMinor: payment.amountPaise});
-    // Routes that collect into the organizer's own connection name it.
-    const ownConnection = ["razorpayOAuth", "nepalDirect"]
+    // Routes bound to one of the organizer's own connections name it.
+    const ownConnection = ["razorpayOAuth", "nepalDirect",
+      "stripeConnectDirect", "stripeConnectDestination"]
       .includes(payment.routing.selection.route);
     if (payment.accountId !== payment.routing.merchantAccountId ||
         payment.mode !== payment.routing.selection.mode ||

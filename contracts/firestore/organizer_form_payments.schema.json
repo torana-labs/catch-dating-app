@@ -122,6 +122,7 @@
       "type": "string"
     },
     "providerOrderId": {"anyOf": [{"$ref": "../shared/payment_routing.schema.json#/definitions/providerReference"}, {"type": "null"}]},
+    "providerPageUrl": {"$ref": "../shared/payment_routing.schema.json#/definitions/providerPageUrl"},
     "providerPaymentId": {"anyOf": [{"$ref": "../shared/payment_routing.schema.json#/definitions/providerReference"}, {"type": "null"}]},
     "refundedAmountPaise": {
       "type": "integer",

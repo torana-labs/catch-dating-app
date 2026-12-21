@@ -9,7 +9,8 @@ import {validatePaymentRoutingPolicyDocument} from
 import {validatePaymentRoutingSnapshot} from
   "../shared/generated/validators/paymentRoutingSnapshot";
 import {commercialTermsSnapshotsEqual} from "../commercialTerms/terms";
-import {PAYMENT_ROUTE_RULES} from "../platform/paymentRoutes";
+import {PAYMENT_ROUTE_RULES, routeServesMarket} from
+  "../platform/paymentRoutes";
 import {marketForIdOrAlias} from "../locations/marketConfig";
 
 export type PaymentPurpose = "formFee" | "eventAdmission";
@@ -129,7 +130,6 @@ export function selectPaymentRoute(params: {
 /** Adapters must verify provider/account eligibility, not infer it from config.
  * Readiness may do provider reads BEFORE a reservation transaction. The binding
  * returned to a transaction must be rechecked against its server-owned record.
- * Stripe adapters are deliberately absent until a supported integration exists.
  */
 export interface PaymentRoutingAdapter<Runtime> {
   prepare(input: {organizerId: string; purpose: PaymentPurpose;
@@ -214,13 +214,15 @@ export function assertPaymentRouteSnapshot(snapshot: PaymentRoutingSnapshot,
     throw new HttpsError("failed-precondition",
       "Payment collection account does not match the selected route.");
   }
-  // A domestic rail has its own eligibility proof; a cross-border route needs
-  // its own contract rather than loosening these.
-  if (rule.domestic && (currency !== rule.domestic.currency ||
-        merchantCountry !== rule.domestic.merchantCountry)) {
+  // Each market a route serves is a domestic rail with its own eligibility
+  // proof; a cross-border payment needs its own contract rather than
+  // loosening these.
+  if (!routeServesMarket(rule, {currency, merchantCountry})) {
     throw new HttpsError("failed-precondition",
-      `This route supports ${rule.domestic.currency} payments to ` +
-      `${rule.domestic.merchantCountry} merchants only.`);
+      rule.domestic ? `This route supports ${rule.domestic.currency} ` +
+        `payments to ${rule.domestic.merchantCountry} merchants only.` :
+        "This route does not support payments in this currency to " +
+        "merchants in this country.");
   }
   if (rule.checkoutKeyPrefix !== undefined && !snapshot.checkoutKey
     ?.startsWith(`${rule.checkoutKeyPrefix}${mode}_`)) {

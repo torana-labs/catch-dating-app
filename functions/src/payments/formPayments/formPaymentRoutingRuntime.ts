@@ -1,4 +1,5 @@
-import {selectionServesRouteMarket} from "../../platform/paymentRoutes";
+import {selectionServesRouteMarket, PAYMENT_ROUTE_RULES} from
+  "../../platform/paymentRoutes";
 import {GUEST_PAYMENTS} from "../../payments/guestPayments";
 import {watchConnectionAuthorization} from
   "./razorpayAuthorizationRevocation";
@@ -15,13 +16,16 @@ import {prepareCollectionRouting, loadRazorpayPlatformProfile,
 import {FormPaymentProcessor, type FormPaymentAuthority} from
   "./formPaymentProcessor";
 import {RazorpayRouteProvider} from "./razorpayRouteProvider";
-import {PAYMENT_ROUTE_RULES} from "../../platform/paymentRoutes";
 import {RazorpayRouteFormAuthority, readReadyRouteAccount} from
   "./razorpayRouteFormAuthority";
-import {KhaltiCheckoutProvider, type KhaltiCheckoutPage} from
-  "../khalti/khaltiCheckoutProvider";
+import {KhaltiCheckoutProvider} from "../khalti/khaltiCheckoutProvider";
 import {KhaltiFormAuthority} from "./khaltiFormAuthority";
 import {khaltiCollectionReady} from "../khalti/khaltiCollection";
+import {StripeFormAuthority} from "./stripeFormAuthority";
+import {defaultStripeMerchantDeps, isStripeRoute, stripeCheckoutFor,
+  stripeCollectionReady} from "../stripe/stripeCollection";
+import type {HostedCheckoutPage} from "../eventCheckout/eventPaymentRuntime";
+import {paysOnHostedPage} from "../checkout/nextAction";
 import {BRAND} from "../../shared/generated/brand";
 
 export interface FormPaymentExecution {
@@ -60,7 +64,7 @@ export async function formPaymentExecutionFor(input: {
     organizerId: payment.organizerId,
     purpose: "formFee", currency: payment.currency,
     amountMinor: payment.amountPaise});
-  const hosted = payment.routing.selection.route === "nepalDirect" ?
+  const hosted = paysOnHostedPage(payment.routing) ?
     {receipt: payment.receipt, page: await formReturnPage(db, payment)} :
     undefined;
   return executionForSnapshot(db, paymentId, payment.routing, deps, hosted);
@@ -71,10 +75,10 @@ export async function formPaymentExecutionFor(input: {
  * which asks the server for the payment's status.
  * @param {FirebaseFirestore.Firestore} db Firestore.
  * @param {Payment} payment The form payment.
- * @return {Promise<KhaltiCheckoutPage>} The return page.
+ * @return {Promise<HostedCheckoutPage>} The return page.
  */
 async function formReturnPage(db: FirebaseFirestore.Firestore,
-  payment: Payment): Promise<KhaltiCheckoutPage> {
+  payment: Payment): Promise<HostedCheckoutPage> {
   const form = (await db.collection("organizerForms").doc(payment.formId)
     .get()).data();
   const publicFormId = form?.publicFormId;
@@ -85,12 +89,13 @@ async function formReturnPage(db: FirebaseFirestore.Firestore,
       BRAND.web.origin).toString(),
     websiteUrl: new URL("/", BRAND.web.origin).toString(),
     title: payment.description,
+    expiresAtMillis: payment.checkoutExpiresAt.toMillis(),
   };
 }
 
 async function executionForSnapshot(db: FirebaseFirestore.Firestore,
   paymentId: string, snapshot: PaymentRoutingSnapshot, deps: RoutingDeps,
-  hosted?: {receipt: string; page: KhaltiCheckoutPage}):
+  hosted?: {receipt: string; page: HostedCheckoutPage}):
   Promise<FormPaymentExecution> {
   assertPaymentRouteSnapshot(snapshot, {organizerId: snapshot.organizerId,
     purpose: "formFee", currency: snapshot.selection.currency});
@@ -111,6 +116,18 @@ async function executionForSnapshot(db: FirebaseFirestore.Firestore,
     const provider = new KhaltiCheckoutProvider({
       mode: snapshot.selection.mode, receipt: hosted?.receipt ?? "",
       page: hosted?.page ?? null});
+    return {authority, processor: new FormPaymentProcessor({db, provider,
+      authority, boundPaymentId: paymentId, expectedRouting: snapshot})};
+  }
+  if (isStripeRoute(snapshot.selection.route)) {
+    // Stripe returns a guest who paid and one who left to the same form.
+    const page = hosted?.page;
+    const {provider, resolve} = stripeCheckoutFor(snapshot, {
+      receipt: hosted?.receipt ?? "",
+      page: page ? {successUrl: page.returnUrl, cancelUrl: page.returnUrl,
+        title: page.title, expiresAtMillis: page.expiresAtMillis} : null},
+    deps.stripe ?? defaultStripeMerchantDeps);
+    const authority = new StripeFormAuthority(db, snapshot, resolve);
     return {authority, processor: new FormPaymentProcessor({db, provider,
       authority, boundPaymentId: paymentId, expectedRouting: snapshot})};
   }
@@ -182,6 +199,11 @@ export async function formPaymentCollectionSetup(input: {
     if (route === "nepalDirect") {
       return {...result, ready: await khaltiCollectionReady(input.db,
         {organizerId: input.organizerId, mode})};
+    }
+    if (isStripeRoute(route)) {
+      return {...result, ready: await stripeCollectionReady(input.db,
+        {organizerId: input.organizerId, mode,
+          market: {currency, merchantCountry}})};
     }
   } catch {
     return result;

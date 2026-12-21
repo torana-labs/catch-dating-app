@@ -41,6 +41,7 @@ export async function publicPaymentExecutionFor(
             payment.eventId)}?payment=${encodeURIComponent(paymentId)}`),
           websiteUrl: brandWebUrl("/"),
           title: payment.eventName,
+          expiresAtMillis: payment.checkoutExpiresAt.toMillis(),
         },
       },
       deps,

@@ -22,6 +22,8 @@ export interface CheckoutLedgerState {
   currency: string;
   status: string;
   providerOrderId: string | null;
+  /** The provider's page for that checkout, when its id does not give it. */
+  providerPageUrl?: string | null;
   providerPaymentId: string | null;
   refundedAmountPaise: number;
   /** Every refund, in order; empty until the first one. */
@@ -35,6 +37,9 @@ export interface CheckoutLedgerState {
   settlement?: EventPaymentSettlement;
   providerFees?: {feePaise: number; taxPaise: number};
 }
+
+/** A provider page a ledger may keep: https, bounded, no whitespace. */
+const PAGE_URL = /^https:\/\/\S{1,2040}$/u;
 
 /** The merchant credential the saved route resolves to for one payment. */
 export interface CheckoutMerchant {
@@ -166,7 +171,12 @@ export class CheckoutProcessor<P extends CheckoutLedgerState> {
         // Expiry may commit while the provider request is in flight.
         const expired = current.reservationReleased ||
           current.checkoutExpiresAt.toMillis() <= this.now();
+        // A page only the provider can name (Stripe's) is kept beside the
+        // checkout id, so the guest can be sent back to it.
+        const pageUrl = order?.pageUrl;
         tx.update(this.ref(), {providerOrderId: order?.id ?? null,
+          ...(pageUrl && PAGE_URL.test(pageUrl) ?
+            {providerPageUrl: pageUrl} : {}),
           leaseUntil: null, status: expired ? "expired" :
             order ? "checkoutReady" : "orderUnknown",
           updatedAt: Timestamp.fromMillis(this.now()), lastErrorCode: null});

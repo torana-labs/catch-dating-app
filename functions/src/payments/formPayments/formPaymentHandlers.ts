@@ -1,6 +1,7 @@
 import {GUEST_PAYMENTS} from "../../payments/guestPayments";
 import {isRazorpayConnection} from "./razorpayConnections";
 import * as admin from "firebase-admin";
+import {stripeSecretKey} from "../stripe";
 import {onCall, HttpsError, type CallableRequest} from
   "firebase-functions/v2/https";
 import type {PrepareOrganizerFormPaymentCallablePayload} from
@@ -32,7 +33,8 @@ import type {OrganizerFormResponseDraftDocument as Draft,
 import {requireAuth} from "../../shared/auth";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {requireOrganizerManager} from "../../shared/organizerManagerAuthority";
-import {appCheckCallableOptionsWithLimits} from "../../shared/callableOptions";
+import {appCheckCallableOptionsWithLimits,
+  appCheckCallableOptionsWithSecrets} from "../../shared/callableOptions";
 import {requireDoc, validateCallableWithAjv} from "../../shared/validation";
 import {reserveFormPayment} from "./formPaymentSubmission";
 import {formPaymentRuntime, formPaymentsConfigured} from "./formPaymentRuntime";
@@ -246,11 +248,12 @@ function invalidAction(): never {
 }
 
 const limits = {timeoutSeconds: 120, maxInstances: 20};
+// Preparing and reading a payment run its saved route, which may be Stripe.
 export const prepareOrganizerFormPayment = onCall(
-  appCheckCallableOptionsWithLimits(limits),
+  appCheckCallableOptionsWithSecrets([stripeSecretKey], limits),
   (request) => prepareOrganizerFormPaymentHandler(request));
 export const getOrganizerFormPayment = onCall(
-  appCheckCallableOptionsWithLimits(limits),
+  appCheckCallableOptionsWithSecrets([stripeSecretKey], limits),
   (request) => getOrganizerFormPaymentHandler(request));
 export const findOrganizerFormPayment = onCall(
   appCheckCallableOptionsWithLimits({timeoutSeconds: 30, maxInstances: 20}),

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/shared/payment_routing.schema.json",
   "title": "Payment routing",
-  "description": "Server-selected collection authority. Configuration is not evidence of provider readiness or regulatory eligibility. Routes: razorpayOAuth and nepalDirect collect on the organizer's own merchant account (Razorpay in India; Khalti or eSewa in Nepal); razorpayRoute and the Stripe routes collect on Catch's account.",
+  "description": "Server-selected collection authority. Configuration is not evidence of provider readiness or regulatory eligibility. Routes: razorpayOAuth, nepalDirect and stripeConnectDirect collect on the organizer's own merchant account (Razorpay in India; Khalti or eSewa in Nepal; Stripe in Australia and the United States); razorpayRoute and stripeConnectDestination collect on Catch's account and transfer the organizer's share.",
   "definitions": {
     "selection": {
       "anyOf": [
@@ -28,6 +28,10 @@
     "nepalProvider": {
       "description": "The Nepali wallet gateway a nepalDirect payment runs through, chosen by the guest at checkout.",
       "enum": ["khalti", "esewa"]
+    },
+    "providerPageUrl": {
+      "description": "The provider's own page for a hosted checkout, saved when the checkout is created, for providers whose checkout id does not give it (Stripe Checkout). Absent for every other provider and before a checkout exists.",
+      "type": "string", "pattern": "^https://\\S{1,2040}$", "maxLength": 2048
     },
     "providerReference": {
       "description": "An identifier a payment provider assigned (order, payment, refund or merchant account id). Each provider adapter checks its own exact shape.",

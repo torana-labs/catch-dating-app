@@ -6,7 +6,8 @@ import {HttpsError} from "firebase-functions/v2/https";
 import type {OrganizerPaymentConnectionDocument as Connection} from
   "../shared/generated/firestoreAdminTypes";
 import {requireDoc} from "../shared/validation";
-import {PAYMENT_ROUTE_RULES} from "../platform/paymentRoutes";
+import {PAYMENT_ROUTE_RULES, selectionServesRouteMarket} from
+  "../platform/paymentRoutes";
 import {PaymentRoutingRegistry, readPaymentRoute, assertPaymentRouteCurrent,
   assertPaymentRouteSnapshot,
   type PaymentPurpose, type PaymentRoutingSnapshot} from "./paymentRouting";
@@ -24,6 +25,9 @@ import {readReadyRouteAccount} from
   "./formPayments/razorpayRouteFormAuthority";
 import {assertKhaltiBindingReady, khaltiCollectionReady,
   prepareKhaltiBinding} from "./khalti/khaltiCollection";
+import {assertStripeBindingReady, defaultStripeMerchantDeps, isStripeRoute,
+  prepareStripeBinding, stripeCollectionReady,
+  type StripeMerchantDeps} from "./stripe/stripeCollection";
 
 /**
  * Collection routing for every route: which merchant a new payment is bound
@@ -49,6 +53,8 @@ export interface CollectionRoutingDeps {
     accountId: string, productId: string) => Promise<void>;
   /** Injectable clock for the commercial terms snapshot. */
   now?: () => number;
+  /** Catch's Stripe platform key, read only when a Stripe payment runs. */
+  stripe?: StripeMerchantDeps;
 }
 export const collectionRoutingDefaults:
   CollectionRoutingDeps = {
@@ -75,6 +81,7 @@ export const collectionRoutingDefaults:
         unavailable();
       }
     },
+    stripe: defaultStripeMerchantDeps,
   };
 
 /** Only new attempts choose policy. */
@@ -161,6 +168,27 @@ export async function prepareCollectionRouting(input: {
         mode: selection.mode}),
       resume: async (snapshot) => snapshot,
     },
+    // A direct charge is the organizer's own; Catch's commission is billed
+    // through the later statement, like every hostCollected route.
+    stripeConnectDirect: {
+      prepare: ({selection}) => prepareStripeBinding(db, {organizerId,
+        mode: selection.mode, route: "stripeConnectDirect",
+        market: selection}),
+      resume: async (snapshot) => snapshot,
+    },
+    // A destination charge takes Catch's fee at source, as Razorpay Route
+    // does, from the same frozen terms.
+    stripeConnectDestination: {
+      prepare: ({selection}) => {
+        if (!commercialTerms) unavailable();
+        const transferAmountMinor = amountMinor -
+          atSourceFeeMinor(commercialTerms, amountMinor);
+        return prepareStripeBinding(db, {organizerId, mode: selection.mode,
+          route: "stripeConnectDestination", market: selection,
+          transferAmountMinor});
+      },
+      resume: async (snapshot) => snapshot,
+    },
   });
   // The route rule ties each route to its market; the payment charges in the
   // currency the organizer's selected route serves.
@@ -193,11 +221,7 @@ export async function eventAdmissionCollectionReady(input: {
     // No legacy selection: an event with no policy has no collection route.
     const {selection} = await readPaymentRoute({db, organizerId,
       purpose: "eventAdmission"});
-    const market = PAYMENT_ROUTE_RULES[selection.route].domestic;
-    if (!market || selection.currency !== market.currency ||
-        selection.merchantCountry !== market.merchantCountry) {
-      return false;
-    }
+    if (!selectionServesRouteMarket(selection)) return false;
     if (selection.route === "razorpayOAuth") {
       const candidates = await razorpayConnectionsQuery(db, {organizerId,
         mode: selection.mode, status: "ready"}).limit(2).get();
@@ -214,6 +238,10 @@ export async function eventAdmissionCollectionReady(input: {
     if (selection.route === "nepalDirect") {
       return await khaltiCollectionReady(db, {organizerId,
         mode: selection.mode});
+    }
+    if (isStripeRoute(selection.route)) {
+      return await stripeCollectionReady(db, {organizerId,
+        mode: selection.mode, market: selection});
     }
     return false;
   } catch {
@@ -257,6 +285,10 @@ export async function assertCollectionBindingReady(params: {
     purpose: snapshot.purpose, currency: snapshot.selection.currency});
   if (snapshot.selection.route === "nepalDirect") {
     await assertKhaltiBindingReady({db, tx, snapshot});
+    return;
+  }
+  if (isStripeRoute(snapshot.selection.route)) {
+    await assertStripeBindingReady({db, tx, snapshot});
     return;
   }
   if (snapshot.selection.route === "razorpayRoute") {

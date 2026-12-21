@@ -8,7 +8,7 @@ import {authorizeFormMutation, requireOrganizerFormEventTarget} from
   "./organizerFormTarget";
 import {validateFormCapabilities} from "./organizerFormCapabilities";
 import {requireReadyFormPaymentConnection,
-  requireReadyFormKhaltiCollection} from
+  requireReadyFormKhaltiCollection, requireReadyFormStripeCollection} from
   "../payments/formPayments/formPaymentConnectionPolicy";
 import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError, onCall} from
@@ -609,6 +609,12 @@ export async function publishOrganizerFormHandler(
         await requireReadyFormKhaltiCollection(db, {
           connectionId: payment.connectionId,
           organizerId: data.organizerId, mode: selection.mode});
+      } else if (selection.route === "stripeConnectDirect" ||
+          selection.route === "stripeConnectDestination") {
+        await requireReadyFormStripeCollection(db, {
+          connectionId: payment.connectionId,
+          organizerId: data.organizerId, mode: selection.mode,
+          market: selection});
       } else {
         throw new HttpsError("failed-precondition",
           "Payment route unavailable.");

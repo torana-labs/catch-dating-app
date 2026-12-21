@@ -49,13 +49,15 @@ test("held settlement is an ability, not a provider name", () => {
 
 test("Catch checkout takes only the currencies of built routes", () => {
   assert.deepEqual([...CATCH_CHECKOUT_CURRENCIES],
-    [RAZORPAY_MARKET.currency, "NPR"]);
+    [RAZORPAY_MARKET.currency, "NPR", "AUD", "USD"]);
   assert.equal(isCatchCheckoutCurrency("INR"), true);
-  // Nepal opened when its Khalti adapter was built; Stripe has none yet.
+  // Nepal opened when its Khalti adapter was built, Australia and the United
+  // States when Stripe's was.
   assert.equal(PAYMENT_ROUTE_RULES.nepalDirect.built, true);
   assert.equal(isCatchCheckoutCurrency("NPR"), true);
-  assert.equal(PAYMENT_ROUTE_RULES.stripeConnectDirect.built, false);
-  assert.equal(isCatchCheckoutCurrency("USD"), false);
+  assert.equal(PAYMENT_ROUTE_RULES.stripeConnectDirect.built, true);
+  assert.equal(isCatchCheckoutCurrency("USD"), true);
+  assert.equal(isCatchCheckoutCurrency("EUR"), false);
   assert.equal(isCatchCheckoutCurrency(null), false);
   assert.equal(selectionServesRouteMarket({route: "razorpayOAuth",
     currency: "INR", merchantCountry: "IN"}), true);
@@ -64,7 +66,7 @@ test("Catch checkout takes only the currencies of built routes", () => {
   assert.equal(selectionServesRouteMarket({route: "nepalDirect",
     currency: "NPR", merchantCountry: "NP"}), true);
   assert.equal(selectionServesRouteMarket({route: "stripeConnectDirect",
-    currency: "USD", merchantCountry: "US"}), false);
+    currency: "USD", merchantCountry: "US"}), true);
 });
 
 test("a record's currency falls back to its market, then home", () => {

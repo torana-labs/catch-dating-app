@@ -1,6 +1,8 @@
 import {checkoutNextAction, hostedCheckoutNextAction,
   type PaymentNextAction} from "../checkout/nextAction";
 import {assertKhaltiBindingReady} from "../khalti/khaltiCollection";
+import {assertStripeBindingReady, isStripeRoute} from
+  "../stripe/stripeCollection";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {GetOrganizerFormPaymentCallableResponse} from
   "../../shared/generated/getOrganizerFormPaymentCallableResponse";
@@ -62,21 +64,25 @@ export async function projectFormPayment(input: {
           payment.connectionId === null) {
         checkoutKey = payment.routing.checkoutKey;
       }
-      // A failed hosted checkout (an expired or cancelled Khalti page)
-      // cannot be paid again; only a ready one names the page.
-      if (payment.routing.selection.route === "nepalDirect" &&
+      // A failed hosted checkout (an expired or cancelled Khalti or Stripe
+      // page) cannot be paid again; only a ready one names the page.
+      const route = payment.routing.selection.route;
+      if ((route === "nepalDirect" || isStripeRoute(route)) &&
           payment.status === "checkoutReady" &&
           payment.connectionId === payment.routing.bindingId) {
         const routing = payment.routing;
         const ready = await db.runTransaction((tx) =>
-          assertKhaltiBindingReady({db, tx, snapshot: routing}))
+          route === "nepalDirect" ?
+            assertKhaltiBindingReady({db, tx, snapshot: routing}) :
+            assertStripeBindingReady({db, tx, snapshot: routing}))
           .then(() => true, (error: unknown) => {
             if (error instanceof HttpsError &&
                 error.code === "failed-precondition") return false;
             throw error;
           });
         if (ready) {
-          hosted = hostedCheckoutNextAction(routing, payment.providerOrderId);
+          hosted = hostedCheckoutNextAction(routing, payment.providerOrderId,
+            payment.providerPageUrl);
         }
       }
     }

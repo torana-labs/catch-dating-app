@@ -223,7 +223,7 @@ test("integrated checkout freezes terms without activating a provider", () => {
   assert.equal(snapshot.reusablePaymentPageUrl, null);
   assert.equal(Object.hasOwn(snapshot, "provider"), false);
   assert.throws(() => snapshotOfferPaymentTerms({
-    terms: {...terms, currency: "USD"},
+    terms: {...terms, currency: "EUR"},
     nowMillis: 1_000_000, eventStartsAtMillis: 9_000_000,
     allowCatchCheckout: true}), (error) => isError(error, "incomplete"));
 });

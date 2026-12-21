@@ -24,6 +24,7 @@ export async function offerPaymentDependenciesFor(input: {
       returnUrl: brandWebUrl(`/offer?payment=${encodeURIComponent(paymentId)}`),
       websiteUrl: brandWebUrl("/"),
       title: OFFER_CHECKOUT_TITLE,
+      expiresAtMillis: payment.checkoutExpiresAt.toMillis(),
     }}, deps),
   paymentId};
 }
