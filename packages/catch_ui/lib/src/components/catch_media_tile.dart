@@ -12,12 +12,20 @@ import 'package:material_ui/material_ui.dart';
 /// [children] stack over the fill and fill the tile, first at the back: the
 /// photo, then anything positioned over it. [onPress] presses the whole tile,
 /// over its children, with the shared press feedback; a pressable tile holds no
-/// controls of its own.
+/// controls of its own. The press is one button to a screen reader, named
+/// [semanticLabel]; children that show the same name should exclude their own
+/// semantics.
 class CatchMediaTile extends StatelessWidget {
-  const CatchMediaTile({super.key, this.children = const [], this.onPress});
+  const CatchMediaTile({
+    super.key,
+    this.children = const [],
+    this.onPress,
+    this.semanticLabel,
+  });
 
   final List<Widget> children;
   final VoidCallback? onPress;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +42,7 @@ class CatchMediaTile extends StatelessWidget {
               CatchSurface(
                 block: CatchSurfaceBlock.plain,
                 onPress: onPress,
+                semanticLabel: semanticLabel,
                 child: const SizedBox.expand(),
               ),
           ],
@@ -46,7 +55,9 @@ class CatchMediaTile extends StatelessWidget {
 /// A photo's upload state along the foot of its [CatchMediaTile]: [label] on
 /// an ink scrim, after a spinner while [busy], on a danger scrim once
 /// [failed]. [onPress] makes the strip a button, such as a failed upload's
-/// retry; the caller names it to a screen reader.
+/// retry. A screen reader hears one node, named [semanticLabel] or else
+/// [label]: a button with a tap action when [onPress] is set, plain text
+/// otherwise.
 class CatchMediaStatusBanner extends StatelessWidget {
   const CatchMediaStatusBanner({
     super.key,
@@ -54,12 +65,14 @@ class CatchMediaStatusBanner extends StatelessWidget {
     this.busy = false,
     this.failed = false,
     this.onPress,
+    this.semanticLabel,
   });
 
   final String label;
   final bool busy;
   final bool failed;
   final VoidCallback? onPress;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -89,14 +102,19 @@ class CatchMediaStatusBanner extends StatelessWidget {
         alpha: CatchOpacity.hostMediaStatusScrim,
       ),
       child: onPress == null
-          ? content
+          ? Semantics(
+              label: semanticLabel ?? label,
+              excludeSemantics: true,
+              child: content,
+            )
           : Stack(
               children: [
-                content,
+                ExcludeSemantics(child: content),
                 Positioned.fill(
                   child: CatchSurface(
                     block: CatchSurfaceBlock.plain,
                     onPress: onPress,
+                    semanticLabel: semanticLabel ?? label,
                     child: const SizedBox.expand(),
                   ),
                 ),

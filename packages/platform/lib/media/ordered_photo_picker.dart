@@ -609,20 +609,17 @@ class OrderedPhotoTile extends StatelessWidget {
                 left: 0,
                 right: 0,
                 bottom: 0,
-                child: Semantics(
+                child: CatchMediaStatusBanner(
                   key: statusActionKey,
-                  button: failed && onRetry != null,
                   label: failed && onRetry != null
+                      ? '$statusLabel · $retryLabel'
+                      : statusLabel,
+                  semanticLabel: failed && onRetry != null
                       ? '$statusLabel. $retryLabel'
                       : statusLabel,
-                  child: CatchMediaStatusBanner(
-                    label: failed && onRetry != null
-                        ? '$statusLabel · $retryLabel'
-                        : statusLabel,
-                    busy: activelyUploading,
-                    failed: failed,
-                    onPress: failed ? onRetry : null,
-                  ),
+                  busy: activelyUploading,
+                  failed: failed,
+                  onPress: failed ? onRetry : null,
                 ),
               ),
           ],
@@ -642,53 +639,54 @@ class OrderedPhotoAddTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
 
-    return Semantics(
-      button: true,
-      enabled: onTap != null,
-      label: label,
-      child: Tooltip(
-        message: label,
-        excludeFromSemantics: true,
-        child: CatchMediaTile(
-          key: OrderedPhotoPickerKeys.addAction(label),
-          onPress: onTap,
-          children: [
-            Padding(
-              padding: CatchInsets.contentDense,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final textScale = MediaQuery.textScalerOf(context).scale(1);
-                  final showLabel =
-                      constraints.maxHeight >= 96 && textScale < 1.4;
-                  return ExcludeSemantics(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          CatchIcons.addPhoto,
-                          size: CatchIconSize.hero,
-                          color: t.ink2,
+    final tile = Tooltip(
+      message: label,
+      excludeFromSemantics: true,
+      child: CatchMediaTile(
+        key: OrderedPhotoPickerKeys.addAction(label),
+        onPress: onTap,
+        semanticLabel: label,
+        children: [
+          Padding(
+            padding: CatchInsets.contentDense,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final textScale = MediaQuery.textScalerOf(context).scale(1);
+                final showLabel =
+                    constraints.maxHeight >= 96 && textScale < 1.4;
+                return ExcludeSemantics(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        CatchIcons.addPhoto,
+                        size: CatchIconSize.hero,
+                        color: t.ink2,
+                      ),
+                      if (showLabel) ...[
+                        gapH8,
+                        CatchText(
+                          label,
+                          variant: CatchTextVariant.bodyInput,
+                          tone: CatchTextTone.secondary,
+                          align: TextAlign.center,
+                          maxLines: 2,
                         ),
-                        if (showLabel) ...[
-                          gapH8,
-                          CatchText(
-                            label,
-                            variant: CatchTextVariant.bodyInput,
-                            tone: CatchTextTone.secondary,
-                            align: TextAlign.center,
-                            maxLines: 2,
-                          ),
-                        ],
                       ],
-                    ),
-                  );
-                },
-              ),
+                    ],
+                  ),
+                );
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
+    // A pressable tile names its own button; an unavailable one still says
+    // what it would do.
+    return onTap == null
+        ? Semantics(button: true, enabled: false, label: label, child: tile)
+        : tile;
   }
 }
