@@ -7,28 +7,19 @@ import 'package:material_ui/material_ui.dart';
 /// Where the shell put the navigation, for the screens inside it.
 @immutable
 class CatchShellScopeData {
-  const CatchShellScopeData({
-    required this.navigationPlacement,
-    this.bottomInset = 0,
-  });
+  const CatchShellScopeData({required this.navigationPlacement});
 
-  /// Bottom, rail or sidebar (never auto).
+  /// Bottom, rail or sidebar (never auto). How much a floating bottom bar
+  /// covers is [CatchTabViewportScope]'s to say.
   final CatchTabBarPlacement navigationPlacement;
-
-  /// How much of the screen's bottom edge a floating bottom bar covers,
-  /// the device inset included. Zero when the bar sits below the screen (it
-  /// then takes the device inset itself), while the keyboard hides it, and
-  /// beside a rail or sidebar.
-  final double bottomInset;
 
   @override
   bool operator ==(Object other) =>
       other is CatchShellScopeData &&
-      other.navigationPlacement == navigationPlacement &&
-      other.bottomInset == bottomInset;
+      other.navigationPlacement == navigationPlacement;
 
   @override
-  int get hashCode => Object.hash(navigationPlacement, bottomInset);
+  int get hashCode => navigationPlacement.hashCode;
 }
 
 /// Publishes a [CatchAppShell]'s navigation placement to the screens inside
@@ -57,8 +48,7 @@ class CatchShellScope extends InheritedWidget {
 /// own, no colour and no line: the navigation and the screen own their
 /// grounds. While the keyboard is up the bottom bar steps aside, and where the
 /// platform floats the bottom bar over the screen the shell reports how much
-/// it covers through [CatchShellScope], as it does to legacy screens through
-/// [CatchTabViewportScope]. The screen gets a semantics container of its
+/// it covers through [CatchTabViewportScope]. The screen gets a semantics container of its
 /// own, so a route's modal barrier hides only the screen behind it and the
 /// navigation stays reachable to screen readers.
 ///
@@ -128,10 +118,7 @@ class CatchAppShell extends StatelessWidget {
         removeLeft: !bottom && ltr,
         removeRight: !bottom && !ltr,
         child: CatchShellScope(
-          data: CatchShellScopeData(
-            navigationPlacement: placement,
-            bottomInset: bottomInset,
-          ),
+          data: CatchShellScopeData(navigationPlacement: placement),
           child: CatchTabViewportScope(
             index: navigation?.activeIndex ?? 0,
             bottomOverlayInset: bottomInset,

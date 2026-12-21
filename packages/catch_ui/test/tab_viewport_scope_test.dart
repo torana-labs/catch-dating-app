@@ -9,7 +9,6 @@ void main() {
     ) async {
       double? terminal;
       double? overlay;
-      double? clearance;
       int? activeIndex;
       final reader = Builder(
         builder: (context) {
@@ -18,10 +17,6 @@ void main() {
             extra: 7,
           );
           overlay = CatchTabViewportScope.bottomOverlayInsetOf(context);
-          clearance = CatchTabViewportScope.bottomOverlayClearanceOf(
-            context,
-            minimum: 5,
-          );
           activeIndex = CatchTabViewportScope.maybeIndexOf(context);
           return const SizedBox();
         },
@@ -52,10 +47,11 @@ void main() {
       expect(terminal, switch (placement) {
         CatchTabViewportScopePlacement.floating => 95,
         CatchTabViewportScopePlacement.anchored => 7,
-        _ => 39,
+        // The safe area is the padding, which the keyboard clears, not
+        // the view padding.
+        _ => 23,
       });
       expect(overlay, floats ? 88 : 0);
-      expect(clearance, floats ? 77 : 5);
       expect(activeIndex, placement == null ? null : 2);
     });
   }

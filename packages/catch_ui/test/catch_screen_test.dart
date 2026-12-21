@@ -73,8 +73,9 @@ void main() {
     await tester.dragFrom(const Offset(200, 500), const Offset(0, -40));
     await tester.pump();
     expect(seen.last, isTrue);
-    await tester.dragFrom(const Offset(200, 500), const Offset(0, 200));
-    await tester.pumpAndSettle();
+    // Back to the top in one step, so no fling or bounce is left running.
+    tester.state<ScrollableState>(find.byType(Scrollable)).position.jumpTo(0);
+    await tester.pump();
     expect(seen.last, isFalse);
   });
 
@@ -151,12 +152,11 @@ void main() {
   ) async {
     await _pump(
       tester,
-      CatchShellScope(
-        data: const CatchShellScopeData(
-          navigationPlacement: CatchTabBarPlacement.bottom,
-          bottomInset: 90,
-        ),
-        child: const CatchScreen(body: SizedBox(height: 2000), dock: _dock),
+      const CatchTabViewportScope(
+        index: 0,
+        bottomBarPlacement: CatchTabViewportScopePlacement.floating,
+        bottomOverlayInset: 90,
+        child: CatchScreen(body: SizedBox(height: 2000), dock: _dock),
       ),
       bottomPadding: 34,
     );
@@ -307,11 +307,10 @@ void main() {
     ) async {
       await _pump(
         tester,
-        const CatchShellScope(
-          data: CatchShellScopeData(
-            navigationPlacement: CatchTabBarPlacement.bottom,
-            bottomInset: 90,
-          ),
+        const CatchTabViewportScope(
+          index: 0,
+          bottomBarPlacement: CatchTabViewportScopePlacement.floating,
+          bottomOverlayInset: 90,
           child: CatchScreen(body: SizedBox(key: _bodyKey, height: 2000)),
         ),
         bottomPadding: 34,

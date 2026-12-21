@@ -24,7 +24,8 @@ final _items = [
 class _ScreenProbe extends StatefulWidget {
   const _ScreenProbe(this.seen);
 
-  final List<({CatchShellScopeData shell, double bottomPadding})> seen;
+  final List<({CatchShellScopeData shell, double bottomPadding, double inset})>
+  seen;
 
   @override
   State<_ScreenProbe> createState() => _ScreenProbeState();
@@ -38,6 +39,7 @@ class _ScreenProbeState extends State<_ScreenProbe> {
     widget.seen.add((
       shell: CatchShellScope.maybeOf(context)!,
       bottomPadding: MediaQuery.paddingOf(context).bottom,
+      inset: CatchTabViewportScope.bottomOverlayInsetOf(context),
     ));
     return GestureDetector(
       onTap: () => setState(() => taps++),
@@ -52,7 +54,8 @@ class _ScreenProbeState extends State<_ScreenProbe> {
 
 Future<void> _pump(
   WidgetTester tester,
-  List<({CatchShellScopeData shell, double bottomPadding})> seen, {
+  List<({CatchShellScopeData shell, double bottomPadding, double inset})>
+  seen, {
   required double width,
   EdgeInsets padding = EdgeInsets.zero,
   EdgeInsets viewInsets = EdgeInsets.zero,
@@ -100,7 +103,8 @@ void main() {
   testWidgets(
     'under 600 px the bar sits below the screen and takes the inset',
     (tester) async {
-      final seen = <({CatchShellScopeData shell, double bottomPadding})>[];
+      final seen =
+          <({CatchShellScopeData shell, double bottomPadding, double inset})>[];
       await _pump(
         tester,
         seen,
@@ -108,7 +112,7 @@ void main() {
         padding: const EdgeInsets.only(bottom: 34),
       );
       expect(seen.last.shell.navigationPlacement, CatchTabBarPlacement.bottom);
-      expect(seen.last.shell.bottomInset, 0);
+      expect(seen.last.inset, 0);
       expect(seen.last.bottomPadding, 0);
       final screen = tester.getRect(find.byKey(const ValueKey('screen')));
       final bar = tester.getRect(find.byType(CatchTabBar<String>));
@@ -127,7 +131,8 @@ void main() {
   testWidgets('from 600 px a 96 px rail, from 840 px a 240 px sidebar', (
     tester,
   ) async {
-    final seen = <({CatchShellScopeData shell, double bottomPadding})>[];
+    final seen =
+        <({CatchShellScopeData shell, double bottomPadding, double inset})>[];
     await _pump(tester, seen, width: 700);
     expect(seen.last.shell.navigationPlacement, CatchTabBarPlacement.rail);
     expect(
@@ -149,7 +154,8 @@ void main() {
   testWidgets('the screen keeps its state when the placement changes', (
     tester,
   ) async {
-    final seen = <({CatchShellScopeData shell, double bottomPadding})>[];
+    final seen =
+        <({CatchShellScopeData shell, double bottomPadding, double inset})>[];
     await _pump(tester, seen, width: 400);
     await tester.tap(find.byKey(const ValueKey('screen')));
     await tester.pump();
@@ -168,7 +174,8 @@ void main() {
   testWidgets('the bottom bar steps aside while the keyboard is up', (
     tester,
   ) async {
-    final seen = <({CatchShellScopeData shell, double bottomPadding})>[];
+    final seen =
+        <({CatchShellScopeData shell, double bottomPadding, double inset})>[];
     await _pump(
       tester,
       seen,
@@ -176,13 +183,14 @@ void main() {
       viewInsets: const EdgeInsets.only(bottom: 300),
     );
     expect(find.byType(CatchTabBar<String>), findsNothing);
-    expect(seen.last.shell.bottomInset, 0);
+    expect(seen.last.inset, 0);
   });
 
   testWidgets('a floating bar covers the screen and reports what it covers', (
     tester,
   ) async {
-    final seen = <({CatchShellScopeData shell, double bottomPadding})>[];
+    final seen =
+        <({CatchShellScopeData shell, double bottomPadding, double inset})>[];
     await _pump(
       tester,
       seen,
@@ -190,7 +198,7 @@ void main() {
       padding: const EdgeInsets.only(bottom: 34),
       platform: TargetPlatform.iOS,
     );
-    expect(seen.last.shell.bottomInset, greaterThan(34));
+    expect(seen.last.inset, greaterThan(34));
     expect(seen.last.bottomPadding, 34);
     expect(tester.getRect(find.byKey(const ValueKey('screen'))).bottom, 800);
     final viewport = tester.widget<CatchTabViewportScope>(
@@ -200,7 +208,7 @@ void main() {
       viewport.bottomBarPlacement,
       CatchTabViewportScopePlacement.floating,
     );
-    expect(viewport.bottomOverlayInset, seen.last.shell.bottomInset);
+    expect(viewport.bottomOverlayInset, seen.last.inset);
   });
 
   testWidgets("a route's modal barrier leaves the rail in the semantics tree", (
@@ -237,10 +245,13 @@ void main() {
       showDialog<void>(
         context: navigator.currentContext!,
         useRootNavigator: false,
+        // No transition, so the dialog is fully shown on the next frames.
+        animationStyle: AnimationStyle.noAnimation,
         builder: (_) => const Center(child: Text('Dialog body')),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump();
 
     expect(find.semantics.byLabel('Dialog body'), findsOne);
     expect(find.semantics.byLabel('Today screen'), findsNothing);
@@ -257,7 +268,8 @@ void main() {
     testWidgets('a dock sits below the screen, even where bars float', (
       tester,
     ) async {
-      final seen = <({CatchShellScopeData shell, double bottomPadding})>[];
+      final seen =
+          <({CatchShellScopeData shell, double bottomPadding, double inset})>[];
       await _pump(
         tester,
         seen,
@@ -269,7 +281,7 @@ void main() {
       );
       expect(find.byType(CatchTabBar<String>), findsNothing);
       expect(seen.last.shell.navigationPlacement, CatchTabBarPlacement.bottom);
-      expect(seen.last.shell.bottomInset, 0);
+      expect(seen.last.inset, 0);
       expect(seen.last.bottomPadding, 0);
       final screen = tester.getRect(find.byKey(const ValueKey('screen')));
       final bar = tester.getRect(find.byKey(const ValueKey('dock')));
@@ -286,7 +298,8 @@ void main() {
     testWidgets('the dock steps aside while the keyboard is up', (
       tester,
     ) async {
-      final seen = <({CatchShellScopeData shell, double bottomPadding})>[];
+      final seen =
+          <({CatchShellScopeData shell, double bottomPadding, double inset})>[];
       await _pump(
         tester,
         seen,
@@ -307,7 +320,8 @@ void main() {
     testWidgets('with no dock the screen keeps the device inset', (
       tester,
     ) async {
-      final seen = <({CatchShellScopeData shell, double bottomPadding})>[];
+      final seen =
+          <({CatchShellScopeData shell, double bottomPadding, double inset})>[];
       await _pump(
         tester,
         seen,
@@ -326,7 +340,8 @@ void main() {
     });
 
     testWidgets('a wide shell without navigation has no rail', (tester) async {
-      final seen = <({CatchShellScopeData shell, double bottomPadding})>[];
+      final seen =
+          <({CatchShellScopeData shell, double bottomPadding, double inset})>[];
       await _pump(tester, seen, width: 1000, navigation: false, dock: dock);
       expect(seen.last.shell.navigationPlacement, CatchTabBarPlacement.bottom);
       expect(find.byKey(const ValueKey('dock')), findsOneWidget);

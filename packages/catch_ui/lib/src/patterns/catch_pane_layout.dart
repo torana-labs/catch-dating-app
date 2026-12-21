@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The screen patterns shared with `@catch/web-ui`'s CatchPaneLayout and the
@@ -94,6 +95,9 @@ class CatchPaneLayout extends StatelessWidget {
                   .clamp(1, children.isEmpty ? 1 : children.length);
         final cellWidth = (width - CatchSpacing.s6 * (columns - 1)) / columns;
         return SingleChildScrollView(
+          padding: EdgeInsets.only(
+            bottom: CatchTabViewportScope.scrollTerminalClearanceOf(context),
+          ),
           child: Wrap(
             spacing: CatchSpacing.s6,
             runSpacing: CatchSpacing.s6,
@@ -165,7 +169,12 @@ class CatchPaneLayout extends StatelessWidget {
           pattern == CatchPaneLayoutMode.listDetail;
       if (!split) {
         if (!paired) {
-          return ListView(children: [main, second]);
+          return ListView(
+            padding: EdgeInsets.only(
+              bottom: CatchTabViewportScope.scrollTerminalClearanceOf(context),
+            ),
+            children: [main, second],
+          );
         }
         return detailOpen ? second : main;
       }

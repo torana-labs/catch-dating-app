@@ -2,8 +2,9 @@ import 'package:catch_ui/src/components/catch_dock.dart';
 import 'package:catch_ui/src/components/catch_option.dart';
 import 'package:catch_ui/src/components/catch_page_tab_bar.dart';
 import 'package:catch_ui/src/components/catch_top_bar.dart';
-import 'package:catch_ui/src/patterns/catch_app_shell.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
+import 'package:catch_ui/src/patterns/catch_screen_body_viewport.dart';
+import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One view of a [CatchViewScreen]: its name in the switcher, its body and
@@ -20,6 +21,18 @@ class CatchScreenView<V> {
     this.dock,
     this.bodyScrolls = true,
   });
+
+  /// A view whose body fills the frame and owns its scrolling, as
+  /// [CatchScreen.fixed] holds one.
+  const CatchScreenView.fixed({
+    required this.value,
+    required this.label,
+    required this.body,
+    this.count,
+    this.button,
+    this.actions = const <Widget>[],
+    this.dock,
+  }) : bodyScrolls = false;
 
   /// The view's value, as the route names it.
   final V value;
@@ -42,8 +55,8 @@ class CatchScreenView<V> {
   final List<Widget> actions;
   final CatchDock? dock;
 
-  /// Whether the screen scrolls [body] (the default), or [body] owns its
-  /// scrolling, as a list beside a detail pane does.
+  /// Whether the frame scrolls [body] (the default), or [body] owns its
+  /// scrolling; [CatchScreenView.fixed] says so.
   final bool bodyScrolls;
 }
 
@@ -146,10 +159,7 @@ class _CatchViewScreenState<V> extends State<CatchViewScreen<V>> {
       current.button == null || topBar.button == null,
       'A top bar holds one button: set it on the screen or on its view.',
     );
-    final shellInset = CatchShellScope.maybeOf(context)?.bottomInset ?? 0;
-    final bottomClearance = shellInset > 0
-        ? shellInset
-        : MediaQuery.paddingOf(context).bottom;
+    final clearance = CatchTabViewportScope.scrollTerminalClearanceOf(context);
     final switcher = CatchPageTabBar<V>.segmented(
       key: const ValueKey<String>('catch_view_screen.switcher'),
       selected: current.value,
@@ -202,14 +212,12 @@ class _CatchViewScreenState<V> extends State<CatchViewScreen<V>> {
                   ? const SizedBox.shrink()
                   : PrimaryScrollController(
                       controller: _controllerFor(view.value),
+                      // The frame scrolls a view unless the view owns its
+                      // scrolling. Beside a dock it has nothing to clear:
+                      // the frame marks the body unobstructed.
                       child: view.bodyScrolls
-                          ? SingleChildScrollView(
-                              primary: true,
-                              keyboardDismissBehavior:
-                                  ScrollViewKeyboardDismissBehavior.onDrag,
-                              padding: EdgeInsets.only(
-                                bottom: view.dock == null ? bottomClearance : 0,
-                              ),
+                          ? CatchScreenBodyViewport(
+                              clearance: view.dock == null ? clearance : 0,
                               child: view.body,
                             )
                           : view.body,

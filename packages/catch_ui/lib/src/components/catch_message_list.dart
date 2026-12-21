@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -83,7 +84,13 @@ class CatchMessageList<T> extends StatelessWidget {
       key: storageKey,
       controller: controller,
       reverse: true,
-      padding: CatchInsets.pageBody,
+      // Reversed, the newest message sits at the visual bottom; it ends clear
+      // of whatever covers the page there, as every page scroll does.
+      padding: CatchInsets.pageBody.add(
+        EdgeInsets.only(
+          bottom: CatchTabViewportScope.scrollTerminalClearanceOf(context),
+        ),
+      ),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       itemCount: count + (header == null ? 0 : 1),
       itemBuilder: (context, index) {

@@ -110,6 +110,18 @@ void main() {
     });
   }
 
+  for (final family in <String>['root', 'pushed-route', 'standalone']) {
+    test('accepts a $family owner drawing the fixed system frame', () {
+      expect(
+        _evaluate(
+          'Object build() => CatchScreen.fixed(body: const SizedBox());',
+          family: family,
+        ),
+        isEmpty,
+      );
+    });
+  }
+
   for (final owner in <(String, String)>[
     ('root', 'CatchScreen.fullBleed'),
     ('pushed-route', 'CatchScreen.fullBleed'),

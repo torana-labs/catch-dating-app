@@ -1,0 +1,26 @@
+{
+  "id": "catch.screen.body_inset",
+  "symbol": "CatchScreenBodyInset",
+  "file": "packages/catch_ui/lib/src/patterns/catch_screen_body_viewport.dart",
+  "summary": "Sets the bottom inset a screen frame's body sees. Above a dock, there is none: the dock already stands clear of the bar and the device inset. Otherwise it passes on what the shell and the device report. It is always present and only its data changes, so a dock coming or going never resets the body's state.",
+  "states": [
+    "obstructed",
+    "unobstructed"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen",
+    "parentConceptId": "catch.screen",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.screen"
+  },
+  "level": "L4",
+  "roleNoun": "Inset",
+  "naming": {
+    "useCase": "ScreenBody",
+    "comparedWith": [
+      "catch.screen"
+    ],
+    "reason": "CatchScreen places the dock and decides whether its body is obstructed. This internal member applies that decision to the media padding and the tab viewport scope the body reads, so nothing inside clears the bar twice."
+  }
+}

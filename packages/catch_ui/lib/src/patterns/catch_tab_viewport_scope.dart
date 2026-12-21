@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 enum CatchTabViewportScopePlacement { none, anchored, floating }
@@ -24,6 +22,9 @@ class CatchTabViewportScope extends InheritedWidget {
         ?.index;
   }
 
+  /// How much of the page's bottom edge a floating bar covers, the device
+  /// inset included: the one clearance for overlays (menus, centred states,
+  /// field reveal) that sit over the page rather than end its scroll.
   static double bottomOverlayInsetOf(BuildContext context) {
     return context
             .dependOnInheritedWidgetOfExactType<CatchTabViewportScope>()
@@ -31,47 +32,33 @@ class CatchTabViewportScope extends InheritedWidget {
         0;
   }
 
-  static double bottomOverlayClearanceOf(
-    BuildContext context, {
-    double minimum = 0,
-  }) {
-    final overlayInset = bottomOverlayInsetOf(context);
-    final safeBottomInset = MediaQuery.paddingOf(context).bottom;
-    return minimum + math.max(0, overlayInset - safeBottomInset);
-  }
-
-  /// Bottom clearance for content that terminates inside a root scroll view.
+  /// The one bottom clearance for the end of a page's scroll: [extra] plus
+  /// whatever covers the bottom of the page.
   ///
   /// A floating shell publishes its complete physical obstruction, including
   /// the device safe area, through [bottomOverlayInset]. Anchored shell chrome
-  /// already reduces the body viewport and therefore publishes zero. Outside a
-  /// shell, or while a shell has no bottom chrome, the scroll owner must
-  /// preserve the device safe area itself.
+  /// already reduces the body viewport and therefore publishes zero, as does
+  /// the screen frame for a body a dock keeps clear. Outside a shell, or while a
+  /// shell has no bottom chrome, the device safe area is the obstruction. It
+  /// is read from [MediaQueryData.padding], which drops to zero while the
+  /// keyboard covers the home indicator, so no gap opens above the keyboard.
   static double scrollTerminalClearanceOf(
     BuildContext context, {
     double extra = 0,
   }) {
     final activeTab = context
         .dependOnInheritedWidgetOfExactType<CatchTabViewportScope>();
-    if (activeTab != null) {
-      switch (activeTab.bottomBarPlacement) {
-        case CatchTabViewportScopePlacement.floating:
-          return activeTab.bottomOverlayInset + extra;
-        case CatchTabViewportScopePlacement.anchored:
-          return extra;
-        case CatchTabViewportScopePlacement.none:
-          break;
-      }
+    switch (activeTab?.bottomBarPlacement) {
+      case CatchTabViewportScopePlacement.floating:
+        return activeTab!.bottomOverlayInset + extra;
+      case CatchTabViewportScopePlacement.anchored:
+        return extra;
+      case CatchTabViewportScopePlacement.none:
+      case null:
+        break;
     }
-
     final mediaQuery = MediaQuery.maybeOf(context);
-    if (mediaQuery == null) return extra;
-
-    final safeBottomInset = math.max(
-      mediaQuery.padding.bottom,
-      mediaQuery.viewPadding.bottom,
-    );
-    return safeBottomInset + extra;
+    return (mediaQuery?.padding.bottom ?? 0) + extra;
   }
 
   @override

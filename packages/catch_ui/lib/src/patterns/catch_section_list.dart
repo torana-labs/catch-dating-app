@@ -7,7 +7,6 @@ import 'package:catch_ui/src/components/catch_field_visibility_scope.dart';
 import 'package:catch_ui/src/components/catch_responsive_field_interaction_policy.dart';
 import 'package:catch_ui/src/patterns/catch_page_body.dart';
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
-import 'package:catch_ui/src/patterns/catch_scroll_terminal_gap.dart';
 import 'package:catch_ui/src/patterns/catch_section_list_item.dart';
 import 'package:catch_ui/src/patterns/catch_section_list_mode.dart';
 import 'package:catch_ui/src/patterns/catch_section_list_placement.dart';
@@ -221,7 +220,7 @@ class CatchSectionList extends StatelessWidget {
         bottomObstruction: CatchTabViewportScope.bottomOverlayInsetOf(context),
         child: CatchPageBody.screen(
           pt: page.pt,
-          pb: 0,
+          pb: page.terminalExtra,
           controller: page.controller,
           physics: page.physics,
           primary: page.primary,
@@ -239,7 +238,6 @@ class CatchSectionList extends StatelessWidget {
                 columnGap: layout.columnGap,
                 fieldInteractionPolicy: layout.fieldInteractionPolicy,
               ),
-              CatchScrollTerminalGap(extra: page.terminalExtra),
             ],
           ),
         ),

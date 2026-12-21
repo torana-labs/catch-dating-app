@@ -1,0 +1,101 @@
+// catch_ui: internal
+import 'dart:math' as math;
+
+import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
+import 'package:flutter/widgets.dart';
+
+/// The page scroll of a screen frame: [CatchScreen] and each view of a
+/// [CatchViewScreen] scroll their body through it, and nothing else creates
+/// a page's vertical scroll.
+///
+/// It is the primary scroll view, so a tap on the iOS status bar scrolls it
+/// to the top, and a drag dismisses the keyboard. The body ends [clearance]
+/// above the bottom edge, which the frame takes from
+/// `CatchTabViewportScope.scrollTerminalClearanceOf`. Short content is held
+/// open to the visible height above that clearance, so a page's sole empty
+/// state centers without the page scrolling. With [fill] the body is laid out
+/// at least that tall, measured for its intrinsic height, so a column inside
+/// can share the height with Expanded and Spacer (a form pinned to the
+/// bottom); it then must not hold a LayoutBuilder or a lazy list.
+class CatchScreenBodyViewport extends StatelessWidget {
+  const CatchScreenBodyViewport({
+    super.key,
+    required this.clearance,
+    required this.child,
+    this.fill = false,
+  });
+
+  final double clearance;
+  final bool fill;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (fill) {
+      return CustomScrollView(
+        primary: true,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        slivers: [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Padding(
+              padding: EdgeInsets.only(bottom: clearance),
+              child: child,
+            ),
+          ),
+        ],
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, viewport) => SingleChildScrollView(
+        primary: true,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: EdgeInsets.only(bottom: clearance),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: viewport.hasBoundedHeight
+                ? math.max(0, viewport.maxHeight - clearance)
+                : 0,
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+/// What covers the bottom of a screen frame's body, for everything in it
+/// that ends a scroll or places an overlay: with [unobstructed], nothing, as
+/// for a body above a dock, which stands clear of the shell's bar and the
+/// device inset itself; otherwise what the shell and the device report.
+///
+/// It is always in the frame and only its data changes, so a dock coming or
+/// going never changes the body's ancestry or loses its state.
+class CatchScreenBodyInset extends StatelessWidget {
+  const CatchScreenBodyInset({
+    super.key,
+    required this.unobstructed,
+    required this.child,
+  });
+
+  final bool unobstructed;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<CatchTabViewportScope>();
+    final media = MediaQuery.of(context);
+    return MediaQuery(
+      data: unobstructed ? media.removePadding(removeBottom: true) : media,
+      child: CatchTabViewportScope(
+        index: scope?.index ?? 0,
+        bottomOverlayInset: unobstructed ? 0 : scope?.bottomOverlayInset ?? 0,
+        bottomBarPlacement: unobstructed
+            ? CatchTabViewportScopePlacement.anchored
+            : scope?.bottomBarPlacement ?? CatchTabViewportScopePlacement.none,
+        child: child,
+      ),
+    );
+  }
+}
