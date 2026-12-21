@@ -101,7 +101,7 @@ export function kitFindings(findings, rules) {
 function kitText(check, x, rules) {
   const h = rules.heights;
   switch (check) {
-    case "bar20": return `Top bar titles are ${x.value} pt, a size the rules do not have.`;
+    case "bar20": return `Top bar titles are ${x.value} pt; the rules say ${rules.text.barTitleSizes.join(" or ")}.`;
     case "btnH": return `Buttons${x.size ? " (size " + x.size + ")" : ""} are ${x.value} tall; the rules allow ${h.button.allowed.join(", ")}.`;
     case "chipH": return `Chips${x.size ? " (size " + x.size + ")" : ""} are ${x.value} tall; the rules say ${h.chip.allowed.join(" or ")}.`;
     case "badgeH": return `Badges${x.size ? " (size " + x.size + ")" : ""} are ${x.value} tall; the rules say ${h.badge.allowed.join(" or ")}.`;

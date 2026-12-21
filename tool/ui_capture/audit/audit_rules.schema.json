@@ -23,11 +23,12 @@
     "text": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["sizes", "weights", "barTitleVariant", "skipOwnersContaining"],
+      "required": ["sizes", "weights", "barTitleVariant", "barTitleSizes", "skipOwnersContaining"],
       "properties": {
         "sizes": {"$ref": "#/$defs/numbers"},
         "weights": {"$ref": "#/$defs/numbers"},
         "barTitleVariant": {"type": "string"},
+        "barTitleSizes": {"$ref": "#/$defs/numbers"},
         "skipOwnersContaining": {"$ref": "#/$defs/names"}
       }
     },

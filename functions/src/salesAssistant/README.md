@@ -108,7 +108,11 @@ HTTP, JSON responses, no server stream). The Admin site's Hosting rewrites send
 `/mcp`, `/oauth/*` and the OAuth discovery documents under `/.well-known/` to
 this function, so the issuer is the Admin origin.
 
-A client connects with OAuth 2.1 (`oauth.ts`): it registers itself
+The OAuth server and the MCP protocol are shared by every agent door
+(`functions/src/platform/agentAccess/`). `oauth.ts` and `mcp.ts` here hold
+only the Sales door's settings, its tools and what an approval binds.
+
+A client connects with OAuth 2.1: it registers itself
 (`POST /oauth/register`, public clients only), sends the browser to
 `/oauth/authorize` with PKCE S256, and the Admin Owner answers at
 Settings → Assistants (`adminGetAssistantConnection`,
