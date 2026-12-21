@@ -1,4 +1,3 @@
-import type {Request, Response} from "express";
 import {HttpsError} from "firebase-functions/v2/https";
 import {SALES_ACTION_SCHEMAS, SALES_READ_SCHEMAS} from "../admin/sales/schemas";
 import type {SalesMutationAction, SalesReadAction} from "../admin/sales/types";
@@ -11,17 +10,18 @@ import {
   type DelegatedScope,
 } from "./gateway";
 import {
-  accessTokenClient, issuerFor, MCP_SCOPE, protectedResourceMetadataUrl,
-  resourceFor,
-} from "./oauth";
+  handleMcp as handleDoorMcp, type McpDoor, type McpTool,
+} from "../platform/agentAccess/mcp";
+import type {
+  AccessGrant, DoorRequest, DoorResponse,
+} from "../platform/agentAccess/oauth";
+import {SALES_OAUTH_DOOR} from "./oauth";
 
-// The MCP door: the same delegated Sales actions as the HTTP API, as MCP
-// tools over Streamable HTTP (JSON responses, no server stream). An OAuth
-// access token (oauth.ts) names one assistant client; each request resolves
-// that client's live delegation and runs every check the HTTP API runs.
-
-export const MCP_PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18",
-  "2025-03-26"] as const;
+// The Sales MCP door: the same delegated Sales actions as the HTTP API, as
+// MCP tools. The protocol and the OAuth server are shared by every agent
+// door (platform/agentAccess). An access token names one assistant client;
+// each request resolves that client's live delegation and runs every check
+// the HTTP API runs.
 
 const TOOL_DESCRIPTIONS: Record<string, string> = {
   "hosts.search": "Search the hosts this delegation covers by name.",
@@ -83,7 +83,7 @@ function isRead(action: string): boolean {
 }
 
 /** The MCP tools one delegation may call. */
-export function toolsFor(allowedActions: readonly string[]) {
+export function toolsFor(allowedActions: readonly string[]): McpTool[] {
   return ASSISTANT_ACTIONS.filter((action) => allowedActions.includes(action))
     .map((action) => {
       const read = isRead(action);
@@ -116,28 +116,6 @@ export async function liveDelegationId(db: FirebaseFirestore.Firestore,
   return live[0]?.id ?? null;
 }
 
-interface RpcRequest {
-  jsonrpc: "2.0";
-  id?: string | number | null;
-  method: string;
-  params?: Record<string, unknown>;
-}
-
-function rpcResult(id: RpcRequest["id"], result: unknown) {
-  return {jsonrpc: "2.0", id: id ?? null, result};
-}
-
-function rpcError(id: RpcRequest["id"], code: number, message: string) {
-  return {jsonrpc: "2.0", id: id ?? null, error: {code, message}};
-}
-
-function challenge(res: Response, issuer: string, invalid: boolean): void {
-  res.set("WWW-Authenticate", `Bearer resource_metadata="${
-    protectedResourceMetadataUrl(issuer)}", scope="${MCP_SCOPE}"${
-    invalid ? ", error=\"invalid_token\"" : ""}`);
-  res.status(401).json({error: invalid ? "invalid_token" : "unauthorized"});
-}
-
 function message(error: unknown): string {
   return error instanceof GatewayError || error instanceof HttpsError ?
     error.message : "The Sales service is unavailable. Try again.";
@@ -145,64 +123,32 @@ function message(error: unknown): string {
 
 export type McpDeps = AssistantGatewayDeps & {allowedHosts?: readonly string[]};
 
-/** Serves POST /mcp. Returns false for any other path. */
-export async function handleMcp(req: Request, res: Response,
-  deps: McpDeps): Promise<boolean> {
-  if (req.path !== "/mcp") return false;
-  res.set("Cache-Control", "no-store");
-  const issuer = issuerFor(req, deps.allowedHosts);
-  // A browser page on another site must not drive this endpoint (DNS
-  // rebinding); MCP clients call it from their servers, with no Origin.
-  const origin = req.headers.origin;
-  if (origin !== undefined && origin !== issuer) {
-    res.status(403).json({error: "Origin not allowed."});
-    return true;
-  }
-  if (req.method !== "POST") {
-    res.set("Allow", "POST");
-    res.status(405).json({error: "Use POST; this server opens no stream."});
-    return true;
-  }
-  const version = req.headers["mcp-protocol-version"];
-  if (typeof version === "string" &&
-      !(MCP_PROTOCOL_VERSIONS as readonly string[]).includes(version)) {
-    res.status(400).json({error: "Unsupported MCP protocol version."});
-    return true;
-  }
-  const header = req.headers.authorization;
-  if (typeof header !== "string" || !header.startsWith("Bearer ")) {
-    challenge(res, issuer, false);
-    return true;
-  }
-  const accessToken = header.slice("Bearer ".length);
-  const resource = resourceFor(issuer);
-  const grant = await accessTokenClient({db: deps.db, now: deps.now},
-    accessToken, resource);
-  if (!grant) {
-    challenge(res, issuer, true);
-    return true;
-  }
-  const body = req.body as RpcRequest | unknown;
-  if (!body || typeof body !== "object" || Array.isArray(body) ||
-      (body as RpcRequest).jsonrpc !== "2.0" ||
-      typeof (body as RpcRequest).method !== "string") {
-    res.status(400).json(rpcError(null, -32600, "Invalid request."));
-    return true;
-  }
-  const rpc = body as RpcRequest;
-  if (rpc.id === undefined) {
-    // A notification (initialized, cancelled): nothing to answer.
-    res.status(202).end();
-    return true;
-  }
+/** The Sales door: one assistant client's live delegation, as MCP tools. */
+export function salesMcpDoor(deps: McpDeps): McpDoor {
+  return {
+    oauth: SALES_OAUTH_DOOR,
+    serverInfo: {name: "sales-assistant", title: "Sales assistant",
+      version: "1.0.0"},
+    instructions: "Sales tools for one assistant account. You act under " +
+      "a delegation the Owner issued: only its actions and hosts are " +
+      "available, and every write is recorded under your account. " +
+      "Outreach: call outreach_next, send each message exactly as " +
+      "written to its recipient, then call outreach_confirm.",
+    describeError: message,
+    open: (grant, current) => salesSession(deps, grant, current),
+  };
+}
+
+function salesSession(deps: McpDeps, grant: AccessGrant,
+  current: () => Promise<AccessGrant | null>) {
+  const clientId = String(grant.subject.clientId);
   // The client's current uid, re-read for every check: a revoked token or a
   // deactivated client stops a call even mid-flight.
   const identity = async (): Promise<string> => {
-    const live = await accessTokenClient({db: deps.db, now: deps.now},
-      accessToken, resource);
+    const live = await current();
     const client = live ? (await deps.db.collection("assistantClients")
-      .doc(live.clientId).get()).data() : null;
-    if (!live || live.clientId !== grant.clientId || !client ||
+      .doc(clientId).get()).data() : null;
+    if (!live || live.subject.clientId !== clientId || !client ||
         client.active !== true || typeof client.authUid !== "string") {
       throw new GatewayError(403, "Client identity changed.");
     }
@@ -210,56 +156,20 @@ export async function handleMcp(req: Request, res: Response,
   };
   const scope = async (action: string | null): Promise<DelegatedScope> => {
     const clientUid = await identity();
-    const delegationId = await liveDelegationId(deps.db, grant.clientId,
+    const delegationId = await liveDelegationId(deps.db, clientId,
       deps.now());
     if (!delegationId) {
       throw new GatewayError(403, "This assistant has no active delegation.");
     }
-    return delegatedPrincipal(deps, {clientId: grant.clientId, clientUid,
-      delegationId}, action);
+    return delegatedPrincipal(deps, {clientId, clientUid, delegationId},
+      action);
   };
-  res.status(200).json(await answer(rpc, deps, scope, identity));
-  return true;
-}
-
-async function answer(rpc: RpcRequest, deps: McpDeps,
-  scope: (action: string | null) => Promise<DelegatedScope>,
-  identity: () => Promise<string>): Promise<unknown> {
-  switch (rpc.method) {
-  case "initialize": {
-    const asked = rpc.params?.protocolVersion;
-    const protocolVersion = typeof asked === "string" &&
-      (MCP_PROTOCOL_VERSIONS as readonly string[]).includes(asked) ?
-      asked : MCP_PROTOCOL_VERSIONS[0];
-    return rpcResult(rpc.id, {protocolVersion,
-      capabilities: {tools: {listChanged: false}},
-      serverInfo: {name: "sales-assistant", title: "Sales assistant",
-        version: "1.0.0"},
-      instructions: "Sales tools for one assistant account. You act under " +
-        "a delegation the Owner issued: only its actions and hosts are " +
-        "available, and every write is recorded under your account. " +
-        "Outreach: call outreach_next, send each message exactly as " +
-        "written to its recipient, then call outreach_confirm."});
-  }
-  case "ping":
-    return rpcResult(rpc.id, {});
-  case "tools/list": {
-    try {
-      const {principal} = await scope(null);
-      return rpcResult(rpc.id, {tools: toolsFor(principal.allowedActions)});
-    } catch (error) {
-      return rpcError(rpc.id, -32001, message(error));
-    }
-  }
-  case "tools/call": {
-    const action = actionFor(rpc.params?.name);
-    if (!action) return rpcError(rpc.id, -32602, "Unknown tool.");
-    const args = rpc.params?.arguments ?? {};
-    if (!args || typeof args !== "object" || Array.isArray(args)) {
-      return rpcError(rpc.id, -32602, "Tool arguments must be an object.");
-    }
-    const payload = args as Record<string, unknown>;
-    try {
+  return {
+    listTools: async () => toolsFor((await scope(null)).principal
+      .allowedActions),
+    callTool: async (name: string, payload: Record<string, unknown>) => {
+      const action = actionFor(name);
+      if (!action) return null;
       const delegated = await scope(action);
       assertPayload(action, payload, delegated.principal);
       await chargeBudget(deps.db, delegated.principal, delegated, deps.now());
@@ -274,18 +184,15 @@ async function answer(rpc: RpcRequest, deps: McpDeps,
           action, typeof payload.organizerId === "string" ?
             payload.organizerId : null);
       }
-      const structured = result && typeof result === "object" &&
-        !Array.isArray(result) ? result as Record<string, unknown> :
-        {result};
-      return rpcResult(rpc.id, {
-        content: [{type: "text", text: JSON.stringify(structured)}],
-        structuredContent: structured});
-    } catch (error) {
-      return rpcResult(rpc.id, {isError: true,
-        content: [{type: "text", text: message(error)}]});
-    }
-  }
-  default:
-    return rpcError(rpc.id, -32601, "Method not found.");
-  }
+      return result && typeof result === "object" && !Array.isArray(result) ?
+        result as Record<string, unknown> : {result};
+    },
+  };
+}
+
+/** Serves POST /mcp for the Sales door. Returns false for any other path. */
+export function handleMcp(req: DoorRequest, res: DoorResponse,
+  deps: McpDeps): Promise<boolean> {
+  return handleDoorMcp(req, res, {db: deps.db, now: deps.now,
+    allowedHosts: deps.allowedHosts}, salesMcpDoor(deps));
 }
