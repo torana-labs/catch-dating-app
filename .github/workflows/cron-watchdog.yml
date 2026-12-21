@@ -27,6 +27,14 @@ name: Scheduled run watchdog
 # the alert run does not dispatch it twice.
 # Logic and tests: tool/ci/cron_watchdog.mjs. Operator guide:
 # docs/release_operations.md, "Scheduled run watchdog".
+# Its last step keeps one open "On-time cron dispatcher is silent" issue while
+# no run titled "Scheduled run watchdog (scheduled)" (the Worker's hourly
+# dispatch, or one by hand with dry_run off) was created in 2 hours, and closes
+# it when one is (tool/ci/cron_dispatcher_alert.mjs).
+
+# The Worker dispatches with dry_run false; that title is how the alert step
+# tells its runs from dry runs.
+run-name: ${{ github.event_name == 'workflow_dispatch' && !inputs.dry_run && 'Scheduled run watchdog (scheduled)' || 'Scheduled run watchdog' }}
 
 on:
   schedule:
@@ -129,3 +137,18 @@ jobs:
           path: ${{ runner.temp }}/alert-marker/
           if-no-files-found: error
           retention-days: 3
+
+      # One open issue while the on-time Cloudflare dispatcher sends nothing
+      # (#2651). A silent Worker opens or keeps the issue and never fails the
+      # run; only an issue that cannot be read or written does. It runs after
+      # the steps above whatever they did, so a failed check still reports.
+      - name: Alert while the on-time dispatcher is silent
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "$DRY_RUN" == "true" ]]; then args+=(--dry-run); fi
+          node tool/ci/cron_dispatcher_alert.mjs "${args[@]}"

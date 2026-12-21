@@ -2749,6 +2749,21 @@ backend and Mobile Beta, only a scheduled run or the on-time dispatch titled
 10 minutes before the cron. Another dispatch, such as the watchdog's own dev
 deploy or a run by hand, no longer stands in for it.
 
+The Worker itself can go quiet: from 14 to 21 Dec 2026 it dispatched nothing,
+and each late night looked like a GitHub delay. So the watchdog's last step
+(`tool/ci/cron_dispatcher_alert.mjs`) checks the Worker's own hourly dispatch
+of the watchdog. A watchdog dispatch with `dry_run` off is titled "Scheduled run
+watchdog (scheduled)". While no such run was created in the last 2 hours, the
+step keeps one open issue, *On-time cron dispatcher is silent*, opened through
+`openIssueOnce` (`tool/lib/github_issues.mjs`) and naming the Cloudflare fix
+from `infra/cron-dispatcher/README.md`. Later silent runs neither comment nor
+open another. The first run that sees the dispatch closes it with one comment.
+A runs listing that fails only warns, and a silent Worker never fails the
+watchdog run; only an issue the step cannot read or write does. The step runs
+even when the check before it failed. A watchdog dispatched by hand with
+`dry_run` off carries the same title and stands in for the Worker for those 2
+hours.
+
 | Workflow | Cron (UTC) | If no run started | Reported on |
 |---|---|---|---|
 | Firestore Data Validation (`data-validation.yml`) | 20:13 | Not dispatched: it uses prod, though read-only; the command includes `-f scheduled=true` | "Scheduled run missed" |

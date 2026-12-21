@@ -1,0 +1,31 @@
+{
+  "id": "ci:cron-dispatcher-alert",
+  "category": "ci",
+  "path": "tool/ci/cron_dispatcher_alert.mjs",
+  "command": "node tool/ci/cron_dispatcher_alert.mjs --dry-run",
+  "surface": "remote-write",
+  "guard": "none",
+  "guardReason": "Opens and closes the 'On-time cron dispatcher is silent' issue with gh; meant to run only as the last step of cron-watchdog.yml, and --dry-run writes nothing.",
+  "status": "active",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  },
+  "impactPaths": [
+    ".github/workflows/cron-watchdog.yml",
+    "infra/cron-dispatcher/src/index.mjs",
+    "tool/ci/cron_dispatcher_alert.mjs",
+    "tool/ci/cron_dispatcher_alert.test.mjs",
+    "tool/ci/scheduled_dispatch_gate.mjs",
+    "tool/lib/github_issues.mjs"
+  ],
+  "description": "Keeps one 'On-time cron dispatcher is silent' GitHub issue open while the Cloudflare Worker in infra/cron-dispatcher (#2651) has not dispatched the Scheduled run watchdog, titled 'Scheduled run watchdog (scheduled)', in the last 2 hours, and closes it with one comment on the first watchdog run that sees such a dispatch. A later silent run neither comments nor opens another; a runs listing that fails only warns. A silent Worker never fails the watchdog; only an issue that cannot be read or written does.",
+  "checks": [
+    "node --check tool/ci/cron_dispatcher_alert.mjs",
+    "node --test tool/ci/cron_dispatcher_alert.test.mjs"
+  ],
+  "role": "finder",
+  "runbook": "docs/release_operations.md#scheduled-run-watchdog"
+}
