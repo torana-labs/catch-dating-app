@@ -21,8 +21,11 @@ import {componentFile, loadComponentRegistry} from "./lib/component_registry.mjs
 // states and slots, so `system` is informational for Dart, whose props stay
 // idiomatic; existing `dart` and `contract` fields are never rewritten.
 //
-// CI has no design source. There --check compares props, slots and Flutter
-// sections against the committed copies, and reports what it could not compare.
+// The design source is read only when --source names it: a checkout found
+// beside the repo may be stale, and regenerating from it would quietly roll
+// committed text back. Without --source, --check compares props, slots and
+// Flutter sections against the committed copies, as CI does, and reports what
+// it could not compare; an import without --source fails.
 
 const flutterStart = "<!-- generated:flutter:start -->";
 const flutterEnd = "<!-- generated:flutter:end -->";
@@ -45,7 +48,7 @@ function runCli() {
     console.error(`Design source not found: ${source}`);
     process.exit(1);
   }
-  const sourceRoot = source ? path.resolve(source) : findDesignSource(repoRoot);
+  const sourceRoot = source ? path.resolve(source) : null;
   const result = importDesignSource({root: repoRoot, sourceRoot, check});
   for (const notice of result.notices) console.log(notice);
   if (result.problems.length > 0) {
@@ -59,15 +62,6 @@ function runCli() {
     : `Imported the design system (${result.records} records, ${result.guidelines} guidelines).`);
 }
 
-/** The sibling catch-design-source checkout of this repo or the worktree's parents. */
-export function findDesignSource(root) {
-  for (let directory = root; directory !== path.dirname(directory); directory = path.dirname(directory)) {
-    const candidate = path.join(path.dirname(directory), "catch-design-source");
-    if (fs.existsSync(path.join(candidate, "ds/catch/project/components/index.d.ts"))) return candidate;
-  }
-  return null;
-}
-
 export function importDesignSource({root, sourceRoot, check, table = systemComponents}) {
   const problems = [];
   const notices = [];
@@ -77,8 +71,8 @@ export function importDesignSource({root, sourceRoot, check, table = systemCompo
   const byId = new Map(registry.components.map((component) => [component.id, component]));
   const components = sourceRoot ? path.join(sourceRoot, "ds/catch/project/components") : null;
   if (!sourceRoot) {
-    if (!check) return {problems: ["No design source found. Pass --source <catch-design-source>."], notices, records: 0, guidelines: 0};
-    notices.push("Design source not found: compared props, slots and Flutter sections against the committed copies; states and guideline text were not compared.");
+    if (!check) return {problems: ["No design source given. Pass --source <catch-design-source>."], notices, records: 0, guidelines: 0};
+    notices.push("No design source given (--source): compared props, slots and Flutter sections against the committed copies; states and guideline text were not compared.");
   }
   const types = components
     ? fs.readFileSync(path.join(components, "index.d.ts"), "utf8")

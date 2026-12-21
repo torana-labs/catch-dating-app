@@ -5,7 +5,6 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {
-  findDesignSource,
   flutterSection,
   guidelineBody,
   importDesignSource,
@@ -79,6 +78,7 @@ function fixture() {
 
 const byId = (root, id) => loadComponentRegistry(root).components.find((component) => component.id === id);
 const fooFile = (root) => path.join(root, componentFile("catch.foo"));
+const run = (args) => spawnSync(process.execPath, ["tool/design/import_ds_props.mjs", ...args], {encoding: "utf8"});
 
 test("parses a component's own props, as a function or a forwardRef const", () => {
   const declarations = parseSystemTypes(types);
@@ -183,7 +183,7 @@ test("without the source --check still compares props, slots and Flutter section
   assert.match(importDesignSource({root, sourceRoot: null, check: true, table}).problems.join("\n"), /catch\.foo\.json: system block is stale/u);
   fs.writeFileSync(registryFile, original.replace('"CatchFoo.big"', '"CatchFoo.large"'));
   assert.match(importDesignSource({root, sourceRoot: null, check: true, table}).problems.join("\n"), /catch\.foo\.md is stale/u);
-  assert.match(importDesignSource({root, sourceRoot: null, check: false, table}).problems.join("\n"), /No design source found/u);
+  assert.match(importDesignSource({root, sourceRoot: null, check: false, table}).problems.join("\n"), /No design source given/u);
 });
 
 test("a ds/src symbol that disagrees with the table fails", () => {
@@ -192,12 +192,15 @@ test("a ds/src symbol that disagrees with the table fails", () => {
   assert.match(importDesignSource({root, sourceRoot: source, check: true, table}).problems.join("\n"), /exports Foo as CatchFooRenamed/u);
 });
 
-test("finds the design source beside the repo or above a task worktree", () => {
-  const {root, source} = fixture();
-  assert.equal(findDesignSource(root), source);
-  const worktree = path.join(root, ".claude/worktrees/task");
-  fs.mkdirSync(worktree, {recursive: true});
-  assert.equal(findDesignSource(worktree), source);
+// A catch-design-source checkout beside the repo or above a task worktree can
+// be stale; reading it unasked once rewrote committed guidelines from old text.
+// The command line reads a source only through --source, so --check here
+// compares against the committed copies whatever sits next to the checkout.
+test("without --source the command line reads no design source, even one beside the repo", () => {
+  const result = spawnSync(process.execPath, ["tool/design/import_ds_props.mjs", "--check"], {encoding: "utf8"});
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /No design source given \(--source\)/u);
+  assert.equal(run(["--check", "--source"]).status, 64);
 });
 
 test("the repository's import is current", () => {
@@ -206,7 +209,6 @@ test("the repository's import is current", () => {
 });
 
 test("the command line rejects unknown flags and a missing source", () => {
-  const run = (args) => spawnSync(process.execPath, ["tool/design/import_ds_props.mjs", ...args], {encoding: "utf8"});
   assert.equal(run(["--nope"]).status, 64);
   assert.equal(run(["--check", "--source", "/nonexistent/catch-design-source"]).status, 1);
 });
