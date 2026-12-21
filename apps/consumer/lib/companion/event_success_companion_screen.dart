@@ -95,7 +95,10 @@ void _popCompanion(BuildContext context) {
 
 /// The companion's frame on every state: a night tool screen whose top bar
 /// names the event (or the companion while it loads) and goes back when
-/// there is somewhere to go back to. The body owns its scrolling.
+/// there is somewhere to go back to. The frame scrolls the body, except on
+/// the [fixed] stage, whose motion fills the frame behind a [CatchPane].
+/// [EventSuccessCompanionKeys.scrollView] marks the frame, so a test finds
+/// the companion's page scroll in it whichever owns it.
 class CompanionScaffold extends StatelessWidget {
   const CompanionScaffold({
     super.key,
@@ -104,9 +107,13 @@ class CompanionScaffold extends StatelessWidget {
     this.kicker,
     this.dock,
     this.format,
+    this.fixed = false,
   });
 
   final Widget body;
+
+  /// The body fills the frame and scrolls itself in a [CatchPane].
+  final bool fixed;
 
   /// The event's format colour, for the spotlight and meters.
   final CatchFormat? format;
@@ -119,31 +126,39 @@ class CompanionScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final canPop = _companionCanPop(context);
+    final topBar = CatchTopBar(
+      variant: CatchTopBarVariant.tool,
+      title:
+          title ??
+          context
+              .l10n
+              .eventSuccessEventSuccessCompanionScreenTitleEventCompanion,
+      kicker: kicker,
+      back: canPop
+          ? CatchTopBarBack(
+              label: context
+                  .l10n
+                  .eventSuccessEventSuccessCompanionSharedMessageBack,
+              onPressed: () => _popCompanion(context),
+            )
+          : null,
+    );
     return CatchRoot(
       theme: CatchThemeMode.night,
       format: format,
-      child: CatchScreen(
-        topBar: CatchTopBar(
-          variant: CatchTopBarVariant.tool,
-          title:
-              title ??
-              context
-                  .l10n
-                  .eventSuccessEventSuccessCompanionScreenTitleEventCompanion,
-          kicker: kicker,
-          back: canPop
-              ? CatchTopBarBack(
-                  label: context
-                      .l10n
-                      .eventSuccessEventSuccessCompanionSharedMessageBack,
-                  onPressed: () => _popCompanion(context),
-                )
-              : null,
-        ),
-        bodyScrolls: false,
-        dock: dock,
-        body: body,
-      ),
+      child: fixed
+          ? CatchScreen.fixed(
+              key: EventSuccessCompanionKeys.scrollView,
+              topBar: topBar,
+              dock: dock,
+              body: body,
+            )
+          : CatchScreen(
+              key: EventSuccessCompanionKeys.scrollView,
+              topBar: topBar,
+              dock: dock,
+              body: body,
+            ),
     );
   }
 }

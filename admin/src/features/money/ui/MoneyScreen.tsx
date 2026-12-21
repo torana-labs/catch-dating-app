@@ -17,6 +17,7 @@ import {
   type CatchWorkspaceHeaderFilterChip,
 } from "@catch/web-ui";
 import {useState} from "react";
+import {formatMinorAmount} from "../../../shared/config/money";
 import type {Bill, BillAction, BillsMonth, MoneyIssue} from "../api/moneyRepository";
 import type {BillFilter, BillsController} from "../controllers/useBillsController";
 import type {MoneyIssuesController} from "../controllers/useMoneyIssuesController";
@@ -207,6 +208,8 @@ export function MoneyScreen({
           onClose={onCloseDetail}
           onCloseIssue={issues.close}
           onConfirmBooking={issues.confirmBooking}
+          onRecordRefund={issues.recordRefund}
+          onSendRefund={issues.sendRefund}
           onOpenBill={onOpenBill}
           onSelect={onSelectIssue}
           position={positionOf(issues.rows, issues.selected)}
@@ -311,10 +314,18 @@ function nextOf<T extends Bill | MoneyIssue>(rows: T[], selected: T): T | null {
 
 /** What to do about each kind, said in the decision bar's note. */
 const guidance: Record<MoneyIssue["kind"], string> = {
-  payment: "Confirming checks Razorpay again: it books the guest if there is room, or starts their refund.",
-  refund: "Send the refund from the organizer's Razorpay, then close this with what you did.",
-  review: "Check the payment in Razorpay, then close this with what you found.",
+  payment: "Confirming checks the payment provider again: it books the guest if there is room, or starts their refund.",
+  refund: "Send the refund through the payment provider. If the organizer already paid the guest back another way, record that and say how.",
+  review: "Check the payment with the organizer's provider, then close this with what you found, or record a refund the organizer made another way.",
   bill: "Remind the organizer or mark the bill paid from Bills.",
+};
+
+/** How each resolution reads in the issue's history. */
+const resolutionTitles: Record<NonNullable<MoneyIssue["resolution"]>["action"], string> = {
+  confirmedBooking: "Booking confirmed",
+  sentRefund: "Refund sent",
+  recordedRefund: "Refund recorded as made elsewhere",
+  closed: "Closed",
 };
 
 /** One payment issue: what is known, what happened, and the decision bar. */
@@ -327,6 +338,8 @@ function MoneyIssueInspector({
   isActing,
   actionError,
   onConfirmBooking,
+  onSendRefund,
+  onRecordRefund,
   onCloseIssue,
   onOpenBill,
   onSelect,
@@ -340,6 +353,8 @@ function MoneyIssueInspector({
   isActing: boolean;
   actionError: string | null;
   onConfirmBooking: (note: string | null) => Promise<boolean>;
+  onSendRefund: (note: string | null) => Promise<boolean>;
+  onRecordRefund: (note: string | null) => Promise<boolean>;
   onCloseIssue: (note: string | null) => Promise<boolean>;
   onOpenBill: (billId: string) => void;
   onSelect: (issueId: string) => void;
@@ -350,11 +365,11 @@ function MoneyIssueInspector({
     {label: "Who and what", value: issue.subtitle},
     {label: resolved ? "Waited" : "Waiting", value: waitingFor(issue.waitingSinceMillis, nowMillis), tone: waitingTone(issue.waitingSinceMillis, nowMillis)},
     {label: "Organizer", value: issue.organizerName ?? "—"},
-    {label: "Amount", value: billAmount(issue.amountMinor)},
+    {label: "Amount", value: formatMinorAmount(issue.amountMinor, issue.currency)},
     {label: "From", value: issueSourceLabels[issue.source]},
     {label: "Status", value: statusLabel(issue.status), tone: issue.kind === "payment" ? "warning" : undefined},
   ];
-  if (issue.providerPaymentId) facts.push({label: "Razorpay", value: issue.providerPaymentId, wide: true});
+  if (issue.providerPaymentId) facts.push({label: "Provider payment", value: issue.providerPaymentId, wide: true});
   if (issue.lastErrorCode) facts.push({label: "Last error", value: issue.lastErrorCode, tone: "danger", wide: true});
   const run = async (action: (note: string | null) => Promise<boolean>) => {
     if (await action(note)) setNote("");
@@ -362,7 +377,7 @@ function MoneyIssueInspector({
   const steps = [
     {title: `${issueKindLabels[issue.kind]} issue opened`, subtitle: issueSourceLabels[issue.source], meta: dayDate(issue.waitingSinceMillis), state: "done" as const},
     ...(issue.resolution ? [{
-      title: issue.resolution.action === "confirmedBooking" ? "Booking confirmed" : "Closed",
+      title: resolutionTitles[issue.resolution.action],
       subtitle: issue.resolution.note ?? undefined,
       meta: dayDate(issue.resolution.resolvedAtMillis),
       state: "done" as const,
@@ -376,13 +391,21 @@ function MoneyIssueInspector({
     />
   ) : (
     <CatchDock
-      danger={issue.canConfirmBooking ? {label: "Close", onPressed: isActing ? null : () => void run(onCloseIssue)} : undefined}
+      danger={issue.canConfirmBooking || issue.canSendRefund ?
+        {label: "Close", onPressed: isActing || (issue.canSendRefund && note.trim() === "") ? null : () => void run(onCloseIssue)} :
+        undefined}
       next={next ? `Then: ${next.title}` : undefined}
-      note={{label: "Note", placeholder: "What you did", value: note, onChanged: setNote, required: !issue.canConfirmBooking}}
+      note={{label: "Note", placeholder: issue.canRecordRefund ? "What you did, or how the organizer refunded the guest" : "What you did", value: note,
+        onChanged: setNote, required: !issue.canConfirmBooking && !issue.canSendRefund}}
       primary={issue.canConfirmBooking ?
         {label: "Confirm the booking", isLoading: isActing, onPressed: isActing ? null : () => void run(onConfirmBooking)} :
-        {label: "Close", isLoading: isActing, onPressed: isActing || note.trim() === "" ? null : () => void run(onCloseIssue)}}
+        issue.canSendRefund ?
+          {label: "Send the refund", isLoading: isActing, onPressed: isActing ? null : () => void run(onSendRefund)} :
+          {label: "Close", isLoading: isActing, onPressed: isActing || note.trim() === "" ? null : () => void run(onCloseIssue)}}
       recipe="pane"
+      secondary={issue.canRecordRefund ?
+        {label: "Record a refund made elsewhere", onPressed: isActing || note.trim() === "" ? null : () => void run(onRecordRefund)} :
+        undefined}
     />
   );
   return (

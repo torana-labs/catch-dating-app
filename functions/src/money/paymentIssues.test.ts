@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
+import type {CallableRequest} from "firebase-functions/v2/https";
+import {FakeDocRef, FakeFirestore} from
+  "../shared/testing/programFirestore";
 import {
+  adminManagePaymentIssuesHandler,
   billIssue,
   checkoutIssue,
   nativeIssue,
@@ -95,4 +99,70 @@ test("withholding over the cap is an issue until it is returned", () => {
     "2026-10 · return ₹2,000 to the organizer");
   assert.equal(overCapWithholdingIssue({...bill, commission: {
     withheldMinor: 400_000, overCapWithheldMinor: 0}} as never), null);
+});
+
+test("refund issues can send through the provider or be recorded as made " +
+  "elsewhere", async () => {
+  const day = 86_400_000;
+  const waiting = {purpose: "publicEvent", amountPaise: 50_000,
+    currency: "INR", refundedAmountPaise: 0, providerPaymentId: "pay_1",
+    createdAt: at(now - 3 * day), capturedAt: at(now - 2 * day),
+    updatedAt: at(now - 60_000)};
+  const store = new FakeFirestore({
+    "guestPayments/pp_due": {...waiting, status: "refundPending"},
+    "guestPayments/pp_failed": {...waiting, status: "reviewRequired",
+      lastErrorCode: "refundFailed"},
+  });
+  // Money reads resolutions with getAll and snapshot.get, which the fake
+  // leaves to transactions.
+  const db = Object.assign(store, {getAll: (...refs: FakeDocRef[]) =>
+    Promise.all(refs.map(async (ref) => {
+      const snap = await ref.get();
+      return Object.assign(snap, {get: (field: string) =>
+        (snap.data() as Record<string, unknown> | undefined)?.[field]});
+    }))});
+  const sent: string[] = [];
+  const recorded: string[] = [];
+  const call = (data: Record<string, unknown>) =>
+    adminManagePaymentIssuesHandler({auth: {uid: "operator",
+      token: {adminOwner: true}}, data: {action: "list", view: "open",
+      issueId: null, note: null, ...data}} as
+      unknown as CallableRequest<unknown>, {
+      db: () => db as unknown as FirebaseFirestore.Firestore,
+      now: () => now,
+      reconcile: async (_db, _source, paymentId) => {
+        sent.push(paymentId);
+        return "refunded";
+      },
+      recordRefund: async (_db, _source, paymentId, byUid) => {
+        recorded.push(`${paymentId}:${byUid}`);
+        return "refunded";
+      }});
+  const listed = await call({});
+  const due = listed.issues.find((issue) => issue.targetId === "pp_due");
+  const failed = listed.issues.find((issue) => issue.targetId === "pp_failed");
+  assert.deepEqual([due?.canSendRefund, due?.canRecordRefund], [true, true]);
+  assert.deepEqual([failed?.canSendRefund, failed?.canRecordRefund],
+    [false, true]);
+  assert.equal(failed?.title, "₹500 payment needs a look");
+  assert.equal(failed?.currency, "INR");
+
+  await assert.rejects(call({action: "sendRefund",
+    issueId: "publicEvent:pp_failed"}), /refund that is due/u);
+  await assert.rejects(call({action: "recordRefund",
+    issueId: "publicEvent:pp_failed", note: " "}), /how the organizer/u);
+  assert.deepEqual([sent, recorded], [[], []]);
+
+  const afterSend = await call({action: "sendRefund",
+    issueId: "publicEvent:pp_due"});
+  assert.deepEqual(afterSend.outcome, {issueId: "publicEvent:pp_due",
+    result: "refunded", statusAfter: "refunded"});
+  const afterRecord = await call({action: "recordRefund",
+    issueId: "publicEvent:pp_failed", note: "Bank transfer, ref 4471"});
+  assert.equal(afterRecord.outcome?.result, "refunded");
+  assert.deepEqual([sent, recorded], [["pp_due"], ["pp_failed:operator"]]);
+  assert.equal(afterRecord.issues.length, 0);
+  const resolved = await call({view: "resolved"});
+  assert.deepEqual(resolved.issues.map((issue) =>
+    issue.resolution?.action).sort(), ["recordedRefund", "sentRefund"]);
 });

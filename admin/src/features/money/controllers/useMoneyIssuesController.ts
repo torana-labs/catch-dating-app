@@ -4,6 +4,7 @@ import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {
   actOnIssue,
   loadIssues,
+  type IssueAction,
   type IssuesView,
   type MoneyIssue,
 } from "../api/moneyRepository";
@@ -29,6 +30,10 @@ export interface MoneyIssuesController {
   setSearch: (text: string) => void;
   select: (issueId: string) => void;
   confirmBooking: (note: string | null) => Promise<boolean>;
+  /** Sends a refund that is due through the payment's provider. */
+  sendRefund: (note: string | null) => Promise<boolean>;
+  /** Records a refund the organizer made outside the provider. */
+  recordRefund: (note: string | null) => Promise<boolean>;
   close: (note: string | null) => Promise<boolean>;
 }
 
@@ -64,7 +69,7 @@ export function useMoneyIssuesController({view: routedView, selectedIssueId =
   const selected = index >= 0 ? rows[index] : chosen ? null : rows[0] ?? null;
   const position = selected ? rows.indexOf(selected) : -1;
   const action = useMutation({
-    mutationFn: (input: {issueId: string; action: "confirmBooking" | "close";
+    mutationFn: (input: {issueId: string; action: IssueAction;
       note: string | null}) => actOnIssue(input.issueId, input.action,
       input.note),
     onSuccess: (data) => {
@@ -72,7 +77,7 @@ export function useMoneyIssuesController({view: routedView, selectedIssueId =
       void client.invalidateQueries({queryKey: key("resolved")});
     },
   });
-  const run = async (kindOfAction: "confirmBooking" | "close",
+  const run = async (kindOfAction: IssueAction,
     note: string | null) => {
     if (!selected) return false;
     const following = rows[position + 1]?.issueId ?? null;
@@ -107,6 +112,8 @@ export function useMoneyIssuesController({view: routedView, selectedIssueId =
       onSelectIssueId?.(issueId);
     },
     confirmBooking: (note) => run("confirmBooking", note),
+    sendRefund: (note) => run("sendRefund", note),
+    recordRefund: (note) => run("recordRefund", note),
     close: (note) => run("close", note),
   };
 }

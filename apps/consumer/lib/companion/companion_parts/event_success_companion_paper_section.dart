@@ -42,24 +42,20 @@ class CompanionPaperScaffold extends StatelessWidget {
               ),
             )
           : null,
-      body: CatchScrollView(
-        scrollViewKey: EventSuccessCompanionKeys.scrollView,
-        child: CatchPageBody.screen(
-          variant: CatchPageBodyVariant.fixed,
-          lane: CatchPageBodySize.reading,
-          children: [
-            CompanionPaperNavigationRow(plan: plan),
-            CompanionPaperTicket(event: event, plan: plan),
-            CompanionExpectationSection(
-              event: event,
-              plan: plan,
-              showSelfCheckIn: showSelfCheckIn,
-              eventEnded: eventEnded,
-            ),
-            if (!showSelfCheckIn)
-              CompanionPrivacySection(text: presentation.privacyLine),
-          ],
-        ),
+      body: CatchPageBody.screen(
+        lane: CatchPageBodySize.reading,
+        children: [
+          CompanionPaperNavigationRow(plan: plan),
+          CompanionPaperTicket(event: event, plan: plan),
+          CompanionExpectationSection(
+            event: event,
+            plan: plan,
+            showSelfCheckIn: showSelfCheckIn,
+            eventEnded: eventEnded,
+          ),
+          if (!showSelfCheckIn)
+            CompanionPrivacySection(text: presentation.privacyLine),
+        ],
       ),
     );
   }

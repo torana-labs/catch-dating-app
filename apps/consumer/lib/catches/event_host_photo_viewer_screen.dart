@@ -65,9 +65,8 @@ class _EventHostPhotoViewerScreenState
     // and the count read on it.
     return CatchRoot(
       theme: CatchThemeMode.night,
-      child: CatchScreen(
+      child: CatchScreen.fixed(
         key: const ValueKey<String>('after-event-photo-viewer'),
-        bodyScrolls: false,
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: photos.length > 1

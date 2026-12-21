@@ -2534,6 +2534,14 @@ provider, so a lost answer is looked up by that entry's refund id rather than
 refunded twice. `refundedAmountPaise` is the projection of processed refunds.
 Host form payment rows show the latest entry's refund id.
 
+Staff can record a refund the organizer made outside the provider, such as a
+bank transfer, from Admin Money. The processor adds a processed entry with no
+provider id and the staff member's `recordedByUid` (null on every provider
+refund), under the key `<refund key>:outside`. It does so only for a payment
+the processor would refund itself, with nothing refunded yet, and refuses
+while any entry is still `pending`, so a provider refund that may still land
+is never doubled.
+
 These payments no longer carry a payment-level `providerRefundId`; the
 callable and view rows that show one take it from `refunds[]`. When the field
 was removed (21 Dec 2026) dev and prod held no event, offer or form payment at
@@ -6827,7 +6835,8 @@ Without a `whatsapp` row, Finance uses the reserved cost of that month's
 `eventAssistanceWhatsappDispatches`, an upper bound rather than Meta's invoice.
 
 `moneyIssueResolutions/{base64url(issueId)}` records how Admin Money resolved
-an issue (confirmed booking or closed), with the record's status at that time;
+an issue (confirmed booking, refund sent, refund recorded as made elsewhere, or
+closed), with the record's status at that time;
 the issue reopens when the record moves to another status. Server-only, through
 `adminManagePaymentIssues`.
 

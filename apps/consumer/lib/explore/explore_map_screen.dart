@@ -232,7 +232,7 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
     }
 
     return CatchRoot(
-      child: CatchScreen(
+      child: CatchScreen.fixed(
         key: const ValueKey<String>('explore-map-screen'),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
@@ -259,7 +259,6 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
             ),
           ],
         ),
-        bodyScrolls: false,
         body: EventMap(
           enableNetworkTiles: widget.enableNetworkTiles,
           viewModel: map,

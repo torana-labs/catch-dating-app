@@ -411,17 +411,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
     // Beside the inbox the pane header stands in for the top bar.
     if (widget.embedded) {
-      return CatchScreen(
+      return CatchScreen.fixed(
         key: const ValueKey<String>('chat-pane'),
-        bodyScrolls: false,
         body: body,
       );
     }
 
     return CatchRoot(
-      child: CatchScreen(
+      child: CatchScreen.fixed(
         key: const ValueKey<String>('chat-screen'),
-        bodyScrolls: false,
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: chatState.name,

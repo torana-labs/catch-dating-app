@@ -206,26 +206,32 @@ let issues: Issue[] = [
     title: "₹1,500 paid, booking not confirmed",
     subtitle: "Rhea Kapoor · Nightfall: Run + Rave",
     organizerId: "sample-moonmoth", organizerName: "Moonmoth",
-    amountMinor: 150_000, waitingSinceMillis: ist("2026-11-16T18:02:00"),
+    amountMinor: 150_000, currency: "INR",
+    waitingSinceMillis: ist("2026-11-16T18:02:00"),
     status: "captured", lastErrorCode: null,
     providerPaymentId: "pay_PZ81kqSample", eventId: "sample-nightfall",
-    canConfirmBooking: true, resolution: null},
+    canConfirmBooking: true, canSendRefund: false, canRecordRefund: false,
+    resolution: null},
   {issueId: "offer:sample-p2", kind: "refund",
     source: "offer", targetId: "sample-p2",
     title: "Refund asked, not sent", subtitle: "Kabir Shah · Padel mixer",
     organizerId: "sample-padel", organizerName: "Mumbai Padel Social",
-    amountMinor: 120_000, waitingSinceMillis: ist("2026-11-17T11:00:00"),
+    amountMinor: 120_000, currency: "INR",
+    waitingSinceMillis: ist("2026-11-17T11:00:00"),
     status: "refundPending", lastErrorCode: null,
     providerPaymentId: "pay_QK19sample", eventId: "sample-padel-mixer",
-    canConfirmBooking: false, resolution: null},
+    canConfirmBooking: false, canSendRefund: true, canRecordRefund: true,
+    resolution: null},
   {issueId: "organizerBills:sample-lantern_2026-10", kind: "bill",
     source: "organizerBills", targetId: "sample-lantern_2026-10",
     title: `${brand.name} bill unpaid`, subtitle: "2026-10 · ₹6,400 · 2026-27/031",
     organizerId: "sample-lantern", organizerName: "Lantern Lane Social",
-    amountMinor: 640_000, waitingSinceMillis: ist("2026-11-18T07:00:00"),
+    amountMinor: 640_000, currency: "INR",
+    waitingSinceMillis: ist("2026-11-18T07:00:00"),
     status: "overdue",
     lastErrorCode: null, providerPaymentId: null, eventId: null,
-    canConfirmBooking: false, resolution: null},
+    canConfirmBooking: false, canSendRefund: false, canRecordRefund: false,
+    resolution: null},
 ];
 let resolved: Issue[] = [];
 
@@ -253,16 +259,31 @@ export function sampleManagePaymentIssues(
     if (payload.action === "confirmBooking" && !issue.canConfirmBooking) {
       throw new Error("Only a website or offer payment can be confirmed here.");
     }
-    outcome = {issueId: issue.issueId,
-      result: payload.action === "confirmBooking" ? "admitted" : "closed",
-      statusAfter: payload.action === "confirmBooking" ? "admitted" :
-        issue.status};
+    if (payload.action === "sendRefund" && !issue.canSendRefund) {
+      throw new Error("Only a refund that is due can be sent here.");
+    }
+    if (payload.action === "recordRefund" && (!issue.canRecordRefund ||
+        !payload.note?.trim())) {
+      throw new Error("Say how the organizer refunded the guest.");
+    }
+    const sample = {
+      confirmBooking: {result: "admitted", statusAfter: "admitted",
+        action: "confirmedBooking"},
+      sendRefund: {result: "refunded", statusAfter: "refunded",
+        action: "sentRefund"},
+      recordRefund: {result: "refunded", statusAfter: "refunded",
+        action: "recordedRefund"},
+      close: {result: "closed", statusAfter: issue.status, action: "closed"},
+    } as const;
+    const taken = sample[payload.action];
+    outcome = {issueId: issue.issueId, result: taken.result,
+      statusAfter: taken.statusAfter};
     issues = issues.filter((entry) => entry !== issue);
-    resolved = [{...issue, canConfirmBooking: false, resolution: {
+    resolved = [{...issue, canConfirmBooking: false, canSendRefund: false,
+      canRecordRefund: false, resolution: {
       schemaVersion: 1, resolutionId: issue.targetId, issueId: issue.issueId,
       kind: issue.kind, statusAtResolution: issue.status,
-      action: payload.action === "confirmBooking" ? "confirmedBooking" :
-        "closed", note: payload.note, resolvedAtMillis: nowMillis,
+      action: taken.action, note: payload.note, resolvedAtMillis: nowMillis,
       resolvedByUid: "sample-owner", title: issue.title,
       organizerName: issue.organizerName}}, ...resolved];
   }

@@ -5,6 +5,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/pump_helpers.dart';
 import 'support/golden_pump.dart';
 
 void main() {
@@ -66,7 +67,7 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
+        await pumpUi(tester);
         return tester.getSize(find.byType(CatchButton)).width;
       }
 

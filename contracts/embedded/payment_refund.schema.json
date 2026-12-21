@@ -2,10 +2,10 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/embedded/payment_refund.schema.json",
   "title": "PaymentRefund",
-  "description": "One refund of a guest payment, on any provider. A payment embeds its refunds in order; refundedAmountPaise is the sum of the processed ones. The idempotency key is frozen before the provider call, so an uncertain request is looked up, never repeated as a second refund.",
+  "description": "One refund of a guest payment, on any provider. A payment embeds its refunds in order; refundedAmountPaise is the sum of the processed ones. The idempotency key is frozen before the provider call, so an uncertain request is looked up, never repeated as a second refund. A refund made outside the provider, such as a bank transfer from the organizer, is recorded by staff with their uid and no provider id.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["amountMinor", "idempotencyKey", "providerRefundId", "state", "reason", "startedAtMillis", "settledAtMillis"],
+  "required": ["amountMinor", "idempotencyKey", "providerRefundId", "state", "reason", "startedAtMillis", "settledAtMillis", "recordedByUid"],
   "properties": {
     "amountMinor": {"type": "integer", "minimum": 1, "maximum": 100000000},
     "idempotencyKey": {"type": "string", "pattern": "^[A-Za-z0-9_:.-]{10,120}$"},
@@ -13,6 +13,7 @@
     "state": {"enum": ["pending", "processed", "failed"]},
     "reason": {"description": "cancellation: the guest or organizer cancelled under the refund policy. unfulfilled: the payment was captured but could not admit or submit.", "enum": ["cancellation", "unfulfilled"]},
     "startedAtMillis": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
-    "settledAtMillis": {"anyOf": [{"type": "integer", "minimum": 0, "maximum": 9007199254740991}, {"type": "null"}]}
+    "settledAtMillis": {"anyOf": [{"type": "integer", "minimum": 0, "maximum": 9007199254740991}, {"type": "null"}]},
+    "recordedByUid": {"description": "The staff member who recorded a refund made outside the provider; null when the provider made it.", "type": ["string", "null"], "minLength": 1, "maxLength": 128}
   }
 }

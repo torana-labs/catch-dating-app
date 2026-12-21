@@ -461,9 +461,8 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     // Beside the inbox the pane header stands in for the top bar.
     if (widget.embedded) {
       final access = current?.access;
-      return CatchScreen(
+      return CatchScreen.fixed(
         key: const ValueKey<String>('event-chat-pane'),
-        bodyScrolls: false,
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -506,9 +505,8 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     }
 
     return CatchRoot(
-      child: CatchScreen(
+      child: CatchScreen.fixed(
         key: const ValueKey<String>('event-chat-screen'),
-        bodyScrolls: false,
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: title,
