@@ -505,11 +505,12 @@ class _BadgeMetrics {
       );
     }
     return switch (size) {
-      // The system badge is 22 tall on its pale fill, with no outline.
+      // The system badge is 22 tall on its pale fill, with no outline: 3
+      // above and below the 16 px status line.
       CatchBadgeSize.sm => _BadgeMetrics(
         padding: const EdgeInsets.symmetric(
           horizontal: CatchSpacing.micro10,
-          vertical: CatchSpacing.s1,
+          vertical: CatchSpacing.micro3,
         ),
         minHeight: 0,
         bordered: false,
