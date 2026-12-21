@@ -15,8 +15,6 @@ previews, and drift-prevention checks.
 
 | File | Purpose |
 |---|---|
-| `host_shell_route_ui_audit.md` | Extensible route-by-checklist audit matrix for the Host shell destinations, with source-backed findings and reproducible compact, medium, expanded, and 200% text-scale captures. Add a destination by appending one column. |
-| `comprehensive_todo.md` | Canonical execution checklist for remaining design-parity work across sources of truth, state contracts, Widgetbook, captures, pixel comparison, composition, tokens, features, drift prevention, and pass cadence. |
 | `design/screens/screen_coverage.json` | Exhaustive route-to-screen design-parity lifecycle ledger. Its schema admits planned work, while the zero-debt composition gate accepts no planned route. |
 | `design/screens/catch.screens.json` | Machine-readable screen composition registry connecting routes, controller owners, states, captures, sections, implementation paths, and typed route-layout owners. |
 | `design/features/host_feature_responsibilities.json` | Ordered responsibility and migration contract for Today, Events, Audience, Inbox, and Organizer. It names existing action owners instead of duplicating their behavior. |

@@ -97,7 +97,6 @@ impact graph; do not create a parallel dependency graph or tracked run history.
 | Admin dashboard user stories and component catalogue | `admin_dashboard_user_stories_and_component_catalogue.md` | Tab-by-tab user stories, current workflow fit, top admin-console weaknesses, inspected-file log, and React admin primitive/component migration catalogue. |
 | Marketing app media pipeline | `marketing_app_media_pipeline.md` | Capture manifest, website screenshot sync, host vertical media slots, and drift-check workflow for app-derived marketing assets. Fed by the UI capture pipeline below. |
 | App listing screenshot production | `store/app_listing_screenshot_production_brief.md`, `store/app_listing_prototypes/README.md` | Approved Catch and Catch Host store-listing narrative, ordered shot matrix, first iPhone visual-review checkpoint, fixture and capture requirements, platform export contract, naming, QA, and upload handoff. |
-| UI capture / visual review pipeline | `plans/ui_capture_pipeline_plan.md` | One deterministic per-screen capture harness with two consumers — raw review PNGs (fast UI review after changes) and curated marketing media (feeds the manifest above). Reuses the golden harness (`matchCatchGolden`); a route-drift check keeps the screen catalog honest. |
 | Marketing landing page research | `marketing_landing_page_research.md` | Reference-site research, production rewrite rationale, guardrails, and residual marketing-site product decisions after the old tracker was folded in. |
 | Organizer/event discovery and claimable listings | `operations_platform.md` | Current Supply Intake workflow and durable Operations ownership. |
 | Shadow organizer profiles | `shadow_profiles.md` | Phone-keyed index of unclaimed organizers, the "Is this you?" read for Catch Host sign-up, phone-match claim evidence, sources and switches (all off). |
@@ -164,7 +163,6 @@ durable owners above or closed in code.
 
 | Tracker | Why It Remains |
 |---|---|
-| `ui_elevation_implementation.md` | Remaining map-pin, emblem, pigment, photo-grade, and display-face decisions with links to current owners. Completed rollout instructions and stale code examples have been removed. |
 | `public_profile_overhaul_tracker.md` | Cardless profile surfaces are implemented, but profile prompt picker, richer compatibility reasons, quality coaching, visual regression coverage, device QA, and user-facing "swipe" copy cleanup remain. |
 | `event_success_theatrical_experience_tracker.md` | Event Success live ceremony polish is active: native sensory cues, attendee moment theatre, host showtime console, invite-loop follow-up, private afterglow recap planning, and the optional First Hello arrival ritual. |
 | `sales_demo_seed_tracker.md` | Sales-grade synthetic supply is active: canonical personas/assets, cohort scope, image production, U.S./India market packs, host sales scenario, event policy coverage, and migration of lower-quality demo surfaces remain. |

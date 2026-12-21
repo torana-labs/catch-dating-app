@@ -366,8 +366,6 @@
                   "{workspaceRoot}/functions/src/**/*",
                   "{workspaceRoot}/contracts/**/*",
                   "{workspaceRoot}/widgetbook/**/*",
-                  "{workspaceRoot}/docs/design_parity/comprehensive_todo.md",
-                  "{workspaceRoot}/docs/design_parity/host_shell_route_ui_audit.md",
                   "{workspaceRoot}/docs/widget_catalog.md",
                   "{workspaceRoot}/docs/agent_operating_model.md",
                   "{workspaceRoot}/docs/app_architecture.md",

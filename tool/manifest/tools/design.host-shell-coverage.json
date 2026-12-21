@@ -7,7 +7,6 @@
     "tool/design/lib/screen_registries.mjs",
     "tool/design/check_host_shell_coverage.test.mjs",
     "design/source_packs/host-v2/host-coverage-manifest.json",
-    "docs/design_parity/host_shell_route_ui_audit.md",
     "apps/host/lib/routing/shell/host_shell_navigation.dart",
     "tool/ui_capture/check_route_inventory.mjs",
     "packages/platform/lib/routing/route_contract.dart",

@@ -97,7 +97,6 @@
       },
       "affected": {}
     },
-    "design-todo-decisions": {"direct": {"pr": {"ciTargets": ["docs", "tools"], "checkIds": ["design:comprehensive-todo-summary"]}, "merge_group": {"ciTargets": ["docs", "tools"], "checkIds": ["design:comprehensive-todo-summary"]}, "main": {"ciTargets": ["docs", "tools"], "checkIds": ["design:comprehensive-todo-summary"]}, "nightly": {"ciTargets": ["docs", "tools"], "checkIds": ["design:comprehensive-todo-summary"]}}, "affected": {}},
     "contracts-generated-flutter": {
       "direct": {
         "pr": {"ciTargets": ["contracts", "flutter"]},
@@ -752,7 +751,6 @@
   },
   "classifications": [
     {"id": "dedicated-capture-workflow", "paths": {"include": [".github/workflows/capture-freshness-ci.yml"]}, "components": ["ci.workflow.capture"], "terminal": true},
-    {"id": "design-todo-decisions", "paths": {"include": ["docs/design_parity/comprehensive_todo.md"]}, "components": ["design.todo-decisions"], "terminal": true},
     {
       "id": "admin-pending-input",
       "paths": {"include": [
@@ -958,7 +956,6 @@
           "TESTS.md"
         ],
         "exclude": [
-          "docs/design_parity/comprehensive_todo.md",
           "AGENTS.md",
           "CLAUDE.md",
           "PROJECT_CONTEXT.md",
@@ -1003,7 +1000,6 @@
   "components": [
     {"id": "marketing.capture-freshness", "owner": "marketing_website", "risk": "standard", "operationProfile": "capture-freshness", "pathType": "consumer", "dependsOn": ["web.marketing"], "alsoAffects": [], "description": "Exact-source native capture production, input provenance, image bytes, website copies and design metadata for website and capture-tool changes. App render inputs select it in the merge queue only (the app profiles' merge_group operations), so main reuses the queue's captures; without a queue run the marketing release produces and checks captures itself before it publishes. Consumers import the immutable bundle before validation."},
     {"id": "ci.workflow.capture", "owner": "repository_tooling", "risk": "high", "operationProfile": "ci-workflow-capture", "pathType": "terminal", "dependsOn": [], "alsoAffects": [], "description": "Dedicated capture freshness workflow validates provenance and policy without release authority."},
-    {"id": "design.todo-decisions", "owner": "design_system", "risk": "standard", "operationProfile": "design-todo-decisions", "pathType": "terminal", "dependsOn": [], "alsoAffects": [], "description": "Authored design-priority decisions retain scoped integrity checks; migration counts are derived at consumption."},
     {"id": "ci.workflow.app-builds", "owner": "repository_tooling", "risk": "high", "operationProfile": "ci-workflow-app-builds", "pathType": "terminal", "dependsOn": [], "alsoAffects": [], "description": "App build orchestration validates both app roles on every platform plus toolchain and policy checks, without backend or mobile release authority."},
     {"id": "ci.native-dependency-cache", "owner": "repository_tooling", "risk": "high", "operationProfile": "ci-native-dependency-cache", "pathType": "terminal", "dependsOn": [], "alsoAffects": [], "description": "CocoaPods download caching validates both iOS callers and macOS smoke plus toolchain and policy checks, without deployment or release authority."},
     {"id": "ci.backend-delivery", "owner": "repository_tooling", "risk": "high", "operationProfile": "backend-delivery-control", "pathType": "terminal", "dependsOn": [], "alsoAffects": [], "description": "Exclusive backend delivery workflows and verifiers validate backend payloads and control-plane guards without compiling unrelated clients or authorizing deployment."},

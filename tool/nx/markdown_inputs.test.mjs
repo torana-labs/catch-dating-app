@@ -43,7 +43,6 @@ export const markdownReaders = {
   // The kit token importer rewrites and checks the mapping table in the source pack README.
   "tool/design/playbook/import_kit_tokens.mjs": {"design/source_packs/website-playbook/README.md": ["tools"]},
   "tool/design/build_host_feature_responsibilities.mjs": {"apps/host/lib/**/README.md": ["tools"]},
-  "tool/design/check_comprehensive_todo_summary.mjs": {"docs/design_parity/comprehensive_todo.md": ["tools"]},
   "tool/design/component_matrix.mjs": {"design/components/component_matrix.md": ["tools"]},
   // The component READMEs it reads come from the design source (--source), not the repository.
   "tool/design/import_ds_props.mjs": {"design/components/guidelines/*.md": ["tools"]},
@@ -206,13 +205,13 @@ test("negative control: dropping a document from lane-tools is caught", () => {
   const nxJson = readJson("nx.json");
   const tools = nxJson.plugins.find((entry) => entry.plugin === "./tool/nx/catch_projects.mjs").options.sourceProjects
     .find((project) => project.name === "lane-tools").targets.lane;
-  const todo = "docs/design_parity/comprehensive_todo.md";
-  assert.equal(laneToolsCovers(nxJson, todo), true);
-  tools.inputs = tools.inputs.filter((input) => !input.endsWith(todo));
-  assert.equal(laneToolsCovers(nxJson, todo), false);
+  const doc = "docs/agent_operating_model.md";
+  assert.equal(laneToolsCovers(nxJson, doc), true);
+  tools.inputs = tools.inputs.filter((input) => !input.endsWith(doc));
+  assert.equal(laneToolsCovers(nxJson, doc), false);
   // A negation removes a document a glob would include.
-  tools.inputs.push("{workspaceRoot}/docs/design_parity/*", `!{workspaceRoot}/docs/design_parity/*.md`);
-  assert.equal(laneToolsCovers(nxJson, todo), false);
+  tools.inputs.push("{workspaceRoot}/docs/*", `!{workspaceRoot}/docs/*.md`);
+  assert.equal(laneToolsCovers(nxJson, doc), false);
 });
 
 test("each document a check reads selects the lanes that run the check", () => {
