@@ -99,6 +99,8 @@ export class FormPaymentTestStore {
       const result = await work({
         get: async (ref) => {
           assert.equal(writes.size, 0, "Reads must precede writes");
+          // A query reads its matching documents, as a Firestore tx can.
+          if (!("path" in ref)) return (ref as {get: () => never}).get();
           return this.snapshot(ref.path);
         },
         create: (ref, data) => {
