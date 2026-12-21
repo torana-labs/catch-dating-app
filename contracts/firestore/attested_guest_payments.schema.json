@@ -1,0 +1,274 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/attested_guest_payments.schema.json",
+  "title": "AttestedGuestPaymentDocument",
+  "x-firestore-collection": "guestPayments",
+  "x-firestore-path": "guestPayments/{paymentId}",
+  "description": "A payment the organizer collected themselves and confirms: a document in the single guest-payment ledger guestPayments/{paymentId} with purpose attested (every guest payment shares that ledger; purpose names the flow). The guest paid on the organizer's own payment link, over a local transfer rail from contracts/catalogs/payments.json, or in cash, so no provider confirms it: it opens pending when the payment is recorded and the organizer marks it received or rejected. The id is ap_ and a hash of the offer and its generation, so one offer generation has one record. It carries no provider ids, routing or capture time, and bills, sales, guest receipts and payment issues do not read it: Catch takes no commission on money it never handled. Server-only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "purpose",
+    "for",
+    "organizerId",
+    "eventId",
+    "contactId",
+    "responseId",
+    "method",
+    "confirmation",
+    "rail",
+    "reference",
+    "amountMinor",
+    "currency",
+    "termsRevision",
+    "termsHash",
+    "status",
+    "recordedByUid",
+    "recordedAtMillis",
+    "attestedByUid",
+    "attestedAtMillis",
+    "statementChecked",
+    "note",
+    "refundedAmountMinor",
+    "refunds",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "purpose": {
+      "type": "string",
+      "const": "attested",
+      "description": "A host-attested payment. guestPayments holds every guest payment; purpose names the flow that owns this document.",
+      "x-catch-ownership": "server-only"
+    },
+    "for": {
+      "description": "What the payment is for. offer: one generation of an event offer; a reissued offer is a new generation and a new record.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "offerId",
+        "generation"
+      ],
+      "properties": {
+        "kind": {
+          "const": "offer"
+        },
+        "offerId": {
+          "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "organizerId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+    },
+    "eventId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+    },
+    "contactId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+    },
+    "responseId": {
+      "description": "The form response the offer answered, or null for an offer sent without one.",
+      "anyOf": [
+        {
+          "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "method": {
+      "description": "How the guest paid. Provider checkout is never attested: it has its own purposes.",
+      "enum": [
+        "paymentLink",
+        "localTransfer",
+        "cash"
+      ]
+    },
+    "confirmation": {
+      "const": "hostAttested",
+      "description": "The organizer, not a payment provider, confirms this payment."
+    },
+    "rail": {
+      "description": "The transferRails id from contracts/catalogs/payments.json the guest paid over. Set for localTransfer and null otherwise.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Za-z][A-Za-z0-9]{0,39}$"
+    },
+    "reference": {
+      "$ref": "../shared/collection_methods.schema.json#/definitions/paymentReference"
+    },
+    "amountMinor": {
+      "description": "What the guest paid, in the currency's minor units.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000000
+    },
+    "currency": {
+      "$ref": "../shared/payment_routing.schema.json#/definitions/paymentCurrency"
+    },
+    "termsRevision": {
+      "description": "The revision of the event's payment terms the guest was offered.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000000
+    },
+    "termsHash": {
+      "description": "The SHA-256 hash of those payment terms, so a later change to them never rewrites what this guest agreed to.",
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "status": {
+      "description": "pending: recorded, not yet confirmed. received: the organizer confirmed the money arrived. rejected: the organizer said it did not.",
+      "enum": [
+        "pending",
+        "received",
+        "rejected"
+      ]
+    },
+    "recordedByUid": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId",
+      "description": "Who recorded the payment: the guest who said they paid, or the organizer's team member who logged it."
+    },
+    "recordedAtMillis": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "attestedByUid": {
+      "description": "The organizer's team member who marked the payment received or rejected; null while pending.",
+      "anyOf": [
+        {
+          "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "attestedAtMillis": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "statementChecked": {
+      "description": "Whether the organizer said they checked the reference against their bank, wallet or payment-page statement when they confirmed it.",
+      "type": "boolean"
+    },
+    "note": {
+      "description": "The organizer's own note on the payment.",
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "refundedAmountMinor": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000000
+    },
+    "refunds": {
+      "description": "Every refund of this payment, in order. Written empty when the payment is recorded.",
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "$ref": "../embedded/payment_refund.schema.json"
+      }
+    },
+    "createdAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    },
+    "updatedAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "method": {
+            "const": "localTransfer"
+          }
+        },
+        "required": [
+          "method"
+        ]
+      },
+      "then": {
+        "properties": {
+          "rail": {
+            "type": "string"
+          },
+          "reference": {
+            "properties": {
+              "kind": {
+                "const": "transfer"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "rail": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "pending"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "attestedByUid": {
+            "type": "null"
+          },
+          "attestedAtMillis": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "attestedByUid": {
+            "type": "string"
+          },
+          "attestedAtMillis": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  ]
+}

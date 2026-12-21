@@ -291,6 +291,7 @@
   "ConfigureEventRegistrationCallablePayload",
   "ConfigureEventRegistrationCallableResponse",
   "OrganizerEventOfferPaymentDocument",
+  "AttestedGuestPaymentDocument",
   "OrganizerEventOfferRecipientDocument",
   "PaymentRoutingSnapshot",
   "CommercialTerms",

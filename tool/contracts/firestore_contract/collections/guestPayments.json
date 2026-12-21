@@ -8,7 +8,7 @@
     "keeps guest payment state server-only",
     "lets a guest read only their own booking payments"
   ],
-  "owner": "guest checkout server operations; purpose names the owning flow (publicEvent, form, offer, booking)",
+  "owner": "guest checkout server operations; purpose names the owning flow (publicEvent, form, offer, booking, attested)",
   "writerContext": "payments",
   "read": "website, form and offer payments server only, through owner and manager callable projections; a guest reads their own in-app booking payments (purpose booking)",
   "write": "server only",
@@ -19,6 +19,7 @@
     "findOrganizerFormPayment",
     "reconcileOrganizerFormPayments",
     "createStripeCheckoutSession",
+    "manageOrganizerRefunds",
     "onHostRosterInsightBookingPaymentChanged"
   ],
   "migrationNotes": [
