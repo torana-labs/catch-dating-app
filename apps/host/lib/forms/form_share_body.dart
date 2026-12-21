@@ -59,7 +59,6 @@ class HostFormShareBody extends StatelessWidget {
       ),
     );
     return CatchPageBody.screen(
-      variant: CatchPageBodyVariant.fixed,
       gap: CatchPageBodyGap.tight,
       children: [
         if (url == null) CatchSkeleton.content(child: link) else link,

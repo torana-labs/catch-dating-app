@@ -42,6 +42,7 @@
       ]
     },
     "sourceOwner": {
+      "description": "The source collection that owns an item. hostPaymentAccounts is a stable persisted label for payout setup, whose source is now the organizer's onboarded connection in organizerPaymentConnections; older Host apps reject unknown values.",
       "type": "string",
       "enum": [
         "events",

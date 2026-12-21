@@ -121,14 +121,16 @@ void main() {
       expect(_lastRowBottom(tester), lessThanOrEqualTo(_barTop(tester)));
     });
 
-    testWidgets('a fixed page body that scrolls itself', (tester) async {
+    testWidgets('a pane on a fixed screen', (tester) async {
       await _pump(
         tester,
         CatchScreen.fixed(
           topBar: _topBar,
-          body: CatchPageBody.screen(
-            gap: CatchPageBodyGap.none,
-            children: _rowsList(),
+          body: CatchPane(
+            child: CatchPageBody.screen(
+              gap: CatchPageBodyGap.none,
+              children: _rowsList(),
+            ),
           ),
         ),
       );
@@ -154,9 +156,11 @@ void main() {
             CatchScreenView.fixed(
               value: 'past',
               label: 'Past',
-              body: CatchPageBody.screen(
-                gap: CatchPageBodyGap.none,
-                children: _rowsList(),
+              body: CatchPane(
+                child: CatchPageBody.screen(
+                  gap: CatchPageBodyGap.none,
+                  children: _rowsList(),
+                ),
               ),
             ),
           ],
@@ -237,7 +241,7 @@ void main() {
       expect(_lastRowBottom(tester), dock.top);
     });
 
-    testWidgets('a fixed page body ends its breathing room above the dock', (
+    testWidgets('a pane ends its breathing room above the dock', (
       tester,
     ) async {
       await _pump(
@@ -245,9 +249,11 @@ void main() {
         CatchScreen.fixed(
           topBar: _topBar,
           dock: _dock,
-          body: CatchPageBody.screen(
-            gap: CatchPageBodyGap.none,
-            children: _rowsList(),
+          body: CatchPane(
+            child: CatchPageBody.screen(
+              gap: CatchPageBodyGap.none,
+              children: _rowsList(),
+            ),
           ),
         ),
       );
@@ -270,14 +276,16 @@ void main() {
       expect(_lastRowBottom(tester), 800 - _homeIndicator);
     });
 
-    testWidgets('a fixed page body', (tester) async {
+    testWidgets('a pane on a fixed screen', (tester) async {
       await _pump(
         tester,
         CatchScreen.fixed(
           topBar: _topBar,
-          body: CatchPageBody.screen(
-            gap: CatchPageBodyGap.none,
-            children: _rowsList(),
+          body: CatchPane(
+            child: CatchPageBody.screen(
+              gap: CatchPageBodyGap.none,
+              children: _rowsList(),
+            ),
           ),
         ),
         shell: false,
@@ -338,9 +346,11 @@ void main() {
       tester,
       CatchScreen.fixed(
         topBar: _topBar,
-        body: CatchPageBody.screen(
-          gap: CatchPageBodyGap.none,
-          children: _rowsList(),
+        body: CatchPane(
+          child: CatchPageBody.screen(
+            gap: CatchPageBodyGap.none,
+            children: _rowsList(),
+          ),
         ),
       ),
       platform: TargetPlatform.android,
@@ -387,6 +397,21 @@ void main() {
       expect(scrollViews(tester), hasLength(1));
       await _scrollToEnd(tester);
       expect(_lastRowBottom(tester), lessThanOrEqualTo(_barTop(tester)));
+    });
+
+    testWidgets('a page body in a bounded box adds no scroll', (tester) async {
+      await _pump(
+        tester,
+        CatchScreen.fixed(
+          topBar: _topBar,
+          body: CatchPageBody.screen(
+            gap: CatchPageBodyGap.none,
+            children: _rowsList().take(3).toList(),
+          ),
+        ),
+      );
+
+      expect(find.byType(Scrollable), findsNothing);
     });
 
     testWidgets('a pane alone on a fixed screen is the page scroll', (

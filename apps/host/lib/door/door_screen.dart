@@ -234,43 +234,43 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
             onPressed: () => unawaited(_addWalkIn()),
           )
         : null;
+    const key = ValueKey<String>('door-screen');
+    final topBar = CatchTopBar(
+      variant: CatchTopBarVariant.live,
+      title: event?.title ?? l10n.doorTitle,
+      kicker: event == null
+          ? null
+          : l10n.doorKicker(time: EventFormatters.time(event.startTime)),
+      back: CatchTopBarBack(
+        label: l10n.doorBack,
+        onPressed: () => hostWorkspaceBack(
+          context,
+          fallback: access.role == null
+              ? Routes.hostTodayScreen.path
+              : Routes.hostWorkScreen.path,
+        ),
+      ),
+      live: l10n.doorLiveTag,
+    );
+    final dock = switch ((scan, walkIn)) {
+      (final scan?, _) => CatchDock(
+        placement: CatchDockPlacement.bar,
+        primary: scan,
+        secondary: walkIn,
+      ),
+      (null, final walkIn?) => CatchDock(
+        placement: CatchDockPlacement.bar,
+        primary: walkIn,
+      ),
+      (null, null) => null,
+    };
     return CatchRoot(
       theme: CatchThemeMode.night,
       format: format,
-      child: CatchScreen(
-        key: const ValueKey<String>('door-screen'),
-        bodyScrolls: !DoorBody.panesFor(context, state.status),
-        topBar: CatchTopBar(
-          variant: CatchTopBarVariant.live,
-          title: event?.title ?? l10n.doorTitle,
-          kicker: event == null
-              ? null
-              : l10n.doorKicker(time: EventFormatters.time(event.startTime)),
-          back: CatchTopBarBack(
-            label: l10n.doorBack,
-            onPressed: () => hostWorkspaceBack(
-              context,
-              fallback: access.role == null
-                  ? Routes.hostTodayScreen.path
-                  : Routes.hostWorkScreen.path,
-            ),
-          ),
-          live: l10n.doorLiveTag,
-        ),
-        body: body,
-        dock: switch ((scan, walkIn)) {
-          (final scan?, _) => CatchDock(
-            placement: CatchDockPlacement.bar,
-            primary: scan,
-            secondary: walkIn,
-          ),
-          (null, final walkIn?) => CatchDock(
-            placement: CatchDockPlacement.bar,
-            primary: walkIn,
-          ),
-          (null, null) => null,
-        },
-      ),
+      // When the door shows panes, they scroll on their own.
+      child: DoorBody.panesFor(context, state.status)
+          ? CatchScreen.fixed(key: key, topBar: topBar, body: body, dock: dock)
+          : CatchScreen(key: key, topBar: topBar, body: body, dock: dock),
     );
   }
 

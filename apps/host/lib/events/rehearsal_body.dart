@@ -55,7 +55,6 @@ class HostRehearsalBody extends StatelessWidget {
               CatchBadge(
                 label: l10n.hostEventsRehearsalBadge,
                 tone: CatchBadgeTone.warning,
-                size: CatchBadgeSize.md,
               ),
             ],
           ),

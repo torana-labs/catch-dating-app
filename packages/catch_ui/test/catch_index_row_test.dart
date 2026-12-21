@@ -296,13 +296,17 @@ void _subtitleTests() {
     onTap: () {},
   );
 
-  testWidgets('a system subtitle keeps one line at 1x', (tester) async {
+  testWidgets('a system subtitle wraps to two lines, then an ellipsis', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await _pump(tester, row());
-    expect(tester.widget<Text>(find.text(subtitle)).maxLines, 1);
+    final text = tester.widget<Text>(find.text(subtitle));
+    expect(text.maxLines, 2);
+    expect(text.overflow, TextOverflow.ellipsis);
   });
 
   testWidgets('at large text a system subtitle wraps like the title', (

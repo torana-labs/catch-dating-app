@@ -276,9 +276,8 @@ void main() {
 
     expect(find.text('obstruction:88.0'), findsOneWidget);
     // The frame's page scroll ends clear of the floating bar (88) after the
-    // body's own terminal breathing room (screenPb), and the body itself
-    // does not scroll.
-    expect(find.byType(CatchScrollView), findsNothing);
+    // body's own terminal breathing room (screenPb); the body adds no
+    // scroll of its own, so the frame's is the only one.
     expect(
       tester
           .widget<SingleChildScrollView>(find.byType(SingleChildScrollView))
@@ -319,7 +318,6 @@ Widget _sectionPage({
   CatchSectionListMode mode = CatchSectionListMode.centered,
 }) => CatchScreen(
   body: CatchPageBody.screen(
-    variant: CatchPageBodyVariant.fixed,
     child: CatchSectionList.responsive(
       emptyStateOmitted: true,
       mode: mode,

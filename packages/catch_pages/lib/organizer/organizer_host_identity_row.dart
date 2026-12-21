@@ -38,21 +38,17 @@ class OrganizerTagList extends StatelessWidget {
     super.key,
     required this.tags,
     this.tone = CatchBadgeTone.brand,
-    this.size = CatchBadgeSize.sm,
   });
 
   final List<String> tags;
   final CatchBadgeTone tone;
-  final CatchBadgeSize size;
 
   @override
   Widget build(BuildContext context) {
     return Wrap(
       spacing: CatchSpacing.micro6,
       runSpacing: CatchSpacing.micro6,
-      children: [
-        for (final tag in tags) CatchBadge(label: tag, tone: tone, size: size),
-      ],
+      children: [for (final tag in tags) CatchBadge(label: tag, tone: tone)],
     );
   }
 }

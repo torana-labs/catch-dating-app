@@ -94,8 +94,8 @@ Typed handoffs:
 - `contracts/firestore/contact_permissions.schema.json`
 - `contracts/firestore/event_attendees.schema.json`
 - `contracts/firestore/host_analytics_snapshots.schema.json`
-- `contracts/firestore/host_payment_accounts.schema.json`
 - `contracts/firestore/host_profiles.schema.json`
+- `contracts/firestore/organizer_payment_connections.schema.json`
 - `contracts/firestore/organizer_team_memberships.schema.json`
 - `contracts/firestore/organizers.schema.json`
 - `contracts/storage/organizer_logo_images.schema.json`

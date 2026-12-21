@@ -7,7 +7,6 @@
     "routes": "tool/ui_capture/check_route_inventory.mjs",
     "captures": "tool/ui_capture/capture_coverage.json",
     "screenRegistry": "design/screens/catch.screens.json",
-    "audit": "docs/design_parity/host_shell_route_ui_audit.md",
     "check": "node tool/design/check_host_shell_coverage.mjs"
   },
   "responsiveContract": {

@@ -25,7 +25,10 @@ Future<void> pumpPeopleBody(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: CatchRoot(
-        child: CatchScreen(bodyScrolls: !expanded, body: body, dock: dock),
+        // As the screen frames it: wide, the panes scroll on their own.
+        child: expanded
+            ? CatchScreen.fixed(body: body, dock: dock)
+            : CatchScreen(body: body, dock: dock),
       ),
     ),
   );

@@ -56,8 +56,7 @@ class _JoinPreviewState extends State<_JoinPreview> {
 
   @override
   Widget build(BuildContext context) => CatchRoot(
-    child: CatchScreen(
-      bodyScrolls: false,
+    child: CatchScreen.fixed(
       topBar: const CatchTopBar(
         variant: CatchTopBarVariant.tool,
         title: 'RSVP coffee afternoon',

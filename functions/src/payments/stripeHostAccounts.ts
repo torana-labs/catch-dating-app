@@ -5,7 +5,7 @@ import {
 } from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import type {
-  HostPaymentAccountDocument,
+  OrganizerPaymentConnectionDocument,
   UserProfileDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import {requireAuth} from "../shared/auth";
@@ -36,24 +36,46 @@ import {
   stripeConnectReturnUrlValue,
   stripeSecretKey,
 } from "./stripe";
-import {ownsAnOrganizer} from "./hostPayoutAuthority";
-import {findHostPaymentAccount, providerAccountId} from
-  "./hostPaymentAccounts";
+import {requireOrganizerManager} from "../shared/organizerManagerAuthority";
+import {
+  type ConnectionOnboarding,
+  findOnboardedConnection,
+  isOnboardedConnection,
+  type OnboardedConnection,
+  onboardedConnectionDocument,
+  type PaymentMode,
+  stripeModeFromKey,
+} from "./hostPaymentAccounts";
 
 interface StripeHostAccountDeps {
   firestore: () => FirebaseFirestore.Firestore;
   stripe: () => StripeClient;
   serverTimestamp: () => unknown;
+  /** Test or live, from the configured Stripe key. */
+  mode?: () => PaymentMode;
   checkRateLimit?: typeof defaultCheckRateLimit;
+  requireManager?: typeof requireOrganizerManager;
 }
 
 const defaultDeps: StripeHostAccountDeps = {
   firestore: () => admin.firestore(),
   stripe: createStripeClient,
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
+  mode: () => stripeModeFromKey(stripeSecretKey.value()),
   checkRateLimit: defaultCheckRateLimit,
+  requireManager: requireOrganizerManager,
 };
 
+/** The Stripe mode the deps run in; defaults to the configured key's mode. */
+function stripeMode(deps: StripeHostAccountDeps): PaymentMode {
+  return (deps.mode ?? (() => stripeModeFromKey(stripeSecretKey.value())))();
+}
+
+/**
+ * Starts or resumes an organizer's Stripe Connect hosted onboarding. The
+ * account belongs to the organizer, at organizerPaymentConnections/
+ * {organizerId}_stripe_{mode}; any owner or manager may continue it.
+ */
 export async function createStripeHostOnboardingLinkHandler(
   request: CallableRequest<unknown>,
   deps: StripeHostAccountDeps = defaultDeps
@@ -66,24 +88,22 @@ export async function createStripeHostOnboardingLinkHandler(
     validateCreateStripeHostOnboardingLinkCallablePayload,
     normalizeStripeHostOnboardingPayload
   );
+  const {organizerId} = payload;
   const db = deps.firestore();
   await deps.checkRateLimit?.(db, uid, "createStripeHostOnboardingLink", {
     maxRequests: 5, windowMs: 60 * 1000,
   });
+  await (deps.requireManager ?? requireOrganizerManager)({
+    db, organizerId, actorUid: uid,
+  });
+  const mode = stripeMode(deps);
 
-  const [userSnap, isOwner, existing] = await Promise.all([
+  const [userSnap, existing] = await Promise.all([
     db.collection("users").doc(uid).get(),
-    ownsAnOrganizer(db, uid),
-    findHostPaymentAccount(db, uid, "stripe"),
+    findOnboardedConnection(db, organizerId, "stripe", mode),
   ]);
   if (!userSnap.exists) {
     throw new HttpsError("not-found", "User profile not found.");
-  }
-  if (!isOwner) {
-    throw new HttpsError(
-      "permission-denied",
-      "Only organizer owners can set up payouts."
-    );
   }
 
   const user = requireDoc<UserProfileDocument>(
@@ -91,23 +111,24 @@ export async function createStripeHostOnboardingLinkHandler(
     "UserProfileDocument"
   );
   const stripe = deps.stripe();
-  const existingAccount = existing.account;
-  const account = existingAccount === null ?
+  const previous = existing.connection;
+  const account = previous?.accountId ?
+    await stripe.retrieveConnectedAccount(previous.accountId) :
     await stripe.createConnectedAccount({
       contactEmail: user.email,
       displayName: publicDisplayName(user),
       country: payload.country ?? "US",
       defaultCurrency: payload.defaultCurrency ?? "USD",
-    }) :
-    await stripe.retrieveConnectedAccount(providerAccountId(existingAccount));
+    });
 
-  await writeHostPaymentAccount({
-    accountRef: existing.ref,
-    uid,
+  await existing.ref.set(stripeConnectionDocument({
+    organizerId,
+    mode,
+    connectedByUid: uid,
     account,
-    createdAt: existingAccount === null ? deps.serverTimestamp() : undefined,
-    updatedAt: deps.serverTimestamp(),
-  });
+    previous,
+    now: deps.serverTimestamp(),
+  }));
 
   const link = await stripe.createAccountLink({
     accountId: account.id,
@@ -120,9 +141,11 @@ export async function createStripeHostOnboardingLinkHandler(
 export async function refreshStripeHostPaymentAccountHandler(
   request: CallableRequest<unknown>,
   deps: StripeHostAccountDeps = defaultDeps
-): Promise<{account: HostPaymentAccountDocument | null}> {
+): Promise<{connection: OrganizerPaymentConnectionDocument | null}> {
   const uid = requireAuth(request);
-  validateCallableWithAjv<RefreshStripeHostPaymentAccountCallablePayload>(
+  const {organizerId} = validateCallableWithAjv<
+    RefreshStripeHostPaymentAccountCallablePayload
+  >(
     request,
     validateRefreshStripeHostPaymentAccountCallablePayload,
     normalizeRefreshStripeHostPayload
@@ -131,125 +154,114 @@ export async function refreshStripeHostPaymentAccountHandler(
   await deps.checkRateLimit?.(db, uid, "refreshStripeHostPaymentAccount", {
     maxRequests: 20, windowMs: 60 * 1000,
   });
-  const existing = await findHostPaymentAccount(db, uid, "stripe");
-  if (!existing.account) {
-    return {account: null};
-  }
-  const existingAccount = existing.account;
-  const account = await deps.stripe().retrieveConnectedAccount(
-    providerAccountId(existingAccount)
-  );
-  const next = hostPaymentAccountDocument({
-    uid,
-    account,
-    createdAt: existingAccount.createdAt,
-    updatedAt: deps.serverTimestamp(),
-    lastStripeEventId: existingAccount.lastStripeEventId ?? null,
+  await (deps.requireManager ?? requireOrganizerManager)({
+    db, organizerId, actorUid: uid,
   });
-  await existing.ref.set(next, {merge: true});
-  return {account: next};
+  const mode = stripeMode(deps);
+  const existing = await findOnboardedConnection(db, organizerId, "stripe",
+    mode);
+  const previous = existing.connection;
+  if (!previous?.accountId) {
+    return {connection: null};
+  }
+  const account = await deps.stripe().retrieveConnectedAccount(
+    previous.accountId
+  );
+  const next = stripeConnectionDocument({
+    organizerId,
+    mode,
+    connectedByUid: previous.connectedByUid,
+    account,
+    previous,
+    now: deps.serverTimestamp(),
+  });
+  await existing.ref.set(next);
+  return {connection: next};
 }
 
-export async function syncHostPaymentAccountByStripeAccountId({
+/** Applies a Stripe account webhook to the organizer connection it names. */
+export async function syncStripeConnectionByAccountId({
   db,
   stripeAccountId,
   account,
   serverTimestamp,
-  lastStripeEventId,
+  lastProviderEventId,
 }: {
   db: FirebaseFirestore.Firestore;
   stripeAccountId: string;
   account: StripeAccountSnapshot;
   serverTimestamp: unknown;
-  lastStripeEventId?: string;
+  lastProviderEventId?: string;
 }): Promise<void> {
   const snap = await db
-    .collection("hostPaymentAccounts")
-    .where("stripeAccountId", "==", stripeAccountId)
+    .collection("organizerPaymentConnections")
+    .where("provider", "==", "stripe")
+    .where("accountId", "==", stripeAccountId)
     .limit(1)
     .get();
   if (snap.empty) return;
   const doc = snap.docs[0];
-  const existing = requireDoc<HostPaymentAccountDocument>(
-    doc,
-    "HostPaymentAccountDocument"
-  );
-  await doc.ref.set(
-    hostPaymentAccountDocument({
-      uid: existing.userId,
-      account,
-      createdAt: existing.createdAt,
-      updatedAt: serverTimestamp,
-      lastStripeEventId: lastStripeEventId ??
-        existing.lastStripeEventId ??
-        null,
-    }),
-    {merge: true}
-  );
+  const previous = doc.data();
+  if (!isOnboardedConnection(previous, "stripe")) return;
+  await doc.ref.set(stripeConnectionDocument({
+    organizerId: previous.organizerId,
+    mode: previous.mode,
+    connectedByUid: previous.connectedByUid,
+    account,
+    previous,
+    now: serverTimestamp,
+    lastProviderEventId,
+  }));
 }
 
-function hostPaymentAccountDocument({
-  uid,
+function stripeConnectionDocument({
+  organizerId,
+  mode,
+  connectedByUid,
   account,
-  createdAt,
-  updatedAt,
-  lastStripeEventId = null,
+  previous,
+  now,
+  lastProviderEventId,
 }: {
-  uid: string;
+  organizerId: string;
+  mode: PaymentMode;
+  connectedByUid: string;
   account: StripeAccountSnapshot;
-  createdAt: unknown;
-  updatedAt: unknown;
-  lastStripeEventId?: string | null;
-}): HostPaymentAccountDocument {
-  return {
-    userId: uid,
-    provider: "stripe",
+  previous: OnboardedConnection | null;
+  now: unknown;
+  lastProviderEventId?: string;
+}): OnboardedConnection {
+  const onboarding: ConnectionOnboarding = {
     country: account.country,
     defaultCurrency: account.defaultCurrency,
-    providerAccountId: account.id,
-    stripeAccountId: account.id,
-    razorpayAccountId: "",
-    razorpayProductId: null,
     chargesEnabled: account.chargesEnabled,
     payoutsEnabled: account.payoutsEnabled,
     detailsSubmitted: account.detailsSubmitted,
-    onboardingStatus: onboardingStatus(account),
+    status: onboardingStatus(account),
     disabledReason: account.requirements.disabledReason,
     requirementsCurrentlyDue: unique(account.requirements.currentlyDue),
     requirementsPastDue: unique(account.requirements.pastDue),
     requirementsPendingVerification:
       unique(account.requirements.pendingVerification),
-    lastStripeEventId,
-    createdAt: createdAt as FirebaseFirestore.Timestamp,
-    updatedAt: updatedAt as FirebaseFirestore.Timestamp,
+    razorpayProductId: null,
+    lastProviderEventId: lastProviderEventId ??
+      previous?.onboarding.lastProviderEventId ?? null,
   };
-}
-
-async function writeHostPaymentAccount({
-  accountRef,
-  uid,
-  account,
-  createdAt,
-  updatedAt,
-}: {
-  accountRef: FirebaseFirestore.DocumentReference;
-  uid: string;
-  account: StripeAccountSnapshot;
-  createdAt?: unknown;
-  updatedAt: unknown;
-}) {
-  const base = hostPaymentAccountDocument({
-    uid,
-    account,
-    createdAt: createdAt ?? updatedAt,
-    updatedAt,
+  return onboardedConnectionDocument({
+    organizerId,
+    provider: "stripe",
+    mode,
+    accountId: account.id,
+    connectedByUid,
+    onboarding,
+    previous,
+    now,
   });
-  await accountRef.set(base, {merge: true});
 }
 
 function onboardingStatus(
   account: StripeAccountSnapshot
-): HostPaymentAccountDocument["onboardingStatus"] {
+): ConnectionOnboarding["status"] {
   if (account.requirements.pastDue.length > 0 ||
       account.requirements.disabledReason !== null) {
     return "restricted";
@@ -266,7 +278,7 @@ function onboardingStatus(
 
 function normalizeStripeHostOnboardingPayload(data: unknown): unknown {
   const normalized = normalizePayloadStrings(data, {
-    stringFields: ["country", "defaultCurrency"],
+    stringFields: ["organizerId", "country", "defaultCurrency"],
   });
   if (normalized === null || typeof normalized !== "object") return normalized;
   const payload = normalized as Record<string, unknown>;
@@ -280,7 +292,7 @@ function normalizeStripeHostOnboardingPayload(data: unknown): unknown {
 }
 
 function normalizeRefreshStripeHostPayload(data: unknown): unknown {
-  return data ?? {};
+  return normalizePayloadStrings(data ?? {}, {stringFields: ["organizerId"]});
 }
 
 function unique(values: string[]): string[] {

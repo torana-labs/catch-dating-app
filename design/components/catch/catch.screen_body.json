@@ -145,7 +145,7 @@
         ],
         "dartType": "CatchPageBodyVariant",
         "tsType": "CatchPageBodyVariant",
-        "notes": "Screen recipe only. Fixed content does not acquire a scroll owner."
+        "notes": "Screen recipe only. Inert in Flutter, where a page body never scrolls: the screen frame or a CatchPane scrolls it. Transitional: it goes once its last Flutter caller drops it."
       },
       {
         "name": "constrainToContentWidth",
@@ -245,9 +245,9 @@
       "Use for regular non-sliver route bodies before composing ad hoc page padding.",
       "Every full-screen composition is one CatchScreen (CatchViewScreen when it switches views), which hosts the one Material Scaffold: keyboard resize, safe areas, the primary scroll controller and snackbars hang off it. CatchPageBody owns the body's gutters and rhythm inside that frame.",
       "Regular root bodies may not override the 16-point standard start; specialized full-bleed or intrinsic families and named semantic primitives own any alternate rhythm.",
-      "A route composed from complete sections puts CatchSectionList.responsive in CatchPageBody.screen with the fixed variant: the screen frame scrolls the page, ends it clear of the shell and tells opening fields what covers the bottom.",
+      "A route composed from complete sections puts CatchSectionList.responsive in CatchPageBody.screen: the screen frame scrolls the page, ends it clear of the shell and tells opening fields what covers the bottom.",
       "Screen-body governance covers non-sliver and sliver placement members; screens should not hand-roll page gutters or form-step padding.",
-      "CatchPageBody default, formStep, screen and sliver are one body contract. The screen recipe delegates viewport filling to CatchScrollView; its typed variant explicitly retains or omits scrolling.",
+      "CatchPageBody default, formStep, screen and sliver are one body contract. None of them scrolls: the screen frame scrolls a page, and CatchPane a pane on a fixed screen.",
       "CatchPageBody.screen is the system ScreenBody: put the sections straight in children and pick the rhythm with gap (section, tight, none); a single child keeps its own spacing."
     ]
   },

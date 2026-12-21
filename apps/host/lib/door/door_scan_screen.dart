@@ -83,7 +83,6 @@ class _DoorScanScreenState extends State<DoorScanScreen> {
                 checkedIn: widget.checkedIn,
                 expected: widget.expected,
               ),
-              size: CatchBadgeSize.md,
             ),
           ],
         ),

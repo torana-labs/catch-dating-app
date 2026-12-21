@@ -35,7 +35,6 @@ class OrganizerPaymentsBody extends StatelessWidget {
     final l10n = context.l10n;
     if (!state.isOwner) {
       return CatchPageBody.screen(
-        variant: CatchPageBodyVariant.fixed,
         children: [
           CatchNotice.inline(
             title: l10n.hostOrganizerPaymentsOwnerOnlyTitle,
@@ -102,7 +101,6 @@ class OrganizerPaymentsBody extends StatelessWidget {
       ),
     );
     return CatchPageBody.screen(
-      variant: CatchPageBodyVariant.fixed,
       gap: CatchPageBodyGap.tight,
       children: [
         if (keyConnection case final section?)

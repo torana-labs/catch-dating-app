@@ -128,7 +128,8 @@ async function connect(deps: KhaltiConnectionDeps,
         .where("organizerId", "==", organizerId).limit(100));
       const live = current.docs.filter((doc) => {
         const value = doc.data();
-        return value.provider === "khalti" && value.mode === mode &&
+        return value.provider === "khalti" &&
+          value.connection === "apiKeys" && value.mode === mode &&
           value.status !== "disconnected";
       });
       const now = FieldValue.serverTimestamp();
@@ -137,7 +138,8 @@ async function connect(deps: KhaltiConnectionDeps,
           updatedAt: now, revision: FieldValue.increment(1)});
       }
       tx.create(db.collection(collection).doc(connectionId), {
-        organizerId, provider: "khalti", mode, status: "ready",
+        organizerId, provider: "khalti", connection: "apiKeys", mode,
+        status: "ready",
         accountId: null, publicToken: null, secretVersionResource: version,
         tokenExpiresAt: null, webhookId: null, webhookUrl: null,
         webhookVerifiedAt: null, connectedByUid: uid, revision: 1,
@@ -221,6 +223,7 @@ async function list(db: FirebaseFirestore.Firestore, organizerId: string):
     .orderBy("createdAt", "desc").limit(100).get();
   return snaps.docs
     .filter((snap) => snap.data().provider === "khalti" &&
+      snap.data().connection === "apiKeys" &&
       /^kpc_[a-f0-9]{32}$/u.test(snap.id))
     .slice(0, 20)
     .map((snap) => {

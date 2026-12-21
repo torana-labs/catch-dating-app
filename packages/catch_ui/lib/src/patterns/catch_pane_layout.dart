@@ -1,6 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
-import 'package:catch_ui/src/patterns/catch_scroll_view.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -254,19 +253,41 @@ class CatchPaneLayout extends StatelessWidget {
 /// withholds it from panes side by side, so neither claims it. A drag
 /// dismisses the keyboard.
 ///
-/// [child] brings its own insets, usually a `CatchPageBody`; a
-/// `CatchPageBody.screen` in it adds no scroll of its own.
+/// [child] brings its own insets, usually a `CatchPageBody`, which never
+/// scrolls itself. A card that scrolls a page of its own, such as a profile in
+/// a stack of cards, is a pane too: pass its [controller] and [physics].
 class CatchPane extends StatelessWidget {
-  const CatchPane({super.key, required this.child});
+  const CatchPane({
+    super.key,
+    required this.child,
+    this.controller,
+    this.physics,
+  });
 
   final Widget child;
+  final ScrollController? controller;
+  final ScrollPhysics? physics;
 
   @override
-  Widget build(BuildContext context) => CatchScrollView(
-    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-    padding: EdgeInsets.only(
-      bottom: CatchTabViewportScope.scrollTerminalClearanceOf(context),
-    ),
-    child: child,
-  );
+  Widget build(BuildContext context) {
+    final clearance = CatchTabViewportScope.scrollTerminalClearanceOf(context);
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        controller: controller,
+        physics: physics,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: constraints.hasBoundedHeight ? constraints.maxHeight : 0,
+            minWidth: constraints.maxWidth,
+            maxWidth: constraints.maxWidth,
+          ),
+          child: Padding(
+            padding: EdgeInsets.only(bottom: clearance),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
 }

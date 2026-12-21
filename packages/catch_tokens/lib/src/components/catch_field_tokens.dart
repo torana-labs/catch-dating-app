@@ -27,7 +27,8 @@ abstract final class CatchFieldTokens {
   // Outlined text entry, as every guest and host form board draws it: the
   // label sits above a bordered box that holds the value, hint and slots.
   static const double boxMinHeight = GeneratedCatchSizeTokens.fieldLg;
-  static const double boxRadius = 12;
+  // The box takes the button's 10 px corners.
+  static const double boxRadius = CatchRadius.button;
   static const double boxBorderWidth = CatchStroke.control;
   static const double boxHorizontalPadding = CatchSpacing.micro14;
   static const double boxMultilineVerticalPadding = CatchSpacing.s3;

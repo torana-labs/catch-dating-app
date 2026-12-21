@@ -358,8 +358,7 @@ Future<void> pumpRoom(
           child: child!,
         ),
         home: CatchRoot(
-          child: CatchScreen(
-            bodyScrolls: false,
+          child: CatchScreen.fixed(
             topBar: const CatchTopBar(
               variant: CatchTopBarVariant.tool,
               title: 'RSVP coffee afternoon',

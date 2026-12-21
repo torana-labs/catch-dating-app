@@ -234,7 +234,6 @@ class _ProfilePhotoEditorScreenState
           back: const CatchTopBarBack(),
         ),
         body: CatchPageBody.screen(
-          variant: CatchPageBodyVariant.fixed,
           lane: CatchPageBodySize.reading,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

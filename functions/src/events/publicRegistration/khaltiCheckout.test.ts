@@ -31,7 +31,8 @@ async function khaltiFixture() {
     revision: 1, updatedAt: Timestamp.fromMillis(now), formFee: null,
     eventAdmission: selection});
   h.store.put(`organizerPaymentConnections/${connectionId}`, {
-    organizerId: org, provider: "khalti", mode: "test", status: "ready",
+    organizerId: org, provider: "khalti",
+    connection: "apiKeys", mode: "test", status: "ready",
     accountId: null, publicToken: null,
     secretVersionResource:
       "projects/catch-test/secrets/ORGANIZER_KHALTI_KEYS/versions/1",

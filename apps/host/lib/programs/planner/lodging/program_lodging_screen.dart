@@ -164,38 +164,37 @@ class _HostProgramLodgingScreenState
     } else {
       (bar, body) = _view(context, settled);
     }
+    const key = ValueKey<String>('host-programme-lodging-screen');
+    final topBar = switch (bar) {
+      null => null,
+      (:final title, :final close) => CatchTopBar(
+        variant: CatchTopBarVariant.tool,
+        // A close leaves an editing view; otherwise back leaves the
+        // planner. A disabled close keeps a call's view in place.
+        back: close == null && title != null
+            ? CatchTopBarBack(
+                label: l10n.coreCatchAdaptiveDialogVisiblecopyCancel,
+                close: true,
+                onPressed: () {},
+              )
+            : close == null
+            ? CatchTopBarBack(onPressed: _back)
+            : CatchTopBarBack(
+                label: l10n.coreCatchAdaptiveDialogVisiblecopyCancel,
+                close: true,
+                onPressed: close,
+              ),
+        kicker: title == null ? null : l10n.hostProgramLodgingTitle,
+        title: title ?? l10n.hostProgramLodgingTitle,
+      ),
+    };
     return CatchRoot(
       format: CatchFormat.nightsOut,
-      child: CatchScreen(
-        key: const ValueKey<String>('host-programme-lodging-screen'),
-        // The board's list and rooms are panes that scroll themselves; the
-        // frame scrolls every other view.
-        bodyScrolls: body is! HostProgramLodgingBody,
-        topBar: switch (bar) {
-          null => null,
-          (:final title, :final close) => CatchTopBar(
-            variant: CatchTopBarVariant.tool,
-            // A close leaves an editing view; otherwise back leaves the
-            // planner. A disabled close keeps a call's view in place.
-            back: close == null && title != null
-                ? CatchTopBarBack(
-                    label: l10n.coreCatchAdaptiveDialogVisiblecopyCancel,
-                    close: true,
-                    onPressed: () {},
-                  )
-                : close == null
-                ? CatchTopBarBack(onPressed: _back)
-                : CatchTopBarBack(
-                    label: l10n.coreCatchAdaptiveDialogVisiblecopyCancel,
-                    close: true,
-                    onPressed: close,
-                  ),
-            kicker: title == null ? null : l10n.hostProgramLodgingTitle,
-            title: title ?? l10n.hostProgramLodgingTitle,
-          ),
-        },
-        body: body,
-      ),
+      // The board's list and rooms are panes that scroll themselves; the
+      // frame scrolls every other view.
+      child: body is HostProgramLodgingBody
+          ? CatchScreen.fixed(key: key, topBar: topBar, body: body)
+          : CatchScreen(key: key, topBar: topBar, body: body),
     );
   }
 

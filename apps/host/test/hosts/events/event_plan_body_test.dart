@@ -20,7 +20,7 @@ Future<void> _pump(WidgetTester tester, Widget body, {Widget? overlay}) async {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: CatchRoot(
-        child: CatchScreen(bodyScrolls: false, body: body, overlay: overlay),
+        child: CatchScreen(body: body, overlay: overlay),
       ),
     ),
   );

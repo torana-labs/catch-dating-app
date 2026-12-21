@@ -14,6 +14,7 @@ import type {
 } from "../../shared/generated/firestoreAdminTypes";
 import {formPaymentPartnerWebhookConfig} from "./formPaymentRuntime";
 import {PaymentProviderError} from "../providerPort";
+import {RAZORPAY_OAUTH_CONNECTION} from "./razorpayConnections";
 
 /**
  * An organizer revoking Catch's Razorpay access (#1255). Razorpay reports it
@@ -58,8 +59,12 @@ export async function markRazorpayAuthorizationRevoked(deps: RevocationDeps,
     {connectionIds: string[]}): Promise<string[]> {
   const db = deps.db();
   const refs = "accountId" in target ?
+    // Only OAuth connections hold an authorization; a Route linked account
+    // or Stripe account with the same id is never marked.
     (await db.collection(connectionsCollection)
-      .where("accountId", "==", target.accountId).limit(20).get()).docs
+      .where("accountId", "==", target.accountId)
+      .where("connection", "==", RAZORPAY_OAUTH_CONNECTION).limit(20).get())
+      .docs
       .filter((doc) => (doc.data() as Connection).mode === target.mode)
       .map((doc) => doc.ref) :
     target.connectionIds.map((id) => db.collection(connectionsCollection)

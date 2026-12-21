@@ -24,8 +24,6 @@ import 'package:catch_organizers/domain/host_profile.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/update_organizer_patch.dart';
 import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
-import 'package:catch_payments/data/host_payment_account_repository.dart';
-import 'package:catch_payments/domain/host_payment_account.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/cache/callable_read.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
@@ -69,7 +67,6 @@ class WidgetbookHostShellScope extends StatelessWidget {
     this.settledAt,
     this.hostedOrganizersValue,
     this.organizerEventValues = const {},
-    this.paymentAccountValue,
     this.analyticsRepository = const HostFixtureAnalyticsRepository(),
     this.themeMode = ThemeMode.light,
   });
@@ -95,7 +92,6 @@ class WidgetbookHostShellScope extends StatelessWidget {
 
   /// Settled events per organizer id, read when [settledAt] is set.
   final Map<String, AsyncValue<List<Event>>> organizerEventValues;
-  final AsyncValue<HostPaymentAccount?>? paymentAccountValue;
   final HostAnalyticsRepository analyticsRepository;
   final ThemeMode themeMode;
 
@@ -215,16 +211,6 @@ class WidgetbookHostShellScope extends StatelessWidget {
         (_) => HostOrganizerSelection(),
       ),
       hostTodayControllerProvider.overrideWith(hostTodayController),
-      watchHostPaymentAccountsProvider(effectiveUid).overrideWithValue(
-        switch (paymentAccountValue) {
-          AsyncData(:final value) => AsyncData(
-            value == null ? const [] : [value],
-          ),
-          AsyncError(:final error, :final stackTrace) =>
-            AsyncError<List<HostPaymentAccount>>(error, stackTrace),
-          _ => const AsyncLoading<List<HostPaymentAccount>>(),
-        },
-      ),
       hostOrganizerEditControllerProvider.overrideWithValue(
         const _NoopHostOrganizerEditActions(),
       ),

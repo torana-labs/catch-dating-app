@@ -5,8 +5,6 @@ import 'package:catch_ui/src/patterns/catch_page_body_gap.dart';
 import 'package:catch_ui/src/patterns/catch_page_body_size.dart';
 import 'package:catch_ui/src/patterns/catch_page_body_variant.dart';
 import 'package:catch_ui/src/patterns/catch_pane_layout.dart';
-import 'package:catch_ui/src/patterns/catch_scroll_view.dart';
-import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:catch_ui/src/primitives/catch_stack.dart';
 import 'package:flutter/widgets.dart';
 
@@ -14,12 +12,9 @@ import 'package:flutter/widgets.dart';
 /// recipes.
 ///
 /// Use one semantic body owner at each page boundary. Nested component content
-/// keeps its own geometry; terminal shell clearance belongs to the scroll
-/// owner. Inside a scroll that gives it unbounded height, its screen frame's
-/// or a [CatchPane]'s, the screen recipe adds none of its own. In a bounded
-/// box its scrolling variant is one (until the screen frame takes every page
-/// scroll), so it ends below its bottom inset with
-/// `CatchTabViewportScope.scrollTerminalClearanceOf`.
+/// keeps its own geometry. A page body never scrolls: its screen frame
+/// scrolls it, or a [CatchPane] does where the frame holds panes, and that
+/// scroll ends it clear of the bar.
 class CatchPageBody extends StatelessWidget {
   const CatchPageBody({
     super.key,
@@ -61,13 +56,9 @@ class CatchPageBody extends StatelessWidget {
     double? pt,
     double? pb,
     EdgeInsetsGeometry? padding,
-    CatchPageBodyVariant variant = CatchPageBodyVariant.scrolling,
-    ScrollController? controller,
-    ScrollPhysics? physics,
-    bool? primary,
-    ScrollViewKeyboardDismissBehavior keyboardDismissBehavior =
-        ScrollViewKeyboardDismissBehavior.onDrag,
-    Clip clipBehavior = Clip.hardEdge,
+    // Has no effect: a page body never scrolls. It goes once its last caller
+    // drops it.
+    CatchPageBodyVariant? variant,
   }) : assert(
          (child == null) != (children == null),
          'CatchPageBody.screen takes a child or children, not both.',
@@ -82,12 +73,6 @@ class CatchPageBody extends StatelessWidget {
          pt: pt,
          pb: pb,
          padding: padding,
-         variant: variant,
-         controller: controller,
-         physics: physics,
-         primary: primary,
-         keyboardDismissBehavior: keyboardDismissBehavior,
-         clipBehavior: clipBehavior,
        );
 
   final ({Widget child, EdgeInsetsGeometry padding, bool sliver})? _inset;
@@ -100,12 +85,6 @@ class CatchPageBody extends StatelessWidget {
     double? pt,
     double? pb,
     EdgeInsetsGeometry? padding,
-    CatchPageBodyVariant variant,
-    ScrollController? controller,
-    ScrollPhysics? physics,
-    bool? primary,
-    ScrollViewKeyboardDismissBehavior keyboardDismissBehavior,
-    Clip clipBehavior,
   })?
   _screen;
 
@@ -149,40 +128,13 @@ class CatchPageBody extends StatelessWidget {
           ),
         );
       }
-      final body = Padding(
+      return Padding(
         padding: padding,
         child: CatchFieldInteractionPlaneScope.fromPadding(
           context: context,
           padding: padding,
           child: content,
         ),
-      );
-      if (screen.variant == CatchPageBodyVariant.fixed) return body;
-      // Unbounded height means a scroll above already scrolls it (the frame's
-      // or a pane's): a second scroll inside would never end clear of the bar
-      // and would split the primary scroll. A bounded box scrolls it here.
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          if (!constraints.hasBoundedHeight) {
-            assert(
-              screen.controller == null && screen.physics == null,
-              'This page body is inside its screen frame or pane scroll, '
-              'which ignores a controller or physics here.',
-            );
-            return body;
-          }
-          return CatchScrollView(
-            padding: EdgeInsets.only(
-              bottom: CatchTabViewportScope.scrollTerminalClearanceOf(context),
-            ),
-            controller: screen.controller,
-            physics: screen.physics,
-            primary: screen.primary,
-            keyboardDismissBehavior: screen.keyboardDismissBehavior,
-            clipBehavior: screen.clipBehavior,
-            child: body,
-          );
-        },
       );
     }
     final inset = _inset!;

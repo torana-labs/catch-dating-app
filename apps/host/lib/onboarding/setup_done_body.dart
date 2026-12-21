@@ -48,7 +48,6 @@ class HostSetupDoneBody extends StatelessWidget {
                   ? l10n.hostOnboardingDoneLive
                   : l10n.hostOnboardingDoneCreated,
               tone: CatchBadgeTone.success,
-              size: CatchBadgeSize.md,
               icon: CatchIcons.success,
             ),
           ],

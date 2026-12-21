@@ -116,7 +116,6 @@ class HostMessagesBody extends StatelessWidget {
     };
     final ready = state.status == HostMessagesStatus.ready && program == null;
     return CatchPageBody.screen(
-      variant: CatchPageBodyVariant.fixed,
       gap: CatchPageBodyGap.tight,
       children: [
         if (onSearch case final search?)

@@ -119,7 +119,9 @@ class PublicProfileScreen extends ConsumerWidget {
     );
     final safety = screenState.enableSafetyActions && profile != null;
     return CatchRoot(
-      child: CatchScreen(
+      // The profile scrolls in its own pane, as it does in a card, and every
+      // other state is put in one, so the pane is the page's one scroll.
+      child: CatchScreen.fixed(
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: screenState.title(context.l10n),
@@ -167,20 +169,24 @@ class PublicProfileScreenBody extends StatelessWidget {
       case PublicProfileRouteStatus.loading:
         return const ProfileSurfaceSkeleton();
       case PublicProfileRouteStatus.error:
-        return CatchLocalizedErrorState(
-          state.error!,
-          context: AppErrorContext.profile,
-          onRetry: onRetry,
+        return CatchPane(
+          child: CatchLocalizedErrorState(
+            state.error!,
+            context: AppErrorContext.profile,
+            onRetry: onRetry,
+          ),
         );
       case PublicProfileRouteStatus.unavailable:
-        return CatchEmptyState(
-          icon: CatchIcons.personRemoved,
-          title: context
-              .l10n
-              .publicProfilePublicProfileScreenTitleProfileUnavailable,
-          message: context
-              .l10n
-              .publicProfilePublicProfileScreenMessageThisProfileIsNo,
+        return CatchPane(
+          child: CatchEmptyState(
+            icon: CatchIcons.personRemoved,
+            title: context
+                .l10n
+                .publicProfilePublicProfileScreenTitleProfileUnavailable,
+            message: context
+                .l10n
+                .publicProfilePublicProfileScreenMessageThisProfileIsNo,
+          ),
         );
       case PublicProfileRouteStatus.ready:
         return PublicProfileBody(

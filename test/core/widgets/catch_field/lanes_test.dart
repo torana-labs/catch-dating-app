@@ -922,7 +922,7 @@ void main() {
     final helper = tester.widget<Text>(find.text('Invite code is available.'));
     expect(helper.style?.color, CatchTokens.editorialLight.success);
     expect(helper.style?.fontSize, CatchFieldTokens.captionFontSize);
-    expect(helper.style?.fontWeight, FontWeight.w500);
+    expect(helper.style?.fontWeight, FontWeight.w400);
     expect(helper.style?.height, CatchFieldTokens.supportLineHeight);
   });
 

@@ -21,7 +21,6 @@ class OrganizerBody extends StatelessWidget {
     final billMinor = state.billMinor;
     final currency = state.billCurrencyCode;
     return CatchPageBody.screen(
-      variant: CatchPageBodyVariant.fixed,
       children: [
         CatchSection(
           title: l10n.hostOrganizerYourPageTitle,

@@ -224,8 +224,6 @@ class CatchEventCard extends StatelessWidget {
       case CatchEventCardVariant.cover || CatchEventCardVariant.compact:
         final compact = variant == CatchEventCardVariant.compact;
         final aspect = compact ? 1.0 : 4 / 3;
-        // Two md badges crowd a square in a rail; compact takes the small ones.
-        final badgeSize = compact ? CatchBadgeSize.sm : CatchBadgeSize.md;
         final url = imageUrl?.trim() ?? '';
         final photo = url.isNotEmpty;
         final quiet =
@@ -291,12 +289,8 @@ class CatchEventCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: CatchSpacing.s2,
                   children: [
-                    if (when != null)
-                      Flexible(
-                        child: CatchBadge(label: when, size: badgeSize),
-                      ),
-                    if (flag != null)
-                      CatchBadge.solid(label: flag, size: badgeSize),
+                    if (when != null) Flexible(child: CatchBadge(label: when)),
+                    if (flag != null) CatchBadge.solid(label: flag),
                   ],
                 ),
               ),

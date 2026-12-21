@@ -2,8 +2,15 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/callables/refresh_stripe_host_payment_account_payload.schema.json",
   "title": "RefreshStripeHostPaymentAccountCallablePayload",
-  "description": "Callable payload accepted by refreshStripeHostPaymentAccount. The authenticated host id determines which Stripe account is refreshed.",
+  "description": "Callable payload accepted by refreshStripeHostPaymentAccount. An owner or manager of the organizer refreshes its Stripe Connect account state.",
   "type": "object",
   "additionalProperties": false,
-  "properties": {}
+  "required": [
+    "organizerId"
+  ],
+  "properties": {
+    "organizerId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+    }
+  }
 }

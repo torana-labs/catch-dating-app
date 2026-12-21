@@ -68,7 +68,6 @@ class HostSetupPaymentsBody extends StatelessWidget {
                 HostSetupPayoutStatus.connected => CatchBadge(
                   label: l10n.hostOnboardingPaymentsConnected,
                   tone: CatchBadgeTone.success,
-                  size: CatchBadgeSize.md,
                   icon: CatchIcons.success,
                 ),
                 HostSetupPayoutStatus.connecting => CatchText(

@@ -31,67 +31,42 @@ void main() {
     expect(tester.getSize(find.byKey(childKey)).width, 160);
   });
 
-  testWidgets('fill viewport scrolls overflow and keeps bounded width', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: Align(
-          alignment: Alignment.topLeft,
-          child: SizedBox(
-            width: 400,
-            height: 300,
-            child: CatchScrollView(
-              maxContentWidth: 240,
-              child: SizedBox(key: Key('tall-content'), height: 600),
-            ),
-          ),
+  Future<void> pumpPane(WidgetTester tester, Widget child) => tester.pumpWidget(
+    MaterialApp(
+      home: Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          width: 400,
+          height: 300,
+          child: CatchPane(child: child),
         ),
       ),
+    ),
+  );
+
+  testWidgets('a pane scrolls overflow across its full width', (tester) async {
+    await pumpPane(
+      tester,
+      const SizedBox(key: Key('tall-content'), height: 600),
     );
 
-    expect(tester.getSize(find.byKey(const Key('tall-content'))).width, 240);
+    expect(tester.getSize(find.byKey(const Key('tall-content'))).width, 400);
     expect(find.byType(SingleChildScrollView), findsOneWidget);
-  });
-
-  Future<void> pumpFill(WidgetTester tester, double fixedHeight) =>
-      tester.pumpWidget(
-        MaterialApp(
-          home: Align(
-            alignment: Alignment.topLeft,
-            child: SizedBox(
-              width: 400,
-              height: 300,
-              child: CatchScrollView.fill(
-                child: Column(
-                  children: [
-                    SizedBox(key: const Key('fixed'), height: fixedHeight),
-                    const Spacer(),
-                    const SizedBox(key: Key('pinned'), height: 40),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-
-  testWidgets('fill pins the foot of short content to the viewport bottom', (
-    tester,
-  ) async {
-    await pumpFill(tester, 100);
-    expect(tester.getRect(find.byKey(const Key('pinned'))).bottom, 300);
-  });
-
-  testWidgets('fill scrolls content taller than the viewport', (tester) async {
-    await pumpFill(tester, 500);
-    expect(tester.getRect(find.byKey(const Key('pinned'))).top, 500);
-    await tester.drag(find.byKey(const Key('fixed')), const Offset(0, -400));
+    await tester.dragFrom(const Offset(200, 150), const Offset(0, -200));
     await tester.pump();
     expect(
-      tester.getRect(find.byKey(const Key('pinned'))).bottom,
-      moreOrLessEquals(300),
+      tester.getRect(find.byKey(const Key('tall-content'))).top,
+      lessThan(0),
     );
+  });
+
+  testWidgets('a pane holds short content open, so it centers', (tester) async {
+    await pumpPane(
+      tester,
+      const Align(child: SizedBox(key: Key('short'), height: 100)),
+    );
+
+    expect(tester.getRect(find.byKey(const Key('short'))).top, 100);
   });
 
   testWidgets('scene viewport supplies bounded local geometry', (tester) async {

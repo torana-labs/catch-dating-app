@@ -246,7 +246,7 @@ test("an organizer keeps one ready Razorpay account per mode", async () => {
   await h.service.disconnect("org", "host", first.connectionId);
   h.db.records.delete(`organizerPaymentConnections/${first.connectionId}`);
   h.db.records.set("organizerPaymentConnections/rpc_old", {
-    organizerId: "org", provider: "razorpay", mode: "test",
+    organizerId: "org", provider: "razorpay", connection: "oauth", mode: "test",
     status: "disconnected", accountId: "acc_merchant"});
   for (const path of [...h.db.records.keys()]) {
     if (path.startsWith("organizerPaymentOauthStates/")) {
@@ -262,7 +262,8 @@ test("a second account that finishes authorizing is not made ready",
     const {connectionId} = await h.service.begin("org", "host");
     // Another connection became ready while this one was at Razorpay.
     h.db.records.set("organizerPaymentConnections/rpc_other", {
-      organizerId: "org", provider: "razorpay", mode: "test",
+      organizerId: "org", provider: "razorpay",
+      connection: "oauth", mode: "test",
       status: "ready", accountId: "acc_other"});
     await assert.rejects(h.service.complete(h.state, "code"),
       /could not be verified/u);
@@ -272,7 +273,8 @@ test("a second account that finishes authorizing is not made ready",
     // A ready connection in the other mode does not block this one.
     const other = harness();
     other.db.records.set("organizerPaymentConnections/rpc_live", {
-      organizerId: "org", provider: "razorpay", mode: "live",
+      organizerId: "org", provider: "razorpay",
+      connection: "oauth", mode: "live",
       status: "ready", accountId: "acc_live"});
     await other.service.begin("org", "host");
     assert.equal((await other.service.complete(other.state, "code")).status,

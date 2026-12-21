@@ -38,7 +38,7 @@ Future<void> _pump(
       supportedLocales: AppLocalizations.supportedLocales,
       home: CatchRoot(
         theme: theme,
-        child: CatchScreen(bodyScrolls: false, body: body),
+        child: CatchScreen(body: body),
       ),
     ),
   );

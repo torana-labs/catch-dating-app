@@ -29,7 +29,6 @@ class HostFormNewBody extends StatelessWidget {
             'A loading skeleton: it has no tap and writes no field.',
       );
       return CatchPageBody.screen(
-        variant: CatchPageBodyVariant.fixed,
         gap: CatchPageBodyGap.tight,
         children: [
           CatchText(
@@ -46,7 +45,6 @@ class HostFormNewBody extends StatelessWidget {
       );
     }
     return CatchPageBody.screen(
-      variant: CatchPageBodyVariant.fixed,
       gap: CatchPageBodyGap.tight,
       children: [
         CatchText(

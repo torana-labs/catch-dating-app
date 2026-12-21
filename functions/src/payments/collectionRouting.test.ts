@@ -19,6 +19,8 @@ const oauthRoute = {route: "razorpayOAuth", mode: "test", currency: "INR",
   merchantCountry: "IN"};
 const platformRoute = {...oauthRoute, route: "razorpayRoute"};
 
+const routePath = "organizerPaymentConnections/org_razorpayRoute_test";
+
 /** One organizer with one ready OAuth connection and a ready Route account. */
 function fixture(eventAdmission: unknown) {
   const h = createFormPaymentFixture();
@@ -26,14 +28,20 @@ function fixture(eventAdmission: unknown) {
   for (const [path, value] of Object.entries(commercialTermsRecords({
     platform: platformTermsDocument(testCommercialTerms({formFee: 250,
       eventAdmission: 500}))}))) h.store.records.set(path, value);
-  h.store.records.set("hostPaymentAccounts/host_razorpay", {
-    userId: "host", provider: "razorpay", country: "IN",
-    defaultCurrency: "INR", providerAccountId: "acc_host",
-    razorpayAccountId: "acc_host", razorpayProductId: "accprod_host",
-    stripeAccountId: "", chargesEnabled: true, payoutsEnabled: true,
-    detailsSubmitted: true, onboardingStatus: "complete",
-    requirementsCurrentlyDue: [], requirementsPastDue: [],
-    requirementsPendingVerification: [], createdAt: now, updatedAt: now,
+  h.store.records.set(routePath, {
+    organizerId: "org", provider: "razorpay",
+    connection: "linkedAccount", mode: "test", status: "ready",
+    accountId: "acc_host", publicToken: null, secretVersionResource: null,
+    tokenExpiresAt: null, webhookId: null, webhookUrl: null,
+    webhookVerifiedAt: null, connectedByUid: "host", revision: 1,
+    refreshLeaseUntil: null, createdAt: now, updatedAt: now,
+    disconnectedAt: null, lastErrorCode: null,
+    onboarding: {country: "IN",
+      defaultCurrency: "INR", chargesEnabled: true, payoutsEnabled: true,
+      detailsSubmitted: true, status: "complete", disabledReason: null,
+      requirementsCurrentlyDue: [], requirementsPastDue: [],
+      requirementsPendingVerification: [], razorpayProductId: "accprod_host",
+      lastProviderEventId: null},
   });
   // Preparation checks token expiry against the real clock.
   const connectionPath = "organizerPaymentConnections/connection";
@@ -130,7 +138,7 @@ test("only an explicit Route policy collects through Catch's account",
     assert.equal(h.platformLoads.length, 1);
 
     const notReady = fixture(platformRoute);
-    notReady.store.records.delete("hostPaymentAccounts/host_razorpay");
+    notReady.store.records.delete(routePath);
     assert.equal(await notReady.ready(), false);
   });
 
@@ -138,7 +146,8 @@ const nepalRoute = {route: "nepalDirect", mode: "test", currency: "NPR",
   merchantCountry: "NP"};
 const khaltiId = (n: number) => `kpc_${String(n).padStart(32, "0")}`;
 function khaltiConnection(patch: Record<string, unknown> = {}) {
-  return {organizerId: "org", provider: "khalti", mode: "test",
+  return {organizerId: "org", provider: "khalti",
+    connection: "apiKeys", mode: "test",
     status: "ready", accountId: null, publicToken: null,
     secretVersionResource:
       "projects/catch-test/secrets/ORGANIZER_KHALTI_KEYS/versions/1",

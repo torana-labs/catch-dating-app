@@ -83,8 +83,7 @@ void main() {
     final seen = <bool>[];
     await _pump(
       tester,
-      CatchScreen(
-        bodyScrolls: false,
+      CatchScreen.fixed(
         body: Builder(
           builder: (context) {
             seen.add(CatchScreenScope.scrolledOf(context));

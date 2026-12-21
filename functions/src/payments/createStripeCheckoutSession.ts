@@ -55,7 +55,7 @@ import {
   StripeClient,
   stripeSecretKey,
 } from "./stripe";
-import {findHostPaymentAccount, providerAccountId} from
+import {findOnboardedConnection, type PaymentMode, stripeModeFromKey} from
   "./hostPaymentAccounts";
 import {fetchEventWithCohortCounts} from
   "../domain/events/eventCohortCounts";
@@ -73,11 +73,14 @@ interface CreateStripeCheckoutSessionDeps {
   checkRateLimit?: typeof checkRateLimit;
   readMembershipContext?: typeof readHostMembershipContext;
   nowMillis?: () => number;
+  /** Test or live, from the configured Stripe key. */
+  stripeMode?: () => PaymentMode;
 }
 
 const defaultDeps: CreateStripeCheckoutSessionDeps = {
   firestore: () => admin.firestore(),
   stripe: createStripeClient,
+  stripeMode: () => stripeModeFromKey(stripeSecretKey.value()),
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
   checkRateLimit,
   readMembershipContext: readHostMembershipContext,
@@ -286,23 +289,27 @@ export async function createStripeCheckoutSessionHandler(
       "This organizer has not claimed payouts yet."
     );
   }
-  const hostPaymentAccount = await findHostPaymentAccount(
+  // The organizer's own Stripe Connect account, whoever on its team set it
+  // up; the owner uid stays on the payment as the payout host of record.
+  const {connection: stripeConnection} = await findOnboardedConnection(
     db,
-    hostUserId,
-    "stripe"
+    event.organizerId,
+    "stripe",
+    (deps.stripeMode ?? (() => stripeModeFromKey(stripeSecretKey.value())))()
   );
-  if (!hostPaymentAccount.account) {
+  if (!stripeConnection) {
     throw new HttpsError(
       "failed-precondition",
       "This host has not set up international payouts yet."
     );
   }
-  const hostAccount = hostPaymentAccount.account;
+  const stripeAccountId = stripeConnection.accountId;
   if (
-    hostAccount.provider !== "stripe" ||
-    !hostAccount.chargesEnabled ||
-    !hostAccount.payoutsEnabled ||
-    hostAccount.onboardingStatus !== "complete"
+    !stripeAccountId ||
+    stripeConnection.status !== "ready" ||
+    !stripeConnection.onboarding.chargesEnabled ||
+    !stripeConnection.onboarding.payoutsEnabled ||
+    stripeConnection.onboarding.status !== "complete"
   ) {
     throw new HttpsError(
       "failed-precondition",
@@ -323,7 +330,7 @@ export async function createStripeCheckoutSessionHandler(
     organizerId: event.organizerId,
     userId: uid,
     hostUserId,
-    stripeAccountId: providerAccountId(hostAccount),
+    stripeAccountId,
     eventTitle: checkoutEventTitle(event),
     amountMinor,
     currency,
@@ -356,7 +363,7 @@ export async function createStripeCheckoutSessionHandler(
     providerPaymentId: session.paymentIntentId,
     checkoutSessionId: session.id,
     hostUserId,
-    stripeAccountId: providerAccountId(hostAccount),
+    stripeAccountId,
     applicationFeeAmount,
     status: "pending",
     ...(pairHold && crossPathsPairHoldId ? {crossPathsPairHoldId} : {}),

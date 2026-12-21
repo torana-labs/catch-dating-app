@@ -411,7 +411,6 @@
     "HostMembershipPlanDocument",
     "HostMembershipProgramDocument",
     "HostOperatorAlertDocument",
-    "HostPaymentAccountDocument",
     "HostResponseSummaryDocument",
     "ImportEventAttendeesCallablePayload",
     "ImportProgramManifestCallablePayload",

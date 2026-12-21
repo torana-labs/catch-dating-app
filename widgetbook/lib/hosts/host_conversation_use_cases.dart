@@ -106,8 +106,7 @@ Widget _body(
   HostConversationPresentation presentation =
       HostConversationPresentation.screen,
 }) => _phone(
-  CatchScreen(
-    bodyScrolls: false,
+  CatchScreen.fixed(
     body: HostConversationBody(
       state: state,
       composer: TextEditingController(),
@@ -172,8 +171,7 @@ Widget conversationUnavailable(BuildContext context) => _body(
   path: _path,
 )
 Widget conversationThread(BuildContext context) => _phone(
-  CatchScreen(
-    bodyScrolls: false,
+  CatchScreen.fixed(
     body: HostConversationThreadSection(
       state: _ready,
       composer: TextEditingController(),

@@ -58,7 +58,8 @@ export class OrganizerRazorpayConnectionService {
     const now = Timestamp.fromMillis(this.now());
     const expiresAt = Timestamp.fromMillis(now.toMillis() + 10 * 60_000);
     const connection: Connection = {
-      organizerId, provider: "razorpay", mode: this.deps.mode,
+      organizerId, provider: "razorpay", connection: "oauth",
+      mode: this.deps.mode,
       status: "connecting", accountId: null, publicToken: null,
       secretVersionResource: null, tokenExpiresAt: null, webhookId: null,
       webhookUrl, webhookVerifiedAt: null, connectedByUid: actorUid,

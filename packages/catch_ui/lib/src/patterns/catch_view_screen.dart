@@ -19,8 +19,7 @@ class CatchScreenView<V> {
     this.button,
     this.actions = const <Widget>[],
     this.dock,
-    this.bodyScrolls = true,
-  });
+  }) : fixed = false;
 
   /// A view whose body fills the frame and owns its scrolling, as
   /// [CatchScreen.fixed] holds one.
@@ -32,7 +31,7 @@ class CatchScreenView<V> {
     this.button,
     this.actions = const <Widget>[],
     this.dock,
-  }) : bodyScrolls = false;
+  }) : fixed = true;
 
   /// The view's value, as the route names it.
   final V value;
@@ -55,9 +54,9 @@ class CatchScreenView<V> {
   final List<Widget> actions;
   final CatchDock? dock;
 
-  /// Whether the frame scrolls [body] (the default), or [body] owns its
-  /// scrolling; [CatchScreenView.fixed] says so.
-  final bool bodyScrolls;
+  /// Whether [body] owns its scrolling, as [CatchScreenView.fixed] sets;
+  /// otherwise the frame scrolls it.
+  final bool fixed;
 }
 
 /// A screen with two to five peer views of one thing: People, Messages and
@@ -177,7 +176,9 @@ class _CatchViewScreenState<V> extends State<CatchViewScreen<V>> {
       },
     );
 
-    return CatchScreen(
+    // The frame holds the views; each view decides below whether the frame
+    // scrolls it.
+    return CatchScreen.fixed(
       key: const ValueKey<String>('catch_view_screen'),
       topBar: CatchTopBar(
         key: topBar.key,
@@ -197,7 +198,6 @@ class _CatchViewScreenState<V> extends State<CatchViewScreen<V>> {
       ),
       dock: current.dock,
       overlay: widget.overlay,
-      bodyScrolls: false,
       body: IndexedStack(
         index: index,
         sizing: StackFit.expand,
@@ -215,12 +215,12 @@ class _CatchViewScreenState<V> extends State<CatchViewScreen<V>> {
                       // The frame scrolls a view unless the view owns its
                       // scrolling. Beside a dock it has nothing to clear:
                       // the frame marks the body unobstructed.
-                      child: view.bodyScrolls
-                          ? CatchScreenBodyViewport(
+                      child: view.fixed
+                          ? view.body
+                          : CatchScreenBodyViewport(
                               clearance: view.dock == null ? clearance : 0,
                               child: view.body,
-                            )
-                          : view.body,
+                            ),
                     ),
             ),
         ],

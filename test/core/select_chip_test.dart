@@ -95,7 +95,8 @@ void main() {
           color: accent,
         ).all,
       );
-      expect(selectedDecoration.boxShadow, isNotEmpty);
+      // The fill alone shows the choice: no shadow.
+      expect(selectedDecoration.boxShadow, isEmpty);
       expect(label.style?.color, tokens.onFill(accent));
       expect(label.overflow, isNull);
       expect(label.maxLines, isNull);

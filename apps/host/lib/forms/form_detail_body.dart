@@ -53,7 +53,6 @@ class HostFormDetailBody extends StatelessWidget {
     final form = state.form;
     if (state.status == HostFormStatus.loading || form == null) {
       return CatchPageBody.screen(
-        variant: CatchPageBodyVariant.fixed,
         gap: CatchPageBodyGap.tight,
         children: [
           CatchSkeleton.content(
@@ -75,7 +74,6 @@ class HostFormDetailBody extends StatelessWidget {
     final labels = state.questionLabels;
     final consequences = state.consequences;
     return CatchPageBody.screen(
-      variant: CatchPageBodyVariant.fixed,
       gap: CatchPageBodyGap.tight,
       children: [
         CatchStack(

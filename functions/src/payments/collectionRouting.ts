@@ -141,9 +141,9 @@ export async function prepareCollectionRouting(input: {
         const profile = await deps.platform(configurationVersion);
         if (profile.mode !== selection.mode) unavailable();
         const {bindingId, account} = await readReadyRouteAccount({db,
-          organizerId});
+          organizerId, mode: profile.mode});
         await deps.verifyDestination(profile, account.providerAccountId,
-          account.razorpayProductId!);
+          account.razorpayProductId);
         if (!commercialTerms) unavailable();
         const feeMinor = atSourceFeeMinor(commercialTerms, amountMinor);
         const transferAmountMinor = amountMinor - feeMinor;
@@ -208,7 +208,7 @@ export async function eventAdmissionCollectionReady(input: {
       return true;
     }
     if (selection.route === "razorpayRoute") {
-      await readReadyRouteAccount({db, organizerId});
+      await readReadyRouteAccount({db, organizerId, mode: selection.mode});
       return true;
     }
     if (selection.route === "nepalDirect") {
@@ -261,7 +261,7 @@ export async function assertCollectionBindingReady(params: {
   }
   if (snapshot.selection.route === "razorpayRoute") {
     const {account} = await readReadyRouteAccount({db, tx,
-      organizerId: snapshot.organizerId,
+      organizerId: snapshot.organizerId, mode: snapshot.selection.mode,
       expectedBindingId: snapshot.bindingId});
     if (account.providerAccountId !== snapshot.destinationAccountId ||
         snapshot.settlementHold !== (snapshot.purpose === "eventAdmission")) {

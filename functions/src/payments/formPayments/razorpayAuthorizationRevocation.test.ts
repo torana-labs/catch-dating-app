@@ -20,7 +20,8 @@ import {PaymentProviderError} from "../providerPort";
 const now = Date.UTC(2026, 10, 8, 12);
 
 function connection(extra: Partial<Connection> = {}): Connection {
-  return {organizerId: "org", provider: "razorpay", mode: "test",
+  return {organizerId: "org", provider: "razorpay",
+    connection: "oauth", mode: "test",
     status: "ready", accountId: "acc_host1", publicToken: "rzp_test_pub",
     secretVersionResource: "projects/catch-test/secrets/c/versions/1",
     tokenExpiresAt: Timestamp.fromMillis(now + 3_600_000), webhookId: "wh1",
