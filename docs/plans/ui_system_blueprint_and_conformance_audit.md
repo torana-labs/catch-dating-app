@@ -1341,7 +1341,7 @@ Executed in two slices because `docs/app_architecture.md` and
 **Phase 0a (landed with this spec):** decisions D1–D8 ratified by the owner
 on 2026-09-04 (including the D3 catalog-charter amendment); spec registered
 in the docs index; execution-ownership note added to
-`docs/design_parity/composition_migration_spec.md`.
+docs/design_parity/composition_migration_spec.md (since retired).
 
 **Phase 0b (executed 2026-09-04, same day the claim closed):** the Quick
 Decision Layer and Naming Grammar sections now live in
@@ -2587,11 +2587,11 @@ those are owner decisions, not implementation details.
 
 | In-flight | Relationship |
 |---|---|
-| `widget_consolidation_pipeline_spec.md` | Unchanged owner of dedupe (K/R/D). Phase 4's grammar reduces its future intake. |
+| widget_consolidation_pipeline_spec.md (since retired) | Unchanged owner of dedupe (K/R/D). Phase 4's grammar reduces its future intake. |
 | `catch_ui_lint_rules_plan.md` | Phase 1.5 scanner retirements merge into D8's estate shrink; probe harness gains the package roots. |
 | `ui_capture_pipeline_plan.md` | Shares the golden harness; capture consumers unaffected. |
-| `ds_resync_audit_2026-06.md` | Porting work continues; new ports land directly in `catch_ui` once 3b is closed. |
-| `composition_migration_spec.md` | This program is the executor of its layer-model "needed work"; that spec stays the cross-tool contract owner. |
+| ds_resync_audit_2026-06.md (since retired) | Porting work continues; new ports land directly in `catch_ui` once 3b is closed. |
+| composition_migration_spec.md (since retired) | This program is the executor of its layer-model "needed work"; that spec stays the cross-tool contract owner. |
 | Host adaptive workspace slices | Unaffected; they consume patterns (L4) wherever those live. |
 
 ## Appendix A — Naming Grammar v1 (ratified 2026-09-04)
