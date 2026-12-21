@@ -33,7 +33,7 @@ import {
   issueSourceLabels,
   monthLabel,
   percent,
-  rupees,
+  billAmount,
   statusLabel,
   waitingFor,
   waitingTone,
@@ -147,7 +147,7 @@ export function MoneyScreen({
         actions={settings}
         count={counts?.all}
         filters={{chips, search: {placeholder: "Search bills", value: bills.search, onChanged: bills.setSearch}}}
-        note={totals && month ? `${monthLabel(month)} · ${rupees(totals.billedMinor)} billed, ${rupees(totals.paidMinor)} paid` : undefined}
+        note={totals && month ? `${monthLabel(month)} · ${billAmount(totals.billedMinor)} billed, ${billAmount(totals.paidMinor)} paid` : undefined}
         title="Money"
         views={views}
       />
@@ -267,8 +267,8 @@ function billsMain(bills: BillsController, nowMillis: number, onSelect: (billId:
   const rows: BillRow[] = bills.rows.map((bill) => ({
     key: bill.billId,
     organizer: {title: bill.organizerName, subtitle: billSummary(bill)},
-    sales: rupees(bill.sales.grossMinor - bill.sales.refundedMinor),
-    bill: bill.status === "free" ? "—" : rupees(bill.totalMinor),
+    sales: billAmount(bill.sales.grossMinor - bill.sales.refundedMinor),
+    bill: bill.status === "free" ? "—" : billAmount(bill.totalMinor),
     state: billState(bill, nowMillis, bills.data?.heldOrganizerIds.includes(bill.organizerId) ?? false),
   }));
   return (
@@ -350,7 +350,7 @@ function MoneyIssueInspector({
     {label: "Who and what", value: issue.subtitle},
     {label: resolved ? "Waited" : "Waiting", value: waitingFor(issue.waitingSinceMillis, nowMillis), tone: waitingTone(issue.waitingSinceMillis, nowMillis)},
     {label: "Organizer", value: issue.organizerName ?? "—"},
-    {label: "Amount", value: rupees(issue.amountMinor)},
+    {label: "Amount", value: billAmount(issue.amountMinor)},
     {label: "From", value: issueSourceLabels[issue.source]},
     {label: "Status", value: statusLabel(issue.status), tone: issue.kind === "payment" ? "warning" : undefined},
   ];
@@ -411,7 +411,7 @@ function MoneyIssueInspector({
 }
 
 function Amount({minor, empty}: {minor: number; empty?: boolean}) {
-  return <CatchLegacyText as="span" variant="supportingStrong">{empty ? "—" : rupees(minor)}</CatchLegacyText>;
+  return <CatchLegacyText as="span" variant="supportingStrong">{empty ? "—" : billAmount(minor)}</CatchLegacyText>;
 }
 
 /** One bill: what it charges and why, the organizer's own costs, how it got here, and its decision bar. */
@@ -463,8 +463,8 @@ function MoneyBillInspector({
   const commissionNotes = [
     bill.terms.ownTerms ? "Their own terms" : "Platform terms",
     commission.capMinor === null ? "no cap" :
-      `cap of ${rupees(commission.capMinor)} ${commission.capped ? "reached" : "not reached"}`,
-    commission.trialWaivedMinor > 0 ? `${rupees(commission.trialWaivedMinor)} waived in the free month` : null,
+      `cap of ${billAmount(commission.capMinor)} ${commission.capped ? "reached" : "not reached"}`,
+    commission.trialWaivedMinor > 0 ? `${billAmount(commission.trialWaivedMinor)} waived in the free month` : null,
   ].filter(Boolean).join(" · ");
   const open = bill.status === "toSend" || bill.status === "sent";
   const dock = open ? (
@@ -500,7 +500,7 @@ function MoneyBillInspector({
           <CatchIndexRow
             titleVariant="titleS"
             subtitle={`${sales.paymentCount} payments across ${sales.eventCount} ${sales.eventCount === 1 ? "event" : "events"}` +
-              (sales.refundedMinor > 0 ? `, after ${rupees(sales.refundedMinor)} refunded` : "")}
+              (sales.refundedMinor > 0 ? `, after ${billAmount(sales.refundedMinor)} refunded` : "")}
             title="Ticket sales"
             trailing={<Amount minor={netSales} />}
           />
@@ -539,7 +539,7 @@ function MoneyBillInspector({
         <CatchSection note="for their records" title="Their costs">
           <CatchIndexRow
             titleVariant="titleS"
-            subtitle={`Including ${rupees(sales.providerTaxMinor)} tax. Taken by Razorpay from their account; ${brand.name} never sees this money`}
+            subtitle={`Including ${billAmount(sales.providerTaxMinor)} tax. Taken by Razorpay from their account; ${brand.name} never sees this money`}
             title="Razorpay fees"
             trailing={<Amount minor={sales.providerFeeMinor} />}
           />
@@ -564,7 +564,7 @@ function MoneyBillInspector({
             void run("writeOff");
           },
         }}
-        message={`${bill.organizerName} won't be asked for ${rupees(bill.totalMinor)}. The bill keeps its invoice number.`}
+        message={`${bill.organizerName} won't be asked for ${billAmount(bill.totalMinor)}. The bill keeps its invoice number.`}
         onClose={() => setConfirmingWriteOff(false)}
         open={confirmingWriteOff}
         title={`Write off the ${billPeriod(bill)} bill?`}

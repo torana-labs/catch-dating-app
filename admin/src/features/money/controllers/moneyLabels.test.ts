@@ -11,7 +11,7 @@ import {
   monthLabel,
   refundCreditNote,
   percent,
-  rupees,
+  billAmount,
   waitingFor,
 } from "./moneyLabels";
 
@@ -21,10 +21,10 @@ const bills = sampleManageOrganizerBills({action: "list", month: "2026-10", orga
 const bill = (organizerId: string) => bills.find((entry) => entry.organizerId === organizerId)!;
 
 describe("Money labels", () => {
-  it("writes rupees in Indian grouping, with paise only when there are some", () => {
-    expect(rupees(16_000_000)).toBe("₹1,60,000");
-    expect(rupees(150_050)).toBe("₹1,500.50");
-    expect(rupees(-38_500)).toBe("−₹385");
+  it("writes billAmount in Indian grouping, with paise only when there are some", () => {
+    expect(billAmount(16_000_000)).toBe("₹1,60,000");
+    expect(billAmount(150_050)).toBe("₹1,500.50");
+    expect(billAmount(-38_500)).toBe("−₹385");
   });
 
   it("names months, rates and waits", () => {

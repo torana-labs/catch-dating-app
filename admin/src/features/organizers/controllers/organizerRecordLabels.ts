@@ -1,5 +1,5 @@
 import {brand} from "@catch/brand";
-import {formatInr} from "./organizerMoney";
+import {formatBillingAmount} from "./organizerMoney";
 import type {
   OrganizerDirectoryRow,
   OrganizerJourneyStep,
@@ -57,7 +57,7 @@ export function termsLabel(terms: OrganizerOverview["terms"]): string {
   }
   const rate = `${terms.rateBasisPoints / 100}%`;
   const cap = terms.capMinor === null ? "" :
-    `, capped at ${formatInr(terms.capMinor)} a month`;
+    `, capped at ${formatBillingAmount(terms.capMinor)} a month`;
   return `${terms.source === "platform" ? "Platform: " : "Own terms: "}` +
     `${rate}${cap}`;
 }

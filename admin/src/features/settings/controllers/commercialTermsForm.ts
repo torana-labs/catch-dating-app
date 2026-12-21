@@ -1,10 +1,12 @@
 import {brand} from "@catch/brand";
+import {currencyExponent, currencySymbol, formatMinorAmount, homeCurrency} from
+  "../../../shared/config/money";
 import type {CommercialTerms} from "../../../generated/contracts/commercialTerms";
 import type {CommercialTermsOverride} from
   "../../../generated/contracts/commercialTermsOverride";
 
 /**
- * Commercial terms as an operator edits them: percentages and rupees in,
+ * Commercial terms as an operator edits them: percentages and home-currency amounts in,
  * basis points and paise out. Platform terms set every field; an organizer
  * override sets only the fields it lists, and the rest inherit.
  */
@@ -22,7 +24,7 @@ export type TermsFieldId =
   | "toolsOnlyFee" | "gatewayFeeBearer"
   | `${TermsPurpose}.counts` | `${TermsPurpose}.atSource`;
 
-export type TermsFieldKind = "percent" | "rupees" | "rupeesOrNoCap" | "days" |
+export type TermsFieldKind = "percent" | "money" | "moneyOrNoCap" | "days" |
   "choice";
 
 export interface TermsFieldOption {value: string; label: string}
@@ -61,8 +63,8 @@ export const termsFields: readonly TermsField[] = [
   {id: "rate", label: "Commission rate", group: "Commission", kind: "percent",
     helperText: "Percent of sales, like 5 or 4.5."},
   {id: "cap", label: "Cap per cycle", group: "Commission",
-    kind: "rupeesOrNoCap",
-    helperText: "In rupees per host per cycle. Leave empty for no cap."},
+    kind: "moneyOrNoCap",
+    helperText: `In ${homeCurrency} per host per cycle. Leave empty for no cap.`},
   {id: "cycleDays", label: "Cycle length", group: "Commission", kind: "days",
     helperText: "Rolling days, starting when the trial ends."},
   {id: "base", label: "Commission base", group: "Commission", kind: "choice",
@@ -73,8 +75,8 @@ export const termsFields: readonly TermsField[] = [
   {id: "trialDays", label: "Trial", group: "Trial and tools-only fee",
     kind: "days", helperText: "Days from the host's first event."},
   {id: "toolsOnlyFee", label: "Tools-only fee", group:
-    "Trial and tools-only fee", kind: "rupees",
-  helperText: "In rupees per cycle, on the same GST basis."},
+    "Trial and tools-only fee", kind: "money",
+  helperText: `In ${homeCurrency} per cycle, on the same GST basis.`},
   {id: "gatewayFeeBearer", label: "Gateway fees paid by", group:
     "Gateway fees", kind: "choice", options: bearerOptions},
   ...termsPurposes.flatMap((purpose): TermsField[] => [
@@ -132,17 +134,19 @@ function overrideValueOf(terms: CommercialTermsOverride,
   }
 }
 
-const rupees = new Intl.NumberFormat("en-IN", {style: "currency",
-  currency: "INR", maximumFractionDigits: 2, minimumFractionDigits: 0});
+/** Commercial terms are the platform's billing terms, so their amounts are in
+ * the home currency the market catalog names. */
+const termsCurrency = homeCurrency;
+const minorPerMajor = 10 ** currencyExponent(termsCurrency);
 
 export function formatTermsValue(id: TermsFieldId, value: TermsValue):
   string {
   const field = termsFieldById.get(id)!;
   switch (field.kind) {
   case "percent": return `${trimNumber(Number(value) / 100)}%`;
-  case "rupees": return rupees.format(Number(value) / 100);
-  case "rupeesOrNoCap": return value === null ? "No cap" :
-    rupees.format(Number(value) / 100);
+  case "money": return formatMinorAmount(Number(value), termsCurrency);
+  case "moneyOrNoCap": return value === null ? "No cap" :
+    formatMinorAmount(Number(value), termsCurrency);
   case "days": return `${value} day${value === 1 ? "" : "s"}`;
   case "choice": {
     const key = typeof value === "boolean" ? (value ? "yes" : "no") :
@@ -163,9 +167,9 @@ function draftTextOf(id: TermsFieldId, value: TermsValue): string {
   const field = termsFieldById.get(id)!;
   switch (field.kind) {
   case "percent": return trimNumber(Number(value) / 100);
-  case "rupees": return trimNumber(Number(value) / 100);
-  case "rupeesOrNoCap": return value === null ? "" :
-    trimNumber(Number(value) / 100);
+  case "money": return trimNumber(Number(value) / minorPerMajor);
+  case "moneyOrNoCap": return value === null ? "" :
+    trimNumber(Number(value) / minorPerMajor);
   case "days": return String(value);
   case "choice": return typeof value === "boolean" ?
     (value ? "yes" : "no") : String(value);
@@ -193,7 +197,8 @@ const decimal = /^\d+(?:\.\d{1,2})?$/u;
 export function parseTermsField(id: TermsFieldId, text: string):
   {value: TermsValue} | {error: string} {
   const field = termsFieldById.get(id)!;
-  const input = text.trim().replace(/[₹,\s]/gu, "");
+  const input = text.trim().split(currencySymbol(termsCurrency).trim()).join("")
+    .replace(/[,\s]/gu, "");
   switch (field.kind) {
   case "percent": {
     const max = id === "rate" ? 100 : 99.99;
@@ -202,13 +207,13 @@ export function parseTermsField(id: TermsFieldId, text: string):
     }
     return {value: Math.round(Number(input) * 100)};
   }
-  case "rupeesOrNoCap":
-  case "rupees":
-    if (field.kind === "rupeesOrNoCap" && input === "") return {value: null};
+  case "moneyOrNoCap":
+  case "money":
+    if (field.kind === "moneyOrNoCap" && input === "") return {value: null};
     if (!decimal.test(input) || Number(input) > 1_000_000_000) {
-      return {error: `${label(field)} must be an amount in rupees.`};
+      return {error: `${label(field)} must be an amount in ${termsCurrency}.`};
     }
-    return {value: Math.round(Number(input) * 100)};
+    return {value: Math.round(Number(input) * minorPerMajor)};
   case "days": {
     const min = id === "cycleDays" ? 1 : 0;
     if (!/^\d+$/u.test(input) || Number(input) < min || Number(input) > 366) {
@@ -254,7 +259,7 @@ export function termsFromDraft(draft: TermsDraft):
     atSourceFeeBasisPoints: v(`${key}.atSource`) as number,
   });
   return {errors: [], terms: {
-    currency: "INR",
+    currency: termsCurrency,
     commission: {rateBasisPoints: v("rate") as number,
       capMinor: v("cap") as number | null, cycleDays: v("cycleDays") as number,
       cycleAnchor: "trialEnd",

@@ -1,3 +1,4 @@
+import {formatHomeAmount} from "../../../shared/config/money";
 import {brand} from "@catch/brand";
 import type {Bill, BillsMonth, MoneyIssue} from "../api/moneyRepository";
 import {isOverdue} from "./useBillsController";
@@ -19,13 +20,9 @@ const dayMonth = new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short
 const weekdayDayMonth = new Intl.DateTimeFormat("en-IN", {weekday: "short", day: "numeric", month: "short", timeZone: india});
 const monthName = new Intl.DateTimeFormat("en-IN", {month: "long", timeZone: india});
 
-/** Paise as rupees, Indian grouping: ₹1,60,000, or ₹1,500.50 when there are paise. */
-export function rupees(minor: number): string {
-  const whole = minor % 100 === 0;
-  return `${minor < 0 ? "−" : ""}₹${(Math.abs(minor) / 100).toLocaleString("en-IN", {
-    minimumFractionDigits: whole ? 0 : 2,
-    maximumFractionDigits: whole ? 0 : 2,
-  })}`;
+/** A bill amount in the home currency, from the market catalog: ₹1,60,000, or ₹1,500.50 with paise. */
+export function billAmount(minor: number): string {
+  return formatHomeAmount(minor);
 }
 
 /** A bill month ("2026-10") as its name: October. */
@@ -171,9 +168,9 @@ export function refundCreditNote(bill: Bill): {title: string; subtitle: string} 
   if (!credit) return null;
   const sources = credit.lines.map((line) =>
     `${line.invoiceNumber ?? (line.cycleNumber ? `cycle ${line.cycleNumber}` : line.billId)}` +
-    ` (${rupees(line.refundedMinor)} refunded after it was sent)`).join(", ");
-  const carried = credit.carriedForwardMinor > 0 ? `; ${rupees(credit.carriedForwardMinor)} carries to the next bill` : "";
-  return {title: "Refund credit", subtitle: `${rupees(credit.availableMinor)} owed from ${sources}${carried}`};
+    ` (${billAmount(line.refundedMinor)} refunded after it was sent)`).join(", ");
+  const carried = credit.carriedForwardMinor > 0 ? `; ${billAmount(credit.carriedForwardMinor)} carries to the next bill` : "";
+  return {title: "Refund credit", subtitle: `${billAmount(credit.availableMinor)} owed from ${sources}${carried}`};
 }
 
 /** A rate in basis points as a percentage: 400 → 4%, 450 → 4.5%. */
