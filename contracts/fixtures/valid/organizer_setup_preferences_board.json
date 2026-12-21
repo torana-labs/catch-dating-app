@@ -12,5 +12,19 @@
   "autoMessages": {
     "thankYou": true,
     "arrival": true
+  },
+  "collectionMethods": {
+    "paymentLink": {
+      "enabled": true,
+      "url": "https://pay.riverside.example/club"
+    },
+    "localTransfer": {
+      "enabled": true,
+      "rail": "upi",
+      "payee": "riverside@okbank"
+    },
+    "cash": {
+      "enabled": true
+    }
   }
 }

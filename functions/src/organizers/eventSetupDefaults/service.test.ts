@@ -5,6 +5,7 @@ import {
   EventSetupDefaultsDependencies, getManagerEventSetupDefaults,
   updateManagerEventSetupDefaults,
 } from "./service";
+import {defaultCollectionMethods} from "./collectionMethods";
 
 type Row = Record<string, unknown>;
 
@@ -82,7 +83,8 @@ test("manager reads coherent public and private defaults", async () => {
   assert.equal(before.timezone, null);
   assert.equal(before.organizerDefaultsRevision, 2);
   assert.equal(before.preferencesRevision, 0);
-  assert.deepEqual(before.preferences, {});
+  assert.deepEqual(before.preferences,
+    {collectionMethods: defaultCollectionMethods()});
   const result = await update(h.deps);
   assert.equal(result.appliedRevision, 1);
   assert.equal(result.current.preferences.offerValidityMinutes, 30);
@@ -151,7 +153,8 @@ test("clear, validation and changed public defaults are fenced", async () => {
   const cleared = await update(h.deps, {requestId: "request_004",
     expectedRevision: 1,
     changes: {offerValidityMinutes: {mode: "clear"}}});
-  assert.deepEqual(cleared.current.preferences, {});
+  assert.deepEqual(cleared.current.preferences,
+    {collectionMethods: defaultCollectionMethods()});
   const writes = h.writes;
   await assert.rejects(update(h.deps, {requestId: "request_005",
     expectedRevision: 2,
@@ -251,7 +254,8 @@ test("the board defaults save, clear and validate", async () => {
     startingPriceMinor: 49900, places: 32, waitlistEnabled: true,
     bookingMode: "askFirst", refundPolicy: "flexible",
     askedAtBooking: ["food", "heard"],
-    autoMessages: {thankYou: true, arrival: false}});
+    autoMessages: {thankYou: true, arrival: false},
+    collectionMethods: defaultCollectionMethods()});
   assert.notEqual(result.current.preferencesHash, before.preferencesHash);
   const cleared = await updateManagerEventSetupDefaults({actorUid: "host1",
     deps: h.deps, command: {organizerId: "org1", requestId: "request_002",
@@ -264,4 +268,124 @@ test("the board defaults save, clear and validate", async () => {
       expectedRevision: 2,
       reviewedDefaultsHash: cleared.current.reviewedDefaultsHash,
       changes: {places: {mode: "set", value: 0}}}}), /Invalid Places/);
+});
+
+const methods = (overrides: {
+  paymentLink?: {enabled: boolean; url: string | null};
+  localTransfer?: {enabled: boolean; rail: string | null;
+    payee: string | null};
+  cash?: {enabled: boolean};
+} = {}) => ({...defaultCollectionMethods(), ...overrides});
+
+function marketHarness(marketId: string) {
+  const h = harness();
+  h.rows.set("organizers/org1", {...h.rows.get("organizers/org1")!,
+    locationMarketId: marketId});
+  return h;
+}
+
+const setMethods = (deps: EventSetupDefaultsDependencies, value: unknown) =>
+  update(deps, {changes: {collectionMethods: {mode: "set", value}}});
+
+test("the first save stores every collection method off", async () => {
+  const h = harness();
+  await update(h.deps);
+  const stored = h.rows.get("organizerEventSetupDefaults/org1") as
+    {eventSetup: Record<string, unknown>};
+  assert.deepEqual(stored.eventSetup.collectionMethods,
+    defaultCollectionMethods());
+});
+
+test("an older document without collection methods reads as all off",
+  async () => {
+    const h = harness();
+    h.rows.set("organizerEventSetupDefaults/org1", {organizerId: "org1",
+      revision: 3, eventSetup: {currency: "INR"}});
+    const current = await read(h.deps);
+    assert.deepEqual(current.preferences.collectionMethods,
+      defaultCollectionMethods());
+    h.rows.set("organizerEventSetupDefaults/org1", {organizerId: "org1",
+      revision: 3, eventSetup: {collectionMethods: {cash: {enabled: true}}}});
+    await assert.rejects(read(h.deps), {code: "failed-precondition"});
+  });
+
+test("an India organizer saves a transfer payee, a link and cash",
+  async () => {
+    const h = marketHarness("in-mh-mumbai");
+    const value = methods({
+      paymentLink: {enabled: true, url: "https://pay.riverside.example/club"},
+      localTransfer: {enabled: true, rail: "upi",
+        payee: "riverside@okbank"},
+      cash: {enabled: true},
+    });
+    const saved = await setMethods(h.deps, value);
+    assert.deepEqual(saved.current.preferences.collectionMethods, value);
+    const stored = h.rows.get("organizerEventSetupDefaults/org1") as
+      {eventSetup: Record<string, unknown>};
+    assert.deepEqual(stored.eventSetup.collectionMethods, value);
+  });
+
+test("omitted collection methods stay as stored", async () => {
+  const h = marketHarness("in-mh-mumbai");
+  const value = methods({cash: {enabled: true}});
+  await setMethods(h.deps, value);
+  const later = await update(h.deps, {requestId: "request_002",
+    expectedRevision: 1,
+    changes: {currency: {mode: "set", value: "INR"}}});
+  assert.deepEqual(later.current.preferences.collectionMethods, value);
+  await assert.rejects(update(h.deps, {requestId: "request_003",
+    expectedRevision: 2, changes: {collectionMethods: {mode: "clear"}}}),
+  {code: "invalid-argument"});
+});
+
+test("collection methods the catalog or country does not allow are refused",
+  async () => {
+    const h = marketHarness("in-mh-mumbai");
+    const refused = [
+      // A rail of another country.
+      [methods({localTransfer: {enabled: true, rail: "payId",
+        payee: "payments@riverside.example"}}), /not available in your/],
+      [methods({localTransfer: {enabled: true, rail: "nepalQr",
+        payee: null}}), /not available in your/],
+      [methods({localTransfer: {enabled: true, rail: "notARail",
+        payee: null}}), /not available in your/],
+      // A payee that does not fit the rail.
+      [methods({localTransfer: {enabled: false, rail: "upi",
+        payee: "not a payee id"}}), /Enter a valid UPI ID/],
+      [methods({localTransfer: {enabled: true, rail: "upi",
+        payee: null}}), /Add your UPI ID/],
+      // On without a rail, or a payee without one.
+      [methods({localTransfer: {enabled: true, rail: null,
+        payee: null}}), /Choose a transfer method/],
+      [methods({localTransfer: {enabled: false, rail: null,
+        payee: "riverside@okbank"}}), /Choose a transfer method/],
+      // A link turned on without a url, or one the link rule refuses.
+      [methods({paymentLink: {enabled: true, url: null}}),
+        /Add a payment link/],
+      [methods({paymentLink: {enabled: false,
+        url: "http://pay.riverside.example/club"}}), /canonical public/],
+      // Cash takes nothing but enabled.
+      [methods({cash: {enabled: true, note: "front desk"} as
+        {enabled: boolean}}), /Invalid collection methods/],
+    ] as const;
+    for (const [value, message] of refused) {
+      await assert.rejects(setMethods(h.deps, value),
+        (error: {code?: string; message?: string}) => {
+          assert.equal(error.code, "invalid-argument");
+          assert.match(error.message ?? "", message);
+          return true;
+        });
+    }
+    assert.equal(h.writes, 0);
+  });
+
+test("a rail without a payee takes none", async () => {
+  const h = marketHarness("np-p3-kathmandu");
+  await assert.rejects(setMethods(h.deps, methods({localTransfer: {
+    enabled: true, rail: "nepalQr", payee: "riverside-qr"}})),
+  /Bank or wallet QR takes no payee/);
+  const value = methods({localTransfer: {enabled: true, rail: "nepalQr",
+    payee: null}});
+  const saved = await setMethods(h.deps, value);
+  assert.deepEqual(saved.current.preferences.collectionMethods, value);
 });
