@@ -251,8 +251,9 @@ export async function registerClient(deps: OAuthDeps, door: OAuthDoor,
   const now = deps.now();
   const oauthClientId = opaqueId();
   const minute = Math.floor(now.getTime() / 60_000);
+  // Each door has its own budget collection, so the counter id is fixed text.
   const budget = deps.db.collection(door.collections.budgets)
-    .doc(`${sha256(`${door.collections.clients}:oauth-register`).slice(0, 40)}_m_${minute}`);
+    .doc(`${sha256("oauth-register").slice(0, 40)}_m_${minute}`);
   await deps.db.runTransaction(async (tx) => {
     const count = (await tx.get(budget)).data()?.count ?? 0;
     if (count >= REGISTRATIONS_PER_MINUTE) {
