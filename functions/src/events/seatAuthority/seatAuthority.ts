@@ -1,5 +1,5 @@
 import {createHash} from "crypto";
-import {CHECKOUT_HOLD_MILLIS} from "../../domain/payments/checkoutHold";
+import {isCheckoutHoldMillis} from "../../domain/payments/checkoutHold";
 
 /** Private server-owned records. No endpoint or path is registered here. */
 export interface SeatLedger {
@@ -198,8 +198,8 @@ export function assertReadySeatState(eventId: string,
   const places = reservationPlaces(reservation);
   if (hold !== undefined && (!hold || typeof hold !== "object" ||
       !validId(hold.paymentId) || !nonnegative(hold.expiresAtMillis) ||
-      hold.expiresAtMillis !== reservation!.reservedAtMillis +
-        CHECKOUT_HOLD_MILLIS || reservation!.active ||
+      !isCheckoutHoldMillis(hold.expiresAtMillis -
+        reservation!.reservedAtMillis) || reservation!.active ||
       reservation!.releasedAtMillis !== null || held < places)) {
     fail("unavailable", "Checkout seat hold is malformed.");
   }

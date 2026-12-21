@@ -10,6 +10,7 @@ import {formPaymentRuntime} from "./formPaymentRuntime";
 import {InvalidFormPaymentWebhook,
   recordFormPaymentWebhook} from "./formPaymentWebhook";
 import {routedFormPaymentProcessor} from "./formPaymentRoutingRuntime";
+import {stripeSecretKey} from "../stripe";
 import type {FormPaymentProcessor} from "./formPaymentProcessor";
 import {formRouteWebhookRuntime, formRouteWebhookConfigurationVersion,
   recordFormRoutePaymentWebhook, processRecordedFormPaymentWebhook} from
@@ -215,7 +216,8 @@ export const onOrganizerFormPaymentWebhook = onDocumentCreated({
 
 export const reconcileOrganizerFormPayments = onSchedule({
   schedule: "every 5 minutes", timeZone: "Asia/Kolkata",
-  timeoutSeconds: 540, maxInstances: 1,
+  // Recovery runs each payment's saved route, which may be Stripe.
+  timeoutSeconds: 540, maxInstances: 1, secrets: [stripeSecretKey],
 }, async () => {
   try {
     const db = admin.firestore();

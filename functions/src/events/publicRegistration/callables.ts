@@ -8,8 +8,8 @@ import {
 } from "firebase-functions/v2/https";
 import {requireAuth} from "../../shared/auth";
 import {checkRateLimit} from "../../shared/rateLimit";
-import {appCheckCallableOptionsWithLimits} from
-  "../../shared/callableOptions";
+import {appCheckCallableOptionsWithLimits,
+  appCheckCallableOptionsWithSecrets} from "../../shared/callableOptions";
 import {validateCallableWithAjv} from "../../shared/validation";
 import {validateManagePublicEventCheckoutCallablePayload as validateInput} from
   "../../shared/generated/validators/managePublicEventCheckoutInput";
@@ -53,6 +53,7 @@ import {
 } from "../../domain/payments/publicEventPayments";
 import {reservePublicPayment} from "./reservation";
 import {publicPaymentExecutionFor} from "./runtime";
+import {stripeSecretKey} from "../../payments/stripe";
 import {projectPublicPayment} from "./projection";
 import {readPublicPaidAdmission} from "./admissionProof";
 import {
@@ -385,8 +386,9 @@ export async function configureEventRegistrationHandler(
   }
   return result;
 }
+// A checkout runs its saved route, which may be Stripe.
 export const managePublicEventCheckout = onCall(
-  appCheckCallableOptionsWithLimits({
+  appCheckCallableOptionsWithSecrets([stripeSecretKey], {
     timeoutSeconds: 120,
     maxInstances: 10,
     concurrency: 10,

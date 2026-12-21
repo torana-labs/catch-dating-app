@@ -7,6 +7,7 @@ import {OFFER_PAYMENT_COLLECTION} from "./offerPaymentReservation";
 import {releaseOfferPaymentHold} from "./offerPaymentExpiry";
 import type {OfferPaymentProcessor} from "./offerPaymentProcessor";
 import {offerPaymentExecutionFor} from "./offerPaymentRuntime";
+import {stripeSecretKey} from "../stripe";
 import {reconcileOfferSettlement} from "./offerPaymentSettlement";
 
 /** Bounded oldest-first recovery; expiry is independent of provider outages. */
@@ -43,6 +44,8 @@ export const reconcileOrganizerEventOfferPayments = onSchedule(
     timeZone: "Asia/Kolkata",
     timeoutSeconds: 540,
     maxInstances: 1,
+    // Recovery runs each payment's saved route, which may be Stripe.
+    secrets: [stripeSecretKey],
   },
   async () => {
     try {

@@ -14,6 +14,18 @@ import type {PaymentCurrency} from "../../platform/paymentRoutes";
 import {KhaltiCheckoutProvider, type KhaltiCheckoutPage} from
   "../khalti/khaltiCheckoutProvider";
 import {resolveKhaltiMerchant} from "../khalti/khaltiCollection";
+import {defaultStripeMerchantDeps, isStripeRoute, stripeCheckoutFor} from
+  "../stripe/stripeCollection";
+
+/**
+ * The page a hosted checkout sends the guest to and back from, whichever
+ * provider runs it. The return URL names the payment, so the page asks the
+ * server for its status; the hold's end bounds the provider's own page.
+ */
+export interface HostedCheckoutPage extends KhaltiCheckoutPage {
+  /** When the payment's hold ends. */
+  expiresAtMillis: number;
+}
 
 /** Recovery loads the frozen configuration, regardless of today's default. */
 export async function eventPaymentProviderFor(input: {
@@ -22,7 +34,7 @@ export async function eventPaymentProviderFor(input: {
   receipt: string;
   /** Where a hosted checkout returns the guest. Absent for runtimes that
    * only recover or settle existing payments. */
-  page?: KhaltiCheckoutPage | null;
+  page?: HostedCheckoutPage | null;
 }, deps: CollectionRoutingDeps = collectionRoutingDefaults) {
   const {db, routing: snapshot, organizerId, currency, amountPaise} = input;
   assertPaymentRouteSnapshot(snapshot, {organizerId,
@@ -69,6 +81,14 @@ export async function eventPaymentProviderFor(input: {
     provider = new KhaltiCheckoutProvider({mode: snapshot.selection.mode,
       receipt: input.receipt, page: input.page ?? null});
     resolve = () => resolveKhaltiMerchant(db, snapshot);
+  } else if (isStripeRoute(snapshot.selection.route)) {
+    const page = input.page;
+    ({provider, resolve} = stripeCheckoutFor(snapshot, {
+      receipt: input.receipt,
+      // Stripe returns a guest who paid and one who left to the same page.
+      page: page ? {successUrl: page.returnUrl, cancelUrl: page.returnUrl,
+        title: page.title, expiresAtMillis: page.expiresAtMillis} : null},
+    deps.stripe ?? defaultStripeMerchantDeps));
   } else {
     unavailable();
   }

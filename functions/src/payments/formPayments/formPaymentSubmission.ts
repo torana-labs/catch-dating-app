@@ -1,6 +1,10 @@
 import {GUEST_PAYMENTS} from "../../payments/guestPayments";
 import {PAYMENT_ROUTE_RULES} from "../../platform/paymentRoutes";
 import {assertKhaltiBindingReady} from "../khalti/khaltiCollection";
+import {assertStripeBindingReady, isStripeRoute} from
+  "../stripe/stripeCollection";
+import {checkoutHoldMillisForRouting} from
+  "../../domain/payments/checkoutHold";
 import {organizerFormEventTargetAvailable, requireOrganizerFormEventTarget}
   from "../../organizers/organizerFormTarget";
 import {createHash} from "node:crypto";
@@ -116,7 +120,8 @@ export async function reserveFormPayment(params: {
         purpose: "formFee", currency: fee.currency,
         amountMinor: fee.amountPaise});
       await assertPaymentRouteCurrent({db, tx, snapshot: routing});
-      if (!["razorpayRoute", "razorpayOAuth", "nepalDirect"]
+      if (!["razorpayRoute", "razorpayOAuth", "nepalDirect",
+        "stripeConnectDirect", "stripeConnectDestination"]
         .includes(routing.selection.route)) {
         throw new HttpsError("failed-precondition",
           "Payment route unavailable.");
@@ -126,11 +131,15 @@ export async function reserveFormPayment(params: {
     // A Nepal fee names no connection: it is paid into the organizer's one
     // ready Khalti account, which the route bound when it was prepared.
     const nepal = routing?.selection.route === "nepalDirect";
-    if (routing && nepal) {
+    // A Stripe fee is paid through the organizer's one Stripe account in the
+    // route's mode, which the route bound the same way.
+    const stripe = !!routing && isStripeRoute(routing.selection.route);
+    if (routing && (nepal || stripe)) {
       if (fee.connectionId !== null && fee.connectionId !== routing.bindingId) {
         throw new HttpsError("aborted", "Payment account changed.");
       }
-      await assertKhaltiBindingReady({db, tx, snapshot: routing});
+      if (stripe) await assertStripeBindingReady({db, tx, snapshot: routing});
+      else await assertKhaltiBindingReady({db, tx, snapshot: routing});
     } else if (!platform) {
       if (!fee.connectionId) {
         throw new HttpsError("failed-precondition",
@@ -166,7 +175,7 @@ export async function reserveFormPayment(params: {
     const payment: Payment = {purpose: "form",
       organizerId: draft.organizerId, formId: draft.formId,
       versionId: draft.versionId, draftId: data.draftId, respondentUid: uid,
-      connectionId: platform ? null : nepal ? routing!.bindingId :
+      connectionId: platform ? null : nepal || stripe ? routing!.bindingId :
         fee.connectionId,
       accountId: routing?.merchantAccountId ?? connection!.accountId!,
       mode: routing?.selection.mode ?? connection!.mode,
@@ -180,7 +189,10 @@ export async function reserveFormPayment(params: {
       refundedAmountPaise: 0, refunds: [], responseId: null,
       reservationReleased: false, leaseUntil: null,
       createdAt: now, updatedAt: now,
-      checkoutExpiresAt: Timestamp.fromMillis(now.toMillis() + 30 * 60_000),
+      // A form holds its slot for 30 minutes, or for as long as the
+      // provider's page stays open if that is longer.
+      checkoutExpiresAt: Timestamp.fromMillis(now.toMillis() + Math.max(
+        30 * 60_000, routing ? checkoutHoldMillisForRouting(routing) : 0)),
       capturedAt: null, submittedAt: null, lastErrorCode: null,
     };
     if (platform) {
@@ -327,7 +339,8 @@ export function canFinalizeFrozenForm(params: {
     (form.pendingPaymentCount ?? 0) > 0 &&
     (payment.routing?.selection.route === "razorpayRoute" ?
       payment.connectionId === null :
-      payment.routing?.selection.route === "nepalDirect" ?
+      payment.routing && (payment.routing.selection.route === "nepalDirect" ||
+        isStripeRoute(payment.routing.selection.route)) ?
         payment.connectionId === payment.routing.bindingId &&
           (fee.connectionId === null ||
             fee.connectionId === payment.connectionId) :

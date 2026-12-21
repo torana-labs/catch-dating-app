@@ -19,7 +19,8 @@ import {FirestoreSeatTransaction, assertCurrentReadySeatSnapshot} from
   "../../events/seatAuthority/firestoreAdapter";
 import {fitsSeatCapacity, heldSeatCount} from
   "../../events/seatAuthority/seatAuthority";
-import {CHECKOUT_HOLD_MILLIS} from "../../domain/payments/checkoutHold";
+import {checkoutHoldMillisForRouting} from
+  "../../domain/payments/checkoutHold";
 import {prepareCheckoutHold, applyCheckoutHold} from
   "../../events/seatAuthority/checkoutSeatHold";
 import {rosterWithReservedWaitlistOffersInTransaction} from
@@ -52,7 +53,7 @@ export function parseOfferPayment(raw: unknown, paymentId: string): Payment {
     payment.requestId) !== paymentId || payment.receipt !== paymentId ||
       payment.refundedAmountPaise > payment.amountPaise ||
       payment.checkoutExpiresAt.toMillis() - payment.createdAt.toMillis() !==
-        CHECKOUT_HOLD_MILLIS ||
+        checkoutHoldMillisForRouting(payment.routing) ||
       payment.paymentSnapshot.collectionMode !== "catchCheckout" ||
       payment.paymentSnapshot.expectedAmountMinor !== payment.amountPaise ||
       payment.paymentSnapshot.currency !== payment.currency ||
@@ -111,13 +112,15 @@ export async function reserveOfferPayment(params: {
       loadCurrentAuthUser: params.loadCurrentAuthUser});
     const {organizerId, eventId, responseId, originId, contactId} = grant;
     const paymentTerms = source.offer.paymentSnapshot;
+    // The seat is held as long as the provider's checkout page lasts.
+    const holdMillis = checkoutHoldMillisForRouting(routing);
     if (paymentTerms.collectionMode !== "catchCheckout" ||
         // The offer charges in the currency its saved route's market serves.
         paymentTerms.currency !== routing.selection.currency ||
         source.offer.manualPayment.status !== "none" ||
         paymentTerms.expectedAmountMinor === null ||
         paymentTerms.expectedAmountMinor < 100 ||
-        nowMillis + CHECKOUT_HOLD_MILLIS > grant.expiresAtMillis) unavailable();
+        nowMillis + holdMillis > grant.expiresAtMillis) unavailable();
     assertPaymentRouteSnapshot(routing, {organizerId, purpose: "eventAdmission",
       currency: paymentTerms.currency,
       amountMinor: paymentTerms.expectedAmountMinor});
@@ -168,7 +171,8 @@ export async function reserveOfferPayment(params: {
         expectedLedgerRevision: ledger.revision,
         expectedCapacityRevision: ledger.capacityRevision,
         expectedMigrationRevision: ledger.migrationRevision,
-        expectedReservationRevision: reservation?.revision ?? 0, nowMillis},
+        expectedReservationRevision: reservation?.revision ?? 0, nowMillis,
+        holdMillis},
       resolveIdentity: async () => identity.identity});
     const now = Timestamp.fromMillis(nowMillis);
     const payment: Payment = {purpose: "offer", organizerId, eventId,
@@ -188,7 +192,7 @@ export async function reserveOfferPayment(params: {
       refundedAmountPaise: 0, admissionReceiptId: null,
       reservationReleased: false, leaseUntil: null,
       createdAt: now, updatedAt: now, capturedAt: null, admittedAt: null,
-      checkoutExpiresAt: Timestamp.fromMillis(nowMillis + CHECKOUT_HOLD_MILLIS),
+      checkoutExpiresAt: Timestamp.fromMillis(nowMillis + holdMillis),
       lastErrorCode: null};
     parseOfferPayment(payment, paymentId);
     identity.apply();

@@ -17,6 +17,7 @@ import {
   PUBLIC_PAYMENT_COLLECTION,
 } from "../../domain/payments/publicEventPayments";
 import {publicPaymentExecutionFor} from "./runtime";
+import {stripeSecretKey} from "../../payments/stripe";
 import {readPublicPaidAdmission} from "./admissionProof";
 
 export const reconcilePublicEventPayments = onSchedule(
@@ -25,6 +26,8 @@ export const reconcilePublicEventPayments = onSchedule(
     timeZone: "Asia/Kolkata",
     timeoutSeconds: 540,
     maxInstances: 1,
+    // Recovery runs each payment's saved route, which may be Stripe.
+    secrets: [stripeSecretKey],
   },
   async () => {
     try {

@@ -44,7 +44,7 @@ export async function projectOfferPayment(input: {
       });
       if (hostedPage) {
         hosted = hostedCheckoutNextAction(payment.routing,
-          payment.providerOrderId);
+          payment.providerOrderId, payment.providerPageUrl);
       } else if (typeof payment.routing.checkoutKey === "string") {
         checkout = {publicToken: payment.routing.checkoutKey,
           orderId: payment.providerOrderId, amountPaise: payment.amountPaise,

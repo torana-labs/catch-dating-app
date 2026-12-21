@@ -6,11 +6,12 @@ import {createHash} from "node:crypto";
 import {commitOrganizerFormAdmission, previewOrganizerFormAdmission} from
   "../organizerFormAdmission/admissionService";
 import * as admin from "firebase-admin";
+import {stripeSecretKey} from "../payments/stripe";
 import {onCall, HttpsError, type CallableRequest} from
   "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
 import {checkRateLimit} from "../shared/rateLimit";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
+import {appCheckCallableOptionsWithSecrets} from "../shared/callableOptions";
 import {validateCallableWithAjv} from "../shared/validation";
 import type {ManageEventOfferCheckoutCallablePayload as Input} from
   "../shared/generated/manageEventOfferCheckoutCallablePayload";
@@ -220,7 +221,8 @@ function unavailable(): never {
   throw new HttpsError("failed-precondition",
     "This invitation is unavailable.");
 }
+// A checkout runs its saved route, which may be Stripe.
 export const manageEventOfferCheckout = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 120,
+  appCheckCallableOptionsWithSecrets([stripeSecretKey], {timeoutSeconds: 120,
     maxInstances: 10, concurrency: 10}),
   (request) => manageEventOfferCheckoutHandler(request));

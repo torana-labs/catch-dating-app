@@ -40,22 +40,32 @@ export function paysOnHostedPage(routing: PaymentRoutingSnapshot): boolean {
   return PROVIDER_CAPABILITIES[routedProvider(routing)].guestAction !== "sdk";
 }
 
-/** Each hosted-page provider's page for one of its checkouts. */
+/**
+ * Each hosted-page provider's page for one of its checkouts. Khalti's page
+ * follows from its pidx; Stripe's cannot be derived from the session id, so
+ * it is the page URL saved when the checkout was created.
+ */
 const HOSTED_PAGES: Partial<Record<PaymentProviderId,
-  (mode: "test" | "live", checkoutId: string) => PaymentNextAction>> = {
-    khalti: (mode, pidx) => ({type: "redirect",
-      url: khaltiPaymentPageUrl(mode, pidx)}),
-  };
+  (mode: "test" | "live", checkoutId: string, pageUrl: string | null) =>
+    PaymentNextAction | null>> = {
+      khalti: (mode, pidx) => ({type: "redirect",
+        url: khaltiPaymentPageUrl(mode, pidx)}),
+      stripe: (_mode, _sessionId, pageUrl) => pageUrl ?
+        {type: "redirect", url: pageUrl} : null,
+    };
 
 /**
  * The provider page a payable hosted checkout sends the guest to.
  * @param {PaymentRoutingSnapshot} routing The payment's saved route.
  * @param {string} checkoutId The provider checkout the payment created.
+ * @param {string | null | undefined} pageUrl The provider's page for that
+ *   checkout, when the provider gave one.
  * @return {PaymentNextAction | null} The page, or null for an SDK checkout.
  */
 export function hostedCheckoutNextAction(routing: PaymentRoutingSnapshot,
-  checkoutId: string): PaymentNextAction | null {
+  checkoutId: string, pageUrl: string | null = null):
+  PaymentNextAction | null {
   if (!paysOnHostedPage(routing)) return null;
   const page = HOSTED_PAGES[routedProvider(routing)];
-  return page ? page(routing.selection.mode, checkoutId) : null;
+  return page ? page(routing.selection.mode, checkoutId, pageUrl) : null;
 }

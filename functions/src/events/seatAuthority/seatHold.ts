@@ -14,7 +14,8 @@ import {
   SeatTransaction,
   fitsSeatCapacity,
 } from "./seatAuthority";
-import {CHECKOUT_HOLD_MILLIS} from "../../domain/payments/checkoutHold";
+import {CHECKOUT_HOLD_MILLIS, isCheckoutHoldMillis} from
+  "../../domain/payments/checkoutHold";
 
 export type CheckoutHoldOperation = "checkoutHold" |
   "confirmCheckoutHold" | "releaseCheckoutHold";
@@ -26,6 +27,9 @@ export interface CheckoutHoldCommand<Subject> extends
   /** Places one payment attempt holds; missing means 1. Confirm and release
    * always use the count the hold recorded; a different value conflicts. */
   places?: number;
+  /** How long a new hold lasts, as long as the payment's provider page;
+   * missing means CHECKOUT_HOLD_MILLIS. Only a starting hold reads it. */
+  holdMillis?: number;
 }
 
 export type TemporaryHoldOperation = "temporaryHold" |
@@ -81,6 +85,8 @@ export async function prepareSeatHold<Subject>(params: {
   const confirming = command.operation === "confirmCheckoutHold" ||
     command.operation === "confirmTemporaryHold";
   const requestedPlaces = temporary ? undefined : command.places;
+  const holdMillis = temporary ? CHECKOUT_HOLD_MILLIS :
+    command.holdMillis ?? CHECKOUT_HOLD_MILLIS;
   if (!validId(command.eventId) || !validId(command.requestId) ||
       temporary && "places" in command ||
       requestedPlaces !== undefined &&
@@ -97,7 +103,8 @@ export async function prepareSeatHold<Subject>(params: {
       !safe(command.expectedMigrationRevision) ||
       !safe(command.expectedReservationRevision) ||
       !safe(command.nowMillis) ||
-      !safe(command.nowMillis + CHECKOUT_HOLD_MILLIS)) {
+      !isCheckoutHoldMillis(holdMillis) ||
+      !safe(command.nowMillis + holdMillis)) {
     fail("invalid", "Invalid checkout hold command.");
   }
   const identity = await params.resolveIdentity(command.subject);
@@ -121,6 +128,8 @@ export async function prepareSeatHold<Subject>(params: {
     // before multi-place holds still replay.
     ...(requestedPlaces !== undefined && requestedPlaces !== 1 ?
       ["places", requestedPlaces] : []),
+    // Default-length holds keep their original hash the same way.
+    ...(holdMillis !== CHECKOUT_HOLD_MILLIS ? ["holdMillis", holdMillis] : []),
   ])).digest("hex");
   if (prior) {
     if (!safe(prior.appliedLedgerRevision) ||
@@ -204,7 +213,7 @@ export async function prepareSeatHold<Subject>(params: {
       ownerKind: command.ownerKind, ownerId,
       expiresAtMillis: command.expiresAtMillis}} :
       {checkoutHold: {paymentId: ownerId,
-        expiresAtMillis: command.nowMillis + CHECKOUT_HOLD_MILLIS}} : {}),
+        expiresAtMillis: command.nowMillis + holdMillis}} : {}),
   };
   const receipt: SeatReceipt = {eventId: command.eventId,
     requestId: command.requestId, requestHash, operation: command.operation,

@@ -7,7 +7,7 @@ import {StripeCheckoutClient, type StripeFields, type StripeObject} from
 /** Stripe keeps a Checkout Session open for at least 30 minutes. */
 export const STRIPE_MIN_SESSION_MILLIS = 30 * 60 * 1000;
 /** Margin over Stripe's minimum, so clock skew never makes it refuse. */
-const SESSION_MARGIN_MILLIS = 60 * 1000;
+export const STRIPE_SESSION_MARGIN_MILLIS = 60 * 1000;
 /** A session whose creation answer was lost is searched for this far back:
  * no session lives longer than an hour here. */
 const RECOVERY_WINDOW_SECONDS = 2 * 60 * 60;
@@ -104,7 +104,7 @@ export class StripeCheckoutProvider implements CheckoutProvider {
       throw invalid("Stripe checkout input is invalid.");
     }
     const expiresAtMillis = Math.max(page.expiresAtMillis,
-      this.now() + STRIPE_MIN_SESSION_MILLIS + SESSION_MARGIN_MILLIS);
+      this.now() + STRIPE_MIN_SESSION_MILLIS + STRIPE_SESSION_MARGIN_MILLIS);
     const {terms} = this;
     const fields: StripeFields = [
       ["mode", "payment"],

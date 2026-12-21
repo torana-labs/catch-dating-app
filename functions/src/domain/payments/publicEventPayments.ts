@@ -5,7 +5,7 @@ import type {PublicEventPaymentDocument as Payment} from
   "../../shared/generated/firestoreAdminTypes";
 import {validatePublicEventPaymentDocument} from
   "../../shared/generated/validators/publicEventPaymentDocument";
-import {CHECKOUT_HOLD_MILLIS} from "./checkoutHold";
+import {checkoutHoldMillisForRouting} from "./checkoutHold";
 import {assertPaymentRouteSnapshot} from "../../payments/paymentRouting";
 import {registrationUnavailable} from "../events/publicRegistrationTerms";
 
@@ -90,7 +90,7 @@ export function parsePublicPayment(
     p.receipt !== paymentId ||
     p.refundedAmountPaise > p.amountPaise ||
     p.checkoutExpiresAt.toMillis() - p.createdAt.toMillis() !==
-      CHECKOUT_HOLD_MILLIS ||
+      checkoutHoldMillisForRouting(p.routing) ||
     p.cancellationPolicy.refundDeadlineMillis >
       p.cancellationPolicy.eventStartsAtMillis ||
     p.cancellationPolicy.eventStartsAtMillis <= p.createdAt.toMillis() ||
@@ -145,8 +145,9 @@ export type PublicEventPaymentFacts = Omit<Payment, "purpose" | "receipt" |
 
 /**
  * Opens a public event payment in the booking's transaction, after every
- * read: it waits for a provider order and holds its seat for
- * CHECKOUT_HOLD_MILLIS. Returns the stored document.
+ * read: it waits for a provider order and holds its seat for as long as its
+ * provider's checkout lasts (checkoutHoldMillisForRouting). Returns the
+ * stored document.
  */
 export function openPublicEventPayment(
   tx: FirebaseFirestore.Transaction,
@@ -171,7 +172,8 @@ export function openPublicEventPayment(
     updatedAt: now,
     capturedAt: null,
     admittedAt: null,
-    checkoutExpiresAt: Timestamp.fromMillis(nowMillis + CHECKOUT_HOLD_MILLIS),
+    checkoutExpiresAt: Timestamp.fromMillis(nowMillis +
+      checkoutHoldMillisForRouting(facts.routing)),
     lastErrorCode: null,
   };
   parsePublicPayment(payment, ref.id);

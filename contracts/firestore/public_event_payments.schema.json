@@ -125,6 +125,7 @@
       "$ref": "../shared/event_checkout_payment_common.schema.json#/definitions/status"
     },
     "providerOrderId": {"anyOf": [{"$ref": "../shared/payment_routing.schema.json#/definitions/providerReference"}, {"type": "null"}]},
+    "providerPageUrl": {"$ref": "../shared/payment_routing.schema.json#/definitions/providerPageUrl"},
     "providerPaymentId": {"anyOf": [{"$ref": "../shared/payment_routing.schema.json#/definitions/providerReference"}, {"type": "null"}]},
     "refundedAmountPaise": {
       "type": "integer",

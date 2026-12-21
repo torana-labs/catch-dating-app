@@ -27,8 +27,9 @@ import {validateMoneyIssueResolutionDocument} from
   "../shared/generated/validators/moneyIssueResolutionDocument";
 import {moneyRoles} from "./moneySettings";
 import {organizerBillsCollection} from "./organizerBills";
+import {stripeSecretKey} from "../payments/stripe";
 import {
-  callableWithLimits,
+  callableWithSecrets,
   type CallableContext,
   type CallableSpec,
   runCallable,
@@ -483,6 +484,8 @@ async function adminManagePaymentIssuesWork(
   return result;
 }
 
-export const adminManagePaymentIssues = callableWithLimits(
-  {timeoutSeconds: 120, maxInstances: 5},
+// Retrying a payment issue runs the payment's saved route, which may be
+// Stripe.
+export const adminManagePaymentIssues = callableWithSecrets(
+  [stripeSecretKey], {timeoutSeconds: 120, maxInstances: 5},
   adminManagePaymentIssuesSpec());
