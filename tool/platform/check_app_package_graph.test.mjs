@@ -43,11 +43,26 @@ test("rejects consumer SDKs in the Host graph", () => {
   );
 });
 
+// The guest app dropped health access for v1; bringing it back is a product call.
+test("rejects health access in the guest graph", () => {
+  assert.deepEqual(
+    validateRoleGraph({
+      role: "consumer",
+      declaredPackages: new Set(["health", "razorpay_flutter"]),
+      pluginPackages: new Set(["health", "razorpay_flutter"]),
+    }),
+    [
+      "consumer: forbidden package 'health' is present.",
+      "consumer: forbidden native plugin 'health' is present.",
+    ],
+  );
+});
+
 test("fresh checkouts validate package boundaries without generated Flutter metadata", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "catch-app-graphs-"));
   try {
     for (const [role, dependencies] of Object.entries({
-      consumer: ["catch_pages", "health", "razorpay_flutter"],
+      consumer: ["catch_pages", "razorpay_flutter"],
       host: ["catch_pages"],
     })) {
       const projectRoot = path.join(root, "apps", role);
@@ -95,7 +110,7 @@ test("fresh checkouts validate package boundaries without generated Flutter meta
       result.reports.consumer.pluginMetadataSource,
       "declared-policy-plugins",
     );
-    assert.equal(result.reports.consumer.hasHealth, true);
+    assert.equal(result.reports.consumer.hasHealth, false);
     assert.equal(result.reports.host.hasHealth, false);
     for (const engine of ["shimmer", "skeletonizer"]) {
       fs.writeFileSync(path.join(root, "pubspec.yaml"),
@@ -179,7 +194,7 @@ test("UI loading requires the exact ratified Skeletonizer version", () => {
 
 test("app entrypoint packages cannot add a second loading engine or import it directly", () => {
   for (const role of ["consumer", "host"]) {
-    const base = role === "consumer" ? ["health", "razorpay_flutter"] : [];
+    const base = role === "consumer" ? ["razorpay_flutter"] : [];
     for (const engine of ["shimmer", "skeletonizer"]) {
       assert.deepEqual(validateRoleGraph({
         role,
