@@ -125,6 +125,11 @@ a GitHub token no agent can create, so the owner does these steps.
   "Scheduled run missed".
 - **Turn it off** with `npx --yes wrangler@4.173.1 delete` from this
   directory. The workflows' own schedules keep running, late.
+- **A silent Worker is reported.** While no watchdog run titled "Scheduled
+  run watchdog (scheduled)" was created in 2 hours, the watchdog keeps one
+  open issue, "On-time cron dispatcher is silent", with these setup steps. It
+  closes the issue itself after the next on-time dispatch
+  (`tool/ci/cron_dispatcher_alert.mjs`).
 - A failed dispatch is never retried: GitHub can accept a dispatch and still
   answer with an error, and a retry would then run it twice. The fallback
   schedule and the watchdog cover the miss.
