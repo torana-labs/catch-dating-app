@@ -1,0 +1,28 @@
+{
+  "id": "catch.photo_grid_tile.media_tile",
+  "symbol": "CatchMediaTile",
+  "file": "packages/catch_ui/lib/src/components/catch_media_tile.dart",
+  "summary": "One picture's place in an ordered set of photos, such as an event's cover and gallery: a tile-filled box with medium corners that clips the photo, its corner controls and an upload banner along its foot, or a whole-tile press for the add tile. The ordered photo picker in catch_platform lays its photo, cover badge, remove, menu and reorder handle over it.",
+  "states": [
+    "photo",
+    "uploading",
+    "failed",
+    "add"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.photo_grid_tile",
+    "parentConceptId": "catch.photo_grid_tile",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.photo_grid_tile"
+  },
+  "level": "L3",
+  "roleNoun": "Tile",
+  "naming": {
+    "useCase": "Media",
+    "comparedWith": [
+      "catch.photo_grid_tile"
+    ],
+    "reason": "A photo grid tile is a fixed place in a profile's photo grid and draws its own photo, edit mark, badge, caption and delete. A media tile is a place in an ordered set the caller arranges: it owns only the clipped tile fill and the press, and the caller lays the photo and its controls over it."
+  }
+}
