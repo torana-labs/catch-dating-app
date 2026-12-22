@@ -1,6 +1,7 @@
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_host_app/organizer/payments_state.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
@@ -772,10 +773,14 @@ class _BillSpotlight extends StatelessWidget {
                 ? l10n.hostOrganizerBillNoneBody
                 : bill.status == HostOrganizerBillStatus.sent
                 ? l10n.hostOrganizerBillEmailedBody(
-                    sales: money.format(bill.salesMinor / 100),
+                    sales: money.format(
+                      currencyMajorUnits(bill.salesMinor, currencyCode),
+                    ),
                   )
                 : l10n.hostOrganizerBillBody(
-                    sales: money.format(bill.salesMinor / 100),
+                    sales: money.format(
+                      currencyMajorUnits(bill.salesMinor, currencyCode),
+                    ),
                   ),
             variant: CatchTextVariant.bodySmall,
           ),

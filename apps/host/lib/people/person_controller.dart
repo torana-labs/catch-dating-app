@@ -1,16 +1,21 @@
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
+import 'package:catch_host_app/forms/offer_settings_state.dart';
 import 'package:catch_host_app/people/person_state.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'person_controller.g.dart';
 
-/// One person from three listeners: the directory row (name, tags,
-/// revision), the contact detail read model (attendance, revenue, nights)
-/// and the team's newest note. A write reaches the page through them.
+/// One person from four listeners: the directory row (name, tags,
+/// revision), the contact detail read model (attendance, revenue, nights),
+/// the team's newest note and the organizer, whose market currency spend is
+/// shown in. A write reaches the page through them. An organizer read that
+/// fails does not fail the page: spend falls back to the catalog default
+/// currency.
 @riverpod
 HostPersonState hostPersonController(
   Ref ref,
@@ -26,10 +31,13 @@ HostPersonState hostPersonController(
   final notes = catchAsyncStateFromAsyncValue(
     ref.watch(hostContactNotesProvider(organizerId, contactId)),
   );
+  final organizer = catchAsyncStateFromAsyncValue(
+    ref.watch(watchOrganizerProvider(organizerId)),
+  );
   final row = summary.value;
   final view = facts.value;
   final latest = notes.value;
-  if (row == null || view == null || latest == null) {
+  if (row == null || view == null || latest == null || organizer.isLoading) {
     for (final part in [summary, facts, notes]) {
       if (part.hasError) {
         return HostPersonState(
@@ -42,6 +50,9 @@ HostPersonState hostPersonController(
   }
   return HostPersonState(
     status: HostPersonStatus.ready,
+    marketCurrency: organizerMarketCurrency(
+      organizer.hasData ? organizer.value : null,
+    ),
     detail: HostAudienceContactDetail.fromReadModels(
       organizerId: organizerId,
       contact: row.contact,

@@ -8,24 +8,33 @@ part of 'person_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// One person from three listeners: the directory row (name, tags,
-/// revision), the contact detail read model (attendance, revenue, nights)
-/// and the team's newest note. A write reaches the page through them.
+/// One person from four listeners: the directory row (name, tags,
+/// revision), the contact detail read model (attendance, revenue, nights),
+/// the team's newest note and the organizer, whose market currency spend is
+/// shown in. A write reaches the page through them. An organizer read that
+/// fails does not fail the page: spend falls back to the catalog default
+/// currency.
 
 @ProviderFor(hostPersonController)
 final hostPersonControllerProvider = HostPersonControllerFamily._();
 
-/// One person from three listeners: the directory row (name, tags,
-/// revision), the contact detail read model (attendance, revenue, nights)
-/// and the team's newest note. A write reaches the page through them.
+/// One person from four listeners: the directory row (name, tags,
+/// revision), the contact detail read model (attendance, revenue, nights),
+/// the team's newest note and the organizer, whose market currency spend is
+/// shown in. A write reaches the page through them. An organizer read that
+/// fails does not fail the page: spend falls back to the catalog default
+/// currency.
 
 final class HostPersonControllerProvider
     extends
         $FunctionalProvider<HostPersonState, HostPersonState, HostPersonState>
     with $Provider<HostPersonState> {
-  /// One person from three listeners: the directory row (name, tags,
-  /// revision), the contact detail read model (attendance, revenue, nights)
-  /// and the team's newest note. A write reaches the page through them.
+  /// One person from four listeners: the directory row (name, tags,
+  /// revision), the contact detail read model (attendance, revenue, nights),
+  /// the team's newest note and the organizer, whose market currency spend is
+  /// shown in. A write reaches the page through them. An organizer read that
+  /// fails does not fail the page: spend falls back to the catalog default
+  /// currency.
   HostPersonControllerProvider._({
     required HostPersonControllerFamily super.from,
     required (String, String) super.argument,
@@ -78,11 +87,14 @@ final class HostPersonControllerProvider
 }
 
 String _$hostPersonControllerHash() =>
-    r'2be681111ceb2ca01505cbc02e1ba48f510e780d';
+    r'e35c37bef47dc9eade194dc06deee6cfa22aadaf';
 
-/// One person from three listeners: the directory row (name, tags,
-/// revision), the contact detail read model (attendance, revenue, nights)
-/// and the team's newest note. A write reaches the page through them.
+/// One person from four listeners: the directory row (name, tags,
+/// revision), the contact detail read model (attendance, revenue, nights),
+/// the team's newest note and the organizer, whose market currency spend is
+/// shown in. A write reaches the page through them. An organizer read that
+/// fails does not fail the page: spend falls back to the catalog default
+/// currency.
 
 final class HostPersonControllerFamily extends $Family
     with $FunctionalFamilyOverride<HostPersonState, (String, String)> {
@@ -95,9 +107,12 @@ final class HostPersonControllerFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// One person from three listeners: the directory row (name, tags,
-  /// revision), the contact detail read model (attendance, revenue, nights)
-  /// and the team's newest note. A write reaches the page through them.
+  /// One person from four listeners: the directory row (name, tags,
+  /// revision), the contact detail read model (attendance, revenue, nights),
+  /// the team's newest note and the organizer, whose market currency spend is
+  /// shown in. A write reaches the page through them. An organizer read that
+  /// fails does not fail the page: spend falls back to the catalog default
+  /// currency.
 
   HostPersonControllerProvider call(String organizerId, String contactId) =>
       HostPersonControllerProvider._(

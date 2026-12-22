@@ -3,12 +3,16 @@ import 'package:catch_audience/domain/crm/host_customer_revenue.dart';
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_host_app/create/create_policy_values.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
+import 'package:catch_host_app/people/person_body.dart';
 import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_host_app/programs/planner/program_reconcile_body.dart';
 import 'package:catch_kernel/country_markets.dart';
+import 'package:catch_l10n/generated/app_localizations_en.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/hosts/people/people_fixtures.dart';
+import 'people/people_test_pump.dart';
 
 // Host reads the market catalog's default currency where it used to name
 // rupees, and a record's own currency where it has one (GitHub #3186).
@@ -47,10 +51,26 @@ HostAudienceContactDetail _detailSpending(
   );
 }
 
-HostPersonState _person(List<HostCustomerRevenueAmount> amounts) =>
-    HostPersonState(
-      status: HostPersonStatus.ready,
-      detail: _detailSpending(amounts),
+HostPersonState _person(
+  List<HostCustomerRevenueAmount> amounts, {
+  String marketCurrency = defaultCurrencyCode,
+}) => HostPersonState(
+  status: HostPersonStatus.ready,
+  detail: _detailSpending(amounts),
+  marketCurrency: marketCurrency,
+);
+
+Future<void> _pumpSpent(WidgetTester tester, HostPersonState state) =>
+    pumpPeopleBody(
+      tester,
+      CatchPageBody(
+        child: HostPersonBody(
+          state: state,
+          onMessage: () {},
+          onAddTag: () {},
+          onRetry: () {},
+        ),
+      ),
     );
 
 void main() {
@@ -82,19 +102,70 @@ void main() {
   });
 
   group('what a person spent', () {
-    test('is their total in the catalog default currency', () {
+    test('is their total in the catalog default currency until the '
+        'organizer is known', () {
       final person = _person(const [
         HostCustomerRevenueAmount(currency: 'NPR', amountMinor: 250000),
         HostCustomerRevenueAmount(currency: 'INR', amountMinor: 349400),
       ]);
-      expect(person.spentMinor, 349400);
+      expect(person.marketCurrency, defaultCurrencyCode);
+      expect(person.spent, (currency: 'INR', amountMinor: 349400));
+    });
+
+    test("is their total in the organizer's market currency", () {
+      final person = _person(const [
+        HostCustomerRevenueAmount(currency: 'INR', amountMinor: 349400),
+        HostCustomerRevenueAmount(currency: 'NPR', amountMinor: 250000),
+      ], marketCurrency: 'NPR');
+      expect(person.spent, (currency: 'NPR', amountMinor: 250000));
     });
 
     test('is unknown when they only spent in another currency', () {
       final person = _person(const [
         HostCustomerRevenueAmount(currency: 'AUD', amountMinor: 12000),
       ]);
-      expect(person.spentMinor, isNull);
+      expect(person.spent, isNull);
+    });
+
+    testWidgets('prints Indian rupees exactly as before, grouped the Indian '
+        'way', (tester) async {
+      await _pumpSpent(
+        tester,
+        _person(const [
+          HostCustomerRevenueAmount(currency: 'INR', amountMinor: 12600000),
+        ]),
+      );
+      expect(
+        find.text(AppLocalizationsEn().hostPeopleStatSpent),
+        findsOneWidget,
+      );
+      expect(find.text('₹1,26,000'), findsOneWidget);
+    });
+
+    testWidgets('prints Nepali rupees in their own currency', (tester) async {
+      await _pumpSpent(
+        tester,
+        _person(const [
+          HostCustomerRevenueAmount(currency: 'INR', amountMinor: 12600000),
+          HostCustomerRevenueAmount(currency: 'NPR', amountMinor: 12600000),
+        ], marketCurrency: 'NPR'),
+      );
+      expect(
+        find.text(AppLocalizationsEn().hostPeopleStatSpent),
+        findsOneWidget,
+      );
+      expect(find.text('₹1,26,000'), findsNothing);
+      expect(find.text('Rs126,000'), findsOneWidget);
+    });
+
+    testWidgets("divides by the currency's own minor unit", (tester) async {
+      await _pumpSpent(
+        tester,
+        _person(const [
+          HostCustomerRevenueAmount(currency: 'JPY', amountMinor: 126000),
+        ], marketCurrency: 'JPY'),
+      );
+      expect(find.text('¥126,000'), findsOneWidget);
     });
   });
 

@@ -842,4 +842,32 @@ void main() {
       (CatalogPaymentProvider.razorpay, HostPaymentConnectionAction.reconnect),
     ]);
   });
+
+  group("the bill's sales divide by the currency's own minor unit", () {
+    Future<void> pumpBill(WidgetTester tester, String currency) => _pump(
+      tester,
+      OrganizerPaymentsState(
+        isOwner: true,
+        currencyCode: currency,
+        now: organizerNow,
+        setup: razorpaySetup(),
+        bills: [organizerBill()],
+      ),
+    );
+
+    testWidgets('rupees in English still group the Indian way', (tester) async {
+      await pumpBill(tester, 'INR');
+      expect(find.textContaining('On ₹1,48,000 in ticket sales'), findsOne);
+    });
+
+    testWidgets('dollars are hundredths', (tester) async {
+      await pumpBill(tester, 'USD');
+      expect(find.textContaining('On \$148,000 in ticket sales'), findsOne);
+    });
+
+    testWidgets('yen have no minor unit', (tester) async {
+      await pumpBill(tester, 'JPY');
+      expect(find.textContaining('On ¥14,800,000 in ticket sales'), findsOne);
+    });
+  });
 }

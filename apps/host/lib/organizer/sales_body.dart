@@ -1,4 +1,5 @@
 import 'package:catch_host_app/organizer/sales_state.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -165,7 +166,10 @@ class HostSalesBody extends StatelessWidget {
         for (final (index, month) in months.indexed)
           CatchBarIndicatorBar(
             label: short.format(month.firstDay),
-            value: ((state.history[index]?.amountMinor ?? 0) / 100).round(),
+            value: currencyMajorUnits(
+              state.history[index]?.amountMinor ?? 0,
+              state.currencyCode,
+            ).round(),
             partial: month == state.currentMonth,
           ),
       ],
