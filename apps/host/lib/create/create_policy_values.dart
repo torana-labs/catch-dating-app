@@ -8,6 +8,7 @@ import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_event_policy_state.dart';
 import 'package:catch_host_app/create/create_tickets_body.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:collection/collection.dart';
 
 // The create flow's admission values: the organizer's policy defaults a
@@ -15,8 +16,11 @@ import 'package:collection/collection.dart';
 // preferences saved beside them. Pure values; the create controller and
 // tests share them.
 
-/// A new event is priced in rupees.
-const createCurrency = 'INR';
+/// The currency a new event is priced in: the market catalog's default
+/// (rupees). It is not yet the organizer's market currency, because the new
+/// event's price field still prints the rupee sign and the create controller
+/// does not pass the organizer to these values.
+const createCurrency = defaultCurrencyCode;
 
 /// A fresh draft filled from the organizer's event policy defaults: the
 /// admission format, the age range, cohort caps, demand pricing and the
