@@ -8285,6 +8285,8 @@ Tracked outreach links (`salesOutreachLinks/{linkId}`,
   of an approved draft whose account is not suppressed, at most 100 per link,
   with the queue's send state at that moment. An open is someone opening the
   link, never proof the organizer did, and writes nothing else.
+- The Hosting rewrite for `/go/**` ships after the Function is live, because
+  the website and Functions deploy separately.
 - Open records hold no IP address, user agent string or cookie and are deleted
   by TTL 180 days after the open; the link record goes by TTL on `deleteAt`.
   The platform's own request log for the Function still records each request.

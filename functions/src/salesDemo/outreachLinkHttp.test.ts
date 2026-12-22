@@ -22,4 +22,8 @@ test("a failed recording logs a fixed message and a listed code only", () => {
   }
   assert.deepEqual(recordFailureLog(errors[0]).code, "unavailable");
   assert.deepEqual(recordFailureLog(errors[1]).code, "unknown");
+  assert.equal(recordFailureLog({code: 14}).code, "unavailable");
+  assert.equal(recordFailureLog({code: 10}).code, "aborted");
+  assert.equal(recordFailureLog({code: 4}).code, "deadline-exceeded");
+  assert.equal(recordFailureLog({code: 99}).code, "unknown");
 });

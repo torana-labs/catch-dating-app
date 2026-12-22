@@ -199,11 +199,12 @@ test("an open before the send is confirmed is kept apart, never lost", async () 
   await notSent.open();
   assert.equal(notSent.openDocs()[0].sendState, "not_sent");
 
-  const manual = world();
-  manual.db.docs.delete("salesOutreachQueue/draft-1");
-  await manual.open();
-  assert.deepEqual([manual.openDocs()[0].sendState, manual.openDocs()[0].kind],
-    ["manual", "person_likely"]);
+  // Copied by hand and never marked: the approval's queue entry is still ready.
+  const copied = world();
+  copied.db.docs.set("salesOutreachQueue/draft-1", {state: "ready", sentAt: null, lease: null});
+  await copied.open();
+  assert.deepEqual([copied.openDocs()[0].sendState, copied.openDocs()[0].kind],
+    ["unconfirmed", "person_likely"]);
 });
 
 test("wording that already links to the site, or is too long, gets no link", () => {

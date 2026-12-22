@@ -170,9 +170,11 @@ type OpenReason = "browser" | "head_request" | "prefetch" |
 /**
  * The send as the queue held it when the link was opened. Sales counts an
  * open once the send is confirmed, shows unconfirmed ones apart and never
- * counts not_sent; "manual" is a draft copied by hand, outside the queue.
+ * counts not_sent. "unconfirmed" includes a message copied by hand that no
+ * one has marked as sent: every approved draft with a link has a queue
+ * entry, created with the approval.
  */
-type OpenSendState = "confirmed" | "unconfirmed" | "not_sent" | "manual";
+type OpenSendState = "confirmed" | "unconfirmed" | "not_sent";
 type OpenClient = "instagram_in_app" | "facebook_in_app" |
   "browser" | "preview_fetcher" | "link_scanner" | "unknown";
 
@@ -279,8 +281,7 @@ export async function recordOutreachLinkOpen(db: FirebaseFirestore.Firestore,
       return "ignored";
     }
     const entry = queued.data();
-    const sendState: OpenSendState = !entry ? "manual" :
-      entry.state === "sent" ? "confirmed" :
+    const sendState: OpenSendState = entry?.state === "sent" ? "confirmed" :
         entry.state === "not_sent" ? "not_sent" : "unconfirmed";
     const sentAt = sendState === "confirmed" &&
       typeof entry?.sentAt === "string" ? entry.sentAt : null;
