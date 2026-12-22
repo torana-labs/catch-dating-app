@@ -178,6 +178,45 @@ describe("organizerPageView", () => {
     ]);
   });
 
+  describe("with the host's own logo and photos", () => {
+    const photosOf = (count: number) => Array.from({length: count}, (_, index) => ({
+      url: `https://media.example.test/photo-${index + 1}.jpg`,
+      thumbnailUrl: index === 1 ? null : `https://media.example.test/photo-${index + 1}-small.jpg`,
+    }));
+    const pageWith = (count: number): OrganizerPageRecord => ({...claimedOrganizerPage, identity: {...claimedOrganizerPage.identity,
+      logo: {...claimedOrganizerPage.identity.logo, imageUrl: "https://media.example.test/logo.jpg"}, photos: photosOf(count)}});
+
+    it("shows the logo, and the first photo as the cover ahead of an event's photo", () => {
+      expect(view(claimedOrganizerPage).header.logoUrl).toBeNull();
+      const {header, moments} = view(pageWith(1));
+      expect(header).toMatchObject({logoUrl: "https://media.example.test/logo.jpg", monogram: "LL",
+        coverUrl: "https://media.example.test/photo-1.jpg", coverAlt: undefined});
+      // One photo is the cover alone, so the section keeps its event photos.
+      expect(moments.tiles).toEqual(view(claimedOrganizerPage).moments.tiles);
+    });
+
+    it("shows the other photos without captions, then fills the row with figures", () => {
+      const {tiles} = view(pageWith(4)).moments;
+      expect(tiles.map((tile) => [tile.imageUrl ?? null, tile.title ?? null, tile.imageAlt ?? null])).toEqual([
+        ["https://media.example.test/photo-2.jpg", null, copy.moments.hostPhotoAlt("Lantern Lane Runners", 2)],
+        [null, copy.moments.events, null],
+        ["https://media.example.test/photo-3-small.jpg", null, copy.moments.hostPhotoAlt("Lantern Lane Runners", 3)],
+        ["https://media.example.test/photo-4-small.jpg", null, copy.moments.hostPhotoAlt("Lantern Lane Runners", 4)],
+      ]);
+    });
+
+    it("never drops a photo the host uploaded, however many there are", () => {
+      for (const count of [2, 3, 5, 6, 7, 8]) {
+        const {tiles} = view(pageWith(count)).moments;
+        const shown = tiles.filter((tile) => tile.key.startsWith("host-photo-"));
+        expect(shown).toHaveLength(count - 1);
+        expect(tiles.length).toBeLessThanOrEqual(8);
+      }
+      // Enough to fill it, so the section takes a second row.
+      expect(view(pageWith(8)).moments.tiles).toHaveLength(8);
+    });
+  });
+
   it("summarises what a generated page found and leaves a slot for photos", () => {
     const {moments} = view(generatedOrganizerPage);
     expect(moments.title).toBe(copy.momentsTitle.generated);

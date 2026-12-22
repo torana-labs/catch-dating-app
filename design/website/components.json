@@ -652,7 +652,7 @@
           "share-open"
         ]
       },
-      "notes": "The page's hero: CatchProfileHeader's hero layout with the cover photo or the organiser's colour, the logo over its foot, the name with its verified seal, the generated page's tag, the women-led label from the read model, the headline, the place and a stats line whose figures each have data behind them (followers, the verified-review rating with its count, nights hosted counting imported events too), with Follow and Share across from it and the follow-by-phone line under them."
+      "notes": "The page's hero: CatchProfileHeader's hero layout with the cover (the host's first photo, a past event's photo or the organiser's colour), the host's logo or a monogram over its foot, the name with its verified seal, the generated page's tag, the women-led label from the read model, the headline, the place and a stats line whose figures each have data behind them (followers, the verified-review rating with its count, nights hosted counting imported events too), with Follow and Share across from it and the follow-by-phone line under them."
     },
     {
       "id": "organizer_next_up_section",
@@ -821,7 +821,7 @@
           "generated-figures"
         ]
       },
-      "notes": "What it's like: CatchPhotoTiles four across (two on a phone), past photos alternating with figures on a claimed page, or what a generated page found with a slot for photos. A figure shows only when the page has the data behind it."
+      "notes": "What it's like: CatchPhotoTiles four across (two on a phone), the host's own photos, or past events' photos without them, alternating with figures on a claimed page, or what a generated page found with a slot for photos. A figure shows only when the page has the data behind it."
     },
     {
       "id": "organizer_reviews_section",

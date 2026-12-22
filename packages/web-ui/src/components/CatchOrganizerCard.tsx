@@ -36,6 +36,8 @@ export interface CatchOrganizerCardLegacyProps {
   monogramGround: SharedGround;
   /** Defaults to the name's initials. */
   initials?: string;
+  /** The logo picture, in place of the monogram. */
+  logoUrl?: string;
   /** The organiser's page; the name links to it when given. */
   href?: string;
   /** The next plan, such as "Next: Fri 6:30 AM · Salt Air Social Run". */
@@ -83,12 +85,13 @@ function SystemOrganizerCard({name, initials, logoUrl, color = "games", meta, fo
   );
 }
 
-function PaperOrganizerCard({action, footnote, ground = "paper", href, initials, monogramGround, name, next, subtitle}: CatchOrganizerCardLegacyProps) {
+function PaperOrganizerCard({action, footnote, ground = "paper", href, initials, logoUrl, monogramGround, name, next, subtitle}: CatchOrganizerCardLegacyProps) {
   const title = <CatchLegacyText as="span" color="inherit" maxLines={2} variant="titleS">{name}</CatchLegacyText>;
   return (
     <article className={styles.card} data-catch-theme="light" data-ground={ground}>
       <div className={styles.identity}>
-        <CatchAvatar ground={monogramGround} initials={initials} name={name} recipe="monogram" size={52} />
+        {logoUrl ? <CatchAvatar imageUrl={logoUrl} initials={initials} name={name} size={52} variant="square" /> :
+          <CatchAvatar ground={monogramGround} initials={initials} name={name} recipe="monogram" size={52} />}
         <div className={styles.names}>
           <CatchLegacyText as="h3" color="inherit" variant="titleS">
             {href ? <a className={styles.link} href={href}>{title}</a> : title}

@@ -13,6 +13,13 @@ import {buildEventPageView, type EventPageData} from "./eventPageModel";
 const view = (page: EventPageData) => buildEventPageView(page, eventPageFixtureNow);
 
 describe("buildEventPageView", () => {
+  it("shows the organizer's uploaded logo on their card, and initials without one", () => {
+    const {organizer} = fullEventPage;
+    const withLogo = {...fullEventPage, organizer: {...organizer, logo: {...organizer.logo, imageUrl: "https://media.example.test/logo.jpg"}}};
+    expect(view(withLogo).organizer).toMatchObject({initials: "SA", logoUrl: "https://media.example.test/logo.jpg"});
+    expect(view(fullEventPage).organizer.logoUrl).toBeUndefined();
+  });
+
   it("shows every section for a Catch event with all ten optional fields", () => {
     const full = view(fullEventPage);
     expect(full.media).toEqual({kind: "photo", url: "/assets/events/social-run-music-hero-960.jpg", alt: "Photo for Half-marathon training: 15K"});

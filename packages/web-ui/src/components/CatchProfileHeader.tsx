@@ -35,6 +35,11 @@ export interface CatchProfileHeaderProps {
   coverUrl?: string | null;
   /** Defaults to rail. */
   layout?: CatchProfileHeaderLayout;
+  /**
+   * The logo picture, in place of the monogram: a square, as in the app, since
+   * a circle cuts the corners off a logo. Initials stand in if it fails to load.
+   */
+  logoUrl?: string | null;
   /** A line under the headline, such as the area and handle. */
   meta?: string;
   /** Defaults to the first letters of the name. */
@@ -59,7 +64,7 @@ const monogramSize = {rail: 88, hero: 144, heroCompact: 96} as const;
 const monogramRing = 4;
 
 /**
- * Website v2 profile header: a cover with the monogram over its foot, the
+ * Website v2 profile header: a cover with the logo or monogram over its foot, the
  * name with an optional verified seal, a tag, any badges, the headline, a
  * meta line and a stats line, then the caller's actions: under the copy in
  * the rail layout, across from it in the hero.
@@ -71,6 +76,7 @@ export function CatchProfileHeader({
   coverGround = "coral",
   coverUrl,
   layout = "rail",
+  logoUrl,
   meta,
   monogram,
   monogramGround = "white",
@@ -119,15 +125,27 @@ export function CatchProfileHeader({
           {photo ? <CatchHeroImage imageUrl={coverUrl} semanticLabel={coverAlt} showScrim={false} /> : null}
         </span>
         <span aria-hidden="true" className={styles.monogram}>
-          <CatchAvatar
-            borderColor="var(--catch-palette-white)"
-            borderWidth={monogramRing}
-            ground={monogramGround}
-            initials={monogram}
-            name={name}
-            recipe="monogram"
-            size={size}
-          />
+          {logoUrl?.trim() ? (
+            <CatchAvatar
+              borderColor="var(--catch-palette-white)"
+              borderWidth={monogramRing}
+              imageUrl={logoUrl}
+              initials={monogram}
+              name={name}
+              size={size}
+              variant="square"
+            />
+          ) : (
+            <CatchAvatar
+              borderColor="var(--catch-palette-white)"
+              borderWidth={monogramRing}
+              ground={monogramGround}
+              initials={monogram}
+              name={name}
+              recipe="monogram"
+              size={size}
+            />
+          )}
         </span>
       </div>
       {hero ? (

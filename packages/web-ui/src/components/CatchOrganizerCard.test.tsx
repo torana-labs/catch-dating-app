@@ -27,6 +27,13 @@ describe("CatchOrganizerCard", () => {
     expect(screen.queryByRole("link")).toBeNull();
   });
 
+  it("shows the logo picture in place of the monogram when there is one", () => {
+    const {container} = render(<CatchOrganizerCard logoUrl="/logo.jpg" monogramGround="coral" name="Driftwood Bay Runners"
+      next="Next: Sun 23 · Social run" subtitle="Sunday social runs" />);
+    expect(container.querySelector("img[src='/logo.jpg']")).toBeTruthy();
+    expect(container.querySelector("[data-initials]")).toBeNull();
+  });
+
   it("draws the kit's Follow card on the white ground, with no footnote when none is given", () => {
     render(
       <CatchOrganizerCard action={<a href="/organizers/carter/">Follow</a>} ground="white" monogramGround="coral" name="Driftwood Bay Runners"

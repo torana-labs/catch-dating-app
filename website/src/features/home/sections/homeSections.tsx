@@ -422,7 +422,8 @@ function HomeOrganisers({home}: {home: Home}) {
       columns={4}
       id="organisers"
       items={home.organizers.map((organizer) => ({
-        id: organizer.key, name: organizer.name, initials: organizer.initials, color: organizer.color, meta: organizer.meta,
+        id: organizer.key, name: organizer.name, initials: organizer.initials, logoUrl: organizer.logoUrl,
+        color: organizer.color, meta: organizer.meta,
         href: organizer.action.kind === "none" ? undefined : organizer.action.href,
       }))}
       kicker={fill(home.live ? copy.organisers.liveEyebrow : copy.organisers.soonEyebrow, {city})}
