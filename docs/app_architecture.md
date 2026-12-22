@@ -3414,16 +3414,11 @@ same role (`CatchLegacySheet` beside `CatchSheet`, say). A legacy member skips
   remain visible as source-derived classification flags for the owning
   consolidation review. Flags do not approve exceptions or establish conformance.
   App bootstrap classes and app-core adapters are not feature UI.
-- **Role nouns (closed; extend only via component-registry review):** Button,
-  Icon, IconAction, Field, FieldLanes, Section, SectionList, Tile, Row, Chip,
-  Badge, Banner, Sheet, Dialog, Notice, EmptyState, ErrorState,
-  Skeleton, Indicator, TopBar, Header, HeaderTitle, Scaffold, PageBody,
-  ScrollView, TabBar, TabScaffold, Poster, Polaroid, Ticket, Gap, Inset,
-  Divider, Avatar, Photo, Cover, Stepper, StepFlow, Accordion, Drawer,
-  Overlay, Viewport, Layout, Action, Menu, Surface, Input, Text, Image, Scope,
-  AsyncBoundary, Table, Card, Body, List, Step, Editor, Rail, Picker, Grid,
-  Preview, Dock, Map, Pin, Thumbnail, Bubble, Form, Listener, Transition, Root,
-  Stack, AppShell, Screen, Identity, Marker, Meter, Calendar, Tooltip, Wordmark, Reel, Rating, Pane.
+- **Role nouns (closed; extend only via component-registry review):** the
+  list is the `$defs.roleNoun` enum in
+  `design/components/catch.components.schema.json`, one noun per line in
+  alphabetical order. A new noun adds one line there in a registry review; this
+  document names the owner and does not copy the list.
 - **Predicted names (ratified 2026-10-17, blueprint D15).** Among accurate
   names, use the one an agent that has never seen the component would most
   likely write. The role-noun list follows the nouns agents actually use: a

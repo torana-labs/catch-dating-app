@@ -3,7 +3,11 @@ import 'package:catch_host_app/organizer/payments_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
+import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_payments/domain/organizer_key_connection.dart';
+import 'package:catch_payments/domain/organizer_refund.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -256,6 +260,200 @@ void main() {
     );
 
     expect(find.text('Guests pay you directly'), findsOneWidget);
+  });
+
+  group('refunds to make', () {
+    final ticket = OrganizerRefund(
+      source: OrganizerRefundSource.publicEvent,
+      paymentId: 'pp_${'1' * 32}',
+      amountMinor: 150000,
+      currency: 'INR',
+      dueSince: organizerNow.subtract(const Duration(days: 3, hours: 2)),
+    );
+    final offer = OrganizerRefund(
+      source: OrganizerRefundSource.offer,
+      paymentId: 'ep_${'2' * 32}',
+      amountMinor: 4999,
+      currency: 'USD',
+      dueSince: organizerNow.subtract(const Duration(days: 1, hours: 1)),
+    );
+    final form = OrganizerRefund(
+      source: OrganizerRefundSource.form,
+      paymentId: 'fp_${'3' * 32}',
+      amountMinor: 20000,
+      currency: 'INR',
+      dueSince: organizerNow.subtract(const Duration(hours: 5)),
+    );
+
+    Future<List<OrganizerRefund>> pumpRefunds(
+      WidgetTester tester, {
+      required List<OrganizerRefund>? refunds,
+      bool isOwner = true,
+      Object? error,
+      String? confirming,
+      List<OrganizerPaymentsAction>? actions,
+    }) async {
+      final confirmed = <OrganizerRefund>[];
+      await pumpOrganizerBody(
+        tester,
+        OrganizerPaymentsBody(
+          state: OrganizerPaymentsState(
+            isOwner: isOwner,
+            currencyCode: 'INR',
+            now: organizerNow,
+            setup: razorpaySetup(),
+            bills: const [],
+            // Read sales keep the skeleton still, so dialogs settle.
+            sales: HostSalesSummary.empty(HostSalesMonth.of(organizerNow)),
+            refunds: refunds,
+            refundsError: error,
+            confirmingRefundId: confirming,
+          ),
+          onAction: (action) => actions?.add(action),
+          onConfirmRefund: confirmed.add,
+        ),
+      );
+      return confirmed;
+    }
+
+    testWidgets('no refunds, or none read yet, show no section', (
+      tester,
+    ) async {
+      await pumpRefunds(tester, refunds: const []);
+      expect(find.byKey(const ValueKey('payments-refunds')), findsNothing);
+      expect(find.text('Refunds to make'), findsNothing);
+
+      await pumpRefunds(tester, refunds: null);
+      expect(find.byKey(const ValueKey('payments-refunds')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('payments-refunds-unreadable')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('refunds that cannot be read say so, above the sales tile, '
+        'and offer a retry', (tester) async {
+      final actions = <OrganizerPaymentsAction>[];
+      await pumpRefunds(
+        tester,
+        refunds: null,
+        error: StateError('offline'),
+        actions: actions,
+      );
+
+      final notice = find.byKey(const ValueKey('payments-refunds-unreadable'));
+      expect(notice, findsOneWidget);
+      expect(
+        find.text('We couldn’t load the refunds you owe guests.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('payments-refunds')), findsNothing);
+      expect(
+        tester.getTopLeft(notice).dy,
+        lessThan(
+          tester.getTopLeft(find.byKey(const ValueKey('payments-sales'))).dy,
+        ),
+      );
+      await tester.tap(
+        find.descendant(of: notice, matching: find.text('Try again')),
+      );
+      expect(actions, [OrganizerPaymentsAction.retryRefunds]);
+    });
+
+    testWidgets('a host who is not the owner never sees them', (tester) async {
+      await pumpRefunds(tester, refunds: [ticket], isOwner: false);
+      expect(find.byKey(const ValueKey('payments-refunds')), findsNothing);
+    });
+
+    testWidgets('each row shows its own currency, what it was for and how '
+        'long it has waited, above the sales tile', (tester) async {
+      await pumpRefunds(tester, refunds: [ticket, offer, form]);
+
+      expect(find.text('Refunds to make'), findsOneWidget);
+      expect(find.text('₹1,500'), findsOneWidget);
+      expect(find.text(r'$49.99'), findsOneWidget);
+      expect(find.text('₹200'), findsOneWidget);
+      expect(find.text('Event ticket'), findsOneWidget);
+      expect(find.text('Offer'), findsOneWidget);
+      expect(find.text('Form fee'), findsOneWidget);
+      expect(find.text('Due for 3 days'), findsOneWidget);
+      expect(find.text('Due for 1 day'), findsOneWidget);
+      expect(find.text('Due today'), findsOneWidget);
+      expect(
+        find.text(
+          'Refund these guests in your own payment dashboard, then mark '
+          'each one refunded.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Mark refunded'), findsNWidgets(3));
+      expect(
+        tester.getTopLeft(find.byKey(const ValueKey('payments-refunds'))).dy,
+        lessThan(
+          tester.getTopLeft(find.byKey(const ValueKey('payments-sales'))).dy,
+        ),
+      );
+    });
+
+    testWidgets('Mark refunded asks first, and only a confirm records it', (
+      tester,
+    ) async {
+      final confirmed = await pumpRefunds(tester, refunds: [ticket, offer]);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(ValueKey('payments-refund-${offer.paymentId}')),
+          matching: find.text('Mark refunded'),
+        ),
+      );
+      await pumpFeatureUi(tester);
+      expect(find.text(r'Mark $49.99 refunded?'), findsOneWidget);
+      expect(
+        find.text(
+          'Do this only after you’ve refunded the guest in your own payment '
+          'dashboard. Once you confirm, the guest sees the refund.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Cancel'));
+      await pumpFeatureUi(tester);
+      expect(confirmed, isEmpty);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(ValueKey('payments-refund-${offer.paymentId}')),
+          matching: find.text('Mark refunded'),
+        ),
+      );
+      await pumpFeatureUi(tester);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CatchDialog<bool>),
+          matching: find.text('Mark refunded'),
+        ),
+      );
+      await pumpFeatureUi(tester);
+      expect(confirmed, [offer]);
+    });
+
+    testWidgets('a running confirm holds the buttons; a failed one says so', (
+      tester,
+    ) async {
+      final confirmed = await pumpRefunds(
+        tester,
+        refunds: [ticket],
+        confirming: ticket.paymentId,
+        error: StateError('offline'),
+      );
+      await tester.tap(find.text('Mark refunded'));
+      await pumpFeatureUi(tester);
+      expect(find.text(r'Mark ₹1,500 refunded?'), findsNothing);
+      expect(confirmed, isEmpty);
+      expect(
+        find.text('We couldn’t mark that refund. Try again.'),
+        findsOneWidget,
+      );
+    });
   });
 
   testWidgets('failed bills offer a retry', (tester) async {

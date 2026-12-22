@@ -3,6 +3,7 @@ import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_payments/domain/organizer_key_connection.dart';
+import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:flutter/foundation.dart';
 
 /// What a control on Payments and billing asks for.
@@ -15,6 +16,7 @@ enum OrganizerPaymentsAction {
   sales,
   retryBills,
   retryConnection,
+  retryRefunds,
 }
 
 /// Payments and billing as plain values: the Razorpay connection, the
@@ -35,6 +37,9 @@ class OrganizerPaymentsState {
     this.sales,
     this.keyProviders = const [],
     this.offersRazorpay = true,
+    this.refunds,
+    this.refundsError,
+    this.confirmingRefundId,
   });
 
   /// Only the owner sees money; everyone else sees why not.
@@ -73,6 +78,17 @@ class OrganizerPaymentsState {
   /// Whether Razorpay serves the organizer's market. Outside it the screen
   /// shows no Razorpay tile and no Razorpay setup row.
   final bool offersRazorpay;
+
+  /// The refunds the organizer owes guests and makes by hand, where the
+  /// payment's provider has no refund API; oldest due first, null while
+  /// first read or when unreadable.
+  final List<OrganizerRefund>? refunds;
+
+  /// The last refunds read or confirm failed.
+  final Object? refundsError;
+
+  /// The payment whose refund is being confirmed; null when none is.
+  final String? confirmingRefundId;
 
   HostRazorpayConnectionState? get connection => setup?.razorpayConnectionState;
 
