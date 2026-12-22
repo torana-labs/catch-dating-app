@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/disconnect_agent_response.schema.json",
+  "title": "DisconnectAgentCallableResponse",
+  "description": "The connection has ended. Repeating the call gives the same answer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "disconnected"
+  ],
+  "properties": {
+    "disconnected": {
+      "const": true
+    }
+  }
+}

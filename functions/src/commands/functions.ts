@@ -12,5 +12,6 @@ export {importGuestList} from "./importGuestList";
 export {importPastSales} from "./importPastSales";
 export {agentDoor} from "./agentDoor/http";
 export {
-  decideAgentConnection, getAgentConnection,
+  decideAgentConnection, disconnectAgent, getAgentConnection,
+  listAgentConnections,
 } from "./agentDoor/callables";

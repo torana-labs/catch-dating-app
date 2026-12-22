@@ -27,6 +27,8 @@ test("the agent tool list holds exactly the catalog's agent commands, each needi
     assert.match(tool.inputSchema.properties.eventId.description, /organizer this agent is connected to/u);
     assert.equal(tool.inputSchema.additionalProperties, false);
   }
+  assert.deepEqual(exported(source, "AGENT_READ_TOOLS").map((tool) => [tool.readId, tool.scope]),
+    catalog.reads.filter((read) => read.surfaces.includes("agent")).map((read) => [read.readId, read.scope]));
   assert.deepEqual(exported(source, "AGENT_SCOPES").map((scope) => scope.id), Object.keys(catalog.scopes));
 });
 

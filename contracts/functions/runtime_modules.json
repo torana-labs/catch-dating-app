@@ -803,7 +803,9 @@
     "AdminDecideAssistantConnectionCallablePayload",
     "AdminGetAssistantConnectionCallablePayload",
     "AdminListAssistantConnectionsCallablePayload",
-    "AdminUpdateAssistantConnectionCallablePayload"
+    "AdminUpdateAssistantConnectionCallablePayload",
+    "ListAgentConnectionsCallablePayload",
+    "DisconnectAgentCallablePayload"
   ],
   "types": [
     "ActOnEventChatMessageCallableResponse",
@@ -1029,6 +1031,10 @@
     "ImportFormFromLinkCallableResponse",
     "PlanNightCallableResponse",
     "ImportPastSalesCallableResponse",
-    "SaveEventSuccessPlanSetupCallableResponse"
+    "SaveEventSuccessPlanSetupCallableResponse",
+    "GetAgentConnectionCallableResponse",
+    "DecideAgentConnectionCallableResponse",
+    "ListAgentConnectionsCallableResponse",
+    "DisconnectAgentCallableResponse"
   ]
 }

@@ -5,6 +5,7 @@ enum OrganizerSettingsAction {
   editName,
   previewProfile,
   switchOrganizer,
+  connectedAgents,
   guides,
   terms,
   privacy,

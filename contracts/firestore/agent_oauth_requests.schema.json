@@ -23,7 +23,8 @@
     "decidedBy",
     "decidedAt",
     "createdAt",
-    "expiresAt"
+    "expiresAt",
+    "connectedAt"
   ],
   "properties": {
     "schemaVersion": {
@@ -128,6 +129,17 @@
     },
     "expiresAt": {
       "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    },
+    "connectedAt": {
+      "anyOf": [
+        {
+          "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "When the team member approved the connection; null until then."
     }
   },
   "x-firestore-collection": "agentOAuthRequests",

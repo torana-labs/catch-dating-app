@@ -19,6 +19,8 @@ export const staticMetaKeys = [
   "programme_link",
   "account",
   "host_billing",
+  "host_agents",
+  "agent_connect",
   "walkthrough_manage",
   "public_form",
   "organizers",

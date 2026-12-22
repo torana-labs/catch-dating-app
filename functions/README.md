@@ -401,6 +401,7 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `adminCreateMarketingContentDraft` | `src/admin/marketingOps.ts` | Admin editable marketing draft creation, no post publish |
 | `adminListOrganizerDetails` / `adminGetOrganizerDetails` / `adminUpdateOrganizerDetails` | `src/admin/organizerDetails.ts` | Admin canonical organizer directory, detail, and audited safe patch surface |
 | `getAgentConnection` / `decideAgentConnection` | `src/commands/agentDoor/callables.ts` | A phone-verified team member reads an agent's pending connection request on the website's consent screen, then approves it for one organizer they manage with the scopes they tick, or denies it; returns the agent's redirect. |
+| `listAgentConnections` / `disconnectAgent` | `src/commands/agentDoor/callables.ts` | The agents connected to the organizers a member manages (the owner sees the whole team's, others their own), and ending one: its next call is refused. |
 
 Event chat notification candidates are checked after a new message commits, but
 dispatch is disabled by default. The seam uses current admission, membership,

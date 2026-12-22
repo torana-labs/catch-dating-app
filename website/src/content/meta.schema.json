@@ -81,6 +81,12 @@
         "host_billing": {
           "$ref": "#/$defs/staticMeta"
         },
+        "host_agents": {
+          "$ref": "#/$defs/staticMeta"
+        },
+        "agent_connect": {
+          "$ref": "#/$defs/staticMeta"
+        },
         "walkthrough_manage": {
           "$ref": "#/$defs/staticMeta"
         },

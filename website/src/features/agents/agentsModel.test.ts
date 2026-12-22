@@ -1,0 +1,73 @@
+import {brand} from "../../content/brand";
+import {expect, it} from "vitest";
+import {
+  agentRefusal,
+  connectedByLabel,
+  dayLabel,
+  connectionRequestId,
+  requestLead,
+  requestTitle,
+  safeRedirect,
+  shownName,
+  tickedScopes,
+  type AgentConnection,
+  type ConnectedAgent,
+} from "./agentsModel";
+
+const scope = (id: string, title: string, description: string, sensitive: boolean) => ({id, title, description, sensitive});
+const scopes = [
+  scope("events:read", "See events", "Dates and places.", false),
+  scope("guests:read", "See guests", "Names and phone numbers.", true),
+];
+const connection: AgentConnection = {requestId: "synthetic-request-000001", clientName: "Example Agent",
+  redirectHost: "agent.example", expiresAt: "2026-12-22T10:10:00Z", scopes, organizers: []};
+const agent: ConnectedAgent = {connectionId: "synthetic-connection-0001", agentName: "Example Agent", memberName: "Asha Rao",
+  mine: false, scopes, connectedAt: "2026-12-12T09:00:00Z", lastActiveAt: "2026-12-22T15:40:00Z"};
+
+it("reads the request id from the link and refuses anything else", () => {
+  expect(connectionRequestId("?connect=synthetic-request-000001")).toBe("synthetic-request-000001");
+  for (const search of ["", "?connect=", "?connect=short", "?connect=synthetic/request/000001"]) {
+    expect(connectionRequestId(search)).toBeNull();
+  }
+});
+
+it("starts sensitive scopes unticked and keeps every choice the reader made", () => {
+  expect(tickedScopes(scopes, {})).toEqual(["events:read"]);
+  expect(tickedScopes(scopes, {"guests:read": true})).toEqual(["events:read", "guests:read"]);
+  expect(tickedScopes(scopes, {"events:read": false})).toEqual([]);
+});
+
+it("returns to websites, this computer and app schemes, never to a script, a data or a file address", () => {
+  for (const url of ["https://agent.example/callback?code=synthetic", "http://localhost:8123/callback", "exampleagent://callback"]) {
+    expect(safeRedirect(url)).toBe(true);
+  }
+  for (const url of ["javascript:alert(1)", " JavaScript:alert(1)", "java\nscript:alert(1)", "data:text/html,x",
+    "vbscript:x", "blob:https://agent.example/x", "file:///etc/hosts", "/callback", ""]) {
+    expect(safeRedirect(url), url).toBe(false);
+  }
+});
+
+it("tells a missing phone from a request that is over", () => {
+  expect(agentRefusal({code: "functions/failed-precondition", details: {reason: "phone_not_verified"}})).toBe("phone");
+  expect(agentRefusal({code: "functions/unauthenticated"})).toBe("phone");
+  expect(agentRefusal({code: "functions/not-found"})).toBe("expired");
+  expect(agentRefusal({code: "functions/failed-precondition", details: {reason: "connection_closed"}})).toBe("expired");
+  expect(agentRefusal({code: "functions/failed-precondition"})).toBe("failed");
+  expect(agentRefusal({code: "functions/unavailable"})).toBe("failed");
+  expect(agentRefusal(new Error("offline"))).toBe("failed");
+});
+
+it("prints names the agent chose without letting them change the page's words", () => {
+  expect(shownName("Example\u202E Agent", "x")).toBe("Example Agent");
+  expect(shownName("  ", "Unnamed agent")).toBe("Unnamed agent");
+  // Braces would read as a copy template's own token and throw.
+  expect(requestTitle({...connection, clientName: "{organizer}"}, null)).toBe(`organizer wants to connect to ${brand.name}`);
+  expect(requestLead({...connection, redirectHost: "{agent}"})).toContain("You'll return to agent.");
+});
+
+it("says who connected an agent and when it was last active", () => {
+  expect(connectedByLabel(agent, "UTC")).toBe("Connected by Asha Rao on Dec 12, 2026");
+  expect(connectedByLabel({...agent, mine: true}, "UTC")).toBe("Connected by you on Dec 12, 2026");
+  expect(connectedByLabel({...agent, memberName: null}, "UTC")).toBe("Connected by a former team member on Dec 12, 2026");
+  expect(dayLabel(agent.lastActiveAt, "UTC")).toBe("Dec 22, 2026");
+});

@@ -356,9 +356,14 @@ export interface PendingConnection {
   scopes: string[];
 }
 
+/**
+ * Where the client's address leads, for a person to read. An app's own scheme
+ * is named, so `someapp://example.com/cb` can't pass for example.com.
+ */
 function redirectHost(uri: string): string {
   const url = new URL(uri);
-  return url.host || `${url.protocol}//`;
+  return ["https:", "http:"].includes(url.protocol) ? url.host :
+    `${url.protocol}//${url.host}`;
 }
 
 /** The pending request a consent page is showing, or a 404. */
@@ -460,17 +465,19 @@ function grantRef(deps: OAuthDeps, door: OAuthDoor, tokenSecret: string) {
 /**
  * Revokes every token of one approval (code, access and refresh). Only the
  * ones that still work: a long-lived connection leaves hundreds of used
- * refresh tokens behind, which would fill the limit first.
+ * refresh tokens behind, which would fill the limit first. One transaction, so
+ * a client that refreshes at the same moment can't keep the pair it gets.
  */
-async function revokeFamily(deps: OAuthDeps, door: OAuthDoor,
+export async function revokeFamily(deps: OAuthDeps, door: OAuthDoor,
   familyId: string): Promise<void> {
-  const docs = (await deps.db.collection(door.collections.grants)
+  const live = deps.db.collection(door.collections.grants)
     .where("familyId", "==", familyId).where("revoked", "==", false)
-    .where("used", "==", false).limit(400).get()).docs;
-  if (!docs.length) return;
-  const batch = deps.db.batch();
-  for (const doc of docs) batch.update(doc.ref, {revoked: true});
-  await batch.commit();
+    .where("used", "==", false).limit(400);
+  await deps.db.runTransaction(async (tx) => {
+    for (const doc of (await tx.get(live)).docs) {
+      tx.update(doc.ref, {revoked: true});
+    }
+  });
 }
 
 /** Fields of a grant the OAuth server owns; every other field is the door's. */

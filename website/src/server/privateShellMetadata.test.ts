@@ -28,6 +28,12 @@ it("maps credential routes to a public family enum only", () => {
   expect(privateShellFamily("/host/billing/")).toBe("host");
   expect(privateShellFamily("/host/billing")).toBe("host");
   for (const path of ["/host/", "/host", "/host/run-clubs/", "/host/billing/plans/"]) expect(privateShellFamily(path)).toBeNull();
+  // So are the connected agents, as their own family, and the agent consent page.
+  expect(privateShellFamily("/host/agents/")).toBe("host-agents");
+  expect(privateShellFamily("/host/agents")).toBe("host-agents");
+  expect(privateShellFamily("/agents/connect")).toBe("agents");
+  expect(privateShellFamily("/agents/connect/")).toBe("agents");
+  for (const path of ["/host-agents/", "/host/agents/x/", "/agents/", "/agents/connect/x/"]) expect(privateShellFamily(path)).toBeNull();
   // The walkthrough manage link is the shell's; nothing else under /start/ is.
   expect(privateShellFamily("/start/walkthrough/manage")).toBe("start");
   expect(privateShellFamily("/start/walkthrough/manage/")).toBe("start");
@@ -44,6 +50,8 @@ it("writes family metadata and falls back to the bare title for unknown families
   expect(privateShellHead("hotel")).toBe(privateShellHead("trip"));
   expect(privateShellHead("hotel").startsWith(`<title>Your wedding link | ${brand.name}</title>`)).toBe(true);
   expect(privateShellHead("host").startsWith(`<title>Billing | ${brand.name}</title>`)).toBe(true);
+  expect(privateShellHead("host-agents").startsWith(`<title>Connected agents | ${brand.name}</title>`)).toBe(true);
+  expect(privateShellHead("agents").startsWith(`<title>Connect an agent | ${brand.name}</title>`)).toBe(true);
   expect(privateShellHead(null)).toBe(`<title>${brand.name}</title>`);
   expect(privateShellHead("constructor")).toBe(`<title>${brand.name}</title>`);
 });
@@ -56,6 +64,8 @@ it("finds the family whether Next proxies the shell rewrite or performs it inter
   // Internal rewrite (Cloud Run): the handler sees the visitor's original URL.
   expect(surface("/f/__catch_public_form_route_probe__/")).toBe("f");
   expect(surface("/booking/event/?razorpay_payment_id=pay_x")).toBe("booking");
+  expect(surface("/agents/connect?connect=synthetic-request")).toBe("agents");
+  expect(surface("/private-shell?surface=host-agents")).toBe("host-agents");
   // Unknown hosts on public paths, and forged values, keep the bare shell.
   expect(surface("/organizers/club/")).toBeNull();
   expect(surface("/private-shell/")).toBeNull();

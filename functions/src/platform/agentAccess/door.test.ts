@@ -109,12 +109,13 @@ async function mcp(f: ReturnType<typeof fixture>, token: string,
   return request.reply;
 }
 
-async function connect(f: ReturnType<typeof fixture>, scope?: string) {
+async function connect(f: ReturnType<typeof fixture>, scope?: string,
+  redirectUri = REDIRECT) {
   const registered = await authServer(f, "POST", "/oauth/register", {body: {
-    client_name: "Example Agent", redirect_uris: [REDIRECT]}});
+    client_name: "Example Agent", redirect_uris: [redirectUri]}});
   const clientId = (registered.body as {client_id: string}).client_id;
   const authorized = await authServer(f, "GET", "/oauth/authorize", {query: {
-    response_type: "code", client_id: clientId, redirect_uri: REDIRECT,
+    response_type: "code", client_id: clientId, redirect_uri: redirectUri,
     code_challenge: CHALLENGE, code_challenge_method: "S256",
     state: "s", ...(scope === undefined ? {} : {scope})}});
   return {clientId, location: new URL(authorized.location as string)};
@@ -138,6 +139,15 @@ test("metadata lists the door's scopes and an unknown scope goes back to the cli
   const {location} = await connect(f, "events:read money:read");
   assert.equal(location.origin + location.pathname, REDIRECT);
   assert.equal(location.searchParams.get("error"), "invalid_scope");
+});
+
+test("an app's own address can't pass for a website on the consent page", async () => {
+  const f = fixture();
+  const {location} = await connect(f, "events:read",
+    "exampleagent://agent.example.test/callback");
+  const pending = await readPendingConnection(f.deps, DOOR,
+    location.searchParams.get("connect") as string);
+  assert.equal(pending.redirectHost, "exampleagent://agent.example.test");
 });
 
 test("an approval binds the door's own subject, and tokens carry it to MCP", async () => {

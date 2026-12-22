@@ -107,6 +107,15 @@ describe("consolidated public sitemap", () => {
     expect(getPageKey("/host/")).toBe("host");
     expect(pageMeta.host_billing.robots).toBe("noindex, follow");
   });
+  it("serves the agent consent page and the connected agents under their own private page keys", () => {
+    for (const path of ["/agents/connect/", "/agents/connect"]) expect(getPageKey(path)).toBe("agent_connect");
+    for (const path of ["/host/agents/", "/host/agents"]) expect(getPageKey(path)).toBe("host_agents");
+    for (const path of ["/agents/", "/agents/connect/x/", "/host/agents/x/"]) expect(getPageKey(path)).toBe("not_found");
+    expect(pageMeta.agent_connect.robots).toBe("noindex, follow");
+    expect(pageMeta.host_agents.robots).toBe("noindex, follow");
+    expect(retiredMarketingDestination({pathname: "/agents/connect", search: "?connect=synthetic-request", hash: ""})).toBeNull();
+    expect(retiredMarketingDestination({pathname: "/host/agents/", search: "", hash: ""})).toBeNull();
+  });
   it("serves the walkthrough manage link under its own private page key", () => {
     expect(getPageKey("/start/walkthrough/manage/")).toBe("walkthrough_manage");
     expect(getPageKey("/start/walkthrough/manage")).toBe("walkthrough_manage");

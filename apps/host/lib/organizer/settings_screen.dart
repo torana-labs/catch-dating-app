@@ -181,6 +181,14 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
           Routes.hostOrganizerScreen.name,
           queryParameters: {'organizerId': organizerId},
         );
+      case OrganizerSettingsAction.connectedAgents:
+        context.goNamed(
+          Routes.hostOrganizerScreen.name,
+          queryParameters: {
+            'organizerId': ?(widget.initialOrganizerId ?? scope.organizer?.id),
+            'tab': 'agents',
+          },
+        );
       case OrganizerSettingsAction.guides:
         await _open(AppConfig.helpUrl);
       case OrganizerSettingsAction.terms:

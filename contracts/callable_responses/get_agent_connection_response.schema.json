@@ -1,0 +1,108 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/get_agent_connection_response.schema.json",
+  "title": "GetAgentConnectionCallableResponse",
+  "description": "What a team member sees on the consent screen: the agent, the scopes it asks for and the organizers they manage, one of which they connect it to.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "requestId",
+    "clientName",
+    "redirectHost",
+    "expiresAt",
+    "scopes",
+    "organizers"
+  ],
+  "definitions": {
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "description",
+        "sensitive"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z.]*:(?:read|write)$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "sensitive": {
+          "type": "boolean",
+          "description": "Covers contact details or money. The consent screen leaves it unticked."
+        }
+      }
+    }
+  },
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{22,64}$"
+    },
+    "clientName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "The name the agent registered itself with. Nobody has checked it."
+    },
+    "redirectHost": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "Where the member's browser goes after they answer."
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 40
+    },
+    "scopes": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/definitions/scope"
+      }
+    },
+    "organizers": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "organizerId",
+          "name",
+          "role"
+        ],
+        "properties": {
+          "organizerId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "host"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
