@@ -89,7 +89,6 @@ jobs:
       full: ${{ steps.plan.outputs.full }}
       commit_window: ${{ steps.plan.outputs.commit_window }}
       tools_owns_ui_lint_smoke: ${{ steps.plan.outputs.tools_owns_ui_lint_smoke }}
-      tools_owns_design_parity: ${{ steps.plan.outputs.tools_owns_design_parity }}
       queue_verified_run: ${{ steps.queue.outputs.run_id }}
       main_goldens: ${{ steps.main_macos.outputs.goldens }}
       main_captures: ${{ steps.main_macos.outputs.captures }}
@@ -325,7 +324,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
-          import {toolsOwnUiLintSmoke, toolsOwnDesignChecks} from './tool/lib/tool_impact.mjs';
+          import {toolsOwnUiLintSmoke} from './tool/lib/tool_impact.mjs';
           import {loadToolsManifest} from './tool/lib/tools_manifest.mjs';
           const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
           const manifest = loadToolsManifest();
@@ -335,12 +334,6 @@ jobs:
             componentGraph: read('tool/harness/component_graph.json'),
           });
           fs.appendFileSync(process.env.GITHUB_OUTPUT, `tools_owns_ui_lint_smoke=${owned}\n`);
-          const design = toolsOwnDesignChecks({
-            plan: read('build/ci/impact-plan.json'), manifest,
-            componentGraph: read('tool/harness/component_graph.json'),
-          });
-          fs.appendFileSync(process.env.GITHUB_OUTPUT,
-            `tools_owns_design_parity=${design.parity}\n`);
           NODE
 
       - name: Report Audience documentation impact
@@ -498,7 +491,6 @@ jobs:
       full: ${{ needs.plan.outputs.full == 'true' }}
       commit_window: ${{ needs.plan.outputs.commit_window == 'true' }}
       ui_lint_smoke_in_tools: ${{ needs.plan.outputs.tools_owns_ui_lint_smoke == 'true' }}
-      design_parity_in_tools: ${{ needs.plan.outputs.tools_owns_design_parity == 'true' }}
 
   # A main push the merge queue validated still runs the macOS goldens the
   # queue no longer runs, when the queue's plan selected this lane.

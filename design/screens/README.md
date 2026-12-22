@@ -114,14 +114,13 @@ design ledgers in the same PR:
    does not traverse redirect expressions.
 7. For a new product screen, add the screen contract and its states in
    `design/screens/registry/screens/<screen id>.json`.
-8. Run the aggregate gate:
+8. Run the route, capture and screen checks:
 
    ```bash
-   npm run design:parity:check
+   node tool/run.mjs check ui-capture:route-inventory ui-capture:coverage design:screen-coverage design:screen-contracts
    ```
 
-CI's Tools lane runs the route inventory, capture coverage, screen coverage
-and screen contract checks from this gate whenever a router changes, so new
+CI's Tools lane runs these four checks whenever a router changes, so new
 product routes cannot pass CI without screen and capture coverage decisions.
 
 The router remains the source for path inventory only. Rich design metadata

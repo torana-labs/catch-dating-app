@@ -5,8 +5,6 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {fileURLToPath} from "node:url";
-import {designParityCommands} from "./check_design_parity.mjs";
-import {loadToolsManifest} from "../lib/tools_manifest.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const script = path.join(repoRoot, "tool/design/build_widget_similarity.mjs");
@@ -100,21 +98,10 @@ function fingerprint(name, marker) {
   };
 }
 
-test("merge parity retains focused similarity and product invariants, with reports opt-in", () => {
-  const source = fs.readFileSync(path.join(repoRoot, "tool/design/check_design_parity.mjs"), "utf8");
-  const manifest = loadToolsManifest();
-  const blocking = designParityCommands(manifest).join("\n");
-  assert.match(blocking, /node --test tool\/design\/build_widget_similarity.test.mjs/u);
-  assert.match(blocking, /check_widget_dedupe_probes.mjs/u);
-  for (const invariant of ["check_component_contracts", "check_widget_classification",
-    "check_new_widget_inventory", "check_widget_pattern_families", "check_route_inventory",
-    "check_capture_coverage", "check_screen_contracts",
-    "check_screen_top_bar_contracts", "check_widgetbook_coverage"]) {
-    assert.ok(blocking.includes(invariant), `${invariant} must remain blocking`);
-  }
-  assert.doesNotMatch(blocking, /extract_fingerprints|build_widget_similarity.mjs --/u);
-  assert.match(source, /const advisory = args.includes\("--reports"\) \? \[/u);
-  assert.match(source, /"node tool\/design\/build_widget_similarity.mjs"/u);
+test("widget dedupe probes resolve their standalone Dart package", () => {
+  const source = fs.readFileSync(path.join(repoRoot, "tool/design/check_widget_dedupe_probes.mjs"), "utf8");
+  assert.match(source,
+    /"run",\s*"--packages=tool\/widget_dedupe\/\.dart_tool\/package_config\.json",\s*"tool\/widget_dedupe\/bin\/extract_fingerprints\.dart"/u);
 });
 
 test("similarity check is advisory even for identical widget fingerprints", (t) => {
