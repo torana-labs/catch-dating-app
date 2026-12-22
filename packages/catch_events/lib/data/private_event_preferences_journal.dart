@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:catch_events/data/private_event_preferences_repository.dart';
+import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_platform/errors/app_error_context.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -22,6 +23,11 @@ class PrivateEventPreferencesJournal {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(_key(userId, organizerId, eventId));
       if (raw == null) return null;
+      if (isLegacyPaymentPageCommand(raw)) {
+        // Settled, not replayed: see isLegacyPaymentPageCommand.
+        await prefs.remove(_key(userId, organizerId, eventId));
+        return null;
+      }
       final decoded = jsonDecode(raw);
       if (decoded is! Map) {
         throw const FormatException('Invalid pending event preferences');
@@ -53,7 +59,9 @@ class PrivateEventPreferencesJournal {
       final key = _key(userId, request.organizerId, request.eventId);
       final body = jsonEncode(request.toJson());
       final existing = prefs.getString(key);
-      if (existing != null && existing != body) {
+      if (existing != null &&
+          existing != body &&
+          !isLegacyPaymentPageCommand(existing)) {
         throw StateError('Resolve the pending event preferences update first');
       }
       await prefs.setString(key, body);

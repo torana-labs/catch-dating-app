@@ -8,20 +8,8 @@ enum EventCollectionPreference {
   catchCheckout,
 }
 
-class ReusableOrganizerPaymentPage {
-  const ReusableOrganizerPaymentPage(
-    this.url, {
-    required this.reusableForEvents,
-  });
-
-  final String url;
-
-  /// Explicit Host attestation; a pasted personal request is never reusable.
-  final bool reusableForEvents;
-}
-
-/// Accept only canonical, public HTTPS URLs before asking the Host to attest
-/// that the page can be reused across guests and events.
+/// The one payment-link rule: only canonical, public HTTPS URLs. The
+/// organizer's payment link and an event's own link both pass it.
 bool isCanonicalPublicPaymentPageUrl(String value) {
   if (value.isEmpty || value.length > 2048 || value.trim() != value) {
     return false;
@@ -95,7 +83,6 @@ class ManagerEventSetupPreferences {
     this.currency,
     this.offerMessageTemplate,
     this.paymentInstructions,
-    this.reusablePaymentPage,
     this.bookingMode,
     this.startingPriceMinor,
     this.places,
@@ -113,7 +100,6 @@ class ManagerEventSetupPreferences {
   final String? currency;
   final String? offerMessageTemplate;
   final String? paymentInstructions;
-  final ReusableOrganizerPaymentPage? reusablePaymentPage;
 
   /// `anyone`, `followersFirst` or `askFirst`.
   final String? bookingMode;
@@ -132,6 +118,12 @@ class ManagerEventSetupPreferences {
 
   /// The private server projection is sparse: missing means no suggestion.
   /// A present null is invalid and must never be treated as a clear command.
+  ///
+  /// The organizer's payment link lives in its collection methods, which
+  /// the defaults view carries beside these preferences. While the link is
+  /// on, the server still adds the deprecated `reusablePaymentPage
+  /// {url, reusableForEvents: true}` for older Host builds; it is checked
+  /// and left out of the result.
   factory ManagerEventSetupPreferences.fromSparseJson(
     Map<String, Object?> json,
   ) {
@@ -166,16 +158,7 @@ class ManagerEventSetupPreferences {
             ))) {
       throw const FormatException('Invalid collection preference');
     }
-    if (page != null && page is! Map) {
-      throw const FormatException('Invalid reusable payment page');
-    }
-    final pageData = page == null
-        ? null
-        : Map<String, Object?>.from(page as Map);
-    if (pageData != null &&
-        (pageData.length != 2 ||
-            pageData['url'] is! String ||
-            pageData['reusableForEvents'] != true)) {
+    if (page != null && !isLegacyReusablePaymentPage(page)) {
       throw const FormatException('Invalid reusable payment page');
     }
     final questions = json['askedAtBooking'];
@@ -220,12 +203,6 @@ class ManagerEventSetupPreferences {
       currency: json['currency'] as String?,
       offerMessageTemplate: json['offerMessageTemplate'] as String?,
       paymentInstructions: json['paymentInstructions'] as String?,
-      reusablePaymentPage: pageData == null
-          ? null
-          : ReusableOrganizerPaymentPage(
-              pageData['url'] as String,
-              reusableForEvents: true,
-            ),
     );
     if (!preferences.isValid) {
       throw const FormatException('Invalid private setup preferences');
@@ -247,9 +224,6 @@ class ManagerEventSetupPreferences {
       (paymentInstructions == null ||
           (paymentInstructions!.isNotEmpty &&
               paymentInstructions!.length <= 1000)) &&
-      (reusablePaymentPage == null ||
-          (reusablePaymentPage!.reusableForEvents &&
-              isCanonicalPublicPaymentPageUrl(reusablePaymentPage!.url))) &&
       (bookingMode == null ||
           const {
             'anyone',
@@ -278,11 +252,6 @@ class ManagerEventSetupPreferences {
     if (offerMessageTemplate != null)
       'offerMessageTemplate': offerMessageTemplate,
     if (paymentInstructions != null) 'paymentInstructions': paymentInstructions,
-    if (reusablePaymentPage != null)
-      'reusablePaymentPage': {
-        'url': reusablePaymentPage!.url,
-        'reusableForEvents': true,
-      },
     if (bookingMode != null) 'bookingMode': bookingMode,
     if (startingPriceMinor != null) 'startingPriceMinor': startingPriceMinor,
     if (places != null) 'places': places,
@@ -301,7 +270,6 @@ class ManagerEventSetupPreferences {
     Object? currency = _unchangedPreference,
     Object? offerMessageTemplate = _unchangedPreference,
     Object? paymentInstructions = _unchangedPreference,
-    Object? reusablePaymentPage = _unchangedPreference,
     Object? bookingMode = _unchangedPreference,
     Object? startingPriceMinor = _unchangedPreference,
     Object? places = _unchangedPreference,
@@ -355,11 +323,17 @@ class ManagerEventSetupPreferences {
     paymentInstructions: identical(paymentInstructions, _unchangedPreference)
         ? this.paymentInstructions
         : paymentInstructions as String?,
-    reusablePaymentPage: identical(reusablePaymentPage, _unchangedPreference)
-        ? this.reusablePaymentPage
-        : reusablePaymentPage as ReusableOrganizerPaymentPage?,
   );
 }
+
+/// The deprecated attested page the server still sends older Host builds:
+/// exactly `{url, reusableForEvents: true}` with a canonical url.
+bool isLegacyReusablePaymentPage(Object? value) =>
+    value is Map &&
+    value.length == 2 &&
+    value['reusableForEvents'] == true &&
+    value['url'] is String &&
+    isCanonicalPublicPaymentPageUrl(value['url'] as String);
 
 bool _validId(String value) =>
     RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$').hasMatch(value);

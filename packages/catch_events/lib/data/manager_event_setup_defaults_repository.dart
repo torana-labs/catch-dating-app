@@ -1,5 +1,6 @@
 import 'package:catch_events/data/manager_event_setup_defaults_view.dart';
 import 'package:catch_events/data/read_models/host_event_setup_default_view_reads.dart';
+import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
@@ -131,6 +132,9 @@ class ManagerEventSetupDefaults {
 }
 
 /// Exact frozen command. Each value is a set or clear, never a JSON null.
+/// The organizer's payment link goes in `collectionMethods`, which is only
+/// ever a set of every method; the deprecated `reusablePaymentPage` is never
+/// sent.
 class ManagerEventSetupDefaultsUpdateRequest {
   const ManagerEventSetupDefaultsUpdateRequest({
     required this.organizerId,
@@ -155,7 +159,7 @@ class ManagerEventSetupDefaultsUpdateRequest {
     'currency',
     'offerMessageTemplate',
     'paymentInstructions',
-    'reusablePaymentPage',
+    'collectionMethods',
     'bookingMode',
     'startingPriceMinor',
     'places',
@@ -186,6 +190,27 @@ class ManagerEventSetupDefaultsUpdateRequest {
       expectedRevision: current.preferencesRevision,
       reviewedDefaultsHash: current.reviewedDefaultsHash,
       changes: changes,
+    );
+  }
+
+  /// Sets every collection method to [next]; no change when it equals
+  /// [currentMethods], the methods [current] was read with.
+  factory ManagerEventSetupDefaultsUpdateRequest.forCollectionMethods({
+    required ManagerEventSetupDefaults current,
+    required OrganizerCollectionMethods currentMethods,
+    required String requestId,
+    required OrganizerCollectionMethods next,
+  }) {
+    if (!next.paymentLink.isValid) throw ArgumentError.value(next, 'next');
+    return ManagerEventSetupDefaultsUpdateRequest(
+      organizerId: current.organizerId,
+      requestId: requestId,
+      expectedRevision: current.preferencesRevision,
+      reviewedDefaultsHash: current.reviewedDefaultsHash,
+      changes: {
+        if (next != currentMethods)
+          'collectionMethods': {'mode': 'set', 'value': next.toJson()},
+      },
     );
   }
 
@@ -224,7 +249,15 @@ class ManagerEventSetupDefaultsUpdateRequest {
       final raw = entry.value;
       if (raw is! Map) return false;
       final change = Map<String, Object?>.from(raw);
-      if (change['mode'] == 'clear') {
+      if (entry.key == 'collectionMethods') {
+        // Only a set: an organizer always has the all-off default.
+        if (change.length != 2 || change['mode'] != 'set') return false;
+        try {
+          OrganizerCollectionMethods.fromJson(change['value']);
+        } catch (_) {
+          return false;
+        }
+      } else if (change['mode'] == 'clear') {
         if (change.length != 1) return false;
       } else if (change['mode'] == 'set') {
         if (change.length != 2 || !change.containsKey('value')) return false;
@@ -266,6 +299,9 @@ bool _equalValue(Object? a, Object? b) {
   return a == b;
 }
 
+/// The update's answer. Its `current` carries no collection methods: the
+/// defaults view's listener delivers them with the next evaluation, and the
+/// screens save from that view, never from a receipt.
 class ManagerEventSetupDefaultsUpdateReceipt {
   const ManagerEventSetupDefaultsUpdateReceipt({
     required this.appliedRevision,

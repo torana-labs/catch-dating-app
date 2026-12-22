@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_events/data/manager_event_setup_defaults_journal.dart';
 import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
+import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_commands_controller.dart';
 import 'package:catch_host_app/events/event_defaults_body.dart';
@@ -105,23 +106,46 @@ class _HostEventDefaultsScreenState
       mutations: [HostEventCommands.defaultsMutation],
       errorContext: AppErrorContext.organizer,
     );
-    void saveDefaults(
-      ManagerEventSetupPreferences Function(ManagerEventSetupPreferences) next,
+    // Every save is fenced on the defaults view as last read.
+    void save(
+      ManagerEventSetupDefaultsUpdateRequest Function(
+        ManagerEventSetupDefaultsView view,
+        ManagerEventSetupDefaults current,
+      )
+      build,
     ) {
       if (_unresolved != null) return;
-      final current = ref
+      final view = ref
           .read(managerEventSetupDefaultsViewProvider(organizerId))
-          .value
-          ?.defaults;
-      if (current == null) return;
-      final request = ManagerEventSetupDefaultsUpdateRequest.forChange(
-        current: current,
-        requestId: hostEventRequestId(),
-        next: next(current.preferences),
-      );
+          .value;
+      final current = view?.defaults;
+      if (view == null || current == null) return;
+      final request = build(view, current);
       if (request.changes.isEmpty) return;
       unawaited(_send(request));
     }
+
+    void saveDefaults(
+      ManagerEventSetupPreferences Function(ManagerEventSetupPreferences) next,
+    ) => save(
+      (_, current) => ManagerEventSetupDefaultsUpdateRequest.forChange(
+        current: current,
+        requestId: hostEventRequestId(),
+        next: next(current.preferences),
+      ),
+    );
+
+    // The payment link is one of the organizer's collection methods: a save
+    // sends them all, the others as the defaults view last read them.
+    void saveCollectionMethods(OrganizerCollectionMethods next) => save(
+      (view, current) =>
+          ManagerEventSetupDefaultsUpdateRequest.forCollectionMethods(
+            current: current,
+            currentMethods: view.collectionMethods,
+            requestId: hostEventRequestId(),
+            next: next,
+          ),
+    );
 
     final unresolved = _unresolved;
     return CatchRoot(
@@ -151,6 +175,7 @@ class _HostEventDefaultsScreenState
                 builder: (_) => HostEventDefaultsDetailsScreen(
                   organizerId: organizerId,
                   onChange: (next) => saveDefaults((_) => next),
+                  onCollectionMethods: saveCollectionMethods,
                 ),
               ),
             ),
