@@ -1,7 +1,7 @@
-import {catchCollectedProviderForCurrency} from
-  "../platform/paymentMarkets";
-import {currencyFor, HOME_CURRENCY} from "../locations/marketConfig";
+import {organizerProvidersForCurrency} from "../platform/paymentMarkets";
+import {currencyFor} from "../locations/marketConfig";
 import type {PaymentProvider} from "../platform/paymentsCatalog";
+import {paymentsCatalog} from "../shared/generated/paymentsCatalog";
 import {createHash} from "crypto";
 import {eventPolicyFromEvent} from "../events/eventPolicy";
 import {isEventPolicyTerms, isEventTimeRange, TimedEventDocument} from
@@ -25,9 +25,16 @@ import {
   hostAttentionPolicyCatalog,
 } from "../shared/generated/catalogs/hostAttentionPolicyCatalog";
 
-/** The provider whose onboarded payout account an event needs: its
- *  currency's Catch-collected provider (platform/paymentMarkets). */
+/** A provider an organizer takes payment through: one its event's market
+ *  offers (platform/paymentMarkets). */
 export type PayoutProvider = PaymentProvider;
+
+/** A ready connection the organizer made with its own provider keys, as
+ *  organizerPaymentConnections holds it. */
+export interface ReadyPaymentConnection {
+  connectionId: string;
+  mode: "test" | "live";
+}
 
 /** An organizer payment connection the provider onboarded (it carries
  *  `onboarding`): a linked account or a hosted-onboarding account, as
@@ -129,10 +136,16 @@ export interface OrganizerAttentionSources {
     AttentionSourceRow<OrganizerFormAutomationRunDocument>
   >;
   /** The organizer's onboarded connection (organizerPaymentConnections)
-   *  per payout provider. */
+   *  per payout provider the provider onboards. */
   paymentAccounts: Partial<Record<
     PayoutProvider,
     AttentionSourceRow<OnboardedConnection>
+  >>;
+  /** The organizer's ready connection (organizerPaymentConnections) per
+   *  provider it connects with its own keys rather than by onboarding. */
+  readyConnections: Partial<Record<
+    PayoutProvider,
+    AttentionSourceRow<ReadyPaymentConnection>
   >>;
   momentAttentionSends: Array<
     AttentionSourceRow<MomentAttentionSendSource>
@@ -774,6 +787,7 @@ export function deriveOrganizerAttentionItems(params: {
     organizer: params.sources.organizer,
     activeEvents,
     paymentAccounts: params.sources.paymentAccounts,
+    readyConnections: params.sources.readyConnections,
   }));
 
   return items.sort(compareAttentionItems);
@@ -785,27 +799,34 @@ function derivePayoutItems(params: {
   organizer: AttentionSourceRow<OrganizerDocument>;
   activeEvents: Array<AttentionSourceRow<TimedEventDocument>>;
   paymentAccounts: OrganizerAttentionSources["paymentAccounts"];
+  readyConnections: OrganizerAttentionSources["readyConnections"];
 }): DesiredHostAttentionItem[] {
-  const paidByProvider = new Map<
-    PayoutProvider,
-    Array<AttentionSourceRow<TimedEventDocument>>
-  >();
+  // Events group by the provider their market suggests first; any of the
+  // market's providers, set up, takes their payments.
+  const paidByProvider = new Map<PayoutProvider, {
+    providers: PayoutProvider[];
+    events: Array<AttentionSourceRow<TimedEventDocument>>;
+  }>();
   for (const row of params.activeEvents) {
     if (!isEventPolicyTerms(row.data) || row.data.priceInPaise <= 0) {
       continue;
     }
-    const provider = payoutProviderForCurrency(row.data.currency);
-    const rows = paidByProvider.get(provider) ?? [];
-    rows.push(row);
-    paidByProvider.set(provider, rows);
+    const providers = organizerProvidersForCurrency(currencyFor({
+      currency: row.data.currency,
+      marketId: row.data.eventMarketId ?? row.data.discoveryMarketId}));
+    const group = paidByProvider.get(providers[0]) ??
+      {providers, events: []};
+    group.events.push(row);
+    paidByProvider.set(providers[0], group);
   }
   const organizer = params.organizer.data;
   const ownerUid = organizer.ownership?.ownerUserId ??
     organizer.ownerUserId ?? organizer.hostUserId ?? null;
   const items: DesiredHostAttentionItem[] = [];
-  for (const [provider, events] of paidByProvider) {
+  for (const [provider, {providers, events}] of paidByProvider) {
+    if (providers.some((candidate) =>
+      providerReady(candidate, params))) continue;
     const account = params.paymentAccounts[provider];
-    if (account && paymentAccountReady(account.data)) continue;
     const ordered = [...events].sort((left, right) =>
       left.data.startTime.toMillis() - right.data.startTime.toMillis());
     const earliest = ordered[0];
@@ -816,7 +837,8 @@ function derivePayoutItems(params: {
       kind: "payoutSetup",
       scope: "account",
       // A persisted label older Host apps parse; the source is the
-      // organizer's onboarded connection in organizerPaymentConnections.
+      // organizer's onboarded or ready connection in
+      // organizerPaymentConnections.
       sourceOwner: "hostPaymentAccounts",
       sourceId: `${params.organizerId}:${provider}`,
       sourceRevision: revisionOf({
@@ -853,7 +875,8 @@ function derivePayoutItems(params: {
       context: context({
         eventName: displayEventName(earliest.data),
         count: ordered.length,
-        provider,
+        // Host shows it in the prompt, so it is the catalog's label.
+        provider: paymentsCatalog.providers[provider].label,
       }),
       dedupeKey: `payoutSetup:${params.organizerId}:${provider}`,
       assignedHostUid: ownerUid,
@@ -976,12 +999,15 @@ function automationRuleKey(
   return `${formId}:${ruleId}:${revision}`;
 }
 
-/** The payout account an event's currency needs. An event that names no
- *  currency is priced in the home currency. */
-function payoutProviderForCurrency(
-  currency: string | undefined
-): PayoutProvider {
-  return catchCollectedProviderForCurrency(currency || HOME_CURRENCY);
+/** Whether the organizer can take payment through a provider: its onboarded
+ *  account is ready, or it holds a ready connection with its own keys. */
+function providerReady(provider: PayoutProvider, sources: {
+  paymentAccounts: OrganizerAttentionSources["paymentAccounts"];
+  readyConnections: OrganizerAttentionSources["readyConnections"];
+}): boolean {
+  const account = sources.paymentAccounts[provider];
+  return !!account && paymentAccountReady(account.data) ||
+    !!sources.readyConnections[provider];
 }
 
 function paymentAccountReady(account: OnboardedConnection): boolean {

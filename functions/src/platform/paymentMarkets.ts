@@ -85,6 +85,21 @@ export function usesLegacyCatchStripe(currency: string): boolean {
 }
 
 /**
+ * The providers an organizer pricing in a currency collects through, in
+ * catalog order: the providers of the currency's market, or legacy Catch
+ * Stripe for a currency no market uses. Any one of them, set up, lets the
+ * organizer take payment; the first is the one to suggest.
+ * @param {string} currency ISO 4217 code, any case.
+ * @return {PaymentProvider[]} At least one provider.
+ */
+export function organizerProvidersForCurrency(currency: string):
+  PaymentProvider[] {
+  const providers = providersForCurrency(currency);
+  return providers.length > 0 ? providers :
+    [LEGACY_CATCH_COLLECTED_PROVIDER];
+}
+
+/**
  * The markets a provider charges in: each country it serves that has a
  * market, with that country's currency, in catalog order.
  * @param {PaymentProvider} provider The provider.

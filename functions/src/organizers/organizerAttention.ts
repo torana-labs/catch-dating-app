@@ -20,8 +20,12 @@ import type {
   OrganizerDocument,
   OrganizerFormAutomationRuleDocument,
   OrganizerFormAutomationRunDocument,
+  OrganizerPaymentConnectionDocument,
   ProviderSyncRunDocument,
 } from "../shared/generated/firestoreAdminTypes";
+import {paymentsCatalog} from "../shared/generated/paymentsCatalog";
+import {currencyFor} from "../locations/marketConfig";
+import {organizerProvidersForCurrency} from "../platform/paymentMarkets";
 import {
   deliveryWorkBasis,
   deliveryWorkIds,
@@ -36,6 +40,8 @@ import {
   MomentAttentionSendSource,
   OfferAttentionSource,
   OrganizerAttentionSources,
+  type PayoutProvider,
+  type ReadyPaymentConnection,
 } from "./organizerAttentionPolicy";
 
 export const maxAttentionSourceRows = 400;
@@ -255,6 +261,24 @@ export async function loadOrganizerAttentionSources(
       paymentAccounts[onboardedProviderShape[onboarded].provider] = account;
     }
   });
+  // A provider Catch never onboards (Nepal's wallets) is ready through the
+  // organizer's own key connection. Read only those a paid event's market
+  // offers, so an organizer with none pays no extra reads.
+  const onboardedIds: ReadonlySet<string> = new Set(
+    Object.values(onboardedProviderShape).map((shape) => shape.provider));
+  const keyProviders = [...new Set([...eventRows.values()]
+    .filter((row) => (row.data.priceInPaise ?? 0) > 0)
+    .flatMap((row) => organizerProvidersForCurrency(currencyFor({
+      currency: row.data.currency,
+      marketId: row.data.eventMarketId ?? row.data.discoveryMarketId}))))]
+    .filter((provider) => !onboardedIds.has(provider));
+  const readyConnections: OrganizerAttentionSources["readyConnections"] = {};
+  const connections = await Promise.all(keyProviders.map((provider) =>
+    loadReadyConnection(db, reader, organizerId, provider)));
+  keyProviders.forEach((provider, index) => {
+    const connection = connections[index];
+    if (connection) readyConnections[provider] = connection;
+  });
 
   return {
     organizer,
@@ -271,6 +295,7 @@ export async function loadOrganizerAttentionSources(
     automationRules: currentAutomationRules,
     automationRuns: currentAutomationRuns,
     paymentAccounts,
+    readyConnections,
     momentAttentionSends: momentAttentionSendDocs.docs
       .map((doc) => momentAttentionSendRow(doc))
       .filter((row): row is
@@ -344,6 +369,38 @@ async function loadOnboardedConnection(
       return sourceRowFromSnapshot(snapshot, data,
         "organizerPaymentConnections");
     }
+  }
+  return null;
+}
+
+/** The organizer's ready key connection for a provider, as checkout reads it
+ *  (payments/paymentConnections paymentConnectionsQuery: equality filters
+ *  only): the one ready connection in a mode, live first. Two ready ones in
+ *  a mode block checkout, so they count as not ready. */
+async function loadReadyConnection(
+  db: FirebaseFirestore.Firestore,
+  reader: AttentionSourceReader,
+  organizerId: string,
+  provider: PayoutProvider
+): Promise<AttentionSourceRow<ReadyPaymentConnection> | null> {
+  const connection = paymentsCatalog.providers[provider].abilities
+    .accountConnection;
+  for (const mode of ["live", "test"] as const) {
+    const snapshot = await reader.getQuery(
+      db.collection("organizerPaymentConnections")
+        .where("organizerId", "==", organizerId)
+        .where("status", "==", "ready")
+        .where("mode", "==", mode)
+        .where("provider", "==", provider)
+        .where("connection", "==", connection)
+        .limit(2));
+    if (snapshot.docs.length !== 1) continue;
+    const [doc] = snapshot.docs;
+    const data = doc.data() as Partial<OrganizerPaymentConnectionDocument>;
+    if (data.organizerId !== organizerId || data.status !== "ready" ||
+        data.disconnectedAt || data.lastErrorCode) continue;
+    return sourceRowFromSnapshot(doc, {connectionId: doc.id, mode},
+      "organizerPaymentConnections");
   }
   return null;
 }

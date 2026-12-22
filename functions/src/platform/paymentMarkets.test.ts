@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {canonicalMarkets} from "../locations/marketConfig";
 import {catchCollectedProviderForCurrency, countriesForCurrency,
-  LEGACY_CATCH_COLLECTED_PROVIDER, providerDomesticMarket, providerMarkets,
+  LEGACY_CATCH_COLLECTED_PROVIDER, organizerProvidersForCurrency,
+  providerDomesticMarket, providerMarkets,
   providersForCurrency, splitProviderForCurrency, usesLegacyCatchStripe} from
   "./paymentMarkets";
 import {PAYMENT_ROUTE_RULES, RAZORPAY_MARKET} from "./paymentRoutes";
@@ -79,4 +80,18 @@ test("a provider's markets pair its countries with their currencies", () => {
     {currency: "NPR", merchantCountry: "NP"});
   assert.deepEqual(providerDomesticMarket("razorpay"),
     {currency: "INR", merchantCountry: "IN"});
+});
+
+test("an organizer collects through its market's providers", () => {
+  assert.deepEqual(organizerProvidersForCurrency("INR"), ["razorpay"]);
+  assert.deepEqual(organizerProvidersForCurrency("npr"), ["khalti", "esewa"]);
+  assert.deepEqual(organizerProvidersForCurrency("USD"), ["stripe"]);
+  assert.deepEqual(organizerProvidersForCurrency("AUD"), ["stripe"]);
+  // A currency no market uses falls to legacy Catch Stripe, as before.
+  assert.deepEqual(organizerProvidersForCurrency("GBP"),
+    [LEGACY_CATCH_COLLECTED_PROVIDER]);
+  for (const market of canonicalMarkets) {
+    assert.ok(organizerProvidersForCurrency(market.currencyCode).length > 0,
+      market.marketId);
+  }
 });
