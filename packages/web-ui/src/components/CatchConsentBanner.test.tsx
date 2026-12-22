@@ -65,17 +65,45 @@ describe("CatchConsentBanner", () => {
     expect(shown.customize.onSave).toHaveBeenCalledWith(["analytics"]);
   });
 
-  it("ticks and locks what a ticked category includes, and frees it when that one is cleared", () => {
+  it("ticks and locks what a ticked category includes, and puts it back as it was when that one is cleared", () => {
     render(<CatchConsentBanner {...props()} />);
     fireEvent.click(screen.getByRole("button", {name: "Customize"}));
     const analytics = () => screen.getByRole("checkbox", {name: /Analytics/u}) as HTMLInputElement;
     const marketing = screen.getByRole("checkbox", {name: /Marketing/u});
+    // Analytics unticked before: ticking marketing ticks and locks it, clearing marketing unticks it again.
     fireEvent.click(marketing);
     expect(analytics().checked).toBe(true);
     expect(analytics().disabled).toBe(true);
     fireEvent.click(marketing);
+    expect(analytics().checked).toBe(false);
+    expect(analytics().disabled).toBe(false);
+    // Analytics ticked before: it stays ticked once marketing is cleared.
+    fireEvent.click(analytics());
+    fireEvent.click(marketing);
+    fireEvent.click(marketing);
     expect(analytics().checked).toBe(true);
     expect(analytics().disabled).toBe(false);
+  });
+
+  it("keeps the choice in force when marketing is cleared after opening on it", () => {
+    render(<CatchConsentBanner {...props()} customize={{...props().customize, selected: ["analytics", "marketing"]}} />);
+    fireEvent.click(screen.getByRole("button", {name: "Customize"}));
+    fireEvent.click(screen.getByRole("checkbox", {name: /Marketing/u}));
+    expect((screen.getByRole("checkbox", {name: /Analytics/u}) as HTMLInputElement).checked).toBe(true);
+  });
+
+  it("draws a new Back button rather than reusing Reject's", () => {
+    render(<CatchConsentBanner {...props()} />);
+    const reject = screen.getByRole("button", {name: "Reject"});
+    fireEvent.click(screen.getByRole("button", {name: "Customize"}));
+    const back = screen.getByRole("button", {name: "Back"});
+    expect(back).not.toBe(reject);
+    expect(back.getAttribute("data-variant")).toBe("quiet");
+  });
+
+  it("draws Details at the small accordion size", () => {
+    const {container} = render(<CatchConsentBanner {...props()} />);
+    expect(container.querySelector("details")?.parentElement?.getAttribute("data-size")).toBe("sm");
   });
 
   it("opens Customize on the choice in force and names it on the first layer", () => {

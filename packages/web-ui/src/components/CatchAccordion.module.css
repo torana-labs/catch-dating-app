@@ -81,6 +81,20 @@
 .item[open] .chevron { transform: rotate(180deg); }
 .accordion[data-size] .answer { max-width: none; padding-bottom: var(--catch-space-s4); }
 
+/*
+ * sm: a quiet disclosure inside a dense card. The question takes the
+ * body-small role, so it is no larger or heavier than the text it explains,
+ * with a 16px chevron, and keeps a full minimum tap height.
+ */
+.accordion[data-size="sm"] .question {
+  min-block-size: var(--catch-interaction-ios-minimum-extent);
+  padding: var(--catch-space-s1) 0;
+  font-size: var(--catch-typography-role-body-small-size);
+  font-weight: var(--catch-typography-role-body-small-weight);
+  line-height: var(--catch-typography-role-body-small-line-height);
+}
+.accordion[data-size="sm"] .answer { padding-bottom: var(--catch-space-s2); }
+
 @media (prefers-reduced-motion: reduce) {
   .chevron { transition: none; }
 }

@@ -24,7 +24,7 @@ const meta = {
     details: "Choose essential only, site analytics, or analytics and marketing measurement. You can change or withdraw your choice at any time from the footer.",
     detailsLabel: "Details",
     label: "Cookie choices",
-    summary: "Allow cookies so we can see what's working on this site and which of our ads bring people here.",
+    summary: "Allow cookies so we can see what’s working on this site and which of our ads bring people here.",
   },
 } satisfies Meta<typeof CatchConsentBanner>;
 

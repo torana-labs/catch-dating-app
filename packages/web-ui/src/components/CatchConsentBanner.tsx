@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect, useRef, useState} from "react";
+import {Fragment, useEffect, useRef, useState} from "react";
 import {CatchAccordion} from "./CatchAccordion";
 import {CatchButton} from "./CatchButton";
 import {CatchCheckboxInput} from "./CatchCheckboxInput";
@@ -108,45 +108,64 @@ export function CatchConsentBanner({allow, customize, details, detailsLabel, lab
 
   // Switching views moves focus to the banner, so a keyboard user is never left on a removed button.
   const show = (next: boolean) => {
-    if (next) setTicked(withIncluded(customize.selected, customize.categories));
+    if (next) {
+      before.current.clear();
+      setTicked(withIncluded(customize.selected, customize.categories));
+    }
     setCustomizing(next);
     banner.current?.focus();
   };
-  const toggle = (id: string, value: boolean) =>
-    setTicked((current) => withIncluded(value ? [...current, id] : current.filter((item) => item !== id), customize.categories));
+  // Ticking a category that includes another remembers whether that one was
+  // ticked before; unticking it puts that one back as it was.
+  const before = useRef(new Map<string, boolean>());
+  const toggle = (id: string, value: boolean) => setTicked((current) => {
+    const included = customize.categories.find((category) => category.id === id)?.includes;
+    if (value) {
+      if (included && !before.current.has(included)) before.current.set(included, current.includes(included));
+      return withIncluded([...current, id], customize.categories);
+    }
+    let next = current.filter((item) => item !== id);
+    if (included && before.current.has(included)) {
+      if (!before.current.get(included)) next = next.filter((item) => item !== included);
+      before.current.delete(included);
+    }
+    return withIncluded(next, customize.categories);
+  });
   const lockedBy = new Set(customize.categories
     .filter((category) => category.includes && ticked.includes(category.id))
     .map((category) => category.includes as string));
 
   return (
     <aside aria-label={label} className={styles.banner} ref={banner} tabIndex={-1}>
+      {/* Each view is keyed, so its buttons are new elements and none carries over the other view's styling. */}
       {customizing ? (
-        <>
+        <Fragment key="customize">
           <CatchText as="h2" variant="title-row">{customize.title}</CatchText>
           <CatchText as="p" tone="secondary" variant="body-small">{customize.essential}</CatchText>
+          {/* One gap between the options and before the buttons, at every width. */}
           <CatchStack gap={12}>
             {customize.categories.map((category) => (
               <CatchCheckboxInput description={category.description} key={category.id} label={category.label}
                 onChanged={lockedBy.has(category.id) ? null : (value) => toggle(category.id, value)}
                 value={ticked.includes(category.id)} />
             ))}
+            <div className={styles.actions}>
+              <CatchButton fullWidth label={customize.saveLabel} onPressed={() => customize.onSave(ticked)} size="md" variant="primary" />
+              <CatchButton fullWidth label={customize.backLabel} onPressed={() => show(false)} size="md" variant="quiet" />
+            </div>
           </CatchStack>
-          <div className={styles.actions}>
-            <CatchButton fullWidth label={customize.saveLabel} onPressed={() => customize.onSave(ticked)} size="md" variant="primary" />
-            <CatchButton fullWidth label={customize.backLabel} onPressed={() => show(false)} size="md" variant="quiet" />
-          </div>
-        </>
+        </Fragment>
       ) : (
-        <>
+        <Fragment key="first">
           <CatchText as="p" variant="body-small">{summary}</CatchText>
           {status ? <CatchText as="p" tone="secondary" variant="body-small">{status}</CatchText> : null}
-          <CatchAccordion items={[{title: detailsLabel, body: <CatchText tone="secondary" variant="body-small">{details}</CatchText>}]} size="md" />
+          <CatchAccordion items={[{title: detailsLabel, body: <CatchText tone="secondary" variant="body-small">{details}</CatchText>}]} size="sm" />
           <div className={styles.actions}>
             <CatchButton fullWidth label={allow.label} onPressed={allow.onPressed} size="md" variant="primary" />
             <CatchButton fullWidth label={reject.label} onPressed={reject.onPressed} size="md" variant="secondary" />
             <CatchButton fullWidth label={customize.label} onPressed={() => show(true)} size="md" variant="quiet" />
           </div>
-        </>
+        </Fragment>
       )}
     </aside>
   );

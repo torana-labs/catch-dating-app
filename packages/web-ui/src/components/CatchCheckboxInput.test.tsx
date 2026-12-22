@@ -42,4 +42,10 @@ describe("CatchCheckboxInput", () => {
     expect(one.hasAttribute("aria-describedby")).toBe(false);
     expect(two.getAttribute("aria-describedby")).not.toBe(three.getAttribute("aria-describedby"));
   });
+  it("marks a described field so its box lines up with the label's first line",()=>{
+    const {container}=render(<><CatchCheckboxInput value={false} onChanged={()=>{}} label="One" /><CatchCheckboxInput value onChanged={()=>{}} label="Two" description="Details" /></>);
+    const [plain,described]=container.querySelectorAll("label");
+    expect(plain.hasAttribute("data-described")).toBe(false);
+    expect(described.getAttribute("data-described")).toBe("true");
+  });
 });
