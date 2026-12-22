@@ -483,7 +483,7 @@ export const SALES_ACTION_SCHEMAS: Record<SalesMutationAction, Schema> = {
   "outreach.confirm": strict(
     ["requestId", "organizerId", "draftId", "outcome", "occurredAt"], {
       requestId, organizerId: id, draftId: id,
-      outcome: {enum: ["sent", "not_sent"]},
+      outcome: {enum: ["sent", "not_sent", "send_again"]},
       occurredAt: dateTime,
       reason: {enum: ["recipient_unavailable", "already_in_conversation",
         "account_restricted", "wording_rejected", "other"]},

@@ -4,7 +4,7 @@ import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {
   confirmSalesOutreach, getSalesOutreachStatus, nextSalesOutreach, saveSalesOutreachPolicy,
   saveSalesOutreachTemplates, saveSalesQualificationPolicy, type SalesOutreachItem,
-  type SalesOutreachPolicy, type SalesOutreachTemplate,
+  type SalesOutreachPolicy, type SalesOutreachTemplate, type SalesUnconfirmedOutreach,
 } from "../api/salesRepository";
 import {salesErrorMessage} from "./salesLabels";
 
@@ -109,6 +109,18 @@ export function useSalesOutreachController({onError, onNotice}: {
     return done !== null;
   }, [confirm, execute]);
 
+  /** Settles a message whose sender never reported it. A send is dated when it was handed out. */
+  const settle = useCallback(async (item: SalesUnconfirmedOutreach, outcome: "sent" | "not_sent" | "send_again") => {
+    const name = item.organizerName || "the host";
+    const notice = {sent: `Marked sent to ${name}.`, not_sent: `Marked not sent to ${name}.`,
+      send_again: `The message to ${name} is back in the queue.`}[outcome];
+    const done = await execute("settle", {draftId: item.draftId, outcome}, (requestId) => confirm.mutateAsync({
+      requestId, organizerId: item.organizerId, draftId: item.draftId, outcome,
+      occurredAt: outcome === "sent" && item.leasedAt ? item.leasedAt : new Date().toISOString(),
+      ...(outcome === "not_sent" ? {reason: "other"} : {})}), notice);
+    if (done) setItems((current) => current.filter((entry) => entry.draftId !== item.draftId));
+  }, [confirm, execute]);
+
   const saveOutreachPolicy = useCallback(async (policy: SalesOutreachPolicy) => {
     const expectedRevision = status.data?.policy?.revision ?? 0;
     return (await execute("outreach-policy", {policy, expectedRevision}, (requestId) =>
@@ -128,7 +140,7 @@ export function useSalesOutreachController({onError, onNotice}: {
   }, [execute, saveLibrary, status.data]);
 
   return {
-    status, items, held, takeNext, report, saveOutreachPolicy, saveQualificationPolicy, saveTemplates,
+    status, items, held, takeNext, report, settle, saveOutreachPolicy, saveQualificationPolicy, saveTemplates,
     isSaving: lease.isPending || confirm.isPending || saveOutreach.isPending || saveQualification.isPending ||
       saveLibrary.isPending,
   };

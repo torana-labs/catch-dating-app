@@ -613,11 +613,18 @@ export type SalesOutreachStatus = {
   quota: {date: string; timeZone: string; cap: number; used: number; left: number} | null;
   waiting: number;
   leased: number;
+  /** Handed out and never reported; absent until the backend that sends it deploys. */
+  unconfirmed?: {count: number; items: SalesUnconfirmedOutreach[]};
   /** Which qualification policy is active, never its rules. */
   qualification: {policyId: string | null; version: string | null; policyHash: string | null;
     revision: number; rules: number; holds: number} | null;
   /** The Owner's template library: copy clauses may repeat exactly. */
   templates: {revision: number; items: SalesOutreachTemplate[]} | null;
+};
+/** A message whose sender didn't say whether it was sent. */
+export type SalesUnconfirmedOutreach = {
+  draftId: string; organizerId: string; organizerName: string; instagramHandle: string | null;
+  channel: "instagram_dm" | "email" | null; leasedAt: string | null;
 };
 export type SalesOutreachTemplate = {
   templateId: string; kind: "capability" | "cta"; text: string; offer: "founding_place" | null;
@@ -653,7 +660,7 @@ export async function nextSalesOutreach(input: {requestId: string; limit: number
 }
 
 export async function confirmSalesOutreach(input: {requestId: string; organizerId: string;
-  draftId: string; outcome: "sent" | "not_sent"; occurredAt: string; reason?: string;
+  draftId: string; outcome: "sent" | "not_sent" | "send_again"; occurredAt: string; reason?: string;
   note?: string}): Promise<Record<string, unknown>> {
   if (dataMode() !== "sample") return call("adminConfirmSalesOutreach", input);
   throw new Error("The outreach queue isn't available with sample data.");

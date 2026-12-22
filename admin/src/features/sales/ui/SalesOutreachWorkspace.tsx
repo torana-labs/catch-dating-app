@@ -2,7 +2,8 @@ import {
   CatchButton, CatchEmptyState, CatchField, CatchIndexRow, CatchStack, CatchText, CatchSection, CatchSheet,
 } from "@catch/web-ui";
 import {useState} from "react";
-import type {SalesOutreachItem, SalesOutreachPolicy, SalesOutreachStatus, SalesOutreachTemplate} from "../api/salesRepository";
+import type {SalesOutreachItem, SalesOutreachPolicy, SalesOutreachStatus, SalesOutreachTemplate,
+  SalesUnconfirmedOutreach} from "../api/salesRepository";
 import {selectChoices} from "../controllers/salesLabels";
 import type {OutreachNotSentReason, SalesOutreachController} from "../controllers/useSalesOutreachController";
 
@@ -14,9 +15,10 @@ const notSentLabels: Record<OutreachNotSentReason, string> = {
   other: "Something else",
 };
 
-/** "12 of 20 sent today · 30 waiting · 2 out with senders". */
+/** "12 of 20 new conversations today · 30 waiting · 2 out with senders · 1 to check". */
 export function outreachStatusLine(status: SalesOutreachStatus): string {
-  const queue = [`${status.waiting} waiting`, ...(status.leased ? [`${status.leased} out with senders`] : [])];
+  const queue = [`${status.waiting} waiting`, ...(status.leased ? [`${status.leased} out with senders`] : []),
+    ...(status.unconfirmed?.count ? [`${status.unconfirmed.count} to check`] : [])];
   if (!status.quota) return ["No daily limit is set, so nothing is handed out", ...queue].join(" · ");
   return [`${status.quota.used} of ${status.quota.cap} new conversations today`, ...queue].join(" · ");
 }
@@ -34,8 +36,9 @@ function OutreachItemRow({controller, item}: {controller: SalesOutreachControlle
     setCopied(true);
   };
   return (
-    <CatchSection title={item.organizerName || "Host"} note={recipientLine(item)} container="tile">
+    <CatchSection title={item.organizerName || "Host"} container="tile">
       <CatchStack gap={12}>
+        <CatchText as="p" variant="body-small" tone="secondary">{recipientLine(item)}</CatchText>
         {item.subject ? <CatchText as="p" variant="body-small" tone="secondary">Subject: {item.subject}</CatchText> : null}
         <CatchText as="p" variant="body">{item.text}</CatchText>
         <CatchButton label={copied ? "Copied" : "Copy message"} variant="secondary" size="sm" onPressed={() => void copy()} />
@@ -47,6 +50,28 @@ function OutreachItemRow({controller, item}: {controller: SalesOutreachControlle
             .map(([value, label]) => ({value, label}))])} />
         {reason ? <CatchButton label="Mark not sent" variant="secondary" size="sm"
           onPressed={controller.isSaving ? null : () => void controller.report(item, "not_sent", reason)} /> : null}
+      </CatchStack>
+    </CatchSection>
+  );
+}
+
+function UnconfirmedOutreachRow({controller, item}: {controller: SalesOutreachController; item: SalesUnconfirmedOutreach}) {
+  const settle = (outcome: "sent" | "not_sent" | "send_again") =>
+    controller.isSaving ? null : () => void controller.settle(item, outcome);
+  const where = item.channel === "email" ? "Email" : `Instagram${item.instagramHandle ? ` @${item.instagramHandle}` : ""}`;
+  const when = item.leasedAt ? ` · handed out ${new Date(item.leasedAt).toLocaleString("en-US", {dateStyle: "medium", timeStyle: "short"})}` : "";
+  return (
+    <CatchSection title={item.organizerName || "Host"} container="tile">
+      <CatchStack gap={12}>
+        <CatchText as="p" variant="body">Was this message sent?</CatchText>
+        <CatchText as="p" variant="body-small" tone="secondary">{`${where}${when}`}</CatchText>
+        <CatchText as="p" variant="body-small" tone="secondary">
+          The sender didn't report back, so it may have gone out. Look at the conversation before you choose. Nothing else goes
+          to this host until you do.
+        </CatchText>
+        <CatchButton label="It was sent" size="sm" onPressed={settle("sent")} />
+        <CatchButton label="It wasn't, send it again" variant="secondary" size="sm" onPressed={settle("send_again")} />
+        <CatchButton label="It wasn't, don't send it" variant="secondary" size="sm" onPressed={settle("not_sent")} />
       </CatchStack>
     </CatchSection>
   );
@@ -193,6 +218,8 @@ export function SalesOutreachWorkspace({canSetPolicy, controller}: {
             onTap={() => setSheet("templates")} />
         </CatchStack> : null}
       </CatchSection>
+      {(status.data?.unconfirmed?.items ?? []).map((item) =>
+        <UnconfirmedOutreachRow key={item.draftId} controller={controller} item={item} />)}
       {items.map((item) => <OutreachItemRow key={item.draftId} controller={controller} item={item} />)}
       {sheet === "limits" ? <OutreachPolicySheet controller={controller} onClose={() => setSheet(null)} /> : null}
       {sheet === "qualification" ? <QualificationPolicySheet controller={controller} onClose={() => setSheet(null)} /> : null}
