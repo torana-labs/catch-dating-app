@@ -1,0 +1,40 @@
+{
+  "purpose": "attested",
+  "for": {
+    "kind": "offer",
+    "offerId": "offer-lakeside-1",
+    "generation": 2
+  },
+  "organizerId": "org-riverside",
+  "eventId": "event-sunrise-5k",
+  "contactId": "contact-asha",
+  "responseId": "response-asha",
+  "method": "localTransfer",
+  "confirmation": "provider",
+  "rail": "upi",
+  "reference": {
+    "kind": "transfer",
+    "value": "412345678901"
+  },
+  "amountMinor": 50000,
+  "currency": "INR",
+  "termsRevision": 3,
+  "termsHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "status": "received",
+  "recordedByUid": "guest-asha",
+  "recordedAtMillis": 1797757200000,
+  "attestedByUid": "host-meera",
+  "attestedAtMillis": 1797760800000,
+  "statementChecked": true,
+  "note": null,
+  "refundedAmountMinor": 0,
+  "refunds": [],
+  "createdAt": {
+    "_seconds": 1797757200,
+    "_nanoseconds": 0
+  },
+  "updatedAt": {
+    "_seconds": 1797760800,
+    "_nanoseconds": 0
+  }
+}
