@@ -32,6 +32,7 @@ import {
   stageLabel,
 } from "../controllers/salesLabels";
 import type {SalesHostCommercialController} from "../controllers/useSalesHostCommercialController";
+import {currencyExponent, homeCurrency} from "../../../shared/config/money";
 
 export type SalesHostCommercialModel = Omit<SalesHostCommercialController, "dealId"> & {dealId: string | null};
 interface Shared {
@@ -142,10 +143,18 @@ function PilotSheet({model, record, evidence, hasMoreEvidence, moreEvidence, onC
   );
 }
 
+/**
+ * The currencies a quote may be written in: the home currency Catch bills
+ * hosts in, then USD. A quote already in another currency keeps its own.
+ */
+const quoteCurrencies = [...new Set([homeCurrency, "USD"])];
+const minorPerMajor = (currency: string) => 10 ** currencyExponent(currency);
+
 function quoteDraft(record: CommercialDetail) {
   const terms = record.quoteVersion?.terms;
   return {
-    revision: record.quote?.revision ?? 0, currency: terms?.currency ?? "INR", amount: terms ? String(terms.amountMinor / 100) : "",
+    revision: record.quote?.revision ?? 0, currency: terms?.currency ?? homeCurrency,
+    amount: terms ? String(terms.amountMinor / minorPerMajor(terms.currency)) : "",
     cadence: terms?.billingCadence ?? "one_time" as CommercialTerms["billingCadence"], scope: terms?.scope ?? "",
     validUntil: inputDate(terms?.validUntil), facts: terms?.sourceFactRefs ?? [] as string[],
   };
@@ -155,7 +164,7 @@ function QuoteSheet({model, record, evidence, hasMoreEvidence, moreEvidence, onC
   const [draft, setDraft] = useState(() => quoteDraft(record));
   const set = (patch: Partial<typeof draft>) => setDraft((current) => ({...current, ...patch}));
   const changed = (record.quote?.revision ?? 0) !== draft.revision;
-  const amountMinor = Math.round(Number(draft.amount) * 100);
+  const amountMinor = Math.round(Number(draft.amount) * minorPerMajor(draft.currency));
   const validUntil = isoFrom(draft.validUntil);
   const ready = draft.amount.trim() && Number.isSafeInteger(amountMinor) && amountMinor >= 0 && draft.scope.trim() && validUntil &&
     draft.facts.length >= 1 && draft.facts.length <= 20;
@@ -170,7 +179,7 @@ function QuoteSheet({model, record, evidence, hasMoreEvidence, moreEvidence, onC
       changedText="This quote changed since you opened this. Check the latest before you save."
       onUseLatest={() => setDraft(quoteDraft(record))} saveLabel={model.isSaving ? "Saving" : "Save version"}
       onSave={ready && !model.isSaving ? () => void submit() : null}>
-      <CatchField recipe="select" title="Currency" value={draft.currency} values={["INR", "USD"]} itemLabelBuilder={(value) => value} onChanged={(value) => set({currency: value ?? draft.currency})} />
+      <CatchField recipe="select" title="Currency" value={draft.currency} values={quoteCurrencies.includes(draft.currency) ? quoteCurrencies : [draft.currency, ...quoteCurrencies]} itemLabelBuilder={(value) => value} onChanged={(value) => set({currency: value ?? draft.currency})} />
       <CatchField recipe="input" title="Amount" keyboardType="number" value={draft.amount} onChanged={(amount) => set({amount})} />
       <CatchField recipe="select" title="Billed" value={draft.cadence} values={keysOf(billingCadenceLabels)}
         itemLabelBuilder={(value) => billingCadenceLabels[value as CommercialTerms["billingCadence"]]}

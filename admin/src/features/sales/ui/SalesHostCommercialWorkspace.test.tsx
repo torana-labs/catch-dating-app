@@ -80,6 +80,19 @@ it("a quote version needs an amount, scope, date and something it's based on", a
     terms: expect.objectContaining({amountMinor: 500_050, currency: "INR", billingCadence: "one_time", sourceFactRefs: ["e1"]})})));
 });
 
+it("a new version of a quote in another currency keeps that currency", async () => {
+  const usd = {...terms, currency: "USD", amountMinor: 12_500};
+  const current = model(record({quote: quote("draft"), quoteVersion: {termVersion: 2, terms: usd, termsHash: "t"}}));
+  render(view(current));
+  fireEvent.click(screen.getByRole("button", {name: "New version"}));
+  expect((sheet().getByLabelText(/^Currency/u) as HTMLSelectElement).value).toBe("USD");
+  expect((sheet().getByLabelText(/^Amount/u) as HTMLInputElement).value).toBe("125");
+  change(/^Amount/u, "130");
+  fireEvent.click(sheet().getByRole("button", {name: "Save version"}));
+  await waitFor(() => expect(current.reviseQuote).toHaveBeenCalledWith(expect.objectContaining({expectedRevision: 3,
+    terms: expect.objectContaining({amountMinor: 13_000, currency: "USD"})})));
+});
+
 it("acceptance can't reuse the approval's evidence", async () => {
   const current = model(record({...withQuote("approved"), approvedDecision: {decisionId: "d1", evidence: ref("e1")}}));
   render(view(current));

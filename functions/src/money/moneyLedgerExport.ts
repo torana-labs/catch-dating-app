@@ -28,6 +28,8 @@ import {
 import {adminRoles} from "../platform/callables/policies";
 import type {AdminContext} from "../platform/adminAuth";
 import {BRAND} from "../shared/generated/brand";
+import {currencyMinorUnitExponent, HOME_CURRENCY} from
+  "../locations/marketConfig";
 
 /**
  * Catch's ledger for one month, for the accountant's Zoho Books import:
@@ -46,8 +48,10 @@ export interface LedgerRow {
   status: string;
 }
 
+// Catch keeps its books in the market catalog's home currency, so every
+// amount, and the column names the accountant's import maps, name it.
 const header = ["Date", "Type", "Reference", "Party", "Description",
-  "Amount (INR)", "GST (INR)", "Status"];
+  `Amount (${HOME_CURRENCY})`, `GST (${HOME_CURRENCY})`, "Status"];
 
 /**
  * India-time calendar date of an instant.
@@ -58,7 +62,9 @@ export function istDate(millis: number): string {
   return new Date(millis + 330 * 60 * 1000).toISOString().slice(0, 10);
 }
 
-const rupees = (minor: number) => (minor / 100).toFixed(2);
+const homeExponent = currencyMinorUnitExponent(HOME_CURRENCY) ?? 2;
+const homeAmount = (minor: number) =>
+  (minor / 10 ** homeExponent).toFixed(homeExponent);
 
 /**
  * One CSV field, quoted when it holds a separator, quote or newline, and
@@ -81,9 +87,9 @@ export function ledgerCsv(rows: LedgerRow[]): string {
   const sorted = [...rows].sort((a, b) => a.date.localeCompare(b.date) ||
     a.type.localeCompare(b.type) || a.reference.localeCompare(b.reference));
   return [header, ...sorted.map((row) => [row.date, row.type, row.reference,
-    row.party, row.description, rupees(row.amountMinor), rupees(row.gstMinor),
-    row.status])].map((fields) => fields.map(csvField).join(",")).join("\n") +
-    "\n";
+    row.party, row.description, homeAmount(row.amountMinor),
+    homeAmount(row.gstMinor), row.status])]
+    .map((fields) => fields.map(csvField).join(",")).join("\n") + "\n";
 }
 
 /**
