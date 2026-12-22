@@ -50,7 +50,12 @@ extension EventX on Event {
     ).resolve('/join/${Uri.encodeComponent(runtimeId)}');
   }
 
+  /// Has not started, so a guest can still book it.
   bool isUpcomingAt(DateTime now) => !isCancelled && startTime.isAfter(now);
+
+  /// Belongs under "Coming up": it is still ahead or on now. The website's
+  /// pages move an event to the past when it ends, not when it starts.
+  bool isComingUpAt(DateTime now) => !isCancelled && !endTime.isBefore(now);
   bool get hasRequirements => constraints.hasRequirements;
   bool get hasExactStartingPoint =>
       effectiveStartingPointLat != null && effectiveStartingPointLng != null;

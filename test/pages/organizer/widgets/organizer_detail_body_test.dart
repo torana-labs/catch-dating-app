@@ -21,7 +21,9 @@ Organizer _organizer() => buildOrganizer(
   email: 'hello@example.com',
   memberCount: 48,
   rating: 4.6,
-  reviewCount: 12,
+  // Eighteen of these are not from guests who attended, so they do not count.
+  reviewCount: 30,
+  verifiedReviewCount: 12,
 );
 
 List<Event> _events() => [
@@ -137,25 +139,26 @@ void main() {
     expect(find.textContaining('Nothing on the calendar yet.'), findsOneWidget);
   });
 
-  testWidgets('the stats line shows followers and a rating only with reviews', (
-    tester,
-  ) async {
-    await _pump(tester, _state());
-    final stats = find.textContaining('48 followers');
-    expect(stats, findsOneWidget);
-    expect(tester.widget<Text>(stats).data, contains('4.6'));
-    expect(tester.widget<Text>(stats).data, contains('from 12 reviews'));
+  testWidgets(
+    'the stats line shows followers and a rating only with verified reviews',
+    (tester) async {
+      await _pump(tester, _state());
+      final stats = find.textContaining('48 followers');
+      expect(stats, findsOneWidget);
+      expect(tester.widget<Text>(stats).data, contains('4.6'));
+      expect(tester.widget<Text>(stats).data, contains('from 12 reviews'));
 
-    await _pump(tester, _state(organizer: buildOrganizer(memberCount: 3)));
-    expect(find.text('3 followers'), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(OrganizerIdentitySection),
-        matching: find.textContaining('reviews'),
-      ),
-      findsNothing,
-    );
-  });
+      await _pump(tester, _state(organizer: buildOrganizer(memberCount: 3)));
+      expect(find.text('3 followers'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(OrganizerIdentitySection),
+          matching: find.textContaining('reviews'),
+        ),
+        findsNothing,
+      );
+    },
+  );
 
   testWidgets('signed-out guests are sent to sign in to follow', (
     tester,

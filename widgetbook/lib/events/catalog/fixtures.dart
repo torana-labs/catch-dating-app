@@ -39,6 +39,7 @@ final widgetbookEventsOrganizer = Organizer(
   memberCount: 412,
   rating: 4.9,
   reviewCount: 73,
+  verifiedReviewCount: 73,
 );
 
 final widgetbookEvent = widgetbookEventDetailFixture();

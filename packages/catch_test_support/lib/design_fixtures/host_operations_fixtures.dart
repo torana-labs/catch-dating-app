@@ -133,6 +133,7 @@ final class HostOperationsFixtures {
     memberCount: 428,
     rating: 4.9,
     reviewCount: 73,
+    verifiedReviewCount: 73,
     nextEventAt: DateTime(2030, 6, 24, 18, 30),
     nextEventLabel: 'Wed 6:30 PM',
     instagramHandle: '@seafacesocial',
@@ -170,6 +171,7 @@ final class HostOperationsFixtures {
     memberCount: 96,
     rating: 4.7,
     reviewCount: 21,
+    verifiedReviewCount: 21,
     nextEventAt: DateTime(2030, 6, 29, 20),
     nextEventLabel: 'Mon 8:00 PM',
     hostDefaults: const OrganizerHostDefaults(
@@ -196,6 +198,7 @@ final class HostOperationsFixtures {
     memberCount: 188,
     rating: 4.6,
     reviewCount: 19,
+    verifiedReviewCount: 19,
   );
 
   static final organizers = [
