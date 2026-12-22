@@ -1,3 +1,4 @@
+import {prepaidSalesOpen} from "./prepaidSales";
 import {razorpayConnectionsQuery} from
   "../payments/formPayments/razorpayConnections";
 import {selectionServesRouteMarket} from "../platform/paymentRoutes";
@@ -180,6 +181,10 @@ export async function membershipReadiness(runtime: Pick<
     return {...result, reason: reason(error)};
   }
   const moneyFlow = result.moneyFlow!;
+  // New prepaid programs wait for a member-facing renewal path.
+  if (billing === "prepaid" && !prepaidSalesOpen()) {
+    return {...result, reason: "notOffered"};
+  }
   // The account comes first: it is the blocker the host can fix.
   try {
     if (billing === "prepaid") {

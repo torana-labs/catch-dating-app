@@ -1,3 +1,5 @@
+import {membershipReadiness} from "./paymentMode";
+import {setPrepaidSalesOpenForTests} from "./prepaidSales";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
@@ -190,6 +192,30 @@ const membershipIn = (db: ReturnType<typeof seedStore>) =>
 const chargeCount = (db: ReturnType<typeof seedStore>) =>
   [...db.docs.keys()].filter((key) =>
     key.startsWith("hostMembershipCharges/")).length;
+
+// These tests sell prepaid memberships; the gate's own test closes it.
+setPrepaidSalesOpenForTests(true);
+
+test("closed prepaid sales refuse new members and still take renewals",
+  async () => {
+    setPrepaidSalesOpenForTests(false);
+    try {
+      const joinDb = khaltiStore();
+      const joinDeps = khaltiDeps(joinDb).deps;
+      // The Host sees memberships as not offered, so it can't enable one.
+      assert.equal((await membershipReadiness(joinDeps, organizerId)).reason,
+        "notOffered");
+      await assert.rejects(prepare(joinDeps), /not taking new members/);
+      assert.equal(chargeCount(joinDb), 0);
+      const end = now + 2 * dayMillis;
+      const renewDb = khaltiStore({membership: prepaidMember(end)});
+      const prepared = await prepare(khaltiDeps(renewDb).deps);
+      assert.equal(paymentOf(renewDb, prepared.checkoutId).payment.kind,
+        "renewal");
+    } finally {
+      setPrepaidSalesOpenForTests(true);
+    }
+  });
 
 test("prepaid periods are UTC calendar months, clamped to month end", () => {
   const jan31 = Date.UTC(2027, 0, 31, 9, 30);

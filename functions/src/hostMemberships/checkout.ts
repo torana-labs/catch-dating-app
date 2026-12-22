@@ -1,3 +1,4 @@
+import {prepaidSalesOpen} from "./prepaidSales";
 import {CallableRequest, HttpsError, onCall} from
   "firebase-functions/v2/https";
 import type {
@@ -307,6 +308,10 @@ function prepaidAttempt(params: {
     return {kind: "renewal",
       renewsPeriodEndMillis: current.currentPeriodEndMillis,
       amountPaise: current.priceInPaise, currency: current.currency};
+  }
+  // New prepaid members wait for a member-facing renewal path.
+  if (!prepaidSalesOpen()) {
+    unavailable("This organizer is not taking new members right now.");
   }
   const price = plan.prices[data.interval];
   if (plan.status !== "published" || !price || plan.trialDays > 0) {
