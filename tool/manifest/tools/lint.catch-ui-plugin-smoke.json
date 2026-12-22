@@ -57,6 +57,16 @@
       "instruction": "When a UI surface invariant is deterministic, move it into packages/catch_ui_lints as an analysis_server_plugin diagnostic that runs across handwritten lib/** by default. Verify Catch diagnostics with the seeded harness or repository-root dart analyze, never flutter analyze or a targeted subdirectory analysis. Generate steering tables from component contracts, use the resolved checker for cross-file composition, exempt only semantic source-of-truth folders or generated code, and keep broad scanners only for triage and migration discovery."
     },
     {
+      "id": "SCREEN-GUTTER-001",
+      "title": "Screen gutters use semantic body and section ownership",
+      "appliesTo": [
+        "packages/catch_*/lib/parts/**",
+        "packages/catch_pages/lib/**",
+        "apps/*/lib/**"
+      ],
+      "instruction": "Screen, page and body side gutters belong to CatchPageBody, CatchSectionList, CatchSection, a CatchInsets role or another documented layout primitive. Do not rebuild one from CatchSpacing.screenPx or CatchSpacing.s5. catch_screen_gutter_uses_semantic_insets reports a named page, body or screen padding rebuilt that way, and catch_prefer_semantic_insets reports EdgeInsets composed inline from CatchSpacing."
+    },
+    {
       "id": "ASYNC-LOADING-PRESENTATION-001",
       "title": "Async loading states render credible data before blocking skeletons and always recover",
       "appliesTo": [

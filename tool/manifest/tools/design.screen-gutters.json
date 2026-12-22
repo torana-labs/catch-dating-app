@@ -2,39 +2,10 @@
   "id": "design:screen-gutters",
   "category": "design",
   "path": "tool/design/check_screen_gutters.mjs",
-  "impactPaths": [
-    "tool/design/check_screen_gutters.test.mjs",
-    "tool/design/fixtures/screen_gutters/bad_presentation_widget.dart"
-  ],
-  "ciRequirements": {
-    "repositoryView": "full",
-    "setup": [
-      "node"
-    ]
-  },
-  "command": "node tool/design/check_screen_gutters.mjs --summary",
-  "surface": "local-read",
-  "status": "active",
-  "description": "Reports advisory EdgeInsets inventory and likely hand-rolled screen gutter candidates across presentation and contracted screen implementation files.",
-  "checks": [
-    "node --check tool/design/check_screen_gutters.mjs",
-    "node --test tool/design/check_screen_gutters.test.mjs",
-    "node tool/design/check_screen_gutters.mjs --summary --max 25"
-  ],
+  "status": "retired",
+  "description": "Listed EdgeInsets in screen code and flagged likely hand-built screen gutters. Its check never failed.",
   "role": "finder",
-  "rules": [
-    {
-      "id": "SCREEN-GUTTER-001",
-      "title": "Screen gutters use semantic body and section ownership",
-      "appliesTo": [
-        "packages/catch_*/lib/parts/**",
-        "packages/catch_pages/lib/**",
-        "apps/*/lib/**",
-        "design/screens/**",
-        "docs/design_parity/**",
-        "tool/design/check_screen_gutters.mjs"
-      ],
-      "instruction": "Screen, page, and body horizontal gutters should be owned by CatchInsets roles, CatchPageBody.screen, CatchSectionList.inset, CatchSection, CatchSectionList.sliver, or another documented layout primitive. Raw EdgeInsets rebuilt from CatchSpacing.screenPx/s5 in presentation code is a review candidate unless it is clearly component-local geometry."
-    }
-  ]
+  "retiredOn": "2026-12-22",
+  "reason": "The catch_screen_gutter_uses_semantic_insets and catch_prefer_semantic_insets lints flag gutters built from CatchSpacing and block in Flutter CI. The rule SCREEN-GUTTER-001 moved to lint:catch-ui-plugin-smoke. It had no finding above inventory level on 22 Dec 2026.",
+  "lastCommit": "e6e2145681b4198f222eafb7a8e6e08bb71b5233"
 }
