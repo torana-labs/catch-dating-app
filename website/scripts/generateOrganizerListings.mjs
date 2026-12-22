@@ -19,6 +19,10 @@ import {
 } from "../../tool/demo/lib/demo_world.mjs";
 import {marketForIdOrAlias} from "../../tool/lib/location_markets.mjs";
 import {inMarket} from "../src/content/markets/in.ts";
+import {
+  generatedCurrencies,
+  generatedWebsiteCountries,
+} from "../src/content/markets/generated/catalog.ts";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const websiteRoot = path.resolve(dirname, "..");
@@ -332,7 +336,7 @@ function demoWorldEvents(world, moment, now) {
         bookedCount: state.booked,
         checkedInCount: state.checkedIn,
         waitlistedCount: state.waitlisted,
-        priceLabel: priceLabel(event.priceInPaise),
+        priceLabel: priceLabel(event.priceInPaise, world.currency),
       };
     })
     .sort((a, b) => b.startTime.localeCompare(a.startTime));
@@ -389,9 +393,27 @@ function eventDateLabel(start, end, timeZone) {
   return `${date}, ${time}-${endTime}`;
 }
 
-function priceLabel(priceInPaise) {
-  if (!priceInPaise) return "Free";
-  return `$${(priceInPaise / 100 / 83).toFixed(0)}`;
+// A world's price is in its own currency's minor units ("priceInPaise" is the
+// schema's name for them), shown as guests read it: "$14", "₹1,200".
+function priceLabel(amountMinor, currency) {
+  if (!amountMinor) return "Free";
+  return formatMinorAmount(amountMinor, currency);
+}
+
+// Mirrors formatMinorAmount in src/content/markets/money.ts, which Node cannot
+// import here: it names its catalog without the .ts extension.
+function formatMinorAmount(amountMinor, currency) {
+  const known = generatedCurrencies.find((entry) => entry.code === currency);
+  const exponent = known?.minorUnitExponent ?? 2;
+  const symbol = known?.symbol ?? `${currency} `;
+  const market = generatedWebsiteCountries.find((entry) => entry.currencyCode === currency);
+  const factor = 10 ** exponent;
+  const fraction = Math.abs(amountMinor) % factor === 0 ? 0 : exponent;
+  const value = new Intl.NumberFormat(market ? `en-${market.isoCode}` : "en", {
+    minimumFractionDigits: fraction,
+    maximumFractionDigits: fraction,
+  }).format(Math.abs(amountMinor) / factor);
+  return `${amountMinor < 0 ? "-" : ""}${symbol}${value}`;
 }
 
 function titleCaseList(values) {

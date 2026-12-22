@@ -1320,7 +1320,7 @@ export const suvbotWorldBundle: SuvbotWorldBundle = {
       ],
       "locale": "en-US",
       "timeZone": "America/New_York",
-      "currency": "INR",
+      "currency": "USD",
       "moments": {
         "live": "2026-05-31T05:00:00"
       },
@@ -1472,7 +1472,7 @@ export const suvbotWorldBundle: SuvbotWorldBundle = {
             "hostGoal": "Help attendees meet at least two new people."
           },
           "capacity": 20,
-          "priceInPaise": 120000,
+          "priceInPaise": 1400,
           "attendance": []
         },
         {
@@ -1498,7 +1498,7 @@ export const suvbotWorldBundle: SuvbotWorldBundle = {
             "hostGoal": "Help attendees meet at least two new people."
           },
           "capacity": 20,
-          "priceInPaise": 120000,
+          "priceInPaise": 1400,
           "guestPerspective": {
             "viewer": "p01",
             "wingmanTarget": "p03"
@@ -1628,7 +1628,7 @@ export const suvbotWorldBundle: SuvbotWorldBundle = {
             "hostGoal": "Help attendees meet at least two new people."
           },
           "capacity": 20,
-          "priceInPaise": 120000,
+          "priceInPaise": 1400,
           "attendance": [
             {
               "personId": "p01",
