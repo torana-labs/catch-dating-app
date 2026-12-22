@@ -66,6 +66,7 @@ class OrganizerAgentsBody extends StatelessWidget {
                 titleMaxLines: 2,
                 density: CatchIndexRowSize.regular,
                 onTap: null,
+                end: const CatchRowEnd.none(),
                 footer: CatchStack(
                   align: CatchStackAlign.start,
                   children: [

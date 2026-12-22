@@ -389,13 +389,15 @@ class OrganizerPageEditBody extends StatelessWidget {
                     l10n.hostOrganizerPageListedNote,
                 },
                 density: CatchIndexRowSize.regular,
-                trailing: CatchToggleInput(
-                  key: const ValueKey<String>('page-edit-listed'),
-                  value: draft.listed,
-                  semanticLabel: l10n.hostOrganizerPageListed,
-                  contract: CatchContractConstraints
-                      .updateOrganizerCallablePayloadFieldsPublicListingEnabled,
-                  onChanged: busy ? null : onListed,
+                end: CatchRowEnd.control(
+                  CatchToggleInput(
+                    key: const ValueKey<String>('page-edit-listed'),
+                    value: draft.listed,
+                    semanticLabel: l10n.hostOrganizerPageListed,
+                    contract: CatchContractConstraints
+                        .updateOrganizerCallablePayloadFieldsPublicListingEnabled,
+                    onChanged: busy ? null : onListed,
+                  ),
                 ),
                 onTap: null,
               ),

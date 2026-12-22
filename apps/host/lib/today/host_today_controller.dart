@@ -1,7 +1,6 @@
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
-import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/data/host_attendance_outbox.dart';
 import 'package:catch_bookings/data/host_requests_repository.dart';
 import 'package:catch_bookings/domain/host_request.dart';
@@ -155,7 +154,6 @@ bool _isLive(Event event, DateTime now) =>
 
 HostTodayTonight _tonight(Ref ref, Event event, DateTime now) {
   final roster = ref.watch(hostEventRosterInsightsProvider(event.id)).value;
-  final attendees = ref.watch(watchEventAttendeesProvider(event.id)).value;
   return HostTodayTonight(
     event: event,
     isLive: _isLive(event, now),
@@ -169,10 +167,6 @@ HostTodayTonight _tonight(Ref ref, Event event, DateTime now) {
                     row.signals.contains(HostRosterInsightSignal.firstTime),
               )
               .length,
-    people: [
-      for (final attendee in (attendees ?? const []).take(3))
-        attendee.displayName,
-    ],
   );
 }
 

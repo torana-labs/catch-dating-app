@@ -22,7 +22,9 @@ class ProgramHouseholdReplyRow extends StatelessWidget {
     return CatchIndexRow(
       title: household.label,
       subtitle: household.groups.isEmpty ? null : household.groups.join(' · '),
-      status: l10n.hostProgramGuestCount(count: household.members.length),
+      end: CatchRowEnd.value(
+        l10n.hostProgramGuestCount(count: household.members.length),
+      ),
       footer: household.cells.isEmpty
           ? null
           : CatchStack(

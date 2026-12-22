@@ -146,9 +146,11 @@ class HostProgramInboxBody extends StatelessWidget {
                       name: row.displayName,
                     ),
                     badge: hostProgramInboxBadge(l10n, row),
-                    value: AppTimeFormatters.chatTimestamp(
-                      row.lastMessageAt,
-                      now: now,
+                    end: CatchRowEnd.value(
+                      AppTimeFormatters.chatTimestamp(
+                        row.lastMessageAt,
+                        now: now,
+                      ),
                     ),
                     selected: row.threadId == selectedThreadId,
                     onTap: () => onSelect(row),
@@ -306,6 +308,7 @@ class HostProgramInboxThreadSection extends StatelessWidget {
               name: guestName,
             ),
             onTap: null,
+            end: const CatchRowEnd.none(),
           ),
         for (final message in thread.messages)
           HostProgramInboxMessageBubble(

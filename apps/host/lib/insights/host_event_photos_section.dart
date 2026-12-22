@@ -136,12 +136,12 @@ class HostEventPhotosSection extends StatelessWidget {
                     value: (upload.progress * 100).round(),
                     label: l10n.hostEventPhotosUploadProgress,
                   ),
-            action: upload.isFailed
-                ? CatchIndexRowAction(
+            end: upload.isFailed
+                ? CatchRowEnd.action(
                     label: l10n.hostEventPhotosRetry,
                     onPressed: () => onRetry(upload.photoId),
                   )
-                : null,
+                : const CatchRowEnd.none(),
             onTap: upload.isFailed ? () => onDismiss(upload.photoId) : null,
             semanticLabel: upload.isFailed
                 ? '${l10n.hostEventPhotosFailed}. ${l10n.hostEventPhotosDismiss}'

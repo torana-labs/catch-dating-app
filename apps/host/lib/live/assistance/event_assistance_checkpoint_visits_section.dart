@@ -105,9 +105,11 @@ class _EventAssistanceCheckpointVisitsSectionState
                 density: CatchIndexRowSize.regular,
                 // A member opens the visit review when the viewer may
                 // record one.
-                chevron:
+                end:
                     widget.onReview != null &&
-                    widget.reviewableGuestIds.contains(member.attendeeId),
+                        widget.reviewableGuestIds.contains(member.attendeeId)
+                    ? const CatchRowEnd.opens()
+                    : const CatchRowEnd.none(),
                 onTap:
                     widget.onReview != null &&
                         widget.reviewableGuestIds.contains(member.attendeeId)

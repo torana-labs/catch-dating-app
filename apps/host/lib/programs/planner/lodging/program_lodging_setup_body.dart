@@ -143,6 +143,7 @@ class _HostProgramLodgingSetupBodyState
                     : () => setState(
                         () => _selectGuest(requiredString(row, 'guestId')),
                       ),
+                end: const CatchRowEnd.opens(),
               ),
             CatchButton(
               label: l10n.hostProgramLodgingRemove,

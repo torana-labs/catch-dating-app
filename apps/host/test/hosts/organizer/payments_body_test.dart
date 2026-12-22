@@ -624,7 +624,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('Mark refunded'), findsNWidgets(3));
+      expect(find.widgetWithText(CatchButton, 'Refunded'), findsNWidgets(3));
       expect(
         tester.getTopLeft(find.byKey(const ValueKey('payments-refunds'))).dy,
         lessThan(
@@ -641,7 +641,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byKey(ValueKey('payments-refund-${offer.paymentId}')),
-          matching: find.text('Mark refunded'),
+          matching: find.text('Refunded'),
         ),
       );
       await pumpFeatureUi(tester);
@@ -660,7 +660,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byKey(ValueKey('payments-refund-${offer.paymentId}')),
-          matching: find.text('Mark refunded'),
+          matching: find.text('Refunded'),
         ),
       );
       await pumpFeatureUi(tester);
@@ -683,7 +683,7 @@ void main() {
         confirming: ticket.paymentId,
         error: StateError('offline'),
       );
-      await tester.tap(find.text('Mark refunded'));
+      await tester.tap(find.widgetWithText(CatchButton, 'Refunded'));
       await pumpFeatureUi(tester);
       expect(find.text(r'Mark ₹1,500 refunded?'), findsNothing);
       expect(confirmed, isEmpty);

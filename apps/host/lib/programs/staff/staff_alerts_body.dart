@@ -153,18 +153,12 @@ class StaffLiveAlertRow extends StatelessWidget {
       meta: alert.assigneeName == null || alert.assignedToMe
           ? '${AppTimeFormatters.shortWeekday(alert.createdAt)} $when'
           : l10n.hostStaffAlertsWith(name: alert.assigneeName!, time: when),
-      action: CatchIndexRowAction(
+      end: CatchRowEnd.action(
         label: switch (action) {
           ProgramAlertAction.claim => l10n.hostStaffAlertsTake,
           ProgramAlertAction.done => l10n.hostStaffAlertsMarkDone,
           ProgramAlertAction.reopen => l10n.hostStaffAlertsReopen,
         },
-        variant:
-            open &&
-                alert.severity == ProgramAlertSeverity.urgent &&
-                !alert.assignedToMe
-            ? CatchIndexRowActionVariant.primary
-            : CatchIndexRowActionVariant.secondary,
         onPressed: busy || onAction == null ? null : () => onAction!(action),
       ),
     );

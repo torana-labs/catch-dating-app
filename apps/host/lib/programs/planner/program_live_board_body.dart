@@ -55,27 +55,31 @@ class HostProgramLiveBoardBody extends StatelessWidget {
             CatchIndexRow(
               title: l10n.hostProgramLiveLanding,
               icon: CatchIcons.arrivals,
-              value: '${loaded.expected}',
+              end: CatchRowEnd.value('${loaded.expected}'),
               onTap: null,
             ),
             CatchIndexRow(
               title: l10n.hostProgramLiveAtCurb,
               icon: CatchIcons.taxi,
-              value: '${loaded.atCurb}',
-              status: loaded.atCurb > 0 ? l10n.hostProgramLiveBusy : null,
-              statusTone: CatchIndexRowTone.warning,
+              end: CatchRowEnd.value(
+                '${loaded.atCurb}',
+                detail: loaded.atCurb > 0 ? l10n.hostProgramLiveBusy : null,
+                detailTone: CatchIndexRowTone.warning,
+              ),
               onTap: null,
             ),
             CatchIndexRow(
               title: l10n.hostProgramLiveDisrupted,
               icon: CatchIcons.safetyAlert,
-              value: '${loaded.disrupted}',
-              status: loaded.disrupted > 0
-                  ? l10n.hostProgramLiveCheck
-                  : l10n.hostProgramLiveOk,
-              statusTone: loaded.disrupted > 0
-                  ? CatchIndexRowTone.danger
-                  : CatchIndexRowTone.success,
+              end: CatchRowEnd.value(
+                '${loaded.disrupted}',
+                detail: loaded.disrupted > 0
+                    ? l10n.hostProgramLiveCheck
+                    : l10n.hostProgramLiveOk,
+                detailTone: loaded.disrupted > 0
+                    ? CatchIndexRowTone.danger
+                    : CatchIndexRowTone.success,
+              ),
               onTap: null,
             ),
           ],
@@ -113,6 +117,7 @@ class HostProgramLiveBoardBody extends StatelessWidget {
                     ? CatchIndexRowEmphasis.done
                     : CatchIndexRowEmphasis.regular,
                 onTap: null,
+                end: const CatchRowEnd.none(),
               ),
           ],
         ),

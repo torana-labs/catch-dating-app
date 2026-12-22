@@ -3,6 +3,7 @@ import 'package:catch_host_app/forms/host_applications_controller.dart';
 import 'package:catch_host_app/forms/response_screen.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -67,7 +68,7 @@ void main() {
     );
     expect(find.text('Community membership'), findsOneWidget);
     expect(find.text('Not a community member'), findsOneWidget);
-    await tap(tester, find.text('Make a member'));
+    await tap(tester, find.widgetWithText(CatchButton, 'Add'));
     expect(find.text('Make a community member'), findsOneWidget);
     await decide(tester, 'Make a member');
     final call = controller.calls.single;
@@ -108,7 +109,7 @@ void main() {
       find.text('Approve their application first to make them a member.'),
       findsOneWidget,
     );
-    expect(find.text('Make a member'), findsNothing);
+    expect(find.widgetWithText(CatchButton, 'Add'), findsNothing);
   });
 
   testWidgets('an application without a membership shows none', (tester) async {

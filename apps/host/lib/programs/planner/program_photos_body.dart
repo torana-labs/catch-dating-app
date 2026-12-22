@@ -132,7 +132,7 @@ class HostProgramPhotosBody extends StatelessWidget {
               subtitle: open == null
                   ? l10n.hostProgramPhotosFromPhoneAll
                   : l10n.hostProgramPhotosFromPhoneAlbum(name: open.name!),
-              action: CatchIndexRowAction(
+              end: CatchRowEnd.action(
                 label: l10n.hostProgramPhotosAddShort,
                 onPressed: uploading ? null : onAdd,
               ),

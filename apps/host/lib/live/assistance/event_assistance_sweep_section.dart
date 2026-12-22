@@ -92,12 +92,9 @@ class EventAssistanceSweepSection extends StatelessWidget {
                   },
                   density: CatchIndexRowSize.regular,
                   onTap: onReview == null ? null : () => onReview!(guest.id),
-                  action: CatchIndexRowAction(
-                    label: l10n.eventAssistanceVisitReview,
-                    onPressed: onReview == null
-                        ? null
-                        : () => onReview!(guest.id),
-                  ),
+                  end: onReview != null
+                      ? const CatchRowEnd.opens()
+                      : const CatchRowEnd.none(),
                 ),
             ],
           ),

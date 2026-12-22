@@ -18,7 +18,6 @@ class HostEventWorkspaceState {
     required this.status,
     this.event,
     this.newFaces,
-    this.people = const <String>[],
     this.plan = const CatchAsyncState<int>.loading(),
     this.door = const CatchAsyncState<List<String>>.loading(),
     this.ticketSalesMinor,
@@ -37,10 +36,6 @@ class HostEventWorkspaceState {
   /// has counted them. A poster detail: it stays hidden while it loads or
   /// when its read failed.
   final int? newFaces;
-
-  /// Names of the first guests coming, for the poster; empty while they load
-  /// or when their read failed.
-  final List<String> people;
 
   /// Steps in tonight's plan, 0 when the event has none yet. Its row shows
   /// its own loading and failure, so a plan that has not loaded never reads

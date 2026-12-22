@@ -136,13 +136,15 @@ class HostProgramsHomeRow extends StatelessWidget {
         if (program.flyingInCount case final flying? when flying > 0)
           l10n.hostEventsProgramFlying(count: flying),
       ].join(' · '),
-      status: program.isArchived
-          ? l10n.hostProgramsHomeArchived
-          : endsAt != null && endsAt.isBefore(today)
-          ? l10n.hostProgramsHomeEnded
-          : days != null && days > 0
-          ? l10n.hostProgramsHomeLiveIn(count: days)
-          : l10n.hostProgramsHomeLiveNow,
+      end: CatchRowEnd.value(
+        program.isArchived
+            ? l10n.hostProgramsHomeArchived
+            : endsAt != null && endsAt.isBefore(today)
+            ? l10n.hostProgramsHomeEnded
+            : days != null && days > 0
+            ? l10n.hostProgramsHomeLiveIn(count: days)
+            : l10n.hostProgramsHomeLiveNow,
+      ),
       progress: replied == null
           ? null
           : CatchIndexRowProgress(
@@ -152,7 +154,6 @@ class HostProgramsHomeRow extends StatelessWidget {
                 percent: (replied * 100).round(),
               ),
             ),
-      chevron: true,
     );
   }
 }

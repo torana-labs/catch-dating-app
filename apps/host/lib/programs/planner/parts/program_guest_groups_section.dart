@@ -56,6 +56,9 @@ class ProgramGuestGroupsSection extends StatelessWidget {
                 ),
             ].join(' · '),
             onTap: edit == null ? null : () => edit(group),
+            end: edit != null
+                ? const CatchRowEnd.opens()
+                : const CatchRowEnd.none(),
           ),
       ],
     );
@@ -98,6 +101,9 @@ class ProgramNoHouseholdSection extends StatelessWidget {
               ],
             ),
             onTap: edit == null ? null : () => edit(guest),
+            end: edit != null
+                ? const CatchRowEnd.opens()
+                : const CatchRowEnd.none(),
           ),
       ],
     );

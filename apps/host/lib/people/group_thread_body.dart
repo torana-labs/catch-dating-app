@@ -157,7 +157,7 @@ class HostGroupMessageBubble extends StatelessWidget {
         title: hostGroupMessageSummary(l10n, message),
         subtitle: landed,
         icon: CatchIcons.send,
-        chevron: true,
+        end: const CatchRowEnd.opens(),
         density: CatchIndexRowSize.compact,
         onTap: () => onCampaign(message.id),
       );

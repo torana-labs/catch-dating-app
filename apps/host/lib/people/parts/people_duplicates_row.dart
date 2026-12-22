@@ -35,7 +35,7 @@ class PeopleDuplicatesRow extends StatelessWidget {
           ? null
           : CatchIndexRowBadge(label: countLabel, tone: CatchBadgeTone.warning),
       density: CatchIndexRowSize.compact,
-      chevron: true,
+      end: const CatchRowEnd.opens(),
       onTap: onTap,
     );
   }

@@ -100,7 +100,7 @@ class OrganizerTeamBody extends StatelessWidget {
             for (final (title, who) in roles)
               CatchIndexRow(
                 title: title,
-                value: who,
+                end: CatchRowEnd.value(who),
                 density: CatchIndexRowSize.compact,
                 onTap: null,
               ),

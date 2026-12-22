@@ -214,7 +214,7 @@ class HostEventReportBody extends StatelessWidget {
                     HostEventReportDownload.payments =>
                       l10n.hostEventReportDownloadPayments,
                   },
-                  value: l10n.hostEventReportDownloadCsv,
+                  end: CatchRowEnd.value(l10n.hostEventReportDownloadCsv),
                   onTap: () => onDownload(download),
                 ),
             ],

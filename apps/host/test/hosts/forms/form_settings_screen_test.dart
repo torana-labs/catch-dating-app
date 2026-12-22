@@ -180,7 +180,7 @@ void main() {
     expect(controller.logicRules, hasLength(1));
     expect(controller.logicRules.single.condition.questionId, 'question_1');
 
-    final remove = findByTooltip('Remove rule');
+    final remove = find.widgetWithText(CatchButton, 'Remove rule');
     await ensureCentered(tester, remove);
     await tester.tap(remove);
     await pumpFeatureUi(tester);

@@ -177,6 +177,7 @@ class _HostFormSettingsTargetSectionState
             title: l10n.hostFormTargetTitle,
             subtitle: currentEventId ?? l10n.hostFormTargetUnavailable,
             onTap: null,
+            end: const CatchRowEnd.none(),
           )
         else ...[
           CatchChoiceTile(
@@ -213,7 +214,7 @@ class _HostFormSettingsTargetSectionState
             key: const ValueKey<String>('host-form-target-choose-event'),
             title: l10n.hostFormTargetSelectEvent,
             icon: CatchIcons.eventConfirmed,
-            chevron: true,
+            end: const CatchRowEnd.opens(),
             onTap: _openEvents,
           ),
           if (_choosing)
@@ -277,7 +278,7 @@ class HostFormTargetEventList extends StatelessWidget {
             selected:
                 definition.defaultTargetKind == HostFormTargetKind.event &&
                 definition.defaultTargetId == event.eventId,
-            chevron: true,
+            end: const CatchRowEnd.opens(),
             onTap: () => onChoose(event),
           ),
         if (targets.canLoadMore && !targets.hasLoadFailure)

@@ -93,12 +93,14 @@ class HostAnalyticsNightRow extends StatelessWidget {
               booked: booked,
               rating: rating.toStringAsFixed(1),
             ),
-      status: fill == null
-          ? null
-          : full
-          ? l10n.hostTodayWeekFull
-          : l10n.hostInsightsNightFill(percent: fill),
-      statusTone: full ? CatchIndexRowTone.success : CatchIndexRowTone.neutral,
+      end: CatchRowEnd.value(
+        fill == null
+            ? null
+            : full
+            ? l10n.hostTodayWeekFull
+            : l10n.hostInsightsNightFill(percent: fill),
+        tone: full ? CatchIndexRowTone.success : CatchIndexRowTone.neutral,
+      ),
       progress: capacity == null || capacity <= 0
           ? null
           : CatchIndexRowProgress(

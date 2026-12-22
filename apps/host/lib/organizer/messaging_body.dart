@@ -66,7 +66,9 @@ class OrganizerMessagingBody extends StatelessWidget {
                     connection.verifiedName ??
                     l10n.hostsHostAudienceWhatsappSender,
                 subtitle: connection.displayPhoneNumber,
-                value: organizerMessagingStatusLabel(l10n, connection),
+                end: CatchRowEnd.value(
+                  organizerMessagingStatusLabel(l10n, connection),
+                ),
                 icon: CatchIcons.chat,
                 onTap: null,
               ),
@@ -76,7 +78,7 @@ class OrganizerMessagingBody extends StatelessWidget {
                 subtitle: l10n.hostsHostAudienceApprovedTemplates(
                   count: setup.approvedTemplates.length,
                 ),
-                value: connection.templateSyncStatus,
+                end: CatchRowEnd.value(connection.templateSyncStatus),
                 onTap: null,
               ),
             ],

@@ -29,8 +29,10 @@ class ProgramFunctionRow extends StatelessWidget {
     return CatchIndexRow(
       time: AppTimeFormatters.time(function.startsAt),
       title: function.name,
-      status: cancelled ? l10n.hostProgramFunctionCancelled : null,
-      statusTone: CatchIndexRowTone.danger,
+      end: CatchRowEnd.value(
+        cancelled ? l10n.hostProgramFunctionCancelled : null,
+        tone: CatchIndexRowTone.danger,
+      ),
       meta: function.venueName,
       subtitle: replies == null || cancelled
           ? null

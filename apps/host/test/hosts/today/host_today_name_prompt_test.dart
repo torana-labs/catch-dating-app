@@ -39,7 +39,7 @@ void main() {
     expect(find.byKey(_addName), findsOneWidget);
     expect(find.text('Add the name your team sees'), findsOneWidget);
 
-    await tester.tap(find.text('Add name'));
+    await tester.tap(find.byKey(_addName));
     await pumpFeatureUi(tester);
     final nameField = find.descendant(
       of: find.ancestor(

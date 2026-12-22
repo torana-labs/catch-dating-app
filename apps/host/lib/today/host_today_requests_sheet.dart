@@ -75,6 +75,7 @@ class HostTodayRequestsSheet extends ConsumerWidget {
                         title: l10n.hostRequestsGuest,
                         subtitle: l10n.hostRequestsNew,
                         onTap: null,
+                        end: const CatchRowEnd.none(),
                       ),
                   ],
                 ),
@@ -308,7 +309,7 @@ class _HostTodayRequestsBodyState extends State<HostTodayRequestsBody> {
                     name: hostTodayRequestName(l10n, row),
                   ),
                   selected: row.key == selected?.key,
-                  chevron: true,
+                  end: const CatchRowEnd.opens(),
                   onTap: () => setState(() {
                     _selectedKey = row.key;
                     _selectedIndex = rowIndex;
@@ -426,11 +427,13 @@ class HostTodayRequestDetailBody extends StatelessWidget {
                 title: l10n.hostRequestsFactEvent,
                 subtitle: row.eventName,
                 onTap: null,
+                end: const CatchRowEnd.none(),
               ),
               CatchIndexRow(
                 title: l10n.hostRequestsFactWhen,
                 subtitle: _timeLabel(l10n, row.eventStart),
                 onTap: null,
+                end: const CatchRowEnd.none(),
               ),
               CatchIndexRow(
                 title: l10n.hostRequestsFactPlaces,
@@ -439,6 +442,7 @@ class HostTodayRequestDetailBody extends StatelessWidget {
                   capacity: row.capacityLimit,
                 ),
                 onTap: null,
+                end: const CatchRowEnd.none(),
               ),
               CatchIndexRow(
                 title: l10n.hostRequestsFactWithYou,
@@ -446,6 +450,7 @@ class HostTodayRequestDetailBody extends StatelessWidget {
                     ? l10n.hostRequestsEvents(count: attended)
                     : l10n.hostRequestsNew,
                 onTap: null,
+                end: const CatchRowEnd.none(),
               ),
             ],
           ),

@@ -10,15 +10,13 @@ const int hostEventEveningHour = 17;
 
 /// One host event as the system poster: the format tint and name, when it
 /// is (live now, tonight, today or a later day), where, then Booked,
-/// Waitlist and, when the roster view has counted them, New faces, with
-/// the first [people] who are coming.
+/// Waitlist and, when the roster view has counted them, New faces.
 class HostEventPoster extends StatelessWidget {
   const HostEventPoster({
     super.key,
     required this.event,
     required this.now,
     this.newFaces,
-    this.people = const <String>[],
     this.onTap,
   });
 
@@ -30,8 +28,6 @@ class HostEventPoster extends StatelessWidget {
   /// Booked guests coming for the first time; null leaves the count out.
   final int? newFaces;
 
-  /// Names of the first guests coming.
-  final List<String> people;
   final VoidCallback? onTap;
 
   @override
@@ -79,8 +75,6 @@ class HostEventPoster extends StatelessWidget {
             label: l10n.hostTodayCountNewFaces,
           ),
       ],
-      people: [for (final name in people) CatchPersonAvatarItem(name: name)],
-      peopleTotal: people.isEmpty ? null : event.signedUpCount,
       onTap: onTap,
     );
   }

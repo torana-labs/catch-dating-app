@@ -83,19 +83,18 @@ class HostFormatsCrawlMoveSheet extends StatelessWidget {
                   titleMaxLines: 2,
                   onTap: null,
                   density: CatchIndexRowSize.roomy,
-                  trailing: onChange == null
-                      ? null
-                      : CatchButton(
+                  end: onChange == null
+                      ? const CatchRowEnd.none()
+                      : CatchRowEnd.action(
                           key: const ValueKey<String>('formats-crawl-change'),
                           label: l10n.hostFormatsStopChange,
-                          variant: CatchButtonVariant.quiet,
-                          size: CatchButtonSize.sm,
                           onPressed: sending ? null : onChange,
                         ),
                 ),
                 CatchIndexRow(
                   title: l10n.hostFormatsMoveLeave,
                   onTap: null,
+                  end: const CatchRowEnd.none(),
                   density: CatchIndexRowSize.roomy,
                   footer: CatchPageTabBar<HostFormatsLeave>.segmented(
                     key: const ValueKey<String>('formats-crawl-leave'),

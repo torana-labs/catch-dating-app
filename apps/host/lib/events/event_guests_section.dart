@@ -397,8 +397,9 @@ class _HostEventGuestsSectionState
                         null => null,
                       },
                       onTap: null,
-                      action: CatchIndexRowAction(
-                        label: l10n.hostEventsGuestsLetBack,
+                      end: CatchRowEnd.action(
+                        label: l10n.safetySettingsScreenLabelUnblock,
+                        semanticLabel: l10n.hostEventsGuestsLetBack,
                         onPressed: lettingBack
                             ? null
                             : () => unawaited(_letBack(organizerId, block)),

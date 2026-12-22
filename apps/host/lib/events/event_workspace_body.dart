@@ -135,7 +135,7 @@ class HostEventWorkspaceBody extends StatelessWidget {
           onTap: plan.retry == null
               ? () => onAction(HostEventWorkspaceAction.plan)
               : null,
-          action: plan.retry,
+          end: plan.retry ?? const CatchRowEnd.opens(),
         ),
         CatchIndexRow(
           key: const ValueKey<String>('host-event-ready-door'),
@@ -145,7 +145,7 @@ class HostEventWorkspaceBody extends StatelessWidget {
           onTap: team.retry == null
               ? () => onAction(HostEventWorkspaceAction.team)
               : null,
-          action: team.retry,
+          end: team.retry ?? const CatchRowEnd.opens(),
         ),
         if (state.arrivalReady != null)
           CatchIndexRow(
@@ -154,7 +154,7 @@ class HostEventWorkspaceBody extends StatelessWidget {
                 ? context.l10n.hostEventSettingsArrivalReady
                 : context.l10n.hostEventSettingsArrivalNotReady,
             leading: state.arrivalReady! ? done : todo,
-            chevron: true,
+            end: const CatchRowEnd.opens(),
             onTap: () => onAction(HostEventWorkspaceAction.moments),
           ),
         CatchIndexRow(
@@ -163,7 +163,7 @@ class HostEventWorkspaceBody extends StatelessWidget {
           subtitle: l10n.hostEventsReadyPractiseBody,
           leading: todo,
           onTap: null,
-          action: CatchIndexRowAction(
+          end: CatchRowEnd.action(
             label: l10n.hostEventsReadyPractiseAction,
             onPressed: () => onAction(HostEventWorkspaceAction.practise),
           ),
@@ -178,10 +178,11 @@ class HostEventWorkspaceBody extends StatelessWidget {
           key: const ValueKey<String>('host-event-link-plan'),
           title: l10n.hostEventsLinkPlan,
           subtitle: l10n.hostEventsLinkPlanBody,
-          value: steps == null || steps == 0
-              ? null
-              : l10n.hostEventsSteps(count: steps),
-          chevron: true,
+          end: CatchRowEnd.value(
+            steps == null || steps == 0
+                ? null
+                : l10n.hostEventsSteps(count: steps),
+          ),
           onTap: () => onAction(HostEventWorkspaceAction.plan),
         ),
         if (event.setupRevision != null)
@@ -193,7 +194,7 @@ class HostEventWorkspaceBody extends StatelessWidget {
                 : event.listing == EventListing.link
                 ? context.l10n.hostEventSettingsLinkTitle
                 : l10n.hostEventsPublishEveryone,
-            chevron: true,
+            end: const CatchRowEnd.opens(),
             onTap: () => onAction(HostEventWorkspaceAction.publish),
           ),
         if (!cancelled)
@@ -203,7 +204,7 @@ class HostEventWorkspaceBody extends StatelessWidget {
             subtitle: event.effectiveEventPolicy.usesInviteOnly
                 ? l10n.hostEventsLinkShareInviteBody
                 : l10n.hostEventsLinkShareBody,
-            chevron: true,
+            end: const CatchRowEnd.opens(),
             onTap: () => onAction(HostEventWorkspaceAction.share),
           ),
         if (!cancelled)
@@ -211,21 +212,21 @@ class HostEventWorkspaceBody extends StatelessWidget {
             key: const ValueKey<String>('host-event-link-sources'),
             title: l10n.hostEventsGuestSourcesTitle,
             subtitle: l10n.hostEventsGuestSourcesBody,
-            chevron: true,
+            end: const CatchRowEnd.opens(),
             onTap: () => onAction(HostEventWorkspaceAction.sources),
           ),
         CatchIndexRow(
           key: const ValueKey<String>('host-event-link-moments'),
           title: context.l10n.hostMomentsManageEntryTitle,
           subtitle: context.l10n.hostMomentsManageEntryBody,
-          chevron: true,
+          end: const CatchRowEnd.opens(),
           onTap: () => onAction(HostEventWorkspaceAction.moments),
         ),
         CatchIndexRow(
           key: const ValueKey<String>('host-event-link-close-out'),
           title: l10n.hostEventsLinkCloseOut,
           subtitle: l10n.hostEventsLinkCloseOutBody,
-          chevron: true,
+          end: const CatchRowEnd.opens(),
           onTap: () => onAction(HostEventWorkspaceAction.closeOut),
         ),
       ],
@@ -265,7 +266,7 @@ class HostEventWorkspaceBody extends StatelessWidget {
           key: const ValueKey<String>('host-event-edit'),
           title: l10n.hostEventsEdit,
           subtitle: l10n.hostEventsEditBody,
-          chevron: true,
+          end: const CatchRowEnd.opens(),
           onTap: () => onAction(HostEventWorkspaceAction.edit),
         ),
         CatchIndexRow(
@@ -293,12 +294,7 @@ class HostEventWorkspaceBody extends StatelessWidget {
       child: CatchStack(
         gap: CatchStackGap.section,
         children: [
-          HostEventPoster(
-            event: event,
-            now: now,
-            newFaces: state.newFaces,
-            people: state.people,
-          ),
+          HostEventPoster(event: event, now: now, newFaces: state.newFaces),
           if (!over && !cancelled) ready,
           links,
           stats,
@@ -321,7 +317,7 @@ class HostEventWorkspaceBody extends StatelessWidget {
 /// What a ready-for-tonight row says over its own read: the answer once the
 /// read has one, a loading line before, and a failure with Try again after
 /// it failed, so a read that has not answered never states an answer.
-({String title, String? subtitle, bool answered, CatchIndexRowAction? retry})
+({String title, String? subtitle, bool answered, CatchRowEnd? retry})
 _readyRowText<T>({
   required CatchAsyncState<T> read,
   required String title,
@@ -340,7 +336,7 @@ _readyRowText<T>({
       title: failedTitle,
       subtitle: l10n.hostEventsErrorBody,
       answered: false,
-      retry: CatchIndexRowAction(
+      retry: CatchRowEnd.action(
         label: l10n.hostEventsRetry,
         onPressed: onRetry,
       ),

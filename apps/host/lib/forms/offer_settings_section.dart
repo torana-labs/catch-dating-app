@@ -250,6 +250,7 @@ class HostOfferSettingsDetailsSection extends StatelessWidget {
             ),
             icon: CatchIcons.time,
             onTap: null,
+            end: const CatchRowEnd.none(),
           ),
         if (mode == HostOfferSettingsMode.reusablePage) ...[
           CatchField.input(

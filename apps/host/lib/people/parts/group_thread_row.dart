@@ -57,27 +57,7 @@ class HostGroupThreadRow extends StatelessWidget {
       ),
       meta: stacked ? [time, ?size].join(' · ') : null,
       semanticLabel: [name, ?badge, preview, time, ?size].join(', '),
-      trailing: stacked
-          ? null
-          : CatchStack(
-              gap: CatchStackGap.g2,
-              align: CatchStackAlign.end,
-              children: [
-                // The size a conversation's time has.
-                CatchText(
-                  time,
-                  tone: CatchTextTone.secondary,
-                  numeric: true,
-                  maxLines: 1,
-                ),
-                if (size != null)
-                  CatchText(
-                    size,
-                    variant: CatchTextVariant.bodyMeta,
-                    tone: CatchTextTone.secondary,
-                  ),
-              ],
-            ),
+      end: CatchRowEnd.value(time, detail: size),
       density: CatchIndexRowSize.compact,
       selected: selected,
       onTap: onTap,

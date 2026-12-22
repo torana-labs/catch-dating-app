@@ -75,7 +75,7 @@ class HostSendsBody extends StatelessWidget {
                   meta: hostSendStatus(l10n, send),
                   metaTone: hostSendStatusTone(send),
                   icon: CatchIcons.send,
-                  chevron: true,
+                  end: const CatchRowEnd.opens(),
                   onTap: busy ? null : () => onOpen(send),
                 ),
             ],
@@ -170,6 +170,7 @@ class HostSendsQueueSection extends StatelessWidget {
           title: l10n.hostManualSendQueueTitle,
           subtitle: l10n.hostManualSendQueueLoading,
           onTap: null,
+          end: const CatchRowEnd.none(),
         );
       case HostSendsReadStatus.error:
         return CatchNotice.inline(
@@ -207,7 +208,7 @@ class HostSendsQueueSection extends StatelessWidget {
                 subtitle: hostManualTaskBody(l10n, task),
                 // Stacked under the details, never beside them.
                 meta: hostManualTaskStatus(l10n, task),
-                chevron: true,
+                end: const CatchRowEnd.opens(),
                 onTap: () => onOpenTask(task),
               ),
           ],

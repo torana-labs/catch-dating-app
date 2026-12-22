@@ -151,7 +151,7 @@ void main() {
         find.byType(CatchIndexRow),
       )) {
         expect(row.onTap, isNull);
-        expect(row.action, isNull);
+        expect(row.end, isA<CatchRowEndValue>());
       }
     });
 

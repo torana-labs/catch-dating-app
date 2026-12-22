@@ -53,7 +53,7 @@ class HostSendsChooseBody extends StatelessWidget {
               title: l10n.hostSendsConversationIntent,
               subtitle: l10n.hostSendsConversationIntentBody,
               icon: CatchIcons.conversations,
-              chevron: true,
+              end: const CatchRowEnd.opens(),
               onTap: onConversation,
             ),
             if (state.showWhatsappSetup)
@@ -68,13 +68,13 @@ class HostSendsChooseBody extends StatelessWidget {
                         ? l10n.hostSendsSavedAudienceIntentBody
                         : l10n.hostSendsSavedAudienceSetupBody,
                 },
-                value:
-                    state.setupStatus != HostSendsReadStatus.loading &&
-                        !campaignReady
-                    ? l10n.hostSendsSetupRequired
-                    : null,
+                end: CatchRowEnd.value(
+                  state.setupStatus != HostSendsReadStatus.loading &&
+                          !campaignReady
+                      ? l10n.hostSendsSetupRequired
+                      : null,
+                ),
                 icon: CatchIcons.people,
-                chevron: campaignReady,
                 onTap: campaignReady ? onCampaign : null,
               ),
             CatchIndexRow(
@@ -99,7 +99,7 @@ class HostSendsChooseBody extends StatelessWidget {
                     prospectiveCount: announcement.prospective,
                   ),
               },
-              value: switch (announcement.status) {
+              end: CatchRowEnd.value(switch (announcement.status) {
                 HostSendsAnnouncementStatus.ready =>
                   l10n.hostSendsEventAudienceSelected(
                     count: announcement.booked > 0
@@ -109,9 +109,8 @@ class HostSendsChooseBody extends StatelessWidget {
                 HostSendsAnnouncementStatus.blocked =>
                   l10n.hostSendsEventAnnouncementNoAudience,
                 _ => null,
-              },
+              }),
               icon: CatchIcons.event,
-              chevron: announcement.status == HostSendsAnnouncementStatus.ready,
               onTap: announcement.status == HostSendsAnnouncementStatus.ready
                   ? onAnnouncement
                   : null,
@@ -127,9 +126,10 @@ class HostSendsChooseBody extends StatelessWidget {
                       ? l10n.hostSendsFollowerUpdateDescription
                       : l10n.hostSendsFollowerUpdateQuotaUsed,
               },
-              value: quota == 0 ? l10n.hostSendsWeeklyLimit : null,
+              end: CatchRowEnd.value(
+                quota == 0 ? l10n.hostSendsWeeklyLimit : null,
+              ),
               icon: CatchIcons.announce,
-              chevron: (quota ?? 0) > 0,
               onTap: (quota ?? 0) > 0 ? onFollowerUpdate : null,
             ),
           ],

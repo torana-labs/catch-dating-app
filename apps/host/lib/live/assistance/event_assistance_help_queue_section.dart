@@ -137,7 +137,7 @@ class EventAssistanceHelpQueueSection extends StatelessWidget {
                       ),
                   ],
                 ),
-                chevron: true,
+                end: const CatchRowEnd.opens(),
                 density: CatchIndexRowSize.regular,
                 onTap: () => onReview(row.id),
               ),

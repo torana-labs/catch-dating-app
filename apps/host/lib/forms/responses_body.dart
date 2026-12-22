@@ -146,6 +146,7 @@ class HostResponsesBody extends StatelessWidget {
                     subtitle: l10n.hostFormsQuestionShortAnswer,
                     leading: CatchAvatar.system(size: CatchAvatarSize.md),
                     onTap: null,
+                    end: const CatchRowEnd.none(),
                     density: CatchIndexRowSize.compact,
                   ),
               ],
@@ -231,7 +232,7 @@ class _HostResponsesResults extends StatelessWidget {
           children: [
             CatchIndexRow(
               title: l10n.hostFormsQuestionShortAnswer,
-              value: '0',
+              end: const CatchRowEnd.value('0'),
               onTap: null,
               density: CatchIndexRowSize.compact,
             ),
@@ -260,7 +261,7 @@ class _HostResponsesResults extends StatelessWidget {
               for (final choice in question.choiceCounts)
                 CatchIndexRow(
                   title: choice.label,
-                  value: '${choice.count}',
+                  end: CatchRowEnd.value('${choice.count}'),
                   onTap: null,
                   density: CatchIndexRowSize.compact,
                 ),

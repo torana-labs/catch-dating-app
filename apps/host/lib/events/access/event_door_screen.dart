@@ -44,7 +44,7 @@ class HostEventDoorScreen extends StatelessWidget {
                     key: const ValueKey<String>('host-event-door-team'),
                     title: l10n.hostEventsDoorWholeTeam,
                     subtitle: l10n.hostEventsDoorWholeTeamBody,
-                    chevron: true,
+                    end: const CatchRowEnd.opens(),
                     onTap: () => context.pushNamed(
                       Routes.hostOrganizerTeamScreen.name,
                       queryParameters: {'organizerId': request.organizerId},

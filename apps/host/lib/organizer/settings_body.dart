@@ -37,13 +37,15 @@ class OrganizerSettingsBody extends StatelessWidget {
               CatchIndexRow(
                 title: l10n.hostOrganizerSettingsNotifyMessages,
                 density: CatchIndexRowSize.regular,
-                trailing: CatchToggleInput(
-                  key: const ValueKey<String>('settings-notify-messages'),
-                  value: messagesOn,
-                  semanticLabel: l10n.hostOrganizerSettingsNotifyMessages,
-                  contract: CatchContractConstraints
-                      .updateUserProfilePatchPrefsMessages,
-                  onChanged: busy ? null : onMessages,
+                end: CatchRowEnd.control(
+                  CatchToggleInput(
+                    key: const ValueKey<String>('settings-notify-messages'),
+                    value: messagesOn,
+                    semanticLabel: l10n.hostOrganizerSettingsNotifyMessages,
+                    contract: CatchContractConstraints
+                        .updateUserProfilePatchPrefsMessages,
+                    onChanged: busy ? null : onMessages,
+                  ),
                 ),
                 onTap: null,
               ),
@@ -55,9 +57,8 @@ class OrganizerSettingsBody extends StatelessWidget {
             CatchIndexRow(
               key: const ValueKey<String>('settings-row-name'),
               title: l10n.hostOrganizerSettingsName,
-              value: state.name,
+              end: CatchRowEnd.value(state.name),
               density: CatchIndexRowSize.regular,
-              chevron: true,
               onTap: busy
                   ? null
                   : () => onAction(OrganizerSettingsAction.editName),
@@ -67,7 +68,7 @@ class OrganizerSettingsBody extends StatelessWidget {
                 key: const ValueKey<String>('settings-row-profile-preview'),
                 title: l10n.hostsHostOrganizerTeamScreenLabelPreview,
                 density: CatchIndexRowSize.regular,
-                chevron: true,
+                end: const CatchRowEnd.opens(),
                 onTap: busy
                     ? null
                     : () => onAction(OrganizerSettingsAction.previewProfile),
@@ -75,7 +76,7 @@ class OrganizerSettingsBody extends StatelessWidget {
             if (state.phone case final phone?)
               CatchIndexRow(
                 title: l10n.hostOrganizerSettingsPhone,
-                value: phone,
+                end: CatchRowEnd.value(phone),
                 density: CatchIndexRowSize.regular,
                 onTap: null,
               ),
@@ -83,9 +84,8 @@ class OrganizerSettingsBody extends StatelessWidget {
               key: const ValueKey<String>('settings-row-organizers'),
               title: l10n.hostOrganizerSettingsOrganizers,
               subtitle: organizers.isEmpty ? null : organizers.join(', '),
-              value: '${organizers.length}',
+              end: CatchRowEnd.value('${organizers.length}'),
               density: CatchIndexRowSize.regular,
-              chevron: organizers.length > 1,
               onTap: organizers.length > 1 && !busy
                   ? () => onAction(OrganizerSettingsAction.switchOrganizer)
                   : null,
@@ -96,7 +96,7 @@ class OrganizerSettingsBody extends StatelessWidget {
                 key: const ValueKey<String>('settings-row-agents'),
                 title: l10n.hostOrganizerSettingsAgents,
                 density: CatchIndexRowSize.regular,
-                chevron: true,
+                end: const CatchRowEnd.opens(),
                 onTap: busy
                     ? null
                     : () => onAction(OrganizerSettingsAction.connectedAgents),
@@ -110,6 +110,7 @@ class OrganizerSettingsBody extends StatelessWidget {
               onTap: busy
                   ? null
                   : () => onAction(OrganizerSettingsAction.deleteAccount),
+              end: const CatchRowEnd.opens(),
             ),
           ],
         ),
@@ -121,7 +122,7 @@ class OrganizerSettingsBody extends StatelessWidget {
                 CatchIndexRow(
                   title: l10n.hostOrganizerSettingsGuides,
                   density: CatchIndexRowSize.regular,
-                  chevron: true,
+                  end: const CatchRowEnd.opens(),
                   onTap: busy
                       ? null
                       : () => onAction(OrganizerSettingsAction.guides),
@@ -130,7 +131,7 @@ class OrganizerSettingsBody extends StatelessWidget {
                 CatchIndexRow(
                   title: l10n.hostOrganizerSettingsTerms,
                   density: CatchIndexRowSize.regular,
-                  chevron: true,
+                  end: const CatchRowEnd.opens(),
                   onTap: busy
                       ? null
                       : () => onAction(OrganizerSettingsAction.terms),
@@ -139,7 +140,7 @@ class OrganizerSettingsBody extends StatelessWidget {
                 CatchIndexRow(
                   title: l10n.hostOrganizerSettingsPrivacy,
                   density: CatchIndexRowSize.regular,
-                  chevron: true,
+                  end: const CatchRowEnd.opens(),
                   onTap: busy
                       ? null
                       : () => onAction(OrganizerSettingsAction.privacy),

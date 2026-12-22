@@ -80,13 +80,12 @@ class StaffAssignmentsBody extends StatelessWidget {
                     ),
                     null => null,
                   },
-                  chevron: !staffAssignmentHasTeam(assignment),
-                  action: staffAssignmentHasTeam(assignment)
-                      ? CatchIndexRowAction(
+                  end: staffAssignmentHasTeam(assignment)
+                      ? CatchRowEnd.action(
                           label: l10n.hostStaffWorkTeam,
                           onPressed: () => onTeam(assignment),
                         )
-                      : null,
+                      : const CatchRowEnd.opens(),
                   onTap: () => onOpen(assignment),
                 ),
             ],

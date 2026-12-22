@@ -193,6 +193,7 @@ class HostProgramReconcileBody extends StatelessWidget {
                   ),
                   marker: CatchIndexRowTone.warning,
                   onTap: null,
+                  end: const CatchRowEnd.none(),
                 ),
             ],
           ),
@@ -251,9 +252,11 @@ class HostProgramReconcileBody extends StatelessWidget {
                 subtitle: trip.departedAt == null
                     ? null
                     : AppTimeFormatters.dateTime(trip.departedAt!),
-                value: trip.recordedMinor == null
-                    ? null
-                    : money(trip.recordedMinor!),
+                end: CatchRowEnd.value(
+                  trip.recordedMinor == null
+                      ? null
+                      : money(trip.recordedMinor!),
+                ),
                 onTap: null,
               ),
           ],

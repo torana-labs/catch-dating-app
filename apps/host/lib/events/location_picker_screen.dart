@@ -520,6 +520,7 @@ class PlaceSuggestionRow extends StatelessWidget {
       title: title,
       subtitle: subtitle.isEmpty ? null : subtitle,
       onTap: onTap,
+      end: const CatchRowEnd.opens(),
       leading: CatchIcon(CatchIcons.location, size: CatchIconSize.md),
     );
   }
@@ -562,6 +563,7 @@ class SelectedPointSection extends StatelessWidget {
             title: title,
             body: subtitle,
             onTap: null,
+            end: const CatchRowEnd.none(),
             density: CatchIndexRowSize.compact,
             icon: hasSelection ? CatchIcons.success : CatchIcons.tap,
             iconTone: hasSelection

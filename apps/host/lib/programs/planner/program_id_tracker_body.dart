@@ -203,6 +203,7 @@ class HostProgramIdTrackerBody extends StatelessWidget {
                     badge: hostProgramIdBadge(l10n, row),
                     selected: row.guestId == selectedGuestId,
                     onTap: () => onSelect(row),
+                    end: const CatchRowEnd.opens(),
                   ),
               ],
             ),
@@ -290,6 +291,7 @@ class _HostProgramIdDetail extends StatelessWidget {
           ),
           badge: hostProgramIdBadge(l10n, row),
           onTap: null,
+          end: const CatchRowEnd.none(),
         ),
         if (row.idKind != null)
           CatchSurface(
@@ -340,6 +342,7 @@ class _HostProgramIdDetail extends StatelessWidget {
                   ? CatchIndexRowTone.warning
                   : CatchIndexRowTone.success,
               onTap: null,
+              end: const CatchRowEnd.none(),
             ),
             if (row.status == ProgramGuestIdStatus.askedAgain)
               CatchIndexRow(
@@ -347,12 +350,14 @@ class _HostProgramIdDetail extends StatelessWidget {
                 subtitle: row.askAgainNote,
                 marker: CatchIndexRowTone.warning,
                 onTap: null,
+                end: const CatchRowEnd.none(),
               ),
             if (row.status == ProgramGuestIdStatus.accepted)
               CatchIndexRow(
                 title: l10n.hostProgramIdsAcceptedRow,
                 marker: CatchIndexRowTone.success,
                 onTap: null,
+                end: const CatchRowEnd.none(),
               ),
             if (row.isPassport)
               CatchIndexRow(
@@ -363,6 +368,7 @@ class _HostProgramIdDetail extends StatelessWidget {
                     ? CatchIndexRowTone.warning
                     : CatchIndexRowTone.success,
                 onTap: null,
+                end: const CatchRowEnd.none(),
               ),
           ],
         ),
@@ -374,7 +380,7 @@ class _HostProgramIdDetail extends StatelessWidget {
               CatchIndexRow(
                 title: view.hotelName ?? l10n.hostProgramSetupHotel,
                 subtitle: l10n.hostProgramIdsFrontDesk,
-                value: AppTimeFormatters.dateTime(view.at),
+                end: CatchRowEnd.value(AppTimeFormatters.dateTime(view.at)),
                 onTap: null,
               ),
           ],

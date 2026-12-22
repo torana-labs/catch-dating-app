@@ -176,7 +176,7 @@ class HostFormatsPodsBody extends StatelessWidget {
               icon: CatchIcons.forms,
               onTap: onRules,
               density: CatchIndexRowSize.roomy,
-              chevron: true,
+              end: const CatchRowEnd.opens(),
             ),
           ],
         ),

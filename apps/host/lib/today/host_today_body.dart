@@ -67,7 +67,6 @@ class HostTodayBody extends StatelessWidget {
             event: tonight.event,
             now: now,
             newFaces: tonight.newFaces,
-            people: tonight.people,
             onTap: () => onOpenEvent(tonight.event),
           );
     final actions = CatchStack(
@@ -122,10 +121,7 @@ class HostTodayBody extends StatelessWidget {
             subtitle: l10n.hostTodayAddNameBody,
             onTap: addName,
             marker: CatchIndexRowTone.info,
-            action: CatchIndexRowAction(
-              label: l10n.hostTodayAddNameAction,
-              onPressed: addName,
-            ),
+            end: const CatchRowEnd.opens(),
             density: CatchIndexRowSize.roomy,
           ),
         for (final item in needsYou.items)
@@ -159,12 +155,7 @@ class HostTodayBody extends StatelessWidget {
                   ),
             onTap: () => onOpenRequests(group.focus),
             marker: CatchIndexRowTone.info,
-            action: CatchIndexRowAction(
-              label: group.focus.kind == HostRequestKind.request
-                  ? l10n.hostTodayAttentionReview
-                  : l10n.hostsHostHomeScreenStateVisiblecopyReview,
-              onPressed: () => onOpenRequests(group.focus),
-            ),
+            end: const CatchRowEnd.opens(),
             density: CatchIndexRowSize.roomy,
           ),
         if (!needsYou.requestsComplete)
@@ -324,6 +315,7 @@ class _HostTodayLoading extends StatelessWidget {
       title: l10n.hostTodayNeedsYouTitle,
       subtitle: l10n.hostTodayNeedsYouEmpty,
       onTap: null,
+      end: const CatchRowEnd.none(),
       density: CatchIndexRowSize.roomy,
     );
     return CatchSkeleton.content(
