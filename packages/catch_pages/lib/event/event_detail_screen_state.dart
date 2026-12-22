@@ -739,11 +739,11 @@ String? _hostMeta(Organizer organizer, AppLocalizations l10n) {
   parts.add(organizerTrustLabel(organizer.organizerAuthority.trustState, l10n));
   final area = organizer.area.trim();
   if (area.isNotEmpty) parts.add(area.toUpperCase());
-  if (organizer.reviewCount > 0) {
+  if (organizer.verifiedRating case final rated?) {
     parts.add(
       l10n.eventsEventDetailScreenStateVisiblecopyOrganizerReviewSummary(
-        rating: organizer.rating.toStringAsFixed(1),
-        reviewCount: organizer.reviewCount,
+        rating: rated.average.toStringAsFixed(1),
+        reviewCount: rated.count,
       ),
     );
   }

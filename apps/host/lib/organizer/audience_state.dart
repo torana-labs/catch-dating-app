@@ -24,12 +24,13 @@ class OrganizerAudienceState {
   final OrganizerAudienceStatus audienceStatus;
   final HostCrmSummary? summary;
 
-  /// The rating to one place, or a dash before any review.
+  /// The rating to one place, or a dash before any verified review.
   String get rating {
-    if (organizer.reviewCount <= 0 || organizer.rating <= 0) return '—';
-    final rounded = organizer.rating.roundToDouble();
-    return organizer.rating == rounded
+    final average = organizer.verifiedRating?.average;
+    if (average == null) return '—';
+    final rounded = average.roundToDouble();
+    return average == rounded
         ? rounded.toStringAsFixed(0)
-        : organizer.rating.toStringAsFixed(1);
+        : average.toStringAsFixed(1);
   }
 }

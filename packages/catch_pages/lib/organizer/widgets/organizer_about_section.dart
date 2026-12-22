@@ -33,7 +33,7 @@ class OrganizerRatingSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final rated = organizer.rating > 0 && organizer.reviewCount > 0;
+    final rated = organizer.verifiedRating;
     final counts = {
       for (var stars = 5; stars >= 1; stars--)
         stars: reviews
@@ -47,22 +47,20 @@ class OrganizerRatingSection extends StatelessWidget {
         CatchStack(
           gap: CatchStackGap.g16,
           children: [
-            if (rated)
+            if (rated != null)
               CatchStack(
                 direction: CatchStackDirection.row,
                 gap: CatchStackGap.g16,
                 align: CatchStackAlign.center,
                 children: [
                   CatchText(
-                    organizer.rating.toStringAsFixed(1),
+                    rated.average.toStringAsFixed(1),
                     variant: CatchTextVariant.displayXl,
                     numeric: true,
                   ),
                   Flexible(
                     child: CatchText(
-                      l10n.organizerPageReviewCount(
-                        count: organizer.reviewCount,
-                      ),
+                      l10n.organizerPageReviewCount(count: rated.count),
                       variant: CatchTextVariant.bodySmall,
                       tone: CatchTextTone.secondary,
                     ),

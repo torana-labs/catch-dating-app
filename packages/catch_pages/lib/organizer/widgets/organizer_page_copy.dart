@@ -54,10 +54,10 @@ String organizerPagePlaceLine(Organizer organizer) {
 String organizerPageStatsLine(Organizer organizer, AppLocalizations l10n) => [
   if (organizer.memberCount > 0)
     l10n.organizerPageFollowers(count: organizer.memberCount),
-  if (organizer.reviewCount > 0 && organizer.rating > 0)
+  if (organizer.verifiedRating case final rated?)
     l10n.organizerPageRating(
-      rating: organizer.rating.toStringAsFixed(1),
-      count: organizer.reviewCount,
+      rating: rated.average.toStringAsFixed(1),
+      count: rated.count,
     ),
 ].join(' · ');
 

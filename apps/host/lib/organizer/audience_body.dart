@@ -31,11 +31,12 @@ class OrganizerAudienceBody extends StatelessWidget {
         HostCountFormatters.compact(organizer.memberCount),
       ),
       (
-        organizer.reviewCount > 0
-            ? l10n.hostsHostOrganizerLabelRatingReviewcountReviews(
-                reviewCount: organizer.reviewCount,
-              )
-            : l10n.hostsHostOrganizerLabelRating,
+        switch (organizer.verifiedRating) {
+          null => l10n.hostsHostOrganizerLabelRating,
+          final rated => l10n.hostsHostOrganizerLabelRatingReviewcountReviews(
+            reviewCount: rated.count,
+          ),
+        },
         state.rating,
       ),
       (l10n.hostsHostOrganizerLabelEventsHosted, count(state.eventCount)),

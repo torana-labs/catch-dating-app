@@ -76,6 +76,7 @@ final class MatchesChatSurfaceFixtures {
     memberCount: 412,
     rating: 4.9,
     reviewCount: 73,
+    verifiedReviewCount: 73,
   );
 
   static const profiles = <String, PublicProfile>{
