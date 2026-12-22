@@ -43,6 +43,24 @@ test("follows and private organizer fields never rebuild pages", () => {
       markets));
 });
 
+test("cancelling an event, or letting demand move its price, rebuilds", () => {
+  const {id, data} = doc(parity.catchEvents, "open-upcoming");
+  const before = catchEventContribution(id, data, now);
+  assert(before);
+  const cancelled = catchEventContribution(id,
+    {...data, status: "cancelled"}, now);
+  assert(cancelled);
+  assert.notEqual(cancelled, before);
+  assert.equal(catchEventContribution(id, {...data, status: "cancelled",
+    publicationState: "private"}, now), null);
+  const priced = (rules: unknown[]) => catchEventContribution(id, {...data,
+    priceInPaise: 49900, publicRegistrationEnabled: false, eventPolicy: {
+      ...(data.eventPolicy as object), pricing: {basePriceInPaise: 49900,
+        demandPricingRules: rules}}}, now);
+  assert(priced([]));
+  assert.notEqual(priced([{stepInPaise: 5000}]), priced([]));
+});
+
 test("a new logo or photo rebuilds a page an owner answers for", () => {
   const uploadedAt = new FixtureTimestamp(1, 0);
   const photo = {id: "photo-1", url: "https://media.example.test/1.jpg",
