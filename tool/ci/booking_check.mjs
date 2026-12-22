@@ -26,12 +26,16 @@
 // The rules (each looks at whole days, because a quiet day is normal):
 //
 // - codes-unconfirmed: the website sent at least 3 codes in 7 days and none
-//   was confirmed. The minimum comes from prod's own confirm rate (kept off
-//   GitHub, like every total here): at that rate 3 abandoned codes in a row
-//   is under a 1-in-100 chance.
-// - code-sending-refused: on any key, at least 5 code requests in 7 days that
-//   were ours to refuse, and under 1 in 5 of the requests we could have served
-//   were sent (400s are left out).
+//   was confirmed. The minimum was chosen from prod's own confirm rate so that
+//   a false alarm is unlikely; the rate and the working stay off GitHub, like
+//   every total here.
+// - code-sending-refused: on the website or iOS key, at least 5 code requests
+//   in 7 days that were ours to refuse, and under 1 in 5 of the requests we
+//   could have served were sent (400s are left out). A broken App Check or
+//   reCAPTCHA setup shows here as 401s and 403s. The Android key is left out:
+//   automated callers without an App Check token hit it daily and are
+//   refused with the same 401 a broken app would get, so a rule on it would
+//   fire every day.
 // - booking-errors: bookWalkthrough answered with a server error in 7 days.
 // - booking-page-unused: the booking page loaded at least 15 times in 14
 //   days, with no booking request and no website code request. If 1 load in 5
@@ -39,8 +43,9 @@
 //
 // What it cannot see: whether a visitor reached the code step (nothing on
 // Google's side marks it), which website page a code came from (every page
-// shares the browser key), or a code confirmed on the booking page with no
-// booking request after it. So a page that breaks before the code is sent
+// shares the browser key), a code confirmed on the booking page with no
+// booking request after it, or Android code sending failing for real phones
+// (their refusals look like the automated traffic's). So a page that breaks before the code is sent
 // is caught only by booking-page-unused, and only once enough people visit.
 //
 // The repository is public: in CI this prints only "ok" or "needs attention"
@@ -60,6 +65,8 @@ const FOOTER = "\n\n---\n_Posted by the walkthrough booking check workflow (tool
 const AUTH_METHOD = "google.cloud.identitytoolkit.v1.AuthenticationService.";
 export const WINDOW_DAYS = 14;
 export const RECENT_DAYS = 7;
+// Keys whose refused code requests are a problem of ours; see code-sending-refused.
+export const REFUSAL_KINDS = Object.freeze(["web", "ios"]);
 export const RULES = Object.freeze({
   minWebCodesSent: 3,
   minRefusedCodeRequests: 5,
@@ -120,13 +127,14 @@ export function assess({sends, confirms, functions}) {
   const webConfirmed = sum(confirms, (key) => key === "web 200").recent;
   const fired = [];
   if (webCodesSent >= RULES.minWebCodesSent && webConfirmed === 0) fired.push("codes-unconfirmed");
-  const kinds = [...new Set(Object.keys(sends).map((key) => kindCode(key).kind))];
+  const kinds = [...new Set(Object.keys(sends).map((key) => kindCode(key).kind))].filter((kind) => kind !== "other");
   const refusedByKind = Object.fromEntries(kinds.map((kind) => {
     const refused = sum(sends, (key) => kindCode(key).kind === kind && ours(kindCode(key).code)).recent;
     const served = sum(sends, (key) => key === `${kind} 200`).recent;
     return [kind, {refused, served}];
   }));
-  if (Object.values(refusedByKind).some(({refused, served}) => refused >= RULES.minRefusedCodeRequests &&
+  if (Object.entries(refusedByKind).some(([kind, {refused, served}]) => REFUSAL_KINDS.includes(kind) &&
+    refused >= RULES.minRefusedCodeRequests &&
     served / (served + refused) < RULES.maxServedShareWhenRefused)) {
     fired.push("code-sending-refused");
   }
@@ -164,6 +172,11 @@ export function decideIssue({assessment, openIssue, runUrl}) {
   return openIssue ? {action: "comment", issue: openIssue.number, body} : {action: "open", title: ISSUE_TITLE, body};
 }
 
+/** The public log and step-summary line: the verdict and the issue action only. */
+export function publicSummary(assessment, decision) {
+  return `Walkthrough booking check (prod): ${assessment.status}; issue: ${decision.action}\n`;
+}
+
 /** The owner's private view: which rules fired and the totals behind them. */
 export function formatDetails(assessment) {
   const d = assessment.details;
@@ -174,7 +187,8 @@ export function formatDetails(assessment) {
     `Last ${RECENT_DAYS} days:`,
     `  website codes sent ${d.webCodesSent}, confirmed ${d.webConfirmed}`,
     ...Object.entries(d.refusedByKind).map(([kind, {refused, served}]) =>
-      `  ${kind} code requests sent ${served}, refused for reasons of ours ${refused}`),
+      `  ${kind} code requests sent ${served}, refused for reasons of ours ${refused}` +
+      (REFUSAL_KINDS.includes(kind) ? "" : " (not alerted: automated traffic)")),
     `  walkthroughs booked ${d.bookings}, bookWalkthrough server errors ${d.bookingServerErrors}`,
     `  waitlist and host-lead submissions accepted ${d.waitlistAccepted}`,
     `Last ${WINDOW_DAYS} days:`,
@@ -234,9 +248,17 @@ async function main() {
     }
   }
   // Public log: the verdict only.
-  const summary = `Walkthrough booking check (prod): ${assessment.status}; issue: ${decision.action}\n`;
+  const summary = publicSummary(assessment, decision);
   process.stdout.write(summary);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) await main();
+// The totals exist only in the assessment, and only formatDetails prints them,
+// so no public message can carry one; a failure prints its own message, never
+// a dump of the data it was working on.
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  await main().catch((error) => {
+    process.stderr.write(`Walkthrough booking check failed: ${String(error?.message ?? error).slice(0, 1000)}\n`);
+    process.exitCode = 1;
+  });
+}

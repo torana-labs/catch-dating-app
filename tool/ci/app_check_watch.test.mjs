@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-import {IOS_APPS, ISSUE_TITLE, assess, decideIssue, formatDetails, googleAppId, sumSeries} from "./app_check_watch.mjs";
+import {IOS_APPS, ISSUE_TITLE, assess, decideIssue, googleAppId, sumSeries} from "./app_check_watch.mjs";
 
 const EXCHANGE = "google.firebase.appcheck.v1.TokenExchangeService.";
 const apps = [{name: "Consumer iOS", appId: "1:1:ios:aa"}, {name: "Host iOS", appId: "1:1:ios:bb"}];
@@ -71,18 +71,5 @@ test("the one issue is commented on while the problem lasts and closed on a clea
   const closed = decideIssue({assessment: assess(healthy), openIssue: {number: 9}, runUrl});
   assert.equal(closed.action, "close");
   assert.equal(closed.issue, 9);
-  for (const total of ["700", "500", "3000", "900"]) assert.ok(!closed.body.includes(total), `closed body leaks ${total}`);
-});
-
-test("the public issue names the problem without its totals; --details keeps them", () => {
-  const assessment = assess({...healthy, exchanges: [...healthy.exchanges, row(`${EXCHANGE}ExchangeDeviceCheckToken 400`, 39)],
-    verifications: [row("1:1:ios:aa ALLOW", 0, 3000)]});
-  const {body} = decideIssue({assessment, openIssue: null, runUrl});
-  assert.match(body, /calls ExchangeDeviceCheckToken/u);
-  assert.match(body, /Consumer iOS had no ALLOW/u);
-  for (const total of ["39", "3000", "1:1:ios:aa"]) assert.ok(!body.includes(total), `public body leaks ${total}`);
-  assert.match(body, /app_check_watch\.mjs --details/u);
-  const details = formatDetails(assessment);
-  assert.match(details, /39 ExchangeDeviceCheckToken/u);
-  assert.match(details, /after 3000 in the 7 days before/u);
+  assert.match(closed.body, /Host iOS: 500 ALLOW/u);
 });

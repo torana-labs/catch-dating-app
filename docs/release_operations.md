@@ -1038,10 +1038,7 @@ Attest exchange, or an iOS app whose ALLOW verifications drop to none after a
 week with some opens the issue "Prod iOS apps are not getting App Check tokens
 from App Attest", comments on it while it lasts and closes it on a clean day.
 Builds made before #3004 keep calling DeviceCheck until testers update, so
-check which build is in use first. It never reads or prints a token. The
-repository is public, so the issue and the job's log name the kind of problem
-only; `node tool/ci/app_check_watch.mjs --details`, on your own machine with a
-gcloud login that can read prod's Cloud Monitoring, prints the totals.
+check which build is in use first. It never reads or prints a token.
 
 ### Walkthrough booking check
 
@@ -1061,15 +1058,18 @@ Monitoring totals only, never a person's record:
   waitlist and host-lead submissions (`joinWaitlist` 200).
 
 It asks for attention when the website sent codes in the last 7 days and none
-was confirmed, when code requests on any key were mostly refused for reasons
-of ours, when `bookWalkthrough` answered with a server error, or when the
+was confirmed, when code requests on the website or iOS key were mostly
+refused for reasons of ours, when `bookWalkthrough` answered with a server error, or when the
 booking page loaded at least 15 times in 14 days with no booking request and
-no website code request. Bookings falling is not a rule: volume is too low.
-The minimums and their reasoning are in the script.
+no website code request. Bookings falling is not a rule: daily bookings vary
+too much for one. The minimums are explained in the script.
 
 It cannot see whether a visitor reached the code step, which website page a
 code came from (every page shares the browser key), or a code confirmed on the
-booking page with no booking request after it. A page that breaks before the
+booking page with no booking request after it. Nor does it alert on the
+Android key: automated callers without an App Check token are refused there
+every day with the same 401 a broken app would get, so real phones failing
+to get a code on Android are hidden among them. A page that breaks before the
 code is sent is caught only once enough people load it; the browser test
 before each website release is the first line for that.
 

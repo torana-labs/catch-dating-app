@@ -20,23 +20,20 @@
 //   with some has lost App Check.
 //
 // It keeps one issue in step: opened on the first problem, commented on while
-// it lasts, closed when a day is clean. It never reads or prints a token, and
-// it uses gcloud's access token only in a request header. The repository is
-// public, so the issue and the job's log name the kind of problem only; the
-// totals behind it print only with --details, on the operator's own machine.
+// it lasts, closed when a day is clean. Counts only: it never reads or prints
+// a token, and it uses gcloud's access token only in a request header.
 //
 // Usage (App Check watch workflow): GH_TOKEN, GITHUB_REPOSITORY,
 // GITHUB_SERVER_URL, GITHUB_RUN_ID set; gcloud authenticated for prod.
-// Locally: node tool/ci/app_check_watch.mjs --details (refused in CI).
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import fs from "node:fs";
 import {fileURLToPath} from "node:url";
-import {DAY_MS, accessToken, pointValue, prodProject, timeSeries} from "../lib/cloud_monitoring.mjs";
 
 export const ISSUE_TITLE = "Prod iOS apps are not getting App Check tokens from App Attest";
 const FOOTER = "\n\n---\n_Posted by the App Check watch workflow (tool/ci/app_check_watch.mjs). " +
   "Runbook: docs/release_operations.md, \"iOS App Check provider check\"._";
+const DAY_MS = 24 * 60 * 60 * 1000;
 const EXCHANGE = "google.firebase.appcheck.v1.TokenExchangeService.";
 export const IOS_APPS = Object.freeze([
   {name: "Consumer iOS", plist: "firebase/prod/ios/GoogleService-Info.plist"},
@@ -60,7 +57,7 @@ export function sumSeries(series, keyOf, recentStart) {
     const key = keyOf(ts);
     const row = rows.get(key) ?? {key, recent: 0, earlier: 0};
     for (const point of ts.points ?? []) {
-      const value = pointValue(point);
+      const value = Number(point.value?.int64Value ?? point.value?.doubleValue ?? 0);
       if (Date.parse(point.interval.endTime) > recentStart) row.recent += value;
       else row.earlier += value;
     }
@@ -78,24 +75,19 @@ export function sumSeries(series, keyOf, recentStart) {
  * @param {Array<{name: string, appId: string}>} input.apps The iOS apps.
  */
 export function assess({exchanges, verifications, apps}) {
-  // problems carry the totals (private); kinds say the same without them (public).
   const problems = [];
-  const kinds = new Set();
   const method = (row) => row.key.split(" ")[0];
   const code = (row) => Number(row.key.split(" ")[1]);
   const deviceCheck = exchanges.filter((row) => method(row) === `${EXCHANGE}ExchangeDeviceCheckToken` && row.recent > 0);
   for (const row of deviceCheck) {
     problems.push(`${row.recent} ExchangeDeviceCheckToken call(s) answered ${code(row)}. No app here uses DeviceCheck, ` +
       "so an iOS build in use takes its App Check provider from a default, not from OutmoreAppCheckProviderFactory.");
-    kinds.add("An iOS build in use calls ExchangeDeviceCheckToken. No app here uses DeviceCheck, so it takes its App " +
-      "Check provider from a default, not from OutmoreAppCheckProviderFactory.");
   }
   const appAttestFailures = exchanges.filter((row) => method(row).startsWith(`${EXCHANGE}ExchangeAppAttest`) &&
     code(row) >= 400 && row.recent > 0);
   for (const row of appAttestFailures) {
     problems.push(`${row.recent} ${method(row).slice(EXCHANGE.length)} call(s) answered ${code(row)}: ` +
       "App Check refused an App Attest exchange.");
-    kinds.add("App Check refused App Attest exchanges.");
   }
   const allows = apps.map((app) => {
     const row = verifications.find((candidate) => candidate.key === `${app.appId} ALLOW`) ?? {recent: 0, earlier: 0};
@@ -104,25 +96,25 @@ export function assess({exchanges, verifications, apps}) {
   for (const app of allows.filter((candidate) => candidate.recent === 0 && candidate.earlier > 0)) {
     problems.push(`${app.name} (${app.appId}) had no ALLOW App Check verifications in the last 24 hours, ` +
       `after ${app.earlier} in the 7 days before.`);
-    kinds.add(`${app.name} had no ALLOW App Check verifications in the last 24 hours, after some in the week before.`);
   }
-  return {status: problems.length ? "problem" : "clean", problems, kinds: [...kinds], allows};
+  return {status: problems.length ? "problem" : "clean", problems, allows};
 }
 
-/** What to do with the one watch issue. Public text: problem kinds, no totals. */
+/** What to do with the one watch issue. */
 export function decideIssue({assessment, openIssue, runUrl}) {
+  const allowLines = assessment.allows.map((app) =>
+    `- ${app.name}: ${app.recent} ALLOW verification(s) in the last 24 hours, ${app.earlier} in the 7 days before`);
   if (assessment.status === "clean") {
     return openIssue ? {action: "close", issue: openIssue.number,
-      body: `The last 24 hours are clean: no DeviceCheck exchanges, no failed App Attest exchanges and every iOS app ` +
-        `still verified. ${runUrl}${FOOTER}`} : {action: "none"};
+      body: [`The last 24 hours are clean: no DeviceCheck exchanges and no failed App Attest exchanges. ${runUrl}`, "",
+        ...allowLines].join("\n") + FOOTER} : {action: "none"};
   }
   const body = [
     `Prod App Check, last 24 hours: ${runUrl}`,
     "",
-    ...assessment.kinds.map((kind) => `- ${kind}`),
+    ...assessment.problems.map((problem) => `- ${problem}`),
     "",
-    "The totals stay off GitHub: `node tool/ci/app_check_watch.mjs --details` prints them with a gcloud login " +
-      "that can read prod's Cloud Monitoring.",
+    ...allowLines,
     "",
     "Builds that predate the native factory (#3004) keep making these calls until testers and users update, so " +
       "first check which build is in use. A build made after it points at the factory line in each app's " +
@@ -133,41 +125,53 @@ export function decideIssue({assessment, openIssue, runUrl}) {
   return openIssue ? {action: "comment", issue: openIssue.number, body} : {action: "open", title: ISSUE_TITLE, body};
 }
 
+function run(command, args) {
+  const result = spawnSync(command, args, {encoding: "utf8", maxBuffer: 16 * 1024 * 1024, timeout: 120_000});
+  assert.equal(result.status, 0, `${command} failed: ${(result.stderr ?? "").slice(0, 500)}`);
+  return result.stdout;
+}
+
+async function timeSeries({project, accessToken, filter, groupBy, start, end}) {
+  const series = [];
+  let pageToken = "";
+  do {
+    const params = new URLSearchParams({
+      filter, "interval.startTime": start.toISOString(), "interval.endTime": end.toISOString(),
+      "aggregation.alignmentPeriod": "86400s", "aggregation.perSeriesAligner": "ALIGN_SUM",
+      "aggregation.crossSeriesReducer": "REDUCE_SUM",
+    });
+    for (const field of groupBy) params.append("aggregation.groupByFields", field);
+    if (pageToken) params.set("pageToken", pageToken);
+    const response = await fetch(`https://monitoring.googleapis.com/v3/projects/${project}/timeSeries?${params}`,
+      {headers: {Authorization: `Bearer ${accessToken}`}});
+    const body = await response.json();
+    assert.ok(response.ok, `Cloud Monitoring answered ${response.status}: ${body?.error?.message ?? ""}`);
+    series.push(...(body.timeSeries ?? []));
+    pageToken = body.nextPageToken ?? "";
+  } while (pageToken);
+  return series;
+}
+
 /** Reads prod's metrics with gcloud's credentials and assesses them. */
 export async function collect({end = new Date()} = {}) {
-  const project = prodProject();
+  const project = JSON.parse(fs.readFileSync(".firebaserc", "utf8")).projects.prod;
   const apps = IOS_APPS.map((app) => ({name: app.name, appId: googleAppId(fs.readFileSync(app.plist, "utf8"))}));
-  const token = accessToken();
+  const accessToken = run("gcloud", ["auth", "print-access-token", "--quiet"]).trim();
   const start = new Date(end.getTime() - 8 * DAY_MS);
   const recentStart = end.getTime() - DAY_MS + 60_000;
-  const exchanges = sumSeries(await timeSeries({project, token, start, end,
+  const exchanges = sumSeries(await timeSeries({project, accessToken, start, end,
     filter: 'metric.type="serviceruntime.googleapis.com/api/request_count" AND resource.type="consumed_api" ' +
       'AND resource.labels.service="firebaseappcheck.googleapis.com"',
     groupBy: ["resource.labels.method", "metric.labels.response_code"]}),
   (ts) => `${ts.resource.labels.method} ${ts.metric.labels.response_code}`, recentStart);
-  const verifications = sumSeries(await timeSeries({project, token, start, end,
+  const verifications = sumSeries(await timeSeries({project, accessToken, start, end,
     filter: 'metric.type="firebaseappcheck.googleapis.com/services/verification_count"',
     groupBy: ["metric.labels.app_id", "metric.labels.result"]}),
   (ts) => `${ts.metric.labels.app_id} ${ts.metric.labels.result}`, recentStart);
   return assess({exchanges, verifications, apps});
 }
 
-/** The operator's private view: every problem with its totals, and each app's ALLOW count. */
-export function formatDetails(assessment) {
-  return [`App Check watch (prod, last 24 hours): ${assessment.status}`,
-    ...assessment.problems.map((problem) => `- ${problem}`),
-    ...assessment.allows.map((app) =>
-      `- ${app.name}: ${app.recent} ALLOW verification(s) in the last 24 hours, ${app.earlier} in the 7 days before`),
-  ].join("\n") + "\n";
-}
-
 async function main() {
-  if (process.argv.includes("--details")) {
-    assert.ok(process.env.CI !== "true" && process.env.GITHUB_ACTIONS !== "true",
-      "--details prints prod totals; run it on your own machine, never in CI.");
-    process.stdout.write(formatDetails(await collect()));
-    return;
-  }
   const repository = process.env.GITHUB_REPOSITORY;
   assert.match(repository ?? "", /^[\w.-]+\/[\w.-]+$/u, "GITHUB_REPOSITORY is required");
   const assessment = await collect();
@@ -190,9 +194,9 @@ async function main() {
       write(["api", "-X", "PATCH", `repos/${repository}/issues/${decision.issue}`, "-f", "state=closed", "-f", "state_reason=completed"]);
     }
   }
-  // Public log: the status and the problem kinds, no totals.
   const summary = [`App Check watch (prod, last 24 hours): ${assessment.status}; issue: ${decision.action}`,
-    ...assessment.kinds.map((kind) => `- ${kind}`)].join("\n") + "\n";
+    ...assessment.problems.map((problem) => `- ${problem}`),
+    ...assessment.allows.map((app) => `- ${app.name}: ${app.recent} ALLOW verification(s)`)].join("\n") + "\n";
   process.stdout.write(summary);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
 }
