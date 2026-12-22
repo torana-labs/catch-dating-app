@@ -2,7 +2,7 @@ import {invalidateFitQueueInTransaction} from "../salesFitQueue/service";
 import * as admin from "firebase-admin";
 import {createHash} from "node:crypto";
 import {HttpsError} from "firebase-functions/v2/https";
-import {currentHold} from "./qualificationPolicy";
+import {currentHold, policySignals} from "./qualificationPolicy";
 import type {SalesAccount, SalesPrincipal} from "./types";
 
 export interface ContactInput {
@@ -444,7 +444,10 @@ export async function listSalesEvidence(
     .orderBy(admin.firestore.FieldPath.documentId());
   const cursor = decodeCursor(input.cursor, organizerId);
   if (cursor) query = query.startAfter(cursor);
-  const snap = await query.limit(limit + 1).get();
+  const [snap, policy] = await Promise.all([
+    query.limit(limit + 1).get(),
+    db.collection("salesSettings").doc("qualificationPolicy").get(),
+  ]);
   const page = snap.docs.slice(0, limit);
   return {
     rows: page.map((doc) => doc.data()),
@@ -452,6 +455,7 @@ export async function listSalesEvidence(
       snap.size > limit ?
         encodeCursor(page[page.length - 1].id, organizerId) :
         null,
+    signals: policySignals(policy.data()),
   };
 }
 
