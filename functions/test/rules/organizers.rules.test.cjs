@@ -546,6 +546,29 @@ describe("firestore.rules", () => {
       }
     });
 
+    it("keeps the organizer directory server-only", async () => {
+      await seed(["organizerDirectory", "mumbai"], {
+        schemaVersion: 1,
+        citySlug: "mumbai",
+        organizers: [],
+      });
+
+      for (const db of [authedDb("owner-1"),
+        testEnv.unauthenticatedContext().firestore()]) {
+        for (const id of ["mumbai", "missing"]) {
+          await assertFails(getDoc(doc(db, "organizerDirectory", id)));
+          await assertFails(setDoc(doc(db, "organizerDirectory", `client-${id}`), {
+            schemaVersion: 1,
+          }));
+        }
+        await assertFails(getDocs(query(collection(db, "organizerDirectory"),
+          where("citySlug", "==", "mumbai"))));
+        await assertFails(updateDoc(doc(db, "organizerDirectory", "mumbai"),
+          {organizers: []}));
+        await assertFails(deleteDoc(doc(db, "organizerDirectory", "mumbai")));
+      }
+    });
+
     it("keeps city plans read models server-only", async () => {
       for (const [citySlug, status] of [["mumbai", "live"],
         ["pune", "launchingSoon"]]) {

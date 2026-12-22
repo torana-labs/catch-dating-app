@@ -641,6 +641,7 @@
   "EventPublicPageDocument",
   "PublicPageBuildDocument",
   "CityPlansDocument",
+  "OrganizerDirectoryDocument",
   "EventPrivateAccessDocument",
   "EventInviteLinkDocument",
   "EventInviteLinkSecretDocument",

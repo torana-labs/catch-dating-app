@@ -5,7 +5,13 @@ import {deleteApp, initializeApp} from "firebase-admin/app";
 import {getEmulatorFirestore} from "../shared/testing/emulatorFirestore";
 import {validateCityPlansDocument} from
   "../shared/generated/validators/cityPlansDocument";
-import {cityPlansCollection, rebuildCityPlans} from "./rebuild";
+import {validateOrganizerDirectoryDocument} from
+  "../shared/generated/validators/organizerDirectoryDocument";
+import {
+  cityPlansCollection,
+  organizerDirectoryCollection,
+  rebuildCityPlans,
+} from "./rebuild";
 import {discoveryIndexingConfig} from "./indexingOverride";
 import type {CityMarket} from "./cityPlansModel";
 import {contractFile, contractFixture} from "../shared/contractFixtures";
@@ -37,7 +43,8 @@ async function fixture() {
   const db = getEmulatorFirestore(app);
   const slug = `city-${run}`;
   const refs: FirebaseFirestore.DocumentReference[] = [
-    db.collection(cityPlansCollection).doc(slug)];
+    db.collection(cityPlansCollection).doc(slug),
+    db.collection(organizerDirectoryCollection).doc(slug)];
   const put = async (path: string, data: Row) => {
     const ref = db.doc(path);
     await ref.set(data);
@@ -89,6 +96,15 @@ async () => {
       organizerCount: 2, upcomingEventCount: 4, freeEventCount: 4,
       indexing: "noindex, follow"});
 
+    // The directory lists every page in the city, browsable or not.
+    const directory = await h.db.collection(organizerDirectoryCollection)
+      .doc(h.slug).get();
+    assert.equal(validateOrganizerDirectoryDocument(json(directory.data())),
+      true, JSON.stringify(validateOrganizerDirectoryDocument.errors));
+    assert.deepEqual(directory.get("organizers").map((item: Row) =>
+      [item.organizerId, item.claimStatus]), [[`org-a-${h.run}`, "owned"],
+      [`org-b-${h.run}`, "owned"], [`org-c-${h.run}`, "open"]]);
+
     // Rebuilding unchanged sources stores the same city with a later build.
     assert.equal(await rebuildCityPlans(h.db, market, () => now + 1000),
       "written");
@@ -104,6 +120,12 @@ async () => {
     assert.equal(await rebuildCityPlans(h.db, {...market, label: "Stale"},
       () => now - hour), "superseded");
     assert.equal((await stored.ref.get()).get("cityLabel"), "Test City");
+
+    // A page that is withdrawn leaves the directory with the next rebuild.
+    await h.db.doc(`organizerPublicPage/org-c-${h.run}`).delete();
+    await rebuildCityPlans(h.db, market, () => now + 2000);
+    assert.deepEqual((await directory.ref.get()).get("organizers").map(
+      (item: Row) => item.organizerId), [`org-a-${h.run}`, `org-b-${h.run}`]);
   } finally {
     await h.close();
   }

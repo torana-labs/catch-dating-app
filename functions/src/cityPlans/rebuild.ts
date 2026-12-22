@@ -3,6 +3,8 @@ import {logger} from "firebase-functions";
 import {canonicalMarkets} from "../locations/marketConfig";
 import {validateCityPlansDocument} from
   "../shared/generated/validators/cityPlansDocument";
+import {validateOrganizerDirectoryDocument} from
+  "../shared/generated/validators/organizerDirectoryDocument";
 import {collections as publicPageCollections} from "../publicPages/rebuild";
 import {projectPublicOrganizer, type HostListing} from
   "../publicPages/publicOrganizer";
@@ -20,10 +22,16 @@ import {
   readFormatPageIndexingOverride,
   type FormatPageIndexingOverride,
 } from "./indexingOverride";
+import {
+  buildOrganizerDirectory,
+  type DirectoryPage,
+  type OrganizerDirectory,
+} from "./organizerDirectoryModel";
 
 type Firestore = FirebaseFirestore.Firestore;
 
 export const cityPlansCollection = "cityPlans";
+export const organizerDirectoryCollection = "organizerDirectory";
 
 /** Launched and planned markets each have a city document. */
 export const cityMarkets: readonly CityMarket[] = canonicalMarkets
@@ -46,7 +54,12 @@ export function cityMarket(slug: unknown): CityMarket | null {
 }
 
 const pageFields = ["organizerId", "path", "identity", "upcomingEvents",
-  "followerCount", "claim", "womenLed"] as const;
+  "followerCount", "claim", "womenLed", "legacyPaths", "pastMoments",
+  "listing.slug", "listing.authority"] as const;
+
+/** One read of a city's pages feeds its plans and its directory. */
+type CityPage = CityOrganizerPage & DirectoryPage;
+type CitySources = CityPlanSources & {organizerPages: readonly CityPage[]};
 
 /**
  * Reads what one city shows: its organizer pages, or who is joining, and
@@ -55,7 +68,7 @@ const pageFields = ["organizerId", "path", "identity", "upcomingEvents",
  */
 export async function readCityPlanSources(
   db: Firestore, market: CityMarket, now: number
-): Promise<CityPlanSources> {
+): Promise<CitySources> {
   const discovery = discoveryRulesOf(await readDiscoverySettings(db));
   if (market.launchStatus === "launched") {
     const snapshot = await db.collection(publicPageCollections.organizerPages)
@@ -68,7 +81,7 @@ export async function readCityPlanSources(
     }
     return {market, now, joiningOrganizers: [], discovery,
       organizerPages: snapshot.docs.map((doc) =>
-        doc.data() as CityOrganizerPage)};
+        doc.data() as CityPage)};
   }
   const snapshot = await db.collection("organizers")
     .where("publicPage.citySlug", "==", market.slug)
@@ -98,15 +111,35 @@ export function contractValidCityPlans(
   return false;
 }
 
+// Firestore holds a document to 1 MiB. Its own overhead stays well inside the
+// difference.
+const directoryByteBound = 900_000;
+
+/**
+ * A directory that breaks its contract, or would not fit, is never stored: the
+ * city keeps its last one, and its plans are unaffected.
+ */
+export function storableDirectory(
+  directory: OrganizerDirectory, builtAt: Timestamp
+): boolean {
+  const bytes = Buffer.byteLength(JSON.stringify(directory));
+  const valid = validateOrganizerDirectoryDocument({...directory, builtAt});
+  if (valid && bytes <= directoryByteBound) return true;
+  logger.error("Organizer directory cannot be stored.", {
+    citySlug: directory.citySlug, bytes,
+    errors: valid ? null : validateOrganizerDirectoryDocument.errors});
+  return false;
+}
+
 export type CityCommit = "written" | "superseded" | "invalid";
 
 /**
- * Writes one city in a transaction: a rebuild that read its sources before
- * the stored document's build changes nothing, so a slow rebuild cannot
- * overwrite newer plans. Every committed rebuild writes, which moves builtAt
- * forward even when nothing else changed. The owner's format page override
- * (`config/discoveryIndexing`) is read with the sources unless the caller
- * already read it for several cities.
+ * Writes one city, its plans and its organizer directory, in a transaction:
+ * a rebuild that read its sources before the stored document's build changes
+ * nothing, so a slow rebuild cannot overwrite newer plans. Every committed
+ * rebuild writes, which moves builtAt forward even when nothing else changed.
+ * The owner's format page override (`config/discoveryIndexing`) is read with
+ * the sources unless the caller already read it for several cities.
  */
 export async function rebuildCityPlans(
   db: Firestore, market: CityMarket, now: () => number = Date.now,
@@ -114,10 +147,13 @@ export async function rebuildCityPlans(
 ): Promise<CityCommit> {
   const readStart = now();
   const indexing = override ?? await readFormatPageIndexingOverride(db);
-  const plans = applyFormatPageIndexingOverride(buildCityPlans(
-    await readCityPlanSources(db, market, readStart)), indexing);
+  const sources = await readCityPlanSources(db, market, readStart);
+  const plans = applyFormatPageIndexingOverride(
+    buildCityPlans(sources), indexing);
+  const directory = buildOrganizerDirectory(market, sources.organizerPages);
   const builtAt = Timestamp.fromMillis(readStart);
   if (!contractValidCityPlans(plans, builtAt)) return "invalid";
+  const directoryStorable = storableDirectory(directory, builtAt);
   const ref = db.collection(cityPlansCollection).doc(market.slug);
   return db.runTransaction(async (tx) => {
     const current = await tx.get(ref);
@@ -126,6 +162,10 @@ export async function rebuildCityPlans(
       return "superseded";
     }
     tx.set(ref, {...plans, builtAt});
+    if (directoryStorable) {
+      tx.set(db.collection(organizerDirectoryCollection).doc(market.slug),
+        {...directory, builtAt});
+    }
     return "written";
   });
 }

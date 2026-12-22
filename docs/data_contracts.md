@@ -7321,6 +7321,26 @@ organisers in the city and whether the city is `live` or `launchingSoon`
   in the 14-day window.
 - The collection is server-only in `firestore.rules`.
 
+### Organizer directory
+
+`organizerDirectory/{citySlug}` lists every public organizer in one city in
+brief, so the claim search and the sitemap don't read every organizer's whole
+page. Its contract is `contracts/firestore/organizer_directory.schema.json`.
+
+- `functions/src/cityPlans` writes it with the city's `cityPlans` document, from
+  the same `organizerPublicPage` documents and in the same transaction, so a
+  page write reaches both within seconds. The hourly rebuild creates every
+  city's document; there is no backfill script.
+- Each organizer has its name, category, city, page address and earlier
+  addresses, and `claimStatus`: `open`, `inReview`, `owned` or `closed`.
+  `indexed` follows the page's own search setting, and only an indexed organizer
+  lists `eventPaths`. An address two events share is left out.
+- A directory over 900,000 bytes, or one that fails its contract, is logged and
+  not stored. The last one stays, and the city's plans are written regardless.
+- A city that has not launched has an empty directory, because its organizers'
+  pages stay withheld until it launches.
+- It is server-only: `firestore.rules` denies every client read and write.
+
 ## Write Path Discipline
 
 - **Partial writes:** client and callable mutating writes change only the keys
