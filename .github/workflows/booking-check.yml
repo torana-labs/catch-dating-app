@@ -1,0 +1,67 @@
+name: Walkthrough booking check
+
+# Daily, report-only: can people still get from a verified phone to a booked
+# walkthrough? In December "Text me a code" on /host/walkthrough/ reloaded the
+# page before any code was sent, and nothing noticed. This reads prod's Cloud
+# Monitoring totals (website and app code requests and confirmations by API
+# key, booking page loads, bookings and waitlist submissions) and keeps one
+# issue in step: opened when a rule fires, commented on while it lasts,
+# closed on a clean day. The repository is public, so the issue and the log
+# say only "needs attention"; the totals print only on the owner's machine
+# with `node tool/ci/booking_check.mjs --details`. Read-only on prod with
+# prod's existing workload identity (Firebase Viewer includes
+# monitoring.timeSeries.list and apikeys.keys.list). Logic, rules and tests:
+# tool/ci/booking_check.mjs. Operator guide: docs/release_operations.md,
+# "Walkthrough booking check".
+
+on:
+  schedule:
+    - cron: "41 4 * * *" # 10:11 IST
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: booking-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check prod walkthrough booking
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # prod's existing workload identity; no deployment record is created.
+    environment:
+      name: prod
+      deployment: false
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tool/ci/booking_check.mjs
+            tool/lib/cloud_monitoring.mjs
+            .github/actions/load-toolchain
+            tool/ci/toolchain.env
+            .firebaserc
+          sparse-checkout-cone-mode: false
+      - id: toolchain
+        uses: ./.github/actions/load-toolchain
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: ${{ steps.toolchain.outputs.node-version }}
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT_EMAIL }}
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+      - name: Check and update the booking check issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tool/ci/booking_check.mjs
