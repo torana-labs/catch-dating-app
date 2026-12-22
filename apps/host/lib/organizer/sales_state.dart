@@ -1,3 +1,4 @@
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
@@ -59,12 +60,11 @@ class HostSalesState {
 /// Money as Sales prints it: whole rupees where there are no paise, such as
 /// ₹1,48,000 or ₹70.75. Rupees in English group the Indian way.
 String hostSalesMoney(String locale, String currencyCode, int minor) {
+  final factor = currencyDefinitionForCode(currencyCode).minorUnitFactor;
   final format = NumberFormat.simpleCurrency(
-    locale: currencyCode == 'INR' && locale.split(RegExp('[-_]')).first == 'en'
-        ? 'en_IN'
-        : locale,
+    locale: moneyFormatLocale(locale, currencyCode),
     name: currencyCode,
-    decimalDigits: minor % 100 == 0 ? 0 : 2,
+    decimalDigits: minor % factor == 0 ? 0 : null,
   );
-  return format.format(minor / 100);
+  return format.format(currencyMajorUnits(minor, currencyCode));
 }
