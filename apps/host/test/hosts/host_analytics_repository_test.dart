@@ -4,6 +4,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_insights/data/host_analytics_repository.dart';
 import 'package:catch_insights/domain/insights_tags.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_platform/cache/cache_policy.dart';
 import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/cache/callable_read.dart';
@@ -172,6 +173,23 @@ void main() {
     expect(row.demandCount, 31);
     expect(row.chatStartedCount, 5);
     expect(row.repeatAttendeeCount, 6);
+  });
+
+  test('an event row in another currency keeps it; a missing one falls back '
+      'to the market catalog default', () {
+    final base = {
+      'eventId': 'event-1',
+      'organizerId': 'club-1',
+      'title': 'Morning miles',
+      'startTime': '2026-06-18T02:30:00.000Z',
+      'status': 'completed',
+      'grossRevenueMinor': 120000,
+    };
+    expect(
+      HostAnalyticsEventRow.fromMap({...base, 'currency': 'NPR'}).currency,
+      'NPR',
+    );
+    expect(HostAnalyticsEventRow.fromMap(base).currency, defaultCurrencyCode);
   });
 
   cacheLifetimeHarness(_harnessSubject);
