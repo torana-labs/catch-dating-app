@@ -134,6 +134,14 @@ export interface SalesEvidence {
   excerpt: string | null;
 }
 
+/** A label the active qualification policy looks for on evidence of one kind. */
+export interface SalesPolicySignal {
+  claimKey: SalesEvidence["claimKey"];
+  signalId: string;
+  /** Evidence with this label puts the host on hold. */
+  holds: boolean;
+}
+
 /** An email or phone a Sales import listed for this host that no contact here holds yet. */
 export interface SalesImportedRoute {
   importRowId: string;
@@ -426,4 +434,6 @@ export interface SalesReviewEvidenceProposalInput {
   expectedRevision: number;
   decision: "accept" | "reject";
   reason: string;
+  /** The label for accepted evidence; absent keeps the suggested one, null removes it. */
+  signalId?: string | null;
 }

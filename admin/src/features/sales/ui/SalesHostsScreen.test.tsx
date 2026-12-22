@@ -30,7 +30,7 @@ const model = (overrides: Partial<SalesHostsModel> = {}): SalesHostsModel => ({q
   hasPreviousPage: false, nextPage: noop, previousPage: noop, tab: "overview", setTab: noop, logActivity: vi.fn(), addNextStep: vi.fn(),
   completeNextStep: vi.fn(), saveDeal: vi.fn(), saveHost: vi.fn(), addPerson: vi.fn(), setHold: vi.fn().mockResolvedValue(true), uid: "dev", host: host(1),
   contacts: [], contactsFailed: false, retryContacts: vi.fn(), hasMoreContacts: false, moreContacts: vi.fn(), importedRoutes: [],
-  reviewContact: vi.fn().mockResolvedValue(true), evidence: [], evidenceFailed: false,
+  reviewContact: vi.fn().mockResolvedValue(true), evidence: [], evidenceSignals: [], evidenceFailed: false,
   retryEvidence: vi.fn(), hasMoreEvidence: false, moreEvidence: vi.fn(), addEvidence: vi.fn().mockResolvedValue(true), suggestions: [proposal()], suggestionsFailed: false, retrySuggestions: vi.fn(),
   privateFields: [], privateFieldsLoading: false, privateFieldsFailed: false, retryPrivateFields: vi.fn(), saveCustomValue: vi.fn().mockResolvedValue(true),
   hasMoreSuggestions: false, moreSuggestions: vi.fn(), reviewSuggestion: vi.fn().mockResolvedValue(true), canEditResearch: true, isAdminOwner: true, commercial: null, renderPartnerAccess: null, isSaving: false, ...overrides});
@@ -194,7 +194,7 @@ it("filters the list by research and whose hosts, and says when a search can't r
   expect(current.setResearchStatus).toHaveBeenCalledWith("needs_research");
   fireEvent.click(screen.getByRole("button", {name: /^Mine/u}));
   expect(current.setMineOnly).toHaveBeenCalledWith(true);
-  expect(screen.getByText(/search one word of 2 to 80/u)).toBeTruthy();
+  expect(screen.getByText(/search for a word of at least 2/u)).toBeTruthy();
 });
 
 it("a sales associate has no Mine filter or reviewed fit queue", () => {
@@ -273,4 +273,32 @@ it("an email an import listed can be added as a person, with the import as its e
     relationship: {role: "Listed business contact", decisionInfluence: "unknown", primary: false,
       endpoints: [{kind: "email", value: "hello@example.test", verificationStatus: "unverified"}]},
     importRowId: route.importRowId}));
+});
+
+const ruleSignals = [{claimKey: "other" as const, signalId: "watch-a", holds: true}, {claimKey: "recurrence" as const, signalId: "event-seen", holds: false}];
+
+it("offers the rules' labels for the kind of evidence, and says when one puts the host on hold", async () => {
+  const current = model({evidenceSignals: ruleSignals});
+  render(screenFor(current));
+  fireEvent.click(screen.getAllByRole("button", {name: "Add"})[0]!);
+  expect(screen.queryByLabelText(/^Outreach rule it meets/u)).toBeNull();
+  fireEvent.change(screen.getByLabelText(/^What this helps establish/u), {target: {value: "other"}});
+  fireEvent.change(screen.getByLabelText(/^Outreach rule it meets/u), {target: {value: "watch-a"}});
+  expect(screen.getByText(/puts the host on hold/u)).toBeTruthy();
+  fireEvent.change(screen.getByLabelText(/^Source/u), {target: {value: "Their site"}});
+  fireEvent.click(screen.getAllByRole("button", {name: "Add evidence"}).at(-1)!);
+  await waitFor(() => expect(current.addEvidence).toHaveBeenCalledWith(expect.objectContaining({claimKey: "other", signalId: "watch-a"})));
+});
+
+it("lets a reviewer label a suggestion before accepting it", async () => {
+  const base = proposal();
+  const suggestion = {...base, evidence: {...base.evidence, claimKey: "other" as const, signalId: "wach-a"}};
+  const current = model({evidenceSignals: ruleSignals, suggestions: [suggestion]});
+  render(screenFor(current));
+  fireEvent.click(screen.getByText("Runs quiz nights"));
+  expect(screen.getByText("Wach a")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText(/^Outreach rule it meets/u), {target: {value: "watch-a"}});
+  fireEvent.change(screen.getByLabelText(/^Why/u), {target: {value: "Checked the page"}});
+  fireEvent.click(screen.getByRole("button", {name: "Accept"}));
+  await waitFor(() => expect(current.reviewSuggestion).toHaveBeenCalledWith(suggestion, "accept", "Checked the page", "watch-a"));
 });

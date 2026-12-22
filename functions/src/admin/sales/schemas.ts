@@ -122,7 +122,8 @@ export const SALES_READ_SCHEMAS: Record<SalesReadAction, Schema> = {
       type: "string",
       minLength: 2,
       maxLength: 80,
-      pattern: "^[A-Za-z0-9]+$",
+      // At least one word the search can use; names have spaces and accents.
+      pattern: "[A-Za-z0-9]{2}",
     },
     ownerUid: id,
     researchStatus,
@@ -472,6 +473,7 @@ export const SALES_ACTION_SCHEMAS: Record<SalesMutationAction, Schema> = {
       organizerId: id, requestId, proposalId: id,
       expectedRevision: revision,
       decision: {enum: ["accept", "reject"]}, reason: note,
+      signalId: nullableId,
     }),
   "outreach.next": strict(["requestId", "limit"], {
     requestId,

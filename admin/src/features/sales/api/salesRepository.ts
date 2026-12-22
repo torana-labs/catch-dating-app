@@ -20,7 +20,8 @@ import type {
   SalesImportBatch, SalesImportCompensationInput, SalesImportCompensationPreview,
   SalesImportHost,
   SalesImportCompensationResult,
-  SalesSetContactabilityInput, SalesEvidenceProposal, SalesReviewEvidenceProposalInput, SalesImportedRoute} from "./salesTypes";
+  SalesSetContactabilityInput, SalesEvidenceProposal, SalesReviewEvidenceProposalInput, SalesImportedRoute,
+  SalesPolicySignal} from "./salesTypes";
 
 type MutationReceipt = {requestId: string; revision: number};
 
@@ -378,7 +379,7 @@ Promise<SalesPage<SalesContact> & {importedRoutes?: SalesImportedRoute[]}> {
 }
 
 export async function listSalesEvidence(organizerId: string, cursor?: string):
-Promise<SalesPage<SalesEvidence>> {
+Promise<SalesPage<SalesEvidence> & {signals?: SalesPolicySignal[]}> {
   if (dataMode() !== "sample") return call("adminListSalesEvidence", {
     organizerId, limit: 25, cursor,
   });
@@ -596,7 +597,8 @@ Promise<{proposal: SalesEvidenceProposal; receipt: MutationReceipt}> {
       status: input.decision === "accept" ? "accepted" : "rejected", reviewReason: input.reason};
     rows[index] = proposal;
     if (input.decision === "accept") {
-      sampleEvidence.set(input.organizerId, [{evidenceId: crypto.randomUUID(), ...proposal.evidence, contactId: null, signalId: null,
+      sampleEvidence.set(input.organizerId, [{evidenceId: crypto.randomUUID(), ...proposal.evidence, contactId: null,
+        signalId: input.signalId === undefined ? proposal.evidence.signalId ?? null : input.signalId,
         validThrough: null, normalizedValue: proposal.evidence.normalizedValue ?? null, excerpt: proposal.evidence.excerpt ?? null},
       ...(sampleEvidence.get(input.organizerId) ?? [])]);
     }
