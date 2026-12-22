@@ -8,6 +8,8 @@ import {
 } from "../../listingSuppressions/registry";
 import {appendOpportunityStageHistory} from "../salesCommercial/service";
 import {foundingPlacesOpen} from "./foundingOffer";
+import {draftTrackedLink, linkMatches, trackedOutreachMessage} from
+  "./outreachLinks";
 import {PRIVACY_RESTRICTIONS} from "../salesPrivacy/model";
 import {evaluateQualification} from "./qualificationPolicy";
 import {salesRelationshipId} from "./records";
@@ -103,6 +105,8 @@ export interface OutreachQueueEntry {
   closedAt: string | null;
   closedBy: string | null;
   updatedAt: string;
+  /** The tracked link approved beside the text; absent for older drafts. */
+  trackedLink?: {linkId: string; url: string};
 }
 
 export type OutreachSuppressionCheck = (reader: SuppressionReader,
@@ -146,7 +150,8 @@ export function localDate(at: Date, timeZone: string): string {
 export function queueEntryForApprovedDraft(draft: {
   draftId: string; organizerId: string; contactId: string;
   opportunityId: string; channel: OutreachDraftChannel; contentHash: string;
-}, now: string, foundingOffer = false): OutreachQueueEntry {
+}, now: string, foundingOffer = false,
+trackedLink: {linkId: string; url: string} | null = null): OutreachQueueEntry {
   return {schemaVersion: 1, classification: "sales_private",
     draftId: draft.draftId, organizerId: draft.organizerId,
     contactId: draft.contactId, opportunityId: draft.opportunityId,
@@ -154,7 +159,10 @@ export function queueEntryForApprovedDraft(draft: {
     foundingOffer, state: "ready", revision: 1, readyAt: now, lease: null,
     newThreadDate: null, sentAt: null, activityId: null,
     followUpTaskId: null, notSentReason: null, closedAt: null,
-    closedBy: null, updatedAt: now};
+    closedBy: null, updatedAt: now,
+    // contentHash covers the text; this pins the link approved beside it.
+    ...(trackedLink ? {trackedLink: {linkId: trackedLink.linkId,
+      url: trackedLink.url}} : {})};
 }
 
 async function readPolicy(tx: FirebaseFirestore.Transaction,
@@ -261,7 +269,10 @@ export async function nextOutreach(tx: FirebaseFirestore.Transaction,
       candidate.held = "identity_review";
     } else if (stored?.status !== "approved" ||
         stored.organizerId !== entry.organizerId ||
-        stored.draft?.contentHash !== entry.contentHash) {
+        stored.draft?.contentHash !== entry.contentHash ||
+        !linkMatches(draftTrackedLink(stored), entry.trackedLink) ||
+        (entry.trackedLink &&
+          draftTrackedLink(stored)?.url !== entry.trackedLink.url)) {
       candidate.held = "draft_changed";
     } else if (!qualifiedNow(qualificationPolicy, accountData,
       entry.organizerId, evidence.docs.map((doc) => doc.data()), now)) {
@@ -308,9 +319,14 @@ export async function nextOutreach(tx: FirebaseFirestore.Transaction,
     }
     candidate.newThread = priorQueue.docs.length === 0 &&
       priorActivity.docs.length === 0;
+    const link = draftTrackedLink(stored);
+    // `text` is what to send, link included; contentHash covers
+    // `approvedText`, and the queue entry pins the link approved with it.
     candidate.item = {draftId: entry.draftId, organizerId: entry.organizerId,
       organizerName: name, opportunityId: entry.opportunityId, ...recipient,
-      subject: stored?.draft.subject ?? null, text: stored?.draft.text,
+      subject: stored?.draft.subject ?? null,
+      text: trackedOutreachMessage(String(stored?.draft.text ?? ""), link),
+      approvedText: stored?.draft.text, link: link?.url ?? null,
       contentHash: entry.contentHash, newThread: candidate.newThread};
   }
 

@@ -22,3 +22,4 @@ export {createSalesDemoContinuation, getSalesDemoContinuation,
   prepareSalesDemoContinuationForm} from "./callables";
 export {adminGetSalesDemoPartnerReview,
   adminShareSalesDemoPartnerReview} from "./callables";
+export {openOutreachLink} from "./outreachLinkHttp";

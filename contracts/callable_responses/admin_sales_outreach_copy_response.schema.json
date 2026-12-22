@@ -8,6 +8,8 @@
     "draftId",
     "subject",
     "text",
+    "approvedText",
+    "link",
     "exactContentHash",
     "copiedAt",
     "sendAuthority",
@@ -29,7 +31,27 @@
     "text": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 2500
+      "maxLength": 2500,
+      "description": "What to send: the approved text, then a blank line and the tracked link when the draft has one."
+    },
+    "approvedText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2500,
+      "description": "The approved text exactContentHash covers, without the link."
+    },
+    "link": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^https://[a-z0-9.-]+/go/[A-Za-z0-9]{12}$",
+          "maxLength": 120
+        }
+      ],
+      "description": "The tracked link, or null for a draft made before links."
     },
     "exactContentHash": {
       "type": "string",

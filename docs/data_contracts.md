@@ -8268,6 +8268,29 @@ employee-approved outreach draft; partner drafts keep their own copy flow.
   `ready_to_contact` opportunity to `contacted`. `not_sent` gives a new
   conversation's place back.
 
+Tracked outreach links (`salesOutreachLinks/{linkId}`,
+`functions/src/admin/sales/outreachLinks.ts`) are off until
+`TRACKED_LINKS_ENABLED` is switched on.
+- When on, a recorded employee draft gets one link, `<site>/go/<token>`, stored
+  beside its text as `trackedLink`; the text itself stays the approved clauses.
+  Wording that already links to the site, or that the link would take past
+  2,500 characters, gets `linkNotice` instead.
+- Approval pins the link on the queue entry. `sales.outreach.next` and the copy
+  action return `text` (to send, link included), `approvedText` (what
+  `contentHash` covers) and `link`, and refuse a draft whose link changed.
+- `linkId` hashes the token, so the collection holds no working link. The
+  public `openOutreachLink` Function redirects every request to `/host/`,
+  uncached and noindex. It records an open in
+  `salesOutreachLinks/{linkId}/outreachLinkOpens/{openId}` only for a live link
+  of an approved draft whose account is not suppressed, at most 100 per link,
+  with the queue's send state at that moment. An open is someone opening the
+  link, never proof the organizer did, and writes nothing else.
+- The Hosting rewrite for `/go/**` ships after the Function is live, because
+  the website and Functions deploy separately.
+- Open records hold no IP address, user agent string or cookie and are deleted
+  by TTL 180 days after the open; the link record goes by TTL on `deleteAt`.
+  The platform's own request log for the Function still records each request.
+
 ### Reviewed demo setup
 
 Confirmed private-demo starts and completions project deterministic Sales

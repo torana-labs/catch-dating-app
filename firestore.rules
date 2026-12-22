@@ -4308,6 +4308,10 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    match /salesOutreachLinks/{privateDocument=**} {
+      allow read, write: if false;
+    }
+
     match /salesHostSettlementAttestations/{privateDocument=**} {
       allow read, write: if false;
     }

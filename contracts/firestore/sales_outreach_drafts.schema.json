@@ -141,6 +141,38 @@
         }
       ]
     },
+    "trackedLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "linkId",
+        "url",
+        "expiresAt"
+      ],
+      "description": "The tracked link minted with this draft and sent after its approved text. Never changed after the draft is created.",
+      "properties": {
+        "linkId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://[a-z0-9.-]+/go/[A-Za-z0-9]{12}$",
+          "maxLength": 120
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "linkNotice": {
+      "enum": [
+        "untracked_link_in_text",
+        "too_long"
+      ],
+      "description": "Set instead of trackedLink when the approved text can't take one."
+    },
     "participantScope": {
       "type": "object",
       "additionalProperties": false,
