@@ -9,6 +9,7 @@ import 'package:catch_pages/memberships/host_membership_upsell_banner.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_payments/domain/host_membership.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
+import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -62,7 +63,11 @@ Widget hostMembershipUpsellBannerStates(BuildContext context) =>
           WidgetbookPageStateCard(
             label: label,
             child: WidgetbookContentFrame(
-              child: HostMembershipUpsellBanner(offer: offer, onJoin: () {}),
+              child: HostMembershipUpsellBanner(
+                offer: offer,
+                currency: 'INR',
+                onJoin: () {},
+              ),
             ),
           ),
       ],
@@ -84,6 +89,7 @@ Widget hostMembershipPlansListStates(BuildContext context) =>
             child: HostMembershipPlansList(
               plans: widgetbookMembershipPlans,
               currentMembership: null,
+              currency: 'INR',
               onOpenPlan: (_) {},
             ),
           ),
@@ -94,6 +100,7 @@ Widget hostMembershipPlansListStates(BuildContext context) =>
             child: HostMembershipPlansList(
               plans: widgetbookMembershipPlans,
               currentMembership: widgetbookMembership(),
+              currency: 'INR',
               onOpenPlan: (_) {},
             ),
           ),
@@ -116,6 +123,7 @@ Widget hostMembershipPlansSectionStates(BuildContext context) =>
           WidgetbookContentFrame(
             child: HostMembershipPlansSection(
               organizerId: widgetbookMembershipOrganizerId,
+              currency: 'INR',
             ),
           ),
         ],
@@ -138,9 +146,26 @@ Widget hostMembershipJoinSheetStates(BuildContext context) =>
             WidgetbookPageStateCard(
               label: plan.name,
               child: WidgetbookUtilitySheetFrame(
-                child: HostMembershipJoinSheet(plan: plan),
+                child: HostMembershipJoinSheet(
+                  plan: plan,
+                  terms: HostMembershipPlanTerms.forCurrency('INR'),
+                ),
               ),
             ),
+          // A prepaid plan pays one period at a time: no mandate note.
+          WidgetbookPageStateCard(
+            label: 'prepaid, Nepal',
+            child: WidgetbookUtilitySheetFrame(
+              child: HostMembershipJoinSheet(
+                plan: widgetbookMembershipPlans.first,
+                terms: const HostMembershipPlanTerms(
+                  currency: 'NPR',
+                  billing: HostMembershipBilling.prepaid,
+                  provider: CatalogPaymentProvider.khalti,
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -161,6 +186,7 @@ Widget hostMembershipPlanSheetStates(BuildContext context) =>
             child: HostMembershipPlanSheet(
               organizerId: widgetbookMembershipOrganizerId,
               planId: widgetbookMembershipPlanId,
+              currency: 'INR',
             ),
           ),
         ],

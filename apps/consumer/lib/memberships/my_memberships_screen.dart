@@ -300,7 +300,13 @@ class MyMembershipsList extends StatelessWidget {
                 variant: CatchTextVariant.labelKicker,
               ),
               CatchText(
-                hostMembershipPrice(state.totalSavedInPaise),
+                [
+                  for (final total in state.savedTotals)
+                    hostMembershipPrice(
+                      total.amountInPaise,
+                      currency: total.currency,
+                    ),
+                ].join(' · '),
                 variant: CatchTextVariant.displaySm,
                 numeric: true,
               ),

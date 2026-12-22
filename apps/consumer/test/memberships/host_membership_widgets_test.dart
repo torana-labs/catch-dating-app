@@ -149,6 +149,7 @@ void main() {
               savingsInPaise: 50000,
               unlocksAccess: false,
             ),
+            currency: 'INR',
             onJoin: () => joined = true,
           ),
         ),
@@ -169,6 +170,7 @@ void main() {
           HostMembershipPlansList(
             plans: [testPlan()],
             currentMembership: null,
+            currency: 'INR',
             onOpenPlan: (plan) => opened.add(plan.id),
           ),
         ),
@@ -186,6 +188,7 @@ void main() {
           HostMembershipPlansList(
             plans: [testPlan()],
             currentMembership: testMembership(),
+            currency: 'INR',
             onOpenPlan: (plan) => opened.add(plan.id),
           ),
         ),
