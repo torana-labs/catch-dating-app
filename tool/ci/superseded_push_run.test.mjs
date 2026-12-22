@@ -53,7 +53,7 @@ test("each website caller runs the check first and gates its push work on it", (
   const callers = {
     "marketing-website": {first: "ci-validation", gated: ["captures", "validate", "package"]},
     "admin-website": {first: "queue-validation", gated: ["validate", "package"]},
-    "host-website": {first: "queue-validation", gated: ["validate"]},
+    "host-website": {first: "queue-validation", gated: ["validate", "test"]},
   };
   for (const [name, {first, gated}] of Object.entries(callers)) {
     const source = fs.readFileSync(`.github/workflows/${name}.yml`, "utf8");

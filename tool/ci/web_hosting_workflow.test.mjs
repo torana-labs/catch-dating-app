@@ -199,7 +199,20 @@ test("standalone Host web uses the same immutable build and promotion authority"
   // the workspace gate analyzes the packages it builds from.
   assert.match(source, /flutter analyze --no-fatal-infos apps\/host\n/u);
   assert.doesNotMatch(source, /^      - "lib\/\*\*"$/mu);
-  assert.match(source, /working-directory: apps\/host\n\s+run: flutter test --concurrency=1 --exclude-tags=golden\n/u);
+  // The Host tests run in three shards by file (22 Dec 2026: one job hit its
+  // 20-minute limit four times). Every third file of flutter test's own list,
+  // so each file runs once; packaging needs all three, or the queue's run.
+  const tests = source.slice(source.indexOf("\n  test:\n"), source.indexOf("\n  package:\n"));
+  assert.match(tests, /shard_index: \[0, 1, 2\]\n/u);
+  assert.match(tests, /SHARD_TOTAL: 3\n/u);
+  assert.match(tests, /find test -name '\*_test\.dart' -type f \| LC_ALL=C sort/u);
+  assert.match(tests, /\(\( i % SHARD_TOTAL == SHARD_INDEX \)\)/u);
+  assert.match(tests, /working-directory: apps\/host\n[\s\S]*flutter test --concurrency=1 --exclude-tags=golden "\$\{files\[@\]\}"\n/u);
+  assert.doesNotMatch(tests, /--total-shards/u, "flutter's own sharding compiles every file in every shard");
+  assert.match(tests, /needs\.queue-validation\.outputs\.validated != 'true'/u);
+  const packaging = source.slice(source.indexOf("\n  package:\n"), source.indexOf("\n  promote:\n"));
+  assert.match(packaging, /needs: \[queue-validation, validate, test\]/u);
+  assert.match(packaging, /needs\.test\.result == 'success' \|\| \(needs\.test\.result == 'skipped' && needs\.queue-validation\.outputs\.validated == 'true'\)/u);
   assert.doesNotMatch(source, /lib\/hosts|lib\/events|test\/hosts/u);
   assert.match(source,
     /artifact_digest: \$\{\{ needs\.package\.outputs\.artifact_digest \}\}/u);
@@ -1184,9 +1197,13 @@ test("Admin and Host releases validate for themselves unless the queue passed th
     assert.ok(lookup.includes(`flutter / ${job}`), job);
     assert.ok(ci.includes(`name: ${job}`), `${job} no longer names a queue job`);
   }
-  const hostValidate = host.split("\n  validate:\n")[1].split("\n  package:")[0];
+  const hostValidate = host.split("\n  validate:\n")[1].split("\n  test:")[0];
   assert.doesNotMatch(hostValidate.split("Validate Host target contracts")[1].split("\n      - ")[0], /if:/u);
-  assert.equal(hostValidate.match(/if: \$\{\{ needs\.queue-validation\.outputs\.validated != 'true' \}\}/gu).length, 4);
+  // Flutter setup, pub get and analysis; the test shards skip as one job.
+  assert.equal(hostValidate.match(/if: \$\{\{ needs\.queue-validation\.outputs\.validated != 'true' \}\}/gu).length, 3);
+  const hostTests = host.split("\n  test:\n")[1].split("\n  package:")[0];
+  assert.match(hostTests.split("\n    runs-on:")[0],
+    /!cancelled\(\) && needs\.queue-validation\.outputs\.superseded != 'true' && needs\.queue-validation\.outputs\.validated != 'true'/u);
 
   for (const release of [admin, host]) {
     assert.match(release.split("\n  promote:\n")[1].split("\n    uses:")[0], /!cancelled\(\)/u);
