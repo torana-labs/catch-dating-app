@@ -2,19 +2,10 @@
   "id": "design:screen-contract-hygiene",
   "category": "design",
   "path": "tool/design/check_screen_contract_hygiene.mjs",
-  "command": "node tool/design/check_screen_contract_hygiene.mjs",
-  "surface": "local-read",
-  "status": "active",
-  "ciRequirements": {
-    "repositoryView": "full",
-    "setup": [
-      "node"
-    ]
-  },
-  "description": "Reports advisory raw Material controls and hand-rolled visual values in contracted screen implementation files.",
-  "checks": [
-    "node --check tool/design/check_screen_contract_hygiene.mjs",
-    "node tool/design/check_screen_contract_hygiene.mjs --summary"
-  ],
-  "role": "finder"
+  "status": "retired",
+  "description": "Listed raw Material controls and hand-written colors, text styles, insets, radii and sizes in the files the screen registry names. Its check never failed.",
+  "role": "finder",
+  "retiredOn": "2026-12-22",
+  "reason": "The Catch UI lints check the same subject in all handwritten app code and block in Flutter CI: catch_no_raw_material_control, catch_no_raw_button_control, catch_no_raw_color, catch_no_raw_text_style, catch_no_raw_ui_spacing and catch_no_raw_radius. Its last two findings, on 22 Dec 2026, were TextStyle uses inside the kit.",
+  "lastCommit": "e6e2145681b4198f222eafb7a8e6e08bb71b5233"
 }
