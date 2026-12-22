@@ -15,6 +15,7 @@ import type {AdminManagePlatformCostsCallableResponse} from
   "../../../generated/contracts/adminManagePlatformCostsCallableResponse";
 import {dataMode} from "../../../shared/api/dataMode";
 import {functions} from "../../../shared/api/firebaseFunctions";
+import {homeCurrency} from "../../../shared/config/money";
 
 export type FinanceMonth = AdminGetFinanceMonthCallableResponse;
 export type MonthCosts = AdminManagePlatformCostsCallableResponse;
@@ -148,8 +149,10 @@ export function sampleFinanceMonth(payload: AdminGetFinanceMonthCallablePayload)
 
 function sampleLedger(payload: AdminExportMoneyLedgerCallablePayload):
   LedgerExport {
-  const csv = "Date,Type,Reference,Party,Description,Amount (INR)," +
-    "GST (INR),Status\n2026-11-01,Invoice,2026-27/031,Lantern Lane Social," +
+  // The server's ledger header: Catch's books are in the home currency.
+  const csv = "Date,Type,Reference,Party,Description," +
+    `Amount (${homeCurrency}),GST (${homeCurrency}),Status\n` +
+    "2026-11-01,Invoice,2026-27/031,Lantern Lane Social," +
     "Commission for 2026-10,6400.00,0.00,sent\n";
   return {month: payload.month, fileName: `catch-ledger-${payload.month}.csv`,
     csv, rowCount: 1};
