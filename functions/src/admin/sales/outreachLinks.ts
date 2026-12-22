@@ -282,7 +282,7 @@ export async function recordOutreachLinkOpen(db: FirebaseFirestore.Firestore,
     }
     const entry = queued.data();
     const sendState: OpenSendState = entry?.state === "sent" ? "confirmed" :
-        entry.state === "not_sent" ? "not_sent" : "unconfirmed";
+      entry.state === "not_sent" ? "not_sent" : "unconfirmed";
     const sentAt = sendState === "confirmed" &&
       typeof entry?.sentAt === "string" ? entry.sentAt : null;
     const secondsSinceSend = sentAt === null ? null :
