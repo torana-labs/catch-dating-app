@@ -20,7 +20,7 @@
     "pillTolerance": 0.6
   },
   "heights": {
-    "button": {"piece": "CatchButton", "allowed": [48, 40, 32], "minWidth": 24, "minHeight": 20},
+    "button": {"piece": "CatchButton", "allowed": [48, 40, 36, 32], "minWidth": 24, "minHeight": 20},
     "chip": {"piece": "CatchChip", "allowed": [38], "minWidth": 24, "minHeight": 20},
     "badge": {"piece": "CatchBadge", "allowed": [22], "minWidth": 14, "minHeight": 14}
   },

@@ -1,8 +1,8 @@
 {
   "id": "catch.index_row",
-  "verification": {
-    "vehicle": "widgetbook-contract",
-    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  "enforcement": {
+    "code": "catch_index_row_uses_end",
+    "vehicle": "plugin"
   },
   "name": "CatchIndexRow",
   "status": "active",
@@ -24,7 +24,7 @@
     "CatchAttributionRow",
     "NotificationRow"
   ],
-  "summary": "Canonical hairline index row for compact directories and browse lists with optional leading and trailing content.",
+  "summary": "Canonical list row: an optional leading part, the text, and exactly one end from a closed list (nothing, a chevron, a value, one quiet action chip, or a kit control).",
   "dart": {
     "symbol": "CatchIndexRow",
     "file": "packages/catch_ui/lib/src/components/catch_index_row.dart",
@@ -84,6 +84,14 @@
         "required": false,
         "dartType": "VoidCallback?",
         "tsType": "() => void"
+      },
+      {
+        "name": "end",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchRowEnd?",
+        "tsType": "none",
+        "notes": "Flutter only for now. One of CatchRowEnd.none, opens (always a chevron), value (with a chevron when the row also opens; valueBadge for a status badge), action (one quiet 36 px chip for something other than opening the row, at most 12 characters, no chevron) and control (a kit switch, checkbox or stepper). It replaces trailing, status, statusTone, action, value and chevron, which stay for callers yet to move; React keeps those props."
       },
       {
         "name": "leading",
@@ -202,7 +210,7 @@
         "required": false,
         "dartType": "CatchIndexRowAction?",
         "tsType": "{ label: string; onPressed?: () => void; }",
-        "notes": "A small secondary button that keeps its own semantics node; the row may stay non-navigating."
+        "notes": "Flutter: retiring, use end. The quiet row chip, which keeps its own semantics node; the row may stay non-navigating."
       },
       {
         "name": "density",
@@ -311,7 +319,7 @@
         "dartType": "bool",
         "tsType": "boolean",
         "default": false,
-        "notes": "Off by default in Flutter: callers ask for the chevron on rows that open something."
+        "notes": "Flutter: retiring, the end decides it."
       }
     ],
     "states": [
@@ -329,6 +337,7 @@
       "icon",
       "rank",
       "badge",
+      "ends",
       "body",
       "value",
       "chevron",
@@ -400,8 +409,8 @@
     "notes": [
       "Use for quiet browse and directory indexes; richer selectable controls belong to CatchChoiceInput.segmented.",
       "The row owns one semantic tap action with its selected/enabled state and resolved label. Leading and trailing slots are passive adornments; independent controls belong in a row that preserves child actions.",
-      "A system row passes a density and sits in the unnamed CatchSection, which draws the lines between rows. Event rows lead with a date tile and carry meta, status and progress; task rows lead with a marker and end with one action.",
-      "The system ListRow's avatar and ring, number or live markers go in leading (a CatchAvatar, a CatchMarker); the marker shortcut is the tone dot. time leads any leading part. An action draws its own button beside the row's tap target and suppresses the chevron. A selected system row sits on a tile that bleeds 12 px past its edges."
+      "A system row passes a density and sits in the unnamed CatchSection, which draws the lines between rows. Event rows lead with a date tile and carry meta, status and progress; task rows lead with a marker and open, or end with one action.",
+      "The system ListRow's avatar and ring, number or live markers go in leading (a CatchAvatar, a CatchMarker); the marker shortcut is the tone dot. time leads any leading part. An action draws the row's quiet chip beside the row's tap target and suppresses the chevron. A selected system row sits on a tile that bleeds 12 px past its edges."
     ]
   },
   "governance": {

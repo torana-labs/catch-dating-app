@@ -18,7 +18,7 @@
     "CatchLinkTile",
     "CatchPlanCard"
   ],
-  "summary": "The system EventCard in four variants drawn from formatted strings and a format: poster (a spotlight in the format colour with the when badge, the format kicker, the title and place, two or three counts and the faces coming with +N), cover (a four-by-three photo, or the title on the format colour, with the time and a flag over it and the title, place, price and faces under it), compact (the same as a square with small badges, for rails and dense grids) and external (a tile for an event hosted elsewhere that links out). The app's ticket binding EventCard is its ticket member.",
+  "summary": "The system EventCard in four variants drawn from formatted strings and a format: poster (a spotlight in the format colour with the when badge, the format kicker, the title and place, one to three counts in equal boxes and, on their own line, the faces coming with +N), cover (a four-by-three photo, or the title on the format colour, with the time and a flag over it and the title, place, price and faces under it), compact (the same as a square with small badges, for rails and dense grids) and external (a tile for an event hosted elsewhere that links out). The app's ticket binding EventCard is its ticket member.",
   "dart": {
     "symbol": "CatchEventCard",
     "file": "packages/catch_ui/lib/src/components/catch_event_card.dart",

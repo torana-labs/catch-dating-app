@@ -97,6 +97,7 @@ Widget catchIndexRowBoardStates(BuildContext context) {
       'icon',
       'rank',
       'badge',
+      'ends',
       'body',
       'value',
       'chevron',
@@ -137,7 +138,7 @@ Widget catchIndexRowBoardStates(BuildContext context) {
       _state(
         context,
         label: 'badge',
-        description: 'A first-timer at the door, checked in with primary.',
+        description: 'A first-timer at the door, checked in with the row chip.',
         child: const CatchIndexRow(
           title: 'Dev Patel',
           subtitle: '2 places · first time',
@@ -151,8 +152,56 @@ Widget catchIndexRowBoardStates(BuildContext context) {
           action: CatchIndexRowAction(
             label: 'Check in',
             onPressed: widgetbookNoop,
-            variant: CatchIndexRowActionVariant.primary,
           ),
+        ),
+      ),
+      _state(
+        context,
+        label: 'ends',
+        description: 'The closed list a row ends in, one of each.',
+        child: CatchSection(
+          children: [
+            const CatchIndexRow(
+              title: 'Nothing to open',
+              onTap: null,
+              density: CatchIndexRowSize.compact,
+              end: CatchRowEnd.none(),
+            ),
+            const CatchIndexRow(
+              title: 'Edit this event',
+              onTap: widgetbookNoop,
+              density: CatchIndexRowSize.compact,
+              end: CatchRowEnd.opens(),
+            ),
+            const CatchIndexRow(
+              title: 'Waitlist',
+              onTap: widgetbookNoop,
+              density: CatchIndexRowSize.compact,
+              end: CatchRowEnd.value('4'),
+            ),
+            const CatchIndexRow(
+              title: 'Dev Patel',
+              onTap: widgetbookNoop,
+              density: CatchIndexRowSize.compact,
+              end: CatchRowEnd.action(
+                label: 'Check in',
+                onPressed: widgetbookNoop,
+              ),
+            ),
+            CatchIndexRow(
+              title: 'Waitlist when it’s full',
+              onTap: null,
+              density: CatchIndexRowSize.compact,
+              end: CatchRowEnd.control(
+                CatchToggleInput(
+                  value: true,
+                  semanticLabel: 'Waitlist when it’s full',
+                  contractExemption: 'Widgetbook specimen.',
+                  onChanged: (_) {},
+                ),
+              ),
+            ),
+          ],
         ),
       ),
       _state(

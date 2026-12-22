@@ -156,6 +156,7 @@ function runCli() {
     read("packages/catch_ui_lints/lib/src/catch_view_switch_rule.dart"),
     read("packages/catch_ui_lints/lib/src/catch_page_scroll_owner_rule.dart"),
     read("packages/catch_ui_lints/lib/src/catch_top_bar_button_rule.dart"),
+    read("packages/catch_ui_lints/lib/src/catch_row_end_rule.dart"),
   ].join("\n");
   const checkerSource = read("tool/architecture/check_ui_composition_contracts.dart");
   const harnessSource = read("tool/check_catch_ui_lints.sh");
