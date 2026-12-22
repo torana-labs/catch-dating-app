@@ -60,12 +60,13 @@ function refusalMessage(error: unknown, fallback: string): string {
     return publicCheckoutFlowCopy.places.guestNamesError;
   return fallback;
 }
-/** The booking as the ad tags see it: the event, the payment record, the amount and places. */
+/** The booking as the ad tags see it: the event, the payment record, the amount in its own currency, and places. */
 function adBooking(payment: PublicPayment) {
   return {
     eventId: payment.eventId,
     paymentId: payment.paymentId,
     amountPaise: payment.amountPaise,
+    currency: payment.currency,
     places: payment.placeCount ?? 1,
     mode: payment.mode,
   };

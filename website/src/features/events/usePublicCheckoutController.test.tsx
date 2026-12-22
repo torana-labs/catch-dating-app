@@ -69,7 +69,8 @@ it("tells the ad tags when the paid checkout opens and when that booking is conf
   expect(api.checkoutOpened).not.toHaveBeenCalled();
   act(() => result.current.setName("Maya"));
   await act(async () => {await result.current.pay();});
-  const booking = {eventId: "event1", paymentId: ready.paymentId, amountPaise: 10000, places: 1, mode: "test"};
+  const booking = {eventId: "event1", paymentId: ready.paymentId, amountPaise: 10000, currency: "INR", places: 1,
+    mode: "test"};
   expect(api.checkoutOpened).toHaveBeenCalledExactlyOnceWith(booking);
   expect(api.checkoutOpened.mock.invocationCallOrder[0]).toBeLessThan(api.open.mock.invocationCallOrder[0]);
   await waitFor(() => expect(api.bookingConfirmed).toHaveBeenCalledWith(booking));

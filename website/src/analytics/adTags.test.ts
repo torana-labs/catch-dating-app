@@ -23,7 +23,8 @@ const metaEvents = (name: string) => meta().filter(([command, pixel, event]) => 
   event === name);
 let ids = 0;
 const tags = () => createAdTags({hostAllowed: () => true, newId: () => `catch_1800000000000_generated${++ids}`});
-const booking: AdBooking = {eventId: "synthetic-run", paymentId: `pp_${"a".repeat(32)}`, amountPaise: 45000, places: 3, mode: "live"};
+const booking: AdBooking = {eventId: "synthetic-run", paymentId: `pp_${"a".repeat(32)}`, amountPaise: 45000, currency: "INR", places: 3,
+  mode: "live"};
 
 beforeEach(() => {
   delete globals().catchTagLayer;
@@ -133,7 +134,7 @@ describe("first-party Google tag and Meta Pixel", () => {
     expect(document.cookie).toMatch(/_ga=/u);
     const metaBefore = meta().length;
     expect(controller.pageView()).toBe(true);
-    expect(controller.viewItem({eventId: "synthetic-run", activityKind: "socialRun", city: "Pune", amountPaise: 45000})).toBe(true);
+    expect(controller.viewItem({eventId: "synthetic-run", activityKind: "socialRun", city: "Pune", amountPaise: 45000, currency: "INR"})).toBe(true);
     expect(meta().length).toBe(metaBefore);
     controller.sync(consent("essential", 7, "2026-11-18T11:30:00.000Z"));
     expect(google().at(-1)).toEqual(["consent", "update",
@@ -142,7 +143,7 @@ describe("first-party Google tag and Meta Pixel", () => {
     expect(document.cookie).toContain("keep=1");
     const before = [google().length, meta().length];
     expect(controller.pageView()).toBe(false);
-    expect(controller.viewItem({eventId: "synthetic-run", activityKind: "socialRun", city: "Pune", amountPaise: 45000})).toBe(false);
+    expect(controller.viewItem({eventId: "synthetic-run", activityKind: "socialRun", city: "Pune", amountPaise: 45000, currency: "INR"})).toBe(false);
     expect(controller.beginCheckout(booking)).toBe(false);
     expect([google().length, meta().length]).toEqual(before);
     // A new marketing choice grants again without loading the scripts twice.
@@ -170,7 +171,7 @@ describe("first-party Google tag and Meta Pixel", () => {
     window.history.replaceState(null, "", "/events/synthetic-run/");
     const controller = tags();
     controller.sync(consent("accepted"));
-    expect(controller.viewItem({eventId: "synthetic-run", activityKind: "socialRun", city: "Pune", amountPaise: 45000})).toBe(true);
+    expect(controller.viewItem({eventId: "synthetic-run", activityKind: "socialRun", city: "Pune", amountPaise: 45000, currency: "INR"})).toBe(true);
     expect(googleEvents("view_item")).toEqual([["event", "view_item", {send_to: "G-HZFG0DL2DK", event_id: "catch_1800000000000_generated" + ids,
       content_category: "guest", city: "Pune", value: 450, currency: "INR", items: [{item_id: "synthetic-run", item_category: "socialRun"}]}]]);
     expect(metaEvents("ViewContent")[0]?.[3]).toEqual({content_ids: ["synthetic-run"], content_type: "product",
@@ -197,6 +198,42 @@ describe("first-party Google tag and Meta Pixel", () => {
       content_category: "guest", num_items: 3, value: 450, currency: "INR"}, {eventID: booking.paymentId}]]);
     expect(sessionStorage.getItem("catch_ad_checkouts_v1")).toBeNull();
     assertNoForbiddenFields();
+  });
+
+  it("prices a page and a booking in their own currency, with that currency's decimal places", () => {
+    window.history.replaceState(null, "", "/events/synthetic-run/");
+    const controller = tags();
+    controller.sync(consent("accepted"));
+    expect(controller.viewItem({eventId: "synthetic-run", activityKind: "socialRun", city: "Kathmandu", amountPaise: 150050,
+      currency: "NPR"})).toBe(true);
+    expect(googleEvents("view_item")[0]?.[2]).toMatchObject({value: 1500.5, currency: "NPR"});
+    expect(metaEvents("ViewContent")[0]?.[3]).toMatchObject({value: 1500.5, currency: "NPR"});
+    const usd: AdBooking = {...booking, paymentId: `pp_${"b".repeat(32)}`, amountPaise: 2599, currency: "USD"};
+    expect(controller.beginCheckout(usd)).toBe(true);
+    expect(controller.purchase(usd)).toBe(true);
+    expect(googleEvents("begin_checkout")[0]?.[2]).toMatchObject({value: 25.99, currency: "USD"});
+    expect(googleEvents("purchase")[0]?.[2]).toMatchObject({value: 25.99, currency: "USD"});
+    expect(metaEvents("InitiateCheckout")[0]?.[3]).toMatchObject({value: 25.99, currency: "USD"});
+    expect(metaEvents("Purchase")[0]?.[3]).toMatchObject({value: 25.99, currency: "USD"});
+    // Yen has no minor unit: 4500 is ¥4,500, not ¥45.
+    const yen: AdBooking = {...booking, paymentId: `pp_${"c".repeat(32)}`, amountPaise: 4500, currency: "JPY"};
+    expect(controller.beginCheckout(yen)).toBe(true);
+    expect(controller.purchase(yen)).toBe(true);
+    expect(googleEvents("purchase")[1]?.[2]).toMatchObject({value: 4500, currency: "JPY"});
+    expect(metaEvents("Purchase")[1]?.[3]).toMatchObject({value: 4500, currency: "JPY"});
+  });
+
+  it("sends no price for an unknown currency, and no booking event at all", () => {
+    window.history.replaceState(null, "", "/events/synthetic-run/");
+    const controller = tags();
+    controller.sync(consent("accepted"));
+    expect(controller.viewItem({eventId: "synthetic-run", activityKind: "socialRun", city: "Pune", amountPaise: 45000,
+      currency: "rupees"})).toBe(true);
+    expect(googleEvents("view_item")[0]?.[2]).not.toHaveProperty("value");
+    expect(googleEvents("view_item")[0]?.[2]).not.toHaveProperty("currency");
+    expect(controller.beginCheckout({...booking, currency: ""})).toBe(false);
+    expect(controller.beginCheckout({...booking, currency: undefined} as never)).toBe(false);
+    expect(googleEvents("begin_checkout")).toEqual([]);
   });
 
   it("sends a host lead to Meta and the Google Ads conversion with the receipt id and the typed number for matching", () => {

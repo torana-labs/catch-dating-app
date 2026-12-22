@@ -48,11 +48,31 @@ export function newOrganizerTagEventId(random: () => string = () => crypto.rando
 }
 
 const validId = (id: unknown): id is string => typeof id === "string" && organizerEventIdPattern.test(id);
-const rupees = (paise: number) => Math.round(paise) / 100;
-const validAmount = (paise: unknown, minimum: number): paise is number =>
-  Number.isSafeInteger(paise) && (paise as number) >= minimum && (paise as number) <= 100_000_000;
+/**
+ * A currency's decimal places, from Intl: 2 for rupees and dollars, 0 for
+ * yen. Null for anything that is not an ISO 4217 code. The tags name no currency
+ * of their own; the booking or event page supplies it.
+ */
+export function currencyFractionDigits(currency: unknown): number | null {
+  if (typeof currency !== "string" || !/^[A-Z]{3}$/u.test(currency)) return null;
+  try {
+    return new Intl.NumberFormat("en", {style: "currency", currency}).resolvedOptions().maximumFractionDigits ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** An amount in a currency's minor units as the tags' `value`, in major units; null for an unknown currency. */
+export function majorUnitValue(amountMinor: number, currency: unknown): number | null {
+  const digits = currencyFractionDigits(currency);
+  return digits === null ? null : Math.round(amountMinor) / 10 ** digits;
+}
+
+const validAmount = (amount: unknown, minimum: number): amount is number =>
+  Number.isSafeInteger(amount) && (amount as number) >= minimum && (amount as number) <= 100_000_000;
 const validBooking = (booking: AdBooking) => booking?.mode === "live" && catchEventIdPattern.test(booking.eventId) &&
   paymentIdPattern.test(booking.paymentId) && validAmount(booking.amountPaise, 100) &&
+  currencyFractionDigits(booking.currency) !== null &&
   Number.isSafeInteger(booking.places) && booking.places >= 1 && booking.places <= 20;
 const clean = (value: unknown) => typeof value === "string" && value.trim() && !datingWords.test(value) ?
   value.trim().slice(0, 80) : undefined;
@@ -78,15 +98,15 @@ export function organizerPageView(page: OrganizerTagPage | null, id: string): Or
     meta: {name: "PageView", params: {}, eventID: id}});
 }
 
-/** `view_item` / `ViewContent` on the event's own public page: event id, activity kind, city, price. */
+/** `view_item` / `ViewContent` on the event's own public page: event id, activity kind, city, price in its currency. */
 export function organizerViewContent(page: OrganizerTagPage | null, facts: AdEventPageFacts, id: string):
   OrganizerTagCommand | null {
   if (!validId(id) || !catchEventIdPattern.test(facts?.eventId ?? "") || !eventPage(page, facts.eventId)) return null;
   const activity = typeof facts.activityKind === "string" && activityPattern.test(facts.activityKind) &&
     !datingWords.test(facts.activityKind) ? facts.activityKind : undefined;
   const city = clean(facts.city);
-  const value: Record<string, OrganizerTagValue> = validAmount(facts.amountPaise, 0) ?
-    {value: rupees(facts.amountPaise), currency: "INR"} : {};
+  const price = validAmount(facts.amountPaise, 0) ? majorUnitValue(facts.amountPaise, facts.currency) : null;
+  const value: Record<string, OrganizerTagValue> = price === null ? {} : {value: price, currency: facts.currency};
   return freeze({
     google: {name: "view_item", params: {...pageFields(page), event_id: id, ...(city ? {city} : {}), ...value,
       items: [{item_id: facts.eventId, ...(activity ? {item_category: activity} : {})}]}},
@@ -98,12 +118,13 @@ export function organizerViewContent(page: OrganizerTagPage | null, facts: AdEve
 function bookingCommand(google: "begin_checkout" | "purchase", meta: "InitiateCheckout" | "Purchase",
   page: OrganizerTagPage | null, booking: AdBooking, id: string): OrganizerTagCommand | null {
   if (!validId(id) || !validBooking(booking) || !eventPage(page, booking.eventId)) return null;
-  const value = rupees(booking.amountPaise);
+  const value = majorUnitValue(booking.amountPaise, booking.currency)!;
+  const {currency} = booking;
   return freeze({
     google: {name: google, params: {...pageFields(page), event_id: id, ...(google === "purchase" ? {transaction_id: id} : {}),
-      value, currency: "INR", items: [{item_id: booking.eventId, quantity: booking.places}]}},
+      value, currency, items: [{item_id: booking.eventId, quantity: booking.places}]}},
     meta: {name: meta, params: {content_ids: [booking.eventId], content_type: "product", num_items: booking.places,
-      value, currency: "INR"}, eventID: id},
+      value, currency}, eventID: id},
   });
 }
 
