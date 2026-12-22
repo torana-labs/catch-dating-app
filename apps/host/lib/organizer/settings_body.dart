@@ -90,6 +90,17 @@ class OrganizerSettingsBody extends StatelessWidget {
                   ? () => onAction(OrganizerSettingsAction.switchOrganizer)
                   : null,
             ),
+            // Agents connect to an organizer, so there are none without one.
+            if (organizers.isNotEmpty)
+              CatchIndexRow(
+                key: const ValueKey<String>('settings-row-agents'),
+                title: l10n.hostOrganizerSettingsAgents,
+                density: CatchIndexRowSize.regular,
+                chevron: true,
+                onTap: busy
+                    ? null
+                    : () => onAction(OrganizerSettingsAction.connectedAgents),
+              ),
             CatchIndexRow(
               key: const ValueKey<String>('settings-row-delete'),
               title: l10n.hostOrganizerSettingsDelete,

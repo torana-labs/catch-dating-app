@@ -57,6 +57,7 @@ Typed handoffs:
 | `OrganizerScreen` | `apps/host/lib/organizer/organizer_screen.dart` | Actions: sign_in, retry_organizer_workspace, switch_organizer, open_organizer_setting. |
 | `OrganizerPageEditScreen` | `apps/host/lib/organizer/page_edit_screen.dart` | Actions: update_organizer, update_organizer_media. |
 | `OrganizerSettingsScreen` | `apps/host/lib/organizer/settings_screen.dart` | Actions: save_host_profile, open_legal_link, request_account_deletion, sign_out. |
+| `OrganizerAgentsScreen` | `apps/host/lib/organizer/agents_screen.dart` | Actions: disconnect_agent, copy_agent_address. |
 | `HostOrganizerEditController` | `apps/host/lib/organizer/edit/host_organizer_edit_controller.dart` | Actions: update_organizer, update_organizer_media. |
 | `hostOrganizerScope` | `apps/host/lib/organizer/organizer_controller.dart` | Actions: retry_organizer_setting. |
 | `HostOrganizerDefaultsSaver` | `apps/host/lib/organizer/edit/host_organizer_defaults_saver.dart` | Actions: save_event_defaults. |
@@ -81,11 +82,15 @@ Typed handoffs:
 
 ## Data contracts
 
+- `contracts/callable_responses/disconnect_agent_response.schema.json`
 - `contracts/callable_responses/get_organizer_crm_summary_response.schema.json`
+- `contracts/callable_responses/list_agent_connections_response.schema.json`
 - `contracts/callables/add_organizer_manager_payload.schema.json`
 - `contracts/callables/create_razorpay_host_payment_account_payload.schema.json`
 - `contracts/callables/create_stripe_host_onboarding_link_payload.schema.json`
+- `contracts/callables/disconnect_agent_payload.schema.json`
 - `contracts/callables/host_analytics_query_payload.schema.json`
+- `contracts/callables/list_agent_connections_payload.schema.json`
 - `contracts/callables/refresh_razorpay_host_payment_account_payload.schema.json`
 - `contracts/callables/refresh_stripe_host_payment_account_payload.schema.json`
 - `contracts/callables/remove_organizer_manager_payload.schema.json`
@@ -118,6 +123,7 @@ Typed handoffs:
 - `apps/host/test/hosts/organizer/payments_body_test.dart`
 - `apps/host/test/hosts/events/event_defaults_details_test.dart`
 - `apps/host/test/hosts/events/event_defaults_retry_test.dart`
+- `apps/host/test/organizer/agents_screen_test.dart`
 
 ## Maintenance
 

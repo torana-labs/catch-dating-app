@@ -812,6 +812,12 @@
           "role": "Actions: save_host_profile, open_legal_link, request_account_deletion, sign_out."
         },
         {
+          "id": "agents_screen",
+          "file": "apps/host/lib/organizer/agents_screen.dart",
+          "symbol": "OrganizerAgentsScreen",
+          "role": "Actions: disconnect_agent, copy_agent_address."
+        },
+        {
           "id": "edit_controller",
           "file": "apps/host/lib/organizer/edit/host_organizer_edit_controller.dart",
           "symbol": "HostOrganizerEditController",
@@ -906,13 +912,17 @@
         "contracts/callables/add_organizer_manager_payload.schema.json",
         "contracts/callables/create_razorpay_host_payment_account_payload.schema.json",
         "contracts/callables/create_stripe_host_onboarding_link_payload.schema.json",
+        "contracts/callables/disconnect_agent_payload.schema.json",
         "contracts/callables/host_analytics_query_payload.schema.json",
+        "contracts/callables/list_agent_connections_payload.schema.json",
         "contracts/callables/refresh_razorpay_host_payment_account_payload.schema.json",
         "contracts/callables/refresh_stripe_host_payment_account_payload.schema.json",
         "contracts/callables/remove_organizer_manager_payload.schema.json",
         "contracts/callables/transfer_organizer_ownership_payload.schema.json",
         "contracts/callables/update_organizer_payload.schema.json",
+        "contracts/callable_responses/disconnect_agent_response.schema.json",
         "contracts/callable_responses/get_organizer_crm_summary_response.schema.json",
+        "contracts/callable_responses/list_agent_connections_response.schema.json",
         "contracts/firestore/organizers.schema.json",
         "contracts/firestore/event_attendees.schema.json",
         "contracts/firestore/host_analytics_snapshots.schema.json",
@@ -952,7 +962,8 @@
         "apps/host/test/hosts/organizer/team_settings_memberships_test.dart",
         "apps/host/test/hosts/organizer/payments_body_test.dart",
         "apps/host/test/hosts/events/event_defaults_details_test.dart",
-        "apps/host/test/hosts/events/event_defaults_retry_test.dart"
+        "apps/host/test/hosts/events/event_defaults_retry_test.dart",
+        "apps/host/test/organizer/agents_screen_test.dart"
       ]
     }
   ]
