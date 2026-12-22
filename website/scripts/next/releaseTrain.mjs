@@ -7,6 +7,7 @@ import {setTimeout as sleep} from "node:timers/promises";
 import {fileURLToPath} from "node:url";
 import {waitMainMarketingValidation} from "../../../tool/ci/wait_main_marketing_validation.mjs";
 import {canonicalRepository} from "../../../tool/lib/canonical_repository.mjs";
+import {ghRead} from "../../../tool/lib/gh_read_retry.mjs";
 import {currentReleaseLineage, sourceCiJobs} from "./previewRelease.mjs";
 import {sourceCiPasses} from "../../../tool/ci/required_ci_floor.mjs";
 import {brand} from "../../../packages/brand/index.mjs";
@@ -47,7 +48,14 @@ function command(name, args, options = {}) {
   assert.equal(result.status, 0, result.stderr || `${name} failed`);
   return result.stdout.trim();
 }
-const github = (endpoint) => JSON.parse(command("gh", ["api", "-H", "Cache-Control: no-cache", endpoint]));
+// Reads retry a GitHub 502/503/504 or dropped connection a few times: one
+// HTTP 503 failed a promotion's poll after its dispatch (22 Dec 2026). The
+// dispatches and downloads above and below run once.
+export function github(endpoint, {read = ghRead} = {}) {
+  const result = read(["api", "-H", "Cache-Control: no-cache", endpoint], {maxBuffer: 32 * 1024 * 1024});
+  assert.equal(result.status, 0, result.stderr || "gh api failed");
+  return JSON.parse(result.stdout);
+}
 
 /**
  * Whether this train should release, and what. Pure, so every skip and

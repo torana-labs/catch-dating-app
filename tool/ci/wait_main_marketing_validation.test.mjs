@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {inspectMarketingValidation, isMainCiSource, selectCaptureBinding, selectSameSourceRun, waitMainMarketingValidation} from "./wait_main_marketing_validation.mjs";
+import {ghRead} from "../lib/gh_read_retry.mjs";
+import {githubRequest, inspectMarketingValidation, isMainCiSource, selectCaptureBinding, selectSameSourceRun, waitMainMarketingValidation} from "./wait_main_marketing_validation.mjs";
 const repository = "owner/repo", sourceSha = "a".repeat(40);
 const canonical = {id: 7, path: ".github/workflows/ci.yml"};
 const run = {id: 10, run_number: 9, run_attempt: 2, workflow_id: 7,
@@ -367,4 +368,25 @@ test("Required CI success never stands in for missing Marketing validation or ca
   const noArtifact = await waitMainMarketingValidation(fixture({results: skippedWebsite, fullRuns: [floorRun],
     fullResults: floorJobs, fullArtifacts: []})).catch((error) => error);
   assert.ok(noArtifact instanceof Error, "a run without its exact capture artifact cannot authorize a release");
+});
+
+// 22 Dec 2026: one HTTP 503 after 32 minutes of waiting failed run 51104932752.
+test("a GitHub read retries a transient 503 and still fails once the retries run out", () => {
+  const outage = {status: 1, stdout: "", stderr: "gh: No server is currently available to service your request. (HTTP 503)\n"};
+  const answers = (results) => {
+    const calls = [];
+    const read = (args, options) => ghRead(args, {...options, onRetry: () => {}, sleep: () => {},
+      spawn: (name, spawnArgs) => { calls.push(spawnArgs); return results[Math.min(calls.length, results.length) - 1]; }});
+    return {calls, read};
+  };
+  const recovered = answers([outage, {status: 0, stdout: '{"id": 7}', stderr: ""}]);
+  assert.deepEqual(githubRequest("repos/owner/repo/actions/workflows/ci.yml", {read: recovered.read}), {id: 7});
+  assert.equal(recovered.calls.length, 2);
+  assert.deepEqual(recovered.calls[1], ["api", "-H", "Cache-Control: no-cache", "repos/owner/repo/actions/workflows/ci.yml"]);
+  const down = answers([outage]);
+  assert.throws(() => githubRequest("repos/owner/repo/actions/runs/1/jobs", {paginate: true, read: down.read}), /HTTP 503/u);
+  assert.equal(down.calls.length, 4);
+  const missing = answers([{status: 1, stdout: "", stderr: "gh: Not Found (HTTP 404)"}]);
+  assert.throws(() => githubRequest("repos/owner/repo/actions/runs/1", {read: missing.read}), /HTTP 404/u);
+  assert.equal(missing.calls.length, 1, "a permanent failure is not retried");
 });

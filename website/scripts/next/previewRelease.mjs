@@ -7,6 +7,7 @@ import {fileURLToPath} from "node:url";
 import {isMainCiSource, waitMainMarketingValidation} from "../../../tool/ci/wait_main_marketing_validation.mjs";
 import {sourceCiPasses} from "../../../tool/ci/required_ci_floor.mjs";
 import {canonicalRepository} from "../../../tool/lib/canonical_repository.mjs";
+import {ghRead} from "../../../tool/lib/gh_read_retry.mjs";
 import {brand} from "../../../packages/brand/index.mjs";
 
 export const preview = Object.freeze({
@@ -22,15 +23,21 @@ function command(name, args, options = {}) {
   assert.equal(result.status, 0, result.stderr || `${name} failed`);
   return result.stdout.trim();
 }
+// Reads retry a GitHub 502/503/504 or dropped connection a few times
+// (tool/lib/gh_read_retry.mjs); the release train waits on these after long runs.
+function ghApi(args) {
+  const result = ghRead(["api", "-H", "Cache-Control: no-cache", ...args], {maxBuffer: 32 * 1024 * 1024});
+  assert.equal(result.status, 0, result.stderr || "gh api failed");
+  return JSON.parse(result.stdout);
+}
 function github(endpoint) {
-  return JSON.parse(command("gh", ["api", "-H", "Cache-Control: no-cache", endpoint]));
+  return ghApi([endpoint]);
 }
 /**
  * A source CI run's jobs for its own attempt, read only when the run did not
  * succeed outright: the sprint floor then needs its Required CI job.
  */
-export function sourceCiJobs(run, read = (endpoint) => JSON.parse(command("gh",
-  ["api", "-H", "Cache-Control: no-cache", "--paginate", "--slurp", endpoint]))) {
+export function sourceCiJobs(run, read = (endpoint) => ghApi(["--paginate", "--slurp", endpoint])) {
   if (run?.conclusion === "success") return undefined;
   const pages = read(`repos/${run.repository.full_name}/actions/runs/${run.id}/attempts/${run.run_attempt}/jobs?per_page=100`);
   assert.ok(Array.isArray(pages) && pages.every((page) => Array.isArray(page.jobs)), "Malformed source CI job pages.");
