@@ -7,9 +7,10 @@
   cursor: pointer;
 }
 .checkbox {
+  --catch-checkbox-box: 18px;
   flex: none;
-  width: 18px;
-  height: 18px;
+  width: var(--catch-checkbox-box);
+  height: var(--catch-checkbox-box);
   margin: 0;
   accent-color: var(--catch-theme-primary);
   color-scheme: light;
@@ -22,7 +23,7 @@
 .field[data-described] .checkbox {
   font-size: var(--catch-typography-role-body-small-size);
   line-height: var(--catch-typography-role-body-small-line-height);
-  margin-block-start: calc((1lh - 18px) / 2);
+  margin-block-start: calc((1lh - var(--catch-checkbox-box)) / 2);
 }
 .copy { display: flex; flex-direction: column; min-width: 0; gap: var(--catch-space-s1); }
 .field[data-disabled] { opacity: 0.40; cursor: default; }
