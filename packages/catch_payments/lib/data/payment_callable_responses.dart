@@ -86,3 +86,134 @@ final class StripeHostOnboardingLinkCallableResponseFormatException
     implements Exception {
   const StripeHostOnboardingLinkCallableResponseFormatException();
 }
+
+/// Where an organizer's onboarded payment account stands, as the
+/// `organizerPaymentConnections` document's `status`.
+enum HostPaymentAccountConnectionStatus {
+  connecting,
+  ready,
+  needsAttention,
+  disconnected,
+}
+
+/// What a host payment account refresh callable returns
+/// (`refreshStripeHostPaymentAccount`, `refreshRazorpayHostPaymentAccount`):
+/// `{connection}`, the organizer's onboarded account as the server just
+/// rewrote it from the provider, or null when onboarding never started.
+final class HostPaymentAccountRefreshCallableResponse {
+  const HostPaymentAccountRefreshCallableResponse({required this.connection});
+
+  /// Throws [HostPaymentAccountRefreshCallableResponseFormatException] for
+  /// anything but a map with a `connection` key, so an unreadable answer is
+  /// never taken for an organizer with no account.
+  factory HostPaymentAccountRefreshCallableResponse.fromCallableData(
+    Object? data,
+  ) {
+    if (data case final Map<Object?, Object?> map
+        when map.containsKey('connection')) {
+      return switch (map['connection']) {
+        null => const HostPaymentAccountRefreshCallableResponse(
+          connection: null,
+        ),
+        final Map<Object?, Object?> connection =>
+          HostPaymentAccountRefreshCallableResponse(
+            connection: HostPaymentAccountConnection._fromMap(connection),
+          ),
+        _ =>
+          throw const HostPaymentAccountRefreshCallableResponseFormatException(),
+      };
+    }
+    throw const HostPaymentAccountRefreshCallableResponseFormatException();
+  }
+
+  final HostPaymentAccountConnection? connection;
+}
+
+/// An organizer's onboarded account at a provider: only what the app shows,
+/// never the document's tokens or timestamps.
+final class HostPaymentAccountConnection {
+  const HostPaymentAccountConnection({
+    required this.status,
+    required this.accountId,
+    this.lastErrorCode,
+    this.disconnected = false,
+    this.onboardingComplete = false,
+    this.chargesEnabled = false,
+    this.payoutsEnabled = false,
+    this.restricted = false,
+    this.requirementsDue = false,
+  });
+
+  factory HostPaymentAccountConnection._fromMap(Map<Object?, Object?> map) {
+    final status = HostPaymentAccountConnectionStatus.values
+        .asNameMap()[map['status']];
+    if (status == null) {
+      throw const HostPaymentAccountRefreshCallableResponseFormatException();
+    }
+    final onboarding = switch (map['onboarding']) {
+      final Map<Object?, Object?> onboarding => onboarding,
+      _ => const <Object?, Object?>{},
+    };
+    bool listed(Object? value) => value is List && value.isNotEmpty;
+    final accountId = map['accountId'];
+    final lastErrorCode = map['lastErrorCode'];
+    return HostPaymentAccountConnection(
+      status: status,
+      accountId: accountId is String && accountId.isNotEmpty ? accountId : null,
+      lastErrorCode: lastErrorCode is String && lastErrorCode.isNotEmpty
+          ? lastErrorCode
+          : null,
+      disconnected: map['disconnectedAt'] != null,
+      onboardingComplete: onboarding['status'] == 'complete',
+      chargesEnabled: onboarding['chargesEnabled'] == true,
+      payoutsEnabled: onboarding['payoutsEnabled'] == true,
+      restricted:
+          onboarding['status'] == 'restricted' ||
+          onboarding['disabledReason'] != null,
+      requirementsDue:
+          listed(onboarding['requirementsCurrentlyDue']) ||
+          listed(onboarding['requirementsPastDue']),
+    );
+  }
+
+  final HostPaymentAccountConnectionStatus status;
+
+  /// The provider's account id; null before the provider made one.
+  final String? accountId;
+
+  /// Set when setup failed; the account takes no payments while it is.
+  final String? lastErrorCode;
+
+  /// The document records a disconnection.
+  final bool disconnected;
+
+  /// The provider reports onboarding complete.
+  final bool onboardingComplete;
+  final bool chargesEnabled;
+  final bool payoutsEnabled;
+
+  /// The provider restricted or disabled the account.
+  final bool restricted;
+
+  /// The provider still wants details, now or past due.
+  final bool requirementsDue;
+
+  /// Matches the server's checkout readiness check for an onboarded Stripe
+  /// account (`readyAccount` in functions/src/payments/stripe/
+  /// stripeCollection.ts): the server takes payments on exactly this.
+  bool get ready =>
+      status == HostPaymentAccountConnectionStatus.ready &&
+      !disconnected &&
+      lastErrorCode == null &&
+      accountId != null &&
+      onboardingComplete &&
+      chargesEnabled &&
+      payoutsEnabled &&
+      !restricted &&
+      !requirementsDue;
+}
+
+final class HostPaymentAccountRefreshCallableResponseFormatException
+    implements Exception {
+  const HostPaymentAccountRefreshCallableResponseFormatException();
+}

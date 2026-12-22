@@ -186,6 +186,128 @@ class OrganizerPaymentsBody extends StatelessWidget {
         ],
       ),
     );
+    // The account at the market's provider that onboards it on its own
+    // hosted pages (Stripe Connect): where it stands, read from the
+    // provider, and the commands that open or resume onboarding and read it
+    // again. The state holds one such account, so one card shows it.
+    final onboarding = state.providers
+        .where(
+          (provider) =>
+              hostPaymentConnectPath(provider) ==
+              HostPaymentConnectPath.onboarding,
+        )
+        .firstOrNull;
+    final Widget? onboardingCard;
+    if (onboarding == null) {
+      onboardingCard = null;
+    } else {
+      final connection = state.connectionOf(onboarding);
+      final error = state.onboardedError;
+      final pending = state.onboardedPending;
+      final keyPrefix = 'payments-${onboarding.name}';
+      final title = CatchText(
+        l10n.hostPaymentConnectionAccountTitle(providerLabel: onboarding.label),
+        variant: CatchTextVariant.titleRow,
+      );
+      void send(HostPaymentConnectionAction action) =>
+          onConnection(onboarding, action);
+      final status = pending
+          ? CatchButtonStatus.loading
+          : CatchButtonStatus.idle;
+      // Onboarding opens, or resumes where the organizer left it, until the
+      // provider reports the account ready.
+      final onboard =
+          connection == null || connection == HostPaymentConnectionState.ready
+          ? null
+          : CatchButton(
+              key: ValueKey<String>('$keyPrefix-connect'),
+              label: l10n.hostKeyConnectionConnect(provider: onboarding.label),
+              size: CatchButtonSize.sm,
+              trailing: CatchIcon(CatchIcons.openExternal),
+              status: status,
+              onPressed: pending
+                  ? null
+                  : () => send(
+                      connection == HostPaymentConnectionState.notConnected
+                          ? HostPaymentConnectionAction.connect
+                          : HostPaymentConnectionAction.reconnect,
+                    ),
+            );
+      final check =
+          connection == null ||
+              connection == HostPaymentConnectionState.notConnected
+          ? null
+          : CatchButton(
+              key: ValueKey<String>('$keyPrefix-refresh'),
+              label: l10n.hostOrganizerRazorpayRefresh,
+              variant: CatchButtonVariant.quiet,
+              size: CatchButtonSize.sm,
+              status: onboard == null ? status : CatchButtonStatus.idle,
+              onPressed: pending
+                  ? null
+                  : () => send(HostPaymentConnectionAction.refresh),
+            );
+      onboardingCard = switch (connection) {
+        null when error == null => CatchSkeleton.content(
+          child: CatchSurface(child: title),
+        ),
+        null => CatchNotice.inline(
+          key: ValueKey<String>('$keyPrefix-unreadable'),
+          body: l10n.hostPageProofFailed,
+          tone: CatchNoticeTone.warning,
+          action: CatchNoticeAction(
+            label: l10n.hostOrganizerRetry,
+            onPressed: () => send(HostPaymentConnectionAction.retry),
+          ),
+        ),
+        final connection => CatchSurface(
+          key: ValueKey<String>('$keyPrefix-card'),
+          child: CatchStack(
+            children: [
+              CatchStack(
+                direction: CatchStackDirection.row,
+                justify: CatchStackJustify.between,
+                align: CatchStackAlign.center,
+                children: [
+                  Flexible(child: title),
+                  switch (connection) {
+                    HostPaymentConnectionState.ready => CatchBadge(
+                      label: l10n.hostOrganizerRazorpayConnected,
+                      tone: CatchBadgeTone.success,
+                      dot: true,
+                    ),
+                    HostPaymentConnectionState.connecting => CatchBadge(
+                      label: l10n.hostOrganizerRazorpayConnecting,
+                      tone: CatchBadgeTone.warning,
+                      dot: true,
+                    ),
+                    HostPaymentConnectionState.needsReconnect => CatchBadge(
+                      label: l10n.hostOrganizerRazorpayNeedsReconnect,
+                      tone: CatchBadgeTone.warning,
+                      dot: true,
+                    ),
+                    HostPaymentConnectionState.notConnected => CatchBadge(
+                      label: l10n.hostPaymentConnectionNotConnected,
+                      dot: true,
+                    ),
+                  },
+                ],
+              ),
+              CatchStack(
+                direction: CatchStackDirection.row,
+                wrap: true,
+                children: [?onboard, ?check],
+              ),
+              if (error != null)
+                CatchNotice.inline(
+                  body: l10n.hostPageProofFailed,
+                  tone: CatchNoticeTone.warning,
+                ),
+            ],
+          ),
+        ),
+      };
+    }
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
@@ -203,6 +325,7 @@ class OrganizerPaymentsBody extends StatelessWidget {
               (final card?, final keyProvider?) => card(keyProvider),
               _ => null,
             },
+            HostPaymentConnectPath.onboarding => onboardingCard,
             // A provider the app cannot connect yet: its name and where it
             // stands, with no command.
             HostPaymentConnectPath.none => CatchSurface(
