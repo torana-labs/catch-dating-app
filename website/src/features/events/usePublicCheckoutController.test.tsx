@@ -209,6 +209,25 @@ it("recovers an existing checkout without creating a second order", async () => 
   await act(async () => {await result.current.pay();});
   expect(api.call.mock.calls.every(([input]) => input.action === "find" || input.action === "status")).toBe(true);
 });
+it.each([
+  ["legacy Razorpay step", {type: "razorpayCheckout"}],
+  ["provider-keyed SDK step", {type: "sdkCheckout", provider: "razorpay"}],
+])("opens Razorpay's checkout for the %s", async (_name, nextAction) => {
+  api.call.mockResolvedValue(response({...ready, nextAction}));
+  const {result} = renderHook(() => usePublicCheckoutController("event1", null), {wrapper});
+  await waitFor(() => expect(result.current.payment?.paymentId).toBe(ready.paymentId));
+  await act(async () => {await result.current.pay();});
+  expect(api.open).toHaveBeenCalledOnce();
+  expect(api.open.mock.calls[0][0]).toEqual(ready.checkout);
+});
+it("never opens a checkout for an SDK provider the site cannot open", async () => {
+  api.call.mockResolvedValue(response({...ready, nextAction: {type: "sdkCheckout", provider: "futurepay"}}));
+  const {result} = renderHook(() => usePublicCheckoutController("event1", null), {wrapper});
+  await waitFor(() => expect(api.call).toHaveBeenCalled());
+  await act(async () => {await result.current.pay();});
+  expect(result.current.payment).toBeNull();
+  expect(api.open).not.toHaveBeenCalled();
+});
 it("discards old-account prepare before opening checkout", async () => {
   let resolve!: (value: unknown) => void;
   api.call.mockImplementation((input) => input.action === "find" ? Promise.resolve(response()) : input.action === "quote" ? Promise.resolve({...response(), quote}) : new Promise((done) => {resolve = done;}));

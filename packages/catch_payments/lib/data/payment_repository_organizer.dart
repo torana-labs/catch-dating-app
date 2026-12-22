@@ -105,20 +105,23 @@ extension OrganizerPaymentCheckout on PaymentRepository {
         'Your payment is being checked. Open the event again in a moment.',
       );
     }
+    // An SDK this app has no checkout for takes the unsupported path before
+    // any attempt starts.
+    if (action is SdkCheckoutAction && !_checkouts.supports(action.provider)) {
+      throw const PaidBookingUnsupportedException();
+    }
     final attempt = _PaymentAttempt(
       session.eventId,
       paymentId: payment.paymentId,
-      provider: switch (action) {
-        RazorpayCheckoutAction() => 'razorpay',
-        final HostedPaymentPageAction page => page.provider,
-      },
+      provider: action.provider,
     );
     _returnLinkPayments.remove(payment.paymentId);
     _activeAttempt = attempt;
     unawaited(switch (action) {
-      RazorpayCheckoutAction() => _openOrganizerCheckout(
+      final SdkCheckoutAction sdk => _openOrganizerCheckout(
         attempt,
         payment,
+        sdk,
         method: method,
         displayName: displayName,
         description: description,
@@ -165,7 +168,8 @@ extension OrganizerPaymentCheckout on PaymentRepository {
 
   Future<void> _openOrganizerCheckout(
     _PaymentAttempt attempt,
-    OrganizerCheckoutPayment payment, {
+    OrganizerCheckoutPayment payment,
+    SdkCheckoutAction action, {
     required OrganizerPaymentMethod? method,
     required String displayName,
     required String description,
@@ -173,44 +177,19 @@ extension OrganizerPaymentCheckout on PaymentRepository {
     required String userContact,
   }) async {
     try {
-      final checkout = _razorpayFactory!();
-      attempt.checkout = checkout;
-      final order = payment.checkout!;
-      if (order.expiresAtMillis <= DateTime.now().millisecondsSinceEpoch) {
-        throw const PaymentFailedException(
-          'This checkout has expired. Please try again.',
-        );
-      }
-      checkout.configure(
-        onSuccess: (result) =>
-            _onOrganizerSuccess(attempt, payment, order, result),
-        onFailure: (result) => _onError(attempt, result),
-      );
-      if (!_ownsAttempt(attempt)) return;
-      attempt.deadline = Timer(const Duration(minutes: 10), () {
-        _failAttempt(
+      _checkouts.open(
+        action,
+        razorpay: (checkout) => _openOrganizerRazorpay(
           attempt,
-          const PaymentFailedException(
-            'The payment took too long. Please check its status before retrying.',
-          ),
-        );
-      });
-      checkout.open({
-        'key': order.publicToken,
-        'order_id': order.orderId,
-        'amount': order.amountPaise,
-        'currency': order.currency,
-        'name': Brand.name,
-        'description': description,
-        'prefill': {
-          'name': displayName,
-          'email': userEmail,
-          'contact': userContact,
-          'method': ?method?.razorpayMethod,
-        },
-        'config': ?method?.razorpayDisplayConfig(),
-        'theme': {'color': '#16140F'},
-      });
+          payment,
+          checkout,
+          method: method,
+          displayName: displayName,
+          description: description,
+          userEmail: userEmail,
+          userContact: userContact,
+        ),
+      );
     } catch (error, stackTrace) {
       // The caller awaits the attempt result, not this unawaited task;
       // _failAttempt forwards the normalized error and stack to that result.
@@ -224,6 +203,56 @@ extension OrganizerPaymentCheckout on PaymentRepository {
         stackTrace,
       );
     }
+  }
+
+  /// Opens Razorpay's checkout on the [method] the guest chose.
+  void _openOrganizerRazorpay(
+    _PaymentAttempt attempt,
+    OrganizerCheckoutPayment payment,
+    RazorpayCheckout checkout, {
+    required OrganizerPaymentMethod? method,
+    required String displayName,
+    required String description,
+    required String userEmail,
+    required String userContact,
+  }) {
+    attempt.checkout = checkout;
+    final order = payment.checkout!;
+    if (order.expiresAtMillis <= DateTime.now().millisecondsSinceEpoch) {
+      throw const PaymentFailedException(
+        'This checkout has expired. Please try again.',
+      );
+    }
+    checkout.configure(
+      onSuccess: (result) =>
+          _onOrganizerSuccess(attempt, payment, order, result),
+      onFailure: (result) => _onError(attempt, result),
+    );
+    if (!_ownsAttempt(attempt)) return;
+    attempt.deadline = Timer(const Duration(minutes: 10), () {
+      _failAttempt(
+        attempt,
+        const PaymentFailedException(
+          'The payment took too long. Please check its status before retrying.',
+        ),
+      );
+    });
+    checkout.open({
+      'key': order.publicToken,
+      'order_id': order.orderId,
+      'amount': order.amountPaise,
+      'currency': order.currency,
+      'name': Brand.name,
+      'description': description,
+      'prefill': {
+        'name': displayName,
+        'email': userEmail,
+        'contact': userContact,
+        'method': ?method?.razorpayMethod,
+      },
+      'config': ?method?.razorpayDisplayConfig(),
+      'theme': {'color': '#16140F'},
+    });
   }
 
   /// Opens the provider's hosted page in the browser, then, when the guest
