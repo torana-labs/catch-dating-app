@@ -11,6 +11,7 @@ vi.mock("../account/SignInSheet", async () => {
   return {SignInButton: ({label, onSignedIn}: {label: string; onSignedIn?: () => void}) =>
     <CatchButton label={label} onPressed={() => onSignedIn?.()} />};
 });
+import {brand} from "../../content/brand";
 import {agentConnectCopy as copy} from "../../content/agents";
 import {AgentConnectPage} from "./AgentConnectPage";
 import type {AgentConnection} from "./agentsModel";
@@ -69,7 +70,7 @@ it("asks a signed-out visitor to sign in, then goes on with the same request", a
   act(() => signIn({uid: "member"} as User));
   await screen.findByRole("heading", {level: 1, name: "Example Agent wants to connect to Harbor Lane Runners"});
   expect(api.get).toHaveBeenCalledExactlyOnceWith({requestId});
-  expect(screen.getByText("This is the name the agent gave itself. Outmore hasn't checked it. You'll return to agent.example."))
+  expect(screen.getByText(`This is the name the agent gave itself. ${brand.name} hasn't checked it. You'll return to agent.example.`))
     .toBeTruthy();
 });
 
@@ -129,7 +130,7 @@ it("chooses the only organizer silently, and none of several until the member do
   expect(button(copy.allow).disabled).toBe(false);
   cleanup();
   await openSignedIn({...connection, organizers: [harbor, lantern]});
-  expect(screen.getByRole("heading", {level: 1, name: "Example Agent wants to connect to Outmore"})).toBeTruthy();
+  expect(screen.getByRole("heading", {level: 1, name: `Example Agent wants to connect to ${brand.name}`})).toBeTruthy();
   expect(screen.getAllByRole("radio", {checked: false})).toHaveLength(2);
   expect(button(copy.allow).disabled).toBe(true);
   fireEvent.click(screen.getByRole("radio", {name: "Lantern Lane"}));

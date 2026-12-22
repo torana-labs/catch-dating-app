@@ -10,6 +10,7 @@ vi.mock("../account/SignInSheet", async () => {
   const {CatchButton} = await import("@catch/web-ui");
   return {SignInButton: ({label}: {label: string}) => <CatchButton label={label} onPressed={() => undefined} />};
 });
+import {brand} from "../../content/brand";
 import {connectedAgentsCopy as copy} from "../../content/agents";
 import {ConnectedAgentsPage} from "./ConnectedAgentsPage";
 import type {ConnectedAgent, ConnectedOrganizer} from "./agentsModel";
@@ -132,10 +133,10 @@ it("with no agents it gives the address to add, and copies it", async () => {
   vi.stubGlobal("navigator", {clipboard: {writeText}});
   await openSignedIn([{...harbor, agents: []}]);
   expect(screen.getByText(copy.empty.title)).toBeTruthy();
-  expect(screen.getByText("https://joinoutmore.com/mcp")).toBeTruthy();
+  expect(screen.getByText(`${brand.web.origin}/mcp`)).toBeTruthy();
   fireEvent.click(screen.getByRole("button", {name: copy.empty.copy}));
   expect(await screen.findByText(copy.empty.copied)).toBeTruthy();
-  expect(writeText).toHaveBeenCalledWith("https://joinoutmore.com/mcp");
+  expect(writeText).toHaveBeenCalledWith(`${brand.web.origin}/mcp`);
   writeText.mockRejectedValue(new Error("blocked"));
   fireEvent.click(screen.getByRole("button", {name: copy.empty.copy}));
   expect(await screen.findByText(copy.empty.copyFailed)).toBeTruthy();

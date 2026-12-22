@@ -1,3 +1,4 @@
+import {brand} from "../../content/brand";
 import {expect, it} from "vitest";
 import {
   agentRefusal,
@@ -60,7 +61,7 @@ it("prints names the agent chose without letting them change the page's words", 
   expect(shownName("Example\u202E Agent", "x")).toBe("Example Agent");
   expect(shownName("  ", "Unnamed agent")).toBe("Unnamed agent");
   // Braces would read as a copy template's own token and throw.
-  expect(requestTitle({...connection, clientName: "{organizer}"}, null)).toBe("organizer wants to connect to Outmore");
+  expect(requestTitle({...connection, clientName: "{organizer}"}, null)).toBe(`organizer wants to connect to ${brand.name}`);
   expect(requestLead({...connection, redirectHost: "{agent}"})).toContain("You'll return to agent.");
 });
 
