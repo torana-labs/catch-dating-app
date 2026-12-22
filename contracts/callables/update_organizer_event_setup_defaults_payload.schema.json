@@ -289,6 +289,7 @@
           ]
         },
         "reusablePaymentPage": {
+          "description": "Deprecated: older Host builds send this; the server maps it onto collectionMethods.paymentLink. Remove after the Host build that writes collectionMethods ships. A set page turns the payment link on with its url; a clear turns it off. A command carries this or collectionMethods, not both.",
           "oneOf": [
             {
               "type": "object",

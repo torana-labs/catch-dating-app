@@ -190,7 +190,7 @@ test("malformed private source fails closed", async () => {
 });
 
 
-test("real payment-page validation rejects unsafe storage without writes",
+test("an older Host build's payment page maps onto the payment link",
   async () => {
     const h = harness();
     for (const page of [
@@ -208,11 +208,107 @@ test("real payment-page validation rejects unsafe storage without writes",
         url: "https://payments.example/offer", reusableForEvents: true,
       }},
     }});
-    assert.equal(saved.current.preferences.reusablePaymentPage?.url,
-      "https://payments.example/offer");
+    const on = {...defaultCollectionMethods(), paymentLink:
+      {enabled: true, url: "https://payments.example/offer"}};
+    assert.deepEqual(saved.current.preferences.collectionMethods, on);
+    assert.equal("reusablePaymentPage" in saved.current.preferences, false);
+    const stored = h.rows.get("organizerEventSetupDefaults/org1") as
+      {eventSetup: Record<string, unknown>};
+    assert.deepEqual(stored.eventSetup.collectionMethods, on);
+    assert.equal("reusablePaymentPage" in stored.eventSetup, false);
     assert.equal(h.rows.get("organizers/org1")?.reusablePaymentPage, undefined);
+    const cleared = await updateManagerEventSetupDefaults({actorUid: "host1",
+      deps: h.deps, command: {organizerId: "org1", requestId: "request_002",
+        expectedRevision: 1,
+        reviewedDefaultsHash: saved.current.reviewedDefaultsHash,
+        changes: {reusablePaymentPage: {mode: "clear"}}}});
+    assert.deepEqual(cleared.current.preferences.collectionMethods,
+      defaultCollectionMethods());
+    await assert.rejects(updateManagerEventSetupDefaults({actorUid: "host1",
+      deps: h.deps, command: {organizerId: "org1", requestId: "request_003",
+        expectedRevision: 2,
+        reviewedDefaultsHash: cleared.current.reviewedDefaultsHash,
+        changes: {reusablePaymentPage: {mode: "clear"},
+          collectionMethods: {mode: "set",
+            value: defaultCollectionMethods()}}}}),
+    {code: "invalid-argument"});
   });
 
+test("a stored reusable page folds into the payment link", async () => {
+  const h = harness();
+  const page = {url: "https://payments.example/offer",
+    reusableForEvents: true};
+  const link = {enabled: true, url: page.url};
+  // The shape of contracts/fixtures/valid/organizer_setup_preferences_sparse.
+  h.rows.set("organizerEventSetupDefaults/org1", {organizerId: "org1",
+    revision: 3, eventSetup: {currency: "INR", reusablePaymentPage: page,
+      collectionMethods: defaultCollectionMethods()}});
+  const current = await read(h.deps);
+  assert.deepEqual(current.preferences, {currency: "INR",
+    collectionMethods: {...defaultCollectionMethods(), paymentLink: link}});
+  // The next save stores only the folded link.
+  await update(h.deps, {expectedRevision: 3});
+  const stored = h.rows.get("organizerEventSetupDefaults/org1") as
+    {eventSetup: Record<string, unknown>};
+  assert.equal("reusablePaymentPage" in stored.eventSetup, false);
+  assert.deepEqual(stored.eventSetup.collectionMethods,
+    {...defaultCollectionMethods(), paymentLink: link});
+  assert.equal(stored.eventSetup.offerValidityMinutes, 30);
+});
+
+test("a folded page keeps the defaults hash the page gave", async () => {
+  const h = harness();
+  const url = "https://payments.example/offer";
+  h.rows.set("organizerEventSetupDefaults/org1", {organizerId: "org1",
+    revision: 3, eventSetup: {currency: "INR",
+      reusablePaymentPage: {url, reusableForEvents: true}}});
+  const folded = await read(h.deps);
+  h.rows.set("organizerEventSetupDefaults/org1", {organizerId: "org1",
+    revision: 3, eventSetup: {currency: "INR", collectionMethods: {
+      ...defaultCollectionMethods(), paymentLink: {enabled: true, url}}}});
+  const linked = await read(h.deps);
+  assert.equal(folded.preferencesHash, linked.preferencesHash);
+  assert.equal(folded.reviewedDefaultsHash, linked.reviewedDefaultsHash);
+});
+
+test("a link already on wins over a stored page", async () => {
+  const h = harness();
+  const own = {enabled: true, url: "https://pay.riverside.example/club"};
+  h.rows.set("organizerEventSetupDefaults/org1", {organizerId: "org1",
+    revision: 3, eventSetup: {reusablePaymentPage: {
+      url: "https://payments.example/offer", reusableForEvents: true},
+    collectionMethods: {...defaultCollectionMethods(), paymentLink: own}}});
+  assert.deepEqual((await read(h.deps)).preferences.collectionMethods
+    ?.paymentLink, own);
+  // An off link, even one with a url, takes the page.
+  h.rows.set("organizerEventSetupDefaults/org1", {organizerId: "org1",
+    revision: 3, eventSetup: {reusablePaymentPage: {
+      url: "https://payments.example/offer", reusableForEvents: true},
+    collectionMethods: {...defaultCollectionMethods(),
+      paymentLink: {enabled: false, url: own.url}}}});
+  assert.deepEqual((await read(h.deps)).preferences.collectionMethods
+    ?.paymentLink, {enabled: true, url: "https://payments.example/offer"});
+});
+
+test("a stored page that was never valid is dropped and blocks nothing",
+  async () => {
+    for (const page of [
+      {url: "https://payments.example/offer", reusableForEvents: false},
+      {reusableForEvents: true},
+      {url: "http://127.0.0.1/offer", reusableForEvents: true},
+    ]) {
+      const h = harness();
+      h.rows.set("organizerEventSetupDefaults/org1", {organizerId: "org1",
+        revision: 3, eventSetup: {currency: "INR",
+          reusablePaymentPage: page}});
+      assert.deepEqual((await read(h.deps)).preferences, {currency: "INR",
+        collectionMethods: defaultCollectionMethods()});
+      await update(h.deps, {expectedRevision: 3});
+      const stored = h.rows.get("organizerEventSetupDefaults/org1") as
+        {eventSetup: Record<string, unknown>};
+      assert.equal("reusablePaymentPage" in stored.eventSetup, false);
+    }
+  });
 
 test("private timezone sets and clears with no public fallback",
   async () => {

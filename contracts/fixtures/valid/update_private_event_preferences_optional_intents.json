@@ -31,8 +31,12 @@
     "paymentInstructions": {
       "mode": "inherit"
     },
-    "reusablePaymentPage": {
-      "mode": "clear"
+    "paymentLink": {
+      "mode": "set",
+      "value": {
+        "enabled": true,
+        "url": "https://example.com/pay"
+      }
     },
     "expectedAmountMinor": {
       "mode": "set",

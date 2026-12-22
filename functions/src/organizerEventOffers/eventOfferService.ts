@@ -265,12 +265,18 @@ function paymentSnapshotFor(input: {paymentTerms: EventPaymentTerms;
     if (organizerPaymentLink !== null) {
       fail("conflict", "This event does not use a personal request link.");
     }
+    let frozen;
     try {
-      snapshot = snapshotOfferPaymentTerms({terms, nowMillis,
+      frozen = snapshotOfferPaymentTerms({terms, nowMillis,
         eventStartsAtMillis, allowCatchCheckout: true});
     } catch {
       return fail("conflict", "Event payment terms are not ready for offers.");
     }
+    // Temporary adapter (#2986): the offer snapshot still names the event's
+    // payment link reusablePaymentPageUrl. Remove when the offer snapshot
+    // takes the payment link vocabulary.
+    const {paymentLinkUrl, ...rest} = frozen;
+    snapshot = {...rest, reusablePaymentPageUrl: paymentLinkUrl};
   }
   if (!Number.isSafeInteger(expiresAtMillis) ||
       expiresAtMillis <= nowMillis) {
