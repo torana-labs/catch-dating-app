@@ -146,52 +146,51 @@ class _CatchStepperFieldState extends State<CatchStepperField> {
         digits.width +
         CatchFieldTokens.stepperValueSlack;
     digits.dispose();
-    return SizedBox(width: width, child: _field(context, enabled, pull));
-  }
-
-  Widget _field(BuildContext context, bool enabled, double pull) {
-    return CatchField.input(
-      key: widget.inputKey,
-      copy: widget.copy,
-      title: widget.title,
-      contract: widget.contract,
-      contractExemption: widget.contractExemption,
-      controller: _controller,
-      focusNode: _focusNode,
-      keyboardType: TextInputType.number,
-      textInputAction: TextInputAction.done,
-      textAlign: TextAlign.center,
-      inputFormatters: [
-        FilteringTextInputFormatter.digitsOnly,
-        LengthLimitingTextInputFormatter('${widget.max}'.length),
-      ],
-      states: {if (!enabled) WidgetState.disabled},
-      onChanged: _typed,
-      onFocusChanged: (focused) {
-        if (!focused) _settle();
-      },
-      leading: Transform.translate(
-        offset: Offset(
-          Directionality.of(context) == TextDirection.rtl ? pull : -pull,
-          0,
+    return SizedBox(
+      width: width,
+      child: CatchField.input(
+        key: widget.inputKey,
+        copy: widget.copy,
+        title: widget.title,
+        contract: widget.contract,
+        contractExemption: widget.contractExemption,
+        controller: _controller,
+        focusNode: _focusNode,
+        keyboardType: TextInputType.number,
+        textInputAction: TextInputAction.done,
+        textAlign: TextAlign.center,
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+          LengthLimitingTextInputFormatter('${widget.max}'.length),
+        ],
+        states: {if (!enabled) WidgetState.disabled},
+        onChanged: _typed,
+        onFocusChanged: (focused) {
+          if (!focused) _settle();
+        },
+        leading: Transform.translate(
+          offset: Offset(
+            Directionality.of(context) == TextDirection.rtl ? pull : -pull,
+            0,
+          ),
+          child: CatchStepperRepeatButton.chip(
+            icon: CatchIcons.remove,
+            semanticLabel: widget.decreaseSemanticLabel,
+            enabled: enabled && widget.value > widget.min,
+            onStep: () => _step(-1),
+          ),
         ),
-        child: CatchStepperRepeatButton.chip(
-          icon: CatchIcons.remove,
-          semanticLabel: widget.decreaseSemanticLabel,
-          enabled: enabled && widget.value > widget.min,
-          onStep: () => _step(-1),
-        ),
-      ),
-      trailing: Transform.translate(
-        offset: Offset(
-          Directionality.of(context) == TextDirection.rtl ? -pull : pull,
-          0,
-        ),
-        child: CatchStepperRepeatButton.chip(
-          icon: CatchIcons.add,
-          semanticLabel: widget.increaseSemanticLabel,
-          enabled: enabled && widget.value < widget.max,
-          onStep: () => _step(1),
+        trailing: Transform.translate(
+          offset: Offset(
+            Directionality.of(context) == TextDirection.rtl ? -pull : pull,
+            0,
+          ),
+          child: CatchStepperRepeatButton.chip(
+            icon: CatchIcons.add,
+            semanticLabel: widget.increaseSemanticLabel,
+            enabled: enabled && widget.value < widget.max,
+            onStep: () => _step(1),
+          ),
         ),
       ),
     );
