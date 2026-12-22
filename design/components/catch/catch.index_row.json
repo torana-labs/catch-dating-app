@@ -259,7 +259,7 @@
         "required": false,
         "dartType": "CatchIndexRowBadge?",
         "tsType": "CatchBadgeProps",
-        "notes": "CatchIndexRowBadge: label, tone, format, icon, emphasis and dot, drawn by the default CatchBadge."
+        "notes": "CatchIndexRowBadge: label, tone, format, icon, emphasis and dot, drawn by the default CatchBadge. Beside the title, or under it where the two do not fit on one line (always under it at large text); a row with a status keeps all three on the line."
       },
       {
         "name": "body",
