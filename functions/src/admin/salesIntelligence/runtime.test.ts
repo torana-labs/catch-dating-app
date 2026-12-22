@@ -33,7 +33,7 @@ import {generatePartnerOutreachDraft, generateSalesOutreachDraft} from "./runtim
 import {buildOutreachInput, buildPartnerOutreachInput, recordPartnerOperationsDraft,
   getPartnerOutreachDraft, reviewPartnerOutreachDraft, copyPartnerOutreachDraft,
   recordPartnerManualSend, getPartnerPreparation, getIntelligenceCatalog, reviewIntelligenceClause,
-  reviewOutreachDraft, saveIntelligenceClause,
+  reviewOutreachDraft, saveIntelligenceClause, copyOutreachDraft, getOutreachDraft,
   type DraftRequest, type IntelligenceDeps} from "./service";
 import {PARTNER_TERMS_VERSION, type PartnerDeps} from "../../partners/model";
 import {contractValidator} from "../../shared/contractTestValidators";
@@ -780,6 +780,71 @@ test("an employee-approved draft enters the outreach queue; a partner's does not
     expectedContentHash: saved.draft.contentHash, factualValidity: "verified", tone: "approved",
     channelReadiness: "manual_copy_only"});
   assert.equal(f.db.docs.has(`salesOutreachQueue/${saved.draftId}`), false);
+  assert.equal(f.db.docs.get(`salesOutreachDrafts/${saved.draftId}`)?.trackedLink, undefined);
+});
+
+test("with links off, a recorded draft is exactly as before", async () => {
+  const f = fixture();
+  await generateSalesOutreachDraft(f.deps, actor, sampleRequest);
+  const [, stored] = [...f.db.docs.entries()].find(([key]) => key.startsWith("salesOutreachDrafts/"))!;
+  assert.deepEqual([stored.trackedLink, stored.linkNotice], [undefined, undefined]);
+  assert.equal([...f.db.docs.keys()].some((key) => key.startsWith("salesOutreachLinks/")), false);
+  const draftId = stored.draftId as string;
+  const {contentHash, text: approvedText} = stored.draft as {contentHash: string; text: string};
+  await reviewOutreachDraft(f.deps, actor, {requestId: "review-off", draftId,
+    expectedContentHash: contentHash, factualValidity: "verified", tone: "approved",
+    channelReadiness: "manual_copy_only"});
+  assert.equal(f.db.docs.get(`salesOutreachQueue/${draftId}`)?.trackedLink, undefined);
+  const copied = await copyOutreachDraft(f.deps, actor, {requestId: "copy-off", draftId,
+    expectedContentHash: contentHash});
+  assert.deepEqual([copied.text, copied.approvedText, copied.link], [approvedText, approvedText, null]);
+});
+
+test("a recorded draft carries one tracked link, and copying gives the message with it", async () => {
+  const f = fixture();
+  f.deps.trackedLinks = true;
+  await generateSalesOutreachDraft(f.deps, actor, sampleRequest);
+  const [, stored] = [...f.db.docs.entries()].find(([key]) => key.startsWith("salesOutreachDrafts/"))!;
+  const draftId = stored.draftId as string;
+  const tracked = stored.trackedLink as {linkId: string; url: string; expiresAt: string};
+  assert.match(tracked.url, /^https:\/\/[a-z0-9.-]+\/go\/[A-Za-z0-9]{12}$/u);
+  assert.equal(tracked.expiresAt, "2027-01-26T10:00:00.000Z");
+  const links = [...f.db.docs.entries()].filter(([key]) => key.startsWith("salesOutreachLinks/"));
+  assert.equal(links.length, 1);
+  const [linkKey, link] = links[0];
+  assert.equal(linkKey, `salesOutreachLinks/${tracked.linkId}`);
+  assert.deepEqual([link.draftId, link.organizerId, link.channel, link.recordedOpens],
+    [draftId, "org-one", "email", 0]);
+  // The stored link record never holds the token itself.
+  assert.equal(JSON.stringify(link).includes(tracked.url.slice(-12)), false);
+  const linkRecord = {...link, deleteAt: {_seconds: (link.deleteAt as Date).getTime() / 1000, _nanoseconds: 0}};
+  for (const [name, value] of [["SalesOutreachDraftsDocument", stored], ["SalesOutreachLinkDocument", linkRecord]] as const) {
+    const validate = contractValidator(name);
+    assert.equal(validate(value), true, JSON.stringify(validate.errors));
+  }
+  const contentHash = (stored.draft as {contentHash: string; text: string}).contentHash;
+  const approvedText = (stored.draft as {text: string}).text;
+  const view = await getOutreachDraft(f.deps, actor, {draftId});
+  assert.deepEqual([view.trackedLink, view.linkNotice, view.sendText],
+    [tracked, null, `${approvedText}\n\n${tracked.url}`]);
+  const validateView = contractValidator("AdminGetSalesOutreachDraftResponse");
+  assert.equal(validateView(view), true, JSON.stringify(validateView.errors));
+  await reviewOutreachDraft(f.deps, actor, {requestId: "review-link", draftId,
+    expectedContentHash: contentHash, factualValidity: "verified", tone: "approved",
+    channelReadiness: "manual_copy_only"});
+  assert.deepEqual(f.db.docs.get(`salesOutreachQueue/${draftId}`)?.trackedLink,
+    {linkId: tracked.linkId, url: tracked.url});
+  const copied = await copyOutreachDraft(f.deps, actor, {requestId: "copy-link", draftId,
+    expectedContentHash: contentHash});
+  assert.deepEqual([copied.text, copied.approvedText, copied.link],
+    [`${approvedText}\n\n${tracked.url}`, approvedText, tracked.url]);
+  // A link swapped after approval is refused, as the queue refuses it.
+  f.db.docs.set(`salesOutreachDrafts/${draftId}`, {...f.db.docs.get(`salesOutreachDrafts/${draftId}`),
+    trackedLink: {...tracked, linkId: "b".repeat(64)}});
+  await assert.rejects(copyOutreachDraft(f.deps, actor, {requestId: "copy-swapped", draftId,
+    expectedContentHash: contentHash}), /link changed since approval/u);
+  const validateCopy = contractValidator("AdminCopySalesOutreachDraftResponse");
+  assert.equal(validateCopy(copied), true, JSON.stringify(validateCopy.errors));
 });
 
 test("a clause saved from a template is approved; a founding one needs places left", async () => {

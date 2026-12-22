@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/sales_outreach_links.schema.json",
+  "title": "SalesOutreachLinkDocument",
+  "description": "Private tracked outreach link, minted with one outreach draft. The document id is a hash of the link's random token, so the collection never holds a working link. An open is someone opening the link we sent, never proof the organizer did; only opens of an approved draft whose account is not suppressed are recorded.",
+  "x-firestore-collection": "salesOutreachLinks",
+  "x-firestore-path": "salesOutreachLinks/{linkId}",
+  "x-document-id-field": "linkId",
+  "x-owner": "private Sales outreach links",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "classification",
+    "linkId",
+    "draftId",
+    "organizerId",
+    "opportunityId",
+    "channel",
+    "createdAt",
+    "expiresAt",
+    "deleteAt",
+    "recordedOpens"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "classification": {
+      "const": "sales_private"
+    },
+    "linkId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "draftId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "organizerId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "opportunityId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "channel": {
+      "enum": [
+        "message",
+        "email"
+      ]
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "After this time an open is not recorded; the link still redirects."
+    },
+    "deleteAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp",
+      "x-firestore-ttl": true,
+      "description": "Firestore TTL deletes the link record 180 days after expiresAt, no later than its last recordable open would go. The redirect and the outreach queue never need it."
+    },
+    "recordedOpens": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Opens kept as outreachLinkOpens documents, for the per-link cap; no open time or count beyond this lives on the link."
+    }
+  }
+}

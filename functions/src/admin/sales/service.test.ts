@@ -1536,6 +1536,36 @@ test("no policy, no messages; only the Admin Owner saves one", async () => {
   /changed since review/u);
 });
 
+test("next hands out the text to send, link included, and holds a changed link",
+  async () => {
+    const {db, deps} = outreachFixture();
+    const url = "https://example.test/go/Ab3dEf6hIj9k";
+    const trackedLink = {linkId: "a".repeat(64), url};
+    db.docs.set("salesOutreachDrafts/draft-1", {
+      ...db.docs.get("salesOutreachDrafts/draft-1"),
+      trackedLink: {...trackedLink, expiresAt: "2027-04-19T00:00:00.000Z"}});
+    db.docs.set("salesOutreachQueue/draft-1", {
+      ...db.docs.get("salesOutreachQueue/draft-1"), trackedLink});
+    // Draft 2's link was swapped after approval.
+    db.docs.set("salesOutreachDrafts/draft-2", {
+      ...db.docs.get("salesOutreachDrafts/draft-2"),
+      trackedLink: {linkId: "b".repeat(64),
+        url: "https://example.test/go/Zz3dEf6hIj9k",
+        expiresAt: "2027-04-19T00:00:00.000Z"}});
+    await executeSalesAction(owner, "outreach.policy.save",
+      {requestId: "req-policy-01", expectedRevision: 0, policy}, deps);
+    const next = await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-0001", limit: 5}, deps);
+    const items = next.items as Doc[];
+    assert.deepEqual([items[0].text, items[0].approvedText, items[0].link],
+      [`Hello, club 1.\n\n${url}`, "Hello, club 1.", url]);
+    assert.deepEqual((next.held as Doc[]).find((row) =>
+      row.draftId === "draft-2")?.reason, "draft_changed");
+    // A draft recorded before links carries none and still goes out.
+    assert.deepEqual([items[1].draftId, items[1].text, items[1].link],
+      ["draft-3", "Hello, club 3.", null]);
+  });
+
 test("next leases up to the cap of new conversations, one per organizer",
   async () => {
     const {db, deps} = outreachFixture();

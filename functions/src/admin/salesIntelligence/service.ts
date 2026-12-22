@@ -2,6 +2,8 @@
 import {OUTREACH_QUEUE, OUTREACH_TEMPLATES, queueEntryForApprovedDraft,
   readTemplates} from "../sales/outreach";
 import {foundingPlacesOpen} from "../sales/foundingOffer";
+import {TRACKED_LINKS_ENABLED, draftTrackedLink, linkMatches, mintOutreachLink,
+  outreachLinkNotice, trackedOutreachMessage} from "../sales/outreachLinks";
 import {assertSalesMaterialPrivacyOpen} from "../sales/privacyBoundary";
 import {assertSalesPrivacyOpen, assertSalesPrivacyOpenRead} from "../salesPrivacy/model";
 import {invalidateFitQueueInTransaction} from "../salesFitQueue/service";
@@ -22,6 +24,8 @@ export interface IntelligenceDeps {
   db: FirebaseFirestore.Firestore;
   now: () => Date;
   authorize: (principal: SalesPrincipal, owner: boolean) => Promise<void>;
+  /** Overrides TRACKED_LINKS_ENABLED; tests only. */
+  trackedLinks?: boolean;
 }
 const POLICY_REF = "salesIntelligencePolicies/current";
 const MAX_EVIDENCE = 50;
@@ -906,19 +910,31 @@ export async function recordOperationsDraft(deps: IntelligenceDeps,
         return fail("aborted", "Outreach sources changed during drafting.");
       }
       return persistOperationsDraft(tx, deps.db, principal.uid, now,
-        sourceRequest, frozenBundle, frozenSourceHash, draft);
+        sourceRequest, frozenBundle, frozenSourceHash, draft, undefined,
+        deps.trackedLinks ?? TRACKED_LINKS_ENABLED);
     });
 }
 
 async function persistOperationsDraft(tx: FirebaseFirestore.Transaction,
   db: FirebaseFirestore.Firestore, actorUid: string, now: string,
   sourceRequest: DraftRequest, frozenBundle: Record<string, unknown>,
-  frozenSourceHash: string, draft: RenderedDraft, participantScope?: PartnerDraftScope) {
+  frozenSourceHash: string, draft: RenderedDraft, participantScope?: PartnerDraftScope,
+  trackedLinks = false) {
   const ref = db.collection("salesOutreachDrafts").doc(draft.draftId);
   const prior = await tx.get(ref);
   if (prior.exists) {
     return fail("already-exists", "Draft identity already exists.");
   }
+  // The link is minted with the draft and stored beside its text, so the
+  // reviewer approves both; the text itself must stay the approved clauses.
+  // Partner drafts keep their own copy flow and get no tracked link yet.
+  const linkNotice = trackedLinks && !participantScope ?
+    outreachLinkNotice(draft.text) : null;
+  const trackedLink = trackedLinks && !participantScope && !linkNotice ?
+    mintOutreachLink(tx, db, {
+      draftId: draft.draftId, organizerId: sourceRequest.organizerId,
+      opportunityId: sourceRequest.opportunityId, channel: sourceRequest.channel,
+    }, now) : null;
   const stored = {schemaVersion: 1, classification: "sales_private",
     draftId: draft.draftId, organizerId: sourceRequest.organizerId,
     contactId: sourceRequest.contactId,
@@ -928,6 +944,8 @@ async function persistOperationsDraft(tx: FirebaseFirestore.Transaction,
     inputHash: draft.inputHash, draft, status: "pending_review",
     createdAt: now, createdBy: actorUid,
     reviewedAt: null, reviewedBy: null,
+    ...(trackedLink ? {trackedLink} : {}),
+    ...(linkNotice ? {linkNotice} : {}),
     ...(participantScope ? {participantScope} : {})};
   tx.create(ref, stored);
   return {draftId: draft.draftId, draft, status: stored.status};
@@ -1057,7 +1075,8 @@ export async function reviewOutreachDraft(deps: IntelligenceDeps,
       // Partner drafts keep their own copy flow.
       if (!stored.participantScope) {
         tx.create(deps.db.collection(OUTREACH_QUEUE).doc(draftId),
-          queueEntryForApprovedDraft(stored.draft, now, foundingOffer));
+          queueEntryForApprovedDraft(stored.draft, now, foundingOffer,
+            draftTrackedLink(stored)));
       }
       return {draftId, exactContentHash: expectedContentHash,
         factualValidity: "verified", tone: "approved",
@@ -1077,12 +1096,23 @@ export async function copyOutreachDraft(deps: IntelligenceDeps,
   return mutate(deps, principal, "draft.copy", request,
     {draftId, expectedContentHash}, false, async (tx, now) => {
       const {stored} = await requireCurrentDraft(deps, principal, tx, draftId);
+      const queued = (await tx.get(deps.db.collection(OUTREACH_QUEUE).doc(draftId))).data();
       if (stored.status !== "approved" ||
           stored.draft.contentHash !== expectedContentHash) {
         return fail("failed-precondition", "Current reviewed draft is required for copying.");
       }
+      // `text` is what to send, link included; exactContentHash covers
+      // `approvedText`, and approval pinned the link on the queue entry.
+      const link = draftTrackedLink(stored);
+      if (!linkMatches(link, queued?.trackedLink) ||
+          (link && link.url !== queued?.trackedLink?.url)) {
+        return fail("failed-precondition", "The draft's link changed since approval.");
+      }
       return {draftId, subject: stored.draft.subject as string | null,
-        text: stored.draft.text as string, exactContentHash: expectedContentHash,
+        text: trackedOutreachMessage(stored.draft.text as string, link),
+        approvedText: stored.draft.text as string,
+        link: link?.url ?? null,
+        exactContentHash: expectedContentHash,
         copiedAt: now, sendAuthority: false, providerConfirmed: false};
     }, async (tx) => {
       await requireCurrentDraft(deps, principal, tx, draftId);
@@ -1097,7 +1127,11 @@ export async function getOutreachDraft(deps: IntelligenceDeps,
   await deps.authorize(principal, false);
   const result = await deps.db.runTransaction(async (tx) => {
     const {stored} = await requireCurrentDraft(deps, principal, tx, draftId);
-    return {draftId, draft: stored.draft, status: stored.status,
+    const link = draftTrackedLink(stored);
+    return {draftId, draft: stored.draft, trackedLink: link,
+      linkNotice: stored.linkNotice ?? null,
+      sendText: trackedOutreachMessage(stored.draft.text as string, link),
+      status: stored.status,
       reviewedAt: stored.reviewedAt, reviewedBy: stored.reviewedBy,
       sendAuthority: false};
   });

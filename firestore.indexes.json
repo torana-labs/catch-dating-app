@@ -8699,6 +8699,18 @@
   ],
   "fieldOverrides": [
     {
+      "collectionGroup": "outreachLinkOpens",
+      "fieldPath": "expiresAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "salesOutreachLinks",
+      "fieldPath": "deleteAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
       "collectionGroup": "eventGuestDisclosures",
       "fieldPath": "expiresAt",
       "ttl": true,
