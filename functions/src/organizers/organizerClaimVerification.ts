@@ -48,10 +48,10 @@ import {
 } from "./identityVerification/methods";
 import {
   verificationPurpose,
+  type VerificationPurpose,
   type VerificationPurposeId,
   type VerifiedProof,
 } from "./identityVerification/purposes";
-import {BRAND} from "../shared/generated/brand";
 
 type ClaimMethod = StartOrganizerClaimVerificationCallablePayload["method"];
 // The receipt also records nomination replies (instagramInboundRouter.ts);
@@ -318,7 +318,8 @@ export async function processInstagramClaimMessages(
     const outcome = await processInstagramClaimMessage(message, deps);
     if (!outcome) continue;
     logger.info("Instagram claim message handled", {outcome: outcome.outcome});
-    const reply = claimReplyText(outcome.outcome, outcome.proofTarget);
+    const reply = claimReplyText(outcome.outcome, outcome.proofTarget,
+      outcome.purpose);
     if (!reply) continue;
     try {
       await deps.provider().sendReply(message.senderId, reply);
@@ -333,6 +334,8 @@ export async function processInstagramClaimMessages(
 interface HandledMessage {
   outcome: MessageOutcome;
   proofTarget: string | null;
+  /** What the code was for, once the message reached a live attempt. */
+  purpose?: VerificationPurpose;
 }
 
 async function processInstagramClaimMessage(
@@ -430,6 +433,7 @@ async function approveInstagramClaim(
         attempt?.attemptId ?? null);
       return {outcome: stale ?? "unknownCode", proofTarget: null};
     }
+    const purpose = attemptPurpose(attempt);
     const verified = await stageVerified(tx, db, deps, attempt, {
       source: "instagramMessage",
       observedIdentity: username,
@@ -442,13 +446,20 @@ async function approveInstagramClaim(
       // the way forward, so the code stays live for the page to explain.
       stageReceipt(tx, receiptRef, deps, message, "claimUnavailable",
         attempt.attemptId);
-      return {outcome: "claimUnavailable", proofTarget: null};
+      return {outcome: "claimUnavailable", proofTarget: null, purpose};
     }
     tx.update(codeRef, {consumedAt: deps.serverTimestamp()});
     stageReceipt(tx, receiptRef, deps, message, "verified",
       attempt.attemptId);
-    return {outcome: "verified", proofTarget: attempt.proofTarget};
+    return {outcome: "verified", proofTarget: attempt.proofTarget, purpose};
   });
+}
+
+/** What an attempt's proof is for. */
+function attemptPurpose(
+  attempt: OrganizerClaimVerificationDocument
+): VerificationPurpose {
+  return verificationPurpose((attempt as {purpose?: string | null}).purpose);
 }
 
 /**
@@ -466,8 +477,7 @@ async function stageVerified(
   transitionId: string,
   recordedAt: string
 ): Promise<{claimRequestId: string | null} | null> {
-  const outcome = await verificationPurpose(
-    (attempt as {purpose?: string | null}).purpose).stageVerified(
+  const outcome = await attemptPurpose(attempt).stageVerified(
     tx, db, attempt, proof,
     {serverTimestamp: deps.serverTimestamp, transitionId, recordedAt});
   if (!outcome) return null;
@@ -634,32 +644,35 @@ async function readReservation(ref: FirebaseFirestore.DocumentReference):
     "OrganizerClaimInstagramCodeDocument") : null;
 }
 
-/** What Catch says back in the Instagram thread. Null sends nothing. */
+/**
+ * What Catch says back in the Instagram thread. Null sends nothing. Codes
+ * come from the claim page and from Host, so only a settled code, whose
+ * purpose is known, names a place.
+ */
 export function claimReplyText(
   outcome: MessageOutcome,
-  proofTarget: string | null
+  proofTarget: string | null,
+  purpose: VerificationPurpose = verificationPurpose("claim")
 ): string | null {
   switch (outcome) {
   case "verified":
-    return `Thanks, that's you. Your page on ${BRAND.name} is now yours. ` +
-      "Go back to the claim page to set it up.";
+    return purpose.reply.verified;
   case "wrongSender":
     return `This code is for @${proofTarget}. Send it from that account ` +
-      "and the claim will go through.";
+      "and it will go through.";
   case "expiredCode":
     return "That code has expired. Codes work for 30 minutes. " +
-      "Get a new one on the claim page.";
+      "Go back to where you got it for a new one.";
   case "codeAlreadyUsed":
-    return "That code has been used or replaced. Use the code the claim " +
-      "page shows now.";
+    return "That code has been used or replaced. Go back to where you got " +
+      "it and use the one shown now.";
   case "unknownCode":
-    return "We don't recognise that code. Check the code on the claim " +
-      "page and send it again.";
+    return "We don't recognize that code. Check it against the one you " +
+      "were shown and send it again.";
   case "senderUnknown":
     return "We couldn't see which account sent this. Try again in a minute.";
   case "claimUnavailable":
-    return "We couldn't finish this claim from here. Go back to the claim " +
-      "page and ask our team to review it.";
+    return purpose.reply.unavailable;
   case "rateLimited":
     return null;
   }

@@ -5,7 +5,9 @@ import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/organizer/page_edit_body.dart';
 import 'package:catch_host_app/organizer/page_edit_state.dart';
+import 'package:catch_host_app/organizer/page_proof_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/data/organizer_page_proof_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -176,20 +178,39 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
   Future<void> _save(OrganizerPageEditState state) async {
     final patch = state.draft.patchFor(state.organizer, isOwner: state.isOwner);
     if (patch.isEmpty) return;
+    var proofNeeded = false;
     try {
-      await HostOrganizerEditController.updateOrganizerMutation.run(
-        ref,
-        (tx) => tx
-            .get(hostOrganizerEditControllerProvider)
-            .updateOrganizer(organizerId: state.organizer.id, patch: patch),
-      );
+      await HostOrganizerEditController.updateOrganizerMutation.run(ref, (
+        tx,
+      ) async {
+        try {
+          await tx
+              .get(hostOrganizerEditControllerProvider)
+              .updateOrganizer(organizerId: state.organizer.id, patch: patch);
+        } on Object catch (error) {
+          // The page needs one more step, which is not a failure to show.
+          if (!isOrganizerProofNeeded(error)) rethrow;
+          proofNeeded = true;
+        }
+      });
     } on Object {
       // The mutation listener shows the error; the draft stays to retry.
       return;
     }
     if (!mounted) return;
+    if (proofNeeded) return _proveThenSave(state);
     showCatchNotice(context, context.l10n.hostOrganizerPageSaved);
     _close(state.organizer);
+  }
+
+  /// A page filled from an Instagram or Luma link goes public once its owner
+  /// shows that page is theirs; then the same save goes through.
+  Future<void> _proveThenSave(OrganizerPageEditState state) async {
+    final proven = await showCatchBottomSheet<bool>(
+      context: context,
+      builder: (_) => OrganizerPageProofSheet(organizerId: state.organizer.id),
+    );
+    if ((proven ?? false) && mounted) await _save(state);
   }
 
   Future<void> _changeLogo(Organizer organizer) async {

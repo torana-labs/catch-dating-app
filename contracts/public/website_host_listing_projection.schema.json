@@ -160,7 +160,14 @@
       "properties": {
         "mode": {"type": "string", "enum": ["monogram"]},
         "text": {"$ref": "#/definitions/nonEmptyString"},
-        "status": {"$ref": "#/definitions/nonEmptyString"}
+        "status": {"$ref": "#/definitions/nonEmptyString"},
+        "imageUrl": {
+          "type": "string",
+          "description": "The logo a host uploaded, approved for showing. Absent when there is none and on pages nobody has claimed, which show the initials in text.",
+          "format": "uri",
+          "pattern": "^https://",
+          "maxLength": 2048
+        }
       }
     },
     "metrics": {

@@ -87,6 +87,7 @@ export const Contract: Story = {
     <CatchRoot size="expanded" theme="day">
       <CatchSurface block="plain" padding="lg">
         <CatchStack gap={32} style={{maxWidth: 640}}>
+          <CatchStack gap={8}><CatchText tone="secondary" variant="label-kicker">system-sm</CatchText><CatchAccordion items={faq} name="contract-sm" size="sm" /></CatchStack>
           <CatchStack gap={8}><CatchText tone="secondary" variant="label-kicker">system-md</CatchText><CatchAccordion items={faq} name="contract-md" size="md" /></CatchStack>
           <CatchStack gap={8}><CatchText tone="secondary" variant="label-kicker">system-lg</CatchText><CatchAccordion defaultOpen={[0]} items={faq} name="contract-lg" size="lg" /></CatchStack>
           <CatchStack gap={8}><CatchText tone="secondary" variant="label-kicker">multiple</CatchText><CatchAccordion defaultOpen={[0, 1]} items={faq} multiple size="md" /></CatchStack>

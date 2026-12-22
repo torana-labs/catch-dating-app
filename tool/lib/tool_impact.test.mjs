@@ -159,7 +159,7 @@ test("widget variants stay narrow while their comparison consumer closes safely"
   assert.equal(widgetbookPlan.repositoryView, "full");
   assert.deepEqual(widgetbookPlan.setupRequirements, ["node"]);
   for (const id of ["design:widget-variant-inventory",
-    "design:widgetbook-contract-refs", "design:section-headers"]) {
+    "design:widgetbook-contract-refs"]) {
     assert.ok(widgetbookPlan.toolIds.includes(id), id);
   }
 
@@ -346,13 +346,8 @@ test("Tools-lane inputs that no registered check reads still fail closed", () =>
 });
 
 const layoutOwners = new Map([
-  ["design:rail-contracts", ["tool/design/check_rail_contracts.mjs",
-    "tool/design/check_rail_contracts.test.mjs"]],
   ["design:terminal-padding", ["tool/design/check_terminal_padding.mjs",
     "tool/design/check_terminal_padding.test.mjs"]],
-  ["design:screen-gutters", ["tool/design/check_screen_gutters.mjs",
-    "tool/design/check_screen_gutters.test.mjs",
-    "tool/design/fixtures/screen_gutters/bad_presentation_widget.dart"]],
 ]);
 const layoutPaths = [...layoutOwners.values()].flat();
 const layoutPlan = (changedPaths, toolManifest = productionManifest, mode = "pr", full = false) =>
@@ -428,7 +423,7 @@ test("combined layout inputs preserve all owner checks and mixed runtime require
 test("layout siblings, shared controls and explicit full cannot borrow narrow ownership", () => {
   for (const path of [
     "tool/design/unknown_companion.test.mjs",
-    "tool/design/fixtures/screen_gutters/unreviewed.dart",
+    "tool/design/fixtures/unreviewed.dart",
     "tool/lib/repo_paths.mjs", "tool/lib/tool_impact.mjs", "tool/manifest/manifest.json",
     "tool/harness/component_graph.json", ".github/workflows/ci.yml",
   ]) {

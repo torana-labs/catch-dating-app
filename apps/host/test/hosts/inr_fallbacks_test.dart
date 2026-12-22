@@ -1,0 +1,111 @@
+import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
+import 'package:catch_audience/domain/crm/host_customer_revenue.dart';
+import 'package:catch_events/domain/event_draft.dart';
+import 'package:catch_host_app/create/create_policy_values.dart';
+import 'package:catch_host_app/organizer/sales_state.dart';
+import 'package:catch_host_app/people/person_state.dart';
+import 'package:catch_kernel/country_markets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/hosts/people/people_fixtures.dart';
+
+// Host reads the market catalog's default currency where it used to name
+// rupees, and a record's own currency where it has one (GitHub #3186).
+
+HostAudienceContactDetail _detailSpending(
+  List<HostCustomerRevenueAmount> amounts,
+) {
+  final base = peopleDetail();
+  return HostAudienceContactDetail(
+    organizerId: base.organizerId,
+    contactId: base.contactId,
+    displayName: base.displayName,
+    sourceDisplayName: base.sourceDisplayName,
+    displayNameOverride: base.displayNameOverride,
+    phoneE164: base.phoneE164,
+    email: base.email,
+    linkedAccount: base.linkedAccount,
+    identityState: base.identityState,
+    identityConfidence: base.identityConfidence,
+    ambiguousCandidateCount: base.ambiguousCandidateCount,
+    whatsappAdminSuppressed: base.whatsappAdminSuppressed,
+    whatsappPermission: base.whatsappPermission,
+    origins: base.origins,
+    originsTruncated: base.originsTruncated,
+    traits: base.traits,
+    revenue: HostCustomerRevenue(
+      coverage: HostCustomerRevenueCoverage.exact,
+      amounts: amounts,
+    ),
+    events: base.events,
+    eventsTruncated: base.eventsTruncated,
+    timeline: base.timeline,
+    timelineTruncated: base.timelineTruncated,
+    timelineCoverage: base.timelineCoverage,
+    revision: base.revision,
+  );
+}
+
+HostPersonState _person(List<HostCustomerRevenueAmount> amounts) =>
+    HostPersonState(
+      status: HostPersonStatus.ready,
+      detail: _detailSpending(amounts),
+    );
+
+void main() {
+  group('a new event', () {
+    final draft = EventDraft(
+      id: 'draft-1',
+      organizerId: 'club-1',
+      savedAt: DateTime(2026, 12, 2),
+      price: '499',
+      capacity: '20',
+    );
+
+    test('is priced in the catalog default currency, still rupees', () {
+      expect(createCurrency, defaultCurrencyCode);
+      expect(createCurrency, 'INR');
+    });
+
+    test('sends its terms in that currency', () {
+      for (final includePolicy in [false, true]) {
+        final terms = createAdmissionTerms(
+          draft,
+          refundPolicy: 'standard',
+          includePolicy: includePolicy,
+        );
+        expect(terms.currency, 'INR');
+        expect(terms.priceInPaise, 49900);
+      }
+    });
+  });
+
+  group('what a person spent', () {
+    test('is their total in the catalog default currency', () {
+      final person = _person(const [
+        HostCustomerRevenueAmount(currency: 'NPR', amountMinor: 250000),
+        HostCustomerRevenueAmount(currency: 'INR', amountMinor: 349400),
+      ]);
+      expect(person.spentMinor, 349400);
+    });
+
+    test('is unknown when they only spent in another currency', () {
+      final person = _person(const [
+        HostCustomerRevenueAmount(currency: 'AUD', amountMinor: 12000),
+      ]);
+      expect(person.spentMinor, isNull);
+    });
+  });
+
+  group('sales money', () {
+    test('groups rupees the Indian way for English readers', () {
+      expect(hostSalesMoney('en', 'INR', 14800000), '₹1,48,000');
+      expect(hostSalesMoney('en-GB', 'INR', 14800000), '₹1,48,000');
+    });
+
+    test('keeps the reader locale for other currencies', () {
+      // Today's answer, pinned: intl prints AUD in plain English as \$.
+      expect(hostSalesMoney('en', 'AUD', 14800000), '\$148,000');
+    });
+  });
+}

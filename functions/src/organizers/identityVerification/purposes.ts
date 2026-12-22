@@ -50,6 +50,8 @@ export interface VerificationPurpose {
   proofTarget: (method: VerificationMethod, organizer: OrganizerDocument) => string | null;
   /** Words for the refusal when the account is not ready to verify. */
   accountNotReadyMessage: string;
+  /** What Catch replies on Instagram once a code has settled, naming where to go next. */
+  reply: {verified: string; unavailable: string};
   /**
    * Stages what the proof unlocks, after the caller's own reads. Returns
    * null, writing nothing, when the purpose can no longer be met this way.
@@ -65,6 +67,10 @@ const claim: VerificationPurpose = {
   assertEligible: (organizer) => assertCanBeClaimed(organizer),
   proofTarget: (method, organizer) => method.proofTarget(organizer),
   accountNotReadyMessage: `Finish your ${BRAND.name} account before you claim a page.`,
+  reply: {
+    verified: `Thanks, that's you. Your page on ${BRAND.name} is now yours. Go back to the claim page to set it up.`,
+    unavailable: "We couldn't finish this claim from here. Go back to the claim page and ask our team to review it.",
+  },
   stageVerified: async (tx, db, attempt, proof, context) => {
     const organizerSnap = await tx.get(
       db.collection("organizers").doc(attempt.organizerId));
@@ -138,6 +144,10 @@ const importVerification: VerificationPurpose = {
   proofTarget: (method, organizer) =>
     method.proofTarget(importedIdentities(organizer)),
   accountNotReadyMessage: `Finish your ${BRAND.name} account before you verify this page.`,
+  reply: {
+    verified: `Thanks, that's you. Go back to ${BRAND.stores.hostAppName} to finish publishing your page.`,
+    unavailable: `We couldn't finish this from here. Go back to ${BRAND.stores.hostAppName} and get a new code.`,
+  },
   stageVerified: async (tx, db, attempt) => {
     const organizerRef = db.collection("organizers").doc(attempt.organizerId);
     const organizerSnap = await tx.get(organizerRef);

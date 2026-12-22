@@ -71,7 +71,7 @@ export function EventPageMain({view, mapImageUrl, onOutboundClick, onShare}: {
       {view.goodToKnow.length ? <EventGoodToKnow items={view.goodToKnow} /> : null}
       {view.going ? <EventGoing going={view.going} /> : null}
       <CatchOrganizerCard color={view.format} href={view.organizer.path} initials={view.organizer.initials}
-        meta={view.organizer.summary || undefined} name={view.organizer.name} />
+        logoUrl={view.organizer.logoUrl} meta={view.organizer.summary || undefined} name={view.organizer.name} />
       {view.reviews ? <EventReviews reviews={view.reviews} /> : null}
       {view.more ? <EventMore more={view.more} /> : null}
       <CatchStack align="start">

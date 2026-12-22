@@ -1,4 +1,4 @@
-import {cleanup, render, screen} from "@testing-library/react";
+import {cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, it} from "vitest";
 import {CatchProfileHeader} from "./CatchProfileHeader";
 
@@ -55,6 +55,18 @@ describe("CatchProfileHeader", () => {
     expect(badge.compareDocumentPosition(follow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // Outside a root the page is compact, so the hero's logo takes its 96px phone step.
     expect(container.querySelector("[style*='--catch-avatar-size: 96px']")).toBeTruthy();
+  });
+
+  it("shows the logo picture in place of the monogram, and the initials if it fails to load", () => {
+    const {container} = render(<CatchProfileHeader logoUrl="/logo.jpg" monogram="LL" name="Lantern Lane Runners" />);
+    const logo = container.querySelector("img[src='/logo.jpg']");
+    // A circle would cut the corners off a logo.
+    expect(logo?.closest("[data-variant='square']")).toBeTruthy();
+    expect(logo?.closest("[aria-hidden='true']")).toBeTruthy();
+    expect(container.querySelector("[data-initials]")).toBeNull();
+    fireEvent.error(logo!);
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector("[data-initials='LL']")).toBeTruthy();
   });
 
   it("renders the caller's actions under the identity", () => {

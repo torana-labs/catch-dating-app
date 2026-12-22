@@ -17,7 +17,7 @@ type Globals = {catchTagLayer?: ArrayLike<unknown>[]; catchOrganizerTagLayer?: u
   _fbq?: unknown};
 const globals = () => window as unknown as Globals;
 const consent = {version: 7, choice: "accepted", analytics: true, marketing: true, updatedAt: "2026-11-19T08:00:00.000Z"};
-const booking: AdBooking = {eventId: "synthetic-run", paymentId: `pp_${"b".repeat(32)}`, amountPaise: 45000, places: 2, mode: "live"};
+const booking: AdBooking = {eventId: "synthetic-run", paymentId: `pp_${"b".repeat(32)}`, amountPaise: 45000, currency: "INR", places: 2, mode: "live"};
 const otherPixel = "999000111222333";
 
 function reset() {
@@ -49,7 +49,7 @@ function runCatchFlow() {
   tags.hostLead({kind: "guide", leadId: "lead_receipt_0001", phone: "+919800000001", email: "host@example.com"});
   window.history.replaceState(null, "", "/events/synthetic-run/");
   tags.pageView();
-  tags.viewItem({eventId: "synthetic-run", activityKind: "running", city: "Mumbai", amountPaise: 45000});
+  tags.viewItem({eventId: "synthetic-run", activityKind: "running", city: "Mumbai", amountPaise: 45000, currency: "INR"});
   tags.beginCheckout(booking);
   tags.purchase(booking);
 }

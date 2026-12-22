@@ -5,8 +5,11 @@ import path from "node:path";
 import test from "node:test";
 import {spawnSync} from "node:child_process";
 import {
+  AFFECTED_SINGLE_JOB_BUDGET_SECONDS,
   assignBuckets,
   BUCKET_COUNT,
+  estimateSingleJobSeconds,
+  routeLongAffectedPlan,
   buildTimings,
   DART_ANALYZE_WARMUP_SECONDS,
   FLUTTER_TEST_WARMUP_SECONDS,
@@ -19,7 +22,7 @@ import {
   validateTimings,
 } from "./tool_buckets.mjs";
 import {loadToolsManifest} from "../lib/tools_manifest.mjs";
-import {splitSharedPrerequisite} from "../lib/tool_impact.mjs";
+import {formatAffectedToolGithubOutputs, splitSharedPrerequisite, supportedToolSetupRequirements} from "../lib/tool_impact.mjs";
 
 const manifest = loadToolsManifest();
 const timings = readTimings();
@@ -232,4 +235,78 @@ test("tools that need the same setup gather, so a bucket can skip Flutter and ro
   assert.deepEqual(nodeBucket.setup, ["node"]);
   assert.equal(nodeBucket.setupSeconds, 0);
   assert.equal(flutterBucket.setupSeconds, SETUP_SECONDS.flutter + SETUP_SECONDS["flutter-pub"]);
+});
+
+function affectedPlan(toolIds) {
+  return {schemaVersion: 2, harnessMode: "main", mode: "affected", full: false, complete: true, changedPaths: ["tool/x.mjs"],
+    toolIds, fullReasons: [], repositoryView: "index", setupRequirements: ["node"]};
+}
+
+const budgetManifest = {tools: [
+  {id: "a:quick", status: "active", checks: ["node --test tool/a.test.mjs"]},
+  {id: "b:quick", status: "active", checks: ["node --test tool/b.test.mjs"]},
+  {id: "c:slow", status: "active", checks: ["node --test tool/c.test.mjs"]},
+]};
+const budgetTimings = {defaultSeconds: 5, seconds: {"a:quick": 100, "b:quick": 200, "c:slow": 500}};
+
+test("the single affected job is estimated as its checks plus the setup they need", () => {
+  const tools = budgetManifest.tools.slice(0, 2);
+  const [one] = assignBuckets({tools, timings: budgetTimings, count: 1});
+  assert.equal(estimateSingleJobSeconds({tools, timings: budgetTimings}), 300 + one.setupSeconds);
+});
+
+test("an affected set within the single job's budget keeps its plan and records the estimate", () => {
+  const plan = routeLongAffectedPlan(affectedPlan(["a:quick", "b:quick"]),
+    {manifest: budgetManifest, timings: budgetTimings, budgetSeconds: 600});
+  assert.equal(plan.mode, "affected");
+  assert.deepEqual(plan.toolIds, ["a:quick", "b:quick"]);
+  assert.ok(plan.estimatedSingleJobSeconds >= 300 && plan.estimatedSingleJobSeconds <= 600);
+});
+
+test("an affected set over the single job's budget runs in the buckets, dropping no check", () => {
+  const plan = routeLongAffectedPlan(affectedPlan(["a:quick", "b:quick", "c:slow"]),
+    {manifest: budgetManifest, timings: budgetTimings, budgetSeconds: 600});
+  assert.equal(plan.mode, "full");
+  assert.equal(plan.full, true);
+  assert.deepEqual(plan.affectedToolIds, ["a:quick", "b:quick", "c:slow"]);
+  assert.equal(plan.repositoryView, "full");
+  assert.deepEqual(plan.setupRequirements, [...supportedToolSetupRequirements]);
+  assert.match(plan.fullReasons[0], /3 affected tools are estimated at \d+ s in one job, over its 600 s budget/u);
+  // CI accepts it as a full plan, which starts the fast gates and the six buckets.
+  assert.match(formatAffectedToolGithubOutputs(plan), /^tool_mode=full\n/u);
+});
+
+test("a full plan and an unknown tool are not routed silently", () => {
+  const full = {...affectedPlan([]), mode: "full", full: true};
+  assert.equal(routeLongAffectedPlan(full, {manifest: budgetManifest, timings: budgetTimings}), full);
+  assert.throws(() => routeLongAffectedPlan(affectedPlan(["gone:tool"]),
+    {manifest: budgetManifest, timings: budgetTimings}), /names tools that are not active in the manifest/u);
+});
+
+test("the single affected job's budget leaves room under its timeout for the timings' drift", () => {
+  const workflow = fs.readFileSync(path.join(import.meta.dirname, "../../.github/workflows/tools-ci.yml"), "utf8");
+  const job = /\n  affected-tools:\n[\s\S]*?\n    timeout-minutes: (\d+)\n/u.exec(workflow);
+  assert.ok(job, "the affected-tools job must declare its timeout");
+  // Half the limit, less 1.5x drift: a set at the budget still finishes with room to spare.
+  assert.ok(AFFECTED_SINGLE_JOB_BUDGET_SECONDS * 1.5 <= Number(job[1]) * 60 / 2);
+  // The preflight's routed plan is the one that picks the jobs: its outputs come from route, not the runner.
+  assert.match(workflow, /--json > build\/ci\/affected-tools-plan\.json\n\s+# [^\n]+\n\s+node tool\/ci\/tool_buckets\.mjs route --plan build\/ci\/affected-tools-plan\.json \\\n\s+--github-output "\$GITHUB_OUTPUT"\n/u);
+  assert.equal(workflow.match(/--github-output "\$GITHUB_OUTPUT"/gu)?.length, 1, "only route may write the Tools plan outputs");
+});
+
+test("route rewrites the plan file and writes the outputs CI reads", (context) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "tool-route-"));
+  context.after(() => fs.rmSync(directory, {recursive: true, force: true}));
+  const planFile = path.join(directory, "plan.json");
+  const outputFile = path.join(directory, "outputs.txt");
+  // Every active tool is far over any single job's budget.
+  const every = fullMatrixTools(manifest).map((tool) => tool.id).sort();
+  fs.writeFileSync(planFile, JSON.stringify(affectedPlan(every)));
+  const result = spawnSync(process.execPath, [path.join(import.meta.dirname, "tool_buckets.mjs"), "route",
+    "--plan", planFile, "--github-output", outputFile], {encoding: "utf8"});
+  assert.equal(result.status, 0, result.stderr);
+  const routed = JSON.parse(fs.readFileSync(planFile, "utf8"));
+  assert.equal(routed.mode, "full");
+  assert.deepEqual(routed.affectedToolIds, every);
+  assert.match(fs.readFileSync(outputFile, "utf8"), /^tool_mode=full\naffected=false\nfull=true\n/u);
 });

@@ -1,6 +1,12 @@
 {
   "routeId": "hostWorkHotelRoomsScreen",
-  "status": "planned",
+  "status": "captured",
   "priority": "P1",
-  "reason": "Room board lands with this slice; route captures are scheduled with the program golden pass."
+  "captureIds": [
+    "host_work_hotel_rooms",
+    "host_work_hotel_rooms_empty",
+    "host_work_hotel_rooms_loading",
+    "host_work_hotel_rooms_error"
+  ],
+  "reason": "The route's own screen has deterministic captures with full data and in its empty, error and loading states."
 }

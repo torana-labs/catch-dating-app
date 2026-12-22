@@ -123,6 +123,17 @@ describe("Catch acquisition boundary", () => {
     expect(safeAcquisitionEvent({name: "generate_lead"} as never, context())).toBeNull();
   });
 
+  it("carries a settled purchase's own currency and refuses one that is not an ISO 4217 code", () => {
+    const purchase = {name: "purchase", eventId: id(), transactionId: id(2), value: 25.99, currency: "USD",
+      receipt: {authority: "catch_payment_settlement", status: "settled", audience: "organizer"}} as const;
+    expect(safeAcquisitionEvent(purchase, context())?.parameters).toMatchObject({value: 25.99, currency: "USD"});
+    expect(safeAcquisitionEvent({...purchase, currency: "NPR", value: 1500}, context())?.parameters)
+      .toMatchObject({value: 1500, currency: "NPR"});
+    for (const currency of ["", "usd", "DOLLARS", undefined]) {
+      expect(safeAcquisitionEvent({...purchase, currency} as never, context())).toBeNull();
+    }
+  });
+
   it("drops provider failures without retrying, replaying or breaking navigation", () => {
     const send = vi.fn(() => {throw new Error("synthetic failure");});
     const controller = createCatchMeasurementController(() => ({send, destroy() {throw new Error("synthetic teardown");}}));

@@ -1,7 +1,8 @@
 import {createHash} from "node:crypto";
 import {snapshotOfferPaymentTerms} from
   "../domain/formats/eventSetupPreferences/payment";
-import {eventPaymentTermsHash, validateEventPaymentTerms} from
+import {eventPaymentCurrency, eventPaymentTermsHash,
+  validateEventPaymentTerms} from
   "../domain/formats/eventSetupPreferences/resolve";
 import {prepareOfferHandoff, PreparedOfferHandoff,
   ReviewedOfferHandoff} from "../organizerEventOfferHandoff/message";
@@ -68,6 +69,12 @@ export interface OfferEvent {
   startsAtMillis: number;
   cancelled: boolean;
   sourceRevision: number;
+  /**
+   * The event's own settled currency (eventOwnCurrency of its document). A
+   * new offer asks for it, not a different currency its terms carry. A
+   * reader that leaves it out keeps the terms' currency.
+   */
+  currency?: string;
 }
 
 export type OfferSourceState =
@@ -231,18 +238,38 @@ type ResolvedContext = CurrentOfferContext & {
   sourceResponseId: string;
 };
 
+/**
+ * The currency a new offer asks for: the event's own, by
+ * eventPaymentCurrency. Stored terms keep theirs; only the new snapshot
+ * changes. Without the event's currency, the terms' currency.
+ */
+function offerCurrency(terms: EventPaymentTerms, event: OfferEvent):
+  string | null {
+  if (event.currency === undefined) return terms.currency;
+  try {
+    return eventPaymentCurrency({eventId: event.eventId,
+      eventCurrency: event.currency, termsCurrency: terms.currency,
+      expectedAmountMinor: terms.expectedAmountMinor});
+  } catch {
+    return fail("conflict",
+      "Set this event's price in the currency of its city.");
+  }
+}
+
 function paymentSnapshotFor(input: {paymentTerms: EventPaymentTerms;
   expiresAtMillis: number; organizerPaymentLink: string | null;
-  nowMillis: number; eventStartsAtMillis: number}):
+  nowMillis: number; event: OfferEvent}):
   EventOfferPaymentSnapshot {
   const {paymentTerms: terms, expiresAtMillis, organizerPaymentLink,
-    nowMillis, eventStartsAtMillis} = input;
+    nowMillis, event} = input;
+  const eventStartsAtMillis = event.startsAtMillis;
   if (terms.expectedAmountMinor === null ||
       !Number.isSafeInteger(terms.expectedAmountMinor) ||
       terms.expectedAmountMinor < 0 ||
       terms.expectedAmountMinor > 0 && !terms.currency) {
     fail("conflict", "Choose the expected amount and currency explicitly.");
   }
+  const currency = offerCurrency(terms, event);
   let snapshot: OfferPaymentSnapshot;
   if (terms.preferredCollection === "personalRequest") {
     if (!organizerPaymentLink || terms.expectedAmountMinor <= 0) {
@@ -258,7 +285,7 @@ function paymentSnapshotFor(input: {paymentTerms: EventPaymentTerms;
       reusablePaymentPageUrl: null,
       paymentInstructions: terms.paymentInstructions,
       expectedAmountMinor: terms.expectedAmountMinor,
-      currency: terms.currency, messageTemplate: terms.offerMessageTemplate,
+      currency, messageTemplate: terms.offerMessageTemplate,
       expiresAtMillis: Math.min(nowMillis + validity * 60_000,
         eventStartsAtMillis)};
   } else {
@@ -268,7 +295,7 @@ function paymentSnapshotFor(input: {paymentTerms: EventPaymentTerms;
     let frozen;
     try {
       frozen = snapshotOfferPaymentTerms({terms, nowMillis,
-        eventStartsAtMillis, allowCatchCheckout: true});
+        eventStartsAtMillis, allowCatchCheckout: true, currency});
     } catch {
       return fail("conflict", "Event payment terms are not ready for offers.");
     }
@@ -348,7 +375,7 @@ async function currentContext(tx: OfferTransaction, actor: OfferActor,
     paymentSnapshotFor({paymentTerms,
       expiresAtMillis: offerTerms.expiresAtMillis,
       organizerPaymentLink: offerTerms.organizerPaymentLink,
-      nowMillis: tx.nowMillis(), eventStartsAtMillis: event.startsAtMillis}) :
+      nowMillis: tx.nowMillis(), event}) :
     undefined;
   const authorityFingerprint = digest([application.sourceKind,
     application.latestResponseId,

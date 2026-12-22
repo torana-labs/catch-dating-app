@@ -1,5 +1,6 @@
 import {CatchBand, CatchNotice, CatchNoticeRegion, CatchRoot, CatchStack, type CatchNoticeData} from "@catch/web-ui";
 import {useEffect, useMemo, useRef, useState, type ReactNode} from "react";
+import {activeMarket, websiteCities, websiteCountries} from "@content/markets";
 import {trackEventPageViewed} from "../../analytics";
 import {eventPageCopy as copy, guestEventCopy} from "../../content/events";
 import {recordEventInviteLinkOpen} from "../../firebase";
@@ -42,14 +43,16 @@ export function EventDetailPage({page, listing, mapImageUrl}: {
   const notices = useNotice();
   const paid = page.item.source === "catch" && page.item.event.registrationMode === "paid";
   // The ad tags' view of this page: the event, its activity, the organiser's
-  // city and the Catch ticket price when the page shows one.
+  // city and the Catch ticket price, in the event's own currency, when the
+  // page shows one.
   const activityKind = page.item.event.activityKind;
   const city = page.organizer.city;
   const ticketPaise = page.item.source === "catch" && paid && !page.item.event.priceHidden ?
     page.item.event.amountPaise ?? null : null;
+  const currency = (page.item.source === "catch" ? page.item.event.currency : undefined) ?? cityCurrency(city);
   useEffect(() => {
-    trackEventPageViewed({eventId, activityKind, city, amountPaise: ticketPaise});
-  }, [eventId, activityKind, city, ticketPaise]);
+    trackEventPageViewed({eventId, activityKind, city, amountPaise: ticketPaise, currency});
+  }, [eventId, activityKind, city, ticketPaise, currency]);
 
   async function share() {
     const url = `${window.location.origin}${view.path}`;
@@ -131,6 +134,18 @@ export function EventPageFrame({booking, breadcrumbs, children, mapImageUrl, onS
       {children}
     </CatchRoot>
   );
+}
+
+/**
+ * The currency for a page snapshot that carries none: the market catalog's
+ * currency for the organizer's city, else the active market's.
+ */
+function cityCurrency(city: string): string {
+  const key = city.trim().toLocaleLowerCase("en");
+  const listed = key ? websiteCities.find((item) =>
+    [item.label, ...item.aliases].some((label) => label.toLocaleLowerCase("en") === key)) : undefined;
+  return websiteCountries.find((country) => country.isoCode === listed?.countryIsoCode)?.currencyCode ??
+    activeMarket.currencyCode;
 }
 
 /** One notice at a time, dismissed after a short read. */

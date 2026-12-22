@@ -2,8 +2,11 @@
   "routeId": "hostResponseOfferScreen",
   "status": "captured",
   "priority": "P2",
-  "reason": "Deterministic phone captures of the system offer screen in its chrome with fixture state.",
+  "reason": "Deterministic phone captures of the system offer screen in its chrome with fixture state. Its empty, loading and error states are the event list's, captured on the route's own screen.",
   "captureIds": [
-    "host_offer_phone"
+    "host_offer_phone",
+    "host_offer_no_events_empty",
+    "host_offer_loading",
+    "host_offer_error"
   ]
 }

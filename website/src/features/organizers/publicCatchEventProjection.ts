@@ -1,5 +1,5 @@
 import {withoutDatingFraming} from "./publicDatingFraming";
-import {usesLegacyCatchStripe} from "./paymentMarkets";
+import {opensOrganizerCheckout} from "./paymentMarkets";
 import {publicExperienceActivities} from "./publicExperience";
 import {matchesJsonSchema} from "../../shared/contracts/jsonSchema";
 import {publicEventDisplaySchemas as displaySchemas} from "../../shared/contracts/generated/publicEventDisplaySchemas";
@@ -73,8 +73,10 @@ export function projectLivePublicCatchEvent(id: string, raw: unknown,
   const mode = !restricted && data.publicRegistrationEnabled === true
     ? data.publicRegistrationMode ?? "free" : "closed";
   if (mode !== "closed" && mode !== "free" && mode !== "paid") return null;
+  // Paid mode is the server's: it is set only with a ready payment route.
+  // The page still checks the currency's market has a checkout provider.
   if (mode === "free" && price !== 0 ||
-      mode === "paid" && (price < 100 || usesLegacyCatchStripe(currency))) {
+      mode === "paid" && (price < 100 || !opensOrganizerCheckout(currency))) {
     return null;
   }
   const priceHidden = data.priceHiddenUntilBookingOpens === true &&

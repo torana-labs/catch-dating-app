@@ -83,6 +83,12 @@ No run rewrites the stub: a hand edit to it fails `--check` and generation
 alike. Tools that follow the barrel read the list through `packageSource` in
 the generator, so they need no generated file on disk.
 
+Adding a component edits no file that another lane adding a component
+edits. "Adding a component alongside other lanes" in
+`design/components/README.md` lists the files a new component writes, what
+stays shared on purpose, and the two-branch run that proved it on 22 Dec
+2026.
+
 The package owns its branded fonts, the vendored icon font and their licenses,
 and depends only on Flutter, `catch_tokens`, and `skeletonizer` pinned to
 2.1.3. Loading wrappers

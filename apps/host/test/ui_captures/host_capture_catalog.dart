@@ -173,6 +173,7 @@ import '../support/hosts/programs/planner_captures.dart';
 import '../support/hosts/programs/staff_captures.dart';
 import 'entries/host_application_detail.dart';
 import 'entries/host_automations_phone.dart';
+import 'entries/host_chat_pages.dart';
 import 'entries/host_create_colleges.dart';
 import 'entries/host_create_communities.dart';
 import 'entries/host_create_first_event.dart';
@@ -187,6 +188,7 @@ import 'entries/host_door_arriving.dart';
 import 'entries/host_door_arriving_new_guest_fragment.dart';
 import 'entries/host_door_arriving_regular_fragment.dart';
 import 'entries/host_door_in.dart';
+import 'entries/host_event_pages.dart';
 import 'entries/host_event_share_links.dart';
 import 'entries/host_event_share_links_whatsapp_fragment.dart';
 import 'entries/host_form_responses_new_fragment.dart';
@@ -227,9 +229,11 @@ import 'entries/host_live_tablet_teams.dart';
 import 'entries/host_live_tablet_venues.dart';
 import 'entries/host_live_tablet_workshops.dart';
 import 'entries/host_organizer_memberships.dart';
+import 'entries/host_organizer_pages.dart';
 import 'entries/host_organizer_payments_phone.dart';
 import 'entries/host_organizer_team_phone.dart';
 import 'entries/host_people_drifting_fragment.dart';
+import 'entries/host_people_offer_pages.dart';
 import 'entries/host_people_phone.dart';
 import 'entries/host_people_regular_fragment.dart';
 import 'entries/host_person_phone.dart';
@@ -246,6 +250,8 @@ import 'entries/host_responses_phone.dart';
 import 'entries/host_staff_arrivals_phone.dart';
 import 'entries/host_staff_departures_phone.dart';
 import 'entries/host_staff_door_phone.dart';
+import 'entries/host_state_pages.dart';
+import 'entries/host_work_pages.dart';
 import 'shared/door_capture.dart';
 import 'shared/host_insights_capture.dart';
 import 'shared/host_live_capture.dart';
@@ -2510,6 +2516,12 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
 };
 
 final screenCaptureCatalog = <ScreenCaptureEntry>[
+  ...hostChatPageCaptures,
+  ...hostEventPageCaptures,
+  ...hostOrganizerPageCaptures,
+  ...hostPeopleOfferPageCaptures,
+  ...hostStatePageCaptures,
+  ...hostWorkPageCaptures,
   ScreenCaptureEntry(
     id: 'host_programme_phone',
     routeIds: const <String>['hostProgramWorkspaceScreen'],
@@ -4258,7 +4270,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ),
   ScreenCaptureEntry(
     id: 'host_event_rehearsal_practice_console',
-    routeIds: const <String>['hostEventRehearsalScreen'],
+    routeIds: const <String>['hostEventRehearsalPracticeScreen'],
     device: CaptureDevice.iphone17Pro,
     disableAnimations: true,
     providerOverrides: [
@@ -4273,7 +4285,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ),
   ScreenCaptureEntry(
     id: 'host_event_rehearsal_practice_tools',
-    routeIds: const <String>['hostEventRehearsalScreen'],
+    routeIds: const <String>['hostEventRehearsalPracticeToolsScreen'],
     device: CaptureDevice.iphone17Pro,
     disableAnimations: true,
     providerOverrides: [

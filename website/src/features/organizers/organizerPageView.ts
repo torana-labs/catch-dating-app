@@ -64,7 +64,8 @@ export interface OrganizerLinkView {
 
 export interface OrganizerMomentView {
   key: string;
-  title: string;
+  /** Left out for a photo the host uploaded, which has no caption. */
+  title?: string;
   caption?: string;
   figure?: string;
   imageUrl?: string;
@@ -95,6 +96,8 @@ export interface OrganizerPageView {
   header: {
     coverUrl: string | null;
     coverAlt?: string;
+    /** The logo the host uploaded; without one the header shows the monogram. */
+    logoUrl: string | null;
     accent: Accent;
     /** The organiser's most common format: the logo square, the cover placeholder and the figures. */
     format: CatchFormat;
@@ -195,7 +198,9 @@ export function organizerPageView(record: OrganizerPageRecord, readAt: number): 
   const average = averageOf(record);
   const reviewCount = record.reviewSummary.count;
   const verifiedCount = record.reviewSummary.verifiedCount;
-  const coverEvent = allEvents.find((item) => item.source === "catch" && item.event.photoUrl?.trim());
+  // The host's first photo is the cover, as in the app; an event's photo stands in until they add one.
+  const hostCover = record.identity.photos?.[0]?.url ?? null;
+  const coverEvent = hostCover ? undefined : allEvents.find((item) => item.source === "catch" && item.event.photoUrl?.trim());
   const pastCount = record.pastMoments.length;
   const writable = record.reviewSummary.readState === "enabled" &&
     record.capabilities.supply.reviewPolicy === "after_event_end" && pastCount > 0;
@@ -221,8 +226,9 @@ export function organizerPageView(record: OrganizerPageRecord, readAt: number): 
     name: record.identity.name,
     shareUrl: `${siteOrigin}${record.path}`,
     header: {
-      coverUrl: coverEvent?.source === "catch" ? coverEvent.event.photoUrl ?? null : null,
+      coverUrl: hostCover ?? (coverEvent?.source === "catch" ? coverEvent.event.photoUrl ?? null : null),
       coverAlt: coverEvent ? coverEvent.event.title : undefined,
+      logoUrl: record.identity.logo.imageUrl ?? null,
       accent,
       format: pageFormat,
       monogram: record.identity.logo.text || catchAvatarInitialsOf(record.identity.name),
@@ -422,20 +428,25 @@ function momentsOf(record: OrganizerPageRecord, kind: OrganizerPageKind): Organi
   if (kind === "generated") {
     return [...stats.slice(0, 3), {key: "photos", title: copy.moments.photosTitle, caption: copy.moments.photosCaption, ground: "white", placeholder: true}];
   }
-  const photos = record.pastMoments.flatMap((item): OrganizerMomentView[] => {
+  // The first photo is already the page's cover, so the section shows the rest.
+  const hostPhotos = (record.identity.photos ?? []).slice(1).map((photo, index): OrganizerMomentView => ({
+    key: `host-photo-${index}`, imageUrl: photo.thumbnailUrl ?? photo.url,
+    imageAlt: copy.moments.hostPhotoAlt(record.identity.name, index + 2), ground: "ink"}));
+  const eventPhotos = record.pastMoments.flatMap((item): OrganizerMomentView[] => {
     if (item.source !== "catch" || !item.event.photoUrl?.trim()) return [];
     const zone = zoneOf(item);
     return [{key: `photo-${item.eventId}`, title: copy.moments.photoTitle(item.event.title, format(new Date(item.event.startTime), zone, {month: "long"})),
       caption: item.event.checkedInCount > 0 ? copy.moments.went(item.event.checkedInCount) : item.event.location,
       imageUrl: item.event.photoUrl, imageAlt: item.event.title, ground: "ink"}];
-  }).slice(0, 2);
+  });
+  const photos = [...hostPhotos, ...eventPhotos.slice(0, Math.max(0, 2 - hostPhotos.length))];
+  // One row of four, or two when there is enough to fill them. Every photo the
+  // host uploaded shows, and figures take the places left.
+  const places = photos.length > 4 || photos.length + stats.length >= 8 ? 8 : 4;
+  const figures = stats.slice(0, places - photos.length);
   // Photos and figures alternate, as the board lays them out.
-  const tiles: OrganizerMomentView[] = [];
-  for (let index = 0; tiles.length < 4 && (index < photos.length || index < stats.length); index += 1) {
-    if (photos[index]) tiles.push(photos[index]);
-    if (stats[index] && tiles.length < 4) tiles.push(stats[index]);
-  }
-  return tiles;
+  return Array.from({length: Math.max(photos.length, figures.length)}, (_, index) => [photos[index], figures[index]])
+    .flat().filter((tile): tile is OrganizerMomentView => Boolean(tile));
 }
 
 function reviewView(review: OrganizerPageReview, index: number, titles: ReadonlyMap<string, string>,

@@ -2,13 +2,14 @@ import {describe, expect, it} from "vitest";
 import {brand} from "@catch/brand";
 import type {AdBooking} from "./adTags";
 import {catchOrganizerProfilePage, organizerAdPage, publicAdPage} from "./catchMeasurement";
-import {newOrganizerTagEventId, organizerBeginCheckout, organizerPageView, organizerPurchase,
-  organizerViewContent} from "./organizerTagEvents";
+import {currencyFractionDigits, majorUnitValue, newOrganizerTagEventId, organizerBeginCheckout, organizerPageView,
+  organizerPurchase, organizerViewContent} from "./organizerTagEvents";
 
 const id = "org_synthetic00000001";
 const eventPage = organizerAdPage("/events/synthetic-run/");
 const profile = organizerAdPage("/organizers/harbour-line-run-club/");
-const booking: AdBooking = {eventId: "synthetic-run", paymentId: `pp_${"a".repeat(32)}`, amountPaise: 45000, places: 3, mode: "live"};
+const booking: AdBooking = {eventId: "synthetic-run", paymentId: `pp_${"a".repeat(32)}`, amountPaise: 45000, currency: "INR", places: 3,
+  mode: "live"};
 const page = (path: string) => ({page_location: `${brand.web.origin}${path}`, page_title: brand.name, page_referrer: ""});
 
 describe("organiser tag eligible routes", () => {
@@ -73,7 +74,8 @@ describe("organiser tag closed event map", () => {
   });
 
   it("view_item / ViewContent: event id, activity kind, city and price only", () => {
-    expect(organizerViewContent(eventPage, {eventId: "synthetic-run", activityKind: "running", city: " Mumbai ", amountPaise: 45000}, id))
+    expect(organizerViewContent(eventPage, {eventId: "synthetic-run", activityKind: "running", city: " Mumbai ", amountPaise: 45000,
+      currency: "INR"}, id))
       .toEqual({
         google: {name: "view_item", params: {...page("/events/synthetic-run/"), event_id: id, city: "Mumbai", value: 450,
           currency: "INR", items: [{item_id: "synthetic-run", item_category: "running"}]}},
@@ -84,7 +86,7 @@ describe("organiser tag closed event map", () => {
 
   it("drops dating words and free text from parameters", () => {
     const command = organizerViewContent(eventPage, {eventId: "synthetic-run", activityKind: "singlesMixer",
-      city: "Speed dating night", amountPaise: null}, id)!;
+      city: "Speed dating night", amountPaise: null, currency: "INR"}, id)!;
     expect(command.google.params).not.toHaveProperty("city");
     expect(command.meta.params).not.toHaveProperty("activity_kind");
     expect(JSON.stringify(command)).not.toMatch(/singl|mixer|dating|speed/iu);
@@ -102,11 +104,38 @@ describe("organiser tag closed event map", () => {
     for (const command of [started, completed]) expect(JSON.stringify(command)).not.toContain(booking.paymentId);
   });
 
+  it("prices view and booking events in their own currency, with that currency's decimal places", () => {
+    const nepal = organizerViewContent(eventPage, {eventId: "synthetic-run", activityKind: "running", city: "Kathmandu",
+      amountPaise: 150050, currency: "NPR"}, id)!;
+    expect(nepal.google.params).toMatchObject({value: 1500.5, currency: "NPR"});
+    expect(nepal.meta.params).toMatchObject({value: 1500.5, currency: "NPR"});
+    const usd = organizerPurchase(eventPage, {...booking, amountPaise: 2599, currency: "USD"}, id)!;
+    expect(usd.google.params).toMatchObject({value: 25.99, currency: "USD"});
+    expect(usd.meta.params).toMatchObject({value: 25.99, currency: "USD"});
+    // Yen has no minor unit: 4500 is ¥4,500, not ¥45.
+    const yen = organizerBeginCheckout(eventPage, {...booking, amountPaise: 4500, currency: "JPY"}, id)!;
+    expect(yen.google.params).toMatchObject({value: 4500, currency: "JPY"});
+    expect(yen.meta.params).toMatchObject({value: 4500, currency: "JPY"});
+  });
+
+  it("reads decimal places from Intl and refuses anything that is not an ISO 4217 code", () => {
+    expect([currencyFractionDigits("INR"), currencyFractionDigits("NPR"), currencyFractionDigits("USD"),
+      currencyFractionDigits("JPY")]).toEqual([2, 2, 2, 0]);
+    expect(majorUnitValue(49950, "INR")).toBe(499.5);
+    for (const bad of ["", "inr", "RUPEES", "IN", null, undefined, 356]) expect(currencyFractionDigits(bad)).toBeNull();
+    expect(organizerPurchase(eventPage, {...booking, currency: "usd"}, id)).toBeNull();
+    const unpriced = organizerViewContent(eventPage, {eventId: "synthetic-run", activityKind: "running", city: "Mumbai",
+      amountPaise: 45000, currency: ""}, id)!;
+    expect(unpriced.google.params).not.toHaveProperty("value");
+    expect(unpriced.meta.params).not.toHaveProperty("currency");
+  });
+
   it("refuses test bookings, other events' pages, profile pages and non-organiser ids", () => {
     expect(organizerPurchase(eventPage, {...booking, mode: "test"}, id)).toBeNull();
     expect(organizerPurchase(organizerAdPage("/events/other-run/"), booking, id)).toBeNull();
     expect(organizerPurchase(profile, booking, id)).toBeNull();
-    expect(organizerViewContent(profile, {eventId: "synthetic-run", activityKind: "running", city: "Mumbai", amountPaise: 0}, id)).toBeNull();
+    expect(organizerViewContent(profile, {eventId: "synthetic-run", activityKind: "running", city: "Mumbai", amountPaise: 0,
+      currency: "INR"}, id)).toBeNull();
     for (const bad of [booking.paymentId, "catch_1800000000000_x", "org_", "org_short", ""]) {
       expect(organizerPageView(profile, bad)).toBeNull();
     }
@@ -114,7 +143,8 @@ describe("organiser tag closed event map", () => {
   });
 
   it("returns frozen commands with no keys outside the map", () => {
-    const command = organizerViewContent(eventPage, {eventId: "synthetic-run", activityKind: "running", city: "Mumbai", amountPaise: 100}, id)!;
+    const command = organizerViewContent(eventPage, {eventId: "synthetic-run", activityKind: "running", city: "Mumbai", amountPaise: 100,
+      currency: "INR"}, id)!;
     expect(Object.isFrozen(command.google.params)).toBe(true);
     expect(Object.keys(command.google.params).sort()).toEqual(
       ["city", "currency", "event_id", "items", "page_location", "page_referrer", "page_title", "value"]);

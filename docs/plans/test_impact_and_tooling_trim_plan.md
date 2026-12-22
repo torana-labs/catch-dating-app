@@ -269,12 +269,10 @@ curation and review decisions, Firestore exports, promotion pipeline) and
 related helpers.
 
 No caller (16; four one-off data backfills among them were deleted on
-2026-11-01), for example:
+2026-11-01, and the option-group and rail finders on 2026-12-22), for example:
 `tool/analytics/user_analytics_live_status.mjs`,
 `tool/copy/migrate_simple_mobile_copy.dart`,
 `tool/design/check_host_event_field_contracts.mjs`,
-`tool/design/check_option_group_usage.mjs`,
-`tool/design/check_rail_contracts.mjs`,
 `tool/design/check_terminal_padding.mjs`,
 `tool/firebase/create_config_cities.mjs`,
 `tool/platform/upload_crashlytics_symbols.py`,

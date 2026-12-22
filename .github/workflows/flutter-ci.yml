@@ -15,11 +15,6 @@ on:
         required: false
         type: boolean
         default: false
-      design_parity_in_tools:
-        description: The required same-run Tools plan executes every registered parity check.
-        required: false
-        type: boolean
-        default: false
       ui_lint_smoke_in_tools:
         description: The same CI run selected the registered Tools engine check.
         required: false
@@ -207,11 +202,6 @@ jobs:
           path: build/ci/l10n-key-usage.json
           if-no-files-found: error
           retention-days: 14
-
-      - name: Design parity gate
-        continue-on-error: true # sprint floor: advisory until the sprint ends
-        if: ${{ !inputs.design_parity_in_tools }}
-        run: npm run design:parity:check
 
       - name: Public surface behavior matrix
         continue-on-error: true # sprint floor: advisory until the sprint ends

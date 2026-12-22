@@ -309,6 +309,7 @@ export const fixtureSchemaCases = Object.freeze([
   ["invalid/external_event_doc_enables_catch_booking.json", "externalEventDocumentSchema"],
   ["invalid/organizer_public_page_doc_with_events_in_listing.json", "organizerPublicPageDocumentSchema"],
   ["invalid/organizer_public_page_doc_contact_field.json", "organizerPublicPageDocumentSchema"],
+  ["invalid/organizer_public_page_doc_logo_not_https.json", "organizerPublicPageDocumentSchema"],
   ["invalid/public_organizer_doc_contact_field.json", "publicOrganizerDocumentSchema"],
   ["invalid/public_event_doc_private_counts.json", "publicEventDocumentSchema"],
   ["invalid/event_public_page_doc_balanced_label.json", "eventPublicPageDocumentSchema"],

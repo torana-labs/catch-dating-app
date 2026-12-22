@@ -2,28 +2,10 @@
   "id": "design:section-headers",
   "category": "design",
   "path": "tool/design/check_section_headers.mjs",
-  "command": "node tool/design/check_section_headers.mjs --summary",
-  "surface": "local-read",
-  "status": "active",
-  "description": "Reports duplicate CatchSection titles, standalone header-plus-section shells, parallel label-plus-child kicker shells, and feature-local titled section/card shells so section header ownership routes through CatchSection or an explicit content primitive.",
-  "checks": [
-    "node --check tool/design/check_section_headers.mjs",
-    "node --test tool/design/check_section_headers.test.mjs",
-    "node tool/design/check_section_headers.mjs --summary --max 25 --fail-on high"
-  ],
-  "impactPaths": [
-    "tool/design/check_section_headers.test.mjs",
-    "widgetbook/lib/**"
-  ],
+  "status": "retired",
+  "description": "Reported section titles drawn twice, a section header placed next to an untitled section, and feature classes that rebuilt a titled section by hand.",
   "role": "finder",
-  "alsoEnforces": [
-    "DESIGN-PRIMITIVES-001",
-    "UI-LINT-001"
-  ],
-  "ciRequirements": {
-    "repositoryView": "full",
-    "setup": [
-      "node"
-    ]
-  }
+  "retiredOn": "2026-12-22",
+  "reason": "No app or page code uses CatchSectionHeader directly any more; it is drawn inside the kit. docs/ui_rules.md holds the rule that a section does not repeat a title, and the catch_use_named_catch_section_constructor lint holds the choice of section. The duplicate-title pattern has no lint; it had no findings on 22 Dec 2026.",
+  "lastCommit": "e6e2145681b4198f222eafb7a8e6e08bb71b5233"
 }

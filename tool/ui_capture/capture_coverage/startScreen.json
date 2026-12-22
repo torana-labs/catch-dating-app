@@ -5,5 +5,5 @@
   "captureIds": [
     "auth_app_phone_entry"
   ],
-  "reason": "The logged-out start route shows sign-in, under the wordmark the launch reel folds into; auth_app_phone_entry covers it."
+  "reason": "The logged-out start route shows sign-in, under the wordmark the launch reel folds into; auth_app_phone_entry covers it. No empty or loading page: sign-in reads nothing before it draws."
 }

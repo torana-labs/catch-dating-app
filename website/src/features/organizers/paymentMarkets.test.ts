@@ -1,9 +1,9 @@
 import {describe, expect, it} from "vitest";
 import {
   countriesForCurrency,
+  opensOrganizerCheckout,
+  organizerCheckoutProvidersForCurrency,
   providersForCurrency,
-  splitProviderForCurrency,
-  usesLegacyCatchStripe,
 } from "./paymentMarkets";
 
 // The same answers as functions/src/platform/paymentMarkets.test.ts.
@@ -17,18 +17,17 @@ describe("payment markets", () => {
     expect(providersForCurrency("USD")).toEqual(["stripe"]);
   });
 
-  it("finds the split provider the server finds", () => {
-    expect(splitProviderForCurrency("INR")).toBe("razorpay");
-    expect(splitProviderForCurrency("NPR")).toBeNull();
-    expect(splitProviderForCurrency("AUD")).toBe("stripe");
-    expect(splitProviderForCurrency("USD")).toBe("stripe");
-    expect(splitProviderForCurrency("GBP")).toBeNull();
-  });
-
-  it("uses legacy Catch Stripe everywhere but India, as before", () => {
-    const before = {INR: false, NPR: true, AUD: true, USD: true, GBP: true};
-    for (const [currency, legacy] of Object.entries(before)) {
-      expect(usesLegacyCatchStripe(currency), currency).toBe(legacy);
+  it("opens organizer checkout only where a market provider serves it", () => {
+    expect(organizerCheckoutProvidersForCurrency("INR")).toEqual(["razorpay"]);
+    expect(organizerCheckoutProvidersForCurrency("npr"))
+      .toEqual(["khalti", "esewa"]);
+    expect(organizerCheckoutProvidersForCurrency("AUD")).toEqual(["stripe"]);
+    // No legacy Catch Stripe fallback for a currency no market uses.
+    expect(organizerCheckoutProvidersForCurrency("GBP")).toEqual([]);
+    const opens = {INR: true, NPR: true, AUD: true, USD: true, GBP: false,
+      EUR: false, XYZ: false};
+    for (const [currency, open] of Object.entries(opens)) {
+      expect(opensOrganizerCheckout(currency), currency).toBe(open);
     }
   });
 });

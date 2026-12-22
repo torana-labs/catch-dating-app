@@ -1,5 +1,8 @@
 import {isOrganizerPaymentLink} from "../../../platform/paymentLink";
 import {createHash} from "crypto";
+import * as logger from "firebase-functions/logger";
+import {currencyFor, currencyMinorUnitExponent} from
+  "../../../locations/marketConfig";
 import {EVENT_MAX_DURATION_MINUTES} from "../../../shared/businessRules";
 import {
   EventPaymentLink, EventPaymentTerms, EventPreferenceError,
@@ -56,11 +59,75 @@ export function organizerEventDefaultsHash(
   });
 }
 
-/** Pure three-state resolution; a cleared field never re-inherits. */
+/** The event fields its own currency is read from. */
+export interface EventCurrencyFields {
+  currency?: string | null;
+  eventMarketId?: string | null;
+  discoveryMarketId?: string | null;
+}
+
+/** Structured warning sink; tests pass their own. */
+export type PaymentCurrencyWarning = (message: string,
+  fields: Record<string, string | null>) => void;
+
+const warnWithLogger: PaymentCurrencyWarning = (message, fields) =>
+  logger.warn(message, fields);
+
+/**
+ * The event's own settled currency: its stored currency, else its market's
+ * (its own market, then its discovery market), else the home currency.
+ */
+export function eventOwnCurrency(event: EventCurrencyFields): string {
+  return currencyFor({currency: event.currency,
+    marketId: event.eventMarketId ?? event.discoveryMarketId});
+}
+
+/**
+ * The currency an event's payment terms or a new offer use. Organizer
+ * defaults name a currency the organizer typed, so it can differ from the
+ * event's. A guest pays in the event's currency: a code with the same
+ * decimal places keeps the amount's meaning and becomes the event's, with a
+ * warning. Other decimal places would change what a paid amount means, so
+ * it is refused. No currency stays none; a zero amount means the same in
+ * any currency.
+ * @param {object} params The event id, its settled currency, the terms'
+ *   currency and amount.
+ * @return {string | null} The currency to use.
+ */
+export function eventPaymentCurrency(params: {
+  eventId: string;
+  eventCurrency: string;
+  termsCurrency: string | null;
+  expectedAmountMinor: number | null;
+  minorUnitExponent?: (code: string) => number | null;
+  warn?: PaymentCurrencyWarning;
+}): string | null {
+  const {eventCurrency, termsCurrency} = params;
+  if (termsCurrency === null || termsCurrency === eventCurrency) {
+    return termsCurrency;
+  }
+  const exponent = params.minorUnitExponent ?? currencyMinorUnitExponent;
+  if (params.expectedAmountMinor !== null && params.expectedAmountMinor > 0 &&
+      exponent(termsCurrency) !== exponent(eventCurrency)) {
+    throw new EventPreferenceError("incomplete",
+      "Set this event's price in the currency of its city.");
+  }
+  (params.warn ?? warnWithLogger)(
+    "Event payment terms use the event's currency, not the defaults'", {
+      eventId: params.eventId, termsCurrency, eventCurrency});
+  return eventCurrency;
+}
+
+/**
+ * Pure three-state resolution; a cleared field never re-inherits. With the
+ * event, the currency is the event's own ({@link eventPaymentCurrency}).
+ */
 export function resolveEventPreferences(input: {
   defaults: OrganizerEventDefaults;
   intents: EventPreferenceIntents;
   reviewedDefaultsHash: string;
+  event?: EventCurrencyFields & {eventId: string};
+  warn?: PaymentCurrencyWarning;
 }): ResolvedEventPreferences {
   const {defaults, intents} = input;
   const defaultsHash = organizerEventDefaultsHash(defaults);
@@ -107,6 +174,14 @@ export function resolveEventPreferences(input: {
       {mode: "inherit"}, setup.waitlistEnabled);
   }
   validateResolved(resolved);
+  if (input.event) {
+    resolved.currency = {...resolved.currency,
+      value: eventPaymentCurrency({eventId: input.event.eventId,
+        eventCurrency: eventOwnCurrency(input.event),
+        termsCurrency: resolved.currency.value,
+        expectedAmountMinor: resolved.expectedAmountMinor.value,
+        warn: input.warn})};
+  }
   return resolved;
 }
 

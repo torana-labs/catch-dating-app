@@ -14,7 +14,7 @@ export interface CatchCheckboxInputProps {
 }
 export function CatchCheckboxInput({value, onChanged, label, description, semanticLabel}: CatchCheckboxInputProps) {
   const descriptionId = useId();
-  return <label className={styles.field} data-disabled={onChanged === null || undefined}>
+  return <label className={styles.field} data-described={description !== undefined || undefined} data-disabled={onChanged === null || undefined}>
     <input className={styles.checkbox} type="checkbox" checked={value} disabled={onChanged === null}
       aria-label={semanticLabel} aria-describedby={description === undefined ? undefined : descriptionId}
       onChange={(event) => onChanged?.(event.currentTarget.checked)} />

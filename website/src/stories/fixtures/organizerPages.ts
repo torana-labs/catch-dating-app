@@ -144,6 +144,18 @@ export const claimedOrganizerPage: OrganizerPageRecord = {
   tracking: null,
 };
 
+const hostPhotos = [
+  "/assets/marketing/home-dinner.jpg", "/assets/events/social-run-music-hero-960.jpg", "/assets/events/dinner-invitation-preview.png",
+  "/assets/marketing/catch-hero-event-1680.jpg", "/assets/marketing/home-dinner.jpg",
+];
+
+/** The claimed page once its host has uploaded a logo and photos. */
+export const hostPhotosOrganizerPage: OrganizerPageRecord = {
+  ...claimedOrganizerPage,
+  identity: {...identity, logo: {...identity.logo, imageUrl: "/assets/icons/icon-512.png"},
+    photos: hostPhotos.map((url) => ({url, thumbnailUrl: null}))},
+};
+
 /** The page Catch built from public Luma and Instagram pages, before the club claims it. */
 export const generatedOrganizerPage: OrganizerPageRecord = {
   organizerId: "harbour-line-run-club",

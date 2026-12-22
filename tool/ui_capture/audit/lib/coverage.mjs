@@ -68,7 +68,27 @@ export function readAppRoutes(app, root = repoRoot) {
   return routes;
 }
 
-/** Pure: joins routes, the coverage policy and catalog entries. */
+/**
+ * The captured route an alias route draws, or null. An alias policy names its
+ * `canonicalRouteId`: a redirect's target, or the route that builds the same
+ * screen. Chains are followed; a chain that loops or ends uncaptured is null.
+ */
+function aliasTarget(routeId, policyById, capturesByRoute) {
+  const seen = new Set([routeId]);
+  let p = policyById.get(routeId);
+  while (p?.status === "alias" && p.canonicalRouteId && !seen.has(p.canonicalRouteId)) {
+    if (capturesByRoute.get(p.canonicalRouteId)?.size) return p.canonicalRouteId;
+    seen.add(p.canonicalRouteId);
+    p = policyById.get(p.canonicalRouteId);
+  }
+  return null;
+}
+
+/**
+ * Pure: joins routes, the coverage policy and catalog entries. A route with no
+ * capture of its own whose alias target is captured carries `coveredBy` and is
+ * counted as covered, not uncaptured.
+ */
 export function computeCoverage({routes, policy, entries, catalog, rendered = new Set()}) {
   const own = new Set(entries.filter(e => e.catalog === catalog).map(e => e.id));
   const policyById = new Map((policy ?? []).map(p => [p.routeId, p]));
@@ -92,6 +112,7 @@ export function computeCoverage({routes, policy, entries, catalog, rendered = ne
       policy: p?.status ?? "missing",
       priority: p?.priority ?? null,
       canonicalRouteId: p?.canonicalRouteId ?? null,
+      coveredBy: captures.length ? null : aliasTarget(route.id, policyById, capturesByRoute),
       captures,
       otherCatalog: captures.filter(id => !own.has(id)),
       rendered: captures.filter(id => rendered.has(id)),
@@ -99,7 +120,7 @@ export function computeCoverage({routes, policy, entries, catalog, rendered = ne
       missingStates: captures.length ? Object.keys(STATE_PATTERNS).filter(k => !states[k].length) : [],
     };
   });
-  const uncaptured = rows.filter(r => !r.captures.length);
+  const uncaptured = rows.filter(r => !r.captures.length && !r.coveredBy);
   const captured = rows.filter(r => r.captures.length);
   return {
     statePatterns: Object.fromEntries(Object.entries(STATE_PATTERNS).map(([k, re]) => [k, re.source])),
@@ -107,6 +128,7 @@ export function computeCoverage({routes, policy, entries, catalog, rendered = ne
     totals: {
       routes: rows.length,
       captured: captured.length,
+      covered: rows.filter(r => r.coveredBy).length,
       uncaptured: uncaptured.length,
       uncapturedScreens: uncaptured.filter(r => !r.redirect && r.policy !== "alias").length,
       missingEmpty: captured.filter(r => r.missingStates.includes("empty")).length,

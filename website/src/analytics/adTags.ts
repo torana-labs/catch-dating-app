@@ -1,8 +1,8 @@
 import {brand} from "@catch/brand";
 import {approvedCampaignLabels, catchOrganizerProfilePage, currentConsentVersion, organizerAdPage, publicAdPage,
   type MeasurementConsent, type OrganizerTagPage} from "./catchMeasurement.ts";
-import {newOrganizerTagEventId, organizerBeginCheckout, organizerPageView, organizerPurchase, organizerViewContent,
-  type OrganizerTagCommand} from "./organizerTagEvents.ts";
+import {currencyFractionDigits, majorUnitValue, newOrganizerTagEventId, organizerBeginCheckout, organizerPageView,
+  organizerPurchase, organizerViewContent, type OrganizerTagCommand} from "./organizerTagEvents.ts";
 
 /**
  * Catch's first-party Google tag and Meta Pixel (docs/ads_conversion_spec.md,
@@ -139,15 +139,20 @@ export interface AdEventPageFacts {
   eventId: string;
   activityKind: string;
   city: string;
-  /** The ticket price, or null when the page shows no Catch price. */
+  /** The ticket price in the currency's minor units, or null when the page shows no Catch price. */
   amountPaise: number | null;
+  /** The ISO 4217 code the price is in: the event's own currency. */
+  currency: string;
 }
 
 /** A paid booking, as the checkout knows it. */
 export interface AdBooking {
   eventId: string;
   paymentId: string;
+  /** The amount paid, in the payment currency's minor units. */
   amountPaise: number;
+  /** The ISO 4217 code of the payment's own currency. */
+  currency: string;
   places: number;
   mode: "test" | "live";
 }
@@ -301,11 +306,11 @@ function pageTitle(path: string) {
   return title || brand.name;
 }
 
-const rupees = (paise: number) => Math.round(paise) / 100;
-const validAmount = (paise: unknown, minimum: number): paise is number =>
-  Number.isSafeInteger(paise) && (paise as number) >= minimum && (paise as number) <= 100_000_000;
+const validAmount = (amount: unknown, minimum: number): amount is number =>
+  Number.isSafeInteger(amount) && (amount as number) >= minimum && (amount as number) <= 100_000_000;
 const validBooking = (booking: AdBooking) => booking?.mode === "live" && eventIdPattern.test(booking.eventId) &&
   paymentIdPattern.test(booking.paymentId) && validAmount(booking.amountPaise, 100) &&
+  currencyFractionDigits(booking.currency) !== null &&
   Number.isSafeInteger(booking.places) && booking.places >= 1 && booking.places <= 20;
 
 interface AdTagOptions {
@@ -707,7 +712,8 @@ export function createAdTags(options: AdTagOptions = {}) {
       const id = newId();
       const activity = /^[A-Za-z][A-Za-z0-9_]{0,40}$/u.test(facts.activityKind) ? facts.activityKind : undefined;
       const city = typeof facts.city === "string" && facts.city.trim() ? facts.city.trim().slice(0, 80) : undefined;
-      const value = validAmount(facts.amountPaise, 0) ? {value: rupees(facts.amountPaise), currency: "INR"} : {};
+      const price = validAmount(facts.amountPaise, 0) ? majorUnitValue(facts.amountPaise, facts.currency) : null;
+      const value = price === null ? {} : {value: price, currency: facts.currency};
       gtag("event", "view_item", {send_to: destinations.googleAnalytics, event_id: id,
         content_category: "guest", ...(city ? {city} : {}), ...value,
         items: [{item_id: facts.eventId, ...(activity ? {item_category: activity} : {})}]});
@@ -721,29 +727,31 @@ export function createAdTags(options: AdTagOptions = {}) {
       if (!validBooking(booking) || !sending()) return false;
       const id = `checkout_${booking.paymentId}`;
       if (!once(`begin_checkout:${id}`)) return false;
-      const value = rupees(booking.amountPaise);
+      const value = majorUnitValue(booking.amountPaise, booking.currency)!;
+      const {currency} = booking;
       gtag("event", "begin_checkout", {send_to: destinations.googleAnalytics, event_id: id,
-        content_category: "guest", value, currency: "INR", items: [{item_id: booking.eventId, quantity: booking.places}]});
+        content_category: "guest", value, currency, items: [{item_id: booking.eventId, quantity: booking.places}]});
       if (marketingNow()) metaTrack("InitiateCheckout", {content_ids: [booking.eventId], content_type: "product", content_category: "guest",
-        num_items: booking.places, value, currency: "INR"}, id);
+        num_items: booking.places, value, currency}, id);
       writeCheckouts([...readCheckouts().filter((paymentId) => paymentId !== booking.paymentId), booking.paymentId]);
       return true;
     },
 
     /**
      * `purchase` / `Purchase` once the checkout this browser opened is
-     * confirmed: the amount paid in INR, with the payment record id as event
+     * confirmed: the amount paid, in the payment's own currency, with the payment record id as event
      * and transaction id, so the later server event deduplicates against it.
      */
     purchase(booking: AdBooking): boolean {
       if (!validBooking(booking) || !readCheckouts().includes(booking.paymentId) || !sending() ||
           !once(`purchase:${booking.paymentId}`)) return false;
-      const value = rupees(booking.amountPaise);
+      const value = majorUnitValue(booking.amountPaise, booking.currency)!;
+      const {currency} = booking;
       gtag("event", "purchase", {send_to: destinations.googleAnalytics, event_id: booking.paymentId,
-        transaction_id: booking.paymentId, content_category: "guest", value, currency: "INR",
+        transaction_id: booking.paymentId, content_category: "guest", value, currency,
         items: [{item_id: booking.eventId, quantity: booking.places}]});
       if (marketingNow()) metaTrack("Purchase", {content_ids: [booking.eventId], content_type: "product", content_category: "guest",
-        num_items: booking.places, value, currency: "INR"}, booking.paymentId);
+        num_items: booking.places, value, currency}, booking.paymentId);
       writeCheckouts(readCheckouts().filter((paymentId) => paymentId !== booking.paymentId));
       return true;
     },

@@ -19,8 +19,8 @@ import {projectManagerEventSetupDefaults} from
 import {eventSetupDefaultsDependencies} from
   "../../organizers/eventSetupDefaults/dependencies";
 import {assertPrivateEventBasicsEditable} from "./commitments";
-import {eventListingTermsPatch, preparePrivateListingTerms,
-  privateListingInviteCode} from "./listingTerms";
+import {eventListingTermsPatch, listingTermsCurrency,
+  preparePrivateListingTerms, privateListingInviteCode} from "./listingTerms";
 import {authorizeSetupManager, hashRequest, receiptFor,
   requireRevision, ProgressiveSetupDependencies,
   ProgressiveSetupResult} from "./service";
@@ -190,8 +190,12 @@ export async function updatePrivateEventDetails(params: {
       .doc(command.eventId);
     const privateAccessSnap = terms ? await tx.get(privateAccessRef) : null;
     if (terms) {
+      // The event's market sets the currency; money records keep the old.
+      const currency = await listingTermsCurrency({db, tx,
+        eventId: command.eventId, event: event as unknown as EventDocument,
+        terms});
       const termsPatch = eventListingTermsPatch(
-        event as unknown as EventDocument, terms);
+        event as unknown as EventDocument, terms, currency);
       for (const [key, value] of Object.entries(termsPatch)) set(key, value);
     }
     const durationDecision = command.details.durationMinutes;

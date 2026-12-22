@@ -2,8 +2,11 @@
   "routeId": "eventChatScreen",
   "status": "captured",
   "priority": "P2",
-  "reason": "The guest's event chat the morning after, from the Mumbai marketing story; the production-widget tests cover keyboard, reply, reaction and large text.",
+  "reason": "The guest's event chat the morning after, from the Mumbai marketing story; the production-widget tests cover keyboard, reply, reaction and large text. Its loading, error and empty states are captured on the route's own screen.",
   "captureIds": [
-    "guest_group_chat"
+    "guest_group_chat",
+    "host_event_chat_empty",
+    "host_event_chat_loading",
+    "host_event_chat_error"
   ]
 }

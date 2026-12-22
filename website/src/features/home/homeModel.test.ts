@@ -1,5 +1,5 @@
 import {describe, expect, it} from "vitest";
-import {cityFooterNote, cityStatusLabel, homeCityState, upcomingPlans} from "./homeModel";
+import {cityFooterNote, cityStatusLabel, homeCityState, organizerCard, upcomingPlans} from "./homeModel";
 import {homeStoryReadAt, mumbaiPlansFixture, punePlansFixture} from "../../stories/fixtures/homeCatalogs";
 import {activeFeaturedCity} from "@content/markets";
 import type {HomeCity} from "./homeTypes";
@@ -22,6 +22,15 @@ describe("city status lines", () => {
   it("keeps soon for cities that have not opened", () => {
     expect(cityStatusLabel(city("launchingSoon", 3))).toBe("Launching soon");
     expect(cityFooterNote(city("launchingSoon", 0))).toBe("soon");
+  });
+});
+
+describe("the organizer card", () => {
+  it("carries the logo the host uploaded, and only initials without one", () => {
+    const [organizer] = mumbaiPlansFixture.organizers;
+    expect(organizerCard(organizer, city("live", 1)).logoUrl).toBeUndefined();
+    const logo = {...organizer.logo, imageUrl: "https://media.example.test/logo.jpg"};
+    expect(organizerCard({...organizer, logo}, city("live", 1))).toMatchObject({initials: organizer.logo.text, logoUrl: logo.imageUrl});
   });
 });
 

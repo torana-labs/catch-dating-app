@@ -273,7 +273,7 @@ export type {CatchErrorStateMode, CatchErrorStateProps} from "./components/Catch
 export {CatchConsentNote} from "./components/CatchConsentNote";
 export type {CatchConsentNoteProps} from "./components/CatchConsentNote";
 export {CatchConsentBanner} from "./components/CatchConsentBanner";
-export type {CatchConsentBannerChoice, CatchConsentBannerProps} from "./components/CatchConsentBanner";
+export type {CatchConsentBannerAction, CatchConsentBannerCategory, CatchConsentBannerCustomize, CatchConsentBannerProps} from "./components/CatchConsentBanner";
 export {CatchFloorPlan} from "./components/CatchFloorPlan";
 export type {CatchFloorPlanPosition, CatchFloorPlanProps, CatchFloorPlanShape, CatchFloorPlanUnit} from "./components/CatchFloorPlan";
 export {CatchForm, CatchFormLockContext} from "./components/CatchForm";

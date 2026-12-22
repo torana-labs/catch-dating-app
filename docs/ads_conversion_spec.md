@@ -406,9 +406,15 @@ its own replace semantics, behind its own gate.
 
 The persistent `catch_marketing_consent_v7` receipt records version 7, choice,
 analytics/marketing booleans, update time and the measurement mode
-(`first_party_tags`). A mode change requires a fresh choice. The banner offers
-essential only, analytics, and explicit analytics plus marketing, with a
-persistent Privacy choices control for withdrawal. Only a version-7 marketing
+(`first_party_tags`). A mode change requires a fresh choice. The banner's first
+layer has "Allow analytics and marketing" as its one filled button, "Reject"
+(essential only) beside it at the same size as an outlined button, and
+"Customize", which offers site analytics and marketing measurement as separate
+unticked checkboxes. Marketing includes analytics, because the receipt has no
+marketing-only state. This replaces the equal-weight layout from #1709 (owner
+decision reversed 22 Dec 2026). A persistent Privacy choices control reopens
+the banner with the choice in force named, so withdrawal takes one tap on
+Reject. Only a version-7 marketing
 choice loads the tags. Version 5 shipped with the first-party transport;
 version 6 (owner decision relayed 19 Nov 2026, #2063) shipped when the banner
 began naming organisers' own Meta and Google tags, and version 7 when it began

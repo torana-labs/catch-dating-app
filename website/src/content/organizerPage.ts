@@ -116,6 +116,7 @@ export const organizerPageCopy = {
   momentsTitle: {claimed: "What it’s like", generated: "What we found"},
   moments: {
     photoTitle: (title: string, month: string) => `${title}, ${month}`,
+    hostPhotoAlt: (name: string, index: number) => `Photo ${index} from ${name}`,
     went: (count: number) => `${count.toLocaleString("en-IN")} went`,
     eventsOn: (source: string) => `events on ${source}`,
     events: "events so far",

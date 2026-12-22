@@ -1,7 +1,10 @@
 import {without, withoutDatingFraming} from "./pageModel";
 import {projectLivePublicCatchEvent} from "./publicCatchEvent";
 import {publicExternalEvent} from "./publicExternalEvent";
-import {projectPublicOrganizer} from "./publicOrganizer";
+import {
+  projectPublicOrganizer,
+  publicOrganizerPhotos,
+} from "./publicOrganizer";
 import {publicEventAuthorized} from "./publicReadPolicy";
 import {projectPublicReview} from "./publicReview";
 import {organizerWomenLed, womenLedLocked} from "../domain/events/womenLed";
@@ -41,6 +44,8 @@ export function organizerContribution(
   // and when never reach a page.
   return JSON.stringify({...listing,
     metrics: without(listing.metrics ?? {}, ["followerCount"]),
+    // Only the page's identity carries the photos; the listing has the logo.
+    photos: publicOrganizerPhotos(listing, data),
     womenLed: organizerWomenLed(data),
     womenLedLocked: womenLedLocked(data.womenLed),
     // Whether the pages carry an advertising-tag projection at all.

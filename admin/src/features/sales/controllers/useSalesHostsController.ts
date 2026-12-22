@@ -69,8 +69,8 @@ export function useSalesHostsController({ownerUid, selectedOrganizerId, uid, onE
   const [tab, setTab] = useState<HostTab>("overview");
   const cursor = cursors.at(-1);
   const searchWord = query.trim();
-  // The server searches one word of 2 to 80 letters or numbers.
-  const validSearch = !searchWord || /^[A-Za-z0-9]{2,80}$/u.test(searchWord);
+  // The server needs one word of at least 2 letters or numbers.
+  const validSearch = !searchWord || (searchWord.length <= 80 && /[A-Za-z0-9]{2}/u.test(searchWord));
   const listOwner = ownerUid ?? (mineOnly ? uid : null);
   const hosts = useQuery({
     queryKey: ["sales", "hosts", listOwner, searchWord, researchStatus, cursor ?? null],
@@ -192,6 +192,8 @@ export function useSalesHostsController({ownerUid, selectedOrganizerId, uid, onE
       expectedRevision: 0}), "Added."),
     evidence: evidence.data?.pages.flatMap((page) => page.rows) ?? [],
     evidenceFailed: evidence.isError,
+    /** The labels the active qualification policy looks for on evidence. */
+    evidenceSignals: evidence.data?.pages[0]?.signals ?? [],
     retryEvidence: () => void evidence.refetch(),
     hasMoreEvidence: evidence.hasNextPage,
     moreEvidence: () => void evidence.fetchNextPage(),
@@ -203,9 +205,10 @@ export function useSalesHostsController({ownerUid, selectedOrganizerId, uid, onE
     hasMoreSuggestions: suggestions.hasNextPage,
     moreSuggestions: () => void suggestions.fetchNextPage(),
     /** Decides the version the person read; a newer one comes back as an error to reload. */
-    reviewSuggestion: (proposal: SalesEvidenceProposal, decision: "accept" | "reject", reason: string) => run(() => reviewing.mutateAsync({
+    reviewSuggestion: (proposal: SalesEvidenceProposal, decision: "accept" | "reject", reason: string,
+      signalId?: string | null) => run(() => reviewing.mutateAsync({
       organizerId, proposalId: proposal.proposalId, expectedRevision: proposal.revision, decision, reason,
-      requestId: crypto.randomUUID()}), decision === "accept" ? "Suggestion accepted." : "Suggestion rejected."),
+      ...(signalId === undefined ? {} : {signalId}), requestId: crypto.randomUUID()}), decision === "accept" ? "Suggestion accepted." : "Suggestion rejected."),
     setHold: (expectedRevision: number, status: SalesHoldStatus, reason: string) => run(() => holding.mutateAsync({organizerId,
       expectedRevision, status, reason, requestId: crypto.randomUUID()}), "Account hold saved."),
     privateFields: privateFields.data?.rows ?? [],

@@ -1285,6 +1285,36 @@ test("deleteEvent removes an unused published event whatever created it",
     assert.equal(h.firestore.get("events/event-1"), undefined);
   });
 
+const kathmanduOrganizer = () => organizer({location: "np-p3-kathmandu",
+  locationCityId: "np-p3-kathmandu", locationMarketId: "np-p3-kathmandu"});
+
+test("createEvent prices a Nepal event in NPR when the client sends INR",
+  async () => {
+    const h = harness({"organizers/club-1": kathmanduOrganizer()});
+    await createEventHandler(request("host-1", payload({priceInPaise: 50000,
+      currency: "INR"})), h.deps);
+    const created = h.firestore.get("events/event-1")!;
+    assert.equal(created.eventMarketId, "np-p3-kathmandu");
+    assert.equal(created.priceInPaise, 50000);
+    assert.equal(created.currency, "NPR");
+  });
+
+test("createEvent keeps an India event's INR", async () => {
+  const h = harness({"organizers/club-1": organizer()});
+  await createEventHandler(request("host-1", payload({priceInPaise: 50000,
+    currency: "INR"})), h.deps);
+  assert.equal(h.firestore.get("events/event-1")!.currency, "INR");
+});
+
+test("createEvent refuses a currency with other decimal places", async () => {
+  // JPY has no decimal places in the catalog; INR has two.
+  const h = harness({"organizers/club-1": organizer()});
+  await assert.rejects(createEventHandler(request("host-1", payload({
+    priceInPaise: 50000, currency: "JPY"})), h.deps),
+  (error) => assertHttpsCode(error, "invalid-argument"));
+  assert.equal(h.firestore.get("events/event-1"), undefined);
+});
+
 test("createEvent starts the event on an empty, ready seat ledger",
   async () => {
     const h = harness({"organizers/club-1": organizer()});

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import {createRequire} from "node:module";
+import test, {type TestContext} from "node:test";
 import {HttpsError} from "firebase-functions/v2/https";
 import {Timestamp} from "firebase-admin/firestore";
 import {projectEventPreferences, updatePrivateEventPreferences} from
@@ -329,4 +330,35 @@ test("terms saved before the payment link read, edit and save anew",
     assert.deepEqual(next.paymentLink, {enabled: true, url});
     assert.equal("reusablePaymentPage" in next, false);
     assert.equal((next.fieldSources as Row).paymentLink, "event");
+  });
+
+/** Captures the structured warnings the currency rule logs. */
+function captureWarnings(context: TestContext): unknown[][] {
+  const logger = createRequire(__filename)("firebase-functions/logger") as
+    {warn: (...args: unknown[]) => void};
+  const seen: unknown[][] = [];
+  context.mock.method(logger, "warn", (...args: unknown[]) => {
+    seen.push(args);
+  });
+  return seen;
+}
+
+test("a Nepal event whose defaults say INR stores NPR terms",
+  async (context) => {
+    const seen = captureWarnings(context);
+    const h = await setup();
+    h.rows.set("events/event1", {...h.rows.get("events/event1"),
+      eventMarketId: "np-p3-kathmandu", currency: "NPR"});
+    await h.save();
+    const saved = h.rows.get("eventSetupPreferences/event1")!;
+    assert.equal((saved.paymentTerms as Row).currency, "NPR");
+    assert.equal((saved.paymentTerms as Row).expectedAmountMinor, 25000);
+    assert.equal((saved.preferences as {currency: Row}).currency.value,
+      "NPR");
+    assert.deepEqual(seen, [[
+      "Event payment terms use the event's currency, not the defaults'",
+      {eventId: "event1", termsCurrency: "INR", eventCurrency: "NPR"}]]);
+    // The saved terms read back through the projection unchanged.
+    assert.equal(projectEventPreferences(saved, "org1", "event1")
+      ?.paymentTerms.currency, "NPR");
   });
