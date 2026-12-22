@@ -1,6 +1,5 @@
-import {publicReader, readPublicCatalog} from "../../src/server/publicCatalog";
+import {publicReader, readOrganizerDirectory} from "../../src/server/publicCatalog";
 import {readIndexedDiscoveryPaths} from "../../src/server/discoverySitemap";
-import {buildPublicEventDetailRecords} from "../../src/features/events/eventDetailModel";
 import {brand} from "@catch/brand";
 import {approvedPlaybookPaths} from "../../src/features/playbook/playbookPages";
 
@@ -9,11 +8,9 @@ const xml = (text: string) => text.replace(/[<>&"']/g, ch => ({"<": "&lt;", ">":
 export async function GET() {
   const headers = {"Cache-Control": "private, no-store", "Content-Type": "application/xml; charset=utf-8"};
   try {
-    const {listings, readAt} = await readPublicCatalog();
-    const indexable = listings.filter(item => item.indexing === "index, follow" &&
-      ["indexReady", "indexed"].includes(item.authority?.indexStatus ?? ""));
+    const indexed = (await readOrganizerDirectory()).filter(organizer => organizer.indexed);
     const paths = ["/", "/explore/", "/cities/", "/host/", "/weddings/", "/organizers/", "/privacy/", "/terms/", "/help/", "/delete-account/", "/refunds/", "/contact/",
-      ...indexable.map(item => item.path), ...buildPublicEventDetailRecords(indexable, readAt).map(event => event.path),
+      ...indexed.map(organizer => organizer.path), ...indexed.flatMap(organizer => organizer.eventPaths),
       // Redesign pages enter the sitemap only once the owner approves them (their meta.noindex is false).
       ...await approvedPlaybookPaths(),
       // Every city's new-to-the-city page, and the city-by-format pages the backend indexes (formatPages[format].indexing).

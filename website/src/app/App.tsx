@@ -572,7 +572,8 @@ function ProgrammeLinkRoute({page: Page, param}: {
 function ClaimRoute() {
   const location = useLocation();
   const {listing} = useParams<{listing?: string}>();
-  const routeState = claimRouteStateForLocation(location, listing);
+  const {directory = []} = usePublicHostListings();
+  const routeState = claimRouteStateForLocation(location, directory, listing);
   return (
     <ClaimPage
       key={`${location.pathname}${location.search}`}

@@ -1,6 +1,6 @@
 import {beforeEach, expect, it, vi} from "vitest";
 const mocks = vi.hoisted(() => ({catalog: vi.fn(), probe: vi.fn(), route: vi.fn()}));
-vi.mock("./publicCatalog", () => ({readPublicCatalog: mocks.catalog, readPublicCatalogForProbe: mocks.probe}));
+vi.mock("./publicCatalog", () => ({readDirectoryCatalog: mocks.catalog, readDirectoryCatalogForProbe: mocks.probe}));
 vi.mock("./publicRoute", () => ({resolvePublicRoute: mocks.route}));
 import {publicCatalogResponse as GET} from "./publicCatalogResponse";
 beforeEach(() => {

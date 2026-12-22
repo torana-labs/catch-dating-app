@@ -1,63 +1,44 @@
 import {describe, expect, it} from "vitest";
-import {hostListings} from "../organizers/data";
-import type {HostListing} from "../organizers/types";
-import {
-  claimRouteStateForLocation,
-  claimUrlStateForListing,
-} from "./claimRouting";
+import {directoryOrganizerOf} from "../../stories/fixtures/directoryOrganizers";
+import {hostListings} from "../../stories/fixtures/hostListings";
+import type {DirectoryOrganizer} from "../organizers/types";
+import {claimRouteStateForLocation} from "./claimRouting";
 
-function withAuthority(
-  claimState: HostListing["authority"]["claimState"],
-  ownershipState: HostListing["authority"]["ownershipState"] = "programmatic"
-) {
-  return {
-    ...hostListings[0],
-    authority: {
-      ...hostListings[0].authority,
-      claimState,
-      ownershipState,
-      publishStatus: "published",
-      verificationStatus: "sourceBacked",
-    },
-    capabilities: {
-      claimRequest: {state: "enabled", reason: ""},
-      publicReviews: {
-        targetState: "enabled",
-        readState: "enabled",
-        writeState: "enabled",
-        reason: "",
-      },
-    },
-  } as HostListing;
-}
+const listed = (claimStatus: DirectoryOrganizer["claimStatus"] = "open"): DirectoryOrganizer => ({
+  ...directoryOrganizerOf(hostListings[0], claimStatus),
+  organizerId: "listing-1", slug: "sunday-table", path: "/organizers/sunday-table/",
+  legacyPaths: ["/organizers/mumbai/sunday-table/"],
+});
+const stateFor = (organizer: DirectoryOrganizer, lookup: string) =>
+  claimRouteStateForLocation({pathname: "/claim/", search: `?listing=${encodeURIComponent(lookup)}`}, [organizer]);
 
-describe("claim routing policy", () => {
-  it("derives pending state from listing authority", () => {
-    expect(claimUrlStateForListing(withAuthority("claimPending"), "listing-1"))
-      .toBe("pendingClaim");
-  });
+describe("claim routing", () => {
+  it.each([["open", null], ["inReview", "pendingClaim"], ["owned", "alreadyClaimed"], ["closed", "claimUnavailable"]] as const)(
+    "a page whose claim is %s reads as %s", (claimStatus, urlState) => {
+      expect(stateFor(listed(claimStatus), "listing-1").urlState).toBe(urlState);
+    });
 
-  it("treats claimed and verified authority as already owned", () => {
-    expect(claimUrlStateForListing(withAuthority("claimed", "claimed"), "listing-1"))
-      .toBe("alreadyClaimed");
-    expect(claimUrlStateForListing(withAuthority("verified", "claimed"), "listing-1"))
-      .toBe("alreadyClaimed");
+  it.each(["listing-1", "sunday-table", "/organizers/sunday-table/", "/organizers/mumbai/sunday-table/"])(
+    "finds the page a link names by %s", (lookup) => {
+      expect(stateFor(listed(), lookup).listing?.organizerId).toBe("listing-1");
+    });
+
+  it("reads the page from the address, and a named route first", () => {
+    const at = (routeListing?: string) =>
+      claimRouteStateForLocation({pathname: "/claim/sunday-table/", search: ""}, [listed()], routeListing);
+    expect(at().listing?.organizerId).toBe("listing-1");
+    expect(at("missing")).toMatchObject({lookup: "missing", listing: null, urlState: "notFound"});
   });
 
   it("does not let query parameters forge a pending claim state", () => {
-    const listing = hostListings[0];
-    const route = claimRouteStateForLocation({
-      pathname: "/claim/",
-      search: `?listing=${listing.id}&claimStatus=pending&requestId=forged`,
-    });
-
+    const route = claimRouteStateForLocation(
+      {pathname: "/claim/", search: "?listing=listing-1&claimStatus=pending&requestId=forged"}, [listed("closed")]);
     expect(route.requestId).toBe("forged");
     expect(route.urlState).toBe("claimUnavailable");
   });
 
-  it("distinguishes missing and unavailable listings", () => {
-    expect(claimUrlStateForListing(null, "missing")).toBe("notFound");
-    expect(claimUrlStateForListing(withAuthority("suppressed"), "listing-1"))
-      .toBe("claimUnavailable");
+  it("has no link state without a link", () => {
+    expect(claimRouteStateForLocation({pathname: "/claim/", search: ""}, [listed()]))
+      .toMatchObject({lookup: null, listing: null, urlState: null});
   });
 });

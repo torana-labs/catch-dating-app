@@ -26,9 +26,10 @@ produced and is the rollback target
 ([release operations](release_operations.md#website-rollback-to-the-static-vite-build)).
 
 `src/server/publicCatalog.ts` reads only the public page read models
-(`organizerPublicPage`, `eventPublicPage`, `cityPlans`), read 400
-organizer pages at a time up to 2,000 with an eight-second read deadline, and validates every
-document against its contract before serialization. It never reads
+(`organizerPublicPage`, `eventPublicPage`, `cityPlans`, `organizerDirectory`)
+with an eight-second read deadline, and validates every document against its
+contract before serialization. The claim search and the sitemap read one
+`organizerDirectory` document per open city, not every organizer page. It never reads
 `organizers`, `events`, `externalEvents` or `reviews`: Functions decide
 publication when they build the pages (`functions/src/publicPages`), so
 synthetic, withdrawn, suppressed, archived and non-live-market records,
@@ -82,8 +83,8 @@ check answers. Refresh requests time out after eight seconds so a later focus
 can recover without reloading. Booking price/capacity authority stays in
 existing Functions.
 The standalone lifecycle suite also verifies HTML/RSC/data/sitemap withdrawal
-across two instances copied outside the checkout, query-bound refusal and
-unavailable readers.
+across two instances copied outside the checkout, refusal of a missing organizer
+directory and unavailable readers.
 
 Next owns initial canonical/social metadata, escaped Organization/Event JSON-LD,
 robots and a live index-policy-filtered sitemap. Generated organizer snapshots

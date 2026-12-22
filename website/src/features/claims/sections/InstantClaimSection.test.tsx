@@ -2,7 +2,8 @@ import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {brand} from "@catch/brand";
 import {act, cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
-import {hostListings} from "../../organizers/data";
+import {directoryOrganizerOf} from "../../../stories/fixtures/directoryOrganizers";
+import {hostListings} from "../../../stories/fixtures/hostListings";
 
 const firebase = vi.hoisted(() => ({
   requestOrganizerClaim: vi.fn(),
@@ -21,16 +22,16 @@ vi.mock("../../../firebaseConfig", () => ({claimFirebaseConfigured: true}));
 vi.mock("../../account/useWebsiteAccountController", () => ({useWebsiteAccountController: () => account}));
 vi.mock("../../account/accountForm", () => ({renderAccountForm: accountForm}));
 
-import type {HostListing} from "../../organizers/types";
+import type {DirectoryOrganizer} from "../../organizers/types";
 import {useInstantClaimController} from "../useInstantClaimController";
 import {InstantClaimPanel} from "./InstantClaimSection";
 
-function InstantClaimSection({listing, pendingReview}: {listing: HostListing; pendingReview?: boolean}) {
-  return <InstantClaimPanel controller={useInstantClaimController(listing.id)} listing={listing}
+function InstantClaimSection({listing, pendingReview}: {listing: DirectoryOrganizer; pendingReview?: boolean}) {
+  return <InstantClaimPanel controller={useInstantClaimController(listing.organizerId)} listing={listing}
     pendingReview={pendingReview} />;
 }
 
-const listing = hostListings[0];
+const listing = directoryOrganizerOf(hostListings[0]);
 const inAnHour = new Date(Date.now() + 60 * 60 * 1000).toISOString();
 
 function renderSection(pendingReview = false) {
@@ -40,7 +41,7 @@ function renderSection(pendingReview = false) {
 }
 
 function options(instagram: boolean, luma: boolean) {
-  return {organizerId: listing.id, catchInstagramHandle: brand.social.instagramHandle, methods: [
+  return {organizerId: listing.organizerId, catchInstagramHandle: brand.social.instagramHandle, methods: [
     {method: "instagramMessage", available: instagram, proofTarget: instagram ? "driftwoodbayrunners" : null,
       unavailableReason: instagram ? null : "noSourceOnListing"},
     {method: "lumaDescription", available: luma, proofTarget: luma ? "https://lu.ma/driftwood" : null,
@@ -69,7 +70,7 @@ describe("InstantClaimPanel", () => {
 
   it("shows the Instagram code and follows the attempt to verified", async () => {
     firebase.getOrganizerClaimVerificationOptions.mockResolvedValue(options(true, true));
-    firebase.startOrganizerClaimVerification.mockResolvedValue({attemptId: "a1", organizerId: listing.id,
+    firebase.startOrganizerClaimVerification.mockResolvedValue({attemptId: "a1", organizerId: listing.organizerId,
       method: "instagramMessage", code: "482173", proofText: "482173", proofTarget: "driftwoodbayrunners",
       catchInstagramHandle: brand.social.instagramHandle, expiresAt: inAnHour});
     let push: (state: unknown) => void = () => undefined;
@@ -79,7 +80,7 @@ describe("InstantClaimPanel", () => {
     expect(await screen.findByText(`Send a code from @driftwoodbayrunners to @${brand.social.instagramHandle}`)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", {name: "Show my code"}));
     expect(await screen.findByText("482 173")).toBeTruthy();
-    expect(firebase.startOrganizerClaimVerification).toHaveBeenCalledWith({organizerId: listing.id, method: "instagramMessage"});
+    expect(firebase.startOrganizerClaimVerification).toHaveBeenCalledWith({organizerId: listing.organizerId, method: "instagramMessage"});
     expect(screen.getByText("Open Instagram as @driftwoodbayrunners.")).toBeTruthy();
     expect(screen.getByText("Waiting for your message…")).toBeTruthy();
     expect(screen.getByRole("heading", {level: 1, name: "Send us this code"})).toBeTruthy();
@@ -95,7 +96,7 @@ describe("InstantClaimPanel", () => {
 
   it("checks the Luma calendar and says when the code is not there yet", async () => {
     firebase.getOrganizerClaimVerificationOptions.mockResolvedValue(options(false, true));
-    firebase.startOrganizerClaimVerification.mockResolvedValue({attemptId: "a2", organizerId: listing.id,
+    firebase.startOrganizerClaimVerification.mockResolvedValue({attemptId: "a2", organizerId: listing.organizerId,
       method: "lumaDescription", code: "482173", proofText: "catch-482173", proofTarget: "https://lu.ma/driftwood",
       catchInstagramHandle: null, expiresAt: inAnHour});
     firebase.confirmOrganizerClaimVerification
@@ -134,7 +135,7 @@ describe("InstantClaimPanel", () => {
     expect(await screen.findByRole("heading", {level: 1, name: "Thanks, we’ve got it."})).toBeTruthy();
     expect(screen.getByText("We’ll check it")).toBeTruthy();
     expect(screen.getByRole("link", {name: "Use a code instead"}).getAttribute("href")).toBe(`/claim/${listing.slug}/`);
-    expect(firebase.requestOrganizerClaim).toHaveBeenCalledWith({organizerId: listing.id, requesterName: "Asha Rao",
+    expect(firebase.requestOrganizerClaim).toHaveBeenCalledWith({organizerId: listing.organizerId, requesterName: "Asha Rao",
       requesterRole: "owner", businessEmail: null, businessPhone: "+919800000000",
       proofUrls: ["https://driftwoodbayrunners.example"], message: null});
   });
@@ -148,7 +149,7 @@ describe("InstantClaimPanel", () => {
 
   it("offers a new code once the attempt expires", async () => {
     firebase.getOrganizerClaimVerificationOptions.mockResolvedValue(options(true, false));
-    firebase.startOrganizerClaimVerification.mockResolvedValue({attemptId: "a3", organizerId: listing.id,
+    firebase.startOrganizerClaimVerification.mockResolvedValue({attemptId: "a3", organizerId: listing.organizerId,
       method: "instagramMessage", code: "111222", proofText: "111222", proofTarget: "driftwoodbayrunners",
       catchInstagramHandle: brand.social.instagramHandle, expiresAt: new Date(Date.now() - 1000).toISOString()});
     firebase.watchOrganizerClaimAttempt.mockResolvedValue(vi.fn());

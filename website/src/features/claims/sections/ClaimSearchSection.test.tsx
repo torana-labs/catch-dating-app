@@ -2,15 +2,15 @@ import {cleanup, fireEvent, render, screen, within} from "@testing-library/react
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {claimFlowCopy} from "@content/claimFlow";
 import {claimGuidance} from "@content/claimGuidance";
+import {directoryOrganizerOf} from "../../../stories/fixtures/directoryOrganizers";
 import {hostListings} from "../../../stories/fixtures/hostListings";
-import type {HostListing} from "../../organizers/types";
 import type {ClaimFlowController} from "../useClaimFlowController";
 import {ClaimGuidance} from "./ClaimParts";
 import {ClaimHeroSection, ClaimSearchSection} from "./ClaimPageSections";
 
 afterEach(cleanup);
 
-const listings = (hostListings as HostListing[]).slice(0, 2);
+const listings = hostListings.slice(0, 2).map((listing) => directoryOrganizerOf(listing));
 const controller = (overrides: Partial<ClaimFlowController> = {}) => ({
   activeRequestId: null, claimLookup: null, claimUrlState: null, clearListing: vi.fn(), listing: null,
   listingFromLink: false, markClaimStarted: vi.fn(), query: "", searchResults: listings, selectListing: vi.fn(),

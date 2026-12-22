@@ -144,7 +144,9 @@ export function buildPublicSearchSuggestions(
   ];
 }
 
-export function activityForListing(listing: HostListing): ActivityMeta {
+export function activityForListing(
+  listing: Pick<HostListing, "category" | "formats"> & Partial<Pick<HostListing, "catchEvents" | "externalEvents">>
+): ActivityMeta {
   const text = [
     listing.category,
     ...listing.formats,
