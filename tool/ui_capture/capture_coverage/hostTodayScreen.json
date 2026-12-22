@@ -7,7 +7,10 @@
     "host_today_phone",
     "host_today_medium",
     "host_today_tablet",
-    "host_today_desktop"
+    "host_today_desktop",
+    "host_today_loading",
+    "host_today_error",
+    "host_today_empty"
   ],
-  "reason": "The first-class Today branch has deterministic full-shell captures of tonight, what needs the host, the week and the last thirty days at phone, medium, tablet and desktop widths, in both themes."
+  "reason": "The first-class Today branch has deterministic full-shell captures of tonight, what needs the host, the week and the last thirty days at phone, medium, tablet and desktop widths, in both themes. Its loading, error and empty states are captured on the route's own screen."
 }

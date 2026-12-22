@@ -1,6 +1,11 @@
 {
   "routeId": "hostOrganizerLiveGuideScreen",
-  "status": "planned",
+  "status": "captured",
   "priority": "P2",
-  "reason": "The Live event guide spoke has loaded Widgetbook coverage; add routed narrow owner and co-host captures in the next Host Clubs capture refresh."
+  "captureIds": [
+    "host_organizer_live_guide",
+    "host_organizer_live_guide_loading",
+    "host_organizer_live_guide_error"
+  ],
+  "reason": "The route's own screen has deterministic captures with full data and in its error and loading states. No empty state: the page shows one record or one set of settings."
 }

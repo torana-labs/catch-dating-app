@@ -1,6 +1,12 @@
 {
   "routeId": "hostWorkGuestsScreen",
-  "status": "planned",
+  "status": "captured",
   "priority": "P1",
-  "reason": "Guest desk lands with this slice; route captures are scheduled with the program golden pass."
+  "captureIds": [
+    "host_work_guests",
+    "host_work_guests_empty",
+    "host_work_guests_loading",
+    "host_work_guests_error"
+  ],
+  "reason": "The route's own screen has deterministic captures with full data and in its empty, error and loading states."
 }

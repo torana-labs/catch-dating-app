@@ -7,12 +7,16 @@
     "design/features/host_feature_responsibilities.json",
     "design/features/host_feature_responsibilities.schema.json",
     "design/source_packs/host-v2/host-coverage-manifest.json",
-    "packages/platform/lib/routing/route_contract.dart",
     "apps/host/lib/today/README.md",
     "apps/host/lib/events/README.md",
     "apps/host/lib/people/audience/README.md",
     "apps/host/lib/people/inbox/README.md",
-    "apps/host/lib/organizer/README.md"
+    "apps/host/lib/organizer/README.md",
+    "apps/host/lib/**",
+    "apps/host/test/**/*.dart",
+    "packages/*/lib/**",
+    "functions/src/**",
+    "contracts/**"
   ],
   "command": "node tool/design/build_host_feature_responsibilities.mjs --check",
   "surface": "local-writes-scratch",

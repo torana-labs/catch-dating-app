@@ -2,28 +2,10 @@
   "id": "design:rail-contracts",
   "category": "design",
   "path": "tool/design/check_rail_contracts.mjs",
-  "impactPaths": [
-    "tool/design/check_rail_contracts.test.mjs"
-  ],
-  "ciRequirements": {
-    "repositoryView": "full",
-    "setup": [
-      "node"
-    ]
-  },
-  "command": "node tool/design/check_rail_contracts.mjs --summary",
-  "surface": "local-read",
-  "status": "active",
-  "description": "Reports rail callers that manually zero divider/header/list chrome instead of using embedded defaults or fullBleed opt-in.",
-  "checks": [
-    "node --check tool/design/check_rail_contracts.mjs",
-    "node --test tool/design/check_rail_contracts.test.mjs",
-    "node tool/design/check_rail_contracts.mjs --summary --max 25 --fail-on high"
-  ],
+  "status": "retired",
+  "description": "Reported CatchSection.horizontal calls that set their header or list padding to zero by hand.",
   "role": "finder",
-  "alsoEnforces": [
-    "DESIGN-PRIMITIVES-001",
-    "SCREEN-GUTTER-001",
-    "UI-LINT-001"
-  ]
+  "retiredOn": "2026-12-22",
+  "reason": "It matched only CatchSection.horizontal, which has one caller left outside the kit; screens build rails with CatchRail, which it never read. It had no findings on 22 Dec 2026. Nothing replaces it. Spacing values in feature code are still held by the catch_no_raw_ui_spacing and catch_prefer_semantic_insets lints.",
+  "lastCommit": "e6e2145681b4198f222eafb7a8e6e08bb71b5233"
 }

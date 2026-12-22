@@ -1,6 +1,13 @@
 {
   "routeId": "hostEventPublicationScreen",
-  "status": "planned",
+  "status": "captured",
   "priority": "P2",
-  "reason": "Named continuation reuses existing feature content. Add deterministic route capture for the new pane ancestry and compact navigation."
+  "captureIds": [
+    "host_event_publication",
+    "host_event_publication_team_only",
+    "host_event_publication_missing",
+    "host_event_publication_loading",
+    "host_event_publication_error"
+  ],
+  "reason": "The route's own screen has deterministic captures with full data and in its error and loading states. No empty state: the page shows one record or one set of settings."
 }

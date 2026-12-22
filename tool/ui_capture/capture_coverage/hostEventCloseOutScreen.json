@@ -1,6 +1,12 @@
 {
   "routeId": "hostEventCloseOutScreen",
-  "status": "planned",
+  "status": "captured",
   "priority": "P2",
-  "reason": "Named continuation reuses existing feature content; its widget tests cover it. Add a deterministic route capture once a fixture for it joins the canonical capture manifest."
+  "captureIds": [
+    "host_event_close_out",
+    "host_event_close_out_all_checked_empty",
+    "host_event_close_out_loading",
+    "host_event_close_out_error"
+  ],
+  "reason": "The route's own screen has deterministic captures with full data and in its empty, error and loading states."
 }

@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import {createRequire} from "node:module";
 import type {EventPaymentTerms} from
   "../domain/formats/eventSetupPreferences/types";
-import test from "node:test";
+import {eventPaymentTermsHash} from
+  "../domain/formats/eventSetupPreferences/resolve";
+import test, {type TestContext} from "node:test";
 import {
   EventOffer, eventOfferId, OfferActionReceipt, OfferDomainError,
 } from "./eventOfferDomain";
@@ -818,3 +821,129 @@ for (const free of [false, true]) {
       }
     });
 }
+
+/** Captures the structured warnings the currency rule logs. */
+function captureWarnings(context: TestContext): unknown[][] {
+  const logger = createRequire(__filename)("firebase-functions/logger") as
+    {warn: (...args: unknown[]) => void};
+  const seen: unknown[][] = [];
+  context.mock.method(logger, "warn", (...args: unknown[]) => {
+    seen.push(args);
+  });
+  return seen;
+}
+
+/** A store whose event is in one currency and whose terms name another. */
+function pricedStore(eventCurrency: string | undefined,
+  terms: Partial<EventPaymentTerms>): AtomicStore {
+  const store = new AtomicStore();
+  const event = store.state.events.get(row.eventId)!;
+  store.state.events.set(row.eventId, eventCurrency === undefined ? event :
+    {...event, currency: eventCurrency});
+  store.state.paymentTerms.set(row.eventId, {
+    ...store.state.paymentTerms.get(row.eventId)!,
+    preferredCollection: "manualInstructions",
+    paymentInstructions: "Pay at the door", expectedAmountMinor: 1500,
+    ...terms});
+  return store;
+}
+
+function draftOffer(store: AtomicStore, requestId: string) {
+  return mutateEventOffer({repository: store, actor, row,
+    action: {kind: "createDraft", requestId, expectedRevision: 0,
+      terms: {expiresAtMillis: row.expiresAtMillis,
+        organizerPaymentLink: null}}});
+}
+
+test("a Nepal event whose terms say INR offers in NPR, warned",
+  async (context) => {
+    const seen = captureWarnings(context);
+    const store = pricedStore("NPR", {currency: "INR"});
+    const terms = store.state.paymentTerms.get(row.eventId)!;
+    const draft = await draftOffer(store, "nepal-offer-draft");
+    assert.equal(draft.offer.paymentSnapshot.currency, "NPR");
+    assert.equal(draft.offer.paymentSnapshot.expectedAmountMinor, 1500);
+    // The snapshot still pins the stored terms, which keep their currency.
+    assert.equal(draft.offer.paymentSnapshot.eventPaymentHash,
+      eventPaymentTermsHash(terms));
+    assert.equal(store.state.paymentTerms.get(row.eventId)!.currency, "INR");
+    assert.deepEqual(seen, [[
+      "Event payment terms use the event's currency, not the defaults'",
+      {eventId: row.eventId, termsCurrency: "INR", eventCurrency: "NPR"}]]);
+    const offered = await mutateEventOffer({repository: store, actor, row,
+      action: {kind: "offer", requestId: "nepal-offer-issue",
+        expectedRevision: draft.offer.revision,
+        expectedGeneration: draft.offer.generation}});
+    assert.equal(offered.offer.status, "offered");
+    assert.equal(offered.offer.paymentSnapshot.currency, "NPR");
+  });
+
+test("a Nepal personal request asks for NPR", async (context) => {
+  captureWarnings(context);
+  const store = pricedStore("NPR", {currency: "INR",
+    preferredCollection: "personalRequest", paymentInstructions: null});
+  const link = "https://payments.example.com/riverside-social/asha";
+  const draft = await mutateEventOffer({repository: store, actor, row,
+    action: {kind: "createDraft", requestId: "nepal-request-draft",
+      expectedRevision: 0, terms: {expiresAtMillis: row.expiresAtMillis,
+        organizerPaymentLink: link}}});
+  assert.equal(draft.offer.paymentSnapshot.currency, "NPR");
+  assert.equal(draft.offer.paymentSnapshot.personalPaymentLink, link);
+});
+
+test("an India event offers in INR, unwarned", async (context) => {
+  const seen = captureWarnings(context);
+  for (const [requestId, store] of [
+    ["india-offer-draft", pricedStore("INR", {currency: "INR"})],
+    ["unread-offer-draft", pricedStore(undefined, {currency: "INR"})],
+  ] as const) {
+    const draft = await draftOffer(store, requestId);
+    assert.equal(draft.offer.paymentSnapshot.currency, "INR");
+  }
+  assert.deepEqual(seen, []);
+});
+
+test("terms in a currency with other decimal places are refused",
+  async (context) => {
+    const seen = captureWarnings(context);
+    const store = pricedStore("JPY", {currency: "INR"});
+    await assert.rejects(() => draftOffer(store, "yen-offer-draft"),
+      (error) => assertCode(error, "conflict") &&
+        (error as Error).message ===
+          "Set this event's price in the currency of its city.");
+    assert.equal(store.state.offers.size, 0);
+    assert.deepEqual(seen, []);
+  });
+
+test("a free offer is never refused for its currency", async (context) => {
+  const seen = captureWarnings(context);
+  // Zero means the same in any currency, so other decimal places take the
+  // event's currency instead of being refused.
+  const yen = pricedStore("JPY", {currency: "INR", expectedAmountMinor: 0,
+    preferredCollection: null, paymentInstructions: null});
+  const draft = await draftOffer(yen, "free-yen-draft");
+  assert.equal(draft.offer.paymentSnapshot.currency, "JPY");
+  assert.equal(draft.offer.paymentSnapshot.expectedAmountMinor, 0);
+  assert.equal(seen.length, 1);
+});
+
+test("an existing offer keeps the currency it was drafted in",
+  async (context) => {
+    const seen = captureWarnings(context);
+    const store = pricedStore(undefined, {currency: "INR"});
+    const draft = await draftOffer(store, "legacy-offer-draft");
+    assert.equal(draft.offer.paymentSnapshot.currency, "INR");
+    // The event's currency becomes readable after the draft was saved.
+    const event = store.state.events.get(row.eventId)!;
+    store.state.events.set(row.eventId, {...event, currency: "NPR"});
+    const offered = await mutateEventOffer({repository: store, actor, row,
+      action: {kind: "offer", requestId: "legacy-offer-issue",
+        expectedRevision: draft.offer.revision,
+        expectedGeneration: draft.offer.generation}});
+    assert.equal(offered.offer.status, "offered");
+    assert.deepEqual(offered.offer.paymentSnapshot,
+      draft.offer.paymentSnapshot);
+    assert.equal([...store.state.offers.values()][0].paymentSnapshot.currency,
+      "INR");
+    assert.deepEqual(seen, []);
+  });

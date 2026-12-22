@@ -5,6 +5,7 @@ import 'package:catch_events/domain/event_meeting_location.dart';
 import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_events/domain/private_event_setup_basics.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_platform/schema_contracts/field_value_validation.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -284,7 +285,8 @@ class PrivateEventSavedPolicy {
       constraints: constraints is Map
           ? EventConstraints.fromJson(Map<String, dynamic>.from(constraints))
           : const EventConstraints(),
-      currency: currency is String ? currency : 'INR',
+      // A document without one reads the market catalog's default.
+      currency: currency is String ? currency : defaultCurrencyCode,
     );
   }
 }

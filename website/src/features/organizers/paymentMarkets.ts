@@ -22,18 +22,21 @@ export function providersForCurrency(currency: string): PaymentProvider[] {
       .some((country) => countries.has(country)));
 }
 
-/** The first provider for a currency that can split a payment, if any. */
-export function splitProviderForCurrency(currency: string):
-  PaymentProvider | null {
-  return providersForCurrency(currency).find((id) =>
-    generatedPaymentProviders[id].abilities.split) ?? null;
+/**
+ * The providers an organizer pricing in a currency can take guest payment
+ * through on Catch's own checkout: the providers of the currency's market,
+ * with no legacy Catch Stripe fallback. Empty for a currency no market uses,
+ * or a market no provider serves. Every catalog provider supports tickets,
+ * and the server still opens paid registration only on a ready route.
+ * Mirrors the Host's `organizerCheckoutProvidersForCurrency`
+ * (packages/catch_payments/lib/domain/payment_markets.dart).
+ */
+export function organizerCheckoutProvidersForCurrency(currency: string):
+  PaymentProvider[] {
+  return providersForCurrency(currency);
 }
 
-/**
- * Whether Catch-collected payments in a currency still go through legacy
- * Catch Stripe, because no split provider serves its market. Mirrors the
- * server's `usesLegacyCatchStripe` (functions/src/platform/paymentMarkets.ts).
- */
-export function usesLegacyCatchStripe(currency: string): boolean {
-  return (splitProviderForCurrency(currency) ?? "stripe") === "stripe";
+/** Whether paid registration in a currency can open on Catch's checkout. */
+export function opensOrganizerCheckout(currency: string): boolean {
+  return organizerCheckoutProvidersForCurrency(currency).length > 0;
 }

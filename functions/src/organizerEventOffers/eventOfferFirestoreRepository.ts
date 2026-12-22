@@ -1,7 +1,8 @@
 import {createHash} from "node:crypto";
 import type {EventPaymentTerms} from
   "../domain/formats/eventSetupPreferences/types";
-import {eventPaymentTermsHash, validateEventPaymentTerms} from
+import {eventOwnCurrency, eventPaymentTermsHash,
+  validateEventPaymentTerms} from
   "../domain/formats/eventSetupPreferences/resolve";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {
@@ -444,7 +445,9 @@ export class FirestoreEventOfferRepository implements OfferRepository {
           return {organizerId: data.organizerId,
             eventId, startsAtMillis: startsAtMillis!,
             cancelled: data.status === "cancelled",
-            sourceRevision: sourceRevision!};
+            sourceRevision: sourceRevision!,
+            // New offers ask for the event's own currency.
+            currency: eventOwnCurrency(data)};
         },
         eventPaymentTerms: async (eventId) =>
           (await readPreferences(eventId))?.paymentTerms ?? null,

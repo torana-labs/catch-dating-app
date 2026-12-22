@@ -1,6 +1,10 @@
 {
   "routeId": "hostEventGuestSourcesScreen",
-  "status": "planned",
+  "status": "captured",
   "priority": "P2",
-  "reason": "Named continuation reuses existing feature content; its widget tests cover it. Add a deterministic route capture once a fixture for it joins the canonical capture manifest."
+  "captureIds": [
+    "host_event_guest_sources",
+    "host_event_guest_sources_loading"
+  ],
+  "reason": "The route's own screen has deterministic captures with full data and in its loading state. No error capture: the page keeps its spinner when the event cannot be read. No empty state: the page shows one record or one set of settings."
 }

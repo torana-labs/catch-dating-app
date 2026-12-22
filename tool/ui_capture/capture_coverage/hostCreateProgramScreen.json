@@ -2,7 +2,7 @@
   "routeId": "hostCreateProgramScreen",
   "status": "captured",
   "priority": "P1",
-  "reason": "P5.7a planner screens on the system render from deterministic planner fixtures.",
+  "reason": "P5.7a planner screens on the system render from deterministic planner fixtures. No empty, error or loading state of its own: it is a form that reads nothing before it draws.",
   "captureIds": [
     "host_programme_create_phone"
   ]

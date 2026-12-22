@@ -2,7 +2,7 @@
   "routeId": "hostProgramWorkspaceScreen",
   "status": "captured",
   "priority": "P1",
-  "reason": "P5.7a planner screens on the system render from deterministic planner fixtures.",
+  "reason": "P5.7a planner screens on the system render from deterministic planner fixtures. Its loading, error and empty states are captured on the route's own screen.",
   "captureIds": [
     "host_programme_phone",
     "host_programme_function_phone",
@@ -18,6 +18,9 @@
     "host_programme_photos_phone",
     "host_programme_inbox_desktop",
     "host_programme_inbox_phone",
-    "host_programme_assistant_phone"
+    "host_programme_assistant_phone",
+    "host_programme_loading",
+    "host_programme_error",
+    "host_programme_empty"
   ]
 }

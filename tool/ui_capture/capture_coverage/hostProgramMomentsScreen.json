@@ -1,6 +1,12 @@
 {
   "routeId": "hostProgramMomentsScreen",
-  "status": "planned",
+  "status": "captured",
   "priority": "P1",
-  "reason": "Program-scoped organizer moments route lands with the R4 slice; route captures are scheduled with the program golden pass."
+  "captureIds": [
+    "host_program_moments",
+    "host_program_moments_empty",
+    "host_program_moments_loading",
+    "host_program_moments_error"
+  ],
+  "reason": "The route's own screen has deterministic captures with full data and in its empty, error and loading states."
 }

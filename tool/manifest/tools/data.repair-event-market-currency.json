@@ -1,0 +1,27 @@
+{
+  "id": "data:repair-event-market-currency",
+  "category": "data",
+  "path": "tool/data/repair_event_market_currency.mjs",
+  "command": "node tool/data/repair_event_market_currency.mjs",
+  "surface": "remote-write",
+  "guard": "apply-and-prod-flag",
+  "status": "active",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  },
+  "description": "Moves events whose stored currency differs from their market's catalog currency to the market currency (#3186); keeps and lists events with money records or a minor-unit exponent mismatch; each applied run leaves a dataToolRuns record.",
+  "checks": [
+    "node --check tool/data/repair_event_market_currency.mjs",
+    "node --test tool/data/repair_event_market_currency.test.mjs"
+  ],
+  "impactPaths": [
+    "tool/data/repair_event_market_currency.test.mjs",
+    "contracts/catalogs/markets.json",
+    "functions/src/events/progressiveSetup/commitments.ts"
+  ],
+  "role": "generator",
+  "runbook": "docs/release_operations.md#firebase-backend-delivery-order"
+}

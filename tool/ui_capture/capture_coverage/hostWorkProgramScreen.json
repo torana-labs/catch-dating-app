@@ -3,7 +3,10 @@
   "status": "captured",
   "priority": "P1",
   "captureIds": [
-    "host_staff_jobs_phone"
+    "host_staff_jobs_phone",
+    "host_staff_jobs_loading",
+    "host_staff_jobs_error",
+    "host_staff_jobs_empty"
   ],
-  "reason": "The staff screen on the system is captured over the wedding-weekend fixture reads (night, phone)."
+  "reason": "The staff screen on the system is captured over the wedding-weekend fixture reads (night, phone). Its loading, error and empty states are captured on the route's own screen."
 }

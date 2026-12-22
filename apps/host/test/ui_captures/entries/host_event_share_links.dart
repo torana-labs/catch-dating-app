@@ -16,7 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData;
 // named links with how many people each one brought.
 final hostEventShareLinksCapture = ScreenCaptureEntry(
   id: 'host_event_share_links',
-  routeIds: const <String>['hostAppEventManageScreen'],
+  routeIds: const <String>['hostEventShareScreen'],
   device: CaptureDevice.genericPhone,
   marketingFixtureKeys: const <String>['hostOperations.event.shareLinks'],
   disableAnimations: true,

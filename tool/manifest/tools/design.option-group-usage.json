@@ -2,24 +2,10 @@
   "id": "design:option-group-usage",
   "category": "design",
   "path": "tool/design/check_option_group_usage.mjs",
-  "command": "node tool/design/check_option_group_usage.mjs --summary",
-  "surface": "local-read",
-  "status": "active",
-  "ciRequirements": {
-    "repositoryView": "full",
-    "setup": [
-      "node"
-    ]
-  },
-  "description": "Reports production direct CatchChoiceButton usage so underline tabs route through CatchChoiceInput.segmented or CatchPageTabBar rather than forking divider, indicator, ink, and trailing alignment behavior.",
-  "checks": [
-    "node --check tool/design/check_option_group_usage.mjs",
-    "node --test tool/design/check_option_group_usage.test.mjs",
-    "node tool/design/check_option_group_usage.mjs --summary --max 25 --fail-on high"
-  ],
+  "status": "retired",
+  "description": "Reported direct CatchChoiceButton use in production code, so tabs and choices went through the shared choice components.",
   "role": "finder",
-  "alsoEnforces": [
-    "DESIGN-PRIMITIVES-001",
-    "UI-LINT-001"
-  ]
+  "retiredOn": "2026-12-22",
+  "reason": "It had no findings on 22 Dec 2026: only CatchChoiceInput, inside the kit, builds CatchChoiceButton. No lint replaces it, because no app or page code uses the button directly; the review of kit changes covers it. If direct use returns, ban it with a lint in packages/catch_ui_lints.",
+  "lastCommit": "e6e2145681b4198f222eafb7a8e6e08bb71b5233"
 }

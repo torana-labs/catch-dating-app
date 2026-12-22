@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import {createRequire} from "node:module";
+import test, {type TestContext} from "node:test";
 import {readFileSync} from "node:fs";
 import {join} from "node:path";
 import {Timestamp} from "firebase-admin/firestore";
@@ -350,4 +351,30 @@ test("stale rejection identifies only the exact uncommitted settings request",
       return true;
     });
     assert.equal(h.rows.get("eventSetupPreferences/event1"), undefined);
+  });
+
+/** Captures the structured warnings the currency rule logs. */
+function captureWarnings(context: TestContext): unknown[][] {
+  const logger = createRequire(__filename)("firebase-functions/logger") as
+    {warn: (...args: unknown[]) => void};
+  const seen: unknown[][] = [];
+  context.mock.method(logger, "warn", (...args: unknown[]) => {
+    seen.push(args);
+  });
+  return seen;
+}
+
+test("a Nepal event whose defaults say INR stores NPR terms",
+  async (context) => {
+    const seen = captureWarnings(context);
+    const h = await setup({...richEvent(), currency: "NPR"});
+    await h.save();
+    const saved = h.rows.get("eventSetupPreferences/event1")!;
+    assert.equal((saved.paymentTerms as Row).currency, "NPR");
+    assert.equal((saved.paymentTerms as Row).expectedAmountMinor, 25000);
+    assert.equal((saved.preferences as {currency: Row}).currency.value,
+      "NPR");
+    assert.deepEqual(seen, [[
+      "Event payment terms use the event's currency, not the defaults'",
+      {eventId: "event1", termsCurrency: "INR", eventCurrency: "NPR"}]]);
   });

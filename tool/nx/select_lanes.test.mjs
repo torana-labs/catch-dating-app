@@ -8,7 +8,7 @@ import {fileURLToPath} from "node:url";
 
 import {projectPlanOutputs} from "../harness.mjs";
 import {planAffected, queueOnlyCiTargets} from "../harness/lib/component_graph.mjs";
-import {planAffectedToolChecks, toolsOwnDesignChecks, toolsOwnUiLintSmoke} from "../lib/tool_impact.mjs";
+import {planAffectedToolChecks, toolsOwnUiLintSmoke} from "../lib/tool_impact.mjs";
 import {comparedLanes} from "./lanes.mjs";
 import {appRolesOf, applyLanes, chooseLanes, everyLane, mainBuildLanes, nativeBuildInput, nativeBuildLanes, nxChooses,
   nxSelectsAlone, plannerShadow, selectAlone, unionLanes} from "./select_lanes.mjs";
@@ -164,7 +164,6 @@ test("a Tools lane only Nx selects plans the checks that read the change", () =>
     const finalPlan = applyLanes(plannerPlan, [...plannerPlan.operations.ciTargets, "tools"]);
     assert.ok(finalPlan.operations.ciTargets.includes("tools"));
     assert.equal(typeof toolsOwnUiLintSmoke({plan: finalPlan, manifest, componentGraph}), "boolean");
-    assert.equal(typeof toolsOwnDesignChecks({plan: finalPlan, manifest, componentGraph}).parity, "boolean");
   }
 });
 
@@ -187,7 +186,7 @@ test("lane jobs read only the change range, the final lanes, and outputs pinned 
   const jobs = text.slice(text.indexOf("\njobs:\n")).split(/\n(?=  [a-z][a-z0-9_-]*:\n)/u)
     .filter((block) => !block.startsWith("  plan:\n") && !block.startsWith("\njobs:"));
   assert.ok(jobs.length > 10, "the job split found the lane jobs");
-  const pinned = new Set(["app_roles", "tools_owns_ui_lint_smoke", "tools_owns_design_parity", "docs_checkout",
+  const pinned = new Set(["app_roles", "tools_owns_ui_lint_smoke", "docs_checkout",
     "preflight_functions_dependencies"]);
   // The change range, and what the merge queue proved for this exact source:
   // main_goldens and main_captures are read from the queue run's own Nx plan,
