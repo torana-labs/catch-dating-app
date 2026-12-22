@@ -36,6 +36,7 @@ import {
   type MembershipPaymentBinding,
 } from "./runtime";
 import {BRAND} from "../shared/generated/brand";
+import {membershipBillingOf} from "./prepaidRouting";
 
 function view(program: HostMembershipProgramDocument | null):
   Response["program"] {
@@ -46,8 +47,9 @@ function view(program: HostMembershipProgramDocument | null):
 
 /**
  * Proves the account can run memberships before the program is enabled:
- * hostCollected probes Subscriptions on the organizer's own Razorpay account
- * and registers the membership webhook there.
+ * subscription billing on a hostCollected account probes Subscriptions on
+ * the organizer's own Razorpay account and registers the membership webhook
+ * there.
  */
 async function prepareBinding(deps: HostMembershipCallableDeps,
   organizerId: string, readiness: MembershipReadiness):
@@ -56,7 +58,10 @@ async function prepareBinding(deps: HostMembershipCallableDeps,
     membershipUnavailable(readiness.reason ?? "providerUnavailable");
   }
   const binding = readiness.binding;
-  if (binding.moneyFlow === "platformSplit") return {...binding};
+  // A prepaid provider takes each period as a one-off payment: there is no
+  // subscription product to probe and no webhook to register.
+  if (binding.moneyFlow === "platformSplit" ||
+      membershipBillingOf(binding.provider) === "prepaid") return {...binding};
   try {
     const provider = await providerFor(deps, organizerId, binding);
     if (await provider.probeSubscriptions() !== "enabled") {
@@ -180,7 +185,8 @@ export async function manageHostMembershipProgramHandler(
     sameBinding(bindingOf(program.payment), readiness.binding);
   const unavailableReason = readiness.reason ??
     (program?.state === "enabled" && !bindingCurrent ?
-      "razorpayNeedsAttention" : null);
+      membershipBillingOf(program.payment.provider) === "prepaid" ?
+        "accountNotConnected" : "razorpayNeedsAttention" : null);
   const response: Response = {organizerId: data.organizerId,
     program: view(program), routeAccountReady: readiness.accountReady,
     feeConfigured: readiness.termsConfigured,

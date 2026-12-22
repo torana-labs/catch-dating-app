@@ -8,15 +8,17 @@
   "rulesTestNames": [
     "keeps membership billing state server-only"
   ],
-  "owner": "host membership webhook and charge reconciler",
+  "owner": "host membership webhook, prepaid period ledger and charge reconciler",
   "writerContext": "payments",
   "read": "server only",
   "write": "server only",
   "exportedFunctions": [
     "hostMembershipRazorpayWebhook",
-    "reconcileHostMembershipCharges"
+    "reconcileHostMembershipCharges",
+    "manageHostMembershipCheckout",
+    "reconcileHostMembershipPrepaidPayments"
   ],
   "migrationNotes": [
-    "Keyed by the provider payment id. hostCollected charges (no fee, no transfer) and platformSplit charges (Route transfer behind a lease) both freeze commercialTerms; charges recorded before terms carry no snapshot and are reviewed by the commission statement."
+    "Keyed by the provider payment id; a prepaid period is keyed by its guestPayments mp_ payment id, hostCollected with no fee. hostCollected charges (no fee, no transfer) and platformSplit charges (Route transfer behind a lease) both freeze commercialTerms; charges recorded before terms carry no snapshot and are reviewed by the commission statement."
   ]
 }

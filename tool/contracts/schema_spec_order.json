@@ -577,6 +577,7 @@
   "HostMembershipDocument",
   "HostMembershipCheckoutDocument",
   "HostMembershipChargeDocument",
+  "HostMembershipPaymentDocument",
   "HostMembershipWebhookReceiptDocument",
   "HostMembershipBenefitUseDocument",
   "EventMembershipRulesDocument",

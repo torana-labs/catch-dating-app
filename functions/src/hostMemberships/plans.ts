@@ -1,7 +1,9 @@
 import {CallableRequest, HttpsError, onCall} from
   "firebase-functions/v2/https";
-import type {HostMembershipPlanDocument} from
-  "../shared/generated/firestoreAdminTypes";
+import type {
+  HostMembershipPlanDocument,
+  HostMembershipProgramDocument,
+} from "../shared/generated/firestoreAdminTypes";
 import type {ManageHostMembershipPlansCallablePayload as Payload} from
   "../shared/generated/manageHostMembershipPlansCallablePayload";
 import type {ManageHostMembershipPlansCallableResponse as Response} from
@@ -27,10 +29,20 @@ import {
   providerFor,
   type MembershipPaymentBinding,
 } from "./runtime";
+import {membershipBillingOf} from "./prepaidRouting";
 
 type Draft = Extract<Payload, {action: "save"}>["plan"];
 type Interval = "monthly" | "annual";
 const intervals: readonly Interval[] = ["monthly", "annual"];
+
+/** Prepaid periods are paid up front, so a prepaid plan has no trial. */
+const prepaidTrialMessage =
+  "Free trials aren't available with this payment method.";
+
+function prepaid(program: {payment: HostMembershipProgramDocument["payment"]}):
+  boolean {
+  return membershipBillingOf(program.payment.provider) === "prepaid";
+}
 
 function invalid(message: string): never {
   throw new HttpsError("invalid-argument", message);
@@ -96,6 +108,8 @@ export async function ensureProviderPrices(deps: HostMembershipCallableDeps,
     readProgram(db, tx, plan.organizerId));
   if (!program) return;
   const binding = bindingOf(program.payment);
+  // Prepaid periods are one-off payments of the plan's own price.
+  if (membershipBillingOf(binding.provider) === "prepaid") return;
   const account = await priceAccountFor(deps, binding);
   const missing = intervals.filter((interval) => {
     const price = plan.prices[interval];
@@ -178,6 +192,10 @@ export async function manageHostMembershipPlansHandler(
       const planId = data.planId ?? newHostMembershipPlanId();
       const ref = db.collection(collections.plans).doc(planId);
       const existing = data.planId ? await readPlan(db, tx, planId) : null;
+      const program = await readProgram(db, tx, data.organizerId);
+      if (program && draft.trialDays > 0 && prepaid(program)) {
+        invalid(prepaidTrialMessage);
+      }
       if (data.planId === null) {
         const count = await tx.get(db.collection(collections.plans)
           .where("organizerId", "==", data.organizerId)
@@ -238,6 +256,9 @@ export async function manageHostMembershipPlansHandler(
       if (plan.status === "archived") {
         throw new HttpsError("failed-precondition",
           "Archived plans cannot be published.");
+      }
+      if (plan.trialDays > 0 && prepaid(program)) {
+        throw new HttpsError("failed-precondition", prepaidTrialMessage);
       }
       if (plan.status === "draft") {
         tx.update(ref, {status: "published", revision: plan.revision + 1,
