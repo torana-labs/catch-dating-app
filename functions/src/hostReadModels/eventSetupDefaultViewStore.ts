@@ -55,10 +55,13 @@ function keptView(previous: HostEventSetupDefaultViewDocument | null): {
   const collectionMethods =
     parseCollectionMethods(previous?.collectionMethods) ??
     parseCollectionMethods(legacy) ?? defaultCollectionMethods();
-  const {collectionMethods: _legacy, ...preferences} =
-    view.preferences as Record<string, unknown>;
-  void _legacy;
-  return {view: {...view, preferences} as ManagerDefaults, collectionMethods};
+  // Rebuilt through the app copy, so a kept view carries what a fresh one
+  // would: no collectionMethods, and the page older Host builds show while
+  // the link is on.
+  const kept = appManagerEventSetupDefaults({...view,
+    preferences: {...view.preferences, collectionMethods}} as
+    Parameters<typeof appManagerEventSetupDefaults>[0]);
+  return {view: kept as ManagerDefaults, collectionMethods};
 }
 
 /**

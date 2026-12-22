@@ -3,9 +3,14 @@ import type {
   ManagerEventSetupDefaults,
 } from "./service";
 
-/** The preferences the Host app reads: every key but collectionMethods. */
+/**
+ * The preferences the Host app reads: every key but collectionMethods, plus
+ * the deprecated reusablePaymentPage that published Host apps still show.
+ */
 export type AppEventSetupPreferences =
-  Omit<EventSetupPreferences, "collectionMethods">;
+  Omit<EventSetupPreferences, "collectionMethods"> & {
+    reusablePaymentPage?: {url: string; reusableForEvents: true};
+  };
 
 /** The defaults projection as it leaves the server for the Host app. */
 export type AppManagerEventSetupDefaults =
@@ -26,6 +31,14 @@ export type AppManagerEventSetupDefaults =
  * The Host build that reads collection methods reads the defaults view's
  * top-level collectionMethods field instead.
  *
+ * Published Host apps still show and edit the organizer's payment page, so
+ * while the payment link is on it is sent back as
+ * `reusablePaymentPage {url, reusableForEvents: true}`. Those apps send only
+ * the fields an organizer changed, so a save that leaves the page alone sends
+ * nothing for it, and clearing it maps onto the link turning off (#3182).
+ * Remove with the deprecated payload field once the Host build that writes
+ * collectionMethods ships.
+ *
  * Only the egress copy changes. The hashes are copied as they are: the
  * preferences hash never covered collectionMethods, and internal callers
  * (resolve, progressive setup, offers) keep reading the unstripped
@@ -37,5 +50,9 @@ export function appManagerEventSetupDefaults(
   const {collectionMethods: _collectionMethods, ...preferences} =
     defaults.preferences;
   void _collectionMethods;
-  return {...defaults, preferences};
+  const link = defaults.preferences.collectionMethods?.paymentLink;
+  return {...defaults, preferences: link?.enabled === true && link.url ?
+    {...preferences,
+      reusablePaymentPage: {url: link.url, reusableForEvents: true}} :
+    preferences};
 }

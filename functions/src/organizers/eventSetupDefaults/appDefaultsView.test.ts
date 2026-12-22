@@ -89,23 +89,76 @@ test("the app copy drops collectionMethods and keeps the hashes", () => {
     assert.equal(app.preferencesHash, projected.preferencesHash);
     assert.equal(app.reviewedDefaultsHash, projected.reviewedDefaultsHash);
     assert.equal(app.basicsReviewedHash, projected.basicsReviewedHash);
-    const {collectionMethods: _dropped, ...rest} = projected.preferences;
-    void _dropped;
-    assert.deepEqual(app, {...projected, preferences: rest});
+    const {collectionMethods: dropped, ...rest} = projected.preferences;
+    const link = dropped?.paymentLink;
+    assert.deepEqual(app, {...projected, preferences: link?.enabled ?
+      {...rest, reusablePaymentPage: {url: link.url, reusableForEvents: true}} :
+      rest});
     // The internal projection is untouched.
     assert.ok(projected.preferences.collectionMethods);
   }
 });
 
 test("the board-complete projection still reaches every Host app key", () => {
-  // The server folds a stored reusable payment page into the organizer's
-  // payment link (#3182) and never sends the page back, so every other key
-  // the Host app knows still arrives.
+  // The stored page folds into the payment link (#3182); while the link is
+  // on, published Host apps get it back as their reusablePaymentPage.
   const app = appManagerEventSetupDefaults(project(savedDefaults));
-  const sent = new Set([...hostAppPreferenceKeys]
-    .filter((key) => key !== "reusablePaymentPage"));
-  assert.deepEqual(new Set(Object.keys(app.preferences)), sent);
+  assert.deepEqual(new Set(Object.keys(app.preferences)),
+    hostAppPreferenceKeys);
+  assert.deepEqual(app.preferences.reusablePaymentPage,
+    {url: "https://pay.example.com/sunrise-club", reusableForEvents: true});
 });
+
+test("a link that is off sends no payment page to the Host app", () => {
+  const off = {...savedDefaults, eventSetup: {...savedDefaults.eventSetup,
+    reusablePaymentPage: undefined,
+    collectionMethods: {...methods,
+      paymentLink: {enabled: false, url: null}}}};
+  delete (off.eventSetup as Data).reusablePaymentPage;
+  const app = appManagerEventSetupDefaults(project(off));
+  assert.equal(Object.hasOwn(app.preferences, "reusablePaymentPage"), false);
+});
+
+test("an older Host build's save keeps or clears the link",
+  async () => {
+    const store = new AudienceTestStore({"organizers/org": organizer(),
+      "organizerEventSetupDefaults/org": savedDefaults});
+    const db = store.asFirestore();
+    const deps = {firestore: () => db,
+      checkRateLimit: async () => undefined} as unknown as
+    DefaultsCallableDependencies;
+    const save = async (requestId: string, changes: Data) => {
+      const loaded = appManagerEventSetupDefaults(project(
+      store.docs["organizerEventSetupDefaults/org"] as Data));
+      return await updateOrganizerEventSetupDefaultsHandler({
+        auth: {uid: "host-1", token: {}},
+        data: {organizerId: "org", requestId,
+          expectedRevision: loaded.preferencesRevision,
+          reviewedDefaultsHash: loaded.reviewedDefaultsHash, changes},
+      } as unknown as CallableRequest<unknown>, deps) as unknown as Data;
+    };
+    const link = () => ((store.docs["organizerEventSetupDefaults/org"] as Data)
+      .eventSetup as Data).collectionMethods as Data;
+    // Older Host builds send only the fields the organizer changed
+    // (ManagerEventSetupDefaultsUpdateRequest.forChange), so editing the
+    // duration with the page shown as loaded leaves the link as it was.
+    const kept = await save("request-0001",
+      {usualDurationMinutes: {mode: "set", value: 120}});
+    assert.ok(validateResponse(kept), JSON.stringify(validateResponse.errors));
+    assert.deepEqual(link().paymentLink,
+      {enabled: true, url: "https://pay.example.com/sunrise-club"});
+    assert.deepEqual(((kept.current as Data).preferences as Data)
+      .reusablePaymentPage,
+    {url: "https://pay.example.com/sunrise-club", reusableForEvents: true});
+    // Clearing the page they see turns the link off.
+    const cleared = await save("request-0002",
+      {reusablePaymentPage: {mode: "clear"}});
+    assert.ok(validateResponse(cleared),
+      JSON.stringify(validateResponse.errors));
+    assert.equal((link().paymentLink as Data).enabled, false);
+    assert.equal(Object.hasOwn((cleared.current as Data).preferences as Data,
+      "reusablePaymentPage"), false);
+  });
 
 test("the defaults update response carries no collectionMethods", async () => {
   const store = new AudienceTestStore({"organizers/org": organizer(),
