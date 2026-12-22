@@ -31,7 +31,7 @@
       "leadForm": {
         "id": "walkthrough_request",
         "requestKind": "walkthrough",
-        "label": "WhatsApp number",
+        "label": "Mobile number",
         "submitLabel": "Book my walkthrough",
         "fields": [
           {"name": "name", "label": "Your name"},
