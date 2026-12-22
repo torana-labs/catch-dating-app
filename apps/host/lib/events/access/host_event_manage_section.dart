@@ -3,6 +3,7 @@ import 'package:catch_events/domain/event_policy.dart'
     show EventAdmissionFormat, EventPrivateAccessMode;
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_payments/domain/organizer_key_connection.dart';
 import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -16,12 +17,54 @@ import 'package:material_ui/material_ui.dart';
 
 /// Whether an event in [currency] can open standalone registration.
 ///
-/// The website takes paid registration only where the market's own split
-/// provider collects it (today India). Elsewhere, guests would pay Catch
-/// through legacy Stripe, so the Host keeps the event off standalone
-/// registration. Opening it in more markets is a product decision.
+/// The payments catalog decides: registration opens where a provider serves
+/// the currency's market (India, Nepal, Australia and the United States
+/// today), and stays closed for a currency with no market or no provider,
+/// such as GBP. The website projects a paid event on the same answer, and
+/// the server still turns paid mode on only once it can prepare a payment
+/// route for the organizer.
 bool standaloneRegistrationCurrency(String currency) =>
-    !usesLegacyCatchStripe(currency);
+    opensOrganizerCheckout(currency);
+
+/// The key-connected providers the Host checks before it offers paid
+/// registration in [currency]: one of them needs a ready connection. Null
+/// when the currency's market has a provider whose account only the server
+/// reads (Razorpay in India, Stripe in Australia and the United States);
+/// there the server's route check alone decides, and its refusal shows on
+/// the field. A catalog provider connected by key that the Host cannot
+/// connect yet, as eSewa (#2716), has no server route, so it never counts.
+List<OrganizerKeyPaymentProvider>? paidRegistrationKeyProviders(
+  String currency,
+) {
+  final providers = organizerCheckoutProvidersForCurrency(currency);
+  if (providers.any(
+    (provider) => provider.abilities.accountConnection != 'apiKeys',
+  )) {
+    return null;
+  }
+  final keyed = OrganizerKeyPaymentProvider.values.asNameMap();
+  return [for (final provider in providers) ?keyed[provider.name]];
+}
+
+/// Whether the organizer has a ready connection for [event]'s paid
+/// registration, as far as the Host can read: for a market whose providers
+/// connect by key (Khalti in Nepal), [connectionReady] holds for one of
+/// [paidRegistrationKeyProviders]. The route asks it of each provider's
+/// connections, read as Payments and billing reads them. True for a free
+/// event and where only the server can tell.
+bool paidRegistrationCheckoutReady(
+  Event event, {
+  required bool Function(OrganizerKeyPaymentProvider provider) connectionReady,
+}) {
+  final providers = event.priceInPaise == 0
+      ? null
+      : paidRegistrationKeyProviders(event.currency);
+  if (providers == null) return true;
+  // Ask every provider, so the route watches each connection list.
+  return [
+    for (final provider in providers) connectionReady(provider),
+  ].contains(true);
+}
 
 class HostPublicRegistrationField extends StatelessWidget {
   const HostPublicRegistrationField({
@@ -30,12 +73,18 @@ class HostPublicRegistrationField extends StatelessWidget {
     required this.event,
     required this.mutation,
     required this.onChanged,
+    this.paidCheckoutReady = true,
   });
 
   final Organizer organizer;
   final Event event;
   final MutationState<dynamic> mutation;
   final ValueChanged<bool> onChanged;
+
+  /// Whether the organizer has a ready connection that can take this paid
+  /// event's payments, as [paidRegistrationKeyProviders] reads it. True
+  /// where only the server can tell; ignored for a free event.
+  final bool paidCheckoutReady;
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +118,7 @@ class HostPublicRegistrationField extends StatelessWidget {
     final enabled =
         event.publicRegistrationEnabled &&
         event.publicRegistrationMode != EventPublicRegistrationMode.closed;
+    final checkoutReady = event.priceInPaise == 0 || paidCheckoutReady;
     return CatchFieldLanes.single(
       child: CatchField.control(
         copy: catchFieldCopy(context.l10n),
@@ -97,11 +147,13 @@ class HostPublicRegistrationField extends StatelessWidget {
             CatchText(
               !supportsStandaloneRegistration
                   ? context.l10n.hostsHostPublicRegistrationBodyUnsupported
-                  : organizerPublished
-                  ? event.priceInPaise > 0
-                        ? context.l10n.hostsHostPublicRegistrationBodyPaid
-                        : context.l10n.hostsHostPublicRegistrationBodyPublished
-                  : context.l10n.hostsHostPublicRegistrationBodyNeedsPage,
+                  : !organizerPublished
+                  ? context.l10n.hostsHostPublicRegistrationBodyNeedsPage
+                  : !checkoutReady && !enabled
+                  ? context.l10n.hostFormPaymentOwnMerchantSetupRequired
+                  : event.priceInPaise > 0
+                  ? context.l10n.hostsHostPublicRegistrationBodyPaid
+                  : context.l10n.hostsHostPublicRegistrationBodyPublished,
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
             ),
@@ -115,7 +167,8 @@ class HostPublicRegistrationField extends StatelessWidget {
               onPressed:
                   mutation.isPending ||
                       ((!organizerPublished ||
-                              !supportsStandaloneRegistration) &&
+                              !supportsStandaloneRegistration ||
+                              !checkoutReady) &&
                           !enabled)
                   ? null
                   : () => onChanged(!enabled),

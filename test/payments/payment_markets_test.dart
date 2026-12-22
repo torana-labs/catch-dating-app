@@ -128,6 +128,34 @@ void main() {
     }
   });
 
+  test("organizer checkout opens only where the currency's market has a "
+      'provider', () {
+    expect(organizerCheckoutProvidersForCurrency('INR'), [razorpay]);
+    expect(organizerCheckoutProvidersForCurrency('npr'), [khalti, esewa]);
+    expect(organizerCheckoutProvidersForCurrency('USD'), [stripe]);
+    expect(organizerCheckoutProvidersForCurrency('AUD'), [stripe]);
+    // No legacy Catch Stripe fallback for a currency no market uses.
+    expect(organizerCheckoutProvidersForCurrency('GBP'), isEmpty);
+    const opens = {
+      'INR': true,
+      'NPR': true,
+      'AUD': true,
+      'USD': true,
+      'GBP': false,
+      'XYZ': false,
+    };
+    for (final MapEntry(key: currency, value: open) in opens.entries) {
+      expect(opensOrganizerCheckout(currency), open, reason: currency);
+    }
+    for (final market in defaultCityOptions) {
+      expect(
+        opensOrganizerCheckout(market.currencyCode),
+        isTrue,
+        reason: market.marketId,
+      );
+    }
+  });
+
   test('a country offers the providers that serve it', () {
     expect(providersForCountry('IN'), [razorpay]);
     expect(providersForCountry('NP'), [khalti, esewa]);

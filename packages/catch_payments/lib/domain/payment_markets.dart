@@ -89,3 +89,21 @@ List<CatalogPaymentProvider> organizerProvidersForCurrency(String currency) {
   final providers = providersForCurrency(currency);
   return providers.isNotEmpty ? providers : [legacyCatchCollectedProvider];
 }
+
+/// The providers an organizer pricing in a currency can take guest payment
+/// through on Catch's own checkout, in catalog order: the providers of the
+/// currency's market, with no legacy Catch Stripe fallback. Empty for a
+/// currency no market uses, or a market no provider serves. Every catalog
+/// provider supports tickets; the server still opens paid registration only
+/// on a route it can prepare, so a provider listed here may have no route
+/// yet (eSewa, #2716). Mirrors the website's
+/// `organizerCheckoutProvidersForCurrency`
+/// (website/src/features/organizers/paymentMarkets.ts).
+List<CatalogPaymentProvider> organizerCheckoutProvidersForCurrency(
+  String currency,
+) => providersForCurrency(currency);
+
+/// Whether paid registration in a currency can open on Catch's checkout:
+/// some provider serves the currency's market.
+bool opensOrganizerCheckout(String currency) =>
+    organizerCheckoutProvidersForCurrency(currency).isNotEmpty;
