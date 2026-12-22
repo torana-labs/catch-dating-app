@@ -1,5 +1,6 @@
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/access/host_event_manage_section.dart';
+import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_organizers/domain/organizer_authority.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -44,7 +45,9 @@ Future<List<bool>> _pump(WidgetTester tester, Event event) async {
   await pumpEventsTestApp(tester, _Field(event, changes.add));
   await pumpFeatureUi(tester);
   // The field is a disclosure: open it to reach its controls.
-  await tester.tap(find.text('Outmore registration'));
+  await tester.tap(
+    find.text(AppLocalizationsEn().hostsHostPublicRegistrationTitle),
+  );
   await pumpFeatureUi(tester);
   return changes;
 }
