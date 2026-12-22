@@ -22,6 +22,8 @@ node tool/run.mjs check --category meta
 
 For Admin work, run `npm run check:admin` before pushing. It runs CI's Admin lane locally, reading the steps from `.github/workflows/react-surface-validation.yml`, plus the Admin checks in the contracts and operations lanes: the build with its import boundaries and bundle budget, unused code, Storybook accessibility and the visual report, the callable validators and the action catalog. It takes about 8 minutes; `-- --pr` skips the Storybook build and visual report, and `-- --only <text>` runs one step.
 
+Before opening any PR, run `node tool/ci/local_pr_gates.mjs`. It runs CI's "Semantic checks" job and its "Committed Flutter generated outputs are current" job, which `verify_local.mjs --preflight` does not cover, and reads their steps from `.github/workflows/ci.yml` and `flutter-ci.yml`. It takes several minutes; `--only semantic` or `--only generated` runs one job, and `--list` prints the plan.
+
 Use focused tests while iterating, then run the owning surface's full gate before handoff. Never run multiple Flutter analyzer/test processes concurrently. Add regression coverage beside the owned surface and make recurring architectural rules enforceable through the tool manifest.
 
 ## Area guides
