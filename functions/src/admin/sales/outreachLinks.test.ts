@@ -118,8 +118,11 @@ test("a minted link is private, keyed by a hash, and holds no token", () => {
   assert.equal(link.expiresAt, "2027-04-21T10:00:00.000Z");
   assert.equal(link.linkId, outreachLinkId(token));
   assert.equal(JSON.stringify(linkDoc()).includes(token), false);
+  // Deleted 180 days after the link stops recording.
+  assert.equal((linkDoc().deleteAt as Date).toISOString(), "2027-10-18T10:00:00.000Z");
   const validate = contractValidator("SalesOutreachLinkDocument");
-  assert.equal(validate(linkDoc()), true, JSON.stringify(validate.errors));
+  const deleteAt = {_seconds: (linkDoc().deleteAt as Date).getTime() / 1000, _nanoseconds: 0};
+  assert.equal(validate({...linkDoc(), deleteAt}), true, JSON.stringify(validate.errors));
   assert.equal(trackedOutreachMessage("Hello.", link), `Hello.\n\n${link.url}`);
   assert.equal(trackedOutreachMessage("Hello.", null), "Hello.");
 });
@@ -157,8 +160,9 @@ test("an approved draft's link records opens with no address or agent",
     assert.equal(await open(instagram), "recorded");
     assert.equal(await open({...browser, userAgent: "facebookexternalhit/1.1"},
       "2026-12-22T12:05:00.000Z"), "recorded");
-    assert.deepEqual([linkDoc().totalOpens, linkDoc().recordedOpens,
-      linkDoc().lastOpenedAt], [2, 2, "2026-12-22T12:05:00.000Z"]);
+    // Open times live only on the opens, which TTL deletes.
+    assert.deepEqual([linkDoc().recordedOpens, "lastOpenedAt" in linkDoc()],
+      [2, false]);
     const [first, second] = openDocs();
     assert.deepEqual([first.kind, first.client, first.sendState,
       first.secondsSinceSend], ["person_likely", "instagram_in_app",
@@ -236,18 +240,18 @@ test("unknown, expired, unapproved and suppressed links record nothing",
     assert.equal(await suppressed.open(), "ignored");
 
     for (const run of [unknown, expired, pending, suppressed]) {
-      assert.deepEqual([run.linkDoc().totalOpens, run.openDocs().length],
+      assert.deepEqual([run.linkDoc().recordedOpens, run.openDocs().length],
         [0, 0]);
     }
   });
 
-test("past the cap an open only raises the counts", async () => {
+test("past the cap an open is not recorded at all", async () => {
   const {db, link, open, linkDoc, openDocs} = world();
   db.docs.set(`salesOutreachLinks/${link.linkId}`, {...linkDoc(),
-    recordedOpens: MAX_RECORDED_OPENS, totalOpens: MAX_RECORDED_OPENS});
-  assert.equal(await open(), "counted");
-  assert.deepEqual([linkDoc().totalOpens, linkDoc().recordedOpens,
-    openDocs().length], [MAX_RECORDED_OPENS + 1, MAX_RECORDED_OPENS, 0]);
+    recordedOpens: MAX_RECORDED_OPENS});
+  assert.equal(await open(), "capped");
+  assert.deepEqual([linkDoc().recordedOpens, openDocs().length],
+    [MAX_RECORDED_OPENS, 0]);
 });
 
 test("an open writes nothing outside the link and its opens", async () => {
@@ -259,6 +263,13 @@ test("an open writes nothing outside the link and its opens", async () => {
   assert.ok(changed.length > 0);
   assert.ok(changed.every((key) => key.startsWith("salesOutreachLinks/")),
     changed.join(", "));
+});
+
+test("once the link record is deleted the redirect records nothing and still works", async () => {
+  const {db, link, open} = world();
+  db.docs.delete(`salesOutreachLinks/${link.linkId}`);
+  assert.equal(await open(), "ignored");
+  assert.equal([...db.docs.keys()].some((key) => key.startsWith("salesOutreachLinks/")), false);
 });
 
 test("every link lands on the plain host page", () => {

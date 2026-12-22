@@ -813,11 +813,12 @@ test("a recorded draft carries one tracked link, and copying gives the message w
   assert.equal(links.length, 1);
   const [linkKey, link] = links[0];
   assert.equal(linkKey, `salesOutreachLinks/${tracked.linkId}`);
-  assert.deepEqual([link.draftId, link.organizerId, link.channel, link.totalOpens],
+  assert.deepEqual([link.draftId, link.organizerId, link.channel, link.recordedOpens],
     [draftId, "org-one", "email", 0]);
   // The stored link record never holds the token itself.
   assert.equal(JSON.stringify(link).includes(tracked.url.slice(-12)), false);
-  for (const [name, value] of [["SalesOutreachDraftsDocument", stored], ["SalesOutreachLinkDocument", link]] as const) {
+  const linkRecord = {...link, deleteAt: {_seconds: (link.deleteAt as Date).getTime() / 1000, _nanoseconds: 0}};
+  for (const [name, value] of [["SalesOutreachDraftsDocument", stored], ["SalesOutreachLinkDocument", linkRecord]] as const) {
     const validate = contractValidator(name);
     assert.equal(validate(value), true, JSON.stringify(validate.errors));
   }

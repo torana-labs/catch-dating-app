@@ -19,8 +19,10 @@ import {BRAND} from "../../shared/generated/brand";
  * token, so a leaked collection does not reveal working links; and
  * `salesOutreachLinks/{linkId}/outreachLinkOpens/{openId}` for at most
  * MAX_RECORDED_OPENS opens per link, each deleted by Firestore TTL on
- * `expiresAt`. These records hold no IP address, user agent string or
- * cookie; what the platform's request logs keep is a separate matter.
+ * `expiresAt`; the link record itself is deleted on `deleteAt`, 180 days
+ * after the link stops recording. These records hold no IP address, user
+ * agent string or cookie; what the platform's request logs keep is a
+ * separate matter.
  */
 
 const OUTREACH_LINKS = "salesOutreachLinks";
@@ -30,7 +32,7 @@ const LINK_PATH_PREFIX = "/go/";
 const LINK_LIFETIME_DAYS = 120;
 /** Each recorded open is deleted this many days after it happened. */
 const OPEN_RETENTION_DAYS = 180;
-/** Opens past this count per link only raise the counts. */
+/** Opens past this count per link are not recorded. */
 export const MAX_RECORDED_OPENS = 100;
 /** An email link opened sooner than this after the send is a scanner. */
 const EMAIL_SCAN_WINDOW_SECONDS = 30;
@@ -105,14 +107,17 @@ export function mintOutreachLink(tx: FirebaseFirestore.Transaction,
     channel: OutreachLinkChannel;
   }, now: string, token: string = newOutreachLinkToken()): TrackedOutreachLink {
   const linkId = outreachLinkId(token);
-  const expiresAt = new Date(Date.parse(now) + LINK_LIFETIME_DAYS * DAY_MS)
-    .toISOString();
+  const expiresMs = Date.parse(now) + LINK_LIFETIME_DAYS * DAY_MS;
+  const expiresAt = new Date(expiresMs).toISOString();
   tx.create(db.collection(OUTREACH_LINKS).doc(linkId), {
     schemaVersion: 1, classification: "sales_private", linkId,
     draftId: input.draftId, organizerId: input.organizerId,
     opportunityId: input.opportunityId, channel: input.channel,
     createdAt: now, expiresAt,
-    totalOpens: 0, recordedOpens: 0, lastOpenedAt: null,
+    // The record goes no later than the last open it could have recorded
+    // would; the redirect and the queue never need it.
+    deleteAt: new Date(expiresMs + OPEN_RETENTION_DAYS * DAY_MS),
+    recordedOpens: 0,
   });
   return {linkId, url: `${BRAND.web.origin}${LINK_PATH_PREFIX}${token}`,
     expiresAt};
@@ -248,7 +253,7 @@ export function classifyOpen(request: OpenRequest,
 export async function recordOutreachLinkOpen(db: FirebaseFirestore.Firestore,
   path: unknown, request: OpenRequest, now: Date,
   newOpenId: () => string = () => randomBytes(10).toString("hex"),
-): Promise<"recorded" | "counted" | "ignored"> {
+): Promise<"recorded" | "capped" | "ignored"> {
   const token = outreachLinkToken(path);
   if (!token) return "ignored";
   const ref = db.collection(OUTREACH_LINKS).doc(outreachLinkId(token));
@@ -283,12 +288,11 @@ export async function recordOutreachLinkOpen(db: FirebaseFirestore.Firestore,
       Math.floor((now.getTime() - Date.parse(sentAt)) / 1000);
     const open = classifyOpen(request, link.channel, secondsSinceSend);
     const at = now.toISOString();
-    const count = (value: unknown) => typeof value === "number" ? value : 0;
-    const record = count(link.recordedOpens) < MAX_RECORDED_OPENS;
-    tx.update(ref, {totalOpens: count(link.totalOpens) + 1,
-      recordedOpens: count(link.recordedOpens) + (record ? 1 : 0),
-      lastOpenedAt: at});
-    if (!record) return "counted";
+    const recorded = typeof link.recordedOpens === "number" ?
+      link.recordedOpens : 0;
+    if (recorded >= MAX_RECORDED_OPENS) return "capped";
+    // Only the cap's counter lives on the link; times live on the opens.
+    tx.update(ref, {recordedOpens: recorded + 1});
     tx.create(ref.collection(OUTREACH_LINK_OPENS).doc(newOpenId()), {
       schemaVersion: 1, classification: "sales_private", linkId: ref.id,
       draftId: link.draftId, organizerId: link.organizerId,
