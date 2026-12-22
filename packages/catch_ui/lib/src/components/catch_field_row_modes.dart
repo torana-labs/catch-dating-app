@@ -44,11 +44,7 @@ extension _CatchFieldRowModes on _CatchFieldState {
         if (optionalSuffix != null)
           TextSpan(
             text: optionalSuffix,
-            style: CatchTextStyles.fieldRowValue(
-              context,
-              color: t.ink3,
-              fontWeight: FontWeight.w500,
-            ),
+            style: CatchTextStyles.fieldRowValue(context, color: t.ink3),
           ),
       ],
     );

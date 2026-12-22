@@ -344,6 +344,14 @@ void main() {
       expect(find.text('Job title'), findsOneWidget);
       expect(find.text('Review'), findsOneWidget);
       expect(find.text(' · Optional'), findsNWidgets(2));
+      // The suffix is an aside: regular weight beside the 600 label.
+      for (final suffix in tester.widgetList<Text>(find.text(' · Optional'))) {
+        expect(suffix.style?.fontWeight, FontWeight.w400);
+      }
+      expect(
+        tester.widget<Text>(find.text('Job title')).style?.fontWeight,
+        FontWeight.w600,
+      );
       expect(find.text('Add workout · Optional'), findsOneWidget);
       expect(find.text('Workout'), findsNothing);
 
@@ -535,7 +543,7 @@ void main() {
       expect(controller.text, 'Aanya');
       editableText = tester.widget<EditableText>(find.byType(EditableText));
       expect(editableText.style.fontSize, CatchFieldTokens.valueFontSize);
-      expect(editableText.style.fontWeight, FontWeight.w500);
+      expect(editableText.style.fontWeight, FontWeight.w400);
 
       await tester.enterText(find.byType(TextField), '');
       FocusManager.instance.primaryFocus?.unfocus();
@@ -601,13 +609,13 @@ void main() {
     var editable = tester.widget<EditableText>(find.byType(EditableText));
     var field = tester.widget<TextField>(find.byType(TextField));
     expect(editable.style.fontSize, CatchFieldTokens.valueFontSize);
-    expect(editable.style.fontWeight, FontWeight.w500);
+    expect(editable.style.fontWeight, FontWeight.w400);
     const boxLineHeight = CatchFieldTokens.boxMultilineLineExtent;
     expect(
       editable.style.height,
       boxLineHeight / CatchFieldTokens.valueFontSize,
     );
-    expect(field.decoration?.hintStyle?.fontWeight, FontWeight.w500);
+    expect(field.decoration?.hintStyle?.fontWeight, FontWeight.w400);
     expect(
       field.decoration?.hintStyle?.height,
       boxLineHeight / CatchFieldTokens.valueFontSize,
@@ -628,9 +636,9 @@ void main() {
 
     editable = tester.widget<EditableText>(find.byType(EditableText));
     field = tester.widget<TextField>(find.byType(TextField));
-    expect(editable.style.fontWeight, FontWeight.w500);
+    expect(editable.style.fontWeight, FontWeight.w400);
     expect(editable.style.height, CatchFieldTokens.valueLineHeight);
-    expect(field.decoration?.hintStyle?.fontWeight, FontWeight.w500);
+    expect(field.decoration?.hintStyle?.fontWeight, FontWeight.w400);
     expect(
       field.decoration?.hintStyle?.height,
       CatchFieldTokens.valueLineHeight,

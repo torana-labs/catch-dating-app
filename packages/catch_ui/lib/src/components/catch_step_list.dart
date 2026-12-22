@@ -4,6 +4,8 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_step_row_data.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
+import 'package:catch_ui/src/primitives/catch_text.dart';
+import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Ordered instructional rows with automatic numbering and a connecting trace.
@@ -100,12 +102,11 @@ class CatchStepList extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        // A step's title is the first line of a row.
+                        CatchText(
                           steps[i].title,
-                          style: CatchTextStyles.bodyLead(
-                            context,
-                            color: CatchTokens.of(context).ink,
-                          ),
+                          variant: CatchTextVariant.titleRow,
+                          tone: CatchTextTone.primary,
                         ),
                         if (steps[i].body != null) ...[
                           const SizedBox(height: CatchSpacing.micro3),

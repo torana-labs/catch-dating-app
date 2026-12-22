@@ -338,14 +338,27 @@ const trimNumber = (value) => Number(value.toFixed(4));
 
 /** The system's type roles as metrics; the library adds family and colour. */
 function dartTypeRoles(tokens, document) {
+  const {roles, members} = dartRoleMembers(tokens, "role");
+  const quiet = dartRoleMembers(tokens, "quiet");
+  const variants = typeVariants(document).flatMap(([variant, classes]) =>
+    Object.entries(classes).map(([sizeClass, role]) => {
+      if (!roles.includes(role)) throw new Error(`Unknown type variant role: ${role}`);
+      return `static const TextStyle ${variant}${pascal(sizeClass)} = GeneratedCatchTypeRoleTokens.${role};`;
+    }));
+  return dartClass("GeneratedCatchTypeRoleTokens", members) + dartClass("GeneratedCatchTypeVariantTokens", variants) +
+    dartClass("GeneratedCatchTypeQuietTokens", quiet.members);
+}
+
+/** One TextStyle constant per role in a `typography` group of unitless-line-height roles. */
+function dartRoleMembers(tokens, group) {
   const byPath = new Map(tokens.map((token) => [token.path.join("."), token]));
   const roles = [...new Set(tokens
-    .filter(({path}) => path.length === 4 && path[0] === "typography" && path[1] === "role")
+    .filter(({path}) => path.length === 4 && path[0] === "typography" && path[1] === group)
     .map(({path}) => path[2]))];
-  if (roles.length === 0) throw new Error("Missing typography.role tokens.");
+  if (roles.length === 0) throw new Error(`Missing typography.${group} tokens.`);
   const members = roles.map((role) => {
     const leaf = (key) => {
-      const name = `typography.role.${role}.${key}`;
+      const name = `typography.${group}.${role}.${key}`;
       if (!byPath.has(name)) throw new Error(`Missing ${name}.`);
       return byPath.get(name).$value;
     };
@@ -359,12 +372,7 @@ function dartTypeRoles(tokens, document) {
       `height: ${formatDartNumber(leaf("lineHeight"))}, fontWeight: ${dartWeight(leaf("weight"))}, ` +
       `letterSpacing: ${formatDartNumber(spacing)});`;
   });
-  const variants = typeVariants(document).flatMap(([variant, classes]) =>
-    Object.entries(classes).map(([sizeClass, role]) => {
-      if (!roles.includes(role)) throw new Error(`Unknown type variant role: ${role}`);
-      return `static const TextStyle ${variant}${pascal(sizeClass)} = GeneratedCatchTypeRoleTokens.${role};`;
-    }));
-  return dartClass("GeneratedCatchTypeRoleTokens", members) + dartClass("GeneratedCatchTypeVariantTokens", variants);
+  return {roles, members};
 }
 
 function buildDart({tokens, document}) {

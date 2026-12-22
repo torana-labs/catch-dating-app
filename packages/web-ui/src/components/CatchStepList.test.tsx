@@ -9,6 +9,8 @@ describe("CatchStepList", () => {
     render(<CatchStepList steps={[{body: "Check in with the host.", title: "Arrive"}, {title: "Meet"}, {title: "Follow up"}]} />);
     const items = screen.getAllByRole("listitem");
     expect(items.map((item) => item.textContent)).toEqual(["01ArriveCheck in with the host.", "02Meet", "03Follow up"]);
+    // A step's title is the first line of a row.
+    expect(screen.getByText("Arrive").getAttribute("data-variant")).toBe("title-row");
   });
 
   it("puts markers in place of numbers and shows a tag in the accent", () => {

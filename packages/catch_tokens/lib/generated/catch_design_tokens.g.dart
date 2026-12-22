@@ -520,13 +520,13 @@ abstract final class GeneratedCatchTypographyTokens {
     fieldValue: TextStyle(
       fontSize: 16.0,
       height: 24.0 / 16.0,
-      fontWeight: FontWeight.w500,
+      fontWeight: FontWeight.w400,
       letterSpacing: 0.0,
     ),
     fieldLabel: TextStyle(
-      fontSize: 13.0,
-      height: 18.0 / 13.0,
-      fontWeight: FontWeight.w500,
+      fontSize: 14.0,
+      height: 18.2 / 14.0,
+      fontWeight: FontWeight.w600,
       letterSpacing: 0.0,
     ),
     displayLarge: TextStyle(
@@ -612,13 +612,13 @@ abstract final class GeneratedCatchTypographyTokens {
     fieldValue: TextStyle(
       fontSize: 16.0,
       height: 24.0 / 16.0,
-      fontWeight: FontWeight.w500,
+      fontWeight: FontWeight.w400,
       letterSpacing: 0.0,
     ),
     fieldLabel: TextStyle(
-      fontSize: 12.0,
-      height: 16.0 / 12.0,
-      fontWeight: FontWeight.w500,
+      fontSize: 14.0,
+      height: 18.2 / 14.0,
+      fontWeight: FontWeight.w600,
       letterSpacing: 0.0,
     ),
     displayLarge: TextStyle(
@@ -800,6 +800,21 @@ abstract final class GeneratedCatchTypeVariantTokens {
   static const TextStyle heroMedium = GeneratedCatchTypeRoleTokens.displayXl;
   static const TextStyle heroExpanded =
       GeneratedCatchTypeRoleTokens.displayHero;
+}
+
+abstract final class GeneratedCatchTypeQuietTokens {
+  static const TextStyle title = TextStyle(
+    fontSize: 28.0,
+    height: 1.1,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.0,
+  );
+  static const TextStyle line = TextStyle(
+    fontSize: 38.0,
+    height: 1.1,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.0,
+  );
 }
 
 abstract final class GeneratedCatchLayoutTokens {

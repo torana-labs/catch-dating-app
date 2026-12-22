@@ -171,7 +171,14 @@ void main() {
         of: selector,
         matching: find.text('Guest'),
       );
-      await tester.ensureVisible(guestField);
+      // Center the field. Opening it closes the open drawers above it, so the
+      // page shortens; a field left at the top edge would open its menu off
+      // screen.
+      await Scrollable.ensureVisible(
+        tester.element(guestField),
+        alignment: 0.5,
+      );
+      await tester.pump();
       await tester.tap(guestField);
       await pumpFeatureUi(tester);
       final name = repository.snapshot.actors.first.displayName;

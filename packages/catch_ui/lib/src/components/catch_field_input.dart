@@ -77,11 +77,7 @@ class CatchFieldInput extends StatelessWidget {
     final inputHintWidgetOverride = explicitSave && inlineAddAtRest
         ? Text.rich(
             addTextSpan,
-            style: CatchTextStyles.fieldRowValue(
-              context,
-              color: t.ink3,
-              fontWeight: FontWeight.w500,
-            ),
+            style: CatchTextStyles.fieldRowValue(context, color: t.ink3),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           )
@@ -134,11 +130,7 @@ class CatchFieldInput extends StatelessWidget {
             : inlineAddAtRest
             ? Text.rich(
                 addTextSpan,
-                style: CatchTextStyles.fieldRowValue(
-                  context,
-                  color: t.ink3,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: CatchTextStyles.fieldRowValue(context, color: t.ink3),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               )
