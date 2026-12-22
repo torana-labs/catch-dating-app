@@ -1,11 +1,11 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
 import 'package:catch_ui/src/components/catch_contract_field_policy.dart';
-import 'package:catch_ui/src/components/catch_count_badge.dart';
 import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_search_field_copy.dart';
 import 'package:catch_ui/src/components/catch_search_field_mode.dart';
 import 'package:catch_ui/src/components/catch_search_field_status.dart';
+import 'package:catch_ui/src/components/catch_search_filter_button.dart';
 import 'package:catch_ui/src/components/catch_toolbar_metrics.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
@@ -507,52 +507,43 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
       );
     }
 
-    Widget fieldRow({required bool glyphOnly}) => Row(
-      children: [
-        Icon(
-          CatchIcons.search,
-          size: CatchLayout.searchFieldIconSize,
-          color: mutedForeground,
-        ),
-        const SizedBox(width: CatchLayout.searchFieldIconGap),
-        Expanded(child: textInput),
-        ValueListenableBuilder<TextEditingValue>(
-          valueListenable: _controller,
-          builder: (context, value, _) {
-            if (value.text.isEmpty) {
-              if (widget.onFilter != null) {
-                return const SizedBox(width: CatchSpacing.s2);
-              }
-              return SizedBox(
-                width: CatchIconAction.targetExtentFor(
-                  CatchLayout.searchFieldClearSize,
-                ),
-              );
+    final onFilter = widget.onFilter;
+    final searchParts = <Widget>[
+      Icon(
+        CatchIcons.search,
+        size: CatchLayout.searchFieldIconSize,
+        color: mutedForeground,
+      ),
+      const SizedBox(width: CatchLayout.searchFieldIconGap),
+      Expanded(child: textInput),
+      ValueListenableBuilder<TextEditingValue>(
+        valueListenable: _controller,
+        builder: (context, value, _) {
+          if (value.text.isEmpty) {
+            if (onFilter != null) {
+              return const SizedBox(width: CatchSpacing.s2);
             }
-
-            return CatchIconAction(
-              size: CatchLayout.searchFieldClearSize,
-              variant: CatchIconActionVariant.plain,
-              tooltip: widget.copy.clearTooltip(placeholder),
-              onPressed: widget.enabled ? _clear : null,
-              child: Icon(
-                CatchIcons.clear,
-                size: CatchLayout.searchFieldClearIconSize,
-                color: mutedForeground,
+            return SizedBox(
+              width: CatchIconAction.targetExtentFor(
+                CatchLayout.searchFieldClearSize,
               ),
             );
-          },
-        ),
-        if (widget.onFilter case final onFilter?)
-          _FilterButton(
-            label: widget.filterLabel!,
-            semanticLabel: widget.filterSemanticLabel,
-            count: widget.filterCount,
-            glyphOnly: glyphOnly,
-            onPressed: widget.enabled ? onFilter : null,
-          ),
-      ],
-    );
+          }
+
+          return CatchIconAction(
+            size: CatchLayout.searchFieldClearSize,
+            variant: CatchIconActionVariant.plain,
+            tooltip: widget.copy.clearTooltip(placeholder),
+            onPressed: widget.enabled ? _clear : null,
+            child: Icon(
+              CatchIcons.clear,
+              size: CatchLayout.searchFieldClearIconSize,
+              color: mutedForeground,
+            ),
+          );
+        },
+      ),
+    ];
 
     return Semantics(
       label: widget.semanticLabel ?? placeholder,
@@ -567,145 +558,37 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
         tone: CatchControlSurfaceTone.raised,
         enabled: widget.enabled,
 
-        // The surface already reserves its emphasis stroke, so a filter button
-        // sits exactly s2 in from the field's edge.
         padding: EdgeInsets.only(
           left: CatchSpacing.s4,
-          right: widget.onFilter == null
+          right: onFilter == null
               ? CatchSpacing.s2
-              : CatchSpacing.s2 - CatchStroke.emphasis,
+              : CatchLayout.searchFieldFilterInset,
         ),
-        child: widget.onFilter == null
-            ? fieldRow(glyphOnly: false)
+        child: onFilter == null
+            ? Row(children: searchParts)
             : LayoutBuilder(
-                builder: (context, constraints) => fieldRow(
-                  // The name being searched keeps at least half the field:
-                  // large text leaves the button its glyph and count.
-                  glyphOnly:
-                      _FilterButton.widthOf(
-                        context,
-                        label: widget.filterLabel!,
-                        count: widget.filterCount,
-                      ) >
-                      constraints.maxWidth / 2,
+                builder: (context, constraints) => Row(
+                  children: [
+                    ...searchParts,
+                    CatchSearchFilterButton(
+                      label: widget.filterLabel!,
+                      semanticLabel: widget.filterSemanticLabel,
+                      count: widget.filterCount,
+                      // The name being searched keeps at least half the
+                      // field: large text leaves the button its glyph and
+                      // count.
+                      glyphOnly:
+                          CatchSearchFilterButton.widthOf(
+                            context,
+                            label: widget.filterLabel!,
+                            count: widget.filterCount,
+                          ) >
+                          constraints.maxWidth / 2,
+                      onPressed: widget.enabled ? onFilter : null,
+                    ),
+                  ],
                 ),
               ),
-      ),
-    );
-  }
-}
-
-/// The grey button at the end of the field, in the look of the dial code in
-/// a phone field. The chip is shorter than its full-height touch target.
-class _FilterButton extends StatelessWidget {
-  const _FilterButton({
-    required this.label,
-    required this.semanticLabel,
-    required this.count,
-    required this.glyphOnly,
-    required this.onPressed,
-  });
-
-  /// The width the button takes with its word, at the reader's text size.
-  static double widthOf(
-    BuildContext context, {
-    required String label,
-    required int count,
-  }) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: label,
-        style: CatchTextStyles.fieldRowValue(
-          context,
-          color: CatchTokens.of(context).ink,
-        ),
-      ),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    final width =
-        CatchSpacing.s2 * 2 +
-        CatchIconSize.sm +
-        CatchSpacing.micro6 +
-        painter.width +
-        (count > 0
-            ? CatchSpacing.micro6 + CatchCountBadge.labelWidth(context, count)
-            : 0);
-    painter.dispose();
-    return width;
-  }
-
-  final String label;
-  final String? semanticLabel;
-  final int count;
-
-  /// Leaves the word out; the screen reader still hears it.
-  final bool glyphOnly;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    final ink = onPressed == null ? t.ink3 : t.ink;
-    final radius = BorderRadius.circular(CatchRadius.xs);
-    return Semantics(
-      container: true,
-      button: true,
-      enabled: onPressed != null,
-      label: semanticLabel ?? label,
-      onTap: onPressed,
-      excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onPressed,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: CatchPlatformTokens.minimumInteractiveExtent,
-          ),
-          child: Center(
-            widthFactor: 1,
-            heightFactor: 1,
-            child: Material(
-              color: t.tile,
-              borderRadius: radius,
-              child: InkWell(
-                onTap: onPressed,
-                borderRadius: radius,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: CatchStartupTokens.authCountryCodeChipHeight,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: CatchSpacing.s2,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: CatchSpacing.micro6,
-                      children: [
-                        Icon(
-                          CatchIcons.filters,
-                          size: CatchIconSize.sm,
-                          color: ink,
-                        ),
-                        if (!glyphOnly)
-                          Text(
-                            label,
-                            style: CatchTextStyles.fieldRowValue(
-                              context,
-                              color: ink,
-                            ),
-                          ),
-                        if (count > 0) CatchCountBadge.label(count: count),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

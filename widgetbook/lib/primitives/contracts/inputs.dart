@@ -395,6 +395,37 @@ Widget catchSearchFieldContractStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Contract states',
+  type: CatchSearchFilterButton,
+  path: '[Core primitives]/Inputs',
+)
+Widget catchSearchFilterButtonContractStates(BuildContext context) {
+  return WidgetbookContractFrame(
+    title: 'CatchSearchFilterButton',
+    contractId: 'catch.search_field.filter_button',
+    states: const ['rest', 'counted', 'glyph-only', 'disabled'],
+    children: [
+      for (final (state, count, glyphOnly, onPressed) in const [
+        ('rest', 0, false, widgetbookNoop),
+        ('counted', 2, false, widgetbookNoop),
+        ('glyph-only', 2, true, widgetbookNoop),
+        ('disabled', 0, false, null),
+      ])
+        WidgetbookContractStateCard(
+          label: state,
+          child: CatchSearchFilterButton(
+            label: 'Filter',
+            semanticLabel: null,
+            count: count,
+            glyphOnly: glyphOnly,
+            onPressed: onPressed,
+          ),
+        ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Contract states',
   type: CatchRangeInput,
   path: '[Core primitives]/Inputs',
 )
