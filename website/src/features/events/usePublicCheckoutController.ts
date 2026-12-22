@@ -39,7 +39,8 @@ import {
   resizeGuestNames,
 } from "./checkoutPlaces";
 import {catchPhoneE164} from "@catch/web-ui/phone";
-import {activePhoneCountry} from "@content/markets";
+import {activeMarket, activePhoneCountry} from "@content/markets";
+import {paymentCurrencyCode} from "../../shared/payments/currency";
 import {brand} from "../../content/brand";
 
 type Attempt = Extract<Command, { action: "prepare" }>;
@@ -61,15 +62,27 @@ function refusalMessage(error: unknown, fallback: string): string {
   return fallback;
 }
 /** The booking as the ad tags see it: the event, the payment record, the amount in its own currency, and places. */
-function adBooking(payment: PublicPayment) {
+export function adBooking(payment: PublicPayment) {
   return {
     eventId: payment.eventId,
     paymentId: payment.paymentId,
     amountPaise: payment.amountPaise,
-    currency: payment.currency,
+    currency: adBookingCurrency(payment.currency),
     places: payment.placeCount ?? 1,
     mode: payment.mode,
   };
+}
+/**
+ * The currency an ad conversion is counted in. A validated payment always
+ * carries an ISO code; should one ever arrive without, the conversion still
+ * counts, in the site's market currency, rather than being dropped, and a
+ * warning says so. Paid ads optimize on these conversions.
+ */
+export function adBookingCurrency(currency: unknown): string {
+  if (paymentCurrencyCode(currency)) return currency;
+  console.warn("Ad conversion without a valid payment currency; " +
+    `counting it in the site's market currency (${activeMarket.currencyCode}).`);
+  return activeMarket.currencyCode;
 }
 /** Ad-click identifiers ride only on a new attempt; absent when there are none. */
 function adContextField() {
