@@ -91,6 +91,25 @@
         "country": {
           "type": "string"
         },
+        "area": {
+          "type": "string",
+          "description": "The neighborhood or locality inside the city, such as Bandra West. Absent when it is unknown or only repeats the city.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "instagramHandle": {
+          "type": "string",
+          "description": "The public Instagram handle the organizer gave, without the at sign. Absent on pages nobody has claimed.",
+          "pattern": "^[A-Za-z0-9._]{1,30}$"
+        },
+        "activityKind": {
+          "type": "string",
+          "description": "The activity the organizer hosts most often, counted over the page's own upcoming and past events; it sets the page's color and format label. Absent when the page lists no events.",
+          "minLength": 1,
+          "not": {
+            "const": "singlesMixer"
+          }
+        },
         "logo": {
           "$ref": "../public/website_host_listing_projection.schema.json#/definitions/logo"
         },

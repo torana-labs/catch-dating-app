@@ -86,6 +86,8 @@ export interface EventPageView {
   };
   goodToKnow: EventPageGoodToKnow[];
   going: {title: string; note: string; going: number} | null;
+  /** The organiser called the event off: the page says so and takes no bookings. */
+  cancelled: boolean;
   organizer: {name: string; path: string; initials: string; logoUrl?: string; summary: string};
   reviews: {note: string; items: EventPageReview[]} | null;
   more: {title: string; cards: EventPageMoreCard[]} | null;
@@ -106,7 +108,8 @@ export function buildEventPageView(page: EventPageData, now: number = Date.now()
   const end = zone && event.endTime ? zonedParts(event.endTime, zone) : null;
   const where = placeFact(event.location, catchEvent?.meetingLocation?.name);
   const photo = catchEvent?.photoUrl?.trim();
-  const open = isOpen(event.startTime, event.endTime, now);
+  const cancelled = page.cancelled === true;
+  const open = !cancelled && isOpen(event.startTime, event.endTime, now);
   // The host's guest settings on a Catch event: tickets sold elsewhere, and a
   // price hidden until Catch registration opens.
   const sellsElsewhere = catchEvent?.externalBooking ?
@@ -143,7 +146,8 @@ export function buildEventPageView(page: EventPageData, now: number = Date.now()
     plan: catchEvent ? planFor(catchEvent, start) : null,
     where: whereFor(page),
     goodToKnow: goodToKnowFor(page),
-    going: goingFor(page),
+    going: cancelled ? null : goingFor(page),
+    cancelled,
     organizer: {
       name: organizer.name,
       path: organizer.path,
@@ -241,8 +245,8 @@ function goodToKnowFor(page: EventPageData): EventPageGoodToKnow[] {
     included ? {key: "included", label: copy.goodToKnow.included, body: included, accent: "coral"} : null,
     event.requirements?.trim() ? {key: "bring", label: copy.goodToKnow.bring, body: event.requirements.trim()} : null,
     event.accessibility?.trim() ? {key: "accessibility", label: copy.goodToKnow.accessibility, body: event.accessibility.trim(), accent: "mint"} : null,
-    // A free event has no paid cancellation terms to state.
-    policy && policy !== "notApplicable" ? {key: "cancellation", label: copy.goodToKnow.cancellation, body: copy.cancellation[policy], accent: "indigo"} : null,
+    // A free event has no paid cancellation terms to state, and a called-off one refunds everyone.
+    policy && policy !== "notApplicable" && !page.cancelled ? {key: "cancellation", label: copy.goodToKnow.cancellation, body: copy.cancellation[policy], accent: "indigo"} : null,
     joining.length ? {key: "joining", label: copy.goodToKnow.joining, body: joining.join(" "), accent: "magenta"} : null,
   ];
   return items.filter((entry): entry is EventPageGoodToKnow => entry !== null);

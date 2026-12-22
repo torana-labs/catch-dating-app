@@ -91,6 +91,7 @@ function EventIntro({view, onShare}: {view: EventPageView; onShare?: () => void}
       <CatchStack gap={8}>
         <CatchText tone="secondary" variant="label-kicker">{view.kindLabel}</CatchText>
         <CatchText as="h1" id="event-title" variant="page-title">{view.title}</CatchText>
+        {view.cancelled ? <CatchText as="p" tone="danger" variant="body-lead">{copy.booking.cancelled}</CatchText> : null}
         <EventPageHeader onShare={onShare} view={view} />
       </CatchStack>
       <CatchStack collapseBelow="medium" direction="row" equal gap={8}>
@@ -247,7 +248,7 @@ export function EventBookingCard({view, catchEntry, onExternalClick}: {
         </CatchStack>
         <CatchText as="p" tone="secondary" variant="body-small">{when}</CatchText>
       </CatchStack>
-      {!booking.open ? <CatchText as="p" tone="secondary" variant="body">{copy.booking.closed}</CatchText> :
+      {!booking.open ? <CatchText as="p" tone="secondary" variant="body">{view.cancelled ? copy.booking.cancelled : copy.booking.closed}</CatchText> :
         booking.kind === "catch" ? catchEntry : (
           <CatchStack gap={12}>
             <CatchText as="p" tone="secondary" variant="body-small">{copy.booking.externalNote(booking.label)}</CatchText>

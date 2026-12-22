@@ -131,6 +131,9 @@ const page = (item: EventPageData["item"], rest: Partial<EventPageData> = {}): E
 /** A Catch event with all ten optional fields: the board's catch_full. */
 export const fullEventPage: EventPageData = page(catchItem(fullEvent));
 
+/** The same event after its organiser called it off. */
+export const cancelledEventPage: EventPageData = {...fullEventPage, cancelled: true};
+
 /** The ten optional fields, as the board's prototype toggles them. */
 export const optionalEventFields = [
   "photo", "moments", "itinerary", "map", "included", "bring", "accessibility", "cancellation", "capacity", "reviews",

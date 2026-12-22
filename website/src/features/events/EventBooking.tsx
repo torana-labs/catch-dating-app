@@ -17,7 +17,7 @@ export function EventBooking({view, catchEntry, onExternalClick}: {
   onExternalClick: () => void;
 }) {
   const {booking} = view;
-  const note = !booking.open ? copy.booking.closed :
+  const note = view.cancelled ? copy.booking.cancelled : !booking.open ? copy.booking.closed :
     booking.kind === "external" ? copy.ticketsOn(booking.label) : view.going?.title ?? view.facts.when.value;
   const openLabel = !booking.open ? copy.booking.details :
     booking.kind === "external" ? copy.booking.getTickets : copy.booking.book;

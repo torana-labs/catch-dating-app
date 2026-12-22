@@ -190,8 +190,8 @@ export function organizerPageView(record: OrganizerPageRecord, readAt: number): 
   const kind = organizerPageKind(record);
   const generated = kind === "generated";
   const allEvents = [...record.upcomingEvents, ...record.pastMoments];
-  const accent = organizerAccent(allEvents);
-  const pageFormat = organizerFormat(allEvents);
+  const accent = organizerAccent(record, allEvents);
+  const pageFormat = organizerFormat(record, allEvents);
   const sourceNames = publicSourceNames(record);
   const rows = record.upcomingEvents.map((item, index) => eventView(item, index, kind, accent, record.womenLed));
   const allLinks = linksOf(record, readAt);
@@ -474,13 +474,17 @@ function averageOf(record: OrganizerPageRecord): string | null {
   return rating !== null && Number.isFinite(rating) ? rating.toFixed(1) : null;
 }
 
-function organizerAccent(events: readonly OrganizerPageEvent[]): Accent {
+// The read model names the activity the organiser hosts most; pages built before it did fall back to their events.
+function organizerAccent({identity}: OrganizerPageRecord, events: readonly OrganizerPageEvent[]): Accent {
+  const named = identity.activityKind ? catchFormatAccentOf(identity.activityKind) : null;
+  if (named) return named;
   const accents = events.flatMap((item) => catchFormatAccentOf(item.event.activityKind) ?? []);
   return (mostCommon(accents) as Accent | null) ?? "coral";
 }
 
-function organizerFormat(events: readonly OrganizerPageEvent[]): CatchFormat {
-  return mostCommon(events.flatMap((item) => catchFormatOf(item.event.activityKind) ?? [])) ?? "games";
+function organizerFormat({identity}: OrganizerPageRecord, events: readonly OrganizerPageEvent[]): CatchFormat {
+  return (identity.activityKind ? catchFormatOf(identity.activityKind) : null) ??
+    mostCommon(events.flatMap((item) => catchFormatOf(item.event.activityKind) ?? [])) ?? "games";
 }
 
 function formatOf(activityKind: string): {format?: CatchFormat} {
@@ -489,8 +493,10 @@ function formatOf(activityKind: string): {format?: CatchFormat} {
 }
 
 function placeOf(record: OrganizerPageRecord): string {
+  const {area, city} = record.identity;
+  if (area) return `${area}, ${city}`;
   const location = record.profile.facts.find((fact) => fact.label.trim().toLowerCase() === "location")?.value;
-  return location?.trim() || record.identity.city;
+  return location?.trim() || city;
 }
 
 /** Named public pages the generated page was built from, such as Luma and Instagram. */
