@@ -153,15 +153,56 @@ jobs:
         if: ${{ needs.queue-validation.outputs.validated != 'true' }}
         run: flutter analyze --no-fatal-infos apps/host
 
+  # The Host package's tests, split three ways by file. Run in one job they
+  # took a median 800 s and up to 1,014 s by 22 Dec 2026, and four runs hit
+  # that job's 20-minute limit. Each shard takes every third file of the
+  # sorted list flutter test would run, so every file runs in exactly one
+  # shard. (flutter test --total-shards splits tests inside each file, so
+  # every shard would still compile all of them.)
+  test:
+    name: Test the Host package shard ${{ matrix.shard_index }}/3
+    needs: queue-validation
+    if: ${{ !cancelled() && needs.queue-validation.outputs.superseded != 'true' && needs.queue-validation.outputs.validated != 'true' && (github.event_name != 'workflow_dispatch' || inputs.recovery_artifact_id == '') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard_index: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/generate-contracts
+      - uses: ./.github/actions/setup-flutter
+
+      - run: flutter pub get
+
       - name: Test the Host package
-        if: ${{ needs.queue-validation.outputs.validated != 'true' }}
         working-directory: apps/host
-        run: flutter test --concurrency=1 --exclude-tags=golden
+        env:
+          SHARD_INDEX: ${{ matrix.shard_index }}
+          SHARD_TOTAL: 3
+        run: |
+          mapfile -t all < <(find test -name '*_test.dart' -type f | LC_ALL=C sort)
+          files=()
+          for i in "${!all[@]}"; do
+            if (( i % SHARD_TOTAL == SHARD_INDEX )); then files+=("${all[$i]}"); fi
+          done
+          if (( ${#files[@]} == 0 )); then
+            echo "No Host test files for shard ${SHARD_INDEX}/${SHARD_TOTAL}." >&2
+            exit 1
+          fi
+          echo "Running ${#files[@]} of ${#all[@]} Host test files in shard ${SHARD_INDEX}/${SHARD_TOTAL}."
+          flutter test --concurrency=1 --exclude-tags=golden "${files[@]}"
 
   package:
     name: Package exact Host Hosting bytes
-    needs: validate
-    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.validate.result == 'success' }}
+    needs: [queue-validation, validate, test]
+    # The test shards are skipped only when the merge queue already ran the
+    # Host package's tests for this exact commit.
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.validate.result == 'success' && (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.queue-validation.outputs.validated == 'true')) }}
     uses: ./.github/workflows/_web-hosting-build.yml
     with:
       surface: host
