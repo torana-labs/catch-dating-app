@@ -4,7 +4,7 @@
  * a sheet; catch-web.css pads the page by its measured height.
  *
  * Its text scrolls and its buttons stay put. The cap (70% of the screen on a
- * card, 45% on a sheet) gives way to the floor the component measures (the
+ * card; on a sheet, 45% for the first layer and 85% for Customize) gives way to the floor the component measures (the
  * buttons, the padding and the first layer's text down to its Details row, or
  * two lines of Customize's), so Allow and Reject are always on screen
  * together. Only a screen too short for the buttons themselves
@@ -115,8 +115,13 @@
     border-radius: 0;
   }
 
-  /* Customize's options keep the gap between them before the buttons too. */
+  /*
+   * Customize was asked for, so it grows to show its options whole, up to
+   * 85% of the screen with the page still in sight above, and scrolls only
+   * past that. Its options keep the gap between them before the buttons too.
+   */
   .banner[data-view="customize"] {
     --catch-consent-gap: var(--catch-space-s3);
+    --catch-consent-cap: 85dvh;
   }
 }
