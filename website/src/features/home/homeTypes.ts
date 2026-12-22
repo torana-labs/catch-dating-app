@@ -31,7 +31,7 @@ export interface HomeOrganizer {
   name: string;
   path: string | null;
   category: string;
-  logo: {mode: "monogram"; text: string; status: string};
+  logo: {mode: "monogram"; text: string; status: string; imageUrl?: string};
   formats: HomeFormat[];
   followerCount: number;
   claimState: "unclaimed" | "claimPending" | "claimed" | "verified";

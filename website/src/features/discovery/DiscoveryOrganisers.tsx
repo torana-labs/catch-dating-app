@@ -59,6 +59,7 @@ export function DiscoveryOrganisers({kicker, title, lead, cards, claim, action}:
               href={card.href}
               initials={card.initials}
               key={card.key}
+              logoUrl={card.logoUrl}
               monogramGround={card.monogramGround}
               name={card.name}
               next={card.next}

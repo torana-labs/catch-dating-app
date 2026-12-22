@@ -86,7 +86,7 @@ export interface EventPageView {
   };
   goodToKnow: EventPageGoodToKnow[];
   going: {title: string; note: string; going: number} | null;
-  organizer: {name: string; path: string; initials: string; summary: string};
+  organizer: {name: string; path: string; initials: string; logoUrl?: string; summary: string};
   reviews: {note: string; items: EventPageReview[]} | null;
   more: {title: string; cards: EventPageMoreCard[]} | null;
   booking: EventPageBooking;
@@ -148,6 +148,7 @@ export function buildEventPageView(page: EventPageData, now: number = Date.now()
       name: organizer.name,
       path: organizer.path,
       initials: organizer.logo.text,
+      logoUrl: organizer.logo.imageUrl,
       summary: [
         copy.organizer.summary(organizer.category, organizer.city),
         organizer.followerCount > 0 ? copy.organizer.followers(organizer.followerCount.toLocaleString("en-IN")) : "",

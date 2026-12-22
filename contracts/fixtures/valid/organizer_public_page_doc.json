@@ -15,7 +15,8 @@
     "logo": {
       "mode": "monogram",
       "text": "NP",
-      "status": "not_verified"
+      "status": "not_verified",
+      "imageUrl": "https://media.example.test/organizers/next-proof/logo.jpg"
     },
     "formats": [
       "social",
@@ -23,7 +24,17 @@
       "indore"
     ],
     "verified": false,
-    "indexing": "noindex, follow"
+    "indexing": "noindex, follow",
+    "photos": [
+      {
+        "url": "https://media.example.test/organizers/next-proof/1.jpg",
+        "thumbnailUrl": "https://media.example.test/organizers/next-proof/1-small.jpg"
+      },
+      {
+        "url": "https://media.example.test/organizers/next-proof/2.jpg",
+        "thumbnailUrl": null
+      }
+    ]
   },
   "links": [],
   "upcomingEvents": [

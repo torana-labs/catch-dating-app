@@ -156,6 +156,8 @@ export interface OrganizerCardView {
   name: string;
   subtitle: string;
   initials: string;
+  /** The logo the host uploaded; without one the card shows the initials. */
+  logoUrl?: string;
   monogramGround: CatchMonogramGround;
   href?: string;
   next: string;
@@ -183,6 +185,7 @@ export function organizerCard(organizer: HomeOrganizer, city: HomeCity): Organiz
     name: organizer.name,
     subtitle: organizer.category,
     initials: organizer.logo.text,
+    logoUrl: organizer.logo.imageUrl,
     monogramGround: firstFormat ? formatGrounds[firstFormat] : "white",
     href: page,
     next,
