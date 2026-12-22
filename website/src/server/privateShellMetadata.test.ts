@@ -31,6 +31,8 @@ it("maps credential routes to a public family enum only", () => {
   // So are the connected agents, as their own family, and the agent consent page.
   expect(privateShellFamily("/host/agents/")).toBe("host-agents");
   expect(privateShellFamily("/host/agents")).toBe("host-agents");
+  for (const path of ["/host/events/review/", "/host/events/review"]) expect(privateShellFamily(path)).toBe("event-review");
+  for (const path of ["/host/events/", "/event-review/", "/host/events/review/x/"]) expect(privateShellFamily(path)).toBeNull();
   expect(privateShellFamily("/agents/connect")).toBe("agents");
   expect(privateShellFamily("/agents/connect/")).toBe("agents");
   for (const path of ["/host-agents/", "/host/agents/x/", "/agents/", "/agents/connect/x/"]) expect(privateShellFamily(path)).toBeNull();
@@ -66,6 +68,7 @@ it("finds the family whether Next proxies the shell rewrite or performs it inter
   expect(surface("/booking/event/?razorpay_payment_id=pay_x")).toBe("booking");
   expect(surface("/agents/connect?connect=synthetic-request")).toBe("agents");
   expect(surface("/private-shell?surface=host-agents")).toBe("host-agents");
+  expect(surface("/host/events/review?eventId=synthetic-event")).toBe("event-review");
   // Unknown hosts on public paths, and forged values, keep the bare shell.
   expect(surface("/organizers/club/")).toBeNull();
   expect(surface("/private-shell/")).toBeNull();

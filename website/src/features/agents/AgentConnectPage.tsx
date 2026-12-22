@@ -2,7 +2,9 @@ import {
   CatchButton,
   CatchCheckboxInput,
   CatchChoiceInput,
+  CatchField,
   CatchFlowLayout,
+  CatchForm,
   CatchGroundCard,
   CatchLoadingIndicator,
   CatchRoot,
@@ -16,6 +18,7 @@ import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../shared/
 import {SignInButton} from "../account/SignInSheet";
 import {agentName, organizerName, requestLead, requestTitle, type AgentConnection} from "./agentsModel";
 import {useAgentConnectController, type AgentConnectController} from "./useAgentConnectController";
+import {newOrganizerCities} from "./useNewOrganizerController";
 
 export function AgentConnectPage() {
   return <AgentConnectView {...useAgentConnectController()} />;
@@ -29,7 +32,7 @@ function head({phase, connection, organizer}: AgentConnectController): {title: s
   case "phoneNeeded": return {title: copy.title, lead: copy.phoneNeeded.lead};
   case "expired": return copy.expired;
   case "failed": return {title: copy.title, lead: copy.failed};
-  case "noOrganizers": return {title: copy.noOrganizers.title, lead: copy.noOrganizers.message};
+  case "noOrganizers": return {title: copy.noOrganizers.title, lead: copy.noOrganizers.lead};
   case "answered": return {title: fill(copy.answered.title, {agent}), lead: copy.answered.lead};
   case "unsafe": return {title: fill(copy.unsafe.title, {agent}), lead: copy.unsafe.lead};
   case "ready": return connection ? {title: requestTitle(connection, organizer), lead: requestLead(connection)} :
@@ -69,10 +72,7 @@ export function AgentConnectView(props: AgentConnectController) {
           {phase === "failed" ? <CatchStack align="start">
             <CatchButton label={copy.retry} onPressed={props.refresh} size="md" variant="secondary" />
           </CatchStack> : null}
-          {phase === "noOrganizers" ? <CatchStack direction="row" gap={8} wrap>
-            <CatchButton href="/host/" label={copy.noOrganizers.action} size="md" variant="primary" />
-            <CancelButton {...props} />
-          </CatchStack> : null}
+          {phase === "noOrganizers" ? <NewOrganizer {...props} /> : null}
           {phase === "answered" ? <CatchStack align="start">
             <CatchButton label={copy.answered.action} onPressed={props.returnToAgent} size="md" variant="secondary" />
           </CatchStack> : null}
@@ -83,6 +83,55 @@ export function AgentConnectView(props: AgentConnectController) {
       </WebsitePageMain>
       <PublicSiteFooter variant="minimal" />
     </CatchRoot>
+  );
+}
+
+const noop = () => undefined;
+
+/** Name and city, then what will be created in the command's own words, then the consent step. */
+function NewOrganizer(props: AgentConnectController) {
+  const {newOrganizer: form} = props;
+  const words = copy.noOrganizers;
+  const problem = form.problem ?
+    <CatchText as="p" role="alert" tone="danger" variant="body-small">{copy.newOrganizerProblems[form.problem]}</CatchText> : null;
+  if (form.summary) {
+    return (
+      <CatchGroundCard ground="white" outlined>
+        <CatchStack gap={12}>
+          <CatchStack gap={4} role="status">
+            <CatchText as="h2" variant="display-xs">{form.summary.headline}</CatchText>
+            {form.summary.lines.map((line) => <CatchText as="p" key={line} tone="secondary" variant="body-small">{line}</CatchText>)}
+          </CatchStack>
+          <CatchStack direction="row" gap={8} wrap>
+            <CatchButton label={words.create} onPressed={form.create} size="md" status={form.busy ? "loading" : "idle"} variant="primary" />
+            <CatchButton label={words.back} onPressed={form.busy ? null : form.back} size="md" variant="secondary" />
+          </CatchStack>
+          {problem}
+        </CatchStack>
+      </CatchGroundCard>
+    );
+  }
+  const inputMode = form.busy ? "inactive" : "editable";
+  return (
+    <CatchGroundCard ground="white" outlined>
+      <CatchForm aria-label={words.title} noValidate onSubmit={form.review} pending={form.busy}>
+        <CatchStack gap={12}>
+          <CatchField autoComplete="organization" errorText={form.missing.name ? words.nameRequired : null} inputHint={words.nameHint}
+            inputMode={inputMode} labelMode="visible" maxLength={120} onChanged={form.setName} recipe="input" required title={words.name}
+            value={form.name} />
+          <CatchField<string> errorText={form.missing.city ? words.cityRequired : null} hintText={words.cityHint} inputMode={inputMode}
+            itemLabelBuilder={(id) => newOrganizerCities.find((city) => city.id === id)?.label ?? id} labelMode="visible"
+            onChanged={form.setCity} recipe="select" required title={words.city} value={form.cityId}
+            values={newOrganizerCities.map((city) => city.id)} />
+          <CatchStack direction="row" gap={8} wrap>
+            <CatchButton label={words.continue} onPressed={noop} size="md" status={form.busy ? "loading" : "idle"} type="submit"
+              variant="primary" />
+            <CancelButton {...props} />
+          </CatchStack>
+          {problem}
+        </CatchStack>
+      </CatchForm>
+    </CatchGroundCard>
   );
 }
 

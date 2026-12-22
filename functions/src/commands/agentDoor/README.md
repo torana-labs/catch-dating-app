@@ -17,6 +17,8 @@ OAuth `/.well-known/` documents to the `agentDoor` Function.
 3. The member signs in with a phone code, as in Catch Host.
    `getAgentConnection` shows them the agent's name, the scopes it asked for
    and the organizers they manage. Scopes marked `sensitive` start unticked.
+   A member who manages none sets one up there, through the
+   `workspace.ensure` command, and carries on with the same request.
 4. `decideAgentConnection` approves or denies the request. An approval names
    one organizer the member manages, which is checked in the decision's
    transaction. It also names the scopes the member ticked, which must be
@@ -51,8 +53,11 @@ read that lists the `agent` surface, with its scope and input schema.
 
 - Only `organizer_manager` commands may list the agent surface. The catalog
   check enforces this.
-- Every agent command needs the input's `eventId`, even where other surfaces
+- Most agent commands need the input's `eventId`, even where other surfaces
   may leave it out. `events_list` is how an agent finds one.
+- A command whose input requires `organizerId` works on the organizer
+  instead. Its tool hides `organizerId`: the door fills it in from the
+  connection and refuses a call that sends one.
 - `tools/list` shows the reads and commands whose scope the grant holds. If
   any command makes drafts, it also shows `apply_draft`.
 
@@ -67,6 +72,12 @@ effect class, and `reads.ts` answers them at once. They follow two rules:
 - A read names each field it returns, and `contracts/agent_reads/` closes
   its output. A new field on an event reaches no agent until someone adds it
   here. Counts by gender, pair or cohort stay out (#2493).
+
+`events.get` also says what a private draft still needs before it can be
+published (`missingToPublish`) and links to its review page. `billing.get` is
+the Owner's alone, as in the app: it shows the plan and the last 12 bills and
+links to `/host/billing/`, where the Owner pays. It never returns a payment
+link.
 
 ### Commands
 
@@ -88,10 +99,23 @@ and the preview's `previewHash`. The command refuses an apply whose preview
 has changed since. The idempotency key is derived from the connection, the
 command and the input, so an apply reuses its preview's key. Calling apply
 again with the same input replays the receipt instead of saving twice.
+A command on the organizer adds the preview hash to its apply key, so setting
+an earlier value again is a new change and not a replay.
 
-Commands that publish, message guests or move money list no agent surface
-yet. When they do, a person approves them in Outmore, not in the agent's
-chat.
+### What a person does
+
+No command that publishes, messages guests or moves money lists the agent
+surface. `event.draft` ends with a link to `/host/events/review/`, where a
+person who manages the organizer:
+
+- picks the exact place. The agent only names the venue: Google's place
+  results are shown to people, with Google's attribution, and never go to an
+  agent.
+- makes the organizer's page public, if they own it and it isn't.
+- publishes, then opens website booking.
+
+The page calls the Host app's own callables as the signed-in member. Nothing
+an agent sends can start any of these steps.
 
 Each connection may make 60 tool calls a minute (`agentDoorBudgets`).
 

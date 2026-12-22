@@ -84,6 +84,9 @@
         "host_agents": {
           "$ref": "#/$defs/staticMeta"
         },
+        "event_review": {
+          "$ref": "#/$defs/staticMeta"
+        },
         "agent_connect": {
           "$ref": "#/$defs/staticMeta"
         },
