@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  statusLog,
   applyEventMarketCurrencyPlan,
   buildEventMarketCurrencyPlan,
   catalogMinorUnitExponent,
@@ -280,3 +281,10 @@ function fakeFirestore(initialData) {
     },
   };
 }
+
+test("with --json the status lines go to stderr, so stdout parses as JSON", () => {
+  const out = () => "out";
+  const err = () => "err";
+  assert.equal(statusLog({json: true}, {out, err}), err);
+  assert.equal(statusLog({json: false}, {out, err}), out);
+});
