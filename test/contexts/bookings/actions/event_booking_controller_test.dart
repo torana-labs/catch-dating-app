@@ -1,5 +1,6 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/actions/event_booking_controller.dart';
+import 'package:catch_bookings/domain/waitlist_offer_acceptance.dart';
 import 'package:catch_events/data/event_callable_responses.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_payments/data/payment_repository.dart';
@@ -278,7 +279,8 @@ void main() {
             user: buildUser(),
           );
 
-      expect(result, isNull);
+      expect(result, isA<WaitlistOfferBooked>());
+      expect((result as WaitlistOfferBooked).payment, isNull);
       expect(fakeEventRepository.acceptedWaitlistOfferEventId, 'event-42');
     });
 
@@ -322,13 +324,51 @@ void main() {
                 user: buildUser(),
               );
 
-          expect(result?.paymentId, 'pay-1');
+          expect((result as WaitlistOfferBooked).payment?.paymentId, 'pay-1');
           expect(fakeEventRepository.acceptedWaitlistOfferEventId, 'event-42');
           expect(fakePaymentRepository.processPaymentCalled, isTrue);
           expect(fakePaymentRepository.bookFreeEventCalled, isFalse);
         },
       );
     }
+
+    test(
+      'accepted paid offers on organizer events leave payment to its checkout',
+      () async {
+        final fakeEventRepository = FakeEventRepository()
+          ..acceptWaitlistOfferResponse =
+              const WaitlistOfferAcceptanceCallableResponse(
+                accepted: true,
+                requiresPayment: true,
+                booked: false,
+              );
+        final fakePaymentRepository = FakePaymentRepository();
+        final container = ProviderContainer(
+          overrides: [
+            eventRepositoryProvider.overrideWith((ref) => fakeEventRepository),
+            paymentRepositoryProvider.overrideWith(
+              (ref) => fakePaymentRepository,
+            ),
+            uidProvider.overrideWith((ref) => Stream.value('runner-1')),
+          ],
+        );
+        addTearDown(container.dispose);
+        await primeUidProvider(container);
+
+        final result = await container
+            .read(eventBookingControllerProvider.notifier)
+            .acceptWaitlistOffer(
+              event: buildEvent(id: 'event-42', priceInPaise: 25000),
+              user: buildUser(),
+              organizerCheckout: true,
+            );
+
+        expect(result, isA<WaitlistOfferAwaitingOrganizerPayment>());
+        expect(fakeEventRepository.acceptedWaitlistOfferEventId, 'event-42');
+        expect(fakePaymentRepository.processPaymentCalled, isFalse);
+        expect(fakePaymentRepository.bookFreeEventCalled, isFalse);
+      },
+    );
 
     test('declineWaitlistOffer delegates to the event repository', () async {
       final fakeEventRepository = FakeEventRepository();

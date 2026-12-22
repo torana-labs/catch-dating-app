@@ -12,7 +12,6 @@
     "currency",
     "offerMessageTemplate",
     "paymentInstructions",
-    "reusablePaymentPage",
     "admissionPreset",
     "expectedAmountMinor"
   ],
@@ -362,7 +361,73 @@
         }
       ]
     },
+    "paymentLink": {
+      "description": "How the event takes a payment link. inherit uses the organizer's collectionMethods.paymentLink while it is on; set gives this event its own link; clear takes none. A command carries this or the deprecated reusablePaymentPage, exactly one.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "value"
+          ],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "set"
+            },
+            "value": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "enabled",
+                "url"
+              ],
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "url": {
+                  "description": "Must be canonical public HTTPS (the one payment-link rule).",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "clear"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "inherit"
+            }
+          }
+        }
+      ]
+    },
     "reusablePaymentPage": {
+      "description": "Deprecated: older Host builds send this; the server maps it onto the event's payment link (paymentLink). Remove after the Host build that writes collectionMethods ships. A command carries this or paymentLink, exactly one.",
       "oneOf": [
         {
           "type": "object",

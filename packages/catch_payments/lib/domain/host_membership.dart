@@ -27,8 +27,42 @@ enum HostMembershipInterval {
 
 enum HostMembershipPauseInitiator { member, host }
 
+/// How the membership is paid: the provider charges each period
+/// (subscription), or the member pays each period up front (prepaid).
+enum HostMembershipBilling {
+  subscription,
+  prepaid;
+
+  static HostMembershipBilling fromWire(String value) =>
+      membershipEnum(values, value, (billing) => billing.name);
+}
+
+/// Prepaid billing only: what happens when the paid period ends.
+enum HostMembershipPrepaidAtPeriodEnd {
+  remind,
+  pause,
+  expire,
+  hostPause;
+
+  static HostMembershipPrepaidAtPeriodEnd fromWire(String value) =>
+      membershipEnum(values, value, (atPeriodEnd) => atPeriodEnd.name);
+}
+
 /// Self-serve actions the server accepts for one membership status.
 enum HostMembershipAction { pause, resume, cancelAtPeriodEnd }
+
+/// Prepaid billing only: whether the member can pay the next period.
+enum HostMembershipRenewal {
+  /// No renewal to offer: a subscription, an ended membership, a pending
+  /// cancel or pause the member undoes first, or a host billing pause.
+  none,
+
+  /// Paid up: renewal opens at [HostMembership.prepaidRenewalOpensAt].
+  upcoming,
+
+  /// The renewal window is open, the period ended or the member is paused.
+  open,
+}
 
 /// A member's own `hostMemberships/{id}` document.
 class HostMembership {
@@ -51,11 +85,15 @@ class HostMembership {
     required this.tenureStretchStartedAt,
     this.savedInPaise = 0,
     this.memberPricedBookings = 0,
+    this.billing = HostMembershipBilling.subscription,
+    this.prepaidAtPeriodEnd,
   });
 
   factory HostMembership.fromMap(String id, Map<Object?, Object?> map) {
     final pause = map['pause'];
+    final prepaid = map['prepaid'];
     final tenure = membershipMap(map['tenure'], 'tenure');
+    final billing = membershipNullableString(map, 'billing');
     return HostMembership(
       id: id,
       organizerId: membershipString(map, 'organizerId'),
@@ -90,6 +128,18 @@ class HostMembership {
       savedInPaise: membershipNullableInt(map, 'savedInPaise') ?? 0,
       memberPricedBookings:
           membershipNullableInt(map, 'memberPricedBookings') ?? 0,
+      // Documents written before billing existed are subscriptions.
+      billing: billing == null
+          ? HostMembershipBilling.subscription
+          : HostMembershipBilling.fromWire(billing),
+      prepaidAtPeriodEnd: prepaid == null
+          ? null
+          : HostMembershipPrepaidAtPeriodEnd.fromWire(
+              membershipString(
+                membershipMap(prepaid, 'prepaid'),
+                'atPeriodEnd',
+              ),
+            ),
     );
   }
 
@@ -119,6 +169,11 @@ class HostMembership {
   /// How many bookings used a member price and were not released.
   final int memberPricedBookings;
 
+  final HostMembershipBilling billing;
+
+  /// Prepaid billing only: what happens when the paid period ends.
+  final HostMembershipPrepaidAtPeriodEnd? prepaidAtPeriodEnd;
+
   /// Members keep their badge while paused; only expiry ends membership.
   bool get isCurrent => status != HostMembershipStatus.expired;
 
@@ -133,8 +188,70 @@ class HostMembership {
     return accumulatedTenure + now.difference(stretch);
   }
 
+  /// How long before a prepaid period ends its renewal can be paid. Mirrors
+  /// `prepaidRenewalLeadMillis` in
+  /// `functions/src/hostMemberships/stateMachine.ts`.
+  static Duration prepaidRenewalLead(HostMembershipInterval interval) =>
+      switch (interval) {
+        HostMembershipInterval.monthly => const Duration(days: 3),
+        HostMembershipInterval.annual => const Duration(days: 7),
+      };
+
+  /// When the next prepaid period can first be paid; null when the period
+  /// has no end, so it can be paid now.
+  DateTime? get prepaidRenewalOpensAt =>
+      currentPeriodEnd?.subtract(prepaidRenewalLead(interval));
+
+  /// Whether a prepaid member can pay the next period at [now]. A display
+  /// hint mirroring `prepaidAttempt` in
+  /// `functions/src/hostMemberships/checkout.ts`; the server stays the judge.
+  /// A pending member cancel or pause offers none: resume undoes it first.
+  HostMembershipRenewal renewalAt(DateTime now) {
+    final pendingPause =
+        status != HostMembershipStatus.paused &&
+        prepaidAtPeriodEnd == HostMembershipPrepaidAtPeriodEnd.pause;
+    if (billing != HostMembershipBilling.prepaid ||
+        !isCurrent ||
+        cancelAtPeriodEnd ||
+        pausedByHost ||
+        pendingPause) {
+      return HostMembershipRenewal.none;
+    }
+    final opensAt = prepaidRenewalOpensAt;
+    return opensAt != null && now.isBefore(opensAt)
+        ? HostMembershipRenewal.upcoming
+        : HostMembershipRenewal.open;
+  }
+
   /// Mirrors the server's self-serve gates so the UI only offers valid moves.
-  Set<HostMembershipAction> get availableActions => switch (status) {
+  Set<HostMembershipAction> get availableActions =>
+      billing == HostMembershipBilling.prepaid
+      ? _prepaidActions
+      : _subscriptionActions;
+
+  /// Prepaid: pause and cancel take effect at the period end, and resume
+  /// undoes either before then. A paused prepaid member renews instead.
+  Set<HostMembershipAction> get _prepaidActions {
+    final pausing =
+        prepaidAtPeriodEnd == HostMembershipPrepaidAtPeriodEnd.pause;
+    final cancelable = const {
+      HostMembershipStatus.active,
+      HostMembershipStatus.trialing,
+      HostMembershipStatus.pastDue,
+    }.contains(status);
+    return {
+      if (status == HostMembershipStatus.active && !pausing)
+        HostMembershipAction.pause,
+      if (cancelable && !cancelAtPeriodEnd)
+        HostMembershipAction.cancelAtPeriodEnd,
+      if (status != HostMembershipStatus.paused &&
+          status != HostMembershipStatus.expired &&
+          (cancelAtPeriodEnd || pausing))
+        HostMembershipAction.resume,
+    };
+  }
+
+  Set<HostMembershipAction> get _subscriptionActions => switch (status) {
     HostMembershipStatus.active => {
       HostMembershipAction.pause,
       HostMembershipAction.cancelAtPeriodEnd,

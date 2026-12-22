@@ -18,6 +18,7 @@ import type {MembershipPaymentBinding} from "./runtime";
 import {
   nextMembershipState,
   nextPrepaidState,
+  prepaidStateOf,
   type MembershipIntent,
   type PrepaidMembershipIntent,
 } from "./stateMachine";
@@ -82,7 +83,7 @@ export function subscriptionIdOf(membership: HostMembershipDocument): string {
 }
 
 /** Moves the plan and program non-expired member counts together. */
-function moveMemberCounts(tx: Tx, params: {
+export function moveMemberCounts(tx: Tx, params: {
   planRef: FirebaseFirestore.DocumentReference;
   plan: HostMembershipPlanDocument | null;
   programRef: FirebaseFirestore.DocumentReference;
@@ -151,6 +152,23 @@ export async function applyPrepaidIntent(params: {
       delta: transition.countDelta, nowMillis});
     return {membership: next, changed: true};
   });
+}
+
+/**
+ * Records, in the transaction that enqueues a prepaid renewal reminder, the
+ * period end it was sent for (prepaid.remindedPeriodEndMillis). Nothing else
+ * changes, so it is not a transition and bumps no revision.
+ */
+export function recordRenewalReminded(db: Db, tx: Tx, params: {
+  membershipId: string;
+  membership: HostMembershipDocument;
+  periodEndMillis: number;
+}): void {
+  const prepaid = prepaidStateOf(params.membership);
+  if (params.membership.billing !== "prepaid" ||
+      prepaid.remindedPeriodEndMillis === params.periodEndMillis) return;
+  tx.update(db.collection(collections.memberships).doc(params.membershipId),
+    {prepaid: {...prepaid, remindedPeriodEndMillis: params.periodEndMillis}});
 }
 
 export interface AppliedSnapshot {

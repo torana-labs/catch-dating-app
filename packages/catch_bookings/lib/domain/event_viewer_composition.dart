@@ -61,7 +61,11 @@ EventViewerState composeEventViewerState(EventViewerSources sources) {
   final snapshot = participation == null
       ? null
       : ParticipationStatusSnapshot.of(participation, now: now);
-  final offerActive = snapshot?.isWaitlistOfferActive ?? false;
+  // An accepted paid offer still holds the guest's seat until it expires, so
+  // a guest who backed out of paying can accept and pay again at list price.
+  final offerActive =
+      (snapshot?.isWaitlistOfferActive ?? false) ||
+      (snapshot?.isWaitlistOfferAccepted ?? false);
   final hostApproved = snapshot?.hasHostApproval ?? false;
   final status = participation?.status;
   final confirmed =
@@ -178,10 +182,7 @@ EventViewerState composeEventViewerState(EventViewerSources sources) {
     roster: roster,
     hasActiveCommunityMembership: membership == EventViewerMembership.active,
     hasHostApproval: hostApproved || offerActive,
-    hasValidInvite:
-        offerActive ||
-        (snapshot?.isWaitlistOfferAccepted ?? false) ||
-        sources.hasInviteCode,
+    hasValidInvite: offerActive || sources.hasInviteCode,
   );
   if (restriction != null) return deny(restriction);
   if (!offerActive) {

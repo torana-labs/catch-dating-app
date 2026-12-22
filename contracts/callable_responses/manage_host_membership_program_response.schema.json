@@ -91,7 +91,8 @@
             "razorpayNeedsAttention",
             "subscriptionsNotEnabled",
             "payoutAccountNotReady",
-            "providerUnavailable"
+            "providerUnavailable",
+            "accountNotConnected"
           ]
         },
         {

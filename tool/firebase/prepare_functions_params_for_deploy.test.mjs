@@ -84,6 +84,9 @@ test("disabled legacy Meta params remain visibly unconfigured", () => {
     'META_LEADGEN_PAGE_IDS=" "',
     'GUEST_RECEIPT_EMAIL_ENABLED="false"',
     'GUEST_RECEIPT_WHATSAPP_ENABLED="false"',
+    'HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED="false"',
+    'HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED="false"',
+    'HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED="false"',
     "",
   ].join("\n"));
   assert.equal(fs.statSync(result.outputPath).mode & 0o777, 0o600);
@@ -157,6 +160,9 @@ test("empty GitHub repository variables default Meta to disabled", () => {
     'META_LEADGEN_PAGE_IDS=" "',
     'GUEST_RECEIPT_EMAIL_ENABLED="false"',
     'GUEST_RECEIPT_WHATSAPP_ENABLED="false"',
+    'HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED="false"',
+    'HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED="false"',
+    'HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED="false"',
     "",
   ].join("\n"));
 });
@@ -992,4 +998,12 @@ test("guest receipt lanes are switches; WhatsApp needs the platform replies", ()
     /GUEST_RECEIPT_WHATSAPP_ENABLED requires CATCH_WHATSAPP_REPLIES_ENABLED/);
   assert.throws(() => materialize({GUEST_RECEIPT_EMAIL_ENABLED: "yes"}),
     /GUEST_RECEIPT_EMAIL_ENABLED must be true or false/);
+  assert.match(materialize({HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED: "true"}),
+    /^HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED="true"$/m);
+  assert.match(materialize({
+    HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED: "true"}),
+  /^HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED="true"$/m);
+  assert.throws(() => materialize({
+    HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED: "true"}),
+  /HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED requires CATCH_WHATSAPP_REPLIES_ENABLED/);
 });

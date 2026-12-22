@@ -58,7 +58,8 @@ export async function recordGuestReceipts(db: Firestore, input: {
     const itemName = facts.itemName ??
       (typeof event?.name === "string" && event.name.trim() ?
         event.name.trim().slice(0, 200) : null) ??
-      (facts.purpose === "form" ? "your form" : "your booking");
+      (facts.purpose === "form" ? "your form" :
+        facts.purpose === "membership" ? "your membership" : "your booking");
     const prepared = await Promise.all(planned.map(async (receipt) => {
       const receiptId = guestReceiptId(input.paymentId, receipt);
       const ref = db.collection(GUEST_RECEIPTS).doc(receiptId);

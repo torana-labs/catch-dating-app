@@ -83,6 +83,10 @@ export interface CheckoutSourcePort<P extends CheckoutLedgerState> {
   afterFulfilled?(nowMillis: number): Promise<unknown>;
   /** Source-specific conditions for refunding a refundPending payment. */
   canRefund(payment: P): boolean;
+  /** A provider-side refund after fulfillment goes to review and leaves the
+   * fulfillment standing, rather than marking the payment refunded. A prepaid
+   * membership period stays applied, so the money fact needs a person. */
+  reviewRefundAfterFulfillment?: boolean;
   /** Extra writes in the transaction that records a refund. */
   onRefundRecorded?(tx: FirebaseFirestore.Transaction, current: P):
     Promise<Record<string, unknown>>;
@@ -281,7 +285,9 @@ export class CheckoutProcessor<P extends CheckoutLedgerState> {
     }, observation);
     // A provider-side refund after a confirmed no-refund cancellation is an
     // anomaly; keep the guest decision and route the money fact to review.
-    if (ledger.cancellation?.refundAmountPaise === 0 &&
+    // So is one after a fulfillment the source never takes back.
+    if ((ledger.cancellation?.refundAmountPaise === 0 ||
+        port.reviewRefundAfterFulfillment && fulfilled) &&
         decision.refundedAmountPaise > 0) {
       return {...decision, action: "review" as const,
         status: "reviewRequired"};

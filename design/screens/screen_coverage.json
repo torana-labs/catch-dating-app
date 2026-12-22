@@ -282,6 +282,12 @@
       "reason": "Route requires transaction extra; capture only with deterministic confirmation data."
     },
     {
+      "routeId": "paymentReturnScreen",
+      "status": "excluded",
+      "priority": "P3",
+      "reason": "Payment return link coordinator: it rebuilds a payment from its id through the checkout callable, then shows the payment confirmation terminals; capture only with deterministic checkout status."
+    },
+    {
       "routeId": "hostHomeScreen",
       "status": "alias",
       "priority": "P1",

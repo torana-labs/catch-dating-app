@@ -409,6 +409,7 @@
     "HostMembershipChargeDocument",
     "HostMembershipCheckoutDocument",
     "HostMembershipDocument",
+    "HostMembershipPaymentDocument",
     "HostMembershipPlanDocument",
     "HostMembershipProgramDocument",
     "HostOperatorAlertDocument",

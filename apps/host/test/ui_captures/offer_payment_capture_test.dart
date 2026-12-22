@@ -77,7 +77,8 @@ TestEventOfferPreferencesController _controller({
                 'expectedAmountMinor': 120000,
                 'currency': 'INR',
                 'collectionPreference': 'reusablePage',
-                'reusablePaymentPage': {
+                'paymentLink': {
+                  'enabled': true,
                   'url': 'https://rzp.io/l/saturday-social',
                 },
                 'offerValidityMinutes': 1440,

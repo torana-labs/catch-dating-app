@@ -3,10 +3,13 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/onboarding/onboarding_screen.dart';
 import 'package:catch_consumer_app/payments/payment_history_screen.dart';
+import 'package:catch_consumer_app/payments/payment_return_screen.dart';
+import 'package:catch_consumer_app/payments/payment_return_view_model.dart';
 import 'package:catch_consumer_app/routing/consumer_router.dart' as app_router;
 import 'package:catch_pages/frame/routing/router_frame.dart' as app_router;
 import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
+import 'package:catch_payments/domain/payment_confirmation_data.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/onboarding_draft_repository.dart';
@@ -17,6 +20,7 @@ import 'package:catch_test_support/onboarding_test_helpers.dart'
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,7 +58,11 @@ Future<void> _pumpProfileRoute(WidgetTester tester) async {
 
 /// The production router, signed in as a guest whose profile is ready,
 /// opened at [location].
-Future<GoRouter> _pumpSignedInAt(WidgetTester tester, String location) async {
+Future<GoRouter> _pumpSignedInAt(
+  WidgetTester tester,
+  String location, {
+  List<Override> overrides = const [],
+}) async {
   final profiles = _ControlledProfileRepository();
   final auth = onboarding_helpers.FakeAuthRepository()
     ..currentUserValue = onboarding_helpers.TestUser(
@@ -76,6 +84,7 @@ Future<GoRouter> _pumpSignedInAt(WidgetTester tester, String location) async {
       watchMyHostMembershipsProvider(
         'runner-1',
       ).overrideWith((ref) => Stream.value(const [])),
+      ...overrides,
     ],
   );
   addTearDown(() async {
@@ -104,6 +113,31 @@ void main() {
 
     expect(router.routeInformationProvider.value.uri.path, '/payment-history');
     expect(find.byType(PaymentHistoryScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a payment return link opens its payment on a cold start', (
+    tester,
+  ) async {
+    const paymentId = 'pp_0123456789abcdef0123456789abcdef';
+    const link = '/app/booking/event-1?payment=$paymentId';
+    final router = await _pumpSignedInAt(
+      tester,
+      link,
+      overrides: [
+        paymentReturnProvider(
+          eventId: 'event-1',
+          paymentId: paymentId,
+        ).overrideWith((ref) => Completer<PaymentConfirmationData>().future),
+      ],
+    );
+
+    expect(router.routeInformationProvider.value.uri.toString(), link);
+    final screen = tester.widget<PaymentReturnScreen>(
+      find.byType(PaymentReturnScreen),
+    );
+    expect(screen.eventId, 'event-1');
+    expect(screen.paymentId, paymentId);
     expect(tester.takeException(), isNull);
   });
 

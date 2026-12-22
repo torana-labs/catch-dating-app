@@ -133,24 +133,33 @@ class HostProgramBrandingBody extends StatelessWidget {
           note: l10n.hostProgramBrandingPreviewNote,
           dividers: CatchSectionPlacement.none,
           children: [
-            CatchSurface(
-              block: CatchSurfaceBlock.spotlight,
-              color: CatchSurfaceColor.values.byName(
-                hostProgramBrandFormat(branding.color).name,
-              ),
-              child: CatchStack(
-                children: [
-                  CatchText(
-                    l10n.hostProgramBrandingPreviewKicker,
-                    variant: CatchTextVariant.labelKicker,
-                  ),
-                  CatchText(program.title, variant: CatchTextVariant.displayLg),
-                  if (showCredit && credit != null)
+            // What guests see, in the guests' voice.
+            CatchRootScope(
+              data: CatchRootScope.of(
+                context,
+              ).copyWith(register: CatchRegister.app),
+              child: CatchSurface(
+                block: CatchSurfaceBlock.spotlight,
+                color: CatchSurfaceColor.values.byName(
+                  hostProgramBrandFormat(branding.color).name,
+                ),
+                child: CatchStack(
+                  children: [
                     CatchText(
-                      l10n.hostProgramBrandingBy(name: credit),
-                      variant: CatchTextVariant.bodySmall,
+                      l10n.hostProgramBrandingPreviewKicker,
+                      variant: CatchTextVariant.labelKicker,
                     ),
-                ],
+                    CatchText(
+                      program.title,
+                      variant: CatchTextVariant.displayLg,
+                    ),
+                    if (showCredit && credit != null)
+                      CatchText(
+                        l10n.hostProgramBrandingBy(name: credit),
+                        variant: CatchTextVariant.bodySmall,
+                      ),
+                  ],
+                ),
               ),
             ),
           ],

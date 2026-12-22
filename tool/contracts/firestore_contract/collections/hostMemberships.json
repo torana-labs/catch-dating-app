@@ -19,7 +19,9 @@
     "processHostMembershipBillingPause",
     "onHostMembershipAudienceProjected",
     "onHostMembershipBenefitUseWritten",
-    "requestAccountDeletion"
+    "requestAccountDeletion",
+    "reconcileHostMembershipPrepaidPayments",
+    "processHostMembershipRenewals"
   ],
   "migrationNotes": [
     "Keyed hm_<sha256([organizerId, uid])> so a rejoining member keeps tenure and member-since.",

@@ -243,6 +243,7 @@ export async function managePublicEventCheckoutHandler(
         reviewedQuote: data.reviewedQuote,
         routing: routing!,
         inviteLinkId,
+        ...(data.returnSurface ? {returnSurface: data.returnSurface} : {}),
         nowMillis: deps.now,
       });
       if ("admission" in reserved) {

@@ -328,7 +328,8 @@ bool _supportsFileAllowance(String file) =>
     file.startsWith('packages/catch_test_support/lib/design_fixtures/') ||
     file == 'packages/kernel/lib/city_catalog.dart' ||
     file == 'packages/kernel/lib/country_markets.dart' ||
-    file == 'packages/kernel/lib/market_catalog.dart';
+    file == 'packages/kernel/lib/market_catalog.dart' ||
+    file == 'packages/catch_payments/lib/domain/payments_catalog.dart';
 
 class _CopyVisitor extends RecursiveAstVisitor<void> {
   _CopyVisitor({required this.file, required this.source, required this.unit});

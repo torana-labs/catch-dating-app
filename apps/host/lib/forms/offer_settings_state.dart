@@ -30,7 +30,7 @@ const hostOfferManagedFields = <String>{
   'currency',
   'offerMessageTemplate',
   'paymentInstructions',
-  'reusablePaymentPage',
+  'paymentLink',
   'expectedAmountMinor',
 };
 

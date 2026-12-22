@@ -40,5 +40,6 @@ HostEventDefaultsState hostEventDefaultsController(
   return HostEventDefaultsState(
     status: HostEventDefaultsStatus.ready,
     preferences: view.defaults?.preferences,
+    collectionMethods: view.collectionMethods,
   );
 }

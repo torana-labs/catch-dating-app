@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import {createHash} from "node:crypto";
 import {
-  eventPaymentTermsFromPreferences, eventPaymentTermsHash,
+  canonicalJson, eventPaymentTermsFromPreferences, eventPaymentTermsHash,
   organizerEventDefaultsHash,
-  resolveEventPreferences,
+  resolveEventPreferences, storedEventPaymentTerms,
 } from "./resolve";
 import {
   previewEventPaymentChange, snapshotOfferPaymentTerms,
@@ -13,9 +14,9 @@ import {
   OrganizerEventDefaults,
 } from "./types";
 
-const reusablePage = {
+const link = {
+  enabled: true,
   url: "https://payments.example.com/events/club",
-  reusableForEvents: true as const,
 };
 const defaults: OrganizerEventDefaults = {
   revision: 7,
@@ -29,7 +30,7 @@ const defaults: OrganizerEventDefaults = {
     currency: "INR",
     offerMessageTemplate: "Your event offer is ready.",
     paymentInstructions: "Use the payment page and save the reference.",
-    reusablePaymentPage: reusablePage,
+    collectionMethods: {paymentLink: link},
   },
 };
 
@@ -43,7 +44,7 @@ function intents(): EventPreferenceIntents {
     currency: {mode: "inherit"},
     offerMessageTemplate: {mode: "inherit"},
     paymentInstructions: {mode: "inherit"},
-    reusablePaymentPage: {mode: "inherit"},
+    paymentLink: {mode: "inherit"},
     expectedAmountMinor: {mode: "clear"},
   };
 }
@@ -117,18 +118,16 @@ test("defaults change requires review and preserves old snapshot", () => {
   assert.equal(resolved(intents(), changed).offerValidityMinutes.value, 60);
 });
 
-test("reusable page requires explicit reuse, amount requires currency", () => {
-  const badPage: OrganizerEventDefaults = {...defaults,
-    eventSetup: {...defaults.eventSetup,
-      reusablePaymentPage: {...reusablePage,
-        reusableForEvents: false as true}}};
-  assert.throws(() => organizerEventDefaultsHash(badPage),
-    (error) => isError(error, "invalid"));
+test("a payment link must be public HTTPS, amount requires currency", () => {
   const badLink: OrganizerEventDefaults = {...defaults,
-    eventSetup: {...defaults.eventSetup,
-      reusablePaymentPage: {url: "http://127.0.0.1/invoice",
-        reusableForEvents: true}}};
+    eventSetup: {...defaults.eventSetup, collectionMethods:
+      {paymentLink: {enabled: true, url: "http://127.0.0.1/invoice"}}}};
   assert.throws(() => organizerEventDefaultsHash(badLink),
+    (error) => isError(error, "invalid"));
+  const ownLink = intents();
+  ownLink.paymentLink = {mode: "set",
+    value: {enabled: true, url: "http://127.0.0.1/invoice"}};
+  assert.throws(() => resolved(ownLink),
     (error) => isError(error, "invalid"));
   const input = intents();
   input.currency = {mode: "clear"};
@@ -146,7 +145,7 @@ test("offer terms cap expiry and freeze a per-offer revision/hash", () => {
   assert.equal(snapshot.expiresAtMillis, 1_600_000);
   assert.equal(snapshot.eventPaymentRevision, 1);
   assert.equal(snapshot.expectedAmountMinor, 25000);
-  assert.equal(snapshot.reusablePaymentPageUrl, reusablePage.url);
+  assert.equal(snapshot.paymentLinkUrl, link.url);
   assert.match(snapshot.eventPaymentHash, /^[a-f0-9]{64}$/);
   assert.equal(Object.hasOwn(snapshot, "paid"), false);
 });
@@ -185,8 +184,7 @@ test("change preview preserves historical offered terms", () => {
   (error) => isError(error, "stale"));
   const reordered = {
     ...current,
-    reusablePaymentPage: {reusableForEvents: true as const,
-      url: reusablePage.url},
+    paymentLink: {url: link.url, enabled: true},
   };
   assert.equal(eventPaymentTermsHash(reordered),
     eventPaymentTermsHash(current));
@@ -197,15 +195,15 @@ test("resolved payment snapshots do not retain mutable defaults references",
   () => {
     const source: OrganizerEventDefaults = {...defaults,
       eventSetup: {...defaults.eventSetup,
-        reusablePaymentPage: {...reusablePage}}};
+        collectionMethods: {paymentLink: {...link}}}};
     const preferences = resolved(intents(), source);
     const terms = eventPaymentTermsFromPreferences(preferences, 1);
-    source.eventSetup!.reusablePaymentPage!.url =
+    source.eventSetup!.collectionMethods!.paymentLink.url =
       "https://payments.example.com/changed-default";
-    assert.equal(preferences.reusablePaymentPage.value?.url, reusablePage.url);
+    assert.equal(preferences.reusablePaymentPage.value?.url, link.url);
     preferences.reusablePaymentPage.value!.url =
       "https://payments.example.com/changed-editor";
-    assert.equal(terms.reusablePaymentPage?.url, reusablePage.url);
+    assert.equal(terms.paymentLink.url, link.url);
     const input = intents();
     input.expectedAmountMinor = {mode: "inherit"} as never;
     assert.throws(() => resolved(input),
@@ -220,7 +218,7 @@ test("integrated checkout freezes terms without activating a provider", () => {
   const snapshot = snapshotOfferPaymentTerms({terms, nowMillis: 1_000_000,
     eventStartsAtMillis: 9_000_000, allowCatchCheckout: true});
   assert.equal(snapshot.expectedAmountMinor, 25000);
-  assert.equal(snapshot.reusablePaymentPageUrl, null);
+  assert.equal(snapshot.paymentLinkUrl, null);
   assert.equal(Object.hasOwn(snapshot, "provider"), false);
   assert.throws(() => snapshotOfferPaymentTerms({
     terms: {...terms, currency: "EUR"},
@@ -257,4 +255,104 @@ test("the waitlist choice is optional and inherits the default", () => {
   assert.deepEqual(resolved({...intents(), waitlistEnabled: {mode: "set",
     value: true}}, withDefault).waitlistEnabled,
   {value: true, source: "event"});
+});
+
+test("the event takes the organizer's payment link only while it is on",
+  () => {
+    const inherited = payment();
+    assert.deepEqual(inherited.paymentLink, link);
+    assert.equal(inherited.fieldSources.paymentLink, "organizer");
+    const off: OrganizerEventDefaults = {...defaults, eventSetup:
+      {...defaults.eventSetup, collectionMethods: {paymentLink:
+        {enabled: false, url: link.url}}}};
+    const offTerms = eventPaymentTermsFromPreferences(
+      resolved(intents(), off), 1);
+    assert.deepEqual(offTerms.paymentLink, {enabled: false, url: null});
+    assert.throws(() => snapshotOfferPaymentTerms({terms: offTerms,
+      nowMillis: 1_000_000, eventStartsAtMillis: 9_000_000}),
+    (error) => isError(error, "incomplete"));
+    const own = intents();
+    const url = "https://payments.example.com/events/riverside";
+    own.paymentLink = {mode: "set", value: {enabled: true, url}};
+    assert.deepEqual(payment(own).paymentLink, {enabled: true, url});
+    assert.equal(payment(own).fieldSources.paymentLink, "event");
+    const cleared = intents();
+    cleared.paymentLink = {mode: "clear"};
+    assert.deepEqual(payment(cleared).paymentLink,
+      {enabled: false, url: null});
+    assert.equal(payment(cleared).fieldSources.paymentLink, "cleared");
+  });
+
+test("an older Host build's reusable page intent maps onto the link", () => {
+  const url = "https://payments.example.com/events/lakeside";
+  const legacy = {...intents(), paymentLink: undefined,
+    reusablePaymentPage: {mode: "set" as const,
+      value: {url, reusableForEvents: true as const}}};
+  const preferences = resolved(legacy);
+  // Older builds read the resolved entry back in the shape they sent.
+  assert.deepEqual(preferences.reusablePaymentPage,
+    {value: {url, reusableForEvents: true}, source: "event"});
+  assert.deepEqual(eventPaymentTermsFromPreferences(preferences, 1)
+    .paymentLink, {enabled: true, url});
+  assert.deepEqual(resolved({...legacy,
+    reusablePaymentPage: {mode: "inherit"}}).reusablePaymentPage,
+  {value: {url: link.url, reusableForEvents: true}, source: "organizer"});
+  assert.throws(() => resolved({...legacy, reusablePaymentPage: {
+    mode: "set", value: {url, reusableForEvents: false as true}}}),
+  (error) => isError(error, "invalid"));
+  assert.throws(() => resolved({...legacy, paymentLink: {mode: "clear"}}),
+    (error) => isError(error, "invalid"));
+  assert.throws(() => resolved({...legacy, reusablePaymentPage: undefined}),
+    (error) => isError(error, "invalid"));
+});
+
+/** The hash the code before the payment link computed: a plain digest. */
+const oldDigest = (value: unknown) =>
+  createHash("sha256").update(canonicalJson(value)).digest("hex");
+
+test("an organizer's link hashes as the reusable page it replaced", () => {
+  const without = {...defaults, eventSetup: {...defaults.eventSetup,
+    collectionMethods: undefined}};
+  const off = {...defaults, eventSetup: {...defaults.eventSetup,
+    collectionMethods: {paymentLink: {enabled: false, url: link.url}}}};
+  assert.equal(organizerEventDefaultsHash(off),
+    organizerEventDefaultsHash(without));
+  // The input the earlier hash took, with the page stored as the default.
+  const setup = defaults.eventSetup!;
+  const before = (page: unknown) => oldDigest({revision: 7,
+    timezone: "Asia/Kolkata", admissionPreset: "inviteOnly", eventSetup: {
+      usualDurationMinutes: setup.usualDurationMinutes,
+      preferredVenueId: setup.preferredVenueId,
+      offerValidityMinutes: setup.offerValidityMinutes,
+      collectionPreference: setup.collectionPreference,
+      currency: setup.currency,
+      offerMessageTemplate: setup.offerMessageTemplate,
+      paymentInstructions: setup.paymentInstructions,
+      reusablePaymentPage: page}});
+  assert.equal(organizerEventDefaultsHash(defaults),
+    before({url: link.url, reusableForEvents: true}));
+  assert.equal(organizerEventDefaultsHash(off), before(null));
+});
+
+test("terms saved before the payment link read, and keep their hash", () => {
+  for (const current of [payment(), (() => {
+    const cleared = intents();
+    cleared.paymentLink = {mode: "clear"};
+    return payment(cleared);
+  })()]) {
+    // The same terms as the code before the payment link stored them.
+    const {paymentLink, fieldSources, ...rest} = current;
+    const {paymentLink: source, ...sources} = fieldSources;
+    const stored = {...rest, reusablePaymentPage: paymentLink.enabled ?
+      {url: paymentLink.url, reusableForEvents: true} : null,
+    fieldSources: {...sources, reusablePaymentPage: source}};
+    const read = storedEventPaymentTerms(stored) as EventPaymentTerms;
+    assert.deepEqual(read, current);
+    // Offers issued against the stored terms still match them.
+    assert.equal(eventPaymentTermsHash(read), oldDigest(stored));
+  }
+  const current = payment();
+  assert.equal(storedEventPaymentTerms(current), current);
+  const odd = {...current, reusablePaymentPage: {url: link.url}};
+  assert.equal(storedEventPaymentTerms(odd), odd);
 });

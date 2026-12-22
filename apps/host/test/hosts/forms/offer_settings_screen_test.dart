@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
 import 'package:catch_events/data/private_event_setup_repository.dart';
+import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_forms/data/event_offer_configuration_reads.dart';
 import 'package:catch_forms/data/event_offer_preferences_repository.dart';
@@ -273,10 +274,13 @@ void main() {
       );
       expect(intents.offerValidityMinutes.value, 1440);
       expect(
-        intents.reusablePaymentPage.value?.url,
-        'https://rzp.io/l/saturday-social',
+        intents.paymentLink.value,
+        const PaymentLink.on('https://rzp.io/l/saturday-social'),
       );
-      expect(intents.reusablePaymentPage.value?.reusableForEvents, isTrue);
+      expect(
+        writes.single.toJson()['intents'],
+        isNot(contains('reusablePaymentPage')),
+      );
       expect(backed, isTrue);
       expect(tester.takeException(), isNull);
     },

@@ -48,7 +48,7 @@
         "amountMinor": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
         "transferAmountMinor": {"type": ["integer", "null"], "minimum": 1, "maximum": 9007199254740991},
         "settlementHold": {"type": ["boolean", "null"]},
-        "purpose": {"enum": ["formFee", "eventAdmission"]},
+        "purpose": {"description": "What the payment is for. hostMembership: one prepaid membership period, on a provider whose payments catalog recurring ability is prepaid.", "enum": ["formFee", "eventAdmission", "hostMembership"]},
         "organizerId": {"$ref": "event_common.schema.json#/definitions/documentId"},
         "selection": {"$ref": "#/definitions/enabledSelection"},
         "policySource": {"description": "Which policy chose the route. For market, appRevision holds the market policy's revision.", "enum": ["app", "market", "organizer", "legacy"]},

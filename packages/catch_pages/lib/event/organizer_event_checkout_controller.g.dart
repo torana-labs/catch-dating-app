@@ -53,7 +53,7 @@ final class OrganizerEventCheckoutControllerProvider
 }
 
 String _$organizerEventCheckoutControllerHash() =>
-    r'340e0a54f38ee45983b971f51f1ecc37e67ec6a0';
+    r'5dc7f12beec4aba66ea4872b51532158bd050d5c';
 
 /// Action controller for organizer-routed paid bookings. The event dock runs
 /// these through [EventBookingController]'s book and cancel mutations so the

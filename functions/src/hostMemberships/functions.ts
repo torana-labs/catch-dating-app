@@ -8,6 +8,7 @@ export {manageMyHostMembership} from "./selfServe";
 export {manageEventMembershipRules} from "./eventRules";
 export {hostMembershipRazorpayWebhook} from "./webhook";
 export {reconcileHostMembershipCharges} from "./charges";
+export {reconcileHostMembershipPrepaidPayments} from "./prepaidRecovery";
 export {processHostMembershipBillingPause} from
   "./billingPause";
 export {refreshHostMembershipSegments} from "./crmRefresh";

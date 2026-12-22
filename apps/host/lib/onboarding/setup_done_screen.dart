@@ -9,6 +9,7 @@ import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,7 +48,9 @@ class _HostSetupDoneScreenState extends ConsumerState<HostSetupDoneScreen> {
     final path = page?.canonicalPath;
     final url = path == null ? null : AppConfig.publicSiteUrl.resolve(path);
     final link = url?.toString();
+    // A brand moment: the page going live speaks in the brand voice.
     return CatchRoot(
+      register: CatchRegister.app,
       child: CatchScreen(
         key: const ValueKey<String>('host-setup-done'),
         topBar: CatchTopBar(

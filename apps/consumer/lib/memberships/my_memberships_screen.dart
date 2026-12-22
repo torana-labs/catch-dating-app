@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/memberships/host_membership_section.dart';
 import 'package:catch_consumer_app/memberships/my_memberships_controller.dart';
@@ -5,7 +7,9 @@ import 'package:catch_consumer_app/memberships/my_memberships_state.dart';
 import 'package:catch_consumer_app/memberships/my_memberships_view_model.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/memberships/host_membership_copy.dart';
+import 'package:catch_pages/memberships/host_membership_join_controller.dart';
 import 'package:catch_payments/domain/host_membership.dart';
+import 'package:catch_payments/domain/host_membership_checkout.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
@@ -14,8 +18,9 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Consumer "My memberships": every paid membership, its savings and the
-/// self-serve pause, resume and cancel actions.
+/// Consumer "My memberships": every paid membership, its savings, the
+/// self-serve pause, resume and cancel actions, and paying a prepaid
+/// membership's next period.
 class MyMembershipsScreen extends ConsumerWidget {
   const MyMembershipsScreen({super.key});
 
@@ -51,16 +56,125 @@ class MyMembershipsScreen extends ConsumerWidget {
   }
 }
 
-class MyMembershipsBody extends ConsumerWidget {
+class MyMembershipsBody extends ConsumerStatefulWidget {
   const MyMembershipsBody({super.key, required this.uid});
 
   final String uid;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final provider = myMembershipsViewModelProvider(uid);
+  ConsumerState<MyMembershipsBody> createState() => _MyMembershipsBodyState();
+}
+
+class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
+    with WidgetsBindingObserver {
+  /// The prepaid renewal started here, kept until it is paid.
+  ({String membershipId, HostMembershipCheckout? checkout})? _renewal;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Back from the provider's page: ask whether the period was paid.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final checkout = _renewal?.checkout;
+    if (state == AppLifecycleState.resumed &&
+        checkout?.state == HostMembershipCheckoutState.open &&
+        !ref.read(HostMembershipJoinController.refreshMutation).isPending) {
+      unawaited(_check(checkout!));
+    }
+  }
+
+  /// A renewal pays the membership's own plan and interval through the join
+  /// flow, which opens the provider's page.
+  Future<void> _renew(HostMembership membership) async {
+    setState(() => _renewal = (membershipId: membership.id, checkout: null));
+    try {
+      final checkout = await HostMembershipJoinController.startMutation.run(
+        ref,
+        (tx) => tx
+            .get(hostMembershipJoinControllerProvider.notifier)
+            .start(
+              organizerId: membership.organizerId,
+              planId: membership.planId,
+              interval: membership.interval,
+            ),
+      );
+      if (mounted) {
+        setState(
+          () => _renewal = (membershipId: membership.id, checkout: checkout),
+        );
+      }
+    } catch (_) {
+      // The mutation holds the refusal; the list shows it.
+      return;
+    }
+  }
+
+  Future<void> _check(HostMembershipCheckout checkout) async {
+    final membershipId = _renewal?.membershipId;
+    if (membershipId == null) return;
+    try {
+      final next = await HostMembershipJoinController.refreshMutation.run(
+        ref,
+        (tx) => tx
+            .get(hostMembershipJoinControllerProvider.notifier)
+            .refresh(checkout.checkoutId),
+      );
+      if (!mounted) return;
+      // Paid: the membership itself now shows the new period.
+      setState(
+        () => _renewal = next.state == HostMembershipCheckoutState.authorized
+            ? null
+            : (membershipId: membershipId, checkout: next),
+      );
+    } catch (_) {
+      return;
+    }
+  }
+
+  void _onRenewal(HostMembership membership, MembershipRenewalStep step) {
+    final checkout = _renewal?.membershipId == membership.id
+        ? _renewal?.checkout
+        : null;
+    switch (step) {
+      case MembershipRenewalStep.start:
+        unawaited(_renew(membership));
+      case MembershipRenewalStep.check:
+        if (checkout != null) unawaited(_check(checkout));
+      case MembershipRenewalStep.reopen:
+        if (checkout?.authorizationUrl case final url?) {
+          unawaited(
+            ref.read(hostMembershipJoinControllerProvider.notifier).reopen(url),
+          );
+        }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = myMembershipsViewModelProvider(widget.uid);
     final change = ref.watch(MyMembershipsController.changeMutation);
     final inFlight = ref.watch(myMembershipsControllerProvider);
+    final start = ref.watch(HostMembershipJoinController.startMutation);
+    final refresh = ref.watch(HostMembershipJoinController.refreshMutation);
+    final renewal = _renewal;
+    final renewalFailed = renewal == null
+        ? null
+        : start.hasError
+        ? start
+        : refresh.hasError
+        ? refresh
+        : null;
+    final failed = change.hasError ? change : renewalFailed;
     return CatchAsyncBoundary<MyMembershipsState>(
       value: ref.watch(provider),
       errorContext: AppErrorContext.payments,
@@ -69,12 +183,24 @@ class MyMembershipsBody extends ConsumerWidget {
         state: state,
         now: DateTime.now(),
         pendingChange: change.isPending ? inFlight : null,
-        error: change.hasError
-            ? CatchLocalizedErrorBanner.mutation(
-                mutation: change,
+        error: failed == null
+            ? null
+            : CatchLocalizedErrorBanner.mutation(
+                mutation: failed,
                 context: AppErrorContext.payments,
-              )
-            : null,
+              ),
+        renewal: renewal == null
+            ? null
+            : (
+                membershipId: renewal.membershipId,
+                checkout: renewal.checkout,
+                pending: start.isPending
+                    ? MembershipRenewalStep.start
+                    : refresh.isPending
+                    ? MembershipRenewalStep.check
+                    : null,
+              ),
+        onRenewal: _onRenewal,
         onAction: (membership, action) async {
           if (!await _confirm(context, membership, action)) return;
           if (!context.mounted) return;
@@ -126,6 +252,8 @@ class MyMembershipsList extends StatelessWidget {
     required this.onAction,
     this.pendingChange,
     this.error,
+    this.renewal,
+    this.onRenewal,
   });
 
   final MyMembershipsState state;
@@ -136,6 +264,14 @@ class MyMembershipsList extends StatelessWidget {
   /// The change on its way: its button spins and every other waits.
   final MembershipChange? pendingChange;
   final Widget? error;
+
+  /// The prepaid renewal the member started: while a step is on its way,
+  /// every other button waits.
+  final MembershipRenewal? renewal;
+
+  /// Starts, checks or reopens a prepaid renewal; null offers none.
+  final void Function(HostMembership membership, MembershipRenewalStep step)?
+  onRenewal;
 
   @override
   Widget build(BuildContext context) {
@@ -183,8 +319,15 @@ class MyMembershipsList extends StatelessWidget {
             pendingAction: pendingChange?.membershipId == row.membership.id
                 ? pendingChange?.action
                 : null,
-            enabled: pendingChange == null,
+            enabled: pendingChange == null && renewal?.pending == null,
             onAction: (action) => onAction(row.membership, action),
+            renewal: renewal?.membershipId == row.membership.id
+                ? renewal
+                : null,
+            onRenewal: switch (onRenewal) {
+              final onRenewal? => (step) => onRenewal(row.membership, step),
+              null => null,
+            },
           ),
       ],
     );

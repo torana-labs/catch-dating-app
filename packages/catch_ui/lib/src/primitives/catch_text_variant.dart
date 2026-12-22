@@ -108,10 +108,22 @@ enum CatchTextVariant {
     _ => false,
   };
 
-  /// The role's style at [sizeClass], with no colour: Archivo through
-  /// [CatchFonts.voice] for display roles and the platform function family
-  /// through [CatchFonts.sans] for the rest, as `CatchTextStyles` sets them.
-  TextStyle style(CatchWindowSize sizeClass) {
+  /// The role's style at [sizeClass] in [register], with no colour: Archivo
+  /// through [CatchFonts.voice] for display roles and the platform function
+  /// family through [CatchFonts.sans] for the rest, as `CatchTextStyles` sets
+  /// them.
+  ///
+  /// In [CatchRegister.quiet] (Host, and Admin on the web) the display roles
+  /// take the platform font at 600 in three steps that do not grow with the
+  /// size class: headings in the Host bar title style ([titleTopBar], 20),
+  /// 28 for page titles and numbers, 38 for the largest lines, with tabular
+  /// figures from 28 up. Every other role is the
+  /// same in both registers.
+  TextStyle style(
+    CatchWindowSize sizeClass, {
+    CatchRegister register = CatchRegister.app,
+  }) {
+    if (isDisplay && register == CatchRegister.quiet) return _quietStyle;
     final role = metrics(sizeClass);
     if (isDisplay) {
       return CatchFonts.voice(
@@ -128,6 +140,28 @@ enum CatchTextVariant {
       letterSpacing: role.letterSpacing!,
     );
   }
+
+  /// A display role in the quiet register. Headings take the bar title
+  /// style, so a section heading sits above a 16 row title the way the bar
+  /// title does; titles and numbers step to 28 and 38.
+  TextStyle get _quietStyle => switch (this) {
+    sectionTitle ||
+    displaySm ||
+    displaySection ||
+    displayXs => titleTopBar.style(CatchWindowSize.compact),
+    displayTitle || pageTitle => _quietFigures(_quietTitleSize),
+    _ => _quietFigures(_quietLineSize),
+  };
+
+  static TextStyle _quietFigures(double size) => CatchFonts.sans(
+    fontSize: size,
+    height: _quietTitleHeight,
+    fontWeight: FontWeight.w600,
+  ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+
+  static const double _quietTitleSize = 28;
+  static const double _quietLineSize = 38;
+  static const double _quietTitleHeight = 1.1;
 }
 
 /// A text colour by meaning. [inherit] takes the ink of the ground behind the

@@ -74,7 +74,8 @@ class AtomicStore implements OfferRepository {
         eventId: row.eventId, startsAtMillis: now + 3_600_000,
         cancelled: false, sourceRevision: now}]]),
       paymentTerms: new Map([[row.eventId, {revision: 1,
-        preferredCollection: null, reusablePaymentPage: null,
+        preferredCollection: null,
+        paymentLink: {enabled: false, url: null},
         paymentInstructions: null, expectedAmountMinor: 0,
         currency: "INR", offerValidityMinutes: 30,
         offerMessageTemplate: null, sourceDefaultsRevision: 1,
@@ -197,6 +198,29 @@ test("bulk preview and commit create only chosen event offers", async () => {
   assert.equal(store.state.audit[0].kind, "createDraft");
   assert.equal(store.state.audit[1].kind, "offer");
   assert.equal("attendeeId" in receipt, false);
+});
+
+test("an event's payment link reaches the offer snapshot", async () => {
+  const store = new AtomicStore();
+  const terms = store.state.paymentTerms.get(row.eventId)!;
+  const url = "https://payments.example.com/riverside-social";
+  store.state.paymentTerms.set(row.eventId, {...terms,
+    preferredCollection: "reusablePage", expectedAmountMinor: 1500,
+    paymentLink: {enabled: true, url}});
+  const draft = await mutateEventOffer({repository: store, actor, row,
+    action: {kind: "createDraft", requestId: "payment-link-draft",
+      expectedRevision: 0, terms: {expiresAtMillis: row.expiresAtMillis,
+        organizerPaymentLink: null}}});
+  assert.equal(draft.offer.paymentSnapshot.reusablePaymentPageUrl, url);
+  assert.equal("paymentLinkUrl" in draft.offer.paymentSnapshot, false);
+  const off = new AtomicStore();
+  off.state.paymentTerms.set(row.eventId, {...terms,
+    preferredCollection: "reusablePage", expectedAmountMinor: 1500});
+  await assert.rejects(() => mutateEventOffer({repository: off, actor, row,
+    action: {kind: "createDraft", requestId: "payment-link-off",
+      expectedRevision: 0, terms: {expiresAtMillis: row.expiresAtMillis,
+        organizerPaymentLink: null}}}),
+  (error) => assertCode(error, "conflict"));
 });
 
 test("review digest and draft issuance fence changed event payment terms",

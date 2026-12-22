@@ -1,11 +1,24 @@
+import 'package:catch_payments/domain/payment_markets.dart';
+
 enum HostPaymentOnboardingStatus { notStarted, pending, complete, restricted }
 
+/// The providers a [HostPaymentAccount] can hold. Key-connected providers
+/// (Khalti, eSewa) are organizer key connections, not host payment accounts.
 enum HostPaymentProvider { razorpay, stripe }
 
-HostPaymentProvider defaultHostPaymentProviderForCountry(String country) =>
-    country.toUpperCase() == 'IN'
-    ? HostPaymentProvider.razorpay
-    : HostPaymentProvider.stripe;
+/// The host payment account to suggest to an organizer in [country]: the
+/// first provider organizers there collect through, as the server suggests
+/// it, when that provider is one a [HostPaymentAccount] holds. Null where it
+/// is not, as in Nepal, whose organizers connect Khalti or eSewa by key and
+/// are never sent to Stripe. A country with no market falls to legacy Catch
+/// Stripe.
+HostPaymentProvider? defaultHostPaymentProviderForCountry(String country) {
+  final currency = currencyForCountry(country);
+  final suggested = currency == null
+      ? legacyCatchCollectedProvider
+      : organizerProvidersForCurrency(currency).first;
+  return HostPaymentProvider.values.asNameMap()[suggested.name];
+}
 
 enum RazorpayHostBusinessType {
   individual,
@@ -98,7 +111,6 @@ class HostPaymentAccount {
     required this.defaultCurrency,
     this.providerAccountId = '',
     this.stripeAccountId = '',
-    this.razorpayAccountId = '',
     this.razorpayProductId,
     required this.chargesEnabled,
     required this.payoutsEnabled,
@@ -118,7 +130,6 @@ class HostPaymentAccount {
       defaultCurrency: json['defaultCurrency'] as String? ?? '',
       providerAccountId: json['providerAccountId'] as String? ?? '',
       stripeAccountId: json['stripeAccountId'] as String? ?? '',
-      razorpayAccountId: json['razorpayAccountId'] as String? ?? '',
       razorpayProductId: json['razorpayProductId'] as String?,
       chargesEnabled: json['chargesEnabled'] as bool? ?? false,
       payoutsEnabled: json['payoutsEnabled'] as bool? ?? false,
@@ -139,7 +150,6 @@ class HostPaymentAccount {
   final String defaultCurrency;
   final String providerAccountId;
   final String stripeAccountId;
-  final String razorpayAccountId;
   final String? razorpayProductId;
   final bool chargesEnabled;
   final bool payoutsEnabled;
@@ -150,10 +160,12 @@ class HostPaymentAccount {
   final List<String> requirementsPastDue;
   final List<String> requirementsPendingVerification;
 
+  /// The provider's account id. Legacy Stripe documents carry it only as
+  /// `stripeAccountId`.
   String get accountId {
     if (providerAccountId.isNotEmpty) return providerAccountId;
     return switch (provider) {
-      HostPaymentProvider.razorpay => razorpayAccountId,
+      HostPaymentProvider.razorpay => '',
       HostPaymentProvider.stripe => stripeAccountId,
     };
   }
@@ -165,11 +177,6 @@ class HostPaymentAccount {
 
   bool get canAcceptInternationalPayments =>
       provider == HostPaymentProvider.stripe && canAcceptPayments;
-
-  bool supportsCurrency(String currency) => switch (provider) {
-    HostPaymentProvider.razorpay => currency.toUpperCase() == 'INR',
-    HostPaymentProvider.stripe => currency.toUpperCase() != 'INR',
-  };
 }
 
 HostPaymentProvider _providerFromName(String? value) {

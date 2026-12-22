@@ -1,3 +1,4 @@
+import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -7,24 +8,30 @@ import 'package:material_ui/material_ui.dart';
 
 /// The text and number event defaults as editable field rows: usual length,
 /// time zone and usual venue, how long an offer holds and its message, and
-/// the collection method, currency, payment instructions and reusable
-/// payment page. Each change goes to [onChange]; a null [onChange] (a save
-/// on its way, or one still unresolved) shows the values read-only.
+/// the collection method, currency, payment instructions and the
+/// organizer's payment link. Each change goes to [onChange], and a payment
+/// link change to [onCollectionMethods]; a null callback (a save on its way,
+/// or one still unresolved) shows those values read-only.
 ///
-/// A new reusable payment page is only saved after the host confirms it can
-/// be shared with different guests for different events.
+/// A new payment link is only saved after the host confirms it can be
+/// shared with different guests for different events.
 class HostEventDefaultsDetailsBody extends StatelessWidget {
   const HostEventDefaultsDetailsBody({
     super.key,
     required this.state,
     required this.onRetry,
     this.onChange,
+    this.onCollectionMethods,
     this.unresolved = false,
   });
 
   final HostEventDefaultsState state;
   final VoidCallback onRetry;
   final ValueChanged<ManagerEventSetupPreferences>? onChange;
+
+  /// Saves the organizer's collection methods with the payment link
+  /// changed and the other methods as read.
+  final ValueChanged<OrganizerCollectionMethods>? onCollectionMethods;
 
   /// A save this phone could not confirm waits on Event defaults; the
   /// editor says so and stays read-only until it goes through.
@@ -64,6 +71,8 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
     final change = onChange;
     final duration = preferences.usualDurationMinutes;
     final validity = preferences.offerValidityMinutes;
+    final link = state.collectionMethods.paymentLink;
+    final linkUrl = link.enabled ? link.url : null;
     return CatchPageBody.screen(
       child: CatchSectionList(
         emptyStateOmitted: true,
@@ -320,16 +329,17 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
               ),
               CatchField.input(
                 copy: copy,
-                key: ValueKey<String>(
-                  'event-defaults-payment-page-${preferences.reusablePaymentPage?.url}',
-                ),
-                title: l10n.hostsEventDefaultsReusablePaymentPage,
+                key: ValueKey<String>('event-defaults-payment-link-$linkUrl'),
+                title: l10n.hostsEventDefaultsPaymentLink,
                 contractExemption:
-                    'Only a reusable public organizer payment page.',
-                initialValue: preferences.reusablePaymentPage?.url ?? '',
+                    'The organizer payment link; the whole collection '
+                    'methods value is saved by its command.',
+                initialValue: linkUrl ?? '',
                 inputHint: l10n.hostsEventDefaultsReusablePageHint,
                 helperText: l10n.hostsEventDefaultsReusablePagePrivacyNote,
-                inputMode: _inputMode,
+                inputMode: onCollectionMethods == null
+                    ? CatchTextInputMode.inactive
+                    : CatchTextInputMode.editable,
                 keyboardType: TextInputType.url,
                 maxLength: 2048,
                 onValidate: (value) {
@@ -339,10 +349,9 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
                       ? null
                       : l10n.hostsEventDefaultsInvalidReusablePage;
                 },
-                onSubmitted: change == null
+                onSubmitted: onCollectionMethods == null
                     ? null
-                    : (value) =>
-                          _submitPaymentPage(context, preferences, value),
+                    : (value) => _submitPaymentLink(context, value),
               ),
             ],
           ),
@@ -351,22 +360,21 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
     );
   }
 
-  Future<void> _submitPaymentPage(
-    BuildContext context,
-    ManagerEventSetupPreferences preferences,
-    String value,
-  ) async {
-    final change = onChange;
-    if (change == null) return;
+  Future<void> _submitPaymentLink(BuildContext context, String value) async {
+    final save = onCollectionMethods;
+    if (save == null) return;
     final l10n = context.l10n;
+    final methods = state.collectionMethods;
+    final current = methods.paymentLink;
     final trimmed = value.trim();
     if (trimmed.isEmpty) {
-      change(preferences.copyWith(reusablePaymentPage: null));
+      if (current != PaymentLink.off) {
+        save(methods.withPaymentLink(PaymentLink.off));
+      }
       return;
     }
     if (!isCanonicalPublicPaymentPageUrl(trimmed)) return;
-    final current = preferences.reusablePaymentPage;
-    if (trimmed == current?.url && current?.reusableForEvents == true) return;
+    if (current.enabled && current.url == trimmed) return;
     // Nothing is sent while the host decides: the replacement goes as one
     // revision-fenced save.
     final confirmed = await showCatchAdaptiveDialog<bool>(
@@ -386,14 +394,7 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
       barrierDismissible: false,
     );
     if (!context.mounted || confirmed != true) return;
-    change(
-      preferences.copyWith(
-        reusablePaymentPage: ReusableOrganizerPaymentPage(
-          trimmed,
-          reusableForEvents: true,
-        ),
-      ),
-    );
+    save(methods.withPaymentLink(PaymentLink.on(trimmed)));
   }
 
   CatchTextInputMode get _inputMode => onChange == null

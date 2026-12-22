@@ -1,0 +1,91 @@
+import 'package:catch_kernel/city_catalog.dart';
+import 'package:catch_payments/domain/payments_catalog.dart';
+
+// Market gates from the catalogs, the Dart copy of the server's
+// functions/src/platform/paymentMarkets.ts. A check about where a provider
+// works asks here, never compares a country or currency to a fixed one: the
+// providers come from contracts/catalogs/payments.json (through the generated
+// payments_catalog.dart) and the currencies from
+// contracts/catalogs/markets.json (through catch_kernel's market catalog).
+
+/// The providers that serve merchants in a country, in catalog order.
+List<CatalogPaymentProvider> providersForCountry(String countryIsoCode) {
+  final country = countryIsoCode.trim().toUpperCase();
+  return [
+    for (final provider in CatalogPaymentProvider.values)
+      if (provider.countries.contains(country)) provider,
+  ];
+}
+
+/// Whether an organizer in [countryIsoCode] can connect [provider].
+bool offersProvider(String countryIsoCode, CatalogPaymentProvider provider) =>
+    providersForCountry(countryIsoCode).contains(provider);
+
+/// The currency the market in a country prices in, or null for a country
+/// with no market.
+String? currencyForCountry(String countryIsoCode) {
+  final country = countryIsoCode.trim().toUpperCase();
+  for (final market in defaultCityOptions) {
+    if (market.countryIsoCode == country) return market.currencyCode;
+  }
+  return null;
+}
+
+/// The countries with a market that price in a currency, in market catalog
+/// order. Empty for a currency no market uses.
+List<String> countriesForCurrency(String currency) {
+  final code = currency.trim().toUpperCase();
+  return {
+    for (final market in defaultCityOptions)
+      if (market.currencyCode == code) market.countryIsoCode,
+  }.toList(growable: false);
+}
+
+/// The providers that serve merchants pricing in a currency, in catalog
+/// order: those serving any of the currency's countries.
+List<CatalogPaymentProvider> providersForCurrency(String currency) {
+  final providers = {
+    for (final country in countriesForCurrency(currency))
+      ...providersForCountry(country),
+  };
+  return [
+    for (final provider in CatalogPaymentProvider.values)
+      if (providers.contains(provider)) provider,
+  ];
+}
+
+/// The provider that carries Catch-collected money in a currency: the first
+/// provider, in catalog order, that serves the currency's market and can
+/// split a charge between Catch and the organizer. Null when none can, as
+/// for a market served only by wallets that cannot split, or a currency no
+/// market uses.
+CatalogPaymentProvider? splitProviderForCurrency(String currency) {
+  for (final provider in providersForCurrency(currency)) {
+    if (provider.abilities.split) return provider;
+  }
+  return null;
+}
+
+/// Catch's own Stripe account: the legacy Catch-collected checkout, which
+/// takes every currency that has no split provider of its own.
+const legacyCatchCollectedProvider = CatalogPaymentProvider.stripe;
+
+/// The provider Catch-collected money in a currency runs through, and so the
+/// organizer's payout account for it: the currency's split provider, else
+/// legacy Catch Stripe.
+CatalogPaymentProvider catchCollectedProviderForCurrency(String currency) =>
+    splitProviderForCurrency(currency) ?? legacyCatchCollectedProvider;
+
+/// Whether a currency's Catch-collected checkout is legacy Catch Stripe,
+/// rather than a split provider of the currency's own market.
+bool usesLegacyCatchStripe(String currency) =>
+    catchCollectedProviderForCurrency(currency) == legacyCatchCollectedProvider;
+
+/// The providers an organizer pricing in a currency collects through, in
+/// catalog order: the providers of the currency's market, or legacy Catch
+/// Stripe for a currency no market uses. Any one of them, set up, lets the
+/// organizer take payment; the first is the one to suggest.
+List<CatalogPaymentProvider> organizerProvidersForCurrency(String currency) {
+  final providers = providersForCurrency(currency);
+  return providers.isNotEmpty ? providers : [legacyCatchCollectedProvider];
+}

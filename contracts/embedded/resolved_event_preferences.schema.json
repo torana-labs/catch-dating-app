@@ -241,6 +241,7 @@
       }
     },
     "reusablePaymentPage": {
+      "description": "Deprecated: older Host builds read this, and reject any key this schema does not list; the server derives it from the event's payment link, which paymentTerms.paymentLink carries. Remove after the Host build that writes collectionMethods ships, when a paymentLink entry replaces it.",
       "type": "object",
       "additionalProperties": false,
       "required": [

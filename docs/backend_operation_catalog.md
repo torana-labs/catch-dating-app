@@ -842,6 +842,41 @@ server-owned; clients write nothing.
   Route transfer under a lease, and `reconcileHostMembershipCharges` retries
   with read-before-resend recovery. `listHostMembershipChargesForStatement`
   is the commission statement's membership source.
+- Prepaid billing (a provider whose payments catalog recurring ability is
+  `prepaid`; Khalti today, eSewa refused until it is built) takes each period
+  as one `guestPayments` payment with `purpose: membership` and an `mp_` id,
+  run by the shared checkout processor through `prepaidRuntime.ts`.
+  `manageHostMembershipCheckout` opens it (a join holds a plan place, a
+  renewal never does) and `refresh` reconciles it;
+  `applyMembershipPayment` applies the period, member counts and a fee-0
+  `hostCollected` charge keyed by the payment id in one transaction, or moves
+  a payment that cannot apply (period already paid, plan full for a join,
+  program disabled) to a provider refund. The 5-minute
+  `reconcileHostMembershipPrepaidPayments` schedule recovers payments due by
+  `recoveryDueAtMillis` with one single-field range. These payments are not a
+  checkout purpose: bills read their charge (NPR is fee-waived), and sales,
+  payment issues, organizer refunds and the Stripe ledger webhook skip them;
+  guest receipts read them by name, live mode only.
+- `processHostMembershipRenewals` (`hostMemberships/renewals.ts`, scheduled
+  from `messaging/hostMembershipRenewals/triggers.ts` because payments may
+  not import messaging) is the daily prepaid renewal job. It runs at the top
+  of every UTC hour and acts only for markets in their 10:00 local hour,
+  taking the time zone from the membership's currency through the market
+  catalog. It pages `hostMemberships` by `currentPeriodEndMillis` with one
+  single-field range (30 days back to 7 ahead) and filters prepaid billing and
+  status in memory. Each step is its own transaction through
+  `applyPrepaidIntent`: once the period ends, `periodEnded` applies
+  `prepaid.atPeriodEnd` (a cancel expires with no grace, a member pause or
+  host pause pauses, otherwise the renewal falls due); after the 3-day grace,
+  `renewalLapsed` expires a member still due (`notRenewed`) only while
+  `HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED` is on, and otherwise only counts
+  them. It enqueues the `hostMembershipRenewalReminder` lead reminder (3 or 7
+  days before the end) and due reminder once each through the messaging
+  bridge, subject `<membershipId>:<periodEnd>:<lead|due>`, never for a pending
+  cancel or pause, a pause, a host billing pause, test mode or a paid next
+  period. Reminders link `/membership/renew?m=<id>` on the website and stay
+  off until `HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED` or
+  `HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED` is on.
 - `manageEventMembershipRules` (manager) owns `eventMembershipRules`, outside
   `eventPolicy`. `signUpForFreeEvent` and `managePublicEventCheckout`
   evaluate it through

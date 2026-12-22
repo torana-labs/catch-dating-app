@@ -1,0 +1,74 @@
+{
+  "purpose": "membership",
+  "organizerId": "org-riverside",
+  "uid": "guest-asha",
+  "membershipId": "hm_6ad7b3682b3471d193d288c60ba1dd110b1718f8c64bf0fc11eaa311c19d17eb",
+  "checkoutId": "hmc_AbCdEfGhIjKlMnOpQrSt",
+  "planId": "hmp_AbCdEfGhIjKlMnOpQrSt",
+  "planName": "Sunday Runners",
+  "interval": "monthly",
+  "kind": "renewal",
+  "renewsPeriodEndMillis": 1797930000000,
+  "mode": "live",
+  "routing": {
+    "version": 1,
+    "organizerId": "org-riverside",
+    "purpose": "hostMembership",
+    "amountMinor": 150000,
+    "selection": {
+      "route": "nepalDirect",
+      "mode": "live",
+      "currency": "NPR",
+      "merchantCountry": "NP"
+    },
+    "policySource": "app",
+    "appRevision": 1,
+    "organizerRevision": 0,
+    "bindingId": "kpc_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "merchantAccountId": "kpc_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "destinationAccountId": null,
+    "checkoutKey": null,
+    "configurationVersion": "khalti-epayment-v2",
+    "transferAmountMinor": null,
+    "settlementHold": null,
+    "provider": "khalti"
+  },
+  "amountPaise": 150000,
+  "currency": "NPR",
+  "receipt": "mp_NotAHash",
+  "status": "applied",
+  "providerOrderId": "KhaltiPidx0000000001",
+  "providerPaymentId": "KhaltiTxn0001",
+  "refundedAmountPaise": 0,
+  "refunds": [],
+  "reservationReleased": false,
+  "leaseUntil": null,
+  "checkoutExpiresAt": {
+    "_seconds": 1797758100,
+    "_nanoseconds": 0
+  },
+  "capturedAt": {
+    "_seconds": 1797757260,
+    "_nanoseconds": 0
+  },
+  "lastErrorCode": null,
+  "chargeId": "mp_bb12fd1614722c5ce866a5cc6b5049c0",
+  "appliedPeriod": {
+    "startMillis": 1797930000000,
+    "endMillis": 1800608400000
+  },
+  "appliedAt": {
+    "_seconds": 1797757260,
+    "_nanoseconds": 0
+  },
+  "unappliedReason": null,
+  "recoveryDueAtMillis": 1797843660000,
+  "createdAt": {
+    "_seconds": 1797757200,
+    "_nanoseconds": 0
+  },
+  "updatedAt": {
+    "_seconds": 1797757260,
+    "_nanoseconds": 0
+  }
+}

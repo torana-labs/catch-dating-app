@@ -31,6 +31,19 @@ class CatchRootScopeData {
   final CatchGround ground;
   final bool reducedMotion;
 
+  /// These values with [register] in place of this register: what a brand
+  /// island inside a quiet Host screen publishes, as
+  /// `CatchRootScope(data: CatchRootScope.of(context).copyWith(register:
+  /// CatchRegister.app), child: ...)`.
+  CatchRootScopeData copyWith({CatchRegister? register}) => CatchRootScopeData(
+    theme: theme,
+    sizeClass: sizeClass,
+    format: format,
+    register: register ?? this.register,
+    ground: ground,
+    reducedMotion: reducedMotion,
+  );
+
   @override
   bool operator ==(Object other) =>
       other is CatchRootScopeData &&
@@ -70,6 +83,11 @@ class CatchRootScope extends InheritedWidget {
   static CatchWindowSize sizeClassOf(BuildContext context) =>
       maybeOf(context)?.sizeClass ?? CatchWindowSize.compact;
 
+  /// The register text speaks in: the nearest scope's, or the app's default
+  /// ([CatchRoot.defaultRegister]) outside every root, as in a dialog.
+  static CatchRegister registerOf(BuildContext context) =>
+      maybeOf(context)?.register ?? CatchRoot.defaultRegister;
+
   /// The ground components paint for. Outside a root it follows the ambient
   /// theme: the night ground under a dark theme, the white ground otherwise.
   static CatchGround groundOf(BuildContext context) =>
@@ -85,6 +103,11 @@ class CatchRootScope extends InheritedWidget {
 /// Sets the theme, size class, format and register for everything inside it,
 /// and paints the ground. Wrap each screen (or the whole app) once.
 ///
+/// [register] null takes the register of the root or brand island around
+/// this one, else the app's [defaultRegister]: the guest app speaks in
+/// [CatchRegister.app], and the Host app sets [CatchRegister.quiet] once at
+/// its root, so its screens never pass it.
+///
 /// [theme] null follows the phone's dark-mode setting; pass
 /// [CatchThemeMode.night] only to force night (the door, the live console,
 /// staff screens) and [CatchThemeMode.day] only to force white. [size] null
@@ -99,14 +122,19 @@ class CatchRoot extends StatelessWidget {
     this.theme,
     this.size,
     this.format,
-    this.register = CatchRegister.app,
+    this.register,
     required this.child,
   });
+
+  /// The register every root speaks in when neither it nor a root around it
+  /// sets one. An app sets it once, before its first frame; the Host app sets
+  /// [CatchRegister.quiet].
+  static CatchRegister defaultRegister = CatchRegister.app;
 
   final CatchThemeMode? theme;
   final CatchWindowSize? size;
   final CatchFormat? format;
-  final CatchRegister register;
+  final CatchRegister? register;
   final Widget child;
 
   @override
@@ -117,6 +145,7 @@ class CatchRoot extends StatelessWidget {
             ? CatchThemeMode.night
             : CatchThemeMode.day);
     final reducedMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final register = this.register ?? CatchRootScope.registerOf(context);
     final ground = resolved == CatchThemeMode.night
         ? CatchGround.night
         : CatchGround.ground;
