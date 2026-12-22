@@ -1,4 +1,4 @@
-import {currencyFor} from "../locations/marketConfig";
+import {marketPricedCurrency} from "./eventMarketCurrency";
 import {bookingPayments} from "../payments/bookingPayments";
 import {eventSuccessStructureDefaults} from
   "../shared/generated/eventSuccessPlaybookShapes";
@@ -367,7 +367,7 @@ export async function createEventHandler(
         organizerDefaultsSnap.data(), db),
     });
     const eventBase: EventDocumentBeforeDiscovery = {
-      ...buildCreateEventDoc(data, deps, hostUserId, basics),
+      ...buildCreateEventDoc(data, deps, hostUserId, basics, eventRef.id),
       organizerId,
       bookedCount: 0,
       crossPathsPairHeldCount: 0,
@@ -970,13 +970,15 @@ async function cleanupRemovedEventMedia(
  * @param {EventMutationDeps} deps Injectable dependencies.
  * @param {string} hostUserId Creating manager.
  * @param {NormalizedPrivateEventBasics} basics Derived published basics.
+ * @param {string} eventId The new event's id, for the currency warning.
  * @return {object} Event fields except ownership/booking aggregates.
  */
 function buildCreateEventDoc(
   data: CreateEventCallablePayload,
   deps: EventMutationDeps,
   hostUserId: string,
-  basics: NormalizedPrivateEventBasics
+  basics: NormalizedPrivateEventBasics,
+  eventId: string
 ): Omit<EventDocument, "organizerId" | "genderCounts" |
   "status" | "cancelledAt" | "cancellationReason" | EventDiscoveryField> {
   const eventPhotos = normalizeUploadedPhotosForFirestore(data.eventPhotos);
@@ -1090,8 +1092,10 @@ function buildCreateEventDoc(
     capacityLimit: eventPolicy.admission.capacityLimit,
     description: data.description,
     priceInPaise: eventPolicy.pricing.basePriceInPaise,
-    currency: currencyFor({currency: data.currency,
-      marketId: basics.eventMarketId}),
+    // A new event is priced in its market's currency, whatever the client
+    // sent: installed Host builds send INR for every market.
+    currency: marketPricedCurrency({eventId, event: basics,
+      clientCurrency: data.currency}),
     constraints: normalizeConstraints(data.constraints),
     eventPolicy,
   };
