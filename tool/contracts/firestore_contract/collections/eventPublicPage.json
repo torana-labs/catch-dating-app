@@ -6,11 +6,11 @@
   "dartModel": null,
   "rulesTestFile": "functions/test/rules/organizers.rules.test.cjs",
   "rulesTestNames": [
-    "keeps public page read models and build markers server-only"
+    "lets anyone open one public page record and lists none"
   ],
   "owner": "Public event page read model (CAT-250)",
   "writerContext": "website",
-  "read": "server only; the website server reads one document per event page with the Admin SDK",
+  "read": "public get, never list; the website server reads one document per event page with the Admin SDK and the apps get the same one",
   "write": "server only; rebuilt with its organizer's page by functions/src/publicPages",
   "exportedFunctions": [
     "dispatchOrganizers",

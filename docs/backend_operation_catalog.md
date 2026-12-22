@@ -1272,7 +1272,7 @@ activity. These exports do not establish deployment or production enablement.
 
 The website owner view reads `hostOrganizerOwnerViews/{organizerId}` (see
 `docs/backend_operation_catalog/functions/hostReadModels.md`) and writes
-through `manageOrganizerOwnerPage` (setLinks, setPhotoOrder,
+through `manageOrganizerOwnerPage` (preview, setLinks, setPhotoOrder,
 sendFollowerMessage). The command requires auth, App Check, generated payload
 validation and a per-user rate limit, and derives the role from the organiser
 document (owner, editor for managers and hosts; analyst reserved). The
