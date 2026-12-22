@@ -2,6 +2,7 @@ import {currencyForCountry} from "../locations/marketConfig";
 import type {PaymentRoutingSnapshot} from
   "../shared/generated/paymentRoutingSnapshot";
 import {paymentsCatalog} from "../shared/generated/paymentsCatalog";
+import {providerDomesticMarket, type ProviderMarket} from "./paymentMarkets";
 import type {PaymentProvider} from "./paymentsCatalog";
 
 export type PaymentRoute = PaymentRoutingSnapshot["selection"]["route"];
@@ -100,12 +101,11 @@ export const PAYMENT_ROUTE_RULES: Readonly<
       [route, derivedRouteRule(stated)])) as Record<PaymentRoute,
     PaymentRouteRule>;
 
-/** The market every Razorpay route serves. Razorpay-only code (Catch's
- * subscriptions, partner accounts, legacy refunds) reads it from here. */
-export const RAZORPAY_MARKET: Readonly<{currency: string;
-  merchantCountry: string}> =
-  PAYMENT_ROUTE_RULES.razorpayOAuth.domestic as {currency: string;
-    merchantCountry: string};
+/** The one market the Razorpay provider serves, from the catalogs. Only the
+ * Razorpay adapter (Catch's subscriptions, partner accounts, legacy refunds)
+ * reads it; a market gate elsewhere asks ./paymentMarkets instead. */
+export const RAZORPAY_MARKET: Readonly<ProviderMarket> =
+  providerDomesticMarket("razorpay") as ProviderMarket;
 
 /**
  * The currencies Catch checkout can charge in today: the markets of the
