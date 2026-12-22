@@ -42,6 +42,9 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // A retry of the refunds read owner after it failed to load.
+    void retryRefunds(String organizerId) =>
+        ref.invalidate(organizerRefundsControllerProvider(organizerId));
     Future<void> act(
       BuildContext context,
       Organizer organizer,
@@ -59,7 +62,7 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
         case OrganizerPaymentsAction.retryConnection:
           ref.invalidate(connection);
         case OrganizerPaymentsAction.retryRefunds:
-          ref.invalidate(organizerRefundsControllerProvider(organizer.id));
+          retryRefunds(organizer.id);
         case OrganizerPaymentsAction.retryBills:
           ref.read(hostOrganizerReadActionsProvider).retryBills(organizer.id);
         case OrganizerPaymentsAction.disconnect:
