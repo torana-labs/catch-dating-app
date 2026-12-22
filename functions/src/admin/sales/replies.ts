@@ -11,6 +11,8 @@ const BEFORE_CONVERSATION = new Set<SalesOpportunityStage>(
   ["new_enquiry", "ready_to_contact", "contacted"]);
 
 export interface ReplyEffects {
+  /** The assistant clients whose messages this reply answers. */
+  answeredClientIds: string[];
   closedTaskIds: string[];
   opportunityId: string | null;
   opportunityStage: SalesOpportunityStage | null;
@@ -62,6 +64,8 @@ export async function prepareReply(tx: FirebaseFirestore.Transaction,
       stageEnteredAt: input.now, revision: opportunity.revision + 1,
       updatedAt: input.now, updatedBy: principal.uid} : null;
   return {
+    answeredClientIds: sent.flatMap((entry) =>
+      entry.lease?.holderClientId ? [entry.lease.holderClientId] : []),
     closedTaskIds: openTasks.map(({task}) => task.taskId),
     opportunityId: opportunity?.opportunityId ?? null,
     opportunityStage: (next ?? opportunity)?.stage ?? null,

@@ -1,5 +1,6 @@
 import {createHash} from "node:crypto";
-import {OUTREACH_QUEUE_ACTIONS} from "../admin/sales/outreach";
+import {OUTREACH_QUEUE_ACTIONS, QUEUE_WIDE_ACTIONS} from
+  "../admin/sales/outreach";
 
 // What an assistant account may do, and for how long. One account has one
 // live delegation: issuing another revokes the ones before it.
@@ -34,7 +35,9 @@ const PERMISSION_ACTIONS: Record<AccessPermission, readonly string[]> = {
 
 /**
  * The delegation scope for the Owner's ticks, or what is wrong with them.
- * Sending alone covers the whole queue unless organizers are named.
+ * Sending alone covers the whole queue unless organizers are named, and then
+ * includes logging the replies. With named organizers the activity log is
+ * open to every kind of activity, so it stays with the records permission.
  */
 export function accessScope(access: AccessRequest):
   {allowedActions: string[]; organizerIds: string[]} | {problem: string} {
@@ -45,6 +48,9 @@ export function accessScope(access: AccessRequest):
   if (!organizerIds.length &&
       access.permissions.some((permission) => permission !== "send")) {
     return {problem: "Name the organizers this assistant may work on."};
+  }
+  if (!organizerIds.length) {
+    return {allowedActions: [...QUEUE_WIDE_ACTIONS], organizerIds};
   }
   return {allowedActions: [...new Set(access.permissions
     .flatMap((permission) => PERMISSION_ACTIONS[permission]))], organizerIds};
@@ -57,7 +63,8 @@ export function accessPermissions(allowedActions: readonly string[]):
     .filter((permission) => PERMISSION_ACTIONS[permission]
       .every((action) => allowedActions.includes(action)));
   const covered = new Set(permissions
-    .flatMap((permission) => PERMISSION_ACTIONS[permission]));
+    .flatMap((permission) => permission === "send" ? QUEUE_WIDE_ACTIONS :
+      PERMISSION_ACTIONS[permission]));
   return {permissions,
     otherActions: allowedActions.filter((action) => !covered.has(action))};
 }

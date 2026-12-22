@@ -52,9 +52,17 @@ merge identities, or export a contact list.
 The outreach queue actions (`outreach.status`, `outreach.next`,
 `outreach.confirm`) hand out and confirm messages an employee has already
 approved; the assistant sends them itself and reports the result. A
-delegation that holds only those actions may give an empty `organizerIds`,
-and then covers the whole queue; any other action needs named organizers. A
-lease records the client that took it, and only that client can confirm it.
+delegation that holds only those actions, and `activities.log`, may give an
+empty `organizerIds`, and then covers the whole queue; any other action needs
+named organizers. Across the whole queue `activities.log` takes only a
+`reply`, without an `opportunityId`, from an organizer that same client sent a
+message to before the reply. Approving "Send approved messages" with no
+organizers named includes it; access approved before that needs a new approval.
+
+A lease records the client that took it, and no other client can confirm it.
+A message whose lease ended without a report is held: that client may still
+report it late, or an employee settles it in Admin. Only an employee may
+answer `send_again`.
 Delegated clients never read contact endpoints, so they get Instagram
 messages to an organizer's own handle, not emails. The function binds the
 do-not-list key for `outreach.next`.

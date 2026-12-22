@@ -13,8 +13,8 @@ import {evaluateQualification, matchingHold, qualificationPolicyHash} from
   "./qualificationPolicy";
 import type {SalesServiceDeps} from "./service";
 import type {SalesPrincipal} from "./types";
-import {dailyNewThreadCap, localDate, queueEntryForApprovedDraft} from
-  "./outreach";
+import {dailyNewThreadCap, localDate, QUEUE_WIDE_ACTIONS,
+  queueEntryForApprovedDraft} from "./outreach";
 import {salesRelationshipId} from "./records";
 
 type Doc = Record<string, unknown>;
@@ -2058,6 +2058,56 @@ test("a logged reply closes the follow-up and moves the deal on",
         occurredAt: "2026-12-21T04:50:00.000Z", note: "Noted."}, deps);
     assert.deepEqual(Object.keys(note).sort(), ["activity", "receipt"]);
   });
+
+test("a queue-wide agent logs only replies to messages it sent", async () => {
+  const {db, deps} = outreachFixture(2);
+  deps.authorizeInTransaction = async () => undefined;
+  deps.authorizeRead = async () => undefined;
+  const full = fixture();
+  await executeSalesAction(employee, "hosts.create", create, full.deps);
+  for (const organizerId of ["org-1", "org-2"]) {
+    db.docs.set(`organizerSalesAccounts/${organizerId}`, {
+      ...full.db.docs.get("organizerSalesAccounts/org-1"),
+      ...db.docs.get(`organizerSalesAccounts/${organizerId}`)});
+  }
+  await executeSalesAction(owner, "outreach.policy.save", {
+    requestId: "req-policy-01", expectedRevision: 0,
+    policy: {...policy, startingDailyCap: 5}}, deps);
+  const agent: SalesPrincipal = {...queueAgent,
+    allowedActions: [...QUEUE_WIDE_ACTIONS]};
+  await executeSalesAction(agent, "outreach.next",
+    {requestId: "req-next-0001", limit: 1}, deps);
+  const reply = {organizerId: "org-1", type: "reply",
+    occurredAt: "2026-12-21T04:30:00.000Z", note: "They want a demo."};
+  await assert.rejects(executeSalesAction(agent, "activities.log",
+    {...reply, requestId: "req-reply-soon"}, deps),
+  /organizer you messaged before it/u, "handed out isn't sent");
+  await executeSalesAction(agent, "outreach.confirm",
+    {requestId: "req-confirm-1", organizerId: "org-1", draftId: "draft-1",
+      outcome: "sent", occurredAt: "2026-12-21T04:00:00.000Z"}, deps);
+
+  const refused = async (principal: SalesPrincipal, change: Doc,
+    reason: RegExp) => {
+    const before = db.docs.size;
+    await assert.rejects(executeSalesAction(principal, "activities.log",
+      {...reply, requestId: "req-refused-1", ...change}, deps), reason);
+    assert.equal(db.docs.size, before, "nothing is written");
+  };
+  await refused(agent, {type: "note"}, /logs only replies/u);
+  await refused(agent, {opportunityId: "opp-1"}, /without a deal/u);
+  await refused(agent, {organizerId: "org-2"}, /organizer you messaged/u);
+  await refused(agent, {occurredAt: "2026-12-21T03:00:00.000Z"},
+    /messaged before it/u);
+  await refused({...agent, clientId: "agent-b", delegationId: "queue-b"}, {},
+    /organizer you messaged/u);
+  // Access approved before replies were included.
+  await refused(queueAgent, {}, /outside delegation/u);
+
+  const logged = await executeSalesAction(agent, "activities.log",
+    {...reply, requestId: "req-reply-0001"}, deps);
+  assert.equal(logged.opportunityStage, "in_conversation");
+  assert.equal((logged.closedTaskIds as string[]).length, 1);
+});
 
 test("an import's emails and phones are offered and added with evidence",
   async () => {
