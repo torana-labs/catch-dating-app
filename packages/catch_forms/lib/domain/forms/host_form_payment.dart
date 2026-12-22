@@ -116,8 +116,8 @@ class HostFormPaymentConnection {
   final String? accountId;
   final bool webhookVerified;
 
-  /// Set when Razorpay refused a token refresh or setup failed. The status can
-  /// still read `ready`, but the server will not take payments on it.
+  /// Set when the provider refused a token refresh or setup failed. The status
+  /// can still read `ready`, but the server will not take payments on it.
   final String? lastErrorCode;
 
   /// Matches the server's checkout readiness check.
@@ -130,20 +130,46 @@ class HostFormPaymentConnection {
   bool get live => status != HostFormPaymentConnectionStatus.disconnected;
 }
 
-/// The organizer's single Razorpay connection as payout setup presents it.
-/// Events, forms and memberships all collect through this one account.
-enum HostRazorpayConnectionState {
+/// Where one provider's connection stands as payout setup presents it,
+/// whichever provider it is. Payments and billing keeps one per provider
+/// the organizer's market offers, each read from that provider's
+/// `organizerPaymentConnections` documents. Events, forms and memberships
+/// all collect through the one ready account.
+enum HostPaymentConnectionState {
   /// No live connection: offer Connect.
   notConnected,
 
-  /// A connection is waiting for the Razorpay sign-in to finish.
+  /// A connection is waiting for the provider's sign-in or checks to finish.
   connecting,
 
   /// Exactly the account the server takes payments on.
   ready,
 
   /// A live connection can no longer take payments: offer Reconnect.
-  needsReconnect,
+  needsReconnect;
+
+  /// The state of one provider from its connection documents, each given
+  /// as its `status` and whether it matches the server's checkout readiness
+  /// check. A disconnected document counts as none, and no document at all
+  /// is [notConnected].
+  static HostPaymentConnectionState fromConnections(
+    Iterable<({HostFormPaymentConnectionStatus status, bool ready})>
+    connections,
+  ) {
+    final live = [
+      for (final connection in connections)
+        if (connection.status != HostFormPaymentConnectionStatus.disconnected)
+          connection,
+    ];
+    if (live.any((connection) => connection.ready)) return ready;
+    if (live.isEmpty) return notConnected;
+    return live.every(
+          (connection) =>
+              connection.status == HostFormPaymentConnectionStatus.connecting,
+        )
+        ? connecting
+        : needsReconnect;
+  }
 }
 
 @immutable
@@ -197,24 +223,17 @@ class HostFormPaymentSetup {
   List<HostFormPaymentConnection> get liveConnections =>
       connections.where((connection) => connection.live).toList();
 
-  HostRazorpayConnectionState get razorpayConnectionState {
-    final live = liveConnections;
-    if (live.any((connection) => connection.ready)) {
-      return HostRazorpayConnectionState.ready;
-    }
-    if (live.isEmpty) return HostRazorpayConnectionState.notConnected;
-    return live.every(
-          (connection) =>
-              connection.status == HostFormPaymentConnectionStatus.connecting,
-        )
-        ? HostRazorpayConnectionState.connecting
-        : HostRazorpayConnectionState.needsReconnect;
-  }
+  /// Where this provider's connection stands.
+  HostPaymentConnectionState get connectionState =>
+      HostPaymentConnectionState.fromConnections([
+        for (final connection in connections)
+          (status: connection.status, ready: connection.ready),
+      ]);
 
-  /// The organizer revoked Catch's access from Razorpay's side (#1255) and
-  /// nothing ready has replaced it.
+  /// The organizer revoked Catch's access from the provider's side (#1255)
+  /// and nothing ready has replaced it.
   bool get authorizationRevoked =>
-      razorpayConnectionState == HostRazorpayConnectionState.needsReconnect &&
+      connectionState == HostPaymentConnectionState.needsReconnect &&
       liveConnections.any(
         (connection) => connection.lastErrorCode == 'authorizationRevoked',
       );

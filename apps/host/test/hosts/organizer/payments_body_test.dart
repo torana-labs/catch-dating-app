@@ -1,11 +1,14 @@
+import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_host_app/organizer/payments_body.dart';
 import 'package:catch_host_app/organizer/payments_state.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_payments/domain/organizer_key_connection.dart';
 import 'package:catch_payments/domain/organizer_refund.dart';
+import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,18 +16,44 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/hosts/organizer/organizer_fixtures.dart';
 
+final _l10n = AppLocalizationsEn();
+
 class _Calls {
   final actions = <OrganizerPaymentsAction>[];
+  final connections = <(CatalogPaymentProvider, HostPaymentConnectionAction)>[];
 }
 
-Future<_Calls> _pump(WidgetTester tester, OrganizerPaymentsState state) async {
+Future<_Calls> _pump(
+  WidgetTester tester,
+  OrganizerPaymentsState state, {
+  Widget Function(OrganizerKeyPaymentProvider provider)? keyConnection,
+}) async {
   final calls = _Calls();
   await pumpOrganizerBody(
     tester,
-    OrganizerPaymentsBody(state: state, onAction: calls.actions.add),
+    OrganizerPaymentsBody(
+      state: state,
+      onAction: calls.actions.add,
+      onConnection: (provider, action) =>
+          calls.connections.add((provider, action)),
+      keyConnection: keyConnection,
+    ),
   );
   return calls;
 }
+
+/// An owner's Payments and billing in the market that prices in [currency].
+OrganizerPaymentsState _market(String currency, {bool connected = true}) =>
+    OrganizerPaymentsState(
+      isOwner: true,
+      currencyCode: currency,
+      now: organizerNow,
+      setup: razorpaySetup(connected: connected),
+      bills: const [],
+    );
+
+Finder _card(CatalogPaymentProvider provider) =>
+    find.byKey(ValueKey('payments-${provider.name}-card'));
 
 void main() {
   testWidgets('an owner sees Razorpay, the bill status, the plan, the bills '
@@ -81,10 +110,10 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('payments-row-razorpay')));
     await tester.tap(find.text('Refunds'));
-    expect(calls.actions, [
-      OrganizerPaymentsAction.disconnect,
-      OrganizerPaymentsAction.refunds,
+    expect(calls.connections, [
+      (CatalogPaymentProvider.razorpay, HostPaymentConnectionAction.disconnect),
     ]);
+    expect(calls.actions, [OrganizerPaymentsAction.refunds]);
   });
 
   testWidgets('a refund credit is status text on the bill, never an amount', (
@@ -159,7 +188,9 @@ void main() {
     expect(find.text('Not connected'), findsWidgets);
     expect(find.text('No bills yet.'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('payments-razorpay-connect')));
-    expect(calls.actions, [OrganizerPaymentsAction.connect]);
+    expect(calls.connections, [
+      (CatalogPaymentProvider.razorpay, HostPaymentConnectionAction.connect),
+    ]);
   });
 
   testWidgets('a broken connection offers Reconnect', (tester) async {
@@ -176,62 +207,77 @@ void main() {
 
     expect(find.text('Needs reconnecting'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('payments-razorpay-reconnect')));
-    expect(calls.actions, [OrganizerPaymentsAction.reconnect]);
+    expect(calls.connections, [
+      (CatalogPaymentProvider.razorpay, HostPaymentConnectionAction.reconnect),
+    ]);
   });
 
-  testWidgets('a key-based provider of the market gets its own section', (
+  testWidgets('an Indian organizer sees one Razorpay card and no other', (
     tester,
   ) async {
-    final built = <OrganizerKeyPaymentProvider>[];
-    await pumpOrganizerBody(
+    await _pump(
       tester,
-      OrganizerPaymentsBody(
-        state: OrganizerPaymentsState(
-          isOwner: true,
-          currencyCode: 'NPR',
-          now: organizerNow,
-          setup: razorpaySetup(connected: false),
-          bills: const [],
-          keyProviders: OrganizerKeyPaymentProvider.forCountry('NP'),
+      _market('INR'),
+      keyConnection: (_) => fail('India has no key-based provider'),
+    );
+
+    for (final provider in CatalogPaymentProvider.values) {
+      expect(
+        _card(provider),
+        provider == CatalogPaymentProvider.razorpay
+            ? findsOneWidget
+            : findsNothing,
+      );
+    }
+    expect(find.text(_l10n.hostOrganizerRazorpayTitle), findsOneWidget);
+    expect(
+      find.text(
+        _l10n.hostPaymentConnectionAccountTitle(
+          providerLabel: CatalogPaymentProvider.razorpay.label,
         ),
-        onAction: (_) {},
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets(
+    'a Nepal organizer sees Khalti and eSewa cards with their own statuses',
+    (tester) async {
+      final built = <OrganizerKeyPaymentProvider>[];
+      await _pump(
+        tester,
+        _market('NPR', connected: false),
         keyConnection: (provider) {
           built.add(provider);
           return SizedBox.shrink(key: ValueKey('key-${provider.name}'));
         },
-      ),
-    );
-
-    expect(built, [OrganizerKeyPaymentProvider.khalti]);
-    expect(find.byKey(const ValueKey('key-khalti')), findsOneWidget);
-  });
-
-  testWidgets(
-    'a market Razorpay does not serve shows no Razorpay tile or row',
-    (tester) async {
-      await pumpOrganizerBody(
-        tester,
-        OrganizerPaymentsBody(
-          state: OrganizerPaymentsState(
-            isOwner: true,
-            currencyCode: 'NPR',
-            now: organizerNow,
-            setup: razorpaySetup(connected: false),
-            bills: const [],
-            keyProviders: OrganizerKeyPaymentProvider.forCountry('NP'),
-            offersRazorpay: false,
-          ),
-          onAction: (_) {},
-          keyConnection: (provider) =>
-              SizedBox.shrink(key: ValueKey('key-${provider.name}')),
-        ),
       );
 
+      // Khalti connects by key, in its own card.
+      expect(built, [OrganizerKeyPaymentProvider.khalti]);
       expect(find.byKey(const ValueKey('key-khalti')), findsOneWidget);
+      // eSewa has no connection path yet: status, and no command.
+      final esewa = CatalogPaymentProvider.esewa;
+      expect(_card(esewa), findsOneWidget);
       expect(
-        find.byKey(const ValueKey('payments-razorpay-connect')),
+        find.text(
+          _l10n.hostPaymentConnectionAccountTitle(providerLabel: esewa.label),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: _card(esewa),
+          matching: find.text(_l10n.hostPaymentConnectionNotConnected),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: _card(esewa), matching: find.byType(CatchButton)),
         findsNothing,
       );
+      // No Razorpay tile or row, and set-up keeps refunds.
+      expect(_card(CatalogPaymentProvider.razorpay), findsNothing);
       expect(find.byKey(const ValueKey('payments-row-razorpay')), findsNothing);
       expect(
         find.byKey(const ValueKey('payments-row-refunds')),
@@ -240,26 +286,75 @@ void main() {
     },
   );
 
-  testWidgets('a market without one shows no key-based section', (
-    tester,
-  ) async {
-    await pumpOrganizerBody(
-      tester,
-      OrganizerPaymentsBody(
-        state: OrganizerPaymentsState(
-          isOwner: true,
-          currencyCode: 'INR',
-          now: organizerNow,
-          setup: razorpaySetup(),
-          bills: const [],
-          keyProviders: OrganizerKeyPaymentProvider.forCountry('IN'),
-        ),
-        onAction: (_) {},
-        keyConnection: (_) => fail('India has no key-based provider'),
-      ),
-    );
+  testWidgets('a US organizer sees Stripe, status only', (tester) async {
+    final calls = await _pump(tester, _market('USD'));
 
-    expect(find.text('Guests pay you directly'), findsOneWidget);
+    final stripe = CatalogPaymentProvider.stripe;
+    expect(_card(stripe), findsOneWidget);
+    expect(_card(CatalogPaymentProvider.razorpay), findsNothing);
+    expect(
+      find.text(
+        _l10n.hostPaymentConnectionNotInApp(providerLabel: stripe.label),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: _card(stripe), matching: find.byType(CatchButton)),
+      findsNothing,
+    );
+    expect(find.byKey(const ValueKey('payments-row-stripe')), findsNothing);
+    expect(calls.connections, isEmpty);
+  });
+
+  testWidgets('every connection command carries its provider', (tester) async {
+    final calls = await _pump(tester, _market('INR'));
+
+    await tester.tap(find.byKey(const ValueKey('payments-razorpay-refresh')));
+    expect(calls.connections, [
+      (CatalogPaymentProvider.razorpay, HostPaymentConnectionAction.refresh),
+    ]);
+    expect(calls.actions, isEmpty);
+  });
+
+  test('connect paths follow the catalog, one per provider', () {
+    expect(
+      {
+        for (final provider in CatalogPaymentProvider.values)
+          provider: hostPaymentConnectPath(provider),
+      },
+      {
+        CatalogPaymentProvider.razorpay: HostPaymentConnectPath.signIn,
+        CatalogPaymentProvider.stripe: HostPaymentConnectPath.none,
+        CatalogPaymentProvider.khalti: HostPaymentConnectPath.secretKey,
+        CatalogPaymentProvider.esewa: HostPaymentConnectPath.none,
+      },
+    );
+    final india = _market('INR');
+    expect(india.providers, [CatalogPaymentProvider.razorpay]);
+    expect(
+      india.connectionOf(CatalogPaymentProvider.razorpay),
+      HostPaymentConnectionState.ready,
+    );
+    final nepal = _market('NPR');
+    expect(nepal.providers, [
+      CatalogPaymentProvider.khalti,
+      CatalogPaymentProvider.esewa,
+    ]);
+    // A key-based card reads its own connection.
+    expect(nepal.connectionOf(CatalogPaymentProvider.khalti), isNull);
+    expect(
+      nepal.connectionOf(CatalogPaymentProvider.esewa),
+      HostPaymentConnectionState.notConnected,
+    );
+    expect(_market('USD').providers, [CatalogPaymentProvider.stripe]);
+    expect(
+      OrganizerPaymentsState(
+        isOwner: true,
+        currencyCode: 'INR',
+        now: organizerNow,
+      ).connectionOf(CatalogPaymentProvider.razorpay),
+      isNull,
+    );
   });
 
   group('refunds to make', () {
@@ -310,6 +405,7 @@ void main() {
             confirmingRefundId: confirming,
           ),
           onAction: (action) => actions?.add(action),
+          onConnection: (_, _) {},
           onConfirmRefund: confirmed.add,
         ),
       );
@@ -600,6 +696,8 @@ void main() {
       findsOneWidget,
     );
     await tester.tap(find.byKey(const ValueKey('payments-razorpay-reconnect')));
-    expect(calls.actions, [OrganizerPaymentsAction.reconnect]);
+    expect(calls.connections, [
+      (CatalogPaymentProvider.razorpay, HostPaymentConnectionAction.reconnect),
+    ]);
   });
 }

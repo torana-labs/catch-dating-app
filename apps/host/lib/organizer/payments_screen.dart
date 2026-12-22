@@ -14,7 +14,6 @@ import 'package:catch_payments/data/host_organizer_bills_repository.dart';
 import 'package:catch_payments/data/host_sales_repository.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_payments/domain/host_sales.dart';
-import 'package:catch_payments/domain/organizer_key_connection.dart';
 import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -24,10 +23,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Payments and billing for one organizer. It reads the Razorpay connection,
-/// the Catch bills, the plan and the refunds to make by hand, owners only, and
-/// runs the existing connection commands (the OAuth flow stays as it is) and
-/// the refund confirm. Catch's prices, paying bills and choosing plans are on
+/// Payments and billing for one organizer. It reads the payment connection
+/// of each provider the market offers, the Catch bills, the plan and the
+/// refunds to make by hand, owners only, and runs the connection commands
+/// through one connect entry point keyed by provider (the OAuth flow stays
+/// as it is) and the refund confirm. Catch's prices, paying bills and choosing plans are on
 /// the web, never in the app.
 class OrganizerPaymentsScreen extends ConsumerWidget {
   const OrganizerPaymentsScreen({
@@ -46,27 +46,24 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
     // A retry of the refunds read owner after it failed to load.
     void retryRefunds(String organizerId) =>
         ref.invalidate(organizerRefundsControllerProvider(organizerId));
-    Future<void> act(
+    // The sign-in provider's commands, through its connection controller.
+    Future<void> signIn(
       BuildContext context,
       Organizer organizer,
       OrganizerPaymentsState state,
-      OrganizerPaymentsAction action,
+      HostPaymentConnectionAction action,
     ) async {
       final connection = hostFormPaymentControllerProvider(organizer.id);
       switch (action) {
-        case OrganizerPaymentsAction.connect:
+        case HostPaymentConnectionAction.connect:
           await ref.read(connection.notifier).connect();
-        case OrganizerPaymentsAction.reconnect:
+        case HostPaymentConnectionAction.reconnect:
           await ref.read(connection.notifier).reconnect();
-        case OrganizerPaymentsAction.refresh:
+        case HostPaymentConnectionAction.refresh:
           await ref.read(connection.notifier).refresh();
-        case OrganizerPaymentsAction.retryConnection:
+        case HostPaymentConnectionAction.retry:
           ref.invalidate(connection);
-        case OrganizerPaymentsAction.retryRefunds:
-          retryRefunds(organizer.id);
-        case OrganizerPaymentsAction.retryBills:
-          ref.read(hostOrganizerReadActionsProvider).retryBills(organizer.id);
-        case OrganizerPaymentsAction.disconnect:
+        case HostPaymentConnectionAction.disconnect:
           final ready = state.readyConnection;
           if (ready == null) return;
           final l10n = context.l10n;
@@ -85,6 +82,38 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
           );
           if (confirmed != true) return;
           await ref.read(connection.notifier).disconnect(ready.connectionId);
+      }
+    }
+
+    // The connect entry point (#2955): every card's command arrives here
+    // with its provider and goes to that provider's own flow. A key-based
+    // provider's card runs its own commands, and a provider the app cannot
+    // connect yet sends none.
+    Future<void> connectAccount(
+      BuildContext context,
+      Organizer organizer,
+      OrganizerPaymentsState state,
+      CatalogPaymentProvider provider,
+      HostPaymentConnectionAction action,
+    ) async {
+      switch (hostPaymentConnectPath(provider)) {
+        case HostPaymentConnectPath.signIn:
+          await signIn(context, organizer, state, action);
+        case HostPaymentConnectPath.secretKey || HostPaymentConnectPath.none:
+          return;
+      }
+    }
+
+    Future<void> act(
+      BuildContext context,
+      Organizer organizer,
+      OrganizerPaymentsAction action,
+    ) async {
+      switch (action) {
+        case OrganizerPaymentsAction.retryRefunds:
+          retryRefunds(organizer.id);
+        case OrganizerPaymentsAction.retryBills:
+          ref.read(hostOrganizerReadActionsProvider).retryBills(organizer.id);
         case OrganizerPaymentsAction.sales:
           await context.pushNamed<void>(
             Routes.hostOrganizerSalesScreen.name,
@@ -113,7 +142,13 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
       );
     } else {
       final isOwner = scope.isOwner;
-      final connection = isOwner
+      final currencyCode = currencyCodeForCityName(organizer.location);
+      // Only a market with a sign-in provider reads the sign-in connection.
+      final signsIn = organizerProvidersForCurrency(currencyCode).any(
+        (provider) =>
+            hostPaymentConnectPath(provider) == HostPaymentConnectPath.signIn,
+      );
+      final connection = isOwner && signsIn
           ? catchAsyncStateFromAsyncValue(
               ref.watch(hostFormPaymentControllerProvider(organizer.id)),
             )
@@ -143,10 +178,9 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
           : null;
       final refundsState = refunds?.value;
       final setupState = connection?.value;
-      final country = countryIsoCodeForCityName(organizer.location);
       final state = OrganizerPaymentsState(
         isOwner: isOwner,
-        currencyCode: currencyCodeForCityName(organizer.location),
+        currencyCode: currencyCode,
         now: now ?? DateTime.now(),
         setup: setupState?.setup,
         connectionPending: setupState?.pending ?? false,
@@ -156,11 +190,6 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
         trial: trial?.trial,
         plan: trial?.plan ?? HostPlanStatus.ticketing,
         sales: sales,
-        keyProviders: OrganizerKeyPaymentProvider.forCountry(country),
-        offersRazorpay: offersProvider(
-          country,
-          CatalogPaymentProvider.razorpay,
-        ),
         refunds: refundsState?.refunds,
         refundsError: refundsState?.error ?? refunds?.error,
         confirmingRefundId: refundsState?.confirmingPaymentId,
@@ -170,7 +199,10 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
       // flow it serves is not pursued (#1125). The backend is kept.
       body = OrganizerPaymentsBody(
         state: state,
-        onAction: (action) => unawaited(act(context, organizer, state, action)),
+        onAction: (action) => unawaited(act(context, organizer, action)),
+        onConnection: (provider, action) => unawaited(
+          connectAccount(context, organizer, state, provider, action),
+        ),
         onConfirmRefund: (refund) => unawaited(
           ref
               .read(organizerRefundsControllerProvider(organizer.id).notifier)

@@ -4,23 +4,63 @@ import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_payments/domain/organizer_key_connection.dart';
 import 'package:catch_payments/domain/organizer_refund.dart';
+import 'package:catch_payments/domain/payment_markets.dart';
+import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:flutter/foundation.dart';
 
-/// What a control on Payments and billing asks for.
-enum OrganizerPaymentsAction {
+/// What a control on Payments and billing asks for, other than a provider
+/// connection's own commands ([HostPaymentConnectionAction]).
+enum OrganizerPaymentsAction { refunds, sales, retryBills, retryRefunds }
+
+/// What a provider's connection card asks for. Every card sends it with its
+/// provider to the one connect entry point, which names no provider and
+/// picks the provider's own flow (#2955).
+enum HostPaymentConnectionAction {
   connect,
   reconnect,
   refresh,
   disconnect,
-  refunds,
-  sales,
-  retryBills,
-  retryConnection,
-  retryRefunds,
+
+  /// Read the connection again after the first read failed.
+  retry,
 }
 
-/// Payments and billing as plain values: the Razorpay connection, the
-/// Catch bills, and whether the viewer may see money at all.
+/// How the app connects a provider's account.
+enum HostPaymentConnectPath {
+  /// The organizer signs in at the provider and grants access (OAuth);
+  /// the app opens the sign-in and reads the result.
+  signIn,
+
+  /// The organizer pastes a secret key from their merchant dashboard; the
+  /// provider's key connection card runs its own commands.
+  secretKey,
+
+  /// The app has no way to connect it yet, so its card shows status only.
+  none,
+}
+
+/// The provider-keyed table of connect paths: the one place that says how
+/// each provider of the catalog connects in the app. Stripe has a hosted
+/// onboarding callable but no reader of its connection in the app yet, and
+/// eSewa has no connection callable yet, so both show status only.
+HostPaymentConnectPath hostPaymentConnectPath(
+  CatalogPaymentProvider provider,
+) => switch (provider) {
+  CatalogPaymentProvider.razorpay => HostPaymentConnectPath.signIn,
+  CatalogPaymentProvider.khalti || CatalogPaymentProvider.esewa =>
+    hostKeyPaymentProvider(provider) == null
+        ? HostPaymentConnectPath.none
+        : HostPaymentConnectPath.secretKey,
+  CatalogPaymentProvider.stripe => HostPaymentConnectPath.none,
+};
+
+/// The key-based provider [provider] is, when the app can connect it by key.
+OrganizerKeyPaymentProvider? hostKeyPaymentProvider(
+  CatalogPaymentProvider provider,
+) => OrganizerKeyPaymentProvider.values.asNameMap()[provider.name];
+
+/// Payments and billing as plain values: the organizer's payment
+/// connections, the Catch bills, and whether the viewer may see money at all.
 @immutable
 class OrganizerPaymentsState {
   const OrganizerPaymentsState({
@@ -35,8 +75,6 @@ class OrganizerPaymentsState {
     this.trial,
     this.plan = HostPlanStatus.ticketing,
     this.sales,
-    this.keyProviders = const [],
-    this.offersRazorpay = true,
     this.refunds,
     this.refundsError,
     this.confirmingRefundId,
@@ -49,7 +87,9 @@ class OrganizerPaymentsState {
   /// The clock that decides whether a sent bill is overdue.
   final DateTime now;
 
-  /// The organizer's Razorpay setup; null while it is first read.
+  /// The organizer's sign-in connection setup, for the provider of the
+  /// market whose connect path is [HostPaymentConnectPath.signIn]; null
+  /// while it is first read.
   final HostFormPaymentSetup? setup;
 
   /// A connect, reconnect, refresh or disconnect is running.
@@ -71,14 +111,6 @@ class OrganizerPaymentsState {
   /// This month's own sales so far; null while read or unreadable.
   final HostSalesSummary? sales;
 
-  /// The key-based providers (Khalti in Nepal) the organizer's market
-  /// offers; each gets its own connection section.
-  final List<OrganizerKeyPaymentProvider> keyProviders;
-
-  /// Whether Razorpay serves the organizer's market. Outside it the screen
-  /// shows no Razorpay tile and no Razorpay setup row.
-  final bool offersRazorpay;
-
   /// The refunds the organizer owes guests and makes by hand, where the
   /// payment's provider has no refund API; oldest due first, null while
   /// first read or when unreadable.
@@ -90,7 +122,21 @@ class OrganizerPaymentsState {
   /// The payment whose refund is being confirmed; null when none is.
   final String? confirmingRefundId;
 
-  HostRazorpayConnectionState? get connection => setup?.razorpayConnectionState;
+  /// The providers the organizer's market collects through, in catalog
+  /// order; each gets its own connection card.
+  List<CatalogPaymentProvider> get providers =>
+      organizerProvidersForCurrency(currencyCode);
+
+  /// Where [provider]'s connection stands, keyed by provider. Null while a
+  /// sign-in connection is first read, and for a key-based provider, whose
+  /// own card reads it. Nothing in the app starts a connection for a
+  /// provider it cannot connect, so that one reads as not connected.
+  HostPaymentConnectionState? connectionOf(CatalogPaymentProvider provider) =>
+      switch (hostPaymentConnectPath(provider)) {
+        HostPaymentConnectPath.signIn => setup?.connectionState,
+        HostPaymentConnectPath.secretKey => null,
+        HostPaymentConnectPath.none => HostPaymentConnectionState.notConnected,
+      };
 
   /// The live connection that takes payments, for Disconnect.
   HostFormPaymentConnection? get readyConnection =>

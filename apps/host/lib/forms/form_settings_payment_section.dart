@@ -230,8 +230,8 @@ class HostFormFeeSection extends StatelessWidget {
               status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
               onPressed: busy ? null : onConnect,
             ),
-          ] else if (setup.razorpayConnectionState !=
-              HostRazorpayConnectionState.ready) ...[
+          ] else if (setup.connectionState !=
+              HostPaymentConnectionState.ready) ...[
             CatchText(
               l10n.hostFormPaymentConnectHelp,
               variant: CatchTextVariant.bodySmall,
