@@ -17,6 +17,7 @@
     {"name":"reviewsHistoryScreen","path":"/you/reviews","parent":null,"shell":null},
     {"name":"paymentConfirmationScreen","path":"/payment-confirmation","parent":null,"shell":null},
     {"name":"paymentReturnScreen","path":"/app/booking/:eventId","parent":null,"shell":null},
+    {"name":"myMembershipsLinkScreen","path":"/app/memberships","parent":null,"shell":null},
     {"name":"eventLocationMapScreen","path":"/events/:eventId/location","parent":null,"shell":null},
     {"name":"eventChatScreen","path":"/events/:eventId/chat","parent":null,"shell":null},
     {"name":"eventParticipantProfileScreen","path":"/events/:eventId/chat/people/:participantUid","parent":null,"shell":null},

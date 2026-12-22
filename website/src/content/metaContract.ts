@@ -20,6 +20,7 @@ export const staticMetaKeys = [
   "account",
   "host_billing",
   "walkthrough_manage",
+  "app_memberships",
   "public_form",
   "organizers",
   "claim",

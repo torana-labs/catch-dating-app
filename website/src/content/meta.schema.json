@@ -84,6 +84,9 @@
         "walkthrough_manage": {
           "$ref": "#/$defs/staticMeta"
         },
+        "app_memberships": {
+          "$ref": "#/$defs/staticMeta"
+        },
         "public_form": {
           "$ref": "#/$defs/staticMeta"
         },

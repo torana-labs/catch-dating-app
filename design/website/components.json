@@ -5820,6 +5820,27 @@
       "notes": "/host/billing/: the organiser owner's billing on the web (trial, plan with prices, bills to pay, tools-only buy or cancel); private and noindex; signed out it offers the sign-in sheet. The native Host app shows status only (App Store 3.1.3(f))."
     },
     {
+      "id": "route_app_memberships",
+      "kind": "route",
+      "routeIds": [
+        "app_memberships"
+      ],
+      "owner": "features/appMemberships",
+      "source": "website/src/features/appMemberships/AppMembershipsPage.tsx",
+      "exportName": "AppMembershipsPage",
+      "css": [
+        "packages/web-ui/src/components/CatchCtaSection.module.css",
+        "packages/web-ui/src/components/CatchStoreButton.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "default"
+        ]
+      },
+      "notes": "/app/memberships: a renewal reminder's link when the app does not open it; one CatchCtaSection saying to open the app on the phone, with the guest app's store badges (useAppDownloadCtas). Never reads ?m=; noindex, no analytics."
+    },
+    {
       "id": "route_walkthrough_manage",
       "kind": "route",
       "routeIds": [

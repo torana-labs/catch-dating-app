@@ -32,8 +32,9 @@ const receiptEmail = defineBoolean("GUEST_RECEIPT_EMAIL_ENABLED",
   {default: false});
 const receiptWhatsapp = defineBoolean("GUEST_RECEIPT_WHATSAPP_ENABLED",
   {default: false});
-// Prepaid membership renewal reminders (hostMemberships/renewals.ts). Keep
-// both off until the website's renewal page (/membership/renew) ships.
+// Prepaid membership renewal reminders (hostMemberships/renewals.ts). They
+// link to the app's My memberships screen (/app/memberships). Keep both off
+// until its renewal action (#3193) ships in a consumer build.
 const renewalEmail = defineBoolean(
   "HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED", {default: false});
 const renewalWhatsapp = defineBoolean(

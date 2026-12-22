@@ -1299,6 +1299,35 @@
       }
     },
     {
+      "id": "app_memberships",
+      "kind": "static",
+      "path": "/app/memberships/",
+      "pageKey": "app_memberships",
+      "source": "website/src/features/appMemberships/AppMembershipsPage.tsx",
+      "metaKey": "app_memberships",
+      "staticOutput": "postbuild",
+      "indexing": "noindex-follow",
+      "sitemap": "excluded",
+      "notes": "Where a prepaid membership renewal reminder's link (/app/memberships?m=<membershipId>) lands when the consumer app does not open it, as on a laptop: it says to open the app on the phone, where My memberships renews, and offers the guest app's store badges. It never reads or shows ?m=, shows nothing about the member and needs no sign-in. The app claims the address (apple-app-site-association, the consumer Android overlay). Noindex, out of the sitemap, no analytics.",
+      "review": {
+        "priority": "p2",
+        "status": "planned",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "default"
+        ],
+        "stateCoverage": {
+          "storybook": [],
+          "manual": [
+            "default"
+          ]
+        }
+      }
+    },
+    {
       "id": "walkthrough_manage",
       "kind": "static",
       "path": "/start/walkthrough/manage/",

@@ -25,13 +25,15 @@ export const renewalReminderMessageType =
   "hostMembershipRenewalReminder" as const;
 
 /**
- * The website page that opens a fresh renewal checkout for a membership. A
+ * The link that opens the member's My memberships screen in the consumer
+ * app, where a prepaid member renews. Prepaid members join only in the app,
+ * so every recipient has it; only /app/... addresses open the app. A
  * provider's payment page cannot be linked instead: Khalti's expire.
  * @param {string} membershipId The membership.
  * @return {string} The link.
  */
 export function renewalLink(membershipId: string): string {
-  return brandWebUrl(`/membership/renew?m=${encodeURIComponent(
+  return brandWebUrl(`/app/memberships?m=${encodeURIComponent(
     membershipId)}`);
 }
 

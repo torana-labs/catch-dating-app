@@ -33,6 +33,22 @@
                     android:host="joinoutmore.com"
                     android:pathPrefix="/app/booking/"/>
             </intent-filter>
+            <!-- A prepaid membership renewal reminder links
+                 /app/memberships?m=<membershipId>; the app opens My
+                 memberships, where the member renews. -->
+            <intent-filter
+                android:autoVerify="true">
+                <action
+                    android:name="android.intent.action.VIEW"/>
+                <category
+                    android:name="android.intent.category.DEFAULT"/>
+                <category
+                    android:name="android.intent.category.BROWSABLE"/>
+                <data
+                    android:scheme="https"
+                    android:host="joinoutmore.com"
+                    android:path="/app/memberships"/>
+            </intent-filter>
         </activity>
     </application>
 </manifest>

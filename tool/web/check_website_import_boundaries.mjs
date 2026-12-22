@@ -21,6 +21,8 @@ if (args.help) {
 }
 
 const allowedFeatureImports = new Map([
+  // A renewal reminder's open-the-app page offers the shared store badges.
+  ["appMemberships", new Set(["marketing"])],
   // Proving a claim needs an account-ready profile, so the claim page reuses
   // the shared account step that follow and registration use.
   ["claims", new Set(["account", "marketing", "organizers"])],

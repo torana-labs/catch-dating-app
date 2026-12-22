@@ -119,6 +119,20 @@ describe("consolidated public sitemap", () => {
       expect(publicAdPage(path)).toBeNull();
     }
   });
+  it("serves a renewal reminder's app link under its own private page key", () => {
+    expect(getPageKey("/app/memberships")).toBe("app_memberships");
+    expect(getPageKey("/app/memberships/")).toBe("app_memberships");
+    // The app page (/app/) is its own playbook page; nothing deeper is a page.
+    expect(getPageKey("/app/")).toBe("playbook");
+    expect(getPageKey("/app/memberships/hm_x/")).toBe("not_found");
+    expect(pageMeta.app_memberships.robots).toBe("noindex, follow");
+    expect(retiredMarketingDestination({pathname: "/app/memberships", search: "?m=hm_x", hash: ""})).toBeNull();
+    // The link names the membership: no analytics, error reports or ad tags.
+    for (const path of ["/app/memberships", "/app/memberships/"]) {
+      expect(isPrivateEventUpdatePath(path)).toBe(true);
+      expect(publicAdPage(path)).toBeNull();
+    }
+  });
   it("leaves credential-bearing transactional paths and canonical profiles untouched", () => {
     for (const pathname of ["/booking/event", "/offer", "/invite/token", "/f/form", "/rsvp/token", "/join/runtime", "/event-update/link", "/demo/invitation", "/rehearse/id", "/organizers/moonmoth/", "/events/id", "/claim/real-id"]) {
       expect(retiredMarketingDestination({pathname, search: "?token=private", hash: "#credential"})).toBeNull();

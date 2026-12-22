@@ -127,7 +127,7 @@ test("a reminder speaks of a renewal and links a fresh renewal checkout",
   () => {
     const link = renewalLink(membershipId);
     assert.equal(link,
-      `${BRAND.web.origin}/membership/renew?m=${membershipId}`);
+      `${BRAND.web.origin}/app/memberships?m=${membershipId}`);
     for (const kind of ["lead", "due"] as const) {
       const rendered = renderRenewalReminder({membershipId,
         membership: membership(), kind, periodEndMillis: end,

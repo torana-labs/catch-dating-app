@@ -25,7 +25,7 @@ export const resolvePublicRoute = cache(async (pathname: string) => {
   const event = getEventDetailForPath(pathname, buildPublicEventDetailRecords(catalog.listings, catalog.readAt));
   const routes: Record<string, PageKey> = {"/": "home", "/explore": "visitor_discovery", "/cities": "cities", "/host": "host",
     "/weddings": "weddings", "/weddings/apply": "weddings", "/organizers": "organizers", "/privacy": "privacy", "/terms": "terms", "/help": "help",
-    "/delete-account": "account_deletion", "/refunds": "refunds", "/contact": "contact", "/claim": "claim",
+    "/delete-account": "account_deletion", "/app/memberships": "app_memberships", "/refunds": "refunds", "/contact": "contact", "/claim": "claim",
     "/listings/request": "listing_requests", "/listings/policy": "listing_requests", "/listings/notice-and-takedown": "listing_requests"};
   const city = cityForPath(key);
   // A city-by-format or new-to-the-city page reads its city here, before the playbook pages: whether

@@ -17,6 +17,10 @@
               "payment": "pp_*"
             },
             "comment": "A hosted payment page returns a guest who paid in the app here with our paymentId. The website's /booking/* stays in the browser."
+          },
+          {
+            "/": "/app/memberships",
+            "comment": "A prepaid membership renewal reminder opens My memberships, where the member renews."
           }
         ]
       },
@@ -35,6 +39,10 @@
               "payment": "pp_*"
             },
             "comment": "A hosted payment page returns a guest who paid in the app here with our paymentId. The website's /booking/* stays in the browser."
+          },
+          {
+            "/": "/app/memberships",
+            "comment": "A prepaid membership renewal reminder opens My memberships, where the member renews."
           }
         ]
       }
