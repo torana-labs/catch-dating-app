@@ -2,6 +2,7 @@
 import {OUTREACH_QUEUE, OUTREACH_TEMPLATES, queueEntryForApprovedDraft,
   readTemplates} from "../sales/outreach";
 import {foundingPlacesOpen} from "../sales/foundingOffer";
+import {draftTrackedLink, mintOutreachLink, trackedOutreachMessage} from "../sales/outreachLinks";
 import {assertSalesMaterialPrivacyOpen} from "../sales/privacyBoundary";
 import {assertSalesPrivacyOpen, assertSalesPrivacyOpenRead} from "../salesPrivacy/model";
 import {invalidateFitQueueInTransaction} from "../salesFitQueue/service";
@@ -919,6 +920,11 @@ async function persistOperationsDraft(tx: FirebaseFirestore.Transaction,
   if (prior.exists) {
     return fail("already-exists", "Draft identity already exists.");
   }
+  // Partner drafts keep their own copy flow and get no tracked link yet.
+  const trackedLink = participantScope ? null : mintOutreachLink(tx, db, {
+    draftId: draft.draftId, organizerId: sourceRequest.organizerId,
+    opportunityId: sourceRequest.opportunityId, channel: sourceRequest.channel,
+  }, now);
   const stored = {schemaVersion: 1, classification: "sales_private",
     draftId: draft.draftId, organizerId: sourceRequest.organizerId,
     contactId: sourceRequest.contactId,
@@ -928,6 +934,7 @@ async function persistOperationsDraft(tx: FirebaseFirestore.Transaction,
     inputHash: draft.inputHash, draft, status: "pending_review",
     createdAt: now, createdBy: actorUid,
     reviewedAt: null, reviewedBy: null,
+    ...(trackedLink ? {trackedLink} : {}),
     ...(participantScope ? {participantScope} : {})};
   tx.create(ref, stored);
   return {draftId: draft.draftId, draft, status: stored.status};
@@ -1081,8 +1088,12 @@ export async function copyOutreachDraft(deps: IntelligenceDeps,
           stored.draft.contentHash !== expectedContentHash) {
         return fail("failed-precondition", "Current reviewed draft is required for copying.");
       }
+      const link = draftTrackedLink(stored);
       return {draftId, subject: stored.draft.subject as string | null,
-        text: stored.draft.text as string, exactContentHash: expectedContentHash,
+        text: stored.draft.text as string,
+        link: link?.url ?? null,
+        message: trackedOutreachMessage(stored.draft.text as string, link),
+        exactContentHash: expectedContentHash,
         copiedAt: now, sendAuthority: false, providerConfirmed: false};
     }, async (tx) => {
       await requireCurrentDraft(deps, principal, tx, draftId);
@@ -1097,7 +1108,8 @@ export async function getOutreachDraft(deps: IntelligenceDeps,
   await deps.authorize(principal, false);
   const result = await deps.db.runTransaction(async (tx) => {
     const {stored} = await requireCurrentDraft(deps, principal, tx, draftId);
-    return {draftId, draft: stored.draft, status: stored.status,
+    return {draftId, draft: stored.draft,
+      trackedLink: draftTrackedLink(stored), status: stored.status,
       reviewedAt: stored.reviewedAt, reviewedBy: stored.reviewedBy,
       sendAuthority: false};
   });

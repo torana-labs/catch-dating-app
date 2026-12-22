@@ -1,0 +1,108 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/sales_outreach_links.schema.json",
+  "title": "SalesOutreachLinkDocument",
+  "description": "Private tracked outreach link, minted with one outreach draft. The document id is a hash of the link's random token, so the collection never holds a working link. Counts record opens of an approved draft's link whose account is not suppressed; an open is someone opening the link we sent, never proof the organizer did.",
+  "x-firestore-collection": "salesOutreachLinks",
+  "x-firestore-path": "salesOutreachLinks/{linkId}",
+  "x-document-id-field": "linkId",
+  "x-owner": "private Sales outreach links",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "classification",
+    "linkId",
+    "draftId",
+    "organizerId",
+    "opportunityId",
+    "channel",
+    "createdAt",
+    "expiresAt",
+    "personOpens",
+    "automatedOpens",
+    "recordedOpens",
+    "firstPersonOpenAt",
+    "lastPersonOpenAt",
+    "lastOpenedAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "classification": {
+      "const": "sales_private"
+    },
+    "linkId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "draftId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "organizerId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "opportunityId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "channel": {
+      "enum": [
+        "message",
+        "email"
+      ]
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "After this time an open is not recorded; the link still redirects."
+    },
+    "personOpens": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Opens that looked like a person in a browser or app."
+    },
+    "automatedOpens": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Link previews, mail scanners, prefetches and other automatic fetches."
+    },
+    "recordedOpens": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Opens kept as outreachLinkOpens documents; later opens only raise the counts."
+    },
+    "firstPersonOpenAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "lastPersonOpenAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "lastOpenedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    }
+  }
+}

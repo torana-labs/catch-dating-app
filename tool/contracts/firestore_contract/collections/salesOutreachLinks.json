@@ -1,0 +1,20 @@
+{
+  "id": "salesOutreachLinks",
+  "path": "salesOutreachLinks/{linkId}",
+  "rulesMatch": "/salesOutreachLinks/{privateDocument=**}",
+  "typescriptInterface": "SalesOutreachLinkDocument",
+  "rulesTestFile": "functions/test/salesPrivate.rules.test.cjs",
+  "owner": "private Sales outreach links",
+  "writerContext": "sales",
+  "read": "server only",
+  "write": "server only",
+  "exportedFunctions": [
+    "openOutreachLink"
+  ],
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "A link open is looked up by a hash of the token in the visited path, so it needs a document keyed by that hash. salesOutreachDrafts holds the integrity-checked draft and its review, salesOutreachQueue the send lease, and salesActivities what the team did; none can take a write from a public redirect without weakening its integrity checks or inflating activity counts.",
+    "readers": [
+      "functions/src/admin/sales/outreachLinks.ts"
+    ]
+  }
+}

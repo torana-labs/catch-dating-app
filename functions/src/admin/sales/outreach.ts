@@ -8,6 +8,7 @@ import {
 } from "../../listingSuppressions/registry";
 import {appendOpportunityStageHistory} from "../salesCommercial/service";
 import {foundingPlacesOpen} from "./foundingOffer";
+import {draftTrackedLink, trackedOutreachMessage} from "./outreachLinks";
 import {PRIVACY_RESTRICTIONS} from "../salesPrivacy/model";
 import {evaluateQualification} from "./qualificationPolicy";
 import {salesRelationshipId} from "./records";
@@ -308,9 +309,13 @@ export async function nextOutreach(tx: FirebaseFirestore.Transaction,
     }
     candidate.newThread = priorQueue.docs.length === 0 &&
       priorActivity.docs.length === 0;
+    const link = draftTrackedLink(stored);
     candidate.item = {draftId: entry.draftId, organizerId: entry.organizerId,
       organizerName: name, opportunityId: entry.opportunityId, ...recipient,
       subject: stored?.draft.subject ?? null, text: stored?.draft.text,
+      // Send `message` as given: the approved text and its tracked link.
+      link: link?.url ?? null,
+      message: trackedOutreachMessage(String(stored?.draft.text ?? ""), link),
       contentHash: entry.contentHash, newThread: candidate.newThread};
   }
 

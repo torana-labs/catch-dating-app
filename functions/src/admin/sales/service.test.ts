@@ -1536,6 +1536,26 @@ test("no policy, no messages; only the Admin Owner saves one", async () => {
   /changed since review/u);
 });
 
+test("next hands out the approved text with its tracked link as the message",
+  async () => {
+    const {db, deps} = outreachFixture();
+    const url = "https://example.test/go/Ab3dEf6hIj9k";
+    db.docs.set("salesOutreachDrafts/draft-1", {
+      ...db.docs.get("salesOutreachDrafts/draft-1"),
+      trackedLink: {linkId: "a".repeat(64), url,
+        expiresAt: "2027-04-19T00:00:00.000Z"}});
+    await executeSalesAction(owner, "outreach.policy.save",
+      {requestId: "req-policy-01", expectedRevision: 0, policy}, deps);
+    const next = await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-0001", limit: 5}, deps);
+    const items = next.items as Doc[];
+    assert.deepEqual([items[0].link, items[0].message],
+      [url, `Hello, club 1.\n\n${url}`]);
+    // A draft recorded before links carries none.
+    assert.deepEqual([items[1].link, items[1].message],
+      [null, "Hello, club 2."]);
+  });
+
 test("next leases up to the cap of new conversations, one per organizer",
   async () => {
     const {db, deps} = outreachFixture();
