@@ -165,7 +165,7 @@ export type CatchAcquisitionEvent =
       receipt: {authority: "claim_decision"; status: "approved"}}
   | {name: "organizer_activated"; eventId: string;
       receipt: {authority: "first_real_event_checkin"; firstActivation: true}}
-  | {name: "purchase"; eventId: string; transactionId: string; value: number; currency: "INR";
+  | {name: "purchase"; eventId: string; transactionId: string; value: number; currency: string;
       receipt: {authority: "catch_payment_settlement"; status: "settled"; audience: "organizer"}};
 
 export interface SafeAcquisitionEvent {
@@ -180,6 +180,8 @@ export interface MeasurementContext {
   campaign?: Record<string, unknown>;
   attribution?: CatchBrowserAttribution | null;
 }
+/** An ISO 4217 code: the settlement's own currency, never one this file names. */
+const isoCurrencyCode = (code: unknown): code is string => typeof code === "string" && /^[A-Z]{3}$/u.test(code);
 const forms: readonly AcquisitionForm[] = ["member_waitlist", "host_lead", "host_application", "claim"];
 const opaqueId = (id: unknown): id is string =>
   typeof id === "string" && /^(?:waitlist|host_lead|catch)_[0-9]{13}_(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-z0-9]{8,24})$/u.test(id);
@@ -238,7 +240,7 @@ export function safeAcquisitionEvent(input: CatchAcquisitionEvent, context: Meas
       parameters.audience = "organizer";
       break;
     case "purchase":
-      if (!opaqueId(input.eventId) || !opaqueId(input.transactionId) || input.currency !== "INR" ||
+      if (!opaqueId(input.eventId) || !opaqueId(input.transactionId) || !isoCurrencyCode(input.currency) ||
           !Number.isFinite(input.value) || input.value <= 0 || input.value > 10_000_000 ||
           input.receipt?.authority !== "catch_payment_settlement" || input.receipt.status !== "settled" ||
           input.receipt.audience !== "organizer") return null;
