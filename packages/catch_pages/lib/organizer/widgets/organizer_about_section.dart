@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_pages/organizer/organizer_host_identity_row.dart';
 import 'package:catch_pages/reviews/reviews_section.dart';
 import 'package:catch_reviews/domain/review.dart';
@@ -17,29 +18,16 @@ typedef OrganizerHostMessageHandler =
 
 /// Reviews, as the board lays them out: the average in display figures
 /// with the count, a bar for each star, the line on who can review, then
-/// the latest reviews from the shared reviews list.
+/// the latest reviews.
 class OrganizerRatingSection extends StatelessWidget {
-  const OrganizerRatingSection({
-    super.key,
-    required this.organizer,
-    required this.reviews,
-    required this.currentUid,
-  });
+  const OrganizerRatingSection({super.key, required this.page});
 
-  final Organizer organizer;
-  final List<Review> reviews;
-  final String? currentUid;
+  final OrganizerPage page;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final rated = organizer.verifiedRating;
-    final counts = {
-      for (var stars = 5; stars >= 1; stars--)
-        stars: reviews
-            .where((review) => review.rating.clamp(1, 5) == stars)
-            .length,
-    };
+    final summary = page.reviewSummary;
     return CatchSection(
       title: l10n.organizerPageReviews,
       dividers: CatchSectionPlacement.none,
@@ -47,36 +35,38 @@ class OrganizerRatingSection extends StatelessWidget {
         CatchStack(
           gap: CatchStackGap.g16,
           children: [
-            if (rated != null)
+            if (summary.rating case final rating?)
               CatchStack(
                 direction: CatchStackDirection.row,
                 gap: CatchStackGap.g16,
                 align: CatchStackAlign.center,
                 children: [
                   CatchText(
-                    rated.average.toStringAsFixed(1),
+                    rating.toStringAsFixed(1),
                     variant: CatchTextVariant.displayXl,
                     numeric: true,
                   ),
                   Flexible(
                     child: CatchText(
-                      l10n.organizerPageReviewCount(count: rated.count),
+                      l10n.organizerPageReviewCount(
+                        count: summary.verifiedCount,
+                      ),
                       variant: CatchTextVariant.bodySmall,
                       tone: CatchTextTone.secondary,
                     ),
                   ),
                 ],
               ),
-            if (reviews.isNotEmpty)
+            if (summary.count > 0)
               CatchStack(
                 gap: CatchStackGap.g6,
                 children: [
                   for (final MapEntry(key: stars, value: count)
-                      in counts.entries)
+                      in summary.byStars.entries)
                     OrganizerStarsRow(
                       stars: stars,
                       count: count,
-                      total: reviews.length,
+                      total: summary.count,
                     ),
                 ],
               ),
@@ -85,13 +75,44 @@ class OrganizerRatingSection extends StatelessWidget {
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
             ),
-            OrganizerReviewsSection(reviews: reviews, currentUid: currentUid),
+            OrganizerReviewsSection(
+              reviews: [
+                for (final review in page.latestReviews)
+                  organizerPageReviewCard(review, page.organizerId),
+              ],
+              currentUid: null,
+            ),
           ],
         ),
       ],
     );
   }
 }
+
+/// A page review as the shared review card takes it. The record never names
+/// the reviewer's account or the host's, so neither can this.
+Review organizerPageReviewCard(
+  OrganizerPageReview review,
+  String organizerId,
+) => Review(
+  id: review.id ?? '',
+  organizerId: organizerId,
+  reviewerName: review.reviewerName,
+  rating: review.rating,
+  comment: review.comment,
+  createdAt: review.createdAt,
+  ownerResponse: switch (review.reply) {
+    final reply? => ReviewOwnerResponse(
+      hostUserId: '',
+      hostName: reply.hostName,
+      hostAvatarUrl: reply.hostAvatarUrl,
+      message: reply.message,
+      createdAt: reply.updatedAt,
+      updatedAt: reply.updatedAt,
+    ),
+    null => null,
+  },
+);
 
 /// "5 stars", the bar and the count for one star rating.
 class OrganizerStarsRow extends StatelessWidget {
@@ -141,51 +162,29 @@ class OrganizerStarsRow extends StatelessWidget {
 
 /// About: the organiser in their own words, their formats as tags, and who
 /// runs it, each host a row that opens their profile, with Message where the
-/// guest may write to them. Nothing when none of that is known.
+/// guest may write to them.
 class OrganizerAboutSection extends StatelessWidget {
   const OrganizerAboutSection({
     super.key,
-    required this.organizer,
+    required this.page,
+    required this.hosts,
     required this.messageableHostUids,
     this.isMessageHostPending = false,
     this.onViewHostProfile,
     this.onMessageHost,
   });
 
-  final Organizer organizer;
+  final OrganizerPage page;
+  final List<OrganizerHostProfile> hosts;
   final Set<String> messageableHostUids;
   final bool isMessageHostPending;
   final OrganizerHostProfileHandler? onViewHostProfile;
   final OrganizerHostMessageHandler? onMessageHost;
 
-  /// What they run, as the website's format tags: each activity, then the
-  /// organiser's own tags that do not repeat one.
-  static List<String> formatsOf(Organizer organizer) {
-    final activities = [
-      for (final activity
-          in organizer.hostDefaults.effectiveSupportedActivityKinds)
-        activity.label,
-    ];
-    final seen = {for (final label in activities) label.toLowerCase()};
-    return [
-      ...activities,
-      for (final tag in visibleOrganizerTags(organizer, limit: 6))
-        if (seen.add(tag.toLowerCase())) tag,
-    ];
-  }
-
-  /// Whether the section has anything to show.
-  static bool hasContent(Organizer organizer) =>
-      organizer.description.trim().isNotEmpty ||
-      formatsOf(organizer).isNotEmpty ||
-      organizer.displayHostProfiles.isNotEmpty;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = organizer.description.trim();
-    final tags = formatsOf(organizer);
-    final hosts = organizer.displayHostProfiles;
+    final tags = page.formats;
     final viewProfile = onViewHostProfile;
     final message = onMessageHost;
     return CatchSection(
@@ -195,7 +194,7 @@ class OrganizerAboutSection extends StatelessWidget {
         CatchStack(
           gap: CatchStackGap.g16,
           children: [
-            if (text.isNotEmpty) CatchText(text),
+            CatchText(page.description),
             if (tags.isNotEmpty)
               OrganizerTagList(tags: tags, tone: CatchBadgeTone.neutral),
             if (hosts.isNotEmpty)

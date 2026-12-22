@@ -1,5 +1,5 @@
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_pages/organizer/organizer_action_keys.dart';
 import 'package:catch_pages/organizer/organizer_authority_badge.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
@@ -36,11 +36,25 @@ class OrganizerFollowHandlers {
 class OrganizerPageCover extends StatelessWidget {
   const OrganizerPageCover({
     super.key,
-    required this.organizer,
+    required this.organizerId,
+    required this.name,
+    required this.imageUrl,
     required this.bleed,
+    this.color,
   });
 
-  final Organizer organizer;
+  OrganizerPageCover.of(OrganizerPage page, {super.key, required this.bleed})
+    : organizerId = page.organizerId,
+      name = page.name,
+      imageUrl = page.coverUrl,
+      color = organizerPageCoverColor(page);
+
+  final String organizerId;
+  final String name;
+  final String? imageUrl;
+
+  /// Shown until the picture arrives, or when there is none.
+  final CatchNetworkImageColor? color;
   final bool bleed;
 
   /// The board's cover shape, width over height.
@@ -49,16 +63,16 @@ class OrganizerPageCover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final image = CatchNetworkImage(
-      organizer.primaryOrganizerPhotoUrl ?? '',
+      imageUrl ?? '',
       aspect: bleed ? aspect : null,
       corner: bleed ? CatchNetworkImageSize.none : CatchNetworkImageSize.lg,
-      placeholder: organizerPageCoverColor(organizer),
-      semanticLabel: context.l10n.organizerPageCoverAlt(name: organizer.name),
+      placeholder: color,
+      semanticLabel: context.l10n.organizerPageCoverAlt(name: name),
     );
     final expanded =
         CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
     return Hero(
-      tag: organizerInteractionHeroTag(organizer.id),
+      tag: organizerInteractionHeroTag(organizerId),
       child: bleed
           ? image
           : SizedBox(
@@ -76,16 +90,14 @@ class OrganizerPageCover extends StatelessWidget {
 /// listing has got when it is not verified), where they are and their
 /// handle, and one line of numbers that each have data behind them.
 class OrganizerIdentitySection extends StatelessWidget {
-  const OrganizerIdentitySection({super.key, required this.organizer});
+  const OrganizerIdentitySection({super.key, required this.page});
 
-  final Organizer organizer;
+  final OrganizerPage page;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final verified = organizerPageVerified(organizer);
-    final place = organizerPagePlaceLine(organizer);
-    final stats = organizerPageStatsLine(organizer, l10n);
+    final stats = organizerPageStatsLine(page, l10n);
     final compact =
         CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
     return CatchStack(
@@ -93,8 +105,8 @@ class OrganizerIdentitySection extends StatelessWidget {
       children: [
         CatchAvatar.system(
           size: CatchAvatarSize.xl,
-          name: organizer.name,
-          imageUrl: organizer.logoPhotoUrl,
+          name: page.name,
+          imageUrl: page.logoUrl,
           variant: CatchAvatarVariant.square,
         ),
         CatchStack(
@@ -104,26 +116,23 @@ class OrganizerIdentitySection extends StatelessWidget {
           children: [
             Flexible(
               child: CatchText(
-                organizer.name,
+                page.name,
                 variant: compact
                     ? CatchTextVariant.pageTitle
                     : CatchTextVariant.displayLg,
               ),
             ),
-            if (verified)
+            if (page.verified)
               CatchIcon(CatchIcons.verified, label: l10n.organizerPageVerified),
           ],
         ),
-        if (!verified)
-          OrganizerAuthorityBadge(
-            state: organizer.organizerAuthority.trustState,
-          ),
-        if (place.isNotEmpty)
-          CatchText(
-            place,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
+        if (!page.verified)
+          OrganizerAuthorityBadge(state: organizerPageTrust(page.claim)),
+        CatchText(
+          organizerPagePlaceLine(page),
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
+        ),
         if (stats.isNotEmpty)
           CatchText(stats, variant: CatchTextVariant.labelAction),
       ],

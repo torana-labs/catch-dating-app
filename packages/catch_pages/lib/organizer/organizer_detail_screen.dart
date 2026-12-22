@@ -11,6 +11,7 @@ import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_pages/organizer/organizer_host_contact_controller.dart';
 import 'package:catch_pages/organizer/organizer_share.dart';
 import 'package:catch_pages/organizer/widgets/organizer_detail_body.dart';
+import 'package:catch_pages/organizer/widgets/organizer_identity_section.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
@@ -23,7 +24,6 @@ import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/routing/route_contract.dart';
-import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -48,12 +48,6 @@ class OrganizerDetailScreen extends ConsumerWidget {
     final currentUidState = catchAsyncStateFromAsyncValue(currentUidAsync);
     final currentUid = currentUidState.value;
 
-    final currentUserProfileAsync = ref.watch(watchUserProfileProvider);
-    final currentUserProfileState = catchAsyncStateFromAsyncValue(
-      currentUserProfileAsync,
-    );
-    final currentUserProfile = currentUserProfileState.value;
-
     OrganizerFollow? currentMembership;
     if (currentUid != null) {
       final membershipAsync = ref.watch(
@@ -72,16 +66,6 @@ class OrganizerDetailScreen extends ConsumerWidget {
       }
     }
 
-    if (currentUserProfileState.hasError) {
-      ref
-          .read(errorLoggerProvider)
-          .logError(
-            currentUserProfileState.error!,
-            currentUserProfileState.stackTrace,
-            reason: 'Failed to load user profile in club detail',
-          );
-    }
-
     final joinMutation = ref.watch(OrganizerFollowController.joinMutation);
     final leaveMutation = ref.watch(OrganizerFollowController.leaveMutation);
     final pushMutation = ref.watch(
@@ -97,8 +81,6 @@ class OrganizerDetailScreen extends ConsumerWidget {
         initialOrganizer: initialOrganizer,
       ),
       currentUid: currentUid,
-      currentUserProfile: currentUserProfile,
-      currentMembership: currentMembership,
       appRole: AppConfig.appRole,
       authResolved: currentUidState.hasData || currentUidState.hasError,
     );
@@ -124,7 +106,6 @@ class OrganizerDetailScreen extends ConsumerWidget {
 
       Future<void> messageHost(
         BuildContext buttonContext,
-        Organizer organizer,
         OrganizerHostProfile host,
       ) async {
         final matchId = await OrganizerHostContactController
@@ -134,7 +115,7 @@ class OrganizerDetailScreen extends ConsumerWidget {
               (tx) => tx
                   .get(organizerHostContactControllerProvider.notifier)
                   .startConversation(
-                    organizerId: organizer.id,
+                    organizerId: organizerId,
                     hostUid: host.uid,
                   ),
             );
@@ -157,13 +138,15 @@ class OrganizerDetailScreen extends ConsumerWidget {
           OrganizerHostContactController.startConversationMutation,
         ],
       );
-      final organizer = bodyState.organizer;
+      final page = bodyState.page;
       void share(BuildContext buttonContext) => showOrganizerShareCardSheet(
         buttonContext,
-        organizer: organizer,
+        page: page,
+        hostName: screenState.organizer?.displayHostName,
         share: ref.read(externalShareControllerProvider),
       );
-      final followMutating = bodyState.isMutating;
+      final followState = bodyState.followState;
+      final followMutating = followState?.isMutating ?? false;
       return CatchRoot(
         // The public page always speaks in the guests' voice, also where
         // quiet Host opens it as a preview.
@@ -176,7 +159,7 @@ class OrganizerDetailScreen extends ConsumerWidget {
                 CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact
                 ? CatchTopBarVariant.subject
                 : CatchTopBarVariant.tool,
-            title: organizer.name,
+            title: page.name,
             back: const CatchTopBarBack(),
             actions: [
               Builder(
@@ -195,7 +178,7 @@ class OrganizerDetailScreen extends ConsumerWidget {
               onSignIn: () => context.go(
                 Uri(
                   path: Routes.authScreen.path,
-                  queryParameters: {'from': '/organizers/${organizer.id}'},
+                  queryParameters: {'from': '/organizers/$organizerId'},
                 ).toString(),
               ),
               onFollow: followMutating
@@ -204,7 +187,7 @@ class OrganizerDetailScreen extends ConsumerWidget {
                       ref,
                       (tx) async => tx
                           .get(organizerFollowControllerProvider.notifier)
-                          .join(organizer.id),
+                          .join(organizerId),
                     ),
               onUnfollow: followMutating
                   ? null
@@ -212,7 +195,7 @@ class OrganizerDetailScreen extends ConsumerWidget {
                       ref,
                       (tx) async => tx
                           .get(organizerFollowControllerProvider.notifier)
-                          .leave(organizer.id),
+                          .leave(organizerId),
                     ),
               onToggleNotifications: () =>
                   OrganizerFollowController.pushNotificationsMutation.run(
@@ -220,43 +203,72 @@ class OrganizerDetailScreen extends ConsumerWidget {
                     (tx) async => tx
                         .get(organizerFollowControllerProvider.notifier)
                         .setPushNotifications(
-                          organizerId: organizer.id,
-                          enabled: !bodyState.organizerPushNotificationsEnabled,
+                          organizerId: organizerId,
+                          enabled:
+                              !(followState?.pushNotificationsEnabled ?? false),
                         ),
                   ),
               onShare: () => share(context),
             ),
-            onEventSelected: (event) => context.pushNamed(
-              _eventDetailRouteName(bodyState.eventRouteTarget),
-              pathParameters: {
-                context.l10n.organizersOrganizerDetailScreenBodyOrganizerid:
-                    organizer.id,
-                context.l10n.organizersOrganizerDetailScreenBodyEventid:
-                    event.id,
-              },
-              extra: event,
-            ),
+            onEventSelected: (event) {
+              // An imported event opens where it is sold, as on the website.
+              if (event.soldBy case final seller?) {
+                unawaited(
+                  ref
+                      .read(externalLinkControllerProvider)
+                      .openExternal(seller.url),
+                );
+                return;
+              }
+              unawaited(
+                context.pushNamed(
+                  _eventDetailRouteName(bodyState.eventRouteTarget),
+                  pathParameters: {
+                    context.l10n.organizersOrganizerDetailScreenBodyOrganizerid:
+                        organizerId,
+                    context.l10n.organizersOrganizerDetailScreenBodyEventid:
+                        event.eventId,
+                  },
+                ),
+              );
+            },
             onViewHostProfile: (hostUid) => context.pushNamed(
               Routes.publicProfileScreen.name,
               pathParameters: {
                 context.l10n.organizersOrganizerDetailScreenBodyUid: hostUid,
               },
             ),
-            onMessageHost: (buttonContext, host) =>
-                messageHost(buttonContext, organizer, host),
+            onMessageHost: messageHost,
             onContactSelected: openOrganizerContact,
           ),
         ),
       );
     }
 
+    final opening = switch (screenState) {
+      HostOrganizerDetailLoading(:final opening) => opening,
+      _ => null,
+    };
     return CatchRoot(
       child: CatchScreen(
-        topBar: const CatchTopBar(
+        topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
-          back: CatchTopBarBack(),
+          title: opening?.name,
+          back: const CatchTopBarBack(),
         ),
         body: switch (screenState) {
+          HostOrganizerDetailLoading(opening: final organizer?) => CatchStack(
+            gap: CatchStackGap.section,
+            children: [
+              OrganizerPageCover(
+                organizerId: organizer.id,
+                name: organizer.name,
+                imageUrl: organizer.primaryOrganizerPhotoUrl,
+                bleed: true,
+              ),
+              const CatchLoadingIndicator(),
+            ],
+          ),
           HostOrganizerDetailLoading() => const CatchStateViewport.loading(
             accountForBottomOverlay: false,
           ),
