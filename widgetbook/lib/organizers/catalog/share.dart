@@ -1,5 +1,6 @@
 import 'package:catch_pages/organizer/organizer_host_identity_row.dart';
 import 'package:catch_pages/organizer/widgets/organizer_share_card.dart';
+import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -20,12 +21,14 @@ Widget organizerShareCardStates(BuildContext context) {
     children: [
       WidgetbookPageStateCard(
         label: 'cover photo',
-        child: OrganizerShareCard(organizer: widgetbookOrganizerOrganizer),
+        child: OrganizerShareCard(
+          page: buildOrganizerPage(widgetbookOrganizerOrganizer),
+        ),
       ),
       WidgetbookPageStateCard(
         label: 'polaroid fallback',
         child: OrganizerShareCard(
-          organizer: widgetbookOrganizerMinimalOrganizer,
+          page: buildOrganizerPage(widgetbookOrganizerMinimalOrganizer),
         ),
       ),
     ],
@@ -45,14 +48,16 @@ Widget organizerShareArtworkStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'cover photo',
         child: WidgetbookOrganizerOrganizerMediaFrame(
-          child: OrganizerShareCover(organizer: widgetbookOrganizerOrganizer),
+          child: OrganizerShareCover(
+            page: buildOrganizerPage(widgetbookOrganizerOrganizer),
+          ),
         ),
       ),
       WidgetbookPageStateCard(
         label: 'polaroid fallback',
         child: WidgetbookOrganizerOrganizerMediaFrame(
           child: OrganizerShareCover(
-            organizer: widgetbookOrganizerMinimalOrganizer,
+            page: buildOrganizerPage(widgetbookOrganizerMinimalOrganizer),
           ),
         ),
       ),

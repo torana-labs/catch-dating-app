@@ -2,6 +2,7 @@ import 'package:catch_pages/organizer/organizer_share.dart';
 import 'package:catch_pages/organizer/widgets/organizer_share_card.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
@@ -13,15 +14,17 @@ import 'package:share_plus/share_plus.dart';
 
 void main() {
   testWidgets('renders an editorial club share card', (tester) async {
-    final organizer = buildOrganizer(
-      memberCount: 24,
-      tags: const ['run club', 'singles', 'coffee'],
+    final page = buildOrganizerPage(
+      buildOrganizer(
+        memberCount: 24,
+        tags: const ['run club', 'trivia', 'coffee'],
+      ),
     );
 
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
-        home: Scaffold(body: OrganizerShareCard(organizer: organizer)),
+        home: Scaffold(body: OrganizerShareCard(page: page)),
       ),
     );
 
@@ -36,7 +39,7 @@ void main() {
     tester,
   ) async {
     ShareParams? sharedParams;
-    final organizer = buildOrganizer(memberCount: 24);
+    final page = buildOrganizerPage(buildOrganizer(memberCount: 24));
 
     await tester.pumpWidget(
       ProviderScope(
@@ -54,7 +57,7 @@ void main() {
                 tooltip: 'Share',
                 onPressed: () => showOrganizerShareCardSheet(
                   context,
-                  organizer: organizer,
+                  page: page,
                   share: ref.read(externalShareControllerProvider),
                 ),
               ),

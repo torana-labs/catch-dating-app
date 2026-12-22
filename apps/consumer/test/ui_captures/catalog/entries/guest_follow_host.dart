@@ -2,17 +2,15 @@
 // capture's inputs to its own imports; see docs/marketing_app_media_pipeline.md.
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_events/data/event_repository.dart';
-import 'package:catch_events/domain/event.dart';
 import 'package:catch_organizers/data/organizer_follow_repository.dart';
+import 'package:catch_organizers/data/organizer_page_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer_follow.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
-import 'package:catch_reviews/data/reviews_repository.dart';
-import 'package:catch_reviews/domain/review.dart';
+import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/marketing_guest_story.dart';
@@ -51,12 +49,11 @@ List<Object> _guestFollowHostOverrides() {
     watchOrganizerProvider(
       _organizer.id,
     ).overrideWith((ref) => Stream.value(_organizer)),
-    watchEventsForOrganizerProvider(
-      _organizer.id,
-    ).overrideWith((ref) => Stream.value(<Event>[marketingNextTriviaEvent])),
-    watchReviewsForOrganizerProvider(
-      _organizer.id,
-    ).overrideWith((ref) => Stream.value(const <Review>[])),
+    watchOrganizerPageProvider(_organizer.id).overrideWith(
+      (ref) => Stream.value(
+        buildOrganizerPage(_organizer, events: [marketingNextTriviaEvent]),
+      ),
+    ),
     // The story's clock, so the next trivia night counts as upcoming.
     appClockProvider.overrideWithValue(
       AppClock.custom(() => hostMarketingIndiaScenario.clock('followUp')),

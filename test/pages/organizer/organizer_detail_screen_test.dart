@@ -16,6 +16,7 @@ import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/dashboard_test_helpers.dart';
+import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -38,12 +39,14 @@ OrganizerDetailViewModel _viewModel({
   UserProfile? userProfile,
   String? uid = 'runner-1',
 }) {
+  final shown = organizer ?? buildOrganizer();
+  final page = buildOrganizerPage(shown, events: events, reviews: reviews);
   return OrganizerDetailViewModel(
-    organizer: organizer ?? buildOrganizer(),
+    page: page,
+    organizer: shown,
     isHost: isHost,
     isMember: isMember,
-    upcomingEvents: events,
-    reviews: reviews,
+    upcomingEvents: page.upcomingEvents,
     userProfile: userProfile ?? (uid == null ? null : buildUser(uid: uid)),
     uid: uid,
     isAuthenticated: uid != null,
@@ -186,8 +189,8 @@ void main() {
     );
 
     expect(find.text('Initial Club'), findsWidgets);
-    expect(find.byType(OrganizerIdentitySection), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(OrganizerPageCover), findsOneWidget);
+    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
   });
 
   testWidgets('shows detail-provider errors', (tester) async {
