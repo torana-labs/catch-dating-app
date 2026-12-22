@@ -132,7 +132,7 @@ test("previews, scanners and prefetches count as automated, not people", () => {
     [{method: "HEAD"}, "head_request"],
     [{purpose: "prefetch;prerender"}, "prefetch"],
     [{userAgent: ""}, "no_user_agent"],
-    [{userAgent: "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)"}, "preview_fetcher"],
+    [{userAgent: "facebookexternalhit/1.1"}, "preview_fetcher"],
     [{userAgent: "meta-externalagent/1.1"}, "preview_fetcher"],
     [{userAgent: "WhatsApp/2.24.1.6 i"}, "preview_fetcher"],
     [{userAgent: "Mozilla/5.0 (compatible; Mimecast)"}, "link_scanner"],

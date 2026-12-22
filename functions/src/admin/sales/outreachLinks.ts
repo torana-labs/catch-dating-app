@@ -138,7 +138,7 @@ export type OutreachLinkNotice = "untracked_link_in_text" | "too_long";
  * the link would pass the text limit.
  */
 export function outreachLinkNotice(text: string): OutreachLinkNotice | null {
-  const domain = BRAND.web.domain.replace(/\./gu, "\\.");
+  const domain = BRAND.web.domain.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
   if (new RegExp(`(^|[^a-z0-9.-])(www\\.)?${domain}(?![a-z0-9-])`, "iu")
     .test(text)) {
     return "untracked_link_in_text";
