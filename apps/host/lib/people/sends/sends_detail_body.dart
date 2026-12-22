@@ -10,8 +10,8 @@ import 'package:flutter/widgets.dart';
 
 /// What to send, each with whether it can start now: continue a
 /// conversation, message a saved audience (WhatsApp Business), send an
-/// event announcement, post a follower update; then WhatsApp Business
-/// settings.
+/// event announcement, post a follower update; then the handoffs still to
+/// send by hand ([queue]) and WhatsApp Business settings.
 class HostSendsChooseBody extends StatelessWidget {
   const HostSendsChooseBody({
     super.key,
@@ -21,6 +21,7 @@ class HostSendsChooseBody extends StatelessWidget {
     required this.onAnnouncement,
     required this.onFollowerUpdate,
     required this.onSettings,
+    this.queue,
   });
 
   final HostSendsState state;
@@ -29,6 +30,9 @@ class HostSendsChooseBody extends StatelessWidget {
   final VoidCallback onAnnouncement;
   final VoidCallback onFollowerUpdate;
   final VoidCallback onSettings;
+
+  /// Messages waiting for the host's own send, where no list shows them.
+  final Widget? queue;
 
   @override
   Widget build(BuildContext context) {
@@ -130,6 +134,7 @@ class HostSendsChooseBody extends StatelessWidget {
             ),
           ],
         ),
+        ?queue,
         if (state.showWhatsappSetup)
           CatchButton(
             key: const ValueKey<String>('host-send-intent-settings'),

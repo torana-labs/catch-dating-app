@@ -41,11 +41,17 @@ import 'package:material_ui/material_ui.dart';
 /// campaigns and handoffs on [hostAudienceControllerProvider], follower
 /// updates on [hostOrganizerPostControllerProvider]. An event announcement
 /// opens the compose screen.
+///
+/// Messages opens it on one thing: what to send ([startOnChooser]) or a
+/// campaign's report ([initialCampaignId]). It then shows that alone,
+/// without the history, and leaving it goes back to Messages.
 class HostSendsScreen extends ConsumerStatefulWidget {
   const HostSendsScreen({
     super.key,
     this.initialOrganizerId,
     this.initialSavedAudienceId,
+    this.startOnChooser = false,
+    this.initialCampaignId,
     this.preferredEventId,
     this.now,
   });
@@ -54,6 +60,12 @@ class HostSendsScreen extends ConsumerStatefulWidget {
 
   /// Opens a new campaign to this saved audience (`compose=1&audienceId=`).
   final String? initialSavedAudienceId;
+
+  /// Opens on what to send (`compose=choose`), the New message entry.
+  final bool startOnChooser;
+
+  /// Opens on this campaign's report (`campaignId=`).
+  final String? initialCampaignId;
 
   /// The event an announcement starts on when it can take one.
   final String? preferredEventId;
@@ -66,10 +78,18 @@ class HostSendsScreen extends ConsumerStatefulWidget {
 }
 
 class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
-  late HostSendsFlow? _flow = widget.initialSavedAudienceId == null
-      ? null
-      : HostSendsCompose(savedAudienceId: widget.initialSavedAudienceId);
+  late HostSendsFlow? _flow = widget.initialSavedAudienceId != null
+      ? HostSendsCompose(savedAudienceId: widget.initialSavedAudienceId)
+      : widget.startOnChooser
+      ? const HostSendsChoose()
+      : null;
+
+  /// Opened from Messages on one thing, so there is no history behind it.
+  bool get _alone => widget.startOnChooser || widget.initialCampaignId != null;
   bool _busy = false;
+
+  /// The last campaign read or command failed.
+  bool _campaignFailed = false;
   bool _replanning = false;
   String? _organizerId;
   late final DateTime _openedAt =
@@ -82,6 +102,7 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
       builder: (context) {
         final l10n = context.l10n;
         final split =
+            !_alone &&
             CatchRootScope.sizeClassOf(context) != CatchWindowSize.compact;
         final scope = ref.watch(
           hostPeopleOrganizerProvider(widget.initialOrganizerId),
@@ -89,8 +110,15 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
         final organizer = scope.organizer;
         if (organizer != null && _organizerId != organizer.id) {
           // Another organizer starts from its history.
-          if (_organizerId != null) _flow = null;
+          if (_organizerId != null) {
+            _flow = widget.startOnChooser ? const HostSendsChoose() : null;
+          }
           _organizerId = organizer.id;
+          if (widget.initialCampaignId case final campaignId?) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) unawaited(_openCampaign(organizer.id, campaignId));
+            });
+          }
         }
         final flow = _flow;
         final Widget body;
@@ -133,29 +161,45 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
           );
           final detail = flow == null
               ? CatchPageBody(
-                  child: CatchEmptyState(
-                    icon: CatchIcons.send,
-                    title: l10n.coreCatchFieldVisiblecopySelect,
-                  ),
+                  child: !_alone
+                      ? CatchEmptyState(
+                          icon: CatchIcons.send,
+                          title: l10n.coreCatchFieldVisiblecopySelect,
+                        )
+                      : _busy || !_campaignFailed
+                      ? const CatchLoadingIndicator()
+                      : CatchErrorState(
+                          title: l10n.hostSendsCampaignType,
+                          message: l10n.hostPeopleMessagesErrorBody,
+                          retryLabel: l10n.hostPeopleRetry,
+                          onRetry: () => unawaited(
+                            _openCampaign(
+                              organizer.id,
+                              widget.initialCampaignId!,
+                            ),
+                          ),
+                        ),
                 )
               : CatchPageBody(
                   child: CatchStack(
                     gap: CatchStackGap.g16,
                     children: [
-                      CatchPaneHeader(
-                        title: hostSendsFlowTitle(l10n, flow),
-                        back: CatchTopBarBack(
-                          label: l10n.hostMessagingWorkspaceSends,
-                          onPressed: _busy ? null : _closeFlow,
+                      // Alone, the first page's title and back are the top
+                      // bar's.
+                      if (!_alone || !_atEntry(flow))
+                        CatchPaneHeader(
+                          title: hostSendsFlowTitle(l10n, flow),
+                          back: CatchTopBarBack(
+                            label: _alone
+                                ? l10n.hostPeopleBack
+                                : l10n.hostMessagingWorkspaceSends,
+                            onPressed: _busy ? null : _closeFlow,
+                          ),
                         ),
-                      ),
                       switch (flow) {
                         HostSendsChoose() => HostSendsChooseBody(
                           state: state,
-                          onConversation: () => context.goNamed(
-                            Routes.hostInboxScreen.name,
-                            queryParameters: {'organizerId': organizer.id},
-                          ),
+                          onConversation: () => _leave(organizer.id),
                           onCampaign: () =>
                               setState(() => _flow = const HostSendsCompose()),
                           onAnnouncement: () =>
@@ -164,6 +208,27 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
                             _followerUpdate(organizer, state.quota ?? 0),
                           ),
                           onSettings: () => _openSettings(organizer.id),
+                          // The list shows the handoffs itself.
+                          queue: !_alone || state.activeTasks.isEmpty
+                              ? null
+                              : HostSendsQueueSection(
+                                  state: state,
+                                  replanning: _replanning,
+                                  onOpenTask: (task) =>
+                                      unawaited(_openTask(task)),
+                                  onReplan: (tasks) =>
+                                      unawaited(_replan(organizer.id, tasks)),
+                                  onLoadMore: () => ref
+                                      .read(
+                                        hostManualSendTaskPagesProvider(
+                                          organizer.id,
+                                        ).notifier,
+                                      )
+                                      .loadMore(),
+                                  onRetry: () => ref
+                                      .read(hostSendsReadActionsProvider)
+                                      .retryHostSendsReads(organizer.id),
+                                ),
                         ),
                         HostSendsCompose(:final savedAudienceId) =>
                           HostCampaignScreen(
@@ -219,22 +284,21 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
                     CatchPane(child: detail),
                   ],
                 )
-              : flow == null
+              : flow == null && !_alone
               ? list
               : detail;
         }
         const key = ValueKey<String>('host-sends-screen');
         final topBar = CatchTopBar(
           variant: CatchTopBarVariant.tool,
-          title: l10n.hostMessagingWorkspaceSends,
+          title: widget.startOnChooser
+              ? l10n.hostInboxNewMessage
+              : widget.initialCampaignId != null
+              ? l10n.hostSendsCampaignType
+              : l10n.hostMessagingWorkspaceSends,
           back: CatchTopBarBack(
             label: l10n.hostPeopleBack,
-            onPressed: _busy
-                ? null
-                : () => context.goNamed(
-                    Routes.hostInboxScreen.name,
-                    queryParameters: {'organizerId': ?organizer?.id},
-                  ),
+            onPressed: _busy ? null : () => _leave(organizer?.id),
           ),
         );
         // Split, the list and the open send are panes that scroll on their
@@ -246,9 +310,41 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
     ),
   );
 
+  /// The page this screen opened on, when it opened on one thing.
+  bool _atEntry(HostSendsFlow flow) => widget.startOnChooser
+      ? flow is HostSendsChoose
+      : flow is HostSendsCampaignReport;
+
   void _closeFlow() {
     if (_busy) return;
-    setState(() => _flow = null);
+    if (widget.initialCampaignId != null) {
+      _leave(_organizerId);
+      return;
+    }
+    setState(
+      () => _flow = widget.startOnChooser ? const HostSendsChoose() : null,
+    );
+  }
+
+  /// Something went out: the history shows it, or Messages does.
+  void _sent() {
+    if (_alone) {
+      _leave(_organizerId);
+    } else {
+      setState(() => _flow = null);
+    }
+  }
+
+  /// Back to Messages: the page under this one when Messages opened it.
+  void _leave(String? organizerId) {
+    if (_alone && context.canPop()) {
+      context.pop();
+      return;
+    }
+    context.goNamed(
+      Routes.hostInboxScreen.name,
+      queryParameters: {'organizerId': ?organizerId},
+    );
   }
 
   void _setBusy(bool value) {
@@ -283,6 +379,7 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
   ) async {
     if (_busy) return;
     final organizerId = _organizerId;
+    _campaignFailed = false;
     _setBusy(true);
     try {
       // provider-graph: ownership-widget-async-callback:_HostSendsScreenState._campaignAction:await:action watch CAT156 -- Carried from the Sends workspace: each action is a hostAudienceControllerProvider campaign command; this method holds only the local busy flag and the campaign the report shows.
@@ -291,6 +388,7 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
         setState(() => _flow = HostSendsCampaignReport(campaign));
       }
     } on Object catch (error) {
+      _campaignFailed = true;
       if (mounted) {
         showCatchNoticeError(
           context,
@@ -312,7 +410,7 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
       Routes.hostNewMessageScreen.name,
       queryParameters: {'organizerId': organizer.id, 'eventId': event.id},
     );
-    if (mounted && sent != null) setState(() => _flow = null);
+    if (mounted && sent != null) _sent();
   }
 
   Future<void> _followerUpdate(Organizer organizer, int remainingQuota) async {
@@ -339,7 +437,7 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
               .then((response) => response.whatsapp?.queuedCount),
     );
     if (!mounted || !posted) return;
-    setState(() => _flow = null);
+    _sent();
   }
 
   /// The WhatsApp switch needs an active number holding an approved

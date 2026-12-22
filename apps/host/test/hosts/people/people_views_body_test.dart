@@ -2,7 +2,9 @@ import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_host_app/people/automations_body.dart';
 import 'package:catch_host_app/people/compose_body.dart';
 import 'package:catch_host_app/people/compose_state.dart';
+import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/messages_body.dart';
+import 'package:catch_host_app/people/messages_filter_sheet.dart';
 import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_host_app/people/saved_group_body.dart';
 import 'package:catch_host_app/people/saved_group_state.dart';
@@ -16,28 +18,31 @@ import '../../support/hosts/people/people_fixtures.dart';
 import 'people_test_pump.dart';
 
 void main() {
-  testWidgets('Messages shows the chips, Automatic messages and the '
+  testWidgets('Messages is the search with its Filter button and the '
       'conversations, bold while they wait on the host', (tester) async {
-    final filters = <HostMessagesFilter>[];
     final threads = <HostMessageThread>[];
-    var automations = 0;
+    var filters = 0;
     await pumpPeopleBody(
       tester,
       HostMessagesBody(
         state: messagesState(),
         now: peopleNow,
-        onFilter: filters.add,
+        onFilters: () => filters++,
+        onClearFilters: () {},
         onOpenThread: threads.add,
-        onAutomations: () => automations++,
+        onSearch: (_) {},
         onRetry: () {},
       ),
     );
 
-    expect(find.text('All'), findsOneWidget);
-    expect(find.text('Unread'), findsOneWidget);
-    expect(find.text('Tonight'), findsNWidgets(3));
-    expect(find.text('Automatic messages'), findsOneWidget);
-    expect(find.text('6 on · 1,204 sent this month'), findsOneWidget);
+    // No row of chips and no shortcut rows: the list starts at once.
+    expect(find.byType(CatchChip), findsNothing);
+    expect(find.text('Automatic messages'), findsNothing);
+    expect(find.text('Sends'), findsNothing);
+    expect(
+      find.byKey(const ValueKey('host-messages-filters-on')),
+      findsNothing,
+    );
     expect(find.text('Zoya Merchant'), findsOneWidget);
     expect(
       find.text('Can I bring my sister? She’s visiting till Sunday'),
@@ -45,15 +50,103 @@ void main() {
     );
     expect(find.text('7:12 PM'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('host-messages-filter-unread')));
-    await tester.tap(find.text('Automatic messages'));
+    await tester.tap(find.text('Filter'));
     await tester.tap(find.text('Zoya Merchant'));
-    expect(filters, [HostMessagesFilter.unread]);
-    expect(automations, 1);
+    expect(filters, 1);
     expect(threads.single.personId, 'uid:zm');
   });
 
-  testWidgets('an empty chip says so', (tester) async {
+  testWidgets('filters that are on are counted on the button and named on '
+      'one line with Clear', (tester) async {
+    final semantics = tester.ensureSemantics();
+    var cleared = 0;
+    await pumpPeopleBody(
+      tester,
+      HostMessagesBody(
+        state: HostMessagesState(
+          status: HostMessagesStatus.ready,
+          filter: HostMessagesFilter.unread,
+          scope: HostInboxScope.event(composeEvent.id),
+          scopes: HostMessagesScopes(events: [composeEvent]),
+        ),
+        now: peopleNow,
+        onFilters: () {},
+        onClearFilters: () => cleared++,
+        onOpenThread: (_) {},
+        onSearch: (_) {},
+        onRetry: () {},
+      ),
+      size: const Size(320, 1200),
+    );
+    expect(
+      find.descendant(
+        of: find.byType(CatchSearchField),
+        matching: find.text('2'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel('Filter, 2 on'), findsOneWidget);
+    expect(find.text('Showing'), findsOneWidget);
+    expect(find.text('Unread · Tuesday Trivia Night'), findsOneWidget);
+    await tester.tap(find.text('Clear'));
+    expect(cleared, 1);
+    semantics.dispose();
+  });
+
+  testWidgets('the filter sheet lists what to show and the events, applies '
+      'each choice as it is tapped, and Done closes it', (tester) async {
+    final filters = <HostMessagesFilter>[];
+    final scopes = <HostInboxScope?>[];
+    var done = 0;
+    await pumpPeopleBody(
+      tester,
+      HostMessagesFilterSheet(
+        state: HostMessagesState(
+          status: HostMessagesStatus.ready,
+          filter: HostMessagesFilter.unread,
+          unreadCount: 3,
+          scopes: HostMessagesScopes(events: [composeEvent]),
+        ),
+        onFilter: filters.add,
+        onScope: scopes.add,
+        onDone: () => done++,
+      ),
+      size: const Size(390, 1000),
+    );
+    expect(find.text('Filter messages'), findsOneWidget);
+    for (final label in [
+      'All messages',
+      'Unread · 3',
+      'Tonight’s guests',
+      'All events',
+      'General inquiries',
+    ]) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+    bool selected(String key) => tester
+        .widget<CatchMenuRow<Object?>>(find.byKey(ValueKey<String>(key)))
+        .item
+        .selected;
+    expect(selected('host-messages-filter-unread'), isTrue);
+    expect(selected('host-messages-filter-all'), isFalse);
+    expect(selected('host-messages-scope-all'), isTrue);
+
+    await tester.tap(find.text('Tonight’s guests'));
+    await tester.tap(
+      find.byKey(ValueKey('host-messages-scope-event:${composeEvent.id}')),
+    );
+    await tester.tap(find.text('General inquiries'));
+    expect(filters, [HostMessagesFilter.tonight]);
+    expect(scopes, [
+      HostInboxScope.event(composeEvent.id),
+      const HostInboxScope.general(),
+    ]);
+    expect(done, 0);
+    await tester.tap(find.text('Done'));
+    expect(done, 1);
+  });
+
+  testWidgets('an empty filter says so', (tester) async {
     await pumpPeopleBody(
       tester,
       HostMessagesBody(
@@ -62,9 +155,9 @@ void main() {
           filter: HostMessagesFilter.tonight,
         ),
         now: peopleNow,
-        onFilter: (_) {},
+        onFilters: () {},
+        onClearFilters: () {},
         onOpenThread: (_) {},
-        onAutomations: () {},
         onRetry: () {},
       ),
     );

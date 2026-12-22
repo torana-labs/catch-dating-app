@@ -12,6 +12,7 @@ import 'package:catch_host_app/people/conversation/conversation_screen.dart';
 import 'package:catch_host_app/people/host_audience_view.dart';
 import 'package:catch_host_app/people/messages_body.dart';
 import 'package:catch_host_app/people/messages_controller.dart';
+import 'package:catch_host_app/people/messages_filter_sheet.dart';
 import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_host_app/people/people_controller.dart';
 import 'package:catch_host_app/people/people_screen.dart';
@@ -132,13 +133,12 @@ class _HostMessagesScreenState extends ConsumerState<HostMessagesScreen> {
 }
 
 /// The People tab's Messages view: every conversation with the organizer,
-/// Catch and WhatsApp together, newest first, narrowed by the chips, a
-/// name search and a scope (an event with its Booked and Prospective
-/// people, a program, or General inquiries).
+/// Catch and WhatsApp together, newest first, narrowed by a name search and
+/// the filter sheet: what to show, and one event (with its Booked and
+/// Prospective people), program or General inquiries.
 ///
-/// It keeps the chip, scope, segment and search, watches
-/// [hostMessagesControllerProvider] and opens a conversation, Automatic
-/// messages or Sends. On a wider window the open conversation sits beside
+/// It keeps the filters, segment and search, watches
+/// [hostMessagesControllerProvider] and opens a conversation. On a wider window the open conversation sits beside
 /// the list, kept in the People route as `threadId` with its scope; on a
 /// phone a conversation opens on the inbox route ([HostMessagesScreen]).
 class HostMessagesInboxBody extends ConsumerStatefulWidget {
@@ -228,21 +228,15 @@ class _HostMessagesInboxBodyState extends ConsumerState<HostMessagesInboxBody> {
             selection: threadId,
             scope: widget.threadScope,
           );
-    final request = HostMessagesRequest(
-      organizerId: organizerId,
-      day: DateTime(now.year, now.month, now.day),
-      filter: _filter,
-      scope: _scope,
-      segment: _segment,
-      query: _query,
-    );
+    final request = _request(now);
     final list = HostMessagesBody(
       state: ref.watch(hostMessagesControllerProvider(request)),
       now: now,
       selectedThreadId: conversation == null ? null : threadId,
-      onFilter: (filter) => setState(() => _filter = filter),
-      onScope: (scope) => setState(() {
-        _scope = scope;
+      onFilters: () => unawaited(_openFilters(now)),
+      onClearFilters: () => setState(() {
+        _filter = HostMessagesFilter.all;
+        _scope = null;
         _segment = HostInboxAudienceSegment.booked;
       }),
       onSegment: (segment) => setState(() => _segment = segment),
@@ -261,15 +255,6 @@ class _HostMessagesInboxBodyState extends ConsumerState<HostMessagesInboxBody> {
             null => const HostInboxScope.general(),
           },
         },
-      ),
-      // Sends is its own page: a drill-down, never a view.
-      onSends: () => context.goNamed(
-        Routes.hostInboxScreen.name,
-        queryParameters: {'organizerId': organizerId, 'workspace': 'campaigns'},
-      ),
-      onAutomations: () => context.pushNamed(
-        Routes.hostAudienceAutomationsScreen.name,
-        queryParameters: {'organizerId': organizerId},
       ),
       onRetry: () {
         ref
@@ -309,6 +294,45 @@ class _HostMessagesInboxBodyState extends ConsumerState<HostMessagesInboxBody> {
       ],
     );
   }
+
+  HostMessagesRequest _request(DateTime now) => HostMessagesRequest(
+    organizerId: widget.organizerId,
+    day: DateTime(now.year, now.month, now.day),
+    filter: _filter,
+    scope: _scope,
+    segment: _segment,
+    query: _query,
+  );
+
+  /// The sheet reads the same list, so a tapped choice shows at once in it
+  /// and behind it.
+  Future<void> _openFilters(DateTime now) => showCatchBottomSheet<void>(
+    context: context,
+    builder: (_) => StatefulBuilder(
+      builder: (sheetContext, setSheetState) {
+        void apply(VoidCallback change) {
+          if (!mounted) return;
+          setState(change);
+          setSheetState(() {});
+        }
+
+        return Consumer(
+          builder: (_, sheetRef, _) => HostMessagesFilterSheet(
+            state: sheetRef.watch(
+              hostMessagesControllerProvider(_request(now)),
+            ),
+            onFilter: (filter) => apply(() => _filter = filter),
+            onScope: (scope) => apply(() {
+              if (scope == _scope) return;
+              _scope = scope;
+              _segment = HostInboxAudienceSegment.booked;
+            }),
+            onDone: () => Navigator.of(sheetContext).pop(),
+          ),
+        );
+      },
+    ),
+  );
 
   /// Beside the list on a wider window, in the People route; on a phone the
   /// conversation takes the screen on the inbox route.

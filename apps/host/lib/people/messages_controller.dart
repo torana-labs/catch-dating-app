@@ -7,8 +7,6 @@ import 'package:catch_connections/data/match_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_forms/data/read_models/host_form_automation_reads.dart';
-import 'package:catch_host_app/people/automations_controller.dart';
-import 'package:catch_host_app/people/automations_state.dart';
 import 'package:catch_host_app/people/conversation/conversation_pages_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/conversation/conversation_program_controller.dart';
@@ -26,7 +24,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'messages_controller.g.dart';
 
-/// Which conversations Messages shows: the chip, the scope and segment,
+/// Which conversations Messages shows: the filter, the scope and segment,
 /// the name search, and the day Tonight means.
 @immutable
 class HostMessagesRequest {
@@ -65,12 +63,11 @@ class HostMessagesRequest {
       Object.hash(organizerId, day, filter, scope, segment, query);
 }
 
-// provider-graph: high-fan-out:hostMessagesControllerProvider accepted -- One route read model for the Messages list: the account, the live Catch conversations and their older pages, the WhatsApp thread pages, the organizer's events and programs for the scope menu, the chosen event's bookings for Booked and Prospective, a program's verified identity, and the Automatic messages summary. Each source answers one visible part of the same list, and splitting them would let the scope, counts and partial notice disagree.
+// provider-graph: high-fan-out:hostMessagesControllerProvider accepted -- One route read model for the Messages list: the account, the live Catch conversations and their older pages, the WhatsApp thread pages, the organizer's events and programs for the filter's Event group, the chosen event's bookings for Booked and Prospective and a program's verified identity. Each source answers one visible part of the same list, and splitting them would let the scope, counts and partial notice disagree.
 /// Messages, composed from the Catch conversations listener and its older
 /// pages, the WhatsApp threads listener and its pages, the organizer's
-/// events (for Tonight and the scope menu), their programs, the chosen
-/// event's bookings (for Booked and Prospective) and Automatic messages
-/// (for its row). A program scope reads only that program's verified
+/// events (for Tonight and the filter's Event group), their programs and the
+/// chosen event's bookings (for Booked and Prospective). A program scope reads only that program's verified
 /// identity: no source carries per-message program provenance.
 @riverpod
 HostMessagesState hostMessagesController(Ref ref, HostMessagesRequest request) {
@@ -94,15 +91,6 @@ HostMessagesState hostMessagesController(Ref ref, HostMessagesRequest request) {
         ref.watch(organizerProgramListProvider(organizerId)),
       ).value ??
       const <OrganizerProgramSummary>[];
-  final automations = ref.watch(
-    hostAutomationsControllerProvider(
-      organizerId,
-      DateTime(request.day.year, request.day.month),
-    ),
-  );
-  final automationsReady = automations.status == HostAutomationsStatus.ready;
-  final automationsOn = automationsReady ? automations.onCount : null;
-  final automationsSent = automationsReady ? automations.sentThisMonth : null;
   final scopes = HostMessagesScopes(
     events: orderHostInboxEvents(
       events ?? const <Event>[],
@@ -130,8 +118,6 @@ HostMessagesState hostMessagesController(Ref ref, HostMessagesRequest request) {
             page.program,
         ],
       ),
-      automationsOn: automationsOn,
-      automationsSent: automationsSent,
       program: HostMessagesProgram(
         title: page?.program.title,
         loading: page == null && !program.hasError,
@@ -154,8 +140,6 @@ HostMessagesState hostMessagesController(Ref ref, HostMessagesRequest request) {
       segment: request.segment,
       query: request.query,
       scopes: scopes,
-      automationsOn: automationsOn,
-      automationsSent: automationsSent,
       error: failed ? error : null,
     );
   }
@@ -228,8 +212,6 @@ HostMessagesState hostMessagesController(Ref ref, HostMessagesRequest request) {
     scopes: scopes,
     threads: List.unmodifiable(visible),
     unreadCount: inScope.where((thread) => thread.unread).length,
-    automationsOn: automationsOn,
-    automationsSent: automationsSent,
     bookedCount: complete && eventId != null
         ? inScope.where((thread) => thread.booked == true).length
         : null,

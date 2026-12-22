@@ -287,8 +287,6 @@ HostMessagesState messagesState({
       messagesThreads.where((t) => t.tonight).toList(),
   },
   unreadCount: 3,
-  automationsOn: 6,
-  automationsSent: 1204,
 );
 
 final composeEvent = buildEvent(
@@ -481,8 +479,6 @@ HostMessagesState messagesEventState({
     bookedCount: withThreads ? booked.length : 0,
     prospectiveCount: withThreads ? prospective.length : 0,
     unreadCount: 2,
-    automationsOn: 6,
-    automationsSent: 1204,
   );
 }
 
@@ -494,16 +490,10 @@ HostMessagesState messagesGeneralState() => HostMessagesState(
   scopes: HostMessagesScopes(events: [composeEvent]),
   threads: messagesThreads.where((t) => t.eventId == null).toList(),
   unreadCount: 1,
-  automationsOn: 6,
-  automationsSent: 1204,
 );
 
 /// Messages with nothing to show yet.
-const messagesEmptyState = HostMessagesState(
-  status: HostMessagesStatus.ready,
-  automationsOn: 6,
-  automationsSent: 0,
-);
+const messagesEmptyState = HostMessagesState(status: HostMessagesStatus.ready);
 
 /// Messages that could not be read, with [error] as the reason.
 HostMessagesState messagesErrorState(Object error) =>

@@ -595,7 +595,6 @@ void main() {
     expect(state.threads.first.tonight, isTrue);
     expect(state.threads.first.unread, isFalse);
     expect(state.unreadCount, 1);
-    expect(state.automationsOn, 0);
 
     final unread = HostMessagesRequest(
       organizerId: _org,

@@ -62,6 +62,23 @@ void main() {
     expect(screen.initialSavedAudienceId, 'audience-1');
   });
 
+  test('host inbox route opens Sends on what to send, or on one campaign', () {
+    final chooser =
+        app_router.hostMessagesScreenForUri(
+              Uri.parse('/host/inbox?workspace=campaigns&compose=choose'),
+            )
+            as HostSendsScreen;
+    expect(chooser.startOnChooser, isTrue);
+    expect(chooser.initialSavedAudienceId, isNull);
+    final report =
+        app_router.hostMessagesScreenForUri(
+              Uri.parse('/host/inbox?workspace=campaigns&campaignId=c-1'),
+            )
+            as HostSendsScreen;
+    expect(report.startOnChooser, isFalse);
+    expect(report.initialCampaignId, 'c-1');
+  });
+
   test('host inbox route ignores an audience outside compose mode', () {
     final screen = app_router.hostMessagesScreenForUri(
       Uri.parse('/host/inbox?workspace=campaigns&audienceId=audience-1'),

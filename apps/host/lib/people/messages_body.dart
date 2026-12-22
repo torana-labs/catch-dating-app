@@ -1,31 +1,26 @@
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/parts/messaging_thread_row.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/time/time_formatters.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
-/// Messages in board order: the name search, the chips and the scope,
-/// Booked and Prospective in an event scope, the Automatic messages row and
-/// the conversations, with what the list may be missing and the buttons
-/// that load more.
+/// Messages in board order: the name search with its Filter button, the line
+/// naming the filters that are on, Booked and Prospective for one event, and
+/// the conversations, with what the list may be missing and the buttons that
+/// load more.
 class HostMessagesBody extends StatelessWidget {
   const HostMessagesBody({
     super.key,
     required this.state,
     required this.now,
-    required this.onFilter,
+    required this.onFilters,
+    required this.onClearFilters,
     required this.onOpenThread,
-    required this.onAutomations,
     required this.onRetry,
-    this.onSends,
-    this.onScope,
     this.onSegment,
     this.onSearch,
     this.onMoreCatch,
@@ -37,17 +32,14 @@ class HostMessagesBody extends StatelessWidget {
 
   /// The clock the message times read from.
   final DateTime now;
-  final ValueChanged<HostMessagesFilter> onFilter;
+
+  /// Opens the filter sheet.
+  final VoidCallback onFilters;
+
+  /// Turns every filter off.
+  final VoidCallback onClearFilters;
   final ValueChanged<HostMessageThread> onOpenThread;
-  final VoidCallback onAutomations;
   final VoidCallback onRetry;
-
-  /// Opens Sends: campaigns, announcements, follower updates and the
-  /// handoffs to send by hand.
-  final VoidCallback? onSends;
-
-  /// Picks a scope; null lists every conversation.
-  final ValueChanged<HostInboxScope?>? onScope;
   final ValueChanged<HostInboxAudienceSegment>? onSegment;
   final ValueChanged<String>? onSearch;
   final VoidCallback? onMoreCatch;
@@ -59,11 +51,6 @@ class HostMessagesBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final numbers = NumberFormat.decimalPattern(
-      Localizations.localeOf(context).toLanguageTag(),
-    );
-    final on = state.automationsOn;
-    final sent = state.automationsSent;
     final scope = state.scope;
     final program = state.program;
     final Widget threads = switch (state.status) {
@@ -128,85 +115,25 @@ class HostMessagesBody extends StatelessWidget {
             contractExemption:
                 'Client-side name filter over the loaded conversations; never persisted.',
             onChanged: search,
+            filterLabel: l10n.hostMessagesFilter,
+            filterCount: state.filtersOn,
+            filterSemanticLabel: state.filtersOn == 0
+                ? null
+                : l10n.hostMessagesFilterOn(count: state.filtersOn),
+            onFilter: onFilters,
           ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g6,
-          wrap: true,
-          children: [
-            for (final filter in HostMessagesFilter.values)
-              CatchChip.choice(
-                key: ValueKey<String>('host-messages-filter-${filter.name}'),
-                label: switch (filter) {
-                  HostMessagesFilter.all => l10n.hostPeopleMessagesAll,
-                  HostMessagesFilter.unread => l10n.hostPeopleMessagesUnread,
-                  HostMessagesFilter.tonight => l10n.hostPeopleMessagesTonight,
-                },
-                count:
-                    filter == HostMessagesFilter.unread &&
-                        state.status == HostMessagesStatus.ready
-                    ? state.unreadCount
-                    : null,
-                size: CatchChipSize.sm,
-                selected: filter == state.filter,
-                mode: CatchChipMode.single,
-                onPressed: () => onFilter(filter),
-              ),
-            if (onScope case final pick?)
-              CatchMenu<String>.anchored(
-                items: [
-                  CatchMenuItem<String>(
-                    value: hostMessagesScopeKey(null),
-                    label: l10n.hostTodayAllEvents,
-                    selected: scope == null,
-                    variant: CatchMenuItemVariant.choice,
-                  ),
-                  for (final event in state.scopes.events)
-                    CatchMenuItem<String>(
-                      value: hostMessagesScopeKey(
-                        HostInboxScope.event(event.id),
-                      ),
-                      label: l10n
-                          .hostsHostInboxScreenVisiblecopyTitleShortdatelabelCompacttimerangelabel(
-                            title: event.title,
-                            shortDateLabel: event.shortDateLabel,
-                            compactTimeRangeLabel: event.compactTimeRangeLabel,
-                          ),
-                      selected: scope?.eventId == event.id,
-                      variant: CatchMenuItemVariant.choice,
-                    ),
-                  for (final program in state.scopes.programs)
-                    CatchMenuItem<String>(
-                      value: hostMessagesScopeKey(
-                        HostInboxScope.program(program.programId),
-                      ),
-                      label: program.title,
-                      selected: scope?.programId == program.programId,
-                      variant: CatchMenuItemVariant.choice,
-                    ),
-                  CatchMenuItem<String>(
-                    value: hostMessagesScopeKey(const HostInboxScope.general()),
-                    label: l10n.hostsHostInboxScreenVisiblecopyGeneralInquiries,
-                    selected: scope?.isGeneral == true,
-                    variant: CatchMenuItemVariant.choice,
-                  ),
-                ],
-                onSelected: (key, _) => pick(hostMessagesScopeFromKey(key)),
-                builder: (context, controller, _) => CatchChip.link(
-                  key: const ValueKey<String>('host-messages-scope'),
-                  label: hostMessagesScopeLabel(l10n, state),
-                  size: CatchChipSize.sm,
-                  semanticsLabel:
-                      '${l10n.hostsHostInboxScreenLabelInboxScope}: '
-                      '${hostMessagesScopeLabel(l10n, state)}',
-                  leading: CatchIcon(CatchIcons.event, size: CatchIconSize.xs),
-                  onPressed: controller.isOpen
-                      ? controller.close
-                      : controller.open,
-                ),
-              ),
-          ],
-        ),
+        if (state.filtersOn > 0)
+          _FiltersOnLine(
+            names: [
+              ?switch (state.filter) {
+                HostMessagesFilter.all => null,
+                HostMessagesFilter.unread => l10n.hostPeopleMessagesUnread,
+                HostMessagesFilter.tonight => l10n.hostMessagesFilterTonight,
+              },
+              if (scope != null) hostMessagesScopeLabel(l10n, state),
+            ],
+            onClear: onClearFilters,
+          ),
         if (ready && scope?.eventId != null && onSegment != null)
           CatchPageTabBar<HostInboxAudienceSegment>.segmented(
             key: const ValueKey<String>('host-messages-segment'),
@@ -235,29 +162,6 @@ class HostMessagesBody extends StatelessWidget {
                 },
               ),
             ],
-          ),
-        CatchIndexRow(
-          key: const ValueKey<String>('host-messages-automations'),
-          title: l10n.hostPeopleAutomationsTitle,
-          subtitle: on == null || sent == null
-              ? null
-              : l10n.hostPeopleMessagesAutomationsNote(
-                  on: numbers.format(on),
-                  sent: numbers.format(sent),
-                ),
-          icon: CatchIcons.sync,
-          iconTone: CatchIndexRowTone.success,
-          chevron: true,
-          onTap: onAutomations,
-        ),
-        if (onSends case final sends?)
-          CatchIndexRow(
-            key: const ValueKey<String>('host-messages-sends'),
-            title: l10n.hostMessagingWorkspaceSends,
-            subtitle: l10n.hostSendsSubtitle,
-            icon: CatchIcons.send,
-            chevron: true,
-            onTap: sends,
           ),
         if (ready && state.partial)
           CatchNotice.inline(
@@ -302,7 +206,54 @@ class HostMessagesBody extends StatelessWidget {
   }
 }
 
-/// The empty list's line: for the search, the scope, or the chip.
+/// "Showing Unread · Tuesday Trivia Night", the names in full ink, with
+/// Clear at the end.
+class _FiltersOnLine extends StatelessWidget {
+  const _FiltersOnLine({required this.names, required this.onClear});
+
+  final List<String> names;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Row(
+      key: const ValueKey<String>('host-messages-filters-on'),
+      children: [
+        Expanded(
+          child: MergeSemantics(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              spacing: CatchSpacing.s1,
+              children: [
+                CatchText(
+                  l10n.hostMessagesFilterShowing,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+                Expanded(
+                  child: CatchText(
+                    names.join(' · '),
+                    variant: CatchTextVariant.labelAction,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        CatchButton.text(
+          key: const ValueKey<String>('host-messages-filters-clear'),
+          label: l10n.hostMessagesFilterClear,
+          tone: CatchButtonTone.neutral,
+          onPressed: onClear,
+        ),
+      ],
+    );
+  }
+}
+
+/// The empty list's line: for the search, the event, or what is shown.
 String hostMessagesEmpty(AppLocalizations l10n, HostMessagesState state) {
   if (state.query.trim().isNotEmpty) {
     return l10n.chatsEmptyStateNoHostSearchResultsTitle;
@@ -325,7 +276,7 @@ String hostMessagesEmpty(AppLocalizations l10n, HostMessagesState state) {
   };
 }
 
-/// The scope chip's label: every event, the event, the program or
+/// The picked event as the filter names it: every event, the event, the program or
 /// General inquiries.
 String hostMessagesScopeLabel(AppLocalizations l10n, HostMessagesState state) {
   final scope = state.scope;
@@ -348,19 +299,10 @@ String hostMessagesScopeLabel(AppLocalizations l10n, HostMessagesState state) {
       l10n.hostsHostInboxScreenVisiblecopyEventInquiry;
 }
 
-/// A scope as a menu value, and back.
+/// A scope as a stable key.
 String hostMessagesScopeKey(HostInboxScope? scope) => switch (scope?.kind) {
   null => 'all',
   HostInboxScopeKind.general => 'general',
   HostInboxScopeKind.event => 'event:${scope!.eventId}',
   HostInboxScopeKind.program => 'program:${scope!.programId}',
 };
-
-HostInboxScope? hostMessagesScopeFromKey(String key) {
-  if (key == 'general') return const HostInboxScope.general();
-  if (key.startsWith('event:')) return HostInboxScope.event(key.substring(6));
-  if (key.startsWith('program:')) {
-    return HostInboxScope.program(key.substring(8));
-  }
-  return null;
-}

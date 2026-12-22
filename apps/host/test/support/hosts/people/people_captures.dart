@@ -64,6 +64,13 @@ List<Override> hostPeopleCaptureOverrides({
         segment: messagesSegment,
       ),
     ).overrideWithValue(messages ?? messagesState()),
+    hostMessagesControllerProvider(
+      HostMessagesRequest(
+        organizerId: organizerId,
+        day: DateTime(peopleNow.year, peopleNow.month, peopleNow.day),
+        filter: HostMessagesFilter.unread,
+      ),
+    ).overrideWithValue(messagesState(filter: HostMessagesFilter.unread)),
     hostSendsControllerProvider(
       HostSendsRequest(organizerId: organizerId, now: peopleNow),
     ).overrideWithValue(sendsState),
