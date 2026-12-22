@@ -10,6 +10,9 @@
 //   node tool/ci/tool_buckets.mjs ids --bucket <n>        tool ids for bucket n (1-based), one per line
 //   node tool/ci/tool_buckets.mjs setup --bucket <n>      that bucket's CI setup requirements (JSON)
 //   node tool/ci/tool_buckets.mjs plan [--json]           every bucket's tools and estimated seconds
+//   node tool/ci/tool_buckets.mjs route --plan <file> [--github-output <file>]
+//                                                         sends an affected plan over the single job's budget to the
+//                                                         buckets, rewrites the plan file and writes the CI outputs
 //   node tool/ci/tool_buckets.mjs regenerate [--runs <id,...>] [--out <file>] [--fallback <file>] <job-log>...
 //
 // `regenerate` reads saved logs (files named <run-id>-<job>.log group by run) of full-matrix bucket jobs (the "Check tool
@@ -25,7 +28,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
-import {hasExecutableChecks, projectToolCiRequirements, splitSharedPrerequisite} from "../lib/tool_impact.mjs";
+import {
+  formatAffectedToolGithubOutputs, hasExecutableChecks, projectToolCiRequirements, splitSharedPrerequisite,
+  supportedToolSetupRequirements,
+} from "../lib/tool_impact.mjs";
 import {loadToolsManifest} from "../lib/tools_manifest.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -138,6 +144,46 @@ export function assignBuckets({tools, timings, count = BUCKET_COUNT}) {
       setup,
     };
   });
+}
+
+// The affected Tools job runs its whole set in one job with a 30-minute limit
+// (tools-ci.yml). Measured runs take longer than the timing file says (22 Dec
+// 2026: 77 tools estimated at 18 minutes ran past 27 and hit the limit), so a
+// set estimated above this budget runs in the buckets instead. Ten minutes is
+// the limit halved for headroom, then cut by the 1.5x drift seen that day.
+export const AFFECTED_SINGLE_JOB_BUDGET_SECONDS = 600;
+
+/** Estimated seconds for one job running these tools: their checks plus the setup they need. */
+export function estimateSingleJobSeconds({tools, timings}) {
+  const [job] = assignBuckets({tools, timings, count: 1});
+  return job.seconds + job.setupSeconds;
+}
+
+/**
+ * An affected plan whose estimated single job exceeds the budget becomes a
+ * full plan, so the six buckets run every check in parallel. Full mode runs a
+ * superset of the affected set, so no check is dropped. Any other plan is
+ * returned as it is, with its estimate recorded.
+ */
+export function routeLongAffectedPlan(plan, {manifest, timings, budgetSeconds = AFFECTED_SINGLE_JOB_BUDGET_SECONDS}) {
+  if (plan.mode !== "affected") return plan;
+  const ids = new Set(plan.toolIds);
+  const tools = manifest.tools.filter((tool) => ids.has(tool.id) && tool.status === "active");
+  if (tools.length !== ids.size) throw new Error("The affected plan names tools that are not active in the manifest.");
+  const estimatedSingleJobSeconds = Math.round(estimateSingleJobSeconds({tools, timings}));
+  if (estimatedSingleJobSeconds <= budgetSeconds) return {...plan, estimatedSingleJobSeconds};
+  return {
+    ...plan,
+    mode: "full",
+    full: true,
+    toolIds: [],
+    affectedToolIds: plan.toolIds,
+    estimatedSingleJobSeconds,
+    fullReasons: [`the ${plan.toolIds.length} affected tools are estimated at ${estimatedSingleJobSeconds} s in one ` +
+      `job, over its ${budgetSeconds} s budget; the buckets run them in parallel`],
+    repositoryView: "full",
+    setupRequirements: [...supportedToolSetupRequirements],
+  };
 }
 
 /** Rejects a timing file that is not the shape regenerate writes. */
@@ -318,6 +364,18 @@ function main(argv) {
     console.log(`Wrote ${path.relative(process.cwd(), out)} from ${byRun.size} run(s).`);
     return;
   }
+  if (command === "route") {
+    const planFile = argValue(args, "--plan");
+    if (!planFile) throw new Error("route needs --plan <file>.");
+    const plan = routeLongAffectedPlan(JSON.parse(fs.readFileSync(planFile, "utf8")),
+      {manifest: loadToolsManifest(), timings: readTimings()});
+    fs.writeFileSync(planFile, `${JSON.stringify(plan, null, 2)}\n`);
+    const outputs = formatAffectedToolGithubOutputs(plan);
+    const githubOutput = argValue(args, "--github-output");
+    if (githubOutput) fs.appendFileSync(githubOutput, outputs, "utf8");
+    else process.stdout.write(outputs);
+    return;
+  }
   const buckets = assignBuckets({tools: fullMatrixTools(loadToolsManifest()), timings: readTimings()});
   if (command === "ids") {
     console.log(buckets[bucketArg(args) - 1].toolIds.join("\n"));
@@ -332,7 +390,7 @@ function main(argv) {
       }
     }
   } else {
-    throw new Error("Usage: tool_buckets.mjs ids|setup --bucket <n> | plan [--json] | regenerate [--runs <ids>] [--out <file>] [--fallback <file>] <job-log>...");
+    throw new Error("Usage: tool_buckets.mjs ids|setup --bucket <n> | plan [--json] | route --plan <file> [--github-output <file>] | regenerate [--runs <ids>] [--out <file>] [--fallback <file>] <job-log>...");
   }
 }
 
