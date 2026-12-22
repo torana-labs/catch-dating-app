@@ -1,9 +1,11 @@
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 
 /// Event defaults in the board's idiom: what every new event starts with,
 /// as value rows, and how guests pay as a choice that saves on change.
@@ -80,7 +82,15 @@ class HostEventDefaultsBody extends StatelessWidget {
       onPressed: onEdit,
     );
     final change = saving || onRetryUpdate != null ? null : onChange;
-    final priceRupees = (preferences.startingPriceMinor ?? 0) ~/ 100;
+    // The starting price in whole units of the defaults' currency, by its
+    // own exponent; the catalog default stands in until one is set.
+    final currency = preferences.currency ?? defaultCurrencyCode;
+    final factor = currencyDefinitionForCode(currency).minorUnitFactor;
+    final symbol = NumberFormat.simpleCurrency(
+      locale: Localizations.localeOf(context).toLanguageTag(),
+      name: currency,
+    ).currencySymbol;
+    final priceWhole = (preferences.startingPriceMinor ?? 0) ~/ factor;
     final messages =
         preferences.autoMessages ??
         const EventAutoMessages(thankYou: false, arrival: false);
@@ -108,11 +118,11 @@ class HostEventDefaultsBody extends StatelessWidget {
                 onTap: null,
                 trailing: CatchStepper(
                   key: const ValueKey<String>('host-event-defaults-price'),
-                  value: priceRupees,
+                  value: priceWhole,
                   min: 0,
                   max: 1000000,
                   step: 50,
-                  valueLabelBuilder: (value) => '₹${value.toInt()}',
+                  valueLabelBuilder: (value) => '$symbol${value.toInt()}',
                   decreaseSemanticLabel:
                       context.l10n.hostEventSettingsLowerPrice,
                   increaseSemanticLabel:
@@ -120,7 +130,7 @@ class HostEventDefaultsBody extends StatelessWidget {
                   enabled: change != null,
                   onChanged: (value) => change?.call(
                     preferences.copyWith(
-                      startingPriceMinor: value.toInt() * 100,
+                      startingPriceMinor: value.toInt() * factor,
                     ),
                   ),
                 ),

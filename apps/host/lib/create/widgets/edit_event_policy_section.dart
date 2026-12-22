@@ -20,10 +20,10 @@ import 'package:flutter/widgets.dart';
 
 /// Who can come and on what terms: the admission format, the invite code,
 /// cohort caps, demand pricing, the age range and the cancellation policy
-/// of a paid event. Creating shows it on the tickets step in the currency a
-/// new event is priced in ([createCurrency]); editing a saved event shows it
-/// in the event's currency, and once bookings lock the policy it shows
-/// capacity, price, admission and cancellation read-only.
+/// of a paid event. Creating shows it on the tickets step in the
+/// organizer's market currency; editing a saved event shows it in the
+/// event's currency ([createCurrencyOf]), and once bookings lock the policy
+/// it shows capacity, price, admission and cancellation read-only.
 ///
 /// It reads the draft and writes through [handlers]; nothing here saves.
 class EditEventPolicySection extends StatefulWidget {
@@ -124,7 +124,7 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
     }
     final draft = state.draft;
     // A new event is priced in the currency the create flow sends.
-    final currency = edit?.currencyCode ?? createCurrency;
+    final currency = createCurrencyOf(state);
     final preset = editAdmissionPreset(draft);
     final cohortCaps = editCohortCapsEnabled(draft);
     final frozen = !state.canChange;

@@ -1,6 +1,7 @@
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
+import 'package:catch_host_app/create/create_event_prefill.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -269,4 +270,25 @@ class CreateFlowState {
     edit: edit ?? this.edit,
     error: clearError ? null : error ?? this.error,
   );
+}
+
+/// One create session: who is creating, for which organizer, and what it
+/// starts from. The screen keeps one instance, so the provider family keys
+/// on its identity.
+class CreateFlowArgs {
+  CreateFlowArgs({
+    required this.organizer,
+    required this.userId,
+    this.initialDraft,
+    this.initialPrefill,
+    this.initialSavedEventId,
+    this.externalBookingMode = false,
+  });
+
+  final Organizer organizer;
+  final String userId;
+  final EventDraft? initialDraft;
+  final CreateEventPrefill? initialPrefill;
+  final String? initialSavedEventId;
+  final bool externalBookingMode;
 }

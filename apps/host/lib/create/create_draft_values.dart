@@ -7,6 +7,7 @@ import 'package:catch_events/domain/event_public_details.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_catalog.dart';
+import 'package:catch_kernel/country_markets.dart';
 
 // The create flow's pure draft values: how a saved event refills the draft,
 // the details patch the draft becomes, and the date, time, price and plan
@@ -34,7 +35,11 @@ EventDraft createDraftFromSaved(
         details.eventFormat?.interactionModel.name ?? draft.interactionModel,
     itinerary: details.itinerary.isEmpty ? draft.itinerary : details.itinerary,
     capacity: terms?.capacityLimit.toString() ?? draft.capacity,
-    price: terms == null ? draft.price : (terms.priceInPaise ~/ 100).toString(),
+    price: terms == null
+        ? draft.price
+        : (terms.priceInPaise ~/
+                  currencyDefinitionForCode(terms.currency).minorUnitFactor)
+              .toString(),
     cancellationPolicy:
         terms == null || terms.cancellationPolicyId == 'notApplicable'
         ? draft.cancellationPolicy
@@ -157,11 +162,12 @@ int? createMinutesOf(String? localTime) {
   return hour * 60 + minute;
 }
 
-/// Whole rupees entered by the host, in paise; null when not a price.
-int? createPricePaise(String? rupees) {
-  final value = int.tryParse((rupees ?? '').trim());
+/// The whole units of [currencyCode] the host entered, in its minor units
+/// by the currency's own exponent; null when not a price.
+int? createPriceMinor(String? whole, {required String currencyCode}) {
+  final value = int.tryParse((whole ?? '').trim());
   if (value == null || value < 0) return null;
-  return value * 100;
+  return value * currencyDefinitionForCode(currencyCode).minorUnitFactor;
 }
 
 /// Plan steps start where the one before ends.

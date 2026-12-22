@@ -180,11 +180,12 @@ void main() {
     String? savedEventId,
     CreateEventPrefill? prefill,
     OrganizerHostDefaults? hostDefaults,
+    String city = 'in-mh-mumbai',
   }) => start(
     CreateFlowArgs(
       organizer: buildOrganizer(
-        locationCityId: 'in-mh-mumbai',
-        locationMarketId: 'in-mh-mumbai',
+        locationCityId: city,
+        locationMarketId: city,
       ).copyWith(hostDefaults: hostDefaults ?? const OrganizerHostDefaults()),
       userId: 'host-1',
       initialDraft: draft,
@@ -307,6 +308,60 @@ void main() {
       await controller(flow).next();
       expect(state(flow).problems, {CreateProblem.demandPricing});
       expect(patches, isEmpty);
+    });
+  });
+
+  group("the organizer's market currency", () {
+    for (final (city, currency) in [
+      ('np-p3-kathmandu', 'NPR'),
+      ('in-mh-mumbai', 'INR'),
+      ('au-nsw-sydney', 'AUD'),
+    ]) {
+      test('prices a new event in $currency, its policy included', () async {
+        final flow = args(
+          city: city,
+          draft: _savedDraft(
+            (draft) => draft.copyWith(
+              admissionPreset: EventAdmissionPreset.balancedSingles.name,
+              dynamicPricingEnabled: true,
+              dynamicPricingStep: '50',
+              dynamicPricingMax: '200',
+            ),
+          ),
+        );
+        await settle();
+        expect(createCurrencyOf(state(flow)), currency);
+        controller(flow).goTo(CreateStep.tickets);
+        await controller(flow).next();
+
+        expect(state(flow).error, isNull);
+        final terms = patches.single.admissionTerms!;
+        expect(terms.currency, currency);
+        // Each of these currencies has two decimal places.
+        expect(terms.priceInPaise, 49900);
+        final demand = EventPolicyBundle.fromJson(
+          terms.eventPolicy!,
+        ).pricingPolicy.demandPricingRules.single;
+        expect(demand.stepAdjustment.inPaise, 5000);
+        expect(demand.maxAdjustment.inPaise, 20000);
+      });
+    }
+
+    test("a fresh draft's policy defaults read in that currency", () {
+      final flow = args(
+        city: 'np-p3-kathmandu',
+        hostDefaults: const OrganizerHostDefaults(
+          eventPolicy: EventPolicyDefaults(
+            admissionPreset: EventAdmissionDefaultPreset.balancedSingles,
+            dynamicPricingEnabled: true,
+            dynamicPricingStepInPaise: 5000,
+            dynamicPricingMaxInPaise: 20000,
+          ),
+        ),
+      );
+      final draft = state(flow).draft;
+      expect(draft.dynamicPricingStep, '50');
+      expect(draft.dynamicPricingMax, '200');
     });
   });
 
