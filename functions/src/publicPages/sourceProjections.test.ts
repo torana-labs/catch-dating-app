@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
-import {parityCase, parityInputs} from "./publicPageTestFixtures";
+import {
+  FixtureTimestamp,
+  parityCase,
+  parityInputs,
+} from "./publicPageTestFixtures";
 import {
   catchEventContribution,
   catchEventOrganizerIds,
@@ -37,6 +41,27 @@ test("follows and private organizer fields never rebuild pages", () => {
   assert.equal(organizerContribution(draft.id, draft.data, markets),
     organizerContribution(draft.id, {...draft.data, name: "Edited"},
       markets));
+});
+
+test("a new logo or photo rebuilds a page an owner answers for", () => {
+  const uploadedAt = new FixtureTimestamp(1, 0);
+  const photo = {id: "photo-1", url: "https://media.example.test/1.jpg",
+    storagePath: "organizers/org/1.jpg", thumbnailUrl: null,
+    thumbnailStoragePath: null, position: 0,
+    createdAt: uploadedAt, updatedAt: uploadedAt};
+  const changes = (name: string) => {
+    const {id, data} = parityCase(name).organizer;
+    const plain = organizerContribution(id, data, markets);
+    assert(plain, name);
+    return [{logoPhoto: photo}, {organizerPhotos: [photo]}].map((edit) =>
+      organizerContribution(id, {...data, ...edit}, markets) !== plain);
+  };
+  assert.deepEqual(changes("owner-created organizer in another live market"),
+    [true, true]);
+  // An unclaimed page shows neither; only its logo's review status moves.
+  assert.deepEqual(
+    changes("unclaimed organizer with every event and review variant"),
+    [true, false]);
 });
 
 test("bookings and public event edits rebuild; private fields do not", () => {
