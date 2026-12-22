@@ -12,7 +12,6 @@ import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/event_meeting_location.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_event_draft_controller.dart';
-import 'package:catch_host_app/create/create_event_prefill.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_policy_fields.dart';
 import 'package:catch_host_app/create/create_policy_values.dart';
@@ -22,7 +21,6 @@ import 'package:catch_host_app/create/private_event_details_controller.dart';
 import 'package:catch_host_app/create/private_event_draft_restore.dart';
 import 'package:catch_host_app/create/private_event_preferences_controller.dart';
 import 'package:catch_host_app/forms/offer_settings_state.dart';
-import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/errors/app_error_context.dart' as app_ops;
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
@@ -30,27 +28,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'create_controller.g.dart';
-
-/// One create session: who is creating, for which organizer, and what it
-/// starts from. The screen keeps one instance, so the provider family keys
-/// on its identity.
-class CreateFlowArgs {
-  CreateFlowArgs({
-    required this.organizer,
-    required this.userId,
-    this.initialDraft,
-    this.initialPrefill,
-    this.initialSavedEventId,
-    this.externalBookingMode = false,
-  });
-
-  final Organizer organizer;
-  final String userId;
-  final EventDraft? initialDraft;
-  final CreateEventPrefill? initialPrefill;
-  final String? initialSavedEventId;
-  final bool externalBookingMode;
-}
 
 /// The create flow: the draft as the form, the create command once the
 /// basics and the date are in, and the details, preferences and publication
