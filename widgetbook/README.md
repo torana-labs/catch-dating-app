@@ -10,7 +10,8 @@ production widgets (owner-approved 2026-07-05).
 
 Use previews for hard-to-reach component and screen states. Use route captures
 for full-screen composition, navigation chrome, fixture realism, and review
-artifacts.
+artifacts. Screen previews should use the same fixture fakes as UI
+captures where possible.
 
 ## Run
 

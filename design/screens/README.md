@@ -139,6 +139,9 @@ truth.
 - `ready`: State has implementation, useful visual proof, and relevant tests.
 - `blocked`: State is blocked by missing fixture/data/tooling/design source.
 
+A state can be `ready` with either a useful route capture or a useful preview,
+but high-traffic P1 routes should eventually have both.
+
 ## Modeling screens and actions
 
 - **Feature boundaries follow a user goal.** Group routes that share a user goal

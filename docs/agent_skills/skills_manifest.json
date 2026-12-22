@@ -215,9 +215,8 @@
         "design:widgetbook-coverage"
       ],
       "required_commands": [
-        "bash tool/check_catch_ui_lints.sh",
-        "node tool/run.mjs check --category design",
-        "flutter analyze --no-fatal-infos"
+        "node tool/ci/check_flutter_workspace_analysis.mjs",
+        "node tool/run.mjs check --category design"
       ],
       "optional_guidance": [
         "node tool/agent/context_pack.mjs --task ui-implementation --paths apps/host/lib/today/host_today_body.dart"
