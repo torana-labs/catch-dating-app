@@ -65,7 +65,7 @@ function sourcePage(): string {
 
 /**
  * Owns one walkthrough booking: the open slots (getWalkthroughSlots), the
- * chosen day and time, the visitor's details, the code-verified WhatsApp
+ * chosen day and time, the visitor's details, the code-verified mobile
  * number (the one sign-in sheet) and the booking (bookWalkthrough). A
  * booking attempt keeps its request id and manage token across retries of
  * the same time, so a retry finds the same booking; a new time is a new

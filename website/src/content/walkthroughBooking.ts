@@ -2,7 +2,7 @@ import {brand} from "./brand.ts";
 
 // The walkthrough slot picker (features/walkthroughs) on the walkthrough page
 // (/host/walkthrough/) and the booking's manage page: picking an open slot
-// from getWalkthroughSlots, the details and code-verified WhatsApp number
+// from getWalkthroughSlots, the details and code-verified mobile number
 // bookWalkthrough takes, the confirmation, and reading, moving or cancelling
 // a booking through manageWalkthroughBooking. The band, its field labels and
 // its button stay in the page's JSON; the consent line is the playbook lead
@@ -40,7 +40,7 @@ export const walkthroughBookingCopy = {
     tooLong: "Keep it under {max} characters.",
   },
   phone: {
-    lead: "Next, confirm your WhatsApp number with a code.",
+    lead: "Next, confirm your mobile number with a code.",
     confirmAndBook: "Confirm my number and book",
     book: "Book this time",
     /** {phone}: the code-verified number. */
@@ -65,8 +65,8 @@ export const walkthroughBookingCopy = {
     slotTaken: "Someone just booked that time. Here are the times still open.",
     slotUnavailable: "That time is no longer offered. Here are the times still open.",
     hasUpcoming: "This number already has a walkthrough booked.",
-    phone: "Confirm your WhatsApp number with a code first.",
-    phoneMismatch: "Use the WhatsApp number you confirmed with a code.",
+    phone: "Confirm your mobile number with a code first.",
+    phoneMismatch: "Use the mobile number you confirmed with a code.",
     invalid: "Something in the booking wasn’t accepted. Check your details and try again.",
     rateLimited: "That’s a lot of tries in a short time. Wait a few minutes, then try again.",
     appCheck: "Your browser blocked the check that keeps booking safe. Turn off content blockers for this site, or try another browser.",
@@ -96,7 +96,7 @@ export const walkthroughBookingCopy = {
     moved: "Moved. Someone from the team will confirm the new time on WhatsApp.",
     cancelled: "Cancelled. You can book a new time whenever you like.",
     bookAgain: "Book a new time",
-    signInLead: "Confirm the WhatsApp number you booked with to open this booking.",
+    signInLead: "Confirm the mobile number you booked with to open this booking.",
     signIn: "Confirm my number",
     problems: {
       missing: "This link is missing its booking. Open the link from your booking again.",

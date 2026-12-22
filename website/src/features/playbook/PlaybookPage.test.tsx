@@ -151,7 +151,7 @@ describe("playbook page", () => {
     expect(await form.findByText(playbookCopy.leadForm.required.preferredTime)).toBeTruthy();
     expect(posts).toHaveLength(0);
     for (const [name, value] of [[/Your name/u, "Asha Rao"], [/Organisation/u, "Sunday Runners"], [/What you run/u, "A run club, three chapters"],
-      [/A weekday time/u, "Tue 4pm"], [/WhatsApp number/u, "98765 43210"]] as const) {
+      [/A weekday time/u, "Tue 4pm"], [/Mobile number/u, "98765 43210"]] as const) {
       fireEvent.change(form.getByRole("textbox", {name}), {target: {value}});
     }
     fireEvent.click(form.getByRole("button", {name: "Book my walkthrough"}));
