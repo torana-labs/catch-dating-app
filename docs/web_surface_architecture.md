@@ -477,7 +477,7 @@ The public website reads Firestore only on the server, through these layers:
 | Route | Assembler | Reads |
 |---|---|---|
 | `/`, `/explore/`, `/cities/`, city pages (`/mumbai/`), `/api/home-catalog` | `assembleHomeCatalog` (`website/src/server/homeCatalog.ts`) | One `cityPlans` document get per market city; a city without a valid document is built from one `assemblePublicCatalog` read |
-| `/claim/`, sitemap, `/api/public-catalog` | `assemblePublicCatalog` | Every `organizerPublicPage` document, at most 400: each page's listing with its listed events |
+| `/claim/`, sitemap, `/api/public-catalog` | `assemblePublicCatalog` | Every `organizerPublicPage` document, read 400 at a time up to 2,000: each page's listing with its listed events |
 | `/organizers/<slug>/` and legacy aliases | `assembleOrganizerDetailCatalog` | One `organizerPublicPage` read by `path` (a second by `legacyPaths` for an alias) |
 | `/events/<id>/` | `assembleEventDetailCatalog` | One `eventPublicPage` document get |
 

@@ -27,6 +27,7 @@ import {
   claimedOrganizerPage,
   emptyCalendarOrganizerPage,
   generatedOrganizerPage,
+  hostPhotosOrganizerPage,
   noReviewsOrganizerPage,
   organizerPageReadAt,
   organizerStoryListing,
@@ -128,6 +129,12 @@ function SectionStory({backends = organizerPageBackends, column, pages = [claime
 export const Guest: Story = {
   parameters: {catchComponent: {id: "listing_sections_assembly", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["guest-page", "first-phone-screen"]}},
   render: () => <PageStory page={claimedOrganizerPage} />,
+};
+
+/** The claimed page once the host has uploaded a logo and photos: the first photo is the cover. */
+export const HostPhotos: Story = {
+  parameters: {catchComponent: {id: "organizer_identity_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["claimed"]}},
+  render: () => <PageStory page={hostPhotosOrganizerPage} />,
 };
 
 /** Built from public Luma and Instagram pages before the club claims it, with the claim pitch. */
