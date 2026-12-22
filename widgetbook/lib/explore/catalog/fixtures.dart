@@ -218,6 +218,7 @@ Organizer _organizer({
     memberCount: memberCount,
     rating: rating,
     reviewCount: reviewCount,
+    verifiedReviewCount: reviewCount,
     nextEventAt: nextEventAt,
     nextEventLabel: nextEventLabel,
   );
