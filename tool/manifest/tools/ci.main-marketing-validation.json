@@ -18,12 +18,15 @@
     ".github/workflows/capture-freshness-ci.yml",
     "tool/ci/wait_main_marketing_validation.mjs",
     "tool/ci/wait_main_marketing_validation.test.mjs",
-    "tool/ci/required_ci_floor.mjs"
+    "tool/ci/required_ci_floor.mjs",
+    "tool/lib/gh_read_retry.mjs",
+    "tool/lib/gh_read_retry.test.mjs"
   ],
-  "description": "Reuses exact-main Marketing and capture execution only with matching workflow, repository, source and attempt identity; offline fixtures reject missing, failed or cancelled evidence.",
+  "description": "Reuses exact-main Marketing and capture execution only with matching workflow, repository, source and attempt identity; offline fixtures reject missing, failed or cancelled evidence. Its GitHub reads, and the website release train's, retry a 502/503/504 or dropped connection a few times (tool/lib/gh_read_retry.mjs).",
   "checks": [
     "node --check tool/ci/wait_main_marketing_validation.mjs",
-    "node --test tool/ci/wait_main_marketing_validation.test.mjs"
+    "node --test tool/ci/wait_main_marketing_validation.test.mjs",
+    "node --test tool/lib/gh_read_retry.test.mjs"
   ],
   "role": "gate",
   "runbook": "docs/release_operations.md#selected-check-contracts"
