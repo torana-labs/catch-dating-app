@@ -98,9 +98,13 @@ test("the app copy drops collectionMethods and keeps the hashes", () => {
 });
 
 test("the board-complete projection still reaches every Host app key", () => {
+  // The server folds a stored reusable payment page into the organizer's
+  // payment link (#3182) and never sends the page back, so every other key
+  // the Host app knows still arrives.
   const app = appManagerEventSetupDefaults(project(savedDefaults));
-  assert.deepEqual(new Set(Object.keys(app.preferences)),
-    hostAppPreferenceKeys);
+  const sent = new Set([...hostAppPreferenceKeys]
+    .filter((key) => key !== "reusablePaymentPage"));
+  assert.deepEqual(new Set(Object.keys(app.preferences)), sent);
 });
 
 test("the defaults update response carries no collectionMethods", async () => {
