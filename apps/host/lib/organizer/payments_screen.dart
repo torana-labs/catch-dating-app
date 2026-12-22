@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_host_app/forms/host_form_payment_controller.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
+import 'package:catch_host_app/organizer/organizer_refunds_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/organizer/payments_body.dart';
 import 'package:catch_host_app/organizer/payments_state.dart';
@@ -23,9 +24,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Payments and billing for one organizer. It reads the Razorpay connection,
-/// the Catch bills and the plan, owners only, and runs the existing connection
-/// commands (the OAuth flow stays as it is). Catch's prices, paying bills and
-/// choosing plans are on the web, never in the app.
+/// the Catch bills, the plan and the refunds to make by hand, owners only, and
+/// runs the existing connection commands (the OAuth flow stays as it is) and
+/// the refund confirm. Catch's prices, paying bills and choosing plans are on
+/// the web, never in the app.
 class OrganizerPaymentsScreen extends ConsumerWidget {
   const OrganizerPaymentsScreen({
     super.key,
@@ -40,6 +42,9 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // A retry of the refunds read owner after it failed to load.
+    void retryRefunds(String organizerId) =>
+        ref.invalidate(organizerRefundsControllerProvider(organizerId));
     Future<void> act(
       BuildContext context,
       Organizer organizer,
@@ -56,6 +61,8 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
           await ref.read(connection.notifier).refresh();
         case OrganizerPaymentsAction.retryConnection:
           ref.invalidate(connection);
+        case OrganizerPaymentsAction.retryRefunds:
+          retryRefunds(organizer.id);
         case OrganizerPaymentsAction.retryBills:
           ref.read(hostOrganizerReadActionsProvider).retryBills(organizer.id);
         case OrganizerPaymentsAction.disconnect:
@@ -128,6 +135,12 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
                 )
                 .value
           : null;
+      final refunds = isOwner
+          ? catchAsyncStateFromAsyncValue(
+              ref.watch(organizerRefundsControllerProvider(organizer.id)),
+            )
+          : null;
+      final refundsState = refunds?.value;
       final setupState = connection?.value;
       final country = countryIsoCodeForCityName(organizer.location);
       final state = OrganizerPaymentsState(
@@ -144,6 +157,9 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
         sales: sales,
         keyProviders: OrganizerKeyPaymentProvider.forCountry(country),
         offersRazorpay: offersRazorpay(country),
+        refunds: refundsState?.refunds,
+        refundsError: refundsState?.error ?? refunds?.error,
+        confirmingRefundId: refundsState?.confirmingPaymentId,
       );
       // Route's Catch-collected payout (KYC) card stays hidden: its
       // organizerHostClaims precondition fails for new hosts, and the payout
@@ -151,6 +167,11 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
       body = OrganizerPaymentsBody(
         state: state,
         onAction: (action) => unawaited(act(context, organizer, state, action)),
+        onConfirmRefund: (refund) => unawaited(
+          ref
+              .read(organizerRefundsControllerProvider(organizer.id).notifier)
+              .confirm(refund),
+        ),
         keyConnection: (provider) => HostKeyConnectionCard(
           organizerId: organizer.id,
           provider: provider,
