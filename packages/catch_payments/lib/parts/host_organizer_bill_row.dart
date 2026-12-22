@@ -1,3 +1,4 @@
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -57,10 +58,14 @@ class HostOrganizerBillRow extends StatelessWidget {
         ? l10n.hostOrganizerBillToolsOnly
         : bill.capped
         ? l10n.hostOrganizerBillCapped(
-            sales: money.format(bill.salesMinor / 100),
+            sales: money.format(
+              currencyMajorUnits(bill.salesMinor, currencyCode),
+            ),
           )
         : l10n.hostOrganizerBillSales(
-            sales: money.format(bill.salesMinor / 100),
+            sales: money.format(
+              currencyMajorUnits(bill.salesMinor, currencyCode),
+            ),
             events: bill.eventCount,
           );
     return CatchIndexRow(
@@ -101,10 +106,7 @@ String hostOrganizerBillPeriodLabel(HostOrganizerBill bill, String locale) {
 /// Rupees in English group the Indian way.
 NumberFormat hostOrganizerMoney(String locale, String currencyCode) =>
     NumberFormat.simpleCurrency(
-      locale:
-          currencyCode == 'INR' && locale.split(RegExp('[-_]')).first == 'en'
-          ? 'en_IN'
-          : locale,
+      locale: moneyFormatLocale(locale, currencyCode),
       name: currencyCode,
       decimalDigits: 0,
     );

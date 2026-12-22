@@ -1,5 +1,6 @@
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -8,13 +9,13 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-/// Whole-rupee money as the bill prints it, such as ₹1,26,000.
+/// Whole-unit money as the bill prints it, such as ₹1,26,000 for rupees.
 String hostProgramMoney(int minor, String currency) =>
     NumberFormat.simpleCurrency(
-      locale: 'en_IN',
+      locale: moneyFormatLocale(Intl.getCurrentLocale(), currency),
       name: currency,
       decimalDigits: 0,
-    ).format(minor / 100);
+    ).format(currencyMajorUnits(minor, currency));
 
 /// Checking a bill (RbProgReconcile) as a feed beside its aside. The main
 /// column: the vendor and invoice, the bill lines against the recorded
