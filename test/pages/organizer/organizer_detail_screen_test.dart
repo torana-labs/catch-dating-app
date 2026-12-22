@@ -467,6 +467,8 @@ void main() {
 
     await tester.scrollUntilVisible(find.text('Most recent.'), 300);
     expect(find.text('Second recent.'), findsOneWidget);
+    // The record names nobody's account, so no review reads as the guest's.
+    expect(find.text('You'), findsNothing);
     expect(find.text('Write a review'), findsNothing);
     expect(find.text('Edit your review'), findsNothing);
   });

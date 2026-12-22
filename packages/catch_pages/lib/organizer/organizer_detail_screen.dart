@@ -249,24 +249,45 @@ class OrganizerDetailScreen extends ConsumerWidget {
       HostOrganizerDetailLoading(:final opening) => opening,
       _ => null,
     };
+    final compact =
+        CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
     return CatchRoot(
+      // The page it opens speaks in the guests' voice, so its name does too.
+      register: opening == null ? null : CatchRegister.app,
       child: CatchScreen(
         topBar: CatchTopBar(
-          variant: CatchTopBarVariant.tool,
+          variant: opening != null && compact
+              ? CatchTopBarVariant.subject
+              : CatchTopBarVariant.tool,
           title: opening?.name,
           back: const CatchTopBarBack(),
         ),
         body: switch (screenState) {
           HostOrganizerDetailLoading(opening: final organizer?) => CatchStack(
-            gap: CatchStackGap.section,
+            gap: CatchStackGap.none,
             children: [
-              OrganizerPageCover(
-                organizerId: organizer.id,
-                name: organizer.name,
-                imageUrl: organizer.primaryOrganizerPhotoUrl,
-                bleed: true,
+              if (compact) _openingCover(organizer, bleed: true),
+              CatchPageBody(
+                child: CatchStack(
+                  align: CatchStackAlign.start,
+                  children: [
+                    if (!compact) _openingCover(organizer, bleed: false),
+                    CatchAvatar.system(
+                      size: CatchAvatarSize.xl,
+                      name: organizer.name,
+                      imageUrl: organizer.logoPhotoUrl,
+                      variant: CatchAvatarVariant.square,
+                    ),
+                    CatchText(
+                      organizer.name,
+                      variant: compact
+                          ? CatchTextVariant.pageTitle
+                          : CatchTextVariant.displayLg,
+                    ),
+                    const Center(child: CatchLoadingIndicator()),
+                  ],
+                ),
               ),
-              const CatchLoadingIndicator(),
             ],
           ),
           HostOrganizerDetailLoading() => const CatchStateViewport.loading(
@@ -289,12 +310,16 @@ class OrganizerDetailScreen extends ConsumerWidget {
               },
             ),
           HostOrganizerDetailNotFound() => CatchErrorState(
-            title: context
-                .l10n
-                .organizersOrganizerDetailScreenTitleOrganizerNotFound,
-            message: context
-                .l10n
-                .organizersOrganizerDetailScreenMessageThisOrganizerIsNo,
+            title: AppConfig.appRole.isHost
+                ? context.l10n.pagePreviewUnavailableTitle
+                : context
+                      .l10n
+                      .organizersOrganizerDetailScreenTitleOrganizerNotFound,
+            message: AppConfig.appRole.isHost
+                ? context.l10n.pagePreviewUnavailableOrganizer
+                : context
+                      .l10n
+                      .organizersOrganizerDetailScreenMessageThisOrganizerIsNo,
             icon: CatchIcons.people,
             actions: const [CatchErrorBackButton()],
           ),
@@ -304,6 +329,17 @@ class OrganizerDetailScreen extends ConsumerWidget {
     );
   }
 }
+
+/// The cover while the page loads: the picture on the card that was tapped, or
+/// a neutral tile, since only the page knows its format's color.
+OrganizerPageCover _openingCover(Organizer organizer, {required bool bleed}) =>
+    OrganizerPageCover(
+      organizerId: organizer.id,
+      name: organizer.name,
+      imageUrl: organizer.primaryOrganizerPhotoUrl,
+      color: CatchNetworkImageColor.tile,
+      bleed: bleed,
+    );
 
 String _eventDetailRouteName(OrganizerDetailEventRouteTarget target) {
   return switch (target) {
