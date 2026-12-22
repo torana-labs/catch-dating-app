@@ -4,6 +4,14 @@ This is the local Widgetbook workspace for reviewing Catch design-system
 components outside the production app shell. It depends on the main Flutter app
 by path, so previews render the real widgets, tokens, fonts, and theme.
 
+Widgetbook exercises real screens and shells with fixture state, never
+parallel Widgetbook-only assemblies or fixture-aware branches inside
+production widgets (owner-approved 2026-07-05).
+
+Use previews for hard-to-reach component and screen states. Use route captures
+for full-screen composition, navigation chrome, fixture realism, and review
+artifacts.
+
 ## Run
 
 ```bash

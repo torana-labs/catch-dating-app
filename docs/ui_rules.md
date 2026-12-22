@@ -45,6 +45,8 @@ Check: audit `brandFont`.
 - 28 between sections. 12 between things inside a section.
 - One thing scrolls the page: the screen frame. `docs/app_architecture.md`
   owns the screen frame, the scroll owner and the body recipes.
+- A section does not repeat a title the top bar or the selected tab already
+  shows.
 
 Check: audit `edge` and `gap`; the scroll-owner lint.
 
@@ -87,12 +89,14 @@ builds a text style.
 | `body-meta` | 13 / 400 | Second line of a row, hints, captions, field support text |
 | `label-button` | 15 / 600 | Large buttons |
 | `label-action` | 14 / 600 | Small buttons, chips, field labels, text links |
-| `label-kicker` | 13 / 600 | The context line above a title, tile labels |
+| `label-kicker` | 13 / 600 | Kickers, tile labels |
+| `label-top-bar-context` | 13 / 600 | The context line above the bar title |
+| `body-top-bar-status` | 13 / 400 | The status line under the bar title |
 | `label-badge` | 12 / 700 | Badges, tab bar labels |
 | `label-code` | 13 / 500, tracked | Codes |
 
 The display roles are the brand font, floor 20. Everything else is the
-platform font. `display-hero` (96), `display-xl` (64) and `body-lead` (20)
+platform font. `display-hero` (80), `display-xl` (64) and `body-lead` (19)
 exist for the website and are not used on phone screens.
 
 In the quiet register the display roles paint in the platform font instead:
@@ -146,6 +150,8 @@ Six kinds. A row that fits none of them is a design question, not a new mix.
 - The title is `title-row`. The support line is `body-meta`, wraps to two
   lines, and is not cut with "…" at 390 wide.
 - Lines appear only between the rows of one list.
+- One list, one row kind and one density. A list does not mix a tall,
+  featured form of a row with a compact one.
 
 Check: audit fit findings on row second lines; the row kinds by eye.
 
@@ -162,6 +168,9 @@ Check: audit fit findings on row second lines; the row kinds by eye.
 - **Fields.** An outlined box with 10 corners. The label sits above in
   `label-action`; the value is `body-input`; hints, errors and counters are
   `body-meta`.
+- A choice that reveals more fields has a short label naming the decision,
+  and says what it does in its support text. A validation error opens
+  whatever hides the field it belongs to: a collapsed group or another step.
 - **One job, one control.** A segmented control switches between views of one
   list. Chips filter or multi-pick. Choice cards pick one option that needs a
   sentence of explanation. A switch turns one thing on.
@@ -206,18 +215,39 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
   All three keep the same screen frame and top bar as the loaded screen.
 - Empty is one sentence and one action. A missing value does not change what
   a block looks like.
+- A detail screen whose title loads late is handed the known name when it
+  opens, so loading and error never show the parent list's title.
 
 Check: capture coverage under `tool/ui_capture/capture_coverage`.
 
 ## R12. Words
 
-American English. No dating language. Fictional names in samples and tests.
+American English. Sentence case. No dating language. Fictional names in
+samples and tests. Text a person typed keeps its own case; never uppercase it
+to fit a role.
+
+## R13. Motion
+
+Motion and haptics go through `CatchMotion` and the kit's haptic helpers. A
+screen has no raw duration, no hand-made `Hero` and no direct
+`HapticFeedback` call.
+
+Check: the raw motion lints; `Hero` and haptics by eye.
+
+## Changing the kit
+
+- Add a piece or a variant only when no existing piece fits. Say why in the
+  pull request.
+- A new piece, variant, field mode or slot lands with its Widgetbook story
+  and a behavior test in the same pull request.
+- A change to a painted value changes the token, this page and
+  `audit_rules.json` together.
 
 ## Where each rule is enforced
 
 | What | Where |
 |---|---|
-| Raw colors, raw text styles, hand-built controls, gutters, the scroll owner | The lints in `packages/catch_ui_lints` (`bash tool/check_catch_ui_lints.sh`) |
+| Raw colors, raw text styles, hand-built controls, gutters, the scroll owner | The lints in `packages/catch_ui_lints`. `node tool/ci/check_flutter_workspace_analysis.mjs` runs them on your code; `docs/testing/catch_ui.md` explains the gates |
 | Every number on this page, on every Host screen | The Host audit and `tool/ui_capture/audit/audit_rules.json` |
 | What each piece is for and its options | The piece's doc comment and `design/components/guidelines/*.md` |
 | Which screens exist, their layout family and states | `design/screens/registry` and `design/screens/README.md` (adding a route) |

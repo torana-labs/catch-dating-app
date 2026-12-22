@@ -129,3 +129,30 @@ belongs in the portable `design/screens` ledgers so the
 same contracts can serve Flutter, Widgetbook, website/social templates, and
 future design-tool exports without making Dart routing the design source of
 truth.
+
+## State statuses
+
+- `planned`: Known requirement; no implementation proof yet.
+- `implemented`: Code path exists, but capture/preview/test proof is incomplete.
+- `captured`: UI capture exists for the state.
+- `tested`: Automated widget/unit/integration test covers the state.
+- `ready`: State has implementation, useful visual proof, and relevant tests.
+- `blocked`: State is blocked by missing fixture/data/tooling/design source.
+
+## Modeling screens and actions
+
+- **Feature boundaries follow a user goal.** Group routes that share a user goal
+  and overlapping data and actions, not a route, widget or class. A shared
+  widget alone doesn't make one feature, and a separate URL alone doesn't split one.
+- **Don't infer actions from capabilities.** A repository that can save doesn't
+  mean the screen offers saving. Describe what production UI exposes.
+- **Record decisions, not keystrokes.** Wizard moves, submissions and side effects
+  are actions; text entry is form data governed by validators and schemas.
+- **External effects finish when they finish.** Await directions or settings links,
+  show a pending state, refuse duplicates, and report both a false result and a throw.
+- **Name actions for what they do.** `show_support_guidance` closes a sheet and
+  shows guidance, so it doesn't claim to open a support channel.
+- **Implemented isn't reachable.** A previewed state with no route to it is
+  unreachable debt, not live-flow coverage.
+- **Two entry points, one decision.** When one implementation serves two routes
+  for the same goal, keep their state lists separate and reuse the action names.

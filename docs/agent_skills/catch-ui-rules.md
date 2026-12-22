@@ -11,7 +11,7 @@ Optional orientation:
 `node tool/agent/context_pack.mjs --task ui-implementation --paths <the files you will touch>`.
 
 Loop: find the `catch_ui` piece that owns what you need; build the screen
-from pieces only; run `bash tool/check_catch_ui_lints.sh`; for a Host screen
+from pieces only; run `node tool/ci/check_flutter_workspace_analysis.mjs` (the gate CI runs; `docs/testing/catch_ui.md` explains the others); for a Host screen
 run the Host audit before and after with `--baseline` and explain any
 screen that got worse; attach before and after images when the look
 changes.
