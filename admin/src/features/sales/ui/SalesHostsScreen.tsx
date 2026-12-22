@@ -28,6 +28,7 @@ import type {
   SalesLifecycle,
   SalesOpportunity,
   SalesOrganizerSummary,
+  SalesPolicySignal,
   SalesResearchStatus,
   SalesTaskKind,
 } from "../api/salesTypes";
@@ -59,7 +60,7 @@ import {SalesHostHistoryWorkspace} from "./SalesHostHistoryWorkspace";
 export type SalesHostsModel = Pick<SalesHostsController,
   "query" | "setQuery" | "rows" | "hasNextPage" | "hasPreviousPage" | "nextPage" | "previousPage" | "tab" | "setTab" |
   "contacts" | "logActivity" | "addNextStep" | "completeNextStep" | "saveDeal" | "saveHost" | "addPerson" | "canEditResearch" | "isSaving" |
-  "evidence" | "evidenceFailed" | "retryEvidence" | "hasMoreEvidence" | "moreEvidence" | "addEvidence" | "suggestions" | "suggestionsFailed" |
+  "evidence" | "evidenceSignals" | "evidenceFailed" | "retryEvidence" | "hasMoreEvidence" | "moreEvidence" | "addEvidence" | "suggestions" | "suggestionsFailed" |
   "retrySuggestions" | "hasMoreSuggestions" | "moreSuggestions" | "reviewSuggestion" | "setHold" |
   "contactsFailed" | "retryContacts" | "hasMoreContacts" | "moreContacts" | "reviewContact" | "importedRoutes" |
   "validSearch" | "researchStatus" | "setResearchStatus" | "mineOnly" | "setMineOnly" |
@@ -345,6 +346,20 @@ type Confidence = SalesEvidence["confidence"];
 const keysOf = <T extends string>(labels: Record<T, unknown>) => Object.keys(labels) as T[];
 const date = (value: string) => new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short", year: "numeric"}).format(new Date(value));
 
+/** "competitor-tie" reads "Competitor tie". */
+const signalLabel = (signalId: string) => {
+  const words = signalId.replace(/[._:-]+/gu, " ").trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
+/** The label our outreach rules look for. Picked, never typed: a mistyped one would skip a hold unnoticed. */
+function PolicySignalField({signals, value, onChanged}: {signals: SalesPolicySignal[]; value: string; onChanged: (value: string) => void}) {
+  const chosen = signals.find((signal) => signal.signalId === value);
+  return <CatchField recipe="select" title="Outreach rule it meets" value={value} values={["", ...signals.map((signal) => signal.signalId)]}
+    itemLabelBuilder={(id) => id ? signalLabel(id as string) : "None of these"} onChanged={(id) => onChanged(id ?? "")}
+    helperText={chosen?.holds ? "This puts the host on hold, so no one contacts them." : undefined} />;
+}
+
 /** Records what was seen and where, apart from any conclusion. Evidence is private and publishes nothing. */
 function AddEvidenceSheet({model, onClose}: {model: SalesHostsModel; onClose: () => void}) {
   const [contactId, setContactId] = useState("");
@@ -357,11 +372,13 @@ function AddEvidenceSheet({model, onClose}: {model: SalesHostsModel; onClose: ()
   const [learned, setLearned] = useState("");
   const [excerpt, setExcerpt] = useState("");
   const observed = isoFrom(observedAt);
+  const signals = model.evidenceSignals.filter((signal) => signal.claimKey === claimKey);
+  const ruleSignal = signals.some((signal) => signal.signalId === signalId) ? signalId : "";
   const ready = sourceRef.trim().length > 0 && observed !== null && (claimKey !== "operation" || signalId.trim().length > 0);
   const submit = async () => {
     if (!ready) return;
     const saved = await model.addEvidence({contactId: contactId || null, claimKey,
-      ...(claimKey === "operation" ? {signalId: signalId.trim()} : {}),
+      ...(ruleSignal || claimKey === "operation" ? {signalId: signalId.trim()} : {}),
       sourceType, sourceRef: sourceRef.trim(), observedAt: observed, confidence,
       normalizedValue: learned.trim() || null, excerpt: excerpt.trim() || null});
     if (saved) onClose();
@@ -372,8 +389,9 @@ function AddEvidenceSheet({model, onClose}: {model: SalesHostsModel; onClose: ()
       <CatchGap size="related">
         <CatchField recipe="select" title="What this helps establish" value={claimKey} values={keysOf(evidenceClaimLabels)}
           itemLabelBuilder={(value) => evidenceClaimLabels[value as ClaimKey]}
-          onChanged={(value) => setClaimKey((value ?? claimKey) as ClaimKey)} />
-        {claimKey === "operation" ?
+          onChanged={(value) => { setClaimKey((value ?? claimKey) as ClaimKey); setSignalId(""); }} />
+        {signals.length ? <PolicySignalField signals={signals} value={ruleSignal} onChanged={setSignalId} /> : null}
+        {claimKey === "operation" && !ruleSignal ?
           <CatchField recipe="input" title="What they run" value={signalId} onChanged={setSignalId} helperText="A short label, like Waitlists." /> : null}
         <CatchField recipe="select" title="Where it came from" value={sourceType} values={keysOf(evidenceSourceLabels)}
           itemLabelBuilder={(value) => evidenceSourceLabels[value as SourceType]}
@@ -399,8 +417,13 @@ function SuggestionSheet({model, proposal, onClose}: {model: SalesHostsModel; pr
   const [reason, setReason] = useState("");
   const {evidence} = proposal;
   const pending = proposal.status === "pending";
+  const signals = model.evidenceSignals.filter((signal) => signal.claimKey === evidence.claimKey);
+  const suggested = evidence.signalId ?? "";
+  const [signalId, setSignalId] = useState(suggested);
+  const known = signals.some((signal) => signal.signalId === suggested);
   const review = async (decision: "accept" | "reject") => {
-    if (await model.reviewSuggestion(proposal, decision, reason.trim())) onClose();
+    if (await model.reviewSuggestion(proposal, decision, reason.trim(),
+      ...(decision === "accept" && signalId !== suggested ? [signalId || null] : []))) onClose();
   };
   const canDecide = reason.trim().length > 0 && !model.isSaving;
   return (
@@ -417,11 +440,15 @@ function SuggestionSheet({model, proposal, onClose}: {model: SalesHostsModel; pr
           {label: "Suggested confidence", value: evidenceConfidenceLabels[evidence.confidence]},
           ...(evidence.excerpt ? [{label: "Excerpt", value: evidence.excerpt}] : []),
           {label: "Good until", value: evidence.validThrough ? date(evidence.validThrough) : "No end date"},
+          ...(suggested && !known ? [{label: "Suggested label", value: signalLabel(suggested)}] : []),
           {label: "Suggested by", value: proposal.clientId ? "Assistant" : "Staff"},
           ...(pending ? [] : [{label: proposal.status === "accepted" ? "Accepted because" : "Rejected because", value: proposal.reviewReason ?? "Not recorded"}]),
         ]} />
         {/^https?:\/\//u.test(evidence.sourceRef) ?
           <CatchButton label="Open the source" variant="secondary" size="sm" href={evidence.sourceRef} newTab onPressed={() => undefined} /> : null}
+        {pending && model.canEditResearch && signals.length ?
+          <PolicySignalField signals={signals} value={signals.some((signal) => signal.signalId === signalId) ? signalId : ""}
+            onChanged={(value) => setSignalId(value || (known ? "" : suggested))} /> : null}
         {pending && model.canEditResearch ?
           <CatchField recipe="input" title="Why" maxLines={2} maxLength={2000} value={reason} onChanged={setReason}
             helperText="Check the source first." /> : null}
@@ -654,7 +681,7 @@ export function SalesHostsScreen({model, selectedOrganizerId, onSelect, onOpenOr
   return (
     <CatchPaneLayout pattern="wide-table" main={<>
       <CatchWorkspaceHeader title="Hosts" count={model.rows.length}
-        {...(model.validSearch ? {} : {note: "search one word of 2 to 80 letters or numbers"})}
+        {...(model.validSearch ? {} : {note: "search for a word of at least 2 letters or numbers"})}
         filters={{
           chips: [
             ...(model.canEditResearch ? [{label: "Mine", selected: model.mineOnly, onPressed: () => model.setMineOnly(!model.mineOnly)}] : []),
