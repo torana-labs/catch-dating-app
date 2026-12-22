@@ -3,6 +3,7 @@ import {playbookCopy} from "@content/playbook/playbookCopy";
 import {interpolateContent as fill} from "@content/interpolate";
 import {walkthroughBookingCopy as copy} from "@content/walkthroughBooking";
 import type {PlaybookLeadForm} from "../../content/playbook/playbookContract";
+import {getMarketingConsent, trackHostLeadAccepted} from "../../analytics";
 import {useWalkthroughDeps} from "./walkthroughClientContext";
 import {
   newWalkthroughRequest,
@@ -48,6 +49,15 @@ export type WalkthroughStage =
 const typed = (value: string | undefined) => (value ?? "").trim().replace(/\s+/gu, " ");
 const sourcePagePattern = /^\/[^\s?#]*$/u;
 
+/** The booking's host lead (see the controller); a tag failure never reaches the booking. */
+function reportBookingLead(bookingId: string, phone: string | null, submissionConsent: ReturnType<typeof getMarketingConsent>) {
+  try {
+    trackHostLeadAccepted({kind: "walkthrough", leadId: bookingId, phone}, submissionConsent);
+  } catch {
+    // The booking exists whatever the tags do; the visitor sees it as booked.
+  }
+}
+
 function sourcePage(): string {
   const path = typeof window === "undefined" ? "" : window.location.pathname;
   return sourcePagePattern.test(path) && path.length <= 512 ? path : "/host/walkthrough/";
@@ -60,6 +70,15 @@ function sourcePage(): string {
  * booking attempt keeps its request id and manage token across retries of
  * the same time, so a retry finds the same booking; a new time is a new
  * request. A time taken meanwhile reloads the slots and says so.
+ *
+ * A booked time is a host lead (`trackHostLeadAccepted`, kind
+ * `walkthrough`), exactly as an accepted walkthrough request form is: under
+ * the consent choice the booking was sent with, still unchanged, with the
+ * code-verified number for ad matching only under marketing, and the
+ * booking id as its event id, so a retry that finds the same booking is the
+ * same Lead. Nothing else about the booking goes to the tags: no name,
+ * organisation, answers or time. Moving or cancelling (the manage page) is
+ * not a lead.
  */
 export function useWalkthroughBookingController(form: PlaybookLeadForm) {
   const {client, timeZone} = useWalkthroughDeps();
@@ -157,6 +176,7 @@ export function useWalkthroughBookingController(form: PlaybookLeadForm) {
     const name = typed(answers.name);
     setBusy(true);
     setProblem(null);
+    const submissionConsent = getMarketingConsent();
     try {
       const booking = await client.book({
         requestId: attempt.requestId,
@@ -168,6 +188,7 @@ export function useWalkthroughBookingController(form: PlaybookLeadForm) {
         sourcePage: sourcePage(),
         entry: form.id,
       });
+      reportBookingLead(booking.bookingId, number, submissionConsent);
       if (!mounted.current) return;
       request.current = null;
       setStage({name: "done", booking, manageToken: attempt.manageToken, phone: number});
