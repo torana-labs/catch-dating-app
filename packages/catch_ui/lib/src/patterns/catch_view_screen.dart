@@ -4,7 +4,6 @@ import 'package:catch_ui/src/components/catch_page_tab_bar.dart';
 import 'package:catch_ui/src/components/catch_top_bar.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
 import 'package:catch_ui/src/patterns/catch_screen_body_viewport.dart';
-import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One view of a [CatchViewScreen]: its name in the switcher, its body and
@@ -158,7 +157,6 @@ class _CatchViewScreenState<V> extends State<CatchViewScreen<V>> {
       current.button == null || topBar.button == null,
       'A top bar holds one button: set it on the screen or on its view.',
     );
-    final clearance = CatchTabViewportScope.scrollTerminalClearanceOf(context);
     final switcher = CatchPageTabBar<V>.segmented(
       key: const ValueKey<String>('catch_view_screen.switcher'),
       selected: current.value,
@@ -213,14 +211,10 @@ class _CatchViewScreenState<V> extends State<CatchViewScreen<V>> {
                   : PrimaryScrollController(
                       controller: _controllerFor(view.value),
                       // The frame scrolls a view unless the view owns its
-                      // scrolling. Beside a dock it has nothing to clear:
-                      // the frame marks the body unobstructed.
+                      // scrolling.
                       child: view.fixed
                           ? view.body
-                          : CatchScreenBodyViewport(
-                              clearance: view.dock == null ? clearance : 0,
-                              child: view.body,
-                            ),
+                          : CatchScreenBodyViewport(child: view.body),
                     ),
             ),
         ],

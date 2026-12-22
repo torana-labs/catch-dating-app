@@ -63,7 +63,9 @@ Check: audit `edge` and `gap`; the scroll-owner lint.
 - The small context line above the title names the parent record, or the step
   ("Step 2 of 3") with the progress line under the bar. No context line on a
   tab root or a moment.
-- At most one filled action in the bar. Other bar actions are bare glyphs.
+- No filled or outlined button in the bar: the title is the heaviest thing in
+  it. A labeled action is ink text in `label-action`, last in the bar, ending
+  on the page's edge. Other bar actions are bare glyphs, before it.
 - `design/components/guidelines/catch.top_bar.md` describes each kind.
 
 Check: audit `header` and `bar20`; the top bar contract check.
@@ -123,7 +125,7 @@ Check: audit `size`, `weight`, `bar20`; the raw text style lints.
 | Tile | Grey fill, 20 corners, no outline, no shadow | A group of related facts or one task |
 | Nested | A tile inside a tile: 16 corners | One level only |
 | Spotlight | A format color or ink, 24 corners | The one thing that matters most; one per screen |
-| Floating | White with a shadow, 24 corners | Dock, sheet, tab bar, menu |
+| Floating | White with a shadow, 24 corners | Sheet, tab bar, menu, the dock's card on a wide window |
 
 - A tile does not hold a list of two or more rows of people or events. Lists
   sit on the page.
@@ -158,9 +160,13 @@ Check: audit fit findings on row second lines; the row kinds by eye.
 ## R7. Controls
 
 - **Buttons.** Height follows the place: 48 on the page, in a block and in the
-  dock; 40 in the top bar (the bar sets it); 32 in a row. Corners 10. Kinds:
+  dock; 32 in a row. A top bar has text actions, not buttons (R3). Corners 10. Kinds:
   primary (filled), secondary, quiet (text), danger, and light for use on
   color.
+- **The dock** has no surface and no line on a phone. The page scrolls under it
+  and fades into its own ground above the buttons. One action is full width.
+  With two, the secondary is text on the page's start edge and the primary
+  sits at the end edge at its label's width.
 - One primary button per block. A list whose whole job is one action (check
   in, let in) may have one per row.
 - **Chips.** 38 tall pill, `label-action`, no shadow. Chips filter or pick

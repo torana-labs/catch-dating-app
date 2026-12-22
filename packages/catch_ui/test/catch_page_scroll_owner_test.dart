@@ -228,8 +228,8 @@ void main() {
     });
   });
 
-  group('beside a dock the body clears nothing twice', () {
-    testWidgets('a scrolled body ends at the dock', (tester) async {
+  group('under a dock the body clears the dock and its fade once', () {
+    testWidgets('a scrolled body ends above the fade', (tester) async {
       await _pump(
         tester,
         CatchScreen(topBar: _topBar, dock: _dock, body: _column()),
@@ -238,10 +238,10 @@ void main() {
 
       final dock = tester.getRect(find.byKey(const ValueKey('dock')));
       expect(dock.bottom, lessThanOrEqualTo(_barTop(tester)));
-      expect(_lastRowBottom(tester), dock.top);
+      expect(_lastRowBottom(tester), dock.top - CatchDockTokens.fadeExtent);
     });
 
-    testWidgets('a pane ends its breathing room above the dock', (
+    testWidgets('a pane ends its breathing room above the fade', (
       tester,
     ) async {
       await _pump(
@@ -260,7 +260,10 @@ void main() {
       await _scrollToEnd(tester);
 
       final dock = tester.getRect(find.byKey(const ValueKey('dock')));
-      expect(_lastRowBottom(tester), dock.top - CatchSpacing.screenPb);
+      expect(
+        _lastRowBottom(tester),
+        dock.top - CatchDockTokens.fadeExtent - CatchSpacing.screenPb,
+      );
     });
   });
 
@@ -329,13 +332,15 @@ void main() {
       expect(obstruction, overlay);
     });
 
-    testWidgets('nothing above a dock', (tester) async {
+    testWidgets('a dock, its fade and the bar under it', (tester) async {
       await _pump(
         tester,
         CatchScreen(topBar: _topBar, dock: _dock, body: probe()),
       );
 
-      expect(obstruction, 0);
+      final dock = tester.getRect(find.byKey(const ValueKey('dock')));
+      expect(obstruction, overlay);
+      expect(obstruction, 800 - dock.top + CatchDockTokens.fadeExtent);
     });
   });
 

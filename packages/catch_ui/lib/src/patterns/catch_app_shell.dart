@@ -137,7 +137,7 @@ class CatchAppShell extends StatelessWidget {
     );
     // The shell reports its screen's scrolling to a dock across the bottom, as
     // a scaffold does for its own dock, so the dock takes the ground of the
-    // page above it and its hairline while that page runs on beneath.
+    // page above it.
     return ScrollNotificationObserver(
       child: Stack(
         children: [

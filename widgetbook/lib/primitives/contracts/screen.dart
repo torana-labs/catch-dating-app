@@ -123,7 +123,7 @@ Widget catchScreenContractStates(BuildContext context) {
     ),
     (
       'with-dock',
-      'The dock below the body; the body never runs under it.',
+      'The page runs under the dock and fades out above its buttons.',
       CatchScreen(
         topBar: _tool,
         body: const _Guests(),
@@ -265,7 +265,7 @@ Widget catchScreenBodyViewportContractStates(BuildContext context) {
 Widget catchScreenBodyInsetContractStates(BuildContext context) {
   final states = <(String, String, Widget)>[
     (
-      'obstructed',
+      'shell-bar',
       'In a shell with no dock: the body ends above the bar.',
       CatchAppShell(
         navigation: widgetbookShellNavigation(active: 'people'),
@@ -273,8 +273,8 @@ Widget catchScreenBodyInsetContractStates(BuildContext context) {
       ),
     ),
     (
-      'unobstructed',
-      'Above a dock: the dock clears the bar, so the body clears nothing.',
+      'dock',
+      'Under a dock: the body ends above the dock, its fade and the bar.',
       CatchAppShell(
         navigation: widgetbookShellNavigation(active: 'people'),
         child: CatchScreen(
@@ -290,7 +290,7 @@ Widget catchScreenBodyInsetContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchScreenBodyInset',
     contractId: 'catch.screen.body_inset',
-    states: const ['obstructed', 'unobstructed'],
+    states: const ['shell-bar', 'dock'],
     children: [
       for (final (label, description, screen) in states)
         WidgetbookContractStateCard(

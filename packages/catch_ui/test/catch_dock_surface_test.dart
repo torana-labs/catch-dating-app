@@ -53,25 +53,19 @@ void main() {
     expect(800 - button.bottom, greaterThanOrEqualTo(_bottomInset));
   });
 
-  testWidgets('the hairline shows only while content runs on beneath', (
+  testWidgets('a bar never draws a line, whatever runs on beneath', (
     tester,
   ) async {
     await _pump(tester, _page(contentHeight: 100));
     expect(_surface(tester).border, isNull);
 
     await _pump(tester, _page(contentHeight: 3000));
-    expect(_surface(tester).border, isNotNull);
-
-    await tester.drag(find.byType(ListView), const Offset(0, -4000));
-    await tester.pump();
     expect(_surface(tester).border, isNull);
   });
 
-  testWidgets('scrolling updates the dock without rebuilding the body', (
+  testWidgets('scrolling never rebuilds the body under the dock', (
     tester,
   ) async {
-    // The dock follows the body's scroll as an app bar does: a scroll
-    // rebuilds the dock alone, never the page around it.
     var bodyBuilds = 0;
     await _pump(
       tester,
@@ -88,12 +82,10 @@ void main() {
       ),
     );
     final builds = bodyBuilds;
-    expect(_surface(tester).border, isNotNull);
 
     await tester.drag(find.byType(ListView), const Offset(0, -4000));
     await tester.pump();
 
-    expect(_surface(tester).border, isNull);
     expect(bodyBuilds, builds);
   });
 
@@ -120,7 +112,7 @@ void main() {
       surfaces.map((surface) => surface.color),
       everyElement(_ground(tester)),
     );
-    expect(surfaces.map((surface) => surface.border), everyElement(isNotNull));
+    expect(surfaces.map((surface) => surface.border), everyElement(isNull));
   });
 
   testWidgets('the dock text scrolls past a fifth of the screen', (
