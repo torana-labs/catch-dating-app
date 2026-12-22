@@ -31,7 +31,8 @@ import {
   publicGuestMembership,
 } from "./authority";
 import {preparePublicGuestIdentity} from "./identity";
-import {assertPublicRegistrationPolicy} from "./policy";
+import {assertPublicRegistrationPolicy, readPublicWaitlistOfferAccess} from
+  "./policy";
 import {registrationUnavailable} from
   "../../domain/events/publicRegistrationTerms";
 import {
@@ -119,7 +120,9 @@ export async function finalizePublicPayment(input: {
       });
       await assertPublicEventAge({db, tx, uid, event, nowMillis});
       assertPublicRegistrationPolicy(event, organizer, "paid", nowMillis,
-        await publicGuestMembership({db, tx, event, uid, nowMillis}));
+        await publicGuestMembership({db, tx, event, uid, nowMillis}),
+        await readPublicWaitlistOfferAccess({db, tx, eventId, uid,
+          nowMillis}));
       if (
         event.organizerId !== organizerId ||
         event.startTime.toMillis() !==

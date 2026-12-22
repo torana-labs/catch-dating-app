@@ -7,7 +7,8 @@ import type {
 import type {ManagePublicEventCheckoutCallableResponse} from
   "../../shared/generated/managePublicEventCheckoutCallableResponse";
 import {requirePublicConfiguredEvent} from "../configuredEvent";
-import {eventPolicyFromEvent} from "../eventPolicy";
+import {eventPolicyFromEvent, hasAcceptedWaitlistOfferAccess} from
+  "../eventPolicy";
 import {
   assertPublicRegistrationTerms,
   publicRegistrationMode,
@@ -20,6 +21,7 @@ import {canonicalJson} from
   "../../domain/formats/eventSetupPreferences/resolve";
 import type {PublicMemberQuoteTerms} from
   "../../hostMemberships/publicCheckout";
+import {eventParticipationId} from "../../shared/relationshipDocuments";
 
 export type PublicCheckoutQuote = NonNullable<
   ManagePublicEventCheckoutCallableResponse["quote"]
@@ -74,7 +76,10 @@ export function publicGuestNames(value: unknown, places: number): string[] {
 }
 
 /** Public phone verification cannot prove invitation, membership or cohort
- * eligibility. Those policies retain their own admission authority.
+ * eligibility. Those policies retain their own admission authority. An
+ * accepted waitlist offer is the host's own approval, as it is on the app's
+ * Stripe and free paths, so it stands in for review; it never stands in for
+ * community membership.
  */
 export function assertPublicRegistrationPolicy(
   event: EventDocument,
@@ -82,6 +87,7 @@ export function assertPublicRegistrationPolicy(
   mode: Exclude<RegistrationMode, "closed">,
   nowMillis: number,
   hasActiveCommunityMembership = false,
+  hasWaitlistOfferAccess = false,
 ): void {
   assertPublicRegistrationAvailability(event, organizer, mode, nowMillis);
   const admission = eventPolicyFromEvent(event).admission;
@@ -89,6 +95,7 @@ export function assertPublicRegistrationPolicy(
       !hasActiveCommunityMembership ||
       (admission.manualApprovalRequired ||
         admission.format === "manualApproval") &&
+      !hasWaitlistOfferAccess &&
       !(admission.approvedMembersSkipReview && hasActiveCommunityMembership)) {
     registrationUnavailable("This event requires its reviewed admission flow.");
   }
@@ -133,10 +140,11 @@ export function publicCheckoutQuote(
   hasActiveCommunityMembership = false,
   memberTerms: PublicMemberQuoteTerms | null = null,
   placeCount = 1,
+  hasWaitlistOfferAccess = false,
 ): PublicCheckoutQuote {
   const places = publicBookingPlaces(placeCount);
   assertPublicRegistrationPolicy(event, organizer, "paid", nowMillis,
-    hasActiveCommunityMembership);
+    hasActiveCommunityMembership, hasWaitlistOfferAccess);
   if (
     publicRegistrationMode(event) !== "paid" ||
     !Number.isSafeInteger(event.publicRegistrationRevision) ||
@@ -170,6 +178,26 @@ export function publicCheckoutQuote(
         event.discoveryMarketId}),
     cancellationPolicy: eventCancellationPolicy(event),
   };
+}
+
+/**
+ * Whether the guest holds an accepted, unexpired waitlist offer for the
+ * event: the same participation test the app's Stripe checkout uses
+ * (hasAcceptedWaitlistOfferAccess), read in the caller's transaction. The
+ * offer reserves a seat only while its booking is still waitlisted, so a
+ * booking in any other state grants nothing here.
+ */
+export async function readPublicWaitlistOfferAccess(input: {
+  db: FirebaseFirestore.Firestore;
+  tx: FirebaseFirestore.Transaction;
+  eventId: string;
+  uid: string;
+  nowMillis: number;
+}): Promise<boolean> {
+  const booking = (await input.tx.get(input.db.collection("eventBookings")
+    .doc(eventParticipationId(input.eventId, input.uid)))).data();
+  return booking?.status === "waitlisted" &&
+    hasAcceptedWaitlistOfferAccess(booking, input.nowMillis);
 }
 
 export function assertReviewedPublicQuote(
