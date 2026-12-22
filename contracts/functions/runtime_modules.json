@@ -788,6 +788,8 @@
     "ImportGuestListCallablePayload",
     "ImportEventFromLinkCallablePayload",
     "CreatePromotionKitCallablePayload",
+    "GetAgentConnectionCallablePayload",
+    "DecideAgentConnectionCallablePayload",
     "ImportFormFromLinkCallablePayload",
     "PlanNightCallablePayload",
     "ImportPastSalesCallablePayload",
