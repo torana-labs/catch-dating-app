@@ -1,12 +1,16 @@
+import 'dart:async';
+
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_events/data/manager_event_setup_defaults_journal.dart';
 import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_defaults_body.dart';
 import 'package:catch_host_app/events/event_defaults_screen.dart';
+import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -157,6 +161,70 @@ void main() {
       expect(body.marketCurrency == defaultCurrencyCode, currency == 'INR');
     });
   }
+
+  Future<void> pumpOrganizerScreen(
+    WidgetTester tester,
+    Stream<Organizer> organizer,
+  ) => tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        uidProvider.overrideWith((ref) => Stream.value('host-1')),
+        managerEventSetupDefaultsViewProvider('club-1').overrideWith(
+          (ref) =>
+              Stream.value(ManagerEventSetupDefaultsView.complete(snapshot(0))),
+        ),
+        watchOrganizerProvider('club-1').overrideWith((ref) => organizer),
+      ],
+      child: MaterialApp(
+        theme: CatchTheme.light,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const HostEventDefaultsScreen(organizerId: 'club-1'),
+      ),
+    ),
+  );
+
+  testWidgets('the defaults wait for the organizer instead of pricing in '
+      "the catalog's currency", (tester) async {
+    final organizer = StreamController<Organizer>();
+    addTearDown(organizer.close);
+    await pumpOrganizerScreen(tester, organizer.stream);
+    await _settle(tester);
+    expect(
+      tester
+          .widget<HostEventDefaultsBody>(find.byType(HostEventDefaultsBody))
+          .state
+          .status,
+      HostEventDefaultsStatus.loading,
+    );
+
+    organizer.add(
+      buildOrganizer(
+        locationCityId: 'np-p3-kathmandu',
+        locationMarketId: 'np-p3-kathmandu',
+      ),
+    );
+    await _settle(tester);
+    final body = tester.widget<HostEventDefaultsBody>(
+      find.byType(HostEventDefaultsBody),
+    );
+    expect(body.state.status, isNot(HostEventDefaultsStatus.loading));
+    expect(body.marketCurrency, 'NPR');
+  });
+
+  testWidgets('an unreadable organizer leaves the defaults editable in the '
+      "catalog's currency", (tester) async {
+    await pumpOrganizerScreen(
+      tester,
+      Stream<Organizer>.error(StateError('offline')),
+    );
+    await _settle(tester);
+    final body = tester.widget<HostEventDefaultsBody>(
+      find.byType(HostEventDefaultsBody),
+    );
+    expect(body.state.status, isNot(HostEventDefaultsStatus.loading));
+    expect(body.marketCurrency, defaultCurrencyCode);
+  });
 }
 
 /// Lets the journal's preference writes and the save finish between frames.

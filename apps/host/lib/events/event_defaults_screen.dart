@@ -9,11 +9,13 @@ import 'package:catch_host_app/events/event_commands_controller.dart';
 import 'package:catch_host_app/events/event_defaults_body.dart';
 import 'package:catch_host_app/events/event_defaults_controller.dart';
 import 'package:catch_host_app/events/event_defaults_details_screen.dart';
+import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_host_app/forms/offer_settings_state.dart';
 import 'package:catch_host_app/organizer/event_policy_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -100,13 +102,23 @@ class _HostEventDefaultsScreenState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final organizerId = widget.organizerId;
-    final state = ref.watch(hostEventDefaultsControllerProvider(organizerId));
+    final defaults = ref.watch(
+      hostEventDefaultsControllerProvider(organizerId),
+    );
     final saving = ref.watch(HostEventCommands.defaultsMutation).isPending;
     // Defaults without a currency of their own are in the organizer's market
-    // currency, as a new event is.
-    final marketCurrency = organizerMarketCurrency(
-      ref.watch(watchOrganizerProvider(organizerId)).value,
+    // currency, as a new event is. Prices read in that currency, so the page
+    // waits for the organizer while it first loads instead of showing the
+    // catalog's currency. If the organizer can't be read, prices fall back to
+    // the catalog's currency: the defaults stay editable, and a currency the
+    // organizer saved still wins.
+    final organizer = catchAsyncStateFromAsyncValue(
+      ref.watch(watchOrganizerProvider(organizerId)),
     );
+    final state = organizer.isLoading
+        ? const HostEventDefaultsState.loading()
+        : defaults;
+    final marketCurrency = organizerMarketCurrency(organizer.value);
     listenToCatchMutationErrors(
       context,
       ref,
