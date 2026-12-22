@@ -47,6 +47,7 @@ _Organizer _$OrganizerFromJson(Map<String, dynamic> json) => _Organizer(
   memberCount: (json['followerCount'] as num?)?.toInt() ?? 0,
   rating: (json['rating'] as num?)?.toDouble() ?? 0.0,
   reviewCount: (json['reviewCount'] as num?)?.toInt() ?? 0,
+  verifiedReviewCount: (json['verifiedReviewCount'] as num?)?.toInt() ?? 0,
   nextEventAt: const NullableTimestampConverter().fromJson(json['nextEventAt']),
   nextEventLabel: json['nextEventLabel'] as String?,
   instagramHandle: json['instagramHandle'] as String?,
@@ -122,6 +123,7 @@ Map<String, dynamic> _$OrganizerToJson(
   'followerCount': instance.memberCount,
   'rating': instance.rating,
   'reviewCount': instance.reviewCount,
+  'verifiedReviewCount': instance.verifiedReviewCount,
   'nextEventAt': const NullableTimestampConverter().toJson(
     instance.nextEventAt,
   ),

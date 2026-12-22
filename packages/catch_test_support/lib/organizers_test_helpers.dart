@@ -43,6 +43,8 @@ Organizer buildOrganizer({
   int memberCount = 1,
   double rating = 0,
   int reviewCount = 0,
+  // Every review is from someone who attended unless a test says otherwise.
+  int? verifiedReviewCount,
   DateTime? nextEventAt,
   String? nextEventLabel,
   String? instagramHandle,
@@ -74,6 +76,7 @@ Organizer buildOrganizer({
     memberCount: memberCount,
     rating: rating,
     reviewCount: reviewCount,
+    verifiedReviewCount: verifiedReviewCount ?? reviewCount,
     nextEventAt: nextEventAt,
     nextEventLabel: nextEventLabel,
     instagramHandle: instagramHandle,
