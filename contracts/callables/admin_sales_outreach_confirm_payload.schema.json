@@ -34,7 +34,8 @@
     "outcome": {
       "enum": [
         "sent",
-        "not_sent"
+        "not_sent",
+        "send_again"
       ]
     },
     "occurredAt": {

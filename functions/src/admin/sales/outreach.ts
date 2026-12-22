@@ -181,6 +181,18 @@ async function readPolicy(tx: FirebaseFirestore.Transaction,
 const liveLease = (entry: OutreachQueueEntry, now: string) =>
   entry.state === "leased" && !!entry.lease && entry.lease.expiresAt > now;
 
+/**
+ * Handed out, and the lease ended without a report. It may have been sent,
+ * so it is never handed out again by itself: its holder reports it late, or
+ * an employee looks at the conversation and decides.
+ */
+const unconfirmed = (entry: OutreachQueueEntry, now: string) =>
+  entry.state === "leased" && !liveLease(entry, now);
+
+/** A new conversation's place stays taken until someone says it wasn't sent. */
+const takesPlace = (entry: OutreachQueueEntry) =>
+  entry.state === "sent" || entry.state === "leased";
+
 const inScope = (principal: SalesPrincipal, organizerId: string) =>
   principal.queueWide === true || !Array.isArray(principal.organizerIds) ||
   principal.organizerIds.includes(organizerId);
@@ -208,21 +220,20 @@ export async function nextOutreach(tx: FirebaseFirestore.Transaction,
   const today = localDate(new Date(now), policy.timeZone);
   const cap = dailyNewThreadCap(policy, today);
   const queue = db.collection(OUTREACH_QUEUE);
-  const [open, counted] = await Promise.all([
-    tx.get(queue.where("state", "in", ["ready", "leased"]).limit(SCAN_LIMIT)),
+  const [ready, leased, counted] = await Promise.all([
+    tx.get(queue.where("state", "==", "ready").limit(SCAN_LIMIT)),
+    tx.get(queue.where("state", "==", "leased").limit(1000)),
     tx.get(queue.where("newThreadDate", "==", today).limit(1000)),
   ]);
-  const entries = open.docs.map((doc) => doc.data() as OutreachQueueEntry);
+  const entries = ready.docs.map((doc) => doc.data() as OutreachQueueEntry);
   let used = counted.docs.map((doc) => doc.data() as OutreachQueueEntry)
-    .filter((entry) => entry.state === "sent" || liveLease(entry, now))
-    .length;
-  // One message per organizer at a time.
-  const busy = new Set(entries.filter((entry) => liveLease(entry, now))
-    .map((entry) => entry.organizerId));
+    .filter(takesPlace).length;
+  // One message per organizer at a time; an unreported one still counts.
+  const busy = new Set(leased.docs.map((doc) =>
+    (doc.data() as OutreachQueueEntry).organizerId));
   const seen = new Set<string>();
   const candidates: Candidate[] = entries
-    .filter((entry) => !liveLease(entry, now) &&
-      inScope(principal, entry.organizerId) &&
+    .filter((entry) => inScope(principal, entry.organizerId) &&
       (!input.channel || entry.draftChannel === input.channel))
     .sort((a, b) => a.readyAt.localeCompare(b.readyAt) ||
       a.draftId.localeCompare(b.draftId))
@@ -386,14 +397,18 @@ export interface OutreachConfirmInput {
   requestId: string;
   organizerId: string;
   draftId: string;
-  outcome: "sent" | "not_sent";
+  outcome: "sent" | "not_sent" | "send_again";
   occurredAt: string;
   reason?: "recipient_unavailable" | "already_in_conversation" |
     "account_restricted" | "wording_rejected" | "other";
   note?: string;
 }
 
-/** Records what the lease holder did with one message. */
+/**
+ * Records what the lease holder did with one message. Once the lease ends
+ * without a report, an employee may record it instead, or put the message
+ * back in the queue after checking it wasn't sent.
+ */
 export async function confirmOutreach(tx: FirebaseFirestore.Transaction,
   db: FirebaseFirestore.Firestore, principal: SalesPrincipal,
   input: OutreachConfirmInput, now: string,
@@ -412,10 +427,24 @@ export async function confirmOutreach(tx: FirebaseFirestore.Transaction,
   if (!entry || entry.organizerId !== input.organizerId) {
     throw new HttpsError("not-found", "Outreach message not found.");
   }
-  if (entry.state !== "leased" || entry.lease?.holderUid !== principal.uid ||
-      (entry.lease.holderClientId ?? null) !== (principal.clientId ?? null)) {
+  const holder = entry.state === "leased" &&
+    entry.lease?.holderUid === principal.uid &&
+    (entry.lease.holderClientId ?? null) === (principal.clientId ?? null);
+  const employeeDecides = !principal.clientId && unconfirmed(entry, now);
+  if (!entry.lease || !(holder || employeeDecides)) {
     throw new HttpsError("failed-precondition",
       "This message isn't leased to you. Ask for the next messages again.");
+  }
+  if (input.outcome === "send_again") {
+    if (!employeeDecides) {
+      throw new HttpsError("failed-precondition",
+        "Only an employee can send a message again, once its sender's time " +
+        "to report has run out.");
+    }
+    tx.update(ref, {state: "ready", lease: null, newThreadDate: null,
+      revision: entry.revision + 1, updatedAt: now});
+    return {message: {draftId: entry.draftId, organizerId: entry.organizerId,
+      state: "ready", revision: entry.revision + 1}};
   }
   if (input.outcome === "not_sent") {
     tx.update(ref, {state: "not_sent", notSentReason: input.reason,
@@ -441,7 +470,9 @@ export async function confirmOutreach(tx: FirebaseFirestore.Transaction,
     type: "outreach_sent_manual", channel: lease.channel,
     outcome: "actor_attested_sent", providerConfirmed: false,
     occurredAt: input.occurredAt, recordedAt: now,
-    note: input.note ?? "Sent from the outreach queue.",
+    note: input.note ?? (holder ? "Sent from the outreach queue." :
+      "Sent from the outreach queue. Its sender didn't report back, so an " +
+      "employee checked and recorded it."),
     actorUid: principal.uid, draftId: entry.draftId,
     recipientType: lease.recipientType};
   const task: SalesTask = {schemaVersion: 1, classification: "sales_private",
@@ -559,19 +590,42 @@ export function readTemplates(data: FirebaseFirestore.DocumentData |
     templates: data.templates as OutreachTemplate[]};
 }
 
-/** Today's cap and usage, and how many messages wait. */
+/** How many unreported messages the status lists for an employee. */
+const UNCONFIRMED_LIST_LIMIT = 20;
+
+/** Today's cap and usage, how many messages wait, and which went
+ * unreported. */
 export async function outreachStatus(db: FirebaseFirestore.Firestore,
   principal: SalesPrincipal, now: string): Promise<Record<string, unknown>> {
   const snap = await db.collection(OUTREACH_POLICY.collection)
     .doc(OUTREACH_POLICY.id).get();
   const policy = snap.data()?.outreach as OutreachPolicy | undefined;
   const queue = db.collection(OUTREACH_QUEUE);
-  const open = (await queue.where("state", "in", ["ready", "leased"])
-    .limit(SCAN_LIMIT).get()).docs.map((doc) =>
-    doc.data() as OutreachQueueEntry)
-    .filter((entry) => inScope(principal, entry.organizerId));
-  const waiting = open.filter((entry) => !liveLease(entry, now)).length;
-  const leased = open.length - waiting;
+  const inState = async (state: "ready" | "leased", limit: number) =>
+    (await queue.where("state", "==", state).limit(limit).get()).docs
+      .map((doc) => doc.data() as OutreachQueueEntry)
+      .filter((entry) => inScope(principal, entry.organizerId));
+  const [ready, handedOut] = await Promise.all([
+    inState("ready", SCAN_LIMIT), inState("leased", 1000)]);
+  const waiting = ready.length;
+  const unreported = handedOut.filter((entry) => unconfirmed(entry, now))
+    .sort((a, b) => String(a.lease?.leasedAt)
+      .localeCompare(String(b.lease?.leasedAt)));
+  const leased = handedOut.length - unreported.length;
+  // Employees decide these, so only they get the list; agents get the count.
+  const unconfirmedMessages = {count: unreported.length,
+    items: principal.clientId ? [] : await Promise.all(unreported
+      .slice(0, UNCONFIRMED_LIST_LIMIT).map(async (entry) => {
+        const organizer = (await db.collection("organizers")
+          .doc(entry.organizerId).get()).data();
+        return {draftId: entry.draftId, organizerId: entry.organizerId,
+          organizerName: String(organizer?.name ?? ""),
+          instagramHandle: entry.lease?.channel === "instagram_dm" &&
+            typeof organizer?.instagramHandle === "string" ?
+            organizer.instagramHandle : null,
+          channel: entry.lease?.channel ?? null,
+          leasedAt: entry.lease?.leasedAt ?? null};
+      }))};
   // Which qualification policy is active, never its rules: enough to tell
   // whether one is set and which revision a save replaces.
   const rawQualification = (await db.collection("salesSettings")
@@ -592,17 +646,16 @@ export async function outreachStatus(db: FirebaseFirestore.Firestore,
   const templates = library ?
     {revision: library.revision, items: library.templates} : null;
   if (!policy) {
-    return {policy: null, quota: null, waiting, leased, qualification,
-      templates};
+    return {policy: null, quota: null, waiting, leased,
+      unconfirmed: unconfirmedMessages, qualification, templates};
   }
   const today = localDate(new Date(now), policy.timeZone);
   const cap = dailyNewThreadCap(policy, today);
   const used = (await queue.where("newThreadDate", "==", today).limit(1000)
     .get()).docs.map((doc) => doc.data() as OutreachQueueEntry)
-    .filter((entry) => entry.state === "sent" || liveLease(entry, now))
-    .length;
+    .filter(takesPlace).length;
   return {policy: {...policy, revision: snap.data()?.revision ?? 0},
     quota: {date: today, timeZone: policy.timeZone, cap, used,
-      left: Math.max(0, cap - used)}, waiting, leased, qualification,
-    templates};
+      left: Math.max(0, cap - used)}, waiting, leased,
+    unconfirmed: unconfirmedMessages, qualification, templates};
 }
