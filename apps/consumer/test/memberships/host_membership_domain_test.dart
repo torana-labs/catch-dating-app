@@ -59,6 +59,57 @@ void main() {
       });
       expect(testMembership(status: 'expired').isCurrent, isFalse);
     });
+
+    test('a prepaid member can undo a pending cancel or pause', () {
+      final prepaid = testMembership(prepaidAtPeriodEnd: 'remind');
+      expect(prepaid.billing, HostMembershipBilling.prepaid);
+      expect(
+        prepaid.prepaidAtPeriodEnd,
+        HostMembershipPrepaidAtPeriodEnd.remind,
+      );
+      expect(prepaid.availableActions, {
+        HostMembershipAction.pause,
+        HostMembershipAction.cancelAtPeriodEnd,
+      });
+      // Canceling keeps the paid period, and can be undone before it ends.
+      expect(
+        testMembership(
+          status: 'canceling',
+          cancelAtPeriodEnd: true,
+          prepaidAtPeriodEnd: 'expire',
+        ).availableActions,
+        {HostMembershipAction.resume},
+      );
+      // A pause at the period end can be undone, or turned into a cancel.
+      expect(testMembership(prepaidAtPeriodEnd: 'pause').availableActions, {
+        HostMembershipAction.cancelAtPeriodEnd,
+        HostMembershipAction.resume,
+      });
+      // A paused prepaid member renews rather than resumes.
+      expect(
+        testMembership(
+          status: 'paused',
+          pause: {'initiator': 'member', 'pausedAtMillis': 1},
+          prepaidAtPeriodEnd: 'remind',
+        ).availableActions,
+        isEmpty,
+      );
+      expect(
+        testMembership(
+          status: 'past_due',
+          prepaidAtPeriodEnd: 'remind',
+        ).availableActions,
+        {HostMembershipAction.cancelAtPeriodEnd},
+      );
+      // Subscription billing still has no undo for a pending cancel.
+      expect(
+        testMembership(
+          status: 'canceling',
+          cancelAtPeriodEnd: true,
+        ).availableActions,
+        isEmpty,
+      );
+    });
   });
 
   group('HostMembershipPlan', () {

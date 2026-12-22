@@ -14,8 +14,9 @@ import {PAYMENT_ROUTE_RULES, routeServesMarket} from
 import {marketForIdOrAlias} from "../locations/marketConfig";
 
 export type PaymentPurpose = "formFee" | "eventAdmission";
-/** Routing policies also select the membership money flow. Memberships are
- * subscriptions, not orders, so they never produce a PaymentRoutingSnapshot.
+/** Routing policies also select the membership money flow. A subscription
+ * membership is not an order and has no PaymentRoutingSnapshot; a prepaid
+ * membership period is a one-off payment and saves one with this purpose.
  */
 export type PaymentRoutingPurpose = PaymentPurpose | "hostMembership";
 export type {PaymentRoutingSnapshot};
@@ -188,7 +189,8 @@ export class PaymentRoutingRegistry<Runtime> {
 }
 
 export function assertPaymentRouteSnapshot(snapshot: PaymentRoutingSnapshot,
-  expected: {organizerId: string; purpose: PaymentPurpose; currency: string;
+  expected: {organizerId: string; purpose: PaymentRoutingPurpose;
+    currency: string;
     amountMinor?: number}):
   void {
   if (!validatePaymentRoutingSnapshot(snapshot) ||

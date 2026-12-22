@@ -17,6 +17,12 @@ import {requireReadyFormPaymentConnection} from
 import type {HostMembershipRuntime, MembershipPaymentBinding} from
   "./runtime";
 import {BRAND} from "../shared/generated/brand";
+import type {PaymentRoute} from "../platform/paymentRoutes";
+import {
+  preparePrepaidBinding,
+  routeMembershipBilling,
+  type MembershipBilling,
+} from "./prepaidRouting";
 
 type Db = FirebaseFirestore.Firestore;
 type Tx = FirebaseFirestore.Transaction;
@@ -29,7 +35,8 @@ export type MembershipUnavailableReason =
   | "razorpayNeedsAttention"
   | "subscriptionsNotEnabled"
   | "payoutAccountNotReady"
-  | "providerUnavailable";
+  | "providerUnavailable"
+  | "accountNotConnected";
 
 const hostMessages: Record<MembershipUnavailableReason, string> = {
   notOffered: `${BRAND.name} hasn't turned on memberships for this club yet.`,
@@ -44,6 +51,8 @@ const hostMessages: Record<MembershipUnavailableReason, string> = {
   payoutAccountNotReady: "Finish payout setup before selling memberships.",
   providerUnavailable:
     "Razorpay couldn't be reached. Try again in a few minutes.",
+  accountNotConnected:
+    "Connect your payment account in Payments to sell memberships.",
 };
 
 /** Fails closed with a reason the host can act on. */
@@ -66,7 +75,8 @@ export function membershipUnavailable(
  */
 export async function resolveMembershipMode(params: {
   db: Db; tx?: Tx; organizerId: string;
-}): Promise<{moneyFlow: MoneyFlow; mode: "test" | "live"; currency: string}> {
+}): Promise<{moneyFlow: MoneyFlow; mode: "test" | "live"; currency: string;
+  route: PaymentRoute; billing: MembershipBilling}> {
   let selected;
   try {
     selected = await readPaymentRoute({...params, purpose: "hostMembership"});
@@ -75,12 +85,17 @@ export async function resolveMembershipMode(params: {
   }
   const {route, currency, merchantCountry} = selected.selection;
   const moneyFlow = moneyFlowForRoute(route);
-  // Memberships run on Razorpay Subscriptions, in the market Razorpay serves.
-  if (!moneyFlow || !route.startsWith("razorpay") ||
-      !selectionServesRouteMarket({route, currency, merchantCountry})) {
+  // The route's providers decide the billing: subscriptions run on Razorpay
+  // Subscriptions; prepaid periods are one-off payments into the organizer's
+  // own account. Either runs only in the market its route serves.
+  const billing = routeMembershipBilling(route);
+  if (!moneyFlow ||
+      !selectionServesRouteMarket({route, currency, merchantCountry}) ||
+      (billing === "subscription" ? !route.startsWith("razorpay") :
+        moneyFlow !== "hostCollected")) {
     membershipUnavailable("notOffered");
   }
-  return {moneyFlow, mode: selected.selection.mode, currency};
+  return {moneyFlow, mode: selected.selection.mode, currency, route, billing};
 }
 
 /**
@@ -139,8 +154,9 @@ export interface MembershipReadiness {
 
 /**
  * Everything checkable without calling the provider: the effective mode, its
- * account, and Catch's terms. Enabling additionally probes Subscriptions on
- * the account and registers the webhook.
+ * account, and Catch's terms. Enabling a subscription program additionally
+ * probes Subscriptions on the account and registers the webhook; a prepaid
+ * program needs neither.
  */
 export async function membershipReadiness(runtime: Pick<
   HostMembershipRuntime, "db" | "nowMillis" | "platformConfig" |
@@ -155,8 +171,10 @@ export async function membershipReadiness(runtime: Pick<
   };
   let mode: "test" | "live";
   let currency: string;
+  let route: PaymentRoute;
+  let billing: MembershipBilling;
   try {
-    ({moneyFlow: result.moneyFlow, mode, currency} =
+    ({moneyFlow: result.moneyFlow, mode, currency, route, billing} =
       await resolveMembershipMode({db, organizerId}));
   } catch (error) {
     return {...result, reason: reason(error)};
@@ -164,7 +182,10 @@ export async function membershipReadiness(runtime: Pick<
   const moneyFlow = result.moneyFlow!;
   // The account comes first: it is the blocker the host can fix.
   try {
-    if (moneyFlow === "hostCollected") {
+    if (billing === "prepaid") {
+      result.binding = await preparePrepaidBinding(db, {organizerId, route,
+        mode}).catch(() => membershipUnavailable("accountNotConnected"));
+    } else if (moneyFlow === "hostCollected") {
       const {connectionId, connection} = await readReadyMembershipConnection({
         db, organizerId, mode, nowMillis});
       result.binding = {provider: "razorpay", moneyFlow,
@@ -189,7 +210,11 @@ export async function membershipReadiness(runtime: Pick<
       nowMillis});
     result.termsConfigured = true;
   } catch (error) {
-    result.reason ??= reason(error);
+    // Prepaid periods are always paid into the organizer's own account, so,
+    // like a hostCollected ticket, Catch's terms only feed the commission
+    // statement: a period is frozen with them when they resolve and is
+    // reviewed by the statement when they do not.
+    if (billing !== "prepaid") result.reason ??= reason(error);
   }
   return result;
 }
