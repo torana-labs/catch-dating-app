@@ -19,10 +19,7 @@ import {
 } from "../../tool/demo/lib/demo_world.mjs";
 import {marketForIdOrAlias} from "../../tool/lib/location_markets.mjs";
 import {inMarket} from "../src/content/markets/in.ts";
-import {
-  generatedCurrencies,
-  generatedWebsiteCountries,
-} from "../src/content/markets/generated/catalog.ts";
+import {formatMinorAmount} from "../src/content/markets/money.ts";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const websiteRoot = path.resolve(dirname, "..");
@@ -398,22 +395,6 @@ function eventDateLabel(start, end, timeZone) {
 function priceLabel(amountMinor, currency) {
   if (!amountMinor) return "Free";
   return formatMinorAmount(amountMinor, currency);
-}
-
-// Mirrors formatMinorAmount in src/content/markets/money.ts, which Node cannot
-// import here: it names its catalog without the .ts extension.
-function formatMinorAmount(amountMinor, currency) {
-  const known = generatedCurrencies.find((entry) => entry.code === currency);
-  const exponent = known?.minorUnitExponent ?? 2;
-  const symbol = known?.symbol ?? `${currency} `;
-  const market = generatedWebsiteCountries.find((entry) => entry.currencyCode === currency);
-  const factor = 10 ** exponent;
-  const fraction = Math.abs(amountMinor) % factor === 0 ? 0 : exponent;
-  const value = new Intl.NumberFormat(market ? `en-${market.isoCode}` : "en", {
-    minimumFractionDigits: fraction,
-    maximumFractionDigits: fraction,
-  }).format(Math.abs(amountMinor) / factor);
-  return `${amountMinor < 0 ? "-" : ""}${symbol}${value}`;
 }
 
 function titleCaseList(values) {
