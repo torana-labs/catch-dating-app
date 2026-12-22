@@ -3,6 +3,7 @@ import 'package:catch_events/domain/event_policy.dart'
     show EventAdmissionFormat, EventPrivateAccessMode;
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
@@ -12,6 +13,16 @@ import 'package:material_ui/material_ui.dart';
 
 /// Website registration for one event: whether guests can book on the
 /// organiser's web page, and the switch that turns it on or off.
+
+/// Whether an event in [currency] can open standalone registration.
+///
+/// The website takes paid registration only where the market's own split
+/// provider collects it (today India). Elsewhere, guests would pay Catch
+/// through legacy Stripe, so the Host keeps the event off standalone
+/// registration. Opening it in more markets is a product decision.
+bool standaloneRegistrationCurrency(String currency) =>
+    !usesLegacyCatchStripe(currency);
+
 class HostPublicRegistrationField extends StatelessWidget {
   const HostPublicRegistrationField({
     super.key,
@@ -33,7 +44,7 @@ class HostPublicRegistrationField extends StatelessWidget {
         organizer.publicPage?.allowsPublicWebRead == true;
     final policy = event.effectiveEventPolicy;
     final supportsStandaloneRegistration =
-        event.currency == 'INR' &&
+        standaloneRegistrationCurrency(event.currency) &&
         policy.basePriceInPaise == event.priceInPaise &&
         (event.priceInPaise == 0 ||
             event.priceInPaise >= 100 && event.priceInPaise <= 100000000) &&
