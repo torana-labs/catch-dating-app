@@ -10,3 +10,7 @@ export {planNight} from "./planNight";
 export {expireTryItWorkspaces} from "./workspaceExpiry";
 export {importGuestList} from "./importGuestList";
 export {importPastSales} from "./importPastSales";
+export {agentDoor} from "./agentDoor/http";
+export {
+  decideAgentConnection, getAgentConnection,
+} from "./agentDoor/callables";

@@ -25,6 +25,7 @@ import {
 import {
   validateRequestOrganizerClaimCallablePayload,
 } from "../shared/generated/validators/requestOrganizerClaimInput";
+import {prepareMissingAccount} from "../profiles/newAccount";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {
@@ -90,11 +91,16 @@ export async function requestOrganizerClaimHandler(
   const recordedAt = new Date().toISOString();
 
   await db.runTransaction(async (tx) => {
-    const [organizerSnap, requestSnap, deletedUserSnap] =
+    // Approval needs the claimant's account, which someone who only uses
+    // Catch Host does not have yet.
+    const [organizerSnap, requestSnap, deletedUserSnap, stageAccount] =
       await Promise.all([
         tx.get(organizerRef),
         tx.get(requestRef),
         tx.get(deletedUserRef),
+        prepareMissingAccount(tx, db, {uid: requesterUid,
+          name: data.requesterName,
+          verifiedPhone: request.auth?.token?.phone_number}),
       ]);
     if (deletedUserSnap.exists) {
       throw new HttpsError(
@@ -116,7 +122,10 @@ export async function requestOrganizerClaimHandler(
         "OrganizerClaimRequestDocument"
       );
       if (existing.status === "pending") {
-        if (claimRequestOwnsPendingState(organizer, requestId)) return;
+        if (claimRequestOwnsPendingState(organizer, requestId)) {
+          stageAccount();
+          return;
+        }
         throw new HttpsError(
           "failed-precondition",
           "Another organizer claim is already under review."
@@ -145,6 +154,7 @@ export async function requestOrganizerClaimHandler(
       transitionId, status: "requested", actorUid: requesterUid, recordedAt,
     });
     const timestamp = deps.serverTimestamp();
+    stageAccount();
     tx.set(requestRef, {
       ...(phoneMatch ? {evidence: phoneMatch} : {}),
       requestId,

@@ -329,7 +329,6 @@ function organizerPatch(organizer: Data, listing: Listing, proposal: Proposal, c
   deps: ImportOrganizerFromLinkDeps, now: Date): Data {
   const name = proposal.nameChanges && proposal.name ? proposal.name : (typeof organizer.name === "string" ? organizer.name : "");
   const checkedAt = deps.timestampFromDate(now);
-  const identities = identitiesFor(listing);
   return {
     ...(proposal.nameChanges && proposal.name ? {name: proposal.name} : {}),
     ...(proposal.description ? {description: proposal.description} : {}),
@@ -339,9 +338,25 @@ function organizerPatch(organizer: Data, listing: Listing, proposal: Proposal, c
       detail: `Public ${source.platform} page for ${name || "this organizer"}.`.slice(0, 600), href: source.url,
       confidence: "medium", lastCheckedAt: checkedAt})),
     importProvenance: {requestId: ctx.requestId, listingId: listing.listingId, contentHash: listing.contentHash,
-      sourceUrls: listing.links.map((link) => link.url).slice(0, 12), identities,
-      verification: identities.length ? "unverified" : "not_needed", importedAt: deps.serverTimestamp()},
+      sourceUrls: listing.links.map((link) => link.url).slice(0, 12),
+      ...importedIdentityProof(record(organizer.importProvenance), identitiesFor(listing)), importedAt: deps.serverTimestamp()},
   };
+}
+
+/**
+ * The identities an import leaves to prove. A page that names an Instagram
+ * or Luma identity asks for that one. A page that names none leaves the
+ * earlier import's identities and their state as they were: what that page
+ * filled in is still on the profile, so its proof is still owed.
+ */
+export function importedIdentityProof(previous: Data | null, identities: ReturnType<typeof identitiesFor>):
+  {identities: unknown[]; verification: "unverified" | "verified" | "not_needed"} {
+  if (identities.length) return {identities, verification: "unverified"};
+  const earlier = Array.isArray(previous?.identities) ? previous.identities : [];
+  if (earlier.length && (previous?.verification === "unverified" || previous?.verification === "verified")) {
+    return {identities: earlier, verification: previous.verification};
+  }
+  return {identities: [], verification: "not_needed"};
 }
 
 /**

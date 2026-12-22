@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/agent_door_budgets.schema.json",
+  "title": "AgentDoorBudgetDocument",
+  "description": "Transactional request counter for the organizer agent door: agent registrations per minute, and tool calls per connection per minute.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "classification",
+    "budgetId",
+    "windowKind",
+    "count",
+    "expiresAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "classification": {
+      "const": "organizer_private"
+    },
+    "budgetId": {
+      "type": "string",
+      "minLength": 30,
+      "maxLength": 90,
+      "pattern": "^(?:[a-f0-9]{40}|call_[A-Za-z0-9_-]{22,64})_m_[0-9]+$"
+    },
+    "windowKind": {
+      "enum": [
+        "minute"
+      ]
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "expiresAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    }
+  },
+  "x-firestore-collection": "agentDoorBudgets",
+  "x-firestore-path": "agentDoorBudgets/{budgetId}",
+  "x-document-id-field": "budgetId",
+  "x-owner": "organizer agent door server-only budget transaction"
+}

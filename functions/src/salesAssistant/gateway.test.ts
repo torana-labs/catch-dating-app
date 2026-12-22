@@ -11,7 +11,16 @@ const NOW = new Date("2026-09-28T10:00:00.000Z");
 class MemoryDb {
   readonly docs = new Map<string, Record<string, unknown>>();
   collection(name: string) {
-    return {doc: (id: string) => {
+    const query = (filters: Array<[string, unknown]>) => ({
+      where: (field: string, _op: string, value: unknown) =>
+        query([...filters, [field, value]]),
+      limit: () => query(filters),
+      get: async () => ({docs: [...this.docs.entries()]
+        .filter(([path, doc]) => path.startsWith(`${name}/`) &&
+          filters.every(([field, value]) => doc[field] === value))
+        .map(([path, doc]) => ({ref: {path}, data: () => doc}))}),
+    });
+    return {...query([]), doc: (id: string) => {
       const path = `${name}/${id}`;
       return {
         path, id,
@@ -31,16 +40,16 @@ class MemoryDb {
     }};
   }
   async runTransaction<T>(callback: (tx: {
-    get(ref: {path: string}): Promise<{exists: boolean;
-      data(): Record<string, unknown> | undefined}>;
+    get(ref: {path?: string; get?: () => Promise<unknown>}): Promise<unknown>;
     set(ref: {path: string}, value: Record<string, unknown>): void;
     create(ref: {path: string}, value: Record<string, unknown>): void;
     update(ref: {path: string}, value: Record<string, unknown>): void;
   }) => Promise<T>): Promise<T> {
     const pending: Array<[string, Record<string, unknown>]> = [];
     const result = await callback({
-      get: async (ref) => ({exists: this.docs.has(ref.path),
-        data: () => this.docs.get(ref.path)}),
+      get: async (ref) => ref.path === undefined ? ref.get?.() :
+        ({exists: this.docs.has(ref.path),
+          data: () => this.docs.get(ref.path as string)}),
       set: (ref, value) => pending.push([ref.path, value]),
       create: (ref, value) => {
         if (this.docs.has(ref.path)) throw new Error("duplicate");
@@ -349,6 +358,9 @@ test("only current owner may issue and revoke delegation", async () => {
   assert.equal(issued.status, 200, JSON.stringify(issued.body));
   assert.equal(db.docs.get("assistantDelegations/delegation-2")?.issuedByUid,
     "owner-uid");
+  // One client has one live delegation: the new one replaced the first.
+  assert.equal(db.docs.get("assistantDelegations/delegation-1")?.revoked,
+    true);
   const use = request("/v1/actions/hosts.get", {organizerId: "host-one"},
     {"x-assistant-delegation-id": "delegation-2"});
   const used = await call(deps, use);

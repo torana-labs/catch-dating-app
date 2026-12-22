@@ -398,6 +398,7 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `adminRecordMarketingReviewDecision` | `src/admin/marketingOps.ts` | Admin audited marketing review decision, no publish |
 | `adminCreateMarketingContentDraft` | `src/admin/marketingOps.ts` | Admin editable marketing draft creation, no post publish |
 | `adminListOrganizerDetails` / `adminGetOrganizerDetails` / `adminUpdateOrganizerDetails` | `src/admin/organizerDetails.ts` | Admin canonical organizer directory, detail, and audited safe patch surface |
+| `getAgentConnection` / `decideAgentConnection` | `src/commands/agentDoor/callables.ts` | A phone-verified team member reads an agent's pending connection request on the website's consent screen, then approves it for one organizer they manage with the scopes they tick, or denies it; returns the agent's redirect. |
 
 Event chat notification candidates are checked after a new message commits, but
 dispatch is disabled by default. The seam uses current admission, membership,
@@ -531,6 +532,7 @@ enter previews.
 | `adminGetMarketplace` | `src/marketplace/` | Marketplace from the warehouse's raw Firestore export views: events a week, places filled, no-shows and waitlists by city; guests by first-booking month and whether they came back; bookings each week; organizers going quiet with their sales owner |
 | `ingestEventRosterWebhook` | `src/events/eventRosterHandoffs.ts` | Receive one HMAC-verified, provider-authenticated roster attachment through a capability-bound email or WhatsApp handoff |
 | `organizerWhatsappWebhook` | `src/organizers/organizerWhatsappWebhook.ts` | Verify Meta webhook signatures and project delivery or STOP events without retaining message content |
+| `agentDoor` | `src/commands/agentDoor/http.ts` | The organizer agent door: through the website's Hosting rewrites, the MCP endpoint (`/mcp`) and OAuth server (`/oauth/*`, `/.well-known/*`) on the shared agent-door code in `src/platform/agentAccess/`. Its tools are the catalog commands that list the agent surface, run through their own handlers as the member who connected the agent (`src/commands/agentDoor/README.md`). |
 
 ### Not yet described
 

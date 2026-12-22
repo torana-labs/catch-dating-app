@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {loadCommandCatalog} from "../src/command-client/command-catalog.mjs";
+import {agentToolsSource, writeAgentTools} from "../scripts/generate-agent-tools.mjs";
+
+// The organizer agent door's tool list is generated from the catalog: only
+// commands that list the agent surface, each naming an event.
+
+function exported(source, name) {
+  const match = source.match(new RegExp(`export const ${name}: [^=]+= (\\[[\\s\\S]*?\\n\\]);`, "u"));
+  assert.ok(match, name);
+  return JSON.parse(match[1]);
+}
+
+test("the agent tool list holds exactly the catalog's agent commands, each needing an event", async () => {
+  const catalog = await loadCommandCatalog();
+  const source = await agentToolsSource();
+  const tools = exported(source, "AGENT_COMMAND_TOOLS");
+  const agentCommands = catalog.commands.filter((command) => command.surfaces.includes("agent"));
+  assert.deepEqual(tools.map((tool) => tool.commandId), agentCommands.map((command) => command.commandId));
+  for (const tool of tools) {
+    const command = catalog.commandsById.get(tool.commandId);
+    assert.equal(tool.scope, command.scope);
+    assert.equal(tool.effect, command.effect);
+    assert.equal(tool.callable, command.callable);
+    assert.ok(tool.inputSchema.required.includes("eventId"), tool.commandId);
+    assert.match(tool.inputSchema.properties.eventId.description, /organizer this agent is connected to/u);
+    assert.equal(tool.inputSchema.additionalProperties, false);
+  }
+  assert.deepEqual(exported(source, "AGENT_SCOPES").map((scope) => scope.id), Object.keys(catalog.scopes));
+});
+
+test("the committed tool list is current", async () => {
+  assert.deepEqual(await writeAgentTools({check: true}),
+    {ok: true, path: "functions/src/shared/generated/agentCommandTools.ts"});
+});

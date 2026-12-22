@@ -182,6 +182,12 @@
     ],
     "reason": "Editorial eyebrows force uppercase and use dedicated kicker size/weight/tracking recipes. MetadataText keeps sentence/data casing by default and a lighter metadata weight; both share the existing text-style resolver instead of inventing another type scale."
   },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_linked_text",
+      "reason": "A sentence set in a text role with links drawn inside it and an optional catch.icon arrow; it composes CatchText, so it is not a text role, a typography token or an icon. catch.linked_text is the app's contract for the same idea, with tap callbacks instead of hrefs and the legal line's quieter ink; the two share the parts naming and are not yet one cross-framework contract."
+    }
+  ],
   "system": {
     "name": "Text",
     "states": [

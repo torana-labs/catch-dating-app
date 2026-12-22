@@ -26,8 +26,8 @@ produced and is the rollback target
 ([release operations](release_operations.md#website-rollback-to-the-static-vite-build)).
 
 `src/server/publicCatalog.ts` reads only the public page read models
-(`organizerPublicPage`, `eventPublicPage`, `cityPlans`), bounded to 400
-organizer pages with an eight-second read deadline, and validates every
+(`organizerPublicPage`, `eventPublicPage`, `cityPlans`), read 400
+organizer pages at a time up to 2,000 with an eight-second read deadline, and validates every
 document against its contract before serialization. It never reads
 `organizers`, `events`, `externalEvents` or `reviews`: Functions decide
 publication when they build the pages (`functions/src/publicPages`), so

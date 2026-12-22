@@ -150,6 +150,32 @@
     ],
     "reason": "A bare glyph with no container or command. CatchIconTile draws a container around an icon and CatchIconAction makes a glyph a command; both render CatchIcon roles."
   },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_comparison_table",
+      "reason": "A website comparison band (the kit's table): compared columns, rows of text or yes/no marks and a highlighted column with its source and checked date, set with catch.text in a catch.surface band. As a ledger it sets the highlighted column beside one other the reader picks with catch.chip choices, marking answers with catch.icon. It is a read-only comparison, not a data table, a chip or an icon."
+    },
+    {
+      "entry": "website:shared_feature_tile",
+      "reason": "One feature in a grid of features: an optional figure and note, an h3 title, a body, ticked lines and a foot with a fix line, an afterwards line and a link's words and arrow, filled with a Website v2 ground. It sets its copy with catch.text, ticks with catch.marker and, when it has a link, becomes that link across its whole face with a catch.icon arrow at its foot, and re-provides its ground to its children as catch.root's ground does; it is not an icon, a marker or a root. Its name shares the tile role noun with catch.analytics_metric, catch.icon_tile and catch.option_card, but it is an authored feature in a marketing grid: no measured value, no icon-only tile and no selectable option."
+    },
+    {
+      "entry": "website:shared_hero_section",
+      "reason": "The opening band of a website page (the playbook kit's hero and photo hero): kicker, h1, lead, tag chips, footnoted proof lines, band actions, a side link, and a screen beside it with the plan chip or up to three cut-outs of that screen (fragment captures, never a drawn card) floating over it, or a full-bleed photo. It composes catch.chip, catch.icon (the side link's arrow), catch.detail_media, catch.stack, catch.surface and catch.text inside its own ground (catch.root's ground provider); it is a page band, not any of those parts, and implements none of their contracts. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
+    },
+    {
+      "entry": "website:shared_linked_text",
+      "reason": "A sentence set in a text role with links drawn inside it and an optional catch.icon arrow; it composes CatchText, so it is not a text role, a typography token or an icon. catch.linked_text is the app's contract for the same idea, with tap callbacks instead of hrefs and the legal line's quieter ink; the two share the parts naming and are not yet one cross-framework contract."
+    },
+    {
+      "entry": "website:shared_nav_menu",
+      "reason": "A desktop site-navigation disclosure: a trigger with a catch.icon chevron that shows a panel of plain links set with catch.text, each keeping its link semantics, and that renders nothing below 600px where the header's phone menu carries the links. catch.menu is a menu of commands with menuitem roles chosen by value; this is navigation, not a menu."
+    },
+    {
+      "entry": "website:shared_split_section",
+      "reason": "A two-column website band (the kit's split, timeline and checklist): a heading with ticks, groups, numbered or timed steps, ticked checks, a metric and actions, beside an optional media column. It lays out catch.journey_steps, catch.marker, catch.metric_strip, catch.button, catch.icon (a linked group title's arrow) and catch.text on catch.stack inside a catch.surface band; it is a band layout, not a step list, metric strip or surface. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators); it places a catch.metric_strip metric rather than being one."
+    }
+  ],
   "system": {
     "name": "Icon",
     "states": [

@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Display-time, non-destructive photo grade (design_language §4).
+/// Display-time, non-destructive photo grade.
 ///
 /// User photos are inconsistent; we never edit them on upload. Instead every
 /// displayed photo passes through one shared **warm matte-duotone** grade so a

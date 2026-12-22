@@ -36,6 +36,7 @@ Doors:
 - The Sales door (`functions/src/salesAssistant/`) runs on the Admin origin.
   An approval binds one assistant client account under a live delegation the
   Admin Owner issued.
-- The organizer door (#3132) will run on the website origin. An approval
-  binds the team member who connected the agent, one organizer, and the
-  scopes they ticked. Its tools come from the command catalog.
+- The organizer door (`functions/src/commands/agentDoor/`, #3132) runs on
+  the website origin. An approval binds the team member who connected the
+  agent, one organizer, and the scopes they ticked. Its tools come from the
+  command catalog.

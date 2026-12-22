@@ -347,6 +347,20 @@
         "level": {"$ref": "#/$defs/componentLevel"},
         "roleNoun": {"$ref": "#/$defs/roleNoun"},
         "naming": {"$ref": "#/$defs/widgetNaming"},
+        "surfaceComparisons": {
+          "type": "array",
+          "minItems": 1,
+          "description": "React surface exports (<surface>:<entry id>) the React component inventory matched to this contract by name, alias or rendering and that do not implement it, each with the responsibility that differs. A catch-to-surface comparison lives only here, so a lane adding a component writes only its own record.",
+          "items": {
+            "type": "object",
+            "required": ["entry", "reason"],
+            "additionalProperties": false,
+            "properties": {
+              "entry": {"type": "string", "pattern": "^(?:website|admin):[a-z0-9_]+$"},
+              "reason": {"type": "string", "minLength": 20}
+            }
+          }
+        },
         "aliases": {"$ref": "#/$defs/componentAliases"},
         "absorbs": {
           "type": "array",

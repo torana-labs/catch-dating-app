@@ -558,6 +558,52 @@
   "naming": {
     "useCase": ""
   },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_breadcrumb_row",
+      "reason": "Where the current page sits in the site: a navigation landmark with an ordered list of the pages above it as neutral text links (catch.button's text recipe with an href), quiet slashes and the current page set with catch.text and marked aria-current. It is not a list row: it has no leading, trailing or meta slots and draws no box, unlike catch.index_row and catch.meta_row."
+    },
+    {
+      "entry": "website:shared_catch_fee_section",
+      "reason": "A website fee band that composes the button, surface and text contracts; it implements none of them."
+    },
+    {
+      "entry": "website:shared_catch_route_card",
+      "reason": "A website way-forward card that sets its ground for its children and renders a button and text; it implements none of those contracts."
+    },
+    {
+      "entry": "website:shared_host_app_handoff",
+      "reason": "A website block that ends a web flow continuing in the Host app: a heading, one line and the store buttons in a white outlined CatchGroundCard. It composes CatchStack, CatchText and CatchButton and implements none of their contracts."
+    },
+    {
+      "entry": "website:shared_marketing_consent_banner_shell",
+      "reason": "The analytics consent banner that floats over every page and pads the page while open; it composes the accordion for details, buttons for the choices and stack and text for the layout, implementing none of them."
+    },
+    {
+      "entry": "website:shared_section_top_bar",
+      "reason": "A long page's own sections in a bar that takes the site top bar's place once it scrolls away, underlining the section in view; it composes CatchButton for the page's action and CatchMenu for the phone list, implementing neither, and unlike the site top bar it never opens another page."
+    },
+    {
+      "entry": "website:shared_signature_input",
+      "reason": "A signature pad that turns a drawing or a typed name into an image; it composes the field, buttons, stack and text around the pad and implements none of them."
+    },
+    {
+      "entry": "website:shared_split_section",
+      "reason": "A two-column website band (the kit's split, timeline and checklist): a heading with ticks, groups, numbered or timed steps, ticked checks, a metric and actions, beside an optional media column. It lays out catch.journey_steps, catch.marker, catch.metric_strip, catch.button, catch.icon (a linked group title's arrow) and catch.text on catch.stack inside a catch.surface band; it is a band layout, not a step list, metric strip or surface. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators); it places a catch.metric_strip metric rather than being one."
+    },
+    {
+      "entry": "website:shared_sticky_aside",
+      "reason": "A website T4 layout that places one booking card beside the page, or behind a docked bar that opens it in a sheet. It composes CatchDock, CatchSheet and CatchButton and implements none of their contracts."
+    },
+    {
+      "entry": "website:shared_store_button",
+      "reason": "Shows the official App Store or Google Play badge artwork as a link, or, while the store has no link, a coming-soon chip with the badge's footprint that records the tap. The badge must appear exactly as Apple and Google supply it (no recolour, label or redraw), so it cannot be a catch.button, which draws its own labelled control; it only shares the D20 heights."
+    },
+    {
+      "entry": "website:shared_story_section",
+      "reason": "One customer story as a website band (the kit's story): the teller's avatar, name and line, their quote, measured results as metric tiles with sources and footnote marks, a photo and a link. It composes catch.person_avatar, catch.metric_strip, catch.button and catch.text on catch.stack in a catch.surface band; it is a story band, not any of those parts."
+    }
+  ],
   "system": {
     "name": "Button",
     "states": [

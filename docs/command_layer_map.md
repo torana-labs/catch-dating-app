@@ -112,7 +112,7 @@ calls a command yet.
 | Concern | The one module | Notes |
 |---|---|---|
 | Envelope, replay, receipts | `functions/src/commands/envelope.ts` on `shared/commandReceipts.ts` | Apply reuses the preview's idempotency key. |
-| Try-it workspace and expiry | `commands/workspace.ts`, `workspaceExpiry.ts`, `workspaceDisposal.ts` | 30 days after the last command. |
+| Try-it workspace and expiry | `commands/workspace.ts`, `workspaceExpiry.ts`, `workspaceDisposal.ts` | 30 days after the last command, unless the owner has signed in to Catch Host. |
 | Link reads through Supply Intake | `commands/linkRead.ts` | Organizer and event imports. |
 | Link reads outside Supply Intake | `commands/pageRead.ts` | Form import, Luma claim check; budgets also spent by `linkRead.ts`. |
 | Do-not-list | `listingSuppressions/registry.ts` | Checked before any read. |
