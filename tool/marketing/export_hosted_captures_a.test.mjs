@@ -448,13 +448,13 @@ sys.stdout.buffer.write(output.getvalue())`, f.options.outputDir], {maxBuffer: 6
     ["capture-receipt.json", fs.readFileSync(path.join(f.options.outputDir, "capture-receipt.json"))]]);
   assert.equal(consumer.verifyCaptureFiles({files, binding}).receipt.captures.length, 12);
   assert.notEqual(binding.runHeadSha, binding.sourceSha, "GitHub's API head is distinct from the tested merge source");
-  const catalog = fs.readFileSync(path.join(f.root, "docs/widget_catalog.md"), "utf8");
-  // The catalog doc is authored only; no generated region is exempt any more.
+  const rules = fs.readFileSync(path.join(f.root, "docs/ui_rules.md"), "utf8");
+  // The rules doc is authored only; no generated region is exempt.
   for (const edit of [["Authored guidance", "Changed policy"], ["old rows", "fresh generated rows"]]) {
-    f.write("docs/widget_catalog.md", catalog.replace(...edit));
+    f.write("docs/ui_rules.md", rules.replace(...edit));
     assert.throws(() => consumer.verifyCaptureFiles({files, binding}), /authored source differs/);
   }
-  f.write("docs/widget_catalog.md", catalog);
+  f.write("docs/ui_rules.md", rules);
   f.git("update-index", "--assume-unchanged", "test/goldens/baseline.png");
   assert.throws(() => consumer.verifyCaptureFiles({files, binding}), /assume-unchanged/);
   f.git("update-index", "--no-assume-unchanged", "test/goldens/baseline.png");

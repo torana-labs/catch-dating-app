@@ -366,7 +366,6 @@
                   "{workspaceRoot}/functions/src/**/*",
                   "{workspaceRoot}/contracts/**/*",
                   "{workspaceRoot}/widgetbook/**/*",
-                  "{workspaceRoot}/docs/widget_catalog.md",
                   "{workspaceRoot}/docs/agent_operating_model.md",
                   "{workspaceRoot}/docs/app_architecture.md",
                   "{workspaceRoot}/lib/hosts/*/README.md",

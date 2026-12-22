@@ -115,7 +115,7 @@ export function fixture(t, {web = false, catalog = null} = {}) {
   write("website/src/generated/hostListings.json", "{}\n");
   write("website/src/generated/hostListings.demo.json", "{}\n");
   write("website/src/generated/other.ts", "export const authored = true;\n");
-  write("docs/widget_catalog.md", "# Authored guidance\n<!-- BEGIN GENERATED WIDGET INVENTORY -->\nold rows\n<!-- END GENERATED WIDGET INVENTORY -->\nAuthored footer\n");
+  write("docs/ui_rules.md", "# Authored guidance\n<!-- BEGIN GENERATED WIDGET INVENTORY -->\nold rows\n<!-- END GENERATED WIDGET INVENTORY -->\nAuthored footer\n");
   write(".gitignore", "/artifacts/marketing/app-screenshots/raw/\n");
   if (catalog) write("tool/harness/component_graph.json", JSON.stringify(catalog));
   const git = (...args) => {
