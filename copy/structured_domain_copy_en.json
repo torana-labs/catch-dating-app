@@ -1539,16 +1539,12 @@
       "description": "Structured domain copy for eventPolicyCancellation.quoteFor.explanation."
     },
     "eventPolicyCancellation.quoteFor.explanation.5": {
-      "value": "The cash refund window has closed, but this policy still returns platform credit.",
+      "value": "The attendee cancelled after the full-refund cutoff for this policy.",
       "description": "Structured domain copy for eventPolicyCancellation.quoteFor.explanation."
     },
     "eventPolicyCancellation.quoteFor.userLabel.5": {
       "value": "No refund",
       "description": "Structured domain copy for eventPolicyCancellation.quoteFor.userLabel."
-    },
-    "eventPolicyCancellation.quoteFor.explanation.6": {
-      "value": "The attendee cancelled after the final cancellation window for this policy.",
-      "description": "Structured domain copy for eventPolicyCancellation.quoteFor.explanation."
     },
     "eventPolicyCohort.menInterestedInWomen.label.1": {
       "value": "Men interested in women",
