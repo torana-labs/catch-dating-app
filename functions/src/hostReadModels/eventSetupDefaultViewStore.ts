@@ -10,6 +10,13 @@ import {
 } from "../organizers/eventSetupDefaults/service";
 import {eventSetupDefaultsDependencies} from
   "../organizers/eventSetupDefaults/dependencies";
+import {appManagerEventSetupDefaults} from
+  "../organizers/eventSetupDefaults/appDefaultsView";
+import {
+  defaultCollectionMethods,
+  OrganizerCollectionMethods,
+  parseCollectionMethods,
+} from "../organizers/eventSetupDefaults/collectionMethods";
 import {SourceInvalidError, stage} from "./support/sourceInvalid";
 import {planViewWrite, ViewOutcome} from "./support/viewWrite";
 
@@ -30,6 +37,29 @@ const defaultDeps: EventSetupDefaultViewStoreDeps = {
 };
 
 type ManagerDefaults = NonNullable<HostEventSetupDefaultViewDocument["view"]>;
+
+/**
+ * The previous document's view and collection methods, kept when the source
+ * is invalid. A view written before collectionMethods moved beside it is
+ * stripped the same way; its methods come from that view's preferences, else
+ * all off, the way the projection reads documents without them.
+ */
+function keptView(previous: HostEventSetupDefaultViewDocument | null): {
+  view: ManagerDefaults | null;
+  collectionMethods: OrganizerCollectionMethods | null;
+} {
+  const view = previous?.view ?? null;
+  if (view === null) return {view: null, collectionMethods: null};
+  const legacy = (view.preferences as Record<string, unknown>)
+    .collectionMethods;
+  const collectionMethods =
+    parseCollectionMethods(previous?.collectionMethods) ??
+    parseCollectionMethods(legacy) ?? defaultCollectionMethods();
+  const {collectionMethods: _legacy, ...preferences} =
+    view.preferences as Record<string, unknown>;
+  void _legacy;
+  return {view: {...view, preferences} as ManagerDefaults, collectionMethods};
+}
 
 /**
  * Re-evaluates hostEventSetupDefaultViews/{organizerId} from the organizer
@@ -62,27 +92,35 @@ export async function reconcileEventSetupDefaultView(
       viewSnap.data() as HostEventSetupDefaultViewDocument : null;
     const raw = defaultsSnap.data();
     let view: ManagerDefaults | null;
+    let collectionMethods: OrganizerCollectionMethods | null;
     let invalid: SourceInvalidError | null = null;
     try {
       // The defaults document owns every preference; without one only the
       // organizer's legacy hostDefaults can be malformed.
       const source = raw === undefined ? "organizers" :
         "organizerEventSetupDefaults";
-      view = stage(source, () => projectManagerEventSetupDefaults(organizerId,
-        organizerSnap.data() as OrganizerDocument, raw,
+      const projected = stage(source, () => projectManagerEventSetupDefaults(
+        organizerId, organizerSnap.data() as OrganizerDocument, raw,
         {...deps.defaults(db), db,
-          serverTimestamp: admin.firestore.FieldValue.serverTimestamp}
-      ) as ManagerDefaults);
+          serverTimestamp: admin.firestore.FieldValue.serverTimestamp}));
+      // Published Host apps refuse preference keys they do not know, so
+      // view.preferences leaves collectionMethods out and the document
+      // carries them beside the view. A view written before this differs,
+      // so its next evaluation rewrites it.
+      view = appManagerEventSetupDefaults(projected) as ManagerDefaults;
+      collectionMethods = projected.preferences.collectionMethods ??
+        defaultCollectionMethods();
     } catch (error) {
       if (!(error instanceof SourceInvalidError)) throw error;
       invalid = error;
-      view = previous?.view ?? null;
+      ({view, collectionMethods} = keptView(previous));
     }
     const next = {
       sourceCoverage: invalid === null ? "complete" as const :
         "invalidSource" as const,
       incompleteSource: invalid?.source ?? null,
       view,
+      ...(collectionMethods === null ? {} : {collectionMethods}),
     };
     const plan = planViewWrite(previous, {schemaVersion: 1 as const,
       organizerId, ...next}, deps.now());
