@@ -2,8 +2,8 @@ import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {act, renderHook} from "@testing-library/react";
 import type {PropsWithChildren} from "react";
 import {beforeEach, describe, expect, it, vi} from "vitest";
-import {hostListings} from "../organizers/data";
-import type {HostListing} from "../organizers/types";
+import {directoryOrganizerOf} from "../../stories/fixtures/directoryOrganizers";
+import {hostListings} from "../../stories/fixtures/hostListings";
 
 const trackCatchAcquisitionEvent = vi.hoisted(() => vi.fn());
 vi.mock("../../analytics", () => ({trackMarketingEvent: vi.fn(), trackCatchAcquisitionEvent}));
@@ -18,21 +18,7 @@ function wrapper() {
   };
 }
 
-function enabledListing(): HostListing {
-  return {
-    ...hostListings[0],
-    authority: {
-      ...hostListings[0].authority,
-      claimState: "unclaimed",
-      ownershipState: "programmatic",
-      publishStatus: "published",
-    },
-    capabilities: {
-      ...hostListings[0].capabilities,
-      claimRequest: {state: "enabled", reason: ""},
-    },
-  };
-}
+const enabledListing = () => directoryOrganizerOf(hostListings[0]);
 
 describe("useClaimFlowController", () => {
   beforeEach(() => {
@@ -52,13 +38,13 @@ describe("useClaimFlowController", () => {
   it("starts with the page a claim link names, and lets a searched page be changed", () => {
     const listing = enabledListing();
     const linked = renderHook(() => useClaimFlowController({...emptyClaimRouteState, listing}), {wrapper: wrapper()});
-    expect(linked.result.current.listing?.id).toBe(listing.id);
+    expect(linked.result.current.listing?.organizerId).toBe(listing.organizerId);
     expect(linked.result.current.listingFromLink).toBe(true);
 
     const searched = renderHook(() => useClaimFlowController(), {wrapper: wrapper()});
     expect(searched.result.current.listingFromLink).toBe(false);
     act(() => searched.result.current.selectListing(listing));
-    expect(searched.result.current.listing?.id).toBe(listing.id);
+    expect(searched.result.current.listing?.organizerId).toBe(listing.organizerId);
     act(() => searched.result.current.clearListing());
     expect(searched.result.current.listing).toBeNull();
   });

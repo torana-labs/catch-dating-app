@@ -10,12 +10,13 @@ import {
 import type {ClaimFlowController} from "../features/claims/useClaimFlowController";
 import {InstantClaimPanel} from "../features/claims/sections/InstantClaimSection";
 import type {InstantClaimController} from "../features/claims/useInstantClaimController";
+import {directoryOrganizerOf} from "./fixtures/directoryOrganizers";
 import {hostListings} from "./fixtures/hostListings";
 import {isUnclaimedListing, isVerifiedListing} from "../features/organizers/selectors";
-import type {HostListing} from "../features/organizers/types";
+import type {DirectoryOrganizer, HostListing} from "../features/organizers/types";
 
-const claimableListing = hostListings.find(isUnclaimedListing) ?? requireListing("moonmoth");
-const claimedListing = hostListings.find(isVerifiedListing) ?? requireListing("club-sales-sunday-table");
+const claimableListing = directoryOrganizerOf(hostListings.find(isUnclaimedListing) ?? requireListing("moonmoth"));
+const claimedListing = directoryOrganizerOf(hostListings.find(isVerifiedListing) ?? requireListing("club-sales-sunday-table"), "owned");
 
 /** The boards' frames: the phone boards at 390 and the desktop board at 1280. */
 const viewports = {
@@ -154,7 +155,7 @@ export const ClaimSearchSelected: Story = {
 };
 
 const inHalfAnHour = "2026-10-31T12:30:00.000Z";
-const instagramAttempt = {attemptId: "attempt-1", organizerId: claimableListing.id, method: "instagramMessage" as const,
+const instagramAttempt = {attemptId: "attempt-1", organizerId: claimableListing.organizerId, method: "instagramMessage" as const,
   code: "482173", proofText: "482173", proofTarget: "driftwoodbayrunners", catchInstagramHandle: brand.social.instagramHandle,
   expiresAt: inHalfAnHour};
 const lumaAttempt = {...instagramAttempt, method: "lumaDescription" as const, proofText: "catch-482173",
@@ -395,7 +396,7 @@ function mockClaimController(overrides: Partial<ClaimFlowController> = {}): Clai
     markClaimStarted: () => undefined,
     query: listing.name,
     searchResults: [listing],
-    selectListing: (_listing: HostListing) => undefined,
+    selectListing: (_listing: DirectoryOrganizer) => undefined,
     setQuery: (_query: string) => undefined,
     ...overrides,
   };

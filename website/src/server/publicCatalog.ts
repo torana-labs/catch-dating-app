@@ -3,6 +3,7 @@ import {validatePublicRuntimeEnvironment} from "./publicEnvironment";
 import {getApps, initializeApp, applicationDefault} from "firebase-admin/app";
 import {getFirestore} from "firebase-admin/firestore";
 import {cache} from "react";
+import {websiteCities} from "../content/markets";
 import type {PublicCatalog} from "../app/next/publicCatalogTypes";
 import {organizerPageRecord} from "../features/organizers/organizerPage";
 import {withinReadDeadline, type PublicReader} from "./repositories/publicReader";
@@ -11,6 +12,7 @@ import {
   findEventPage,
   findOrganizerPage,
   findOrganizerPathById,
+  listOrganizerDirectory,
   listOrganizerPages,
   organizerCatalogListing,
   organizerPageListings,
@@ -22,8 +24,8 @@ import {eventMapLink, eventMapsAvailable} from "./eventMapLink";
 
 /**
  * The public website reads only the public page read models Functions build
- * (functions/src/publicPages): organizerPublicPage, eventPublicPage and
- * cityPlans. It never reads organizers, events, externalEvents or reviews,
+ * (functions/src/publicPages, functions/src/cityPlans): organizerPublicPage,
+ * eventPublicPage, cityPlans and organizerDirectory. It never reads organizers, events, externalEvents or reviews,
  * so publication and suppression are decided once, on the server that
  * builds the pages.
  */
@@ -59,9 +61,25 @@ export async function publicReader(): Promise<PublicReader> {
   return getFirestore(app);
 }
 
+/** The cities whose organizers have public pages; a planned city's stay withheld until it launches. */
+const openCitySlugs = websiteCities.filter((city) => city.status === "live").map((city) => city.marketSlug);
+
+/** Every public organizer in brief, one document per open city, for the sitemap and the claim search. */
+export const assembleOrganizerDirectory = (db: PublicReader, citySlugs: readonly string[] = openCitySlugs) =>
+  withinReadDeadline(listOrganizerDirectory(db, citySlugs));
+
+/** The claim search: the directory without what only the sitemap needs. */
+export async function assembleDirectoryCatalog(
+  db: PublicReader, readAt: number, citySlugs: readonly string[] = openCitySlugs
+): Promise<PublicCatalog> {
+  const organizers = await assembleOrganizerDirectory(db, citySlugs);
+  return {listings: [], readAt, directory: organizers.map(({eventPaths: _eventPaths, indexed: _indexed, ...organizer}) => organizer)};
+}
+
 /**
- * Discovery, directory, claim lookup and sitemap: every public organizer
- * page's listing with its listed events, one read-model document each.
+ * Every public organizer page's listing with its listed events, one
+ * read-model document each: what a home page city without a plans document is
+ * built from.
  */
 export async function assemblePublicCatalog(db: PublicReader, readAt: number): Promise<PublicCatalog> {
   const pages = await withinReadDeadline(listOrganizerPages(db));
@@ -143,7 +161,7 @@ export async function assembleRouteCatalog(
     const eventId = eventIdForPath(path);
     return eventId ? await assembleEventDetailCatalog(db, eventId, readAt) ?? none : none;
   }
-  return assemblePublicCatalog(db, readAt);
+  return assembleDirectoryCatalog(db, readAt);
 }
 
 /**
@@ -178,7 +196,8 @@ export const readRouteCatalog = cache(async (pathname: string) =>
 /** Where an organizer link that carries a record id leads, or null when it has no public page. */
 export const readOrganizerPathById = async (organizerId: string) =>
   withinReadDeadline(findOrganizerPathById(await publicReader(), organizerId));
-export const readPublicCatalog = cache(async () => assemblePublicCatalog(await publicReader(), Date.now()));
-/** The catalog for uptime probes only: at most one real read every two minutes per instance. */
-export const readPublicCatalogForProbe = memoizeFor(PUBLIC_CATALOG_PROBE_MEMO_MS,
-  async () => assemblePublicCatalog(await publicReader(), Date.now()));
+export const readOrganizerDirectory = cache(async () => assembleOrganizerDirectory(await publicReader()));
+export const readDirectoryCatalog = cache(async () => assembleDirectoryCatalog(await publicReader(), Date.now()));
+/** The same read for uptime probes only: at most one real read every two minutes per instance. */
+export const readDirectoryCatalogForProbe = memoizeFor(PUBLIC_CATALOG_PROBE_MEMO_MS,
+  async () => assembleDirectoryCatalog(await publicReader(), Date.now()));

@@ -26,7 +26,6 @@ fixture.ownerUserId = secret;
 const processes = [];
 const output = [];
 let browser;
-let boundedFixtures = false;
 let checks = 0;
 const rebuild = () => rebuildPublicPages("demo-catch-nextjs", "next-proof");
 async function request(origin, route, status, options) {
@@ -79,7 +78,7 @@ async function verifyCatalogState(origins, visible, name = fixture.name) {
     assert.equal(rsc.body.includes(name), visible);
     const data = await request(origin, "/api/public-catalog", 200,
       {headers: {Cookie: "viewer=private-user", Authorization: "Bearer private-viewer"}});
-    assert.equal(JSON.parse(data.body).listings.some(listing => listing.id === "next-proof"), visible);
+    assert.equal(JSON.parse(data.body).directory.some(organizer => organizer.organizerId === "next-proof"), visible);
     // The fixture is an imported (programmatic) listing, which is never indexed.
     if (visible) assert(html.body.includes('content="noindex, follow"'));
     const sitemap = await request(origin, "/sitemap.xml", 200);
@@ -109,7 +108,7 @@ try {
   browser = await chromium.launch({headless: true});
   const page = await browser.newPage();
   await page.goto(origins[0] + "/organizers/next-proof/");
-  await page.getByRole("button", {name: "Essential only", exact: true}).click();
+  await page.getByRole("button", {name: "Reject", exact: true}).click();
   // A request that never completes cannot keep already-visible data indefinitely.
   await page.route("**/api/public-catalog*", () => new Promise(() => {}));
   // Real elapsed time preserves the relationship between the browser and the
@@ -124,15 +123,13 @@ try {
   await page.getByRole("heading", {level: 1, name: fixture.name, exact: true}).waitFor();
   await browser.close(); browser = null;
 
-  // 401 organizer pages must fail the whole-catalog routes unavailable, not
-  // return a truncated successful catalog. An organizer page reads only its
-  // own document, so other pages cannot take it down.
-  const batch = db.batch();
-  for (let index = 0; index < 401; index++) batch.set(db.doc(`organizerPublicPage/next-bound-proof-${index}`), {schemaVersion: 1});
-  boundedFixtures = true; await batch.commit();
+  // A city whose organizer directory is missing must fail the claim search and
+  // the sitemap, not leave that city's organizers out of a successful answer.
+  // An organizer page reads only its own document, so it keeps serving.
+  await db.doc("organizerDirectory/mumbai").delete();
   for (const origin of origins) {
     await request(origin, "/api/public-catalog", 503);
-    await request(origin, "/", 503);
+    await request(origin, "/claim/", 503);
     await request(origin, "/sitemap.xml", 503);
     await request(origin, "/organizers/next-proof/", 200);
     await request(origin, "/privacy/", 200);
@@ -153,18 +150,13 @@ try {
   assert(!output.join("").includes(secret) && !output.join("").includes("private-signed-sentinel"));
   console.log(JSON.stringify({passed: true, checks, independentInstances: 2, outsideCheckout: true,
     browser: ["hung-refresh expiry", "structured data withdrawal", "focus recovery without reload"],
-    lifecycle: ["edit", "draft", "suppression", "archive", "synthetic", "malformed nested data", "delete", "republish", "query bound", "upstream unavailable"]}, null, 2));
+    lifecycle: ["edit", "draft", "suppression", "archive", "synthetic", "malformed nested data", "delete", "republish", "missing directory", "upstream unavailable"]}, null, 2));
 } finally {
   await browser?.close();
   await Promise.all(processes.map(async server => {
     if (server.exitCode !== null) return;
     const closed = once(server, "exit"); server.kill("SIGTERM"); await closed;
   }));
-  if (boundedFixtures) {
-    const batch = db.batch();
-    for (let index = 0; index < 401; index++) batch.delete(db.doc(`organizerPublicPage/next-bound-proof-${index}`));
-    await batch.commit();
-  }
   if (original.exists) await ref.set(original.data()); else await ref.delete();
   rebuild();
   await db.terminate();

@@ -1,6 +1,4 @@
-import {hostListings} from "../organizers/data";
-import {organizerPolicyForListing} from "../organizers/organizerPolicy";
-import type {HostListing} from "../organizers/types";
+import type {DirectoryOrganizer} from "../organizers/types";
 
 export type ClaimRouteLocation = Pick<Location, "pathname" | "search">;
 export type ClaimUrlState =
@@ -13,7 +11,7 @@ export type ClaimUrlState =
 export interface ClaimRouteState {
   continuationId?: string;
   lookup: string | null;
-  listing: HostListing | null;
+  listing: DirectoryOrganizer | null;
   requestId: string | null;
   urlState: ClaimUrlState;
 }
@@ -27,10 +25,11 @@ export const emptyClaimRouteState: ClaimRouteState = {
 
 export function claimRouteStateForLocation(
   location: ClaimRouteLocation,
+  organizers: readonly DirectoryOrganizer[],
   routeListing: string | null | undefined = null
 ): ClaimRouteState {
   const lookup = getClaimListingLookupFromLocation(location, routeListing);
-  const listing = getClaimListingForLookup(lookup);
+  const listing = getClaimListingForLookup(lookup, organizers);
   const requestId = getClaimRequestIdFromLocation(location);
   const continuationId = new URLSearchParams(location.search).get("continuation");
   return {
@@ -42,16 +41,14 @@ export function claimRouteStateForLocation(
   };
 }
 
-export function getClaimListingForLookup(lookup: string | null) {
+/** The organizer a claim link names by its id, slug or page address. */
+function getClaimListingForLookup(lookup: string | null, organizers: readonly DirectoryOrganizer[]) {
   if (!lookup) return null;
-  return hostListings.find((listing) =>
-    organizerPolicyForListing(listing).isPubliclyReadable &&
-    (
-      listing.id === lookup ||
-      listing.slug === lookup ||
-      listing.path === lookup ||
-      listing.legacyPaths?.includes(lookup)
-    )
+  return organizers.find((organizer) =>
+    organizer.organizerId === lookup ||
+    organizer.slug === lookup ||
+    organizer.path === lookup ||
+    organizer.legacyPaths.includes(lookup)
   ) ?? null;
 }
 
@@ -72,21 +69,20 @@ export function getClaimRequestIdFromLocation(location: ClaimRouteLocation) {
   return normalizedLookup(params.get("requestId") ?? params.get("claimRequestId"));
 }
 
-export function claimUrlStateForListing(
-  listing: HostListing | null,
+/** What a page's claim status, decided on the server, means for a link to it. */
+const urlStates: Record<DirectoryOrganizer["claimStatus"], ClaimUrlState> = {
+  open: null,
+  inReview: "pendingClaim",
+  owned: "alreadyClaimed",
+  closed: "claimUnavailable",
+};
+
+function claimUrlStateForListing(
+  listing: DirectoryOrganizer | null,
   lookup: string | null
 ): ClaimUrlState {
-  if (lookup && !listing) return "notFound";
-  if (listing) {
-    const policy = organizerPolicyForListing(listing);
-    if (policy.claimState === "claimPending") return "pendingClaim";
-    if (
-      ["claimed", "verified"].includes(policy.claimState) ||
-      ["claimed", "transferred", "userCreated"].includes(policy.ownershipState)
-    ) return "alreadyClaimed";
-    if (!policy.canRequestClaim) return "claimUnavailable";
-  }
-  return null;
+  if (listing) return urlStates[listing.claimStatus];
+  return lookup ? "notFound" : null;
 }
 
 function normalizedLookup(value: string | null | undefined) {

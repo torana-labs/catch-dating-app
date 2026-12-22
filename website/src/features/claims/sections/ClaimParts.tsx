@@ -19,10 +19,10 @@ import {claimFlowCopy as flow} from "@content/claimFlow";
 import {claimGuidance} from "@content/claimGuidance";
 import {activityMeta} from "@content/marketing";
 import {activityForListing} from "../../organizers/publicDiscovery";
-import type {HostListing} from "../../organizers/types";
+import type {DirectoryOrganizer} from "../../organizers/types";
 
 /** The format a listing's page is drawn in: its activity's, else run. */
-export function claimFormatForListing(listing: HostListing): CatchFormat {
+export function claimFormatForListing(listing: DirectoryOrganizer): CatchFormat {
   const activity = activityForListing(listing);
   const kind = Object.entries(activityMeta).find(([, meta]) => meta === activity)?.[0] ?? "";
   return catchFormatOf(kind) ?? (kind === "racket" ? "courts" : "run");
@@ -43,7 +43,7 @@ export function ClaimHead({id, kicker = flow.kicker, kickerTone = "danger", titl
 
 /** The page being claimed, as the boards' page card: avatar, name, meta and its claim badge. */
 export function ClaimPageCard({listing, claimed = false, onChange}: {
-  listing: HostListing; claimed?: boolean; onChange?: () => void;
+  listing: DirectoryOrganizer; claimed?: boolean; onChange?: () => void;
 }) {
   return (
     <CatchSurface block="tile">
