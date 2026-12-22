@@ -3,13 +3,13 @@ import 'dart:math';
 
 import 'package:catch_account/account.dart';
 import 'package:catch_kernel/brand.dart';
-import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_payments/data/organizer_event_checkout.dart';
 import 'package:catch_payments/data/payment_callable_requests.dart';
 import 'package:catch_payments/data/payment_callable_responses.dart';
 import 'package:catch_payments/data/razorpay_checkout.dart';
 import 'package:catch_payments/domain/payment.dart';
 import 'package:catch_payments/domain/payment_confirmation_data.dart';
+import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -83,7 +83,9 @@ class PaymentRepository {
 
   bool supportsPaidBookingsForCurrency(String currencyCode) {
     final normalized = currencyCode.trim().toUpperCase();
-    if (normalized == defaultCurrencyCode) return supportsPaidBookings;
+    // The market's own split provider sells these seats through the
+    // organizer's checkout; the rest go through legacy Catch Stripe.
+    if (!usesLegacyCatchStripe(normalized)) return supportsPaidBookings;
     return normalized.length == 3;
   }
 
@@ -91,10 +93,12 @@ class PaymentRepository {
 
   /// Starts a paid booking outside the organizer's checkout.
   ///
-  /// INR seats are sold only through the organizer's own Razorpay account
-  /// (see [OrganizerPaymentCheckout.prepareOrganizerCheckout]). Catch never
-  /// creates an order on its own merchant account, so INR is refused here
-  /// before any backend call. Other currencies open Stripe Checkout.
+  /// Where the market's own split provider serves the currency (the payments
+  /// catalog's answer; India today), seats are sold only through the
+  /// organizer's own account (see
+  /// [OrganizerPaymentCheckout.prepareOrganizerCheckout]). Catch never creates
+  /// an order on its own merchant account there, so it is refused here before
+  /// any backend call. Other currencies open Stripe Checkout.
   Future<PaymentConfirmationData> processPayment({
     required String eventId,
     required String currencyCode,
@@ -102,7 +106,7 @@ class PaymentRepository {
     String? inviteLinkId,
     String? crossPathsPairHoldId,
   }) async {
-    if (currencyCode.trim().toUpperCase() == defaultCurrencyCode) {
+    if (!usesLegacyCatchStripe(currencyCode)) {
       throw const PaidBookingUnavailableException(
         PaidBookingUnavailableReason.notOfferedInApp,
       );

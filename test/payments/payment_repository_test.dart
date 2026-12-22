@@ -54,6 +54,30 @@ void main() {
       },
     );
 
+    test('the organizer-checkout currency follows the payments catalog', () {
+      // Before the catalog, only the default market's currency (INR) was
+      // refused here; each market keeps that answer.
+      final web = PaymentRepository(
+        functions,
+        razorpayFactory: () => FakeRazorpay(),
+        isWebOverride: true,
+      );
+      const before = {
+        'INR': false,
+        'NPR': true,
+        'AUD': true,
+        'USD': true,
+        'GBP': true,
+      };
+      for (final MapEntry(key: currency, value: supported) in before.entries) {
+        expect(
+          web.supportsPaidBookingsForCurrency(currency),
+          supported,
+          reason: currency,
+        );
+      }
+    });
+
     test('does not initialize Razorpay until a paid checkout starts', () {
       var factoryCalls = 0;
       final lazyRepository = PaymentRepository(

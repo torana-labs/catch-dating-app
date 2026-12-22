@@ -19,6 +19,7 @@
   ],
   "migrationNotes": [
     "Provider prices are immutable: a changed amount gets a new provider price id and revision while existing members keep their own price.",
-    "activeMemberCount is a server projection of non-expired memberships, used for the member cap."
+    "activeMemberCount is a server projection of non-expired memberships, used for the member cap.",
+    "terms is an optional server projection of the program's payment binding on published plans (currency, billing, provider). It is additive: the app's plan reader reads named keys only. The schema accepts it one release before any Function writes it, so old instances never read a plan carrying it. Plans published before it get it on the next manageHostMembershipProgram get or enable; no migration."
   ]
 }
