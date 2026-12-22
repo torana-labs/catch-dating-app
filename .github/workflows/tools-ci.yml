@@ -127,8 +127,10 @@ jobs:
             --base "$BASE_SHA" --head "$SOURCE_SHA" "${window_flag[@]}" \
             --mode "$MODE" --import-owners build/ci/import-owners.json \
             "${full_flag[@]}" "${shared_flags[@]}" \
-            --github-output "$GITHUB_OUTPUT" \
             --json > build/ci/affected-tools-plan.json
+          # A set the timings put over the single job's budget runs in the buckets.
+          node tool/ci/tool_buckets.mjs route --plan build/ci/affected-tools-plan.json \
+            --github-output "$GITHUB_OUTPUT"
           echo "producer_attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
 
       - name: Publish affected-tool summary
@@ -158,6 +160,8 @@ jobs:
           needs.preflight.outputs.tool_mode == 'affected' }}
     runs-on: ubuntu-latest
     # Measured 3 Nov 2026 on #1516: a 40-tool affected set with the scaffold real run and the lint probes needs about 20 minutes; the bucket jobs allow 30 and 45.
+    # The preflight sends a set estimated above ten minutes to the buckets instead
+    # (AFFECTED_SINGLE_JOB_BUDGET_SECONDS in tool/ci/tool_buckets.mjs), so this job keeps its headroom.
     timeout-minutes: 30
 
     steps:

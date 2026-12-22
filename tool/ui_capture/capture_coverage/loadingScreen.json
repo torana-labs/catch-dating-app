@@ -1,6 +1,10 @@
 {
   "routeId": "loadingScreen",
-  "status": "excluded",
+  "status": "captured",
   "priority": "P3",
-  "reason": "Transient startup state; capture only when launch UX work needs it."
+  "captureIds": [
+    "host_startup_loading",
+    "host_startup_route_loading"
+  ],
+  "reason": "The route's own screen has deterministic captures. The startup frame before sign-in is known, and the wait after it. It is itself a loading state."
 }

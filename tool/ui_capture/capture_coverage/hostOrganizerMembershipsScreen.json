@@ -2,8 +2,11 @@
   "routeId": "hostOrganizerMembershipsScreen",
   "status": "captured",
   "priority": "P2",
-  "reason": "A live memberships programme with a monthly and a capped founding plan, through the production screen with a fixed controller.",
+  "reason": "A live memberships programme with a monthly and a capped founding plan, through the production screen with a fixed controller. Its loading, error and empty states are captured on the route's own screen.",
   "captureIds": [
-    "host_organizer_memberships"
+    "host_organizer_memberships",
+    "host_organizer_memberships_loading",
+    "host_organizer_memberships_error",
+    "host_organizer_memberships_empty"
   ]
 }

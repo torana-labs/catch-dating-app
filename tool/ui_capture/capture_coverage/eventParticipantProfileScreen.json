@@ -1,6 +1,12 @@
 {
   "routeId": "eventParticipantProfileScreen",
-  "status": "excluded",
+  "status": "captured",
   "priority": "P3",
-  "reason": "Private event profile surface covered by typed route ownership, Widgetbook and focused light/dark/large-text rendered review tests."
+  "captureIds": [
+    "host_event_participant_profile",
+    "host_event_participant_profile_empty",
+    "host_event_participant_profile_loading",
+    "host_event_participant_profile_error"
+  ],
+  "reason": "The route's own screen has deterministic captures with full data and in its empty, error and loading states."
 }

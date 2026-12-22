@@ -16,12 +16,14 @@ import 'package:material_ui/material_ui.dart';
 
 /// Whether an event in [currency] can open standalone registration.
 ///
-/// The website takes paid registration only where the market's own split
-/// provider collects it (today India). Elsewhere, guests would pay Catch
-/// through legacy Stripe, so the Host keeps the event off standalone
-/// registration. Opening it in more markets is a product decision.
+/// The payments catalog decides: registration opens where a provider serves
+/// the currency's market (India, Nepal, Australia and the United States
+/// today), and stays closed for a currency with no market or no provider,
+/// such as GBP. The website projects a paid event on the same answer, and
+/// the server still turns paid mode on only once it can prepare a payment
+/// route for the organizer.
 bool standaloneRegistrationCurrency(String currency) =>
-    !usesLegacyCatchStripe(currency);
+    opensOrganizerCheckout(currency);
 
 class HostPublicRegistrationField extends StatelessWidget {
   const HostPublicRegistrationField({
@@ -97,11 +99,11 @@ class HostPublicRegistrationField extends StatelessWidget {
             CatchText(
               !supportsStandaloneRegistration
                   ? context.l10n.hostsHostPublicRegistrationBodyUnsupported
-                  : organizerPublished
-                  ? event.priceInPaise > 0
-                        ? context.l10n.hostsHostPublicRegistrationBodyPaid
-                        : context.l10n.hostsHostPublicRegistrationBodyPublished
-                  : context.l10n.hostsHostPublicRegistrationBodyNeedsPage,
+                  : !organizerPublished
+                  ? context.l10n.hostsHostPublicRegistrationBodyNeedsPage
+                  : event.priceInPaise > 0
+                  ? context.l10n.hostsHostPublicRegistrationBodyPaid
+                  : context.l10n.hostsHostPublicRegistrationBodyPublished,
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
             ),

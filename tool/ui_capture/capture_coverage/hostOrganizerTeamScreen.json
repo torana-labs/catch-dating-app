@@ -2,7 +2,7 @@
   "routeId": "hostOrganizerTeamScreen",
   "status": "captured",
   "priority": "P1",
-  "reason": "The unified Host team workspace captures professional profile, selected-club team management, hosted-club navigation, profile create/save mutations, bottom sign-out failures, accessibility scale, and reduced motion on the canonical route.",
+  "reason": "The unified Host team workspace captures professional profile, selected-club team management, hosted-club navigation, profile create/save mutations, bottom sign-out failures, accessibility scale, and reduced motion on the canonical route. No empty state: a team always has its owner.",
   "captureIds": [
     "host_team_active_profile",
     "host_team_text_scale_2",

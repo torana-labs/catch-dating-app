@@ -1,6 +1,12 @@
 {
   "routeId": "hostEventReviewsScreen",
-  "status": "planned",
+  "status": "captured",
   "priority": "P2",
-  "reason": "Named continuation reuses existing feature content; its widget tests cover it. Add a deterministic route capture once a fixture for it joins the canonical capture manifest."
+  "captureIds": [
+    "host_event_reviews",
+    "host_event_reviews_empty",
+    "host_event_reviews_loading",
+    "host_event_reviews_error"
+  ],
+  "reason": "The route's own screen has deterministic captures with full data and in its empty, error and loading states."
 }
