@@ -6,6 +6,7 @@ import {
   stringArrayParam,
   stringParam,
 } from "../shared/bigQuery";
+import {HOME_CURRENCY} from "../locations/marketConfig";
 
 export interface HostAnalyticsBigQueryRange {
   startDate: string;
@@ -145,6 +146,7 @@ implements HostAnalyticsBigQuerySource {
         dateParam("endDate", range.endDate),
         stringArrayParam("organizerIds", scope.organizerIds),
         stringParam("eventId", scope.eventId),
+        stringParam("fallbackCurrency", HOME_CURRENCY),
         intParam("limit", 5000),
       ],
     );
@@ -184,6 +186,8 @@ export function hostAnalyticsRowsSql(table: string): string {
     "TO_JSON_STRING(martRow), '$.outbound_booking_clicks') AS INT64)";
   const optionalLinkClicks = "SAFE_CAST(JSON_VALUE(" +
     "TO_JSON_STRING(martRow), '$.link_clicks') AS INT64)";
+  // Rows written before the mart carried a currency read in the market
+  // catalog's home currency (@fallbackCurrency), never a fixed code.
   return `
 SELECT
   CAST(date AS STRING) AS date,
@@ -198,7 +202,7 @@ SELECT
   SUM(checked_in_count) AS checkedInCount,
   SUM(waitlisted_count) AS waitlistedCount,
   SUM(gross_revenue_minor) AS grossRevenueMinor,
-  COALESCE(ANY_VALUE(currency), 'INR') AS currency,
+  COALESCE(ANY_VALUE(currency), @fallbackCurrency) AS currency,
   SUM(checkout_started_count) AS checkoutStartedCount,
   SUM(checkout_dropoff_count) AS checkoutDropoffCount,
   SUM(payment_completed_count) AS paymentCompletedCount,
