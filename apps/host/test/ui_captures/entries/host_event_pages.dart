@@ -1,0 +1,650 @@
+// The pages an event opens onto: who can see it, the plan, sharing, where
+// guests come from, the door, close-out, reviews and the rehearsal. Each
+// capture draws the route's own screen on one busy night.
+
+import 'dart:async';
+
+import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_invite_link.dart';
+import 'package:catch_events/domain/event_private_access.dart';
+import 'package:catch_host_app/events/access/event_door_screen.dart';
+import 'package:catch_host_app/events/access/event_guest_sources_screen.dart';
+import 'package:catch_host_app/events/access/event_share_screen.dart';
+import 'package:catch_host_app/events/event_close_out_controller.dart';
+import 'package:catch_host_app/events/event_close_out_screen.dart';
+import 'package:catch_host_app/events/event_close_out_state.dart';
+import 'package:catch_host_app/events/event_plan_controller.dart';
+import 'package:catch_host_app/events/event_plan_screen.dart';
+import 'package:catch_host_app/events/event_plan_state.dart';
+import 'package:catch_host_app/events/event_publish_controller.dart';
+import 'package:catch_host_app/events/event_publish_screen.dart';
+import 'package:catch_host_app/events/event_publish_state.dart';
+import 'package:catch_host_app/events/rehearsal_controller.dart';
+import 'package:catch_host_app/events/rehearsal_screen.dart';
+import 'package:catch_host_app/events/rehearsal_state.dart';
+import 'package:catch_host_app/insights/host_event_reviews_screen.dart';
+import 'package:catch_live/data/event_success_repository.dart';
+import 'package:catch_live/domain/event_success_layout.dart';
+import 'package:catch_organizers/data/host_event_staff_repository.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_reviews/data/reviews_repository.dart';
+import 'package:catch_reviews/domain/review.dart';
+import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
+import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/hosts/events/events_fixtures.dart' as events_fixtures;
+
+const _title = 'The Long Monsoon Trivia Championship and Late Supper';
+const _guestNames = [
+  'Aanya Raghunathan-Sharma',
+  'Dev Patel',
+  'Rhea Kapoor',
+  'Sameer Shah',
+  'Lakshmi Venkataraman Subramaniam',
+  'Nikhil Rao',
+  'Zoya Merchant',
+  'Ishaan Bose',
+  'Meera Iyer',
+  'Kabir Rao',
+  'Tara Bhattacharya',
+  'Neel Verma',
+];
+
+final _event = events_fixtures.tonightEvent.copyWith(
+  name: _title,
+  capacityLimit: 220,
+  bookedCount: 184,
+  waitlistedCount: 27,
+);
+final _organizer = HostOperationsFixtures.primaryOrganizer.copyWith(
+  id: events_fixtures.eventsOrganizerId,
+);
+const _request = events_fixtures.eventsRequest;
+
+List<Object> _hostOverrides() =>
+    hostShellCaptureOverrides(HostOperationsFixtures.hostUid);
+
+// ---- Who can see it -------------------------------------------------------
+
+List<Object> _publish(HostEventPublishState state) => [
+  ..._hostOverrides(),
+  hostEventPublishControllerProvider(_request).overrideWithValue(state),
+];
+
+// ---- The plan -------------------------------------------------------------
+
+HostEventPlanState _planState() {
+  final ready = events_fixtures.planReady();
+  return HostEventPlanState(
+    status: HostEventPlanStatus.ready,
+    eventTitle: _title,
+    plan: ready.plan,
+    format: ready.format,
+    formatLabel: ready.formatLabel,
+    playbookTitle: ready.playbookTitle,
+    steps: ready.steps,
+    unitKind: ready.unitKind,
+    unitSize: ready.unitSize,
+    unitCount: 36,
+    options: ready.options,
+    editable: true,
+    stepsEditable: true,
+    capacityMin: 24,
+    capacityMax: 240,
+    targetAttendees: 184,
+    layoutId: 'main-room',
+    organizerId: events_fixtures.eventsOrganizerId,
+  );
+}
+
+List<Object> _plan(HostEventPlanState state) => [
+  ..._hostOverrides(),
+  hostEventPlanControllerProvider(_request).overrideWithValue(state),
+  watchOrganizerEventSuccessLayoutsProvider(
+    events_fixtures.eventsOrganizerId,
+  ).overrideWithValue(
+    AsyncData([
+      EventSuccessLayout.parametric(
+        layoutId: 'main-room',
+        label: 'Main room, 36 tables of six',
+        shape: EventSuccessLayoutShape.round,
+        unitCount: 36,
+        unitCapacity: 6,
+        columnCount: 6,
+      ),
+    ]),
+  ),
+];
+
+// ---- Sharing --------------------------------------------------------------
+
+final _invitedEvent = HostOperationsFixtures.privateEvent.copyWith(
+  id: _request.eventId,
+  organizerId: _request.organizerId,
+  name: _title,
+);
+
+final _inviteLinks = [
+  for (final (index, (label, opened, booked, off)) in const [
+    ('Instagram bio', 1420, 112, false),
+    ('Alumni WhatsApp group, batch of 2016', 264, 37, false),
+    ('Cafe counter QR', 138, 14, false),
+    ('Quiz league captains', 96, 31, false),
+    ('Company newsletter', 402, 9, true),
+    ('Last season’s regulars', 188, 64, false),
+  ].indexed)
+    HostOperationsFixtures.inviteLinks.first.copyWith(
+      id: 'link-$index',
+      eventId: _request.eventId,
+      organizerId: _request.organizerId,
+      label: label,
+      openCount: opened,
+      requestCount: booked,
+      confirmedCount: booked,
+      createdAt: events_fixtures.eventsNow.subtract(Duration(days: index)),
+      disabledAt: off ? events_fixtures.eventsNow : null,
+    ),
+];
+
+List<Object> _share(
+  AsyncValue<Event?> event, {
+  List<EventInviteLink> links = const [],
+}) => [
+  ..._hostOverrides(),
+  watchEventProvider(_request.eventId).overrideWithValue(event),
+  watchEventPrivateAccessProvider(_request.eventId).overrideWithValue(
+    AsyncData<EventPrivateAccess?>(HostOperationsFixtures.privateAccess),
+  ),
+  watchEventInviteLinksProvider(
+    _request.eventId,
+  ).overrideWithValue(AsyncData(links)),
+];
+
+// ---- Where guests come from ----------------------------------------------
+
+List<Object> _sources(AsyncValue<Event?> event) => [
+  ..._hostOverrides(),
+  watchEventProvider(_request.eventId).overrideWithValue(event),
+  watchOrganizerProvider(
+    _request.organizerId,
+  ).overrideWithValue(AsyncData<Organizer?>(_organizer)),
+];
+
+// ---- The door -------------------------------------------------------------
+
+/// Serves one fixed staff list, one that never arrives, or a failure.
+class _DoorStaff extends Fake implements HostEventStaffRepository {
+  _DoorStaff(this._list);
+
+  final Future<HostEventStaffList> Function() _list;
+
+  @override
+  Future<HostEventStaffList> listStaff({
+    required String organizerId,
+    required String eventId,
+  }) => _list();
+}
+
+List<Object> _door(Future<HostEventStaffList> Function() list) => [
+  ..._hostOverrides(),
+  hostEventStaffRepositoryProvider.overrideWithValue(_DoorStaff(list)),
+];
+
+HostEventStaffList _doorStaff() => HostEventStaffList(
+  eventId: _request.eventId,
+  members: [
+    for (final (index, name) in _guestNames.take(8).indexed)
+      HostEventStaffMember(
+        uid: 'staff-$index',
+        displayName: name,
+        phoneLastFour: '${4210 + index}',
+        status: switch (index) {
+          5 => HostEventStaffStatus.expired,
+          6 => HostEventStaffStatus.revoked,
+          _ => HostEventStaffStatus.active,
+        },
+        expiresAt: events_fixtures.eventsDoors.add(const Duration(hours: 6)),
+        revision: 1,
+      ),
+  ],
+);
+
+final _doorStaffField = find.byKey(
+  const ValueKey<String>('host_event_staff_access_field'),
+);
+
+/// The staff list loads only once its field is open.
+Future<void> _openDoorStaff(WidgetTester tester) async {
+  await tester.tap(_doorStaffField);
+  await pumpFeatureUi(tester);
+}
+
+/// The same with the list still waiting, whose spinner never settles.
+Future<void> _openWaitingDoorStaff(WidgetTester tester) async {
+  await tester.tap(_doorStaffField);
+  await pumpUntilFound(tester, find.byType(CatchLoadingIndicator));
+}
+
+// ---- Close-out ------------------------------------------------------------
+
+HostEventCloseOutState _closeOutState({required bool allChecked}) =>
+    HostEventCloseOutState(
+      status: HostEventCloseOutStatus.ready,
+      eventTitle: _title,
+      organizerId: _request.organizerId,
+      came: allChecked ? 184 : 172,
+      booked: 184,
+      unchecked: [
+        if (!allChecked)
+          for (final (index, name) in _guestNames.indexed)
+            events_fixtures.eventsAttendee('left-$index', name),
+      ],
+    );
+
+List<Object> _closeOut(HostEventCloseOutState state) => [
+  ..._hostOverrides(),
+  hostEventCloseOutControllerProvider(_request).overrideWithValue(state),
+];
+
+// ---- Reviews --------------------------------------------------------------
+
+const _longComment =
+    'Came alone, left with a team for next week. The food round was '
+    'brilliant, and nobody minded that the last round ran twenty minutes '
+    'over.';
+
+const _comments = [
+  _longComment,
+  'Great host and a good crowd. It got loud by round two.',
+  'Best quiz night in the city.',
+  'Will be back.',
+  'The tables were a little close together, but everyone made room.',
+  'Loved the music round.',
+];
+
+final _reviews = [
+  for (final (index, name) in _guestNames.indexed)
+    Review(
+      id: 'review-$index',
+      organizerId: _request.organizerId,
+      eventId: _request.eventId,
+      reviewerName: name,
+      rating: 5 - index % 3,
+      comment: _comments[index % _comments.length],
+      createdAt: events_fixtures.eventsDoors.subtract(Duration(hours: index)),
+      ownerResponse: index != 1
+          ? null
+          : ReviewOwnerResponse(
+              hostUserId: HostOperationsFixtures.hostUid,
+              hostName: 'Meher',
+              message: 'Thank you. We are adding two speakers for next time.',
+              createdAt: events_fixtures.eventsDoors,
+              updatedAt: events_fixtures.eventsDoors,
+            ),
+    ),
+];
+
+List<Object> _reviewed(AsyncValue<List<Review>> reviews) => [
+  ..._hostOverrides(),
+  watchReviewsForEventProvider(_request.eventId).overrideWithValue(reviews),
+];
+
+// ---- The rehearsal --------------------------------------------------------
+
+List<Object> _rehearsal(HostRehearsalState state) => [
+  ..._hostOverrides(),
+  hostRehearsalControllerProvider('capture-rehearsal').overrideWithValue(state),
+];
+
+final hostEventPageCaptures = <ScreenCaptureEntry>[
+  ScreenCaptureEntry(
+    id: 'host_event_publication',
+    routeIds: const <String>['hostEventPublicationScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _publish(
+      const HostEventPublishState(
+        status: HostEventPublishStatus.ready,
+        eventTitle: _title,
+        published: true,
+        canPublish: true,
+        setupRevision: 3,
+        bookingMode: HostEventBookingMode.followersFirst,
+        canChangeBooking: true,
+      ),
+    ),
+    builder: (context) => const HostEventPublishScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_publication_team_only',
+    routeIds: const <String>['hostEventPublicationScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _publish(
+      const HostEventPublishState(
+        status: HostEventPublishStatus.ready,
+        eventTitle: _title,
+        setupRevision: 2,
+      ),
+    ),
+    builder: (context) => const HostEventPublishScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_publication_missing',
+    routeIds: const <String>['hostEventPublicationScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _publish(
+      const HostEventPublishState(
+        status: HostEventPublishStatus.missing,
+        eventTitle: _title,
+      ),
+    ),
+    builder: (context) => const HostEventPublishScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_publication_loading',
+    routeIds: const <String>['hostEventPublicationScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _publish(const HostEventPublishState.loading()),
+    builder: (context) => const HostEventPublishScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_publication_error',
+    routeIds: const <String>['hostEventPublicationScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _publish(
+      HostEventPublishState(
+        status: HostEventPublishStatus.error,
+        error: StateError('Publication could not load'),
+      ),
+    ),
+    builder: (context) => const HostEventPublishScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_plan',
+    routeIds: const <String>['hostEventPlanScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _plan(_planState()),
+    builder: (context) => const HostEventPlanScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_plan_empty',
+    routeIds: const <String>['hostEventPlanScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _plan(
+      const HostEventPlanState(
+        status: HostEventPlanStatus.noPlan,
+        eventTitle: _title,
+      ),
+    ),
+    builder: (context) => const HostEventPlanScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_plan_loading',
+    routeIds: const <String>['hostEventPlanScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _plan(const HostEventPlanState.loading()),
+    builder: (context) => const HostEventPlanScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_plan_error',
+    routeIds: const <String>['hostEventPlanScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _plan(
+      HostEventPlanState(
+        status: HostEventPlanStatus.error,
+        error: StateError('Plan could not load'),
+      ),
+    ),
+    builder: (context) => const HostEventPlanScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_share_public',
+    routeIds: const <String>['hostEventShareScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _share(AsyncData<Event?>(_event)),
+    builder: (context) => const HostEventShareScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_share_invite_only',
+    routeIds: const <String>['hostEventShareScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _share(
+      AsyncData<Event?>(_invitedEvent),
+      links: _inviteLinks,
+    ),
+    builder: (context) => const HostEventShareScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_share_invite_only_empty',
+    routeIds: const <String>['hostEventShareScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _share(AsyncData<Event?>(_invitedEvent)),
+    builder: (context) => const HostEventShareScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_share_loading',
+    routeIds: const <String>['hostEventShareScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _share(const AsyncLoading<Event?>()),
+    builder: (context) => const HostEventShareScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_guest_sources',
+    routeIds: const <String>['hostEventGuestSourcesScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _sources(AsyncData<Event?>(_event)),
+    builder: (context) => const HostEventGuestSourcesScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_guest_sources_loading',
+    routeIds: const <String>['hostEventGuestSourcesScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _sources(const AsyncLoading<Event?>()),
+    builder: (context) => const HostEventGuestSourcesScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_door_access',
+    routeIds: const <String>['hostEventDoorAccessScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _door(() async => _doorStaff()),
+    builder: (context) => const HostEventDoorScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_door_access_staff',
+    routeIds: const <String>['hostEventDoorAccessScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _door(() async => _doorStaff()),
+    drive: _openDoorStaff,
+    builder: (context) => const HostEventDoorScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_door_access_staff_empty',
+    routeIds: const <String>['hostEventDoorAccessScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _door(
+      () async =>
+          HostEventStaffList(eventId: _request.eventId, members: const []),
+    ),
+    drive: _openDoorStaff,
+    builder: (context) => const HostEventDoorScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_door_access_staff_loading',
+    routeIds: const <String>['hostEventDoorAccessScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _door(() => Completer<HostEventStaffList>().future),
+    drive: _openWaitingDoorStaff,
+    builder: (context) => const HostEventDoorScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_door_access_staff_error',
+    routeIds: const <String>['hostEventDoorAccessScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _door(
+      () async => throw StateError('Door staff could not load'),
+    ),
+    drive: _openDoorStaff,
+    builder: (context) => const HostEventDoorScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_close_out',
+    routeIds: const <String>['hostEventCloseOutScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _closeOut(_closeOutState(allChecked: false)),
+    builder: (context) => const HostEventCloseOutScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_close_out_all_checked_empty',
+    routeIds: const <String>['hostEventCloseOutScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _closeOut(_closeOutState(allChecked: true)),
+    builder: (context) => const HostEventCloseOutScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_close_out_loading',
+    routeIds: const <String>['hostEventCloseOutScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _closeOut(const HostEventCloseOutState.loading()),
+    builder: (context) => const HostEventCloseOutScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_close_out_error',
+    routeIds: const <String>['hostEventCloseOutScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _closeOut(
+      HostEventCloseOutState(
+        status: HostEventCloseOutStatus.error,
+        error: StateError('Close-out could not load'),
+      ),
+    ),
+    builder: (context) => const HostEventCloseOutScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_reviews',
+    routeIds: const <String>['hostEventReviewsScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _reviewed(AsyncData(_reviews)),
+    builder: (context) =>
+        const HostEventReviewsScreen(eventId: 'trivia', eventTitle: _title),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_reviews_empty',
+    routeIds: const <String>['hostEventReviewsScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _reviewed(const AsyncData(<Review>[])),
+    builder: (context) =>
+        const HostEventReviewsScreen(eventId: 'trivia', eventTitle: _title),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_reviews_loading',
+    routeIds: const <String>['hostEventReviewsScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _reviewed(const AsyncLoading<List<Review>>()),
+    builder: (context) =>
+        const HostEventReviewsScreen(eventId: 'trivia', eventTitle: _title),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_reviews_error',
+    routeIds: const <String>['hostEventReviewsScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _reviewed(
+      AsyncError<List<Review>>(
+        StateError('Reviews could not load'),
+        StackTrace.empty,
+      ),
+    ),
+    builder: (context) =>
+        const HostEventReviewsScreen(eventId: 'trivia', eventTitle: _title),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_rehearsal',
+    routeIds: const <String>['hostEventRehearsalScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _rehearsal(events_fixtures.rehearsalReady()),
+    builder: (context) => const HostRehearsalScreen(
+      organizerId: events_fixtures.eventsOrganizerId,
+      sessionId: 'capture-rehearsal',
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_rehearsal_ended',
+    routeIds: const <String>['hostEventRehearsalScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _rehearsal(
+      const HostRehearsalState(
+        status: HostRehearsalStatus.ended,
+        title: _title,
+        guests: 6,
+      ),
+    ),
+    builder: (context) => const HostRehearsalScreen(
+      organizerId: events_fixtures.eventsOrganizerId,
+      sessionId: 'capture-rehearsal',
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_rehearsal_loading',
+    routeIds: const <String>['hostEventRehearsalScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _rehearsal(const HostRehearsalState.loading()),
+    builder: (context) => const HostRehearsalScreen(
+      organizerId: events_fixtures.eventsOrganizerId,
+      sessionId: 'capture-rehearsal',
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_rehearsal_error',
+    routeIds: const <String>['hostEventRehearsalScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _rehearsal(
+      HostRehearsalState(
+        status: HostRehearsalStatus.error,
+        error: StateError('Rehearsal could not load'),
+      ),
+    ),
+    builder: (context) => const HostRehearsalScreen(
+      organizerId: events_fixtures.eventsOrganizerId,
+      sessionId: 'capture-rehearsal',
+    ),
+  ),
+];

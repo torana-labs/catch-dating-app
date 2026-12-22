@@ -3,8 +3,10 @@
   "status": "captured",
   "priority": "P1",
   "captureIds": [
-    "host_event_rehearsal_practice_console",
-    "host_event_rehearsal_practice_tools"
+    "host_event_rehearsal",
+    "host_event_rehearsal_ended",
+    "host_event_rehearsal_loading",
+    "host_event_rehearsal_error"
   ],
-  "reason": "The rehearsal route has deterministic authenticated captures of its practice door: the rebuilt live console on the rehearsal's made-up guests and virtual clock, and Practice tools. Theme pairs are emitted by the capture harness; accessibility and companion-state captures remain planned variants."
+  "reason": "The route's own screen has deterministic captures with full data and in its error and loading states. A rehearsal always has made-up guests, so it has no empty state. No empty state: the page shows one record or one set of settings."
 }

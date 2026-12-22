@@ -1,6 +1,12 @@
 {
   "routeId": "hostPeopleDuplicatesScreen",
-  "status": "planned",
+  "status": "captured",
   "priority": "P2",
-  "reason": "The People duplicate review has focused widget tests for its list, merge confirmation, merge and undo flow; a deterministic capture is planned."
+  "captureIds": [
+    "host_people_duplicates",
+    "host_people_duplicates_empty",
+    "host_people_duplicates_loading",
+    "host_people_duplicates_error"
+  ],
+  "reason": "The route's own screen has deterministic captures with full data and in its empty, error and loading states."
 }
