@@ -19,6 +19,7 @@ import {
 } from "../../tool/demo/lib/demo_world.mjs";
 import {marketForIdOrAlias} from "../../tool/lib/location_markets.mjs";
 import {inMarket} from "../src/content/markets/in.ts";
+import {formatMinorAmount} from "../src/content/markets/money.ts";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const websiteRoot = path.resolve(dirname, "..");
@@ -332,7 +333,7 @@ function demoWorldEvents(world, moment, now) {
         bookedCount: state.booked,
         checkedInCount: state.checkedIn,
         waitlistedCount: state.waitlisted,
-        priceLabel: priceLabel(event.priceInPaise),
+        priceLabel: priceLabel(event.priceInPaise, world.currency),
       };
     })
     .sort((a, b) => b.startTime.localeCompare(a.startTime));
@@ -389,9 +390,11 @@ function eventDateLabel(start, end, timeZone) {
   return `${date}, ${time}-${endTime}`;
 }
 
-function priceLabel(priceInPaise) {
-  if (!priceInPaise) return "Free";
-  return `$${(priceInPaise / 100 / 83).toFixed(0)}`;
+// A world's price is in its own currency's minor units ("priceInPaise" is the
+// schema's name for them), shown as guests read it: "$14", "₹1,200".
+function priceLabel(amountMinor, currency) {
+  if (!amountMinor) return "Free";
+  return formatMinorAmount(amountMinor, currency);
 }
 
 function titleCaseList(values) {

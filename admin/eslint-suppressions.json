@@ -1,7 +1,7 @@
 {
   "src/app/App.tsx": {
     "react/forbid-elements": {
-      "count": 3
+      "count": 2
     }
   },
   "src/app/PartnerRouteApp.tsx": {

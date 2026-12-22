@@ -202,7 +202,7 @@ function WalkthroughBooking({form, fallback}: {form: PlaybookLeadForm; fallback:
 
 /**
  * The walkthrough page's booking in its lead form's place: the open slots
- * by day in India time, the visitor's details and code-verified WhatsApp
+ * by day in India time, the visitor's details and code-verified mobile
  * number, then the booking and what happens next. When no slot can be
  * booked (none open, booking closed, or the slots could not be read) it says
  * so and shows `fallback`, the page's request form. Keyed by page, band and

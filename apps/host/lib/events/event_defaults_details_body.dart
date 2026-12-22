@@ -1,6 +1,7 @@
 import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -23,6 +24,7 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
     this.onChange,
     this.onCollectionMethods,
     this.unresolved = false,
+    this.marketCurrency = defaultCurrencyCode,
   });
 
   final HostEventDefaultsState state;
@@ -36,6 +38,10 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
   /// A save this phone could not confirm waits on Event defaults; the
   /// editor says so and stays read-only until it goes through.
   final bool unresolved;
+
+  /// The currency of the organizer's market, from `organizerMarketCurrency`:
+  /// the currency field suggests it until the defaults name their own.
+  final String marketCurrency;
 
   static const durationChoices = <int>[15, 30, 45, 60, 90, 120, 180, 240];
   static const validityChoices = <int>[5, 15, 30, 60, 120, 1440, 2880, 10080];
@@ -274,7 +280,7 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
                 contractExemption:
                     'Organizer event default saved by its command.',
                 initialValue: preferences.currency ?? '',
-                inputHint: 'INR',
+                inputHint: marketCurrency,
                 inputMode: _inputMode,
                 maxLength: 3,
                 textCapitalization: TextCapitalization.characters,

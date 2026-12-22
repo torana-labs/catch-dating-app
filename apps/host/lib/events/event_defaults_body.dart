@@ -23,6 +23,7 @@ class HostEventDefaultsBody extends StatelessWidget {
     this.onChange,
     this.onRetryUpdate,
     this.saving = false,
+    this.marketCurrency = defaultCurrencyCode,
   });
 
   final HostEventDefaultsState state;
@@ -45,6 +46,10 @@ class HostEventDefaultsBody extends StatelessWidget {
 
   /// A defaults save is on its way.
   final bool saving;
+
+  /// The currency of the organizer's market, from `organizerMarketCurrency`:
+  /// the starting price is in it until the defaults name their own.
+  final String marketCurrency;
 
   @override
   Widget build(BuildContext context) {
@@ -83,8 +88,9 @@ class HostEventDefaultsBody extends StatelessWidget {
     );
     final change = saving || onRetryUpdate != null ? null : onChange;
     // The starting price in whole units of the defaults' currency, by its
-    // own exponent; the catalog default stands in until one is set.
-    final currency = preferences.currency ?? defaultCurrencyCode;
+    // own exponent; the organizer's market currency stands in until one is
+    // set.
+    final currency = preferences.currency ?? marketCurrency;
     final factor = currencyDefinitionForCode(currency).minorUnitFactor;
     final symbol = NumberFormat.simpleCurrency(
       locale: Localizations.localeOf(context).toLanguageTag(),

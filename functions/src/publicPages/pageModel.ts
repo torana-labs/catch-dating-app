@@ -17,9 +17,15 @@ import {pageOwnerLinks} from "../organizers/organizerLinks";
 import {
   projectPublicOrganizer,
   publicOrganizerPhotos,
+  publicOrganizerPlace,
   type HostListing,
 } from "./publicOrganizer";
-import {publicEventAuthorized, publicEventListed} from "./publicReadPolicy";
+import {
+  object,
+  publicEventAuthorized,
+  publicEventCancelled,
+  publicEventListed,
+} from "./publicReadPolicy";
 import {projectPublicReview, type PublicReview} from "./publicReview";
 import {eventWomenLed, organizerWomenLed} from "../domain/events/womenLed";
 import {classifyOrganizerProfile} from
@@ -116,11 +122,10 @@ export function buildOrganizerScope(
   const womenLed = organizerWomenLed(organizer.data);
   const events: PageEvent[] = [
     ...sortById(sources.catchEvents).flatMap((doc) => {
-      if (!publicEventAuthorized(doc.id, doc.data)) return [];
-      const row = projectLivePublicCatchEvent(doc.id, doc.data, now);
+      const row = pageCatchEvent(doc.id, doc.data, now);
       return row && row.organizerId === organizerId ?
-        [catchPageEvent(withPriceWords(withoutDatingFraming(row.event)),
-          eventWomenLed(organizer.data, doc.data))] : [];
+        [catchPageEvent(row.event, eventWomenLed(organizer.data, doc.data))] :
+        [];
     }),
     ...sortById(sources.externalEvents).flatMap((doc) => {
       const row = publicExternalEvent(doc.id,
@@ -132,9 +137,13 @@ export function buildOrganizerScope(
   ];
   const catchEventData = new Map(sources.catchEvents.map((doc) =>
     [doc.id, (doc.data ?? {}) as Record<string, unknown>]));
-  // Link-only events keep their event page but stay off every list.
+  // Link-only and cancelled events keep their page but stay off every list.
+  const cancelled = new Set(sources.catchEvents
+    .filter((doc) => publicEventCancelled(doc.id, doc.data))
+    .map((doc) => doc.id));
   const unlisted = new Set(sources.catchEvents
-    .filter((doc) => !publicEventListed(doc.data)).map((doc) => doc.id));
+    .filter((doc) => !publicEventListed(doc.data) || cancelled.has(doc.id))
+    .map((doc) => doc.id));
   const listed = events.filter((item) => !unlisted.has(item.eventId));
   const upcoming = listed.filter((item) => isUpcoming(item, now))
     .sort((a, b) => startMillis(a) - startMillis(b) ||
@@ -158,6 +167,9 @@ export function buildOrganizerScope(
   const tracking = trackingInputs(sources);
 
   const photos = publicOrganizerPhotos(listing, organizer.data);
+  const upcomingEvents = upcoming.slice(0, pageLimits.upcomingEvents);
+  const pastMoments = past.slice(0, pageLimits.pastMoments);
+  const activityKind = mainActivity([...upcomingEvents, ...pastMoments]);
 
   const organizerPage: OrganizerPage = {
     schemaVersion: 1,
@@ -173,6 +185,8 @@ export function buildOrganizerScope(
       citySlug: listing.citySlug,
       region: listing.region,
       country: listing.country,
+      ...publicOrganizerPlace(listing, organizer.data),
+      ...(activityKind ? {activityKind} : {}),
       logo: listing.logo,
       // The contract leaves the list out when it is empty.
       ...(photos.length ? {photos} : {}),
@@ -182,8 +196,8 @@ export function buildOrganizerScope(
     },
     links: pageOwnerLinks(
       (organizer.data as {ownerLinks?: unknown} | null)?.ownerLinks, now),
-    upcomingEvents: upcoming.slice(0, pageLimits.upcomingEvents),
-    pastMoments: past.slice(0, pageLimits.pastMoments),
+    upcomingEvents,
+    pastMoments,
     reviewSummary,
     latestReviews: organizerReviews,
     followerCount,
@@ -234,6 +248,7 @@ export function buildOrganizerScope(
         organizerId,
         path: item.path,
         item,
+        ...(cancelled.has(item.eventId) ? {cancelled: true} : {}),
         capacity: capacityFor(item),
         organizer: card,
         reviews: organizerReviews.slice(0, pageLimits.eventPageReviews),
@@ -323,10 +338,46 @@ const hiddenPriceLabel = "Price when booking opens";
 /**
  * The projector leaves a hidden price's label empty, and the page contract
  * refuses an empty one. One such event would withhold the organizer's page
- * and every event page with it, so the pages say why there is no price.
+ * and every event page with it, so the pages say why there is no price. A
+ * price that moves with demand is where it starts, so the label says "From".
  */
-function withPriceWords(event: PublicCatchEvent): PublicCatchEvent {
-  return event.priceHidden ? {...event, priceLabel: hiddenPriceLabel} : event;
+function withPriceWords(
+  event: PublicCatchEvent, data: unknown
+): PublicCatchEvent {
+  if (event.priceHidden) return {...event, priceLabel: hiddenPriceLabel};
+  const rules =
+    object(object(object(data)?.eventPolicy)?.pricing)?.demandPricingRules;
+  return Array.isArray(rules) && rules.length > 0 &&
+    (event.amountPaise ?? 0) > 0 ?
+    {...event, priceLabel: `From ${event.priceLabel}`} : event;
+}
+
+/**
+ * One Catch event as its organizer's pages show it, or null when it has no
+ * page. A cancelled event projects as it stood, and its page says it is off.
+ */
+export function pageCatchEvent(
+  id: string, data: unknown, now: number
+): {organizerId: string; event: PublicCatchEvent; cancelled: boolean} | null {
+  const cancelled = publicEventCancelled(id, data);
+  if (!cancelled && !publicEventAuthorized(id, data)) return null;
+  const row = projectLivePublicCatchEvent(id,
+    cancelled ? {...object(data), status: "active"} : data, now);
+  return row && {organizerId: row.organizerId, cancelled,
+    event: withPriceWords(withoutDatingFraming(row.event), data)};
+}
+
+/** The activity most of these events share; the earliest listed wins a tie. */
+function mainActivity(events: readonly PageEvent[]): string | null {
+  const counts = new Map<string, number>();
+  for (const {event} of events) {
+    counts.set(event.activityKind, (counts.get(event.activityKind) ?? 0) + 1);
+  }
+  let main: string | null = null;
+  for (const [kind, count] of counts) {
+    if (main === null || count > (counts.get(main) ?? 0)) main = kind;
+  }
+  return main;
 }
 
 function withoutExternalDatingFraming(

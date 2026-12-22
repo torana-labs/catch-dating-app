@@ -3,7 +3,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import {APPROVAL_ENVIRONMENT, CI_WORKFLOW, ciValidationInputs, PREVIEW_WORKFLOW, planDecision, previewDispatch, releaseCandidates, previewOutcome, previewRunTitle, selectDispatchedRun,
+import {ghRead} from "../../../tool/lib/gh_read_retry.mjs";
+import {APPROVAL_ENVIRONMENT, CI_WORKFLOW, ciValidationInputs, github, PREVIEW_WORKFLOW, planDecision, previewDispatch, releaseCandidates, previewOutcome, previewRunTitle, selectDispatchedRun,
   websiteChangedBetween} from "./releaseTrain.mjs";
 
 const mainSha = "a".repeat(40);
@@ -246,3 +247,23 @@ test("the preview workflow defers the push and the channel when the project is n
   assert.match(workflow, /build\/next-preview\/deferred\.json\n\s+if-no-files-found: warn/u, "the marker travels with the serving artifact");
 });
 
+
+// 22 Dec 2026: one HTTP 503 while polling a dispatched promotion failed
+// Website Release run 51102513972. Polls retry; the dispatch itself does not.
+test("the train's GitHub reads retry a transient 503 and still fail once the retries run out", () => {
+  const outage = {status: 1, stdout: "", stderr: "gh: No server is currently available to service your request. (HTTP 503)\n"};
+  const answers = (results) => {
+    const calls = [];
+    const read = (args, options) => ghRead(args, {...options, onRetry: () => {}, sleep: () => {},
+      spawn: (name, spawnArgs) => { calls.push(spawnArgs); return results[Math.min(calls.length, results.length) - 1]; }});
+    return {calls, read};
+  };
+  const recovered = answers([outage, outage, {status: 0, stdout: '{"status": "completed"}', stderr: ""}]);
+  assert.deepEqual(github("repos/owner/repo/actions/runs/1", {read: recovered.read}), {status: "completed"});
+  assert.equal(recovered.calls.length, 3);
+  const down = answers([outage]);
+  assert.throws(() => github("repos/owner/repo/actions/runs/1", {read: down.read}), /HTTP 503/u);
+  assert.equal(down.calls.length, 4);
+  const source = fs.readFileSync(new URL("./releaseTrain.mjs", import.meta.url), "utf8");
+  assert.match(source, /command\("gh", \["workflow", "run"/u, "the dispatch runs once, through the plain command");
+});

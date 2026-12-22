@@ -1,0 +1,118 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/agent_reads/list_events_output.schema.json",
+  "title": "ListEventsAgentOutput",
+  "description": "One page of the connected organizer's events.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "events",
+    "nextCursor"
+  ],
+  "definitions": {
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId",
+        "name",
+        "state",
+        "startsAt",
+        "endsAt",
+        "timezone",
+        "place",
+        "capacity",
+        "booked",
+        "waitlisted",
+        "checkedIn"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 300
+        },
+        "state": {
+          "enum": [
+            "draft",
+            "upcoming",
+            "live",
+            "past",
+            "cancelled"
+          ],
+          "description": "draft: private to the team. live: started and not yet over."
+        },
+        "startsAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "endsAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "timezone": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80
+        },
+        "place": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 240
+        },
+        "capacity": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "booked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "waitlisted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "checkedIn": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "properties": {
+    "events": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "$ref": "#/definitions/event"
+      }
+    },
+    "nextCursor": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 400
+    }
+  }
+}

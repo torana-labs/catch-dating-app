@@ -7,6 +7,10 @@ interface AdminSession {
   user: User | null;
   roles: string[];
   epoch: number;
+  /**
+   * False until Firebase has reported who is signed in and their roles are read.
+   * Until then a null user means "not known yet"; only after it, "signed out".
+   */
   resolved: boolean;
   error: string | null;
 }

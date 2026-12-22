@@ -154,6 +154,20 @@
       "twitterDescription": "Billing for organisers on Outmore.",
       "robots": "noindex, follow"
     },
+    "host_agents": {
+      "title": "Connected agents | Outmore",
+      "description": "The AI agents your team connected to your organizer on Outmore, and how to disconnect one.",
+      "canonicalPath": "/host/agents/",
+      "twitterDescription": "Connected agents for organizers on Outmore.",
+      "robots": "noindex, follow"
+    },
+    "agent_connect": {
+      "title": "Connect an agent | Outmore",
+      "description": "Choose what an AI agent can do for your organizer on Outmore.",
+      "canonicalPath": "/agents/connect/",
+      "twitterDescription": "Connect an agent to your organizer on Outmore.",
+      "robots": "noindex, follow"
+    },
     "walkthrough_manage": {
       "title": "Your walkthrough | Outmore",
       "description": "See, move or cancel your walkthrough booking with Outmore.",

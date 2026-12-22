@@ -54,6 +54,7 @@ export async function loadCommandCatalog({
     schemaVersion: catalog.schemaVersion,
     effectClasses: catalog.effectClasses,
     scopes: catalog.scopes ?? {},
+    reads: catalog.reads ?? [],
     commands: [...commandsById.values()],
     commandsById,
     schemaFiles: files,

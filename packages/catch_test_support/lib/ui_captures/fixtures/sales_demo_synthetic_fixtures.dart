@@ -7,6 +7,7 @@ import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_formats/domain/event_success_defaults.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_profiles/domain/profile_photo.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
@@ -324,6 +325,7 @@ class SalesDemoHostScenarioFixture {
       checkedInCount: state.checkedIn,
       waitlistedCount: state.waitlisted,
       priceInPaise: _requiredIntFrom(event, 'priceInPaise'),
+      currency: world.currency,
       description: _requiredStringFrom(event, 'description'),
     );
   }
@@ -431,6 +433,7 @@ class SalesDemoHostEventFixture {
     required this.checkedInCount,
     required this.waitlistedCount,
     required this.priceInPaise,
+    required this.currency,
     required this.description,
   });
 
@@ -447,7 +450,10 @@ class SalesDemoHostEventFixture {
   final int bookedCount;
   final int checkedInCount;
   final int waitlistedCount;
+
+  /// Minor units of [currency], the demo world's currency.
   final int priceInPaise;
+  final String currency;
   final String description;
 }
 
@@ -555,6 +561,7 @@ class SalesDemoSyntheticFixtures {
       waitlistedCount: event.waitlistedCount,
       capacityLimit: event.capacityLimit,
       priceInPaise: event.priceInPaise,
+      currency: event.currency,
       description: event.description,
     );
   }
@@ -607,6 +614,7 @@ class SalesDemoSyntheticFixtures {
     int waitlistedCount = 0,
     int capacityLimit = 20,
     int priceInPaise = 0,
+    String currency = defaultCurrencyCode,
     String description = 'A hosted event with a clear social rhythm.',
   }) {
     return event_test.buildEvent(
@@ -625,6 +633,7 @@ class SalesDemoSyntheticFixtures {
       waitlistedCount: waitlistedCount,
       capacityLimit: capacityLimit,
       priceInPaise: priceInPaise,
+      currency: currency,
       description: description,
       eventPolicy: EventPolicyBundle.balancedSinglesEvent(
         capacityLimit: capacityLimit,
@@ -652,7 +661,12 @@ class SalesDemoSyntheticFixtures {
           '${resolvedScenario.organizer.name} ${setupEvent.activityKind.label}',
       activityKind: setupEvent.activityKind.name,
       capacity: setupEvent.capacityLimit.toString(),
-      price: (setupEvent.priceInPaise ~/ 100).toString(),
+      price:
+          (setupEvent.priceInPaise ~/
+                  currencyDefinitionForCode(
+                    setupEvent.currency,
+                  ).minorUnitFactor)
+              .toString(),
       description: setupEvent.description,
       meetingPoint: setupEvent.meetingPoint,
       locationDetails: setupEvent.locationDetails,

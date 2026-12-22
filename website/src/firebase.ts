@@ -218,3 +218,14 @@ export type {
   ManageWalkthroughBookingCallablePayload,
   ManageWalkthroughBookingCallableResponse,
 } from "./services/firebase/walkthroughs";
+export {
+  getAgentConnection,
+  decideAgentConnection,
+  listAgentConnections,
+  disconnectAgent,
+} from "./services/firebase/agents";
+export type {
+  DecideAgentConnectionCallablePayload,
+  GetAgentConnectionCallableResponse,
+  ListAgentConnectionsCallableResponse,
+} from "./services/firebase/agents";

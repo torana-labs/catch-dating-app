@@ -271,6 +271,22 @@
           "destination": "/host/billing/index.html"
         },
         {
+          "source": "/host/agents/**",
+          "destination": "/host/agents/index.html"
+        },
+        {
+          "source": "/host/agents",
+          "destination": "/host/agents/index.html"
+        },
+        {
+          "source": "/agents/connect/**",
+          "destination": "/agents/connect/index.html"
+        },
+        {
+          "source": "/agents/connect",
+          "destination": "/agents/connect/index.html"
+        },
+        {
           "source": "/start/walkthrough/manage",
           "destination": "/start/walkthrough/manage/index.html"
         },

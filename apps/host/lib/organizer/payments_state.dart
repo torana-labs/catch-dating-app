@@ -1,6 +1,7 @@
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
+import 'package:catch_payments/domain/host_payment_account.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_payments/domain/organizer_key_connection.dart';
 import 'package:catch_payments/domain/organizer_refund.dart';
@@ -35,14 +36,18 @@ enum HostPaymentConnectPath {
   /// provider's key connection card runs its own commands.
   secretKey,
 
+  /// The organizer finishes the provider's hosted onboarding in the browser
+  /// (Stripe Connect); the app opens the onboarding link and reads the
+  /// account again when the organizer comes back.
+  onboarding,
+
   /// The app has no way to connect it yet, so its card shows status only.
   none,
 }
 
 /// The provider-keyed table of connect paths: the one place that says how
-/// each provider of the catalog connects in the app. Stripe has a hosted
-/// onboarding callable but no reader of its connection in the app yet, and
-/// eSewa has no connection callable yet, so both show status only.
+/// each provider of the catalog connects in the app. eSewa has no
+/// connection callable yet, so it shows status only.
 HostPaymentConnectPath hostPaymentConnectPath(
   CatalogPaymentProvider provider,
 ) => switch (provider) {
@@ -51,8 +56,15 @@ HostPaymentConnectPath hostPaymentConnectPath(
     hostKeyPaymentProvider(provider) == null
         ? HostPaymentConnectPath.none
         : HostPaymentConnectPath.secretKey,
-  CatalogPaymentProvider.stripe => HostPaymentConnectPath.none,
+  CatalogPaymentProvider.stripe => HostPaymentConnectPath.onboarding,
 };
+
+/// The host payment account [provider] is, when the app onboards it.
+HostPaymentProvider? hostOnboardedPaymentProvider(
+  CatalogPaymentProvider provider,
+) => hostPaymentConnectPath(provider) == HostPaymentConnectPath.onboarding
+    ? HostPaymentProvider.values.asNameMap()[provider.name]
+    : null;
 
 /// The key-based provider [provider] is, when the app can connect it by key.
 OrganizerKeyPaymentProvider? hostKeyPaymentProvider(
@@ -70,6 +82,9 @@ class OrganizerPaymentsState {
     this.setup,
     this.connectionPending = false,
     this.connectionError,
+    this.onboarded,
+    this.onboardedPending = false,
+    this.onboardedError,
     this.bills,
     this.billsError,
     this.trial,
@@ -97,6 +112,17 @@ class OrganizerPaymentsState {
 
   /// The last connection read or command failed.
   final Object? connectionError;
+
+  /// Where the organizer's account stands at the provider of the market
+  /// whose connect path is [HostPaymentConnectPath.onboarding]; null while
+  /// it is first read, or when it could not be read.
+  final HostPaymentConnectionState? onboarded;
+
+  /// An onboarding link or a read of that account is running.
+  final bool onboardedPending;
+
+  /// The last read of that account, or the last onboarding link, failed.
+  final Object? onboardedError;
 
   /// Newest first; null while they are first read.
   final List<HostOrganizerBill>? bills;
@@ -128,13 +154,15 @@ class OrganizerPaymentsState {
       organizerProvidersForCurrency(currencyCode);
 
   /// Where [provider]'s connection stands, keyed by provider. Null while a
-  /// sign-in connection is first read, and for a key-based provider, whose
+  /// sign-in or onboarded connection is first read, and for a key-based
+  /// provider, whose
   /// own card reads it. Nothing in the app starts a connection for a
   /// provider it cannot connect, so that one reads as not connected.
   HostPaymentConnectionState? connectionOf(CatalogPaymentProvider provider) =>
       switch (hostPaymentConnectPath(provider)) {
         HostPaymentConnectPath.signIn => setup?.connectionState,
         HostPaymentConnectPath.secretKey => null,
+        HostPaymentConnectPath.onboarding => onboarded,
         HostPaymentConnectPath.none => HostPaymentConnectionState.notConnected,
       };
 

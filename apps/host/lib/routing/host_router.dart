@@ -40,6 +40,7 @@ import 'package:catch_host_app/live/rehearsal/host_event_rehearsal_start_screen.
 import 'package:catch_host_app/onboarding/host_create_organizer_screen.dart';
 import 'package:catch_host_app/onboarding/host_start_screen.dart';
 import 'package:catch_host_app/onboarding/sign_in_screen.dart';
+import 'package:catch_host_app/organizer/agents_screen.dart';
 import 'package:catch_host_app/organizer/audience_screen.dart';
 import 'package:catch_host_app/organizer/event_policy_screen.dart';
 import 'package:catch_host_app/organizer/live_guide_screen.dart';
@@ -130,8 +131,8 @@ String hostProgramsLegacyRedirect(Uri uri) =>
 /// The Organiser tab's deep links. `editField` opens the editor that owns
 /// the field: the event policy for the main activity, admission, ages and
 /// cancellation, the page editor for the rest. Otherwise `tab` picks the
-/// page editor, Settings, Insights or the public page; anything else opens
-/// the tab itself.
+/// page editor, Settings, Connected agents, Insights or the public page;
+/// anything else opens the tab itself.
 @visibleForTesting
 Widget hostOrganizerScreenForUri(Uri uri) {
   final organizerId = uri.queryParameters['organizerId'];
@@ -145,6 +146,7 @@ Widget hostOrganizerScreenForUri(Uri uri) {
     'page' ||
     'edit' => OrganizerPageEditScreen(initialOrganizerId: organizerId),
     'settings' => OrganizerSettingsScreen(initialOrganizerId: organizerId),
+    'agents' => OrganizerAgentsScreen(initialOrganizerId: organizerId),
     'insights' => HostInsightsScreen(initialOrganizerId: organizerId),
     'preview' when organizerId != null && organizerId.isNotEmpty =>
       OrganizerDetailScreen(organizerId: organizerId),

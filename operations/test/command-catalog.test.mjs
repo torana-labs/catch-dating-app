@@ -78,3 +78,14 @@ test("parity keeps try-it commands off the agent surface", async () => {
   assert.equal(offending.length, 1);
   assert.equal(offending[0].caller, "phone_verified");
 });
+
+test("parity holds a read to a read scope, closed schemas and organizer managers", async () => {
+  const catalogPath = await variant((catalog) => {
+    Object.assign(catalog.reads[0], {scope: "drafts:write", caller: "phone_verified",
+      outputSchema: "contracts/agent_reads/missing.schema.json"});
+  });
+  const ids = (await checkCommandCatalog({repoRoot, catalogPath})).findings.map((finding) => finding.id);
+  assert.ok(ids.includes("read-scope"));
+  assert.ok(ids.includes("agent-surface-caller"));
+  assert.ok(ids.includes("read-schema"));
+});

@@ -1,6 +1,11 @@
+import 'package:catch_host_app/organizer/sales_body.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_payments/domain/host_sales.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/hosts/organizer/organizer_fixtures.dart';
 
 Map<String, Object?> _view({Object? version = 1, String status = 'paid'}) => {
   'organizerId': 'lantern-lane',
@@ -92,5 +97,52 @@ void main() {
   test('money prints rupees the Indian way and drops empty paise', () {
     expect(hostSalesMoney('en', 'INR', 14800000), '₹1,48,000');
     expect(hostSalesMoney('en', 'INR', 7075), '₹70.75');
+  });
+
+  group("the chart's bars divide by the currency's own minor unit", () {
+    const month = HostSalesMonth(2026, 12);
+    const summary = HostSalesSummary(
+      month: month,
+      paymentCount: 3,
+      placeCount: 5,
+      amountMinor: 300000,
+      refundedMinor: 0,
+      providerFeeMinor: 0,
+    );
+
+    Future<num> lastBar(WidgetTester tester, String currency) async {
+      await pumpOrganizerBody(
+        tester,
+        HostSalesBody(
+          state: HostSalesState(
+            isOwner: true,
+            currencyCode: currency,
+            month: month,
+            currentMonth: month,
+            filter: HostSalesFilter.all,
+            summary: summary,
+            history: [
+              for (final item in month.trailing(6))
+                item == month ? summary : HostSalesSummary.empty(item),
+            ],
+          ),
+          onAction: (_) {},
+          onOpenSale: (_) {},
+        ),
+      );
+      final chart = tester.widget<CatchBarIndicator>(
+        find.byKey(const ValueKey<String>('host-sales-chart')),
+      );
+      return chart.bars!.last.value;
+    }
+
+    testWidgets('rupees and Nepali rupees are hundredths', (tester) async {
+      expect(await lastBar(tester, 'INR'), 3000);
+      expect(await lastBar(tester, 'NPR'), 3000);
+    });
+
+    testWidgets('yen have no minor unit', (tester) async {
+      expect(await lastBar(tester, 'JPY'), 300000);
+    });
   });
 }

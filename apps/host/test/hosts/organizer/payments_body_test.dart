@@ -5,6 +5,7 @@ import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
+import 'package:catch_payments/domain/host_payment_account.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_payments/domain/organizer_key_connection.dart';
 import 'package:catch_payments/domain/organizer_refund.dart';
@@ -286,24 +287,155 @@ void main() {
     },
   );
 
-  testWidgets('a US organizer sees Stripe, status only', (tester) async {
-    final calls = await _pump(tester, _market('USD'));
+  group('a US organizer sees their Stripe account as Stripe reports it', () {
+    const stripe = CatalogPaymentProvider.stripe;
+    OrganizerPaymentsState us(
+      HostPaymentConnectionState? onboarded, {
+      bool pending = false,
+      Object? error,
+    }) => OrganizerPaymentsState(
+      isOwner: true,
+      currencyCode: 'USD',
+      now: organizerNow,
+      onboarded: onboarded,
+      onboardedPending: pending,
+      onboardedError: error,
+      bills: const [],
+    );
+    Finder button(String name) => find.byKey(ValueKey('payments-stripe-$name'));
 
-    final stripe = CatalogPaymentProvider.stripe;
-    expect(_card(stripe), findsOneWidget);
-    expect(_card(CatalogPaymentProvider.razorpay), findsNothing);
-    expect(
-      find.text(
-        _l10n.hostPaymentConnectionNotInApp(providerLabel: stripe.label),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: _card(stripe), matching: find.byType(CatchButton)),
-      findsNothing,
-    );
-    expect(find.byKey(const ValueKey('payments-row-stripe')), findsNothing);
-    expect(calls.connections, isEmpty);
+    testWidgets('not connected: Connect opens onboarding', (tester) async {
+      final calls = await _pump(
+        tester,
+        us(HostPaymentConnectionState.notConnected),
+      );
+
+      expect(_card(stripe), findsOneWidget);
+      expect(_card(CatalogPaymentProvider.razorpay), findsNothing);
+      expect(
+        find.text(
+          _l10n.hostPaymentConnectionAccountTitle(providerLabel: stripe.label),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: _card(stripe),
+          matching: find.text(_l10n.hostPaymentConnectionNotConnected),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          _l10n.hostPaymentConnectionNotInApp(providerLabel: stripe.label),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.text(_l10n.hostKeyConnectionConnect(provider: stripe.label)),
+        findsOneWidget,
+      );
+      expect(button('refresh'), findsNothing);
+      expect(find.byKey(const ValueKey('payments-row-stripe')), findsNothing);
+
+      await tester.tap(button('connect'));
+      expect(calls.connections, [
+        (stripe, HostPaymentConnectionAction.connect),
+      ]);
+    });
+
+    testWidgets('connecting: resume onboarding or check again', (tester) async {
+      final calls = await _pump(
+        tester,
+        us(HostPaymentConnectionState.connecting),
+      );
+
+      expect(
+        find.descendant(
+          of: _card(stripe),
+          matching: find.text(_l10n.hostOrganizerRazorpayConnecting),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(button('connect'));
+      await tester.tap(button('refresh'));
+      expect(calls.connections, [
+        (stripe, HostPaymentConnectionAction.reconnect),
+        (stripe, HostPaymentConnectionAction.refresh),
+      ]);
+    });
+
+    testWidgets('needs attention reads as needs reconnecting', (tester) async {
+      await _pump(tester, us(HostPaymentConnectionState.needsReconnect));
+      expect(
+        find.descendant(
+          of: _card(stripe),
+          matching: find.text(_l10n.hostOrganizerRazorpayNeedsReconnect),
+        ),
+        findsOneWidget,
+      );
+      expect(button('connect'), findsOneWidget);
+    });
+
+    testWidgets('ready: connected, with only Check again', (tester) async {
+      final calls = await _pump(tester, us(HostPaymentConnectionState.ready));
+
+      expect(
+        find.descendant(
+          of: _card(stripe),
+          matching: find.text(_l10n.hostOrganizerRazorpayConnected),
+        ),
+        findsOneWidget,
+      );
+      expect(button('connect'), findsNothing);
+      await tester.tap(button('refresh'));
+      expect(calls.connections, [
+        (stripe, HostPaymentConnectionAction.refresh),
+      ]);
+    });
+
+    testWidgets('a running command disables both commands', (tester) async {
+      await _pump(
+        tester,
+        us(HostPaymentConnectionState.connecting, pending: true),
+      );
+      for (final name in ['connect', 'refresh']) {
+        expect(
+          tester.widget<CatchButton>(button(name)).onPressed,
+          isNull,
+          reason: name,
+        );
+      }
+    });
+
+    testWidgets('a failed command keeps the state and says so', (tester) async {
+      await _pump(
+        tester,
+        us(HostPaymentConnectionState.ready, error: StateError('offline')),
+      );
+      expect(_card(stripe), findsOneWidget);
+      expect(
+        find.descendant(
+          of: _card(stripe),
+          matching: find.text(_l10n.hostPageProofFailed),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('an unreadable account offers Try again, not a state', (
+      tester,
+    ) async {
+      final calls = await _pump(tester, us(null, error: StateError('offline')));
+      expect(_card(stripe), findsNothing);
+      expect(find.text(_l10n.hostPaymentConnectionNotConnected), findsNothing);
+      expect(
+        find.byKey(const ValueKey('payments-stripe-unreadable')),
+        findsOneWidget,
+      );
+      await tester.tap(find.text(_l10n.hostOrganizerRetry));
+      expect(calls.connections, [(stripe, HostPaymentConnectionAction.retry)]);
+    });
   });
 
   testWidgets('every connection command carries its provider', (tester) async {
@@ -324,7 +456,7 @@ void main() {
       },
       {
         CatalogPaymentProvider.razorpay: HostPaymentConnectPath.signIn,
-        CatalogPaymentProvider.stripe: HostPaymentConnectPath.none,
+        CatalogPaymentProvider.stripe: HostPaymentConnectPath.onboarding,
         CatalogPaymentProvider.khalti: HostPaymentConnectPath.secretKey,
         CatalogPaymentProvider.esewa: HostPaymentConnectPath.none,
       },
@@ -347,6 +479,16 @@ void main() {
       HostPaymentConnectionState.notConnected,
     );
     expect(_market('USD').providers, [CatalogPaymentProvider.stripe]);
+    // An onboarded account is null until read.
+    expect(_market('USD').connectionOf(CatalogPaymentProvider.stripe), isNull);
+    expect(
+      hostOnboardedPaymentProvider(CatalogPaymentProvider.stripe),
+      HostPaymentProvider.stripe,
+    );
+    expect(
+      hostOnboardedPaymentProvider(CatalogPaymentProvider.razorpay),
+      isNull,
+    );
     expect(
       OrganizerPaymentsState(
         isOwner: true,
@@ -699,5 +841,33 @@ void main() {
     expect(calls.connections, [
       (CatalogPaymentProvider.razorpay, HostPaymentConnectionAction.reconnect),
     ]);
+  });
+
+  group("the bill's sales divide by the currency's own minor unit", () {
+    Future<void> pumpBill(WidgetTester tester, String currency) => _pump(
+      tester,
+      OrganizerPaymentsState(
+        isOwner: true,
+        currencyCode: currency,
+        now: organizerNow,
+        setup: razorpaySetup(),
+        bills: [organizerBill()],
+      ),
+    );
+
+    testWidgets('rupees in English still group the Indian way', (tester) async {
+      await pumpBill(tester, 'INR');
+      expect(find.textContaining('On ₹1,48,000 in ticket sales'), findsOne);
+    });
+
+    testWidgets('dollars are hundredths', (tester) async {
+      await pumpBill(tester, 'USD');
+      expect(find.textContaining('On \$148,000 in ticket sales'), findsOne);
+    });
+
+    testWidgets('yen have no minor unit', (tester) async {
+      await pumpBill(tester, 'JPY');
+      expect(find.textContaining('On ¥14,800,000 in ticket sales'), findsOne);
+    });
   });
 }

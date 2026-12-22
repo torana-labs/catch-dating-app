@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/list_agent_connections_payload.schema.json",
+  "title": "ListAgentConnectionsCallablePayload",
+  "description": "Callable payload accepted by listAgentConnections: the agents connected to the organizers the caller manages, or to one of them.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "organizerId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    }
+  }
+}

@@ -98,10 +98,14 @@ table records who calls each one on main.
 | `promotion.create-kit` | `createPromotionKit` | yes | no (calls `createEventInviteLink`, which shares `inviteLinks`) | yes |
 | `night.plan` | `planNight` | yes | no (calls `saveEventSuccessPlanSetup`, which shares `planSetup`) | yes |
 
-AI tools (`operations/src/command-tools`) turn the catalog into tool
-definitions; nothing outside their tests calls them yet. They offer an agent
-only the commands whose `scope` its grant holds. The MCP door that will call
-them for organizers' connected agents is #3132 (surface `agent`). A command
+Organizers' connected agents (surface `agent`, #3132) reach the catalog through
+the MCP door in `functions/src/commands/agentDoor`. Its tool list is generated
+from the catalog and offers only the commands and `reads` whose `scope` the
+agent's grant holds. `reads` lists what an agent may look up. A read is not a
+command: it changes nothing and has no envelope. The same rule holds for it:
+it returns what the Host app shows that member, from the app's own query or
+server read. `operations/src/command-tools`, the provider-neutral adapter for
+other AI clients, is called only by its tests. A command
 lists `agent` only once the door calls it, and only `organizer_manager`
 commands may: try-it commands write into the caller's own workspace.
 `operations/scripts/check-command-catalog.mjs` enforces both. No WhatsApp path

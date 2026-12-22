@@ -5,6 +5,11 @@ abstract final class OrganizerTags {
   /// One event's door team: the staff grants that granting or revoking
   /// access changes.
   static CacheTag eventStaff(String eventId) => _EventStaffTag(eventId);
+
+  /// The outside AI agents connected to one organizer, which disconnecting
+  /// one changes.
+  static CacheTag connectedAgents(String organizerId) =>
+      _ConnectedAgentsTag(organizerId);
 }
 
 final class _EventStaffTag extends CacheTag {
@@ -14,4 +19,13 @@ final class _EventStaffTag extends CacheTag {
 
   @override
   List<Object?> get props => [eventId];
+}
+
+final class _ConnectedAgentsTag extends CacheTag {
+  const _ConnectedAgentsTag(this.organizerId);
+
+  final String organizerId;
+
+  @override
+  List<Object?> get props => [organizerId];
 }

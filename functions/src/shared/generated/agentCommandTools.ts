@@ -22,11 +22,26 @@ export interface AgentCommandTool {
   inputSchema: Record<string, unknown>;
 }
 
+/** A catalog read the agent door offers as a tool; it changes nothing. */
+export interface AgentReadTool {
+  name: string;
+  readId: string;
+  scope: string;
+  summary: string;
+  inputSchema: Record<string, unknown>;
+}
+
 export const AGENT_SCOPES: readonly AgentScope[] = [
   {
     "id": "drafts:write",
     "title": "Create private drafts",
     "description": "Create and change private drafts, such as draft events, forms, guest lists, plans and tracked links. Nothing is published or sent to guests.",
+    "sensitive": false
+  },
+  {
+    "id": "events:read",
+    "title": "See your events",
+    "description": "See your upcoming, past, canceled and draft events, with their details and how many people booked, joined the waitlist and checked in.",
     "sensitive": false
   }
 ];
@@ -268,6 +283,63 @@ export const AGENT_COMMAND_TOOLS: readonly AgentCommandTool[] = [
           "minimum": 1,
           "maximum": 90,
           "description": "How long a guest who opened a link counts for it. Default 30."
+        }
+      }
+    }
+  }
+];
+
+export const AGENT_READ_TOOLS: readonly AgentReadTool[] = [
+  {
+    "name": "events_list",
+    "readId": "events.list",
+    "scope": "events:read",
+    "summary": "List the organizer's events a page at a time: upcoming (soonest first), past or canceled (newest first), or private drafts. Use it to find the eventId other tools need.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "when": {
+          "enum": [
+            "upcoming",
+            "past",
+            "cancelled",
+            "drafts"
+          ],
+          "default": "upcoming",
+          "description": "upcoming also holds events on now. drafts are private to the team."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 20
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "nextCursor from the previous page, with the same when."
+        }
+      }
+    }
+  },
+  {
+    "name": "events_get",
+    "readId": "events.get",
+    "scope": "events:read",
+    "summary": "Read one of the organizer's events: its time, place, description, price, capacity and guest counts.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
         }
       }
     }

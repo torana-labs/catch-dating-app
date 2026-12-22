@@ -1,0 +1,169 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/agent_reads/get_event_output.schema.json",
+  "title": "GetEventAgentOutput",
+  "description": "One event of the connected organizer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event"
+  ],
+  "definitions": {
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId",
+        "name",
+        "state",
+        "startsAt",
+        "endsAt",
+        "timezone",
+        "place",
+        "capacity",
+        "booked",
+        "waitlisted",
+        "checkedIn",
+        "description",
+        "address",
+        "arrivalNotes",
+        "price",
+        "listing",
+        "cancellationReason"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 300
+        },
+        "state": {
+          "enum": [
+            "draft",
+            "upcoming",
+            "live",
+            "past",
+            "cancelled"
+          ],
+          "description": "draft: private to the team. live: started and not yet over."
+        },
+        "startsAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "endsAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "timezone": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80
+        },
+        "place": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 240
+        },
+        "capacity": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "booked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "waitlisted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "checkedIn": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 20000
+        },
+        "address": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 500
+        },
+        "arrivalNotes": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2000
+        },
+        "price": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "amountMinor",
+            "currency"
+          ],
+          "properties": {
+            "amountMinor": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        },
+        "listing": {
+          "enum": [
+            "listed",
+            "link",
+            null
+          ],
+          "description": "listed: found in search and on the organizer's page. link: only people with its link."
+        },
+        "cancellationReason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2000
+        }
+      }
+    }
+  },
+  "properties": {
+    "event": {
+      "$ref": "#/definitions/event"
+    }
+  }
+}

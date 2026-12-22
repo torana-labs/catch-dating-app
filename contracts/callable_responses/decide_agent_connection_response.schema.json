@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/decide_agent_connection_response.schema.json",
+  "title": "DecideAgentConnectionCallableResponse",
+  "description": "Where to send the member's browser after they allow or cancel an agent's connection.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "redirectUrl"
+  ],
+  "properties": {
+    "redirectUrl": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    }
+  }
+}

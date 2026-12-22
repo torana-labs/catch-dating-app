@@ -56,7 +56,8 @@ export async function checkCommandCatalog({repoRoot = defaultRepoRoot, catalogPa
     }
   }
   const scopes = raw.scopes ?? {};
-  const usedScopes = new Set((raw.commands ?? []).map((command) => command.scope));
+  const reads = raw.reads ?? [];
+  const usedScopes = new Set([...(raw.commands ?? []), ...reads].map((entry) => entry.scope));
   for (const [scope, entry] of Object.entries(scopes)) {
     if (!SCOPE_ID.test(scope)) findings.push({id: "scope-id", scope});
     if (typeof entry?.title !== "string" || entry.title.length < 1 || entry.title.length > 60) {
@@ -87,6 +88,30 @@ export async function checkCommandCatalog({repoRoot = defaultRepoRoot, catalogPa
     if ((command.surfaces ?? []).includes("agent") && command.caller !== "organizer_manager") {
       findings.push({id: "agent-surface-caller", commandId: at, caller: command.caller,
         message: "Only organizer_manager commands may list the agent surface."});
+    }
+  }
+  for (const read of reads) {
+    const at = read.readId ?? "(missing readId)";
+    if (seen.has(at)) findings.push({id: "duplicate-command", commandId: at});
+    seen.add(at);
+    if (!Object.hasOwn(scopes, read.scope) || !String(read.scope).endsWith(":read")) {
+      findings.push({id: "read-scope", commandId: at, scope: read.scope ?? null,
+        message: "A read needs a declared scope that ends in :read."});
+    }
+    for (const surface of read.surfaces ?? []) {
+      if (!surfaces.has(surface)) findings.push({id: "unknown-surface", commandId: at, surface});
+    }
+    if ((read.surfaces ?? []).includes("agent") && read.caller !== "organizer_manager") {
+      findings.push({id: "agent-surface-caller", commandId: at, caller: read.caller,
+        message: "Only organizer_manager reads may list the agent surface."});
+    }
+    for (const field of ["inputSchema", "outputSchema"]) {
+      const schema = await fs.readFile(path.join(repoRoot, String(read[field])), "utf8")
+        .then(JSON.parse, () => null);
+      if (schema?.type !== "object" || schema.additionalProperties !== false) {
+        findings.push({id: "read-schema", commandId: at, field,
+          message: "A read's schemas must exist and be closed objects."});
+      }
     }
   }
   let catalog = null;

@@ -78,7 +78,8 @@ describe("App with real Money controllers and session cache", () => {
     mocks.loadIssues.mockRejectedValue(new Error("new session unavailable"));
     act(() => tokenChanged(owner));
     expect(screen.queryAllByText(issueTitle)).toHaveLength(0);
-    expect(screen.getByRole("heading", {name: "Checking admin access"})).not.toBeNull();
+    expect(screen.getByRole("progressbar", {name: /^Loading /u})).not.toBeNull();
+    expect(screen.queryByRole("textbox", {name: "Phone number"})).toBeNull();
     await act(async () => { resolveClaims({claims: {adminOwner: true}}); });
     await screen.findByText("new session unavailable", {}, {timeout: 2500});
     expect(screen.queryAllByText(issueTitle)).toHaveLength(0);

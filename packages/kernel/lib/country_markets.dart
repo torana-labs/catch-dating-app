@@ -87,6 +87,22 @@ CurrencyDefinition currencyDefinitionForCode(String? currencyCode) {
   return CurrencyDefinition(code: normalized, symbol: '$normalized ');
 }
 
+/// The locale to format money in [currencyCode] for a reader in [locale].
+///
+/// Rupees in English group the Indian way (₹1,48,000, not ₹148,000), so an
+/// English reader of INR gets `en_IN`. Every other pairing keeps the reader's
+/// own locale.
+String moneyFormatLocale(String locale, String? currencyCode) =>
+    currencyCode?.trim().toUpperCase() == 'INR' &&
+        locale.split(RegExp('[-_]')).first.toLowerCase() == 'en'
+    ? 'en_IN'
+    : locale;
+
+/// [amountMinorUnits] in whole units of [currencyCode], by the currency's own
+/// minor unit rather than an assumed hundredth.
+double currencyMajorUnits(int amountMinorUnits, String? currencyCode) =>
+    amountMinorUnits / currencyDefinitionForCode(currencyCode).minorUnitFactor;
+
 String countryIsoForDialCode(String? dialCode) =>
     marketForDialCode(dialCode).isoCode;
 

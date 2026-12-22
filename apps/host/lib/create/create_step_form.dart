@@ -12,7 +12,14 @@ import 'package:catch_host_app/create/widgets/create_route_plan_section.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/location_coordinate.dart';
+import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:flutter/widgets.dart';
+
+/// Whether a saved event in [currencyCode] offers member pricing: paid
+/// membership rules apply wherever guests can pay the organizer on Catch's
+/// checkout, which the payments catalog decides per market.
+bool createShowsMemberPricing(String currencyCode) =>
+    opensOrganizerCheckout(currencyCode);
 
 /// One step's form, for the expanded editor and the edit page. With [edit]
 /// handlers it adds what only an edit shows: the place's name, member
@@ -83,8 +90,9 @@ class CreateStepForm extends StatelessWidget {
         onApproveEach: handlers.onApproveEach,
         onBookingLink: handlers.onBookingLink,
         trailing: [
-          // Paid membership pricing is INR-only (Razorpay).
-          if (edit != null && facts != null && facts.currencyCode == 'INR')
+          if (edit != null &&
+              facts != null &&
+              createShowsMemberPricing(facts.currencyCode))
             HostedEventMembershipRulesSection(eventId: facts.event.id),
         ],
       ),

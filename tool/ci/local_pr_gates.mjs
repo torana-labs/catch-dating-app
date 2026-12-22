@@ -1,12 +1,16 @@
 #!/usr/bin/env node
-// Runs, locally and before a PR, the two CI jobs that `verify_local
-// --preflight` does not cover: "Semantic checks" (.github/workflows/ci.yml)
-// and "Committed Flutter generated outputs are current"
-// (.github/workflows/flutter-ci.yml). It reads their steps from the workflow
-// files, so the local run and CI cannot drift apart.
+// Runs, locally and before a PR, the CI jobs that `verify_local
+// --preflight` does not cover: "Semantic checks" (.github/workflows/ci.yml),
+// "Committed Flutter generated outputs are current"
+// (.github/workflows/flutter-ci.yml) and "Tool checks (affected)"
+// (.github/workflows/tools-ci.yml). It reads the first two jobs' steps from
+// the workflow files, so the local run and CI cannot drift apart. The third
+// takes its base and head from GitHub, so it runs a fixed local plan against
+// origin/main, and the plan fails if the workflow stops calling
+// `affected-tools --check`. That job plans from commits: commit first.
 //
-//   node tool/ci/local_pr_gates.mjs              # both jobs
-//   node tool/ci/local_pr_gates.mjs --only semantic|generated
+//   node tool/ci/local_pr_gates.mjs              # all three jobs
+//   node tool/ci/local_pr_gates.mjs --only semantic|generated|affected
 //   node tool/ci/local_pr_gates.mjs --list       # print the plan, run nothing
 //
 // Each job runs its `run` steps in order with bash -eo pipefail from the repo
@@ -30,7 +34,45 @@ export const JOBS = {
     workflow: ".github/workflows/flutter-ci.yml",
     name: "Committed Flutter generated outputs are current",
   },
+  affected: {workflow: ".github/workflows/tools-ci.yml", name: "Tool checks (affected)", local: true},
 };
+
+// "Tool checks (affected)" as it runs for a PR, against origin/main.
+const AFFECTED_OWNERS = "build/ci/import-owners.json";
+const AFFECTED_PLAN_FILE = "build/ci/affected-tools-plan.json";
+const AFFECTED_FLAGS = "node tool/run.mjs affected-tools --base origin/main --head HEAD --mode pr " +
+  `--import-owners ${AFFECTED_OWNERS} --defer-visual-report`;
+const AFFECTED_PLAN = [
+  {label: "npm ci --prefix tool/impact", command: "npm ci --prefix tool/impact", needs: "tool/impact/node_modules"},
+  {label: "Import owners", command: `mkdir -p build/ci && node tool/impact/import_owners.mjs > ${AFFECTED_OWNERS}`},
+  {
+    // A change the planner sends to the full matrix (a tool or harness edit)
+    // runs CI's six bucket jobs instead of this one: too long to run here.
+    label: "Affected tool checks",
+    command: [
+      `${AFFECTED_FLAGS} --json > ${AFFECTED_PLAN_FILE}`,
+      `if node -e 'process.exit(require("./${AFFECTED_PLAN_FILE}").mode === "full" ? 0 : 1)'; then`,
+      "  echo 'Full mode: CI runs the full tool matrix (Tool checks (bucket-N)) for this change, not run here.'",
+      "else",
+      `  ${AFFECTED_FLAGS} --check`,
+      "fi",
+    ].join("\n"),
+  },
+];
+
+/** The fixed local plan for "Tool checks (affected)", once the job still runs it. */
+export function affectedPlan(workflowText, jobName = JOBS.affected.name) {
+  const workflow = YAML.parse(workflowText);
+  const job = Object.values(workflow.jobs ?? {}).find((candidate) => candidate.name === jobName);
+  if (!job) throw new Error(`No job named "${jobName}".`);
+  const runs = (job.steps ?? []).map((step) => String(step.run ?? "")).join("\n");
+  for (const fragment of ["tool/impact/import_owners.mjs", "node tool/run.mjs affected-tools", "--check"]) {
+    if (!runs.includes(fragment)) {
+      throw new Error(`"${jobName}" no longer runs ${fragment}. Update tool/ci/local_pr_gates.mjs.`);
+    }
+  }
+  return AFFECTED_PLAN;
+}
 
 // Actions the local checkout already covers, or that only report in CI.
 const SKIPPED_ACTIONS = [
@@ -90,7 +132,7 @@ export function parseArgs(argv) {
     else throw new Error(`Unknown argument: ${argv[i]}`);
   }
   if (args.only !== null && !Object.hasOwn(JOBS, args.only)) {
-    throw new Error(`--only takes ${Object.keys(JOBS).join(" or ")}.`);
+    throw new Error(`--only takes ${Object.keys(JOBS).join(", ")}.`);
   }
   return args;
 }
@@ -108,14 +150,22 @@ export function runPlan(plan, {exec, exists}) {
 function main() {
   const args = parseArgs(process.argv.slice(2));
   const ids = args.only ? [args.only] : Object.keys(JOBS);
-  const plans = ids.map((id) => [id, jobPlan(
-    fs.readFileSync(path.join(repoRoot, JOBS[id].workflow), "utf8"), JOBS[id].name)]);
+  const plans = ids.map((id) => {
+    const text = fs.readFileSync(path.join(repoRoot, JOBS[id].workflow), "utf8");
+    return [id, JOBS[id].local ? affectedPlan(text, JOBS[id].name) : jobPlan(text, JOBS[id].name)];
+  });
   if (args.list) {
     for (const [id, plan] of plans) {
       console.log(`${JOBS[id].name} (${id})`);
       for (const step of plan) console.log(`  - ${step.label}${step.needs ? ` (if ${step.needs} is missing)` : ""}`);
     }
     return 0;
+  }
+  if (ids.includes("affected")) {
+    const dirty = spawnSync("git", ["status", "--porcelain", "--untracked-files=no"], {cwd: repoRoot, encoding: "utf8"});
+    if (dirty.stdout?.trim()) {
+      console.log("Note: affected tool checks plan from commits; uncommitted changes are not in them.");
+    }
   }
   const cleanLocks = RESTORED_LOCKS.filter((lock) =>
     spawnSync("git", ["diff", "--quiet", "--", lock], {cwd: repoRoot}).status === 0);

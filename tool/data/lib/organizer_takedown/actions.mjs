@@ -266,17 +266,20 @@ export function publicPaths(preserveManifest, preservedDocuments) {
 
 /**
  * Checks that nothing is left: the plan finds nothing to delete, redact or
- * patch, no Storage object remains, no city plan names a case organiser, the
+ * patch, no Storage object remains, no city document (its plans or its organizer
+ * directory) names a case organiser, the
  * suppression entry covers every key, and the public paths are gone and out
  * of the sitemap. Returns counts and a pass flag.
  */
 export async function verify({plan, db, caseFile, preserveManifest, applyManifest, secret, fetchImpl, siteOrigin,
   paths}) {
   const left = outstanding(plan);
-  let cityPlansNaming = 0;
-  for (const doc of (await db.collection("cityPlans").get()).docs) {
-    const text = JSON.stringify(doc.data() ?? {});
-    if (plan.organizerIds.some((id) => text.includes(`"${id}"`))) cityPlansNaming += 1;
+  let cityDocumentsNaming = 0;
+  for (const collection of ["cityPlans", "organizerDirectory"]) {
+    for (const doc of (await db.collection(collection).get()).docs) {
+      const text = JSON.stringify(doc.data() ?? {});
+      if (plan.organizerIds.some((id) => text.includes(`"${id}"`))) cityDocumentsNaming += 1;
+    }
   }
   const suppression = {present: false, active: false, missingKeys: null};
   const entry = (await db.collection("listingSuppressions").doc(caseFile.caseId).get()).data();
@@ -312,7 +315,7 @@ export async function verify({plan, db, caseFile, preserveManifest, applyManifes
     dailyBackupsUntil: new Date(completedAt + BACKUP_WINDOWS.dailyBackupDays * day).toISOString(),
   } : null;
   const passed = left.deletes === 0 && left.redactions === 0 && left.peerRails === 0 && left.storageObjects === 0 &&
-    plan.errors.length === 0 && cityPlansNaming === 0 && suppression.present && suppression.active &&
+    plan.errors.length === 0 && cityDocumentsNaming === 0 && suppression.present && suppression.active &&
     suppression.missingKeys === 0 && web.stillServed === 0 && web.inSitemap === 0;
-  return {passed, outstanding: left, scanErrors: plan.errors.length, cityPlansNaming, suppression, web, backups};
+  return {passed, outstanding: left, scanErrors: plan.errors.length, cityDocumentsNaming, suppression, web, backups};
 }
