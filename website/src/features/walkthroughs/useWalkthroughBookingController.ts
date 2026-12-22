@@ -5,6 +5,7 @@ import {walkthroughBookingCopy as copy} from "@content/walkthroughBooking";
 import type {PlaybookLeadForm} from "../../content/playbook/playbookContract";
 import {getMarketingConsent, trackHostLeadAccepted} from "../../analytics";
 import {useWalkthroughDeps} from "./walkthroughClientContext";
+import {reportWalkthroughBookingFailure} from "./walkthroughBookingFailure";
 import {
   newWalkthroughRequest,
   walkthroughDayOf,
@@ -79,6 +80,12 @@ function sourcePage(): string {
  * same Lead. Nothing else about the booking goes to the tags: no name,
  * organisation, answers or time. Moving or cancelling (the manage page) is
  * not a lead.
+ *
+ * A failed call that is ours to fix (the slots can't be read, or a booking
+ * is refused for App Check, a rate limit, the network or anything
+ * unexpected) reaches the error reporter by a fixed name
+ * (`walkthroughBookingFailure.ts`); the booking's ordinary answers, such as
+ * a taken time, send nothing.
  */
 export function useWalkthroughBookingController(form: PlaybookLeadForm) {
   const {client, timeZone} = useWalkthroughDeps();
@@ -112,7 +119,8 @@ export function useWalkthroughBookingController(form: PlaybookLeadForm) {
       setDay(next.days.some((entry) => entry.date === keepDay) ? keepDay : next.days[0].date);
       setSlotStartAt(null);
       setStage({name: "pick"});
-    } catch {
+    } catch (error) {
+      reportWalkthroughBookingFailure("slots", walkthroughProblemFor(error).problem);
       if (mounted.current) setStage({name: "unavailable", reason: "loadFailed"});
     }
   }, [client]);
@@ -193,9 +201,11 @@ export function useWalkthroughBookingController(form: PlaybookLeadForm) {
       request.current = null;
       setStage({name: "done", booking, manageToken: attempt.manageToken, phone: number});
     } catch (error) {
-      if (!mounted.current) return;
       const found = walkthroughProblemFor(error);
-      if (found.problem === "request_changed" && !retried) {
+      const retrying = found.problem === "request_changed" && !retried;
+      if (!retrying) reportWalkthroughBookingFailure("book", found.problem);
+      if (!mounted.current) return;
+      if (retrying) {
         request.current = null;
         await book(number, true);
         return;

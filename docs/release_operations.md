@@ -1092,6 +1092,17 @@ manage page, `/account/`) never report. It reports failures only, with no
 successes, attempts or counts, so it runs without a cookie choice, like the
 site's other error reports.
 
+The booking itself reports the same way, as a `WalkthroughBookingFailure`
+named `booking <slots|book> failed: <problem>`
+(`website/src/features/walkthroughs/walkthroughBookingFailure.ts`). The problem
+is the one the page already chose from its closed list (`app_check`,
+`rate_limited`, `invalid`, `not_configured`, `offline`, `not_found`,
+`not_yours`, `failed`, and `request_changed` when the fresh request is
+refused too). The booking's ordinary answers send nothing: a taken or
+closed time, an existing booking, or a number that isn't verified or doesn't
+match. A failure to read the slots always reports. The same rules apply: a new
+error made only of that name, each name once per page load, failures only.
+
 The repository is public, so the issue "The walkthrough booking check needs
 attention" and the job's log carry no totals, rates or rule names. Run
 `node tool/ci/booking_check.mjs --details` on your own machine, with a gcloud
