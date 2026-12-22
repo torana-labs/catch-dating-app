@@ -3,6 +3,8 @@ import {isCatchCheckoutCurrency} from "../platform/paymentRoutes";
 import {GUEST_PAYMENTS} from "../payments/guestPayments";
 import {findRecipientAdmission} from "./recipientAdmission";
 import {createHash} from "node:crypto";
+import {offerCollectionMethod} from
+  "../domain/formats/eventSetupPreferences/offerCollectionMethod";
 import {commitOrganizerFormAdmission, previewOrganizerFormAdmission} from
   "../organizerFormAdmission/admissionService";
 import * as admin from "firebase-admin";
@@ -117,7 +119,7 @@ export async function manageEventOfferCheckoutHandler(
         deps.readRecipient({db, tx, grantId: data.grantId,
           uid, nowMillis: deps.now()}));
       const terms = source.offer.paymentSnapshot;
-      if (terms.collectionMode !== "catchCheckout" ||
+      if (offerCollectionMethod(terms) !== "providerCheckout" ||
           !isCatchCheckoutCurrency(terms.currency) ||
           typeof terms.expectedAmountMinor !== "number" ||
           terms.expectedAmountMinor < 100) unavailable();
@@ -192,7 +194,7 @@ async function currentGrant(db: FirebaseFirestore.Firestore, uid: string,
     db, tx, grantId: grantId, uid, nowMillis: deps.now()}));
   const terms = source.offer.paymentSnapshot;
   const free = terms.expectedAmountMinor === 0;
-  if (!free && (terms.collectionMode !== "catchCheckout" ||
+  if (!free && (offerCollectionMethod(terms) !== "providerCheckout" ||
       !isCatchCheckoutCurrency(terms.currency) ||
       typeof terms.expectedAmountMinor !== "number" ||
       terms.expectedAmountMinor < 100)) unavailable();

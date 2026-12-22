@@ -1,6 +1,8 @@
 import {isOrganizerPaymentLink} from "../platform/paymentLink";
 import {createHash} from "node:crypto";
 import type {ApplicationAdmissionApproval} from "./applicationAuthority";
+import {offerCollectionMethod, type OfferCollectionMethod} from
+  "../domain/formats/eventSetupPreferences/offerCollectionMethod";
 
 /**
  * These facts are read and validated by the server adapter in one Firestore
@@ -56,6 +58,8 @@ export interface PaymentSnapshot {
   currency: string | null;
   collectionMode: "manualInstructions" | "reusablePage" |
     "personalRequest" | "catchCheckout" | null;
+  /** Absent on offers stored before it; read via offerCollectionMethod. */
+  collectionMethod?: OfferCollectionMethod | null;
   reusablePaymentPageUrl: string | null;
   personalPaymentLink: string | null;
   paymentInstructions: string | null;
@@ -294,7 +298,7 @@ export function decideFormAdmission(command: AdmissionCommand,
     }
     paymentAuthority = "explicitFree";
   } else {
-    if (payment.collectionMode === "catchCheckout") {
+    if (offerCollectionMethod(payment) === "providerCheckout") {
       fail("unavailable", "Provider payment proof is not integrated.");
     }
     if (payment.collectionMode === "manualInstructions" &&
