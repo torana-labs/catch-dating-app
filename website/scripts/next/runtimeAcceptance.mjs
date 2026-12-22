@@ -82,6 +82,9 @@ try {
   await check("/events/not-published/", 404);
   const alias = await check("/organizers/old-next-proof/?utm_source=proof", 301);
   assert.equal(alias.response.headers.get("location"), "/organizers/next-proof/?utm_source=proof");
+  // Links the apps shared carry record ids; they lead to the page's own address.
+  const sharedEvent = await check("/organizers/next-proof/events/next-native-event/?invite=proof&il=link", 301);
+  assert.equal(sharedEvent.response.headers.get("location"), "/events/next-native-event/?invite=proof&il=link");
   const retired = await check("/host/platform/?utm_source=proof", 301);
   assert.equal(retired.response.headers.get("location"), "/host/?utm_source=proof#features");
   // The host pilot application retired: Catch Host's free trial starts in the app.

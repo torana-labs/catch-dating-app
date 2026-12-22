@@ -10,6 +10,7 @@ import {
   eventPageListing,
   findEventPage,
   findOrganizerPage,
+  findOrganizerPathById,
   listOrganizerPages,
   organizerCatalogListing,
   organizerPageListings,
@@ -174,6 +175,9 @@ export const PUBLIC_CATALOG_PROBE_MEMO_MS = 120_000;
 /** React cache deduplicates within one render only. No cross-request or offline cache. */
 export const readRouteCatalog = cache(async (pathname: string) =>
   assembleRouteCatalog(await publicReader(), pathname, Date.now()));
+/** Where an organizer link that carries a record id leads, or null when it has no public page. */
+export const readOrganizerPathById = async (organizerId: string) =>
+  withinReadDeadline(findOrganizerPathById(await publicReader(), organizerId));
 export const readPublicCatalog = cache(async () => assemblePublicCatalog(await publicReader(), Date.now()));
 /** The catalog for uptime probes only: at most one real read every two minutes per instance. */
 export const readPublicCatalogForProbe = memoizeFor(PUBLIC_CATALOG_PROBE_MEMO_MS,
