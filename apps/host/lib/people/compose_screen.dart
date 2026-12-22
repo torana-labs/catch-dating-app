@@ -114,7 +114,7 @@ class _HostComposeScreenState extends ConsumerState<HostComposeScreen> {
       child: CatchScreen(
         key: const ValueKey<String>('host-compose-screen'),
         topBar: CatchTopBar(
-          variant: CatchTopBarVariant.moment,
+          variant: CatchTopBarVariant.tool,
           back: CatchTopBarBack(
             label: l10n.hostPeopleClose,
             close: true,

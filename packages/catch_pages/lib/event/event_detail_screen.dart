@@ -489,6 +489,9 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     final addToCalendar = onAddToCalendar;
     final dockContent = dock;
     return CatchRoot(
+      // The event page always speaks in the guests' voice, also where quiet
+      // Host opens it as a preview.
+      register: CatchRegister.app,
       child: CatchScreen(
         key: const ValueKey<String>('event_detail.scroll_view'),
         topBar: CatchTopBar(

@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_metric_value.dart';
+import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
@@ -163,6 +164,9 @@ class CatchMetricTile extends StatelessWidget {
       );
     }
     final t = CatchTokens.of(context);
+    // The quiet register sets a display value in the title role, 28 in the
+    // platform font, as `@catch/web-ui` sets CatchMetricSection values.
+    final quiet = CatchRootScope.registerOf(context) == CatchRegister.quiet;
     final compact = item;
     final reflow = MediaQuery.textScalerOf(context).scale(1) >= 1.4;
     final displayValue = value;
@@ -209,6 +213,13 @@ class CatchMetricTile extends StatelessWidget {
                     context,
                     color: highlight ? t.primary : t.ink,
                   )
+                : quiet
+                ? CatchTextVariant.displayTitle
+                      .style(
+                        CatchWindowSize.compact,
+                        register: CatchRegister.quiet,
+                      )
+                      .copyWith(color: highlight ? t.primary : t.ink)
                 : CatchTextStyles.metric(
                     context,
                     color: highlight ? t.primary : t.ink,

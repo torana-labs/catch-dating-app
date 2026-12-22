@@ -1,6 +1,8 @@
 // catch_ui: export hide catchWelcomeTextStyle
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/foundations/catch_fonts.dart';
+import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -89,6 +91,8 @@ abstract final class CatchTextStyles {
   /// 24px display (`display-sm`): compact brand headings, card and room titles.
   static TextStyle displayXs(BuildContext context, {Color? color}) => _display(
     GeneratedCatchTypeRoleTokens.displaySm,
+    context,
+    quiet: CatchTextVariant.displaySm,
     color: color ?? _ink(context),
   );
 
@@ -96,30 +100,40 @@ abstract final class CatchTextStyles {
   /// bars.
   static TextStyle displayS(BuildContext context, {Color? color}) => _display(
     GeneratedCatchTypeRoleTokens.displaySection,
+    context,
+    quiet: CatchTextVariant.displaySection,
     color: color ?? _ink(context),
   );
 
   /// 38px display (`display-title`): page heroes and the welcome reel.
   static TextStyle displayM(BuildContext context, {Color? color}) => _display(
     GeneratedCatchTypeRoleTokens.displayTitle,
+    context,
+    quiet: CatchTextVariant.displayTitle,
     color: color ?? _ink(context),
   );
 
   /// 48px display (`display-lg`): celebration and live-countdown moments.
   static TextStyle displayL(BuildContext context, {Color? color}) => _display(
     GeneratedCatchTypeRoleTokens.displayLg,
+    context,
+    quiet: CatchTextVariant.displayLg,
     color: color ?? _ink(context),
   );
 
   /// 64px display (`display-xl`): poster-scale moments.
   static TextStyle displayXl(BuildContext context, {Color? color}) => _display(
     GeneratedCatchTypeRoleTokens.displayXl,
+    context,
+    quiet: CatchTextVariant.displayXl,
     color: color ?? _ink(context),
   );
 
   /// 96px display (`display-hero`): the largest poster moment.
   static TextStyle displayXxl(BuildContext context, {Color? color}) => _display(
     GeneratedCatchTypeRoleTokens.displayHero,
+    context,
+    quiet: CatchTextVariant.displayHero,
     color: color ?? _ink(context),
   );
 
@@ -267,13 +281,15 @@ abstract final class CatchTextStyles {
   );
 
   /// Initials on a palette-ground monogram. From 24px up they take the
-  /// display voice (D19), as an organiser's mark does; smaller initials keep
-  /// the avatar initials role.
+  /// display voice (D19), as an organiser's mark does; smaller initials, and
+  /// every size in the quiet register, keep the avatar initials role.
   static TextStyle avatarMonogram(
     BuildContext context, {
     required double size,
     required Color color,
-  }) => size >= _displayMinimumSize
+  }) =>
+      size >= _displayMinimumSize &&
+          CatchRootScope.registerOf(context) == CatchRegister.app
       ? CatchFonts.voice(
           fontSize: size,
           fontWeight: _displayWeight,
@@ -511,12 +527,22 @@ abstract final class CatchTextStyles {
 
   static Color _ink(BuildContext context) => CatchTokens.of(context).ink;
 
-  static TextStyle _display(TextStyle role, {required Color color}) =>
-      CatchFonts.voice(
-        fontSize: role.fontSize!,
-        fontWeight: role.fontWeight!,
-        height: role.height!,
-        letterSpacing: role.letterSpacing!,
-        color: color,
-      );
+  /// A display role: Archivo from its system role in the app register, or
+  /// [quiet]'s platform-font style in the quiet one ([CatchTextVariant.style]).
+  static TextStyle _display(
+    TextStyle role,
+    BuildContext context, {
+    required CatchTextVariant quiet,
+    required Color color,
+  }) => CatchRootScope.registerOf(context) == CatchRegister.quiet
+      ? quiet
+            .style(CatchWindowSize.compact, register: CatchRegister.quiet)
+            .copyWith(color: color)
+      : CatchFonts.voice(
+          fontSize: role.fontSize!,
+          fontWeight: role.fontWeight!,
+          height: role.height!,
+          letterSpacing: role.letterSpacing!,
+          color: color,
+        );
 }
