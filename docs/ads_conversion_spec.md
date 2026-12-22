@@ -185,6 +185,12 @@ update and consent change; it is not injected into the host-only controller.
     started with. The number the person just typed (E.164) and an email, when
     a form asks for one, go to Meta advanced matching and Google `user_data`;
     both tags hash them in the browser.
+  - Walkthrough booking: a time booked on the walkthrough page
+    (`bookWalkthrough` returned a booking) is the same host lead, kind
+    `walkthrough`, with the booking ID (`wt-…`) as event ID, so a retry or a
+    replay of the same booking is one Lead. The choice the booking was sent
+    under must still hold; the number is the code-verified one. Moving or
+    cancelling a booking is not a lead.
 - **Never sent.** Application or booking-question answers, names, gender, age
   band, orientation, matching or dating data, who someone met, guest lists,
   organiser or request IDs. A page whose address carries any query key other
@@ -223,7 +229,7 @@ outcomes.
 | `page_view` | `page_view` | `PageView` | No | Browser | Public page visit (`publicAdPage`); one per lifecycle visit; the first marketing choice starts the current page without replaying earlier pages. | Built (browser: GA4 under analytics, ad tags under marketing) |
 | `cta_click` | `cta_click` | `CatchCtaClick` | No | Browser | Existing shared CTA helper; only a same-origin, allowlisted destination. Label and raw URL stay local. | Contract only (no transport) |
 | `acquisition_start` | `acquisition_start` | `CatchAcquisitionStart` | No | Browser | First form interaction in member waitlist, host lead or host operating application; first explicit claim lookup or selection, or the first code, review or review-request action in the claim panel (once per claim page). | Contract only (no transport) |
-| `lead_accepted` | `generate_lead` | `Lead` | Secondary, organizer only (host website-lead action 7908216651) | Browser | A website lead form of a host kind accepted by `/api/join-waitlist` (`ok: true`), with the lead receipt `lead.leadId` as event ID (or a generated ID), and unchanged submission-time permission. City alerts and referrals are excluded. | Built (browser: GA4 under analytics, ad tags under marketing) |
+| `lead_accepted` | `generate_lead` | `Lead` | Secondary, organizer only (host website-lead action 7908216651) | Browser | A website lead form of a host kind accepted by `/api/join-waitlist` (`ok: true`), with the lead receipt `lead.leadId` as event ID (or a generated ID); or a walkthrough time booked by `bookWalkthrough`, kind `walkthrough`, with the booking ID as event ID. Both need unchanged submission-time permission. City alerts, referrals and walkthrough moves or cancellations are excluded. | Built (browser: GA4 under analytics, ad tags under marketing) |
 | `event_viewed` | `view_item` | `ViewContent` | No | Browser | Public event page rendered for a published, public event; parameters are the event ID, activity kind, the organiser's city and the Catch ticket price. | Built (browser: GA4 under analytics, ad tags under marketing) |
 | `checkout_started` | `begin_checkout` | `InitiateCheckout` | Interim primary while purchase volume is low | Browser | Live checkout opened for a paid public event after the server created the order; value is ticket price times seats. | Built (browser, marketing choice); no Ads action yet |
 | `purchase` | `purchase` | `Purchase` | Primary, guest | Server, with browser twin | `finalizePublicPayment` admits a paid seat: positive INR amount, the `publicEventPayments` ID as event and transaction ID. Pending, failed, refunded and free outcomes are rejected. | Browser twin built (marketing choice, checkout opened in that browser); server unwired |

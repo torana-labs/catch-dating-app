@@ -1,14 +1,42 @@
 import {act, renderHook, waitFor} from "@testing-library/react";
 import type {ReactNode} from "react";
-import {describe, expect, it, vi} from "vitest";
+import {beforeEach, describe, expect, it, vi} from "vitest";
 import {walkthroughBookingCopy as copy} from "@content/walkthroughBooking";
 import walkthroughPage from "@content/playbook/pages/host/walkthrough.json";
 import type {PlaybookLeadForm} from "../../content/playbook/playbookContract";
-import {scriptedWalkthroughClient, walkthroughFixturePhone, walkthroughRefusal} from "../../stories/fixtures/walkthroughBooking";
+import {setMarketingConsent} from "../../analytics";
+import {
+  scriptedWalkthroughClient,
+  walkthroughBookingFor,
+  walkthroughFixtureBookingId,
+  walkthroughFixturePhone,
+  walkthroughRefusal,
+} from "../../stories/fixtures/walkthroughBooking";
 import {provideWalkthroughDeps, type WalkthroughDeps} from "./walkthroughClientContext";
 import {useWalkthroughBookingController, walkthroughFieldsOf} from "./useWalkthroughBookingController";
 
 vi.mock("../../firebase", () => ({}));
+
+/*
+ * The site's real tag controller, allowed on the test host and made afresh
+ * for each test, so what reaches Google and Meta is read from the commands
+ * the tags queue, exactly as gtag.js and fbevents.js would receive them.
+ */
+const tags = vi.hoisted(() => ({current: null as unknown as Record<string, unknown>, make: null as unknown as () => Record<string, unknown>}));
+vi.mock("../../analytics/adTags.ts", async (importOriginal) => {
+  const original = await importOriginal<typeof import("../../analytics/adTags")>();
+  let ids = 0;
+  tags.make = () => original.createAdTags({hostAllowed: () => true, newId: () => `catch_1800000000000_fresh${++ids}`}) as never;
+  tags.current = tags.make();
+  return {...original, adTags: new Proxy({}, {get: (_, key) => tags.current[key as string]})};
+});
+
+type TagGlobals = {catchTagLayer?: ArrayLike<unknown>[]; fbq?: {queue: ArrayLike<unknown>[]}; _fbq?: unknown};
+const tagGlobals = () => window as unknown as TagGlobals;
+const google = () => (tagGlobals().catchTagLayer ?? []).map((entry) => Array.from(entry));
+const meta = () => (tagGlobals().fbq?.queue ?? []).map((entry) => Array.from(entry));
+const googleEvents = (name: string) => google().filter(([command, event]) => command === "event" && event === name);
+const metaLeads = () => meta().filter(([command, , event]) => command === "trackSingle" && event === "Lead");
 
 const form = walkthroughPage.sections.flatMap((section) => "leadForm" in section && section.leadForm ? [section.leadForm as PlaybookLeadForm] : [])[0]!;
 
@@ -71,5 +99,96 @@ describe("walkthrough booking controller", () => {
     expect(result.current.signIn).toBe(true);
     expect(result.current.problem?.problem).toBe("phone");
     expect(copy.problems.phone).toBeTruthy();
+  });
+});
+
+describe("a booked walkthrough is a host lead", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    delete tagGlobals().catchTagLayer;
+    delete tagGlobals().fbq;
+    delete tagGlobals()._fbq;
+    document.querySelectorAll("script").forEach((script) => script.remove());
+    window.history.replaceState(null, "", "/host/walkthrough/");
+    tags.current = tags.make();
+  });
+
+  async function bookWith(scripted: ReturnType<typeof scriptedWalkthroughClient>) {
+    const rendered = renderController({client: scripted.client, timeZone: null});
+    await readyToBook(rendered.result);
+    await act(() => rendered.result.current.submitDetails());
+    return rendered;
+  }
+
+  it("under marketing: one Lead and one Ads conversion keyed by the booking id, with the verified number and nothing else", async () => {
+    setMarketingConsent("accepted");
+    const {result} = await bookWith(scriptedWalkthroughClient());
+    expect(result.current.stage.name).toBe("done");
+    expect(metaLeads()).toHaveLength(1);
+    const [, , , parameters, options] = metaLeads()[0];
+    expect(parameters).toEqual({content_category: "host", lead_kind: "walkthrough"});
+    expect(options).toEqual({eventID: walkthroughFixtureBookingId});
+    expect(meta().filter(([command]) => command === "init").at(-1)?.[2]).toEqual({ph: walkthroughFixturePhone.slice(1)});
+    expect(googleEvents("generate_lead")).toHaveLength(1);
+    expect(googleEvents("generate_lead")[0][2]).toMatchObject({event_id: walkthroughFixtureBookingId, lead_kind: "walkthrough"});
+    expect(googleEvents("conversion")).toHaveLength(1);
+    expect(googleEvents("conversion")[0][2]).toMatchObject({transaction_id: walkthroughFixtureBookingId});
+    // No name, organisation, answer or time reaches either tag.
+    const sent = JSON.stringify([google(), meta()]);
+    for (const typed of ["Asha", "Rivera", "Harbour Lane", "Pottery", "2026-11-23T05:00"]) expect(sent).not.toContain(typed);
+  });
+
+  it("under analytics only: Google Analytics' generate_lead, with no number, no Ads conversion and nothing to Meta", async () => {
+    setMarketingConsent("analytics");
+    await bookWith(scriptedWalkthroughClient());
+    expect(googleEvents("generate_lead")).toHaveLength(1);
+    expect(googleEvents("conversion")).toEqual([]);
+    expect(google().filter(([command, key]) => command === "set" && key === "user_data")).toEqual([]);
+    expect(tagGlobals().fbq).toBeUndefined();
+  });
+
+  it.each([["no choice", null], ["essential only", "essential"]] as const)("with %s: nothing to Google or Meta", async (_, choice) => {
+    if (choice) setMarketingConsent(choice);
+    const {result} = await bookWith(scriptedWalkthroughClient());
+    expect(result.current.stage.name).toBe("done");
+    expect(googleEvents("generate_lead")).toEqual([]);
+    expect(tagGlobals().fbq).toBeUndefined();
+  });
+
+  it("goes by the choice the booking was sent under: withdrawn while it was on its way, nothing is sent", async () => {
+    setMarketingConsent("accepted");
+    const scripted = scriptedWalkthroughClient({book: [() => {
+      setMarketingConsent("essential");
+      return walkthroughBookingFor("2026-11-23T05:00:00.000Z");
+    }]});
+    const {result} = await bookWith(scripted);
+    expect(result.current.stage.name).toBe("done");
+    expect(googleEvents("generate_lead")).toEqual([]);
+    expect(metaLeads()).toEqual([]);
+  });
+
+  it("is sent once for a booking that went through after a retry, and never for one that did not", async () => {
+    setMarketingConsent("accepted");
+    const scripted = scriptedWalkthroughClient({book: [walkthroughRefusal("unavailable"), walkthroughRefusal("already-exists", "request_changed"),
+      () => walkthroughBookingFor("2026-11-23T05:00:00.000Z")]});
+    const {result} = await bookWith(scripted);
+    expect(result.current.problem?.problem).toBe("offline");
+    expect(metaLeads()).toEqual([]);
+    expect(googleEvents("generate_lead")).toEqual([]);
+    await act(async () => result.current.retry());
+    await waitFor(() => expect(result.current.stage.name).toBe("done"));
+    expect(scripted.calls.book).toHaveLength(3);
+    expect(metaLeads()).toHaveLength(1);
+    expect(googleEvents("generate_lead")).toHaveLength(1);
+    expect(googleEvents("conversion")).toHaveLength(1);
+  });
+
+  it("a second answer for the same booking is the same Lead, not a new one", async () => {
+    setMarketingConsent("accepted");
+    await bookWith(scriptedWalkthroughClient());
+    await bookWith(scriptedWalkthroughClient({book: [{...walkthroughBookingFor("2026-11-23T05:00:00.000Z"), idempotentReplay: true}]}));
+    expect(metaLeads()).toHaveLength(1);
+    expect(googleEvents("generate_lead")).toHaveLength(1);
   });
 });
