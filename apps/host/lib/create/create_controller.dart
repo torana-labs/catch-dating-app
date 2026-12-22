@@ -21,6 +21,7 @@ import 'package:catch_host_app/create/event_publication_controller.dart';
 import 'package:catch_host_app/create/private_event_details_controller.dart';
 import 'package:catch_host_app/create/private_event_draft_restore.dart';
 import 'package:catch_host_app/create/private_event_preferences_controller.dart';
+import 'package:catch_host_app/forms/offer_settings_state.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/errors/app_error_context.dart' as app_ops;
 import 'package:catch_platform/errors/error_logger.dart';
@@ -69,6 +70,9 @@ class CreateController extends _$CreateController with CreatePolicyFields {
   String _refundPolicy = 'standard';
   final _subscriptions = <ProviderSubscription<Object?>>[];
 
+  /// The currency a new event is priced in: the organizer's market's.
+  String get _currency => organizerMarketCurrency(args.organizer);
+
   @override
   CreateFlowState build(CreateFlowArgs args) {
     // Keep the draft and command owner alive across the commands' awaits.
@@ -95,6 +99,7 @@ class CreateController extends _$CreateController with CreatePolicyFields {
       draft = createDraftWithPolicyDefaults(
         draft,
         args.organizer.hostDefaults.eventPolicy,
+        currencyCode: _currency,
       );
     }
     _requestId = draft.eventCreateRequestId ?? newPrivateEventRequestId();
@@ -139,6 +144,7 @@ class CreateController extends _$CreateController with CreatePolicyFields {
             state.draft,
             defaults,
             keepCancellation: policyTouched || args.initialSavedEventId != null,
+            currencyCode: _currency,
           ),
         );
       }, onError: (Object _) {});
@@ -351,7 +357,8 @@ class CreateController extends _$CreateController with CreatePolicyFields {
       },
       CreateStep.tickets => {
         if (!draft.externalBookingMode) ...{
-          if (createPricePaise(draft.price) == null) CreateProblem.price,
+          if (createPriceMinor(draft.price, currencyCode: _currency) == null)
+            CreateProblem.price,
           if (_sendsPolicy)
             ...editPolicyProblems(
               draft,
@@ -495,6 +502,7 @@ class CreateController extends _$CreateController with CreatePolicyFields {
             draft,
             refundPolicy: _refundPolicy,
             includePolicy: _sendsPolicy,
+            currencyCode: _currency,
           ),
         ),
       );

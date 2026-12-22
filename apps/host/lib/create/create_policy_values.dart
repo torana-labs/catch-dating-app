@@ -6,8 +6,10 @@ import 'package:catch_events/domain/event_policy_defaults.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_event_policy_state.dart';
+import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_tickets_body.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
+import 'package:catch_host_app/forms/offer_settings_state.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:collection/collection.dart';
 
@@ -16,23 +18,26 @@ import 'package:collection/collection.dart';
 // preferences saved beside them. Pure values; the create controller and
 // tests share them.
 
-/// The currency a new event is priced in: the market catalog's default
-/// (rupees). It is not yet the organizer's market currency, because the new
-/// event's price field still prints the rupee sign and the create controller
-/// does not pass the organizer to these values.
+/// The market catalog's default currency (rupees): the last resort for a
+/// value that is not told the currency. A new event is priced in its
+/// organizer's market currency ([createCurrencyOf]).
 const createCurrency = defaultCurrencyCode;
+
+/// The currency the flow prices in: a saved event keeps its own; a new
+/// event takes the organizer's market currency.
+String createCurrencyOf(CreateFlowState state) =>
+    state.edit?.currencyCode ?? organizerMarketCurrency(state.organizer);
 
 /// A fresh draft filled from the organizer's event policy defaults: the
 /// admission format, the age range, cohort caps, demand pricing and the
-/// cancellation policy of a paid event.
+/// cancellation policy of a paid event, its amounts in [currencyCode].
 EventDraft createDraftWithPolicyDefaults(
   EventDraft draft,
-  EventPolicyDefaults defaults,
-) {
-  String rupees(int? paise) => CreateEventPolicyState.minorUnitsText(
-    paise,
-    currencyCode: createCurrency,
-  );
+  EventPolicyDefaults defaults, {
+  String currencyCode = createCurrency,
+}) {
+  String major(int? minor) =>
+      CreateEventPolicyState.minorUnitsText(minor, currencyCode: currencyCode);
   final caps =
       defaults.admissionPreset == EventAdmissionDefaultPreset.fixedCohortCaps;
   final balanced =
@@ -45,10 +50,10 @@ EventDraft createDraftWithPolicyDefaults(
     maxWomen: caps ? defaults.maxWomen?.toString() : null,
     dynamicPricingEnabled: balanced && defaults.dynamicPricingEnabled,
     dynamicPricingStep: balanced
-        ? rupees(defaults.dynamicPricingStepInPaise)
+        ? major(defaults.dynamicPricingStepInPaise)
         : null,
     dynamicPricingMax: balanced
-        ? rupees(defaults.dynamicPricingMaxInPaise)
+        ? major(defaults.dynamicPricingMaxInPaise)
         : null,
     cancellationPolicy: defaults.cancellationPolicyId.isApplicable
         ? defaults.cancellationPolicyId.name
@@ -68,8 +73,8 @@ EventDraft createDraftWithSavedPolicy(
   final limits = saved.constraints;
   final demand = policy.pricingPolicy.demandPricingRules.firstOrNull;
   final pairs = policy.admissionPolicy.crossPathsPairInventory;
-  String rupees(int? paise) => CreateEventPolicyState.minorUnitsText(
-    paise,
+  String major(int? minor) => CreateEventPolicyState.minorUnitsText(
+    minor,
     currencyCode: saved.currency,
   );
   final cancellation = policy.cancellationPolicy.id;
@@ -84,10 +89,10 @@ EventDraft createDraftWithSavedPolicy(
     dynamicPricingEnabled: policy.usesDemandPricing,
     dynamicPricingStep: demand == null
         ? draft.dynamicPricingStep
-        : rupees(demand.stepAdjustment.inPaise),
+        : major(demand.stepAdjustment.inPaise),
     dynamicPricingMax: demand == null
         ? draft.dynamicPricingMax
-        : rupees(demand.maxAdjustment.inPaise),
+        : major(demand.maxAdjustment.inPaise),
     cancellationPolicy: cancellation.isApplicable
         ? cancellation.name
         : draft.cancellationPolicy,
@@ -98,16 +103,21 @@ EventDraft createDraftWithSavedPolicy(
 
 /// The draft with the organizer's setup defaults in its empty price and
 /// places, and their refund policy as the cancellation choice unless
-/// [keepCancellation].
+/// [keepCancellation]. The starting price is in the defaults' currency,
+/// else [currencyCode]; the price field takes whole units.
 EventDraft createDraftWithSetupDefaults(
   EventDraft draft,
   ManagerEventSetupPreferences defaults, {
   required bool keepCancellation,
+  String currencyCode = createCurrency,
 }) {
   final price = defaults.startingPriceMinor;
+  final factor = currencyDefinitionForCode(
+    defaults.currency ?? currencyCode,
+  ).minorUnitFactor;
   final refund = defaults.refundPolicy;
   return draft.copyWith(
-    price: draft.price ?? (price == null ? null : '${price ~/ 100}'),
+    price: draft.price ?? (price == null ? null : '${price ~/ factor}'),
     capacity: draft.capacity ?? defaults.places?.toString(),
     cancellationPolicy: refund == null || keepCancellation
         ? draft.cancellationPolicy
@@ -121,7 +131,8 @@ EventCancellationPolicyId createCancellationPolicy(
   EventDraft draft, {
   required String refundPolicy,
 }) {
-  if (createPricePaise(draft.price) == 0) {
+  // Free is zero in any currency.
+  if (int.tryParse((draft.price ?? '').trim()) == 0) {
     return EventCancellationPolicyId.notApplicable;
   }
   EventCancellationPolicyId? applicable(String? name) =>
@@ -134,16 +145,17 @@ EventCancellationPolicyId createCancellationPolicy(
 }
 
 /// The terms the tickets step sends for [draft]: the places, the price in
-/// paise and the cancellation policy. With [includePolicy] they also carry
-/// the event policy, the age and cohort limits and an invite-only event's
-/// code, built from the admission fields as an edit builds them; without
-/// it the event keeps the ones it has.
+/// [currencyCode]'s minor units and the cancellation policy. With
+/// [includePolicy] they also carry the event policy, the age and cohort
+/// limits and an invite-only event's code, built from the admission fields
+/// as an edit builds them; without it the event keeps the ones it has.
 PrivateEventAdmissionTerms createAdmissionTerms(
   EventDraft draft, {
   required String refundPolicy,
   required bool includePolicy,
+  String currencyCode = createCurrency,
 }) {
-  final price = createPricePaise(draft.price)!;
+  final price = createPriceMinor(draft.price, currencyCode: currencyCode)!;
   final capacity = int.tryParse(draft.capacity ?? '') ?? createDefaultPlaces;
   final cancellation = createCancellationPolicy(
     draft,
@@ -153,13 +165,13 @@ PrivateEventAdmissionTerms createAdmissionTerms(
     return PrivateEventAdmissionTerms(
       capacityLimit: capacity,
       priceInPaise: price,
-      currency: createCurrency,
+      currency: currencyCode,
       cancellationPolicyId: cancellation.name,
     );
   }
   final terms = editPolicyTermsOfDraft(
     draft,
-    currencyCode: createCurrency,
+    currencyCode: currencyCode,
     capacityLimit: capacity,
     basePriceInPaise: price,
     cancellationPolicyId: cancellation,
@@ -171,7 +183,7 @@ PrivateEventAdmissionTerms createAdmissionTerms(
   return PrivateEventAdmissionTerms(
     capacityLimit: capacity,
     priceInPaise: price,
-    currency: createCurrency,
+    currency: currencyCode,
     cancellationPolicyId: cancellation.name,
     eventPolicy: Map<String, Object?>.from(terms.eventPolicy.toJson()),
     constraints: Map<String, Object?>.from(terms.constraints.toJson()),

@@ -2,6 +2,7 @@ import 'package:catch_host_app/create/create_event_form_keys.dart';
 import 'package:catch_host_app/create/create_event_policy_state.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_policy_handlers.dart';
+import 'package:catch_host_app/create/create_policy_values.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_host_app/create/widgets/edit_event_policy_section.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -30,9 +31,11 @@ const _elsewhereAdmissions = {
 /// request-to-join format always asks the host, so its approval toggle
 /// gives way to the format's note.
 ///
-/// Editing a saved event keeps the price in the event's currency and adds
-/// [trailing] after the terms; once bookings lock the policy, the terms
-/// show it read-only instead of the price and places.
+/// A new event is priced in the organizer's market currency, and its price
+/// field shows that currency's symbol. Editing a saved event keeps the
+/// price in the event's currency and adds [trailing] after the terms; once
+/// bookings lock the policy, the terms show it read-only instead of the
+/// price and places.
 class CreateTicketsBody extends StatelessWidget {
   const CreateTicketsBody({
     super.key,
@@ -70,14 +73,15 @@ class CreateTicketsBody extends StatelessWidget {
     final copy = catchFieldCopy(context.l10n);
     final draft = state.draft;
     final edit = state.edit;
+    // The price field's symbol: a saved event's currency, else the
+    // organizer's market currency.
+    final symbol = NumberFormat.simpleCurrency(
+      locale: Localizations.localeOf(context).toLanguageTag(),
+      name: createCurrencyOf(state),
+    ).currencySymbol;
     if (edit != null) {
       // A saved event: the price in its currency beside the places, then
       // the policy fields.
-      final locale = Localizations.localeOf(context).toLanguageTag();
-      final symbol = NumberFormat.simpleCurrency(
-        locale: locale,
-        name: edit.currencyCode,
-      ).currencySymbol;
       final frozen = !state.canChange;
       final places = int.tryParse(draft.capacity ?? '') ?? createDefaultPlaces;
       return CatchStack(
@@ -222,7 +226,7 @@ class CreateTicketsBody extends StatelessWidget {
                     contract: CatchContractConstraints
                         .updatePrivateEventDetailsCallablePayloadDetailsAdmissionTermsPriceInPaise,
                     initialValue: draft.price ?? '',
-                    prefixText: '₹',
+                    prefixText: symbol,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     onChanged: onPrice,
