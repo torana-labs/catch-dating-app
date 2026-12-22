@@ -110,6 +110,7 @@
     "ApproveEventRuntimeClaimCallablePayload",
     "ArchiveOrganizerSavedAudienceCallablePayload",
     "ArchiveProgramCallablePayload",
+    "AttestedGuestPaymentDocument",
     "AutomationDeliveryAttempt",
     "AutomationDeliveryMessageDocument",
     "AutomationDeliveryMessageIntent",

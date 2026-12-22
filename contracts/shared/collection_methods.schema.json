@@ -21,6 +21,50 @@
         "hostAttested"
       ]
     },
+    "paymentReference": {
+      "description": "What the guest and organizer can quote about a host-attested payment. transfer: the transfer rail's reference (a UPI UTR, a bank transaction id), checked against the rail's reference pattern in contracts/catalogs/payments.json. paymentLink: the reference the organizer's own payment page gave. paymentRecord: the platform's payment id, when there is nothing else (cash).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "transfer",
+            "paymentLink",
+            "paymentRecord"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        }
+      }
+    },
+    "paymentPointer": {
+      "description": "Where a payment is recorded and how: the guestPayments id, how the money was collected, and who confirmed it. Readers follow the id to the payment's own document.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "paymentId",
+        "method",
+        "confirmation"
+      ],
+      "properties": {
+        "paymentId": {
+          "$ref": "event_common.schema.json#/definitions/documentId"
+        },
+        "method": {
+          "$ref": "#/definitions/collectionMethod"
+        },
+        "confirmation": {
+          "$ref": "#/definitions/paymentConfirmation"
+        }
+      }
+    },
     "organizerCollectionMethods": {
       "description": "The host-attested methods an organizer has turned on. The payments catalog says what the organizer's country can use, these settings say what the organizer offers, and each event picks from them. Provider checkout is not listed here: it follows the organizer's payment connections. Every method starts off, with no details.",
       "type": "object",

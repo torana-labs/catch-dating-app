@@ -16,7 +16,8 @@ import {
   readPublicEventSource,
   publicGuestMembership,
 } from "./authority";
-import {assertPublicRegistrationPolicy} from "./policy";
+import {assertPublicRegistrationPolicy, readPublicWaitlistOfferAccess} from
+  "./policy";
 import {readPublicPaidAdmission} from "./admissionProof";
 import {
   PUBLIC_PAYMENT_COLLECTION,
@@ -85,7 +86,9 @@ export async function projectPublicPayment(input: {
           eventId: p.eventId,
         });
         assertPublicRegistrationPolicy(event, organizer, "paid", nowMillis,
-          await publicGuestMembership({db, tx, event, uid, nowMillis}));
+          await publicGuestMembership({db, tx, event, uid, nowMillis}),
+          await readPublicWaitlistOfferAccess({db, tx, eventId: p.eventId,
+            uid, nowMillis}));
         if (
           event.startTime.toMillis() ===
           p.cancellationPolicy.eventStartsAtMillis

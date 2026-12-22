@@ -83,28 +83,77 @@ test("every nested package is analyzed from its own package boundary", () => {
   );
 });
 
-test("workspace runner stops at the first nonzero package analysis", () => {
+test("workspace runner analyzes every package and reports each nonzero one", async () => {
   const calls = [];
-  assert.throws(
-    () => runWorkspaceAnalysis({
+  await assert.rejects(
+    runWorkspaceAnalysis({
       snapshot: snapshot(repositoryPubspecs),
       runner(command, args, options) {
         calls.push({command, args, cwd: options.cwd});
-        const isHostAnalysis = options.cwd === "/repo/apps/host" && args[0] === "analyze";
-        return {status: isHostAnalysis ? 2 : 0};
+        const failing = ["/repo/apps/host", "/repo/packages/kernel"].includes(options.cwd) && args[0] === "analyze";
+        return {status: failing ? 2 : 0};
       },
     }),
-    /analyze failed for apps\/host with status 2/u,
+    (error) => /analyze failed for apps\/host with status 2/u.test(error.message) &&
+      /analyze failed for packages\/kernel with status 2/u.test(error.message),
   );
-  assert.equal(calls.at(-1).cwd, "/repo/apps/host");
+  const analyzed = calls.filter((call) => !(call.args[0] === "pub" || call.args.includes("build_runner")));
+  assert.equal(analyzed.length, Object.keys(repositoryPubspecs).filter((file) => file.endsWith("pubspec.yaml")).length);
 });
 
+test("resolution and code generation finish before any analysis starts", async () => {
+  const phases = [];
+  await runWorkspaceAnalysis({
+    snapshot: snapshot(repositoryPubspecs),
+    runner(command, args) {
+      phases.push(args[0] === "pub" || args.includes("build_runner") ? "prepare" : "analyze");
+      return {status: 0};
+    },
+  });
+  assert.ok(phases.lastIndexOf("prepare") < phases.indexOf("analyze"));
+});
 
-test("root diagnostics are captured from the only root analysis invocation", (t) => {
+test("a failed resolution stops the run before analysis", async () => {
+  const calls = [];
+  await assert.rejects(runWorkspaceAnalysis({
+    snapshot: snapshot(repositoryPubspecs),
+    runner(command, args, options) {
+      calls.push(args[0]);
+      return {status: args[0] === "pub" && options.cwd === "/repo/widgetbook" ? 1 : 0};
+    },
+  }), /resolve failed for widgetbook with status 1/u);
+  assert.ok(!calls.includes("analyze") && !calls.includes("tool/ci/complete_dart_analysis.mjs"));
+});
+
+test("analysis runs at most the requested number of packages at once, the largest first", async () => {
+  const sized = {...repositoryPubspecs};
+  for (let index = 0; index < 5; index += 1) sized[`apps/host/lib/f${index}.dart`] = "";
+  for (let index = 0; index < 3; index += 1) sized[`packages/kernel/lib/f${index}.dart`] = "";
+  let running = 0;
+  let peak = 0;
+  const started = [];
+  await runWorkspaceAnalysis({
+    snapshot: snapshot(sized),
+    jobs: 2,
+    async runner(command, args, options) {
+      if (args[0] === "pub" || args.includes("build_runner")) return {status: 0};
+      started.push(options.cwd);
+      running += 1;
+      peak = Math.max(peak, running);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      running -= 1;
+      return {status: 0, stdout: "", stderr: ""};
+    },
+  });
+  assert.equal(peak, 2);
+  assert.deepEqual(started.slice(0, 2), ["/repo/apps/host", "/repo/packages/kernel"]);
+});
+
+test("root diagnostics are captured from the only root analysis invocation", async (t) => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "catch-root-analysis-"));
   t.after(() => fs.rmSync(directory, {recursive: true, force: true}));
   let rootCalls = 0;
-  runWorkspaceAnalysis({snapshot: snapshot(repositoryPubspecs), rootDiagnosticsDir: directory,
+  await runWorkspaceAnalysis({snapshot: snapshot(repositoryPubspecs), rootDiagnosticsDir: directory,
     runner(command, args, options) {
       if (options.cwd === "/repo" && command === "dart" && args[0] === "analyze") {
         rootCalls += 1;
@@ -119,11 +168,14 @@ test("root diagnostics are captured from the only root analysis invocation", (t)
   assert.equal(fs.readFileSync(path.join(directory, "analyze.machine"), "utf8"), "");
 });
 
-test("analyzer plugin crashes cannot be reused as successful diagnostics", (t) => {
+test("analyzer plugin crashes cannot be reused as successful diagnostics", async (t) => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "catch-root-analysis-"));
   t.after(() => fs.rmSync(directory, {recursive: true, force: true}));
-  assert.throws(() => runWorkspaceAnalysis({snapshot: snapshot(repositoryPubspecs), rootDiagnosticsDir: directory,
-    runner(command) {return {status: 0, stdout: command === "dart" ? "An error occurred while executing an analyzer plugin" : ""};},
+  await assert.rejects(runWorkspaceAnalysis({snapshot: snapshot(repositoryPubspecs), rootDiagnosticsDir: directory,
+    runner(command, args, options) {
+      const root = options.cwd === "/repo" && args[0] === "analyze";
+      return {status: 0, stdout: root ? "An error occurred while executing an analyzer plugin" : ""};
+    },
   }), /plugin failed/);
   assert.equal(fs.readFileSync(path.join(directory, "analyze.status"), "utf8"), "1\n");
 });
@@ -223,12 +275,12 @@ test("the repository's plugin-enabled packages, the root included, use the compl
   }
 });
 
-test("root diagnostics are captured from the complete-analysis runner", (t) => {
+test("root diagnostics are captured from the complete-analysis runner", async (t) => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "catch-root-analysis-"));
   t.after(() => fs.rmSync(directory, {recursive: true, force: true}));
   const finding = "INFO|LINT|CATCH_NO_ASYNC_FLUSH_HACK|/repo/test/a_test.dart|1|1|1|m\n";
   let rootCalls = 0;
-  assert.throws(() => runWorkspaceAnalysis({snapshot: snapshot(pluginOptions), rootDiagnosticsDir: directory,
+  await assert.rejects(runWorkspaceAnalysis({snapshot: snapshot(pluginOptions), rootDiagnosticsDir: directory,
     runner(command, args, options) {
       if (options.cwd === "/repo" && command === "node") {
         rootCalls += 1;
