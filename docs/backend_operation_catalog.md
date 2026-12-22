@@ -874,8 +874,8 @@ server-owned; clients write nothing.
   days before the end) and due reminder once each through the messaging
   bridge, subject `<membershipId>:<periodEnd>:<lead|due>`, never for a pending
   cancel or pause, a pause, a host billing pause, test mode or a paid next
-  period. Reminders link `/membership/renew?m=<id>` on the website and stay
-  off until `HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED` or
+  period. Reminders link `/app/memberships?m=<id>`, which opens the consumer
+  app's My memberships screen, and stay off until `HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED` or
   `HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED` is on.
 - `manageEventMembershipRules` (manager) owns `eventMembershipRules`, outside
   `eventPolicy`. `signUpForFreeEvent` and `managePublicEventCheckout`

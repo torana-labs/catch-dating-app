@@ -74,7 +74,8 @@
         "host": "joinoutmore.com",
         "paths": [
           "/clubs/run-clubs/*",
-          "/app/booking/*"
+          "/app/booking/*",
+          "/app/memberships"
         ]
       },
       "remoteConfigPrefix": "consumer",

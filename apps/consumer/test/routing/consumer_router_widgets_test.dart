@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_consumer_app/auth/auth_screen.dart';
+import 'package:catch_consumer_app/memberships/my_memberships_screen.dart';
 import 'package:catch_consumer_app/onboarding/onboarding_screen.dart';
 import 'package:catch_consumer_app/payments/payment_history_screen.dart';
 import 'package:catch_consumer_app/payments/payment_return_screen.dart';
@@ -138,6 +140,71 @@ void main() {
     );
     expect(screen.eventId, 'event-1');
     expect(screen.paymentId, paymentId);
+    expect(tester.takeException(), isNull);
+  });
+
+  // A prepaid membership renewal reminder links /app/memberships?m=<id>.
+  testWidgets('a renewal reminder link opens My memberships on a cold start', (
+    tester,
+  ) async {
+    final router = await _pumpSignedInAt(tester, '/app/memberships?m=hm_1');
+
+    expect(router.routeInformationProvider.value.uri.path, '/memberships');
+    expect(find.byType(MyMembershipsScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a renewal reminder link opened signed out opens My '
+      'memberships after sign-in', (tester) async {
+    const link = '/app/memberships?m=hm_1';
+    final profiles = _ControlledProfileRepository();
+    final auth = onboarding_helpers.FakeAuthRepository();
+    final container = onboarding_helpers.createOnboardingTestContainer(
+      overrides: [
+        app_router.initialAppLocationProvider.overrideWith((ref) => link),
+        authRepositoryProvider.overrideWithValue(auth),
+        userProfileRepositoryProvider.overrideWithValue(profiles),
+        onboardingDraftRepositoryProvider.overrideWithValue(
+          onboarding_helpers.FakeOnboardingDraftRepository(),
+        ),
+        watchMyHostMembershipsProvider(
+          'runner-1',
+        ).overrideWith((ref) => Stream.value(const [])),
+      ],
+    );
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      container.dispose();
+      await profiles.dispose();
+      await auth.dispose();
+    });
+    final router = container.read(app_router.consumerGoRouterProvider);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      ),
+    );
+    auth.emitAuthState(null);
+    await _pumpProfileRoute(tester);
+
+    final start = router.routeInformationProvider.value.uri;
+    expect(start.path, '/start');
+    expect(start.queryParameters['from'], link);
+    expect(find.byType(AuthScreen), findsOneWidget);
+
+    auth.emitAuthState(
+      onboarding_helpers.TestUser(
+        uid: 'runner-1',
+        phoneNumber: '+919876543210',
+      ),
+    );
+    await _pumpProfileRoute(tester);
+    profiles.attempts.last.add(buildSocialReadyUser());
+    await _pumpProfileRoute(tester);
+
+    expect(router.routeInformationProvider.value.uri.path, '/memberships');
+    expect(find.byType(MyMembershipsScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
