@@ -942,6 +942,7 @@ The current workflows are:
 | `.github/workflows/_backend-deploy.yml` | Reusable per-environment job: credential-free plan from the newest `deploy:backend-functions` (else `deploy:backend`) deployment, readiness check, index `READY` wait, `deploy_firebase_targets.sh`, a `deploy:backend-functions` deployment once Functions pass parity, rules drift check, then a `deploy:backend` deployment records the commit. |
 | `.github/workflows/data-validation.yml` | Read-only Firestore data validation, nightly and manual. |
 | `.github/workflows/app-check-watch.yml` | Daily, report-only prod watch of iOS App Check: DeviceCheck or failed App Attest exchanges, or an iOS app's ALLOW verifications dropping to none, keep one issue open. See "iOS App Check provider check". |
+| `.github/workflows/booking-check.yml` | Daily, report-only prod check that phone codes and walkthrough bookings still add up; keeps one count-free issue open while a rule fires. See "Walkthrough booking check". |
 | `.github/workflows/_web-hosting-build.yml` | Builds one production Admin or Marketing Vite bundle or standalone Host Flutter web bundle, packages one lifecycle-hook-free Hosting target, and publishes workflow/run/source-bound bytes with an exact file inventory. |
 | `.github/workflows/_web-hosting-promote.yml` | Downloads one Hosting artifact by immutable id, installs the pinned Firebase CLI before credentials, verifies the GitHub digest and every packaged byte, then promotes without installing source dependencies, rebuilding frontend bytes, or rematerializing organizer data. |
 | `.github/workflows/marketing-website.yml` | Validates marketing source and Storybook accessibility, calls the exact build/promote adapters on matching `main` pushes, then requires production 404 and launch-route postconditions. |
@@ -1037,7 +1038,46 @@ Attest exchange, or an iOS app whose ALLOW verifications drop to none after a
 week with some opens the issue "Prod iOS apps are not getting App Check tokens
 from App Attest", comments on it while it lasts and closes it on a clean day.
 Builds made before #3004 keep calling DeviceCheck until testers update, so
-check which build is in use first. It never reads or prints a token.
+check which build is in use first. It never reads or prints a token. The
+repository is public, so the issue and the job's log name the kind of problem
+only; `node tool/ci/app_check_watch.mjs --details`, on your own machine with a
+gcloud login that can read prod's Cloud Monitoring, prints the totals.
+
+### Walkthrough booking check
+
+`.github/workflows/booking-check.yml` runs `tool/ci/booking_check.mjs` daily,
+read-only on prod with prod's existing workload identity. It exists because
+"Text me a code" on `/host/walkthrough/` once reloaded the page before any
+code was sent, and nothing noticed until the owner tried it. It reads Cloud
+Monitoring totals only, never a person's record:
+
+- phone codes sent (`SendVerificationCode` 200), refused for reasons that are
+  ours to fix (401, 403, 429, 5xx) and refused for a bad number (400, the
+  visitor's mistake), by API key: Firebase's Browser key is the website, its
+  iOS and Android keys the apps;
+- codes confirmed (`SignInWithPhoneNumber` 200; a 400 is a wrong code);
+- booking page loads (`getWalkthroughSlots` 200, which every load asks for),
+  booking requests and server errors (`bookWalkthrough`), and accepted
+  waitlist and host-lead submissions (`joinWaitlist` 200).
+
+It asks for attention when the website sent codes in the last 7 days and none
+was confirmed, when code requests on any key were mostly refused for reasons
+of ours, when `bookWalkthrough` answered with a server error, or when the
+booking page loaded at least 15 times in 14 days with no booking request and
+no website code request. Bookings falling is not a rule: volume is too low.
+The minimums and their reasoning are in the script.
+
+It cannot see whether a visitor reached the code step, which website page a
+code came from (every page shares the browser key), or a code confirmed on the
+booking page with no booking request after it. A page that breaks before the
+code is sent is caught only once enough people load it; the browser test
+before each website release is the first line for that.
+
+The repository is public, so the issue "The walkthrough booking check needs
+attention" and the job's log carry no totals, rates or rule names. Run
+`node tool/ci/booking_check.mjs --details` on your own machine, with a gcloud
+login that can read prod's Cloud Monitoring, to see which rule fired and the
+totals behind it; it refuses to run in CI.
 
 ### Apple builds run the target they name
 

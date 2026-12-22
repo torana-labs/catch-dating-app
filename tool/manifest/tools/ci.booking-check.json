@@ -1,0 +1,30 @@
+{
+  "id": "ci:booking-check",
+  "category": "ci",
+  "path": "tool/ci/booking_check.mjs",
+  "command": "node tool/ci/booking_check.mjs",
+  "surface": "remote-write",
+  "guard": "none",
+  "guardReason": "Posts the daily walkthrough booking issue update with gh; meant to run only from booking-check.yml with its workflow token. --details is local-only and refuses CI.",
+  "status": "active",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  },
+  "impactPaths": [
+    ".github/workflows/booking-check.yml",
+    "tool/ci/booking_check.mjs",
+    "tool/ci/booking_check.test.mjs",
+    "tool/lib/cloud_monitoring.mjs"
+  ],
+  "description": "Daily, report-only: reads prod Cloud Monitoring totals for phone-code requests and confirmations by API key, booking page loads, bookings and waitlist submissions, and keeps one count-free 'The walkthrough booking check needs attention' issue in step when codes go unconfirmed, code sending is refused, bookWalkthrough errors, or the booking page is used with nothing reaching the server.",
+  "checks": [
+    "node --check tool/ci/booking_check.mjs",
+    "node --check tool/lib/cloud_monitoring.mjs",
+    "node --test tool/ci/booking_check.test.mjs"
+  ],
+  "role": "finder",
+  "runbook": "docs/release_operations.md#walkthrough-booking-check"
+}
