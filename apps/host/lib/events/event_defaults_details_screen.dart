@@ -4,6 +4,7 @@ import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_commands_controller.dart';
 import 'package:catch_host_app/events/event_defaults_controller.dart';
 import 'package:catch_host_app/events/event_defaults_details_body.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,9 +25,13 @@ class HostEventDefaultsDetailsScreen extends ConsumerWidget {
     required this.organizerId,
     required this.onChange,
     required this.onCollectionMethods,
+    this.marketCurrency = defaultCurrencyCode,
   });
 
   final String organizerId;
+
+  /// The organizer's market currency: the hint while no currency is saved.
+  final String marketCurrency;
 
   /// Saves the defaults with one change; null while a save cannot be made.
   final ValueChanged<ManagerEventSetupPreferences>? onChange;
@@ -54,6 +59,7 @@ class HostEventDefaultsDetailsScreen extends ConsumerWidget {
         ),
         body: HostEventDefaultsDetailsBody(
           state: state,
+          marketCurrency: marketCurrency,
           unresolved: unresolved,
           onChange: save.isPending || unresolved ? null : onChange,
           onCollectionMethods: save.isPending || unresolved

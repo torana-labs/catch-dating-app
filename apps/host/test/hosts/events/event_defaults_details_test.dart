@@ -3,6 +3,8 @@ import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_defaults_body.dart';
 import 'package:catch_host_app/events/event_defaults_details_body.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
+import 'package:catch_kernel/country_markets.dart';
+import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -160,6 +162,41 @@ void main() {
     expect(saved.last.paymentInstructions, 'Pay at the door');
   });
 
+  testWidgets('the currency field suggests the market currency', (
+    tester,
+  ) async {
+    final l10n = AppLocalizationsEn();
+    await _pump(tester, marketCurrency: 'NPR');
+    expect(_currencyHint('NPR'), findsOneWidget);
+    expect(_currencyHint('INR'), findsNothing);
+    expect(find.text(l10n.hostsEventDefaultsCurrency), findsOneWidget);
+
+    await _pump(tester, marketCurrency: 'INR');
+    expect(_currencyHint('INR'), findsOneWidget);
+  });
+
+  testWidgets('a saved currency fills the field over the market', (
+    tester,
+  ) async {
+    final saved = <ManagerEventSetupPreferences>[];
+    await _pump(
+      tester,
+      marketCurrency: 'NPR',
+      preferences: const ManagerEventSetupPreferences(currency: 'USD'),
+      onChange: saved.add,
+    );
+    final currency = await _entry(tester, 'event-defaults-currency-USD');
+    expect(
+      tester.widget<EditableText>(_editable(currency)).controller.text,
+      'USD',
+    );
+    // Emptied, the defaults go back to the market currency, unsaved.
+    await tester.enterText(currency, '');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await pumpFeatureUi(tester);
+    expect(saved.single.currency, isNull);
+  });
+
   testWidgets('set defaults can go back to choosing on each event', (
     tester,
   ) async {
@@ -280,6 +317,7 @@ Future<void> _pump(
       OrganizerCollectionMethods.allOff,
   ValueChanged<OrganizerCollectionMethods>? onCollectionMethods,
   bool unresolved = false,
+  String? marketCurrency,
   Size size = const Size(390, 2400),
   double textScale = 1,
 }) async {
@@ -299,6 +337,7 @@ Future<void> _pump(
             onChange: onChange,
             onCollectionMethods: onCollectionMethods,
             unresolved: unresolved,
+            marketCurrency: marketCurrency ?? defaultCurrencyCode,
             onRetry: () {},
           ),
         ),
@@ -317,3 +356,12 @@ Future<Finder> _entry(WidgetTester tester, String key) async {
     matching: find.byKey(const ValueKey('catch-field-text-entry')),
   );
 }
+
+Finder _editable(Finder entry) =>
+    find.descendant(of: entry, matching: find.byType(EditableText));
+
+/// The empty currency field, showing [hint].
+Finder _currencyHint(String hint) => find.descendant(
+  of: find.byKey(const ValueKey<String>('event-defaults-currency-null')),
+  matching: find.text(hint),
+);
