@@ -27,6 +27,12 @@ describe("CatchAccordion", () => {
 });
 
 describe("CatchAccordion as the system Accordion", () => {
+  it("draws the small size with a 16px chevron", () => {
+    const {container} = render(<CatchAccordion items={[{title: "Details", body: "The full statement"}]} size="sm" />);
+    expect(container.querySelector("details")?.parentElement?.getAttribute("data-size")).toBe("sm");
+    expect(container.querySelector("summary svg")?.getAttribute("width")).toBe("16");
+  });
+
   it("takes title and body items at a size, opening by position", () => {
     const {container} = render(<CatchRoot><CatchAccordion defaultOpen={[1]} items={[{title: "One", body: "First"}, {title: "Two", body: "Second"}]} size="lg" /></CatchRoot>);
     const details = container.querySelectorAll("details");
