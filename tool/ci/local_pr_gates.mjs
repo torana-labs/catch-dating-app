@@ -39,13 +39,24 @@ export const JOBS = {
 
 // "Tool checks (affected)" as it runs for a PR, against origin/main.
 const AFFECTED_OWNERS = "build/ci/import-owners.json";
+const AFFECTED_PLAN_FILE = "build/ci/affected-tools-plan.json";
+const AFFECTED_FLAGS = "node tool/run.mjs affected-tools --base origin/main --head HEAD --mode pr " +
+  `--import-owners ${AFFECTED_OWNERS} --defer-visual-report`;
 const AFFECTED_PLAN = [
   {label: "npm ci --prefix tool/impact", command: "npm ci --prefix tool/impact", needs: "tool/impact/node_modules"},
   {label: "Import owners", command: `mkdir -p build/ci && node tool/impact/import_owners.mjs > ${AFFECTED_OWNERS}`},
   {
+    // A change the planner sends to the full matrix (a tool or harness edit)
+    // runs CI's six bucket jobs instead of this one: too long to run here.
     label: "Affected tool checks",
-    command: "node tool/run.mjs affected-tools --base origin/main --head HEAD --mode pr " +
-      `--import-owners ${AFFECTED_OWNERS} --check --defer-visual-report`,
+    command: [
+      `${AFFECTED_FLAGS} --json > ${AFFECTED_PLAN_FILE}`,
+      `if node -e 'process.exit(require("./${AFFECTED_PLAN_FILE}").mode === "full" ? 0 : 1)'; then`,
+      "  echo 'Full mode: CI runs the full tool matrix (Tool checks (bucket-N)) for this change, not run here.'",
+      "else",
+      `  ${AFFECTED_FLAGS} --check`,
+      "fi",
+    ].join("\n"),
   },
 ];
 

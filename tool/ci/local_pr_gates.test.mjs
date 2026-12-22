@@ -79,6 +79,7 @@ test("the real affected tool checks job still runs affected-tools --check, so th
   const commands = plan.map((step) => step.command).join("\n");
   assert.ok(commands.includes("node tool/impact/import_owners.mjs"));
   assert.match(commands, /affected-tools --base origin\/main --head HEAD --mode pr .*--check/u);
+  assert.match(commands, /mode === "full"/u, "leaves full-matrix changes to CI's bucket jobs");
   assert.equal(plan[0].needs, "tool/impact/node_modules", "installs tool/impact only when missing");
 });
 
