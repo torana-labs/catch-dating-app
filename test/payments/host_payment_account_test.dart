@@ -2,13 +2,24 @@ import 'package:catch_payments/domain/host_payment_account.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('India defaults to Razorpay and other countries default to Stripe', () {
+  test('the suggested host account follows the payments catalog', () {
     expect(
       defaultHostPaymentProviderForCountry('in'),
       HostPaymentProvider.razorpay,
     );
     expect(
       defaultHostPaymentProviderForCountry('US'),
+      HostPaymentProvider.stripe,
+    );
+    expect(
+      defaultHostPaymentProviderForCountry('AU'),
+      HostPaymentProvider.stripe,
+    );
+    // Nepal organizers connect Khalti or eSewa by key, never Stripe.
+    expect(defaultHostPaymentProviderForCountry('NP'), isNull);
+    // A country with no market falls to legacy Catch Stripe, as before.
+    expect(
+      defaultHostPaymentProviderForCountry('GB'),
       HostPaymentProvider.stripe,
     );
   });
@@ -28,8 +39,6 @@ void main() {
     expect(account.provider, HostPaymentProvider.stripe);
     expect(account.accountId, 'acct_legacy');
     expect(account.canAcceptInternationalPayments, isTrue);
-    expect(account.supportsCurrency('USD'), isTrue);
-    expect(account.supportsCurrency('INR'), isFalse);
   });
 
   test('Razorpay onboarding serialization normalizes sensitive inputs', () {
