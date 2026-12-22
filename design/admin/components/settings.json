@@ -100,7 +100,7 @@
           "no-assistants"
         ]
       },
-      "notes": "The Owner's answer to an assistant app connecting to the Sales MCP address: which assistant account it acts as, approve or deny."
+      "notes": "The Owner's answer to an assistant app connecting to the Sales MCP address: tick what it may do for 90 days, name the organizers when it does more than send, then approve (which creates its account) or deny. An existing assistant account can be chosen instead and keeps its access."
     }
   ]
 }
