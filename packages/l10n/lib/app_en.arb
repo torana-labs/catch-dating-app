@@ -20173,8 +20173,6 @@
   "@hostOrganizerBillSales": {"description": "Bill row subtitle: sales and events in the month.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer", "placeholders": {"sales": {"type": "String"}, "events": {"type": "int"}}},
   "hostOrganizerSetUpTitle": "Set up",
   "@hostOrganizerSetUpTitle": {"description": "Payments section title over the setup rows.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
-  "hostOrganizerSetUpRazorpay": "Razorpay account",
-  "@hostOrganizerSetUpRazorpay": {"description": "Payments setup row for the Razorpay connection.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerSetUpRazorpayNote": "Where guests’ payments go",
   "@hostOrganizerSetUpRazorpayNote": {"description": "Payments Razorpay row subtitle before it is connected.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerSetUpRefunds": "Refunds",
