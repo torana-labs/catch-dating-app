@@ -34,7 +34,8 @@ readers share one loader (#3093), the barrel generator is in (#3097), the golden
 pin is replaced by a baseline check (#3100), and the registry is split one file
 per record (#3101). The barrel is a tracked stub over a generated export list
 (the PR that adds this line). The component matrix is written on demand
-(#3174). The role nouns and the dry run remain (#3075).
+(#3174), and the schema enum owns the role nouns (the PR that adds this
+clause). The dry run remains (#3075).
 
 Two generated files also changed when a component was added: the committed
 component matrix (5 a week, one table row per component; written on demand to
@@ -275,6 +276,9 @@ Every new-root rule then holds for every file, which is stricter than today.
 - **Migration:** one PR, once `origin/main` shows `"carried": []`.
 
 ### Role nouns in `docs/app_architecture.md`
+
+Done: the enum holds one noun per line, sorted, and the doc names it as the
+owner. `component_naming.test.mjs` checks both.
 
 `component_naming.test.mjs` requires the doc's closed role-noun list to equal
 the schema enum, in order. Each new noun therefore edits both files, at the end

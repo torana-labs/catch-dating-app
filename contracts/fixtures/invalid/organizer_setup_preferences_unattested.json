@@ -1,5 +1,19 @@
 {
   "reusablePaymentPage": {
     "url": "https://example.com/pay"
+  },
+  "collectionMethods": {
+    "paymentLink": {
+      "enabled": false,
+      "url": null
+    },
+    "localTransfer": {
+      "enabled": false,
+      "rail": null,
+      "payee": null
+    },
+    "cash": {
+      "enabled": false
+    }
   }
 }
