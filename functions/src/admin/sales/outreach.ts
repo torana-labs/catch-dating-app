@@ -34,6 +34,12 @@ export const OUTREACH_QUEUE = "salesOutreachQueue";
  */
 export const OUTREACH_QUEUE_ACTIONS: readonly string[] =
   ["outreach.status", "outreach.next", "outreach.confirm"];
+/**
+ * What a queue-wide client may hold: the queue, and the activity log for
+ * replies to messages that client sent, which logActivity checks.
+ */
+export const QUEUE_WIDE_ACTIONS: readonly string[] =
+  [...OUTREACH_QUEUE_ACTIONS, "activities.log"];
 export const OUTREACH_POLICY = {collection: "salesSettings",
   id: "outreachPolicy"} as const;
 /**

@@ -11,7 +11,7 @@ type Assistant = AssistantConnectionRequest["assistants"][number];
 
 const permissions: Array<{id: AssistantPermission; label: string; description: string}> = [
   {id: "send", label: "Send approved messages",
-    description: "Takes messages someone has approved from the outreach queue, within the daily limit, and reports each one."},
+    description: "Takes messages someone has approved from the outreach queue, within the daily limit, and reports each one. With only this ticked, it also logs replies to the messages it sent."},
   {id: "draft", label: "Draft messages",
     description: "Writes outreach for the organizers you name. A person approves every message before it can be sent."},
   {id: "demo", label: "Prepare demos",

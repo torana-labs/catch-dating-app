@@ -6,7 +6,7 @@ import {test} from "node:test";
 import Ajv from "ajv";
 import {Timestamp} from "firebase-admin/firestore";
 import {FakeFirestore, type FakeData} from "../shared/testing/fakeFirestore";
-import {accessScope, liveDelegation} from "./access";
+import {accessPermissions, accessScope, liveDelegation} from "./access";
 import {
   listAssistantConnections, renewAssistantConnection,
   revokeAssistantConnection,
@@ -88,6 +88,24 @@ test("the list says what each assistant may do, where, and until when", async ()
       otherActions: [], organizers: "queue", delegationId: "send-live",
       expiresAt: "2027-02-01T10:00:00.000Z", ended: false},
   ]);
+});
+
+test("sending covers logging replies only across the whole queue", () => {
+  const actions = (access: Parameters<typeof accessScope>[0]) => {
+    const scope = accessScope(access);
+    assert.ok("allowedActions" in scope);
+    return scope.allowedActions;
+  };
+  const wide = actions({permissions: ["send"]});
+  assert.ok(wide.includes("activities.log"));
+  assert.deepEqual(accessPermissions(wide),
+    {permissions: ["send"], otherActions: []});
+  // The log takes any kind of activity on a named organizer.
+  assert.equal(actions({permissions: ["send"], organizerIds: ["org-one"]})
+    .includes("activities.log"), false);
+  assert.deepEqual(accessPermissions(["outreach.status", "outreach.next",
+    "outreach.confirm"]), {permissions: ["send"], otherActions: []},
+  "access approved before replies were included still reads as sending");
 });
 
 test("renewing keeps the same access for 90 days from now, once", async () => {

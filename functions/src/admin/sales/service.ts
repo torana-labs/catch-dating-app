@@ -49,7 +49,7 @@ import {
   type EvidenceInput,
 } from "./records";
 import {prepareReply} from "./replies";
-import {OUTREACH_QUEUE_ACTIONS,
+import {QUEUE_WIDE_ACTIONS,
   confirmOutreach,
   nextOutreach,
   outreachStatus,
@@ -941,6 +941,13 @@ async function logActivity(
   input: LogActivityPayload,
   now: string,
 ): Promise<Record<string, unknown>> {
+  // A queue-wide client names no organizers, so it logs only replies, and the
+  // deal comes from the message answered, never from the client.
+  if (principal.queueWide &&
+      (input.type !== "reply" || input.opportunityId)) {
+    throw new HttpsError("permission-denied",
+      "A queue delegation logs only replies, without a deal.");
+  }
   const accountRef = db.collection(accountCollection).doc(input.organizerId);
   const activityKey = `${principal.uid}\u0000${input.requestId}`;
   const activityId = `activity-${sha(activityKey).slice(0, 24)}`;
@@ -983,6 +990,11 @@ async function logActivity(
     await prepareReply(tx, db, principal, {organizerId: input.organizerId,
       opportunityId: input.opportunityId ?? null, requestId: input.requestId,
       occurredAt: input.occurredAt, now}) : null;
+  if (principal.queueWide &&
+      !reply?.answeredClientIds.includes(String(principal.clientId))) {
+    throw new HttpsError("permission-denied",
+      "Log a reply only from an organizer you messaged before it.");
+  }
   const activity: SalesActivity = {
     schemaVersion: 1,
     classification: "sales_private",
@@ -1587,9 +1599,10 @@ function authorize(
     }
   }
   // A queue-wide client reaches only the outreach queue, whose messages an
-  // employee has already approved one by one.
+  // employee has already approved one by one, and the replies to the ones it
+  // sent (logActivity).
   if (principal.queueWide &&
-      (!principal.clientId || !OUTREACH_QUEUE_ACTIONS.includes(action))) {
+      (!principal.clientId || !QUEUE_WIDE_ACTIONS.includes(action))) {
     throw new HttpsError("permission-denied",
       "A queue delegation covers only the outreach queue.");
   }

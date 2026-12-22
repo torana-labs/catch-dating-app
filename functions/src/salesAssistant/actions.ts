@@ -22,7 +22,7 @@ export const WRITE_ACTIONS = [
   ...DEMO_WRITE_ACTIONS,
 ] as const;
 /** A delegation holding only these may leave its organizer list empty. */
-export {OUTREACH_QUEUE_ACTIONS as QUEUE_ACTIONS} from
+export {QUEUE_WIDE_ACTIONS as QUEUE_ACTIONS} from
   "../admin/sales/outreach";
 export const ASSISTANT_ACTIONS: readonly string[] =
   [...READ_ACTIONS, ...WRITE_ACTIONS];
