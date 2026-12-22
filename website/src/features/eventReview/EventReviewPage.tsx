@@ -11,7 +11,7 @@ import {
   CatchStack,
   CatchText,
 } from "@catch/web-ui";
-import {useState} from "react";
+import {useState, type FormEvent} from "react";
 import {interpolateContent as fill} from "@content/interpolate";
 import {eventReviewCopy as copy} from "../../content/eventReview";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../shared/site";
@@ -113,7 +113,8 @@ function PlaceSection(props: Ready) {
   const current = event.place ? `${event.place.name}\n${event.place.address ?? ""}` : null;
   if (current !== null && changing !== current) return <PlaceTile event={event} onChange={() => setChanging(current)} />;
   const typed = query ?? event.venueName ?? "";
-  const submit = () => {
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
     const input = typed.trim().slice(0, 120);
     setMissing(input.length < 2);
     if (input.length >= 2) props.searchPlace(input);
@@ -174,7 +175,8 @@ function OrganizerSection(props: Ready) {
   const fields = {description: description.trim(), area: area.trim()};
   const required = (value: string) => tried && !value ? copy.organizer.required : null;
   const inputMode = makingPublic ? "inactive" : "editable";
-  const submit = () => {
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
     setTried(true);
     if (fields.description && fields.area) props.makePublic(fields);
   };

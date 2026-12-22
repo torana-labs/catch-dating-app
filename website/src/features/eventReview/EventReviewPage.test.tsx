@@ -50,7 +50,8 @@ it("starts the place search from the venue the agent named, and credits Google b
   expect(button(copy.publish.action).disabled).toBe(true);
   expect(screen.getByText(copy.publish.blocked)).toBeTruthy();
   expect(screen.queryByText(copy.attribution)).toBeNull();
-  fireEvent.submit(screen.getByRole("form", {name: copy.place.field}));
+  // False: the page stopped the browser's own submit, which would reload it.
+  expect(fireEvent.submit(screen.getByRole("form", {name: copy.place.field}))).toBe(false);
   expect(searchPlace).toHaveBeenCalledExactlyOnceWith("Harbor Gate");
   fireEvent.change(screen.getByRole("textbox", {name: copy.place.field}), {target: {value: "H"}});
   fireEvent.submit(screen.getByRole("form", {name: copy.place.field}));
@@ -79,7 +80,7 @@ it("lets only the owner make a private organizer page public, with its words fil
   expect(makePublic).not.toHaveBeenCalled();
   fireEvent.change(screen.getByRole("textbox", {name: "About Harbor Lane Runners"}), {target: {value: " Sunday runs. "}});
   fireEvent.change(screen.getByRole("textbox", {name: copy.organizer.area}), {target: {value: "Harbor"}});
-  fireEvent.click(button(copy.organizer.action));
+  expect(fireEvent.submit(screen.getByRole("form", {name: copy.organizer.title}))).toBe(false);
   expect(makePublic).toHaveBeenCalledExactlyOnceWith({description: "Sunday runs.", area: "Harbor"});
   update({organizer: {...hidden, isOwner: false}});
   expect(screen.getByText("The page for Harbor Lane Runners is private. Ask its owner to make it public, then come back.")).toBeTruthy();

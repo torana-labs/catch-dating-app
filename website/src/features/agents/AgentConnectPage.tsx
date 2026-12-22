@@ -12,6 +12,7 @@ import {
   CatchStack,
   CatchText,
 } from "@catch/web-ui";
+import type {FormEvent} from "react";
 import {interpolateContent as fill} from "@content/interpolate";
 import {agentConnectCopy as copy} from "../../content/agents";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../shared/site";
@@ -112,9 +113,14 @@ function NewOrganizer(props: AgentConnectController) {
     );
   }
   const inputMode = form.busy ? "inactive" : "editable";
+  // Without this the browser submits the form and drops the request from the address.
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    form.review();
+  };
   return (
     <CatchGroundCard ground="white" outlined>
-      <CatchForm aria-label={words.title} noValidate onSubmit={form.review} pending={form.busy}>
+      <CatchForm aria-label={words.title} noValidate onSubmit={submit} pending={form.busy}>
         <CatchStack gap={12}>
           <CatchField autoComplete="organization" errorText={form.missing.name ? words.nameRequired : null} inputHint={words.nameHint}
             inputMode={inputMode} labelMode="visible" maxLength={120} onChanged={form.setName} recipe="input" required title={words.name}

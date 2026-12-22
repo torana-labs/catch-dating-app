@@ -153,7 +153,8 @@ it("sets up an organizer for a member who has none, then goes on with the same r
   expect(button(copy.cancel)).toBeTruthy();
   fireEvent.change(screen.getByRole("textbox", {name: copy.noOrganizers.name}), {target: {value: harbor.name}});
   fireEvent.change(screen.getByRole("combobox", {name: copy.noOrganizers.city}), {target: {value: "in-mh-mumbai"}});
-  fireEvent.click(button(copy.noOrganizers.continue));
+  // False: the page stopped the browser's own submit, which would drop the request from the address.
+  expect(fireEvent.submit(screen.getByRole("form", {name: copy.noOrganizers.title}))).toBe(false);
   expect(await screen.findByText("Only you can see it until you publish it.")).toBeTruthy();
   expect(api.command.mock.calls.map(([, payload]) => payload.mode)).toEqual(["preview"]);
   fireEvent.click(button(copy.noOrganizers.create));
