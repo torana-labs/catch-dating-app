@@ -136,7 +136,9 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
                 .value
           : null;
       final refunds = isOwner
-          ? ref.watch(organizerRefundsControllerProvider(organizer.id))
+          ? catchAsyncStateFromAsyncValue(
+              ref.watch(organizerRefundsControllerProvider(organizer.id)),
+            )
           : null;
       final refundsState = refunds?.value;
       final setupState = connection?.value;
