@@ -95,15 +95,15 @@ void main() {
       () {
         final event = paid('NPR', publicPaid: true);
         expect(usesOrganizerCheckout(event), isTrue);
-        // Its waitlist offers are paid on the website, not on the old path.
-        expect(paidSalesInApp(event), (seats: true, offers: false));
+        // Its waitlist offers are paid through the same checkout.
+        expect(paidSalesInApp(event), (seats: true, offers: true));
       },
     );
 
     test('an Indian event with paid registration sells the same way', () {
       final event = paid('INR', publicPaid: true);
       expect(usesOrganizerCheckout(event), isTrue);
-      expect(paidSalesInApp(event), (seats: true, offers: false));
+      expect(paidSalesInApp(event), (seats: true, offers: true));
     });
 
     test('other paid seats in the default currency are unavailable', () {

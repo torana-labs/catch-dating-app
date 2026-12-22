@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_bookings/actions/event_booking_controller.dart';
+import 'package:catch_bookings/domain/waitlist_offer_acceptance.dart';
 import 'package:catch_events/data/event_callable_responses.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_payments/data/payment_repository.dart';
@@ -37,24 +38,32 @@ void main() {
     'sign out and same-account return': [null, 'runner-1'],
     'account ABA': ['runner-2', 'runner-1'],
   }.entries) {
-    test('paid offer cannot start checkout after ${transition.key}', () async {
-      final harness = await _Harness.create();
-      final operation = harness.accept();
-      final failure = expectLater(
-        operation,
-        throwsA(isA<SignInRequiredException>()),
-      );
-      expect(harness.events.acceptCalls, 1);
-      for (final uid in transition.value) {
-        await harness.setUid(uid);
-      }
-      harness.events.acceptance.complete(_paidOffer);
-      await failure;
+    for (final organizerCheckout in [false, true]) {
+      final route = organizerCheckout ? 'organizer' : 'legacy';
+      test(
+        'paid offer cannot start $route checkout after ${transition.key}',
+        () async {
+          final harness = await _Harness.create();
+          final operation = harness.accept(
+            organizerCheckout: organizerCheckout,
+          );
+          final failure = expectLater(
+            operation,
+            throwsA(isA<SignInRequiredException>()),
+          );
+          expect(harness.events.acceptCalls, 1);
+          for (final uid in transition.value) {
+            await harness.setUid(uid);
+          }
+          harness.events.acceptance.complete(_paidOffer);
+          await failure;
 
-      expect(harness.paymentReads, isEmpty);
-      expect(harness.payments.checkoutCalls, 0);
-      expect(harness.payments.freeCalls, 0);
-    });
+          expect(harness.paymentReads, isEmpty);
+          expect(harness.payments.checkoutCalls, 0);
+          expect(harness.payments.freeCalls, 0);
+        },
+      );
+    }
   }
 
   test('paused owner cannot miss a same-account session replacement', () async {
@@ -282,13 +291,24 @@ class _Harness {
     await container.pump();
   }
 
-  Future<PaymentConfirmationData?> accept({int price = 25000}) =>
-      controller.acceptWaitlistOffer(
-        event: buildEvent(priceInPaise: price),
-        user: buildUser(),
-        inviteCode: 'INVITE',
-        inviteLinkId: 'invite-link',
-      );
+  /// The legacy receipt, or null for a free offer. An organizer-checkout
+  /// offer leaves payment to the dock, which this harness does not run.
+  Future<PaymentConfirmationData?> accept({
+    int price = 25000,
+    bool organizerCheckout = false,
+  }) async {
+    final accepted = await controller.acceptWaitlistOffer(
+      event: buildEvent(priceInPaise: price),
+      user: buildUser(),
+      organizerCheckout: organizerCheckout,
+      inviteCode: 'INVITE',
+      inviteLinkId: 'invite-link',
+    );
+    return switch (accepted) {
+      WaitlistOfferBooked(:final payment) => payment,
+      WaitlistOfferAwaitingOrganizerPayment() => null,
+    };
+  }
 
   void disposeContainer() {
     if (_disposed) return;
