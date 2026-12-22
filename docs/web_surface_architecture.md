@@ -618,7 +618,9 @@ modules import the generated callable types.
   that one feature renders is that feature's, and Phase 7e moves it. A
   shared-layer export that matches a registered contract by name or role noun,
   or renders a `@catch/web-ui` implementation, needs a recorded decision:
-  `componentId`, or `comparedWith` with a `comparisonReason`. Exact-name
+  `componentId` on its surface entry (it implements the contract), or an entry
+  in the contract record's `surfaceComparisons` with a reason (it does not).
+  A surface entry's `comparedWith` names only React T4 entries. Exact-name
   exports on both surfaces must name one contract. `--write` saves the
   inventory to ignored `build/react_component_inventory.json`. The gate also
   holds the shared focus contract and package CI wiring.

@@ -89,15 +89,15 @@
         },
         "comparedWith": {
           "type": "array",
-          "items": {"type": "string", "pattern": "^(?:catch\\.[a-z0-9_.-]+|(?:website|admin):[a-z0-9_]+)$"},
+          "items": {"type": "string", "pattern": "^(?:website|admin):[a-z0-9_]+$"},
           "minItems": 1,
           "uniqueItems": true,
-          "description": "Contracts (catch.*) or React T4 surface entries (<surface>:<entry id>) the React component inventory matched by name, alias or rendering and that this export does not implement."
+          "description": "React T4 surface entries (<surface>:<entry id>) the React component inventory matched by name, alias or rendering and that this export does not implement. A comparison with a catch.* contract lives on that contract's record, as surfaceComparisons."
         },
         "comparisonReason": {
           "type": "string",
           "minLength": 20,
-          "description": "The responsibility that differs from every comparedWith contract or T4 entry."
+          "description": "The responsibility that differs from every comparedWith T4 entry."
         },
         "css": {
           "type": "array",

@@ -40,9 +40,10 @@ Loop:
    component export changes: it maps every exported component to a registry
    concept, a T4 owner or deletion, and fails when a shared-layer export
    matches a registered contract by name or renders its `@catch/web-ui`
-   implementation without a recorded `componentId` (it implements the
-   contract) or `comparedWith` plus `comparisonReason` (it does not) in its
-   surface registry. `--write` saves the inventory to ignored
+   implementation without a recorded `componentId` on its surface entry (it
+   implements the contract) or a `surfaceComparisons` entry with a reason on
+   the contract's record in `design/components/catch/` (it does not).
+   `--write` saves the inventory to ignored
    `build/react_component_inventory.json`. Blueprint D18 (ratified
    2026-10-23): the library draws; features arrange and bind. Anything that
    decides how something looks is built in `@catch/web-ui`, even when one

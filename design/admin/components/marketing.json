@@ -879,11 +879,7 @@
           "with-children"
         ]
       },
-      "notes": "Shared admin marketing primitive with deterministic preview coverage in admin/src/stories/AdminMarketingPrimitives.stories.tsx.",
-      "comparedWith": [
-        "catch.text"
-      ],
-      "comparisonReason": "Composes CatchText title and description with library-card content and actions; it does not implement the text-role atom."
+      "notes": "Shared admin marketing primitive with deterministic preview coverage in admin/src/stories/AdminMarketingPrimitives.stories.tsx."
     },
     {
       "id": "shared_admin_marketing_media_card",
@@ -903,11 +899,7 @@
           "fallback"
         ]
       },
-      "notes": "Shared admin marketing primitive with deterministic preview coverage in admin/src/stories/AdminMarketingPrimitives.stories.tsx.",
-      "comparedWith": [
-        "catch.text"
-      ],
-      "comparisonReason": "Composes CatchText title and description with media or fallback content and actions; it does not implement the text-role atom."
+      "notes": "Shared admin marketing primitive with deterministic preview coverage in admin/src/stories/AdminMarketingPrimitives.stories.tsx."
     },
     {
       "id": "shared_admin_marketing_media_grid",
@@ -947,11 +939,7 @@
           "soon"
         ]
       },
-      "notes": "Shared admin marketing primitive with deterministic preview coverage in admin/src/stories/AdminMarketingPrimitives.stories.tsx.",
-      "comparedWith": [
-        "catch.text"
-      ],
-      "comparisonReason": "Composes CatchText title inside an actionable post-creation card with an accent and supporting content; it does not implement the text-role atom."
+      "notes": "Shared admin marketing primitive with deterministic preview coverage in admin/src/stories/AdminMarketingPrimitives.stories.tsx."
     },
     {
       "id": "shared_admin_marketing_new_post_grid",
@@ -1553,11 +1541,7 @@
           "action"
         ]
       },
-      "notes": "Shared admin UI primitive with deterministic preview coverage in admin/src/stories/AdminPrimitives.stories.tsx.",
-      "comparedWith": [
-        "catch.text"
-      ],
-      "comparisonReason": "Composes CatchText headings inside a framed panel with content and optional actions; it does not implement the text-role atom."
+      "notes": "Shared admin UI primitive with deterministic preview coverage in admin/src/stories/AdminPrimitives.stories.tsx."
     },
     {
       "id": "shared_admin_query_list",
@@ -1676,11 +1660,7 @@
           "blocked"
         ]
       },
-      "notes": "Shared admin UI primitive covered by the operations primitives Storybook workbench.",
-      "comparedWith": [
-        "catch.field"
-      ],
-      "comparisonReason": "Review decision footer that composes a CatchField note with decision actions; the field contract owns the note, not the footer."
+      "notes": "Shared admin UI primitive covered by the operations primitives Storybook workbench."
     },
     {
       "id": "shared_selectable_card_button",

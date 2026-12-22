@@ -283,6 +283,28 @@
     ],
     "reason": "The system EventCard API (variant, format, formatLabel, when, place, counts, people, peopleTotal) as a domain-free library card: callers pass formatted strings and a CatchFormat, and it draws through CatchSurface, CatchBadge, CatchText and CatchAvatarRow. EventCard binds an event to the CatchTicket recipe with ActivityKind artwork; it stays the ticket member until the cover and compact variants arrive with their first screens."
   },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_ground_card",
+      "reason": "A rounded card on one Website v2 palette ground that holds whatever the page arranges in it. catch.surface tones are theme surfaces, not palette grounds, and the card carries no event of its own, so it implements neither the surface nor the event card contract."
+    },
+    {
+      "entry": "website:shared_organizer_card",
+      "reason": "An organiser on paper (monogram, name, what they run, the next plan, a follow action), not one event: it shows no date, venue or booking state, which catch.event_card owns."
+    },
+    {
+      "entry": "website:shared_plan_card",
+      "reason": "Renders CatchText for its own copy; it is a Website v2 page part with its own layout, not a text style, so it uses catch.text rather than implementing it. Nor is it catch.event_card: it is one plan as a website link card (photo or poster, a format label, title, host, place, price and places left) that becomes a row on phones, without the event card's spotlight, when badge, counts or faces coming."
+    },
+    {
+      "entry": "website:shared_review_item",
+      "reason": "One review as an article named by the reviewer: stars, a verification badge slot, the text, the organiser's reply and a footer slot. Its stars are a catch.rating it renders, not a rating it draws. It sets its lines in CatchLegacyText and implements no text contract itself. Its name shares the item role noun with catch.index_row, catch.analytics_metric, catch.event_card, catch.icon_tile, catch.meta_row and catch.option_card, but it is one reviewer's article: no list row's leading and trailing slots, no metric, event, icon tile, meta line or selectable option."
+    },
+    {
+      "entry": "website:shared_story_card",
+      "reason": "One story in a grid of stories: a 4:3 photo, a meta line, the title, a body and a figure at the foot. It places a CatchHeroImage and CatchText in a card and implements neither the detail media nor the text contract. Nor is it a catch.event_card: it tells a story, with no date, place or booking state."
+    }
+  ],
   "react": {
     "symbol": "CatchEventCard",
     "file": "packages/web-ui/src/components/CatchEventCard.tsx",

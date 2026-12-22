@@ -3618,7 +3618,8 @@ React exports that predate this subsection migrate under blueprint Phase 7.
 The React component inventory (`web:shared-ui-adoption`, Phase 7d) already
 maps every exported React component to a contract, a T4 owner or deletion,
 and it fails when a shared export that matches a registered contract has no
-recorded `componentId` or `comparedWith`. The naming check for new shared React
+recorded `componentId` or a `surfaceComparisons` entry on the contract's
+record. The naming check for new shared React
 exports arrives in Phase 7f; until then, reviewers apply this subsection to
 new and moved React code.
 

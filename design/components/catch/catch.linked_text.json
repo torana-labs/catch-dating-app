@@ -123,5 +123,11 @@
       "catch.text"
     ],
     "reason": "Supporting text whose links sit inside the sentence. CatchText is one run of words with no links."
-  }
+  },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_linked_text",
+      "reason": "A sentence set in a text role with links drawn inside it and an optional catch.icon arrow; it composes CatchText, so it is not a text role, a typography token or an icon. catch.linked_text is the app's contract for the same idea, with tap callbacks instead of hrefs and the legal line's quieter ink; the two share the parts naming and are not yet one cross-framework contract."
+    }
+  ]
 }
