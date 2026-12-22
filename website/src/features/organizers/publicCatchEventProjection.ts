@@ -1,4 +1,5 @@
 import {withoutDatingFraming} from "./publicDatingFraming";
+import {usesLegacyCatchStripe} from "./paymentMarkets";
 import {publicExperienceActivities} from "./publicExperience";
 import {matchesJsonSchema} from "../../shared/contracts/jsonSchema";
 import {publicEventDisplaySchemas as displaySchemas} from "../../shared/contracts/generated/publicEventDisplaySchemas";
@@ -73,7 +74,9 @@ export function projectLivePublicCatchEvent(id: string, raw: unknown,
     ? data.publicRegistrationMode ?? "free" : "closed";
   if (mode !== "closed" && mode !== "free" && mode !== "paid") return null;
   if (mode === "free" && price !== 0 ||
-      mode === "paid" && (price < 100 || currency !== "INR")) return null;
+      mode === "paid" && (price < 100 || usesLegacyCatchStripe(currency))) {
+    return null;
+  }
   const priceHidden = data.priceHiddenUntilBookingOpens === true &&
     mode === "closed";
   try {
