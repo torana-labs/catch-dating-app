@@ -6,16 +6,16 @@ import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_payments/domain/organizer_key_connection.dart';
 import 'package:catch_payments/domain/organizer_refund.dart';
+import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_payments/parts/host_organizer_bill_row.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-/// Payments and billing in board order: the key-based provider sections the
-/// organizer's market offers (Khalti in Nepal), the Razorpay tile where
-/// Razorpay serves the market, the refunds the organizer owes and makes by
-/// hand, the latest Catch bill's status, the plan, the bills and what to set
-/// up. Status only: the app shows no Catch prices and no way to pay Catch or
+/// Payments and billing in board order: one connection card per provider
+/// the organizer's market offers, in catalog order, the refunds the
+/// organizer owes and makes by hand, the latest Catch bill's status, the
+/// plan, the bills and what to set up. Status only: the app shows no Catch prices and no way to pay Catch or
 /// buy a plan (App Store guideline 3.1.3(f)); bills and plans are handled on
 /// the web.
 class OrganizerPaymentsBody extends StatelessWidget {
@@ -23,6 +23,7 @@ class OrganizerPaymentsBody extends StatelessWidget {
     super.key,
     required this.state,
     required this.onAction,
+    required this.onConnection,
     this.keyConnection,
     this.onConfirmRefund,
   });
@@ -30,12 +31,20 @@ class OrganizerPaymentsBody extends StatelessWidget {
   final OrganizerPaymentsState state;
   final ValueChanged<OrganizerPaymentsAction> onAction;
 
+  /// The connect entry point every connection card sends its commands to,
+  /// with its provider (#2955).
+  final void Function(
+    CatalogPaymentProvider provider,
+    HostPaymentConnectionAction action,
+  )
+  onConnection;
+
   /// Records a refund the organizer already made in their own payment
   /// dashboard, after they confirm it in a dialog.
   final ValueChanged<OrganizerRefund>? onConfirmRefund;
 
-  /// Builds the connection section of each key provider in [state]; none
-  /// shows without it.
+  /// Builds the connection card of each provider in [state] that connects
+  /// by key; none shows without it.
   final Widget Function(OrganizerKeyPaymentProvider provider)? keyConnection;
 
   @override
@@ -54,7 +63,6 @@ class OrganizerPaymentsBody extends StatelessWidget {
       );
     }
     final bills = state.bills;
-    final ready = state.connection == HostRazorpayConnectionState.ready;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final sales = state.sales;
     String money(int minor) =>
@@ -181,10 +189,55 @@ class OrganizerPaymentsBody extends StatelessWidget {
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
-        if (keyConnection case final section?)
-          for (final provider in state.keyProviders) section(provider),
-        if (state.offersRazorpay)
-          _RazorpayTile(state: state, onAction: onAction),
+        for (final provider in state.providers)
+          ?switch (hostPaymentConnectPath(provider)) {
+            HostPaymentConnectPath.signIn => _RazorpayTile(
+              provider: provider,
+              state: state,
+              onConnection: onConnection,
+            ),
+            HostPaymentConnectPath.secretKey => switch ((
+              keyConnection,
+              hostKeyPaymentProvider(provider),
+            )) {
+              (final card?, final keyProvider?) => card(keyProvider),
+              _ => null,
+            },
+            // A provider the app cannot connect yet: its name and where it
+            // stands, with no command.
+            HostPaymentConnectPath.none => CatchSurface(
+              key: ValueKey<String>('payments-${provider.name}-card'),
+              child: CatchStack(
+                children: [
+                  CatchStack(
+                    direction: CatchStackDirection.row,
+                    justify: CatchStackJustify.between,
+                    align: CatchStackAlign.center,
+                    children: [
+                      Flexible(
+                        child: CatchText(
+                          l10n.hostPaymentConnectionAccountTitle(
+                            providerLabel: provider.label,
+                          ),
+                          variant: CatchTextVariant.titleRow,
+                        ),
+                      ),
+                      CatchBadge(
+                        label: l10n.hostPaymentConnectionNotConnected,
+                        dot: true,
+                      ),
+                    ],
+                  ),
+                  CatchText(
+                    l10n.hostPaymentConnectionNotInApp(
+                      providerLabel: provider.label,
+                    ),
+                    variant: CatchTextVariant.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+          },
         // Refunds that cannot be read are guests waiting on money, so the
         // owner sees why and can retry; while loading or empty nothing shows.
         if (state.refunds == null && state.refundsError != null)
@@ -258,28 +311,41 @@ class OrganizerPaymentsBody extends StatelessWidget {
         CatchSection(
           title: l10n.hostOrganizerSetUpTitle,
           children: [
-            if (state.offersRazorpay)
-              CatchIndexRow(
-                key: const ValueKey<String>('payments-row-razorpay'),
-                title: l10n.hostOrganizerSetUpRazorpay,
-                subtitle: ready
-                    ? state.readyConnection?.accountId
-                    : l10n.hostOrganizerSetUpRazorpayNote,
-                value: ready
-                    ? l10n.hostOrganizerRazorpayConnected
-                    : l10n.hostOrganizerRazorpayNotConnected,
-                density: CatchIndexRowSize.regular,
-                chevron: true,
-                onTap: state.connectionPending || state.setup?.available != true
-                    ? null
-                    : () => onAction(switch (state.connection) {
-                        HostRazorpayConnectionState.ready =>
-                          OrganizerPaymentsAction.disconnect,
-                        HostRazorpayConnectionState.notConnected ||
-                        null => OrganizerPaymentsAction.connect,
-                        _ => OrganizerPaymentsAction.reconnect,
-                      }),
-              ),
+            // The sign-in provider's account, and the command that fits
+            // where it stands.
+            for (final provider in state.providers)
+              if (hostPaymentConnectPath(provider) ==
+                  HostPaymentConnectPath.signIn)
+                CatchIndexRow(
+                  key: ValueKey<String>('payments-row-${provider.name}'),
+                  title: l10n.hostPaymentConnectionAccountTitle(
+                    providerLabel: provider.label,
+                  ),
+                  subtitle:
+                      state.connectionOf(provider) ==
+                          HostPaymentConnectionState.ready
+                      ? state.readyConnection?.accountId
+                      : l10n.hostOrganizerSetUpRazorpayNote,
+                  value:
+                      state.connectionOf(provider) ==
+                          HostPaymentConnectionState.ready
+                      ? l10n.hostOrganizerRazorpayConnected
+                      : l10n.hostOrganizerRazorpayNotConnected,
+                  density: CatchIndexRowSize.regular,
+                  chevron: true,
+                  onTap:
+                      state.connectionPending || state.setup?.available != true
+                      ? null
+                      : () => onConnection(provider, switch (state.connectionOf(
+                          provider,
+                        )) {
+                          HostPaymentConnectionState.ready =>
+                            HostPaymentConnectionAction.disconnect,
+                          HostPaymentConnectionState.notConnected ||
+                          null => HostPaymentConnectionAction.connect,
+                          _ => HostPaymentConnectionAction.reconnect,
+                        }),
+                ),
             CatchIndexRow(
               key: const ValueKey<String>('payments-row-refunds'),
               title: l10n.hostOrganizerSetUpRefunds,
@@ -295,20 +361,29 @@ class OrganizerPaymentsBody extends StatelessWidget {
   }
 }
 
-/// The Razorpay connection: whether guests can pay the organizer, and the
-/// one command that moves it on.
+/// The connection of the provider that connects by sign-in: whether guests
+/// can pay the organizer, and the one command that moves it on. Razorpay is
+/// the only such provider, so its copy stays Razorpay's.
 class _RazorpayTile extends StatelessWidget {
-  const _RazorpayTile({required this.state, required this.onAction});
+  const _RazorpayTile({
+    required this.provider,
+    required this.state,
+    required this.onConnection,
+  });
 
+  final CatalogPaymentProvider provider;
   final OrganizerPaymentsState state;
-  final ValueChanged<OrganizerPaymentsAction> onAction;
+  final void Function(CatalogPaymentProvider, HostPaymentConnectionAction)
+  onConnection;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final setup = state.setup;
-    final connection = state.connection;
+    final connection = state.connectionOf(provider);
     final error = state.connectionError;
+    void send(HostPaymentConnectionAction action) =>
+        onConnection(provider, action);
     if (setup == null) {
       return error == null
           ? CatchSkeleton.content(
@@ -324,33 +399,33 @@ class _RazorpayTile extends StatelessWidget {
               tone: CatchNoticeTone.warning,
               action: CatchNoticeAction(
                 label: l10n.hostOrganizerRetry,
-                onPressed: () =>
-                    onAction(OrganizerPaymentsAction.retryConnection),
+                onPressed: () => send(HostPaymentConnectionAction.retry),
               ),
             );
     }
     final (label, tone) = switch (connection) {
-      HostRazorpayConnectionState.ready => (
+      HostPaymentConnectionState.ready => (
         l10n.hostOrganizerRazorpayConnected,
         CatchBadgeTone.success,
       ),
-      HostRazorpayConnectionState.connecting => (
+      HostPaymentConnectionState.connecting => (
         l10n.hostOrganizerRazorpayConnecting,
         CatchBadgeTone.warning,
       ),
-      HostRazorpayConnectionState.needsReconnect => (
+      HostPaymentConnectionState.needsReconnect => (
         l10n.hostOrganizerRazorpayNeedsReconnect,
         CatchBadgeTone.warning,
       ),
-      HostRazorpayConnectionState.notConnected ||
+      HostPaymentConnectionState.notConnected ||
       null => (l10n.hostOrganizerRazorpayNotConnected, CatchBadgeTone.neutral),
     };
     final pending = state.connectionPending;
+    final keyPrefix = 'payments-${provider.name}';
     final CatchButton? button = !setup.available
         ? null
         : switch (connection) {
-            HostRazorpayConnectionState.ready => CatchButton(
-              key: const ValueKey<String>('payments-razorpay-refresh'),
+            HostPaymentConnectionState.ready => CatchButton(
+              key: ValueKey<String>('$keyPrefix-refresh'),
               label: l10n.hostOrganizerRazorpayRefresh,
               variant: CatchButtonVariant.quiet,
               size: CatchButtonSize.sm,
@@ -359,10 +434,10 @@ class _RazorpayTile extends StatelessWidget {
                   : CatchButtonStatus.idle,
               onPressed: pending
                   ? null
-                  : () => onAction(OrganizerPaymentsAction.refresh),
+                  : () => send(HostPaymentConnectionAction.refresh),
             ),
-            HostRazorpayConnectionState.notConnected || null => CatchButton(
-              key: const ValueKey<String>('payments-razorpay-connect'),
+            HostPaymentConnectionState.notConnected || null => CatchButton(
+              key: ValueKey<String>('$keyPrefix-connect'),
               label: l10n.hostOrganizerRazorpayConnect,
               size: CatchButtonSize.sm,
               trailing: CatchIcon(CatchIcons.openExternal),
@@ -371,10 +446,10 @@ class _RazorpayTile extends StatelessWidget {
                   : CatchButtonStatus.idle,
               onPressed: pending
                   ? null
-                  : () => onAction(OrganizerPaymentsAction.connect),
+                  : () => send(HostPaymentConnectionAction.connect),
             ),
             _ => CatchButton(
-              key: const ValueKey<String>('payments-razorpay-reconnect'),
+              key: ValueKey<String>('$keyPrefix-reconnect'),
               label: l10n.hostOrganizerRazorpayReconnect,
               size: CatchButtonSize.sm,
               trailing: CatchIcon(CatchIcons.openExternal),
@@ -383,10 +458,11 @@ class _RazorpayTile extends StatelessWidget {
                   : CatchButtonStatus.idle,
               onPressed: pending
                   ? null
-                  : () => onAction(OrganizerPaymentsAction.reconnect),
+                  : () => send(HostPaymentConnectionAction.reconnect),
             ),
           };
     return CatchSurface(
+      key: ValueKey<String>('$keyPrefix-card'),
       child: CatchStack(
         children: [
           CatchStack(
@@ -406,7 +482,7 @@ class _RazorpayTile extends StatelessWidget {
           CatchText(
             !setup.available
                 ? l10n.hostOrganizerRazorpayUnavailable
-                : connection == HostRazorpayConnectionState.ready
+                : connection == HostPaymentConnectionState.ready
                 ? l10n.hostOrganizerRazorpayReadyBody
                 : setup.authorizationRevoked
                 ? l10n.hostOrganizerRazorpayRevokedBody

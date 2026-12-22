@@ -2,9 +2,13 @@ import 'dart:async';
 
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_host_app/forms/host_form_payment_controller.dart';
+import 'package:catch_host_app/onboarding/onboarding_controller.dart';
 import 'package:catch_host_app/onboarding/setup_payments_body.dart';
 import 'package:catch_host_app/onboarding/setup_state.dart';
+import 'package:catch_host_app/organizer/payments_state.dart';
+import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -14,10 +18,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Setup step three of three, "Getting paid".
 ///
-/// It reads the page's Razorpay connection through the payouts connection
-/// controller; Connect Razorpay runs its `connect` (or `reconnect` for a
-/// stale connection), which opens Razorpay's sign-in. Finish and Skip for
-/// now both move to Done: payouts can be connected later from Payouts.
+/// It follows the providers of the page's market. Where one connects by
+/// sign-in (Razorpay in India), it reads that connection through the payouts
+/// connection controller, and Connect runs its `connect` (or `reconnect`
+/// for a stale connection), which opens the provider's sign-in. Elsewhere it
+/// names the market's first provider and where to connect it. Finish and
+/// Skip for now both move to Done: payouts can be connected later from
+/// Payments and billing.
 class HostSetupPaymentsScreen extends ConsumerWidget {
   const HostSetupPaymentsScreen({
     super.key,
@@ -31,11 +38,28 @@ class HostSetupPaymentsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final providers = organizerProvidersForCurrency(
+      currencyCodeForCityName(ref.watch(hostSetupControllerProvider).cityId),
+    );
+    final signIn = providers
+        .where(
+          (provider) =>
+              hostPaymentConnectPath(provider) == HostPaymentConnectPath.signIn,
+        )
+        .firstOrNull;
     final provider = hostFormPaymentControllerProvider(organizerId);
-    final setup = catchAsyncStateFromAsyncValue(ref.watch(provider));
-    final value = setup.value;
-    final status = hostSetupPayoutStatus(setup);
-    final error = value?.error ?? (value == null ? setup.error : null);
+    final setup = signIn == null
+        ? null
+        : catchAsyncStateFromAsyncValue(ref.watch(provider));
+    final value = setup?.value;
+    final status = setup == null
+        ? switch (hostPaymentConnectPath(providers.first)) {
+            HostPaymentConnectPath.secretKey =>
+              HostSetupPayoutStatus.connectLater,
+            _ => HostSetupPayoutStatus.notInApp,
+          }
+        : hostSetupPayoutStatus(setup);
+    final error = value?.error ?? (value == null ? setup?.error : null);
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('host-setup-payments'),
@@ -53,6 +77,7 @@ class HostSetupPaymentsScreen extends ConsumerWidget {
         ),
         body: HostSetupPaymentsBody(
           status: status,
+          providerLabel: (signIn ?? providers.first).label,
           pending: value?.pending ?? false,
           error: error == null
               ? null
@@ -98,12 +123,12 @@ HostSetupPayoutStatus hostSetupPayoutStatus(
         : HostSetupPayoutStatus.loading;
   }
   if (!setup.available) return HostSetupPayoutStatus.unavailable;
-  return switch (setup.razorpayConnectionState) {
-    HostRazorpayConnectionState.notConnected =>
+  return switch (setup.connectionState) {
+    HostPaymentConnectionState.notConnected =>
       HostSetupPayoutStatus.notConnected,
-    HostRazorpayConnectionState.connecting => HostSetupPayoutStatus.connecting,
-    HostRazorpayConnectionState.ready => HostSetupPayoutStatus.connected,
-    HostRazorpayConnectionState.needsReconnect =>
+    HostPaymentConnectionState.connecting => HostSetupPayoutStatus.connecting,
+    HostPaymentConnectionState.ready => HostSetupPayoutStatus.connected,
+    HostPaymentConnectionState.needsReconnect =>
       HostSetupPayoutStatus.needsReconnect,
   };
 }

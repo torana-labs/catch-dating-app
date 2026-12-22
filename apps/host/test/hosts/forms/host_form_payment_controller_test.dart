@@ -153,8 +153,8 @@ void main() {
       final container = setup(repository, opened);
       final initial = await container.read(provider.future);
       expect(
-        initial.setup.razorpayConnectionState,
-        HostRazorpayConnectionState.needsReconnect,
+        initial.setup.connectionState,
+        HostPaymentConnectionState.needsReconnect,
       );
       await container.read(provider.notifier).reconnect();
       expect(repository.actions, [
@@ -172,4 +172,84 @@ void main() {
       expect(opened.single.host, 'auth.razorpay.com');
     },
   );
+
+  group('HostPaymentConnectionState', () {
+    HostPaymentConnectionState of(
+      List<(HostFormPaymentConnectionStatus, bool)> connections,
+    ) => HostPaymentConnectionState.fromConnections([
+      for (final (status, ready) in connections) (status: status, ready: ready),
+    ]);
+
+    test('no connection document means not connected', () {
+      expect(of(const []), HostPaymentConnectionState.notConnected);
+      expect(
+        of(const [(HostFormPaymentConnectionStatus.disconnected, false)]),
+        HostPaymentConnectionState.notConnected,
+      );
+    });
+
+    test('each document status maps to where the provider stands', () {
+      expect(
+        of(const [(HostFormPaymentConnectionStatus.connecting, false)]),
+        HostPaymentConnectionState.connecting,
+      );
+      expect(
+        of(const [(HostFormPaymentConnectionStatus.ready, true)]),
+        HostPaymentConnectionState.ready,
+      );
+      expect(
+        of(const [(HostFormPaymentConnectionStatus.needsAttention, false)]),
+        HostPaymentConnectionState.needsReconnect,
+      );
+      // `ready` that fails the server's readiness check needs reconnecting.
+      expect(
+        of(const [(HostFormPaymentConnectionStatus.ready, false)]),
+        HostPaymentConnectionState.needsReconnect,
+      );
+    });
+
+    test('one ready connection wins; a stuck one beside a pending one does '
+        'not', () {
+      expect(
+        of(const [
+          (HostFormPaymentConnectionStatus.needsAttention, false),
+          (HostFormPaymentConnectionStatus.ready, true),
+        ]),
+        HostPaymentConnectionState.ready,
+      );
+      expect(
+        of(const [
+          (HostFormPaymentConnectionStatus.connecting, false),
+          (HostFormPaymentConnectionStatus.needsAttention, false),
+          (HostFormPaymentConnectionStatus.disconnected, false),
+        ]),
+        HostPaymentConnectionState.needsReconnect,
+      );
+    });
+
+    test('a setup reads its own connections the same way', () {
+      expect(
+        const HostFormPaymentSetup(
+          available: true,
+          connections: [],
+        ).connectionState,
+        HostPaymentConnectionState.notConnected,
+      );
+      expect(
+        const HostFormPaymentSetup(
+          available: true,
+          connections: [
+            HostFormPaymentConnection(
+              connectionId: 'webhook_pending',
+              status: HostFormPaymentConnectionStatus.ready,
+              mode: HostFormPaymentMode.live,
+              accountId: 'acc_LanternLane',
+              webhookVerified: false,
+            ),
+          ],
+        ).connectionState,
+        HostPaymentConnectionState.needsReconnect,
+      );
+    });
+  });
 }

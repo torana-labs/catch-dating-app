@@ -76,10 +76,10 @@ class HostRazorpayConnectionSection extends StatelessWidget {
     final l10n = context.l10n;
     final setup = state.setup;
     final connections = setup.liveConnections;
-    final connection = setup.razorpayConnectionState;
-    final ready = connection == HostRazorpayConnectionState.ready;
+    final connection = setup.connectionState;
+    final ready = connection == HostPaymentConnectionState.ready;
     final needsReconnect =
-        connection == HostRazorpayConnectionState.needsReconnect;
+        connection == HostPaymentConnectionState.needsReconnect;
     return CatchSection.fieldRows(
       title: l10n.hostsHostPaymentAccountCardTitlePayouts,
       trailing: CatchBadge.functional(

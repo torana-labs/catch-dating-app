@@ -3,13 +3,13 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Where the page's Razorpay connection stands, as payouts reads it.
+/// Where the page's payment connection stands, as payouts reads it.
 enum HostSetupPayoutStatus {
   /// The connection list is still being read.
   loading,
   notConnected,
 
-  /// Razorpay has the request; the connection is not live yet.
+  /// The provider has the request; the connection is not live yet.
   connecting,
   connected,
 
@@ -18,20 +18,33 @@ enum HostSetupPayoutStatus {
 
   /// Connections are not open for this page.
   unavailable,
+
+  /// The market's provider connects by key, from Payments and billing.
+  connectLater,
+
+  /// The app cannot connect the market's provider yet.
+  notInApp,
 }
 
-/// Setup step three: connect Razorpay, what Catch costs, and why skipping
-/// is fine for free events.
+/// Setup step three: connect the market's provider, what Catch costs, and
+/// why skipping is fine for free events. Razorpay, the provider that
+/// connects here by sign-in, keeps its own copy.
 class HostSetupPaymentsBody extends StatelessWidget {
   const HostSetupPaymentsBody({
     super.key,
     required this.status,
     required this.pending,
     required this.onConnect,
+    this.providerLabel,
     this.error,
   });
 
   final HostSetupPayoutStatus status;
+
+  /// The market's provider, as the payments catalog names it; read for
+  /// [HostSetupPayoutStatus.connectLater] and
+  /// [HostSetupPayoutStatus.notInApp].
+  final String? providerLabel;
 
   /// A connect request is in flight.
   final bool pending;
@@ -50,6 +63,15 @@ class HostSetupPaymentsBody extends StatelessWidget {
         !pending &&
         (status == HostSetupPayoutStatus.notConnected ||
             status == HostSetupPayoutStatus.needsReconnect);
+    final label = providerLabel ?? '';
+    final elsewhere = switch (status) {
+      HostSetupPayoutStatus.connectLater =>
+        l10n.hostPaymentConnectionSetupLater(providerLabel: label),
+      HostSetupPayoutStatus.notInApp => l10n.hostPaymentConnectionNotInApp(
+        providerLabel: label,
+      ),
+      _ => null,
+    };
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
@@ -60,39 +82,45 @@ class HostSetupPaymentsBody extends StatelessWidget {
             align: CatchStackAlign.start,
             children: [
               CatchText(
-                l10n.hostOnboardingPaymentsConnectTitle,
+                elsewhere == null
+                    ? l10n.hostOnboardingPaymentsConnectTitle
+                    : l10n.hostPaymentConnectionSetupTitle(
+                        providerLabel: label,
+                      ),
                 variant: CatchTextVariant.displaySm,
               ),
-              CatchText(l10n.hostOnboardingPaymentsConnectBody),
-              switch (status) {
-                HostSetupPayoutStatus.connected => CatchBadge(
-                  label: l10n.hostOnboardingPaymentsConnected,
-                  tone: CatchBadgeTone.success,
-                  icon: CatchIcons.success,
-                ),
-                HostSetupPayoutStatus.connecting => CatchText(
-                  l10n.hostOnboardingPaymentsConnecting,
-                  variant: CatchTextVariant.bodySmall,
-                ),
-                HostSetupPayoutStatus.unavailable => CatchText(
-                  l10n.hostOnboardingPaymentsUnavailable,
-                  variant: CatchTextVariant.bodySmall,
-                ),
-                _ => CatchButton(
-                  key: const ValueKey<String>('host-setup-connect'),
-                  label: connectLabel,
-                  onPressed: canConnect ? onConnect : null,
-                  size: CatchButtonSize.md,
-                  status: pending || status == HostSetupPayoutStatus.loading
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  trailing: CatchIcon(
-                    CatchIcons.openExternal,
-                    size: CatchIconSize.md,
+              CatchText(elsewhere ?? l10n.hostOnboardingPaymentsConnectBody),
+              if (elsewhere == null)
+                switch (status) {
+                  HostSetupPayoutStatus.connected => CatchBadge(
+                    label: l10n.hostOnboardingPaymentsConnected,
+                    tone: CatchBadgeTone.success,
+                    icon: CatchIcons.success,
                   ),
-                ),
-              },
-              if (status != HostSetupPayoutStatus.connected)
+                  HostSetupPayoutStatus.connecting => CatchText(
+                    l10n.hostOnboardingPaymentsConnecting,
+                    variant: CatchTextVariant.bodySmall,
+                  ),
+                  HostSetupPayoutStatus.unavailable => CatchText(
+                    l10n.hostOnboardingPaymentsUnavailable,
+                    variant: CatchTextVariant.bodySmall,
+                  ),
+                  _ => CatchButton(
+                    key: const ValueKey<String>('host-setup-connect'),
+                    label: connectLabel,
+                    onPressed: canConnect ? onConnect : null,
+                    size: CatchButtonSize.md,
+                    status: pending || status == HostSetupPayoutStatus.loading
+                        ? CatchButtonStatus.loading
+                        : CatchButtonStatus.idle,
+                    trailing: CatchIcon(
+                      CatchIcons.openExternal,
+                      size: CatchIconSize.md,
+                    ),
+                  ),
+                },
+              if (elsewhere == null &&
+                  status != HostSetupPayoutStatus.connected)
                 CatchText(
                   l10n.hostOnboardingPaymentsNoAccount,
                   variant: CatchTextVariant.bodySmall,
