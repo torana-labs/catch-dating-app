@@ -1,4 +1,6 @@
 import 'package:catch_organizers/domain/agent_connection.dart';
+import 'package:catch_organizers/domain/organizer_tags.dart';
+import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
@@ -67,7 +69,9 @@ AgentConnectionsRepository agentConnectionsRepository(Ref ref) =>
     AgentConnectionsRepository(ref.watch(firebaseFunctionsProvider));
 
 /// The agents connected to one organizer, newest connection first, read once
-/// per visit.
+/// per visit and again once one is disconnected.
 @riverpod
-Future<List<AgentConnection>> agentConnections(Ref ref, String organizerId) =>
-    ref.watch(agentConnectionsRepositoryProvider).list(organizerId);
+Future<List<AgentConnection>> agentConnections(Ref ref, String organizerId) {
+  ref.providesTags({OrganizerTags.connectedAgents(organizerId)});
+  return ref.watch(agentConnectionsRepositoryProvider).list(organizerId);
+}

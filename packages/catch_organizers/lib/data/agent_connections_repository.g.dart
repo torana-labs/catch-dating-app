@@ -59,13 +59,13 @@ String _$agentConnectionsRepositoryHash() =>
     r'77bfcd879ff46726d4b9a8294088559dbfd586ae';
 
 /// The agents connected to one organizer, newest connection first, read once
-/// per visit.
+/// per visit and again once one is disconnected.
 
 @ProviderFor(agentConnections)
 final agentConnectionsProvider = AgentConnectionsFamily._();
 
 /// The agents connected to one organizer, newest connection first, read once
-/// per visit.
+/// per visit and again once one is disconnected.
 
 final class AgentConnectionsProvider
     extends
@@ -78,7 +78,7 @@ final class AgentConnectionsProvider
         $FutureModifier<List<AgentConnection>>,
         $FutureProvider<List<AgentConnection>> {
   /// The agents connected to one organizer, newest connection first, read once
-  /// per visit.
+  /// per visit and again once one is disconnected.
   AgentConnectionsProvider._({
     required AgentConnectionsFamily super.from,
     required String super.argument,
@@ -123,10 +123,10 @@ final class AgentConnectionsProvider
   }
 }
 
-String _$agentConnectionsHash() => r'd0eaef8151beb9427a96ffd3a4af92992cfae9e6';
+String _$agentConnectionsHash() => r'32e0f903abd788199f80fb99a92fbde4d8af4b9a';
 
 /// The agents connected to one organizer, newest connection first, read once
-/// per visit.
+/// per visit and again once one is disconnected.
 
 final class AgentConnectionsFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<AgentConnection>>, String> {
@@ -140,7 +140,7 @@ final class AgentConnectionsFamily extends $Family
       );
 
   /// The agents connected to one organizer, newest connection first, read once
-  /// per visit.
+  /// per visit and again once one is disconnected.
 
   AgentConnectionsProvider call(String organizerId) =>
       AgentConnectionsProvider._(argument: organizerId, from: this);

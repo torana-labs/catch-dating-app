@@ -8,7 +8,9 @@ import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/agent_connections_repository.dart';
 import 'package:catch_organizers/domain/agent_connection.dart';
+import 'package:catch_organizers/domain/organizer_tags.dart';
 import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -138,15 +140,15 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
       );
       if (confirmed != true || !mounted) return;
       setState(() => _disconnectingId = agent.id);
-      await organizerAgentDisconnectMutation.run(
-        ref,
-        (tx) => tx
+      await organizerAgentDisconnectMutation.run(ref, (tx) async {
+        final tags = tx.get(cacheTagsProvider);
+        await tx
             .get(agentConnectionsRepositoryProvider)
-            .disconnect(organizerId: organizerId, connectionId: agent.id),
-      );
+            .disconnect(organizerId: organizerId, connectionId: agent.id);
+        _ended.add(agent.id);
+        tags.invalidate({OrganizerTags.connectedAgents(organizerId)});
+      });
       if (!mounted) return;
-      _ended.add(agent.id);
-      ref.invalidate(agentConnectionsProvider(organizerId));
       showCatchNotice(
         context,
         l10n.hostOrganizerAgentsDisconnected(agent: name),

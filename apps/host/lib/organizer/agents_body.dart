@@ -5,7 +5,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-/// The organizer's connected agents, a card each: its name, who connected it
+/// The organizer's connected agents, a row each: its name, who connected it
 /// and when, when it was last active, what it can do, then Disconnect. With
 /// none, the address an agent connects to and a way to copy it.
 class OrganizerAgentsBody extends StatelessWidget {
@@ -57,45 +57,63 @@ class OrganizerAgentsBody extends StatelessWidget {
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
-        for (final agent in state.agents)
-          _AgentCard(
-            key: ValueKey<String>('organizer-agent-${agent.id}'),
-            agent: agent,
-            now: state.now,
-            disconnecting: state.disconnectingId == agent.id,
-            onDisconnect: state.disconnecting
-                ? null
-                : () => onDisconnect(agent),
-          ),
+        CatchSection(
+          children: [
+            for (final agent in state.agents)
+              CatchIndexRow(
+                key: ValueKey<String>('organizer-agent-${agent.id}'),
+                title: organizerAgentName(l10n, agent),
+                titleMaxLines: 2,
+                density: CatchIndexRowSize.regular,
+                onTap: null,
+                footer: CatchStack(
+                  align: CatchStackAlign.start,
+                  children: [
+                    CatchStack(
+                      gap: CatchStackGap.g4,
+                      align: CatchStackAlign.start,
+                      children: [
+                        for (final fact in _facts(context, agent))
+                          CatchText(
+                            fact,
+                            variant: CatchTextVariant.bodyMeta,
+                            tone: CatchTextTone.secondary,
+                          ),
+                      ],
+                    ),
+                    CatchButton(
+                      label: l10n.hostOrganizerAgentsDisconnect,
+                      semanticsLabel: l10n.hostOrganizerAgentsDisconnectLabel(
+                        agent: organizerAgentName(l10n, agent),
+                      ),
+                      variant: CatchButtonVariant.secondary,
+                      size: CatchButtonSize.sm,
+                      status: state.disconnectingId == agent.id
+                          ? CatchButtonStatus.loading
+                          : CatchButtonStatus.idle,
+                      onPressed: state.disconnecting
+                          ? null
+                          : () => onDisconnect(agent),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ],
     );
   }
-}
 
-class _AgentCard extends StatelessWidget {
-  const _AgentCard({
-    super.key,
-    required this.agent,
-    required this.now,
-    required this.disconnecting,
-    required this.onDisconnect,
-  });
-
-  final AgentConnection agent;
-  final DateTime now;
-  final bool disconnecting;
-  final VoidCallback? onDisconnect;
-
-  @override
-  Widget build(BuildContext context) {
+  /// Who connected [agent] and when, when it was last active, and what it can
+  /// do.
+  List<String> _facts(BuildContext context, AgentConnection agent) {
     final l10n = context.l10n;
-    final name = organizerAgentName(l10n, agent);
     final day = DateFormat.yMMMd(
       Localizations.localeOf(context).toLanguageTag(),
     );
     final connected = day.format(agent.connectedAt.toLocal());
-    final activity = organizerAgentActivity(agent.lastActiveAt, now);
-    final facts = [
+    final activity = organizerAgentActivity(agent.lastActiveAt, state.now);
+    return [
       if (agent.mine)
         l10n.hostOrganizerAgentsConnectedByYou(date: connected)
       else if (agent.memberName case final member?)
@@ -117,38 +135,6 @@ class _AgentCard extends StatelessWidget {
       },
       if (agent.scopeTitles.isNotEmpty) agent.scopeTitles.join(', '),
     ];
-    return CatchSurface(
-      child: CatchStack(
-        align: CatchStackAlign.start,
-        children: [
-          CatchStack(
-            gap: CatchStackGap.g4,
-            align: CatchStackAlign.start,
-            children: [
-              CatchText(name, variant: CatchTextVariant.titleRow),
-              for (final fact in facts)
-                CatchText(
-                  fact,
-                  variant: CatchTextVariant.bodyMeta,
-                  tone: CatchTextTone.secondary,
-                ),
-            ],
-          ),
-          CatchButton(
-            label: l10n.hostOrganizerAgentsDisconnect,
-            semanticsLabel: l10n.hostOrganizerAgentsDisconnectLabel(
-              agent: name,
-            ),
-            variant: CatchButtonVariant.secondary,
-            size: CatchButtonSize.sm,
-            status: disconnecting
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: onDisconnect,
-          ),
-        ],
-      ),
-    );
   }
 }
 
