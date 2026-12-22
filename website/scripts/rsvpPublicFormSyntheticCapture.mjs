@@ -296,7 +296,7 @@ createRoot(document.getElementById("root")).render(<QueryClientProvider client={
       // Pre-bundle every dependency the form reaches through @catch/web-ui, so Vite
       // never re-optimizes and reloads the page mid-capture.
       optimizeDeps: {entries: [entry], include: [
-        "react", "react-dom/client", "react-router", "lucide-react", "lottie-web/build/player/lottie_light",
+        "react", "react-dom", "react-dom/client", "react-router", "lucide-react", "lottie-web/build/player/lottie_light",
         "qrcode-generator", ...(domainMode ? ["@tanstack/react-query"] : []),
       ]},
       server: {host: "127.0.0.1", port: 0, fs: {allow: [snapshot]}},

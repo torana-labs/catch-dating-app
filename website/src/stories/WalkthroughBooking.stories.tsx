@@ -1,6 +1,9 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {expect, userEvent, within} from "storybook/test";
+import {useState} from "react";
+import {expect, userEvent, waitFor, within} from "storybook/test";
 import {walkthroughBookingCopy as copy} from "@content/walkthroughBooking";
+import {signInCopy} from "../content/account";
+import {provideSignInClient} from "../features/account/signInClientContext";
 import walkthroughPage from "@content/playbook/pages/host/walkthrough.json";
 import type {PlaybookLeadForm} from "@content/playbook/playbookContract";
 import {walkthroughBookingNode} from "../features/walkthroughs/WalkthroughBooking";
@@ -8,6 +11,7 @@ import {provideWalkthroughDeps, type WalkthroughDeps} from "../features/walkthro
 import {WalkthroughManagePage} from "../features/walkthroughs/WalkthroughManagePage";
 import {PageShell} from "../shared/site";
 import {
+  scriptedSignInClient,
   scriptedWalkthroughClient,
   walkthroughBookingClosed,
   walkthroughFixtureBookingId,
@@ -54,6 +58,81 @@ async function details(canvasElement: HTMLElement) {
   await userEvent.type(canvas.getByRole("textbox", {name: /Organisation/u}), "Harbour Lane Studio");
   await userEvent.type(canvas.getByRole("textbox", {name: /What you run/u}), "Pottery evenings");
 }
+
+/**
+ * Signing in from the details step, in a real browser, to the booking. The
+ * sign-in sheet's code form sits under the details form's button; a code
+ * form nested in the page's form never reached React (the browser stops a
+ * nested form's submit at the outer form) and "Text me a code" reloaded the
+ * page instead. A failed send, a wrong code and an expired code each say so,
+ * and the chosen time and the typed details survive them.
+ */
+function SignInAndBook() {
+  const [{walkthrough, signIn}] = useState(() => {
+    const scripted = scriptedWalkthroughClient({caller: null});
+    const sheet = scriptedSignInClient({sends: ["fails", "ok"], onSignedIn: () => scripted.signIn()});
+    (window as {walkthroughSignInStory?: unknown}).walkthroughSignInStory = {calls: scripted.calls, sent: sheet.sent};
+    return {walkthrough: {client: scripted.client, timeZone: "Asia/Kolkata"}, signIn: sheet};
+  });
+  return (
+    <div style={{container: "catch-site / inline-size", margin: "0 auto", width: 360}}>
+      <PageShell>
+        {provideSignInClient(signIn, provideWalkthroughDeps(walkthrough,
+          walkthroughBookingNode({form, pageId: "host_walkthrough", sectionId: "book", fallback})))}
+      </PageShell>
+    </div>
+  );
+}
+
+export const SignInAndBook360: Story = {
+  name: "Sign in from the details step and book · 360",
+  render: () => <SignInAndBook />,
+  play: async ({canvasElement}) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const marker = Symbol.for("walkthrough-sign-in-same-document");
+    (window as unknown as Record<symbol, boolean>)[marker] = true;
+    await pick(canvasElement, "Tue 24 Nov", "11:00 AM");
+    await details(canvasElement);
+    await userEvent.click(within(canvasElement).getByRole("button", {name: copy.phone.confirmAndBook}));
+    const sheet = within(await page.findByRole("dialog", {name: signInCopy.title}));
+    // The number field's country lane loads lazily behind a read-only stand-in; type once it has.
+    const phoneName = new RegExp(signInCopy.phone, "u");
+    await waitFor(() => expect(sheet.getByRole("textbox", {name: phoneName})).not.toHaveAttribute("readonly"));
+    const number = sheet.getByRole("textbox", {name: phoneName});
+    await userEvent.type(number, "9800000001");
+    await expect(number).toHaveValue("9800000001");
+
+    // A send that fails says so, and nothing typed is lost.
+    await userEvent.click(sheet.getByRole("button", {name: signInCopy.sendCode}));
+    await expect(await sheet.findByText(signInCopy.failed)).toBeInTheDocument();
+    await expect((window as unknown as Record<symbol, boolean>)[marker]).toBe(true);
+    await expect(within(canvasElement).getByRole("textbox", {name: /Your name/u})).toHaveValue("Asha Rivera");
+
+    // The next send opens the code step.
+    await userEvent.click(sheet.getByRole("button", {name: signInCopy.sendCode}));
+    const code = await sheet.findByRole("textbox", {name: signInCopy.code});
+    await userEvent.type(code, "111111");
+    await userEvent.click(sheet.getByRole("button", {name: signInCopy.verify}));
+    await expect(await sheet.findByText(signInCopy.incorrectCode)).toBeInTheDocument();
+
+    // An expired code says so and asks for a new one.
+    await userEvent.clear(sheet.getByRole("textbox", {name: signInCopy.code}));
+    await userEvent.type(sheet.getByRole("textbox", {name: signInCopy.code}), "000000");
+    await userEvent.click(sheet.getByRole("button", {name: signInCopy.verify}));
+    await expect(await sheet.findByText(signInCopy.expired)).toBeInTheDocument();
+
+    // A new code, entered right, books the chosen time with the typed details.
+    await userEvent.click(sheet.getByRole("button", {name: signInCopy.sendCode}));
+    await userEvent.type(await sheet.findByRole("textbox", {name: signInCopy.code}), "123456");
+    await userEvent.click(sheet.getByRole("button", {name: signInCopy.verify}));
+    await expect(await within(canvasElement).findByText(copy.done.next)).toBeInTheDocument();
+    const story = (window as {walkthroughSignInStory?: {calls: {book: {name?: string; slotStartAt: string}[]}; sent: string[]}}).walkthroughSignInStory!;
+    await expect(story.sent).toEqual(["+919800000001", "+919800000001", "+919800000001"]);
+    await expect(story.calls.book).toHaveLength(1);
+    await expect(story.calls.book[0]).toMatchObject({name: "Asha Rivera", slotStartAt: "2026-11-24T05:30:00.000Z"});
+    await expect((window as unknown as Record<symbol, boolean>)[marker]).toBe(true);
+  },
+};
 
 type Step = {name: string; deps: () => WalkthroughDeps; play?: (canvasElement: HTMLElement) => Promise<void>};
 

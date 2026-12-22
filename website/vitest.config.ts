@@ -25,7 +25,7 @@ export default mergeConfig(
               replacement: path.join(dirname, "src/stories/fixtures/syntheticHostListings.json"),
             }],
             include: ["src/**/*.test.{ts,tsx}"],
-            setupFiles: ["src/stories/fixtures/phoneLaneSetup.tsx"],
+            setupFiles: ["src/stories/fixtures/phoneLaneSetup.tsx", "src/stories/fixtures/noNestedFormsSetup.ts"],
             mockReset: true,
             restoreMocks: true,
           },

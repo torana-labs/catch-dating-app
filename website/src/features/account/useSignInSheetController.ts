@@ -7,6 +7,7 @@ import {interpolateContent as fill} from "@content/interpolate";
 import {signedInHintKey, writeLocal} from "./signInModel";
 import {catchPhoneE164} from "@catch/web-ui/phone";
 import {activePhoneCountry} from "@content/markets";
+import {useSignInClient} from "./signInClientContext";
 
 export type SignInStage = "start" | "code";
 /** Seconds before another code may be sent: the apps' CatchMotion.authOtpResendCooldown. */
@@ -17,11 +18,12 @@ const quiet: FormStatus = {message: "", tone: ""};
  * The one sign-in sheet's state, as in the apps: a phone number, then a
  * six-digit code. It signs in to, or links the phone to, the same Firebase
  * UID the apps use; there are no passwords. Firebase loads only when a code
- * is sent. The number stays until sign-in finishes, so closing and
- * reopening keeps the draft.
+ * is sent (`useSignInClient`). The number stays until sign-in finishes, so
+ * closing and reopening keeps the draft.
  */
 export function useSignInSheetController({onSignedIn}: {onSignedIn?: () => void} = {}) {
   const id = useId();
+  const client = useSignInClient();
   const recaptchaId = `sign-in-${id.replace(/:/gu, "")}`;
   const [stage, setStage] = useState<SignInStage>("start");
   const [phone, setPhone] = useState("");
@@ -66,9 +68,8 @@ export function useSignInSheetController({onSignedIn}: {onSignedIn?: () => void}
     const number = catchPhoneE164(phone, activePhoneCountry);
     if (!number) {setStatus({message: signInCopy.invalidPhone, tone: "is-error"}); return;}
     await run(async () => {
-      const {beginWebsiteAccountPhoneVerification} = await import("../../firebase");
       challenge.current?.clear();
-      const next = await beginWebsiteAccountPhoneVerification(number, recaptchaId);
+      const next = await client.beginPhoneVerification(number, recaptchaId);
       if (!mounted.current) {next.clear(); return;}
       challenge.current = next; setStage("code"); setResendIn(signInResendCooldownSeconds);
       setStatus({message: fill(signInCopy.codeSent, {phone: number}), tone: "is-success"});

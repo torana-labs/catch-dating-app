@@ -24,6 +24,10 @@
     "./phone": {
       "types": "./src/phone/index.ts",
       "import": "./src/phone/index.ts"
+    },
+    "./testing": {
+      "types": "./src/testing/nestedForms.ts",
+      "import": "./src/testing/nestedForms.ts"
     }
   },
   "peerDependencies": {

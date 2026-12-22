@@ -3,6 +3,7 @@ import {useRef, useState} from "react";
 import {afterEach, beforeAll, describe, expect, it, vi} from "vitest";
 import {CatchAdaptiveSheet, useCatchAdaptiveSheetAnchor, type CatchAdaptiveSheetWide} from "./CatchAdaptiveSheet";
 import {catchAnchoredPlacement} from "./catchAnchoredPlacement";
+import {CatchForm} from "./CatchForm";
 
 // jsdom has no modal dialog, media queries or layout; these stand in for the browser.
 let width = 390;
@@ -230,6 +231,75 @@ describe("CatchAdaptiveSheet", () => {
     setWidth(600);
     expect(container.querySelector("dialog")?.dataset.recipe).toBeUndefined();
     expect(container.querySelector("dialog")?.open).toBe(true);
+  });
+});
+
+describe("CatchAdaptiveSheet inside a form", () => {
+  // A code form in a sheet that opens from a page form's button: drawn inside
+  // the page's form, the browser would stop its submit at the outer form and
+  // submit it itself, reloading the page.
+  function InForm({onPage, onCode}: {onPage: () => void; onCode: () => void}) {
+    const [open, setOpen] = useState(false);
+    return (
+      <div data-ground="night" data-testid="ground">
+      <CatchForm aria-label="Page" onSubmit={(event) => {event.preventDefault(); onPage();}}>
+        <CatchAdaptiveSheet closeLabel="Close" onClose={() => setOpen(false)} open={open} title="Sign in" wide="dropdown"
+          trigger={<button onClick={() => setOpen(true)} type="button">Book</button>}>
+          <CatchForm aria-label="Code" onSubmit={(event) => {event.preventDefault(); onCode();}}>
+            <button type="submit">Text me a code</button>
+          </CatchForm>
+        </CatchAdaptiveSheet>
+      </CatchForm>
+      </div>
+    );
+  }
+
+  for (const [surface, at] of [["sheet", 390], ["dropdown", 1280]] as const) {
+    it(`draws the ${surface} outside the page's form, and its own form submits only itself`, () => {
+      const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+      setWidth(at);
+      const onPage = vi.fn();
+      const onCode = vi.fn();
+      render(<InForm onCode={onCode} onPage={onPage} />);
+      fireEvent.click(screen.getByRole("button", {name: "Book"}));
+      const send = screen.getByRole("button", {name: "Text me a code"});
+      expect(send.closest("form")?.getAttribute("aria-label")).toBe("Code");
+      expect(screen.getByRole("form", {name: "Page"}).contains(send)).toBe(false);
+      // Still inside the ground the page's form sits in, so it keeps its theme.
+      expect(screen.getByTestId("ground").contains(send)).toBe(true);
+      fireEvent.click(send);
+      expect(onCode).toHaveBeenCalledTimes(1);
+      expect(onPage).not.toHaveBeenCalled();
+      expect(error).not.toHaveBeenCalled();
+    });
+  }
+});
+
+describe("CatchAdaptiveSheet inside a form, with a form that does not handle its submit", () => {
+  it("still never submits the page's form", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    setWidth(390);
+    const onPage = vi.fn();
+    const onCode = vi.fn();
+    function Page() {
+      const [open, setOpen] = useState(false);
+      return (
+        <CatchForm aria-label="Page" onSubmit={(event) => {event.preventDefault(); onPage();}}>
+          <CatchAdaptiveSheet closeLabel="Close" onClose={() => setOpen(false)} open={open} title="Sign in" wide="dropdown">
+            <CatchForm aria-label="Code"><button onClick={(event) => {event.preventDefault(); onCode();}} type="submit">Send</button></CatchForm>
+          </CatchAdaptiveSheet>
+          <button onClick={() => setOpen(true)} type="button">Open</button>
+        </CatchForm>
+      );
+    }
+    render(<Page />);
+    fireEvent.click(screen.getByRole("button", {name: "Open"}));
+    const code = screen.getByRole("form", {name: "Code"});
+    expect(screen.getByRole("form", {name: "Page"}).contains(code)).toBe(false);
+    expect(screen.getByRole("form", {name: "Page"}).nextElementSibling?.contains(code)).toBe(true);
+    fireEvent.submit(code);
+    expect(onPage).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
   });
 });
 

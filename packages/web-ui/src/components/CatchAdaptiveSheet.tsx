@@ -5,6 +5,7 @@ import {
   type ReactNode,
   type RefObject,
   useCallback,
+  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -12,6 +13,8 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import {createPortal} from "react-dom";
+import {CatchFormNestingContext} from "./CatchForm";
 import {catchAnchoredPanelGap, catchAnchoredPlacement, catchAnchoredViewportInset} from "./catchAnchoredPlacement";
 import {CatchDialog} from "./CatchDialog";
 import {CatchSheet} from "./CatchSheet";
@@ -147,6 +150,30 @@ export function CatchAdaptiveSheet(props: CatchAdaptiveSheetProps) {
     if (open && surface === "dropdown") setAnchorMissing(!anchorOnScreen(anchor));
   }, [open, surface, anchor]);
   const dropdown = surface === "dropdown" && anchor != null && !anchorMissing;
+  // Opened inside a form, the sheet draws just after the outermost form: its
+  // own forms (a sign-in code, a country search) must not sit inside the
+  // page's form, or the browser submits them itself and reloads the page
+  // (CatchFormNestingContext). There it still inherits the ground, theme and
+  // variables the form sits in, and every surface is in the top layer or
+  // fixed, so it looks the same.
+  const inForm = useContext(CatchFormNestingContext);
+  const place = useRef<HTMLSpanElement>(null);
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!inForm) return;
+    let form = (wrapper.current ?? place.current)?.closest("form") ?? null;
+    for (let outer = form?.parentElement?.closest("form"); outer; outer = outer.parentElement?.closest("form")) form = outer;
+    const next = document.createElement("div");
+    next.style.display = "contents";
+    next.setAttribute("data-catch-sheet-host", "");
+    if (form) form.after(next);
+    else document.body.append(next);
+    setHost(next);
+    return () => {
+      next.remove();
+      setHost(null);
+    };
+  }, [inForm]);
   let overlay: ReactNode;
   if (surface === "sheet") {
     overlay = (
@@ -164,7 +191,9 @@ export function CatchAdaptiveSheet(props: CatchAdaptiveSheetProps) {
   } else {
     overlay = open ? <Dropdown {...props} anchor={anchor} /> : null;
   }
-  if (trigger == null) return overlay;
+  if (inForm) overlay = host ? createPortal(overlay, host) : null;
+  // Marks where the sheet was opened, to find its form.
+  if (trigger == null) return inForm ? <><span hidden ref={place} />{overlay}</> : overlay;
   return <span className={styles.anchor} ref={wrapper}>{trigger}{overlay}</span>;
 }
 
