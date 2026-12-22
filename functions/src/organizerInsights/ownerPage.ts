@@ -22,7 +22,8 @@ import {adminOwnerLinks, storedOwnerLinks} from "../organizers/organizerLinks";
 import {createOrganizerPostHandler} from "../organizers/organizerPosts";
 import type {CreateOrganizerPostCallableResponse} from
   "../shared/generated/createOrganizerPostCallableResponse";
-import {requireOwnerViewCapability} from "./ownerAccess";
+import {previewOrganizerPages} from "../publicPages/rebuild";
+import {ownerViewRole, requireOwnerViewCapability} from "./ownerAccess";
 import {
   followerMessageLimit,
   releaseFollowerMessage,
@@ -37,6 +38,7 @@ export interface OwnerPageDeps {
   sendFollowerUpdate: (
     request: CallableRequest<unknown>
   ) => Promise<unknown>;
+  previewPages: typeof previewOrganizerPages;
 }
 
 const defaultDeps: OwnerPageDeps = {
@@ -45,6 +47,7 @@ const defaultDeps: OwnerPageDeps = {
   timestampFromDate: (date) => admin.firestore.Timestamp.fromDate(date),
   checkRateLimit: defaultCheckRateLimit,
   sendFollowerUpdate: (request) => createOrganizerPostHandler(request),
+  previewPages: previewOrganizerPages,
 };
 
 /**
@@ -55,6 +58,8 @@ const defaultDeps: OwnerPageDeps = {
  * sendFollowerMessage sends one follower update through createOrganizerPost
  * after reserving one of the month's two sends; with channels it also goes
  * on WhatsApp, as the same message and the same monthly send.
+ * preview is the team's one read here: the page records as publishing now
+ * would build them.
  * @param {CallableRequest<unknown>} request Callable request.
  * @param {OwnerPageDeps} deps Injectable dependencies.
  * @return {Promise<ManageOrganizerOwnerPageCallableResponse>} The result.
@@ -68,18 +73,41 @@ export async function manageOrganizerOwnerPageHandler(
     ManageOrganizerOwnerPageCallablePayload
   >(request, validateManageOrganizerOwnerPageCallablePayload, normalize);
   const db = deps.firestore();
-  await deps.checkRateLimit?.(db, uid, "manageOrganizerOwnerPage", {
+  // Looking at a preview never uses up the edits it is there to check.
+  await deps.checkRateLimit?.(db, uid, data.action === "preview" ?
+    "previewOrganizerPage" : "manageOrganizerOwnerPage", {
     maxRequests: 20, windowMs: 60 * 1000,
   });
   const response = data.action === "setLinks" ?
     await setLinks(db, uid, data, deps) :
     data.action === "setPhotoOrder" ?
       await setPhotoOrder(db, uid, data) :
-      await sendFollowerMessage(db, uid, data, request, deps);
+      data.action === "preview" ?
+        await previewPage(db, uid, data, deps) :
+        await sendFollowerMessage(db, uid, data, request, deps);
   if (!validateManageOrganizerOwnerPageCallableResponse(response)) {
     throw new HttpsError("internal", "The page change needs review.");
   }
   return response;
+}
+
+/** Anyone on the organizer's team may look; nobody else learns it exists. */
+async function previewPage(
+  db: FirebaseFirestore.Firestore,
+  uid: string,
+  data: ManageOrganizerOwnerPageCallablePayload,
+  deps: OwnerPageDeps
+): Promise<ManageOrganizerOwnerPageCallableResponse> {
+  const snap = await db.collection("organizers").doc(data.organizerId).get();
+  if (!snap.exists ||
+      !ownerViewRole(snap.data() as OrganizerDocument, uid)) {
+    throw new HttpsError("permission-denied",
+      "Only this organiser's team can preview the page.");
+  }
+  const preview = await deps.previewPages(db, data.organizerId,
+    data.eventId ?? null, deps.now().getTime());
+  return {action: "preview", idempotentReplay: false, links: null,
+    photoIds: null, followerMessages: null, preview};
 }
 
 async function setLinks(

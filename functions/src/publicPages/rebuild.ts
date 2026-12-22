@@ -1,6 +1,10 @@
 import {FieldPath, Timestamp} from "firebase-admin/firestore";
 import {logger} from "firebase-functions";
 import {canonicalMarkets} from "../locations/marketConfig";
+import type {EventPublicPageDocument} from
+  "../shared/generated/eventPublicPageDocument";
+import type {OrganizerPublicPageDocument} from
+  "../shared/generated/organizerPublicPageDocument";
 import {validateEventPublicPageDocument} from
   "../shared/generated/validators/eventPublicPageDocument";
 import {validateOrganizerPublicPageDocument} from
@@ -16,6 +20,11 @@ import {
   type ReviewCounts,
   type SourceDocument,
 } from "./pageModel";
+import {
+  eventAsPublished,
+  organizerAsPublished,
+  organizerIsPublished,
+} from "./pagePreview";
 import {publicCatchEventAuthorized} from "./sourceProjections";
 import {publicExternalEvent} from "./publicExternalEvent";
 import {projectPublicOrganizer} from "./publicOrganizer";
@@ -130,15 +139,18 @@ async function readRecommendationCandidates(db: Firestore) {
 
 /**
  * Reads everything one organizer's pages show. An organizer that fails the
- * publication rules reads nothing further and builds no pages.
+ * publication rules reads nothing further and builds no pages. A preview reads
+ * the same documents as publishing would leave them, drafts included.
  */
 export async function readOrganizerScope(
-  db: Firestore, organizerId: string, now: number
+  db: Firestore, organizerId: string, now: number,
+  {preview = false}: {preview?: boolean} = {}
 ): Promise<OrganizerScopeSources> {
   const organizerSnapshot =
     await db.collection("organizers").doc(organizerId).get();
-  const organizer = organizerSnapshot.exists ?
-    {id: organizerSnapshot.id, data: organizerSnapshot.data()} : null;
+  const stored = organizerSnapshot.data();
+  const organizer = organizerSnapshot.exists ? {id: organizerSnapshot.id,
+    data: preview ? organizerAsPublished(organizerId, stored) : stored} : null;
   const sources: OrganizerScopeSources = {
     organizerId, organizer, pathConflict: false, catchEvents: [],
     externalEvents: [], ambiguousEventIds: new Set(), reviews: [],
@@ -159,8 +171,9 @@ export async function readOrganizerScope(
       .where("publicPage.publishStatus", "==", "published")
       .where("publicPage.canonicalPath", "==", listing.path)
       .limit(3).get(),
-    readBounded(events.where("organizerId", "==", organizerId)
-      .where("publicationState", "==", "published"),
+    readBounded(preview ? events.where("organizerId", "==", organizerId) :
+      events.where("organizerId", "==", organizerId)
+        .where("publicationState", "==", "published"),
     eventReadBound, "events", organizerId),
     readBounded(external.where("canonicalHostId", "==", organizerId)
       .where("publicationStatus", "==", "public"),
@@ -177,7 +190,8 @@ export async function readOrganizerScope(
   sources.pathConflict = peers.docs.some((doc) => doc.id !== organizerId &&
     projectPublicOrganizer(doc.id, doc.data(), liveMarkets)?.path ===
       listing.path);
-  const catchEvents = [...byOrganizer];
+  const catchEvents = preview ? byOrganizer.map((doc) =>
+    eventAsPublished(doc, organizerIsPublished(stored))) : byOrganizer;
   // An id published as both kinds is ambiguous, so its event page is
   // withheld.
   const [externalTwins, catchTwins] = await Promise.all([
@@ -441,6 +455,35 @@ export async function refreshPublicPageFollowerCounts(
     await rebuildOrganizerScope(db, id, {...options, fanOut: false});
   }
   return stale;
+}
+
+export interface PagePreview {
+  organizerPage: OrganizerPublicPageDocument | null;
+  eventPage: EventPublicPageDocument | null;
+}
+
+/**
+ * The organizer's page, and one event's page when asked, as publishing them
+ * now would build them. Read-only: a preview is never stored, so it cannot be
+ * taken for a published page.
+ */
+export async function previewOrganizerPages(
+  db: Firestore, organizerId: string, eventId: string | null, now: number
+): Promise<PagePreview> {
+  const pages = contractValidPages(buildOrganizerScope(
+    await readOrganizerScope(db, organizerId, now, {preview: true})),
+  Timestamp.fromMillis(now));
+  // As a stored page's Timestamp reaches a reader outside the Admin SDK.
+  const builtAt = {_seconds: Math.floor(now / 1000), _nanoseconds: 0};
+  const {organizerPage} = pages;
+  const eventPage = eventId === null ? undefined :
+    pages.eventPages.find((page) => page.eventId === eventId);
+  return {
+    organizerPage: organizerPage &&
+      {...organizerPage, builtAt, contentHash: contentHash(organizerPage)},
+    eventPage: eventPage ?
+      {...eventPage, builtAt, contentHash: contentHash(eventPage)} : null,
+  };
 }
 
 export interface ScopePlan {
