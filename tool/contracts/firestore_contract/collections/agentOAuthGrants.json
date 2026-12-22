@@ -1,0 +1,28 @@
+{
+  "id": "agentOAuthGrants",
+  "path": "agentOAuthGrants/{grantId}",
+  "rulesMatch": "/agentOAuthGrants/{privateDocument=**}",
+  "typescriptInterface": "AgentOAuthGrantDocument",
+  "dartModel": null,
+  "rulesTestFile": "functions/test/agentDoor.rules.test.cjs",
+  "owner": "functions/src/commands/agentDoor/door.ts, the organizer door's settings for the agent-door OAuth server in functions/src/platform/agentAccess/oauth.ts",
+  "writerContext": "website",
+  "read": "server only; no client reads it",
+  "write": "server only",
+  "exportedFunctions": [
+    "agentDoor",
+    "getAgentConnection",
+    "decideAgentConnection"
+  ],
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "Codes and tokens are looked up by the hash of a secret on every MCP call and revoked as a family. assistantOAuthGrants is the Sales door's, bound to an assistant client under sales_private rules; keeping organizer grants apart means neither door can ever read the other's tokens.",
+    "readers": [
+      "agentDoor",
+      "getAgentConnection",
+      "decideAgentConnection",
+      "functions/src/commands/agentDoor/door.ts",
+      "functions/src/commands/agentDoor/mcp.ts",
+      "functions/src/platform/agentAccess/oauth.ts"
+    ]
+  }
+}
