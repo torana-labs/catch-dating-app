@@ -6,6 +6,7 @@ import 'package:catch_host_app/create/create_policy_values.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_host_app/create/widgets/edit_event_policy_section.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -315,8 +316,33 @@ class CreateTicketsBody extends StatelessWidget {
             ],
           ),
         if (!elsewhere)
-          CatchNotice.inline(body: context.l10n.hostCreatePayoutNotice),
+          CatchNotice.inline(body: _payoutNotice(context, state.trial)),
       ],
     );
   }
+}
+
+/// The fee note, with this organizer's own free days: the whole trial before
+/// it starts, the days left while it runs, and nothing about free days once
+/// it has ended or when the trial is not known.
+String _payoutNotice(BuildContext context, HostTrialStatus? trial) {
+  final l10n = context.l10n;
+  final days = trial?.days;
+  final daysLeft = trial?.daysLeft;
+  final startsAt = trial?.startsAt;
+  return switch (trial?.state) {
+    HostTrialState.notStarted when days != null && days > 0 =>
+      l10n.hostCreatePayoutNoticeNotStarted(days: days),
+    HostTrialState.scheduled
+        when daysLeft != null && daysLeft > 0 && startsAt != null =>
+      l10n.hostCreatePayoutNoticeScheduled(
+        days: daysLeft,
+        date: DateFormat.yMMMd(
+          Localizations.localeOf(context).toLanguageTag(),
+        ).format(startsAt),
+      ),
+    HostTrialState.active when daysLeft != null && daysLeft > 0 =>
+      l10n.hostCreatePayoutNoticeActive(days: daysLeft),
+    _ => l10n.hostCreatePayoutNotice,
+  };
 }
