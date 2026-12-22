@@ -336,7 +336,8 @@
   font-family: var(--catch-font-function), system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
   font-size: var(--catch-typography-web-field-value-size);
-  font-weight: var(--catch-typography-web-field-value-weight);
+  /* The first line of a row: title-row weight on the value lane's line. */
+  font-weight: var(--catch-typography-role-title-row-weight);
   line-height: var(--catch-typography-web-field-value-line-height);
   letter-spacing: var(--catch-typography-web-field-value-tracking);
 }

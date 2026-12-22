@@ -93,8 +93,10 @@ class CatchFieldLabelText extends StatelessWidget {
           Flexible(
             child: Text(
               copy.optionalSuffix,
+              // Regular weight, so the suffix recedes beside the label.
               style: effectiveStyle.copyWith(
                 color: hasError ? t.danger : t.ink3,
+                fontWeight: FontWeight.w400,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

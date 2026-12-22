@@ -5,7 +5,7 @@
       "version": 1,
       "dtcg": "Design Tokens Format Module 2025.10",
       "sources": [
-        "docs/design_language.md",
+        "docs/ui_rules.md",
         "packages/catch_tokens/lib/catch_tokens.dart",
         "packages/platform/lib/theme/activity_palette.dart",
         "packages/catch_ui/lib/src/foundations/catch_fonts.dart",

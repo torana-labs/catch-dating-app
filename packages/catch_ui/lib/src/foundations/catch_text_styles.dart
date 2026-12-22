@@ -24,7 +24,7 @@ TextStyle catchWelcomeTextStyle(Color color) => CatchFonts.voice(
 /// `GeneratedCatchTypeRoleTokens` carries: Archivo for the display roles and the
 /// platform system font for every other role.
 ///
-/// **Fidelity rules** (`docs/design_language.md` and the generated design
+/// **Fidelity rules** (`docs/ui_rules.md` and the generated design
 /// context pack):
 /// - Archivo is the roman-only display voice. It is not used for long-form or
 ///   user-authored reading text.
