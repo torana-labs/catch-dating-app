@@ -108,20 +108,26 @@ class CatchListSection extends StatelessWidget {
         header: true,
         child: CatchText(title, variant: CatchTextVariant.sectionTitle),
       );
+      final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
       // The section's link reads underlined, as the system Section draws
-      // it, at the small button's size and padding.
+      // it, at the small button's size. On the title's line its label ends
+      // at the section's edge, in line with the rows under it, so all of its
+      // side padding sits on the title's side and the target keeps its width.
       final button = action == null
           ? null
           : CatchButton.text(
               label: action.label,
               onPressed: action.onPressed,
               textStyle: CatchTextStyles.sectionAction(context),
-              padding: const EdgeInsets.symmetric(
-                horizontal: CatchButtonTokens.smallPaddingX,
-              ),
+              padding: largeText
+                  ? const EdgeInsets.symmetric(
+                      horizontal: CatchButtonTokens.smallPaddingX,
+                    )
+                  : const EdgeInsetsDirectional.only(
+                      start: CatchButtonTokens.smallPaddingX * 2,
+                    ),
               minimumSize: const Size(0, CatchButtonTokens.smallHeight),
             );
-      final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
       final Widget? trailing = button != null
           // The quiet action's label sits on the title's baseline. Its 48 px
           // target overhangs the title line instead of making it taller, so a
