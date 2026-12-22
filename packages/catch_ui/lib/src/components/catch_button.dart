@@ -354,7 +354,10 @@ class _CatchButtonState extends State<CatchButton> {
           widget.textStyle ?? CatchTextStyles.titleS(context);
       final labelText = Text(
         widget.label,
-        textAlign: TextAlign.center,
+        // A label held to its parent's end wraps toward that edge.
+        textAlign: widget.alignment == AlignmentDirectional.centerEnd
+            ? TextAlign.end
+            : TextAlign.center,
         style: effectiveTextStyle.copyWith(color: effectiveColor),
       );
 

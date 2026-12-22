@@ -5364,10 +5364,11 @@ A top bar has three action slots, in this order. `action` is the one quiet
 text action (`CatchTopBarAction`). `button` is the one labelled button
 (`CatchTopBarButton`): the bar sizes it as it does the text action, medium on
 compact windows and small on the wide 56 px row, and the screen picks only its
-label, icon, variant and status. A bar whose title a medium button would cut
-sets `compact: CatchTopBarButtonMode.icon`: on a compact row the bar draws
-the button as an icon action whose tooltip and screen-reader label are the
-button's label. No screen reads the window size to swap it. `actions` holds icon actions and menus
+label, icon and status. A compact row measures its title and labels: when they
+do not both fit, a button with an `icon` is drawn as an icon action whose
+tooltip and screen-reader label are the button's label, and a label without one
+takes a second line. `compact: CatchTopBarButtonMode.icon` asks for the icon on
+every compact row. No screen reads the window size to swap it. `actions` holds icon actions and menus
 (`CatchIconAction`, `CatchActionMenu`), so an overflow menu stays last. The
 `catch_top_bar_button_uses_slot` lint rejects a `CatchButton` of any
 constructor built inside `actions`, in any branch. A `CatchViewScreen` view adds

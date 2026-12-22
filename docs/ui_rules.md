@@ -66,6 +66,9 @@ Check: audit `edge` and `gap`; the scroll-owner lint.
 - No filled or outlined button in the bar: the title is the heaviest thing in
   it. A labeled action is ink text in `label-action`, last in the bar, ending
   on the page's edge. Other bar actions are bare glyphs, before it.
+- The title gives way last. When it and the labels do not both fit on a phone,
+  a labeled action with a glyph shows the glyph, then a label takes a second
+  line, and only then is the title shortened.
 - `design/components/guidelines/catch.top_bar.md` describes each kind.
 
 Check: audit `header` and `bar20`; the top bar contract check.

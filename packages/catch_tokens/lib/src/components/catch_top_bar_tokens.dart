@@ -88,6 +88,39 @@ abstract final class CatchTopBarTokens {
   /// Under the view switcher in a bar's navigation slot.
   static const double navigationPaddingBottom = CatchSpacing.s3;
 
+  // Measures: what a phone row needs, for a bar choosing how its text
+  // actions show.
+
+  /// One glyph's touch target.
+  static double get glyphTargetExtent => math.max(
+    glyphControlExtent,
+    CatchPlatformTokens.minimumInteractiveExtent,
+  );
+
+  /// A text action whose label is [label] wide.
+  static double textActionExtent(double label) => math.max(
+    CatchPlatformTokens.minimumInteractiveExtent,
+    textActionPaddingStart + label,
+  );
+
+  /// The width a phone row takes to show its [title] whole beside [glyphs]
+  /// toolbar glyphs and the [others], each as wide as it says.
+  static double compactRowExtent({
+    required double title,
+    required bool leading,
+    required int glyphs,
+    required List<double> others,
+  }) {
+    final items = glyphs + others.length;
+    return [
+      title,
+      if (leading) glyphTargetExtent + leadingGap,
+      if (items > 0) trailingGap + trailingItemGap * (items - 1),
+      glyphTargetExtent * glyphs,
+      ...others,
+    ].reduce((sum, width) => sum + width);
+  }
+
   // Policies.
 
   /// The text scale from which a pushed bar's title may take two lines.

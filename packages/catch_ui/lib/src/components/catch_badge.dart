@@ -246,6 +246,31 @@ class CatchBadge extends StatelessWidget {
        semanticLabel = null,
        _recipe = _CatchBadgeRecipe.optional;
 
+  /// The width [CatchBadge.live] takes at the reader's text size.
+  static double liveWidthOf(BuildContext context, String label) {
+    final metrics = _BadgeMetrics.from(
+      CatchBadgeSize.sm,
+      functional: true,
+      recipe: _CatchBadgeRecipe.live,
+    );
+    final painter = TextPainter(
+      text: TextSpan(
+        text: label,
+        style: metrics.textStyle(context, CatchTokens.of(context).ink),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width =
+        painter.width.ceilToDouble() +
+        metrics.padding.horizontal +
+        metrics.dotSize +
+        metrics.gap;
+    painter.dispose();
+    return width;
+  }
+
   final String label;
   final CatchBadgeTone tone;
   final CatchBadgeSize size;

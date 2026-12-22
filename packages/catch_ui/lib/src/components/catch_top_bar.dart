@@ -65,8 +65,8 @@ class CatchTopBarButton {
     this.status = CatchButtonStatus.idle,
     this.compact = CatchTopBarButtonMode.button,
   }) : assert(
-         (compact == CatchTopBarButtonMode.icon) == (icon != null),
-         'The icon draws only on a compact row that asks for it.',
+         compact != CatchTopBarButtonMode.icon || icon != null,
+         'A button that always shows as a glyph on a compact row needs one.',
        );
 
   final Key? key;
@@ -75,7 +75,10 @@ class CatchTopBarButton {
   /// Null disables the button.
   final VoidCallback? onPressed;
 
-  /// The glyph [CatchTopBarButtonMode.icon] draws; never beside the label.
+  /// The glyph a compact row draws in place of the label, never beside it:
+  /// always in [CatchTopBarButtonMode.icon], otherwise only when the label
+  /// and the bar's title do not both fit. Without one the label stays and may
+  /// take a second line.
   final IconData? icon;
   final CatchButtonStatus status;
 
@@ -87,7 +90,7 @@ class CatchTopBarButton {
 
 /// How a [CatchTopBarButton] shows on a compact top bar row.
 enum CatchTopBarButtonMode {
-  /// The label, as text.
+  /// The label, as text, while it fits beside the title.
   button,
 
   /// The bar's toolbar glyph, with the label as its tooltip and semantics.
@@ -137,6 +140,11 @@ class CatchTopBarStep {
 /// status follows it. A `tabHome` bar on an expanded window starts its
 /// trailing items with the fixed [search] field; otherwise a top bar holds no
 /// search or footer, which belong to the body.
+///
+/// On a phone the title gives way last. When it and the text actions do not
+/// fit on one line, measured at the reader's text size, the [button] shows
+/// its glyph; then any label left takes a second line; only then is the title
+/// shortened.
 class CatchTopBar extends StatelessWidget {
   const CatchTopBar({
     super.key,
@@ -264,6 +272,10 @@ class CatchTopBar extends StatelessWidget {
         ? 0.0
         : CatchTopBarTokens.leadingOpticalInset;
 
+    final subBrand = this.subBrand;
+    // A moment is close alone: it draws no titles.
+    final title = moment ? null : this.title;
+
     // Trailing: search, the live badge, the glyphs, then the text actions
     // last, in that order.
     final search =
@@ -276,7 +288,8 @@ class CatchTopBar extends StatelessWidget {
     final buttonGlyph = wide || button?.compact != CatchTopBarButtonMode.icon
         ? null
         : button;
-    final trailing = <Widget>[
+    final live = this.live;
+    final leadItems = <Widget>[
       if (search != null)
         SizedBox(
           width:
@@ -302,46 +315,121 @@ class CatchTopBar extends StatelessWidget {
             semanticLabel: search.semanticLabel ?? search.placeholder,
           ),
         ),
-      if (live case final live?) CatchBadge.live(label: live),
-      if (buttonGlyph != null)
-        CatchIconAction.toolbar(
-          key: buttonGlyph.key,
-          icon: buttonGlyph.icon!,
-          tooltip: buttonGlyph.label,
-          onPressed: buttonGlyph.status == CatchButtonStatus.idle
-              ? buttonGlyph.onPressed
-              : null,
-        ),
-      ...actions,
-      for (final (key, label, onPressed, status) in [
-        if (action != null)
-          (null, action.label, action.onPressed, CatchButtonStatus.idle),
-        if (button != null && buttonGlyph == null)
-          (button.key, button.label, button.onPressed, button.status),
-      ])
-        // All of the side padding is on the title's side, so the last label
-        // ends on the page's content edge and the target keeps its width.
-        CatchButton.text(
-          key: key,
-          label: label,
-          onPressed: onPressed,
-          status: status,
-          foregroundColor: tokens.ink,
-          textStyle: CatchTextVariant.labelAction.style(sizeClass),
-          padding: const EdgeInsetsDirectional.only(
-            start: CatchTopBarTokens.textActionPaddingStart,
-          ),
-          alignment: AlignmentDirectional.centerEnd,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
+      if (live != null) CatchBadge.live(label: live),
     ];
-    final trailingRow = trailing.isEmpty
+    // The ways the text actions can show, widest first. Only a phone row
+    // beside a typed title has more than one: the brand's wordmark shrinks to
+    // fit instead.
+    final quiet = action == null
         ? null
-        : Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: CatchTopBarTokens.trailingItemGap,
-            children: trailing,
-          );
+        : CatchTopBarButton(label: action.label, onPressed: action.onPressed);
+    final fallback = button?.icon == null ? null : button;
+    final fits =
+        <
+          ({
+            CatchTopBarButton? glyph,
+            List<CatchTopBarButton> labels,
+            bool wrap,
+          })
+        >[
+          (
+            glyph: buttonGlyph,
+            labels: [?quiet, if (buttonGlyph == null) ?button],
+            wrap: false,
+          ),
+          if (!wide && title != null && subBrand == null) ...[
+            if (fallback != null && buttonGlyph == null)
+              (glyph: fallback, labels: [?quiet], wrap: false),
+            if (quiet != null || button != null && fallback == null)
+              (
+                glyph: fallback,
+                labels: [?quiet, if (fallback == null) ?button],
+                wrap: true,
+              ),
+          ],
+        ];
+    double textWidth(String text, CatchTextVariant variant) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: DefaultTextStyle.of(context).style.merge(
+            variant.style(
+              sizeClass,
+              register: CatchRootScope.registerOf(context),
+            ),
+          ),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final width = painter.width.ceilToDouble();
+      painter.dispose();
+      return width;
+    }
+
+    // The narrowest box that holds the label in one line, or in two.
+    double labelWidth(String label, {required bool wrap}) {
+      final words = label.split(' ');
+      return CatchTopBarTokens.textActionExtent(
+        [
+          if (!wrap || words.length == 1)
+            textWidth(label, CatchTextVariant.labelAction)
+          else
+            for (var at = 1; at < words.length; at++)
+              math.max(
+                textWidth(
+                  words.take(at).join(' '),
+                  CatchTextVariant.labelAction,
+                ),
+                textWidth(
+                  words.skip(at).join(' '),
+                  CatchTextVariant.labelAction,
+                ),
+              ),
+        ].reduce(math.min),
+      );
+    }
+
+    final trailingRows = [
+      for (final (:glyph, :labels, :wrap) in fits)
+        [
+          ...leadItems,
+          if (glyph != null)
+            CatchIconAction.toolbar(
+              key: glyph.key,
+              icon: glyph.icon!,
+              tooltip: glyph.label,
+              onPressed: glyph.status == CatchButtonStatus.idle
+                  ? glyph.onPressed
+                  : null,
+            ),
+          ...actions,
+          // All of the side padding is on the title's side, so the last label
+          // ends on the page's content edge and the target keeps its width.
+          for (final text in labels)
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: wrap
+                    ? labelWidth(text.label, wrap: true)
+                    : double.infinity,
+              ),
+              child: CatchButton.text(
+                key: text.key,
+                label: text.label,
+                onPressed: text.onPressed,
+                status: text.status,
+                foregroundColor: tokens.ink,
+                textStyle: CatchTextVariant.labelAction.style(sizeClass),
+                padding: const EdgeInsetsDirectional.only(
+                  start: CatchTopBarTokens.textActionPaddingStart,
+                ),
+                alignment: AlignmentDirectional.centerEnd,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            ),
+        ],
+    ];
 
     // Under enlarged text a pushed title may take a second line and the bar
     // grows to fit it. A tab's own title and the live console keep one.
@@ -350,9 +438,6 @@ class CatchTopBar extends StatelessWidget {
             variant == CatchTopBarVariant.subject) &&
         MediaQuery.textScalerOf(context).scale(1) >=
             CatchTopBarTokens.titleWrapTextScale;
-    final subBrand = this.subBrand;
-    // A moment is close alone: it draws no titles.
-    final title = moment ? null : this.title;
     final titleText = title == null
         ? null
         : Semantics(
@@ -468,32 +553,62 @@ class CatchTopBar extends StatelessWidget {
       );
     }
 
-    final row = ConstrainedBox(
-      constraints: BoxConstraints(
-        minHeight: wide
-            ? CatchTopBarTokens.wideRowHeight
-            : CatchTopBarTokens.compactRowMinHeight,
-      ),
-      child: Row(
-        children: [
-          if (leading != null) ...[
-            leading,
-            const SizedBox(width: CatchTopBarTokens.leadingGap),
-          ],
-          Expanded(
-            child: AnimatedOpacity(
-              opacity: overMedia ? 0 : 1,
-              duration: CatchMotion.quick,
-              child: ExcludeSemantics(excluding: overMedia, child: titles),
-            ),
+    final rows = [
+      for (final trailing in trailingRows)
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: wide
+                ? CatchTopBarTokens.wideRowHeight
+                : CatchTopBarTokens.compactRowMinHeight,
           ),
-          if (trailingRow != null) ...[
-            const SizedBox(width: CatchTopBarTokens.trailingGap),
-            trailingRow,
-          ],
-        ],
-      ),
-    );
+          child: Row(
+            children: [
+              if (leading != null) ...[
+                leading,
+                const SizedBox(width: CatchTopBarTokens.leadingGap),
+              ],
+              Expanded(
+                child: AnimatedOpacity(
+                  opacity: overMedia ? 0 : 1,
+                  duration: CatchMotion.quick,
+                  child: ExcludeSemantics(excluding: overMedia, child: titles),
+                ),
+              ),
+              if (trailing.isNotEmpty) ...[
+                const SizedBox(width: CatchTopBarTokens.trailingGap),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: CatchTopBarTokens.trailingItemGap,
+                  children: trailing,
+                ),
+              ],
+            ],
+          ),
+        ),
+    ];
+    // The first way that leaves the title whole, else the narrowest.
+    final row = title == null || rows.length == 1
+        ? rows.single
+        : LayoutBuilder(
+            builder: (_, constraints) {
+              final titleWidth = textWidth(title, CatchTextVariant.titleTopBar);
+              final fitting = fits.indexWhere(
+                (fit) =>
+                    CatchTopBarTokens.compactRowExtent(
+                      title: titleWidth,
+                      leading: leading != null,
+                      glyphs: actions.length + (fit.glyph == null ? 0 : 1),
+                      others: [
+                        if (live != null) CatchBadge.liveWidthOf(context, live),
+                        for (final text in fit.labels)
+                          labelWidth(text.label, wrap: fit.wrap),
+                      ],
+                    ) <=
+                    constraints.maxWidth,
+              );
+              return fitting < 0 ? rows.last : rows[fitting];
+            },
+          );
     // A phone step bar draws its segmented meter under the row, read as its
     // position; the wide row has the breadcrumb.
     final content = step == null || wide
