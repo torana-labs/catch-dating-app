@@ -67,11 +67,23 @@ test("closed schema vocabulary includes all five reviewed responsibilities", () 
   assert.equal(roleNouns.includes("Pill"), false);
 });
 
-test("the durable naming vocabulary matches the schema exactly", () => {
+test("the schema enum owns the role nouns, one per line, sorted", () => {
+  const source = fs.readFileSync(new URL("../../design/components/catch.components.schema.json", import.meta.url), "utf8");
+  const block = source.match(/"roleNoun": \{\n\s*"enum": \[\n([\s\S]*?)\n\s*\]/u);
+  assert.ok(block, "the roleNoun enum is required");
+  const lines = block[1].split("\n").map((line) => line.trim().replace(/,$/u, ""));
+  assert.deepEqual(lines, roleNouns.map((noun) => JSON.stringify(noun)), "one noun per line");
+  assert.deepEqual(roleNouns, [...roleNouns].sort(), "nouns are sorted");
+  assert.equal(new Set(roleNouns).size, roleNouns.length);
+});
+
+test("the architecture doc names the schema as the role-noun owner rather than copying it", () => {
   const owner = fs.readFileSync(new URL("../../docs/app_architecture.md", import.meta.url), "utf8");
-  const roles = owner.match(/\*\*Role nouns \(closed; extend only via component-registry review\):\*\* ([\s\S]*?)\./u);
+  const roles = owner.match(/\*\*Role nouns \(closed; extend only via component-registry review\):\*\* ([\s\S]*?)\n(?:- |\n)/u);
   assert.ok(roles, "binding Role nouns paragraph is required");
-  assert.deepEqual(roles[1].split(/,\s*/u).map((word) => word.trim()), roleNouns);
+  assert.match(roles[1], /`\$defs\.roleNoun` enum in\s+`design\/components\/catch\.components\.schema\.json`/u);
+  const copied = roleNouns.filter((noun) => new RegExp(`\\b${noun}\\b`, "u").test(roles[1]));
+  assert.deepEqual(copied, [], "the paragraph must not copy role nouns");
 });
 
 test("API axes and slots match the binding grammar", () => {
