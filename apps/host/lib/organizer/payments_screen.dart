@@ -15,7 +15,8 @@ import 'package:catch_payments/data/host_sales_repository.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_payments/domain/organizer_key_connection.dart';
-import 'package:catch_payments/domain/razorpay_market.dart';
+import 'package:catch_payments/domain/payment_markets.dart';
+import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -156,7 +157,10 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
         plan: trial?.plan ?? HostPlanStatus.ticketing,
         sales: sales,
         keyProviders: OrganizerKeyPaymentProvider.forCountry(country),
-        offersRazorpay: offersRazorpay(country),
+        offersRazorpay: offersProvider(
+          country,
+          CatalogPaymentProvider.razorpay,
+        ),
         refunds: refundsState?.refunds,
         refundsError: refundsState?.error ?? refunds?.error,
         confirmingRefundId: refundsState?.confirmingPaymentId,
