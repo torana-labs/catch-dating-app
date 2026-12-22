@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _boxKey = ValueKey<String>('catch-field-input-box');
+const _rowKey = ValueKey<String>('price-and-places');
+const _priceKey = ValueKey<String>('price');
 
 /// A price field beside a places stepper field, as the ticket step lays them.
 Widget _row({
@@ -21,10 +23,12 @@ Widget _row({
         child: Padding(
           padding: const EdgeInsets.all(CatchSpacing.s5),
           child: Row(
+            key: _rowKey,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Expanded(
                 child: CatchField.input(
+                  key: _priceKey,
                   copy: _copy,
                   title: 'Price',
                   contractExemption: 'A test field.',
@@ -53,12 +57,10 @@ Widget _row({
 
 /// The row with the value held in state, as a screen holds it.
 class _Held extends StatefulWidget {
-  const _Held({required this.start, required this.changes, this.max = 500});
+  const _Held({required this.start, required this.changes});
 
   final int start;
   final List<int> changes;
-  final int max;
-
   @override
   State<_Held> createState() => _HeldState();
 }
@@ -69,7 +71,6 @@ class _HeldState extends State<_Held> {
   @override
   Widget build(BuildContext context) => _row(
     value: _value,
-    max: widget.max,
     onChanged: (value) {
       widget.changes.add(value);
       setState(() => _value = value);
@@ -87,10 +88,15 @@ void main() {
       'chip at each end', (tester) async {
     await tester.pumpWidget(_row(value: 30, onChanged: (_) {}));
 
-    final boxes = find.byKey(_boxKey);
-    expect(boxes, findsNWidgets(2));
-    final price = tester.getRect(boxes.first);
-    final places = tester.getRect(boxes.last);
+    final price = tester.getRect(
+      find.descendant(of: find.byKey(_priceKey), matching: find.byKey(_boxKey)),
+    );
+    final places = tester.getRect(
+      find.descendant(
+        of: find.byType(CatchStepperField),
+        matching: find.byKey(_boxKey),
+      ),
+    );
     expect(places.top, price.top);
     expect(places.height, price.height);
     expect(places.height, CatchFieldTokens.boxMinHeight);
@@ -124,7 +130,7 @@ void main() {
   ) async {
     await tester.pumpWidget(_row(value: 500, onChanged: (_) {}, width: 320));
     expect(tester.takeException(), isNull);
-    final row = tester.getRect(find.byType(Row).first);
+    final row = tester.getRect(find.byKey(_rowKey));
     final places = tester.getRect(find.byType(CatchStepperField));
     expect(places.right, lessThanOrEqualTo(row.right));
     // The price keeps room for its label on one line.
@@ -190,8 +196,16 @@ void main() {
 
   testWidgets('without a change callback it is disabled', (tester) async {
     await tester.pumpWidget(_row(value: 30, onChanged: null));
-    await tester.tap(find.bySemanticsLabel('More places'), warnIfMissed: false);
-    await tester.pump();
+    for (final label in ['Fewer places', 'More places']) {
+      final chip = tester.widget<CatchStepperRepeatButton>(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is CatchStepperRepeatButton &&
+              widget.semanticLabel == label,
+        ),
+      );
+      expect(chip.enabled, isFalse, reason: label);
+    }
     expect(find.text('30'), findsOneWidget);
     expect(tester.widget<EditableText>(_places).readOnly, isTrue);
   });

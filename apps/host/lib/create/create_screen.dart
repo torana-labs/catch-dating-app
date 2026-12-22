@@ -30,6 +30,7 @@ import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
@@ -116,11 +117,12 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     // The fee note on the tickets step names this organizer's own free
     // days. Only the owner can read them.
     final organizer = widget.organizer;
+    // While the record is being read, or if it cannot be read, the note
+    // falls back to its plain fee sentence: no trial is claimed.
     final trial = organizer.isOwnedBy(widget.userId)
-        ? ref
-              .watch(hostOrganizerBillingStatusProvider(organizer.id))
-              .value
-              ?.trial
+        ? catchAsyncStateFromAsyncValue(
+            ref.watch(hostOrganizerBillingStatusProvider(organizer.id)),
+          ).value?.trial
         : null;
     final state = ref.watch(provider).copyWith(trial: trial);
     final today = _today;
