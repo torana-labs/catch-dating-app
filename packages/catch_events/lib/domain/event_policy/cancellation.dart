@@ -13,7 +13,6 @@ enum EventCancellationActor { attendee, host, platform }
 
 enum EventCancellationRemedy {
   fullRefund,
-  platformCredit,
   noRefund,
   waitlistRelease,
   platformMakesAttendeeComplete,
@@ -28,8 +27,6 @@ class EventCancellationPolicy {
     required this.attendeeSummary,
     required this.hostCancellationSummary,
     required this.fullRefundUntilBeforeStart,
-    required this.creditUntilBeforeStart,
-    required this.lateCreditPercent,
   });
 
   const EventCancellationPolicy.notApplicable()
@@ -41,8 +38,6 @@ class EventCancellationPolicy {
         hostCancellationSummary:
             'If the host cancels, attendees are notified and no refund is required.',
         fullRefundUntilBeforeStart: Duration.zero,
-        creditUntilBeforeStart: Duration.zero,
-        lateCreditPercent: 0,
       );
 
   const EventCancellationPolicy.flexible()
@@ -50,12 +45,10 @@ class EventCancellationPolicy {
         id: EventCancellationPolicyId.flexible,
         title: 'Flexible',
         attendeeSummary:
-            'Full refund until 6 hours before start; platform credit until 1 hour before start.',
+            'Full refund up to 6 hours before the start. No refund after that.',
         hostCancellationSummary:
             'If the host cancels, attendees are fully refunded and the host is not paid.',
         fullRefundUntilBeforeStart: const Duration(hours: 6),
-        creditUntilBeforeStart: const Duration(hours: 1),
-        lateCreditPercent: 100,
       );
 
   const EventCancellationPolicy.standard()
@@ -63,12 +56,10 @@ class EventCancellationPolicy {
         id: EventCancellationPolicyId.standard,
         title: 'Standard',
         attendeeSummary:
-            'Full refund until 24 hours before start; 50% platform credit until 6 hours before start.',
+            'Full refund up to 24 hours before the start. No refund after that.',
         hostCancellationSummary:
             'If the host cancels, attendees are fully refunded and the host is not paid.',
         fullRefundUntilBeforeStart: const Duration(hours: 24),
-        creditUntilBeforeStart: const Duration(hours: 6),
-        lateCreditPercent: 50,
       );
 
   const EventCancellationPolicy.strict()
@@ -76,12 +67,10 @@ class EventCancellationPolicy {
         id: EventCancellationPolicyId.strict,
         title: 'Strict',
         attendeeSummary:
-            'Full refund until 72 hours before start; 50% platform credit until 24 hours before start.',
+            'Full refund up to 72 hours before the start. No refund after that.',
         hostCancellationSummary:
             'If the host cancels, attendees are fully refunded and the host is not paid.',
         fullRefundUntilBeforeStart: const Duration(hours: 72),
-        creditUntilBeforeStart: const Duration(hours: 24),
-        lateCreditPercent: 50,
       );
 
   final EventCancellationPolicyId id;
@@ -89,8 +78,6 @@ class EventCancellationPolicy {
   final String attendeeSummary;
   final String hostCancellationSummary;
   final Duration fullRefundUntilBeforeStart;
-  final Duration creditUntilBeforeStart;
-  final int lateCreditPercent;
 
   factory EventCancellationPolicy.fromJson(Map<String, dynamic> json) {
     final id = _enumFromName(
@@ -121,7 +108,6 @@ class EventCancellationPolicy {
         actor: request.actor,
         remedy: EventCancellationRemedy.waitlistRelease,
         refundAmount: const MoneyAmount.inPaise(0),
-        creditAmount: const MoneyAmount.inPaise(0),
         userLabel: 'Free waitlist removal',
         explanation: 'Waitlisted attendees have not paid and can leave freely.',
       );
@@ -134,7 +120,6 @@ class EventCancellationPolicy {
         actor: request.actor,
         remedy: EventCancellationRemedy.platformMakesAttendeeComplete,
         refundAmount: request.paidAmount,
-        creditAmount: const MoneyAmount.inPaise(0),
         userLabel: 'Made complete',
         explanation:
             'Host or platform cancellation overrides host policy; the attendee gets a full refund before any host payout.',
@@ -147,7 +132,6 @@ class EventCancellationPolicy {
         actor: request.actor,
         remedy: EventCancellationRemedy.fullRefund,
         refundAmount: request.paidAmount,
-        creditAmount: const MoneyAmount.inPaise(0),
         userLabel: 'Free cancellation',
         explanation: 'No payment was collected for this event.',
       );
@@ -159,25 +143,9 @@ class EventCancellationPolicy {
         actor: request.actor,
         remedy: EventCancellationRemedy.fullRefund,
         refundAmount: request.paidAmount,
-        creditAmount: const MoneyAmount.inPaise(0),
         userLabel: 'Full refund',
         explanation:
             'The attendee cancelled before the full-refund cutoff for this policy.',
-      );
-    }
-
-    if (request.beforeStart >= creditUntilBeforeStart &&
-        lateCreditPercent > 0) {
-      final credit = request.paidAmount.percent(lateCreditPercent);
-      return EventCancellationQuote(
-        policyId: id,
-        actor: request.actor,
-        remedy: EventCancellationRemedy.platformCredit,
-        refundAmount: const MoneyAmount.inPaise(0),
-        creditAmount: credit,
-        userLabel: '$lateCreditPercent% credit',
-        explanation:
-            'The cash refund window has closed, but this policy still returns platform credit.',
       );
     }
 
@@ -186,10 +154,9 @@ class EventCancellationPolicy {
       actor: request.actor,
       remedy: EventCancellationRemedy.noRefund,
       refundAmount: const MoneyAmount.inPaise(0),
-      creditAmount: const MoneyAmount.inPaise(0),
       userLabel: 'No refund',
       explanation:
-          'The attendee cancelled after the final cancellation window for this policy.',
+          'The attendee cancelled after the full-refund cutoff for this policy.',
     );
   }
 }
@@ -214,7 +181,6 @@ class EventCancellationQuote {
     required this.actor,
     required this.remedy,
     required this.refundAmount,
-    required this.creditAmount,
     required this.userLabel,
     required this.explanation,
   });
@@ -223,7 +189,6 @@ class EventCancellationQuote {
   final EventCancellationActor actor;
   final EventCancellationRemedy remedy;
   final MoneyAmount refundAmount;
-  final MoneyAmount creditAmount;
   final String userLabel;
   final String explanation;
 }
