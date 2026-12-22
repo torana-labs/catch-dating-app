@@ -164,6 +164,12 @@
     ],
     "reason": "A single acknowledgement with checked semantics, not a setting or a group."
   },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_marketing_consent_banner_shell",
+      "reason": "The analytics consent banner's Customize view composes one catch.checkbox per optional cookie category, with its label and description; it lists the choices and implements no checkbox of its own."
+    }
+  ],
   "system": {
     "name": "Check",
     "states": [
