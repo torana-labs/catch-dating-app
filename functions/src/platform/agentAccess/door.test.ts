@@ -212,6 +212,28 @@ test("an approval binds the door's own subject, and tokens carry it to MCP", asy
   assert.equal(after.status, 401);
 });
 
+test("revoking a long-lived connection reaches its live tokens, however many used ones it left", async () => {
+  const f = fixture();
+  const {clientId, location} = await connect(f, "events:read");
+  const {redirectUrl} = await decideConnection(f.deps, DOOR, "member-uid", {
+    requestId: location.searchParams.get("connect") as string,
+    decision: "approve", subject: async () => ({scope: "events:read"})});
+  const token = await authServer(f, "POST", "/oauth/token", {body: {
+    grant_type: "authorization_code",
+    code: new URL(redirectUrl).searchParams.get("code"),
+    code_verifier: VERIFIER, redirect_uri: REDIRECT, client_id: clientId}});
+  const live = (token.body as {access_token: string}).access_token;
+  const {familyId} = await accessGrant(f.deps, DOOR, live, `${ISSUER}/mcp`) as
+    {familyId: string};
+  // Hourly refreshes leave a used token each; these sort before any hash.
+  for (let index = 0; index < 500; index++) {
+    await f.deps.db.collection("doorGrants").doc(`!used-${index}`)
+      .set({familyId, kind: "refresh", used: true, revoked: false});
+  }
+  await authServer(f, "POST", "/oauth/revoke", {body: {token: live}});
+  assert.equal(await accessGrant(f.deps, DOOR, live, `${ISSUER}/mcp`), null);
+});
+
 test("a token from another door is not accepted", async () => {
   const f = fixture();
   const other = await mcp(f, `sa_at_${"x".repeat(43)}`, {jsonrpc: "2.0",

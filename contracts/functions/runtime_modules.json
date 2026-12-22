@@ -800,7 +800,9 @@
     "EventSeatVerifiedPhoneDocument",
     "EventCohortCountsDocument",
     "AdminDecideAssistantConnectionCallablePayload",
-    "AdminGetAssistantConnectionCallablePayload"
+    "AdminGetAssistantConnectionCallablePayload",
+    "AdminListAssistantConnectionsCallablePayload",
+    "AdminUpdateAssistantConnectionCallablePayload"
   ],
   "types": [
     "ActOnEventChatMessageCallableResponse",

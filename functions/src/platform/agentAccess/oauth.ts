@@ -457,11 +457,16 @@ function grantRef(deps: OAuthDeps, door: OAuthDoor, tokenSecret: string) {
   return deps.db.collection(door.collections.grants).doc(sha256(tokenSecret));
 }
 
-/** Revokes every token of one approval (code, access and refresh). */
+/**
+ * Revokes every token of one approval (code, access and refresh). Only the
+ * ones that still work: a long-lived connection leaves hundreds of used
+ * refresh tokens behind, which would fill the limit first.
+ */
 async function revokeFamily(deps: OAuthDeps, door: OAuthDoor,
   familyId: string): Promise<void> {
   const docs = (await deps.db.collection(door.collections.grants)
-    .where("familyId", "==", familyId).limit(200).get()).docs;
+    .where("familyId", "==", familyId).where("revoked", "==", false)
+    .where("used", "==", false).limit(400).get()).docs;
   if (!docs.length) return;
   const batch = deps.db.batch();
   for (const doc of docs) batch.update(doc.ref, {revoked: true});

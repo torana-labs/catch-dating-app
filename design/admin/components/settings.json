@@ -82,7 +82,24 @@
           "no-request"
         ]
       },
-      "notes": "Settings → Assistants wired to ?connect= and the browser location; an assistant app's OAuth sign-in lands here."
+      "notes": "Settings → Assistants wired to ?connect= and the browser location; an assistant app's OAuth sign-in lands here. With no request it lists the connected assistants above the address to add."
+    },
+    {
+      "id": "workspace_connected_assistants",
+      "kind": "workspace",
+      "owner": "features/settings",
+      "source": "admin/src/features/settings/ui/ConnectedAssistantsWorkspace.tsx",
+      "exportName": "ConnectedAssistantsWorkspace",
+      "css": [],
+      "preview": {
+        "status": "planned",
+        "states": [
+          "live-and-ended",
+          "empty",
+          "load-error"
+        ]
+      },
+      "notes": "The assistants with access to Sales: what each may do, on which organizers, when it was last active and when its access ends. Renew gives the same access for 90 more days; Revoke asks first in a CatchDialog."
     },
     {
       "id": "workspace_assistant_connection",

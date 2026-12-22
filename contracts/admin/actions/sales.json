@@ -2354,6 +2354,46 @@
         "access": {"permissions": ["send"]}
       },
       "controlPlane": true
+    },
+    {
+      "actionId": "sales.assistants.connections.list",
+      "callable": "adminListAssistantConnections",
+      "workflowIds": [
+        "sales"
+      ],
+      "guiPath": "/settings/assistants",
+      "kind": "read",
+      "risk": "read",
+      "roles": [
+        "adminOwner"
+      ],
+      "requestSchema": "contracts/callables/admin_list_assistant_connections_payload.schema.json",
+      "summary": "List the assistants with access to Sales: what each may do, on which organizers, until when, and whether an app is signed in.",
+      "example": {},
+      "controlPlane": true
+    },
+    {
+      "actionId": "sales.assistants.connections.update",
+      "callable": "adminUpdateAssistantConnection",
+      "workflowIds": [
+        "sales"
+      ],
+      "guiPath": "/settings/assistants",
+      "kind": "mutation",
+      "risk": "high",
+      "roles": [
+        "adminOwner"
+      ],
+      "confirmation": "action-and-target",
+      "targetField": "clientId",
+      "requestSchema": "contracts/callables/admin_update_assistant_connection_payload.schema.json",
+      "summary": "Renew an assistant's access for 90 days from now, or revoke it at once with its account and tokens.",
+      "example": {
+        "clientId": "example-agent",
+        "decision": "renew",
+        "delegationId": "example-access"
+      },
+      "controlPlane": true
     }
   ]
 }
