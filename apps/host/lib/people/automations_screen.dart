@@ -68,7 +68,7 @@ class _HostAutomationsScreenState extends ConsumerState<HostAutomationsScreen> {
           changing: _changing,
           onWhatsapp: () => context.pushNamed(
             Routes.hostOrganizerMessagingScreen.name,
-            queryParameters: {'organizerId': widget.organizerId},
+            pathParameters: {'organizerId': widget.organizerId},
           ),
           onSwitch: (rule, enabled) => unawaited(_switch(rule, enabled)),
           onAdd: () => context.pushNamed(

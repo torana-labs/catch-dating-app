@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:catch_host_app/people/automations_screen.dart';
 import 'package:catch_host_app/people/messages_menu.dart';
 import 'package:catch_host_app/people/people_screen.dart';
 import 'package:catch_host_app/people/sends/sends_screen.dart';
@@ -41,15 +44,21 @@ void main() {
               ? HostSendsScreen(startOnChooser: true, now: peopleNow)
               : const Text('INBOX PAGE'),
         ),
-        for (final (route, page) in [
-          (Routes.hostAudienceAutomationsScreen, 'RULES PAGE'),
-          (Routes.hostOrganizerMessagingScreen, 'WHATSAPP PAGE'),
-        ])
-          GoRoute(
-            path: route.path,
-            name: route.name,
-            builder: (context, state) => Text(page),
+        GoRoute(
+          path: Routes.hostAudienceAutomationsScreen.path,
+          name: Routes.hostAudienceAutomationsScreen.name,
+          builder: (context, state) => HostAutomationsScreen(
+            organizerId: state.uri.queryParameters['organizerId']!,
+            now: peopleNow,
           ),
+        ),
+        // The organizer is part of the path, as in the app's own route.
+        GoRoute(
+          path: Routes.hostOrganizerMessagingScreen.path,
+          name: Routes.hostOrganizerMessagingScreen.name,
+          builder: (context, state) =>
+              Text('WHATSAPP PAGE ${state.pathParameters['organizerId']}'),
+        ),
       ],
     );
     addTearDown(router.dispose);
@@ -130,7 +139,7 @@ void main() {
     expect(find.textContaining(RegExp(r'^\d+ on$')), findsOneWidget);
     await tester.tap(find.text('Automatic messages'));
     await pumpFeatureUi(tester);
-    expect(find.text('RULES PAGE'), findsOneWidget);
+    expect(find.byType(HostAutomationsScreen), findsOneWidget);
 
     router.pop();
     await pumpFeatureUi(tester);
@@ -138,8 +147,47 @@ void main() {
     await pumpFeatureUi(tester);
     await tester.tap(find.text('WhatsApp settings'));
     await pumpFeatureUi(tester);
-    expect(find.text('WHATSAPP PAGE'), findsOneWidget);
+    expect(find.text('WHATSAPP PAGE ${peopleOrganizer.id}'), findsOneWidget);
   });
+
+  testWidgets(
+    'the WhatsApp row on Automatic messages opens the same settings',
+    (tester) async {
+      final router = await pump(tester);
+      unawaited(
+        router.pushNamed(
+          Routes.hostAudienceAutomationsScreen.name,
+          queryParameters: {'organizerId': peopleOrganizer.id},
+        ),
+      );
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Messages on WhatsApp'));
+      await pumpFeatureUi(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.text('WHATSAPP PAGE ${peopleOrganizer.id}'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'New message is a word on a phone, and a glyph that says it where '
+    'large text leaves the title no room',
+    (tester) async {
+      await pump(tester);
+      await tester.tap(switcherItem('Messages'));
+      await pumpFeatureUi(tester);
+      final compose = find.byKey(const ValueKey('host-messages-compose'));
+      expect(tester.widget(compose), isA<CatchButton>());
+      expect(find.text('New message'), findsOneWidget);
+
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      tester.view.physicalSize = const Size(320, 1240);
+      await pumpFeatureUi(tester);
+      expect(tester.widget<CatchIconAction>(compose).tooltip, 'New message');
+      expect(find.text('New message'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('New message asks what to do, and back returns to Messages', (
     tester,
