@@ -4,6 +4,7 @@ import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_host_app/create/create_policy_values.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_host_app/people/person_state.dart';
+import 'package:catch_host_app/programs/planner/program_reconcile_body.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -106,6 +107,21 @@ void main() {
     test('keeps the reader locale for other currencies', () {
       // Today's answer, pinned: intl prints AUD in plain English as \$.
       expect(hostSalesMoney('en', 'AUD', 14800000), '\$148,000');
+    });
+
+    test('Nepal rupees keep the reader locale and their paisa', () {
+      expect(hostSalesMoney('en', 'NPR', 14800000), 'Rs148,000');
+      expect(hostSalesMoney('en', 'NPR', 7075), 'Rs70.75');
+    });
+  });
+
+  group('program bill money', () {
+    test('rupees still print the Indian way', () {
+      expect(hostProgramMoney(12600000, 'INR'), '₹1,26,000');
+    });
+
+    test('other currencies are not grouped as rupees', () {
+      expect(hostProgramMoney(12600000, 'USD'), '\$126,000');
     });
   });
 }
