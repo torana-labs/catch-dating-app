@@ -217,6 +217,12 @@
     ],
     "reason": "Page peers occupy a text-scaled PreferredSize/root primary-rail slot and can track a pager. CatchTabBar owns product-level bottom destinations, drag contact, badges and safe-area chrome. The inline option parent supplies selection rendering without this placement protocol."
   },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_tab_section",
+      "reason": "A website switcher band (the kit's switcher): a catch.tab_rail or numbered steps choosing one panel of time, title, body, timed moments, tips and media. It composes catch.tab_rail, catch.index_row, catch.journey_steps, catch.marker and catch.text on catch.stack in a catch.surface band; it is a band that switches panels, not a tab rail."
+    }
+  ],
   "react": {
     "symbol": "CatchPageTabBar",
     "file": "packages/web-ui/src/components/CatchPageTabBar.tsx",

@@ -277,6 +277,16 @@
   "naming": {
     "useCase": ""
   },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_public_site_header",
+      "reason": "Site navigation chrome (brand, nav, menu, actions); Flutter's equivalent is the native top bar, which is T3. Not a workspace pane header: it heads the public site, not one pane of a queue or directory. The redesign folds it into TopBar variant site when its first redesigned consumer lands; it does not implement that contract today. It lines up the account control and actions with CatchStack (catch.stack) rather than being a stack: the header owns the brand, navigation and menu around that row. It sets the breadcrumb row on a plain catch.surface band so the row takes the page gutter; it is not a surface. It is not CatchSiteHeader (website:shared_catch_site_header) either: that Website v2 header lost its last route in the one-header change and awaits retirement, and this header replaced it."
+    },
+    {
+      "entry": "website:shared_section_top_bar",
+      "reason": "A long page's own sections in a bar that takes the site top bar's place once it scrolls away, underlining the section in view; it composes CatchButton for the page's action and CatchMenu for the phone list, implementing neither, and unlike the site top bar it never opens another page."
+    }
+  ],
   "react": {
     "symbol": "CatchTopBar",
     "file": "packages/web-ui/src/components/CatchTopBar.tsx",

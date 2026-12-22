@@ -323,10 +323,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
   String _link(CreateFlowState state) {
     final eventId = state.eventId;
     if (eventId == null) return '';
-    return AppDeepLinks.event(
-      organizerId: widget.organizer.id,
-      eventId: eventId,
-    ).toString();
+    return AppDeepLinks.event(eventId: eventId).toString();
   }
 
   Future<void> _copyLink(CreateFlowState state) async {

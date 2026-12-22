@@ -313,6 +313,20 @@
   "naming": {
     "useCase": ""
   },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_profile_header",
+      "reason": "The organiser page's identity block: a cover photo or ground, a monogram over its foot, the name with an optional seal, a tag, badges, the headline, meta and stats lines and the caller's actions, in the board's rail or the page's hero. It draws the monogram through catch.person_avatar, the cover through catch.detail_media's hero image and its words in catch.text; it is a profile header, not an avatar, image assembly or text role, and implements none of their contracts."
+    },
+    {
+      "entry": "website:shared_story_section",
+      "reason": "One customer story as a website band (the kit's story): the teller's avatar, name and line, their quote, measured results as metric tiles with sources and footnote marks, a photo and a link. It composes catch.person_avatar, catch.metric_strip, catch.button and catch.text on catch.stack in a catch.surface band; it is a story band, not any of those parts."
+    },
+    {
+      "entry": "website:site_account_button",
+      "reason": "A popup button for the account menu that composes CatchAvatar (catch.person_avatar) at 32px with an open-state ring; it does not implement an avatar."
+    }
+  ],
   "system": {
     "name": "Avatar",
     "states": [

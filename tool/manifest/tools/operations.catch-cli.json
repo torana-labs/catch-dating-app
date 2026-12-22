@@ -10,11 +10,12 @@
   "alsoEnforces": [
     "OPERATIONS-PLATFORM-001"
   ],
-  "description": "The catch CLI: calls product commands from contracts/commands/catalog.json with the shared command envelope. Previews by default; --apply runs it, with --confirm <commandId> for publishing and --preview-hash for messaging or money, plus App Check and a local receipt keyed by idempotency key.",
+  "description": "The catch CLI: calls product commands from contracts/commands/catalog.json with the shared command envelope. Previews by default; --apply runs it, with --confirm <commandId> for publishing and --preview-hash for messaging or money, plus App Check and a local receipt keyed by idempotency key. Also keeps the organizer agent door's generated tool list (functions/src/shared/generated/agentCommandTools.ts) in step with the catalog.",
   "checks": [
     "node --check operations/src/catch-cli/main.mjs",
     "node operations/scripts/check-command-catalog.mjs",
-    "node --test operations/test/catch-cli.test.mjs operations/test/command-catalog.test.mjs operations/test/command-client.test.mjs operations/test/command-tools.test.mjs"
+    "node operations/scripts/generate-agent-tools.mjs --check",
+    "node --test operations/test/catch-cli.test.mjs operations/test/command-catalog.test.mjs operations/test/command-client.test.mjs operations/test/command-tools.test.mjs operations/test/agent-tools.test.mjs"
   ],
   "impactPaths": [
     "packages/command-client/**",
@@ -32,7 +33,10 @@
     "contracts/shared/command_envelope.schema.json",
     "contracts/callables/**",
     "contracts/callable_responses/**",
-    "operations/test/command-tools.test.mjs"
+    "operations/test/command-tools.test.mjs",
+    "operations/scripts/generate-agent-tools.mjs",
+    "operations/test/agent-tools.test.mjs",
+    "functions/src/shared/generated/agentCommandTools.ts"
   ],
   "ciRequirements": {
     "repositoryView": "full",

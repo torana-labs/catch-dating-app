@@ -1,0 +1,23 @@
+{
+  "id": "agentDoorBudgets",
+  "path": "agentDoorBudgets/{budgetId}",
+  "rulesMatch": "/agentDoorBudgets/{privateDocument=**}",
+  "typescriptInterface": "AgentDoorBudgetDocument",
+  "dartModel": null,
+  "rulesTestFile": "functions/test/agentDoor.rules.test.cjs",
+  "owner": "functions/src/commands/agentDoor/door.ts, the organizer door's settings for the agent-door OAuth server in functions/src/platform/agentAccess/oauth.ts",
+  "writerContext": "website",
+  "read": "server only; no client reads it",
+  "write": "server only",
+  "exportedFunctions": [
+    "agentDoor"
+  ],
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "Short-lived counters for registrations and tool calls per connection. assistantGatewayBudgets counts Sales delegations under sales_private rules; the organizer door's counters belong to its own server-only collection.",
+    "readers": [
+      "agentDoor",
+      "functions/src/commands/agentDoor/mcp.ts",
+      "functions/src/platform/agentAccess/oauth.ts"
+    ]
+  }
+}

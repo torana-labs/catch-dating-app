@@ -17,6 +17,10 @@ charges transactional minute and daily budgets before calling the shared service
 The service remains responsible for strict action payloads, host/field scope,
 revision and idempotency receipts, and safe read projections.
 
+Approving a connection at Settings → Assistants (MCP door, below) creates the
+client account and its access in one step. The owner endpoints here do the same
+piece by piece.
+
 An Admin Owner uses their own Firebase ID token to register an existing
 non-admin Firebase Auth client UID via `PUT /v1/clients/{clientId}` with
 `{requestId,expectedRevision,authUid,active}`, issue a delegation via
@@ -30,10 +34,10 @@ atomically writes one immutable issuer-bound receipt and audit event. An exact
 retry returns its original result without changing live state; a different
 request ID must use the current revision. Issuance is
 limited to existing active employees and clients, explicit host/action scopes,
-optional field IDs, a seven-day expiry, and rate and daily ceilings. This API
-does not create a client account or obtain its Firebase credentials. Provision
-that account and validate a provider's token handling separately before a live
-connection is activated.
+optional field IDs, an expiry within 90 days, and rate and daily ceilings.
+Issuing a delegation revokes the client's earlier ones, so a client always has
+at most one. These endpoints do not create a client account or obtain its
+Firebase credentials.
 
 Gateway collections `assistantClients`, `assistantDelegations`,
 `assistantGatewayBudgets`, and `assistantManagementReceipts` are server-owned.
@@ -116,8 +120,7 @@ A client connects with OAuth 2.1: it registers itself
 (`POST /oauth/register`, public clients only), sends the browser to
 `/oauth/authorize` with PKCE S256, and the Admin Owner answers at
 Settings → Assistants (`adminGetAssistantConnection`,
-`adminDecideAssistantConnection`), choosing the assistant client the
-connection acts as. The code (two minutes, single use) is exchanged at
+`adminDecideAssistantConnection`). The code (two minutes, single use) is exchanged at
 `/oauth/token` for a one-hour access token and a 30-day refresh token that
 rotates on use; a replayed code or refresh token revokes the whole approval,
 and `/oauth/revoke` ends it too. Only SHA-256 hashes of codes and tokens are
@@ -125,8 +128,29 @@ stored (`assistantOAuthGrants`), beside the registrations
 (`assistantOAuthClients`) and pending requests (`assistantOAuthRequests`);
 all three are server-only and expire by TTL.
 
+### Connect an assistant
+
+1. In the assistant app, add `<Admin origin>/mcp` as a custom connector. The
+   app opens Settings → Assistants in Admin; sign in as an Admin Owner. The
+   request lasts ten minutes, so start again from the app if it expired.
+2. Tick what the assistant may do (`access.ts` maps each to its actions):
+   send approved messages (`outreach.*`, the whole queue), draft messages,
+   prepare demos, or read and update Sales records. Everything but sending
+   also needs the organizers it may work on, at most 30, and then limits
+   sending to them too.
+3. Approve. One transaction creates the assistant account, its 90-day
+   delegation, the audit entry and the connection. The account behind it has
+   no password, email or phone, so nobody can sign in to it.
+4. In the app, ask for the outreach status. `outreach_status` answers with
+   today's limit and how many messages wait; before an outreach policy is
+   saved it says there is none, and `outreach_next` hands out nothing.
+
+Choosing an existing account instead keeps the access it has. When its access
+has ended, its tools answer that it must be renewed: connect again from the
+app, choose the same account and tick what it may do for 90 more days.
+
 A token carries no authority of its own. Each MCP call resolves the client's
-newest live delegation and runs the HTTP API's checks: current employee and
+live delegation and runs the HTTP API's checks: current employee and
 client users, the delegation's actions and scope, payload rules, budgets, and
 the in-transaction recheck, which re-reads the token, so a revoked token or a
 deactivated client stops a call mid-flight. `tools/list` returns only the

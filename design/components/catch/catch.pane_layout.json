@@ -190,6 +190,20 @@
     ],
     "reason": "Arranges sibling panes for a named screen pattern inside the screen body it belongs to; the body owns one scrolling column and the viewport the whole screen."
   },
+  "surfaceComparisons": [
+    {
+      "entry": "website:event_booking_frame",
+      "reason": "A website frame for a booking with no event page: one CatchFlowLayout step (kicker, heading, lead and an optional banner) whose block is the booking card in a white outlined CatchGroundCard, between the site header and footer. It frames one public page's step and arranges no sibling workspace panes, so it implements no pane layout."
+    },
+    {
+      "entry": "website:shared_device_frame",
+      "reason": "Draws a generic phone, tablet or browser-window bezel in CSS around one screen (proposal W1, L9). It lays out no panes: catch.pane_layout arranges workspace screens' list, detail and side panes, while this frame decorates a single picture."
+    },
+    {
+      "entry": "website:shared_flow_layout",
+      "reason": "The frame of one step of a website flow: navigation (a step rail or tabs), a banner, the step's headline, its content column and fine print, in a catch.surface. It is a page frame, not a surface, and it stacks one step's blocks in a column rather than arranging sibling workspace panes, so it is not a pane layout."
+    }
+  ],
   "system": {
     "name": "PaneLayout",
     "states": [

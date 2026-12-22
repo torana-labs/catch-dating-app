@@ -84,6 +84,14 @@
       "needsDecision": true,
       "reason": "Mirror of a staff account's Admin custom claims at adminRoleAssignments/{uid}. Auth deletion removes the claims but leaves this mirror. Proposed: delete it with the account."
     },
+    "agentOAuthGrants": {
+      "handling": "kept",
+      "reason": "Authorization records of an agent connection: the hash of a code or token, the member it acts as, the organizer and the granted scopes, with no profile data. Each expires by Firestore TTL (codes in minutes, access tokens in an hour, refresh tokens 30 days after issue). Once the account is deleted the door finds no verified phone for it and refuses every call, so the connection does nothing until the records expire."
+    },
+    "agentOAuthRequests": {
+      "handling": "kept",
+      "reason": "A pending agent connection request names the member who answered it and their organizer, with no profile data, and expires by Firestore TTL ten minutes after it was made."
+    },
     "assistantClients": {
       "handling": "kept",
       "reason": "Names the Catch staff member who acted; kept as the operator audit trail of that action. It carries no guest profile data."

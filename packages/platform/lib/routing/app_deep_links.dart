@@ -7,10 +7,17 @@ const _deepLinkHost = Brand.webDomain;
 class AppDeepLinks {
   const AppDeepLinks._();
 
-  static Uri organizer(String organizerId) => _httpsRoute(
-    Routes.organizerDetailScreen.path,
-    pathParameters: {'organizerId': organizerId},
-  );
+  /// The organizer's page on the website. [publicPath] is the address the
+  /// server gave it; the website sends a link with the record id there too.
+  static Uri organizer(String organizerId, {String? publicPath}) {
+    if (organizerId.isEmpty) {
+      throw ArgumentError.value(organizerId, 'organizerId', 'Missing');
+    }
+    final path = publicPath != null && _organizerPath.hasMatch(publicPath)
+        ? publicPath.split('/').where((segment) => segment.isNotEmpty)
+        : ['organizers', organizerId];
+    return _websitePage([...path]);
+  }
 
   static Uri eventInvite(String inviteToken) => Uri(
     scheme: 'https',
@@ -18,19 +25,23 @@ class AppDeepLinks {
     pathSegments: ['invite', inviteToken],
   );
 
+  /// The event's page on the website, whose address names only the event.
   static Uri event({
-    required String organizerId,
     required String eventId,
     String? inviteCode,
     String? inviteLinkId,
-  }) => _httpsRoute(
-    Routes.eventDetailScreen.path,
-    pathParameters: {'organizerId': organizerId, 'eventId': eventId},
-    queryParameters: _eventQuery(
-      inviteCode: inviteCode,
-      inviteLinkId: inviteLinkId,
-    ),
-  );
+  }) {
+    if (eventId.isEmpty) {
+      throw ArgumentError.value(eventId, 'eventId', 'Missing');
+    }
+    return _websitePage(
+      ['events', eventId],
+      queryParameters: _eventQuery(
+        inviteCode: inviteCode,
+        inviteLinkId: inviteLinkId,
+      ),
+    );
+  }
 
   static Uri hostOperatorEvent(String eventId) => _httpsRoute(
     Routes.hostOperatorEventScreen.path,
@@ -69,6 +80,19 @@ class AppDeepLinks {
     ).toString();
   }
 }
+
+final _organizerPath = RegExp(r'^/organizers/(?:[a-z0-9-]+/){1,2}$');
+
+/// Website pages end in a slash; without it every visit costs a redirect.
+Uri _websitePage(
+  List<String> pathSegments, {
+  Map<String, String>? queryParameters,
+}) => Uri(
+  scheme: 'https',
+  host: _deepLinkHost,
+  pathSegments: [...pathSegments, ''],
+  queryParameters: queryParameters,
+);
 
 Uri _httpsRoute(
   String routePath, {

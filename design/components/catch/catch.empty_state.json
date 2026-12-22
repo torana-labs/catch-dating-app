@@ -223,6 +223,12 @@
   "naming": {
     "useCase": ""
   },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_card_grid",
+      "reason": "A band of cards: a band header and filters, then plan, organiser, city, review, story or person cards in a three- or four-column grid, a link to everything under them, chip rows (a titled row's kicker set in CatchText), an empty state and the band's actions. It lays out CatchEmptyState, CatchSurface and CatchText and implements none of those contracts."
+    }
+  ],
   "system": {
     "name": "EmptyState",
     "states": [

@@ -426,6 +426,24 @@
     ],
     "reason": "Compact command and category entries remain the menu/navigation exception. Ordinary person and record collections use Field layouts in typed row sections."
   },
+  "surfaceComparisons": [
+    {
+      "entry": "admin:shared_quality_row",
+      "reason": "Toned status row with icon and arbitrary content; meta rows are untoned factual entries and index rows navigate."
+    },
+    {
+      "entry": "website:shared_breadcrumb_row",
+      "reason": "Where the current page sits in the site: a navigation landmark with an ordered list of the pages above it as neutral text links (catch.button's text recipe with an href), quiet slashes and the current page set with catch.text and marked aria-current. It is not a list row: it has no leading, trailing or meta slots and draws no box, unlike catch.index_row and catch.meta_row."
+    },
+    {
+      "entry": "website:shared_review_item",
+      "reason": "One review as an article named by the reviewer: stars, a verification badge slot, the text, the organiser's reply and a footer slot. Its stars are a catch.rating it renders, not a rating it draws. It sets its lines in CatchLegacyText and implements no text contract itself. Its name shares the item role noun with catch.index_row, catch.analytics_metric, catch.event_card, catch.icon_tile, catch.meta_row and catch.option_card, but it is one reviewer's article: no list row's leading and trailing slots, no metric, event, icon tile, meta line or selectable option."
+    },
+    {
+      "entry": "website:shared_tab_section",
+      "reason": "A website switcher band (the kit's switcher): a catch.tab_rail or numbered steps choosing one panel of time, title, body, timed moments, tips and media. It composes catch.tab_rail, catch.index_row, catch.journey_steps, catch.marker and catch.text on catch.stack in a catch.surface band; it is a band that switches panels, not a tab rail."
+    }
+  ],
   "system": {
     "name": "ListRow",
     "states": [

@@ -1891,7 +1891,7 @@ edited directly.
 
 The three generated snapshots are independent hierarchy studies for owner
 selection, not a complete six-screen UI package or new design-system sources.
-`docs/design_language.md`, shared Flutter primitives, screen contracts, and
+`docs/ui_rules.md`, shared Flutter primitives, screen contracts, and
 Widgetbook/capture proof remain authoritative. Implementation must not trace
 generated iconography, type metrics, or geometry blindly.
 

@@ -7,6 +7,7 @@ import {createAdminAuditLogInTransaction} from "../platform/adminAudit";
 import type {SalesPrincipal} from "../admin/sales/types";
 import {ASSISTANT_ACTIONS, QUEUE_ACTIONS, READ_ACTIONS, WRITE_ACTIONS} from
   "./actions";
+import {ACCESS_DAYS, ACCESS_MS, prepareDelegation} from "./access";
 import {SALES_ASSISTANT_OPENAPI} from "./openapi";
 
 const ID = /^[A-Za-z0-9_-]{3,128}$/u;
@@ -364,9 +365,9 @@ async function manageDelegation(req: Request, deps: AssistantGatewayDeps):
           throw new GatewayError(409, "Delegation already exists.");
         }
         if (expiresAt <= deps.now().getTime() ||
-          expiresAt > deps.now().getTime() + 7 * 86_400_000) {
+          expiresAt > deps.now().getTime() + ACCESS_MS) {
           throw new GatewayError(400,
-            "Delegation expiry must be within 7 days.");
+            `Delegation expiry must be within ${ACCESS_DAYS} days.`);
         }
         const actor = await deps.getUser(actorUid);
         const actorRoles = adminRolesFromToken(actor.customClaims);
@@ -380,14 +381,12 @@ async function manageDelegation(req: Request, deps: AssistantGatewayDeps):
         adminRolesFromToken(clientUser.customClaims).length > 0) {
           throw new GatewayError(403, "Employee and client must be active.");
         }
-        const issuedAt = deps.now().toISOString();
-        const result = {delegationId, actorUid, clientId, allowedActions,
-          organizerIds, fieldIds, expiresAt: new Date(expiresAt).toISOString(),
-          revision: 1, revoked: false, issuedAt};
-        tx.create(ref, {schemaVersion: 1, classification: "sales_private",
-          ...result, maxRequestsPerMinute, maxRequestsPerDay,
-          issuedByUid: issuerUid});
-        return {result, beforeRevision: 0, afterRevision: 1};
+        const issue = await prepareDelegation(tx, deps.db, issuerUid,
+          deps.now().toISOString(), {delegationId, actorUid, clientId,
+            allowedActions, organizerIds, fieldIds,
+            expiresAt: new Date(expiresAt).toISOString(),
+            maxRequestsPerMinute, maxRequestsPerDay});
+        return {result: issue(), beforeRevision: 0, afterRevision: 1};
       });
   }
   const revoke = /^\/v1\/delegations\/([A-Za-z0-9_-]{3,128})\/revoke$/u

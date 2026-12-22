@@ -70,7 +70,7 @@ const allActivityKindsForVisuals = <ActivityKind>[
 ];
 
 /// Resolves the presentation spec for [kind]. Colors come from the centralized,
-/// dark-aware [ActivityPalette] (design_language §3); label + pattern are
+/// dark-aware [ActivityPalette] (`docs/ui_rules.md` R9); label + pattern are
 /// mode-independent metadata. The required [context] resolves both the active
 /// palette and locale at the presentation boundary.
 EventActivityVisualSpec eventActivityVisual(

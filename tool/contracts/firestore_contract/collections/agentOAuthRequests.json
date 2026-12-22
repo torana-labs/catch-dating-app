@@ -1,0 +1,28 @@
+{
+  "id": "agentOAuthRequests",
+  "path": "agentOAuthRequests/{requestId}",
+  "rulesMatch": "/agentOAuthRequests/{privateDocument=**}",
+  "typescriptInterface": "AgentOAuthRequestDocument",
+  "dartModel": null,
+  "rulesTestFile": "functions/test/agentDoor.rules.test.cjs",
+  "owner": "functions/src/commands/agentDoor/door.ts, the organizer door's settings for the agent-door OAuth server in functions/src/platform/agentAccess/oauth.ts",
+  "writerContext": "website",
+  "read": "server only; no client reads it",
+  "write": "server only",
+  "exportedFunctions": [
+    "agentDoor",
+    "getAgentConnection",
+    "decideAgentConnection"
+  ],
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "A request lives ten minutes between an agent's redirect and a team member's answer on the consent screen. assistantOAuthRequests is the Sales door's, server-only under sales_private rules and bound to an assistant client; organizer connections bind a member, an organizer and scopes instead.",
+    "readers": [
+      "agentDoor",
+      "getAgentConnection",
+      "decideAgentConnection",
+      "functions/src/commands/agentDoor/door.ts",
+      "functions/src/commands/agentDoor/mcp.ts",
+      "functions/src/platform/agentAccess/oauth.ts"
+    ]
+  }
+}
