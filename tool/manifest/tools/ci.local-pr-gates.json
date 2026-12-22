@@ -1,0 +1,27 @@
+{
+  "id": "ci:local-pr-gates",
+  "category": "ci",
+  "path": "tool/ci/local_pr_gates.mjs",
+  "command": "node tool/ci/local_pr_gates.mjs --list",
+  "surface": "local-read",
+  "status": "active",
+  "role": "operator",
+  "description": "Runs locally, before a PR, the two CI jobs verify_local --preflight does not cover: Semantic checks and Committed Flutter generated outputs are current. It reads their steps from ci.yml and flutter-ci.yml, fails on any action it does not know, and puts back lock files the pub gets rewrite; --only semantic|generated runs one, --list prints the plan.",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  },
+  "impactPaths": [
+    "tool/ci/local_pr_gates.test.mjs",
+    ".github/workflows/ci.yml",
+    ".github/workflows/flutter-ci.yml"
+  ],
+  "checks": [
+    "node --check tool/ci/local_pr_gates.mjs",
+    "node --test tool/ci/local_pr_gates.test.mjs",
+    "node tool/ci/local_pr_gates.mjs --list"
+  ],
+  "runbook": "TESTS.md#standard-suites"
+}

@@ -1,0 +1,75 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import {fileURLToPath} from "node:url";
+import {JOBS, jobPlan, parseArgs, runPlan} from "./local_pr_gates.mjs";
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const realPlan = (id) => jobPlan(fs.readFileSync(path.join(repoRoot, JOBS[id].workflow), "utf8"), JOBS[id].name);
+
+test("the real Semantic checks job plans the semantic gates after the contracts and admin modules", () => {
+  const commands = realPlan("semantic").map((step) => step.command);
+  const gates = commands.findIndex((command) => command.startsWith("node tool/ci/semantic_gates.mjs run"));
+  assert.ok(gates >= 0, "runs the semantic gates");
+  assert.ok(commands.findIndex((command) => command.includes("generate_schema_contracts")) < gates, "generates contracts first");
+  assert.ok(commands.findIndex((command) => command.includes("generate_admin_action_catalog")) < gates);
+});
+
+test("the real generated-outputs job regenerates every app, then diffs and refuses untracked outputs", () => {
+  const commands = realPlan("generated").map((step) => step.command).join("\n");
+  for (const fragment of [
+    "dart run build_runner build --delete-conflicting-outputs",
+    "cd apps/host && dart run build_runner build",
+    "cd apps/consumer && dart run build_runner build",
+    "cd widgetbook && dart run build_runner build",
+    "git diff --exit-code -- '*.g.dart' '*.freezed.dart'",
+  ]) assert.ok(commands.includes(fragment), fragment);
+  assert.ok(!commands.includes("GITHUB_STEP_SUMMARY"), "skips the failure-only report");
+});
+
+const workflow = (steps) => `jobs:\n  one:\n    name: Gate\n    steps:\n${steps}`;
+
+test("setup actions are skipped, generate-contracts is mapped, installs run only when missing", () => {
+  const plan = jobPlan(workflow([
+    "      - uses: actions/checkout@abc",
+    "      - uses: ./.github/actions/generate-contracts",
+    "      - run: npm ci",
+    "      - name: Check",
+    "        run: node check.mjs",
+    "      - if: failure()",
+    "        run: echo report",
+  ].join("\n") + "\n"), "Gate");
+  assert.deepEqual(plan, [
+    {label: "./.github/actions/generate-contracts", command:
+      "node tool/contracts/generate_schema_contracts.mjs && node tool/design/generate_catch_ui_barrel.mjs"},
+    {label: "npm ci", command: "npm ci", needs: "node_modules"},
+    {label: "Check", command: "node check.mjs"},
+  ]);
+});
+
+test("an unknown action or a GitHub expression fails the plan instead of being dropped", () => {
+  assert.throws(() => jobPlan(workflow("      - uses: some/new-action@v1\n"), "Gate"), /does not know/u);
+  assert.throws(() => jobPlan(workflow("      - run: echo ${{ inputs.x }}\n"), "Gate"), /GitHub expression/u);
+  assert.throws(() => jobPlan(workflow("      - run: true\n"), "Missing"), /No job named/u);
+});
+
+test("runPlan stops at the first failure and skips installs that are present", () => {
+  const ran = [];
+  const plan = [
+    {label: "install", command: "npm ci", needs: "node_modules"},
+    {label: "a", command: "a"}, {label: "b", command: "b"}, {label: "c", command: "c"},
+  ];
+  const outcome = runPlan(plan, {exists: () => true, exec: (command) => {
+    ran.push(command);
+    return command === "b" ? 3 : 0;
+  }});
+  assert.deepEqual(ran, ["a", "b"]);
+  assert.deepEqual(outcome, {ok: false, failed: "b", status: 3});
+});
+
+test("parseArgs takes --only with a known job and --list", () => {
+  assert.deepEqual(parseArgs(["--only", "generated", "--list"]), {only: "generated", list: true});
+  assert.throws(() => parseArgs(["--only", "other"]), /--only takes/u);
+  assert.throws(() => parseArgs(["--fast"]), /Unknown argument/u);
+});
