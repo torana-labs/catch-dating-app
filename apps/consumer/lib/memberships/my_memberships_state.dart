@@ -1,4 +1,17 @@
 import 'package:catch_payments/domain/host_membership.dart';
+import 'package:catch_payments/domain/host_membership_checkout.dart';
+
+/// One step of a prepaid renewal: open the provider's page for the next
+/// period, ask the server whether it was paid, or open the page again.
+enum MembershipRenewalStep { start, check, reopen }
+
+/// A prepaid renewal the member started: its checkout once the payment page
+/// opened, and the step on its way, if any.
+typedef MembershipRenewal = ({
+  String membershipId,
+  HostMembershipCheckout? checkout,
+  MembershipRenewalStep? pending,
+});
 
 /// One membership with the savings its member-priced bookings produced.
 class MyMembershipRow {
