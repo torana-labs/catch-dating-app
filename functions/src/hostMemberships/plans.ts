@@ -30,7 +30,6 @@ import {
   type MembershipPaymentBinding,
 } from "./runtime";
 import {membershipBillingOf} from "./prepaidRouting";
-import {planTermsFor, samePlanTerms, withPlanTerms} from "./planTerms";
 
 type Draft = Extract<Payload, {action: "save"}>["plan"];
 type Interval = "monthly" | "annual";
@@ -214,9 +213,7 @@ export async function manageHostMembershipPlansHandler(
         throw new HttpsError("failed-precondition",
           "Archived plans cannot be edited.");
       }
-      // A published plan keeps carrying the program's terms; a draft gets
-      // them when it is published.
-      const plan = withPlanTerms({
+      const plan: HostMembershipPlanDocument = {
         schemaVersion: 1, organizerId: data.organizerId, name: draft.name,
         description: draft.description, status: existing?.status ?? "draft",
         prices: pricesFor(draft, existing), memberCap: draft.memberCap,
@@ -227,7 +224,7 @@ export async function manageHostMembershipPlansHandler(
         createdAtMillis: existing?.createdAtMillis ?? nowMillis,
         updatedAtMillis: nowMillis,
         publishedAtMillis: existing?.publishedAtMillis ?? null,
-      }, program ? planTermsFor(program) : null);
+      };
       if (!validateHostMembershipPlanDocument(plan)) {
         invalid("This plan is not valid.");
       }
@@ -263,15 +260,9 @@ export async function manageHostMembershipPlansHandler(
       if (plan.trialDays > 0 && prepaid(program)) {
         throw new HttpsError("failed-precondition", prepaidTrialMessage);
       }
-      // Publishing writes the program's terms; publishing again refreshes
-      // them, which leaves the revision alone like any server projection.
-      const terms = planTermsFor(program);
       if (plan.status === "draft") {
-        tx.set(ref, withPlanTerms({...plan, status: "published",
-          revision: plan.revision + 1, updatedAtMillis: nowMillis,
-          publishedAtMillis: nowMillis}, terms));
-      } else if (!samePlanTerms(plan.terms, terms)) {
-        tx.set(ref, withPlanTerms(plan, terms));
+        tx.update(ref, {status: "published", revision: plan.revision + 1,
+          updatedAtMillis: nowMillis, publishedAtMillis: nowMillis});
       }
       return data.planId;
     });

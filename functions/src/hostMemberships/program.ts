@@ -29,7 +29,6 @@ import {
   type MembershipReadiness,
 } from "./paymentMode";
 import {ensureProviderPrices} from "./plans";
-import {syncPlanTermsBestEffort} from "./planTerms";
 import {
   bindingOf,
   providerFor,
@@ -178,11 +177,6 @@ export async function manageHostMembershipProgramHandler(
       tx.set(ref, next);
       return next;
     });
-  }
-  // Published plans carry the program's terms for guests. Enabling (a
-  // rebind included) rewrites them; a read repairs plans that predate them.
-  if (program && (data.action === "enable" || data.action === "get")) {
-    await syncPlanTermsBestEffort(db, data.organizerId);
   }
   if (moved) await moveProviderPrices(deps, data.organizerId);
   // A program enabled on another binding than today's needs re-enabling

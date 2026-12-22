@@ -159,7 +159,7 @@ This is one tier. `planId` is `hmp_<random>`. It is written by
 | `perks[]` | Up to 8 strings of ≤ 120 characters. Free text; the host fulfils them. |
 | `limits.maxUpcomingMemberPricedBookings` | `null` or 1–20. The no-show guard; see [§5.4](#54-booking-cap). |
 | `activeMemberCount` | A projection: memberships on this plan that are not `expired`. |
-| `terms` | Published plans only: `{currency, billing: "prepaid" \| "subscription", provider}`, how a guest pays, from the program's payment binding (`planTermsFor`). The currency is the provider's one market's. Written when a plan is saved or published, and on every program `enable` or `get`, so a rebind rewrites every published plan and a read repairs plans that predate the field. A server projection: writing it leaves `revision` alone. Absent means the guest app infers terms from the organizer's market. |
+| `terms` | Published plans only: `{currency, billing: "prepaid" \| "subscription", provider}`, how a guest pays, from the program's payment binding. The currency is the provider's one market's. Accepted by the schema first; a following release writes it (`planTermsFor`), so no running Function refuses a plan that carries it. Written when a plan is saved or published, and on every program `enable` or `get`, so a rebind rewrites every published plan and a read repairs plans that predate the field. A server projection: writing it leaves `revision` alone. Absent means the guest app infers terms from the organizer's market. |
 | `sortOrder`, `revision`, `createdAtMillis`, `updatedAtMillis`, `publishedAtMillis` | |
 
 Benefit types:
