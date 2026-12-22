@@ -67,6 +67,9 @@ export const materializedNonSecretParams = [
   "META_LEADGEN_PAGE_IDS",
   "GUEST_RECEIPT_EMAIL_ENABLED",
   "GUEST_RECEIPT_WHATSAPP_ENABLED",
+  "HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED",
+  "HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED",
+  "HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED",
 ];
 
 function option(name) {
@@ -335,6 +338,19 @@ function normalizedProviderParams(environment = process.env, projectId) {
     environment, "GUEST_RECEIPT_WHATSAPP_ENABLED");
   assert(guestReceiptWhatsappEnabled === "false" || catchRepliesEnabled === "true",
     "GUEST_RECEIPT_WHATSAPP_ENABLED requires CATCH_WHATSAPP_REPLIES_ENABLED");
+  // Prepaid membership renewal reminders go out through the same bridge, and
+  // the lapse of a member who did not renew has its own switch; all three
+  // stay off until the owner turns them on.
+  const renewalReminderEmailEnabled = normalizedBooleanParam(
+    environment, "HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED");
+  const renewalReminderWhatsappEnabled = normalizedBooleanParam(
+    environment, "HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED");
+  assert(renewalReminderWhatsappEnabled === "false" ||
+    catchRepliesEnabled === "true",
+  "HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED requires " +
+    "CATCH_WHATSAPP_REPLIES_ENABLED");
+  const prepaidExpiryEnabled = normalizedBooleanParam(
+    environment, "HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED");
   // Ad conversions stay off unless an environment names a mode and both
   // credentials (docs/ads_conversion_spec.md, Server delivery).
   const adMode = environment.AD_CONVERSIONS_MODE?.trim() || "off";
@@ -450,6 +466,11 @@ function normalizedProviderParams(environment = process.env, projectId) {
     META_LEADGEN_PAGE_IDS: leadgenPages.replace(/\s+/g, "") || " ",
     GUEST_RECEIPT_EMAIL_ENABLED: guestReceiptEmailEnabled,
     GUEST_RECEIPT_WHATSAPP_ENABLED: guestReceiptWhatsappEnabled,
+    HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED:
+      renewalReminderEmailEnabled,
+    HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED:
+      renewalReminderWhatsappEnabled,
+    HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED: prepaidExpiryEnabled,
   };
   assert(
     Object.keys(params).join(",") === materializedNonSecretParams.join(","),

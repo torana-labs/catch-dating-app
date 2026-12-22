@@ -18,6 +18,7 @@ import type {MembershipPaymentBinding} from "./runtime";
 import {
   nextMembershipState,
   nextPrepaidState,
+  prepaidStateOf,
   type MembershipIntent,
   type PrepaidMembershipIntent,
 } from "./stateMachine";
@@ -151,6 +152,23 @@ export async function applyPrepaidIntent(params: {
       delta: transition.countDelta, nowMillis});
     return {membership: next, changed: true};
   });
+}
+
+/**
+ * Records, in the transaction that enqueues a prepaid renewal reminder, the
+ * period end it was sent for (prepaid.remindedPeriodEndMillis). Nothing else
+ * changes, so it is not a transition and bumps no revision.
+ */
+export function recordRenewalReminded(db: Db, tx: Tx, params: {
+  membershipId: string;
+  membership: HostMembershipDocument;
+  periodEndMillis: number;
+}): void {
+  const prepaid = prepaidStateOf(params.membership);
+  if (params.membership.billing !== "prepaid" ||
+      prepaid.remindedPeriodEndMillis === params.periodEndMillis) return;
+  tx.update(db.collection(collections.memberships).doc(params.membershipId),
+    {prepaid: {...prepaid, remindedPeriodEndMillis: params.periodEndMillis}});
 }
 
 export interface AppliedSnapshot {

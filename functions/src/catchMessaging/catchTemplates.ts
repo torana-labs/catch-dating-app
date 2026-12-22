@@ -12,7 +12,8 @@ import {BRAND} from "../shared/generated/brand";
 
 export type CatchTemplateName = "guest_payment_receipt" |
   "guest_refund_receipt" | "host_app_link" | "host_lead_follow_up" |
-  "host_lead_welcome" | "host_walkthrough_booked";
+  "host_lead_welcome" | "host_membership_renewal_reminder" |
+  "host_walkthrough_booked";
 
 export interface CatchTemplate {
   name: CatchTemplateName;
@@ -75,6 +76,23 @@ export const CATCH_TEMPLATES: Readonly<Record<CatchTemplateName,
         "refunded in all). Your bank or card provider decides when it " +
         `reaches your account. ${BRAND.name} sends this receipt on their ` +
         "behalf.",
+    },
+    // Prepaid membership renewal reminders, sent on the organizer's behalf
+    // by the messaging bridge (functions/src/messaging/
+    // hostMembershipRenewals). Off until Meta approves it and
+    // HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED is on. The renewal
+    // link is a body variable: every period needs a fresh checkout.
+    host_membership_renewal_reminder: {
+      name: "host_membership_renewal_reminder",
+      snapshot: snapshot("host_membership_renewal_reminder", "UTILITY",
+        ["first_name", "plan_name", "organizer_name", "amount",
+          "renewal_date", "renew_link"], [], []),
+      subject: "Membership renewal",
+      text: (variables) => `Hi ${variables.first_name}, it's time to ` +
+        `renew your ${variables.plan_name} membership with ` +
+        `${variables.organizer_name} (${variables.amount}). Renewal date: ` +
+        `${variables.renewal_date}. ${BRAND.name} sends this reminder on ` +
+        `their behalf. Renew here: ${variables.renew_link}`,
     },
     host_app_link: {
       name: "host_app_link",

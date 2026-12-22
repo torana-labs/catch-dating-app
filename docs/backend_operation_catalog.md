@@ -857,6 +857,26 @@ server-owned; clients write nothing.
   checkout purpose: bills read their charge (NPR is fee-waived), and sales,
   payment issues, organizer refunds and the Stripe ledger webhook skip them;
   guest receipts read them by name, live mode only.
+- `processHostMembershipRenewals` (`hostMemberships/renewals.ts`, scheduled
+  from `messaging/hostMembershipRenewals/triggers.ts` because payments may
+  not import messaging) is the daily prepaid renewal job. It runs at the top
+  of every UTC hour and acts only for markets in their 10:00 local hour,
+  taking the time zone from the membership's currency through the market
+  catalog. It pages `hostMemberships` by `currentPeriodEndMillis` with one
+  single-field range (30 days back to 7 ahead) and filters prepaid billing and
+  status in memory. Each step is its own transaction through
+  `applyPrepaidIntent`: once the period ends, `periodEnded` applies
+  `prepaid.atPeriodEnd` (a cancel expires with no grace, a member pause or
+  host pause pauses, otherwise the renewal falls due); after the 3-day grace,
+  `renewalLapsed` expires a member still due (`notRenewed`) only while
+  `HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED` is on, and otherwise only counts
+  them. It enqueues the `hostMembershipRenewalReminder` lead reminder (3 or 7
+  days before the end) and due reminder once each through the messaging
+  bridge, subject `<membershipId>:<periodEnd>:<lead|due>`, never for a pending
+  cancel or pause, a pause, a host billing pause, test mode or a paid next
+  period. Reminders link `/membership/renew?m=<id>` on the website and stay
+  off until `HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED` or
+  `HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED` is on.
 - `manageEventMembershipRules` (manager) owns `eventMembershipRules`, outside
   `eventPolicy`. `signUpForFreeEvent` and `managePublicEventCheckout`
   evaluate it through

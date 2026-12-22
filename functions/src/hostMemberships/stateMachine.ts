@@ -234,8 +234,12 @@ export function nextMembershipState(params: {
     outcome: "applied"};
 }
 
-/** A local change to a prepaid membership; none reaches a provider. */
-export type PrepaidMembershipIntent = MembershipIntent | "accountDeleted";
+/**
+ * A local change to a prepaid membership; none reaches a provider.
+ * periodEnded and renewalLapsed come from the daily renewal job.
+ */
+export type PrepaidMembershipIntent = MembershipIntent | "accountDeleted" |
+  "periodEnded" | "renewalLapsed";
 
 export type PrepaidState = NonNullable<HostMembershipDocument["prepaid"]>;
 export type PrepaidAtPeriodEnd = PrepaidState["atPeriodEnd"];
@@ -259,6 +263,16 @@ export function prepaidPeriodEnded(membership: Pick<HostMembershipDocument,
 }
 
 /**
+ * Whether the grace period after the paid period is over too: a member who
+ * has not renewed by then has lapsed.
+ */
+export function prepaidGraceEnded(membership: Pick<HostMembershipDocument,
+  "currentPeriodEndMillis">, nowMillis: number): boolean {
+  return membership.currentPeriodEndMillis === null ||
+    membership.currentPeriodEndMillis + pastDueGraceMillis <= nowMillis;
+}
+
+/**
  * Pure transition of a prepaid membership from a member, host or account
  * intent. Each period is a one-off payment, so nothing is asked of the
  * provider and nothing is refunded: a pause or cancel takes effect when the
@@ -275,6 +289,15 @@ export function prepaidPeriodEnded(membership: Pick<HostMembershipDocument,
  * - hostResume: host-paused members fall due now, with a fresh reminder; the
  *   paused stretch is not billed, so the due period ends at the resume.
  * - accountDeleted: expires at once.
+ * - periodEnded (the daily renewal job, once the paid period is over):
+ *   applies prepaid.atPeriodEnd. expire: expired (memberCanceled), with no
+ *   grace. pause: paused (memberPaused). hostPause, or remind while the
+ *   host's billing pause is pausing or paused: paused (hostPaused), still
+ *   entitled. remind: past_due, the renewal due; benefits run through the
+ *   grace period.
+ * - renewalLapsed (the daily renewal job, behind its own switch): a member
+ *   still due once the grace period after the period end is over expires
+ *   (notRenewed). Never while the host's billing pause is on.
  *
  * `hostPaused` says whether the organizer's billing pause is pausing or
  * paused, so undoing a member intent restores the host's suppression.
@@ -345,6 +368,27 @@ export function nextPrepaidState(params: {
     break;
   case "accountDeleted":
     change = {status: "expired", statusReason: "memberCanceled",
+      cancelAtPeriodEnd: false, pause: null, pastDueSinceMillis: null};
+    break;
+  case "periodEnded":
+    if (!ended || !reachable && current.status !== "canceling") break;
+    if (prepaid.atPeriodEnd === "expire" || current.cancelAtPeriodEnd) {
+      change = {status: "expired", statusReason: "memberCanceled",
+        cancelAtPeriodEnd: false, pause: null, pastDueSinceMillis: null};
+    } else if (prepaid.atPeriodEnd === "pause") {
+      change = pausedNow("member");
+    } else if (prepaid.atPeriodEnd === "hostPause" || params.hostPaused) {
+      change = pausedNow("host");
+    } else if (current.status !== "past_due") {
+      change = {status: "past_due", statusReason: null,
+        pastDueSinceMillis: current.currentPeriodEndMillis ?? nowMillis};
+    }
+    break;
+  case "renewalLapsed":
+    if (current.status !== "past_due" || current.cancelAtPeriodEnd ||
+        prepaid.atPeriodEnd !== "remind" || params.hostPaused ||
+        !prepaidGraceEnded(current, nowMillis)) break;
+    change = {status: "expired", statusReason: "notRenewed",
       cancelAtPeriodEnd: false, pause: null, pastDueSinceMillis: null};
     break;
   }
