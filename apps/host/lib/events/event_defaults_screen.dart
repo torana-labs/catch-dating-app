@@ -9,8 +9,10 @@ import 'package:catch_host_app/events/event_commands_controller.dart';
 import 'package:catch_host_app/events/event_defaults_body.dart';
 import 'package:catch_host_app/events/event_defaults_controller.dart';
 import 'package:catch_host_app/events/event_defaults_details_screen.dart';
+import 'package:catch_host_app/forms/offer_settings_state.dart';
 import 'package:catch_host_app/organizer/event_policy_screen.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -100,6 +102,11 @@ class _HostEventDefaultsScreenState
     final organizerId = widget.organizerId;
     final state = ref.watch(hostEventDefaultsControllerProvider(organizerId));
     final saving = ref.watch(HostEventCommands.defaultsMutation).isPending;
+    // Defaults without a currency of their own are in the organizer's market
+    // currency, as a new event is.
+    final marketCurrency = organizerMarketCurrency(
+      ref.watch(watchOrganizerProvider(organizerId)).value,
+    );
     listenToCatchMutationErrors(
       context,
       ref,
@@ -160,6 +167,7 @@ class _HostEventDefaultsScreenState
         body: HostEventDefaultsBody(
           state: state,
           saving: saving,
+          marketCurrency: marketCurrency,
           onCollection: (option) => saveDefaults(
             (preferences) => preferences.copyWith(collectionPreference: option),
           ),
@@ -174,6 +182,7 @@ class _HostEventDefaultsScreenState
               MaterialPageRoute<void>(
                 builder: (_) => HostEventDefaultsDetailsScreen(
                   organizerId: organizerId,
+                  marketCurrency: marketCurrency,
                   onChange: (next) => saveDefaults((_) => next),
                   onCollectionMethods: saveCollectionMethods,
                 ),
