@@ -1,9 +1,13 @@
 import 'package:catch_events/data/private_event_setup_repository.dart';
+import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 
+/// The intents every event preferences command carries. The event's
+/// payment link goes as `paymentLink`, never as the deprecated
+/// `reusablePaymentPage`.
 const eventPreferenceFields = <String>{
   'usualDurationMinutes',
   'preferredVenueId',
@@ -12,10 +16,17 @@ const eventPreferenceFields = <String>{
   'currency',
   'offerMessageTemplate',
   'paymentInstructions',
-  'reusablePaymentPage',
+  'paymentLink',
   'admissionPreset',
   'expectedAmountMinor',
 };
+
+/// The resolved payment-link entry a saved snapshot's `preferences` holds,
+/// exactly one of them: the deprecated `reusablePaymentPage` the server
+/// still writes for older Host builds, or the `paymentLink` entry that
+/// replaces it. Either way the link and its source are read from the
+/// snapshot's `paymentTerms`.
+const _resolvedPaymentLinkKeys = <String>{'reusablePaymentPage', 'paymentLink'};
 
 /// Intents added after the first ten. A command may leave them out (the
 /// server reads a missing one as inherit), and a saved snapshot carries them
@@ -52,14 +63,11 @@ Map<String, Object?> privateEventPreferenceSetIntentForInput(
       return {'mode': 'set', 'value': minutesOrAmount};
     case 'currency':
       return {'mode': 'set', 'value': trimmed.toUpperCase()};
-    case 'reusablePaymentPage':
+    case 'paymentLink':
       if (!isCanonicalPublicPaymentPageUrl(trimmed)) {
-        throw const FormatException('Invalid reusable event payment page');
+        throw const FormatException('Invalid event payment link');
       }
-      return {
-        'mode': 'set',
-        'value': {'url': trimmed, 'reusableForEvents': true},
-      };
+      return {'mode': 'set', 'value': PaymentLink.on(trimmed).toJson()};
     default:
       return {'mode': 'set', 'value': trimmed};
   }
@@ -78,7 +86,7 @@ class PrivateEventPreferenceIntents {
     this.currency = const EventSetupValue.inherit(),
     this.offerMessageTemplate = const EventSetupValue.inherit(),
     this.paymentInstructions = const EventSetupValue.inherit(),
-    this.reusablePaymentPage = const EventSetupValue.inherit(),
+    this.paymentLink = const EventSetupValue.inherit(),
     this.admissionPreset = const EventSetupValue.inherit(),
     this.expectedAmountMinor = const EventSetupValue.clear(),
     this.bookingMode,
@@ -92,7 +100,10 @@ class PrivateEventPreferenceIntents {
   final EventSetupValue<String> currency;
   final EventSetupValue<String> offerMessageTemplate;
   final EventSetupValue<String> paymentInstructions;
-  final EventSetupValue<ReusableOrganizerPaymentPage> reusablePaymentPage;
+
+  /// The event's payment link: inherit the organizer's while it is on, an
+  /// own link (always on), or none.
+  final EventSetupValue<PaymentLink> paymentLink;
   final EventSetupValue<String> admissionPreset;
   final EventSetupValue<int> expectedAmountMinor;
 
@@ -114,7 +125,7 @@ class PrivateEventPreferenceIntents {
     currency: currency,
     offerMessageTemplate: offerMessageTemplate,
     paymentInstructions: paymentInstructions,
-    reusablePaymentPage: reusablePaymentPage,
+    paymentLink: paymentLink,
     admissionPreset: admissionPreset,
     expectedAmountMinor: expectedAmountMinor,
     bookingMode: bookingMode ?? this.bookingMode,
@@ -132,7 +143,7 @@ class PrivateEventPreferenceIntents {
     currency: currency,
     offerMessageTemplate: offerMessageTemplate,
     paymentInstructions: paymentInstructions,
-    reusablePaymentPage: reusablePaymentPage,
+    paymentLink: paymentLink,
     admissionPreset: admissionPreset,
     expectedAmountMinor: expectedAmountMinor,
     bookingMode: value,
@@ -170,6 +181,8 @@ class PrivateEventPreferenceIntents {
       final value = intent['value'];
       if (entry.key == 'admissionPreset') {
         if (value is! String || !_admissionValues.contains(value)) return false;
+      } else if (entry.key == 'paymentLink') {
+        if (!_isOwnPaymentLink(value)) return false;
       } else if (entry.key == 'waitlistEnabled') {
         if (value is! bool) return false;
       } else if (entry.key == 'bookingMode') {
@@ -195,12 +208,7 @@ class PrivateEventPreferenceIntents {
     'currency': currency.toJson((value) => value),
     'offerMessageTemplate': offerMessageTemplate.toJson((value) => value),
     'paymentInstructions': paymentInstructions.toJson((value) => value),
-    'reusablePaymentPage': reusablePaymentPage.toJson(
-      (value) => {
-        'url': value.url,
-        'reusableForEvents': value.reusableForEvents,
-      },
-    ),
+    'paymentLink': paymentLink.toJson((value) => value.toJson()),
     'admissionPreset': admissionPreset.toJson((value) => value),
     'expectedAmountMinor': expectedAmountMinor.toJson((value) => value),
     if (bookingMode != null)
@@ -259,18 +267,11 @@ class PrivateEventPreferenceIntents {
 
     EventCollectionPreference collection(Object? value) =>
         EventCollectionPreference.values.byName(string(value));
-    ReusableOrganizerPaymentPage page(Object? value) {
-      if (value is! Map) throw const FormatException('Invalid reusable page');
-      final data = Map<String, Object?>.from(value);
-      if (data.length != 2 ||
-          data['url'] is! String ||
-          data['reusableForEvents'] != true) {
-        throw const FormatException('Invalid reusable page');
+    PaymentLink link(Object? value) {
+      if (!_isOwnPaymentLink(value)) {
+        throw const FormatException('Invalid event payment link');
       }
-      return ReusableOrganizerPaymentPage(
-        data['url'] as String,
-        reusableForEvents: true,
-      );
+      return PaymentLink.on((value! as Map)['url'] as String);
     }
 
     final intents = PrivateEventPreferenceIntents(
@@ -281,7 +282,7 @@ class PrivateEventPreferenceIntents {
       currency: read('currency', string),
       offerMessageTemplate: read('offerMessageTemplate', string),
       paymentInstructions: read('paymentInstructions', string),
-      reusablePaymentPage: read('reusablePaymentPage', page),
+      paymentLink: read('paymentLink', link),
       admissionPreset: read('admissionPreset', string),
       expectedAmountMinor: read('expectedAmountMinor', integer),
       bookingMode: json.containsKey('bookingMode')
@@ -313,6 +314,12 @@ class PrivateEventPreferencesSnapshot {
   final Map<String, Object?> resolvedValues;
   final Map<String, Object?> paymentTerms;
 
+  /// Parses a saved snapshot. Its event payment link and source come from
+  /// `paymentTerms.paymentLink` and `paymentTerms.fieldSources.paymentLink`;
+  /// terms saved before the link replaced the reusable page (their
+  /// `reusablePaymentPage` and its source) read as the same link, and
+  /// [paymentTerms] holds them in the current shape. `resolvedValues` keeps
+  /// the link as `paymentLink`: `{enabled: true, url}` while on, else null.
   factory PrivateEventPreferencesSnapshot.fromResponse(Object? response) {
     if (response is! Map) {
       throw const FormatException('Invalid event preferences');
@@ -329,13 +336,18 @@ class PrivateEventPreferencesSnapshot {
       throw const FormatException('Invalid event preferences');
     }
     final preferences = Map<String, Object?>.from(rawPreferences);
-    final terms = Map<String, Object?>.from(rawTerms);
+    final terms = _currentPaymentTerms(Map<String, Object?>.from(rawTerms));
     final optionalKeys = optionalEventPreferenceFields
         .where(preferences.containsKey)
         .toList(growable: false);
-    if (preferences.keys.toSet().difference({
+    final linkKeys = _resolvedPaymentLinkKeys
+        .where(preferences.containsKey)
+        .toList(growable: false);
+    if (linkKeys.length != 1 ||
+        preferences.keys.toSet().difference({
           ...eventPreferenceFields,
           ...optionalEventPreferenceFields,
+          ..._resolvedPaymentLinkKeys,
           'defaultsRevision',
           'defaultsHash',
         }).isNotEmpty ||
@@ -349,30 +361,54 @@ class PrivateEventPreferencesSnapshot {
         terms['sourceDefaultsRevision'] != preferences['defaultsRevision']) {
       throw const FormatException('Invalid event preference snapshot');
     }
-    final intentsJson = <String, Object?>{};
-    final resolvedValues = <String, Object?>{};
-    for (final key in [...eventPreferenceFields, ...optionalKeys]) {
+    Map<String, Object?> resolvedField(String key) {
       final rawField = preferences[key];
       if (rawField is! Map) {
         throw const FormatException('Invalid resolved field');
       }
       final field = Map<String, Object?>.from(rawField);
-      if (field.length != 2 || !field.containsKey('value')) {
+      if (field.length != 2 ||
+          !field.containsKey('value') ||
+          !field.containsKey('source')) {
         throw const FormatException('Invalid resolved field');
       }
-      final source = field['source'];
-      final value = field['value'];
-      if (source == 'organizer' && key != 'expectedAmountMinor') {
-        intentsJson[key] = {'mode': 'inherit'};
-      } else if (source == 'event' && value != null) {
-        intentsJson[key] = {'mode': 'set', 'value': value};
-      } else if (source == 'cleared' && value == null) {
-        intentsJson[key] = {'mode': 'clear'};
-      } else {
-        throw const FormatException('Invalid preference source');
-      }
-      resolvedValues[key] = value;
+      return field;
     }
+
+    Object? intent(String key, Object? source, Object? value) {
+      if (source == 'organizer' && key != 'expectedAmountMinor') {
+        return {'mode': 'inherit'};
+      } else if (source == 'event' && value != null) {
+        return {'mode': 'set', 'value': value};
+      } else if (source == 'cleared' && value == null) {
+        return {'mode': 'clear'};
+      }
+      throw const FormatException('Invalid preference source');
+    }
+
+    final intentsJson = <String, Object?>{};
+    final resolvedValues = <String, Object?>{};
+    for (final key in [...eventPreferenceFields, ...optionalKeys]) {
+      if (key == 'paymentLink') continue;
+      final field = resolvedField(key);
+      intentsJson[key] = intent(key, field['source'], field['value']);
+      resolvedValues[key] = field['value'];
+    }
+    // The resolved entry only has to be well formed; the terms say what the
+    // event's link is.
+    resolvedField(linkKeys.single);
+    final link = PaymentLink.fromJson(terms['paymentLink']);
+    final fieldSources = terms['fieldSources'];
+    if (link.enabled != (link.url != null) || fieldSources is! Map) {
+      throw const FormatException('Invalid event payment link');
+    }
+    final linkValue = link.enabled ? link.toJson() : null;
+    intentsJson['paymentLink'] = intent(
+      'paymentLink',
+      fieldSources['paymentLink'],
+      linkValue,
+    );
+    resolvedValues['paymentLink'] = linkValue;
     return PrivateEventPreferencesSnapshot(
       revision: revision,
       intents: PrivateEventPreferenceIntents.fromJson(intentsJson),
@@ -381,6 +417,50 @@ class PrivateEventPreferencesSnapshot {
     );
   }
 }
+
+/// [terms] in the current shape. Terms saved before the payment link
+/// replaced the reusable page carry `reusablePaymentPage` (the attested page
+/// or null) and `fieldSources.reusablePaymentPage`; they read as
+/// `paymentLink` on with the page's url, or off, under the same source, as
+/// the server reads them. Anything else is returned unchanged for the
+/// snapshot parser to judge.
+Map<String, Object?> _currentPaymentTerms(Map<String, Object?> terms) {
+  final sources = terms['fieldSources'];
+  if (terms.containsKey('paymentLink') ||
+      !terms.containsKey('reusablePaymentPage') ||
+      sources is! Map ||
+      sources.containsKey('paymentLink') ||
+      !sources.containsKey('reusablePaymentPage')) {
+    return terms;
+  }
+  final page = terms['reusablePaymentPage'];
+  final PaymentLink link;
+  if (page == null) {
+    link = PaymentLink.off;
+  } else if (isLegacyReusablePaymentPage(page)) {
+    link = PaymentLink.on((page as Map)['url'] as String);
+  } else {
+    return terms;
+  }
+  final current = Map<String, Object?>.from(terms)
+    ..remove('reusablePaymentPage');
+  final currentSources = Map<String, Object?>.from(sources);
+  final source = currentSources.remove('reusablePaymentPage');
+  return {
+    ...current,
+    'paymentLink': link.toJson(),
+    'fieldSources': {...currentSources, 'paymentLink': source},
+  };
+}
+
+/// An event's own payment link as an intent value: exactly
+/// `{enabled: true, url}` with a canonical url.
+bool _isOwnPaymentLink(Object? value) =>
+    value is Map &&
+    value.length == 2 &&
+    value['enabled'] == true &&
+    value['url'] is String &&
+    isCanonicalPublicPaymentPageUrl(value['url'] as String);
 
 class PrivateEventPreferencesUpdateRequest {
   const PrivateEventPreferencesUpdateRequest({

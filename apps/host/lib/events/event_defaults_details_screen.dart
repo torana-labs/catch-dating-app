@@ -1,4 +1,5 @@
 import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
+import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_commands_controller.dart';
 import 'package:catch_host_app/events/event_defaults_controller.dart';
@@ -10,10 +11,11 @@ import 'package:material_ui/material_ui.dart';
 
 /// Edits the text and number event defaults: usual length, time zone, usual
 /// venue, how long an offer holds, the offer message, the collection method,
-/// currency, payment instructions and the reusable payment page.
+/// currency, payment instructions and the organizer's payment link.
 ///
 /// It watches [hostEventDefaultsControllerProvider] and the defaults save,
-/// and hands each change to [onChange]. The event defaults screen that opens
+/// and hands each change to [onChange], or to [onCollectionMethods] for the
+/// payment link. The event defaults screen that opens
 /// it saves through its journaled command, so a save this phone could not
 /// confirm is offered again there before any other change.
 class HostEventDefaultsDetailsScreen extends ConsumerWidget {
@@ -21,12 +23,17 @@ class HostEventDefaultsDetailsScreen extends ConsumerWidget {
     super.key,
     required this.organizerId,
     required this.onChange,
+    required this.onCollectionMethods,
   });
 
   final String organizerId;
 
   /// Saves the defaults with one change; null while a save cannot be made.
   final ValueChanged<ManagerEventSetupPreferences>? onChange;
+
+  /// Saves the organizer's collection methods with its payment link
+  /// changed; null while a save cannot be made.
+  final ValueChanged<OrganizerCollectionMethods>? onCollectionMethods;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -49,6 +56,9 @@ class HostEventDefaultsDetailsScreen extends ConsumerWidget {
           state: state,
           unresolved: unresolved,
           onChange: save.isPending || unresolved ? null : onChange,
+          onCollectionMethods: save.isPending || unresolved
+              ? null
+              : onCollectionMethods,
           onRetry: () => ref.invalidate(
             managerEventSetupDefaultsViewProvider(organizerId),
           ),

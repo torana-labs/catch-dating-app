@@ -1,3 +1,4 @@
+import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_defaults_body.dart';
 import 'package:catch_host_app/events/event_defaults_details_body.dart';
@@ -21,22 +22,15 @@ void main() {
       currency: 'INR',
       offerMessageTemplate: 'Review this event',
       paymentInstructions: 'Pay after approval',
-      reusablePaymentPage: ReusableOrganizerPaymentPage(
-        'https://example.com/pay',
-        reusableForEvents: true,
-      ),
     );
     final cleared = original.copyWith(
       collectionPreference: null,
       paymentInstructions: null,
-      reusablePaymentPage: null,
     );
     expect(cleared.usualDurationMinutes, 90);
     expect(cleared.timezone, 'Asia/Kolkata');
     expect(cleared.collectionPreference, isNull);
     expect(cleared.paymentInstructions, isNull);
-    expect(cleared.reusablePaymentPage, isNull);
-    expect(original.reusablePaymentPage!.reusableForEvents, isTrue);
     final publicOrganizerJson = const OrganizerHostDefaults(
       timezone: 'Asia/Kolkata',
       revision: 7,
@@ -59,7 +53,7 @@ void main() {
     expect(serverRead.revision, 7);
   });
 
-  test('reusable payment pages require canonical public HTTPS URLs', () {
+  test('payment links require canonical public HTTPS URLs', () {
     expect(isCanonicalPublicPaymentPageUrl('https://example.com/pay'), isTrue);
     for (final value in [
       'http://example.com/pay',
@@ -77,12 +71,25 @@ void main() {
     }
   });
 
-  testWidgets('a new reusable page needs explicit host confirmation', (
+  testWidgets('a new payment link needs explicit host confirmation', (
     tester,
   ) async {
-    final saved = <ManagerEventSetupPreferences>[];
-    await _pump(tester, onChange: saved.add);
-    final input = await _entry(tester, 'event-defaults-payment-page-null');
+    const methods = OrganizerCollectionMethods(
+      localTransfer: LocalTransferMethod(
+        enabled: true,
+        rail: 'upi',
+        payee: 'host@okbank',
+      ),
+      cashEnabled: true,
+    );
+    final saved = <OrganizerCollectionMethods>[];
+    await _pump(
+      tester,
+      collectionMethods: methods,
+      onCollectionMethods: saved.add,
+    );
+    expect(find.text('Payment link'), findsOneWidget);
+    final input = await _entry(tester, 'event-defaults-payment-link-null');
     await tester.enterText(input, 'https://example.com/pay');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await pumpFeatureUi(tester);
@@ -96,8 +103,36 @@ void main() {
     await pumpFeatureUi(tester);
     await tester.tap(find.text('Confirm reusable page'));
     await pumpFeatureUi(tester);
-    expect(saved.single.reusablePaymentPage?.url, 'https://example.com/pay');
-    expect(saved.single.reusablePaymentPage?.reusableForEvents, isTrue);
+    expect(
+      saved.single.paymentLink,
+      const PaymentLink.on('https://example.com/pay'),
+    );
+    expect(saved.single.localTransfer, methods.localTransfer);
+    expect(saved.single.cashEnabled, isTrue);
+  });
+
+  testWidgets('an emptied payment link turns off without a confirmation', (
+    tester,
+  ) async {
+    final saved = <OrganizerCollectionMethods>[];
+    await _pump(
+      tester,
+      collectionMethods: const OrganizerCollectionMethods(
+        paymentLink: PaymentLink.on('https://example.com/pay'),
+        cashEnabled: true,
+      ),
+      onCollectionMethods: saved.add,
+    );
+    final input = await _entry(
+      tester,
+      'event-defaults-payment-link-https://example.com/pay',
+    );
+    await tester.enterText(input, '  ');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await pumpFeatureUi(tester);
+    expect(find.text('Confirm reusable payment page'), findsNothing);
+    expect(saved.single.paymentLink, PaymentLink.off);
+    expect(saved.single.cashEnabled, isTrue);
   });
 
   testWidgets('text defaults save trimmed, and a bad currency is refused', (
@@ -181,9 +216,9 @@ void main() {
     tester,
   ) async {
     await _pump(tester, size: const Size(360, 800), textScale: 2);
-    await tester.ensureVisible(find.text('Reusable organizer payment page'));
+    await tester.ensureVisible(find.text('Payment link'));
     await pumpFeatureUi(tester);
-    expect(find.text('Reusable organizer payment page'), findsOneWidget);
+    expect(find.text('Payment link'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -214,8 +249,8 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.ensureVisible(find.text('Payment page'));
-    await tester.tap(find.text('Payment page'));
+    await tester.ensureVisible(find.text('Payment link'));
+    await tester.tap(find.text('Payment link'));
     expect(edits, 1);
     await tester.ensureVisible(find.text('Admission'));
     await tester.tap(find.text('Admission'));
@@ -241,6 +276,9 @@ Future<void> _pump(
   ManagerEventSetupPreferences preferences =
       const ManagerEventSetupPreferences(),
   ValueChanged<ManagerEventSetupPreferences>? onChange,
+  OrganizerCollectionMethods collectionMethods =
+      OrganizerCollectionMethods.allOff,
+  ValueChanged<OrganizerCollectionMethods>? onCollectionMethods,
   bool unresolved = false,
   Size size = const Size(390, 2400),
   double textScale = 1,
@@ -256,8 +294,10 @@ Future<void> _pump(
             state: HostEventDefaultsState(
               status: HostEventDefaultsStatus.ready,
               preferences: preferences,
+              collectionMethods: collectionMethods,
             ),
             onChange: onChange,
+            onCollectionMethods: onCollectionMethods,
             unresolved: unresolved,
             onRetry: () {},
           ),

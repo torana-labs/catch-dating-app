@@ -257,7 +257,7 @@ class HostOfferSettingsDetailsSection extends StatelessWidget {
             copy: copy,
             title: l10n.hostOfferPaymentPageLink,
             contract: CatchContractConstraints
-                .configureEventOfferPreferencesCallablePayloadIntentsReusablePaymentPageValueUrl,
+                .configureEventOfferPreferencesCallablePayloadIntentsPaymentLinkValueUrl,
             controller: pageUrl,
             inputHint: l10n.hostsEventDefaultsReusablePageHint,
             keyboardType: TextInputType.url,
@@ -273,8 +273,8 @@ class HostOfferSettingsDetailsSection extends StatelessWidget {
             key: const ValueKey('offer-payment-page-reuse'),
             copy: copy,
             title: l10n.hostOfferPaymentPageReuse,
-            contract: CatchContractConstraints
-                .configureEventOfferPreferencesCallablePayloadIntentsReusablePaymentPageValueReusableForEvents,
+            contractExemption:
+                'Host confirmation before an own link is set; not sent.',
             body: l10n.hostOfferPaymentPageReuseBody,
             value: reuseAttested,
             onChanged: editable ? onReuseAttested : null,
@@ -482,7 +482,7 @@ class HostOfferSettingsReviewSheet extends StatelessWidget {
     'currency' => l10n.hostsEventDefaultsCurrency,
     'offerMessageTemplate' => l10n.hostOfferPaymentMessage,
     'paymentInstructions' => l10n.hostsEventDefaultsPaymentInstructions,
-    'reusablePaymentPage' => l10n.hostOfferPaymentPageLink,
+    'paymentLink' => l10n.hostOfferPaymentPageLink,
     _ => l10n.hostsEventPreferenceExpectedAmount,
   };
 

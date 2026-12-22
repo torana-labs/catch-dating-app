@@ -74,6 +74,7 @@ class HostEventDefaultsBody extends StatelessWidget {
     final notSet = l10n.hostEventsDefaultsNotSet;
     final duration = preferences.usualDurationMinutes;
     final validity = preferences.offerValidityMinutes;
+    final link = state.collectionMethods.paymentLink;
     final edit = CatchSectionAction(
       label: l10n.hostEventsDefaultsEdit,
       onPressed: onEdit,
@@ -375,8 +376,8 @@ class HostEventDefaultsBody extends StatelessWidget {
                 onTap: onEdit,
               ),
               CatchIndexRow(
-                title: l10n.hostEventsDefaultsPaymentPage,
-                subtitle: preferences.reusablePaymentPage?.url ?? notSet,
+                title: l10n.hostEventsDefaultsPaymentLink,
+                subtitle: (link.enabled ? link.url : null) ?? notSet,
                 onTap: onEdit,
               ),
             ],

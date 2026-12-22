@@ -225,7 +225,7 @@ PrivateEventPreferenceIntents createTicketIntents(
   currency: intents.currency,
   offerMessageTemplate: intents.offerMessageTemplate,
   paymentInstructions: intents.paymentInstructions,
-  reusablePaymentPage: intents.reusablePaymentPage,
+  paymentLink: intents.paymentLink,
   admissionPreset: EventSetupValue.set(preset),
   expectedAmountMinor: intents.expectedAmountMinor,
   bookingMode: EventSetupValue.set(booking),
