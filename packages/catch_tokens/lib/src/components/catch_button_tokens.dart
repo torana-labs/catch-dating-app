@@ -1,6 +1,7 @@
 import 'package:catch_tokens/src/primitives/catch_radius.dart';
 import 'package:catch_tokens/src/primitives/catch_spacing.dart';
 import 'package:catch_tokens/src/primitives/catch_stroke.dart';
+import 'package:catch_tokens/src/semantic/catch_platform_tokens.dart';
 
 /// Exact component tokens for CatchButton (UI blueprint D20, D22, D26).
 ///
@@ -14,6 +15,14 @@ abstract final class CatchButtonTokens {
   static const double largeHeight = CatchSpacing.s12;
   static const double mediumHeight = CatchSpacing.s10;
   static const double smallHeight = CatchSpacing.s8;
+
+  /// The quiet chip at the end of a list row.
+  static const double rowHeight = CatchSpacing.s9;
+  static const double rowPaddingX = CatchSpacing.micro14;
+
+  /// The clear part of the row chip's tap target above and below it.
+  static double get rowTargetSlack =>
+      (CatchPlatformTokens.minimumInteractiveExtent - rowHeight) / 2;
 
   static const double largePaddingX = CatchSpacing.s5;
   static const double mediumPaddingX = CatchSpacing.s4;
