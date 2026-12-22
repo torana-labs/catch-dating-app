@@ -266,12 +266,13 @@ class OrganizerDetailScreen extends ConsumerWidget {
           HostOrganizerDetailLoading(opening: final organizer?) => CatchStack(
             gap: CatchStackGap.none,
             children: [
-              if (compact) _openingCover(organizer, bleed: true),
+              if (compact) OrganizerPageCover.opening(organizer, bleed: true),
               CatchPageBody(
                 child: CatchStack(
                   align: CatchStackAlign.start,
                   children: [
-                    if (!compact) _openingCover(organizer, bleed: false),
+                    if (!compact)
+                      OrganizerPageCover.opening(organizer, bleed: false),
                     CatchAvatar.system(
                       size: CatchAvatarSize.xl,
                       name: organizer.name,
@@ -329,17 +330,6 @@ class OrganizerDetailScreen extends ConsumerWidget {
     );
   }
 }
-
-/// The cover while the page loads: the picture on the card that was tapped, or
-/// a neutral tile, since only the page knows its format's color.
-OrganizerPageCover _openingCover(Organizer organizer, {required bool bleed}) =>
-    OrganizerPageCover(
-      organizerId: organizer.id,
-      name: organizer.name,
-      imageUrl: organizer.primaryOrganizerPhotoUrl,
-      color: CatchNetworkImageColor.tile,
-      bleed: bleed,
-    );
 
 String _eventDetailRouteName(OrganizerDetailEventRouteTarget target) {
   return switch (target) {

@@ -1,4 +1,5 @@
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_pages/organizer/organizer_action_keys.dart';
 import 'package:catch_pages/organizer/organizer_authority_badge.dart';
@@ -48,6 +49,17 @@ class OrganizerPageCover extends StatelessWidget {
       name = page.name,
       imageUrl = page.coverUrl,
       color = organizerPageCoverColor(page);
+
+  /// The cover while the page loads: the picture on the card that was tapped,
+  /// or a neutral tile, since only the page knows its format's color.
+  OrganizerPageCover.opening(
+    Organizer organizer, {
+    super.key,
+    required this.bleed,
+  }) : organizerId = organizer.id,
+       name = organizer.name,
+       imageUrl = organizer.primaryOrganizerPhotoUrl,
+       color = CatchNetworkImageColor.tile;
 
   final String organizerId;
   final String name;
