@@ -13,9 +13,10 @@ const organizerGa = "G-ORGANISER7";
 const eventSet: OrganizerAdDestinations = {organizerId: "harbour-line-run-club", eventId: "synthetic-run",
   metaPixelId: organizerPixel, googleMeasurementId: organizerGa};
 const profileSet: OrganizerAdDestinations = {...eventSet, eventId: null};
-const booking: AdBooking = {eventId: "synthetic-run", paymentId: `pp_${"c".repeat(32)}`, amountPaise: 45000, places: 2,
-  mode: "live"};
-const facts = {eventId: "synthetic-run", activityKind: "running", city: "Mumbai", amountPaise: 45000};
+const booking: AdBooking = {eventId: "synthetic-run", paymentId: `pp_${"c".repeat(32)}`, amountPaise: 45000, currency: "INR",
+  places: 2, mode: "live"};
+const facts = {eventId: "synthetic-run", activityKind: "running", city: "Mumbai", amountPaise: 45000,
+  currency: "INR"};
 
 const organizerLayer = () => (globals().catchOrganizerTagLayer ?? []).map((entry) => Array.from(entry));
 const catchLayer = () => (globals().catchTagLayer ?? []).map((entry) => Array.from(entry));

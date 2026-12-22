@@ -18,7 +18,6 @@ on:
       - "tool/contracts/schema_spec_order.json"
       - "firebase.json"
       - "firebase/prod/host/**"
-      - "lib/**"
       # The packages the Host build depends on. Other packages stay out, so a web or
       # lint change doesn't deploy Host to production.
       - "packages/catch_account/**"
@@ -146,12 +145,13 @@ jobs:
       - run: flutter pub get
         if: ${{ needs.queue-validation.outputs.validated != 'true' }}
 
-      # The Host package and the root library it builds from: the shared
-      # pages and contexts, and the host screens still waiting to move into
-      # apps/host (#2373).
+      # The Host package. The root lib/ is gone (#3202): the shared pages and
+      # every bounded context are workspace packages, which the Flutter
+      # workspace analysis gate analyzes on every pull request and in the
+      # merge queue (tool/ci/check_flutter_workspace_analysis.mjs).
       - name: Analyze Host-owned Flutter surfaces
         if: ${{ needs.queue-validation.outputs.validated != 'true' }}
-        run: flutter analyze --no-fatal-infos apps/host lib
+        run: flutter analyze --no-fatal-infos apps/host
 
       - name: Test the Host package
         if: ${{ needs.queue-validation.outputs.validated != 'true' }}

@@ -11,6 +11,8 @@ import {EventPolicyBundleDocument, eventPolicyFromEvent, initialPolicyFromTerms,
 import {prepareEventMutationLedger} from "../eventPolicyMutation";
 import {canonicalJson} from
   "../../domain/formats/eventSetupPreferences/resolve";
+import {eventHasMoneyRecords, settledEventCurrency} from
+  "../eventMarketCurrency";
 
 export type PrivateAdmissionTerms = NonNullable<
   UpdatePrivateEventDetailsCallablePayload["details"]["admissionTerms"]
@@ -21,10 +23,11 @@ export type PrivateAdmissionTerms = NonNullable<
  * A full `eventPolicy` and `constraints` replace them with the same rules the
  * published-event update applies: the policy is normalized and must agree with
  * the capacity, price and cancellation chosen beside it, and the age bounds
- * must be ordered.
+ * must be ordered. `currency` is the one {@link listingTermsCurrency} settled;
+ * the client's `terms.currency` is never stored as sent.
  */
 export function eventListingTermsPatch(event: EventDocument,
-  terms: PrivateAdmissionTerms): Partial<EventDocument> {
+  terms: PrivateAdmissionTerms, currency: string): Partial<EventDocument> {
   if (terms.priceInPaise === 0 ?
     terms.cancellationPolicyId !== "notApplicable" :
     terms.cancellationPolicyId === "notApplicable") {
@@ -46,7 +49,7 @@ export function eventListingTermsPatch(event: EventDocument,
         "cancellation policy.");
     }
     return {capacityLimit: terms.capacityLimit,
-      priceInPaise: terms.priceInPaise, currency: terms.currency,
+      priceInPaise: terms.priceInPaise, currency,
       eventPolicy: policy as EventDocument["eventPolicy"], constraints};
   }
   const configured = {...event, capacityLimit: terms.capacityLimit,
@@ -58,7 +61,26 @@ export function eventListingTermsPatch(event: EventDocument,
     pricing: {...previous.pricing, basePriceInPaise: terms.priceInPaise},
     cancellation: {policyId: terms.cancellationPolicyId}});
   return {capacityLimit: terms.capacityLimit, priceInPaise: terms.priceInPaise,
-    currency: terms.currency, eventPolicy: policy, constraints};
+    currency, eventPolicy: policy, constraints};
+}
+
+/**
+ * The currency an event's listing terms are stored in: its market's, unless
+ * money records already hold it to its current one (see
+ * settledEventCurrency). Reads through the caller's transaction, before any
+ * write.
+ */
+export function listingTermsCurrency(params: {
+  db: FirebaseFirestore.Firestore;
+  tx: FirebaseFirestore.Transaction;
+  eventId: string;
+  event: EventDocument;
+  terms: PrivateAdmissionTerms;
+}): Promise<string> {
+  const {db, tx, eventId, event, terms} = params;
+  return settledEventCurrency({eventId, event, clientCurrency: terms.currency,
+    hasMoneyRecords: () => eventHasMoneyRecords({tx, db, eventId,
+      event: event as unknown as Record<string, unknown>})});
 }
 
 /** The stored constraints shape, with the published update's age check. */

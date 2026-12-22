@@ -44,7 +44,8 @@ class HostMembershipPlanSheet extends ConsumerWidget {
   final String organizerId;
   final String planId;
 
-  /// The organizer's market currency, which the plan's prices are in.
+  /// The organizer's market currency: the plan's prices are in it unless
+  /// the plan carries its own terms.
   final String currency;
 
   @override
@@ -67,7 +68,7 @@ class HostMembershipPlanSheet extends ConsumerWidget {
         }
         return HostMembershipJoinSheet(
           plan: plan,
-          terms: HostMembershipPlanTerms.forCurrency(currency),
+          terms: plan.termsOr(currency),
         );
       },
     );

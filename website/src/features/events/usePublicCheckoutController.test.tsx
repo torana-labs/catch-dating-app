@@ -12,7 +12,8 @@ vi.mock("../../shared/payments/razorpayCheckout", () => ({openRazorpayCheckout: 
 vi.mock("../eventMessaging/EventSmsPreferencePanel", () => ({EventSmsPreferencePanel: () => null}));
 vi.mock("../eventMessaging/EventRcsPreferencesPanel", () => ({EventRcsPreferencesPanel: () => null}));
 vi.mock("../eventMessaging/EventWhatsappPreferencesPanel", () => ({EventWhatsappPreferencesPanel: () => null}));
-import {organizerPaymentsNotReady, usePublicCheckoutController} from "./usePublicCheckoutController";
+import {adBooking, adBookingCurrency, organizerPaymentsNotReady, usePublicCheckoutController} from "./usePublicCheckoutController";
+import {activeMarket} from "@content/markets";
 import {PublicPaidEventRegistration} from "./PublicPaidEventRegistration";
 import {assertPublicCheckoutResponse} from "./publicCheckoutModel";
 const quote = {eventId: "event1", eventName: "Morning run", registrationRevision: 1,
@@ -69,11 +70,32 @@ it("tells the ad tags when the paid checkout opens and when that booking is conf
   expect(api.checkoutOpened).not.toHaveBeenCalled();
   act(() => result.current.setName("Maya"));
   await act(async () => {await result.current.pay();});
-  const booking = {eventId: "event1", paymentId: ready.paymentId, amountPaise: 10000, places: 1, mode: "test"};
+  const booking = {eventId: "event1", paymentId: ready.paymentId, amountPaise: 10000, currency: "INR", places: 1,
+    mode: "test"};
   expect(api.checkoutOpened).toHaveBeenCalledExactlyOnceWith(booking);
   expect(api.checkoutOpened.mock.invocationCallOrder[0]).toBeLessThan(api.open.mock.invocationCallOrder[0]);
   await waitFor(() => expect(api.bookingConfirmed).toHaveBeenCalledWith(booking));
   expect(JSON.stringify(api.bookingConfirmed.mock.calls)).not.toMatch(/Maya|attendee1|9999999999/u);
+});
+// Both ad paths (checkout opened, booking confirmed) build their booking with
+// adBooking, so its currency rule covers every conversion the website sends.
+it("counts each ad conversion in the payment's own currency", () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  for (const currency of ["INR", "NPR", "USD", "AUD"]) {
+    expect(adBooking({...admitted, currency} as Parameters<typeof adBooking>[0]).currency).toBe(currency);
+  }
+  expect(warn).not.toHaveBeenCalled();
+  warn.mockRestore();
+});
+it("never drops an ad conversion whose payment has no valid currency", () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  for (const currency of [undefined, null, "", "usd", "DOLLARS"]) {
+    expect(adBookingCurrency(currency)).toBe(activeMarket.currencyCode);
+  }
+  expect(activeMarket.currencyCode).toMatch(/^[A-Z]{3}$/u);
+  expect(warn).toHaveBeenCalledTimes(5);
+  expect(String(warn.mock.calls[0][0])).toContain(activeMarket.currencyCode);
+  warn.mockRestore();
 });
 // Multi-place booking (PR #1887): a quote for N places, N - 1 guest names on prepare.
 const partyQuote = (places: number, member = false) => member ?

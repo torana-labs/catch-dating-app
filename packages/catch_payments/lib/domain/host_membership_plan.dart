@@ -95,6 +95,7 @@ class HostMembershipPlan {
     required this.maxUpcomingMemberPricedBookings,
     required this.sortOrder,
     required this.revision,
+    this.terms,
   });
 
   factory HostMembershipPlan.fromMap(String id, Map<Object?, Object?> map) {
@@ -138,6 +139,7 @@ class HostMembershipPlan {
       ),
       sortOrder: membershipInt(map, 'sortOrder'),
       revision: membershipInt(map, 'revision'),
+      terms: HostMembershipPlanTerms.tryFromMap(map['terms']),
     );
   }
 
@@ -156,6 +158,16 @@ class HostMembershipPlan {
   final int? maxUpcomingMemberPricedBookings;
   final int sortOrder;
   final int revision;
+
+  /// The plan's own payment terms, written by the server on published
+  /// plans; null when absent or in a shape this app does not know.
+  final HostMembershipPlanTerms? terms;
+
+  /// How this plan sells: its own [terms] when it carries them, else the
+  /// terms the catalogs give an organizer whose market prices in
+  /// [marketCurrency].
+  HostMembershipPlanTerms termsOr(String marketCurrency) =>
+      terms ?? HostMembershipPlanTerms.forCurrency(marketCurrency);
 
   bool get isFull => memberCap != null && activeMemberCount >= memberCap!;
 
@@ -179,16 +191,42 @@ class HostMembershipPlan {
   ];
 }
 
-/// How an organizer's plans sell before any checkout exists: the currency
-/// their prices are in, whether a period renews by itself, and the provider
-/// the member pays on. A plan document carries none of these, so the join
-/// sheet reads them from the organizer's market; the server stays the judge.
+/// How a plan sells before any checkout exists: the currency its prices are
+/// in, whether a period renews by itself, and the provider the member pays
+/// on. A published plan may carry them as its `terms`; a plan without them
+/// reads them from the organizer's market. The server stays the judge.
 class HostMembershipPlanTerms {
   const HostMembershipPlanTerms({
     required this.currency,
     required this.billing,
     this.provider,
   });
+
+  /// A plan document's `terms`, or null when they are missing or this app
+  /// cannot read them: an unknown provider or billing, a currency that is
+  /// not an ISO 4217 code, or any other shape. Never throws, so terms a
+  /// later server writes cannot break an installed app; the plan then
+  /// falls back to its market's terms.
+  static HostMembershipPlanTerms? tryFromMap(Object? value) {
+    if (value is! Map<Object?, Object?>) return null;
+    final currency = value['currency'];
+    final billing = value['billing'];
+    final provider = value['provider'];
+    if (currency is! String || !_currencyPattern.hasMatch(currency)) {
+      return null;
+    }
+    if (billing is! String || provider is! String) return null;
+    final knownBilling = HostMembershipBilling.values.asNameMap()[billing];
+    final knownProvider = CatalogPaymentProvider.values.asNameMap()[provider];
+    if (knownBilling == null || knownProvider == null) return null;
+    return HostMembershipPlanTerms(
+      currency: currency,
+      billing: knownBilling,
+      provider: knownProvider,
+    );
+  }
+
+  static final _currencyPattern = RegExp(r'^[A-Z]{3}$');
 
   /// The terms the catalogs give plans priced in [currency]. Billing mirrors
   /// `routeMembershipBilling` in
