@@ -5,7 +5,6 @@ import 'package:catch_host_app/events/access/host_event_manage_section.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_section.dart';
-import 'package:catch_host_app/presentation/payments/host_key_connection_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -72,21 +71,6 @@ class HostEventGuestSourcesScreen extends ConsumerWidget {
                           organizer: organizer,
                           event: event,
                           mutation: registration,
-                          // A key-connected market (Khalti in Nepal) opens
-                          // paid registration only with a ready connection;
-                          // one still loading or unreadable is not ready.
-                          paidCheckoutReady: paidRegistrationCheckoutReady(
-                            event,
-                            connectionReady: (provider) => switch (ref.watch(
-                              hostKeyConnectionControllerProvider(
-                                request.organizerId,
-                                provider,
-                              ),
-                            )) {
-                              AsyncData(:final value) => value.ready,
-                              _ => false,
-                            },
-                          ),
                           onChanged: (on) => setRegistration(event, on),
                         ),
                         HostGuestIntakeField(
