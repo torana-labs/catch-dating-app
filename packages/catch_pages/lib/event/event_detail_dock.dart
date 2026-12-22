@@ -269,6 +269,8 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
         session: session,
         method: method,
       );
+      // The payment return link's screen already shows it.
+      if (paid == null) return;
       handleBookingCompletion(
         router: router,
         navigator: navigator,

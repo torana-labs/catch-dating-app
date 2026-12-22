@@ -1,0 +1,49 @@
+{
+  "owners": [
+    {
+      "routes": [
+        "paymentReturnScreen"
+      ],
+      "file": "packages/catch_ui/lib/src/patterns/catch_error_scaffold.dart",
+      "symbol": "CatchErrorScaffold",
+      "family": "standalone",
+      "expression": "CatchScreen",
+      "bodyGeometry": "intrinsic",
+      "topEdge": "body-owned"
+    },
+    {
+      "routes": [
+        "paymentReturnScreen"
+      ],
+      "file": "apps/consumer/lib/payments/payment_confirmation_loading_screen.dart",
+      "symbol": "PaymentConfirmationLoadingScreen",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    },
+    {
+      "routes": [
+        "paymentReturnScreen"
+      ],
+      "file": "apps/consumer/lib/payments/payment_confirmation_screen.dart",
+      "symbol": "PaymentPendingCheckoutBody",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    },
+    {
+      "routes": [
+        "paymentReturnScreen"
+      ],
+      "file": "packages/catch_pages/lib/event/event_joined_celebration_screen.dart",
+      "symbol": "EventJoinedCelebrationScreen",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    }
+  ],
+  "reason": "A payment return link is a route coordinator: it rebuilds the payment from its id and shows the payment confirmation terminals (localized error, loading, pending or failed checkout, ticket)."
+}

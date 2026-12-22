@@ -147,6 +147,10 @@
             }
           ]
         },
+        "returnSurface": {
+          "const": "app",
+          "description": "Present only when the guest app prepares the checkout: a provider's hosted page then returns the guest to /app/booking/<eventId>?payment=<paymentId>, the one address that opens the app. Absent means the website's /booking/<eventId> address. Saved on the payment, so a recovered order keeps it."
+        },
         "adContext": {
           "$ref": "../shared/ad_click_context.schema.json#/definitions/clickContext",
           "description": "Ad-click identifiers and campaign labels the browser holds under a marketing choice. Saved once per checkout in adConversionContexts; never part of the replay identity, so a retry with different values is not a reused request."

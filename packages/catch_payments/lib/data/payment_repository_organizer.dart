@@ -41,6 +41,9 @@ extension OrganizerPaymentCheckout on PaymentRepository {
         'displayName': displayName.trim(),
         'reviewedQuote': quote,
         'inviteToken': null,
+        // A hosted page returns the guest to /app/booking/..., the one
+        // address that opens the app; the website keeps /booking/.
+        'returnSurface': 'app',
       }, eventId: eventId);
       payment = response.payment;
     }
@@ -102,7 +105,15 @@ extension OrganizerPaymentCheckout on PaymentRepository {
         'Your payment is being checked. Open the event again in a moment.',
       );
     }
-    final attempt = _PaymentAttempt(session.eventId);
+    final attempt = _PaymentAttempt(
+      session.eventId,
+      paymentId: payment.paymentId,
+      provider: switch (action) {
+        RazorpayCheckoutAction() => 'razorpay',
+        final HostedPaymentPageAction page => page.provider,
+      },
+    );
+    _returnLinkPayments.remove(payment.paymentId);
     _activeAttempt = attempt;
     unawaited(switch (action) {
       RazorpayCheckoutAction() => _openOrganizerCheckout(
@@ -304,6 +315,78 @@ extension OrganizerPaymentCheckout on PaymentRepository {
     }
   }
 
+  /// The payment [paymentId] for [eventId] as the server has it now, rebuilt
+  /// from our id alone, as a payment return link carries it. The server
+  /// answers only for the signed-in guest's own payment, so another guest's
+  /// or an unknown id fails rather than showing a stranger's payment.
+  ///
+  /// While this app's own attempt for the payment is still running, as when
+  /// the provider's page hands the guest back through the link, this waits
+  /// for that attempt instead of asking twice, and the attempt's caller
+  /// leaves the outcome to the link (see [isShownByReturnLink]).
+  Future<PaymentConfirmationData> organizerPaymentReturn({
+    required String eventId,
+    required String paymentId,
+  }) async {
+    if (!isOrganizerPaymentLinkId(paymentId)) {
+      throw const PaymentFailedException('This payment link is not valid.');
+    }
+    _requireCurrentSession();
+    var provider = '';
+    final attempt = _activeAttempt;
+    if (attempt != null &&
+        attempt.paymentId == paymentId &&
+        attempt.eventId == eventId) {
+      _returnLinkPayments.add(paymentId);
+      provider = attempt.provider;
+      try {
+        return await attempt.result.future;
+      } on Object {
+        // That error belongs to the attempt's caller. The server's status
+        // says what the link shows: pending, unpaid or failed.
+      }
+      _requireCurrentSession();
+    }
+    Future<OrganizerCheckoutResponse> status() => _organizerCheckout(
+      {'action': 'status', 'paymentId': paymentId, 'callback': null},
+      eventId: eventId,
+      paymentId: paymentId,
+    );
+    var current = await status();
+    for (var poll = 0; !current.admitted && poll < 5; poll++) {
+      if (!(current.payment?.isConfirming ?? false)) break;
+      await Future<void>.delayed(const Duration(seconds: 2));
+      _requireCurrentSession();
+      current = await status();
+    }
+    _requireCurrentSession();
+    final payment = current.payment;
+    if (payment == null) {
+      throw const PaymentFailedException('This payment is not available.');
+    }
+    if (payment.nextAction case final HostedPaymentPageAction page
+        when provider.isEmpty) {
+      provider = page.provider;
+    }
+    return PaymentConfirmationData(
+      paymentId: payment.paymentId,
+      orderId: payment.checkout?.orderId ?? payment.paymentId,
+      amountInPaise: payment.amountPaise,
+      currency: payment.currency,
+      eventId: eventId,
+      provider: provider,
+      status: current.admitted
+          ? PaymentStatus.completed
+          : _returnLinkStatus(payment.status),
+    );
+  }
+
+  /// Whether a payment return link took over the attempt that paid
+  /// [paymentId]. Its screen then shows the outcome, so the attempt's
+  /// caller neither navigates nor shows an error.
+  bool isShownByReturnLink(String paymentId) =>
+      _returnLinkPayments.contains(paymentId);
+
   Future<OrganizerCheckoutResponse> _organizerStatus(
     _PaymentAttempt attempt,
     OrganizerCheckoutPayment payment,
@@ -429,6 +512,13 @@ extension OrganizerPaymentCheckout on PaymentRepository {
     }
   }
 }
+
+/// How a return link shows a ledger status the server has not admitted.
+PaymentStatus _returnLinkStatus(String status) => switch (status) {
+  'refundPending' || 'refunded' || 'cancelled' => PaymentStatus.refunded,
+  'expired' || 'failed' || 'reviewRequired' => PaymentStatus.failed,
+  _ => PaymentStatus.pending,
+};
 
 String _newOrganizerRequestId() {
   final random = Random.secure();

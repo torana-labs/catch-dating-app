@@ -15,6 +15,7 @@ import 'package:catch_consumer_app/memberships/my_memberships_screen.dart';
 import 'package:catch_consumer_app/onboarding/onboarding_screen.dart';
 import 'package:catch_consumer_app/payments/payment_confirmation_screen.dart';
 import 'package:catch_consumer_app/payments/payment_history_screen.dart';
+import 'package:catch_consumer_app/payments/payment_return_screen.dart';
 import 'package:catch_consumer_app/profile/activity/you_activity_screen.dart';
 import 'package:catch_consumer_app/profile/form_profile_review_screen.dart';
 import 'package:catch_consumer_app/profile/form_profiles_screen.dart';
@@ -35,6 +36,7 @@ import 'package:catch_pages/event_map/event_location_map_screen.dart';
 import 'package:catch_pages/frame/routing/route_not_found_screen.dart';
 import 'package:catch_pages/frame/routing/router_frame.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen.dart';
+import 'package:catch_payments/data/organizer_event_checkout.dart';
 import 'package:catch_payments/domain/payment_confirmation_data.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
@@ -167,6 +169,14 @@ GoRouter consumerGoRouter(Ref ref) {
         // The redirect above means a receipt is always here.
         builder: (context, state) => PaymentConfirmationScreen(
           data: routeExtraOf<PaymentConfirmationData>(state)!,
+        ),
+      ),
+      GoRoute(
+        path: Routes.paymentReturnScreen.path,
+        name: Routes.paymentReturnScreen.name,
+        builder: (context, state) => PaymentReturnScreen(
+          eventId: state.pathParameters['eventId']!,
+          paymentId: paymentIdFromReturnLink(state.uri),
         ),
       ),
       ..._eventChatRoutes(),

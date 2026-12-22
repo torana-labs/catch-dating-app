@@ -61,6 +61,29 @@ class PaymentConfirmationScreen extends ConsumerWidget {
         if (data.isPendingExternalCheckout) {
           return PaymentPendingBody(data: data, event: event);
         }
+        // A payment return link carries the ledger's own status, which can
+        // be waiting, failed or cancelled as well as paid.
+        if (data.status != PaymentStatus.completed) {
+          return PaymentPendingCheckoutBody(
+            data: data,
+            event: event,
+            failed:
+                data.status == PaymentStatus.failed ||
+                data.status == PaymentStatus.refundFailed,
+            cancelled: data.status == PaymentStatus.refunded,
+            providerLabel: _providerLabel(data.provider),
+            onViewPaymentHistory: () =>
+                context.goNamed(Routes.paymentHistoryScreen.name),
+            onBackToEvent: () => context.goNamed(
+              Routes.eventDetailScreen.name,
+              pathParameters: {
+                'organizerId': event.organizerId,
+                'eventId': event.id,
+              },
+              extra: event,
+            ),
+          );
+        }
         return PaymentConfirmedBody(data: data, event: event);
       },
     );

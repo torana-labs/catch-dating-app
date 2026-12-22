@@ -49,6 +49,7 @@ import {
   parsePublicPayment,
 } from "../../domain/payments/publicEventPayments";
 import {assertAccountMayBook} from "../../safety/accountStanding";
+import type {PublicPaymentReturnSurface} from "./returnSurface";
 import {publicHostMembershipQuoteTerms} from
   "../../hostMemberships/publicCheckout";
 
@@ -89,6 +90,8 @@ export async function reservePublicPayment(input: {
   reviewedQuote: PublicCheckoutQuote;
   routing: PaymentRoutingSnapshot;
   inviteLinkId: string | null;
+  /** "app" when the guest app prepares it; absent for the website. */
+  returnSurface?: PublicPaymentReturnSurface;
   nowMillis?: () => number;
   loadCurrentAuthUser?: LoadRecipientAuth;
 }): Promise<
@@ -111,6 +114,7 @@ export async function reservePublicPayment(input: {
     routing,
     reviewedQuote,
     inviteLinkId,
+    returnSurface,
   } = input;
   const displayName = input.displayName.trim().replace(/\s+/gu, " ");
   if (!displayName || displayName.length > 120) registrationUnavailable();
@@ -130,6 +134,8 @@ export async function reservePublicPayment(input: {
         requestId,
         reviewedQuote,
         inviteLinkId,
+        // Absent for the website, so its requests and older ones replay.
+        ...(returnSurface ? {returnSurface} : {}),
       }),
     )
     .digest("hex");
@@ -291,6 +297,7 @@ export async function reservePublicPayment(input: {
       ...(quote.memberPlaceCount ? {memberPlaceCount: quote.memberPlaceCount,
         guestUnitAmountPaise: quote.guestUnitAmountPaise} : {}),
       ...(guestNames.length > 0 ? {guestNames} : {}),
+      ...(returnSurface ? {returnSurface} : {}),
       currency: quote.currency,
     }, nowMillis);
     identity.apply();

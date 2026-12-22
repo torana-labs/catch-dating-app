@@ -73,7 +73,8 @@
         "policy": "public-event-links",
         "host": "joinoutmore.com",
         "paths": [
-          "/clubs/run-clubs/*"
+          "/clubs/run-clubs/*",
+          "/app/booking/*"
         ]
       },
       "remoteConfigPrefix": "consumer",

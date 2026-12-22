@@ -20,6 +20,13 @@ export default {
   async headers() {
     return [{source: "/.well-known/apple-app-site-association", headers: [{key: "Content-Type", value: "application/json"}]}];
   },
+  // A hosted payment page returns a guest who paid in the app to
+  // /app/booking/..., the one address the app claims as a link. Without the
+  // app it opens the website's booking page with the same ?payment= query
+  // (Next passes the query through).
+  async redirects() {
+    return [{source: "/app/booking/:eventId", destination: "/booking/:eventId", permanent: false}];
+  },
   skipTrailingSlashRedirect: true,
   typescript: {tsconfigPath: "tsconfig.next.json"},
   // Public pages wait for authorization and metadata before sending any HTML.

@@ -64,6 +64,10 @@ class PaymentRepository {
   final TargetPlatform? _targetPlatformOverride;
   final bool Function() _isSessionCurrent;
   _PaymentAttempt? _activeAttempt;
+
+  /// Payments whose running attempt a payment return link took over: the
+  /// link's screen shows the outcome, so the attempt's caller must not.
+  final _returnLinkPayments = <String>{};
   bool _disposed = false;
 
   bool get supportsPaidBookings {
@@ -352,8 +356,15 @@ Future<void> nextAppReturn() {
 // Mutable lifecycle belongs to one reserved operation; receipt fields are
 // captured from its immutable event id and server order, never shared globals.
 final class _PaymentAttempt {
-  _PaymentAttempt(this.eventId);
+  _PaymentAttempt(this.eventId, {this.paymentId, this.provider = 'razorpay'});
   final String eventId;
+
+  /// The ledger payment an organizer attempt pays, so a payment return link
+  /// for it can wait on this attempt instead of asking the server twice.
+  final String? paymentId;
+
+  /// Who takes the payment, for the receipt a return link builds.
+  final String provider;
   final result = Completer<PaymentConfirmationData>();
   RazorpayCheckout? checkout;
   Timer? deadline;
