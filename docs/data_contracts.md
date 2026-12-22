@@ -2134,7 +2134,10 @@ read and write, and each collection's `expiresAt` has a Firestore TTL policy.
 - `agentOAuthGrants/{grantId}`: one code, access token or refresh token,
   keyed by the SHA-256 of the token's random part. Every grant of one
   approval shares a `familyId` and names the member, the organizer and the
-  granted `scope`.
+  granted `scope`. `connectedAt` is when the member approved; the tokens that
+  replace the first ones copy it. Connected agents lists live connections by
+  `familyId`, and disconnecting one revokes every grant that shares it, so the
+  agent's next call is refused.
 - `agentDoorBudgets/{budgetId}`: per-minute counters for agent registrations
   and for tool calls per connection.
 
@@ -8237,6 +8240,9 @@ for a worked-out value such as an estimate. Absent means observed.
   evidence sets the account to `held` and records a suppression decision with
   its `evidenceId`. The account can't be cleared while current evidence still
   meets a hold.
+- `evidence.list` returns the labels (`signals`) the active policy looks for and
+  which ones hold. Admin offers them as choices, and a reviewer can set one
+  when accepting a suggestion, so a mistyped label can't skip a hold.
 - A Fit Queue refresh that fails qualification opens one `research` task for a
   clear account, unless one is open already.
 - An outreach clause cites only observed evidence.
@@ -8248,6 +8254,12 @@ employee-approved outreach draft; partner drafts keep their own copy flow.
   the contact review, qualification against the current evidence, privacy
   restrictions and the do-not-list. A message that fails a check is held with a
   reason, not leased.
+- A lease that ends without a report leaves the message unreported, because it
+  may have been sent. It is never handed out again by itself, keeps its place in
+  the daily cap if it started a conversation, and blocks further messages to
+  that organizer. Its holder can still report late, or an employee records what
+  happened. `send_again`, which puts it back in the queue, is for employees
+  only. `outreach.status` counts these messages and lists them for employees.
 - A message to an organizer never messaged before is a new conversation. New
   conversations count against a daily cap in the policy's time zone; follow-ups
   don't. The cap and its weekly ramp live in `salesSettings/outreachPolicy`,
@@ -8258,8 +8270,10 @@ employee-approved outreach draft; partner drafts keep their own copy flow.
 - Agents reach the queue through the Sales assistant API
   (`functions/src/salesAssistant`) as their own client accounts. A delegation
   holding only `outreach.status`, `outreach.next` and `outreach.confirm` may
-  leave `organizerIds` empty and then covers the whole queue. A lease records
-  `holderClientId`, so one client can't confirm another's message.
+  leave `organizerIds` empty and then covers the whole queue. It may also hold
+  `activities.log`, which then logs only replies from organizers that client
+  messaged earlier, without naming a deal. A lease records `holderClientId`, so
+  one client can't confirm another's message.
 - The Owner's template library (`salesSettings/outreachTemplates`,
   `sales.outreach.templates.save`) holds copy any organizer's clauses may
   repeat. A clause saved with a `templateId` must match the template's kind
