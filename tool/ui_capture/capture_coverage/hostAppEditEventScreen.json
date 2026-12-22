@@ -20,5 +20,5 @@
     "edit_hosted_event_validation_error",
     "edit_hosted_event_location_selected"
   ],
-  "reason": "Host app edit-event route now has deterministic captures for prefilled form, route loading/error/offline/not-found, unauthorized host, schedule-locked, cancelled-disabled, private-access loading, validation errors, selected location, submit pending/error, text scale 2.0, reduced motion, and paired light/dark output. Remaining captures are reference-specific states."
+  "reason": "Host app edit-event route now has deterministic captures for prefilled form, route loading/error/offline/not-found, unauthorized host, schedule-locked, cancelled-disabled, private-access loading, validation errors, selected location, submit pending/error, text scale 2.0, reduced motion, and paired light/dark output. Remaining captures are reference-specific states. No empty state: the editor is a form."
 }

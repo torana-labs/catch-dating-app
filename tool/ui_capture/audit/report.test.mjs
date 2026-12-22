@@ -70,10 +70,16 @@ test("coverage lists uncaptured routes and missing state captures", () => {
       {id: "hostTodayScreen", path: "/host/today", renderKind: "builder"},
       {id: "hostFormsScreen", path: "/host/forms", renderKind: "builder"},
       {id: "hostOldScreen", path: "/host/old", renderKind: "redirect"},
+      {id: "hostOlderScreen", path: "/host/older", renderKind: "redirect"},
+      {id: "hostOldFormsScreen", path: "/host/old-forms", renderKind: "redirect"},
+      {id: "hostLoopScreen", path: "/host/loop", renderKind: "redirect"},
     ],
     policy: [
       {routeId: "hostTodayScreen", status: "captured", captureIds: ["host_today_phone"]},
       {routeId: "hostOldScreen", status: "alias", canonicalRouteId: "hostTodayScreen"},
+      {routeId: "hostOlderScreen", status: "alias", canonicalRouteId: "hostOldScreen"},
+      {routeId: "hostOldFormsScreen", status: "alias", canonicalRouteId: "hostFormsScreen"},
+      {routeId: "hostLoopScreen", status: "alias", canonicalRouteId: "hostLoopScreen"},
     ],
     entries: [
       {id: "host_today_phone", catalog: "host", routeIds: ["hostTodayScreen"]},
@@ -86,8 +92,15 @@ test("coverage lists uncaptured routes and missing state captures", () => {
   assert.deepEqual(today.captures, ["host_today_empty", "host_today_load_error", "host_today_phone"]);
   assert.deepEqual(today.otherCatalog, ["host_today_load_error"]);
   assert.deepEqual(today.missingStates, ["loading"]);
-  assert.equal(c.totals.uncaptured, 2);
-  assert.equal(c.totals.uncapturedScreens, 1, "the redirect is not a screen");
+  const coveredBy = Object.fromEntries(c.routes.map(r => [r.id, r.coveredBy]));
+  assert.equal(coveredBy.hostTodayScreen, null, "a captured route covers itself");
+  assert.equal(coveredBy.hostOldScreen, "hostTodayScreen");
+  assert.equal(coveredBy.hostOlderScreen, "hostTodayScreen", "alias chains are followed");
+  assert.equal(coveredBy.hostOldFormsScreen, null, "an uncaptured target covers nothing");
+  assert.equal(coveredBy.hostLoopScreen, null, "a loop ends");
+  assert.equal(c.totals.covered, 2);
+  assert.equal(c.totals.uncaptured, 3);
+  assert.equal(c.totals.uncapturedScreens, 1, "redirects are not screens");
   assert.equal(c.totals.missingLoading, 1);
 });
 

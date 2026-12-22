@@ -2,8 +2,11 @@
   "routeId": "hostWorkTripsScreen",
   "status": "captured",
   "priority": "P1",
-  "reason": "P5.7a planner screens on the system render from deterministic planner fixtures.",
+  "reason": "P5.7a planner screens on the system render from deterministic planner fixtures. Its loading, error and empty states are captured on the route's own screen.",
   "captureIds": [
-    "host_programme_trips_desktop"
+    "host_programme_trips_desktop",
+    "host_programme_trips_loading",
+    "host_programme_trips_error",
+    "host_programme_trips_empty"
   ]
 }

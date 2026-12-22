@@ -13,5 +13,5 @@
     "event_location_map_text_scale_2",
     "event_location_map_reduced_motion"
   ],
-  "reason": "Event location map captures cover the required pinned map, route loading, route error, event not found, missing exact coordinates, directions pending, visible directions-launch failure, text scale, reduced motion, and paired light/dark output with network tiles disabled."
+  "reason": "Event location map captures cover the required pinned map, route loading, route error, event not found, missing exact coordinates, directions pending, visible directions-launch failure, text scale, reduced motion, and paired light/dark output with network tiles disabled. Its missing-coordinates state stands in for an empty page."
 }

@@ -1,6 +1,12 @@
 {
   "routeId": "eventChatParticipantsScreen",
-  "status": "planned",
+  "status": "captured",
   "priority": "P2",
-  "reason": "Participant directory has light/dark and large-text production-widget review captures and authority tests; canonical marketing capture registration remains planned."
+  "captureIds": [
+    "host_event_chat_participants",
+    "host_event_chat_participants_empty",
+    "host_event_chat_participants_loading",
+    "host_event_chat_participants_error"
+  ],
+  "reason": "The route's own screen has deterministic captures with full data and in its empty, error and loading states."
 }

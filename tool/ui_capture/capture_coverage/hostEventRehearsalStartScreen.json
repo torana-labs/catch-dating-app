@@ -3,7 +3,9 @@
   "status": "captured",
   "priority": "P1",
   "captureIds": [
-    "host_event_rehearsal_start"
+    "host_event_rehearsal_start",
+    "host_event_rehearsal_start_loading",
+    "host_event_rehearsal_start_error"
   ],
-  "reason": "The rehearsal setup route has a deterministic authenticated capture: the start screen on the organiser's defaults, with the default scenario and no linked event. Theme pairs are emitted by the capture harness; sample-event, existing-event, validation, loading, error and accessibility captures remain planned variants."
+  "reason": "The rehearsal setup route has a deterministic authenticated capture: the start screen on the organiser's defaults, with the default scenario and no linked event. Theme pairs are emitted by the capture harness; sample-event, existing-event, validation, loading, error and accessibility captures remain planned variants. Its loading and error states are captured on the route's own screen. No empty state: the page shows one record or one set of settings."
 }

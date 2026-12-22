@@ -1,6 +1,12 @@
 {
   "routeId": "hostOrganizerSalesScreen",
-  "status": "planned",
+  "status": "captured",
   "priority": "P2",
-  "reason": "Sales is covered by widget tests for the month total, the breakdown, the six-month chart, the payment rows, the refunds filter, the owner gate and the payment sheet. Add a route capture once a sales fixture joins the canonical capture manifest."
+  "captureIds": [
+    "host_organizer_sales",
+    "host_organizer_sales_empty",
+    "host_organizer_sales_loading",
+    "host_organizer_sales_error"
+  ],
+  "reason": "The route's own screen has deterministic captures with full data and in its empty, error and loading states."
 }

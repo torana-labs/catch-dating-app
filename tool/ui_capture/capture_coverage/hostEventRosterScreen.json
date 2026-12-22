@@ -9,7 +9,10 @@
     "host_door_in",
     "host_door_asked",
     "host_door_scan_checked_in",
-    "host_door_tablet_landscape"
+    "host_door_tablet_landscape",
+    "host_door_loading",
+    "host_door_error",
+    "host_door_empty"
   ],
-  "reason": "The door, always night: arriving, in and asked on a phone, a scan that checked a guest in, and the operations layout on a landscape tablet."
+  "reason": "The door, always night: arriving, in and asked on a phone, a scan that checked a guest in, and the operations layout on a landscape tablet. Its loading, error and empty states are captured on the route's own screen."
 }
