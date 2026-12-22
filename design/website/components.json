@@ -155,10 +155,6 @@
       },
       "notes": "Canonical public chrome: the one header every public route renders, in three variants (the playbook kit's KitHeader). guest: What's on, New to the city where the page has one, Safety and For hosts, then the guest app. host: What's on, the For hosts menu (CatchNavMenu with the canvas's titled columns: Product, By format, By organisation, Programmes, Where you are), Pricing and Help, a WhatsApp link and Start free trial. minimal: the wordmark alone, for one-job flows (booking, invitation, offer, public form). An optional offer strip (CatchBanner) above the bar shows only when a page passes one, and an optional breadcrumb row (CatchBreadcrumbRow) sits below it. Route-specific links live in the page (for example the Host section navigation row); transactional/private route shells (event runtime, rehearsal, assistance, RSVP, programmes, sales demo) do not use this owner.",
       "comparedWith": [
-        "catch.step_header",
-        "catch.surface",
-        "catch.top_bar",
-        "catch.workspace_header",
         "website:shared_catch_site_header"
       ],
       "comparisonReason": "Site navigation chrome (brand, nav, menu, actions); Flutter's equivalent is the native top bar, which is T3. Not a workspace pane header: it heads the public site, not one pane of a queue or directory. The redesign folds it into TopBar variant site when its first redesigned consumer lands; it does not implement that contract today. It lines up the account control and actions with CatchStack (catch.stack) rather than being a stack: the header owns the brand, navigation and menu around that row. It sets the breadcrumb row on a plain catch.surface band so the row takes the page gutter; it is not a surface. It is not CatchSiteHeader (website:shared_catch_site_header) either: that Website v2 header lost its last route in the one-header change and awaits retirement, and this header replaced it."
@@ -180,12 +176,6 @@
         "JumpNav",
         "InPageNav"
       ],
-      "comparedWith": [
-        "catch.top_bar",
-        "catch.button",
-        "catch.menu"
-      ],
-      "comparisonReason": "A long page's own sections in a bar that takes the site top bar's place once it scrolls away, underlining the section in view; it composes CatchButton for the page's action and CatchMenu for the phone list, implementing neither, and unlike the site top bar it never opens another page.",
       "css": [
         "packages/web-ui/src/components/CatchSectionTopBar.module.css"
       ],
@@ -553,10 +543,6 @@
       "owner": "shared/site",
       "source": "website/src/shared/site/EventBookingFrame.tsx",
       "exportName": "EventBookingFrame",
-      "comparedWith": [
-        "catch.pane_layout"
-      ],
-      "comparisonReason": "A website frame for a booking with no event page: one CatchFlowLayout step (kicker, heading, lead and an optional banner) whose block is the booking card in a white outlined CatchGroundCard, between the site header and footer. It frames one public page's step and arranges no sibling workspace panes, so it implements no pane layout.",
       "css": [
         "packages/web-ui/src/components/CatchFlowLayout.module.css",
         "packages/web-ui/src/components/CatchGroundCard.module.css"
@@ -581,12 +567,6 @@
       "owner": "shared/site",
       "source": "website/src/shared/site/HostAppHandoff.tsx",
       "exportName": "HostAppHandoff",
-      "comparedWith": [
-        "catch.button",
-        "catch.stack",
-        "catch.text"
-      ],
-      "comparisonReason": "A website block that ends a web flow continuing in the Host app: a heading, one line and the store buttons in a white outlined CatchGroundCard. It composes CatchStack, CatchText and CatchButton and implements none of their contracts.",
       "css": [],
       "storybook": {
         "status": "planned",
@@ -1392,15 +1372,7 @@
         "Masthead"
       ],
       "comparedWith": [
-        "catch.chip",
-        "catch.icon",
-        "catch.detail_media",
-        "catch.metric_strip",
-        "catch.root",
-        "catch.section",
-        "catch.stack",
-        "catch.surface",
-        "catch.text"
+        "catch.root"
       ],
       "comparisonReason": "The opening band of a website page (the playbook kit's hero and photo hero): kicker, h1, lead, tag chips, footnoted proof lines, band actions, a side link, and a screen beside it with the plan chip or up to three cut-outs of that screen (fragment captures, never a drawn card) floating over it, or a full-bleed photo. It composes catch.chip, catch.icon (the side link's arrow), catch.detail_media, catch.stack, catch.surface and catch.text inside its own ground (catch.root's ground provider); it is a page band, not any of those parts, and implements none of their contracts. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics.",
       "css": [
@@ -1435,18 +1407,6 @@
         "Checklist",
         "FeatureRow"
       ],
-      "comparedWith": [
-        "catch.button",
-        "catch.icon",
-        "catch.journey_steps",
-        "catch.marker",
-        "catch.metric_strip",
-        "catch.section",
-        "catch.stack",
-        "catch.surface",
-        "catch.text"
-      ],
-      "comparisonReason": "A two-column website band (the kit's split, timeline and checklist): a heading with ticks, groups, numbered or timed steps, ticked checks, a metric and actions, beside an optional media column. It lays out catch.journey_steps, catch.marker, catch.metric_strip, catch.button, catch.icon (a linked group title's arrow) and catch.text on catch.stack inside a catch.surface band; it is a band layout, not a step list, metric strip or surface. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators); it places a catch.metric_strip metric rather than being one.",
       "css": [
         "packages/web-ui/src/components/CatchSplitSection.module.css"
       ],
@@ -1480,13 +1440,6 @@
         "CallToAction",
         "StartBand"
       ],
-      "comparedWith": [
-        "catch.metric_strip",
-        "catch.section",
-        "catch.stack",
-        "catch.surface"
-      ],
-      "comparisonReason": "The closing call to action of a website page (the kit's final band): heading, actions, store badges, a capture slot for the page's own phone form, and a media column. It stacks its parts with catch.stack in a catch.surface band; it is a page band, not a stack or a surface. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics.",
       "css": [
         "packages/web-ui/src/components/CatchCtaSection.module.css"
       ],
@@ -1517,13 +1470,6 @@
         "Questions",
         "QuestionsBand"
       ],
-      "comparedWith": [
-        "catch.accordion",
-        "catch.metric_strip",
-        "catch.section",
-        "catch.surface"
-      ],
-      "comparisonReason": "A website questions band (the kit's FAQ): a heading and a footer line beside a catch.accordion of questions, in a catch.surface band. It frames the accordion as a page band and does not reimplement it. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics.",
       "css": [
         "packages/web-ui/src/components/CatchFaqSection.module.css"
       ],
@@ -1554,8 +1500,7 @@
         "Illustration"
       ],
       "comparedWith": [
-        "catch.root",
-        "catch.text"
+        "catch.root"
       ],
       "comparisonReason": "An illustrative app screen drawn as one image (the kit's screen cards, phone, tablet, photo and tiles): sample stats, rows, bars, fields, a QR code or a capture in a device frame, captioned as illustrative. It sets its sample copy with catch.text on its own ground (catch.root's ground provider); it is a picture of a screen, not a working control.",
       "css": [
@@ -1588,13 +1533,6 @@
         "PriceBand",
         "FeeBand"
       ],
-      "comparedWith": [
-        "catch.metric_strip",
-        "catch.stack",
-        "catch.surface",
-        "catch.text"
-      ],
-      "comparisonReason": "A website pricing band (the kit's pricing): the rate as one giant figure, the headline that completes it, cap and trial lines and actions, beside worked examples as metric tiles, with a calculator slot and footnotes. It uses catch.metric_strip tiles, catch.text and catch.stack in a catch.surface band; it is a pricing band, not a metric strip.",
       "css": [
         "packages/web-ui/src/components/CatchPricingSection.module.css"
       ],
@@ -1622,15 +1560,6 @@
         "CaseStudy",
         "Testimonial"
       ],
-      "comparedWith": [
-        "catch.button",
-        "catch.metric_strip",
-        "catch.person_avatar",
-        "catch.stack",
-        "catch.surface",
-        "catch.text"
-      ],
-      "comparisonReason": "One customer story as a website band (the kit's story): the teller's avatar, name and line, their quote, measured results as metric tiles with sources and footnote marks, a photo and a link. It composes catch.person_avatar, catch.metric_strip, catch.button and catch.text on catch.stack in a catch.surface band; it is a story band, not any of those parts.",
       "css": [
         "packages/web-ui/src/components/CatchStorySection.module.css"
       ],
@@ -1660,16 +1589,6 @@
         "TabBand",
         "Formats"
       ],
-      "comparedWith": [
-        "catch.index_row",
-        "catch.journey_steps",
-        "catch.marker",
-        "catch.stack",
-        "catch.surface",
-        "catch.tab_rail",
-        "catch.text"
-      ],
-      "comparisonReason": "A website switcher band (the kit's switcher): a catch.tab_rail or numbered steps choosing one panel of time, title, body, timed moments, tips and media. It composes catch.tab_rail, catch.index_row, catch.journey_steps, catch.marker and catch.text on catch.stack in a catch.surface band; it is a band that switches panels, not a tab rail.",
       "css": [
         "packages/web-ui/src/components/CatchTabSection.module.css"
       ],
@@ -1695,13 +1614,6 @@
         "Compare",
         "VsTable"
       ],
-      "comparedWith": [
-        "catch.chip",
-        "catch.icon",
-        "catch.surface",
-        "catch.text"
-      ],
-      "comparisonReason": "A website comparison band (the kit's table): compared columns, rows of text or yes/no marks and a highlighted column with its source and checked date, set with catch.text in a catch.surface band. As a ledger it sets the highlighted column beside one other the reader picks with catch.chip choices, marking answers with catch.icon. It is a read-only comparison, not a data table, a chip or an icon.",
       "css": [
         "packages/web-ui/src/components/CatchComparisonTable.module.css"
       ],
@@ -1730,12 +1642,6 @@
         "LongRead",
         "Prose"
       ],
-      "comparedWith": [
-        "catch.marker",
-        "catch.surface",
-        "catch.text"
-      ],
-      "comparisonReason": "A website guide or article body (the kit's article): headline, meta, a contents list of its sections with the one being read marked, paragraphs, lists and tips, with an aside. It sets text with catch.text and list marks with catch.marker in a catch.surface, and draws its contents links itself; it is a long-form reading layout, not any of those parts.",
       "css": [
         "packages/web-ui/src/components/CatchArticleBody.module.css"
       ],
@@ -1772,11 +1678,6 @@
         "StepFrame",
         "Wizard"
       ],
-      "comparedWith": [
-        "catch.surface",
-        "catch.pane_layout"
-      ],
-      "comparisonReason": "The frame of one step of a website flow: navigation (a step rail or tabs), a banner, the step's headline, its content column and fine print, in a catch.surface. It is a page frame, not a surface, and it stacks one step's blocks in a column rather than arranging sibling workspace panes, so it is not a pane layout.",
       "css": [
         "packages/web-ui/src/components/CatchFlowLayout.module.css"
       ],
@@ -1834,12 +1735,6 @@
         "Cards",
         "Directory"
       ],
-      "comparedWith": [
-        "catch.empty_state",
-        "catch.surface",
-        "catch.text"
-      ],
-      "comparisonReason": "A band of cards: a band header and filters, then plan, organiser, city, review, story or person cards in a three- or four-column grid, a link to everything under them, chip rows (a titled row's kicker set in CatchText), an empty state and the band's actions. It lays out CatchEmptyState, CatchSurface and CatchText and implements none of those contracts.",
       "css": [
         "packages/web-ui/src/components/CatchCardGrid.module.css"
       ],
@@ -1867,12 +1762,6 @@
       "aliases": [
         "CaseStudyCard"
       ],
-      "comparedWith": [
-        "catch.detail_media",
-        "catch.event_card",
-        "catch.text"
-      ],
-      "comparisonReason": "One story in a grid of stories: a 4:3 photo, a meta line, the title, a body and a figure at the foot. It places a CatchHeroImage and CatchText in a card and implements neither the detail media nor the text contract. Nor is it a catch.event_card: it tells a story, with no date, place or booking state.",
       "css": [
         "packages/web-ui/src/components/CatchStoryCard.module.css"
       ],
@@ -4129,10 +4018,6 @@
         "AccountAvatar",
         "ProfileButton"
       ],
-      "comparedWith": [
-        "catch.person_avatar"
-      ],
-      "comparisonReason": "A popup button for the account menu that composes CatchAvatar (catch.person_avatar) at 32px with an open-state ring; it does not implement an avatar.",
       "css": [
         "packages/web-ui/src/components/CatchAccountButton.module.css",
         "packages/web-ui/src/components/CatchAvatar.module.css"
@@ -4163,13 +4048,6 @@
         "PhoneMockup",
         "ScreenshotFrame"
       ],
-      "comparedWith": [
-        "catch.network_image",
-        "catch.text",
-        "catch.detail_media",
-        "catch.graded_image"
-      ],
-      "comparisonReason": "Shows one framed marketing capture from the capture pipeline at its exact framed pixel size, with a device-sized width, tilt and bleed. It is not a general remote image: no fallback, loading hook or decode sizing (catch.network_image), no hero assembly or readability overlay (catch.detail_media), and never graded, because captures must keep their rendered pixels (catch.graded_image). It composes catch.text for its caption rather than implementing text.",
       "css": [
         "packages/web-ui/src/components/CatchAppCaptureImage.module.css"
       ],
@@ -4214,13 +4092,7 @@
           "dense"
         ]
       },
-      "notes": "Website T4 under D18 (G6 activity cover). Twin of the Flutter member catch.event_card.activity_backdrop (Flutter EventBackdropImage): the activity's duotone ground and line pattern, drawn at its rendered size. Pure geometry and the server-side SVG live in activityArtwork.ts (@catch/web-ui/artwork); activityArtworkParity.test.ts pins both to the Flutter painter.",
-      "comparedWith": [
-        "catch.detail_media",
-        "catch.graded_image",
-        "catch.network_image"
-      ],
-      "comparisonReason": "Draws the activity's duotone ground and line pattern from geometry, with no photo: it is the artwork shown where there is no image, not media that loads, grades or frames a photo, so it implements none of catch.detail_media, catch.graded_image or catch.network_image."
+      "notes": "Website T4 under D18 (G6 activity cover). Twin of the Flutter member catch.event_card.activity_backdrop (Flutter EventBackdropImage): the activity's duotone ground and line pattern, drawn at its rendered size. Pure geometry and the server-side SVG live in activityArtwork.ts (@catch/web-ui/artwork); activityArtworkParity.test.ts pins both to the Flutter painter."
     },
     {
       "id": "shared_event_thumbnail",
@@ -4334,10 +4206,6 @@
         "FullBleedSection",
         "Stripe"
       ],
-      "comparedWith": [
-        "catch.surface"
-      ],
-      "comparisonReason": "A full-width section of a web page, which CatchSurface does not draw today. The redesign folds it into Surface block band when its first redesigned consumer lands.",
       "css": [
         "packages/web-ui/src/components/CatchBand.module.css"
       ],
@@ -4433,11 +4301,7 @@
           "board-reference"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-248). Two, three or four equal columns, one or two on a page narrower than 840px, spaced with a CatchGaps role; as ul or ol it wraps each child in a list item.",
-      "comparedWith": [
-        "catch.stack"
-      ],
-      "comparisonReason": "Equal columns whose count follows the page's catch-page container, wrapping into further rows; catch.stack lays children in one column or one row sized by their content. Deprecated: P7 replaces it with CatchStack direction=row equal collapseBelow, after which it is deleted rather than registered as a stack."
+      "notes": "Website T4 under D18 (CAT-248). Two, three or four equal columns, one or two on a page narrower than 840px, spaced with a CatchGaps role; as ul or ol it wraps each child in a list item."
     },
     {
       "id": "shared_scroller",
@@ -4547,14 +4411,7 @@
           "board-reference"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-249). A calendar date on a palette ground: weekday, a displayS day and month in one time element, 72 x 78px and 56 x 66px on a phone. Small (D26, the playbook homepage's .date): 48 x 52px with 12px corners, the weekday over the day and the month read but not shown, for the canvas plan card and the hero's plan chip.",
-      "comparedWith": [
-        "catch.text",
-        "catch.analytics_metric",
-        "catch.icon_tile",
-        "catch.option_card"
-      ],
-      "comparisonReason": "A calendar date on a palette ground, read as one time element. It sets its weekday and day with catch.text roles (or, small, in the canvas's own date-square type) and is not a text role; it shares the tile role noun with catch.analytics_metric, catch.icon_tile and catch.option_card but shows no figure or trend, no icon and no choice, so it implements none of them."
+      "notes": "Website T4 under D18 (CAT-249). A calendar date on a palette ground: weekday, a displayS day and month in one time element, 72 x 78px and 56 x 66px on a phone. Small (D26, the playbook homepage's .date): 48 x 52px with 12px corners, the weekday over the day and the month read but not shown, for the canvas plan card and the hero's plan chip."
     },
     {
       "id": "shared_sticky_aside",
@@ -4572,12 +4429,6 @@
         "BookingPanel",
         "MobileBookingBar"
       ],
-      "comparedWith": [
-        "catch.bottom_action",
-        "catch.button",
-        "catch.sheet"
-      ],
-      "comparisonReason": "A website T4 layout that places one booking card beside the page, or behind a docked bar that opens it in a sheet. It composes CatchDock, CatchSheet and CatchButton and implements none of their contracts.",
       "css": [
         "packages/web-ui/src/components/CatchStickyAside.module.css"
       ],
@@ -4665,11 +4516,7 @@
           "board-reference"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-249). A label, its value and an optional note on a ground: the event page facts (When, Where, Price) and, as a stat on the displayS step, the owner view numbers with a positive change note. Nearest concept: catch.metric_strip (CatchMetricSection and CatchMetricTile), which sets the value above its label in the mono or metric role; the v2 tile leads with the label, so it is not a CatchMetricTile recipe.",
-      "comparedWith": [
-        "catch.text"
-      ],
-      "comparisonReason": "A label, its value and an optional note on a ground. It sets them in text roles; it is a fact tile, not a text primitive."
+      "notes": "Website T4 under D18 (CAT-249). A label, its value and an optional note on a ground: the event page facts (When, Where, Price) and, as a stat on the displayS step, the owner view numbers with a positive change note. Nearest concept: catch.metric_strip (CatchMetricSection and CatchMetricTile), which sets the value above its label in the mono or metric role; the v2 tile leads with the label, so it is not a CatchMetricTile recipe."
     },
     {
       "id": "shared_share_bar",
@@ -4740,13 +4587,7 @@
           "hero"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-251). The organiser page's identity: a cover photo or ground, an 88px monogram over its foot, the name with an optional verified seal, a tag, the headline, a meta line, a stats line and the caller's actions. The hero layout (organiser page, owner-approved 17 Nov 2026) runs the cover across the content width with a 144px logo (96px on phones) and sets the actions across from the copy (website.profile.* tokens).",
-      "comparedWith": [
-        "catch.detail_media",
-        "catch.person_avatar",
-        "catch.text"
-      ],
-      "comparisonReason": "The organiser page's identity block: a cover photo or ground, a monogram over its foot, the name with an optional seal, a tag, badges, the headline, meta and stats lines and the caller's actions, in the board's rail or the page's hero. It draws the monogram through catch.person_avatar, the cover through catch.detail_media's hero image and its words in catch.text; it is a profile header, not an avatar, image assembly or text role, and implements none of their contracts."
+      "notes": "Website T4 under D18 (CAT-251). The organiser page's identity: a cover photo or ground, an 88px monogram over its foot, the name with an optional verified seal, a tag, the headline, a meta line, a stats line and the caller's actions. The hero layout (organiser page, owner-approved 17 Nov 2026) runs the cover across the content width with a 144px logo (96px on phones) and sets the actions across from the copy (website.profile.* tokens)."
     },
     {
       "id": "shared_ground_card",
@@ -4779,11 +4620,6 @@
         "TintCard",
         "Callout"
       ],
-      "comparedWith": [
-        "catch.surface",
-        "catch.event_card"
-      ],
-      "comparisonReason": "A rounded card on one Website v2 palette ground that holds whatever the page arranges in it. catch.surface tones are theme surfaces, not palette grounds, and the card carries no event of its own, so it implements neither the surface nor the event card contract.",
       "css": [
         "packages/web-ui/src/components/CatchGroundCard.module.css"
       ],
@@ -4842,11 +4678,7 @@
           "no-icon"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-249). One link in an organiser's link-in-bio list: an optional icon tile, title, subtitle, an optional owner stats line and an outward arrow; a pinned link takes an accent ground. A new-tab link carries rel noopener and a screen-reader note.",
-      "comparedWith": [
-        "catch.text"
-      ],
-      "comparisonReason": "One link in a link-in-bio list: an icon tile, title, subtitle, owner stats and an outward arrow. It sets its words in text roles; it is a link tile, not a text primitive."
+      "notes": "Website T4 under D18 (CAT-249). One link in an organiser's link-in-bio list: an optional icon tile, title, subtitle, an optional owner stats line and an outward arrow; a pinned link takes an accent ground. A new-tab link carries rel noopener and a screen-reader note."
     },
     {
       "id": "shared_rating_summary",
@@ -4882,11 +4714,7 @@
           "board-reference"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-249). An average rating in the displayXxl step over its star distribution: one coral bar per star count, scaled to the largest row and read by the caller's row label, with an optional policy note.",
-      "comparedWith": [
-        "catch.text"
-      ],
-      "comparisonReason": "An average rating over its star distribution with a count and a policy note. It sets the figures and labels in text roles; it is a rating summary, not a text primitive."
+      "notes": "Website T4 under D18 (CAT-249). An average rating in the displayXxl step over its star distribution: one coral bar per star count, scaled to the largest row and read by the caller's row label, with an optional policy note."
     },
     {
       "id": "shared_review_item",
@@ -4907,17 +4735,6 @@
         "CustomerReview",
         "Comment"
       ],
-      "comparedWith": [
-        "catch.analytics_metric",
-        "catch.event_card",
-        "catch.icon_tile",
-        "catch.index_row",
-        "catch.meta_row",
-        "catch.option_card",
-        "catch.rating",
-        "catch.text"
-      ],
-      "comparisonReason": "One review as an article named by the reviewer: stars, a verification badge slot, the text, the organiser's reply and a footer slot. Its stars are a catch.rating it renders, not a rating it draws. It sets its lines in CatchLegacyText and implements no text contract itself. Its name shares the item role noun with catch.index_row, catch.analytics_metric, catch.event_card, catch.icon_tile, catch.meta_row and catch.option_card, but it is one reviewer's article: no list row's leading and trailing slots, no metric, event, icon tile, meta line or selectable option.",
       "css": [
         "packages/web-ui/src/components/CatchReviewItem.module.css"
       ],
@@ -4975,16 +4792,7 @@
           "placeholder"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-249). A past moment: a graded photo under the detail-hero scrim (CatchHeroImage, the catch.detail_media twin) with white copy, or a ground when there is no photo, with an optional displayXl figure, a title and a caption at its foot. 220px tall, 170px below 840px. Nearest concept: catch.organizer_poster (CatchPoster), whose photo layout carries a kicker and a display title over the media; the v2 tile leads with a figure and a small title, so it is not a CatchPoster recipe.",
-      "comparedWith": [
-        "catch.analytics_metric",
-        "catch.detail_media",
-        "catch.icon_tile",
-        "catch.option_card",
-        "catch.surface",
-        "catch.text"
-      ],
-      "comparisonReason": "A past-moment or hamper photo tile: it draws its photo through CatchHeroImage (catch.detail_media) and its figure, title and caption through CatchLegacyText (catch.text), and both of those still render on their own elsewhere. It adds the fixed tile height, the ground fallback and the figure layout, so it is neither the detail hero nor a text style. Its figure is marketing copy, not a caller-formatted metric with missing-data states (catch.analytics_metric); it shows no icon (catch.icon_tile) and is not a choice target (catch.option_card); its ground is a fixed v2 palette fill for a photo-less tile, not one of the catch.surface roles that tell children what they sit on."
+      "notes": "Website T4 under D18 (CAT-249). A past moment: a graded photo under the detail-hero scrim (CatchHeroImage, the catch.detail_media twin) with white copy, or a ground when there is no photo, with an optional displayXl figure, a title and a caption at its foot. 220px tall, 170px below 840px. Nearest concept: catch.organizer_poster (CatchPoster), whose photo layout carries a kicker and a display title over the media; the v2 tile leads with a figure and a small title, so it is not a CatchPoster recipe."
     },
     {
       "id": "shared_preview_card",
@@ -5109,10 +4917,6 @@
         "StoreBadge",
         "GetTheApp"
       ],
-      "comparedWith": [
-        "catch.button"
-      ],
-      "comparisonReason": "Shows the official App Store or Google Play badge artwork as a link, or, while the store has no link, a coming-soon chip with the badge's footprint that records the tap. The badge must appear exactly as Apple and Google supply it (no recolour, label or redraw), so it cannot be a catch.button, which draws its own labelled control; it only shares the D20 heights.",
       "css": [
         "packages/web-ui/src/components/CatchStoreButton.module.css"
       ],
@@ -5192,11 +4996,7 @@
           "board-reference"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-260). The Website v2 site footer on the ink ground: an optional header band over a hairline (such as a help line with its actions), two to five titled link columns (four by default, two below 840px), each link with an optional quiet note such as 'soon', optional numbered footnotes, then the wordmark and tagline over a hairline. Nearest concept: shared_public_site_footer (PublicSiteChrome), the legacy chrome it replaces.",
-      "comparedWith": [
-        "catch.text"
-      ],
-      "comparisonReason": "Renders CatchText for its own copy; it is a Website v2 page part with its own layout, not a text style, so it uses catch.text rather than implementing it."
+      "notes": "Website T4 under D18 (CAT-260). The Website v2 site footer on the ink ground: an optional header band over a hairline (such as a help line with its actions), two to five titled link columns (four by default, two below 840px), each link with an optional quiet note such as 'soon', optional numbered footnotes, then the wordmark and tagline over a hairline. Nearest concept: shared_public_site_footer (PublicSiteChrome), the legacy chrome it replaces."
     },
     {
       "id": "shared_catch_site_dock",
@@ -5228,11 +5028,7 @@
           "wide-hidden"
         ]
       },
-      "notes": "Website T4 under D26 (the playbook kit's .mbar). The phone action bar: a sticky ink pill 8px above the screen's foot with the page's main action (coral, or pink on the homepage), an optional outlined second action and an optional WhatsApp button, 44px each. It draws nothing on a wide page and sits last on the page, so it rides the screen's foot and comes to rest under the footer. First consumer: the homepage. Not catch.bottom_action (Flutter's CatchDock bar, card and pane): links only, no summary, note or loading state, and hidden on wide pages.",
-      "comparedWith": [
-        "catch.bottom_action"
-      ],
-      "comparisonReason": "Not catch.bottom_action (Flutter's CatchDock bar, card and pane): links only, no summary, note or loading state, and hidden on wide pages."
+      "notes": "Website T4 under D26 (the playbook kit's .mbar). The phone action bar: a sticky ink pill 8px above the screen's foot with the page's main action (coral, or pink on the homepage), an optional outlined second action and an optional WhatsApp button, 44px each. It draws nothing on a wide page and sits last on the page, so it rides the screen's foot and comes to rest under the footer. First consumer: the homepage. Not catch.bottom_action (Flutter's CatchDock bar, card and pane): links only, no summary, note or loading state, and hidden on wide pages."
     },
     {
       "id": "shared_device_frame",
@@ -5254,10 +5050,6 @@
         "TabletFrame",
         "ScreenFrame"
       ],
-      "comparedWith": [
-        "catch.pane_layout"
-      ],
-      "comparisonReason": "Draws a generic phone, tablet or browser-window bezel in CSS around one screen (proposal W1, L9). It lays out no panes: catch.pane_layout arranges workspace screens' list, detail and side panes, while this frame decorates a single picture.",
       "css": [
         "packages/web-ui/src/components/CatchDeviceFrame.module.css"
       ],
@@ -5296,10 +5088,6 @@
         "HeroPanel",
         "FloatingChips"
       ],
-      "comparedWith": [
-        "catch.text"
-      ],
-      "comparisonReason": "A website hero picture: a tilted framed capture on a coloured ground with floating stickers. It composes catch.text for the sticker labels; it does not implement text.",
       "css": [
         "packages/web-ui/src/components/CatchHeroShowcase.module.css"
       ],
@@ -5375,13 +5163,6 @@
         "Kicker",
         "Eyebrow"
       ],
-      "comparedWith": [
-        "catch.stack",
-        "catch.text",
-        "catch.step_header",
-        "catch.workspace_header"
-      ],
-      "comparisonReason": "The opening of a website band: an optional kicker, a page-title headline as an h1 or h2 and an optional lead, stacked or with the lead across from the headline, in the inks of the band's ground. It lays its parts out with catch.stack and sets them with catch.text; it is neither a general stack nor a text style, and it draws no box. Its name shares the header role noun with catch.step_header and catch.workspace_header, but it heads a marketing band: no step position, back action, filters or workspace views.",
       "css": [
         "packages/web-ui/src/components/CatchBandHeader.module.css"
       ],
@@ -5414,13 +5195,6 @@
         "Trail",
         "PathNav"
       ],
-      "comparedWith": [
-        "catch.button",
-        "catch.index_row",
-        "catch.meta_row",
-        "catch.text"
-      ],
-      "comparisonReason": "Where the current page sits in the site: a navigation landmark with an ordered list of the pages above it as neutral text links (catch.button's text recipe with an href), quiet slashes and the current page set with catch.text and marked aria-current. It is not a list row: it has no leading, trailing or meta slots and draws no box, unlike catch.index_row and catch.meta_row.",
       "css": [
         "packages/web-ui/src/components/CatchBreadcrumbRow.module.css"
       ],
@@ -5456,12 +5230,6 @@
         "DropdownNav",
         "HeaderMenu"
       ],
-      "comparedWith": [
-        "catch.icon",
-        "catch.menu",
-        "catch.text"
-      ],
-      "comparisonReason": "A desktop site-navigation disclosure: a trigger with a catch.icon chevron that shows a panel of plain links set with catch.text, each keeping its link semantics, and that renders nothing below 600px where the header's phone menu carries the links. catch.menu is a menu of commands with menuitem roles chosen by value; this is navigation, not a menu.",
       "css": [
         "packages/web-ui/src/components/CatchNavMenu.module.css"
       ],
@@ -5498,13 +5266,7 @@
         "LinkCard"
       ],
       "comparedWith": [
-        "catch.icon",
-        "catch.marker",
-        "catch.root",
-        "catch.text",
-        "catch.analytics_metric",
-        "catch.icon_tile",
-        "catch.option_card"
+        "catch.root"
       ],
       "comparisonReason": "One feature in a grid of features: an optional figure and note, an h3 title, a body, ticked lines and a foot with a fix line, an afterwards line and a link's words and arrow, filled with a Website v2 ground. It sets its copy with catch.text, ticks with catch.marker and, when it has a link, becomes that link across its whole face with a catch.icon arrow at its foot, and re-provides its ground to its children as catch.root's ground does; it is not an icon, a marker or a root. Its name shares the tile role noun with catch.analytics_metric, catch.icon_tile and catch.option_card, but it is an authored feature in a marketing grid: no measured value, no icon-only tile and no selectable option.",
       "css": [
@@ -5562,12 +5324,7 @@
           "badge"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-260). One plan as a single link: the photo or a poster on its format accent, a label coloured by its format, the title, host and place, then the price and places left, with an optional badge (such as Women-led) on the media's corner, the board's plan badge. Below 840px it becomes a row with the media at its start. Nearest concept: shared_preview_card (CatchPreviewCard), which has no media.",
-      "comparedWith": [
-        "catch.event_card",
-        "catch.text"
-      ],
-      "comparisonReason": "Renders CatchText for its own copy; it is a Website v2 page part with its own layout, not a text style, so it uses catch.text rather than implementing it. Nor is it catch.event_card: it is one plan as a website link card (photo or poster, a format label, title, host, place, price and places left) that becomes a row on phones, without the event card's spotlight, when badge, counts or faces coming."
+      "notes": "Website T4 under D18 (CAT-260). One plan as a single link: the photo or a poster on its format accent, a label coloured by its format, the title, host and place, then the price and places left, with an optional badge (such as Women-led) on the media's corner, the board's plan badge. Below 840px it becomes a row with the media at its start. Nearest concept: shared_preview_card (CatchPreviewCard), which has no media."
     },
     {
       "id": "shared_organizer_card",
@@ -5602,11 +5359,7 @@
           "kit-follow"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-260). An organiser on paper: monogram, name (linked when the organiser has a page), what they run, the next plan, and a footnote across from the page's action (Follow, a claim link). Nearest concept: catch.organizer_poster, the photo-led organiser card.",
-      "comparedWith": [
-        "catch.event_card"
-      ],
-      "comparisonReason": "An organiser on paper (monogram, name, what they run, the next plan, a follow action), not one event: it shows no date, venue or booking state, which catch.event_card owns."
+      "notes": "Website T4 under D18 (CAT-260). An organiser on paper: monogram, name (linked when the organiser has a page), what they run, the next plan, and a footnote across from the page's action (Follow, a claim link). Nearest concept: catch.organizer_poster, the photo-led organiser card."
     },
     {
       "id": "web_ui_catch_accordion",
@@ -6045,13 +5798,7 @@
           "page-title"
         ]
       },
-      "notes": "Website T4 under D26 (PlaybookHosts #pricing, PlaybookPricing's opening panel). The ink fee band: a kicker, an optional page headline, the rate as the canvas's giant coral .price, its headline, the lead, translucent label pills and D20 actions beside the page's calculator; worked examples three across (.ex on ink) and a foot line over a hairline (.orgline). Not CatchPricingSection (the kit's KitPricing: examples beside the copy, calculator under the columns).",
-      "comparedWith": [
-        "catch.button",
-        "catch.surface",
-        "catch.text"
-      ],
-      "comparisonReason": "A website fee band that composes the button, surface and text contracts; it implements none of them."
+      "notes": "Website T4 under D26 (PlaybookHosts #pricing, PlaybookPricing's opening panel). The ink fee band: a kicker, an optional page headline, the rate as the canvas's giant coral .price, its headline, the lead, translucent label pills and D20 actions beside the page's calculator; worked examples three across (.ex on ink) and a foot line over a hairline (.orgline). Not CatchPricingSection (the kit's KitPricing: examples beside the copy, calculator under the columns)."
     },
     {
       "id": "shared_catch_fee_calculator",
@@ -6079,12 +5826,7 @@
           "capped"
         ]
       },
-      "notes": "Website T4 under D26 (playbook-panels.css .calc2, .rng, .rmm, .tiles2, .capped, .fine). The presentational fee calculator for the ink fee band: the slider's figure in the display face, a coral CatchRangeInput with its ends, result tiles two across on the translucent fill, a mint status line (a live region) and fine print. The page owns the state and works every figure out.",
-      "comparedWith": [
-        "catch.range_slider",
-        "catch.text"
-      ],
-      "comparisonReason": "A presentational price calculator that renders the system slider and text; it is not a slider or text contract itself."
+      "notes": "Website T4 under D26 (playbook-panels.css .calc2, .rng, .rmm, .tiles2, .capped, .fine). The presentational fee calculator for the ink fee band: the slider's figure in the display face, a coral CatchRangeInput with its ends, result tiles two across on the translucent fill, a mint status line (a live region) and fine print. The page owns the state and works every figure out."
     },
     {
       "id": "shared_catch_fee_cap_chart",
@@ -6106,11 +5848,7 @@
           "in-split"
         ]
       },
-      "notes": "Website T4 under D26 (PlaybookPricing .capbar). The cap chart: a 56px bar whose coral stretch is where the fee is charged and whose mint stretch is the rest of the billing cycle, then worked examples two across as white cards. The second column of /pricing/'s cap band (a CatchSplitSection on paper).",
-      "comparedWith": [
-        "catch.text"
-      ],
-      "comparisonReason": "A static chart of a capped fee that labels its stretches with text; not a text contract."
+      "notes": "Website T4 under D26 (PlaybookPricing .capbar). The cap chart: a 56px bar whose coral stretch is where the fee is charged and whose mint stretch is the rest of the billing cycle, then worked examples two across as white cards. The second column of /pricing/'s cap band (a CatchSplitSection on paper)."
     },
     {
       "id": "shared_catch_route_card",
@@ -6140,9 +5878,7 @@
       },
       "notes": "Website T4 under D26 (PlaybookHosts .stg and .path). A filled way-forward card on any Website v2 ground at 24px corners: link cards (where you are today) end in an underlined link, button cards (however you like to start) carry a label, an optional picture and a D20 button at the foot. Not CatchFeatureTile (its ink ground is glass for ink bands, and it has no label or picture).",
       "comparedWith": [
-        "catch.button",
-        "catch.root",
-        "catch.text"
+        "catch.root"
       ],
       "comparisonReason": "A website way-forward card that sets its ground for its children and renders a button and text; it implements none of those contracts."
     },
@@ -6171,12 +5907,7 @@
           "static"
         ]
       },
-      "notes": "Website T4 under D26 (PlaybookHosts #night: .flush, .tl, .fmedia). One night, moment by moment, on the ink panel: the header, optional controls (the host landing's format picker), a timeline down a hairline whose chosen moment is a translucent row with a coral edge and its line, each moment a button when the page can choose one; beside it the chosen moment's screen, flush with the band's foot. Replaces CatchNightScene on the host landing.",
-      "comparedWith": [
-        "catch.surface",
-        "catch.text"
-      ],
-      "comparisonReason": "A website band with a selectable timeline beside a screen; it composes the surface and text contracts without implementing them."
+      "notes": "Website T4 under D26 (PlaybookHosts #night: .flush, .tl, .fmedia). One night, moment by moment, on the ink panel: the header, optional controls (the host landing's format picker), a timeline down a hairline whose chosen moment is a translucent row with a coral edge and its line, each moment a button when the page can choose one; beside it the chosen moment's screen, flush with the band's foot. Replaces CatchNightScene on the host landing."
     },
     {
       "id": "shared_catch_step_cards",
@@ -6228,11 +5959,7 @@
           "ink"
         ]
       },
-      "notes": "Website T4 under D26 (playbook-panels.css .pg .ex). Worked examples of a fee: white cards with a hairline ring on white and paper (/pricing/'s examples and the cap chart), translucent on the ink fee band. CatchFeeSection and CatchFeeCapChart draw their examples with it.",
-      "comparedWith": [
-        "catch.text"
-      ],
-      "comparisonReason": "Worked-example cards that set their figures in text; not a text contract."
+      "notes": "Website T4 under D26 (playbook-panels.css .pg .ex). Worked examples of a fee: white cards with a hairline ring on white and paper (/pricing/'s examples and the cap chart), translucent on the ink fee band. CatchFeeSection and CatchFeeCapChart draw their examples with it."
     },
     {
       "id": "pricing_examples_band",
@@ -6633,11 +6360,7 @@
           "long-line"
         ]
       },
-      "notes": "Website T4 under D18 (issue #2144). The consent line under a WhatsApp form: one short secondary sentence with the policy link inline at its end, replacing the quiet Privacy policy button beside the text.",
-      "comparedWith": [
-        "catch.text"
-      ],
-      "comparisonReason": "A sentence and an inline link set in the body-meta text role; it composes CatchText and draws its link as part of the sentence, so it is not a text role of its own."
+      "notes": "Website T4 under D18 (issue #2144). The consent line under a WhatsApp form: one short secondary sentence with the policy link inline at its end, replacing the quiet Privacy policy button beside the text."
     },
     {
       "id": "shared_linked_text",
@@ -6669,14 +6392,7 @@
           "long-line"
         ]
       },
-      "notes": "Website T4 under D18 (website cleanup, 21 Nov 2026). A sentence with links inside it: the start band's \"Prefer a person? WhatsApp us or book a walkthrough\", the legal contact line, the home sign-up's host line, a card grid's link to everything. The links are underlined words in the sentence, never buttons beside it.",
-      "comparedWith": [
-        "catch.icon",
-        "catch.linked_text",
-        "catch.text",
-        "catch.typography"
-      ],
-      "comparisonReason": "A sentence set in a text role with links drawn inside it and an optional catch.icon arrow; it composes CatchText, so it is not a text role, a typography token or an icon. catch.linked_text is the app's contract for the same idea, with tap callbacks instead of hrefs and the legal line's quieter ink; the two share the parts naming and are not yet one cross-framework contract."
+      "notes": "Website T4 under D18 (website cleanup, 21 Nov 2026). A sentence with links inside it: the start band's \"Prefer a person? WhatsApp us or book a walkthrough\", the legal contact line, the home sign-up's host line, a card grid's link to everything. The links are underlined words in the sentence, never buttons beside it."
     },
     {
       "id": "app_download_qr",
@@ -6779,13 +6495,6 @@
       "owner": "packages/web-ui",
       "source": "packages/web-ui/src/components/CatchSignatureInput.tsx",
       "exportName": "CatchSignatureInput",
-      "comparedWith": [
-        "catch.button",
-        "catch.field",
-        "catch.stack",
-        "catch.text"
-      ],
-      "comparisonReason": "A signature pad that turns a drawing or a typed name into an image; it composes the field, buttons, stack and text around the pad and implements none of them.",
       "css": [
         "packages/web-ui/src/components/CatchSignatureInput.module.css"
       ],
@@ -6811,10 +6520,6 @@
       "owner": "packages/web-ui",
       "source": "packages/web-ui/src/components/CatchRouteTrace.tsx",
       "exportName": "CatchRouteTrace",
-      "comparedWith": [
-        "catch.text"
-      ],
-      "comparisonReason": "A drawn route with the latest position, fitted to a square with no map tiles; it uses text only for its help line.",
       "css": [
         "packages/web-ui/src/components/CatchRouteTrace.module.css"
       ],
@@ -6838,11 +6543,6 @@
       "owner": "packages/web-ui",
       "source": "packages/web-ui/src/components/CatchFloorPlan.tsx",
       "exportName": "CatchFloorPlan",
-      "comparedWith": [
-        "catch.stack",
-        "catch.text"
-      ],
-      "comparisonReason": "A read-only room plan drawn to scale that marks the guest seat; it uses stack and text only for its heading and legend and is not a layout or type role.",
       "css": [
         "packages/web-ui/src/components/CatchFloorPlan.module.css"
       ],
@@ -6868,13 +6568,6 @@
       "owner": "packages/web-ui",
       "source": "packages/web-ui/src/components/CatchConsentBanner.tsx",
       "exportName": "CatchConsentBanner",
-      "comparedWith": [
-        "catch.accordion",
-        "catch.button",
-        "catch.stack",
-        "catch.text"
-      ],
-      "comparisonReason": "The analytics consent banner that floats over every page and pads the page while open; it composes the accordion for details, buttons for the choices and stack and text for the layout, implementing none of them.",
       "css": [
         "packages/web-ui/src/components/CatchConsentBanner.module.css"
       ],

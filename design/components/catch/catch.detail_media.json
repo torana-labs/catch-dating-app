@@ -151,6 +151,32 @@
     ],
     "reason": "Assembles a photo or branded no-photo surface with optional hero readability treatment. NetworkImage owns loading and decode/cache sizing; GradedImage transforms supplied pixels. This composition delegates both operations and does not introduce another loader, grade or fallback renderer."
   },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_app_capture_image",
+      "reason": "Shows one framed marketing capture from the capture pipeline at its exact framed pixel size, with a device-sized width, tilt and bleed. It is not a general remote image: no fallback, loading hook or decode sizing (catch.network_image), no hero assembly or readability overlay (catch.detail_media), and never graded, because captures must keep their rendered pixels (catch.graded_image). It composes catch.text for its caption rather than implementing text."
+    },
+    {
+      "entry": "website:shared_event_backdrop_image",
+      "reason": "Draws the activity's duotone ground and line pattern from geometry, with no photo: it is the artwork shown where there is no image, not media that loads, grades or frames a photo, so it implements none of catch.detail_media, catch.graded_image or catch.network_image."
+    },
+    {
+      "entry": "website:shared_hero_section",
+      "reason": "The opening band of a website page (the playbook kit's hero and photo hero): kicker, h1, lead, tag chips, footnoted proof lines, band actions, a side link, and a screen beside it with the plan chip or up to three cut-outs of that screen (fragment captures, never a drawn card) floating over it, or a full-bleed photo. It composes catch.chip, catch.icon (the side link's arrow), catch.detail_media, catch.stack, catch.surface and catch.text inside its own ground (catch.root's ground provider); it is a page band, not any of those parts, and implements none of their contracts. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
+    },
+    {
+      "entry": "website:shared_photo_tile",
+      "reason": "A past-moment or hamper photo tile: it draws its photo through CatchHeroImage (catch.detail_media) and its figure, title and caption through CatchLegacyText (catch.text), and both of those still render on their own elsewhere. It adds the fixed tile height, the ground fallback and the figure layout, so it is neither the detail hero nor a text style. Its figure is marketing copy, not a caller-formatted metric with missing-data states (catch.analytics_metric); it shows no icon (catch.icon_tile) and is not a choice target (catch.option_card); its ground is a fixed v2 palette fill for a photo-less tile, not one of the catch.surface roles that tell children what they sit on."
+    },
+    {
+      "entry": "website:shared_profile_header",
+      "reason": "The organiser page's identity block: a cover photo or ground, a monogram over its foot, the name with an optional seal, a tag, badges, the headline, meta and stats lines and the caller's actions, in the board's rail or the page's hero. It draws the monogram through catch.person_avatar, the cover through catch.detail_media's hero image and its words in catch.text; it is a profile header, not an avatar, image assembly or text role, and implements none of their contracts."
+    },
+    {
+      "entry": "website:shared_story_card",
+      "reason": "One story in a grid of stories: a 4:3 photo, a meta line, the title, a body and a figure at the foot. It places a CatchHeroImage and CatchText in a card and implements neither the detail media nor the text contract. Nor is it a catch.event_card: it tells a story, with no date, place or booking state."
+    }
+  ],
   "system": {
     "name": "Image",
     "states": [
