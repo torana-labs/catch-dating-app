@@ -20,6 +20,16 @@
   color: var(--catch-theme-ink);
 }
 
+/*
+ * The choices, one per row at the card's full width: Allow and Reject are the
+ * same size whatever their labels' lengths, and a long label wraps inside its
+ * button rather than shrinking the other one.
+ */
+.actions {
+  display: grid;
+  gap: var(--catch-space-s2);
+}
+
 @media (width < 600px) {
   .banner {
     inset: auto 0 0;
