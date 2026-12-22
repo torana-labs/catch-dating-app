@@ -1,6 +1,7 @@
 import {productionIndexing} from "./publicEnvironment";
 import {cache} from "react";
 import {readRouteCatalog} from "./publicCatalog";
+import type {PublicCatalog} from "../app/next/publicCatalogTypes";
 import {readPublicContact} from "./publicContact";
 import {cityForPath, isLegalPageKey, pageMeta, pageMetaForCity, pageMetaForListingRequestsPath, pageMetaForWeddingsPath, pageMetaForListing, pageMetaForEvent, pageMetaForPlaybook, type PageKey} from "../app/pageMeta";
 import {loadPlaybookPage, resolvePlaybookPage} from "../features/playbook/playbookPages";
@@ -20,7 +21,7 @@ export const resolvePublicRoute = cache(async (pathname: string) => {
   // Explore and the city pages read their cityPlans documents in the page itself.
   const live = /^\/(organizers\/[^/]|events(\/|$)|claim(\/|$))/.test(key);
   // Detail routes read only their organizer or event, reviews included.
-  const catalog = live ? await readRouteCatalog(pathname) : {listings: [], readAt: 0};
+  const catalog: PublicCatalog = live ? await readRouteCatalog(pathname) : {listings: [], readAt: 0};
   const listingRoute = getHostListingRouteForPath(pathname, catalog.listings);
   const event = getEventDetailForPath(pathname, buildPublicEventDetailRecords(catalog.listings, catalog.readAt));
   const routes: Record<string, PageKey> = {"/": "home", "/explore": "visitor_discovery", "/cities": "cities", "/host": "host",
@@ -56,7 +57,8 @@ export const resolvePublicRoute = cache(async (pathname: string) => {
     ogImage ? {url: `${brand.web.origin}${ogImage}`, alt: playbook?.page.meta.title} : previewCardImage(previewCardFor(meta.canonicalPath));
   const metadata: Metadata = {title: meta.title, description: meta.description,
     alternates: {canonical: `${brand.web.origin}${meta.canonicalPath}`},
-    robots: productionIndexing() ? meta.robots ?? "index, follow" : "noindex, follow", openGraph: {title: meta.title, description: meta.description,
+    // A cancelled event keeps its page for people with the link, but leaves search.
+    robots: productionIndexing() && !catalog.eventPage?.cancelled ? meta.robots ?? "index, follow" : "noindex, follow", openGraph: {title: meta.title, description: meta.description,
       url: `${brand.web.origin}${meta.canonicalPath}`, type: "website", images: [image]},
     twitter: {card: "summary_large_image", title: meta.title, description: meta.twitterDescription, images: [image]}};
   return {page, catalog, metadata, listingRoute, event, live, contact, citySlug: city?.slug, playbook, discovery};

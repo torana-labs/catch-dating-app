@@ -2,6 +2,7 @@ import {describe, expect, it} from "vitest";
 import {brand} from "@catch/brand";
 import {
   bareEventPage,
+  cancelledEventPage,
   eventPageFixtureNow,
   eventPageWithout,
   fullEventPage,
@@ -61,6 +62,15 @@ describe("buildEventPageView", () => {
       ["Wed 9 Dec · 7:00 PM", `Free · On ${brand.name}`, "mint"],
     ]);
     expect(full.booking).toEqual({kind: "catch", eventId: "salt-air-15k-training", open: true});
+  });
+
+  it("keeps a cancelled event's page, without booking, who's going or refund terms", () => {
+    expect(view(fullEventPage).cancelled).toBe(false);
+    const called = view(cancelledEventPage);
+    expect(called).toMatchObject({cancelled: true, going: null, title: "Half-marathon training: 15K",
+      booking: {kind: "catch", open: false}});
+    expect(called.goodToKnow.map((item) => item.key)).toEqual(["included", "bring", "accessibility"]);
+    expect(called.more?.cards).toHaveLength(3);
   });
 
   it("closes every optional section when each field is absent", () => {

@@ -152,6 +152,7 @@ export const fixtureSchemaCases = Object.freeze([
   ["valid/organizer_domain_response_none.json", "organizerDomainCallableResponseSchema"],
   ["invalid/organizer_domain_response_provider_leak.json", "organizerDomainCallableResponseSchema"],
   ["valid/event_public_page_doc.json", "eventPublicPageDocumentSchema"],
+  ["valid/event_public_page_doc_cancelled.json", "eventPublicPageDocumentSchema"],
   ["valid/public_page_build_doc.json", "publicPageBuildDocumentSchema"],
   ["valid/city_plans_doc.json", "cityPlansDocumentSchema"],
   ["valid/listing_request_remove_and_do_not_list.json", "listingRequestHTTPRequestSchema"],
