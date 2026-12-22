@@ -6,6 +6,7 @@ import 'package:catch_host_app/organizer/memberships_body.dart';
 import 'package:catch_host_app/organizer/memberships_state.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
+import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/data/host_membership_admin_repository.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
@@ -28,7 +29,11 @@ class OrganizerMembershipsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    void act(BuildContext context, OrganizerMembershipsAction action) {
+    void act(
+      BuildContext context,
+      OrganizerMembershipsAction action,
+      String currencyCode,
+    ) {
       final provider = hostMembershipsControllerProvider(organizerId);
       void run(HostMembershipProgramCommand command) => unawaited(
         HostMembershipsController.programMutation
@@ -45,7 +50,7 @@ class OrganizerMembershipsScreen extends ConsumerWidget {
         case OrganizerMembershipsAction.resumeBilling:
           run(HostMembershipProgramCommand.resumeBilling);
         case OrganizerMembershipsAction.newPlan:
-          unawaited(_openPlan(context, null));
+          unawaited(_openPlan(context, null, currencyCode));
         case OrganizerMembershipsAction.setUpPayouts:
           context.pushNamed(
             Routes.hostOrganizerPaymentsScreen.name,
@@ -84,6 +89,7 @@ class OrganizerMembershipsScreen extends ConsumerWidget {
     } else {
       final provider = hostMembershipsControllerProvider(organizer.id);
       final value = catchAsyncStateFromAsyncValue(ref.watch(provider));
+      final currencyCode = currencyCodeForCityName(organizer.location);
       body = OrganizerMembershipsBody(
         state: OrganizerMembershipsState(
           program: value.value?.program,
@@ -92,8 +98,8 @@ class OrganizerMembershipsScreen extends ConsumerWidget {
           pending: pending,
           error: value.error,
         ),
-        onAction: (action) => act(context, action),
-        onOpenPlan: (plan) => unawaited(_openPlan(context, plan)),
+        onAction: (action) => act(context, action, currencyCode),
+        onOpenPlan: (plan) => unawaited(_openPlan(context, plan, currencyCode)),
       );
     }
     return CatchRoot(
@@ -109,10 +115,16 @@ class OrganizerMembershipsScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _openPlan(BuildContext context, HostMembershipPlan? plan) =>
-      showCatchBottomSheet<void>(
-        context: context,
-        builder: (_) =>
-            HostMembershipPlanEditorSheet(organizerId: organizerId, plan: plan),
-      );
+  Future<void> _openPlan(
+    BuildContext context,
+    HostMembershipPlan? plan,
+    String currencyCode,
+  ) => showCatchBottomSheet<void>(
+    context: context,
+    builder: (_) => HostMembershipPlanEditorSheet(
+      organizerId: organizerId,
+      currencyCode: currencyCode,
+      plan: plan,
+    ),
+  );
 }

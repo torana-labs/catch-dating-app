@@ -9,16 +9,19 @@ import 'package:catch_platform/schema_contracts/generated/field_constraints.g.da
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-int? _rupeesToPaise(String text) {
+/// Whole currency units typed by the organizer, as minor units (cents,
+/// paise, paisa).
+int? _majorToMinor(String text) {
   final value = int.tryParse(text.trim());
   return value == null ? null : value * 100;
 }
 
 int? _optionalInt(String text) => int.tryParse(text.trim());
 
-String _paiseToRupees(int? paise) => paise == null ? '' : '${paise ~/ 100}';
+String _minorToMajor(int? minor) => minor == null ? '' : '${minor ~/ 100}';
 
 /// Creates or edits one membership plan: prices, cap, trial, enforced
 /// benefits, free-text perks and the no-show booking cap.
@@ -26,10 +29,15 @@ class HostMembershipPlanEditorSheet extends ConsumerStatefulWidget {
   const HostMembershipPlanEditorSheet({
     super.key,
     required this.organizerId,
+    required this.currencyCode,
     this.plan,
   });
 
   final String organizerId;
+
+  /// The organizer's market currency (ISO 4217); its symbol prefixes every
+  /// price field.
+  final String currencyCode;
   final HostMembershipPlan? plan;
 
   @override
@@ -44,10 +52,10 @@ class _HostMembershipPlanEditorSheetState
     text: widget.plan?.description,
   );
   late final _monthly = TextEditingController(
-    text: _paiseToRupees(widget.plan?.monthlyPriceInPaise),
+    text: _minorToMajor(widget.plan?.monthlyPriceInPaise),
   );
   late final _annual = TextEditingController(
-    text: _paiseToRupees(widget.plan?.annualPriceInPaise),
+    text: _minorToMajor(widget.plan?.annualPriceInPaise),
   );
   late final _memberCap = TextEditingController(
     text: widget.plan?.memberCap?.toString(),
@@ -102,8 +110,8 @@ class _HostMembershipPlanEditorSheetState
     return HostMembershipPlanDraft(
       name: _name.text,
       description: _description.text,
-      monthlyPriceInPaise: _rupeesToPaise(_monthly.text),
-      annualPriceInPaise: _rupeesToPaise(_annual.text),
+      monthlyPriceInPaise: _majorToMinor(_monthly.text),
+      annualPriceInPaise: _majorToMinor(_annual.text),
       memberCap: _optionalInt(_memberCap.text),
       trialDays: _optionalInt(_trialDays.text) ?? 0,
       benefits: [
@@ -136,12 +144,15 @@ class _HostMembershipPlanEditorSheetState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final plan = widget.plan;
+    final currencySymbol = NumberFormat.simpleCurrency(
+      name: widget.currencyCode,
+    ).currencySymbol;
     final mutation = ref.watch(HostMembershipsController.planMutation);
     final draft = _draft;
     final hint = hostMembershipPricingHint(
       monthlyPriceInPaise: draft.monthlyPriceInPaise,
       annualPriceInPaise: draft.annualPriceInPaise,
-      typicalEventPriceInPaise: _rupeesToPaise(_typicalTicket.text),
+      typicalEventPriceInPaise: _majorToMinor(_typicalTicket.text),
       discountPercent: draft.benefits
           .whereType<HostMembershipEventDiscount>()
           .firstOrNull
@@ -199,7 +210,7 @@ class _HostMembershipPlanEditorSheetState
                 contract: CatchContractConstraints
                     .manageHostMembershipPlansCallablePayloadPlanPricesMonthlyAmountPaise,
                 controller: _monthly,
-                prefixText: '₹',
+                prefixText: currencySymbol,
                 keyboardType: TextInputType.number,
                 inputFormatters: money,
                 helperText: l10n.hostMembershipsPriceHelper,
@@ -211,7 +222,7 @@ class _HostMembershipPlanEditorSheetState
                 contract: CatchContractConstraints
                     .manageHostMembershipPlansCallablePayloadPlanPricesAnnualAmountPaise,
                 controller: _annual,
-                prefixText: '₹',
+                prefixText: currencySymbol,
                 keyboardType: TextInputType.number,
                 inputFormatters: money,
               ),
@@ -305,7 +316,7 @@ class _HostMembershipPlanEditorSheetState
                 contractExemption:
                     'Advisory pricing-hint input; never saved or sent.',
                 controller: _typicalTicket,
-                prefixText: '₹',
+                prefixText: currencySymbol,
                 keyboardType: TextInputType.number,
                 inputFormatters: money,
               ),
