@@ -5,7 +5,8 @@ import {AdminPendingOperationProvider} from "../../../shared/pendingOperation";
 import {useAssistantConnectionController} from "../controllers/useAssistantConnectionController";
 import {AssistantConnectionWorkspace} from "./AssistantConnectionWorkspace";
 
-const repository = vi.hoisted(() => ({getAssistantConnection: vi.fn(), decideAssistantConnection: vi.fn()}));
+const repository = vi.hoisted(() => ({getAssistantConnection: vi.fn(), decideAssistantConnection: vi.fn(),
+  searchAssistantOrganizers: vi.fn()}));
 vi.mock("../api/assistantConnectionRepository", () => repository);
 
 afterEach(cleanup);
@@ -36,19 +37,44 @@ it("with no request, shows the MCP address to add", () => {
   expect(repository.getAssistantConnection).not.toHaveBeenCalled();
 });
 
-it("approves for the chosen assistant and sends the browser back", async () => {
+const approveButton = () => screen.getByRole("button", {name: "Approve"}) as HTMLButtonElement;
+const sent = () => repository.decideAssistantConnection.mock.calls[0]?.[0];
+
+it("with no assistant accounts, ticking a permission and approving is enough", async () => {
+  const request = await repository.getAssistantConnection();
+  repository.getAssistantConnection.mockResolvedValue({...request, assistants: []});
   const redirect = vi.fn();
   draw("request-0000000000000001", redirect);
   expect(await screen.findByText("Connect Example Assistant")).toBeTruthy();
-  expect(screen.getByText("Sends the answer to client.example.test")).toBeTruthy();
-  expect(screen.getByText(/3 actions on the whole outreach queue, until/u)).toBeTruthy();
-  const approve = screen.getByRole("button", {name: "Approve"}) as HTMLButtonElement;
-  expect(approve.disabled).toBe(true);
-  fireEvent.click(screen.getByText("agent-one"));
-  fireEvent.click(screen.getByRole("button", {name: "Approve"}));
+  expect(screen.getByText(/your answer goes to client\.example\.test/u)).toBeTruthy();
+  expect(approveButton().disabled).toBe(true);
+  fireEvent.click(screen.getByRole("checkbox", {name: /Send approved messages/u}));
+  expect(screen.getByText(/access lasts 90 days/u)).toBeTruthy();
+  fireEvent.click(approveButton());
   await waitFor(() => expect(redirect).toHaveBeenCalledWith("https://client.example.test/callback?code=x"));
-  expect(repository.decideAssistantConnection.mock.calls[0]?.[0]).toEqual({
-    requestId: "request-0000000000000001", decision: "approve", clientId: "agent-one"});
+  expect(sent()).toEqual({requestId: "request-0000000000000001", decision: "approve", access: {permissions: ["send"]}});
+});
+
+it("drafting needs the organizers it may work on", async () => {
+  repository.searchAssistantOrganizers.mockResolvedValue([
+    {organizerId: "example-run-club", name: "Example Run Club", city: "Mumbai"}]);
+  draw("request-0000000000000001");
+  fireEvent.click(await screen.findByRole("checkbox", {name: /Draft messages/u}));
+  expect(approveButton().disabled).toBe(true);
+  fireEvent.change(screen.getByRole("textbox", {name: /Search organizers/u}), {target: {value: "run"}});
+  fireEvent.click(await screen.findByRole("button", {name: /Add/u}));
+  fireEvent.click(approveButton());
+  await waitFor(() => expect(sent()).toEqual({requestId: "request-0000000000000001", decision: "approve",
+    access: {permissions: ["draft"], organizerIds: ["example-run-club"]}}));
+});
+
+it("an existing assistant keeps the access it has", async () => {
+  draw("request-0000000000000001");
+  expect(await screen.findByText(/Keeps its access: 3 actions on the whole outreach queue, until/u)).toBeTruthy();
+  fireEvent.click(screen.getByText("agent-one"));
+  expect(screen.queryByRole("checkbox")).toBeNull();
+  fireEvent.click(approveButton());
+  await waitFor(() => expect(sent()).toEqual({requestId: "request-0000000000000001", decision: "approve", clientId: "agent-one"}));
 });
 
 it("denies without choosing an assistant", async () => {

@@ -1,0 +1,123 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/agent_oauth_grants.schema.json",
+  "title": "AgentOAuthGrantDocument",
+  "description": "One authorization code, access token or refresh token of an approved organizer agent connection, keyed by the SHA-256 of the token's random part, which is never stored. Every grant of one approval shares a familyId and names the team member it acts as, their organizer and the granted scopes; a replayed code or refresh token revokes the family.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "classification",
+    "grantId",
+    "kind",
+    "familyId",
+    "oauthClientId",
+    "memberUid",
+    "organizerId",
+    "scope",
+    "approvedBy",
+    "redirectUri",
+    "codeChallenge",
+    "resource",
+    "issuer",
+    "used",
+    "revoked",
+    "createdAt",
+    "expiresAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "classification": {
+      "const": "organizer_private"
+    },
+    "grantId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "kind": {
+      "enum": [
+        "code",
+        "access",
+        "refresh"
+      ]
+    },
+    "familyId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{22,64}$"
+    },
+    "oauthClientId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{22,64}$"
+    },
+    "memberUid": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "organizerId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^[a-z][a-z.]*:(?:read|write)(?: [a-z][a-z.]*:(?:read|write))*$"
+    },
+    "approvedBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "redirectUri": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "codeChallenge": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "resource": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 200
+    },
+    "issuer": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 200
+    },
+    "used": {
+      "type": "boolean"
+    },
+    "revoked": {
+      "type": "boolean"
+    },
+    "createdAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    },
+    "expiresAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    }
+  },
+  "x-firestore-collection": "agentOAuthGrants",
+  "x-firestore-path": "agentOAuthGrants/{grantId}",
+  "x-document-id-field": "grantId",
+  "x-owner": "organizer agent door server-only OAuth grant"
+}

@@ -28,7 +28,7 @@
         "packages/catch_ui/lib/**",
         "packages/platform/lib/riverpod_ui/**"
       ],
-      "instruction": "Before creating local card, sheet, empty-state, rail, row, badge, skeleton, or section UI, check docs/widget_catalog.md and the existing Catch* primitives under packages/catch_ui/lib/src for an owner. Do not duplicate an existing primitive shell; extend the primitive or propose a variant through catalog review. Section titles have one owner: top-level groups route through CatchSection, contained card titles route through CatchSection.contained or a documented content primitive, and nested shared widgets must expose a content-only mode instead of repeating the parent section title. Underline tab/scope rails route through CatchPageTabBar or CatchChoiceInput.segmented; production code must not compose CatchChoiceButton directly because that forks divider, indicator, ink, and trailing-action alignment behavior."
+      "instruction": "Build screens from the Catch* pieces in packages/catch_ui/lib/src, and read docs/ui_rules.md first. Before adding a local card, sheet, empty state, rail, row, badge, skeleton or section, find the piece that already owns it and extend that piece instead of copying its shell. Group content with a CatchSurface tile, never an outlined box (rule R5). A section title has one owner, CatchSection; a nested shared widget exposes a content-only mode instead of repeating its parent's title. Tab and scope rails use CatchPageTabBar or CatchChoiceInput.segmented; product code does not compose CatchChoiceButton directly."
     }
   ],
   "alsoEnforces": [

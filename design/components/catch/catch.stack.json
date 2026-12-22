@@ -283,6 +283,60 @@
   "naming": {
     "useCase": ""
   },
+  "surfaceComparisons": [
+    {
+      "entry": "admin:shared_admin_workbench_stack",
+      "reason": "Admin workbench column, not the system Stack: a one-column CSS grid at the admin micro14 gap, which is off CatchStack's gap scale. It pulls AdminPanel span-2 and span-3 children back to one column and can align itself to the start of its parent grid; its compact flag adds a class with no style. It belongs to AdminPrimitives and is redrawn with them in P4/P5. The system Stack is a one-axis token-gap flow with direction, align, justify and collapse."
+    },
+    {
+      "entry": "website:shared_band_header",
+      "reason": "The opening of a website band: an optional kicker, a page-title headline as an h1 or h2 and an optional lead, stacked or with the lead across from the headline, in the inks of the band's ground. It lays its parts out with catch.stack and sets them with catch.text; it is neither a general stack nor a text style, and it draws no box. Its name shares the header role noun with catch.step_header and catch.workspace_header, but it heads a marketing band: no step position, back action, filters or workspace views."
+    },
+    {
+      "entry": "website:shared_cta_section",
+      "reason": "The closing call to action of a website page (the kit's final band): heading, actions, store badges, a capture slot for the page's own phone form, and a media column. It stacks its parts with catch.stack in a catch.surface band; it is a page band, not a stack or a surface. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
+    },
+    {
+      "entry": "website:shared_floor_plan",
+      "reason": "A read-only room plan drawn to scale that marks the guest seat; it uses stack and text only for its heading and legend and is not a layout or type role."
+    },
+    {
+      "entry": "website:shared_grid",
+      "reason": "Equal columns whose count follows the page's catch-page container, wrapping into further rows; catch.stack lays children in one column or one row sized by their content. Deprecated: P7 replaces it with CatchStack direction=row equal collapseBelow, after which it is deleted rather than registered as a stack."
+    },
+    {
+      "entry": "website:shared_hero_section",
+      "reason": "The opening band of a website page (the playbook kit's hero and photo hero): kicker, h1, lead, tag chips, footnoted proof lines, band actions, a side link, and a screen beside it with the plan chip or up to three cut-outs of that screen (fragment captures, never a drawn card) floating over it, or a full-bleed photo. It composes catch.chip, catch.icon (the side link's arrow), catch.detail_media, catch.stack, catch.surface and catch.text inside its own ground (catch.root's ground provider); it is a page band, not any of those parts, and implements none of their contracts. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
+    },
+    {
+      "entry": "website:shared_host_app_handoff",
+      "reason": "A website block that ends a web flow continuing in the Host app: a heading, one line and the store buttons in a white outlined CatchGroundCard. It composes CatchStack, CatchText and CatchButton and implements none of their contracts."
+    },
+    {
+      "entry": "website:shared_marketing_consent_banner_shell",
+      "reason": "The analytics consent banner that floats over every page and pads the page while open; it composes the accordion for details, buttons for the choices and stack and text for the layout, implementing none of them."
+    },
+    {
+      "entry": "website:shared_pricing_section",
+      "reason": "A website pricing band (the kit's pricing): the rate as one giant figure, the headline that completes it, cap and trial lines and actions, beside worked examples as metric tiles, with a calculator slot and footnotes. It uses catch.metric_strip tiles, catch.text and catch.stack in a catch.surface band; it is a pricing band, not a metric strip."
+    },
+    {
+      "entry": "website:shared_signature_input",
+      "reason": "A signature pad that turns a drawing or a typed name into an image; it composes the field, buttons, stack and text around the pad and implements none of them."
+    },
+    {
+      "entry": "website:shared_split_section",
+      "reason": "A two-column website band (the kit's split, timeline and checklist): a heading with ticks, groups, numbered or timed steps, ticked checks, a metric and actions, beside an optional media column. It lays out catch.journey_steps, catch.marker, catch.metric_strip, catch.button, catch.icon (a linked group title's arrow) and catch.text on catch.stack inside a catch.surface band; it is a band layout, not a step list, metric strip or surface. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators); it places a catch.metric_strip metric rather than being one."
+    },
+    {
+      "entry": "website:shared_story_section",
+      "reason": "One customer story as a website band (the kit's story): the teller's avatar, name and line, their quote, measured results as metric tiles with sources and footnote marks, a photo and a link. It composes catch.person_avatar, catch.metric_strip, catch.button and catch.text on catch.stack in a catch.surface band; it is a story band, not any of those parts."
+    },
+    {
+      "entry": "website:shared_tab_section",
+      "reason": "A website switcher band (the kit's switcher): a catch.tab_rail or numbered steps choosing one panel of time, title, body, timed moments, tips and media. It composes catch.tab_rail, catch.index_row, catch.journey_steps, catch.marker and catch.text on catch.stack in a catch.surface band; it is a band that switches panels, not a tab rail."
+    }
+  ],
   "system": {
     "name": "Stack",
     "states": [

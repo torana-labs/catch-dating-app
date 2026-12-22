@@ -1,0 +1,137 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/agent_oauth_requests.schema.json",
+  "title": "AgentOAuthRequestDocument",
+  "description": "One pending OAuth authorization request for the organizer agent door, waiting for a team member to approve or deny it on the website's consent screen. scope holds the scopes the agent asked for until approval, then the scopes granted. Closes on the answer or after ten minutes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "classification",
+    "requestId",
+    "oauthClientId",
+    "clientName",
+    "redirectUri",
+    "codeChallenge",
+    "state",
+    "scope",
+    "resource",
+    "issuer",
+    "status",
+    "memberUid",
+    "organizerId",
+    "decidedBy",
+    "decidedAt",
+    "createdAt",
+    "expiresAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "classification": {
+      "const": "organizer_private"
+    },
+    "requestId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{22,64}$"
+    },
+    "oauthClientId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{22,64}$"
+    },
+    "clientName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "redirectUri": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "codeChallenge": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$"
+    },
+    "state": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 512
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^[a-z][a-z.]*:(?:read|write)(?: [a-z][a-z.]*:(?:read|write))*$"
+    },
+    "resource": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 200
+    },
+    "issuer": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 200
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "approved",
+        "denied"
+      ]
+    },
+    "memberUid": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "organizerId": {
+      "anyOf": [
+        {
+          "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "decidedBy": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "decidedAt": {
+      "anyOf": [
+        {
+          "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "createdAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    },
+    "expiresAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    }
+  },
+  "x-firestore-collection": "agentOAuthRequests",
+  "x-firestore-path": "agentOAuthRequests/{requestId}",
+  "x-document-id-field": "requestId",
+  "x-owner": "organizer agent door server-only OAuth request"
+}

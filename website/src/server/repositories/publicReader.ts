@@ -20,6 +20,8 @@ export interface PublicQuery {
   where(field: string, operator: "==" | "array-contains", value: unknown): PublicQuery;
   orderBy(field: string, direction: "asc" | "desc"): PublicQuery;
   limit(count: number): PublicQuery;
+  /** The rows after this one, which an earlier page of the same query returned. */
+  startAfter(document: PublicDocument): PublicQuery;
   get(): Promise<PublicQuerySnapshot>;
 }
 
@@ -31,11 +33,18 @@ export interface PublicReader {
   collection(name: string): PublicCollection;
 }
 
-/** Reads at most `bound` documents and fails closed instead of truncating. */
-export async function readBounded(query: PublicQuery, bound: number): Promise<readonly PublicDocument[]> {
-  const snapshot = await query.limit(bound + 1).get();
-  if (snapshot.size > bound) throw new Error("PUBLIC_CATALOG_READ_BOUND_EXCEEDED");
-  return snapshot.docs;
+/** Reads every document, a page at a time, and fails closed past `bound` instead of truncating. */
+export async function readPaged(
+  query: PublicQuery, {pageSize, bound}: {pageSize: number; bound: number}
+): Promise<readonly PublicDocument[]> {
+  const documents: PublicDocument[] = [];
+  for (;;) {
+    const last = documents.at(-1);
+    const page = await (last ? query.startAfter(last) : query).limit(pageSize).get();
+    documents.push(...page.docs);
+    if (documents.length > bound) throw new Error("PUBLIC_CATALOG_READ_BOUND_EXCEEDED");
+    if (page.size < pageSize) return documents;
+  }
 }
 
 export const PUBLIC_READ_DEADLINE_MS = 8_000;

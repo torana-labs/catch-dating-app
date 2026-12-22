@@ -250,6 +250,16 @@
   "naming": {
     "useCase": ""
   },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_catch_site_dock",
+      "reason": "Not catch.bottom_action (Flutter's CatchDock bar, card and pane): links only, no summary, note or loading state, and hidden on wide pages."
+    },
+    {
+      "entry": "website:shared_sticky_aside",
+      "reason": "A website T4 layout that places one booking card beside the page, or behind a docked bar that opens it in a sheet. It composes CatchDock, CatchSheet and CatchButton and implements none of their contracts."
+    }
+  ],
   "system": {
     "name": "Dock",
     "states": [

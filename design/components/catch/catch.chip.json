@@ -359,6 +359,16 @@
   "naming": {
     "useCase": ""
   },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_comparison_table",
+      "reason": "A website comparison band (the kit's table): compared columns, rows of text or yes/no marks and a highlighted column with its source and checked date, set with catch.text in a catch.surface band. As a ledger it sets the highlighted column beside one other the reader picks with catch.chip choices, marking answers with catch.icon. It is a read-only comparison, not a data table, a chip or an icon."
+    },
+    {
+      "entry": "website:shared_hero_section",
+      "reason": "The opening band of a website page (the playbook kit's hero and photo hero): kicker, h1, lead, tag chips, footnoted proof lines, band actions, a side link, and a screen beside it with the plan chip or up to three cut-outs of that screen (fragment captures, never a drawn card) floating over it, or a full-bleed photo. It composes catch.chip, catch.icon (the side link's arrow), catch.detail_media, catch.stack, catch.surface and catch.text inside its own ground (catch.root's ground provider); it is a page band, not any of those parts, and implements none of their contracts. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
+    }
+  ],
   "system": {
     "name": "Chip",
     "states": [

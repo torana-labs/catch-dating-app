@@ -1,6 +1,7 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import {SALES_ACTION_SCHEMAS, SALES_READ_SCHEMAS} from "../admin/sales/schemas";
 import type {SalesMutationAction, SalesReadAction} from "../admin/sales/types";
+import {liveDelegation} from "./access";
 import {ASSISTANT_ACTIONS, READ_ACTIONS} from "./actions";
 import {DEMO_SCHEMAS} from "./demoSchemas";
 import {DRAFTING_SCHEMAS} from "./draftingSchemas";
@@ -103,19 +104,6 @@ export function toolsFor(allowedActions: readonly string[]): McpTool[] {
     });
 }
 
-/** The newest delegation of a client that is neither revoked nor expired. */
-export async function liveDelegationId(db: FirebaseFirestore.Firestore,
-  clientId: string, now: Date): Promise<string | null> {
-  const docs = (await db.collection("assistantDelegations")
-    .where("clientId", "==", clientId).limit(20).get()).docs;
-  const live = docs.map((doc) => ({id: doc.id, data: doc.data()}))
-    .filter(({data}) => data.revoked !== true &&
-      Date.parse(String(data.expiresAt)) > now.getTime())
-    .sort((a, b) => Date.parse(String(b.data.expiresAt)) -
-      Date.parse(String(a.data.expiresAt)));
-  return live[0]?.id ?? null;
-}
-
 function message(error: unknown): string {
   return error instanceof GatewayError || error instanceof HttpsError ?
     error.message : "The Sales service is unavailable. Try again.";
@@ -156,13 +144,13 @@ function salesSession(deps: McpDeps, grant: AccessGrant,
   };
   const scope = async (action: string | null): Promise<DelegatedScope> => {
     const clientUid = await identity();
-    const delegationId = await liveDelegationId(deps.db, clientId,
-      deps.now());
-    if (!delegationId) {
-      throw new GatewayError(403, "This assistant has no active delegation.");
+    const live = await liveDelegation(deps.db, clientId, deps.now());
+    if (!live) {
+      throw new GatewayError(403, "This assistant's access has ended. Ask " +
+        "the Admin Owner to renew it at Settings → Assistants.");
     }
-    return delegatedPrincipal(deps, {clientId, clientUid, delegationId},
-      action);
+    return delegatedPrincipal(deps, {clientId, clientUid,
+      delegationId: live.id}, action);
   };
   return {
     listTools: async () => toolsFor((await scope(null)).principal

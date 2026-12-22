@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/get_agent_connection_payload.schema.json",
+  "title": "GetAgentConnectionCallablePayload",
+  "description": "Callable payload accepted by getAgentConnection: a team member opens an agent's pending connection request on the consent screen.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "requestId"
+  ],
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{22,64}$"
+    }
+  }
+}

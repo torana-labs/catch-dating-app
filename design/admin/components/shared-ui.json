@@ -128,11 +128,7 @@
           "phone-otp"
         ]
       },
-      "notes": "Phone-only admin authentication shell with deterministic phone-entry and phone-otp preview coverage in admin/src/stories/AdminPrimitives.stories.tsx.",
-      "comparedWith": [
-        "catch.screen"
-      ],
-      "comparisonReason": "Admin's phone sign-in page, not the system screen frame: it owns the phone-entry and phone-otp authentication steps and centres one AdminSignInPanel on the admin background. CatchScreen frames an app screen inside the shell with a top bar, a scrolling body and a dock, and this page has none of those slots. It belongs to AdminPrimitives and is redrawn with them in P4/P5."
+      "notes": "Phone-only admin authentication shell with deterministic phone-entry and phone-otp preview coverage in admin/src/stories/AdminPrimitives.stories.tsx."
     },
     {
       "id": "shared_admin_workbench_stack",
@@ -152,11 +148,7 @@
           "compact"
         ]
       },
-      "notes": "Shared admin UI primitive with deterministic preview coverage in admin/src/stories/AdminPrimitives.stories.tsx.",
-      "comparedWith": [
-        "catch.stack"
-      ],
-      "comparisonReason": "Admin workbench column, not the system Stack: a one-column CSS grid at the admin micro14 gap, which is off CatchStack's gap scale. It pulls AdminPanel span-2 and span-3 children back to one column and can align itself to the start of its parent grid; its compact flag adds a class with no style. It belongs to AdminPrimitives and is redrawn with them in P4/P5. The system Stack is a one-axis token-gap flow with direction, align, justify and collapse."
+      "notes": "Shared admin UI primitive with deterministic preview coverage in admin/src/stories/AdminPrimitives.stories.tsx."
     },
     {
       "id": "shared_alert_row",
@@ -248,13 +240,7 @@
           "with-actions"
         ]
       },
-      "notes": "Shared admin UI primitive with Storybook preview coverage in admin/src/stories/AdminPrimitives.stories.tsx.",
-      "comparedWith": [
-        "catch.step_header",
-        "catch.text",
-        "catch.workspace_header"
-      ],
-      "comparisonReason": "Page title header with eyebrow, copy and actions; no step navigation or progress. Composes CatchText title and supporting copy with an eyebrow and optional page actions; it does not implement the text-role atom. Retires with the PR 4 shell, which replaces it with CatchWorkspaceHeader."
+      "notes": "Shared admin UI primitive with Storybook preview coverage in admin/src/stories/AdminPrimitives.stories.tsx."
     },
     {
       "id": "shared_panel",
@@ -297,12 +283,7 @@
           "blocked"
         ]
       },
-      "notes": "Shared admin UI primitive with deterministic preview coverage in admin/src/stories/AdminPrimitives.stories.tsx.",
-      "comparedWith": [
-        "catch.meta_row",
-        "catch.index_row"
-      ],
-      "comparisonReason": "Toned status row with icon and arbitrary content; meta rows are untoned factual entries and index rows navigate."
+      "notes": "Shared admin UI primitive with deterministic preview coverage in admin/src/stories/AdminPrimitives.stories.tsx."
     },
     {
       "id": "shared_segmented_control",

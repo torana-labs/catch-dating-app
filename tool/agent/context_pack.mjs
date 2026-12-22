@@ -157,13 +157,11 @@ function buildOwnerDocs({task, selectionPaths, matchedSkills}) {
     addDoc(docs, "functions/README.md", "Cloud Functions inventory and backend write rules.");
   }
   if (matchesScopePatterns(selectionPaths, [
+    "apps/*/lib/**", "packages/catch_ui/**",
     ...contextLayers("parts"), "packages/catch_pages/lib/**", "widgetbook/**",
     "docs/design_parity/**", "design/components/**", "design/screens/**", "design/tokens/**",
   ])) {
-    addDoc(docs, "docs/design_parity/README.md", "Design parity workflow.");
-    addDoc(docs, "docs/widget_catalog.md", "Widget usage decisions. The full widget inventory isn't committed: " +
-      "node tool/design/generate_widget_catalog.mjs --write writes it to build/generated/widget_catalog.md.");
-    addDoc(docs, "docs/design_language.md", "Visual design source of truth.");
+    addDoc(docs, "docs/ui_rules.md", "The visual rules, with the check for each.");
   }
   if (matchesScopePatterns(selectionPaths, [
     ".github/workflows/**", "firebase.json", ".firebaserc",
