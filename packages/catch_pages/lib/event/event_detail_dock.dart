@@ -4,6 +4,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/actions/event_booking_controller.dart';
 import 'package:catch_bookings/data/event_viewer_state_provider.dart';
 import 'package:catch_bookings/domain/event_participation.dart';
+import 'package:catch_bookings/domain/waitlist_offer_acceptance.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_kernel/organizer_supply_capabilities.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -222,6 +223,59 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
       );
     }
 
+    // Pays an organizer-collected seat inside a booking mutation. Book and an
+    // accepted paid waitlist offer both run it, so the two cannot drift
+    // apart. Prepare resumes a payment the guest already started, so backing
+    // out of the method sheet or the provider leaves nothing to undo.
+    Future<void> payThroughOrganizerCheckout(
+      MutationTransaction tx, {
+      required GoRouter? router,
+      required NavigatorState navigator,
+    }) async {
+      final checkout = tx.get(
+        organizerEventCheckoutControllerProvider.notifier,
+      );
+      final session = await checkout.prepare(event: event, user: userProfile);
+      if (session.admitted) {
+        handleBookingCompletion(
+          router: router,
+          navigator: navigator,
+          paymentData: checkout.alreadyBooked(session),
+        );
+        return;
+      }
+      if (!navigator.mounted) return;
+      // Razorpay opens on the method picked on Catch's payment page, which
+      // shows the server quote, not a local price. A provider's hosted page
+      // offers its own methods, so it opens directly.
+      OrganizerPaymentMethod? method;
+      if (session.payment.nextAction is RazorpayCheckoutAction) {
+        final deadlineMillis = session.payment.refundDeadlineMillis;
+        method = await showCatchBottomSheet<OrganizerPaymentMethod>(
+          context: navigator.context,
+          builder: (_) => OrganizerPaymentMethodSheet(
+            amountPaise: session.payment.amountPaise,
+            currency: session.payment.currency,
+            refundDeadline: deadlineMillis == null
+                ? null
+                : DateTime.fromMillisecondsSinceEpoch(deadlineMillis),
+          ),
+        );
+        if (method == null) return;
+      }
+      final paid = await checkout.pay(
+        event: event,
+        user: userProfile,
+        session: session,
+        method: method,
+      );
+      handleBookingCompletion(
+        router: router,
+        navigator: navigator,
+        paymentData: paid,
+      );
+    }
+
     Future<void> runBookAction(BuildContext context) async {
       final router = GoRouter.maybeOf(context);
       final navigator = Navigator.of(context, rootNavigator: true);
@@ -243,50 +297,10 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
           // Paid seats in an organizer-collected event go to the organizer's
           // own provider account; free seats keep the native booking path.
           if (priceInPaise > 0 && usesOrganizerCheckout(event)) {
-            final checkout = tx.get(
-              organizerEventCheckoutControllerProvider.notifier,
-            );
-            final session = await checkout.prepare(
-              event: event,
-              user: userProfile,
-            );
-            if (!session.admitted) {
-              if (!navigator.mounted) return;
-              // Razorpay opens on the method picked on Catch's payment page,
-              // which shows the server quote, not a local price. A provider's
-              // hosted page offers its own methods, so it opens directly.
-              OrganizerPaymentMethod? method;
-              if (session.payment.nextAction is RazorpayCheckoutAction) {
-                final deadlineMillis = session.payment.refundDeadlineMillis;
-                method = await showCatchBottomSheet<OrganizerPaymentMethod>(
-                  context: navigator.context,
-                  builder: (_) => OrganizerPaymentMethodSheet(
-                    amountPaise: session.payment.amountPaise,
-                    currency: session.payment.currency,
-                    refundDeadline: deadlineMillis == null
-                        ? null
-                        : DateTime.fromMillisecondsSinceEpoch(deadlineMillis),
-                  ),
-                );
-                if (method == null) return;
-              }
-              final paid = await checkout.pay(
-                event: event,
-                user: userProfile,
-                session: session,
-                method: method,
-              );
-              handleBookingCompletion(
-                router: router,
-                navigator: navigator,
-                paymentData: paid,
-              );
-              return;
-            }
-            handleBookingCompletion(
+            await payThroughOrganizerCheckout(
+              tx,
               router: router,
               navigator: navigator,
-              paymentData: checkout.alreadyBooked(session),
             );
             return;
           }
@@ -312,19 +326,31 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
       final router = GoRouter.maybeOf(context);
       final navigator = Navigator.of(context, rootNavigator: true);
       EventBookingController.acceptWaitlistOfferMutation.run(ref, (tx) async {
-        final data = await tx
+        final accepted = await tx
             .get(eventBookingControllerProvider.notifier)
             .acceptWaitlistOffer(
               event: event,
               user: userProfile,
+              organizerCheckout: usesOrganizerCheckout(event),
               inviteCode: inviteCode,
               inviteLinkId: participation?.inviteLinkId ?? inviteLinkId,
             );
-        handleBookingCompletion(
-          router: router,
-          navigator: navigator,
-          paymentData: data,
-        );
+        switch (accepted) {
+          // The accepted offer keeps its seat; a guest who backs out of
+          // paying sees the same accept action again and resumes here.
+          case WaitlistOfferAwaitingOrganizerPayment():
+            await payThroughOrganizerCheckout(
+              tx,
+              router: router,
+              navigator: navigator,
+            );
+          case WaitlistOfferBooked(:final payment):
+            handleBookingCompletion(
+              router: router,
+              navigator: navigator,
+              paymentData: payment,
+            );
+        }
       });
     }
 
