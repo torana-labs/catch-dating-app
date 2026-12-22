@@ -180,6 +180,30 @@
         "eventSettings": {"$ref": "#/definitions/eventSettings", "description": "Optional: views written before it existed leave it out."}
       }
     },
+    "appEventSetupPreferences": {
+      "description": "The saved event setup preferences as the published Host app reads them: exactly the keys ManagerEventSetupPreferences.fromSparseJson (packages/catch_events/lib/domain/manager_event_setup_preferences.dart) accepts. That parser refuses any other key, so collectionMethods is left out here; the defaults view carries the organizer's collection methods in its own top-level collectionMethods field. Each property takes its constraints from organizer_event_setup_preferences.schema.json.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "usualDurationMinutes": {"$ref": "../embedded/organizer_event_setup_preferences.schema.json#/properties/usualDurationMinutes"},
+        "preferredVenueId": {"$ref": "../embedded/organizer_event_setup_preferences.schema.json#/properties/preferredVenueId"},
+        "offerValidityMinutes": {"$ref": "../embedded/organizer_event_setup_preferences.schema.json#/properties/offerValidityMinutes"},
+        "collectionPreference": {"$ref": "../embedded/organizer_event_setup_preferences.schema.json#/properties/collectionPreference"},
+        "currency": {"$ref": "../embedded/organizer_event_setup_preferences.schema.json#/properties/currency"},
+        "offerMessageTemplate": {"$ref": "../embedded/organizer_event_setup_preferences.schema.json#/properties/offerMessageTemplate"},
+        "paymentInstructions": {"$ref": "../embedded/organizer_event_setup_preferences.schema.json#/properties/paymentInstructions"},
+        "reusablePaymentPage": {"$ref": "../embedded/organizer_event_setup_preferences.schema.json#/properties/reusablePaymentPage"},
+        "timezone": {"$ref": "../embedded/organizer_event_setup_preferences.schema.json#/properties/timezone"},
+        "startingPriceMinor": {"$ref": "../embedded/organizer_event_setup_preferences.schema.json#/properties/startingPriceMinor"},
+        "places": {"$ref": "../embedded/organizer_event_setup_preferences.schema.json#/properties/places"},
+        "waitlistEnabled": {"$ref": "../embedded/organizer_event_setup_preferences.schema.json#/properties/waitlistEnabled"},
+        "bookingMode": {"$ref": "../embedded/organizer_event_setup_preferences.schema.json#/properties/bookingMode"},
+        "refundPolicy": {"$ref": "../embedded/organizer_event_setup_preferences.schema.json#/properties/refundPolicy"},
+        "askedAtBooking": {"$ref": "../embedded/organizer_event_setup_preferences.schema.json#/properties/askedAtBooking"},
+        "autoMessages": {"$ref": "../embedded/organizer_event_setup_preferences.schema.json#/properties/autoMessages"}
+      }
+    },
     "managerEventSetupDefaults": {
       "description": "The manager projection of one organizer's event setup defaults, with the hashes the defaults update command and the first-save basics are fenced by.",
       "type": "object",
@@ -215,7 +239,7 @@
         "organizerDefaultsRevision": {"type": ["integer", "null"], "minimum": 0, "maximum": 1000000000},
         "basicsReviewedHash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
         "preferencesRevision": {"type": "integer", "minimum": 0, "maximum": 1000000000},
-        "preferences": {"$ref": "../embedded/organizer_event_setup_preferences.schema.json"},
+        "preferences": {"$ref": "#/definitions/appEventSetupPreferences"},
         "preferencesHash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
         "reviewedDefaultsHash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
       }
