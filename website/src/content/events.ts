@@ -315,6 +315,7 @@ export const eventPageCopy = {
     externalNote: (source: string) => `Tickets for this event are sold on ${source}. You’ll finish booking there.`,
     externalAction: (source: string) => `Get tickets on ${source}`,
     closed: "Booking is closed for this event.",
+    cancelled: "This event was cancelled.",
     phoneNote: "Your pass and updates come by text. No account needed.",
     securePayment: "Secure payment by Razorpay.",
   },

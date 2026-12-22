@@ -3,6 +3,7 @@ import {brand} from "@catch/brand";
 import {afterEach, beforeAll, beforeEach, describe, expect, it, vi} from "vitest";
 import {
   bareEventPage,
+  cancelledEventPage,
   eventPageFixtureNow,
   fullEventPage,
   importedEventPage,
@@ -37,6 +38,15 @@ function main(page: EventPageData) {
 }
 
 describe("Event page sections", () => {
+  it("says a cancelled event was cancelled, under its title and in place of booking", () => {
+    main(cancelledEventPage);
+    expect(screen.getByText("This event was cancelled.")).toBeTruthy();
+    cleanup();
+    render(<EventBookingCard catchEntry={<p>Booking steps</p>} onExternalClick={() => undefined} view={view(cancelledEventPage)} />);
+    expect(screen.getByText("This event was cancelled.")).toBeTruthy();
+    expect(screen.queryByText("Booking steps")).toBeNull();
+  });
+
   it("shows every section of a fully described Catch event", () => {
     main(fullEventPage);
     expect(screen.getByRole("heading", {level: 1}).textContent).toBe("Half-marathon training: 15K");

@@ -45,7 +45,10 @@ const TOOL_DESCRIPTIONS: Record<string, string> = {
   "outreach.next": "Lease the next approved messages to send. Each comes " +
     "with its recipient and exact text; send it exactly as written, then " +
     "report it with outreach_confirm before the lease ends.",
-  "outreach.confirm": "Report whether a leased message was sent.",
+  "outreach.confirm": "Report whether a leased message was sent. Report " +
+    "late rather than never: an unreported message is held, and its " +
+    "organizer with it, until you or an employee settle it. Only employees " +
+    "may use send_again.",
   "drafting.catalog": "Read a host's clauses and the evidence behind them, " +
     "to choose clauses for a draft. The Owner's templates come with " +
     "outreach_status.",

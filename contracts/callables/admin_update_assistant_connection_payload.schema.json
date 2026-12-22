@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/admin_update_assistant_connection_payload.schema.json",
+  "title": "AdminUpdateAssistantConnectionCallablePayload",
+  "description": "Callable payload accepted by adminUpdateAssistantConnection (Admin Owner).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "clientId",
+    "decision"
+  ],
+  "properties": {
+    "clientId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{3,128}$"
+    },
+    "decision": {
+      "enum": [
+        "renew",
+        "revoke"
+      ]
+    },
+    "delegationId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{3,128}$",
+      "description": "The access the Owner saw. Required to renew; ignored to revoke."
+    }
+  }
+}

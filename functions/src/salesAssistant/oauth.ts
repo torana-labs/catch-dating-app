@@ -103,6 +103,23 @@ export interface ConnectionDecisionDeps extends OAuthDeps {
   ensureAccount(uid: string, displayName: string): Promise<void>;
 }
 
+/** Access goes from a current Owner to an account with no Admin role. */
+export async function assertAccessParties(
+  deps: Pick<ConnectionDecisionDeps, "getUser">, ownerUid: string,
+  authUid: string): Promise<void> {
+  const [owner, account] = await Promise.all([deps.getUser(ownerUid),
+    deps.getUser(authUid)]);
+  if (owner.disabled || owner.customClaims?.adminOwner !== true) {
+    throw new OAuthError(403, "access_denied",
+      "Current admin owner required.");
+  }
+  if (account.disabled ||
+      adminRolesFromToken(account.customClaims).length > 0) {
+    throw new OAuthError(409, "invalid_request",
+      "An assistant must be a separate account with no Admin role.");
+  }
+}
+
 export interface ConnectionDecision {
   requestId: string;
   decision: "approve" | "deny";
@@ -156,17 +173,7 @@ export async function decideConnectionRequest(deps: ConnectionDecisionDeps,
       if (!scope) return {clientId: boundId};
       const authUid = client ? String(client.authUid) :
         assistantAuthUid(boundId);
-      const [owner, account] = await Promise.all([deps.getUser(ownerUid),
-        deps.getUser(authUid)]);
-      if (owner.disabled || owner.customClaims?.adminOwner !== true) {
-        throw new OAuthError(403, "access_denied",
-          "Current admin owner required.");
-      }
-      if (account.disabled ||
-          adminRolesFromToken(account.customClaims).length > 0) {
-        throw new OAuthError(409, "invalid_request",
-          "An assistant must be a separate account with no Admin role.");
-      }
+      await assertAccessParties(deps, ownerUid, authUid);
       const now = deps.now();
       const at = now.toISOString();
       const delegation = approvalDelegation({requestId, ownerUid,

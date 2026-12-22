@@ -1649,9 +1649,9 @@ test("a send logs the activity, opens the follow-up and moves the stage",
       [item.draftId, item.newThread]), [["draft-9", false]]);
   });
 
-test("not sending gives the place back; expired leases return to the queue",
+test("not sending gives the place back; an unreported message is never re-sent",
   async () => {
-    const {db, deps} = outreachFixture(2);
+    const {deps} = outreachFixture(2);
     await executeSalesAction(owner, "outreach.policy.save", {
       requestId: "req-policy-01", expectedRevision: 0,
       policy: {...policy, weeklyIncrease: 0}}, deps);
@@ -1673,13 +1673,80 @@ test("not sending gives the place back; expired leases return to the queue",
       ["draft-2"], "the place draft-1 gave back goes to draft-2");
 
     deps.now = () => new Date("2026-12-21T06:00:00.000Z");
-    const later = await executeSalesAction({uid: "admin-2", roles: ["admin"]},
-      "outreach.next", {requestId: "req-next-0003", limit: 5}, deps);
-    assert.deepEqual((later.items as Doc[]).map((item) => item.draftId),
-      ["draft-2"], "an expired lease is handed out again");
-    assert.equal((db.docs.get("salesOutreachQueue/draft-2")?.lease as Doc)
-      .holderUid, "admin-2");
+    const colleague: SalesPrincipal = {uid: "admin-2", roles: ["admin"]};
+    const later = await executeSalesAction(colleague, "outreach.next",
+      {requestId: "req-next-0003", limit: 5}, deps);
+    assert.deepEqual(later.items, [], "it may have been sent already");
+    assert.equal((later.quota as Doc).used, 1, "its place stays taken");
+    const status = await executeSalesRead(colleague, "outreach.status", {},
+      deps) as Doc;
+    assert.deepEqual([status.waiting, status.leased], [0, 0]);
+    assert.deepEqual(status.unconfirmed, {count: 1, items: [{
+      draftId: "draft-2", organizerId: "org-2",
+      organizerName: "Lantern Club 2", instagramHandle: "lantern.club2",
+      channel: "instagram_dm", leasedAt: "2026-12-21T05:00:00.000Z"}]});
   });
+
+/** One message handed to an agent whose lease has since run out. */
+async function unreportedFixture() {
+  const {db, deps} = outreachFixture(1);
+  deps.authorizeInTransaction = async () => undefined;
+  deps.authorizeRead = async () => undefined;
+  await executeSalesAction(owner, "outreach.policy.save",
+    {requestId: "req-policy-01", expectedRevision: 0, policy}, deps);
+  await executeSalesAction(queueAgent, "outreach.next",
+    {requestId: "req-next-0001", limit: 1}, deps);
+  const message = {organizerId: "org-1", draftId: "draft-1",
+    occurredAt: "2026-12-21T05:00:00.000Z"};
+  await assert.rejects(executeSalesAction(employee, "outreach.confirm",
+    {...message, requestId: "req-early-001", outcome: "send_again"}, deps),
+  /isn't leased to you/u, "the agent still has time to report");
+  deps.now = () => new Date("2026-12-21T06:00:00.000Z");
+  return {db, deps, message};
+}
+
+test("an employee who finds an unreported message was sent records it",
+  async () => {
+    const {db, deps, message} = await unreportedFixture();
+    const sent = (await executeSalesAction(employee, "outreach.confirm",
+      {...message, requestId: "req-check-001", outcome: "sent"}, deps))
+      .message as Doc;
+    assert.equal(sent.state, "sent");
+    const activity = db.docs.get(`salesActivities/${sent.activityId}`);
+    assert.equal(activity?.occurredAt, "2026-12-21T05:00:00.000Z");
+    assert.match(String(activity?.note), /employee checked and recorded it/u);
+  });
+
+test("only an employee puts an unreported message back in the queue",
+  async () => {
+    const {db, deps, message} = await unreportedFixture();
+    await assert.rejects(executeSalesAction(queueAgent, "outreach.confirm",
+      {...message, requestId: "req-again-001", outcome: "send_again"}, deps),
+    /Only an employee can send a message again/u);
+    const status = await executeSalesRead(queueAgent, "outreach.status", {},
+      deps) as Doc;
+    assert.deepEqual(status.unconfirmed, {count: 1, items: []},
+      "an agent gets the count, not the list");
+    await executeSalesAction(employee, "outreach.confirm",
+      {...message, requestId: "req-again-002", outcome: "send_again"}, deps);
+    const entry = db.docs.get("salesOutreachQueue/draft-1");
+    assert.deepEqual([entry?.state, entry?.lease, entry?.newThreadDate],
+      ["ready", null, null]);
+    await assert.rejects(executeSalesAction(queueAgent, "outreach.confirm",
+      {...message, requestId: "req-late-0001", outcome: "sent"}, deps),
+    /isn't leased to you/u, "the old lease is over");
+    const next = await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-0002", limit: 1}, deps);
+    assert.deepEqual((next.items as Doc[]).map((item) => item.draftId),
+      ["draft-1"]);
+  });
+
+test("the agent that sent a message may still report it late", async () => {
+  const {deps, message} = await unreportedFixture();
+  const sent = await executeSalesAction(queueAgent, "outreach.confirm",
+    {...message, requestId: "req-late-0001", outcome: "sent"}, deps);
+  assert.equal((sent.message as Doc).state, "sent");
+});
 
 test("a message is held, not leased, when anything about it changed",
   async () => {

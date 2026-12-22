@@ -145,9 +145,15 @@ all three are server-only and expire by TTL.
    today's limit and how many messages wait; before an outreach policy is
    saved it says there is none, and `outreach_next` hands out nothing.
 
-Choosing an existing account instead keeps the access it has. When its access
-has ended, its tools answer that it must be renewed: connect again from the
-app, choose the same account and tick what it may do for 90 more days.
+Choosing an existing account instead keeps the access it has.
+
+Settings → Assistants lists every assistant with access (`connections.ts`):
+what it may do, on which organizers, when its app last fetched a token, and
+when its access ends. **Renew** issues the same access for 90 days from now
+and works after it has ended, when the assistant's tools answer that it must
+be renewed. An app unused for 30 days is signed out and must connect again.
+**Revoke** ends the account, its delegation and its tokens at once; connecting
+the app again creates a new account.
 
 A token carries no authority of its own. Each MCP call resolves the client's
 live delegation and runs the HTTP API's checks: current employee and

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 abstract final class AuthFormKeys {
   static const headerAction = ValueKey('auth-header-action');
+  static const hostPitch = ValueKey('auth-host-pitch');
   static const countryCode = ValueKey('auth-country-code');
   static const phoneField = ValueKey('auth-phone-field');
   static const phoneError = ValueKey('auth-phone-error');
