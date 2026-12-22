@@ -59,10 +59,6 @@
       "owner": "shared/site",
       "source": "website/src/shared/site/PageShell.tsx",
       "exportName": "PageShell",
-      "comparedWith": [
-        "catch.root"
-      ],
-      "comparisonReason": "The website page wrapper: it places every page on the day CatchRoot and adds nothing else, so routes need not choose a theme.",
       "css": [],
       "storybook": {
         "status": "ready",
@@ -1371,10 +1367,6 @@
         "PageHero",
         "Masthead"
       ],
-      "comparedWith": [
-        "catch.root"
-      ],
-      "comparisonReason": "The opening band of a website page (the playbook kit's hero and photo hero): kicker, h1, lead, tag chips, footnoted proof lines, band actions, a side link, and a screen beside it with the plan chip or up to three cut-outs of that screen (fragment captures, never a drawn card) floating over it, or a full-bleed photo. It composes catch.chip, catch.icon (the side link's arrow), catch.detail_media, catch.stack, catch.surface and catch.text inside its own ground (catch.root's ground provider); it is a page band, not any of those parts, and implements none of their contracts. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics.",
       "css": [
         "packages/web-ui/src/components/CatchHeroSection.module.css"
       ],
@@ -1499,10 +1491,6 @@
         "PhoneCard",
         "Illustration"
       ],
-      "comparedWith": [
-        "catch.root"
-      ],
-      "comparisonReason": "An illustrative app screen drawn as one image (the kit's screen cards, phone, tablet, photo and tiles): sample stats, rows, bars, fields, a QR code or a capture in a device frame, captioned as illustrative. It sets its sample copy with catch.text on its own ground (catch.root's ground provider); it is a picture of a screen, not a working control.",
       "css": [
         "packages/web-ui/src/components/CatchScreenPreview.module.css"
       ],
@@ -5265,10 +5253,6 @@
         "StatTile",
         "LinkCard"
       ],
-      "comparedWith": [
-        "catch.root"
-      ],
-      "comparisonReason": "One feature in a grid of features: an optional figure and note, an h3 title, a body, ticked lines and a foot with a fix line, an afterwards line and a link's words and arrow, filled with a Website v2 ground. It sets its copy with catch.text, ticks with catch.marker and, when it has a link, becomes that link across its whole face with a catch.icon arrow at its foot, and re-provides its ground to its children as catch.root's ground does; it is not an icon, a marker or a root. Its name shares the tile role noun with catch.analytics_metric, catch.icon_tile and catch.option_card, but it is an authored feature in a marketing grid: no measured value, no icon-only tile and no selectable option.",
       "css": [
         "packages/web-ui/src/components/CatchFeatureTile.module.css"
       ],
@@ -5876,11 +5860,7 @@
           "ink"
         ]
       },
-      "notes": "Website T4 under D26 (PlaybookHosts .stg and .path). A filled way-forward card on any Website v2 ground at 24px corners: link cards (where you are today) end in an underlined link, button cards (however you like to start) carry a label, an optional picture and a D20 button at the foot. Not CatchFeatureTile (its ink ground is glass for ink bands, and it has no label or picture).",
-      "comparedWith": [
-        "catch.root"
-      ],
-      "comparisonReason": "A website way-forward card that sets its ground for its children and renders a button and text; it implements none of those contracts."
+      "notes": "Website T4 under D26 (PlaybookHosts .stg and .path). A filled way-forward card on any Website v2 ground at 24px corners: link cards (where you are today) end in an underlined link, button cards (however you like to start) carry a label, an optional picture and a D20 button at the foot. Not CatchFeatureTile (its ink ground is glass for ink bands, and it has no label or picture)."
     },
     {
       "id": "shared_catch_timeline_section",
