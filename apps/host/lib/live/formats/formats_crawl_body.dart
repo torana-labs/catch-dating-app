@@ -191,7 +191,6 @@ class HostFormatsCrawlBody extends StatelessWidget {
                 subtitle: person.group,
                 action: CatchIndexRowAction(
                   label: l10n.hostFormatsMessage,
-                  variant: CatchIndexRowActionVariant.primary,
                   onPressed: onMessage,
                 ),
               ),

@@ -155,7 +155,6 @@ class HostFormatsPodsBody extends StatelessWidget {
                     ? null
                     : CatchIndexRowAction(
                         label: target.label,
-                        variant: CatchIndexRowActionVariant.primary,
                         onPressed: placing.contains(runner.attendeeId)
                             ? null
                             : () => onPlace(runner, target),

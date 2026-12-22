@@ -204,7 +204,6 @@ class HostEventGuestsBody extends StatelessWidget {
     return switch (list) {
       HostEventGuestList.asked => CatchIndexRowAction(
         label: l10n.hostEventsGuestsLetIn,
-        variant: CatchIndexRowActionVariant.primary,
         onPressed: busy ? null : () => onLetIn(guest),
       ),
       HostEventGuestList.waitlist when guest.offered => CatchIndexRowAction(

@@ -213,11 +213,7 @@ void main() {
       CatchIndexRow(
         title: 'Dev Patel',
         chevron: true,
-        action: CatchIndexRowAction(
-          label: 'Check in',
-          onPressed: () {},
-          variant: CatchIndexRowActionVariant.primary,
-        ),
+        action: CatchIndexRowAction(label: 'Check in', onPressed: () {}),
         density: CatchIndexRowSize.compact,
         onTap: () {},
       ),

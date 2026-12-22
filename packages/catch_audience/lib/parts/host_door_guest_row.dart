@@ -135,12 +135,6 @@ class HostDoorGuestRow extends StatelessWidget {
                 HostDoorGuestStatus.asked => l10n.doorGuestLetIn,
                 HostDoorGuestStatus.waitlist => l10n.doorGuestOffer,
               },
-              variant: switch (status) {
-                HostDoorGuestStatus.arriving ||
-                HostDoorGuestStatus.asked => CatchIndexRowActionVariant.primary,
-                HostDoorGuestStatus.checkedIn || HostDoorGuestStatus.waitlist =>
-                  CatchIndexRowActionVariant.secondary,
-              },
               onPressed: guest.canAct ? onAction : null,
             ),
     );

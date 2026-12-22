@@ -336,8 +336,9 @@ class CatchIndexRow extends StatelessWidget {
                     subtitleText,
                     variant: CatchTextVariant.bodyMeta,
                     tone: CatchTextTone.secondary,
-                    // Two lines, then an ellipsis.
-                    maxLines: 2,
+                    // Two lines, then an ellipsis; at large text a row with
+                    // an end keeps every word.
+                    maxLines: end != null && largeText ? null : 2,
                   )
                 else
                   Text(

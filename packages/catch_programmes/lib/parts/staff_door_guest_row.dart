@@ -76,9 +76,6 @@ class StaffDoorGuestRow extends StatelessWidget {
                   : party > 1
                   ? l10n.hostStaffDoorCheckInCount(count: party)
                   : l10n.hostStaffDoorCheckIn,
-              variant: checkedIn
-                  ? CatchIndexRowActionVariant.secondary
-                  : CatchIndexRowActionVariant.primary,
               onPressed: queued == ProgramOperationOutboxStatus.needsReview
                   ? null
                   : onAction,
