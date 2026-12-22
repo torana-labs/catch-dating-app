@@ -38,6 +38,11 @@
     "maxUpcomingMemberPricedBookings": 2
   },
   "activeMemberCount": 12,
+  "terms": {
+    "currency": "INR",
+    "billing": "subscription",
+    "provider": "razorpay"
+  },
   "sortOrder": 0,
   "revision": 2,
   "createdAtMillis": 1761600000000,

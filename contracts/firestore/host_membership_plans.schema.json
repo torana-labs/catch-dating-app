@@ -23,6 +23,18 @@
     "perks": {"$ref": "../shared/host_membership_common.schema.json#/definitions/planPerks", "x-catch-ownership": "callable-owned"},
     "limits": {"$ref": "../shared/host_membership_common.schema.json#/definitions/planLimits", "x-catch-ownership": "callable-owned"},
     "activeMemberCount": {"type": "integer", "minimum": 0, "maximum": 10000000, "x-catch-ownership": "server-only"},
+    "terms": {
+      "description": "How a guest pays for this plan, from the program's payment binding: the currency, the billing (prepaid periods or a provider subscription) and the provider that takes the payment. Written on published plans when the plan is saved or published and whenever the program is read or enabled, so a rebind rewrites them. Absent on drafts, on plans published before terms existed until the next program read, and when the binding's provider serves more than one currency.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["currency", "billing", "provider"],
+      "properties": {
+        "currency": {"$ref": "../shared/payment_routing.schema.json#/definitions/paymentCurrency"},
+        "billing": {"$ref": "../shared/host_membership_common.schema.json#/definitions/billing"},
+        "provider": {"$ref": "../shared/host_membership_common.schema.json#/definitions/provider"}
+      },
+      "x-catch-ownership": "server-only"
+    },
     "sortOrder": {"type": "integer", "minimum": 0, "maximum": 1000, "x-catch-ownership": "callable-owned"},
     "revision": {"$ref": "../shared/host_membership_common.schema.json#/definitions/revision", "x-catch-ownership": "callable-owned"},
     "createdAtMillis": {"$ref": "../shared/host_membership_common.schema.json#/definitions/positiveMillis", "x-catch-ownership": "callable-owned"},
