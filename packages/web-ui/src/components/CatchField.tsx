@@ -20,11 +20,12 @@ import styles from "./CatchField.module.css";
  */
 const CatchFieldPhoneLane = lazy(() => import("./CatchFieldPhone").then((module) => ({default: module.CatchFieldPhone})));
 
-function CatchFieldPhoneLoading({id, inputHint}: {id: string; inputHint?: string}) {
+function CatchFieldPhoneLoading({id, inputHint, onFocused}: {id: string; inputHint?: string; onFocused: (focused: boolean) => void}) {
   return (
     <span className={styles.affixLane} data-phone="">
       <span aria-hidden="true" className={styles.phoneChip} />
-      <input className={styles.control} id={id} placeholder={inputHint} readOnly type="tel" value="" />
+      <input className={styles.control} id={id} onBlur={() => onFocused(false)} onFocus={() => onFocused(true)} placeholder={inputHint}
+        readOnly type="tel" value="" />
     </span>
   );
 }
@@ -202,6 +203,9 @@ export function CatchField<T = string>(props: CatchFieldProps<T>) {
   );
   const [phoneTyped, setPhoneTyped] = useState(props.recipe === "phone" ? props.initialValue ?? "" : "");
   const [phoneProblem, setPhoneProblem] = useState<string | null>(null);
+  // Focus that landed on the inert lane (a sheet focuses its first field as it
+  // opens) moves to the real field when it arrives, not to the page.
+  const [phoneLoadingFocused, setPhoneLoadingFocused] = useState(false);
   const inputMode = props.inputMode ?? "editable";
   const error = props.errorText?.trim() ? props.errorText.trim() : phoneProblem;
   const support = error ?? (props.helperText?.trim() ? props.helperText.trim() : null);
@@ -243,10 +247,10 @@ export function CatchField<T = string>(props: CatchFieldProps<T>) {
     const phone = props;
     const value = phone.value ?? phoneTyped;
     control = (
-      <Suspense fallback={<CatchFieldPhoneLoading id={id} inputHint={phone.inputHint} />}>
+      <Suspense fallback={<CatchFieldPhoneLoading id={id} inputHint={phone.inputHint} onFocused={setPhoneLoadingFocused} />}>
       <CatchFieldPhoneLane
         autoComplete={phone.autoComplete}
-        autoFocus={phone.autofocus}
+        autoFocus={phone.autofocus || phoneLoadingFocused}
         copy={phone.copy}
         countryCode={phone.countryCode}
         describedBy={support ? supportId : undefined}

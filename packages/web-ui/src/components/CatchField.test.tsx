@@ -240,10 +240,17 @@ describe("CatchField phone recipe", () => {
   }
 
   // The phone lane loads on first use, with an inert lane in its place until then; once loaded it renders at once.
+  // Focus on the inert lane (a sheet focuses its first field as it opens) moves to the real field when it arrives.
   beforeAll(async () => {
     render(<Phone />);
-    expect((screen.getByLabelText("Mobile number") as HTMLInputElement).readOnly).toBe(true);
-    await screen.findByRole("button", {name: /Country code/u});
+    const inert = screen.getByLabelText("Mobile number") as HTMLInputElement;
+    expect(inert.readOnly).toBe(true);
+    inert.focus();
+    // The lane is a separate chunk: its first load can be slow on a busy runner.
+    await screen.findByRole("button", {name: /Country code/u}, {timeout: 10_000});
+    const field = screen.getByLabelText("Mobile number") as HTMLInputElement;
+    expect(field.readOnly).toBe(false);
+    expect(document.activeElement).toBe(field);
     cleanup();
   });
 

@@ -54,8 +54,8 @@ export const CatchForm = forwardRef<HTMLFormElement, CatchFormProps>(function Ca
   const bounded = pending !== undefined || locked;
   // A form drawn outside its parent form is still its child in React: its
   // submit stops here, as the browser would stop it, so the parent's own
-  // submit never runs too.
-  const submit: typeof onSubmit = nested && onSubmit ? (event) => {event.stopPropagation(); onSubmit(event);} : onSubmit;
+  // submit never runs too, whether or not this form handles it.
+  const submit: typeof onSubmit = nested ? (event) => {event.stopPropagation(); onSubmit?.(event);} : onSubmit;
   return (
     <form {...props} aria-busy={pending || undefined} data-clarity-mask={true} onSubmit={submit} ref={element}>
       <CatchFormNestingContext.Provider value>

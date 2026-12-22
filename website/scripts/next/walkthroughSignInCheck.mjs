@@ -25,7 +25,12 @@ import {brandHosts} from "./metaTrafficCheck.mjs";
  *
  * Firebase, App Check, reCAPTCHA and the booking callables are stand-ins
  * here; every other outside request is refused. So no text is sent, no
- * CAPTCHA is shown and nothing reaches a live project.
+ * CAPTCHA is shown and nothing reaches a live project. The site server
+ * itself talks to the project it is configured for (production, in the
+ * release container), so the page reaches it only to read: GET and HEAD,
+ * and none of /api/* except the read-only routes in `siteReadOnlyApi`. Any
+ * other request on the site's own origin is refused and fails the run,
+ * naming its method and path, never its body.
  *
  * Like containerTagCheck.mjs, it runs main's copy without npm ci: Playwright
  * comes from TAG_CHECK_MODULES, and the labels are read from the release
@@ -72,6 +77,39 @@ export function releaseCopy(sourceRoot) {
     details: {name: labels.name ?? value(booking, "name"), organisation: labels.orgName ?? value(booking, "organisation"),
       whatYouRun: labels.whatYouHost ?? value(booking, "whatYouRun")},
   };
+}
+
+/**
+ * The site's own API routes the page may read through the server. None: the
+ * booking page needs no /api route, and /api/join-waitlist (a write) and
+ * /api/form-domain (a function call) both reach the configured project.
+ */
+export const siteReadOnlyApi = new Set();
+
+/** Why the check refuses a request on the site's own origin ("METHOD /path"), or null to forward it. */
+export function siteRequestRefusal({method, pathname}) {
+  const verb = String(method).toUpperCase();
+  const isApi = pathname === "/api" || pathname.startsWith("/api/");
+  if (verb !== "GET" && verb !== "HEAD") return `${verb} ${pathname}`;
+  if (isApi && !siteReadOnlyApi.has(pathname.replace(/\/+$/u, ""))) return `${verb} ${pathname}`;
+  return null;
+}
+
+/**
+ * Forwards one request on the site's origin to the server under test, or
+ * records its refusal in `refused` and returns null. `send` is fetch.
+ */
+export async function forwardSiteRequest({method, url, headers, baseUrl, origin, refused, send = fetch}) {
+  const {pathname, search} = new URL(url);
+  const refusal = siteRequestRefusal({method, pathname});
+  if (refusal) {
+    refused.push(refusal);
+    return null;
+  }
+  const response = await send(`${baseUrl}${pathname}${search}`, {method, headers, redirect: "manual"});
+  const answered = Object.fromEntries(response.headers);
+  if (answered.location) answered.location = answered.location.replace(baseUrl, origin);
+  return {status: response.status, headers: answered, body: Buffer.from(await response.arrayBuffer())};
 }
 
 /** Two open days from tomorrow, in the callable's shape. */
@@ -159,8 +197,9 @@ export function standInAnswer(state, {hostname, pathname, body}) {
 }
 
 /** What one run must show, as failures. */
-export function verdict({label, loads, sameDocument, sends, bookings, chosen, steps}) {
+export function verdict({label, loads, sameDocument, sends, bookings, chosen, steps, refused = []}) {
   const failures = [];
+  for (const request of new Set(refused)) failures.push(`${label}: the page sent ${request} to its own origin, which the check refuses`);
   if (loads > 1 || !sameDocument) failures.push(`${label}: the page reloaded after it opened`);
   if (sends.length !== 3 || sends.some(number => number !== testNumber.e164)) {
     failures.push(`${label}: expected three code sends to ${testNumber.e164}, saw ${JSON.stringify(sends)}`);
@@ -171,9 +210,9 @@ export function verdict({label, loads, sameDocument, sends, bookings, chosen, st
   return failures;
 }
 
-async function run({browser, baseUrl, copy, width}) {
+async function run({browser, baseUrl, copy, width, phase}) {
   const origin = `https://${copy.host}`;
-  const state = {slots: standInSlots(), sends: [], bookings: []};
+  const state = {slots: standInSlots(), sends: [], bookings: [], refused: []};
   const context = await browser.newContext({viewport: {width, height: 900}});
   const steps = {};
   let loads = 0;
@@ -192,23 +231,24 @@ async function run({browser, baseUrl, copy, width}) {
       return route.fulfill({status: answer.status, headers, contentType: "application/json", body: JSON.stringify(answer.json)});
     });
     await context.route(`${origin}/**`, async route => {
-      const url = new URL(route.request().url());
-      const response = await fetch(`${baseUrl}${url.pathname}${url.search}`,
-        {method: route.request().method(), headers: route.request().headers(), body: route.request().postDataBuffer() ?? undefined,
-          redirect: "manual"});
-      const headers = Object.fromEntries(response.headers);
-      if (headers.location) headers.location = headers.location.replace(baseUrl, origin);
-      await route.fulfill({status: response.status, headers, body: Buffer.from(await response.arrayBuffer())});
+      const request = route.request();
+      const answer = await forwardSiteRequest({method: request.method(), url: request.url(), headers: request.headers(),
+        baseUrl, origin, refused: state.refused});
+      if (!answer) return route.abort("blockedbyclient");
+      return route.fulfill(answer);
     });
     const page = await context.newPage();
     page.on("load", () => {loads += 1;});
+    phase.at = "open the page";
     await page.goto(`${origin}/host/walkthrough/`, {waitUntil: "load", timeout: 30_000});
     // A reload drops this; history updates keep it.
     await page.evaluate(() => {window.__walkthroughCheckDocument = true;});
+    phase.at = "pick a time";
     const time = page.getByRole("radio", {name: /AM|PM/u}).first();
     await time.click({timeout: 15_000});
     const chosen = state.slots.days[0].slots[0].startAt;
     await page.getByRole("button", {name: copy.continue, exact: true}).click();
+    phase.at = "fill in the details";
     await page.getByRole("textbox", {name: copy.details.name}).fill("Asha Rivera");
     await page.getByRole("textbox", {name: copy.details.organisation}).fill("Example Hosts Club");
     await page.getByRole("textbox", {name: copy.details.whatYouRun}).fill("Run club");
@@ -217,6 +257,7 @@ async function run({browser, baseUrl, copy, width}) {
     // does not focus a clicked button, as in Safari).
     await book.focus();
     await page.keyboard.press("Enter");
+    phase.at = "open the sign-in sheet";
     const sheet = page.getByRole("dialog", {name: copy.signIn.title});
     await sheet.waitFor();
     steps["sheet outside the page's form"] = await sheet.evaluate(element => {
@@ -233,12 +274,14 @@ async function run({browser, baseUrl, copy, width}) {
         return (below || above) && overlaps ? null : `panel ${JSON.stringify(to)} is not beside button ${JSON.stringify(from)}`;
       }, [await book.elementHandle(), await sheet.elementHandle()]);
     }
+    phase.at = "close it with Escape";
     await page.keyboard.press("Escape");
     await sheet.waitFor({state: "hidden"});
     steps["Escape gives the button focus back"] = await book.evaluate(button => document.activeElement === button ? null :
       `focus is on ${document.activeElement?.tagName} "${document.activeElement?.textContent?.trim().slice(0, 40)}"`);
     await book.click();
     await sheet.waitFor();
+    phase.at = "type the number";
     const number = sheet.getByRole("textbox", {name: copy.signIn.phone});
     await sheet.locator("input[type=tel]:not([readonly])").waitFor();
     await number.fill(testNumber.local);
@@ -251,12 +294,13 @@ async function run({browser, baseUrl, copy, width}) {
     if (!stayed) {
       // The bug this check exists for: the browser submitted the form itself.
       steps["Text me a code keeps the page"] = "the page reloaded: the sheet's form was submitted by the browser, not the page";
-      return {loads, sameDocument: false, sends: state.sends, bookings: state.bookings, chosen: null, steps};
+      return {loads, sameDocument: false, sends: state.sends, bookings: state.bookings, chosen: null, steps, refused: state.refused};
     }
     await expectText("a failed send says so", copy.signIn.failed);
     steps["the details survive a failure"] = await page.getByRole("textbox", {name: copy.details.name}).inputValue()
       .then(typed => typed === "Asha Rivera" ? null : `the name reads "${typed}"`);
     await sheet.getByRole("button", {name: copy.signIn.sendCode}).click();
+    phase.at = "wait for the code field";
     const code = sheet.getByRole("textbox", {name: copy.signIn.code});
     await code.waitFor();
     steps["reCAPTCHA renders in the sheet, outside the page's form"] = await sheet.evaluate((panel) => {
@@ -274,10 +318,11 @@ async function run({browser, baseUrl, copy, width}) {
     await sheet.getByRole("button", {name: copy.signIn.sendCode}).click();
     await code.fill(rightCode);
     await sheet.getByRole("button", {name: copy.signIn.verify, exact: true}).click();
+    phase.at = "enter the right code";
     steps["the right code books"] = await page.getByText(copy.doneNext).waitFor({timeout: 15_000})
       .then(() => null, () => `"${copy.doneNext}" never showed`);
     const sameDocument = await page.evaluate(() => window.__walkthroughCheckDocument === true);
-    return {loads, sameDocument, sends: state.sends, bookings: state.bookings, chosen, steps};
+    return {loads, sameDocument, sends: state.sends, bookings: state.bookings, chosen, steps, refused: state.refused};
   } finally {await context.close();}
 }
 
@@ -290,7 +335,10 @@ export async function checkWalkthroughSignIn({baseUrl, sourceRoot, engines, widt
       for (const width of widths) {
         const label = `${name} ${width}px`;
         try {
-          const result = await run({browser, baseUrl, copy, width});
+          const phase = {at: "start"};
+          const result = await run({browser, baseUrl, copy, width, phase}).catch((error) => {
+            throw new Error(`${phase.at}: ${String(error.message).split("\n")[0]}`);
+          });
           failures.push(...verdict({label, ...result}));
           results.push({label, sends: result.sends.length, bookings: result.bookings.length, loads: result.loads});
         } catch (error) {failures.push(`${label}: ${String(error.message).split("\n")[0]}`);}

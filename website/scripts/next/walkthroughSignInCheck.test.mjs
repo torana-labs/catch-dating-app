@@ -3,7 +3,8 @@ import fs from "node:fs";
 import test from "node:test";
 import {fileURLToPath} from "node:url";
 import {brandHosts} from "./metaTrafficCheck.mjs";
-import {expiredCode, releaseCopy, rightCode, standInAnswer, standInSlots, testNumber, verdict, wrongCode} from "./walkthroughSignInCheck.mjs";
+import {expiredCode, forwardSiteRequest, releaseCopy, rightCode, siteRequestRefusal, standInAnswer, standInSlots, testNumber, verdict,
+  wrongCode} from "./walkthroughSignInCheck.mjs";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const read = (file) => fs.readFileSync(new URL(file, import.meta.url), "utf8");
@@ -62,3 +63,37 @@ test("a run passes only with no reload, three sends, one booking for the chosen 
   assert.match(verdict({...passing, bookings: [{slotStartAt: "other"}]}).join(), /not the chosen/u);
   assert.match(verdict({...passing, steps: {"a wrong code says so": "never showed"}}).join(), /a wrong code says so: never showed/u);
 });
+
+test("a write to the site's own origin never reaches the server under test, and fails the run without its body", async () => {
+  const refused = [];
+  const sent = [];
+  const send = async (url, init) => {sent.push([url, init.method]); return new Response("ok", {status: 200});};
+  const site = {baseUrl: "http://127.0.0.1:3131", origin: "https://site.example", refused, send};
+  const post = await forwardSiteRequest({...site, method: "POST", url: "https://site.example/api/join-waitlist",
+    headers: {"content-type": "application/json"}, body: JSON.stringify({phone: "+919800000001", secret: "never-logged"})});
+  assert.equal(post, null);
+  assert.deepEqual(sent, []);
+  assert.deepEqual(refused, ["POST /api/join-waitlist"]);
+  const failures = verdict({label: "chromium 390px", loads: 1, sameDocument: true, sends: Array(3).fill(testNumber.e164),
+    bookings: [{slotStartAt: "t"}], chosen: "t", steps: {}, refused});
+  assert.equal(failures.length, 1);
+  assert.match(failures[0], /POST \/api\/join-waitlist/u);
+  assert.doesNotMatch(failures.join(), /never-logged|9800000001/u);
+});
+
+test("only GET and HEAD of pages and assets are forwarded; every /api route and every other method is refused", async () => {
+  for (const [method, pathname] of [["GET", "/api/form-domain"], ["GET", "/api/join-waitlist"], ["GET", "/api/public-catalog"],
+    ["GET", "/api"], ["POST", "/host/walkthrough/"], ["PUT", "/"], ["DELETE", "/x"], ["PATCH", "/api/x"], ["OPTIONS", "/"]]) {
+    assert.equal(siteRequestRefusal({method, pathname}), `${method} ${pathname}`, `${method} ${pathname}`);
+  }
+  for (const [method, pathname] of [["GET", "/host/walkthrough/"], ["HEAD", "/"], ["get", "/_next/static/chunks/a.js"]]) {
+    assert.equal(siteRequestRefusal({method, pathname}), null, `${method} ${pathname}`);
+  }
+  const sent = [];
+  const send = async (url, init) => {sent.push([url, init.method]); return new Response("page", {status: 200});};
+  const page = await forwardSiteRequest({baseUrl: "http://127.0.0.1:3131", origin: "https://site.example", refused: [], send,
+    method: "GET", url: "https://site.example/host/walkthrough/?a=1", headers: {}});
+  assert.equal(page.status, 200);
+  assert.deepEqual(sent, [["http://127.0.0.1:3131/host/walkthrough/?a=1", "GET"]]);
+});
+

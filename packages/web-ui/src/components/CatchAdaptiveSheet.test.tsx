@@ -241,6 +241,7 @@ describe("CatchAdaptiveSheet inside a form", () => {
   function InForm({onPage, onCode}: {onPage: () => void; onCode: () => void}) {
     const [open, setOpen] = useState(false);
     return (
+      <div data-ground="night" data-testid="ground">
       <CatchForm aria-label="Page" onSubmit={(event) => {event.preventDefault(); onPage();}}>
         <CatchAdaptiveSheet closeLabel="Close" onClose={() => setOpen(false)} open={open} title="Sign in" wide="dropdown"
           trigger={<button onClick={() => setOpen(true)} type="button">Book</button>}>
@@ -249,6 +250,7 @@ describe("CatchAdaptiveSheet inside a form", () => {
           </CatchForm>
         </CatchAdaptiveSheet>
       </CatchForm>
+      </div>
     );
   }
 
@@ -263,12 +265,42 @@ describe("CatchAdaptiveSheet inside a form", () => {
       const send = screen.getByRole("button", {name: "Text me a code"});
       expect(send.closest("form")?.getAttribute("aria-label")).toBe("Code");
       expect(screen.getByRole("form", {name: "Page"}).contains(send)).toBe(false);
+      // Still inside the ground the page's form sits in, so it keeps its theme.
+      expect(screen.getByTestId("ground").contains(send)).toBe(true);
       fireEvent.click(send);
       expect(onCode).toHaveBeenCalledTimes(1);
       expect(onPage).not.toHaveBeenCalled();
       expect(error).not.toHaveBeenCalled();
     });
   }
+});
+
+describe("CatchAdaptiveSheet inside a form, with a form that does not handle its submit", () => {
+  it("still never submits the page's form", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    setWidth(390);
+    const onPage = vi.fn();
+    const onCode = vi.fn();
+    function Page() {
+      const [open, setOpen] = useState(false);
+      return (
+        <CatchForm aria-label="Page" onSubmit={(event) => {event.preventDefault(); onPage();}}>
+          <CatchAdaptiveSheet closeLabel="Close" onClose={() => setOpen(false)} open={open} title="Sign in" wide="dropdown">
+            <CatchForm aria-label="Code"><button onClick={(event) => {event.preventDefault(); onCode();}} type="submit">Send</button></CatchForm>
+          </CatchAdaptiveSheet>
+          <button onClick={() => setOpen(true)} type="button">Open</button>
+        </CatchForm>
+      );
+    }
+    render(<Page />);
+    fireEvent.click(screen.getByRole("button", {name: "Open"}));
+    const code = screen.getByRole("form", {name: "Code"});
+    expect(screen.getByRole("form", {name: "Page"}).contains(code)).toBe(false);
+    expect(screen.getByRole("form", {name: "Page"}).nextElementSibling?.contains(code)).toBe(true);
+    fireEvent.submit(code);
+    expect(onPage).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+  });
 });
 
 describe("catchAnchoredPlacement", () => {
