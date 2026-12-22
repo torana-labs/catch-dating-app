@@ -14,6 +14,7 @@ Map<String, Object?> membershipMap({
   int? memberSinceMillis,
   int? savedInPaise,
   int? memberPricedBookings,
+  String? prepaidAtPeriodEnd,
 }) => {
   'schemaVersion': 1,
   'organizerId': 'organizer-1',
@@ -44,9 +45,24 @@ Map<String, Object?> membershipMap({
         .subtract(const Duration(days: 5))
         .millisecondsSinceEpoch,
   },
-  'provider': 'razorpay',
-  'providerSubscriptionId': 'sub_TestSub1',
-  'providerPlanId': 'plan_TestPlan1',
+  ...prepaidAtPeriodEnd == null
+      ? {
+          'provider': 'razorpay',
+          'billing': 'subscription',
+          'providerSubscriptionId': 'sub_TestSub1',
+          'providerPlanId': 'plan_TestPlan1',
+        }
+      : {
+          'provider': 'khalti',
+          'billing': 'prepaid',
+          'providerSubscriptionId': null,
+          'providerPlanId': null,
+          'prepaid': {
+            'lastPaymentId': 'mp_${'0' * 32}',
+            'atPeriodEnd': prepaidAtPeriodEnd,
+            'remindedPeriodEndMillis': null,
+          },
+        },
   'providerEventAtMillis': 1,
   'lastCheckoutId': 'hmc_AbCdEfGhIjKlMnOpQrSt',
   'revision': 3,
@@ -61,13 +77,17 @@ HostMembership testMembership({
   Map<String, Object?>? pause,
   String id = testMembershipId,
   int? savedInPaise,
+  bool cancelAtPeriodEnd = false,
+  String? prepaidAtPeriodEnd,
 }) => HostMembership.fromMap(
   id,
   membershipMap(
     status: status,
     pause: pause,
+    cancelAtPeriodEnd: cancelAtPeriodEnd,
     savedInPaise: savedInPaise,
     memberPricedBookings: savedInPaise == null ? null : 1,
+    prepaidAtPeriodEnd: prepaidAtPeriodEnd,
   ),
 );
 

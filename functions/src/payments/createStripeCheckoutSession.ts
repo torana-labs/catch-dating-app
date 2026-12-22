@@ -1,4 +1,6 @@
-import {RAZORPAY_MARKET} from "../platform/paymentRoutes";
+import {catchCollectedProviderForCurrency, usesLegacyCatchStripe} from
+  "../platform/paymentMarkets";
+import {paymentsCatalog} from "../shared/generated/paymentsCatalog";
 import {currencyFor} from "../locations/marketConfig";
 import {BOOKING_PAYMENT_PURPOSE, bookingPaymentRef} from "./bookingPayments";
 import {hasEventCommunityMembership} from
@@ -139,10 +141,14 @@ export async function createStripeCheckoutSessionHandler(
   const currency = currencyFor({currency: event.currency,
     marketId: event.eventMarketId ??
       event.discoveryMarketId}).toUpperCase();
-  if (currency === RAZORPAY_MARKET.currency) {
+  // Catch's Stripe takes only currencies whose market has no split provider
+  // of its own; the others book through that provider.
+  if (!usesLegacyCatchStripe(currency)) {
+    const provider = catchCollectedProviderForCurrency(currency);
     throw new HttpsError(
       "failed-precondition",
-      `Use Razorpay for ${currency} paid bookings.`
+      `Use ${paymentsCatalog.providers[provider].label} for ${currency} ` +
+        "paid bookings."
     );
   }
 
@@ -248,10 +254,9 @@ export async function createStripeCheckoutSessionHandler(
   // Paid host-membership gates (members-only, early access) apply here as on
   // the free and website paths, through the same evaluator. The charge stays
   // at list price: member prices apply only in the membership's currency
-  // (D-9 in the host memberships spec), memberships bill only through
-  // Razorpay today, and Stripe refuses the Razorpay currency above. Pair
-  // holds and accepted waitlist offers keep their own access, as on the
-  // free path.
+  // (D-9 in the host memberships spec), and no membership bills through
+  // Catch's Stripe today. Pair holds and accepted waitlist offers keep their
+  // own access, as on the free path.
   if (!pairHold && !hasWaitlistOfferAccess) {
     const nowMillis = (deps.nowMillis ?? Date.now)();
     const readMembershipContext = deps.readMembershipContext ??

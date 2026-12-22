@@ -1,4 +1,5 @@
 import 'package:catch_account/account.dart';
+import 'package:catch_bookings/domain/waitlist_offer_acceptance.dart';
 import 'package:catch_events/events.dart';
 import 'package:catch_payments/payments.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -128,11 +129,15 @@ class EventBookingController extends _$EventBookingController {
     await ref.read(eventRepositoryProvider).leaveWaitlist(eventId: event.id);
   }
 
-  /// Accepts an expiring waitlist offer. Free offers book immediately; paid
-  /// offers unlock and start the existing checkout flow.
-  Future<PaymentConfirmationData?> acceptWaitlistOffer({
+  /// Accepts an expiring waitlist offer. A free offer books at once. A paid
+  /// offer on an event whose seats the organizer's own checkout sells
+  /// ([organizerCheckout]) returns [WaitlistOfferAwaitingOrganizerPayment],
+  /// and the caller pays it there; other paid offers start the legacy
+  /// checkout here.
+  Future<WaitlistOfferAcceptance> acceptWaitlistOffer({
     required Event event,
     required UserProfile user,
+    bool organizerCheckout = false,
     String? inviteCode,
     String? inviteLinkId,
   }) async {
@@ -164,17 +169,23 @@ class EventBookingController extends _$EventBookingController {
         if (!identical(current, session)) {
           throw const SignInRequiredException(action);
         }
+        // The organizer's checkout quotes and charges the offer itself.
+        if (organizerCheckout) {
+          return const WaitlistOfferAwaitingOrganizerPayment();
+        }
         // Acceptance is the current server-owned route; a stale local zero price
         // cannot turn the accepted paid offer into a free booking command.
-        return await _startCheckout(
-          event: event,
-          inviteCode: inviteCode,
-          inviteLinkId: inviteLinkId,
+        return WaitlistOfferBooked(
+          await _startCheckout(
+            event: event,
+            inviteCode: inviteCode,
+            inviteLinkId: inviteLinkId,
+          ),
         );
       }
       // A completed free booking remains authoritative after departure. Its
       // originating route separately decides whether to present completion.
-      return null;
+      return const WaitlistOfferBooked();
     } finally {
       removeDisposeListener();
       subscription.close();

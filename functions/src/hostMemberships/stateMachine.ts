@@ -1,6 +1,7 @@
 import type {HostMembershipDocument} from
   "../shared/generated/firestoreAdminTypes";
 import type {ProviderSubscriptionSnapshot} from "./billingProvider";
+import {pastDueGraceMillis} from "./entitlement";
 
 export type MembershipIntent =
   | "memberPause"
@@ -374,4 +375,169 @@ export function tenureMillis(membership: Pick<HostMembershipDocument,
   const {accumulatedMillis, stretchStartedAtMillis} = membership.tenure;
   return accumulatedMillis + (stretchStartedAtMillis === null ? 0 :
     Math.max(0, nowMillis - stretchStartedAtMillis));
+}
+
+const dayMillis = 24 * 60 * 60 * 1000;
+
+/**
+ * How long before a prepaid period ends its renewal can be paid: the
+ * reminder lead. Paying early extends from the old end, so the window is
+ * also the most a member can pay ahead: one period.
+ */
+export const prepaidRenewalLeadMillis: Readonly<Record<
+  HostMembershipDocument["interval"], number>> = {
+    monthly: 3 * dayMillis,
+    annual: 7 * dayMillis,
+  };
+
+/**
+ * A moment some UTC calendar months later, on the same day of the month or
+ * the month's last day when it is shorter.
+ * @param {number} millis The start.
+ * @param {number} months Months to add.
+ * @return {number} The moment, in epoch milliseconds.
+ */
+export function addUtcCalendarMonths(millis: number, months: number): number {
+  const at = new Date(millis);
+  const year = at.getUTCFullYear();
+  const month = at.getUTCMonth() + months;
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return Date.UTC(year, month, Math.min(at.getUTCDate(), lastDay),
+    at.getUTCHours(), at.getUTCMinutes(), at.getUTCSeconds(),
+    at.getUTCMilliseconds());
+}
+
+/** When a prepaid membership's renewal can first be paid; null when its
+ * period has no end, so it can be paid now. */
+export function prepaidRenewalOpensAtMillis(membership: Pick<
+  HostMembershipDocument, "currentPeriodEndMillis" | "interval">):
+  number | null {
+  return membership.currentPeriodEndMillis === null ? null :
+    membership.currentPeriodEndMillis -
+      prepaidRenewalLeadMillis[membership.interval];
+}
+
+/**
+ * The period one prepaid payment buys. Paid before the old period end plus
+ * the grace period, it extends from the old end; otherwise, or with no
+ * current period, it starts at capture. It lasts one UTC calendar month or
+ * twelve.
+ * @param {object} params The period being renewed, if any, the interval and
+ *   when the payment was captured.
+ * @return {object} The period's start and end.
+ */
+export function prepaidPeriodFor(params: {
+  renewsPeriodEndMillis: number | null;
+  interval: HostMembershipDocument["interval"];
+  capturedAtMillis: number;
+}): {startMillis: number; endMillis: number} {
+  const {renewsPeriodEndMillis: oldEnd, capturedAtMillis} = params;
+  const startMillis = oldEnd !== null &&
+    capturedAtMillis < oldEnd + pastDueGraceMillis ? oldEnd :
+    capturedAtMillis;
+  return {startMillis, endMillis: addUtcCalendarMonths(startMillis,
+    params.interval === "annual" ? 12 : 1)};
+}
+
+/** What a captured prepaid payment applies, frozen on the payment. */
+export interface PrepaidPaymentSeed {
+  organizerId: string;
+  uid: string;
+  planId: string;
+  planName: string;
+  interval: HostMembershipDocument["interval"];
+  priceInPaise: number;
+  currency: string;
+  checkoutId: string;
+  paymentId: string;
+  payment: NonNullable<HostMembershipDocument["payment"]>;
+}
+
+/**
+ * Pure transition of a membership from one captured prepaid payment. A
+ * current prepaid membership renews: the paid period follows prepaidPeriodFor
+ * and the member is active again (a pending cancel is kept, so the member
+ * still leaves at the new end). Anything else (no membership, or an expired
+ * one, which keeps its tenure and savings) joins anew. The caller has
+ * already proved the payment may apply.
+ */
+export function nextPrepaidPaymentState(params: {
+  current: HostMembershipDocument | null;
+  seed: PrepaidPaymentSeed;
+  capturedAtMillis: number;
+  nowMillis: number;
+  hostPaused: boolean;
+}): MembershipTransition & {period: {startMillis: number;
+  endMillis: number}} {
+  const {current, seed, capturedAtMillis, nowMillis} = params;
+  const renewing = current !== null && current.status !== "expired" &&
+    current.billing === "prepaid" ? current : null;
+  const period = prepaidPeriodFor({renewsPeriodEndMillis:
+    renewing?.currentPeriodEndMillis ?? null, interval: seed.interval,
+  capturedAtMillis});
+  const restored: PrepaidAtPeriodEnd = params.hostPaused ? "hostPause" :
+    "remind";
+  let next: HostMembershipDocument;
+  if (renewing) {
+    const prepaid = prepaidStateOf(renewing);
+    const status = renewing.cancelAtPeriodEnd ? "canceling" : "active";
+    next = {
+      ...renewing,
+      status,
+      statusReason: null,
+      pause: null,
+      pastDueSinceMillis: null,
+      currentPeriodStartMillis: period.startMillis,
+      currentPeriodEndMillis: period.endMillis,
+      ...nextTenure(renewing, status, null, nowMillis),
+      prepaid: {...prepaid, lastPaymentId: seed.paymentId,
+        // A paused member resumes by paying; any other pending change
+        // stays for the new period end.
+        atPeriodEnd: renewing.status === "paused" ? restored :
+          prepaid.atPeriodEnd},
+      providerEventAtMillis: Math.max(renewing.providerEventAtMillis,
+        capturedAtMillis),
+      lastCheckoutId: seed.checkoutId,
+      revision: renewing.revision + 1,
+      updatedAtMillis: nowMillis,
+    };
+  } else {
+    next = {
+      schemaVersion: 1,
+      organizerId: seed.organizerId,
+      uid: seed.uid,
+      planId: seed.planId,
+      planName: seed.planName,
+      interval: seed.interval,
+      status: "active",
+      statusReason: null,
+      priceInPaise: seed.priceInPaise,
+      currency: seed.currency,
+      currentPeriodStartMillis: period.startMillis,
+      currentPeriodEndMillis: period.endMillis,
+      trialEndsAtMillis: null,
+      cancelAtPeriodEnd: false,
+      pause: null,
+      pastDueSinceMillis: null,
+      ...nextTenure(current, "active", null, nowMillis),
+      provider: seed.payment.provider,
+      billing: "prepaid",
+      providerSubscriptionId: null,
+      providerPlanId: null,
+      prepaid: {lastPaymentId: seed.paymentId, atPeriodEnd: restored,
+        remindedPeriodEndMillis: null},
+      payment: {...seed.payment},
+      providerEventAtMillis: Math.max(current?.providerEventAtMillis ?? 0,
+        capturedAtMillis),
+      lastCheckoutId: seed.checkoutId,
+      revision: (current?.revision ?? 0) + 1,
+      createdAtMillis: current?.createdAtMillis ?? nowMillis,
+      updatedAtMillis: nowMillis,
+      ...carriedSavings(current),
+    };
+  }
+  const counted = (doc: HostMembershipDocument | null) =>
+    doc !== null && doc.status !== "expired" ? 1 : 0;
+  return {next, changed: true, countDelta: counted(next) - counted(current),
+    outcome: "applied", period};
 }

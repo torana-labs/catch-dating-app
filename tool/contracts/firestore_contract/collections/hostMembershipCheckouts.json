@@ -15,7 +15,8 @@
   "exportedFunctions": [
     "manageHostMembershipCheckout",
     "hostMembershipRazorpayWebhook",
-    "requestAccountDeletion"
+    "requestAccountDeletion",
+    "reconcileHostMembershipPrepaidPayments"
   ],
   "migrationNotes": [
     "Open unexpired checkouts reserve plan capacity for the member cap."

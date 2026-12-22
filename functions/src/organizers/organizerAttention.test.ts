@@ -67,7 +67,7 @@ test("derives independent source-ready server attention kinds", () => {
   assert.equal(items.find((item) =>
     item.kind === "applicationReview")?.assignedHostUid, "reviewer-1");
   assert.equal(items.find((item) =>
-    item.kind === "payoutSetup")?.context.provider, "razorpay");
+    item.kind === "payoutSetup")?.context.provider, "Razorpay");
   assert.deepEqual(
     [...items].sort(compareExpected).map((item) => item.attentionId),
     items.map((item) => item.attentionId)
@@ -228,6 +228,98 @@ test("private basics do not create waitlist or payout obligations", () => {
     item.kind === "eventWaitlistReview" || item.kind === "payoutSetup"),
   false);
 });
+
+function payoutItems(sources: OrganizerAttentionSources) {
+  return deriveOrganizerAttentionItems({
+    organizerId: "organizer-1", nowMillis, sources,
+  }).filter((item) => item.kind === "payoutSetup");
+}
+
+function pricedEvent(currency: string | undefined, marketId?: string):
+  EventDocument {
+  return {...event(), currency, eventMarketId: marketId} as EventDocument;
+}
+
+test("payout prompts name the provider the event's market offers", () => {
+  const prompts = (currency: string) => {
+    const sources = emptySources();
+    sources.events = [row("event-1", pricedEvent(currency), nowMillis)];
+    return payoutItems(sources).map((item) =>
+      `${item.sourceId}=${item.context.provider}`);
+  };
+  // India still asks for the Razorpay payout account, as before.
+  assert.deepEqual(prompts("INR"), ["organizer-1:razorpay=Razorpay"]);
+  // A United States event still asks for Stripe.
+  assert.deepEqual(prompts("USD"), ["organizer-1:stripe=Stripe"]);
+  // Nepal asks for its own wallet, never Stripe, which does not serve it.
+  assert.deepEqual(prompts("NPR"), ["organizer-1:khalti=Khalti"]);
+});
+
+test("a Nepal organizer with a ready wallet connection gets no prompt", () => {
+  for (const provider of ["khalti", "esewa"] as const) {
+    const sources = emptySources();
+    sources.events = [row("event-1", pricedEvent("NPR"), nowMillis)];
+    sources.readyConnections[provider] = row("kpc_ready",
+      {connectionId: "kpc_ready", mode: "live"}, nowMillis);
+    assert.deepEqual(payoutItems(sources), [], provider);
+  }
+  // A ready Stripe account does not stand in for a Nepal wallet.
+  const sources = emptySources();
+  sources.events = [row("event-1", pricedEvent("NPR"), nowMillis)];
+  sources.paymentAccounts.stripe = row("organizer-1_stripe_live",
+    {...paymentAccount({ready: true}), provider: "stripe",
+      connection: "hostedOnboarding"} as OnboardedConnection, nowMillis);
+  assert.deepEqual(payoutItems(sources).map((item) => item.context.provider),
+    ["Khalti"]);
+});
+
+test("an event without a currency is priced in its market's currency", () => {
+  const sources = emptySources();
+  sources.events = [
+    row("event-np", pricedEvent(undefined, "np-p3-kathmandu"), nowMillis),
+    row("event-in", pricedEvent(undefined), nowMillis),
+  ];
+  assert.deepEqual(payoutItems(sources).map((item) => item.sourceId).sort(),
+    ["organizer-1:khalti", "organizer-1:razorpay"]);
+});
+
+test("loader reads a ready Khalti connection only for a Nepal paid event",
+  async () => {
+    const khalti = {organizerId: "organizer-1", provider: "khalti",
+      connection: "apiKeys", mode: "live", status: "ready",
+      disconnectedAt: null, lastErrorCode: null};
+    const nepalEvent = row("event-1", {...pricedEvent("NPR"),
+      endTime: timestamp(nowMillis + 3 * hourMillis)}, nowMillis);
+    const ready = attentionLoaderFixture({
+      events: [nepalEvent],
+      organizerPaymentConnections: [row("kpc_ready", khalti, nowMillis)],
+    });
+    const sources = await loadOrganizerAttentionSources(
+      ready.db, "organizer-1", timestamp(nowMillis));
+    assert.equal(sources.readyConnections.khalti?.id, "kpc_ready");
+    assert.deepEqual(payoutItems(sources), []);
+
+    const broken = attentionLoaderFixture({
+      events: [nepalEvent],
+      organizerPaymentConnections: [row("kpc_broken",
+        {...khalti, lastErrorCode: "invalid_key"}, nowMillis)],
+    });
+    const brokenSources = await loadOrganizerAttentionSources(
+      broken.db, "organizer-1", timestamp(nowMillis));
+    assert.deepEqual(brokenSources.readyConnections, {});
+    assert.deepEqual(payoutItems(brokenSources).map((item) =>
+      item.context.provider), ["Khalti"]);
+
+    const india = attentionLoaderFixture({
+      events: [row("event-1", event(), nowMillis)],
+      organizerPaymentConnections: [row("kpc_ready", khalti, nowMillis)],
+    });
+    const indiaSources = await loadOrganizerAttentionSources(
+      india.db, "organizer-1", timestamp(nowMillis));
+    assert.deepEqual(indiaSources.readyConnections, {});
+    assert.equal(india.reads.filter((read) =>
+      read.collection === "organizerPaymentConnections").length, 0);
+  });
 
 test("latest terminal outcomes resolve failures without weak proxies", () => {
   const base = sourceFixture();
@@ -1022,6 +1114,7 @@ function emptySources(): OrganizerAttentionSources {
     automationRules: [],
     automationRuns: [],
     paymentAccounts: {},
+    readyConnections: {},
     momentAttentionSends: [],
     eventOffers: [],
   };

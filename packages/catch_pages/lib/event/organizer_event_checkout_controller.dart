@@ -24,12 +24,12 @@ bool usesOrganizerCheckout(Event event) =>
     event.publicRegistrationMode == EventPublicRegistrationMode.paid;
 
 /// What the app may sell for this event: paid seats, and paid waitlist
-/// offers. An organizer-collected event sells seats through the organizer's
-/// checkout; its offers are paid on the website, since the app cannot pay
-/// an organizer offer yet. Other paid seats are the legacy Catch-collected
-/// path, which never runs in the default market's currency.
+/// offers. An organizer-collected event sells both through the organizer's
+/// checkout; an offer holder pays list price. Other paid seats are the
+/// legacy Catch-collected path, which never runs in the default market's
+/// currency.
 ({bool seats, bool offers}) paidSalesInApp(Event event) {
-  if (usesOrganizerCheckout(event)) return (seats: true, offers: false);
+  if (usesOrganizerCheckout(event)) return (seats: true, offers: true);
   final catchCollects =
       event.currency.trim().toUpperCase() != defaultCurrencyCode;
   return (seats: catchCollects, offers: catchCollects);

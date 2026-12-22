@@ -7,7 +7,8 @@ import {operationContentHash as hash} from "../../operations/durableActions";
  * links, local transfers and cash a host attests to later (#2986). Adapters
  * build it from a payment record; guestPaymentInput.ts reads guestPayments.
  */
-export type Purpose = "publicEvent" | "form" | "offer" | "booking";
+export type Purpose = "publicEvent" | "form" | "offer" | "booking" |
+  "membership";
 export type Method = "providerCheckout" | "paymentLink" | "localTransfer" |
   "cash";
 export type Confirmation = "provider" | "hostAttested";

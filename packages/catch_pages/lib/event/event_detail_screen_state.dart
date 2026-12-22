@@ -239,9 +239,12 @@ EventDetailBookingDockState eventDetailBookingDockStateFrom({
     mutationState: mutationState,
   );
   final facts = currentViewer?.hostMembership;
+  // A waitlist offer holder pays list price, so no member price, saving or
+  // plan upsell applies to the offer.
   if (!state.visible ||
       facts == null ||
       currentViewer!.hasAdmission ||
+      state.leadingKind == EventDetailBookingDockLeadingKind.waitlistOffer ||
       !event.startTime.isAfter(now)) {
     return state;
   }
@@ -390,12 +393,14 @@ EventDetailBookingDockState _baseBookingDockState({
       event.effectiveEventPolicy.admissionPolicy.waitlistPolicy.isEnabled;
   final hasApprovedJoinRequest =
       availability.status == ViewerEventAvailabilityStatus.approvedToBook;
-  final hasActiveWaitlistOffer = participation != null
-      ? ParticipationStatusSnapshot.of(
-          participation,
-          now: now,
-        ).isWaitlistOfferActive
-      : false;
+  // An accepted offer the guest has not paid for still holds their seat
+  // until it expires, so the dock keeps offering to accept and pay.
+  final offerSnapshot = participation == null
+      ? null
+      : ParticipationStatusSnapshot.of(participation, now: now);
+  final hasActiveWaitlistOffer =
+      (offerSnapshot?.isWaitlistOfferActive ?? false) ||
+      (offerSnapshot?.isWaitlistOfferAccepted ?? false);
   final canRequestHostApproval =
       availability.status == ViewerEventAvailabilityStatus.requestRequired;
   final quotedPriceInPaise =
@@ -407,8 +412,10 @@ EventDetailBookingDockState _baseBookingDockState({
 
   if (currentViewer?.hasAdmission != true &&
       (currentViewer?.canAcceptOffer == true || hasActiveWaitlistOffer)) {
-    // Paid offers are not sold through the organizer's checkout yet, so an
-    // INR offer cannot be paid in the app; say so before it is accepted.
+    // A paid offer is paid through the organizer's checkout when the event
+    // sells its seats there, or through the legacy checkout outside the
+    // default currency. Any other paid offer cannot be paid in the app; say
+    // so before it is accepted.
     final paidUnsupported =
         !isFreeForViewer && (!supportsPaidBookings || !paidOffersSoldInApp);
     final currentOfferAllows =
