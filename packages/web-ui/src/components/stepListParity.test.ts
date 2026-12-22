@@ -38,7 +38,8 @@ describe("CatchStepList parity", () => {
     expect(list).toMatch(/gapH6,\s*Text\(\s*tag,\s*style: CatchTextStyles\.statusLabel\(\s*context,\s*color: accentColor,/);
     expect(css).toContain("margin-top: calc(var(--catch-space-micro6) - var(--catch-space-micro3));");
     expect(ts).toContain('variant="statusLabel"');
-    expect(list).toContain("CatchTextStyles.bodyLead(");
-    expect(ts).toContain('variant="bodyLead"');
+    // A step's title is the first line of a row on both platforms.
+    expect(list).toMatch(/steps\[i\]\.title,\s*variant: CatchTextVariant\.titleRow,\s*tone: CatchTextTone\.primary,/);
+    expect(ts).toContain('tone="primary" variant="title-row">{step.title}');
   });
 });
