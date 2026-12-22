@@ -5,6 +5,7 @@ import {validateOrganizerDocument} from
   "../shared/generated/validators/organizerDocument";
 import {validateWebsiteHostListingProjection} from
   "../shared/generated/validators/websiteHostListingProjection";
+import {publicLogoUrl, publicPhotos, type PublicPhoto} from "./publicPhotos";
 import {
   object,
   organizerPath,
@@ -66,6 +67,11 @@ export function projectPublicOrganizer(
     projected.description =
       sourcedSummary(projected.name, projected.category, projected.city);
     projected.sourceSummary = projected.description;
+  } else {
+    // A picture is shown only once an owner answers for it, so an unclaimed
+    // page keeps its initials whatever intake collected.
+    const imageUrl = publicLogoUrl((data as Raw).logoPhoto);
+    if (imageUrl) projected.logo = {...projected.logo, imageUrl};
   }
   if (!validateWebsiteHostListingProjection(projected)) return null;
   const listing = JSON.parse(JSON.stringify(projected)) as HostListing;
@@ -96,6 +102,17 @@ export function projectPublicOrganizer(
   listing.metrics = metrics;
   listing.catchEvents = [];
   return listing;
+}
+
+/** The most photos an organizer page carries, as the app's page shows. */
+const organizerPhotoLimit = 8;
+
+/** The host's own photos; none until an owner answers for the page. */
+export function publicOrganizerPhotos(
+  listing: HostListing, data: unknown
+): PublicPhoto[] {
+  return ownerEstablished.has(listing.authority.ownershipState) ?
+    publicPhotos((data as Raw).organizerPhotos, organizerPhotoLimit) : [];
 }
 
 function listingFromFirestoreOrganizer(

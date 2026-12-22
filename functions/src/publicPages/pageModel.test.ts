@@ -165,6 +165,56 @@ test("pages carry the resolved women-led label, never its audit fields",
       .every((item) => item.womenLed === false));
   });
 
+test("a page an owner answers for carries their logo and approved photos",
+  () => {
+    const parity = parityCase("owner-created organizer in another live market");
+    const picture = (name: string, position: number, extra = {}) => ({
+      id: name, url: `https://media.example.test/${name}.jpg`,
+      thumbnailUrl: `https://media.example.test/${name}-small.jpg`,
+      storagePath: `organizers/private/${name}.jpg`,
+      thumbnailStoragePath: null, position,
+      createdAt: new FixtureTimestamp(1, 0),
+      updatedAt: new FixtureTimestamp(1, 0), ...extra});
+    const pagesFor = (data: Record<string, unknown>,
+      base: ParityCase = parity) => buildOrganizerScope(sources(base,
+      {organizer: {...base.organizer, data: {...base.organizer.data,
+        ...data}}}));
+    const media = {logoPhoto: picture("logo", 0), organizerPhotos: [
+      picture("second", 1, {thumbnailUrl: null}), picture("first", 0),
+      picture("waiting", 2, {moderation: {status: "pending"}}),
+      picture("refused", 3, {moderation: {status: "rejected"}}),
+      picture("approved", 4, {moderation: {status: "approved"}}),
+    ]};
+    const {organizerPage} = pagesFor(media);
+    assert(organizerPage);
+    const logo = "https://media.example.test/logo-small.jpg";
+    assert.equal(organizerPage.identity.logo.imageUrl, logo);
+    assert.equal(organizerPage.listing.logo.imageUrl, logo);
+    assert.deepEqual(organizerPage.identity.photos, [
+      {url: "https://media.example.test/first.jpg",
+        thumbnailUrl: "https://media.example.test/first-small.jpg"},
+      {url: "https://media.example.test/second.jpg", thumbnailUrl: null},
+      {url: "https://media.example.test/approved.jpg",
+        thumbnailUrl: "https://media.example.test/approved-small.jpg"},
+    ]);
+    assert(!JSON.stringify(organizerPage).includes("organizers/private"));
+    assert.equal(validateOrganizerPublicPageDocument(stored(organizerPage)),
+      true, JSON.stringify(validateOrganizerPublicPageDocument.errors));
+
+    // Without pictures the page holds neither field, as the contract asks.
+    const plain = pagesFor({logoPhoto: null, organizerPhotos: []})
+      .organizerPage;
+    assert(plain);
+    assert(!("photos" in plain.identity));
+    assert(!("imageUrl" in plain.identity.logo));
+
+    // The same pictures on an unclaimed page stay off it.
+    const unclaimed = pagesFor(media, parityCase(everyVariant)).organizerPage;
+    assert(unclaimed);
+    assert(!("photos" in unclaimed.identity));
+    assert(!("imageUrl" in unclaimed.identity.logo));
+  });
+
 test("reviews carry their verification state and a verified-only rating",
   () => {
     const {organizerPage} = built();
@@ -288,6 +338,25 @@ test("content hashes ignore key order and follow content", () => {
   assert.equal(contentHash({a: 1, b: [1, {c: 2, d: 3}]}),
     contentHash({b: [1, {d: 3, c: 2}], a: 1}));
   assert.notEqual(contentHash({a: 1}), contentHash({a: 2}));
+});
+
+test("a hidden price says so and never withholds the organizer's pages", () => {
+  const parity = parityCase("owner-created organizer in another live market");
+  const pages = buildOrganizerScope(sources(parity));
+  assert(pages.organizerPage);
+  const hidden = pages.organizerPage.upcomingEvents.filter((item) =>
+    item.source === "catch" && item.event.priceHidden);
+  assert(hidden.length > 0);
+  for (const item of hidden) {
+    assert.equal(item.event.priceLabel, "Price when booking opens");
+    // The price itself stays off the page.
+    assert(item.source === "catch");
+    assert.equal(item.event.amountPaise, 0);
+  }
+  const kept = contractValidPages(pages, Timestamp.fromMillis(inputs.now));
+  assert(kept.organizerPage);
+  assert.equal(kept.eventPages.length, pages.eventPages.length);
+  assert(pages.eventPages.length > 0);
 });
 
 test("pages that break their contract are withheld before writing", () => {

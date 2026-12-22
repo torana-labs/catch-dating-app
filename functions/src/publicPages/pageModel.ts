@@ -14,7 +14,11 @@ import {
   type PublicExternalEvent,
 } from "./publicExternalEvent";
 import {pageOwnerLinks} from "../organizers/organizerLinks";
-import {projectPublicOrganizer, type HostListing} from "./publicOrganizer";
+import {
+  projectPublicOrganizer,
+  publicOrganizerPhotos,
+  type HostListing,
+} from "./publicOrganizer";
 import {publicEventAuthorized, publicEventListed} from "./publicReadPolicy";
 import {projectPublicReview, type PublicReview} from "./publicReview";
 import {eventWomenLed, organizerWomenLed} from "../domain/events/womenLed";
@@ -115,7 +119,7 @@ export function buildOrganizerScope(
       if (!publicEventAuthorized(doc.id, doc.data)) return [];
       const row = projectLivePublicCatchEvent(doc.id, doc.data, now);
       return row && row.organizerId === organizerId ?
-        [catchPageEvent(withoutDatingFraming(row.event),
+        [catchPageEvent(withPriceWords(withoutDatingFraming(row.event)),
           eventWomenLed(organizer.data, doc.data))] : [];
     }),
     ...sortById(sources.externalEvents).flatMap((doc) => {
@@ -153,6 +157,8 @@ export function buildOrganizerScope(
   const recommendable = isPubliclyReadable(listing) && verified;
   const tracking = trackingInputs(sources);
 
+  const photos = publicOrganizerPhotos(listing, organizer.data);
+
   const organizerPage: OrganizerPage = {
     schemaVersion: 1,
     organizerId,
@@ -168,6 +174,8 @@ export function buildOrganizerScope(
       region: listing.region,
       country: listing.country,
       logo: listing.logo,
+      // The contract leaves the list out when it is empty.
+      ...(photos.length ? {photos} : {}),
       formats: listing.formats,
       verified,
       indexing: listing.indexing,
@@ -307,6 +315,18 @@ export function withoutDatingFraming(
     ...event, activityKind: "openActivity",
     ...(event.title === "Singles mixer" ? {title: "Hosted event"} : {}),
   };
+}
+
+/** The words the website already uses while a host hides a price. */
+const hiddenPriceLabel = "Price when booking opens";
+
+/**
+ * The projector leaves a hidden price's label empty, and the page contract
+ * refuses an empty one. One such event would withhold the organizer's page
+ * and every event page with it, so the pages say why there is no price.
+ */
+function withPriceWords(event: PublicCatchEvent): PublicCatchEvent {
+  return event.priceHidden ? {...event, priceLabel: hiddenPriceLabel} : event;
 }
 
 function withoutExternalDatingFraming(
