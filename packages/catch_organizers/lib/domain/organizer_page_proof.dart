@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:meta/meta.dart';
 
 /// How an owner shows that the page they imported is theirs.
 enum OrganizerProofMethod {

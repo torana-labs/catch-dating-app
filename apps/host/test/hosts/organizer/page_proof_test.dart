@@ -14,6 +14,7 @@ import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_platform/theme/material_sdk_bridge.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,14 +52,14 @@ void main() {
       );
 
       await tester.tap(find.text('Message us on Instagram'));
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
       expect(find.text('482173'), findsOneWidget);
       expect(edits.saves, hasLength(1));
 
       proof.answers.add(
         const OrganizerProofProgress(OrganizerProofStatus.verified),
       );
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
 
       expect(edits.saves, hasLength(2));
       expect(edits.saves.last, {'publicListingEnabled': true});
@@ -80,7 +81,7 @@ void main() {
       );
       await _switchOnAndSave(tester);
       Navigator.of(tester.element(find.byType(OrganizerPageProofSheet))).pop();
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
 
       expect(edits.saves, hasLength(1));
       expect(find.byType(OrganizerPageEditScreen), findsOneWidget);
@@ -120,7 +121,7 @@ void main() {
         findsOneWidget,
       );
       await tester.tap(find.text('Message us on Instagram'));
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
       expect(
         find.text('Open Instagram as @lanternlanesocial.'),
         findsOneWidget,
@@ -129,7 +130,7 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('page-proof-copy')));
       await tester.tap(find.byKey(const ValueKey('page-proof-open-instagram')));
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
       expect(copied, ['482173']);
       expect(opened, [Uri.parse('https://ig.me/m/catch.demo')]);
     });
@@ -140,14 +141,14 @@ void main() {
       final proof = _Proof(options: const [_instagram]);
       await _pumpSheet(tester, proof);
       await tester.tap(find.text('Message us on Instagram'));
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
       proof.answers.add(
         const OrganizerProofProgress(
           OrganizerProofStatus.waiting,
           OrganizerProofRejection.wrongSender,
         ),
       );
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
 
       expect(
         find.textContaining('Send the code from @lanternlanesocial'),
@@ -160,13 +161,13 @@ void main() {
       final proof = _Proof(options: const [_instagram]);
       await _pumpSheet(tester, proof);
       await tester.tap(find.text('Message us on Instagram'));
-      await tester.pumpAndSettle();
-      await tester.pump(const Duration(minutes: 31));
+      await pumpFeatureUi(tester);
+      await pumpFeatureUiFor(tester, const Duration(minutes: 31));
       expect(find.textContaining('This code has expired'), findsOneWidget);
       expect(find.text('482173'), findsNothing);
 
       await tester.tap(find.text('Get a new code'));
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
       expect(proof.started, hasLength(2));
       expect(find.text('482173'), findsOneWidget);
     });
@@ -175,18 +176,18 @@ void main() {
       final proof = _Proof(options: const [_instagram]);
       await _pumpSheet(tester, proof);
       await tester.tap(find.text('Message us on Instagram'));
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
       proof.answers.addError(StateError('offline'));
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
       expect(find.textContaining('That didn’t work'), findsOneWidget);
 
       await tester.tap(find.text('Check again'));
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
       expect(find.textContaining('That didn’t work'), findsNothing);
       proof.answers.add(
         const OrganizerProofProgress(OrganizerProofStatus.verified),
       );
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
       expect(find.text('proven: true'), findsOneWidget);
     });
 
@@ -200,11 +201,11 @@ void main() {
         findsOneWidget,
       );
       await tester.tap(find.text('Add a code to your Luma calendar'));
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
       expect(find.text('catch-482173'), findsOneWidget);
 
       await tester.tap(find.text('Check my Luma calendar'));
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
       expect(
         find.textContaining('The code isn’t on your Luma calendar yet'),
         findsOneWidget,
@@ -214,7 +215,7 @@ void main() {
         OrganizerProofStatus.verified,
       );
       await tester.tap(find.text('Check my Luma calendar'));
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
       expect(find.text('proven: true'), findsOneWidget);
     });
 
@@ -222,9 +223,9 @@ void main() {
       final proof = _Proof(options: const [_instagram, _luma]);
       await _pumpSheet(tester, proof);
       await tester.tap(find.text('Add a code to your Luma calendar'));
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
       await tester.tap(find.text('Use another way'));
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
       expect(find.text('Message us on Instagram'), findsOneWidget);
       expect(find.text('catch-482173'), findsNothing);
     });
@@ -257,7 +258,7 @@ void main() {
         );
         await tester.ensureVisible(find.text('Message us on Instagram'));
         await tester.tap(find.text('Message us on Instagram'));
-        await tester.pumpAndSettle();
+        await pumpFeatureUi(tester);
         expect(find.text('482173'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
@@ -267,9 +268,9 @@ void main() {
 
 Future<void> _switchOnAndSave(WidgetTester tester) async {
   await tester.tap(find.byKey(const ValueKey<String>('page-edit-listed')));
-  await tester.pumpAndSettle();
+  await pumpFeatureUi(tester);
   await tester.tap(find.text('Save changes'));
-  await tester.pumpAndSettle();
+  await pumpFeatureUi(tester);
 }
 
 void _size(WidgetTester tester, Size size) {
@@ -329,7 +330,7 @@ Future<ProviderContainer> _pumpEditor(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await pumpFeatureUi(tester);
   return container;
 }
 
@@ -371,7 +372,7 @@ Future<void> _pumpSheet(
     ),
   );
   await tester.tap(find.text('Open'));
-  await tester.pumpAndSettle();
+  await pumpFeatureUi(tester);
 }
 
 class _Opener extends StatefulWidget {
