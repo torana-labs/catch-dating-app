@@ -29,6 +29,7 @@ function fakeReader(world: World): PublicReader {
     where: (field, operator, value) => query(collection, [...filters, [field, operator, value]], max),
     orderBy: () => query(collection, filters, max),
     limit: (count) => query(collection, filters, count),
+    startAfter: () => query(collection, filters, 0),
     get: async () => {
       const rows = Object.entries(world[collection] ?? {})
         .filter(([, data]) => filters.every(([field, operator, value]) => {

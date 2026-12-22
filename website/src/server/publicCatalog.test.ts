@@ -26,6 +26,8 @@ import {
   memoizeFor,
   publicReader,
 } from "./publicCatalog";
+import {appSharedRecord} from "./publicReadPolicy";
+import {findOrganizerPathById} from "./repositories/publicPageRepository";
 import type {PublicCollection, PublicReader} from "./repositories/publicReader";
 
 type Row = Record<string, unknown>;
@@ -46,10 +48,11 @@ function valueAt(data: Row, path: string): unknown {
 /** An in-memory reader that records every query, so tests can bound the reads. */
 function fakeReader(world: World) {
   const reads: Read[] = [];
-  const query = (collection: string, filters: Filter[], max?: number): PublicCollection => ({
-    where: (field, operator, value) => query(collection, [...filters, {field, operator, value}], max),
-    orderBy: () => query(collection, filters, max),
-    limit: (count) => query(collection, filters, count),
+  const query = (collection: string, filters: Filter[], max?: number, after = ""): PublicCollection => ({
+    where: (field, operator, value) => query(collection, [...filters, {field, operator, value}], max, after),
+    orderBy: () => query(collection, filters, max, after),
+    limit: (count) => query(collection, filters, count, after),
+    startAfter: (document) => query(collection, filters, max, document.id),
     get: async () => {
       reads.push({collection, filters});
       const rows = Object.entries(world[collection] ?? {})
@@ -58,6 +61,7 @@ function fakeReader(world: World) {
           return operator === "==" ? actual === value : Array.isArray(actual) && actual.includes(value);
         }))
         .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+        .filter(([id]) => id > after)
         .slice(0, max);
       return {size: rows.length, docs: rows.map(([id, data]) => ({id, data: () => data}))};
     },
@@ -124,9 +128,19 @@ describe("full public catalog", () => {
     expect(new Set(alpha.catchEvents?.map((event) => event.timeline))).toEqual(new Set(["past"]));
   });
 
-  it("fails closed instead of truncating past 400 pages", async () => {
+  it.each([[399, 1], [400, 2], [401, 2], [801, 3]])("lists all %i pages in %i reads", async (count, readCount) => {
     const pages: Record<string, Row> = {};
-    for (let index = 0; index < 401; index += 1) pages[`bulk-${index}`] = {};
+    for (let index = 0; index < count; index += 1) pages[`bulk-${index}`] = organizerPage(`bulk-${index}`);
+    const {reader, reads} = fakeReader({organizerPublicPage: pages});
+    const listed = ids((await assemblePublicCatalog(reader, builtAt)).listings);
+    expect(new Set(listed)).toEqual(new Set(Object.keys(pages)));
+    expect(listed).toHaveLength(count);
+    expect(reads).toHaveLength(readCount);
+  });
+
+  it("fails closed instead of truncating past 2,000 pages", async () => {
+    const pages: Record<string, Row> = {};
+    for (let index = 0; index < 2_001; index += 1) pages[`bulk-${index}`] = {};
     await expect(assemblePublicCatalog(fakeReader({organizerPublicPage: pages}).reader, builtAt))
       .rejects.toThrow("PUBLIC_CATALOG_READ_BOUND_EXCEEDED");
   });
@@ -230,6 +244,35 @@ describe("public page read models", () => {
     expect(legacy?.route).toMatchObject({isLegacyPath: true, listing: {id: "next-proof"}});
     world.organizerPublicPage.copy = {...page, organizerId: "copy"};
     expect(await assembleOrganizerDetailCatalog(fakeReader(world).reader, "/organizers/next-proof/", builtAt)).toBeNull();
+  });
+});
+
+describe("addresses the apps shared", () => {
+  it.each([
+    ["/organizers/AbC123", {organizerId: "AbC123", eventId: null}],
+    ["/organizers/AbC123/", {organizerId: "AbC123", eventId: null}],
+    ["/organizers/AbC123/events/ev_9", {organizerId: "AbC123", eventId: "ev_9"}],
+    ["/organizers/AbC123/events/ev_9/", {organizerId: "AbC123", eventId: "ev_9"}],
+    ["/organizers/", null], ["/organizers/AbC123/events/", null], ["/organizers/indore/next-proof/", null],
+    ["/organizers/a%2Fb/events/ev_9/", null], ["/organizers/AbC123/events/..%2F..%2Fx/", null],
+    ["/events/ev_9/", null],
+  ])("reads the record %s names", (path, record) => {
+    expect(appSharedRecord(path)).toEqual(record);
+  });
+
+  it("finds an organizer's address from its record id, and nothing for a page that is not public", async () => {
+    const world = {organizerPublicPage: {
+      AbC123: organizerPage("AbC123", (page) => {
+        page.path = "/organizers/next-proof/"; (page.listing as Row).path = page.path;
+      }),
+      broken: {schemaVersion: 99},
+    }};
+    const {reader, reads} = fakeReader(world);
+    expect(await findOrganizerPathById(reader, "AbC123")).toBe("/organizers/next-proof/");
+    expect(reads).toEqual([{collection: "organizerPublicPage", filters: [], doc: "AbC123"}]);
+    expect(await findOrganizerPathById(reader, "broken")).toBeNull();
+    expect(await findOrganizerPathById(reader, "missing")).toBeNull();
+    expect(await findOrganizerPathById(reader, "../users/x")).toBeNull();
   });
 });
 

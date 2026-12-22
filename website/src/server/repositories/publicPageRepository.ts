@@ -12,7 +12,7 @@ import type {
   HostListingExternalEvent,
 } from "../../features/organizers/types";
 import {organizerPath, publicDocumentId} from "../publicReadPolicy";
-import {readBounded, type PublicDocument, type PublicReader} from "./publicReader";
+import {readPaged, type PublicDocument, type PublicReader} from "./publicReader";
 
 /**
  * Functions maintain one read-model document per public organizer and event
@@ -35,8 +35,12 @@ function validOrganizerPage(doc: PublicDocument | undefined): OrganizerPublicPag
     data as OrganizerPublicPageDocument : null;
 }
 
-/** Most organizer pages the catalog reads; past it the read fails rather than truncate. */
-const catalogBound = 400;
+/**
+ * The catalog reads organizer pages 400 at a time, and fails rather than
+ * truncate past 2,000: the claim page sends every listing to the browser, so
+ * more than that needs a search of its own.
+ */
+const catalogRead = {pageSize: 400, bound: 2_000};
 
 /**
  * Every public organizer page, in organizer id order, for discovery, the
@@ -44,7 +48,7 @@ const catalogBound = 400;
  * withheld rather than guessed between, as a page view withholds them.
  */
 export async function listOrganizerPages(db: PublicReader): Promise<OrganizerPublicPageDocument[]> {
-  const pages = (await readBounded(db.collection("organizerPublicPage"), catalogBound))
+  const pages = (await readPaged(db.collection("organizerPublicPage"), catalogRead))
     .flatMap((doc) => {
       const page = validOrganizerPage(doc);
       return page ? [page] : [];
@@ -67,6 +71,16 @@ export async function findOrganizerPage(db: PublicReader, pathname: string): Pro
   const aliases = await pages.where("legacyPaths", "array-contains", path).limit(2).get();
   const page = aliases.size === 1 ? validOrganizerPage(aliases.docs[0]) : null;
   return page && page.legacyPaths.includes(path) ? {page, isLegacyPath: true} : null;
+}
+
+/**
+ * The public address of an organizer known by its record id, or null when it
+ * has no public page. Its id is never its address: slugs are readable and can change.
+ */
+export async function findOrganizerPathById(db: PublicReader, organizerId: string): Promise<string | null> {
+  if (!publicDocumentId(organizerId)) return null;
+  const snapshot = await db.collection("organizerPublicPage").doc(organizerId).get();
+  return snapshot.exists ? validOrganizerPage(snapshot)?.path ?? null : null;
 }
 
 export async function findEventPage(db: PublicReader, eventId: string): Promise<EventPublicPageDocument | null> {

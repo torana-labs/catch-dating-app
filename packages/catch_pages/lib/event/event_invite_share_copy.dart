@@ -9,7 +9,6 @@ abstract final class EventInviteShareCopy {
     String? inviteCode,
     String? inviteLinkId,
   }) => AppDeepLinks.event(
-    organizerId: event.organizerId,
     eventId: event.id,
     inviteCode: inviteCode,
     inviteLinkId: inviteLinkId,
