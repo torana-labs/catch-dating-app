@@ -242,6 +242,59 @@ Widget catchNumberStepperContractStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Contract states',
+  type: CatchStepperField,
+  path: '[Core primitives]/Inputs',
+)
+Widget catchStepperFieldContractStates(BuildContext context) {
+  final copy = catchFieldCopy(context.l10n);
+  CatchStepperField field(int value, {bool enabled = true}) =>
+      CatchStepperField(
+        copy: copy,
+        title: 'Places',
+        contractExemption: 'A Widgetbook preview, not saved text.',
+        value: value,
+        min: 1,
+        max: 500,
+        decreaseSemanticLabel: 'Fewer places',
+        increaseSemanticLabel: 'More places',
+        onChanged: enabled ? (_) {} : null,
+      );
+
+  return WidgetbookContractFrame(
+    title: 'CatchStepperField',
+    contractId: 'catch.number_stepper.field',
+    states: const ['enabled', 'disabled', 'focused', 'min-bound', 'max-bound'],
+    children: [
+      WidgetbookContractStateCard(
+        label: 'enabled, beside a text field · tap the number to type',
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: CatchField.input(
+                copy: copy,
+                title: 'Price per place',
+                contractExemption: 'A Widgetbook preview, not saved text.',
+                initialValue: '499',
+              ),
+            ),
+            const SizedBox(width: CatchSpacing.s4),
+            field(30),
+          ],
+        ),
+      ),
+      WidgetbookContractStateCard(label: 'min-bound', child: field(1)),
+      WidgetbookContractStateCard(label: 'max-bound', child: field(500)),
+      WidgetbookContractStateCard(
+        label: 'disabled',
+        child: field(30, enabled: false),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Contract states',
   type: CatchSearchField,
   path: '[Core primitives]/Inputs',
 )

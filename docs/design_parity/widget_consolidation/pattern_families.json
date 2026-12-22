@@ -2141,6 +2141,12 @@
           "rationale": "Public stepper anatomy owns immediate activation, timer cadence, cancellation and keyboard focus; ordinary Button command behavior does not provide this repeated operation."
         },
         {
+          "symbol": "CatchStepperField",
+          "disposition": "canonical",
+          "preview": "required",
+          "rationale": "The same bounded stepping drawn inside a text field's box, so a number in a row of text fields stands level with them and can be typed. It reuses the repeat button as its two chips and adds no second stepping behavior."
+        },
+        {
           "symbol": "CatchFieldRepeatButton",
           "disposition": "unify",
           "target": "CatchStepperRepeatButton",
