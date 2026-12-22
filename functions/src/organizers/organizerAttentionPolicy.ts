@@ -1,5 +1,7 @@
-import {RAZORPAY_MARKET} from "../platform/paymentRoutes";
-import {currencyFor} from "../locations/marketConfig";
+import {catchCollectedProviderForCurrency} from
+  "../platform/paymentMarkets";
+import {currencyFor, HOME_CURRENCY} from "../locations/marketConfig";
+import type {PaymentProvider} from "../platform/paymentsCatalog";
 import {createHash} from "crypto";
 import {eventPolicyFromEvent} from "../events/eventPolicy";
 import {isEventPolicyTerms, isEventTimeRange, TimedEventDocument} from
@@ -23,13 +25,13 @@ import {
   hostAttentionPolicyCatalog,
 } from "../shared/generated/catalogs/hostAttentionPolicyCatalog";
 
-/** The payout provider an event's currency needs: Razorpay Route for the
- *  Razorpay market's currency, Stripe Connect otherwise. */
-export type PayoutProvider = "razorpay" | "stripe";
+/** The provider whose onboarded payout account an event needs: its
+ *  currency's Catch-collected provider (platform/paymentMarkets). */
+export type PayoutProvider = PaymentProvider;
 
 /** An organizer payment connection the provider onboarded (it carries
- *  `onboarding`): a Razorpay Route linked account or a Stripe Connect
- *  account. */
+ *  `onboarding`): a linked account or a hosted-onboarding account, as
+ *  hostPaymentAccounts shapes them. */
 export type OnboardedConnection = OrganizerPaymentConnectionDocument & {
   onboarding: NonNullable<OrganizerPaymentConnectionDocument["onboarding"]>;
 };
@@ -792,7 +794,7 @@ function derivePayoutItems(params: {
     if (!isEventPolicyTerms(row.data) || row.data.priceInPaise <= 0) {
       continue;
     }
-    const provider = paymentProviderForCurrency(row.data.currency);
+    const provider = payoutProviderForCurrency(row.data.currency);
     const rows = paidByProvider.get(provider) ?? [];
     rows.push(row);
     paidByProvider.set(provider, rows);
@@ -974,11 +976,12 @@ function automationRuleKey(
   return `${formId}:${ruleId}:${revision}`;
 }
 
-function paymentProviderForCurrency(
+/** The payout account an event's currency needs. An event that names no
+ *  currency is priced in the home currency. */
+function payoutProviderForCurrency(
   currency: string | undefined
 ): PayoutProvider {
-  return !currency || currency.toUpperCase() === RAZORPAY_MARKET.currency ?
-    "razorpay" : "stripe";
+  return catchCollectedProviderForCurrency(currency || HOME_CURRENCY);
 }
 
 function paymentAccountReady(account: OnboardedConnection): boolean {

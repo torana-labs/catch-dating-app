@@ -1,4 +1,4 @@
-import {RAZORPAY_MARKET, selectionServesRouteMarket} from
+import {PAYMENT_ROUTE_RULES, selectionServesRouteMarket} from
   "../platform/paymentRoutes";
 import {readPaymentRoute} from "../payments/paymentRouting";
 import {readReadyRouteAccount} from
@@ -586,8 +586,11 @@ export async function publishOrganizerFormHandler(
           "OrganizerPaymentConnectionDocument") : null;
       const {selection} = await readPaymentRoute({db, tx,
         organizerId: data.organizerId, purpose: "formFee",
+        // A fee older than routing policies is on the legacy OAuth route,
+        // in the market that route's provider serves.
         legacySelection: connection ? {route: "razorpayOAuth",
-          mode: connection.mode, ...RAZORPAY_MARKET} :
+          mode: connection.mode,
+          ...PAYMENT_ROUTE_RULES.razorpayOAuth.domestic!} :
           undefined});
       if (!selectionServesRouteMarket(selection) ||
           payment.currency !== selection.currency) {

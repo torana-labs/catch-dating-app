@@ -7,6 +7,8 @@ import {
   isOnboardedConnection,
   type OnboardedConnection,
   onboardedConnectionRef,
+  type OnboardedProvider,
+  onboardedProviderShape,
 } from "../payments/hostPaymentAccounts";
 import type {EventAssistanceCaseDocument} from
   "../shared/generated/eventAssistanceCaseDocument";
@@ -34,7 +36,6 @@ import {
   MomentAttentionSendSource,
   OfferAttentionSource,
   OrganizerAttentionSources,
-  type PayoutProvider,
 } from "./organizerAttentionPolicy";
 
 export const maxAttentionSourceRows = 400;
@@ -244,12 +245,16 @@ export async function loadOrganizerAttentionSources(
 
   const organizer = sourceRow<OrganizerDocument>(organizerSnap, "organizers");
   const paymentAccounts: OrganizerAttentionSources["paymentAccounts"] = {};
-  const [razorpay, stripe] = await Promise.all([
-    loadOnboardedConnection(db, reader, organizerId, "razorpay"),
-    loadOnboardedConnection(db, reader, organizerId, "stripe"),
-  ]);
-  if (razorpay) paymentAccounts.razorpay = razorpay;
-  if (stripe) paymentAccounts.stripe = stripe;
+  const onboardedProviders =
+    Object.keys(onboardedProviderShape) as OnboardedProvider[];
+  const accounts = await Promise.all(onboardedProviders.map((onboarded) =>
+    loadOnboardedConnection(db, reader, organizerId, onboarded)));
+  onboardedProviders.forEach((onboarded, index) => {
+    const account = accounts[index];
+    if (account) {
+      paymentAccounts[onboardedProviderShape[onboarded].provider] = account;
+    }
+  });
 
   return {
     organizer,
@@ -319,18 +324,17 @@ async function loadCurrentAutomationRuns(
   return runs;
 }
 
-/** The organizer's onboarded payout account for one provider: Razorpay
- *  Route for INR events, Stripe Connect otherwise. Attention runs without
- *  provider keys, so it cannot tell the deployment's mode; a project holds
- *  accounts in one mode, and live wins if both exist. Routed through the
- *  reader so a transaction sees it. */
+/** The organizer's onboarded payout account of one kind (a currency's
+ *  Catch-collected provider decides which an event needs). Attention runs
+ *  without provider keys, so it cannot tell the deployment's mode; a
+ *  project holds accounts in one mode, and live wins if both exist. Routed
+ *  through the reader so a transaction sees it. */
 async function loadOnboardedConnection(
   db: FirebaseFirestore.Firestore,
   reader: AttentionSourceReader,
   organizerId: string,
-  provider: PayoutProvider
+  onboarded: OnboardedProvider
 ): Promise<AttentionSourceRow<OnboardedConnection> | null> {
-  const onboarded = provider === "razorpay" ? "razorpayRoute" : "stripe";
   for (const mode of ["live", "test"] as const) {
     const snapshot = await reader.getDoc(
       onboardedConnectionRef(db, organizerId, onboarded, mode));
