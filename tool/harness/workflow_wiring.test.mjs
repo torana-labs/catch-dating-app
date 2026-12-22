@@ -9,7 +9,7 @@ import test from "node:test";
 import vm from "node:vm";
 // Keep the actual Required CI policy exercised by the registered Harness suite.
 import "../ci/required_ci_policy.test.mjs";
-import {planAffectedToolChecks, toolsOwnUiLintSmoke, toolsOwnDesignChecks, uniqueToolChecks} from "../lib/tool_impact.mjs";
+import {planAffectedToolChecks, toolsOwnUiLintSmoke, uniqueToolChecks} from "../lib/tool_impact.mjs";
 import {planAffected} from "./lib/component_graph.mjs";
 import {createRepositorySnapshot} from "../lib/repository_snapshot.mjs";
 import {extractSteps} from "./lib/workflow_steps.mjs";
@@ -2037,25 +2037,6 @@ test("selector comparison runs before fanout and keeps delivery plan artifact un
   assert.match(namedStep(workflow("ci.yml"), "Upload planner evidence"), /path: build\/ci\/impact-plan.json/u);
 });
 
-test("Flutter design checks share only complete owners in the actual required Tools plan", () => {
-  const owned = (changedPaths, full = false, manifest = toolsManifest) => toolsOwnDesignChecks({
-    plan: planAffected({changedPaths, graph, full, mode: full ? "nightly" : "pr"}), manifest, componentGraph: graph,
-  });
-  assert.deepEqual(owned([".github/workflows/ci.yml"]), {parity: true});
-  assert.deepEqual(owned([], true), {parity: true});
-  assert.deepEqual(owned(["lib/main.dart"]), {parity: false});
-  assert.deepEqual(owned(["tool/design/check_design_parity.mjs"]), {parity: true});
-  assert.throws(() => toolsOwnDesignChecks({plan: {complete: false}}), /incomplete/);
-  const broken = structuredClone(toolsManifest);
-  broken.tools.find(tool => tool.id === "design:parity-gate").checks = [];
-  assert.throws(() => owned([], true, broken), /no longer provides/);
-  const ci = workflow("ci.yml"), flutter = workflow("flutter-ci.yml");
-  assert.ok(ci.includes("design_parity_in_tools: $" + "{{ needs.plan.outputs.tools_owns_design_parity == 'true' }}"));
-  assert.ok(flutter.includes("if: $" + "{{ !inputs.design_parity_in_tools }}"));
-  assert.match(flutter, /design_parity_in_tools:[\s\S]*?default: false/u);
-});
-
-
 test("complete source preflight runs beside the lanes and Required CI demands it", () => {
   const ci = workflow("ci.yml");
   const block = ci.slice(ci.indexOf("  source-preflight:\n"), ci.indexOf("  tools:\n"));
@@ -2100,7 +2081,7 @@ test("Tools check shells request no capture proof", context => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "capture-tool-flags-"));
   context.after(() => fs.rmSync(root, {recursive: true, force: true}));
   fs.writeFileSync(path.join(root, "node"), `#!${process.execPath}\nconsole.log(JSON.stringify({args:process.argv.slice(2),binding:process.env.CAPTURE_BINDING}));\n`, {mode: 0o755});
-  fs.writeFileSync(path.join(root, "bucket-tools.txt"), "design:parity-gate\nmarketing:website-build\n");
+  fs.writeFileSync(path.join(root, "bucket-tools.txt"), "design:component-contracts\nmarketing:website-build\n");
   for (const name of ["Check affected tools", "Check tool categories"]) {
     const step = extractSteps(source).find(s => s.name === name);
     const declaration = namedStep(source, name);
@@ -2114,7 +2095,7 @@ test("Tools check shells request no capture proof", context => {
       assert.equal(result.status, 0, result.stderr);
       const actual = JSON.parse(result.stdout);
       if (name === "Check tool categories") {
-        assert.deepEqual(actual.args.slice(0, 4), ["tool/run.mjs", "check", "design:parity-gate", "marketing:website-build"]);
+        assert.deepEqual(actual.args.slice(0, 4), ["tool/run.mjs", "check", "design:component-contracts", "marketing:website-build"]);
       }
       assert.ok(actual.args.includes("--marketing-checks-in-react"));
       // Outside the nightly (VISUAL_REPORT cleared here, since the nightly job

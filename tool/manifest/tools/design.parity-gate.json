@@ -2,42 +2,10 @@
   "id": "design:parity-gate",
   "category": "design",
   "path": "tool/design/check_design_parity.mjs",
-  "command": "node tool/design/check_design_parity.mjs --check",
-  "surface": "local-read",
-  "status": "active",
-  "ciRequirements": {
-    "repositoryView": "full",
-    "setup": [
-      "node",
-      "root-npm",
-      "flutter",
-      "flutter-pub"
-    ]
-  },
-  "description": "Runs explicit source design invariants; identical registered scanner commands execute once in the shared tool runner. Snapshot handoff checks and advisory reports are separate explicit CLI options.",
-  "checks": [
-    "node --check tool/design/check_design_parity.mjs",
-    "node --test tool/design/check_design_parity.test.mjs",
-    "node --test tool/design/component_concepts.test.mjs",
-    "node tool/design/check_component_contracts.mjs",
-    "node tool/design/check_widget_classification.mjs",
-    "node tool/design/check_new_widget_inventory.mjs --check --no-write",
-    "node --test tool/design/build_widget_similarity.test.mjs",
-    "node tool/design/check_widget_pattern_families.mjs --check",
-    "node tool/ui_capture/check_route_inventory.mjs --check",
-    "node tool/ui_capture/check_capture_coverage.mjs --check",
-    "node tool/design/check_host_shell_coverage.mjs",
-    "node tool/design/check_screen_coverage.mjs --check",
-    "node tool/design/check_screen_contracts.mjs --check",
-    "node tool/design/build_host_feature_responsibilities.mjs --check",
-    "node tool/design/check_screen_top_bar_contracts.mjs --check",
-    "node tool/design/check_widgetbook_contract_refs.mjs --check",
-    "node tool/design/check_widgetbook_coverage.mjs --check",
-    "node tool/design/check_widget_dedupe_probes.mjs",
-    "node tool/design/check_reference_screens.mjs --check --summary"
-  ],
+  "status": "retired",
+  "description": "Ran 19 registered design and capture checks in a row as one command, npm run design:parity:check, with advisory reports behind --reports.",
   "role": "finder",
-  "impactPaths": [
-    "tool/design/check_design_parity.test.mjs"
-  ]
+  "retiredOn": "2026-12-22",
+  "reason": "Every check it ran belongs to its own active manifest entry, and the Tools lane selects each one by the files it reads. Five entries (component contracts, screen contracts, widget classification, Host shell coverage and Host feature responsibilities) gained the Dart paths they read, because on an ordinary Dart change only this gate ran them. It was advisory in Flutter CI. Run one check with node tool/run.mjs check <id>.",
+  "lastCommit": "e6e2145681b4198f222eafb7a8e6e08bb71b5233"
 }

@@ -249,11 +249,10 @@ These failure modes recurred while executing consolidation orders:
 5. When deleting a widget class, remove `class X extends … {` through its
    closing `}` in column 0, then search `lib/` and `widgetbook/lib` (excluding
    `*.g.dart`) for the name and assert zero references remain.
-6. Registries go stale after any widget add, delete or rename. Refresh them
-   through the canonical orchestrator so classification, fingerprints,
-   similarity, Widgetbook coverage and seeded probes share one path:
+6. Registries go stale after any widget add, delete or rename. Check
+   classification, similarity, Widgetbook coverage and the seeded probes:
    `dart pub get -C tool/widget_dedupe` then
-   `node tool/design/check_design_parity.mjs --check`.
+   `node tool/run.mjs check design:widget-classification-check design:widget-similarity-registry design:widgetbook-coverage design:widget-dedupe-probes`.
 7. **Similarity cluster ids are unstable.** The on-demand similarity report
    renumbers clusters on every run. Ledger entries in `decisions.json` must
    carry member names; match candidates against decisions by member set, never
