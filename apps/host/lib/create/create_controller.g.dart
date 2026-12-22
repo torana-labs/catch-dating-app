@@ -73,7 +73,7 @@ final class CreateControllerProvider
   }
 }
 
-String _$createControllerHash() => r'ca0eafb532de91d5b292411064de799b82aa65dd';
+String _$createControllerHash() => r'941c89f985b3e3f308d78c3bb5e6e4f209cffecb';
 
 /// The create flow: the draft as the form, the create command once the
 /// basics and the date are in, and the details, preferences and publication
