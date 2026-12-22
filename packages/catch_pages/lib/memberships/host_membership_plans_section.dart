@@ -70,7 +70,8 @@ class HostMembershipPlansList extends StatelessWidget {
   final List<HostMembershipPlan> plans;
   final HostMembership? currentMembership;
 
-  /// The currency the plans' prices are in.
+  /// The organizer's market currency: a plan's prices are in it unless the
+  /// plan carries its own terms.
   final String currency;
   final ValueChanged<HostMembershipPlan> onOpenPlan;
 
@@ -97,7 +98,7 @@ class HostMembershipPlansList extends StatelessWidget {
                 : hostMembershipPlanPriceSummary(
                     l10n,
                     plan,
-                    currency: currency,
+                    currency: plan.termsOr(currency).currency,
                   ),
             icon: CatchIcons.membership,
             // A current member cannot buy a second membership here.
