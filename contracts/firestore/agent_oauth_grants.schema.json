@@ -23,7 +23,8 @@
     "used",
     "revoked",
     "createdAt",
-    "expiresAt"
+    "expiresAt",
+    "connectedAt"
   ],
   "properties": {
     "schemaVersion": {
@@ -114,6 +115,10 @@
     },
     "expiresAt": {
       "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    },
+    "connectedAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp",
+      "description": "When the team member approved the connection; every later token carries it."
     }
   },
   "x-firestore-collection": "agentOAuthGrants",

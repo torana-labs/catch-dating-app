@@ -12,7 +12,9 @@
   "exportedFunctions": [
     "agentDoor",
     "getAgentConnection",
-    "decideAgentConnection"
+    "decideAgentConnection",
+    "listAgentConnections",
+    "disconnectAgent"
   ],
   "newCollectionRationale": {
     "whyNotAnExistingCollection": "Codes and tokens are looked up by the hash of a secret on every MCP call and revoked as a family. assistantOAuthGrants is the Sales door's, bound to an assistant client under sales_private rules; keeping organizer grants apart means neither door can ever read the other's tokens.",
@@ -20,9 +22,12 @@
       "agentDoor",
       "getAgentConnection",
       "decideAgentConnection",
+      "listAgentConnections",
+      "disconnectAgent",
       "functions/src/commands/agentDoor/door.ts",
       "functions/src/commands/agentDoor/mcp.ts",
-      "functions/src/platform/agentAccess/oauth.ts"
+      "functions/src/platform/agentAccess/oauth.ts",
+      "functions/src/commands/agentDoor/connections.ts"
     ]
   }
 }

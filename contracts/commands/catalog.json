@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "Every command the website try-it tools, Catch Host, the catch CLI, organizers' connected agents and later WhatsApp call. One entry per command: one callable, its payload and response schemas (which share contracts/shared/command_envelope.schema.json), what it may change, the scope an agent's grant needs to call it, who may call it and which surfaces call it today (a surface is listed only once its client calls the command; Catch Host still reaches the other capabilities through the older callables that share each command's core). functions/src/commands/catalog.test.ts keeps this file, the schemas and the Functions exports in step.",
+  "description": "Every command the website try-it tools, Catch Host, the catch CLI, organizers' connected agents and later WhatsApp call. One entry per command: one callable, its payload and response schemas (which share contracts/shared/command_envelope.schema.json), what it may change, the scope an agent's grant needs to call it, who may call it and which surfaces call it today (a surface is listed only once its client calls the command; Catch Host still reaches the other capabilities through the older callables that share each command's core). reads lists what a connected agent may look up: it changes nothing, so it has no preview, receipt or effect class. functions/src/commands/catalog.test.ts keeps this file, the schemas and the Functions exports in step.",
   "effectClasses": {
     "draft": "Writes only the caller's own private, unpublished records.",
     "publishes": "Makes something visible to the public or to guests.",
@@ -12,8 +12,33 @@
       "title": "Create private drafts",
       "description": "Create and change private drafts, such as draft events, forms, guest lists, plans and tracked links. Nothing is published or sent to guests.",
       "sensitive": false
+    },
+    "events:read": {
+      "title": "See your events",
+      "description": "See your upcoming, past, canceled and draft events, with their details and how many people booked, joined the waitlist and checked in.",
+      "sensitive": false
     }
   },
+  "reads": [
+    {
+      "readId": "events.list",
+      "scope": "events:read",
+      "caller": "organizer_manager",
+      "surfaces": ["agent"],
+      "inputSchema": "contracts/agent_reads/list_events_input.schema.json",
+      "outputSchema": "contracts/agent_reads/list_events_output.schema.json",
+      "summary": "List the organizer's events a page at a time: upcoming (soonest first), past or canceled (newest first), or private drafts. Use it to find the eventId other tools need."
+    },
+    {
+      "readId": "events.get",
+      "scope": "events:read",
+      "caller": "organizer_manager",
+      "surfaces": ["agent"],
+      "inputSchema": "contracts/agent_reads/get_event_input.schema.json",
+      "outputSchema": "contracts/agent_reads/get_event_output.schema.json",
+      "summary": "Read one of the organizer's events: its time, place, description, price, capacity and guest counts."
+    }
+  ],
   "commands": [
     {
       "commandId": "workspace.ensure",

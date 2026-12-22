@@ -36,6 +36,9 @@ const allowedFeatureImports = new Map([
   // site lead client (features/marketing); Explore ends with their capture.
   ["discovery", new Set(["home", "marketing"])],
   ["home", new Set(["discovery", "marketing", "organizers", "waitlist"])],
+  // The agent consent page and the connected agents sign members in with the
+  // one shared sign-in sheet.
+  ["agents", new Set(["account"])],
   // The host billing portal signs owners in with the one shared sign-in sheet.
   ["hostBilling", new Set(["account"])],
   ["host", new Set(["marketing"])],

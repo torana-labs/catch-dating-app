@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/agent_reads/list_events_input.schema.json",
+  "title": "ListEventsAgentInput",
+  "description": "Input of the events.list agent read.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "when": {
+      "enum": [
+        "upcoming",
+        "past",
+        "cancelled",
+        "drafts"
+      ],
+      "default": "upcoming",
+      "description": "upcoming also holds events on now. drafts are private to the team."
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50,
+      "default": 20
+    },
+    "cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "description": "nextCursor from the previous page, with the same when."
+    }
+  }
+}

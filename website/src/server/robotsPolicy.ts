@@ -19,8 +19,8 @@ export const ALLOWED_CRAWLERS = Object.freeze([
 ]);
 
 // Paths no crawler reads: private flows, tokens and transactional pages.
-export const PRIVATE_PATHS = Object.freeze(["/api/", "/_legacy/", "/booking/", "/offer/", "/account/", "/host/billing/", "/join/",
-  "/event-update/", "/rehearse/", "/invite/", "/rsvp/", "/f/", "/demo/", "/claim/", "/listings/",
+export const PRIVATE_PATHS = Object.freeze(["/api/", "/_legacy/", "/booking/", "/offer/", "/account/", "/host/billing/", "/host/agents/", "/agents/",
+  "/join/",   "/event-update/", "/rehearse/", "/invite/", "/rsvp/", "/f/", "/demo/", "/claim/", "/listings/",
   "/itinerary/", "/ids/", "/hotel/", "/trip/", "/runsheet/", "/hampers/", "/family/"]);
 
 export function robotsPolicy(indexing: boolean): MetadataRoute.Robots {

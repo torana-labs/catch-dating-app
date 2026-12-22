@@ -1,0 +1,137 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/list_agent_connections_response.schema.json",
+  "title": "ListAgentConnectionsCallableResponse",
+  "description": "The agents connected to each organizer the caller manages. An owner sees every team member's agents; anyone else sees only their own.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "organizers"
+  ],
+  "definitions": {
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "description",
+        "sensitive"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z.]*:(?:read|write)$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "sensitive": {
+          "type": "boolean",
+          "description": "Covers contact details or money. The consent screen leaves it unticked."
+        }
+      }
+    },
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "connectionId",
+        "agentName",
+        "memberName",
+        "mine",
+        "scopes",
+        "connectedAt",
+        "lastActiveAt"
+      ],
+      "properties": {
+        "connectionId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{22,64}$"
+        },
+        "agentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "memberName": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200,
+          "description": "The team member who connected it; null when their name isn't known, such as after they leave the team."
+        },
+        "mine": {
+          "type": "boolean",
+          "description": "Whether the caller connected it."
+        },
+        "scopes": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/definitions/scope"
+          }
+        },
+        "connectedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 40
+        },
+        "lastActiveAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 40,
+          "description": "When the agent last fetched a token, which is within an hour before its last call."
+        }
+      }
+    }
+  },
+  "properties": {
+    "organizers": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "organizerId",
+          "name",
+          "role",
+          "agents"
+        ],
+        "properties": {
+          "organizerId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "host"
+            ]
+          },
+          "agents": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/definitions/agent"
+            }
+          }
+        }
+      }
+    }
+  }
+}

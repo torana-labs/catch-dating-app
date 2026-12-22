@@ -1,3 +1,4 @@
+import {Timestamp} from "firebase-admin/firestore";
 import {
   decideConnection, OAuthError, readPendingConnection, type OAuthDeps,
   type OAuthDoor,
@@ -21,7 +22,7 @@ export const AGENT_OAUTH_DOOR: OAuthDoor = {
   allowedHosts: () => agentDoorHosts(),
   consentPath: "/agents/connect",
   tokenPrefix: "oa",
-  requestFields: {memberUid: null, organizerId: null},
+  requestFields: {memberUid: null, organizerId: null, connectedAt: null},
 };
 
 /** The hosts an issuer may be named for: the website's origins. */
@@ -109,7 +110,7 @@ export async function decideAgentConnection(deps: OAuthDeps,
       const subject: AgentSubject = {memberUid, organizerId,
         scope: AGENT_OAUTH_DOOR.scopes.filter((scope) => ticked.has(scope))
           .join(" ")};
-      return {...subject};
+      return {...subject, connectedAt: Timestamp.fromDate(deps.now())};
     },
   });
 }

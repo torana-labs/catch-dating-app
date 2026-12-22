@@ -5,11 +5,14 @@ import {readFileSync} from "node:fs";
 import path from "node:path";
 import Ajv from "ajv";
 import {test} from "node:test";
+import {Timestamp} from "firebase-admin/firestore";
 import type {CallableRequest} from "firebase-functions/v2/https";
 import {
   handleOAuth, type DoorRequest, type DoorResponse,
 } from "../../platform/agentAccess/oauth";
-import {AGENT_COMMAND_TOOLS} from "../../shared/generated/agentCommandTools";
+import {
+  AGENT_COMMAND_TOOLS, AGENT_READ_TOOLS,
+} from "../../shared/generated/agentCommandTools";
 import {BRAND} from "../../shared/generated/brand";
 import {FakeFirestore} from "../../shared/testing/fakeFirestore";
 import {validateCreatePromotionKitCallablePayload} from
@@ -17,10 +20,14 @@ import {validateCreatePromotionKitCallablePayload} from
 import {
   AGENT_OAUTH_DOOR, decideAgentConnection, readAgentConnection,
 } from "./door";
+import {
+  disconnectAgent, listAgentConnections, managedOrganizers,
+} from "./connections";
 import {AGENT_COMMAND_HANDLERS} from "./handlers";
 import {
   agentIdempotencyKey, APPLY_DRAFT, handleMcp, type AgentDoorDeps,
 } from "./mcp";
+import {AGENT_READ_HANDLERS} from "./reads";
 
 // The organizer door end to end: a team member connects an agent for one
 // organizer they manage, and the agent's tools run the catalog commands
@@ -66,9 +73,10 @@ function call(method: string, path: string, options: {body?: unknown;
 function fixture() {
   const db = new FakeFirestore({
     "organizers/org-one": {hostUserId: "owner-uid", ownerUserId: "owner-uid",
-      hostUserIds: ["owner-uid", "member-uid"]},
+      hostUserIds: ["owner-uid", "member-uid"], hostProfiles: []},
     "organizers/org-two": {hostUserId: "member-uid",
-      ownerUserId: "member-uid", hostUserIds: ["member-uid"]},
+      ownerUserId: "member-uid", hostUserIds: ["member-uid"],
+      hostProfiles: []},
     "events/event-one": {organizerId: "org-one"},
     "events/event-two": {organizerId: "org-two"},
   });
@@ -83,7 +91,8 @@ function fixture() {
   };
   const deps: AgentDoorDeps = {
     db: db as unknown as FirebaseFirestore.Firestore, now: () => NOW,
-    phoneOf: async (uid) => uid === "member-uid" ? "+919800000001" : null,
+    phoneOf: async (uid) => ({"member-uid": "+919800000001",
+      "owner-uid": "+919800000002"})[uid] ?? null,
     handlers: {createPromotionKit: handler, importGuestList: handler},
   };
   return {db, deps, requests};
@@ -118,16 +127,17 @@ async function pending(f: ReturnType<typeof fixture>) {
   return {clientId, requestId: location.searchParams.get("connect") as string};
 }
 
-async function connect(f: ReturnType<typeof fixture>) {
+async function connect(f: ReturnType<typeof fixture>,
+  scopes = ["drafts:write"], member = "member-uid", organizerId = "org-one") {
   const {clientId, requestId} = await pending(f);
-  const {redirectUrl} = await decideAgentConnection(f.deps, "member-uid",
-    {requestId, decision: "approve", organizerId: "org-one",
-      scopes: ["drafts:write"]});
+  const {redirectUrl} = await decideAgentConnection(f.deps, member,
+    {requestId, decision: "approve", organizerId, scopes});
   const code = new URL(redirectUrl).searchParams.get("code") as string;
   const token = await authServer(f, "POST", "/oauth/token", {body: {
     grant_type: "authorization_code", code, code_verifier: VERIFIER,
     redirect_uri: REDIRECT, client_id: clientId}});
-  return token.body as {access_token: string; scope: string};
+  return {clientId, ...token.body as {access_token: string;
+    refresh_token: string; scope: string}};
 }
 
 function toolText(reply: {result?: Data}): string {
@@ -141,7 +151,11 @@ test("every agent command has a handler and requires an event", () => {
     assert.ok((tool.inputSchema.required as string[]).includes("eventId"),
       tool.commandId);
   }
-  assert.deepEqual([...AGENT_OAUTH_DOOR.scopes], ["drafts:write"]);
+  for (const tool of AGENT_READ_TOOLS) {
+    assert.ok(AGENT_READ_HANDLERS[tool.readId], tool.readId);
+  }
+  assert.deepEqual([...AGENT_OAUTH_DOOR.scopes],
+    ["drafts:write", "events:read"]);
 });
 
 test("a team member approves an agent for an organizer they manage, with the scopes they tick", async () => {
@@ -149,7 +163,8 @@ test("a team member approves an agent for an organizer they manage, with the sco
   const {requestId} = await pending(f);
   const view = await readAgentConnection(f.deps, requestId);
   assert.equal(view.clientName, "Example Agent");
-  assert.deepEqual(view.scopes.map((scope) => scope.id), ["drafts:write"]);
+  assert.deepEqual(view.scopes.map((scope) => scope.id),
+    ["drafts:write", "events:read"]);
   await assert.rejects(decideAgentConnection(f.deps, "member-uid",
     {requestId, decision: "approve", scopes: ["drafts:write"]}),
   /Choose the organizer/u);
@@ -282,3 +297,189 @@ const AGENT_ID_FIELDS: Record<string, string> = {
   agentOAuthClients: "oauthClientId", agentOAuthRequests: "requestId",
   agentOAuthGrants: "grantId", agentDoorBudgets: "budgetId",
 };
+
+const at = (iso: string) => Timestamp.fromDate(new Date(iso));
+
+/** An organizer's event as Firestore holds it, with fields no agent sees. */
+function event(startsAt: string, endsAt: string, extra: Data = {}): Data {
+  return {organizerId: "org-one", publicationState: "published",
+    status: "active", name: "Harbor Lane Run", startTime: at(startsAt),
+    endTime: at(endsAt), eventTimezone: "Asia/Kolkata", capacityLimit: 30,
+    meetingLocation: {name: "Harbor Gate", address: "1 Harbor Lane",
+      notes: "By the clock", latitude: 18.9, longitude: 72.8},
+    description: "An easy 5K.", priceInPaise: 50000, currency: "INR",
+    listing: "listed", bookedCount: 12, waitlistedCount: 2, checkedInCount: 0,
+    genderCounts: {women: 7, men: 5}, crossPathsPairHeldCount: 1,
+    adminSearch: {tokens: ["harbor"]}, ...extra};
+}
+
+function withEvents() {
+  const f = fixture();
+  f.db.put("events/soon", event("2026-12-23T01:00:00Z", "2026-12-23T03:00:00Z"));
+  f.db.put("events/now", event("2026-12-21T09:00:00Z", "2026-12-21T11:00:00Z"));
+  f.db.put("events/later", event("2026-12-28T01:00:00Z", "2026-12-28T03:00:00Z"));
+  f.db.put("events/over", event("2026-12-01T01:00:00Z", "2026-12-01T03:00:00Z"));
+  f.db.put("events/off", event("2026-12-24T01:00:00Z", "2026-12-24T03:00:00Z",
+    {status: "cancelled", cancellationReason: "Rain"}));
+  f.db.put("events/draft", event("2027-01-02T01:00:00Z", "2027-01-02T03:00:00Z",
+    {publicationState: "private"}));
+  f.db.put("events/demo", event("2026-12-22T01:00:00Z", "2026-12-22T03:00:00Z",
+    {synthetic: true}));
+  f.db.put("events/theirs", event("2026-12-23T01:00:00Z",
+    "2026-12-23T03:00:00Z", {organizerId: "org-two"}));
+  return f;
+}
+
+/** A tool's structured result, held to its published output contract. */
+async function readTool(f: ReturnType<typeof fixture>, token: string,
+  name: string, args: Data, file: string): Promise<Data> {
+  const reply = await mcp(f, token, "tools/call", {name, arguments: args});
+  assert.notEqual(reply.result?.isError, true, JSON.stringify(reply));
+  const output = reply.result?.structuredContent as Data;
+  const validate = new Ajv({strict: false, validateSchema: false,
+    formats: {"date-time": true}}).compile(JSON.parse(readFileSync(path.join(
+    __dirname, "../../../../contracts/agent_reads", file), "utf8")));
+  assert.ok(validate(output), JSON.stringify(validate.errors));
+  return output;
+}
+
+test("an agent finds its organizer's events in the app's order, and nobody else's", async () => {
+  const f = withEvents();
+  const {access_token: token} = await connect(f, ["events:read"]);
+  const ids = async (args: Data) => ((await readTool(f, token, "events_list",
+    args, "list_events_output.schema.json")).events as Data[])
+    .map((item) => `${item.eventId}:${item.state}`);
+  assert.deepEqual(await ids({}), ["now:live", "soon:upcoming",
+    "later:upcoming"]);
+  assert.deepEqual(await ids({when: "past"}), ["over:past"]);
+  assert.deepEqual(await ids({when: "cancelled"}), ["off:cancelled"]);
+  assert.deepEqual(await ids({when: "drafts"}), ["draft:draft"]);
+
+  const seen: string[] = [];
+  let cursor: unknown;
+  do {
+    const page = await readTool(f, token, "events_list",
+      {limit: 1, ...(cursor ? {cursor} : {})},
+      "list_events_output.schema.json");
+    seen.push(...(page.events as Data[]).map((item) => String(item.eventId)));
+    cursor = page.nextCursor;
+  } while (cursor);
+  assert.deepEqual(seen, ["now", "soon", "later"]);
+});
+
+test("an event read names its fields, so counts by gender or pair never leave", async () => {
+  const f = withEvents();
+  const {access_token: token} = await connect(f, ["events:read"]);
+  const {event: found} = await readTool(f, token, "events_get",
+    {eventId: "soon"}, "get_event_output.schema.json") as {event: Data};
+  assert.equal(found.address, "1 Harbor Lane");
+  assert.deepEqual(found.price, {amountMinor: 50000, currency: "INR"});
+  assert.equal(found.booked, 12);
+  assert.doesNotMatch(JSON.stringify(found), /gender|women|pair|token/iu);
+});
+
+test("event reads refuse other organizers' events, odd input and a missing scope", async () => {
+  const f = withEvents();
+  const {access_token: token} = await connect(f, ["events:read"]);
+  const refused = async (name: string, args: Data) => {
+    const reply = await mcp(f, token, "tools/call", {name, arguments: args});
+    assert.equal(reply.result?.isError, true, JSON.stringify(args));
+    return toolText(reply);
+  };
+  const theirs = await refused("events_get", {eventId: "theirs"});
+  // Another organizer's event and no event at all read the same.
+  assert.equal(theirs, await refused("events_get", {eventId: "none"}));
+  await refused("events_get", {eventId: "a/b"});
+  await refused("events_list", {when: "all"});
+  await refused("events_list", {limit: 51});
+  await refused("events_list", {cursor: "nonsense"});
+  await refused("events_list", {organizerId: "org-two"});
+  // This agent wasn't granted drafts, so it has no drafting tools.
+  const tools = (await mcp(f, token, "tools/list")).result?.tools as
+    Array<{name: string; annotations: {readOnlyHint: boolean}}>;
+  assert.deepEqual(tools.map((tool) => tool.name),
+    ["events_list", "events_get"]);
+  assert.ok(tools.every((tool) => tool.annotations.readOnlyHint));
+  const drafter = await connect(f, ["drafts:write"]);
+  const denied = await mcp(f, drafter.access_token, "tools/call",
+    {name: "events_list", arguments: {}});
+  assert.equal(denied.error?.code, -32602);
+});
+
+test("members see their own agents, and the owner sees the whole team's", async () => {
+  const f = fixture();
+  await connect(f, ["events:read"]);
+  await connect(f, ["drafts:write"], "owner-uid");
+  f.db.put("organizers/org-one", {hostUserId: "owner-uid",
+    ownerUserId: "owner-uid", hostUserIds: ["owner-uid", "member-uid"],
+    name: "Harbor Lane Runners", hostProfiles: [
+      {uid: "member-uid", displayName: "Asha", avatarUrl: null, role: "host"}]});
+  assert.deepEqual((await managedOrganizers(f.deps.db, "member-uid"))
+    .map((item) => `${item.organizerId}:${item.role}`),
+  ["org-two:owner", "org-one:host"]);
+  const mine = await listAgentConnections(f.deps, "member-uid", "org-one");
+  assert.equal(mine.organizers[0].agents.length, 1);
+  assert.equal(mine.organizers[0].agents[0].mine, true);
+  assert.equal(mine.organizers[0].agents[0].connectedAt, NOW.toISOString());
+  assert.deepEqual(mine.organizers[0].agents[0].scopes.map((s) => s.id),
+    ["events:read"]);
+  const owner = await listAgentConnections(f.deps, "owner-uid");
+  assert.deepEqual(owner.organizers[0].agents.map((agent) =>
+    [agent.memberName, agent.mine]).sort(), [["Asha", false], [null, true]]
+    .sort());
+  await assert.rejects(listAgentConnections(f.deps, "stranger-uid", "org-one"),
+    /owners and managers/u);
+  // No token or token hash reaches a client.
+  assert.doesNotMatch(JSON.stringify(owner), /oa_|grantId|codeChallenge/u);
+});
+
+test("disconnecting ends an agent on its next call, by its member or the owner only", async () => {
+  const f = fixture();
+  const agent = await connect(f, ["events:read"]);
+  const others = await connect(f, ["events:read"], "owner-uid");
+  const [mine] = (await listAgentConnections(f.deps, "member-uid", "org-one"))
+    .organizers[0].agents;
+  const ownersId = (await listAgentConnections(f.deps, "owner-uid", "org-one"))
+    .organizers[0].agents.find((item) => item.mine)?.connectionId as string;
+  // A member can't end the owner's, and org-two can't name org-one's.
+  await assert.rejects(disconnectAgent(f.deps, "member-uid",
+    {organizerId: "org-one", connectionId: ownersId}), /can't disconnect/u);
+  await assert.rejects(disconnectAgent(f.deps, "member-uid",
+    {organizerId: "org-two", connectionId: mine.connectionId}),
+  /can't disconnect/u);
+
+  const input = {organizerId: "org-one", connectionId: mine.connectionId};
+  assert.deepEqual(await disconnectAgent(f.deps, "owner-uid", input),
+    {disconnected: true});
+  assert.deepEqual(await disconnectAgent(f.deps, "owner-uid", input),
+    {disconnected: true});
+  const stopped = call("POST", "/mcp", {body: {jsonrpc: "2.0", id: 1,
+    method: "tools/list"},
+  headers: {authorization: `Bearer ${agent.access_token}`}});
+  await handleMcp(stopped.req, stopped.res, f.deps);
+  assert.equal(stopped.reply.status, 401);
+  const refreshed = await authServer(f, "POST", "/oauth/token", {body: {
+    grant_type: "refresh_token", refresh_token: agent.refresh_token,
+    client_id: agent.clientId}});
+  assert.equal(refreshed.status, 400);
+  assert.deepEqual((await listAgentConnections(f.deps, "member-uid",
+    "org-one")).organizers[0].agents, []);
+  // The owner's own agent still works.
+  assert.ok((await mcp(f, others.access_token, "tools/list")).result);
+});
+
+test("a connection is still one row, with its first date, after its agent refreshes", async () => {
+  const f = fixture();
+  const agent = await connect(f, ["events:read"]);
+  const later = new Date(NOW.getTime() + 50 * 60_000);
+  f.deps.now = () => later;
+  const refreshed = await authServer(f, "POST", "/oauth/token", {body: {
+    grant_type: "refresh_token", refresh_token: agent.refresh_token,
+    client_id: agent.clientId}});
+  assert.equal(refreshed.status, 200);
+  const {agents} = (await listAgentConnections(f.deps, "member-uid",
+    "org-one")).organizers[0];
+  assert.equal(agents.length, 1);
+  assert.equal(agents[0].connectedAt, NOW.toISOString());
+  assert.equal(agents[0].lastActiveAt, later.toISOString());
+});

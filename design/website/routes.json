@@ -1299,6 +1299,98 @@
       }
     },
     {
+      "id": "host_agents",
+      "kind": "static",
+      "path": "/host/agents/",
+      "pageKey": "host_agents",
+      "source": "website/src/features/agents/ConnectedAgentsPage.tsx",
+      "metaKey": "host_agents",
+      "staticOutput": "postbuild",
+      "indexing": "noindex-follow",
+      "sitemap": "excluded",
+      "notes": "The team's connected AI agents on the web (no board; drawn from the system): each agent with who connected it, when, what it may do and Disconnect. The owner sees every member's agents and others see their own (listAgentConnections, disconnectAgent). Signed out it offers the phone-code sign-in sheet. Private: noindex, out of the sitemap, no analytics.",
+      "review": {
+        "priority": "p1",
+        "status": "ready",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "signed-out",
+          "loading",
+          "agents",
+          "several-organizers",
+          "confirm",
+          "disconnected",
+          "empty",
+          "no-organizers",
+          "failed"
+        ],
+        "stateCoverage": {
+          "storybook": [
+            "signed-out",
+            "loading",
+            "agents",
+            "several-organizers",
+            "confirm",
+            "disconnected",
+            "empty",
+            "no-organizers",
+            "failed"
+          ],
+          "manual": []
+        }
+      }
+    },
+    {
+      "id": "agent_connect",
+      "kind": "static",
+      "path": "/agents/connect/",
+      "pageKey": "agent_connect",
+      "source": "website/src/features/agents/AgentConnectPage.tsx",
+      "metaKey": "agent_connect",
+      "staticOutput": "postbuild",
+      "indexing": "noindex-follow",
+      "sitemap": "excluded",
+      "notes": "The consent page an AI agent's sign-in opens with ?connect=<request> (no board; drawn from the system): one organizer, the permissions it asked for with the sensitive ones unticked, then Allow or Cancel, which return to the agent (getAgentConnection, decideAgentConnection). Signed out it offers the phone-code sign-in sheet. Private: noindex, out of the sitemap, no analytics.",
+      "review": {
+        "priority": "p1",
+        "status": "ready",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "signed-out",
+          "phone-needed",
+          "loading",
+          "one-organizer",
+          "several-organizers",
+          "no-organizers",
+          "expired",
+          "failed",
+          "answered",
+          "unsafe"
+        ],
+        "stateCoverage": {
+          "storybook": [
+            "signed-out",
+            "phone-needed",
+            "loading",
+            "one-organizer",
+            "several-organizers",
+            "no-organizers",
+            "expired",
+            "failed",
+            "answered",
+            "unsafe"
+          ],
+          "manual": []
+        }
+      }
+    },
+    {
       "id": "walkthrough_manage",
       "kind": "static",
       "path": "/start/walkthrough/manage/",
