@@ -4,7 +4,10 @@
   "priority": "P1",
   "captureIds": [
     "host_programmes_home_phone",
-    "host_programmes_home_desktop"
+    "host_programmes_home_desktop",
+    "host_programme_home_loading",
+    "host_programme_home_error",
+    "host_programme_home_empty"
   ],
-  "reason": "view=home with an organizerId opens the planner home from deterministic planner fixtures; legacy Programs links still redirect to Events and preserve organizer query parameters."
+  "reason": "view=home with an organizerId opens the planner home from deterministic planner fixtures; legacy Programs links still redirect to Events and preserve organizer query parameters. Its loading, error and empty states are captured on the route's own screen."
 }

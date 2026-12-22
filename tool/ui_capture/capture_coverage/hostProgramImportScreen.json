@@ -1,6 +1,11 @@
 {
   "routeId": "hostProgramImportScreen",
-  "status": "planned",
+  "status": "captured",
   "priority": "P1",
-  "reason": "Organizer program workspace route lands with the W1 slice; route captures are scheduled with the program golden pass."
+  "captureIds": [
+    "host_program_import",
+    "host_program_import_empty",
+    "host_program_import_error"
+  ],
+  "reason": "The route's own screen has deterministic captures with full data and in its empty and error states. The planner and staff import routes build one screen, so they share captures. The screen reads nothing before a file is picked, so it has no loading state; its empty state is the page before a file is picked."
 }

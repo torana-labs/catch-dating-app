@@ -191,7 +191,7 @@ export function printSummary(report, runDir) {
   for (const s of report.top.slice(0, 10)) lines.push(`  ${String(s.score).padStart(4)}  ${s.id}`);
   if (report.coverage) {
     const c = report.coverage.totals;
-    lines.push("", `Coverage: ${c.routes} routes, ${c.uncaptured} with no capture (${c.uncapturedScreens} screens), captured routes missing empty ${c.missingEmpty}, error ${c.missingError}, loading ${c.missingLoading}`);
+    lines.push("", `Coverage: ${c.routes} routes, ${c.covered} covered by another route's captures, ${c.uncaptured} with no capture (${c.uncapturedScreens} screens), captured routes missing empty ${c.missingEmpty}, error ${c.missingError}, loading ${c.missingLoading}`);
   }
   if (report.baseline) {
     const b = report.baseline;

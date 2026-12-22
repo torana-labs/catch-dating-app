@@ -14,7 +14,7 @@ import 'host_event_share_links.dart';
 
 final hostEventShareLinksWhatsappFragmentCapture = ScreenCaptureEntry(
   id: 'host_event_share_links_whatsapp_fragment',
-  routeIds: const <String>['hostAppEventManageScreen'],
+  routeIds: const <String>['hostEventShareScreen'],
   device: CaptureDevice.fragmentPhone,
   marketingFixtureKeys: const <String>[
     'hostOperations.event.shareLinks.whatsappLink',

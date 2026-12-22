@@ -1,6 +1,9 @@
 {
   "routeId": "hostCreateSavedAudienceScreen",
-  "status": "planned",
+  "status": "captured",
   "priority": "P1",
-  "reason": "The saved group screen on the system has no registered capture yet; the legacy editor captures retired with it."
+  "captureIds": [
+    "host_saved_group_new"
+  ],
+  "reason": "The route's own screen has deterministic captures. No empty, error or loading state of its own: it reads nothing before it draws."
 }

@@ -1,6 +1,12 @@
 {
   "routeId": "hostWorkAttendanceReportScreen",
-  "status": "planned",
+  "status": "captured",
   "priority": "P1",
-  "reason": "Attendance report lands with this slice; route captures are scheduled with the program golden pass."
+  "captureIds": [
+    "host_work_attendance_report",
+    "host_work_attendance_report_empty",
+    "host_work_attendance_report_loading",
+    "host_work_attendance_report_error"
+  ],
+  "reason": "The route's own screen has deterministic captures with full data and in its empty, error and loading states."
 }

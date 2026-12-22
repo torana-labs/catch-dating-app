@@ -6,5 +6,5 @@
     "host_customer_add",
     "host_add_person"
   ],
-  "reason": "Deterministic production-widget captures cover the listed Audience states in light and dark themes. Additional pending, failure and interaction states remain covered by focused widget tests where listed in feature contracts."
+  "reason": "Deterministic production-widget captures cover the listed Audience states in light and dark themes. Additional pending, failure and interaction states remain covered by focused widget tests where listed in feature contracts. No empty, error or loading state of its own: it is a form that reads nothing before it draws."
 }

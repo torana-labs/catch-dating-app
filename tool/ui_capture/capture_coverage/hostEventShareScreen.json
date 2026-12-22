@@ -1,6 +1,14 @@
 {
   "routeId": "hostEventShareScreen",
-  "status": "planned",
+  "status": "captured",
   "priority": "P2",
-  "reason": "Named continuation reuses existing feature content; its widget tests cover it. Add a deterministic route capture once a fixture for it joins the canonical capture manifest."
+  "captureIds": [
+    "host_event_share_public",
+    "host_event_share_invite_only",
+    "host_event_share_invite_only_empty",
+    "host_event_share_loading",
+    "host_event_share_links",
+    "host_event_share_links_whatsapp_fragment"
+  ],
+  "reason": "The route's own screen has deterministic captures with full data and in its empty and loading states. No error capture: the page keeps its spinner when the event cannot be read."
 }

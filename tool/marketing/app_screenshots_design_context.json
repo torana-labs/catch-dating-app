@@ -3379,7 +3379,7 @@
       "fixtureKey": "hostOperations.event.shareLinks",
       "captureId": "host_event_share_links",
       "routeIds": [
-        "hostAppEventManageScreen"
+        "hostEventShareScreen"
       ],
       "device": {
         "id": "generic-phone",
@@ -3426,7 +3426,7 @@
       "fixtureKey": "hostOperations.event.shareLinks.whatsappLink",
       "captureId": "host_event_share_links_whatsapp_fragment",
       "routeIds": [
-        "hostAppEventManageScreen"
+        "hostEventShareScreen"
       ],
       "device": {
         "id": "fragment-phone",

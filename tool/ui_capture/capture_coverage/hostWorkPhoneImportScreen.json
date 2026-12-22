@@ -1,6 +1,12 @@
 {
   "routeId": "hostWorkPhoneImportScreen",
-  "status": "planned",
+  "status": "captured",
   "priority": "P1",
-  "reason": "Synthetic phone flow tests render ready, retry and completion in both themes at normal and 200% text. Shared route-capture catalog registration remains part of the canonical program capture pass after dependency application."
+  "captureIds": [
+    "host_work_phone_import",
+    "host_work_phone_import_empty",
+    "host_work_phone_import_loading",
+    "host_work_phone_import_error"
+  ],
+  "reason": "The route's own screen has deterministic captures with full data and in its empty, error and loading states."
 }

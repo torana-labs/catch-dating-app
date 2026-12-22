@@ -396,10 +396,12 @@ function renderCoverage() {
   const c = R.coverage;
   if (!c) { sec.append(el("p", {class: "lead", text: "Coverage was not computed for this run."})); return; }
   const t = c.totals;
-  sec.append(el("p", {class: "lead", text: "The Host router mounts " + t.routes + " routes. " + t.captured + " have at least one capture in either catalog half; " + t.uncaptured + " have none (" + t.uncapturedScreens + " of them are screens, not redirects or aliases). Of the captured routes, " + t.missingEmpty + " have no empty state capture, " + t.missingError + " no error state and " + t.missingLoading + " no loading state; " + t.allStates + " have all three. A state capture is recognized by its id: " + Object.entries(c.statePatterns).map(([k, v]) => k + " /" + v + "/").join(", ") + "."}));
+  sec.append(el("p", {class: "lead", text: "The Host router mounts " + t.routes + " routes. " + t.captured + " have at least one capture in either catalog half; " + t.covered + " redirect to, or draw the same screen as, a captured route; " + t.uncaptured + " have none (" + t.uncapturedScreens + " of them are screens, not redirects or aliases). Of the captured routes, " + t.missingEmpty + " have no empty state capture, " + t.missingError + " no error state and " + t.missingLoading + " no loading state; " + t.allStates + " have all three. A state capture is recognized by its id: " + Object.entries(c.statePatterns).map(([k, v]) => k + " /" + v + "/").join(", ") + "."}));
   const cols = el("div", {class: "cols"});
-  const un = c.routes.filter(r => !r.captures.length);
+  const un = c.routes.filter(r => !r.captures.length && !r.coveredBy);
   cols.append(el("div", {}, el("h3", {text: "Routes with no capture (" + un.length + ")"}), table(["Route", "Path", "Policy"], un.map(r => [el("code", {text: r.id}), r.path, r.policy + (r.redirect ? ", redirect" : "") + (r.canonicalRouteId ? " to " + r.canonicalRouteId : "")]))));
+  const covered = c.routes.filter(r => r.coveredBy);
+  cols.append(el("div", {}, el("h3", {text: "Routes another route's captures cover (" + covered.length + ")"}), table(["Route", "Path", "Captured as"], covered.map(r => [el("code", {text: r.id}), r.path + (r.redirect ? ", redirect" : ""), el("code", {text: r.coveredBy})]))));
   const cap = c.routes.filter(r => r.captures.length);
   const yes = list => list.length ? String(list.length) : "no";
   cols.append(el("div", {}, el("h3", {text: "States per captured route (" + cap.length + ")"}), table(["Route", "Captures", "Empty", "Error", "Loading"], cap.map(r => [el("code", {text: r.id}), r.captures.length + (r.otherCatalog.length ? " (" + r.otherCatalog.length + " in the guest half)" : ""), yes(r.states.empty), yes(r.states.error), yes(r.states.loading)]), [1, 2, 3, 4])));

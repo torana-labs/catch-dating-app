@@ -6,7 +6,7 @@
   "surface": "local-read",
   "status": "active",
   "role": "operator",
-  "description": "Splits the full Tools matrix into six time-balanced buckets: every active tool goes to exactly one bucket by longest-first balancing over the measured seconds in tool/ci/tool_bucket_timings.json (unknown tools count as its defaultSeconds). ids and setup give one bucket's tools and CI setup requirements; regenerate rebuilds the timing file from saved bucket job logs.",
+  "description": "Splits the full Tools matrix into six time-balanced buckets: every active tool goes to exactly one bucket by longest-first balancing over the measured seconds in tool/ci/tool_bucket_timings.json (unknown tools count as its defaultSeconds). ids and setup give one bucket's tools and CI setup requirements; route sends an affected plan whose estimated single job exceeds its ten-minute budget to the buckets instead (the Tools preflight runs it); regenerate rebuilds the timing file from saved bucket job logs.",
   "ciRequirements": {
     "repositoryView": "full",
     "setup": [

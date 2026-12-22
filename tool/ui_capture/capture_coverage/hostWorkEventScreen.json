@@ -1,7 +1,12 @@
 {
   "routeId": "hostWorkEventScreen",
-  "status": "alias",
+  "status": "captured",
   "priority": "P1",
-  "canonicalRouteId": "hostEventRosterScreen",
-  "reason": "The staff work list event route opens the door (StaffEventScreen over DoorScreen) limited to the grant: it reuses the door captures, and widget tests cover the staff-only access line and the hidden manager actions."
+  "captureIds": [
+    "host_work_event",
+    "host_work_event_cancelled",
+    "host_work_event_loading",
+    "host_work_event_error"
+  ],
+  "reason": "The route's own screen has deterministic captures with full data and in its error and loading states. The staff work list opens its own door screen, limited to the grant. No empty state: the page shows one record or one set of settings."
 }

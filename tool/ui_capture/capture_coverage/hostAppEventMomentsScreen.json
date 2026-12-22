@@ -3,7 +3,10 @@
   "status": "captured",
   "priority": "P1",
   "captureIds": [
-    "host_event_moment_new"
+    "host_event_moment_new",
+    "host_event_moments_loading",
+    "host_event_moments_error",
+    "host_event_moments_empty"
   ],
-  "reason": "The new-moment editor, with its save dock, is captured. The scope loading, error, empty, list and mutation states wait for an authenticated organizer fixture in the canonical capture catalog."
+  "reason": "The new-moment editor, with its save dock, is captured. The scope loading, error, empty, list and mutation states wait for an authenticated organizer fixture in the canonical capture catalog. Its loading, error and empty states are captured on the route's own screen."
 }
