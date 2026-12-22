@@ -4,6 +4,7 @@
 export 'data/event_repository.dart';
 export 'data/event_stream_utils.dart';
 export 'data/private_event_preferences_repository.dart';
+export 'domain/collection_methods.dart';
 export 'domain/event.dart';
 export 'domain/event_constraints.dart';
 export 'domain/event_domain_readiness.dart';

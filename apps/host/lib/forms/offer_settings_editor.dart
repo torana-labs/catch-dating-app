@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:catch_events/data/private_event_preferences_repository.dart';
 import 'package:catch_events/data/private_event_setup_repository.dart';
+import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/forms/event_offer_preferences_controller.dart';
 import 'package:catch_host_app/forms/offer_settings_section.dart';
@@ -136,9 +137,9 @@ class _HostOfferSettingsEditorState
       _validityCustom = !hostOfferValidityChoices.contains(validity);
       if (_validityCustom) _customValidity.text = '$validity';
     }
-    final page = resolved['reusablePaymentPage'];
-    if (page is Map && page['url'] is String) {
-      _pageUrl.text = page['url'] as String;
+    final link = resolved['paymentLink'];
+    if (link is Map && link['url'] is String) {
+      _pageUrl.text = link['url'] as String;
       _reuseAttested = true;
     }
     _instructions.text = resolved['paymentInstructions'] as String? ?? '';
@@ -197,13 +198,11 @@ class _HostOfferSettingsEditorState
                 _committedInstructions.isNotEmpty
             ? EventSetupValue.set(_committedInstructions)
             : const EventSetupValue.clear(),
-        reusablePaymentPage:
+        paymentLink:
             _mode == HostOfferSettingsMode.reusablePage &&
                 _reuseAttested &&
                 isCanonicalPublicPaymentPageUrl(pageUrl)
-            ? EventSetupValue.set(
-                ReusableOrganizerPaymentPage(pageUrl, reusableForEvents: true),
-              )
+            ? EventSetupValue.set(PaymentLink.on(pageUrl))
             : const EventSetupValue.clear(),
       ),
     );

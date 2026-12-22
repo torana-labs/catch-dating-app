@@ -30,8 +30,7 @@
       "intents.expectedAmountMinor.value",
       "intents.offerValidityMinutes.value",
       "intents.paymentInstructions.value",
-      "intents.reusablePaymentPage.value.reusableForEvents",
-      "intents.reusablePaymentPage.value.url"
+      "intents.paymentLink.value.url"
     ],
     "confirmEventAssistanceDepartureCallablePayload": [
       "command.payload.checkpointRequest.dueAt"

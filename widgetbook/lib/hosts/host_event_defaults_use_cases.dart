@@ -1,4 +1,5 @@
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_defaults_details_body.dart';
 import 'package:catch_host_app/events/event_defaults_details_screen.dart';
@@ -30,13 +31,13 @@ Widget hostEventDefaultsDetailsBodyUseCase(BuildContext context) =>
           currency: 'INR',
           offerMessageTemplate: 'Your place is held for a day.',
           paymentInstructions: 'Pay on the page, then show the receipt.',
-          reusablePaymentPage: ReusableOrganizerPaymentPage(
-            'https://pay.example.com/sea-face',
-            reusableForEvents: true,
-          ),
+        ),
+        collectionMethods: OrganizerCollectionMethods(
+          paymentLink: PaymentLink.on('https://pay.example.com/sea-face'),
         ),
       ),
       onChange: (_) {},
+      onCollectionMethods: (_) {},
       onRetry: () {},
     );
 
@@ -65,5 +66,6 @@ Widget hostEventDefaultsDetailsScreenUseCase(BuildContext context) =>
       child: HostEventDefaultsDetailsScreen(
         organizerId: HostOperationsFixtures.primaryOrganizer.id,
         onChange: (_) {},
+        onCollectionMethods: (_) {},
       ),
     );

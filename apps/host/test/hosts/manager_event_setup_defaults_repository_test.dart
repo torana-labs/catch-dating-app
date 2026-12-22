@@ -133,14 +133,15 @@ void main() {
     );
   });
 
-  test('reusable link only serializes after explicit reusable attestation', () {
-    const invalid = ManagerEventSetupPreferences(
-      reusablePaymentPage: ReusableOrganizerPaymentPage(
-        'https://example.com/pay',
-        reusableForEvents: false,
-      ),
-    );
-    expect(invalid.isValid, isFalse);
+  test('the deprecated payment page is read but never kept or sent', () {
+    final preferences = ManagerEventSetupPreferences.fromSparseJson({
+      'currency': 'INR',
+      'reusablePaymentPage': {
+        'url': 'https://example.com/pay',
+        'reusableForEvents': true,
+      },
+    });
+    expect(preferences.toSparseJson(), {'currency': 'INR'});
     expect(
       () => ManagerEventSetupPreferences.fromSparseJson({
         'reusablePaymentPage': {

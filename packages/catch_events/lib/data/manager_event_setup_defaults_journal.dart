@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
+import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_platform/errors/app_error_context.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -21,6 +22,11 @@ class ManagerEventSetupDefaultsJournal {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(_key(userId, organizerId));
       if (raw == null) return null;
+      if (isLegacyPaymentPageCommand(raw)) {
+        // Settled, not replayed: see isLegacyPaymentPageCommand.
+        await prefs.remove(_key(userId, organizerId));
+        return null;
+      }
       final decoded = jsonDecode(raw);
       if (decoded is! Map) {
         throw const FormatException('Invalid pending defaults update');
@@ -50,7 +56,9 @@ class ManagerEventSetupDefaultsJournal {
       final key = _key(userId, request.organizerId);
       final existing = prefs.getString(key);
       final body = jsonEncode(request.toJson());
-      if (existing != null && existing != body) {
+      if (existing != null &&
+          existing != body &&
+          !isLegacyPaymentPageCommand(existing)) {
         throw StateError('Resolve the pending organizer defaults update first');
       }
       await prefs.setString(key, body);

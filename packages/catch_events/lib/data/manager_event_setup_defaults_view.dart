@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
+import 'package:catch_events/domain/collection_methods.dart';
+import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 /// Whether the server's organizer defaults view could be read completely.
@@ -29,12 +31,14 @@ class ManagerEventSetupDefaultsUnavailable implements Exception {
 }
 
 /// One read of `hostEventSetupDefaultViews/{organizerId}`: the defaults
-/// projection, hashes included, written ahead of time by the server.
+/// projection, hashes included, and the organizer's collection methods
+/// beside it, written ahead of time by the server.
 class ManagerEventSetupDefaultsView {
   const ManagerEventSetupDefaultsView({
     required this.organizerId,
     required this.sourceCoverage,
     this.defaults,
+    this.collectionMethods = OrganizerCollectionMethods.allOff,
     this.revision,
     this.evaluatedAt,
     this.incompleteSource,
@@ -43,21 +47,29 @@ class ManagerEventSetupDefaultsView {
   const ManagerEventSetupDefaultsView.missing(this.organizerId)
     : sourceCoverage = ManagerEventSetupDefaultsCoverage.missing,
       defaults = null,
+      collectionMethods = OrganizerCollectionMethods.allOff,
       revision = null,
       evaluatedAt = null,
       incompleteSource = null;
 
   /// A view with [defaults] as its complete projection.
   ManagerEventSetupDefaultsView.complete(
-    ManagerEventSetupDefaults this.defaults,
-  ) : organizerId = defaults.organizerId,
-      sourceCoverage = ManagerEventSetupDefaultsCoverage.complete,
-      revision = null,
-      evaluatedAt = null,
-      incompleteSource = null;
+    ManagerEventSetupDefaults this.defaults, {
+    this.collectionMethods = OrganizerCollectionMethods.allOff,
+  }) : organizerId = defaults.organizerId,
+       sourceCoverage = ManagerEventSetupDefaultsCoverage.complete,
+       revision = null,
+       evaluatedAt = null,
+       incompleteSource = null;
 
   /// Parses the document; [data] is null when it does not exist yet. A
   /// document for another organizer is a [FormatException].
+  ///
+  /// The top-level `collectionMethods` is the organizer's collection
+  /// methods. A document written before that field reads as every method
+  /// off, except a payment link the deprecated
+  /// `view.preferences.reusablePaymentPage` still shows; the server adds
+  /// the field at its next evaluation.
   factory ManagerEventSetupDefaultsView.fromFirestore({
     required String organizerId,
     required Map<String, Object?>? data,
@@ -91,6 +103,9 @@ class ManagerEventSetupDefaultsView {
       organizerId: organizerId,
       sourceCoverage: coverage,
       defaults: defaults,
+      collectionMethods: data.containsKey('collectionMethods')
+          ? OrganizerCollectionMethods.fromJson(data['collectionMethods'])
+          : _legacyCollectionMethods(data['view']),
       revision: revision,
       evaluatedAt: evaluatedAt.toDate(),
       incompleteSource: incompleteSource as String?,
@@ -100,6 +115,10 @@ class ManagerEventSetupDefaultsView {
   final String organizerId;
   final ManagerEventSetupDefaultsCoverage sourceCoverage;
   final ManagerEventSetupDefaults? defaults;
+
+  /// The host-attested ways the organizer collects money. A defaults save
+  /// that changes one sends them all, the others as read here.
+  final OrganizerCollectionMethods collectionMethods;
   final int? revision;
   final DateTime? evaluatedAt;
   final String? incompleteSource;
@@ -116,6 +135,20 @@ class ManagerEventSetupDefaultsView {
       source: incompleteSource,
     );
   }
+}
+
+/// Every method off, with the payment link a view written before the
+/// top-level `collectionMethods` field shows through the deprecated
+/// `preferences.reusablePaymentPage` (already checked by the preferences
+/// parser).
+OrganizerCollectionMethods _legacyCollectionMethods(Object? view) {
+  final preferences = view is Map ? view['preferences'] : null;
+  final page = preferences is Map ? preferences['reusablePaymentPage'] : null;
+  return isLegacyReusablePaymentPage(page)
+      ? OrganizerCollectionMethods(
+          paymentLink: PaymentLink.on((page! as Map)['url'] as String),
+        )
+      : OrganizerCollectionMethods.allOff;
 }
 
 /// The first complete defaults view. A missing view is awaited; an invalid
