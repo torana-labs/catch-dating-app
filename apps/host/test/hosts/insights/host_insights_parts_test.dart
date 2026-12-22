@@ -59,6 +59,34 @@ void main() {
     expect(find.text('—'), findsOneWidget);
   });
 
+  testWidgets('a metric tile reads money by its currency, not as rupees', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const CatchStack(
+        children: [
+          HostAnalyticsMetricTile(
+            label: 'Ticket sales',
+            value: 14800000,
+            currencyCode: 'NPR',
+          ),
+          HostAnalyticsMetricTile(
+            label: 'Bookings',
+            value: 12974,
+            currencyCode: 'JPY',
+            figure: HostAnalyticsFigure.moneyExact,
+          ),
+        ],
+      ),
+    );
+
+    // Nepal rupees keep the reader's grouping; yen have no minor unit.
+    expect(find.text('Rs148K'), findsOneWidget);
+    expect(find.text('¥12,974'), findsOneWidget);
+    expect(find.textContaining('L'), findsNothing);
+  });
+
   testWidgets('a night row says Full in success, or its fill', (tester) async {
     await _pump(
       tester,
