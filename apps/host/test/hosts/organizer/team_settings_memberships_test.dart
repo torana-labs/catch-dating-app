@@ -171,6 +171,7 @@ void main() {
         tester,
         OrganizerMembershipsBody(
           state: state,
+          currency: 'INR',
           onAction: actions.add,
           onOpenPlan: plans.add,
         ),

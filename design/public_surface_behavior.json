@@ -4331,6 +4331,7 @@
         "myMembershipsScreen",
         "paymentConfirmationScreen",
         "paymentReturnScreen",
+        "myMembershipsLinkScreen",
         "eventRecapScreen",
         "swipeEventScreen"
       ],

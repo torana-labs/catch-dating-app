@@ -48,6 +48,7 @@ export const fixtureSchemaCases = Object.freeze([
   ["valid/event_membership_rules_doc.json", "eventMembershipRulesDocumentSchema"],
   ["valid/manage_host_membership_plans_save_payload.json", "manageHostMembershipPlansCallablePayloadSchema"],
   ["invalid/host_membership_doc_unknown_status.json", "hostMembershipDocumentSchema"],
+  ["invalid/host_membership_plan_doc_extra_terms_key.json", "hostMembershipPlanDocumentSchema"],
   ["invalid/manage_host_membership_plans_payload_over_mandate_limit.json", "manageHostMembershipPlansCallablePayloadSchema"],
   ["valid/activity_preferences.json", "activityPreferencesSchema"],
   ["valid/block_doc.json", "blockDocumentSchema"],

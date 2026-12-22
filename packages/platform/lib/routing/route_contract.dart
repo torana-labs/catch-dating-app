@@ -76,6 +76,10 @@ enum Routes {
   // `?payment=<paymentId>`. The app's own checkouts alone use it; the
   // website redirects it to `/booking/:eventId` for a guest without the app.
   paymentReturnScreen('/app/booking/:eventId', AppRouteAudience.consumer),
+  // A prepaid membership renewal reminder links here, with
+  // `?m=<membershipId>`; it redirects to My memberships, where the member
+  // renews. The website shows an open-the-app page for a member without it.
+  myMembershipsLinkScreen('/app/memberships', AppRouteAudience.consumer),
   hostHomeScreen('/host', AppRouteAudience.host),
   hostTodayScreen('/host/today', AppRouteAudience.host),
   hostStartScreen('/host/start', AppRouteAudience.host),

@@ -13,11 +13,15 @@ class OrganizerMembershipsBody extends StatelessWidget {
   const OrganizerMembershipsBody({
     super.key,
     required this.state,
+    required this.currency,
     required this.onAction,
     required this.onOpenPlan,
   });
 
   final OrganizerMembershipsState state;
+
+  /// The organizer's market currency, which its plans' prices are in.
+  final String currency;
   final ValueChanged<OrganizerMembershipsAction> onAction;
   final ValueChanged<HostMembershipPlan> onOpenPlan;
 
@@ -173,7 +177,11 @@ class OrganizerMembershipsBody extends StatelessWidget {
             for (final plan in state.activePlans)
               HostMembershipPlanRow(
                 plan: plan,
-                price: hostMembershipPlanPriceSummary(l10n, plan),
+                price: hostMembershipPlanPriceSummary(
+                  l10n,
+                  plan,
+                  currency: currency,
+                ),
                 onTap: pending ? null : () => onOpenPlan(plan),
               ),
           ],

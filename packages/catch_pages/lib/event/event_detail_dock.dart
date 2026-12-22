@@ -495,10 +495,12 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
       upsell: switch (dockState.membershipOffer) {
         final offer? => HostMembershipUpsellBanner(
           offer: offer,
+          currency: event.currency,
           onJoin: () => showHostMembershipPlanSheet(
             context,
             organizerId: viewer.organizerId,
             planId: offer.planId,
+            currency: event.currency,
           ),
         ),
         null => null,

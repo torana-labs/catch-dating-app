@@ -226,7 +226,7 @@ void main() {
         _prepaid(periodEnd: testNow.add(const Duration(days: 2))),
       );
       final price = EventFormatters.priceInPaise(49900, currencyCode: 'NPR');
-      expect(_button(tester, _renewKey).label, 'Pay $price');
+      expect(_button(tester, _renewKey).label, 'Renew for $price');
       expect(_button(tester, _renewKey).onPressed, isNotNull);
       expect(find.byKey(_opensKey), findsNothing);
       await tester.tap(find.byKey(_renewKey));
@@ -242,7 +242,7 @@ void main() {
       final opens = EventFormatters.longDate(
         end.subtract(const Duration(days: 3)),
       );
-      expect(find.text('Opens $opens'), findsOneWidget);
+      expect(find.text('You can renew from $opens'), findsOneWidget);
       // Pause and cancel stay offered alongside it.
       expect(
         find.byKey(const ValueKey('host-membership-pause-$testMembershipId')),

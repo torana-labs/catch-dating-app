@@ -179,6 +179,15 @@ GoRouter consumerGoRouter(Ref ref) {
           paymentId: paymentIdFromReturnLink(state.uri),
         ),
       ),
+      GoRoute(
+        path: Routes.myMembershipsLinkScreen.path,
+        name: Routes.myMembershipsLinkScreen.name,
+        // The app-wide redirect runs first, so a signed-out cold open keeps
+        // this link through sign-in. `m` names the membership the reminder
+        // is about; My memberships lists them all, and can scroll to that
+        // one later.
+        redirect: (context, state) => Routes.myMembershipsScreen.path,
+      ),
       ..._eventChatRoutes(),
       GoRoute(
         path: Routes.settingsScreen.path,

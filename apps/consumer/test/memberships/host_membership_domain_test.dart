@@ -196,7 +196,7 @@ void main() {
       expect(state.rows.first.membership.id, testMembershipId);
       expect(state.rows.first.savedInPaise, 70000);
       expect(state.rows.last.savedInPaise, 1000);
-      expect(state.totalSavedInPaise, 71000);
+      expect(state.savedTotals, [(currency: 'INR', amountInPaise: 71000)]);
       expect(state.currentMemberships, hasLength(1));
     });
   });

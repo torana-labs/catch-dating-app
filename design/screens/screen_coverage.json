@@ -288,6 +288,13 @@
       "reason": "Payment return link coordinator: it rebuilds a payment from its id through the checkout callable, then shows the payment confirmation terminals; capture only with deterministic checkout status."
     },
     {
+      "routeId": "myMembershipsLinkScreen",
+      "status": "alias",
+      "priority": "P3",
+      "canonicalRouteId": "myMembershipsScreen",
+      "reason": "A prepaid membership renewal reminder's /app/memberships link redirects to My memberships."
+    },
+    {
       "routeId": "hostHomeScreen",
       "status": "alias",
       "priority": "P1",
