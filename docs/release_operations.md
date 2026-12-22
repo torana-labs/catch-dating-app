@@ -1091,6 +1091,40 @@ opens no issue. A local `--details` run can still work then, because your own
 gcloud login may bill that call to another project, so check a change with a
 run of the workflow itself.
 
+#### The browser check before each website release
+
+`Next Website Preview` runs `website/scripts/next/walkthroughSignInCheck.mjs`
+against the built container, after the consent tag check and before the image
+is kept or anything is deployed. In Chromium and WebKit, at 390 and 1280px, it
+books a walkthrough from a chosen time to the confirmation. Along the way it
+sends a code that fails, then one that works, enters a wrong code, an expired
+code and the right one. The page must never reload. The time and details must
+survive each failure, and exactly one booking must be sent, for the chosen
+time. Firebase Auth, App Check, reCAPTCHA and the booking callables are stand-ins,
+and every other outside request is refused, so no text is sent and nothing
+reaches a live project. The container's own server is configured for
+production (the production image answers 503 for any other project), so the
+page may only read from it: GET and HEAD, no `/api/*` route. Any other request
+fails the run and names its method and path, never its body. It runs main's
+copy of the check with the release's own labels, under a 5-minute
+step timeout. A failure stops the release before anything is deployed. To run
+it yourself against a local build, start the production server (`npm run
+start:next --workspace catch-marketing`, with `CATCH_WEBSITE_STAGE=production`,
+`CATCH_PUBLIC_FIRESTORE_PROJECT=catch-dating-app-64e51` and no Google
+credentials) and run `node website/scripts/next/walkthroughSignInCheck.mjs
+http://127.0.0.1:3107`. `WALKTHROUGH_CHECK_ENGINES` picks the engines, and
+`WALKTHROUGH_CHECK_EVIDENCE` names a folder for screenshots.
+
+**Rollbacks skip it.** The promotion's automatic rollback and the emergency
+path both re-clone a version already on Hosting without a rebuild, so the
+preview job never runs:
+`firebase hosting:clone catch-dating-app-64e51@<version> catch-dating-app-64e51:live --project catch-dating-app-64e51`,
+with `<version>` from the failed promotion run's `rollback.json` artifact (see
+"Website rollback to the static Vite build", step 2). That version passed this
+check only if its own preview ran it. Releases previewed before the check was
+wired, and the static Vite build, never did; a version older than #3212 also
+has the reload the check catches.
+
 ### Apple builds run the target they name
 
 Each flavored Runner configuration in the iOS and macOS projects

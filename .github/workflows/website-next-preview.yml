@@ -113,12 +113,12 @@ jobs:
       # check, the release's brand, pixel and banner copy; fbevents.js is a
       # stand-in and every outside request is refused, so no event leaves the
       # runner and Meta's own settings cannot hold a release.
-      - name: Install the pinned browser for the tag check
+      - name: Install the pinned browsers for the tag and booking checks
         run: |
           set -euo pipefail
           version="$(node -p 'require("./package-lock.json").packages["node_modules/playwright"].version')"
           npm install --no-save --no-package-lock --no-audit --no-fund --prefix "$RUNNER_TEMP/tag-check" "playwright@$version"
-          "$RUNNER_TEMP/tag-check/node_modules/.bin/playwright" install --with-deps chromium
+          "$RUNNER_TEMP/tag-check/node_modules/.bin/playwright" install --with-deps chromium webkit
       - name: Check marketing consent loads the Meta pixel and sends PageView in the container
         env:
           TAG_CHECK_MODULES: ${{ runner.temp }}/tag-check
@@ -131,6 +131,38 @@ jobs:
           for _ in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:3131/host/ && break; sleep 1; done
           curl -fsS -o /dev/null http://127.0.0.1:3131/host/ || { echo "::error::The tag-check container never answered /host/"; exit 1; }
           node website/scripts/next/containerTagCheck.mjs http://127.0.0.1:3131 "$RELEASE_SOURCE"
+      # The walkthrough booking in Chromium and WebKit, at 390 and 1280px, from
+      # a chosen time to the confirmation, against the same container (#3212):
+      # the page must never reload, failed sends and codes must keep the time
+      # and details, and exactly one booking must be sent, for the chosen time.
+      # Firebase, App Check, reCAPTCHA and the booking callables are stand-ins
+      # and every other outside request is refused, so no text is sent and
+      # nothing reaches a live project. The container's own server is
+      # configured for production, so the page may only read it: GET and HEAD,
+      # no /api/* route, and any other request fails the run. Main's check, the
+      # release's labels. A failure stops the release here, before anything is
+      # deployed.
+      #
+      # Rollbacks never run this job, so they skip this check. The promotion's
+      # automatic rollback and the emergency path both re-clone a version
+      # already on Hosting without a rebuild:
+      #   firebase hosting:clone catch-dating-app-64e51@<version> catch-dating-app-64e51:live --project catch-dating-app-64e51
+      # with <version> from the failed promotion run's rollback.json artifact
+      # (docs/release_operations.md, "Website rollback to the static Vite
+      # build"). That version passed this check only if its own preview ran it.
+      - name: Check the walkthrough booking from a chosen time to the confirmation
+        timeout-minutes: 5
+        env:
+          TAG_CHECK_MODULES: ${{ runner.temp }}/tag-check
+        run: |
+          set -euo pipefail
+          docker run --detach --name next-booking -p 127.0.0.1:3132:8080 \
+            --env CATCH_WEBSITE_STAGE=production \
+            --env CATCH_PUBLIC_FIRESTORE_PROJECT=catch-dating-app-64e51 catch-website-preview:build
+          trap 'docker logs next-booking; docker rm -f next-booking' EXIT
+          for _ in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:3132/host/walkthrough/ && break; sleep 1; done
+          curl -fsS -o /dev/null http://127.0.0.1:3132/host/walkthrough/ || { echo "::error::The booking-check container never answered /host/walkthrough/"; exit 1; }
+          node website/scripts/next/walkthroughSignInCheck.mjs http://127.0.0.1:3132 "$RELEASE_SOURCE"
       - id: package
         name: Preserve the tested image and Hosting bytes
         run: |
