@@ -6,6 +6,7 @@ import {organizerRouteReservationId} from
   "../domain/organizers/organizerPublishingGuards";
 import {growthFactsCollection} from "../growth/organizerGrowthFacts";
 import {organizerRelationshipId} from "../shared/relationshipDocuments";
+import {pushInstallationsQuery} from "../shared/consumerPushToken";
 import {
   TRY_IT_WORKSPACES,
   type StoredTryItWorkspace,
@@ -29,7 +30,9 @@ import {stageOrganizerAccessGrants} from
 // - kept: the organizer was published, has an event the host made (any
 //   event that is not a private try-it draft the workspace recorded), has a
 //   form the host made or published (has_forms), has a second team member,
-//   or no longer belongs to the account. The workspace
+//   no longer belongs to the account, or its owner has opened it in Catch
+//   Host (owner_kept): the Host app records the device at sign-in, whether
+//   or not notifications are allowed. The workspace
 //   stops expiring (expiresAt null) and its organizer is never touched.
 // - otherwise: its try-it draft events go with their guests, and its
 //   try-it draft forms (tryItFormIds) with their draft definitions, then its
@@ -102,14 +105,15 @@ export async function expireTryItWorkspace(deps: WorkspaceExpiryDeps,
       return "not_due" as const;
     }
     const organizerRef = db.collection("organizers").doc(pointer.organizerId);
-    const [organizerSnap, events, forms] = await Promise.all([
+    const [organizerSnap, installations, events, forms] = await Promise.all([
       tx.get(organizerRef),
+      tx.get(pushInstallationsQuery(db, uid)),
       readWorkspaceEvents((query) => tx.get(query), db, pointer),
       readWorkspaceForms((query) => tx.get(query), db, pointer),
     ]);
     const organizer = organizerSnap.data();
     const keptReason = organizer ? reasonToKeep(organizer, uid,
-      events.kind === "host_events") ??
+      events.kind === "host_events", usesHostApp(installations)) ??
       (forms.kind === "host_forms" ? "has_forms" as const : null) : null;
     if (keptReason) {
       tx.set(pointerRef, {...pointer, state: "kept", expiresAt: null,
@@ -186,9 +190,13 @@ async function disposeGuestData(deps: WorkspaceExpiryDeps,
     if (!pointer || pointer.state !== "active" ||
         typeof pointer.expiresAt !== "string" ||
         Date.parse(pointer.expiresAt) > deps.now().getTime()) return null;
-    const organizer = (await db.collection("organizers")
-      .doc(pointer.organizerId).get()).data();
-    if (organizer && reasonToKeep(organizer, uid, false)) return null;
+    const [organizerSnap, installations] = await Promise.all([
+      db.collection("organizers").doc(pointer.organizerId).get(),
+      pushInstallationsQuery(db, uid).get(),
+    ]);
+    const organizer = organizerSnap.data();
+    if (organizer && reasonToKeep(organizer, uid, false,
+      usesHostApp(installations))) return null;
     return pointer;
   };
   const pointer = await disposable();
@@ -230,7 +238,7 @@ async function disposeGuestData(deps: WorkspaceExpiryDeps,
  * @return {WorkspaceKeptReason|null} The reason, or null.
  */
 export function reasonToKeep(organizer: Record<string, unknown>, uid: string,
-  hasEvents: boolean): WorkspaceKeptReason | null {
+  hasEvents: boolean, openedInHost: boolean): WorkspaceKeptReason | null {
   if (organizer.ownerUserId !== uid) return "not_owner";
   const page = organizer.publicPage as {publishStatus?: unknown} | undefined;
   if (page?.publishStatus !== "draft") return "published";
@@ -239,7 +247,14 @@ export function reasonToKeep(organizer: Record<string, unknown>, uid: string,
     return "team_member";
   }
   if (hasEvents) return "has_events";
+  if (openedInHost) return "owner_kept";
   return null;
+}
+
+/** Whether the owner is signed in to Catch Host on any device. */
+function usesHostApp(
+  installations: FirebaseFirestore.QuerySnapshot): boolean {
+  return installations.docs.some((doc) => doc.data().appRole === "host");
 }
 
 export const expireTryItWorkspaces = onSchedule({

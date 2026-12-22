@@ -147,6 +147,50 @@ test("claim retries and approval project one private follow-up", async () => {
   assert.equal(salesRows("salesTasks/")[0].revision, 2);
 });
 
+test("a claim from someone who only uses Catch Host can be approved",
+  async () => {
+    const {docs, deps, request} = fixture("hidden");
+    docs.get("organizers/example-host")!.claim = {state: "unclaimed"};
+    docs.delete("users/host-one");
+    const claim = {auth: {uid: "host-one",
+      token: {phone_number: "+919800000003"}}, data: {
+      organizerId: "example-host", requesterName: "Example Owner",
+      requesterRole: "owner",
+    }} as unknown as CallableRequest<unknown>;
+    const {requestId} = await requestOrganizerClaimHandler(claim, deps);
+    const account = docs.get("users/host-one")!;
+    assert.equal(account.name, "Example Owner");
+    assert.equal(account.phoneNumber, "+919800000003");
+    assert.equal(account.profileComplete, false);
+
+    // A claim sent before this existed gets its account when it is resent.
+    docs.delete("users/host-one");
+    await requestOrganizerClaimHandler(claim, deps);
+    assert.ok(docs.has("users/host-one"));
+
+    request.data = {requestId, decision: "approve"};
+    const decided = await adminDecideOrganizerClaimHandler(request, deps);
+    assert.equal(decided.status, "approved");
+    assert.equal(docs.get("organizers/example-host")?.ownerUserId, "host-one");
+  });
+
+test("a claim never changes an account, or makes one without a phone",
+  async () => {
+    const {docs, deps} = fixture("hidden");
+    docs.get("organizers/example-host")!.claim = {state: "unclaimed"};
+    const before = structuredClone(docs.get("users/host-one"));
+    const claimAs = (uid: string, token: Data) => requestOrganizerClaimHandler({
+      auth: {uid, token}, data: {organizerId: "example-host",
+        requesterName: "Another Name", requesterRole: "owner"},
+    } as unknown as CallableRequest<unknown>, deps);
+    await claimAs("host-one", {phone_number: "+919800000009"});
+    assert.deepEqual(docs.get("users/host-one"), before);
+
+    docs.get("organizers/example-host")!.claim = {state: "unclaimed"};
+    await claimAs("host-two", {});
+    assert.equal(docs.has("users/host-two"), false);
+  });
+
 test("an approved claim completes the listing's invite to claim",
   async () => {
     const {docs, deps, request} = fixture("hidden");
