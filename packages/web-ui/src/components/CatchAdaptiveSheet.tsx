@@ -5,6 +5,7 @@ import {
   type ReactNode,
   type RefObject,
   useCallback,
+  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -12,6 +13,8 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import {createPortal} from "react-dom";
+import {CatchFormNestingContext} from "./CatchForm";
 import {catchAnchoredPanelGap, catchAnchoredPlacement, catchAnchoredViewportInset} from "./catchAnchoredPlacement";
 import {CatchDialog} from "./CatchDialog";
 import {CatchSheet} from "./CatchSheet";
@@ -147,6 +150,15 @@ export function CatchAdaptiveSheet(props: CatchAdaptiveSheetProps) {
     if (open && surface === "dropdown") setAnchorMissing(!anchorOnScreen(anchor));
   }, [open, surface, anchor]);
   const dropdown = surface === "dropdown" && anchor != null && !anchorMissing;
+  // Opened inside a form, the sheet draws in the body: its own forms (a
+  // sign-in code, say) must not sit inside the page's form, or the browser
+  // submits them itself and reloads the page (CatchFormNestingContext). Every
+  // surface is in the top layer or fixed, so it looks the same.
+  const inForm = useContext(CatchFormNestingContext);
+  const [body, setBody] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    setBody(inForm ? document.body : null);
+  }, [inForm]);
   let overlay: ReactNode;
   if (surface === "sheet") {
     overlay = (
@@ -164,6 +176,7 @@ export function CatchAdaptiveSheet(props: CatchAdaptiveSheetProps) {
   } else {
     overlay = open ? <Dropdown {...props} anchor={anchor} /> : null;
   }
+  if (inForm) overlay = body ? createPortal(overlay, body) : null;
   if (trigger == null) return overlay;
   return <span className={styles.anchor} ref={wrapper}>{trigger}{overlay}</span>;
 }

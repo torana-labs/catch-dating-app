@@ -4,6 +4,9 @@ import type {
   WalkthroughManaged,
   WalkthroughSlots,
 } from "../../features/walkthroughs/walkthroughModel";
+import type {SignInClient} from "../../features/account/signInClientContext";
+
+type SignedInUser = Awaited<ReturnType<Awaited<ReturnType<SignInClient["beginPhoneVerification"]>>["confirm"]>>;
 
 // Walkthrough booking fixtures for the slot picker's stories and tests: two
 // India-time days of open slots, a booking, a managed booking and a client
@@ -100,4 +103,37 @@ export function scriptedWalkthroughClient(script: {
     readCaller: async () => caller,
   };
   return {client, calls, signIn: (phoneNumber = walkthroughFixturePhone) => {caller = {uid: "fixture-uid", phoneNumber};}};
+}
+
+/** An auth error as Firebase throws it: a code the sign-in sheet turns into words. */
+const authError = (code: string) => Object.assign(new Error(code), {code});
+
+/**
+ * A sign-in client that sends no text: each send answers from `sends` in
+ * order (repeating the last, "ok" when empty), and the code 123456 signs in
+ * (then `onSignedIn` runs, as the walkthrough client's `signIn` does),
+ * 000000 has expired, and any other code is wrong.
+ */
+export function scriptedSignInClient({sends = [], onSignedIn = () => undefined}: {
+  sends?: readonly ("ok" | "fails")[];
+  onSignedIn?: () => void;
+} = {}): SignInClient & {sent: string[]} {
+  const sent: string[] = [];
+  return {
+    sent,
+    beginPhoneVerification: async (phone) => {
+      const outcome = sends.length ? sends[Math.min(sent.length, sends.length - 1)] : "ok";
+      sent.push(phone);
+      if (outcome === "fails") throw authError("auth/too-many-requests");
+      return {
+        clear: () => undefined,
+        confirm: async (code) => {
+          if (code === "000000") throw authError("auth/code-expired");
+          if (code !== "123456") throw authError("auth/invalid-verification-code");
+          onSignedIn();
+          return {uid: "fixture-uid", phoneNumber: phone} as unknown as SignedInUser;
+        },
+      };
+    },
+  };
 }
