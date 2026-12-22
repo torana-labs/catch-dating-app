@@ -167,7 +167,7 @@ export interface RoutingDiffRow {
 
 /**
  * Before any app policy is saved, form fees follow each organizer's own
- * Razorpay connection, in that connection's mode. Saving the first policy
+ * payment connection, in that connection's mode. Saving the first policy
  * replaces that with the one selection chosen here.
  */
 export function followsLegacyConnections(policy: RoutingPolicy,
@@ -176,7 +176,7 @@ export function followsLegacyConnections(policy: RoutingPolicy,
     (policy.countryIsoCode ?? null) === null;
 }
 export const legacyFormFeeLabel =
-  "Each organizer's own Razorpay connection, in its mode (no app policy yet)";
+  "Each organizer's own payment connection, in its mode (no app policy yet)";
 
 /**
  * A market without a saved policy follows the default for every market.

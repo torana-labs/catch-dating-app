@@ -230,7 +230,7 @@ Per-campaign ad tables and export are not built.
 Money is the working queue for money that needs a person. Payment issues come
 from `adminManagePaymentIssues` and the month's bills to organizers from
 `adminManageOrganizerBills`; every action is audited. Refunds still happen in
-the organizer's Razorpay and are recorded here, and reminders are recorded, not
+the organizer's own payment account and are recorded here, and reminders are recorded, not
 yet sent to organizers.
 
 Marketplace reads `adminGetMarketplace` over a range, optionally one city:
