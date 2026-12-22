@@ -62,6 +62,7 @@ import 'package:catch_safety/data/safety_repository.dart';
 import 'package:catch_test_support/app_shell/app_shell_test_fakes.dart';
 import 'package:catch_test_support/empty_event_chat_repository.dart';
 import 'package:catch_test_support/event_organizer_summary_fixture.dart';
+import 'package:catch_test_support/event_page_fixture.dart';
 import 'package:catch_test_support/events_test_helpers.dart' as event_helpers;
 import 'package:catch_test_support/onboarding_test_helpers.dart'
     as onboarding_helpers;
@@ -532,6 +533,15 @@ AppShellTestOverrides appShellTestOverrides({
         ).overrideWith((ref) async => _organizerById(organizers, organizerId)),
       for (final event in knownEventsById.values) ...[
         watchEventProvider(event.id).overrideWith((ref) => Stream.value(event)),
+        watchEventPageProvider(event.id).overrideWith(
+          (ref) => Stream.value(
+            buildEventPage(
+              event,
+              organizer: organizersById[event.organizerId],
+              reviews: eventReviews[event.id] ?? const [],
+            ),
+          ),
+        ),
         watchReviewsForEventProvider(event.id).overrideWithValue(
           AsyncData<List<Review>>(eventReviews[event.id] ?? const []),
         ),

@@ -15,7 +15,12 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$EventDetailViewModel {
 
- Event get event; UserProfile? get userProfile; List<Review> get reviews; bool get isAuthenticated; bool get isHost; bool get isSaved; bool get isOrganizerMember; EventParticipation? get participation;
+/// What every reader sees: the record the website draws from.
+ EventPage get page;/// The event a guest books, shares and maps. Null while it is a draft,
+/// which only the organizer's team can open, as a preview.
+ Event? get event; UserProfile? get userProfile;/// The reviews of this event the viewer may act on: their own to edit,
+/// and in the Host app the ones to answer.
+ List<Review> get reviews; bool get isAuthenticated; bool get isHost; bool get isSaved; bool get isOrganizerMember; EventParticipation? get participation;
 /// Create a copy of EventDetailViewModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +32,20 @@ $EventDetailViewModelCopyWith<EventDetailViewModel> get copyWith => _$EventDetai
 @override
 bool operator ==(Object other) {
   final _this = this as EventDetailViewModel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EventDetailViewModel&&(identical(other.event, _this.event) || other.event == _this.event)&&(identical(other.userProfile, _this.userProfile) || other.userProfile == _this.userProfile)&&const DeepCollectionEquality().equals(other.reviews, _this.reviews)&&(identical(other.isAuthenticated, _this.isAuthenticated) || other.isAuthenticated == _this.isAuthenticated)&&(identical(other.isHost, _this.isHost) || other.isHost == _this.isHost)&&(identical(other.isSaved, _this.isSaved) || other.isSaved == _this.isSaved)&&(identical(other.isOrganizerMember, _this.isOrganizerMember) || other.isOrganizerMember == _this.isOrganizerMember)&&(identical(other.participation, _this.participation) || other.participation == _this.participation));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EventDetailViewModel&&(identical(other.page, _this.page) || other.page == _this.page)&&(identical(other.event, _this.event) || other.event == _this.event)&&(identical(other.userProfile, _this.userProfile) || other.userProfile == _this.userProfile)&&const DeepCollectionEquality().equals(other.reviews, _this.reviews)&&(identical(other.isAuthenticated, _this.isAuthenticated) || other.isAuthenticated == _this.isAuthenticated)&&(identical(other.isHost, _this.isHost) || other.isHost == _this.isHost)&&(identical(other.isSaved, _this.isSaved) || other.isSaved == _this.isSaved)&&(identical(other.isOrganizerMember, _this.isOrganizerMember) || other.isOrganizerMember == _this.isOrganizerMember)&&(identical(other.participation, _this.participation) || other.participation == _this.participation));
 }
 
 
 @override
 int get hashCode {
   final _this = this as EventDetailViewModel;
-  return Object.hash(runtimeType,_this.event,_this.userProfile,const DeepCollectionEquality().hash(_this.reviews),_this.isAuthenticated,_this.isHost,_this.isSaved,_this.isOrganizerMember,_this.participation);
+  return Object.hash(runtimeType,_this.page,_this.event,_this.userProfile,const DeepCollectionEquality().hash(_this.reviews),_this.isAuthenticated,_this.isHost,_this.isSaved,_this.isOrganizerMember,_this.participation);
 }
 
 @override
 String toString() {
   final _this = this as EventDetailViewModel;
-  return 'EventDetailViewModel(event: ${_this.event}, userProfile: ${_this.userProfile}, reviews: ${_this.reviews}, isAuthenticated: ${_this.isAuthenticated}, isHost: ${_this.isHost}, isSaved: ${_this.isSaved}, isOrganizerMember: ${_this.isOrganizerMember}, participation: ${_this.participation})';
+  return 'EventDetailViewModel(page: ${_this.page}, event: ${_this.event}, userProfile: ${_this.userProfile}, reviews: ${_this.reviews}, isAuthenticated: ${_this.isAuthenticated}, isHost: ${_this.isHost}, isSaved: ${_this.isSaved}, isOrganizerMember: ${_this.isOrganizerMember}, participation: ${_this.participation})';
 }
 
 
@@ -51,11 +56,11 @@ abstract mixin class $EventDetailViewModelCopyWith<$Res>  {
   factory $EventDetailViewModelCopyWith(EventDetailViewModel value, $Res Function(EventDetailViewModel) _then) = _$EventDetailViewModelCopyWithImpl;
 @useResult
 $Res call({
- Event event, UserProfile? userProfile, List<Review> reviews, bool isAuthenticated, bool isHost, bool isSaved, bool isOrganizerMember, EventParticipation? participation
+ EventPage page, Event? event, UserProfile? userProfile, List<Review> reviews, bool isAuthenticated, bool isHost, bool isSaved, bool isOrganizerMember, EventParticipation? participation
 });
 
 
-$EventCopyWith<$Res> get event;$UserProfileCopyWith<$Res>? get userProfile;$EventParticipationCopyWith<$Res>? get participation;
+$EventCopyWith<$Res>? get event;$UserProfileCopyWith<$Res>? get userProfile;$EventParticipationCopyWith<$Res>? get participation;
 
 }
 /// @nodoc
@@ -68,10 +73,11 @@ class _$EventDetailViewModelCopyWithImpl<$Res>
 
 /// Create a copy of EventDetailViewModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? event = null,Object? userProfile = freezed,Object? reviews = null,Object? isAuthenticated = null,Object? isHost = null,Object? isSaved = null,Object? isOrganizerMember = null,Object? participation = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? page = null,Object? event = freezed,Object? userProfile = freezed,Object? reviews = null,Object? isAuthenticated = null,Object? isHost = null,Object? isSaved = null,Object? isOrganizerMember = null,Object? participation = freezed,}) {
   return _then(EventDetailViewModel(
-event: null == event ? _self.event : event // ignore: cast_nullable_to_non_nullable
-as Event,userProfile: freezed == userProfile ? _self.userProfile : userProfile // ignore: cast_nullable_to_non_nullable
+page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as EventPage,event: freezed == event ? _self.event : event // ignore: cast_nullable_to_non_nullable
+as Event?,userProfile: freezed == userProfile ? _self.userProfile : userProfile // ignore: cast_nullable_to_non_nullable
 as UserProfile?,reviews: null == reviews ? _self.reviews : reviews // ignore: cast_nullable_to_non_nullable
 as List<Review>,isAuthenticated: null == isAuthenticated ? _self.isAuthenticated : isAuthenticated // ignore: cast_nullable_to_non_nullable
 as bool,isHost: null == isHost ? _self.isHost : isHost // ignore: cast_nullable_to_non_nullable
@@ -85,9 +91,12 @@ as EventParticipation?,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$EventCopyWith<$Res> get event {
-  
-  return $EventCopyWith<$Res>(_self.event, (value) {
+$EventCopyWith<$Res>? get event {
+    if (_self.event == null) {
+    return null;
+  }
+
+  return $EventCopyWith<$Res>(_self.event!, (value) {
     return _then(_self.copyWith(event: value));
   });
 }/// Create a copy of EventDetailViewModel
@@ -196,10 +205,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Event event,  UserProfile? userProfile,  List<Review> reviews,  bool isAuthenticated,  bool isHost,  bool isSaved,  bool isOrganizerMember,  EventParticipation? participation)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( EventPage page,  Event? event,  UserProfile? userProfile,  List<Review> reviews,  bool isAuthenticated,  bool isHost,  bool isSaved,  bool isOrganizerMember,  EventParticipation? participation)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _EventDetailViewModel() when $default != null:
-return $default(_that.event,_that.userProfile,_that.reviews,_that.isAuthenticated,_that.isHost,_that.isSaved,_that.isOrganizerMember,_that.participation);case _:
+return $default(_that.page,_that.event,_that.userProfile,_that.reviews,_that.isAuthenticated,_that.isHost,_that.isSaved,_that.isOrganizerMember,_that.participation);case _:
   return orElse();
 
 }
@@ -217,10 +226,10 @@ return $default(_that.event,_that.userProfile,_that.reviews,_that.isAuthenticate
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Event event,  UserProfile? userProfile,  List<Review> reviews,  bool isAuthenticated,  bool isHost,  bool isSaved,  bool isOrganizerMember,  EventParticipation? participation)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( EventPage page,  Event? event,  UserProfile? userProfile,  List<Review> reviews,  bool isAuthenticated,  bool isHost,  bool isSaved,  bool isOrganizerMember,  EventParticipation? participation)  $default,) {final _that = this;
 switch (_that) {
 case _EventDetailViewModel():
-return $default(_that.event,_that.userProfile,_that.reviews,_that.isAuthenticated,_that.isHost,_that.isSaved,_that.isOrganizerMember,_that.participation);case _:
+return $default(_that.page,_that.event,_that.userProfile,_that.reviews,_that.isAuthenticated,_that.isHost,_that.isSaved,_that.isOrganizerMember,_that.participation);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -237,10 +246,10 @@ return $default(_that.event,_that.userProfile,_that.reviews,_that.isAuthenticate
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Event event,  UserProfile? userProfile,  List<Review> reviews,  bool isAuthenticated,  bool isHost,  bool isSaved,  bool isOrganizerMember,  EventParticipation? participation)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( EventPage page,  Event? event,  UserProfile? userProfile,  List<Review> reviews,  bool isAuthenticated,  bool isHost,  bool isSaved,  bool isOrganizerMember,  EventParticipation? participation)?  $default,) {final _that = this;
 switch (_that) {
 case _EventDetailViewModel() when $default != null:
-return $default(_that.event,_that.userProfile,_that.reviews,_that.isAuthenticated,_that.isHost,_that.isSaved,_that.isOrganizerMember,_that.participation);case _:
+return $default(_that.page,_that.event,_that.userProfile,_that.reviews,_that.isAuthenticated,_that.isHost,_that.isSaved,_that.isOrganizerMember,_that.participation);case _:
   return null;
 
 }
@@ -252,12 +261,20 @@ return $default(_that.event,_that.userProfile,_that.reviews,_that.isAuthenticate
 
 
 class _EventDetailViewModel implements EventDetailViewModel {
-  const _EventDetailViewModel({required this.event, required this.userProfile, required  List<Review> reviews, required this.isAuthenticated, required this.isHost, required this.isSaved, this.isOrganizerMember = false, required this.participation}): _reviews = reviews;
+  const _EventDetailViewModel({required this.page, required this.event, required this.userProfile, required  List<Review> reviews, required this.isAuthenticated, required this.isHost, required this.isSaved, this.isOrganizerMember = false, required this.participation}): _reviews = reviews;
   
 
-@override final  Event event;
+/// What every reader sees: the record the website draws from.
+@override final  EventPage page;
+/// The event a guest books, shares and maps. Null while it is a draft,
+/// which only the organizer's team can open, as a preview.
+@override final  Event? event;
 @override final  UserProfile? userProfile;
+/// The reviews of this event the viewer may act on: their own to edit,
+/// and in the Host app the ones to answer.
  final  List<Review> _reviews;
+/// The reviews of this event the viewer may act on: their own to edit,
+/// and in the Host app the ones to answer.
 @override List<Review> get reviews {
   if (_reviews is EqualUnmodifiableListView) return _reviews;
   // ignore: implicit_dynamic_type
@@ -280,18 +297,18 @@ _$EventDetailViewModelCopyWith<_EventDetailViewModel> get copyWith => __$EventDe
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EventDetailViewModel&&(identical(other.event, event) || other.event == event)&&(identical(other.userProfile, userProfile) || other.userProfile == userProfile)&&const DeepCollectionEquality().equals(other.reviews, _reviews)&&(identical(other.isAuthenticated, isAuthenticated) || other.isAuthenticated == isAuthenticated)&&(identical(other.isHost, isHost) || other.isHost == isHost)&&(identical(other.isSaved, isSaved) || other.isSaved == isSaved)&&(identical(other.isOrganizerMember, isOrganizerMember) || other.isOrganizerMember == isOrganizerMember)&&(identical(other.participation, participation) || other.participation == participation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EventDetailViewModel&&(identical(other.page, page) || other.page == page)&&(identical(other.event, event) || other.event == event)&&(identical(other.userProfile, userProfile) || other.userProfile == userProfile)&&const DeepCollectionEquality().equals(other.reviews, _reviews)&&(identical(other.isAuthenticated, isAuthenticated) || other.isAuthenticated == isAuthenticated)&&(identical(other.isHost, isHost) || other.isHost == isHost)&&(identical(other.isSaved, isSaved) || other.isSaved == isSaved)&&(identical(other.isOrganizerMember, isOrganizerMember) || other.isOrganizerMember == isOrganizerMember)&&(identical(other.participation, participation) || other.participation == participation));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,event,userProfile,const DeepCollectionEquality().hash(_reviews),isAuthenticated,isHost,isSaved,isOrganizerMember,participation);
+    return Object.hash(runtimeType,page,event,userProfile,const DeepCollectionEquality().hash(_reviews),isAuthenticated,isHost,isSaved,isOrganizerMember,participation);
 }
 
 @override
 String toString() {
-    return 'EventDetailViewModel(event: $event, userProfile: $userProfile, reviews: $reviews, isAuthenticated: $isAuthenticated, isHost: $isHost, isSaved: $isSaved, isOrganizerMember: $isOrganizerMember, participation: $participation)';
+    return 'EventDetailViewModel(page: $page, event: $event, userProfile: $userProfile, reviews: $reviews, isAuthenticated: $isAuthenticated, isHost: $isHost, isSaved: $isSaved, isOrganizerMember: $isOrganizerMember, participation: $participation)';
 }
 
 
@@ -302,11 +319,11 @@ abstract mixin class _$EventDetailViewModelCopyWith<$Res> implements $EventDetai
   factory _$EventDetailViewModelCopyWith(_EventDetailViewModel value, $Res Function(_EventDetailViewModel) _then) = __$EventDetailViewModelCopyWithImpl;
 @override @useResult
 $Res call({
- Event event, UserProfile? userProfile, List<Review> reviews, bool isAuthenticated, bool isHost, bool isSaved, bool isOrganizerMember, EventParticipation? participation
+ EventPage page, Event? event, UserProfile? userProfile, List<Review> reviews, bool isAuthenticated, bool isHost, bool isSaved, bool isOrganizerMember, EventParticipation? participation
 });
 
 
-@override $EventCopyWith<$Res> get event;@override $UserProfileCopyWith<$Res>? get userProfile;@override $EventParticipationCopyWith<$Res>? get participation;
+@override $EventCopyWith<$Res>? get event;@override $UserProfileCopyWith<$Res>? get userProfile;@override $EventParticipationCopyWith<$Res>? get participation;
 
 }
 /// @nodoc
@@ -319,10 +336,11 @@ class __$EventDetailViewModelCopyWithImpl<$Res>
 
 /// Create a copy of EventDetailViewModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? event = null,Object? userProfile = freezed,Object? reviews = null,Object? isAuthenticated = null,Object? isHost = null,Object? isSaved = null,Object? isOrganizerMember = null,Object? participation = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? page = null,Object? event = freezed,Object? userProfile = freezed,Object? reviews = null,Object? isAuthenticated = null,Object? isHost = null,Object? isSaved = null,Object? isOrganizerMember = null,Object? participation = freezed,}) {
   return _then(_EventDetailViewModel(
-event: null == event ? _self.event : event // ignore: cast_nullable_to_non_nullable
-as Event,userProfile: freezed == userProfile ? _self.userProfile : userProfile // ignore: cast_nullable_to_non_nullable
+page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as EventPage,event: freezed == event ? _self.event : event // ignore: cast_nullable_to_non_nullable
+as Event?,userProfile: freezed == userProfile ? _self.userProfile : userProfile // ignore: cast_nullable_to_non_nullable
 as UserProfile?,reviews: null == reviews ? _self._reviews : reviews // ignore: cast_nullable_to_non_nullable
 as List<Review>,isAuthenticated: null == isAuthenticated ? _self.isAuthenticated : isAuthenticated // ignore: cast_nullable_to_non_nullable
 as bool,isHost: null == isHost ? _self.isHost : isHost // ignore: cast_nullable_to_non_nullable
@@ -337,9 +355,12 @@ as EventParticipation?,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$EventCopyWith<$Res> get event {
-  
-  return $EventCopyWith<$Res>(_self.event, (value) {
+$EventCopyWith<$Res>? get event {
+    if (_self.event == null) {
+    return null;
+  }
+
+  return $EventCopyWith<$Res>(_self.event!, (value) {
     return _then(_self.copyWith(event: value));
   });
 }/// Create a copy of EventDetailViewModel

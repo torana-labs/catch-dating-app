@@ -2,6 +2,7 @@ import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_pages/event/event_detail_body.dart';
 import 'package:catch_pages/event/event_page_state.dart';
 import 'package:catch_pages/event/widgets/event_page_section.dart';
+import 'package:catch_test_support/event_page_fixture.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,27 +13,33 @@ void main() {
   final now = DateTime(2026, 6, 1, 9);
   final start = DateTime(2026, 6, 6, 7);
 
-  EventPageState stateFor({bool full = true}) => eventPageStateFrom(
-    event: buildEvent(
+  EventPageState stateFor({bool full = true}) {
+    final event = buildEvent(
       startTime: start,
       endTime: start.add(const Duration(hours: 2)),
       bookedCount: full ? 3 : null,
-    ),
-    organizer: buildOrganizer(),
-    reviews: full ? [buildReview()] : const [],
-    moreEvents: full
-        ? [
-            buildEvent(
-              id: 'event-2',
-              startTime: now.add(const Duration(days: 9)),
-              endTime: now.add(const Duration(days: 9, hours: 2)),
-            ),
-          ]
-        : const [],
-    l10n: l10n,
-    now: now,
-    canWriteReview: full,
-  );
+    );
+    return eventPageStateFrom(
+      page: buildEventPage(
+        event,
+        organizer: buildOrganizer(),
+        reviews: full ? [buildReview()] : const [],
+        moreEvents: full
+            ? [
+                buildEvent(
+                  id: 'event-2',
+                  startTime: now.add(const Duration(days: 9)),
+                  endTime: now.add(const Duration(days: 9, hours: 2)),
+                ),
+              ]
+            : const [],
+      ),
+      event: event,
+      l10n: l10n,
+      now: now,
+      canWriteReview: full,
+    );
+  }
 
   Future<void> pump(
     WidgetTester tester,

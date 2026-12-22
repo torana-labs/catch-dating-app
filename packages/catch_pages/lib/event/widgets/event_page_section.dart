@@ -1,4 +1,4 @@
-import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/page_event.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event/event_page_state.dart';
 import 'package:catch_pages/reviews/review_keys.dart';
@@ -13,28 +13,40 @@ import 'package:flutter/widgets.dart';
 
 /// The photo, or the format poster when the event has none.
 class EventHeroImage extends StatelessWidget {
-  const EventHeroImage({super.key, required this.state, required this.framed});
+  const EventHeroImage({
+    super.key,
+    required this.title,
+    required this.format,
+    required this.photoUrl,
+    required this.when,
+    required this.place,
+    required this.framed,
+  });
 
-  final EventPageState state;
+  final String title;
+  final CatchFormat format;
+  final String? photoUrl;
+  final String? when;
+  final String place;
   final bool framed;
 
   @override
   Widget build(BuildContext context) {
-    final photo = state.photoUrl;
+    final photo = photoUrl;
     if (!CatchHeroImage.hasImage(photo)) {
       final poster = CatchEventCard(
-        title: state.title,
-        format: state.format,
+        title: title,
+        format: format,
         // The intro under the hero carries the kicker; a poster cannot
         // shrink a long one.
-        when: state.when.note,
-        place: state.where.value,
+        when: when,
+        place: place,
       );
       return framed ? poster : CatchPageBody(child: poster);
     }
     final image = CatchHeroImage(
       imageUrl: photo,
-      semanticLabel: state.title,
+      semanticLabel: title,
       showScrim: !framed,
     );
     return AspectRatio(
@@ -355,18 +367,22 @@ class EventOrganizerCard extends StatelessWidget {
       onPress: onOpen,
       semanticLabel:
           '${organizer.name}. ${context.l10n.eventPageOrganizerOpen}',
-      child: CatchIndexRow(
-        leading: CatchAvatar(
-          size: CatchAvatarSize.md.extent,
-          name: organizer.name,
-          imageUrl: organizer.logoUrl,
-          variant: CatchAvatarVariant.square,
+      // The row pads its top and bottom; the card owes it the sides.
+      child: Padding(
+        padding: CatchInsets.contentHorizontal,
+        child: CatchIndexRow(
+          leading: CatchAvatar(
+            size: CatchAvatarSize.md.extent,
+            name: organizer.name,
+            imageUrl: organizer.logoUrl,
+            variant: CatchAvatarVariant.square,
+          ),
+          title: organizer.name,
+          subtitle: organizer.meta,
+          density: CatchIndexRowSize.regular,
+          chevron: true,
+          onTap: null,
         ),
-        title: organizer.name,
-        subtitle: organizer.meta,
-        density: CatchIndexRowSize.regular,
-        chevron: true,
-        onTap: null,
       ),
     );
     if (message == null) return card;
@@ -421,7 +437,10 @@ class EventPageReviewsSection extends StatelessWidget {
                 meta: review.meta,
                 value: review.rating,
                 density: CatchIndexRowSize.roomy,
-                onTap: respond == null ? null : () => respond(review.review),
+                onTap: switch (review.review) {
+                  final own? when respond != null => () => respond(own),
+                  _ => null,
+                },
               ),
           ],
         ),
@@ -446,7 +465,7 @@ class EventMoreSection extends StatelessWidget {
   });
 
   final EventPageMore more;
-  final ValueChanged<Event> onOpenEvent;
+  final ValueChanged<PageEvent> onOpenEvent;
 
   @override
   Widget build(BuildContext context) {

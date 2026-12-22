@@ -5,9 +5,9 @@ import 'package:catch_discovery/data/saved_event_repository.dart';
 import 'package:catch_discovery/domain/saved_event.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_organizers/data/organizer_follow_repository.dart';
+import 'package:catch_organizers/data/organizer_page_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
-import 'package:catch_organizers/domain/organizer_authority.dart';
 import 'package:catch_pages/event/event_detail_controller.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
 import 'package:catch_platform/app_config.dart';
@@ -16,9 +16,12 @@ import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
 import 'package:catch_reviews/domain/review.dart';
+import 'package:catch_test_support/event_page_fixture.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+final _page = buildEventPage(buildEvent());
 
 void main() {
   tearDown(AppConfig.resetEntrypointRoleOverrideForTesting);
@@ -26,6 +29,7 @@ void main() {
   group('buildEventDetailViewModel', () {
     test('does not derive guest actions before auth resolves', () {
       final result = buildEventDetailViewModel(
+        pageAsync: AsyncData(_page),
         eventAsync: AsyncData(buildEvent()),
         userProfileAsync: const AsyncData(null),
         reviewsAsync: const AsyncData(<Review>[]),
@@ -42,6 +46,7 @@ void main() {
 
     test('returns loading while any dependency is still loading', () {
       final result = buildEventDetailViewModel(
+        pageAsync: AsyncData(_page),
         eventAsync: const AsyncLoading(),
         userProfileAsync: AsyncData(buildUser()),
         reviewsAsync: const AsyncData(<Review>[]),
@@ -61,6 +66,7 @@ void main() {
       final review = buildReview(reviewerUserId: 'runner-2');
 
       final result = buildEventDetailViewModel(
+        pageAsync: AsyncData(_page),
         eventAsync: AsyncData(event),
         userProfileAsync: AsyncData(user),
         reviewsAsync: AsyncData([review]),
@@ -85,6 +91,7 @@ void main() {
       AppConfig.configureEntrypointRole(AppRole.host);
 
       final result = buildEventDetailViewModel(
+        pageAsync: AsyncData(_page),
         eventAsync: AsyncData(buildEvent()),
         userProfileAsync: AsyncData(buildUser(uid: 'host-1')),
         reviewsAsync: const AsyncData(<Review>[]),
@@ -104,6 +111,7 @@ void main() {
         AppConfig.configureEntrypointRole(AppRole.host);
 
         final result = buildEventDetailViewModel(
+          pageAsync: AsyncData(_page),
           eventAsync: AsyncData(buildEvent()),
           userProfileAsync: AsyncData(buildUser(uid: 'host-1')),
           reviewsAsync: const AsyncData(<Review>[]),
@@ -124,6 +132,7 @@ void main() {
         AppConfig.configureEntrypointRole(AppRole.host);
 
         final result = buildEventDetailViewModel(
+          pageAsync: AsyncData(_page),
           eventAsync: AsyncData(buildEvent()),
           userProfileAsync: AsyncData(buildUser(uid: 'host-1')),
           reviewsAsync: const AsyncData(<Review>[]),
@@ -144,6 +153,7 @@ void main() {
 
     test('consumer detail surfaces organizer authority failures', () {
       final result = buildEventDetailViewModel(
+        pageAsync: AsyncData(_page),
         eventAsync: AsyncData(buildEvent()),
         userProfileAsync: AsyncData(buildUser()),
         reviewsAsync: const AsyncData(<Review>[]),
@@ -158,36 +168,71 @@ void main() {
       expect(result.error, isA<StateError>());
     });
 
-    test('consumer detail rejects hidden or suppressed organizers', () {
+    test('a guest sees an event exactly when it has a published page', () {
+      // Whether a hidden or suppressed organizer has a page is the server's
+      // decision, the same one the website follows.
       final hidden = buildOrganizer().copyWith(
         appVisibility: OrganizerAppVisibility.hidden,
       );
-      final suppressed = buildOrganizer().copyWith(
-        claim: OrganizerClaim.fromJson({'state': 'suppressed'}),
-      );
-
-      for (final organizer in [hidden, suppressed]) {
+      for (final page in [null, _page]) {
         final result = buildEventDetailViewModel(
+          pageAsync: AsyncData(page),
           eventAsync: AsyncData(buildEvent()),
           userProfileAsync: const AsyncData(null),
           reviewsAsync: const AsyncData(<Review>[]),
-          organizerAsync: AsyncData(organizer),
+          organizerAsync: AsyncData(hidden),
           savedEventAsync: const AsyncData(null),
           participationAsync: const AsyncData(null),
           currentUid: null,
           isAuthenticated: false,
         );
 
-        expect(
-          result.value,
-          isNull,
-          reason: organizer.organizerAuthority.trustState.name,
-        );
+        expect(result.value?.page, page);
       }
+    });
+
+    test("the Host app shows its own team a draft's page", () {
+      AsyncValue<EventDetailViewModel?> opened(AppRole role) =>
+          buildEventDetailViewModel(
+            pageAsync: AsyncData(_page),
+            // A guest-safe read of a draft event finds nothing.
+            eventAsync: const AsyncData(null),
+            userProfileAsync: AsyncData(buildUser(uid: 'host-1')),
+            reviewsAsync: const AsyncData(<Review>[]),
+            organizerAsync: AsyncData(buildOrganizer()),
+            savedEventAsync: const AsyncData(null),
+            participationAsync: const AsyncData(null),
+            currentUid: 'host-1',
+            isAuthenticated: true,
+            appRole: role,
+          );
+
+      final host = opened(AppRole.host).requireValue!;
+      expect(host.page, _page);
+      expect(host.event, isNull);
+      expect(host.isHost, isTrue);
+      expect(opened(AppRole.consumer).requireValue, isNull);
+    });
+
+    test('surfaces page record errors', () {
+      final result = buildEventDetailViewModel(
+        pageAsync: AsyncError(StateError('page failed'), StackTrace.empty),
+        eventAsync: AsyncData(buildEvent()),
+        userProfileAsync: const AsyncData(null),
+        reviewsAsync: const AsyncData(<Review>[]),
+        organizerAsync: AsyncData(buildOrganizer()),
+        savedEventAsync: const AsyncData(null),
+        participationAsync: const AsyncData(null),
+        currentUid: null,
+        isAuthenticated: false,
+      );
+
+      expect(result.hasError, isTrue);
     });
 
     test('host runtime may preview an event for a hidden organizer', () {
       final result = buildEventDetailViewModel(
+        pageAsync: AsyncData(_page),
         eventAsync: AsyncData(buildEvent()),
         userProfileAsync: AsyncData(buildUser(uid: 'host-1')),
         reviewsAsync: const AsyncData(<Review>[]),
@@ -209,6 +254,7 @@ void main() {
 
     test('host runtime denies an event owned by another organizer', () {
       final result = buildEventDetailViewModel(
+        pageAsync: AsyncData(_page),
         eventAsync: AsyncData(buildEvent()),
         userProfileAsync: AsyncData(buildUser(uid: 'other-host')),
         reviewsAsync: const AsyncData(<Review>[]),
@@ -225,6 +271,7 @@ void main() {
 
     test('returns saved state from the saved event relationship doc', () {
       final result = buildEventDetailViewModel(
+        pageAsync: AsyncData(_page),
         eventAsync: AsyncData(buildEvent()),
         userProfileAsync: AsyncData(buildUser()),
         reviewsAsync: const AsyncData(<Review>[]),
@@ -253,6 +300,7 @@ void main() {
       );
 
       final result = buildEventDetailViewModel(
+        pageAsync: AsyncData(_page),
         eventAsync: AsyncData(buildEvent()),
         userProfileAsync: AsyncData(buildUser()),
         reviewsAsync: const AsyncData(<Review>[]),
@@ -268,6 +316,7 @@ void main() {
 
     test('returns null data when the event does not exist', () {
       final result = buildEventDetailViewModel(
+        pageAsync: AsyncData(_page),
         eventAsync: const AsyncData(null),
         userProfileAsync: AsyncData(buildUser()),
         reviewsAsync: const AsyncData(<Review>[]),
@@ -284,6 +333,7 @@ void main() {
     test('returns data with null userProfile when user is authenticated and '
         'the app user stream yields null', () {
       final result = buildEventDetailViewModel(
+        pageAsync: AsyncData(_page),
         eventAsync: AsyncData(buildEvent()),
         userProfileAsync: const AsyncData(null),
         reviewsAsync: const AsyncData(<Review>[]),
@@ -300,6 +350,7 @@ void main() {
 
     test('surfaces event stream errors', () {
       final result = buildEventDetailViewModel(
+        pageAsync: AsyncData(_page),
         eventAsync: AsyncError(StateError('event failed'), StackTrace.empty),
         userProfileAsync: AsyncData(buildUser()),
         reviewsAsync: const AsyncData(<Review>[]),
@@ -316,6 +367,7 @@ void main() {
 
     test('surfaces app user stream errors', () {
       final result = buildEventDetailViewModel(
+        pageAsync: AsyncData(_page),
         eventAsync: AsyncData(buildEvent()),
         userProfileAsync: AsyncError(
           StateError('user failed'),
@@ -335,6 +387,7 @@ void main() {
 
     test('surfaces review stream errors instead of swallowing them', () {
       final result = buildEventDetailViewModel(
+        pageAsync: AsyncData(_page),
         eventAsync: AsyncData(buildEvent()),
         userProfileAsync: AsyncData(buildUser()),
         reviewsAsync: AsyncError(
@@ -354,6 +407,7 @@ void main() {
 
     test('fails closed when saved state cannot be resolved', () {
       final result = buildEventDetailViewModel(
+        pageAsync: AsyncData(_page),
         eventAsync: AsyncData(buildEvent()),
         userProfileAsync: AsyncData(buildUser()),
         reviewsAsync: const AsyncData(<Review>[]),
@@ -373,6 +427,7 @@ void main() {
 
     test('fails closed when participation state cannot be resolved', () {
       final result = buildEventDetailViewModel(
+        pageAsync: AsyncData(_page),
         eventAsync: AsyncData(buildEvent()),
         userProfileAsync: AsyncData(buildUser()),
         reviewsAsync: const AsyncData(<Review>[]),
@@ -396,9 +451,13 @@ void main() {
         final event = buildEvent(id: 'event-77');
         final user = buildUser(uid: 'runner-77');
         final review = buildReview(eventId: 'event-77');
+        final page = buildEventPage(event);
         final container = ProviderContainer(
           overrides: [
             uidProvider.overrideWith((ref) => Stream.value('runner-77')),
+            watchEventPageProvider(
+              event.id,
+            ).overrideWith((ref) => Stream.value(page)),
             watchEventProvider(
               event.id,
             ).overrideWith((ref) => Stream.value(event)),
@@ -431,6 +490,7 @@ void main() {
         );
         addTearDown(subscription.close);
 
+        await container.read(watchEventPageProvider(event.id).future);
         await container.read(watchEventProvider(event.id).future);
         await container.read(watchUserProfileProvider.future);
         await container.read(watchReviewsForEventProvider(event.id).future);
@@ -448,7 +508,8 @@ void main() {
 
         final value = subscription.read().requireValue;
         expect(value, isNotNull);
-        expect(value!.event, event);
+        expect(value!.page, page);
+        expect(value.event, event);
         expect(value.userProfile, user);
         expect(value.reviews, [review]);
         expect(value.isHost, isFalse);

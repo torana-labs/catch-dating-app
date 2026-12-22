@@ -157,6 +157,7 @@ import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart
 import 'package:catch_test_support/design_fixtures/matches_chat_surface_fixtures.dart';
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
 import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart';
+import 'package:catch_test_support/event_page_fixture.dart';
 import 'package:catch_test_support/event_viewer_state_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/organizer_page_fixture.dart';
@@ -415,20 +416,29 @@ EventDetailViewModel _eventDetailCaptureViewModel({
   List<Review>? reviews,
 }) {
   final resolvedEvent = event ?? _eventDetailEvent;
+  final shownReviews =
+      reviews ??
+      [
+        buildReview(
+          eventId: resolvedEvent.id,
+          reviewerUserId: 'runner-2',
+          reviewerName: 'Neha',
+          comment: 'Warm hosting, clear route, and easy conversation.',
+          createdAt: DateTime(2026, 5, 20),
+        ),
+      ];
   return EventDetailViewModel(
+    page: buildEventPage(
+      resolvedEvent,
+      organizer: _eventDetailOrganizer,
+      reviews: shownReviews,
+      included: 'Coffee and a banana at the finish.',
+      requirements: 'Ages 21 and over. Bring water and running shoes.',
+      accessibility: 'Flat, paved route.',
+    ),
     event: resolvedEvent,
     userProfile: userProfile ?? (isAuthenticated ? _eventDetailUser : null),
-    reviews:
-        reviews ??
-        [
-          buildReview(
-            eventId: resolvedEvent.id,
-            reviewerUserId: 'runner-2',
-            reviewerName: 'Neha',
-            comment: 'Warm hosting, clear route, and easy conversation.',
-            createdAt: DateTime(2026, 5, 20),
-          ),
-        ],
+    reviews: shownReviews,
     isAuthenticated: isAuthenticated,
     isHost: isHost,
     isSaved: isSaved,
@@ -497,6 +507,11 @@ Iterable _eventDetailCaptureProviderOverrides({
   return [
     eventDetailViewModelProvider(
       resolvedEvent.id,
+    ).overrideWith((ref) => resolvedViewModel),
+    // The Host app also names the organizer, so it can open a draft.
+    eventDetailViewModelProvider(
+      resolvedEvent.id,
+      draftOf: resolvedEvent.organizerId,
     ).overrideWith((ref) => resolvedViewModel),
     // The dock reads the signed-in guest and the server's booking state for
     // them; without both it shows its retry state instead of the booking.

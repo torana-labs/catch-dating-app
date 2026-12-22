@@ -1,5 +1,6 @@
 import 'package:catch_events/events.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_organizers/domain/page_review.dart';
 import 'package:meta/meta.dart';
 
 /// How far an organizer's page has got from a public listing to its own.
@@ -68,7 +69,7 @@ class OrganizerPage {
       ),
       latestReviews: [
         for (final review in _maps(data['latestReviews']))
-          OrganizerPageReview.fromPage(review),
+          PageReview.fromPage(review),
       ],
       followerCount: data['followerCount'] as int,
     );
@@ -99,7 +100,7 @@ class OrganizerPage {
   /// Soonest first.
   final List<PageEvent> upcomingEvents;
   final OrganizerPageReviewSummary reviewSummary;
-  final List<OrganizerPageReview> latestReviews;
+  final List<PageReview> latestReviews;
   final int followerCount;
 
   String? get coverUrl => photos.isEmpty ? null : photos.first.url;
@@ -151,59 +152,6 @@ class OrganizerPageReviewSummary {
 
   /// How many reviews gave each number of stars, five first.
   final Map<int, int> byStars;
-}
-
-@immutable
-class OrganizerPageReview {
-  const OrganizerPageReview({
-    required this.id,
-    required this.reviewerName,
-    required this.rating,
-    required this.comment,
-    required this.createdAt,
-    this.reply,
-  });
-
-  factory OrganizerPageReview.fromPage(Map<String, dynamic> data) {
-    final reply = data['ownerResponse'];
-    return OrganizerPageReview(
-      id: data['id'] as String?,
-      reviewerName: data['reviewerName'] as String,
-      rating: (data['rating'] as num).round(),
-      comment: data['comment'] as String,
-      createdAt: DateTime.parse(data['createdAt'] as String),
-      reply: reply is Map
-          ? OrganizerPageReviewReply(
-              hostName: reply['hostName'] as String,
-              hostAvatarUrl: reply['hostAvatarUrl'] as String?,
-              message: reply['message'] as String,
-              updatedAt: DateTime.parse(reply['updatedAt'] as String),
-            )
-          : null,
-    );
-  }
-
-  final String? id;
-  final String reviewerName;
-  final int rating;
-  final String comment;
-  final DateTime createdAt;
-  final OrganizerPageReviewReply? reply;
-}
-
-@immutable
-class OrganizerPageReviewReply {
-  const OrganizerPageReviewReply({
-    required this.hostName,
-    required this.message,
-    required this.updatedAt,
-    this.hostAvatarUrl,
-  });
-
-  final String hostName;
-  final String? hostAvatarUrl;
-  final String message;
-  final DateTime updatedAt;
 }
 
 List<Map<String, dynamic>> _maps(Object? value) => [

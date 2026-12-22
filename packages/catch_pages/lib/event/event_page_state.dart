@@ -1,22 +1,24 @@
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_events/domain/event_policy.dart';
+import 'package:catch_events/domain/page_event.dart';
 import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/event_page.dart';
+import 'package:catch_organizers/domain/page_review.dart';
 import 'package:catch_pages/event/event_detail_information_state.dart';
-import 'package:catch_pages/event/event_price_copy.dart';
 import 'package:catch_pages/event/event_route_labels.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:flutter/foundation.dart';
 
-/// The event page as one model, shared with the website's event page
-/// (`website/src/features/events/eventPageModel.ts`): the same sections in
-/// the same order, each null or empty when the event has nothing to show, so
-/// the section disappears. The platform changes only the frame.
+/// The event page as one model, built from the record the website's event page
+/// is built from (`website/src/features/events/eventPageModel.ts`): the same
+/// sections in the same order, each null or empty when the event has nothing
+/// to show, so the section disappears. The platform changes only the frame.
 ///
 /// In order: the head (photo, kicker, title, host), three facts, what it is,
 /// the plan, where, good to know, who's going, the organiser, what people
@@ -187,7 +189,7 @@ class EventPageOrganizer {
   final String name;
   final String? logoUrl;
 
-  /// "Bandra West · 1,284 followers".
+  /// "Mumbai · 1,284 followers".
   final String? meta;
 }
 
@@ -218,7 +220,8 @@ class EventPageReview {
     required this.verified,
   });
 
-  final Review review;
+  /// The review itself, when the viewer may edit or answer it.
+  final Review? review;
   final String name;
 
   /// "★ 5": the stars as the row's value.
@@ -251,7 +254,7 @@ class EventPageMoreEvent {
     this.photoUrl,
   });
 
-  final Event event;
+  final PageEvent event;
   final String when;
   final String title;
   final String price;
@@ -272,80 +275,70 @@ class EventPageYourPlace {
   bool get isEmpty => !companion && !invite;
 }
 
-/// The page for [event], from the event, its organiser, the reviews the
-/// guest can read and the organiser's other events.
+/// The page for one event, from its page record.
+///
+/// [event] is the event a guest books here, which adds what the record leaves
+/// to the apps: the drawn route and how booking works. A draft has none.
+/// [reviews] are those the viewer may act on.
 EventPageState eventPageStateFrom({
-  required Event event,
-  required Organizer? organizer,
-  required List<Review> reviews,
-  required List<Event> moreEvents,
+  required EventPage page,
+  required Event? event,
   required AppLocalizations l10n,
   required DateTime now,
+  List<Review> reviews = const [],
   String? currentUid,
   bool canWriteReview = false,
   EventPageYourPlace yourPlace = const EventPageYourPlace(),
 }) {
-  final start = event.localStartTime;
+  final start = page.localStartTime;
   final day = _day(start);
-  final organizerName =
-      organizer?.name ?? event.organizerSummary?.name ?? event.title;
-  final placeName = event.locationName.trim();
-  final address = event.effectiveMeetingLocation?.address?.trim();
-  final hasAddress =
-      address != null && address.isNotEmpty && address != placeName;
-  final placeNote = event.locationNotes?.trim();
-  final routePlan = event.eventFormat.routePlan;
+  final venue = page.place;
+  final address = venue.address;
+  final hasAddress = address != null && address != venue.name;
+  final organizer = page.organizer;
+  final routePlan = event?.eventFormat.routePlan;
   final routePath = routePlan?.pathCoordinates ?? const <LocationCoordinate>[];
-  final description = event.description.trim();
-  final information = eventDetailInformationStateFrom(event: event, l10n: l10n);
   return EventPageState(
-    eventId: event.id,
-    title: event.title,
-    kicker: l10n.eventPageKicker(activity: event.eventFormat.label, day: day),
-    format: catchFormatForActivity(event.activityKind),
-    photoUrl: event.photoUrl,
+    eventId: page.eventId,
+    title: page.title,
+    kicker: l10n.eventPageKicker(activity: page.activityKind.label, day: day),
+    format: catchFormatForActivity(page.activityKind),
+    photoUrl: page.photoUrl,
     host: EventPageHost(
-      organizerId: event.organizerId,
-      name: organizerName,
-      verified: organizer?.organizerAuthority.isOwnerVerified ?? false,
-      rating: switch (organizer?.verifiedRating) {
-        null => null,
-        final rated => l10n.eventPageHostRating(
-          rating: rated.average.toStringAsFixed(1),
-          count: rated.count,
-        ),
+      organizerId: organizer.organizerId,
+      name: organizer.name,
+      verified: organizer.verified,
+      rating: switch (organizer.rating) {
+        final rating? when organizer.reviewCount > 0 =>
+          l10n.eventPageHostRating(
+            rating: rating.toStringAsFixed(1),
+            count: organizer.reviewCount,
+          ),
+        _ => null,
       },
     ),
     when: EventPageFact(
       label: l10n.eventPageFactWhen,
       value: day,
-      note: l10n.eventPageTimeRange(
-        start: EventFormatters.time(start),
-        end: EventFormatters.time(event.localEndTime),
-      ),
+      note: _timeRange(start, page.localEndTime, l10n),
     ),
     where: EventPageFact(
       label: l10n.eventPageFactWhere,
-      value: placeName,
+      value: venue.name,
       note: hasAddress ? address : null,
     ),
     price: EventPageFact(
       label: l10n.eventPageFactPrice,
-      value: eventPriceLabel(l10n, event),
-      note: event.priceInPaise > 0 && !event.priceHiddenForGuests
-          ? l10n.eventPagePerPlace
-          : null,
+      value: page.priceLabel,
+      note: page.isPaid ? l10n.eventPagePerPlace : null,
     ),
-    description: description.isEmpty ? null : description,
-    plan: _planFor(event, l10n),
+    description: page.summary.isEmpty ? null : page.summary,
+    plan: _planFor(page, l10n),
     place: EventPagePlace(
-      name: hasAddress ? '$placeName, $address' : placeName,
-      note: placeNote == null || placeNote.isEmpty ? null : placeNote,
-      coordinate: LocationCoordinate.fromNullable(
-        latitude: event.effectiveStartingPointLat,
-        longitude: event.effectiveStartingPointLng,
-      ),
-      mapLabel: l10n.eventPageMapLabel(place: placeName),
+      name: hasAddress ? '${venue.name}, $address' : venue.name,
+      note: venue.notes,
+      coordinate: venue.coordinate,
+      mapLabel: l10n.eventPageMapLabel(place: venue.name),
       routePath: routePath,
       routeDistance: routePath.length < 2
           ? null
@@ -353,40 +346,26 @@ EventPageState eventPageStateFrom({
               distance: routeDistanceKmLabel(routePlan!.pathDistanceMeters),
             ),
     ),
-    goodToKnow: [
-      for (final row in information.goodToKnowRows)
-        EventPageNote(
-          label: row.title,
-          body: row.body,
-          tone: switch (row.kind) {
-            EventDetailFactKind.requirements => EventPageNoteTone.danger,
-            EventDetailFactKind.experience => EventPageNoteTone.info,
-            EventDetailFactKind.attendance => EventPageNoteTone.success,
-            EventDetailFactKind.cancellation => EventPageNoteTone.warning,
-            _ => EventPageNoteTone.secondary,
-          },
-        ),
-      for (final row in information.signUpRows)
-        EventPageNote(
-          label: row.title,
-          body: row.body,
-          tone: EventPageNoteTone.secondary,
-        ),
-    ],
-    going: _goingFor(event, l10n),
+    goodToKnow: _goodToKnowFor(page, event, l10n),
+    going: _goingFor(page, l10n),
     organizer: EventPageOrganizer(
-      id: event.organizerId,
-      name: organizerName,
-      logoUrl: organizer?.logoPhotoUrl,
-      meta: organizer == null ? null : _organizerMeta(organizer, l10n),
+      id: organizer.organizerId,
+      name: organizer.name,
+      logoUrl: organizer.logoUrl,
+      meta: [
+        organizer.city,
+        if (organizer.followerCount > 0)
+          l10n.eventPageOrganizerFollowers(count: organizer.followerCount),
+      ].join(' · '),
     ),
     reviews: _reviewsFor(
+      page,
       reviews,
       l10n,
       currentUid: currentUid,
       canWrite: canWriteReview,
     ),
-    more: _moreFor(event, moreEvents, organizerName, l10n, now),
+    more: _moreFor(page, l10n, now),
     yourPlace: yourPlace,
   );
 }
@@ -395,9 +374,25 @@ EventPageState eventPageStateFrom({
 String _day(DateTime time) =>
     EventFormatters.shortDate(time).replaceAll(',', '');
 
-EventPagePlan? _planFor(Event event, AppLocalizations l10n) {
-  if (!event.planVisibleToGuests || event.itinerary.isEmpty) return null;
-  final start = event.localStartTime;
+/// "7:00 AM to 9:00 AM", with the day when it ends on another, or the start
+/// alone when the record has no end.
+String _timeRange(DateTime start, DateTime? end, AppLocalizations l10n) {
+  if (end == null) return EventFormatters.time(start);
+  final sameDay =
+      end.year == start.year &&
+      end.month == start.month &&
+      end.day == start.day;
+  return l10n.eventPageTimeRange(
+    start: EventFormatters.time(start),
+    end: sameDay
+        ? EventFormatters.time(end)
+        : '${_day(end)}, ${EventFormatters.time(end)}',
+  );
+}
+
+EventPagePlan? _planFor(EventPage page, AppLocalizations l10n) {
+  if (page.plan.isEmpty) return null;
+  final start = page.localStartTime;
   final part = start.hour < 12
       ? 'morning'
       : start.hour < 17
@@ -406,14 +401,11 @@ EventPagePlan? _planFor(Event event, AppLocalizations l10n) {
   return EventPagePlan(
     title: l10n.eventPagePlanTitle(part: part),
     steps: [
-      for (final step in event.itinerary)
+      for (final step in page.plan)
         EventPagePlanStep(
           time: _clock(start.add(Duration(minutes: step.offsetMinutes))),
           title: step.title,
-          body: switch (step.description?.trim()) {
-            final text? when text.isNotEmpty => text,
-            _ => null,
-          },
+          body: step.description,
           tag: switch (step.routeDistanceMeters) {
             final metres? when metres > 0 => l10n.eventPageDistance(
               kilometres: EventFormatters.distanceKm(
@@ -434,112 +426,212 @@ String _clock(DateTime time) {
   return '$hour:${time.minute.toString().padLeft(2, '0')}';
 }
 
-EventPageGoing? _goingFor(Event event, AppLocalizations l10n) {
+/// The website's tiles in its order, then how booking works in the app.
+List<EventPageNote> _goodToKnowFor(
+  EventPage page,
+  Event? event,
+  AppLocalizations l10n,
+) {
+  final cancelled = page.cancelled || event?.isCancelled == true;
+  final cancellation = page.cancellationPolicy;
+  return [
+    if (cancelled)
+      EventPageNote(
+        label: l10n.eventsEventDetailScreenStateLabelEventCancelled,
+        body: switch (event?.cancellationReason?.trim()) {
+          final reason? when reason.isNotEmpty => reason,
+          _ => l10n.eventPageCancelledNote,
+        },
+        tone: EventPageNoteTone.danger,
+      ),
+    if (page.included case final included?)
+      EventPageNote(
+        label: l10n.eventPageIncluded,
+        body: included,
+        tone: EventPageNoteTone.info,
+      ),
+    if (page.requirements case final requirements?)
+      EventPageNote(
+        label: l10n.eventPageBring,
+        body: requirements,
+        tone: EventPageNoteTone.danger,
+      ),
+    if (page.accessibility case final accessibility?)
+      EventPageNote(
+        label: l10n.eventPageAccessibility,
+        body: accessibility,
+        tone: EventPageNoteTone.success,
+      ),
+    if (cancellation.isApplicable && !cancelled)
+      EventPageNote(
+        label: l10n.eventPageCancellation,
+        body: EventCancellationPolicy.fromJson({
+          'policyId': cancellation.name,
+        }).attendeeSummary,
+        tone: EventPageNoteTone.warning,
+      ),
+    if (page.joining.isNotEmpty)
+      EventPageNote(
+        label: l10n.eventPageJoining,
+        body: [
+          for (final joining in page.joining)
+            switch (joining) {
+              EventPageJoining.approval => l10n.eventPageJoiningApproval,
+              EventPageJoining.invitation => l10n.eventPageJoiningInvitation,
+              EventPageJoining.membership => l10n.eventPageJoiningMembership,
+            },
+        ].join(' '),
+        tone: EventPageNoteTone.secondary,
+      ),
+    if (event != null && !cancelled)
+      for (final row in eventDetailInformationRowsFrom(
+        event: event,
+        l10n: l10n,
+      ))
+        EventPageNote(
+          label: row.title,
+          body: row.body,
+          tone: EventPageNoteTone.secondary,
+        ),
+  ];
+}
+
+EventPageGoing? _goingFor(EventPage page, AppLocalizations l10n) {
+  final left = page.spotsLeft;
   // The host can hide who else is going, and nobody booked is nothing to
   // show: the dock still counts the places.
-  if (!event.showGuestList || event.signedUpCount <= 0) return null;
-  final going = event.signedUpCount;
+  if (!page.showsWhoIsGoing ||
+      page.cancelled ||
+      page.bookedCount <= 0 ||
+      left == null) {
+    return null;
+  }
   return EventPageGoing(
-    title: event.isFull
-        ? l10n.eventPageGoingFull(going: going)
-        : l10n.eventPageGoingTitle(going: going, left: event.spotsRemaining),
+    title: page.isFull
+        ? l10n.eventPageGoingFull(going: page.bookedCount)
+        : l10n.eventPageGoingTitle(going: page.bookedCount, left: left),
     note: l10n.eventPageGoingNote,
   );
 }
 
-String? _organizerMeta(Organizer organizer, AppLocalizations l10n) {
-  final parts = <String>[
-    if (organizer.area.trim().isNotEmpty) organizer.area.trim(),
-    if (organizer.memberCount > 0)
-      l10n.eventPageOrganizerFollowers(count: organizer.memberCount),
-  ];
-  return parts.isEmpty ? null : parts.join(' · ');
-}
-
 EventPageReviews? _reviewsFor(
-  List<Review> reviews,
+  EventPage page,
+  List<Review> actionable,
   AppLocalizations l10n, {
   required String? currentUid,
   required bool canWrite,
 }) {
-  final wroteOne =
-      currentUid != null &&
-      reviews.any((review) => review.reviewerUserId == currentUid);
+  final own = currentUid == null
+      ? null
+      : actionable
+            .where((review) => review.reviewerUserId == currentUid)
+            .firstOrNull;
   final writeLabel = !canWrite
       ? null
-      : wroteOne
+      : own != null
       ? l10n.reviewsReviewsSectionLabelEditYourReview
       : l10n.reviewsReviewsSectionLabelWriteAReview;
-  if (reviews.isEmpty && writeLabel == null) return null;
-  final total = reviews.fold<int>(0, (sum, review) => sum + review.rating);
+  final shown = page.reviews;
+  // A review just written reads here before the record has it.
+  final onlyMine = own != null && !shown.any((review) => review.id == own.id)
+      ? own
+      : null;
+  if (shown.isEmpty && onlyMine == null && writeLabel == null) return null;
+  final byId = {for (final review in actionable) review.id: review};
+  final rating = page.organizer.rating;
   return EventPageReviews(
-    note: reviews.isEmpty
+    note: rating == null || page.organizer.reviewCount == 0
         ? null
         : l10n.eventPageReviewsNote(
-            rating: (total / reviews.length).toStringAsFixed(1),
-            count: reviews.length,
+            rating: rating.toStringAsFixed(1),
+            count: page.organizer.reviewCount,
           ),
     writeLabel: writeLabel,
     items: [
-      for (final review in reviews)
-        EventPageReview(
-          review: review,
-          name: review.reviewerName,
-          rating: l10n.eventPageReviewStars(rating: review.rating),
-          body: review.comment,
-          meta: switch (review.ownerResponse) {
-            final reply? => l10n.eventPageReviewReply(
-              month: _month(review.createdAt),
-              host: reply.hostName,
-              reply: reply.message,
-            ),
-            null => _month(review.createdAt),
+      if (onlyMine != null)
+        _reviewItem(
+          review: onlyMine,
+          name: onlyMine.reviewerName,
+          rating: onlyMine.rating,
+          comment: onlyMine.comment,
+          createdAt: onlyMine.createdAt,
+          verified: onlyMine.verificationStatus == 'verified',
+          reply: switch (onlyMine.ownerResponse) {
+            final reply? => (reply.hostName, reply.message),
+            null => null,
           },
-          verified: review.verificationStatus == 'verified',
-          badge: review.verificationStatus == 'verified'
-              ? l10n.eventPageReviewVerified(brand: Brand.name)
-              : l10n.eventPageReviewUnverified,
+          l10n: l10n,
+        ),
+      for (final review in shown)
+        _reviewItem(
+          review: byId[review.id],
+          name: review.reviewerName,
+          rating: review.rating,
+          comment: review.comment,
+          createdAt: review.createdAt,
+          verified: review.verified,
+          reply: switch (review.reply) {
+            PageReviewReply(:final hostName, :final message) => (
+              hostName,
+              message,
+            ),
+            null => null,
+          },
+          l10n: l10n,
         ),
     ],
   );
 }
 
+EventPageReview _reviewItem({
+  required Review? review,
+  required String name,
+  required int rating,
+  required String comment,
+  required DateTime createdAt,
+  required bool verified,
+  required (String host, String message)? reply,
+  required AppLocalizations l10n,
+}) => EventPageReview(
+  review: review,
+  name: name,
+  rating: l10n.eventPageReviewStars(rating: rating),
+  body: comment,
+  meta: switch (reply) {
+    (final host, final message) => l10n.eventPageReviewReply(
+      month: _month(createdAt),
+      host: host,
+      reply: message,
+    ),
+    null => _month(createdAt),
+  },
+  verified: verified,
+  badge: verified
+      ? l10n.eventPageReviewVerified(brand: Brand.name)
+      : l10n.eventPageReviewUnverified,
+);
+
 /// "Oct 2026".
 String _month(DateTime time) =>
     '${EventFormatters.shortMonth(time)} ${time.year}';
 
-EventPageMore? _moreFor(
-  Event event,
-  List<Event> others,
-  String organizerName,
-  AppLocalizations l10n,
-  DateTime now,
-) {
-  final coming =
-      others
-          .where(
-            (other) =>
-                other.id != event.id &&
-                !other.isCancelled &&
-                other.endTime.isAfter(now),
-          )
-          .toList()
-        ..sort((a, b) => a.startTime.compareTo(b.startTime));
+EventPageMore? _moreFor(EventPage page, AppLocalizations l10n, DateTime now) {
+  final coming = page.moreEvents.where((event) => event.isComingUpAt(now));
   if (coming.isEmpty) return null;
   return EventPageMore(
-    title: l10n.eventPageMoreTitle(organizer: organizerName),
+    title: l10n.eventPageMoreTitle(organizer: page.organizer.name),
     events: [
-      for (final other in coming.take(6))
+      for (final event in coming)
         EventPageMoreEvent(
-          event: other,
+          event: event,
           when:
-              '${_day(other.localStartTime)} · '
-              '${EventFormatters.time(other.localStartTime)}',
-          title: other.title,
-          price: eventPriceLabel(l10n, other),
-          format: catchFormatForActivity(other.activityKind),
-          formatLabel: other.eventFormat.label,
-          photoUrl: other.photoUrl,
+              '${_day(event.localStartTime)} · '
+              '${EventFormatters.time(event.localStartTime)}',
+          title: event.title,
+          price: event.priceLabel,
+          format: catchFormatForActivity(event.activityKind),
+          formatLabel: event.activityKind.label,
+          photoUrl: event.photoUrl,
         ),
     ],
   );

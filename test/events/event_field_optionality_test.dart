@@ -1,7 +1,8 @@
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
-import 'package:catch_pages/event/event_detail_information_state.dart';
+import 'package:catch_pages/event/event_page_state.dart';
+import 'package:catch_test_support/event_page_fixture.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -23,17 +24,19 @@ void main() {
       status: EventLifecycleStatus.cancelled,
       cancellationReason: 'Heavy rain',
     );
-    final rows = eventDetailInformationStateFrom(
-      event: event,
-      l10n: AppLocalizationsEn(),
-    ).goodToKnowRows;
-    expect(rows.any((row) => row.body == 'Heavy rain'), isTrue);
-    expect(
-      eventDetailInformationStateFrom(
-        event: event.copyWith(status: EventLifecycleStatus.active),
+    List<String> notesFor(Event event) => [
+      for (final note in eventPageStateFrom(
+        page: buildEventPage(event),
+        event: event,
         l10n: AppLocalizationsEn(),
-      ).goodToKnowRows.any((row) => row.body == 'Heavy rain'),
-      isFalse,
+        now: DateTime(2026),
+      ).goodToKnow)
+        note.body,
+    ];
+    expect(notesFor(event), contains('Heavy rain'));
+    expect(
+      notesFor(event.copyWith(status: EventLifecycleStatus.active)),
+      isNot(contains('Heavy rain')),
     );
   });
 }

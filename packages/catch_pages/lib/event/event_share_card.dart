@@ -5,6 +5,7 @@ import 'package:catch_events/parts/event_backdrop_image.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event/attendee_event_share_controller.dart';
 import 'package:catch_pages/event/event_invite_share_copy.dart';
+import 'package:catch_pages/event/event_price_copy.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/retry_or_null.dart';
 import 'package:catch_platform/riverpod_ui/catch_external_share_sheet.dart';
@@ -90,12 +91,8 @@ class EventShareCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
     final visual = eventActivityVisual(event.activityKind, context: context);
-    final priceLabel = event.isFree
-        ? context.l10n.eventsInviteShareFree
-        : EventFormatters.priceInPaise(
-            event.priceInPaise,
-            currencyCode: event.currency,
-          );
+    // The card travels: it says no more about a price than the page does.
+    final priceLabel = eventPriceLabel(context.l10n, event);
 
     // One ink spotlight: the event artwork inset at the top, the copy below
     // in the spotlight's night ink.

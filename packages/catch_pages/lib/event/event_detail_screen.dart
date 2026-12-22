@@ -1,22 +1,22 @@
 import 'dart:async';
 
-import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/actions/event_booking_controller.dart';
 import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_connections/data/cross_paths_repository.dart';
 import 'package:catch_events/data/event_calendar_links.dart';
-import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_profile_requirements.dart';
+import 'package:catch_events/domain/page_event.dart';
 import 'package:catch_kernel/organizer_supply_capabilities.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_messaging/data/event_chat_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_pages/event/attendee_event_share_controller.dart';
 import 'package:catch_pages/event/cross_paths_event_consent_controller.dart';
 import 'package:catch_pages/event/cross_paths_event_consent_section.dart';
 import 'package:catch_pages/event/cross_paths_event_consent_state.dart';
 import 'package:catch_pages/event/event_chat_entry_section.dart'
-    show EventChatEntrySection;
+    show EventChatEntrySection, eventChatEntryShows;
 import 'package:catch_pages/event/event_detail_body.dart';
 import 'package:catch_pages/event/event_detail_controller.dart';
 import 'package:catch_pages/event/event_detail_display_state.dart';
@@ -37,6 +37,7 @@ import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_context.dart' as app_ops;
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -146,26 +147,27 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final vmAsync = ref.watch(eventDetailViewModelProvider(widget.eventId));
-    final uidAsync = ref.watch(uidProvider);
-    final vmState = _catchAsyncState(vmAsync);
-    final uidState = _catchAsyncState(uidAsync);
-    final vm = vmState.value;
-    final resolvedOrganizerId = vm?.event.organizerId ?? widget.organizerId;
-    final organizerState = _catchAsyncState(
-      ref.watch(fetchOrganizerProvider(resolvedOrganizerId)),
-    );
     final isHostApp = AppConfig.appRole.isHost;
+    final viewModel = eventDetailViewModelProvider(
+      widget.eventId,
+      draftOf: isHostApp ? widget.organizerId : null,
+    );
+    final vmAsync = ref.watch(viewModel);
+    final vmState = _catchAsyncState(vmAsync);
+    final vm = vmState.value;
+    final organizerState = _catchAsyncState(
+      ref.watch(fetchOrganizerProvider(widget.organizerId)),
+    );
     final notFound = CatchErrorState(
-      title: l10n.eventsEventDetailScreenTitleEventNotFound,
-      message: l10n.eventsEventDetailScreenMessageThisEventIsNo,
+      title: isHostApp
+          ? l10n.pagePreviewUnavailableTitle
+          : l10n.eventsEventDetailScreenTitleEventNotFound,
+      message: isHostApp
+          ? l10n.pagePreviewUnavailableEvent
+          : l10n.eventsEventDetailScreenMessageThisEventIsNo,
       actions: const [CatchErrorBackButton()],
     );
-    final canRenderGuestInitialEvent =
-        !isHostApp &&
-        uidState.hasData &&
-        uidState.value == null &&
-        organizerState.value?.isPubliclyBrowseable == true;
+    final opening = _initialEventMatchesRoute ? widget.initialEvent : null;
 
     // The frame's parts, set by whichever state the page is in.
     String? title;
@@ -180,11 +182,33 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     EventDockContent? dock;
     final Widget body;
 
-    if (vm != null && vm.event.organizerId != widget.organizerId) {
+    final page = vm?.page;
+    final event = vm?.event;
+    if (page != null && page.organizer.organizerId != widget.organizerId) {
       body = notFound;
-    } else if (vm != null) {
+    } else if (page != null && event == null) {
+      // A draft: the page as publishing would show it, with nothing to book,
+      // share or map yet.
+      final draft = eventPageStateFrom(
+        page: page,
+        event: null,
+        l10n: l10n,
+        now: ref.watch(appClockProvider).now(),
+      );
+      title = page.title;
+      overPhoto = CatchHeroImage.hasImage(draft.photoUrl);
+      body = EventDetailBody(
+        state: draft,
+        heroTag: widget.heroTag,
+        enableMapNetworkTiles: widget.enableMapNetworkTiles,
+        onOpenOrganizer: () => _openOrganizer(widget.organizerId, isHostApp),
+        onOpenMap: null,
+        onOpenEvent: (other) => _openEvent(other, isHostApp),
+        onOpenCompanion: () {},
+        onInvite: (_) {},
+      );
+    } else if (vm != null && page != null && event != null) {
       final now = ref.watch(appClockProvider).now();
-      final event = vm.event;
       final sectionVisibility = eventDetailSectionVisibilityStateFrom(
         event: event,
         participation: vm.participation,
@@ -221,6 +245,14 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         pending: crossPathsConsentMutation.isPending,
         unavailable: crossPathsConsentSnapshotState?.hasError == true,
       );
+      final hasMessages =
+          !isHostApp &&
+          vm.isAuthenticated &&
+          (vm.participation != null ||
+              crossPathsConsentState.visible ||
+              eventChatEntryShows(
+                ref.watch(eventChatAccessProvider(event.id)),
+              ));
       final share = ref.watch(externalShareControllerProvider);
       final calendar = ref.watch(eventCalendarControllerProvider);
       final canOpenCompanion = eventDetailCanOpenCompanion(
@@ -229,7 +261,6 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       );
       final organizer = organizerState.value;
       final hostState = eventDetailHostStateFrom(
-        l10n: l10n,
         organizerState: organizerState,
         currentUid: vm.userProfile?.uid,
         canMessageHost:
@@ -246,21 +277,10 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         participation: vm.participation,
         now: now,
       );
-      final moreEvents = _catchAsyncState(
-        ref.watch(
-          watchActiveEventsForOrganizerProvider(
-            ActiveOrganizerEventsQuery(
-              organizerId: event.organizerId,
-              day: now,
-            ),
-          ),
-        ),
-      ).value;
       final state = eventPageStateFrom(
+        page: page,
         event: event,
-        organizer: organizer,
         reviews: vm.reviews,
-        moreEvents: moreEvents ?? const [],
         l10n: l10n,
         now: now,
         currentUid: vm.userProfile?.uid,
@@ -300,7 +320,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           organizer?.supplyCapabilities ??
           const OrganizerSupplyCapabilities.unclaimedReadOnly(claimable: false);
 
-      title = event.title;
+      title = page.title;
       overPhoto = CatchHeroImage.hasImage(state.photoUrl);
       isSaved = vm.isSaved;
       savePending = saveMutation.isPending;
@@ -363,7 +383,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
                 ),
               )
             : null,
-        messages: !isHostApp && vm.isAuthenticated
+        messages: hasMessages
             ? CatchStack(
                 children: [
                   EventChatEntrySection(eventId: event.id),
@@ -407,73 +427,16 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
               now: now,
             )
           : null;
-    } else if (vmState.isLoading &&
-        _initialEventMatchesRoute &&
-        canRenderGuestInitialEvent) {
-      final event = widget.initialEvent!;
-      final organizer = organizerState.value!;
-      final now = ref.watch(appClockProvider).now();
-      final sectionVisibility = eventDetailSectionVisibilityStateFrom(
-        event: event,
-        participation: null,
-        isHostApp: isHostApp,
-        isHost: false,
-        now: now,
-      );
-      void signIn() => _openEventSignIn(
-        context,
-        organizerId: widget.organizerId,
-        eventId: event.id,
-        inviteCode: widget.inviteCode,
-        inviteLinkId: widget.inviteLinkId,
-      );
-      final initialState = eventPageStateFrom(
-        event: event,
-        organizer: organizer,
-        reviews: const [],
-        moreEvents: const [],
-        l10n: l10n,
-        now: now,
-      );
-      title = event.title;
-      overPhoto = CatchHeroImage.hasImage(initialState.photoUrl);
-      onToggleSaved = signIn;
-      body = EventDetailBody(
-        state: initialState,
-        heroTag: widget.heroTag,
-        enableMapNetworkTiles: widget.enableMapNetworkTiles,
-        onOpenOrganizer: () => _openOrganizer(event.organizerId, isHostApp),
-        onOpenMap: () => _openMap(event.id),
-        onOpenEvent: (other) => _openEvent(other, isHostApp),
-        onOpenCompanion: () {},
-        onInvite: (_) {},
-      );
-      dock =
-          _showsEventDetailBottomNavigation(
-            event: event,
-            userProfile: null,
-            isAuthenticated: false,
-            organizerCapabilities: organizer.supplyCapabilities,
-            now: now,
-            sectionVisibility: sectionVisibility,
-          )
-          ? EventDockContent(
-              primary: CatchDockAction(
-                label: l10n.eventsEventDetailBodyLabelSignInToBook,
-                onPressed: signIn,
-              ),
-            )
-          : null;
     } else if (vmState.isLoading) {
-      body = const EventDetailLoadingBody();
+      title = opening?.title;
+      overPhoto = CatchHeroImage.hasImage(opening?.photoUrl);
+      body = EventDetailLoadingBody(opening: opening, heroTag: widget.heroTag);
     } else if (vmState.hasError) {
       body = CatchLocalizedErrorState(
         vmState.error!,
         context: AppErrorContext.event,
-        onRetry: () => ref.retryFailedReads(
-          vmState.error,
-          composition: eventDetailViewModelProvider(widget.eventId),
-        ),
+        onRetry: () =>
+            ref.retryFailedReads(vmState.error, composition: viewModel),
       );
     } else {
       body = notFound;
@@ -670,15 +633,26 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     ),
   );
 
-  void _openEvent(Event other, bool isHostApp) => unawaited(
-    context.pushNamed(
-      isHostApp
-          ? Routes.hostAppEventDetailScreen.name
-          : Routes.eventDetailScreen.name,
-      pathParameters: other.detailRouteParameters,
-      extra: EventDetailRouteExtra(initialEvent: other),
-    ),
-  );
+  /// An imported event has no page here: it opens where it is sold.
+  void _openEvent(PageEvent other, bool isHostApp) {
+    if (other.soldBy case final seller?) {
+      unawaited(
+        ref.read(externalLinkControllerProvider).openExternal(seller.url),
+      );
+      return;
+    }
+    unawaited(
+      context.pushNamed(
+        isHostApp
+            ? Routes.hostAppEventDetailScreen.name
+            : Routes.eventDetailScreen.name,
+        pathParameters: {
+          'organizerId': widget.organizerId,
+          'eventId': other.eventId,
+        },
+      ),
+    );
+  }
 
   bool get _initialEventMatchesRoute =>
       widget.initialEvent != null &&

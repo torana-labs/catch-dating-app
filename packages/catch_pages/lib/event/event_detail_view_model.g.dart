@@ -18,6 +18,11 @@ part of 'event_detail_view_model.dart';
 /// **When to use this pattern:** Screens that need data from multiple
 /// independent sources and want a single `.when(loading:error:data:)` call
 /// instead of managing multiple async states.
+///
+/// A guest reads the published page record. The Host app opens the same screen
+/// as a preview and reads the page as publishing now would build it, so a
+/// draft shows there first; [draftOf] names its organizer, which a guest-safe
+/// read of a draft event does not.
 
 @ProviderFor(eventDetailViewModel)
 final eventDetailViewModelProvider = EventDetailViewModelFamily._();
@@ -32,6 +37,11 @@ final eventDetailViewModelProvider = EventDetailViewModelFamily._();
 /// **When to use this pattern:** Screens that need data from multiple
 /// independent sources and want a single `.when(loading:error:data:)` call
 /// instead of managing multiple async states.
+///
+/// A guest reads the published page record. The Host app opens the same screen
+/// as a preview and reads the page as publishing now would build it, so a
+/// draft shows there first; [draftOf] names its organizer, which a guest-safe
+/// read of a draft event does not.
 
 final class EventDetailViewModelProvider
     extends
@@ -51,9 +61,14 @@ final class EventDetailViewModelProvider
   /// **When to use this pattern:** Screens that need data from multiple
   /// independent sources and want a single `.when(loading:error:data:)` call
   /// instead of managing multiple async states.
+  ///
+  /// A guest reads the published page record. The Host app opens the same screen
+  /// as a preview and reads the page as publishing now would build it, so a
+  /// draft shows there first; [draftOf] names its organizer, which a guest-safe
+  /// read of a draft event does not.
   EventDetailViewModelProvider._({
     required EventDetailViewModelFamily super.from,
-    required String super.argument,
+    required (String, {String? draftOf}) super.argument,
   }) : super(
          retry: null,
          name: r'eventDetailViewModelProvider',
@@ -69,7 +84,7 @@ final class EventDetailViewModelProvider
   String toString() {
     return r'eventDetailViewModelProvider'
         ''
-        '($argument)';
+        '$argument';
   }
 
   @$internal
@@ -80,8 +95,8 @@ final class EventDetailViewModelProvider
 
   @override
   AsyncValue<EventDetailViewModel?> create(Ref ref) {
-    final argument = this.argument as String;
-    return eventDetailViewModel(ref, argument);
+    final argument = this.argument as (String, {String? draftOf});
+    return eventDetailViewModel(ref, argument.$1, draftOf: argument.draftOf);
   }
 
   /// {@macro riverpod.override_with_value}
@@ -106,7 +121,7 @@ final class EventDetailViewModelProvider
 }
 
 String _$eventDetailViewModelHash() =>
-    r'37d4833f49489aabd35069b9ace61f58712dfaf8';
+    r'389715feab42f8358f97eca758a3d1138756582c';
 
 /// **Pattern D: View-model provider**
 ///
@@ -118,9 +133,18 @@ String _$eventDetailViewModelHash() =>
 /// **When to use this pattern:** Screens that need data from multiple
 /// independent sources and want a single `.when(loading:error:data:)` call
 /// instead of managing multiple async states.
+///
+/// A guest reads the published page record. The Host app opens the same screen
+/// as a preview and reads the page as publishing now would build it, so a
+/// draft shows there first; [draftOf] names its organizer, which a guest-safe
+/// read of a draft event does not.
 
 final class EventDetailViewModelFamily extends $Family
-    with $FunctionalFamilyOverride<AsyncValue<EventDetailViewModel?>, String> {
+    with
+        $FunctionalFamilyOverride<
+          AsyncValue<EventDetailViewModel?>,
+          (String, {String? draftOf})
+        > {
   EventDetailViewModelFamily._()
     : super(
         retry: null,
@@ -140,9 +164,17 @@ final class EventDetailViewModelFamily extends $Family
   /// **When to use this pattern:** Screens that need data from multiple
   /// independent sources and want a single `.when(loading:error:data:)` call
   /// instead of managing multiple async states.
+  ///
+  /// A guest reads the published page record. The Host app opens the same screen
+  /// as a preview and reads the page as publishing now would build it, so a
+  /// draft shows there first; [draftOf] names its organizer, which a guest-safe
+  /// read of a draft event does not.
 
-  EventDetailViewModelProvider call(String eventId) =>
-      EventDetailViewModelProvider._(argument: eventId, from: this);
+  EventDetailViewModelProvider call(String eventId, {String? draftOf}) =>
+      EventDetailViewModelProvider._(
+        argument: (eventId, draftOf: draftOf),
+        from: this,
+      );
 
   @override
   String toString() => r'eventDetailViewModelProvider';

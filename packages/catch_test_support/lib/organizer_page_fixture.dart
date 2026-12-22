@@ -5,6 +5,7 @@ import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_page.dart';
+import 'package:catch_organizers/domain/page_review.dart';
 import 'package:catch_reviews/domain/review.dart';
 
 /// A page record for [organizer] with [events] and [reviews] on it, for tests
@@ -46,28 +47,29 @@ OrganizerPage buildOrganizerPage(
           stars: reviews.where((review) => review.rating == stars).length,
       },
     ),
-    latestReviews: [
-      for (final review in reviews)
-        OrganizerPageReview(
-          id: review.id,
-          reviewerName: review.reviewerName,
-          rating: review.rating,
-          comment: review.comment,
-          createdAt: review.createdAt,
-          reply: switch (review.ownerResponse) {
-            final reply? => OrganizerPageReviewReply(
-              hostName: reply.hostName,
-              hostAvatarUrl: reply.hostAvatarUrl,
-              message: reply.message,
-              updatedAt: reply.updatedAt,
-            ),
-            null => null,
-          },
-        ),
-    ],
+    latestReviews: [for (final review in reviews) pageReviewOf(review)],
     followerCount: organizer.memberCount,
   );
 }
+
+/// [review] as a page record shows it.
+PageReview pageReviewOf(Review review) => PageReview(
+  id: review.id,
+  reviewerName: review.reviewerName,
+  rating: review.rating,
+  comment: review.comment,
+  createdAt: review.createdAt,
+  verified: review.verificationStatus == 'verified',
+  reply: switch (review.ownerResponse) {
+    final reply? => PageReviewReply(
+      hostName: reply.hostName,
+      hostAvatarUrl: reply.hostAvatarUrl,
+      message: reply.message,
+      updatedAt: reply.updatedAt,
+    ),
+    null => null,
+  },
+);
 
 /// [event] as a page record lists it.
 PageEvent pageEventOf(Event event) => PageEvent(
@@ -79,11 +81,14 @@ PageEvent pageEventOf(Event event) => PageEvent(
   endTime: event.endTime,
   timezone: event.eventTimezone,
   place: event.effectiveMeetingLocation?.name ?? '',
-  priceLabel: event.priceInPaise == 0
+  priceLabel: event.priceHiddenForGuests
+      ? 'Price when booking opens'
+      : event.priceInPaise == 0
       ? 'Free'
       : EventFormatters.priceInPaise(
           event.priceInPaise,
           currencyCode: event.currency,
         ),
+  photoUrl: event.photoUrl,
   spotsLeft: event.spotsRemaining,
 );

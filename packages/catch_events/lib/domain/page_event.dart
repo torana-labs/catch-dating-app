@@ -21,6 +21,7 @@ class PageEvent {
     required this.timezone,
     required this.place,
     required this.priceLabel,
+    this.photoUrl,
     this.spotsLeft,
     this.soldBy,
   });
@@ -46,13 +47,32 @@ class PageEvent {
         _ => event['location'] as String? ?? '',
       },
       priceLabel: event['priceLabel'] as String,
+      photoUrl: event['photoUrl'] as String?,
       spotsLeft: booking['spotsLeft'] as int?,
-      soldBy: data['source'] == 'external'
-          ? PageEventSeller(
-              url: Uri.parse(booking['url'] as String),
-              label: booking['label'] as String,
-            )
-          : null,
+      soldBy: PageEventSeller.fromBooking(booking),
+    );
+  }
+
+  /// Reads one of an event page's `moreEvents` (`eventCard`), which leaves the
+  /// clock to the page: they are the same organizer's events, in [timezone].
+  factory PageEvent.fromCard(Map<String, dynamic> data, {String? timezone}) {
+    final end = data['endTime'] as String?;
+    return PageEvent(
+      eventId: data['eventId'] as String,
+      path: data['path'] as String,
+      title: data['title'] as String,
+      activityKind:
+          ActivityKind.values.asNameMap()[data['activityKind']] ??
+          ActivityKind.openActivity,
+      startTime: DateTime.parse(data['startTime'] as String),
+      endTime: end == null ? null : DateTime.parse(end),
+      timezone: timezone,
+      place: data['location'] as String,
+      priceLabel: data['priceLabel'] as String,
+      photoUrl: data['photoUrl'] as String?,
+      soldBy: PageEventSeller.fromBooking(
+        Map<String, dynamic>.from(data['booking'] as Map),
+      ),
     );
   }
 
@@ -69,6 +89,7 @@ class PageEvent {
 
   /// "₹499", "From ₹499", "Free", or that the price is not out yet.
   final String priceLabel;
+  final String? photoUrl;
 
   /// Places left on an event booked here; null for one sold elsewhere.
   final int? spotsLeft;
@@ -79,12 +100,7 @@ class PageEvent {
   bool get isFull => spotsLeft == 0;
 
   /// The start on the event's own clock, wherever the reader is.
-  DateTime get localStartTime {
-    final zone = timezone;
-    return zone != null && isIanaTimeZone(zone)
-        ? timeZoneCalendarDateAtInstant(startTime, zone)
-        : startTime.toLocal();
-  }
+  DateTime get localStartTime => pageClockTime(startTime, timezone);
 
   /// Still worth showing: a page built this morning may list an event that
   /// has ended since.
@@ -102,6 +118,7 @@ class PageEvent {
       other.timezone == timezone &&
       other.place == place &&
       other.priceLabel == priceLabel &&
+      other.photoUrl == photoUrl &&
       other.spotsLeft == spotsLeft &&
       other.soldBy == soldBy;
 
@@ -116,15 +133,32 @@ class PageEvent {
     timezone,
     place,
     priceLabel,
+    photoUrl,
     spotsLeft,
     soldBy,
   );
 }
 
+/// [instant] on the clock of the event's own [timezone]; the reader's clock
+/// when the record names no zone.
+DateTime pageClockTime(DateTime instant, String? timezone) =>
+    timezone != null && isIanaTimeZone(timezone)
+    ? timeZoneCalendarDateAtInstant(instant, timezone)
+    : instant.toLocal();
+
 /// The site an imported event is sold on, and its page there.
 @immutable
 class PageEventSeller {
   const PageEventSeller({required this.url, required this.label});
+
+  /// The seller a record's `booking` names; null when it is booked here.
+  static PageEventSeller? fromBooking(Map<String, dynamic> booking) =>
+      booking['kind'] == 'external'
+      ? PageEventSeller(
+          url: Uri.parse(booking['url'] as String),
+          label: booking['label'] as String,
+        )
+      : null;
 
   final Uri url;
 

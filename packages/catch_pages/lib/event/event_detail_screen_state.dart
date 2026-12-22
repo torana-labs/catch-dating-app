@@ -11,7 +11,6 @@ import 'package:catch_kernel/organizer_supply_capabilities.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/event/event_detail_display_state.dart';
-import 'package:catch_pages/organizer/organizer_authority_badge.dart';
 import 'package:catch_payments/domain/host_membership_event_facts.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_profiles/domain/profile_readiness.dart';
@@ -701,7 +700,6 @@ bool eventDetailCanOpenCompanion({
 }
 
 EventDetailHostState eventDetailHostStateFrom({
-  required AppLocalizations l10n,
   required CatchAsyncState<Organizer?> organizerState,
   required String? currentUid,
   required bool canMessageHost,
@@ -722,30 +720,10 @@ EventDetailHostState eventDetailHostStateFrom({
       return EventDetailHostState.content(
         organizerId: organizer.id,
         hostUid: hostUid,
-        hostName: organizer.displayHostName,
-        photoUrl: hostProfile?.avatarUrl ?? organizer.logoPhotoUrl,
-        meta: _hostMeta(organizer, l10n),
-        verified: organizer.organizerAuthority.isOwnerVerified,
         canMessage: canMessage,
       );
     }(),
     CatchAsyncStatus.loading => const EventDetailHostState.loading(),
     CatchAsyncStatus.error => EventDetailHostState.error(organizerState.error!),
   };
-}
-
-String? _hostMeta(Organizer organizer, AppLocalizations l10n) {
-  final parts = <String>[];
-  parts.add(organizerTrustLabel(organizer.organizerAuthority.trustState, l10n));
-  final area = organizer.area.trim();
-  if (area.isNotEmpty) parts.add(area.toUpperCase());
-  if (organizer.verifiedRating case final rated?) {
-    parts.add(
-      l10n.eventsEventDetailScreenStateVisiblecopyOrganizerReviewSummary(
-        rating: rated.average.toStringAsFixed(1),
-        reviewCount: rated.count,
-      ),
-    );
-  }
-  return parts.isEmpty ? null : parts.join(' · ');
 }

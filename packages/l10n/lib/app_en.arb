@@ -3664,6 +3664,69 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
+  "eventPageCancelledNote": "The organizer called it off.",
+  "@eventPageCancelledNote": {
+    "description": "Event page note under a cancelled event.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventPageIncluded": "What’s included",
+  "@eventPageIncluded": {
+    "description": "Event page label over what the price covers.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventPageBring": "What to bring",
+  "@eventPageBring": {
+    "description": "Event page label over what guests need to bring or meet.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventPageAccessibility": "Accessibility",
+  "@eventPageAccessibility": {
+    "description": "Event page label over the venue's access notes.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventPageCancellation": "Cancellation",
+  "@eventPageCancellation": {
+    "description": "Event page label over the refund terms.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventPageJoining": "How to join",
+  "@eventPageJoining": {
+    "description": "Event page label over what a guest needs to get a place.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventPageJoiningApproval": "The organizer reviews requests before confirming places.",
+  "@eventPageJoiningApproval": {
+    "description": "Event page: places need the organizer's approval.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventPageJoiningInvitation": "You need an invitation or access code.",
+  "@eventPageJoiningInvitation": {
+    "description": "Event page: places need an invitation.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventPageJoiningMembership": "This event is for the organizer’s members.",
+  "@eventPageJoiningMembership": {
+    "description": "Event page: places are for members.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
   "pagePreviewUnavailableTitle": "Nothing to preview yet",
   "@pagePreviewUnavailableTitle": {
     "description": "Host app: title when a draft page is missing something it cannot be shown without.",
@@ -3674,6 +3737,13 @@
   "pagePreviewUnavailableOrganizer": "Finish the organizer’s details and choose a city that’s open, then open this again.",
   "@pagePreviewUnavailableOrganizer": {
     "description": "Host app: what a draft organizer page still needs.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "pagePreviewUnavailableEvent": "Add the place, time and price, then open this again.",
+  "@pagePreviewUnavailableEvent": {
+    "description": "Host app: what a draft event page still needs.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "pages.event"
@@ -4180,13 +4250,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_pins_map"
-  },
-  "eventsRequirementsRowTextRequirements": "Requirements",
-  "@eventsRequirementsRowTextRequirements": {
-    "description": "Product copy used by packages/catch_pages/lib/event_map/widgets/requirements_row.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.requirements_row"
   },
   "eventsEventCheckInCelebrationScreenEyebrowCheckedIn": "Checked in",
   "@eventsEventCheckInCelebrationScreenEyebrowCheckedIn": {
@@ -6884,16 +6947,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_structure_config_editor"
-  },
-  "eventsEventDetailOverviewSectionTitleTitleCancellation": "{title} cancellation",
-  "@eventsEventDetailOverviewSectionTitleTitleCancellation": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/event_detail_overview_section.dart (title).",
-    "placeholders": {
-      "title": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.event_detail_overview_section"
   },
   "eventsEventPinsMapLabelLocationnameLocation": "{locationName} location",
   "@eventsEventPinsMapLabelLocationnameLocation": {
@@ -10180,7 +10233,7 @@
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_screen_state"
   },
-  "eventsEventDetailScreenStateLabelSpotsForYourGender": "Spots for your gender are full",
+  "eventsEventDetailScreenStateLabelSpotsForYourGender": "No places left for you right now",
   "@eventsEventDetailScreenStateLabelSpotsForYourGender": {
     "description": "Product copy used by packages/catch_pages/lib/event/event_detail_screen_state.dart (label).",
     "x-audience": "consumer",
@@ -10785,20 +10838,6 @@
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_information_state"
   },
-  "eventsEventDetailInformationStateTitlePlansChange": "Plans change?",
-  "@eventsEventDetailInformationStateTitlePlansChange": {
-    "description": "Product copy used by packages/catch_pages/lib/event/event_detail_information_state.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.event_detail_information_state"
-  },
-  "eventsEventDetailInformationStateBodyReleaseYourSpotEarly": "Release your spot early so the waitlist can move.",
-  "@eventsEventDetailInformationStateBodyReleaseYourSpotEarly": {
-    "description": "Product copy used by packages/catch_pages/lib/event/event_detail_information_state.dart (body).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.event_detail_information_state"
-  },
   "eventsEventDetailDesignPrimitivesTitleIfItFillsA": "If it fills, a waitlist",
   "@eventsEventDetailDesignPrimitivesTitleIfItFillsA": {
     "description": "Product copy used by packages/catch_pages/lib/event_map/widgets/event_detail_design_primitives.dart (title).",
@@ -10813,88 +10852,8 @@
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_design_primitives"
   },
-  "eventsEventDetailDesignPrimitivesVisiblecopyOpenSignUp": "Open sign-up",
-  "@eventsEventDetailDesignPrimitivesVisiblecopyOpenSignUp": {
-    "description": "Product copy used by packages/catch_pages/lib/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.event_detail_design_primitives"
-  },
-  "eventsEventDetailDesignPrimitivesVisiblecopyInviteOnly": "Invite only",
-  "@eventsEventDetailDesignPrimitivesVisiblecopyInviteOnly": {
-    "description": "Product copy used by packages/catch_pages/lib/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.event_detail_design_primitives"
-  },
-  "eventsEventDetailDesignPrimitivesVisiblecopyHostApproval": "Host approval",
-  "@eventsEventDetailDesignPrimitivesVisiblecopyHostApproval": {
-    "description": "Product copy used by packages/catch_pages/lib/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.event_detail_design_primitives"
-  },
-  "eventsEventDetailDesignPrimitivesVisiblecopyCohortCaps": "Separate caps",
-  "@eventsEventDetailDesignPrimitivesVisiblecopyCohortCaps": {
-    "description": "Product copy used by packages/catch_pages/lib/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.event_detail_design_primitives"
-  },
-  "eventsEventDetailDesignPrimitivesVisiblecopyBalancedSingles": "Balanced singles",
-  "@eventsEventDetailDesignPrimitivesVisiblecopyBalancedSingles": {
-    "description": "Product copy used by packages/catch_pages/lib/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.event_detail_design_primitives"
-  },
   "eventsEventDetailDesignPrimitivesVisiblecopyMembersOnly": "Members only",
   "@eventsEventDetailDesignPrimitivesVisiblecopyMembersOnly": {
-    "description": "Product copy used by packages/catch_pages/lib/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.event_detail_design_primitives"
-  },
-  "eventsEventDetailDesignPrimitivesVisiblecopyNoApprovalNeededRsvp": "No approval needed; RSVP until {capacityLimit} spots are filled.",
-  "@eventsEventDetailDesignPrimitivesVisiblecopyNoApprovalNeededRsvp": {
-    "description": "Product copy used by packages/catch_pages/lib/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
-    "placeholders": {
-      "capacityLimit": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.event_detail_design_primitives"
-  },
-  "eventsEventDetailDesignPrimitivesVisiblecopyBookWithinTotalCapacity": "Straight men and straight women each have a cap. Everyone else books within the total.",
-  "@eventsEventDetailDesignPrimitivesVisiblecopyBookWithinTotalCapacity": {
-    "description": "Product copy used by packages/catch_pages/lib/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.event_detail_design_primitives"
-  },
-  "eventsEventDetailDesignPrimitivesVisiblecopyStraightMenAndWomen": "Straight men and straight women are kept within one spot of each other. Everyone else books within the total.",
-  "@eventsEventDetailDesignPrimitivesVisiblecopyStraightMenAndWomen": {
-    "description": "Product copy used by packages/catch_pages/lib/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.event_detail_design_primitives"
-  },
-  "eventsEventDetailDesignPrimitivesVisiblecopyOnlyAttendeesWithThe": "Only attendees with the host invite can book this event.",
-  "@eventsEventDetailDesignPrimitivesVisiblecopyOnlyAttendeesWithThe": {
-    "description": "Product copy used by packages/catch_pages/lib/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.event_detail_design_primitives"
-  },
-  "eventsEventDetailDesignPrimitivesVisiblecopyRequestASpotFirst": "Request a spot first; the host reviews requests before confirming.",
-  "@eventsEventDetailDesignPrimitivesVisiblecopyRequestASpotFirst": {
-    "description": "Product copy used by packages/catch_pages/lib/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.event_detail_design_primitives"
-  },
-  "eventsEventDetailDesignPrimitivesVisiblecopyOnlyActiveOrganizerMembers": "Only active organizer followers can book this event.",
-  "@eventsEventDetailDesignPrimitivesVisiblecopyOnlyActiveOrganizerMembers": {
     "description": "Product copy used by packages/catch_pages/lib/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
@@ -11273,20 +11232,6 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.inbox.host_broadcast_composer_sheet"
   },
-  "eventsEventDetailOverviewSectionTitleAttendanceMatters": "Attendance matters",
-  "@eventsEventDetailOverviewSectionTitleAttendanceMatters": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/event_detail_overview_section.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.event_detail_overview_section"
-  },
-  "eventsEventDetailOverviewSectionBodyCheckInOrHost": "Check-in or host-marked attendance decides who can use post-event follow-up and feedback.",
-  "@eventsEventDetailOverviewSectionBodyCheckInOrHost": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/event_detail_overview_section.dart (body).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.event_detail_overview_section"
-  },
   "eventsEventDetailOverviewSectionVisiblecopyTostringasfixedKmTolowercaseTolowercase2": "{toStringAsFixed} km {toLowerCase} {toLowerCase2}",
   "@eventsEventDetailOverviewSectionVisiblecopyTostringasfixedKmTolowercaseTolowercase2": {
     "description": "Product copy used by packages/catch_pages/lib/event/widgets/event_detail_overview_section.dart (visibleCopy).",
@@ -11301,55 +11246,6 @@
   },
   "eventsEventDetailOverviewSectionVisiblecopyArriveReadyForThe": "Arrive ready for the listed pace and route. The host may split attendees into smaller groups if the crowd needs structure.",
   "@eventsEventDetailOverviewSectionVisiblecopyArriveReadyForThe": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/event_detail_overview_section.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.event_detail_overview_section"
-  },
-  "eventsEventDetailOverviewSectionVisiblecopyExpectPairedOrCourt": "Expect paired or court-based rotations so attendees can meet more people without managing the logistics themselves.",
-  "@eventsEventDetailOverviewSectionVisiblecopyExpectPairedOrCourt": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/event_detail_overview_section.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.event_detail_overview_section"
-  },
-  "eventsEventDetailOverviewSectionVisiblecopyExpectTeamStructureAnd": "Expect team structure and host-led moments that create natural reasons to talk.",
-  "@eventsEventDetailOverviewSectionVisiblecopyExpectTeamStructureAnd": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/event_detail_overview_section.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.event_detail_overview_section"
-  },
-  "eventsEventDetailOverviewSectionVisiblecopyExpectASeatedFormat": "Expect a seated format with table-level structure. Check in and see your seat once, then phones away while the host keeps conversation easy.",
-  "@eventsEventDetailOverviewSectionVisiblecopyExpectASeatedFormat": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/event_detail_overview_section.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.event_detail_overview_section"
-  },
-  "eventsEventDetailOverviewSectionVisiblecopyExpectARouteWith": "Expect a route with stops: meet people at the start, keep your phone away at each stop, and the host makes sure nobody is left behind.",
-  "@eventsEventDetailOverviewSectionVisiblecopyExpectARouteWith": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/event_detail_overview_section.dart (visibleCopy) for formats that move between stops.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.event_detail_overview_section"
-  },
-  "eventsEventDetailOverviewSectionVisiblecopyExpectALooserSocial": "Expect a looser social format with host nudges when the room needs more mixing.",
-  "@eventsEventDetailOverviewSectionVisiblecopyExpectALooserSocial": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/event_detail_overview_section.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.event_detail_overview_section"
-  },
-  "eventsEventDetailOverviewSectionVisiblecopyExpectAHostLed": "Expect a host-led activity with clear arrival, activity, and follow-up moments.",
-  "@eventsEventDetailOverviewSectionVisiblecopyExpectAHostLed": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/event_detail_overview_section.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.event_detail_overview_section"
-  },
-  "eventsEventDetailOverviewSectionVisiblecopyExpectTheHostTo": "Expect the host to shape the format around the room and venue.",
-  "@eventsEventDetailOverviewSectionVisiblecopyExpectTheHostTo": {
     "description": "Product copy used by packages/catch_pages/lib/event/widgets/event_detail_overview_section.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
@@ -13264,17 +13160,6 @@
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_live"
-  },
-  "eventsEventDetailScreenStateVisiblecopyOrganizerReviewSummary": "{rating} FROM {reviewCount} ORGANIZER REVIEWS",
-  "@eventsEventDetailScreenStateVisiblecopyOrganizerReviewSummary": {
-    "description": "Product copy used by packages/catch_pages/lib/event/event_detail_screen_state.dart (visibleCopy).",
-    "placeholders": {
-      "rating": {},
-      "reviewCount": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.event_detail_screen_state"
   },
   "dashboardDashboardFullViewModelTitleLetSFindYour": "Let''s find your first event",
   "@dashboardDashboardFullViewModelTitleLetSFindYour": {

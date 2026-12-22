@@ -4,6 +4,7 @@ import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_page.dart';
+import 'package:catch_organizers/domain/page_review.dart';
 import 'package:catch_pages/organizer/widgets/organizer_page_draft.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -66,10 +67,7 @@ class OrganizerRatingSection extends StatelessWidget {
 
 /// A page review as the shared review card takes it. The record never names
 /// the reviewer's account or the host's, so neither can this.
-Review organizerPageReviewCard(
-  OrganizerPageReview review,
-  String organizerId,
-) => Review(
+Review organizerPageReviewCard(PageReview review, String organizerId) => Review(
   id: review.id ?? '',
   organizerId: organizerId,
   reviewerName: review.reviewerName,

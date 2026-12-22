@@ -11,6 +11,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Whether the guest has an event chat to open, or a failed read to retry.
+/// Someone without a place is refused, and sees nothing about it.
+bool eventChatEntryShows(AsyncValue<EventChatAccess> access) =>
+    access.hasValue || (access.hasError && !_isRefused(access.error));
+
+bool _isRefused(Object? error) =>
+    error is PermissionException || error is DocumentNotFoundException;
+
 class EventChatEntrySection extends ConsumerWidget {
   const EventChatEntrySection({super.key, required this.eventId});
   final String eventId;
@@ -21,8 +29,7 @@ class EventChatEntrySection extends ConsumerWidget {
       value: ref.watch(provider),
       retainDataOn: const {},
       loadingBuilder: (_) => const SizedBox.shrink(),
-      errorBuilder: (_, error, _, retry) =>
-          error is PermissionException || error is DocumentNotFoundException
+      errorBuilder: (_, error, _, retry) => _isRefused(error)
           ? const SizedBox.shrink()
           : CatchLocalizedErrorState(
               error,

@@ -1,4 +1,7 @@
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_events/domain/page_event.dart';
+import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event/event_page_state.dart';
 import 'package:catch_pages/event/widgets/event_page_section.dart';
@@ -36,7 +39,7 @@ class EventDetailBody extends StatelessWidget {
 
   /// Null when there is no meeting point to show on a map.
   final VoidCallback? onOpenMap;
-  final ValueChanged<Event> onOpenEvent;
+  final ValueChanged<PageEvent> onOpenEvent;
   final VoidCallback onOpenCompanion;
 
   /// Takes the row's context, so the share sheet anchors to it.
@@ -60,13 +63,19 @@ class EventDetailBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final compact =
         CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
-    final photo = EventHeroImage(state: state, framed: !compact);
+    final photo = EventHeroImage(
+      title: state.title,
+      format: state.format,
+      photoUrl: state.photoUrl,
+      when: state.when.note,
+      place: state.where.value,
+      framed: !compact,
+    );
     final tag = heroTag;
     final hero = tag == null
         ? photo
         : CatchHeroViewport(tag: tag, child: photo);
     final sections = <Widget>[
-      if (!compact) hero,
       EventIntroSection(state: state, onOpenOrganizer: onOpenOrganizer),
       if (!state.yourPlace.isEmpty || messages != null)
         EventYourPlaceSection(
@@ -98,8 +107,94 @@ class EventDetailBody extends StatelessWidget {
       if (state.more case final more?)
         EventMoreSection(more: more, onOpenEvent: onOpenEvent),
     ];
+    return _EventPageLane(hero: hero, compact: compact, children: sections);
+  }
+}
+
+/// The page's loading shape, drawn from the real components: the poster,
+/// the head and two sections of rows. The event the guest tapped keeps its
+/// photo and name, so opening it never starts from a blank page.
+class EventDetailLoadingBody extends StatelessWidget {
+  const EventDetailLoadingBody({super.key, this.opening, this.heroTag});
+
+  final Event? opening;
+
+  /// Carries the card the guest opened into the page's photo.
+  final Object? heroTag;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final opening = this.opening;
+    final row = CatchIndexRow(
+      title: l10n.eventPageWhereTitle,
+      subtitle: l10n.eventPageOpenMap,
+      onTap: null,
+      density: CatchIndexRowSize.roomy,
+    );
+    final sections = CatchSkeleton.content(
+      child: CatchStack(
+        gap: CatchStackGap.section,
+        children: [
+          if (opening == null)
+            CatchEventCard(
+              title: l10n.eventPageWhereTitle,
+              format: CatchFormat.games,
+              when: l10n.eventPageFactWhen,
+              place: l10n.eventPageFactWhere,
+            ),
+          CatchSection(title: l10n.eventPageWhereTitle, children: [row, row]),
+          CatchSection(title: l10n.eventPageReviewsTitle, children: [row, row]),
+        ],
+      ),
+    );
+    if (opening == null) return CatchPageBody(child: sections);
+
+    final compact =
+        CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
+    final photo = EventHeroImage(
+      title: opening.title,
+      format: catchFormatForActivity(opening.activityKind),
+      photoUrl: opening.photoUrl,
+      when: EventFormatters.time(opening.localStartTime),
+      place: opening.locationName,
+      framed: !compact,
+    );
+    final tag = heroTag;
+    final hero = tag == null
+        ? photo
+        : CatchHeroViewport(tag: tag, child: photo);
+    return _EventPageLane(
+      hero: hero,
+      compact: compact,
+      children: [
+        CatchText(opening.title, variant: CatchTextVariant.pageTitle),
+        sections,
+      ],
+    );
+  }
+}
+
+/// The page's lane: the photo runs edge to edge over the sections on phones,
+/// and heads them inside the 600 px reading lane from medium.
+class _EventPageLane extends StatelessWidget {
+  const _EventPageLane({
+    required this.hero,
+    required this.compact,
+    required this.children,
+  });
+
+  final Widget hero;
+  final bool compact;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
     final body = CatchPageBody(
-      child: CatchStack(gap: CatchStackGap.section, children: sections),
+      child: CatchStack(
+        gap: CatchStackGap.section,
+        children: [if (!compact) hero, ...children],
+      ),
     );
     if (compact) {
       return Column(
@@ -114,43 +209,6 @@ class EventDetailBody extends StatelessWidget {
           maxWidth: GeneratedCatchLayoutTokens.paneLane,
         ),
         child: body,
-      ),
-    );
-  }
-}
-
-/// The page's loading shape, drawn from the real components: the poster,
-/// the head and two sections of rows.
-class EventDetailLoadingBody extends StatelessWidget {
-  const EventDetailLoadingBody({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final row = CatchIndexRow(
-      title: l10n.eventPageWhereTitle,
-      subtitle: l10n.eventPageOpenMap,
-      onTap: null,
-      density: CatchIndexRowSize.roomy,
-    );
-    return CatchSkeleton.content(
-      child: CatchPageBody(
-        child: CatchStack(
-          gap: CatchStackGap.section,
-          children: [
-            CatchEventCard(
-              title: l10n.eventPageWhereTitle,
-              format: CatchFormat.games,
-              when: l10n.eventPageFactWhen,
-              place: l10n.eventPageFactWhere,
-            ),
-            CatchSection(title: l10n.eventPageWhereTitle, children: [row, row]),
-            CatchSection(
-              title: l10n.eventPageReviewsTitle,
-              children: [row, row],
-            ),
-          ],
-        ),
       ),
     );
   }
