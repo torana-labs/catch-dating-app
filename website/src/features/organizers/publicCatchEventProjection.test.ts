@@ -14,10 +14,17 @@ it("requires explicit public active state before decoding rich fields", () => {
   expect(read).not.toHaveBeenCalled();
   expect(project("event", {...base(), status: "cancelled"})).toBeNull();
 });
-it("keeps free international events but rejects unsupported paid currency", () => {
+it("keeps free international events and opens paid ones where the catalog has checkout", () => {
   expect(project("event", {...base(), currency: "USD"})?.event)
     .toMatchObject({currency: "USD", registrationMode: "free", priceLabel: "Free"});
-  expect(project("event", {...base(), priceInPaise: 100, currency: "USD", publicRegistrationMode: "paid"})).toBeNull();
+  const paid = (currency: string) => project("event", {...base(), priceInPaise: 150000,
+    currency, publicRegistrationMode: "paid"});
+  for (const currency of ["INR", "NPR", "AUD", "USD"]) {
+    expect(paid(currency)?.event, currency).toMatchObject({currency, registrationMode: "paid",
+      publicRegistrationEnabled: true, registrationAccess: "open", amountPaise: 150000});
+  }
+  // No provider serves GBP, and an unknown currency has no market.
+  for (const currency of ["GBP", "XYZ"]) expect(paid(currency), currency).toBeNull();
 });
 it("withholds malformed identities, dates, prices, and timezones", () => {
   for (const change of [{capacityLimit: 0}, {bookedCount: -1},
