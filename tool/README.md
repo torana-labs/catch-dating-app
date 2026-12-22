@@ -1294,7 +1294,7 @@ node tool/run.mjs check design:host-feature-responsibilities
 The selected implementation uses the repository's existing Node/Ajv tooling
 instead of adding a documentation framework. The JSON contract is
 Catch-specific architecture policy, generation is deterministic and
-network-free, and the standard design-parity gate owns freshness.
+network-free, and `design:host-feature-responsibilities` owns freshness.
 
 ## Design Tokens
 

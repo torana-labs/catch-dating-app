@@ -11,9 +11,6 @@
     "design/screens/registry/**",
     "design/screens/catch.screens.schema.json",
     "tool/ui_capture/check_route_inventory.mjs",
-    "packages/platform/lib/routing/route_contract.dart",
-    "apps/consumer/lib/routing/consumer_router.dart",
-    "apps/host/lib/routing/host_router.dart",
     "apps/consumer/test/ui_captures/catalog/screen_capture_catalog.dart",
     "apps/consumer/test/ui_captures/catalog/entries/**",
     "apps/host/test/ui_captures/host_capture_catalog.dart",
@@ -22,7 +19,9 @@
     "design/components/catch.components.json",
     "design/components/catch/**",
     "design/components/members/**",
-    "tool/ui_capture/lib/capture_catalog_sources.mjs"
+    "tool/ui_capture/lib/capture_catalog_sources.mjs",
+    "apps/*/lib/**",
+    "packages/*/lib/**"
   ],
   "ciRequirements": {
     "repositoryView": "full",
