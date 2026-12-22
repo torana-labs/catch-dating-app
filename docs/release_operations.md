@@ -1083,6 +1083,14 @@ attention" and the job's log carry no totals, rates or rule names. Run
 login that can read prod's Cloud Monitoring, to see which rule fired and the
 totals behind it; it refuses to run in CI.
 
+It needs two APIs on in prod: Cloud Monitoring, and the API Keys API, which
+it uses to tell the keys apart by name (it never reads a key string). Both are
+in `infra/bootstrap/bootstrap.sh`. With the API Keys API off, the run fails
+before it reads any total, with "apikeys.googleapis.com answered 403", and
+opens no issue. A local `--details` run can still work then, because your own
+gcloud login may bill that call to another project, so check a change with a
+run of the workflow itself.
+
 ### Apple builds run the target they name
 
 Each flavored Runner configuration in the iOS and macOS projects

@@ -125,6 +125,12 @@ gcloud services enable firebase.googleapis.com firebaseappcheck.googleapis.com -
 for project in "$PROD_PROJECT" "$DEV_PROJECT"; do
   gcloud services enable secretmanager.googleapis.com --project="$project"
 done
+# The daily prod watches (app-check-watch.yml, booking-check.yml) read Cloud
+# Monitoring totals, and the booking check tells the website's API key from
+# the apps' by name (apikeys.keys.list, never a key string). Enabling an API
+# grants no one anything; the deploy identity's Firebase Viewer role already
+# holds both read permissions.
+gcloud services enable monitoring.googleapis.com apikeys.googleapis.com --project="$PROD_PROJECT"
 
 step "State bucket $BUCKET"
 if ! quiet gcloud storage buckets describe "$BUCKET" --project="$PROD_PROJECT"; then
