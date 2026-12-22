@@ -10,10 +10,15 @@ class HostMembershipUpsellBanner extends StatelessWidget {
   const HostMembershipUpsellBanner({
     super.key,
     required this.offer,
+    required this.currency,
     required this.onJoin,
   });
 
   final HostMembershipEventOffer offer;
+
+  /// The event's currency: an offer prices its plan in the currency of the
+  /// event it is shown on, since member prices apply only there.
+  final String currency;
   final VoidCallback onJoin;
 
   @override
@@ -23,6 +28,7 @@ class HostMembershipUpsellBanner extends StatelessWidget {
       l10n,
       offer.planPriceInPaise,
       offer.interval,
+      currency: currency,
     );
     return CatchBanner(
       key: const ValueKey('host-membership-upsell'),
@@ -32,7 +38,10 @@ class HostMembershipUpsellBanner extends StatelessWidget {
           : offer.makesEventFree
           ? l10n.membershipsUpsellFreeTitle
           : l10n.membershipsUpsellSaveTitle(
-              price: hostMembershipPrice(offer.memberPriceInPaise),
+              price: hostMembershipPrice(
+                offer.memberPriceInPaise,
+                currency: currency,
+              ),
             ),
       message: l10n.membershipsUpsellMessage(
         planName: offer.planName,

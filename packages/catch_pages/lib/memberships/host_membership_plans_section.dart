@@ -14,9 +14,16 @@ import 'package:material_ui/material_ui.dart';
 /// The organizer page's membership offer. Renders nothing until the
 /// organizer has a published plan, so it never adds an empty section.
 class HostMembershipPlansSection extends ConsumerWidget {
-  const HostMembershipPlansSection({super.key, required this.organizerId});
+  const HostMembershipPlansSection({
+    super.key,
+    required this.organizerId,
+    required this.currency,
+  });
 
   final String organizerId;
+
+  /// The organizer's market currency, which its plans' prices are in.
+  final String currency;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -39,10 +46,12 @@ class HostMembershipPlansSection extends ConsumerWidget {
     return HostMembershipPlansList(
       plans: plans,
       currentMembership: current,
+      currency: currency,
       onOpenPlan: (plan) => showHostMembershipPlanSheet(
         context,
         organizerId: organizerId,
         planId: plan.id,
+        currency: currency,
       ),
     );
   }
@@ -54,11 +63,15 @@ class HostMembershipPlansList extends StatelessWidget {
     super.key,
     required this.plans,
     required this.currentMembership,
+    required this.currency,
     required this.onOpenPlan,
   });
 
   final List<HostMembershipPlan> plans;
   final HostMembership? currentMembership;
+
+  /// The currency the plans' prices are in.
+  final String currency;
   final ValueChanged<HostMembershipPlan> onOpenPlan;
 
   @override
@@ -81,7 +94,11 @@ class HostMembershipPlansList extends StatelessWidget {
                 ? l10n.membershipsPlanYourPlan
                 : plan.isFull
                 ? l10n.membershipsPlanFull
-                : hostMembershipPlanPriceSummary(l10n, plan),
+                : hostMembershipPlanPriceSummary(
+                    l10n,
+                    plan,
+                    currency: currency,
+                  ),
             icon: CatchIcons.membership,
             // A current member cannot buy a second membership here.
             onTap: currentMembership == null && !plan.isFull

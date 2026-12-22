@@ -2,23 +2,35 @@ import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_membership.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
+import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_ui/catch_ui.dart';
 
-/// Memberships are INR-only (Razorpay Subscriptions), the default currency.
-String hostMembershipPrice(int paise) => EventFormatters.priceInPaise(paise);
+/// A membership amount in [currency], the plan's or membership's own: its
+/// minor units formatted by the market catalog, so INR reads as before.
+String hostMembershipPrice(int paise, {required String currency}) =>
+    EventFormatters.priceInPaise(paise, currencyCode: currency);
 
 String hostMembershipIntervalPrice(
   AppLocalizations l10n,
   int paise,
-  HostMembershipInterval interval,
-) => switch (interval) {
-  HostMembershipInterval.monthly => l10n.membershipsPricePerMonth(
-    price: hostMembershipPrice(paise),
-  ),
-  HostMembershipInterval.annual => l10n.membershipsPricePerYear(
-    price: hostMembershipPrice(paise),
-  ),
-};
+  HostMembershipInterval interval, {
+  required String currency,
+}) {
+  final price = hostMembershipPrice(paise, currency: currency);
+  return switch (interval) {
+    HostMembershipInterval.monthly => l10n.membershipsPricePerMonth(
+      price: price,
+    ),
+    HostMembershipInterval.annual => l10n.membershipsPricePerYear(price: price),
+  };
+}
+
+/// The provider's brand name for a sentence, or neutral words when the
+/// provider is unknown. Never guesses one.
+String hostMembershipProviderName(
+  AppLocalizations l10n,
+  CatalogPaymentProvider? provider,
+) => provider?.label ?? l10n.membershipsPaymentPageFallback;
 
 String hostMembershipStatusLabel(
   AppLocalizations l10n,
@@ -70,12 +82,18 @@ String hostMembershipBenefitLabel(
 /// The plan's cheapest billing option, as shown on a plan row.
 String? hostMembershipPlanPriceSummary(
   AppLocalizations l10n,
-  HostMembershipPlan plan,
-) {
+  HostMembershipPlan plan, {
+  required String currency,
+}) {
   for (final interval in plan.intervals) {
     final price = plan.priceFor(interval);
     if (price != null) {
-      return hostMembershipIntervalPrice(l10n, price, interval);
+      return hostMembershipIntervalPrice(
+        l10n,
+        price,
+        interval,
+        currency: currency,
+      );
     }
   }
   return null;

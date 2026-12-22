@@ -63,6 +63,9 @@ class HostMembershipSection extends StatelessWidget {
       _ => false,
     };
     final opensAt = membership.prepaidRenewalOpensAt;
+    final prepaid = membership.billing == HostMembershipBilling.prepaid;
+    final currency = membership.currency;
+    final providerName = hostMembershipProviderName(l10n, membership.provider);
     final onRenewal = this.onRenewal;
     VoidCallback? renewalPress(MembershipRenewalStep step) =>
         busy || onRenewal == null ? null : () => onRenewal(step);
@@ -81,12 +84,15 @@ class HostMembershipSection extends StatelessWidget {
                 l10n,
                 membership.priceInPaise,
                 membership.interval,
+                currency: currency,
               ),
               subtitle: periodEnd != null && membership.isCurrent
                   ? '${switch (membership.status) {
                       HostMembershipStatus.trialing => l10n.membershipsDetailTrialEnds,
                       HostMembershipStatus.canceling => l10n.membershipsDetailEnds,
                       HostMembershipStatus.paused => l10n.membershipsDetailPausedSince,
+                      // A prepaid period does not renew by itself.
+                      _ when prepaid => l10n.membershipsDetailPaidThrough,
                       _ => l10n.membershipsDetailRenews,
                     }} ${EventFormatters.longDate(periodEnd)}'
                   : null,
@@ -111,7 +117,7 @@ class HostMembershipSection extends StatelessWidget {
               key: ValueKey('host-membership-saved-${membership.id}'),
               title: l10n.membershipsDetailSaved,
               subtitle: l10n.membershipsDetailSavedBody,
-              value: hostMembershipPrice(row.savedInPaise),
+              value: hostMembershipPrice(row.savedInPaise, currency: currency),
               density: CatchIndexRowSize.regular,
               onTap: null,
             ),
@@ -124,38 +130,46 @@ class HostMembershipSection extends StatelessWidget {
             tone: CatchNoticeTone.neutral,
             icon: CatchIcons.pause,
           ),
-        // A prepaid member whose period ended pays the next one below.
-        if (membership.status == HostMembershipStatus.pastDue &&
-            membership.billing == HostMembershipBilling.subscription)
-          CatchNotice.inline(
-            title: l10n.membershipsDetailPastDueTitle,
-            body: l10n.membershipsDetailPastDueBody,
-            tone: CatchNoticeTone.warning,
-            icon: CatchIcons.warning,
-          ),
+        // A prepaid member whose period ended pays the next one below; the
+        // subscription notice says the provider retries by itself.
+        if (membership.status == HostMembershipStatus.pastDue)
+          prepaid
+              ? CatchNotice.inline(
+                  key: ValueKey('host-membership-prepaid-due-${membership.id}'),
+                  title: l10n.membershipsDetailPrepaidDueTitle,
+                  body: l10n.membershipsDetailPrepaidDueBody,
+                  tone: CatchNoticeTone.warning,
+                  icon: CatchIcons.warning,
+                )
+              : CatchNotice.inline(
+                  title: l10n.membershipsDetailPastDueTitle,
+                  body: l10n.membershipsDetailPastDueBody,
+                  tone: CatchNoticeTone.warning,
+                  icon: CatchIcons.warning,
+                ),
         if (paying)
           CatchNotice.inline(
             key: ValueKey('host-membership-renew-pending-${membership.id}'),
-            title: l10n.membershipsJoinPendingTitle,
-            body: l10n.membershipsJoinPendingBody,
+            title: l10n.membershipsRenewPendingTitle(provider: providerName),
+            body: l10n.membershipsRenewPendingBody(provider: providerName),
             icon: CatchIcons.openExternal,
             action: checkout?.authorizationUrl == null
                 ? null
                 : CatchNoticeAction(
-                    label: l10n.membershipsJoinReopen,
+                    label: l10n.membershipsRenewReopen(provider: providerName),
                     onPressed: renewalPress(MembershipRenewalStep.reopen),
                   ),
           )
         else if (renewalUnfinished)
           CatchNotice.inline(
             key: ValueKey('host-membership-renew-unfinished-${membership.id}'),
-            body: l10n.membershipsJoinExpiredTitle,
+            body: l10n.membershipsRenewUnfinished,
             tone: CatchNoticeTone.warning,
             icon: CatchIcons.warning,
           ),
         if (canRenew == HostMembershipRenewal.upcoming && opensAt != null)
           CatchText(
-            l10n.hostFormAvailabilityOpens(
+            l10n.membershipsRenewOpensOn(
               date: EventFormatters.longDate(opensAt),
             ),
             key: ValueKey('host-membership-renew-opens-${membership.id}'),
@@ -171,7 +185,7 @@ class HostMembershipSection extends StatelessWidget {
               if (paying)
                 CatchButton(
                   key: ValueKey('host-membership-renew-check-${membership.id}'),
-                  label: l10n.membershipsJoinCheckStatus,
+                  label: l10n.membershipsRenewCheckStatus,
                   size: CatchButtonSize.sm,
                   status: renewalStep == MembershipRenewalStep.check
                       ? CatchButtonStatus.loading
@@ -181,10 +195,10 @@ class HostMembershipSection extends StatelessWidget {
               else if (canRenew != HostMembershipRenewal.none)
                 CatchButton(
                   key: ValueKey('host-membership-renew-${membership.id}'),
-                  label: l10n.eventBookSheetPay(
-                    price: EventFormatters.priceInPaise(
+                  label: l10n.membershipsActionRenew(
+                    price: hostMembershipPrice(
                       membership.priceInPaise,
-                      currencyCode: membership.currency,
+                      currency: currency,
                     ),
                   ),
                   size: CatchButtonSize.sm,

@@ -1,5 +1,7 @@
 import 'package:catch_payments/domain/host_membership.dart';
 import 'package:catch_payments/domain/host_membership_fields.dart';
+import 'package:catch_payments/domain/payment_markets.dart';
+import 'package:catch_payments/domain/payments_catalog.dart';
 
 enum HostMembershipPlanStatus {
   draft,
@@ -175,6 +177,49 @@ class HostMembershipPlan {
     for (final interval in HostMembershipInterval.values)
       if (priceFor(interval) != null) interval,
   ];
+}
+
+/// How an organizer's plans sell before any checkout exists: the currency
+/// their prices are in, whether a period renews by itself, and the provider
+/// the member pays on. A plan document carries none of these, so the join
+/// sheet reads them from the organizer's market; the server stays the judge.
+class HostMembershipPlanTerms {
+  const HostMembershipPlanTerms({
+    required this.currency,
+    required this.billing,
+    this.provider,
+  });
+
+  /// The terms the catalogs give plans priced in [currency]. Billing mirrors
+  /// `routeMembershipBilling` in
+  /// `functions/src/hostMemberships/prepaidRouting.ts`: prepaid when every
+  /// provider serving the currency's market takes prepaid periods. The
+  /// provider is named only when the market has exactly one, so a market
+  /// with several reads neutral words rather than a guess.
+  factory HostMembershipPlanTerms.forCurrency(String currency) {
+    final providers = providersForCurrency(currency);
+    final prepaid =
+        providers.isNotEmpty &&
+        providers.every(
+          (provider) => provider.abilities.recurring == 'prepaid',
+        );
+    return HostMembershipPlanTerms(
+      currency: currency,
+      billing: prepaid
+          ? HostMembershipBilling.prepaid
+          : HostMembershipBilling.subscription,
+      provider: prepaid && providers.length == 1 ? providers.single : null,
+    );
+  }
+
+  /// ISO 4217 code the plan's prices are minor units of.
+  final String currency;
+  final HostMembershipBilling billing;
+
+  /// The provider the member pays on; null when it cannot be told.
+  final CatalogPaymentProvider? provider;
+
+  bool get isPrepaid => billing == HostMembershipBilling.prepaid;
 }
 
 /// Advisory pricing guidance for plans that include or discount events.

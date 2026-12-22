@@ -1,4 +1,5 @@
 import 'package:catch_payments/domain/host_membership_fields.dart';
+import 'package:catch_payments/domain/payments_catalog.dart';
 
 /// Lifecycle of one member's paid membership with one organizer.
 enum HostMembershipStatus {
@@ -87,6 +88,7 @@ class HostMembership {
     this.memberPricedBookings = 0,
     this.billing = HostMembershipBilling.subscription,
     this.prepaidAtPeriodEnd,
+    this.provider,
   });
 
   factory HostMembership.fromMap(String id, Map<Object?, Object?> map) {
@@ -94,6 +96,7 @@ class HostMembership {
     final prepaid = map['prepaid'];
     final tenure = membershipMap(map['tenure'], 'tenure');
     final billing = membershipNullableString(map, 'billing');
+    final provider = membershipNullableString(map, 'provider');
     return HostMembership(
       id: id,
       organizerId: membershipString(map, 'organizerId'),
@@ -140,6 +143,11 @@ class HostMembership {
                 'atPeriodEnd',
               ),
             ),
+      // A provider this app does not know reads as none, so its copy falls
+      // back to neutral words instead of naming the wrong one.
+      provider: provider == null
+          ? null
+          : CatalogPaymentProvider.values.asNameMap()[provider],
     );
   }
 
@@ -173,6 +181,14 @@ class HostMembership {
 
   /// Prepaid billing only: what happens when the paid period ends.
   final HostMembershipPrepaidAtPeriodEnd? prepaidAtPeriodEnd;
+
+  /// The payments catalog provider the membership is paid through; null
+  /// when the document names none or one this app does not know.
+  final CatalogPaymentProvider? provider;
+
+  /// The provider's brand name, or null when [provider] is unknown: copy
+  /// then uses neutral words, never a guessed provider.
+  String? get providerLabel => provider?.label;
 
   /// Members keep their badge while paused; only expiry ends membership.
   bool get isCurrent => status != HostMembershipStatus.expired;

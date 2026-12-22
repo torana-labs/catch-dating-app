@@ -14,28 +14,38 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Opens the join sheet for one published plan of an organizer.
+/// Opens the join sheet for one published plan of an organizer whose
+/// market prices in [currency].
 Future<void> showHostMembershipPlanSheet(
   BuildContext context, {
   required String organizerId,
   required String planId,
+  required String currency,
 }) => showCatchBottomSheet<void>(
   context: context,
-  builder: (_) =>
-      HostMembershipPlanSheet(organizerId: organizerId, planId: planId),
+  builder: (_) => HostMembershipPlanSheet(
+    organizerId: organizerId,
+    planId: planId,
+    currency: currency,
+  ),
 );
 
-/// Plan details and the join flow: choose a billing interval, authorize the
-/// mandate on Razorpay's hosted page, then confirm the membership started.
+/// Plan details and the join flow: choose a billing interval, pay on the
+/// provider's hosted page (a mandate for a subscription, the first period
+/// for a prepaid plan), then confirm the membership started.
 class HostMembershipPlanSheet extends ConsumerWidget {
   const HostMembershipPlanSheet({
     super.key,
     required this.organizerId,
     required this.planId,
+    required this.currency,
   });
 
   final String organizerId;
   final String planId;
+
+  /// The organizer's market currency, which the plan's prices are in.
+  final String currency;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -55,16 +65,27 @@ class HostMembershipPlanSheet extends ConsumerWidget {
             ),
           );
         }
-        return HostMembershipJoinSheet(plan: plan);
+        return HostMembershipJoinSheet(
+          plan: plan,
+          terms: HostMembershipPlanTerms.forCurrency(currency),
+        );
       },
     );
   }
 }
 
 class HostMembershipJoinSheet extends ConsumerStatefulWidget {
-  const HostMembershipJoinSheet({super.key, required this.plan});
+  const HostMembershipJoinSheet({
+    super.key,
+    required this.plan,
+    required this.terms,
+  });
 
   final HostMembershipPlan plan;
+
+  /// The plan's currency, billing and provider: a prepaid plan's copy names
+  /// its provider, or neutral words, and never a mandate.
+  final HostMembershipPlanTerms terms;
 
   @override
   ConsumerState<HostMembershipJoinSheet> createState() =>
@@ -104,6 +125,16 @@ class _HostMembershipJoinSheetState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final plan = widget.plan;
+    final terms = widget.terms;
+    final prepaid = terms.isPrepaid;
+    final providerName = hostMembershipProviderName(l10n, terms.provider);
+    String intervalPrice(int paise, HostMembershipInterval interval) =>
+        hostMembershipIntervalPrice(
+          l10n,
+          paise,
+          interval,
+          currency: terms.currency,
+        );
     final start = ref.watch(HostMembershipJoinController.startMutation);
     final refresh = ref.watch(HostMembershipJoinController.refreshMutation);
     final checkout = _checkout;
@@ -126,7 +157,9 @@ class _HostMembershipJoinSheetState
         ),
         HostMembershipCheckoutState.open => CatchButton.sheet(
           role: CatchButtonEmphasis.commit,
-          label: l10n.membershipsJoinCheckStatus,
+          label: prepaid
+              ? l10n.membershipsRenewCheckStatus
+              : l10n.membershipsJoinCheckStatus,
           status: refresh.isPending
               ? CatchButtonStatus.loading
               : CatchButtonStatus.idle,
@@ -135,7 +168,7 @@ class _HostMembershipJoinSheetState
         _ => CatchButton.sheet(
           role: CatchButtonEmphasis.commit,
           label: l10n.membershipsJoinAction(
-            price: hostMembershipIntervalPrice(l10n, price, _interval),
+            price: intervalPrice(price, _interval),
           ),
           status: start.isPending
               ? CatchButtonStatus.loading
@@ -161,12 +194,20 @@ class _HostMembershipJoinSheetState
           else if (checkout?.state == HostMembershipCheckoutState.open)
             CatchBanner(
               icon: CatchIcons.openExternal,
-              title: l10n.membershipsJoinPendingTitle,
-              message: l10n.membershipsJoinPendingBody,
+              title: prepaid
+                  ? l10n.membershipsRenewPendingTitle(provider: providerName)
+                  : l10n.membershipsJoinPendingTitle,
+              message: prepaid
+                  ? l10n.membershipsJoinPendingBodyProvider(
+                      provider: providerName,
+                    )
+                  : l10n.membershipsJoinPendingBody,
               actions: [
                 if (checkout!.authorizationUrl case final url?)
                   CatchButton(
-                    label: l10n.membershipsJoinReopen,
+                    label: prepaid
+                        ? l10n.membershipsRenewReopen(provider: providerName)
+                        : l10n.membershipsJoinReopen,
                     size: CatchButtonSize.md,
                     variant: CatchButtonVariant.secondary,
                     onPressed: () => ref
@@ -193,11 +234,8 @@ class _HostMembershipJoinSheetState
                       .manageHostMembershipCheckoutCallablePayloadInterval,
                   contractValueBuilder: (interval) => interval.name,
                   values: plan.intervals,
-                  itemLabelBuilder: (interval) => hostMembershipIntervalPrice(
-                    l10n,
-                    plan.priceFor(interval)!,
-                    interval,
-                  ),
+                  itemLabelBuilder: (interval) =>
+                      intervalPrice(plan.priceFor(interval)!, interval),
                   selected: {_interval},
                   onSelectionChanged: checkout == null
                       ? (selection) {
@@ -211,11 +249,7 @@ class _HostMembershipJoinSheetState
                 CatchField.read(
                   copy: catchFieldCopy(l10n),
                   title: l10n.membershipsJoinBillingTitle,
-                  valueText: hostMembershipIntervalPrice(
-                    l10n,
-                    price,
-                    _interval,
-                  ),
+                  valueText: intervalPrice(price, _interval),
                   icon: CatchIcons.payment,
                 ),
               for (final benefit in plan.benefits)
@@ -246,7 +280,9 @@ class _HostMembershipJoinSheetState
           ),
           gapH12,
           CatchText(
-            l10n.membershipsJoinMandateNote,
+            prepaid
+                ? l10n.membershipsJoinPrepaidNote
+                : l10n.membershipsJoinMandateNote,
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           ),

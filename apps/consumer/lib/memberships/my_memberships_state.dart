@@ -21,12 +21,12 @@ class MyMembershipRow {
   final int savedInPaise;
 }
 
+/// What memberships in one currency saved, in its minor units.
+typedef MyMembershipsSavedTotal = ({String currency, int amountInPaise});
+
 /// Provider-free display state for My memberships.
 class MyMembershipsState {
-  const MyMembershipsState({
-    required this.rows,
-    required this.totalSavedInPaise,
-  });
+  const MyMembershipsState({required this.rows, required this.savedTotals});
 
   factory MyMembershipsState.from({required List<HostMembership> memberships}) {
     final rows =
@@ -46,17 +46,28 @@ class MyMembershipsState {
                 ? current
                 : a.membership.planName.compareTo(b.membership.planName);
           });
+    final totals = <String, int>{};
+    for (final membership in memberships) {
+      totals.update(
+        membership.currency,
+        (total) => total + membership.savedInPaise,
+        ifAbsent: () => membership.savedInPaise,
+      );
+    }
     return MyMembershipsState(
       rows: List.unmodifiable(rows),
-      totalSavedInPaise: memberships.fold(
-        0,
-        (total, membership) => total + membership.savedInPaise,
-      ),
+      savedTotals: List.unmodifiable([
+        for (final MapEntry(key: currency, value: amount) in totals.entries)
+          (currency: currency, amountInPaise: amount),
+      ]),
     );
   }
 
   final List<MyMembershipRow> rows;
-  final int totalSavedInPaise;
+
+  /// What the memberships saved, one total per currency in first-seen
+  /// order: amounts in different currencies never add up.
+  final List<MyMembershipsSavedTotal> savedTotals;
 
   bool get isEmpty => rows.isEmpty;
 

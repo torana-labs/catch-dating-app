@@ -98,6 +98,7 @@ class OrganizerMembershipsScreen extends ConsumerWidget {
           pending: pending,
           error: value.error,
         ),
+        currency: currencyCode,
         onAction: (action) => act(context, action, currencyCode),
         onOpenPlan: (plan) => unawaited(_openPlan(context, plan, currencyCode)),
       );

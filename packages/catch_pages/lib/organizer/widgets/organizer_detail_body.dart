@@ -1,3 +1,4 @@
+import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_pages/memberships/host_membership_plans_section.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_pages/organizer/widgets/organizer_about_section.dart';
@@ -83,7 +84,11 @@ class OrganizerDetailBody extends StatelessWidget {
     );
     // Guests join plans from the page; hosts manage them in the Host app.
     final memberships = !state.isHost && state.isAuthenticated
-        ? HostMembershipPlansSection(organizerId: organizer.id)
+        ? HostMembershipPlansSection(
+            organizerId: organizer.id,
+            // The organizer's market currency, as the Host app prices plans.
+            currency: currencyCodeForCityName(organizer.location),
+          )
         : null;
     final moments = organizer.organizerPhotos.isEmpty
         ? null
