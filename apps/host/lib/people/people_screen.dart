@@ -161,7 +161,6 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
               : CatchTopBarButton(
                   key: const ValueKey<String>('host-messages-compose'),
                   label: l10n.hostInboxNewMessage,
-                  icon: CatchIcons.add,
                   onPressed: () => openHostSendChooser(context, organizerId),
                 );
           final messagesActions = [

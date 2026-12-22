@@ -104,7 +104,7 @@
         "symbol": "HostOrganizerPostController"
       }
     ],
-    "notes": "The /host/inbox route resolves through hostMessagesScreenForUri to HostMessagesScreen (conversations, opened on a thread, a programme or every conversation), HostSendsScreen (workspace=campaigns) or HostComposeScreen (an eventId without a thread). Messages follows the organizer hostPeopleOrganizerProvider resolves; hostMessagesControllerProvider composes its list, scope, Booked and Prospective counts from the event's bookings, search and partial pages through composeHostInboxPeople. HostComposeCommands sends one announcement under one request id per draft. Sends composes history, the manual handoff queue, sender setup and the follower update quota; HostAudienceController owns campaign mutations and HostOrganizerPostController follower updates."
+    "notes": "The /host/inbox route resolves through hostMessagesScreenForUri to HostMessagesScreen (conversations, opened on a thread, a programme or every conversation), HostSendsScreen (workspace=campaigns) or HostComposeScreen (an eventId without a thread). Messages follows the organizer hostPeopleOrganizerProvider resolves; hostMessagesControllerProvider composes its list, scope, Booked and Prospective counts from the event's bookings, search and partial pages through composeHostInboxPeople. hostGroupThreadsProvider makes one group thread per audience from the send history; HostGroupThreadScreen shows it (threadId=group:...). HostComposeCommands sends one announcement under one request id per draft. Sends composes history, the manual handoff queue, sender setup and the follower update quota; HostAudienceController owns campaign mutations and HostOrganizerPostController follower updates."
   },
   "designRefs": [
     {
@@ -475,7 +475,7 @@
     }
   ],
   "composition": {
-    "currentLayout": "The /host/inbox route resolves to the People tab's Messages: a search field, All, Unread and Tonight chips, the scope menu (events, programmes, General inquiries), Booked and Prospective in an event scope, the Automatic messages and Sends rows, then the conversations. A phone pushes the open conversation full screen; wider windows keep it beside the list. Sends and the announcement compose screen are their own screens on the same route.",
+    "currentLayout": "The /host/inbox route resolves to the People tab's Messages: a search field ending in a Filter button (its sheet picks All, Unread or Tonight and one event, programme or General inquiries), a line saying what is on, Booked and Prospective in an event scope, then the conversations and the group threads together by time. The menu holds Automatic messages and WhatsApp settings, and New message opens the chooser. A phone pushes the open conversation full screen; wider windows keep it beside the list. Sends and the announcement compose screen are their own screens on the same route.",
     "targetLayout": "Same as the current layout.",
     "sections": [
       {

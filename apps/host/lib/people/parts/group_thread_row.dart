@@ -34,34 +34,44 @@ class HostGroupThreadRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final size = this.size;
+    // At large text the end column would leave the name no room, so its
+    // facts go under the message.
+    final stacked = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
     return CatchIndexRow(
       title: name,
+      // The end of the name says who it went to, so it wraps, never cuts.
+      titleMaxLines: 2,
       subtitle: preview,
-      leading: CatchAvatar(
+      leading: CatchAvatar.monogram(
         size: CatchAvatarSize.md.extent,
         name: markName,
+        ground: CatchBandGround.paper,
         variant: CatchAvatarVariant.square,
-        colors: CatchAvatarColors(accent: t.tile, deep: t.ink, soft: t.tile),
       ),
-      trailing: CatchStack(
-        gap: CatchStackGap.g2,
-        align: CatchStackAlign.end,
-        children: [
-          CatchText(
-            time,
-            variant: CatchTextVariant.bodyMeta,
-            tone: CatchTextTone.secondary,
-          ),
-          if (size != null)
-            CatchText(
-              size,
-              variant: CatchTextVariant.bodyMeta,
-              tone: CatchTextTone.secondary,
+      meta: stacked ? [time, ?size].join(' · ') : null,
+      semanticLabel: [name, preview, time, ?size].join(', '),
+      trailing: stacked
+          ? null
+          : CatchStack(
+              gap: CatchStackGap.g2,
+              align: CatchStackAlign.end,
+              children: [
+                // The size a conversation's time has.
+                CatchText(
+                  time,
+                  tone: CatchTextTone.secondary,
+                  numeric: true,
+                  maxLines: 1,
+                ),
+                if (size != null)
+                  CatchText(
+                    size,
+                    variant: CatchTextVariant.bodyMeta,
+                    tone: CatchTextTone.secondary,
+                  ),
+              ],
             ),
-        ],
-      ),
       density: CatchIndexRowSize.compact,
       selected: selected,
       onTap: onTap,

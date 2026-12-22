@@ -40,7 +40,6 @@ class HostGroupThreadBody extends StatelessWidget {
     final thread = threads.threads
         .where((thread) => thread.id == threadId)
         .firstOrNull;
-    final people = thread?.latest.people;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -49,9 +48,6 @@ class HostGroupThreadBody extends StatelessWidget {
             title: thread == null
                 ? l10n.hostPeopleViewMessages
                 : hostGroupThreadTitle(l10n, thread),
-            kicker: people == null
-                ? null
-                : l10n.hostSendsRecipients(count: people),
             back: CatchTopBarBack(
               label: l10n.hostPeopleBack,
               onPressed: onBack,

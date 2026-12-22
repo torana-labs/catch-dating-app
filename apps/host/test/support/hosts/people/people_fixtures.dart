@@ -554,6 +554,9 @@ HostMessagesState messagesEventState({
         : segment == HostInboxAudienceSegment.booked
         ? booked
         : prospective,
+    groups: withThreads && segment == HostInboxAudienceSegment.booked
+        ? [groupThreads.first]
+        : const [],
     bookedCount: withThreads ? booked.length : 0,
     prospectiveCount: withThreads ? prospective.length : 0,
     unreadCount: 2,

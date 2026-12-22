@@ -146,6 +146,7 @@ void main() {
     // No words the app cannot read; the words it can.
     expect(find.text('You sent an announcement'), findsOneWidget);
     expect(find.textContaining('You: Doors open at 7:30'), findsOneWidget);
+    // Circles are people.
     final mark = tester.widget<CatchAvatar>(
       find.descendant(
         of: find.byKey(ValueKey('host-message-${groupThreads.first.id}')),
@@ -153,7 +154,15 @@ void main() {
       ),
     );
     expect(mark.variant, CatchAvatarVariant.square);
+    expect(find.text('TT'), findsOneWidget);
 
+    expect(
+      find.bySemanticsLabel(
+        'Tuesday Trivia Night · guests, You sent an announcement, 6:20 PM, '
+        '28 people',
+      ),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Tuesday Trivia Night · guests'));
     expect(opened.single.eventId, 'trivia');
   });
@@ -258,5 +267,36 @@ void main() {
           .every((bubble) => bubble.outlined),
       isTrue,
     );
+  });
+
+  testWidgets('the list and every thread hold at 320 px and double text', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final thread in groupThreads) {
+      await pumpThread(tester, thread);
+      expect(
+        MediaQuery.textScalerOf(
+          tester.element(find.byType(HostGroupThreadBody)),
+        ).scale(10),
+        20,
+      );
+      expect(tester.takeException(), isNull);
+    }
+    await pumpPeopleBody(
+      tester,
+      HostMessagesBody(
+        state: messagesState(),
+        now: peopleNow,
+        onFilters: () {},
+        onClearFilters: () {},
+        onOpenThread: (_) {},
+        onRetry: () {},
+      ),
+      size: const Size(320, 800),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text('6:20 PM · 28 people'), findsOneWidget);
   });
 }
