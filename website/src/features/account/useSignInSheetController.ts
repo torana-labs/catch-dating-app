@@ -8,6 +8,7 @@ import {signedInHintKey, writeLocal} from "./signInModel";
 import {catchPhoneE164} from "@catch/web-ui/phone";
 import {activePhoneCountry} from "@content/markets";
 import {useSignInClient} from "./signInClientContext";
+import {reportSignInFailure, type SignInStep} from "./signInFailure";
 
 export type SignInStage = "start" | "code";
 /** Seconds before another code may be sent: the apps' CatchMotion.authOtpResendCooldown. */
@@ -45,10 +46,11 @@ export function useSignInSheetController({onSignedIn}: {onSignedIn?: () => void}
     return () => window.clearTimeout(timer);
   }, [stage, resendIn]);
 
-  async function run(work: () => Promise<void>) {
+  async function run(step: SignInStep, work: () => Promise<void>) {
     if (pending) return;
     setStatus(quiet);
     try {await mutation.mutateAsync(work);} catch (error) {
+      reportSignInFailure(step, error);
       if (mounted.current) setStatus({message: signInError(error), tone: "is-error"});
       if (hasCode(error, "auth/code-expired")) changePhone();
     }
@@ -67,7 +69,7 @@ export function useSignInSheetController({onSignedIn}: {onSignedIn?: () => void}
     event?.preventDefault();
     const number = catchPhoneE164(phone, activePhoneCountry);
     if (!number) {setStatus({message: signInCopy.invalidPhone, tone: "is-error"}); return;}
-    await run(async () => {
+    await run("send-code", async () => {
       challenge.current?.clear();
       const next = await client.beginPhoneVerification(number, recaptchaId);
       if (!mounted.current) {next.clear(); return;}
@@ -78,7 +80,7 @@ export function useSignInSheetController({onSignedIn}: {onSignedIn?: () => void}
   async function verify(event?: FormEvent) {
     event?.preventDefault();
     if (!/^[0-9]{6}$/u.test(code)) {setStatus({message: signInCopy.invalidCode, tone: "is-error"}); return;}
-    await run(async () => {
+    await run("verify", async () => {
       if (!challenge.current) throw new Error(signInCopy.expired);
       await challenge.current.confirm(code);
       if (mounted.current) signedIn();
