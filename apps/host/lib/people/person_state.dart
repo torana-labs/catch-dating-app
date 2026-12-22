@@ -12,13 +12,22 @@ enum HostPersonStatus { loading, ready, error }
 /// their nights with the organizer, and the team's tags and latest note.
 @immutable
 class HostPersonState {
-  const HostPersonState({required this.status, this.detail, this.error});
+  const HostPersonState({
+    required this.status,
+    this.detail,
+    this.error,
+    this.marketCurrency = defaultCurrencyCode,
+  });
 
   const HostPersonState.loading() : this(status: HostPersonStatus.loading);
 
   final HostPersonStatus status;
   final HostAudienceContactDetail? detail;
   final Object? error;
+
+  /// The currency of the organizer's market, which [spent] is read in. The
+  /// market catalog's default stands in until the organizer is known.
+  final String marketCurrency;
 
   String get name => detail?.displayName ?? '';
 
@@ -39,13 +48,15 @@ class HostPersonState {
     return first;
   }
 
-  /// What they spent on tickets in the market catalog's default currency
-  /// (rupees), or null when the revenue read has no total in it. Totals in
-  /// other currencies are not added in.
-  int? get spentMinor {
+  /// What they spent on tickets in the organizer's market currency
+  /// ([marketCurrency]), or null when the revenue read has no total in it.
+  /// Totals in other currencies are not added in.
+  ({String currency, int amountMinor})? get spent {
     final amounts = detail?.revenue.amounts ?? const [];
     for (final amount in amounts) {
-      if (amount.currency == defaultCurrencyCode) return amount.amountMinor;
+      if (amount.currency == marketCurrency) {
+        return (currency: marketCurrency, amountMinor: amount.amountMinor);
+      }
     }
     return null;
   }

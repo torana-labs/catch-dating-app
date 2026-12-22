@@ -7,6 +7,7 @@ import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
 import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
 import 'package:catch_audience/domain/crm/host_audience_query.dart';
+import 'package:catch_audience/domain/crm/host_customer_revenue.dart';
 import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
 import 'package:catch_audience/domain/crm/host_saved_audience.dart';
 import 'package:catch_audience/domain/crm/host_saved_audience_definition.dart';
@@ -16,6 +17,7 @@ import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
+import 'package:catch_host_app/forms/offer_settings_state.dart';
 import 'package:catch_host_app/people/automations_controller.dart';
 import 'package:catch_host_app/people/automations_state.dart';
 import 'package:catch_host_app/people/compose_controller.dart';
@@ -28,10 +30,14 @@ import 'package:catch_host_app/people/person_controller.dart';
 import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_host_app/people/saved_group_controller.dart';
 import 'package:catch_host_app/people/saved_group_state.dart';
+import 'package:catch_kernel/country_markets.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/inbox/chats_list_view_model.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_programmes/data/program_setup_repository.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/organizers_test_helpers.dart' as organizers;
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -167,6 +173,69 @@ HostWhatsappThreadSummary _whatsapp(
   serviceWindowOpen: true,
 );
 
+/// A person page's four reads: [organizer] stands in for the organizer
+/// listener and [amounts], when given, for what they spent.
+ProviderContainer _personContainer({
+  required Stream<Organizer?> Function() organizer,
+  List<HostCustomerRevenueAmount>? amounts,
+}) {
+  final detail = peopleDetail();
+  return ProviderContainer.test(
+    overrides: [
+      hostContactSummaryRowProvider(_org, 'rk').overrideWith(
+        (ref) => Stream.value((
+          contact: HostAudienceContact(
+            contactId: 'rk',
+            displayName: detail.displayName,
+            phoneE164: null,
+            email: null,
+            identityState: HostAudienceIdentityState.verified,
+            identityConfidence: 'verified',
+            ambiguousCandidateCount: 0,
+            attendedEventCount: 6,
+            expectedEventCount: 6,
+            lastAttendedAt: null,
+            segments: const {HostAudienceSegment.regular},
+            manualTags: detail.manualTags,
+            whatsappStatus: HostAudiencePermissionStatus.optedIn,
+            whatsappAdminSuppressed: false,
+            smsStatus: HostAudiencePermissionStatus.unknown,
+            sourceCoverage: HostAudienceSourceCoverage.exact,
+            revision: 3,
+          ),
+          linkedAccount: true,
+        )),
+      ),
+      hostContactDetailFactsProvider(_org, 'rk').overrideWith(
+        (ref) => Stream.value(
+          HostContactDetailFacts(
+            traits: detail.traits,
+            revenue: amounts == null
+                ? detail.revenue
+                : HostCustomerRevenue(
+                    coverage: HostCustomerRevenueCoverage.exact,
+                    amounts: amounts,
+                  ),
+            events: detail.events,
+            eventsTruncated: false,
+          ),
+        ),
+      ),
+      hostContactNotesProvider(_org, 'rk').overrideWith(
+        (ref) => Stream.value((notes: detail.notes, truncated: false)),
+      ),
+      watchOrganizerProvider(_org).overrideWith((ref) => organizer()),
+    ],
+    retry: (_, _) => null,
+  );
+}
+
+Future<HostPersonState> _readPerson(ProviderContainer container) async {
+  container.listen(hostPersonControllerProvider(_org, 'rk'), (_, _) {});
+  await _settle(container);
+  return container.read(hostPersonControllerProvider(_org, 'rk'));
+}
+
 void main() {
   test('People composes everyone, the segment counts, the active saved '
       'groups and the first directory page, then appends the next', () async {
@@ -242,55 +311,18 @@ void main() {
   });
 
   test('a person reads their row, detail facts and newest note', () async {
-    final detail = peopleDetail();
-    final container = ProviderContainer.test(
-      overrides: [
-        hostContactSummaryRowProvider(_org, 'rk').overrideWith(
-          (ref) => Stream.value((
-            contact: HostAudienceContact(
-              contactId: 'rk',
-              displayName: detail.displayName,
-              phoneE164: null,
-              email: null,
-              identityState: HostAudienceIdentityState.verified,
-              identityConfidence: 'verified',
-              ambiguousCandidateCount: 0,
-              attendedEventCount: 6,
-              expectedEventCount: 6,
-              lastAttendedAt: null,
-              segments: const {HostAudienceSegment.regular},
-              manualTags: detail.manualTags,
-              whatsappStatus: HostAudiencePermissionStatus.optedIn,
-              whatsappAdminSuppressed: false,
-              smsStatus: HostAudiencePermissionStatus.unknown,
-              sourceCoverage: HostAudienceSourceCoverage.exact,
-              revision: 3,
-            ),
-            linkedAccount: true,
-          )),
+    final state = await _readPerson(
+      _personContainer(
+        organizer: () => Stream.value(
+          organizers.buildOrganizer(id: _org, locationCityId: 'in-mh-mumbai'),
         ),
-        hostContactDetailFactsProvider(_org, 'rk').overrideWith(
-          (ref) => Stream.value(
-            HostContactDetailFacts(
-              traits: detail.traits,
-              revenue: detail.revenue,
-              events: detail.events,
-              eventsTruncated: false,
-            ),
-          ),
-        ),
-        hostContactNotesProvider(_org, 'rk').overrideWith(
-          (ref) => Stream.value((notes: detail.notes, truncated: false)),
-        ),
-      ],
+      ),
     );
-    container.listen(hostPersonControllerProvider(_org, 'rk'), (_, _) {});
-    await _settle(container);
-    final state = container.read(hostPersonControllerProvider(_org, 'rk'));
     expect(state.status, HostPersonStatus.ready);
     expect(state.name, 'Rhea Kapoor');
     expect(state.nights, 6);
-    expect(state.spentMinor, 349400);
+    expect(state.marketCurrency, 'INR');
+    expect(state.spent, (currency: 'INR', amountMinor: 349400));
     expect(state.since, DateTime(2026, 3, 3, 19, 30));
     expect(state.nightsWithYou.first.eventId, 'e1');
     expect(state.detail!.manualTags.map((tag) => tag.label), [
@@ -301,6 +333,69 @@ void main() {
     expect(state.detail!.notes.single.noteId, 'n1');
     expect(state.detail!.revision, 3);
     expect(state.detail!.historyLoaded, isFalse);
+  });
+
+  test('a person stays loading while the organizer loads', () async {
+    final state = await _readPerson(
+      _personContainer(organizer: () => const Stream.empty()),
+    );
+    expect(state.status, HostPersonStatus.loading);
+  });
+
+  test(
+    'a Nepal organizer sees Nepali rupee spend, not Indian rupees',
+    () async {
+      final state = await _readPerson(
+        _personContainer(
+          organizer: () => Stream.value(
+            organizers.buildOrganizer(
+              id: _org,
+              locationCityId: 'np-p3-kathmandu',
+            ),
+          ),
+          amounts: const [
+            HostCustomerRevenueAmount(currency: 'INR', amountMinor: 349400),
+            HostCustomerRevenueAmount(currency: 'NPR', amountMinor: 250000),
+          ],
+        ),
+      );
+      expect(state.status, HostPersonStatus.ready);
+      expect(state.marketCurrency, 'NPR');
+      expect(state.spent, (currency: 'NPR', amountMinor: 250000));
+    },
+  );
+
+  test(
+    'an Indian organizer sees no spend made only in Nepali rupees',
+    () async {
+      final state = await _readPerson(
+        _personContainer(
+          organizer: () => Stream.value(
+            organizers.buildOrganizer(id: _org, locationCityId: 'in-mh-mumbai'),
+          ),
+          amounts: const [
+            HostCustomerRevenueAmount(currency: 'NPR', amountMinor: 250000),
+          ],
+        ),
+      );
+      expect(state.status, HostPersonStatus.ready);
+      expect(state.spent, isNull);
+    },
+  );
+
+  test('a failed organizer read falls back to the catalog currency', () async {
+    final state = await _readPerson(
+      _personContainer(
+        organizer: () => Stream.error(const FormatException('no organizer')),
+        amounts: const [
+          HostCustomerRevenueAmount(currency: 'NPR', amountMinor: 250000),
+          HostCustomerRevenueAmount(currency: 'INR', amountMinor: 349400),
+        ],
+      ),
+    );
+    expect(state.status, HostPersonStatus.ready);
+    expect(state.marketCurrency, organizerMarketCurrency(null));
+    expect(state.spent, (currency: defaultCurrencyCode, amountMinor: 349400));
   });
 
   test('a person whose detail view is missing shows the error', () async {
@@ -316,6 +411,9 @@ void main() {
         hostContactNotesProvider(_org, 'rk').overrideWith(
           (ref) => Stream.value((notes: const [], truncated: false)),
         ),
+        watchOrganizerProvider(
+          _org,
+        ).overrideWith((ref) => const Stream.empty()),
       ],
       retry: (_, _) => null,
     );

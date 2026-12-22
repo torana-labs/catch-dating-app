@@ -1,6 +1,7 @@
 import 'package:catch_audience/domain/crm/host_contact_merge.dart';
 import 'package:catch_host_app/people/parts/people_night_row.dart';
 import 'package:catch_host_app/people/person_state.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -197,13 +198,8 @@ class _HostPersonStats extends StatelessWidget {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final numbers = NumberFormat.decimalPattern(locale);
-    final rupees = NumberFormat.currency(
-      locale: 'en_IN',
-      symbol: '₹',
-      decimalDigits: 0,
-    );
     final since = state.since;
-    final spent = state.spentMinor;
+    final spent = state.spent;
     final tiles = [
       CatchMetricTile.stat(
         label: l10n.hostPeopleStatNights,
@@ -217,7 +213,11 @@ class _HostPersonStats extends StatelessWidget {
       if (spent != null)
         CatchMetricTile.stat(
           label: l10n.hostPeopleStatSpent,
-          value: rupees.format(spent / 100),
+          value: NumberFormat.simpleCurrency(
+            locale: moneyFormatLocale(locale, spent.currency),
+            name: spent.currency,
+            decimalDigits: 0,
+          ).format(currencyMajorUnits(spent.amountMinor, spent.currency)),
           note: l10n.hostPeopleStatSpentNote,
         ),
       CatchMetricTile.stat(
