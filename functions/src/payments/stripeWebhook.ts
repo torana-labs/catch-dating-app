@@ -22,12 +22,15 @@ import {releaseCrossPathsPairHold} from "../crossPaths/pairHolds";
 import {
   syncStripeConnectionByAccountId,
 } from "./stripeHostAccounts";
+import {handleStripeLedgerEvent} from "./stripe/stripeLedgerWebhook";
 
 interface StripeWebhookDeps {
   firestore: () => FirebaseFirestore.Firestore;
   stripe: () => StripeClient;
   serverTimestamp: () => unknown;
   signUpForEvent: typeof signUpUserForEvent;
+  /** Guest payment ledger sessions (public event, offer, form). */
+  ledgerEvent?: typeof handleStripeLedgerEvent;
 }
 
 const defaultDeps: StripeWebhookDeps = {
@@ -35,6 +38,7 @@ const defaultDeps: StripeWebhookDeps = {
   stripe: createStripeClient,
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
   signUpForEvent: signUpUserForEvent,
+  ledgerEvent: handleStripeLedgerEvent,
 };
 
 export async function stripeWebhookHandler(
@@ -53,6 +57,12 @@ export async function stripeWebhookHandler(
 
   const event = parseStripeEvent(payload);
   const db = deps.firestore();
+  // A session that names a guest payment ledger is reconciled by that
+  // payment's own execution; only booking sessions take the legacy path.
+  if (await (deps.ledgerEvent ?? handleStripeLedgerEvent)({db,
+    eventId: event.id, eventType: event.type, object: event.data.object})) {
+    return;
+  }
   if (
     event.type === "checkout.session.completed" ||
     event.type === "checkout.session.async_payment_succeeded"
