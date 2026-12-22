@@ -1077,6 +1077,21 @@ to get a code on Android are hidden among them. A page that breaks before the
 code is sent is caught only once enough people load it; the browser test
 before each website release is the first line for that.
 
+A failed sign-in step on the website also reaches Sentry, as a `SignInFailure`
+named `sign-in <send-code|verify> failed: <reason>`
+(`website/src/features/account/signInFailure.ts`). The reason is a Firebase
+Auth code from a fixed list of ones that are ours to fix (reCAPTCHA, App Check,
+quotas, project settings, the network, Firebase itself, and its own refusal to
+send a text, `auth/error-code:-39`; a trailing dot the SDK keeps from the
+server's sentence is dropped), `auth-other`,
+`not-configured` or `unexpected`. The visitor's own mistakes (a wrong or expired
+code, a bad number) and the account boundary's plain-language refusals send
+nothing. The report is a new error made only of that name, never the original
+error. Each name goes once per page load, and pages on a private link (the
+manage page, `/account/`) never report. It reports failures only, with no
+successes, attempts or counts, so it runs without a cookie choice, like the
+site's other error reports.
+
 The repository is public, so the issue "The walkthrough booking check needs
 attention" and the job's log carry no totals, rates or rule names. Run
 `node tool/ci/booking_check.mjs --details` on your own machine, with a gcloud

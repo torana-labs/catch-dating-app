@@ -5,6 +5,8 @@ import {beforeEach, describe, expect, it, vi} from "vitest";
 import {signInCopy} from "../../content/account";
 const api = vi.hoisted(() => ({begin: vi.fn()}));
 vi.mock("../../firebase", () => ({beginWebsiteAccountPhoneVerification: api.begin}));
+const reporter = vi.hoisted(() => ({caught: vi.fn()}));
+vi.mock("@catch/web-config/errorReporting", () => ({reportCaughtError: reporter.caught}));
 import {signInResendCooldownSeconds, useSignInSheetController} from "./useSignInSheetController";
 import {readFileSync} from "node:fs";
 import {resolve} from "node:path";
@@ -85,5 +87,24 @@ describe("sign-in sheet", () => {
   it("waits as long as the apps before a resend", () => {
     const motion = readFileSync(resolve(process.cwd(), "../packages/catch_tokens/lib/src/semantic/catch_motion.dart"), "utf8");
     expect(motion).toContain(`authOtpResendCooldown = Duration(seconds: ${signInResendCooldownSeconds})`);
+  });
+  it("reports a failed send that is ours to fix by its fixed name, and keeps the visitor's number out of it", async () => {
+    api.begin.mockRejectedValue(Object.assign(new Error("Firebase: reCAPTCHA failed for +919876543210"), {code: "auth/captcha-check-failed"}));
+    const h = harness();
+    act(() => h.result.current.setPhone("+91 98765 43210"));
+    await act(async () => h.result.current.sendCode());
+    expect(h.result.current.status).toEqual({message: signInCopy.failed, tone: "is-error"});
+    expect(reporter.caught.mock.calls.map(([error]) => (error as Error).message)).toEqual(["sign-in send-code failed: auth/captcha-check-failed"]);
+  });
+  it("reports nothing for a wrong code or a malformed number, which the visitor fixes", async () => {
+    api.begin.mockResolvedValue({clear: vi.fn(), confirm: vi.fn().mockRejectedValue(Object.assign(new Error("x"), {code: "auth/invalid-verification-code"}))});
+    const h = harness();
+    act(() => h.result.current.setPhone("98765"));
+    await act(async () => h.result.current.sendCode());
+    act(() => h.result.current.setPhone("+919876543210"));
+    await act(async () => h.result.current.sendCode());
+    act(() => h.result.current.setCode("000000"));
+    await act(async () => h.result.current.verify());
+    expect(reporter.caught).not.toHaveBeenCalled();
   });
 });
