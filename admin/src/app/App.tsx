@@ -1,5 +1,5 @@
 import {brand} from "@catch/brand";
-import {CatchField, CatchLoadingIndicator, CatchLegacyText} from "@catch/web-ui";
+import {CatchField, CatchLegacyText} from "@catch/web-ui";
 import {
   lazy,
   Suspense,
@@ -28,7 +28,7 @@ import {
   AdminSignInScreen,
   StatusBanner,
 } from "../shared/ui/AdminPrimitives";
-import {AdminFeatureLoadingState} from "./AdminLoadingState";
+import {AdminPageLoadingState} from "./AdminLoadingState";
 import {
   confirmPhoneSignInCode,
   requestPhoneSignInCode,
@@ -64,14 +64,14 @@ export function App() {
     {
       path: "/operator-session",
       errorElement: <AdminRouteError />,
-      element: <Suspense fallback={<AdminFeatureLoadingState label="Loading session handoff" />}>
+      element: <Suspense fallback={<AdminPageLoadingState label="Loading session handoff" />}>
         <OperatorSessionRoute />
       </Suspense>,
     },
     {
       path: "/partners/*",
       errorElement: <AdminRouteError />,
-      element: <Suspense fallback={<AdminFeatureLoadingState label="Loading partner workspace" />}>
+      element: <Suspense fallback={<AdminPageLoadingState label="Loading partner workspace" />}>
         <PartnerRouteApp />
       </Suspense>,
     },
@@ -125,7 +125,6 @@ function AdminRouteApp() {
   const session = useAdminSession(mode);
   const {error, notice, setError, setNotice} = useSessionFeedback(session);
   const {user, roles: adminRoles, resolved: rolesResolved} = session;
-  const isRoleCheckPending = Boolean(user && !rolesResolved);
   // Sample data previews another job's navigation with ?as=sales or ?as=ops.
   const [jobSearch] = useState(location.search);
   const job = adminJobFor(adminRoles, mode, jobSearch);
@@ -295,6 +294,10 @@ function AdminRouteApp() {
     document.title = nextTitle;
   }, [mode, pageTitle, user]);
 
+  // No user yet is not the same as signed out: sign-in waits for Firebase's answer.
+  if (mode === "live" && !rolesResolved) {
+    return <AdminPageLoadingState label={`Loading ${brand.adminName}`} />;
+  }
   if (mode === "live" && !user) {
     return (
       <SignInScreen
@@ -312,22 +315,12 @@ function AdminRouteApp() {
       />
     );
   }
-  if (mode === "live" && user && !rolesResolved) {
-    return (
-      <AuthCheckScreen
-        email={user.email ?? user.uid}
-        error={authError ?? session.error}
-        isPending={isRoleCheckPending}
-        onSignOut={() => void handleSignOut()}
-      />
-    );
-  }
   if (mode === "live" && user && adminRoles.length === 0) {
     return (
       <UnauthorizedAdminScreen
         email={user.email ?? user.uid}
         error={authError ?? session.error}
-        isPending={isRoleCheckPending || isAuthActionPending}
+        isPending={isAuthActionPending}
         onRefreshClaims={() => void handleRefreshAdminClaims()}
         onSignOut={() => void handleSignOut()}
       />
@@ -341,7 +334,7 @@ function AdminRouteApp() {
       sessionKey={sessionKey}
       isCurrentSession={session.isCurrent}
     >
-      <Suspense fallback={<AdminFeatureLoadingState label={`Loading ${brand.adminName}`} />}>
+      <Suspense fallback={<AdminPageLoadingState label={`Loading ${brand.adminName}`} />}>
         <AdminShellFrame
           account={{
             userLabel: user?.displayName ?? user?.email ?? user?.phoneNumber ?? user?.uid ?? "Local preview",
@@ -489,44 +482,6 @@ function SignInScreen({
           </AdminSignInActions>
         </AdminForm>
         <div id="admin-phone-recaptcha" />
-      </AdminSignInPanel>
-    </AdminSignInScreen>
-  );
-}
-
-function AuthCheckScreen({
-  email,
-  error,
-  isPending,
-  onSignOut,
-}: {
-  email: string;
-  error: string | null;
-  isPending: boolean;
-  onSignOut: () => void;
-}) {
-  return (
-    <AdminSignInScreen>
-      <AdminSignInPanel>
-        <AdminBrandMark size="large">C</AdminBrandMark>
-        <CatchLegacyText as="h1" variant="headline">Checking admin access</CatchLegacyText>
-        <CatchLegacyText as="p" variant="supporting">{email}</CatchLegacyText>
-        {error ? (
-          <StatusBanner
-            icon={<AlertTriangle size={17} strokeWidth={1.9} />}
-            tone="error"
-          >
-            {error}
-          </StatusBanner>
-        ) : (
-          <AdminSignInMeta>
-            {isPending ? <CatchLoadingIndicator recipe="inline" size={17} /> : null}
-            <span>Reading Firebase custom claims.</span>
-          </AdminSignInMeta>
-        )}
-        <AdminButton disabled={isPending} onClick={onSignOut}>
-          Sign out
-        </AdminButton>
       </AdminSignInPanel>
     </AdminSignInScreen>
   );
