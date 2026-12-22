@@ -84,6 +84,48 @@ test("the candidate channel must pin the revision this run deployed, never the p
   ]) {const s = described(); mutate(s); assert.throws(() => deployedRevision(s, "catch-website-next-preview", sourceSha, tag));}
 });
 
+// Run 51121805357 (22 Dec 2026): at 500 tags the Firebase CLI's channel deploy
+// garbage-collected this run's fresh tag and pinned its own fh-<version> tag
+// on the same revision. That is accepted only for this exact version and only
+// when the service read after the channel deploy shows it on this revision.
+test("the CLI's own tag for this version is accepted only on the revision this run deployed", () => {
+  const deployed = deployedRevision(described(), "catch-website-next-preview", sourceSha, tag);
+  const cliTag = "fh-752dd92bea43b8bd";
+  const cliUrl = `https://${cliTag}---catch-website-next-preview-${serviceUrl}`;
+  const afterChannel = (revisionName = "catch-website-next-preview-00028-ql4") => {
+    const s = described();
+    s.status.traffic = [s.status.traffic[0], {revisionName, tag: cliTag, url: cliUrl}];
+    return s;
+  };
+  assert.deepEqual(assertChannelPinsRevision(candidate(cliTag), deployed, afterChannel()),
+    {channel: "next-candidate", version: "752dd92bea43b8bd", revision: "catch-website-next-preview-00028-ql4",
+      tag: cliTag, url: cliUrl, runTag: tag, cliTagged: true});
+  // This run's own tag still pins as before, whatever the later read shows.
+  assert.equal(assertChannelPinsRevision(candidate(tag), deployed, afterChannel()).url, deployed.url);
+  for (const [label, pinnedTag, current] of [
+    ["no service read after the channel deploy", cliTag, undefined],
+    ["the CLI tag on the previous revision", cliTag, afterChannel("catch-website-next-preview-00027-shm")],
+    ["the CLI tag missing from the service", cliTag, described()],
+    ["the CLI tag on two entries", cliTag, (() => { const s = afterChannel(); s.status.traffic.push({...s.status.traffic[1]}); return s; })()],
+    ["the CLI tag without a run.app URL", cliTag, (() => { const s = afterChannel(); s.status.traffic[1].url = "https://unrelated.example"; return s; })()],
+    ["another service", cliTag, (() => { const s = afterChannel(); s.metadata.name = "catch-website-next"; return s; })()],
+    ["the previous run's tag, even on this revision", "fh-4d21e678e0f4ddb0",
+      (() => { const s = afterChannel(); s.status.traffic[1] = {...s.status.traffic[1], tag: "fh-4d21e678e0f4ddb0"}; return s; })()],
+    ["another version's CLI tag", "fh-0123456789abcdef",
+      (() => { const s = afterChannel(); s.status.traffic[1] = {...s.status.traffic[1], tag: "fh-0123456789abcdef"}; return s; })()],
+  ]) {
+    assert.throws(() => assertChannelPinsRevision(candidate(pinnedTag), deployed, current),
+      new RegExp(`The channel pins ${pinnedTag}, not this run's revision catch-website-next-preview-00028-ql4`, "u"), label);
+  }
+});
+
+test("the preview verifies the channel against the service as the channel deploy left it", () => {
+  const workflow = fs.readFileSync(new URL("../../../.github/workflows/website-next-preview.yml", import.meta.url), "utf8");
+  const verify = workflow.split("- name: Verify the actual Hosting channel and public request path")[1].split("\n      - name: ")[0];
+  assert.match(verify, /channelState\.mjs record next-candidate[\s\S]*gcloud run services describe catch-website-next-preview[\s\S]*> build\/next-preview\/service-after-channel\.json[\s\S]*channelState\.mjs pinned build\/next-preview\/channel\.json build\/next-preview\/service\.json \\\n\s+build\/next-preview\/service-after-channel\.json/u);
+  assert.match(workflow, /path: \|\n(?:\s+build\/next-preview\/\S+\n)*\s+build\/next-preview\/service-after-channel\.json\n/u);
+});
+
 test("the pinned revision itself must answer as the release", async () => {
   const url = `https://${tag}---catch-website-next-preview-${serviceUrl}`;
   const answering = release => async requested => {

@@ -62,11 +62,30 @@ export function deployedRevision(service, serviceId, sourceSha, tag) {
  * The candidate channel must route its catch-all to the exact revision this
  * run deployed. Run 41075702618 deployed 57a65a76f to a new revision and its
  * channel then answered with the previous release, 3f2c6d349.
+ *
+ * Normally the channel pins this run's own tag. Once the service carries 500
+ * tags, the Firebase CLI's channel deploy first garbage-collects every `fh-`
+ * tag no Hosting version references yet, this run's fresh tag included, then
+ * tags the latest ready revision itself as `fh-<version>` (run 51121805357,
+ * 22 Dec 2026: the channel pinned fh-c563f2be178ee90e on this run's revision
+ * 00530-wom). That tag is accepted only when it is the CLI's tag for this
+ * exact channel version and `current`, the service read after the channel
+ * deploy, shows it naming this run's revision. Any other tag, or that tag on
+ * another revision, still fails.
  */
-export function assertChannelPinsRevision(channel, deployed) {
+export function assertChannelPinsRevision(channel, deployed, current) {
   const run = channel.release?.version?.config?.rewrites?.at(-1)?.run;
-  assert.equal(run?.tag, deployed.tag, `The channel pins ${run?.tag}, not this run's revision ${deployed.revision} (${deployed.tag})`);
-  return {channel: channel.channelId, version: channel.version, ...deployed};
+  const mismatch = `The channel pins ${run?.tag}, not this run's revision ${deployed.revision} (${deployed.tag})`;
+  if (run?.tag === deployed.tag) return {channel: channel.channelId, version: channel.version, ...deployed};
+  assert.equal(run?.tag, `fh-${channel.version}`, mismatch);
+  assert.equal(current?.metadata?.name, "catch-website-next-preview", mismatch);
+  const tagged = (current.status?.traffic ?? []).filter(target => target.tag === run.tag);
+  assert.equal(tagged.length, 1, `${mismatch}: ${run.tag} is not on the service`);
+  assert.equal(tagged[0].revisionName, deployed.revision, `${mismatch}: ${run.tag} names ${tagged[0].revisionName}`);
+  assert.match(tagged[0].url ?? "", new RegExp(`^https://${run.tag}---catch-website-next-preview-[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.run\\.app$`, "u"),
+    `${mismatch}: ${run.tag} has no run.app URL`);
+  return {channel: channel.channelId, version: channel.version, revision: deployed.revision, tag: run.tag,
+    url: tagged[0].url, runTag: deployed.tag, cliTagged: true};
 }
 /** The tagged revision itself, without Hosting or its CDN, must answer as the release. */
 export async function assertRevisionServes(url, sourceSha, {fetchImpl = fetch} = {}) {
@@ -85,13 +104,15 @@ export async function readChannel(channelId, service, {runCommand = spawnSync, f
   return channelVersion(await response.json(), channelId, service);
 }
 if (process.argv[1] === fileURLToPath(import.meta.url) && process.argv[2] === "pinned") {
-  // pinned <channel.json> <service.json>: the recorded channel against the
-  // revision this run deployed and tagged, which serves the preview's source.
-  const [channelFile, serviceFile] = process.argv.slice(3);
+  // pinned <channel.json> <service.json> <service-after-channel.json>: the
+  // recorded channel against the revision this run deployed and tagged, which
+  // serves the preview's source, through the tag the channel actually pins.
+  const [channelFile, serviceFile, currentFile] = process.argv.slice(3);
   const sourceSha = process.env.RELEASE_SHA || process.env.GITHUB_SHA, tag = previewRevisionTag(process.env.GITHUB_RUN_ID, process.env.GITHUB_RUN_ATTEMPT);
-  const deployed = deployedRevision(JSON.parse(fs.readFileSync(serviceFile, "utf8")), "catch-website-next-preview", sourceSha, tag);
-  const pinned = assertChannelPinsRevision(JSON.parse(fs.readFileSync(channelFile, "utf8")), deployed);
-  await assertRevisionServes(deployed.url, sourceSha);
+  const read = file => JSON.parse(fs.readFileSync(file, "utf8"));
+  const deployed = deployedRevision(read(serviceFile), "catch-website-next-preview", sourceSha, tag);
+  const pinned = assertChannelPinsRevision(read(channelFile), deployed, read(currentFile));
+  await assertRevisionServes(pinned.url, sourceSha);
   console.log(JSON.stringify(pinned));
 } else if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [mode, channelId, service, output] = process.argv.slice(2);
