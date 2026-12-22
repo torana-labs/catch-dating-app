@@ -36,22 +36,23 @@ import {
 import {
   assertCurrentPublicGuest,
   readPublicEventSource,
-  publicGuestMembership,
   readRegistrationManager,
 } from "./authority";
-import {publicBookingPlaces, publicCheckoutQuote, publicGuestNames} from
-  "./policy";
+import {
+  publicBookingPlaces,
+  publicGuestNames,
+  readPublicWaitlistOfferAccess,
+} from "./policy";
 import {registrationUnavailable} from
   "../../domain/events/publicRegistrationTerms";
-import {publicHostMembershipQuoteTerms} from
-  "../../hostMemberships/publicCheckout";
 import {
   publicPaymentId,
   PUBLIC_PAYMENT_COLLECTION,
   parsePublicPayment,
   publicPaymentLedger,
 } from "../../domain/payments/publicEventPayments";
-import {reservePublicPayment} from "./reservation";
+import {publicGuestCheckoutQuote, reservePublicPayment} from
+  "./reservation";
 import {publicPaymentExecutionFor} from "./runtime";
 import {stripeSecretKey} from "../../payments/stripe";
 import {projectPublicPayment} from "./projection";
@@ -138,20 +139,17 @@ export async function managePublicEventCheckoutHandler(
         tx,
         eventId: data.eventId,
       });
+      // An accepted waitlist offer is admission the host already granted.
+      const hasWaitlistOfferAccess = await readPublicWaitlistOfferAccess({
+        db, tx, eventId: data.eventId, uid, nowMillis: deps.now()});
       await assertFollowersFirstAllows({db, tx,
         event: event as {organizerId: string}, userId: uid,
-        nowMillis: deps.now(), bypass: false});
-      return {organizerId: event.organizerId!, quote: publicCheckoutQuote(
-        data.eventId,
-        event,
-        organizer,
-        deps.now(),
-        await publicGuestMembership({db, tx, event, uid,
-          nowMillis: deps.now()}),
-        await publicHostMembershipQuoteTerms({db, tx, eventId: data.eventId,
-          event, uid, nowMillis: deps.now()}),
-        data.placeCount ?? 1,
-      )};
+        nowMillis: deps.now(), bypass: hasWaitlistOfferAccess});
+      return {organizerId: event.organizerId!,
+        quote: await publicGuestCheckoutQuote({db, tx,
+          eventId: data.eventId, event, organizer, uid,
+          nowMillis: deps.now(), placeCount: data.placeCount ?? 1,
+          hasWaitlistOfferAccess})};
     });
     // Say so before the guest reviews a price nobody can collect.
     if (!(await deps.collectionReady({db, organizerId: quoted.organizerId,
@@ -206,21 +204,16 @@ export async function managePublicEventCheckoutHandler(
             tx,
             eventId: data.eventId,
           });
+          const hasWaitlistOfferAccess = await readPublicWaitlistOfferAccess({
+            db, tx, eventId: data.eventId, uid, nowMillis: deps.now()});
           await assertFollowersFirstAllows({db, tx,
             event: source.event as {organizerId: string}, userId: uid,
-            nowMillis: deps.now(), bypass: false});
-          const quote = publicCheckoutQuote(
-            data.eventId,
-            source.event,
-            source.organizer,
-            deps.now(),
-            await publicGuestMembership({db, tx, event: source.event, uid,
-              nowMillis: deps.now()}),
-            await publicHostMembershipQuoteTerms({db, tx,
-              eventId: data.eventId, event: source.event, uid,
-              nowMillis: deps.now()}),
-            data.reviewedQuote.placeCount ?? 1,
-          );
+            nowMillis: deps.now(), bypass: hasWaitlistOfferAccess});
+          const quote = await publicGuestCheckoutQuote({db, tx,
+            eventId: data.eventId, event: source.event,
+            organizer: source.organizer, uid, nowMillis: deps.now(),
+            placeCount: data.reviewedQuote.placeCount ?? 1,
+            hasWaitlistOfferAccess});
           return {organizerId: source.event.organizerId!, quote};
         });
         routing = await routingOrNotReady(() => deps.prepareRouting({
