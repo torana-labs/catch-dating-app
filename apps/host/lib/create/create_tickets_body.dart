@@ -96,7 +96,7 @@ class CreateTicketsBody extends StatelessWidget {
             CatchStack(
               direction: CatchStackDirection.row,
               gap: CatchStackGap.g16,
-              // As when creating: the stepper keeps its own width.
+              // As when creating: the places box keeps its own width.
               align: CatchStackAlign.baseline,
               children: [
                 Expanded(
@@ -131,29 +131,25 @@ class CreateTicketsBody extends StatelessWidget {
                     ),
                   ),
                 ),
-                CatchStack(
-                  gap: CatchStackGap.g8,
-                  children: [
-                    CatchText(
-                      context.l10n.hostCreatePlaces,
-                      variant: CatchTextVariant.labelAction,
-                    ),
-                    CatchStepper(
-                      key: CreateEventFormKeys.capacity,
-                      value: places,
-                      min: 1,
-                      max:
-                          CatchContractConstraints
-                              .updateEventCallablePayloadFieldsCapacityLimit
-                              .maximum ??
-                          1000,
-                      decreaseSemanticLabel: context.l10n.hostCreateFewerPlaces,
-                      increaseSemanticLabel: context.l10n.hostCreateMorePlaces,
-                      onChanged: frozen
-                          ? null
-                          : (value) => onPlaces(value.toInt()),
-                    ),
-                  ],
+                CatchFieldLanes.single(
+                  child: CatchStepperField(
+                    inputKey: CreateEventFormKeys.capacity,
+                    copy: copy,
+                    title: context.l10n.hostCreatePlaces,
+                    contract: CatchContractConstraints
+                        .updateEventCallablePayloadFieldsCapacityLimit,
+                    value: places,
+                    min: 1,
+                    max:
+                        (CatchContractConstraints
+                                    .updateEventCallablePayloadFieldsCapacityLimit
+                                    .maximum ??
+                                1000)
+                            .toInt(),
+                    decreaseSemanticLabel: context.l10n.hostCreateFewerPlaces,
+                    increaseSemanticLabel: context.l10n.hostCreateMorePlaces,
+                    onChanged: frozen ? null : onPlaces,
+                  ),
                 ),
               ],
             ),
@@ -210,9 +206,10 @@ class CreateTicketsBody extends StatelessWidget {
           CatchStack(
             direction: CatchStackDirection.row,
             gap: CatchStackGap.g16,
-            // The two labels share a line, whatever sits under them. The
-            // stepper keeps the width its buttons and number need, at any
-            // text size; the price takes the rest.
+            // The two labels share a line and the two boxes under them
+            // stand the same height. The places box keeps the width its
+            // chips and number need, at any text size; the price takes the
+            // rest.
             align: CatchStackAlign.baseline,
             children: [
               Expanded(
@@ -236,23 +233,20 @@ class CreateTicketsBody extends StatelessWidget {
                   ),
                 ),
               ),
-              CatchStack(
-                gap: CatchStackGap.g8,
-                children: [
-                  CatchText(
-                    context.l10n.hostCreatePlaces,
-                    variant: CatchTextVariant.labelAction,
-                  ),
-                  CatchStepper(
-                    key: const ValueKey<String>('create-places'),
-                    value: places,
-                    min: 1,
-                    max: 500,
-                    decreaseSemanticLabel: context.l10n.hostCreateFewerPlaces,
-                    increaseSemanticLabel: context.l10n.hostCreateMorePlaces,
-                    onChanged: (value) => onPlaces(value.toInt()),
-                  ),
-                ],
+              CatchFieldLanes.single(
+                child: CatchStepperField(
+                  inputKey: const ValueKey<String>('create-places'),
+                  copy: copy,
+                  title: context.l10n.hostCreatePlaces,
+                  contractExemption:
+                      'Places is a bounded whole number, not saved text.',
+                  value: places,
+                  min: 1,
+                  max: 500,
+                  decreaseSemanticLabel: context.l10n.hostCreateFewerPlaces,
+                  increaseSemanticLabel: context.l10n.hostCreateMorePlaces,
+                  onChanged: onPlaces,
+                ),
               ),
             ],
           ),

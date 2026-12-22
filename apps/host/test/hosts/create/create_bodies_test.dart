@@ -283,8 +283,8 @@ void main() {
         );
         expect(tester.takeException(), isNull);
         final price = tester.getRect(find.text(l10n.hostCreatePricePerPlace));
-        final stepper = tester.getRect(find.byType(CatchStepper));
-        // Both stay on the screen, the stepper whole.
+        final stepper = tester.getRect(find.byType(CatchStepperField));
+        // Both stay on the screen, the places box whole.
         expect(price.left, greaterThanOrEqualTo(0));
         expect(stepper.right, lessThanOrEqualTo(375));
       }
