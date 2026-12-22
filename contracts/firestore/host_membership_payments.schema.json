@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/host_membership_payments.schema.json",
+  "title": "HostMembershipPaymentDocument",
+  "description": "One prepaid membership period paid as a one-off checkout: a document in the single guest-payment ledger guestPayments/{paymentId} with purpose membership (every guest payment shares that ledger; purpose names the flow). Prepaid billing is for providers whose payments catalog recurring ability is prepaid. The id is mp_ and a hash of the membership, the period end it renews and the purchase attempt (hostMembershipCheckouts), so one attempt has one payment. The shared checkout processor runs it; once captured, one transaction applies the period to the membership and records its hostMembershipCharges document, keyed by this id, which stays the only billing source: bills never read this document. A payment that cannot apply (the period was already paid, the plan filled after the hold, the program was disabled or the account deleted) is refunded in full. A provider-side refund after the period applied goes to review and the period stands. Server-only.",
+  "type": "object",
+  "additionalProperties": false,
+  "x-firestore-collection": "guestPayments",
+  "x-firestore-path": "guestPayments/{paymentId}",
+  "x-document-id-field": "paymentId",
+  "x-owner": "prepaid membership checkout (manageHostMembershipCheckout) and reconcileHostMembershipPrepaidPayments",
+  "required": [
+    "purpose",
+    "organizerId",
+    "uid",
+    "membershipId",
+    "checkoutId",
+    "planId",
+    "planName",
+    "interval",
+    "kind",
+    "renewsPeriodEndMillis",
+    "mode",
+    "routing",
+    "amountPaise",
+    "currency",
+    "receipt",
+    "status",
+    "providerOrderId",
+    "providerPaymentId",
+    "refundedAmountPaise",
+    "refunds",
+    "reservationReleased",
+    "leaseUntil",
+    "checkoutExpiresAt",
+    "capturedAt",
+    "lastErrorCode",
+    "chargeId",
+    "appliedPeriod",
+    "appliedAt",
+    "unappliedReason",
+    "recoveryDueAtMillis",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "purpose": {
+      "type": "string",
+      "const": "membership",
+      "description": "A prepaid membership period. guestPayments holds every guest payment; purpose names the flow that owns this document."
+    },
+    "organizerId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+    "uid": {"description": "The member paying.", "$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+    "membershipId": {"$ref": "../shared/host_membership_common.schema.json#/definitions/membershipId"},
+    "checkoutId": {"description": "The purchase attempt this payment belongs to.", "$ref": "../shared/host_membership_common.schema.json#/definitions/checkoutId"},
+    "planId": {"$ref": "../shared/host_membership_common.schema.json#/definitions/planId"},
+    "planName": {"description": "The plan's name when the checkout opened, shown on the provider's page and the receipt.", "$ref": "../shared/host_membership_common.schema.json#/definitions/planName"},
+    "interval": {"$ref": "../shared/host_membership_common.schema.json#/definitions/interval"},
+    "kind": {"description": "join: the member had no current membership when the checkout opened (none, or an expired one). renewal: it pays the next period of a current membership.", "enum": ["join", "renewal"]},
+    "renewsPeriodEndMillis": {"description": "The membership's period end when the checkout opened; null when there was no membership. The period applies only while the membership still ends there, so two payments for one period never both apply.", "$ref": "../shared/host_membership_common.schema.json#/definitions/nullableMillis"},
+    "mode": {"description": "The provider mode the payment runs in. Test-mode payments send no receipts.", "$ref": "../shared/host_membership_common.schema.json#/definitions/providerMode"},
+    "routing": {"$ref": "../shared/payment_routing.schema.json#/definitions/snapshot"},
+    "amountPaise": {"description": "Minor units of the membership currency.", "$ref": "../shared/host_membership_common.schema.json#/definitions/planPriceAmountPaise"},
+    "currency": {"$ref": "../shared/payment_routing.schema.json#/definitions/paymentCurrency"},
+    "receipt": {"description": "The provider order reference: the payment id.", "type": "string", "pattern": "^mp_[a-f0-9]{32}$"},
+    "status": {
+      "description": "The shared checkout state machine. applied: the period was applied and charged. refundPending: captured but could not apply, being refunded. reviewRequired: a financial anomaly, such as a provider-side refund after the period applied.",
+      "enum": ["creatingOrder", "orderUnknown", "checkoutReady", "verifying", "captured", "applied", "expired", "failed", "refundPending", "refunded", "reviewRequired"]
+    },
+    "providerOrderId": {"anyOf": [{"$ref": "../shared/payment_routing.schema.json#/definitions/providerReference"}, {"type": "null"}]},
+    "providerPageUrl": {"$ref": "../shared/payment_routing.schema.json#/definitions/providerPageUrl"},
+    "providerPaymentId": {"anyOf": [{"$ref": "../shared/payment_routing.schema.json#/definitions/providerReference"}, {"type": "null"}]},
+    "refundedAmountPaise": {"type": "integer", "minimum": 0, "maximum": 100000000},
+    "refunds": {"description": "Every refund of this payment, in order. Written empty when the payment opens.", "type": "array", "maxItems": 10, "items": {"$ref": "../embedded/payment_refund.schema.json"}},
+    "providerFees": {"$ref": "../shared/event_common.schema.json#/definitions/providerFees"},
+    "reservationReleased": {"description": "The checkout's hold on the plan is released: the checkout expired, or the payment could not apply. A capture after release is refunded.", "type": "boolean"},
+    "leaseUntil": {"anyOf": [{"$ref": "../shared/event_common.schema.json#/definitions/timestamp"}, {"type": "null"}]},
+    "checkoutExpiresAt": {"$ref": "../shared/event_common.schema.json#/definitions/timestamp"},
+    "capturedAt": {"anyOf": [{"$ref": "../shared/event_common.schema.json#/definitions/timestamp"}, {"type": "null"}]},
+    "lastErrorCode": {"anyOf": [{"type": "string", "maxLength": 80}, {"type": "null"}]},
+    "chargeId": {"description": "The hostMembershipCharges document the applied period recorded: this payment's id. Null until applied.", "anyOf": [{"type": "string", "pattern": "^mp_[a-f0-9]{32}$"}, {"type": "null"}]},
+    "appliedPeriod": {
+      "description": "The period this payment applied. It starts at the old period end when paid before that end plus the grace period, else at capture, and lasts one UTC calendar month or twelve, clamped to the month's last day.",
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["startMillis", "endMillis"],
+          "properties": {
+            "startMillis": {"$ref": "../shared/host_membership_common.schema.json#/definitions/positiveMillis"},
+            "endMillis": {"$ref": "../shared/host_membership_common.schema.json#/definitions/positiveMillis"}
+          }
+        }
+      ]
+    },
+    "appliedAt": {"anyOf": [{"$ref": "../shared/event_common.schema.json#/definitions/timestamp"}, {"type": "null"}]},
+    "unappliedReason": {
+      "description": "Why a captured payment could not apply and is refunded. periodAlreadyPaid: the membership no longer ends where this payment renews from. planFull: the plan filled. planUnavailable: the plan is no longer offered. programDisabled: the program was disabled or moved to another account. accountDeleted: the member's account was deleted.",
+      "enum": [null, "periodAlreadyPaid", "planFull", "planUnavailable", "programDisabled", "accountDeleted"]
+    },
+    "recoveryDueAtMillis": {"description": "When the recovery schedule next looks this payment up with its provider; null once nothing can change. The schedule reads it as a single-field range, so no composite index serves it.", "$ref": "../shared/host_membership_common.schema.json#/definitions/nullableMillis"},
+    "createdAt": {"$ref": "../shared/event_common.schema.json#/definitions/timestamp"},
+    "updatedAt": {"$ref": "../shared/event_common.schema.json#/definitions/timestamp"}
+  }
+}

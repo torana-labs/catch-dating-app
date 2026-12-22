@@ -82,7 +82,7 @@ export function subscriptionIdOf(membership: HostMembershipDocument): string {
 }
 
 /** Moves the plan and program non-expired member counts together. */
-function moveMemberCounts(tx: Tx, params: {
+export function moveMemberCounts(tx: Tx, params: {
   planRef: FirebaseFirestore.DocumentReference;
   plan: HostMembershipPlanDocument | null;
   programRef: FirebaseFirestore.DocumentReference;

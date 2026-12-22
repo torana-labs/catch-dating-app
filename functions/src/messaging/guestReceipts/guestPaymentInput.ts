@@ -2,10 +2,12 @@ import type {ReceiptInput} from "./receiptInput";
 
 /**
  * The receipt input of a guestPayments document, whatever its purpose. The
- * four purposes keep different field names; this reads each one's own, and
- * is the only receipt code that does. Every guestPayments document today is
- * a checkout payment the provider confirmed. The refunded total comes from
- * refundedAmountPaise (booking: a refunded status means the whole amount).
+ * purposes keep different field names; this reads each one's own, and is the
+ * only receipt code that does. Every guestPayments document it reads is a
+ * checkout payment the provider confirmed; host-attested payments have their
+ * own adapter. The refunded total comes from refundedAmountPaise (booking: a
+ * refunded status means the whole amount). A prepaid membership period
+ * (purpose membership) is paid once captured, and names its plan.
  */
 
 type Data = Record<string, unknown>;
@@ -88,6 +90,16 @@ export function guestPaymentReceiptInput(paymentId: string, value: unknown):
       recipientUid: id(data.respondentUid), itemName: text(data.description),
       displayName: text(identity.displayName, 160),
       email: email(identity.email), phoneE164: e164(identity.phoneE164)};
+  }
+  case "membership": {
+    const amount = minor(data.amountPaise);
+    if (amount === null) return null;
+    return {...checkout, purpose: "membership", paid: captured,
+      amountMinor: amount,
+      refundedMinor: minor(data.refundedAmountPaise) ?? 0, currency,
+      organizerId: id(data.organizerId), eventId: null,
+      recipientUid: id(data.uid), itemName: text(data.planName),
+      displayName: null, email: null, phoneE164: null};
   }
   default:
     return null;

@@ -25,7 +25,7 @@
       "description": "payment: the guest paid paymentAmountMinor. refund: amountMinor more came back, refundedTotalMinor in all."
     },
     "paymentId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
-    "purpose": {"enum": ["publicEvent", "form", "offer", "booking"]},
+    "purpose": {"enum": ["publicEvent", "form", "offer", "booking", "membership"]},
     "method": {
       "enum": ["providerCheckout", "paymentLink", "localTransfer", "cash"],
       "description": "How the money was collected. Every guestPayments receipt today is providerCheckout."
