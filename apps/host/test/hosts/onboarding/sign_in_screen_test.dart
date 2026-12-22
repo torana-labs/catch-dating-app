@@ -41,9 +41,19 @@ void main() {
           );
           expect(find.text('Get ${Brand.name}'), findsOneWidget);
           final wordmark = tester.getRect(find.byType(CatchWordmark));
+          // A new host reads what the app does, between the wordmark and
+          // the number.
+          final pitch = tester.getRect(find.byKey(AuthFormKeys.hostPitch));
+          expect(pitch.top, greaterThanOrEqualTo(wordmark.bottom));
+          expect(
+            pitch.bottom,
+            lessThan(tester.getTopLeft(find.byKey(AuthFormKeys.phoneField)).dy),
+          );
 
           await _sendCode(tester);
           expect(container.read(authControllerProvider).step, AuthStep.otp);
+          // It stays through the code step, so nothing above the code moves.
+          expect(tester.getRect(find.byKey(AuthFormKeys.hostPitch)), pitch);
           expect(find.byKey(AuthFormKeys.otpField), findsOneWidget);
           expect(find.byKey(AuthFormKeys.sendCode), findsNothing);
           expect(tester.getRect(find.byType(CatchWordmark)), wordmark);
