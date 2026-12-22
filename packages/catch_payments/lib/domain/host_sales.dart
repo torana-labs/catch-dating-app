@@ -1,3 +1,4 @@
+import 'package:catch_kernel/country_markets.dart';
 import 'package:meta/meta.dart';
 
 /// Which checkout a sale came through: a website ticket, an event offer or a
@@ -134,7 +135,8 @@ class HostSale {
       capturedAt: DateTime.fromMillisecondsSinceEpoch(
         whole('capturedAtMillis'),
       ),
-      currency: text('currency') ?? 'INR',
+      // A view without one reads the market catalog's default.
+      currency: text('currency') ?? defaultCurrencyCode,
       amountMinor: whole('amountMinor'),
       refundedMinor: whole('refundedMinor'),
       providerFeeMinor: whole('providerFeeMinor'),

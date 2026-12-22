@@ -1,6 +1,7 @@
 import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
 import 'package:catch_audience/domain/crm/host_contact_merge.dart';
 import 'package:catch_audience/domain/crm/host_customer_revenue.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where a person's page is: still reading, showing them, or unable to read
@@ -38,12 +39,13 @@ class HostPersonState {
     return first;
   }
 
-  /// What they spent on tickets in rupees, or null when the revenue read
-  /// has no rupee total.
+  /// What they spent on tickets in the market catalog's default currency
+  /// (rupees), or null when the revenue read has no total in it. Totals in
+  /// other currencies are not added in.
   int? get spentMinor {
     final amounts = detail?.revenue.amounts ?? const [];
     for (final amount in amounts) {
-      if (amount.currency == 'INR') return amount.amountMinor;
+      if (amount.currency == defaultCurrencyCode) return amount.amountMinor;
     }
     return null;
   }
