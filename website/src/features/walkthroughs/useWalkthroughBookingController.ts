@@ -49,6 +49,15 @@ export type WalkthroughStage =
 const typed = (value: string | undefined) => (value ?? "").trim().replace(/\s+/gu, " ");
 const sourcePagePattern = /^\/[^\s?#]*$/u;
 
+/** The booking's host lead (see the controller); a tag failure never reaches the booking. */
+function reportBookingLead(bookingId: string, phone: string | null, submissionConsent: ReturnType<typeof getMarketingConsent>) {
+  try {
+    trackHostLeadAccepted({kind: "walkthrough", leadId: bookingId, phone}, submissionConsent);
+  } catch {
+    // The booking exists whatever the tags do; the visitor sees it as booked.
+  }
+}
+
 function sourcePage(): string {
   const path = typeof window === "undefined" ? "" : window.location.pathname;
   return sourcePagePattern.test(path) && path.length <= 512 ? path : "/host/walkthrough/";
@@ -179,7 +188,7 @@ export function useWalkthroughBookingController(form: PlaybookLeadForm) {
         sourcePage: sourcePage(),
         entry: form.id,
       });
-      trackHostLeadAccepted({kind: "walkthrough", leadId: booking.bookingId, phone: number}, submissionConsent);
+      reportBookingLead(booking.bookingId, number, submissionConsent);
       if (!mounted.current) return;
       request.current = null;
       setStage({name: "done", booking, manageToken: attempt.manageToken, phone: number});

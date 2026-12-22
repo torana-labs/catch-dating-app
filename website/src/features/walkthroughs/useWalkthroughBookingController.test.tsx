@@ -184,6 +184,14 @@ describe("a booked walkthrough is a host lead", () => {
     expect(googleEvents("conversion")).toHaveLength(1);
   });
 
+  it("shows the booking as booked even if the tags throw", async () => {
+    setMarketingConsent("accepted");
+    tags.current = {...tags.make(), hostLead: () => {throw new Error("tag failure");}};
+    const {result} = await bookWith(scriptedWalkthroughClient());
+    expect(result.current.stage.name).toBe("done");
+    expect(result.current.problem).toBeNull();
+  });
+
   it("a second answer for the same booking is the same Lead, not a new one", async () => {
     setMarketingConsent("accepted");
     await bookWith(scriptedWalkthroughClient());
