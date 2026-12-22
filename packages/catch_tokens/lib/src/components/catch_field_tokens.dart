@@ -10,9 +10,11 @@ import 'package:material_ui/material_ui.dart';
 /// Layout constants for constraint-based sizing.
 /// Exact component tokens for the canonical Field + FieldSection system.
 ///
-/// Field geometry retains the shared row/lane owner. Text metrics resolve from
-/// the canonical platform function scale; value/caption extents derive from
-/// those metrics so typography changes also update alignment.
+/// Field geometry retains the shared row/lane owner. The label and value lanes
+/// resolve from the platform profile, which follows `label-action` and
+/// `body-input`; hints, errors, counters and captions read `body-meta`. The
+/// lane extents derive from those metrics so typography changes also update
+/// alignment.
 abstract final class CatchFieldTokens {
   static const double rowHorizontalPadding = CatchSpacing.s4;
   static const double dividedRowBleed = CatchSpacing.micro10;
@@ -20,7 +22,13 @@ abstract final class CatchFieldTokens {
   static const double leadingIconExtent = CatchIconSize.md;
   static const double leadingGap = CatchSpacing.micro14;
   static const double textLaneInset = leadingIconExtent + leadingGap;
-  static double get captionExtent => captionFontSize * supportLineHeight;
+
+  /// Height of the label lane above a value.
+  static double get captionExtent {
+    final label = CatchPlatformTokens.typography.fieldLabel;
+    return label.fontSize! * label.height!;
+  }
+
   static double get valueLineExtent => valueFontSize * valueLineHeight;
   static const double supportingTopGap = CatchSpacing.micro6;
 
@@ -91,12 +99,12 @@ abstract final class CatchFieldTokens {
 
   static double get valueFontSize =>
       CatchPlatformTokens.typography.fieldValue.fontSize!;
+
+  /// Support text under a field (`body-meta`).
   static double get captionFontSize =>
-      CatchPlatformTokens.typography.fieldLabel.fontSize!;
+      GeneratedCatchTypeRoleTokens.bodyMeta.fontSize!;
   static double get contentBodyFontSize =>
       CatchPlatformTokens.typography.secondary.fontSize!;
-  static double get counterFontSize =>
-      CatchPlatformTokens.typography.context.fontSize!;
   static double get chipFontSize =>
       CatchPlatformTokens.typography.control.fontSize!;
   static double get actionButtonFontSize =>
@@ -108,7 +116,7 @@ abstract final class CatchFieldTokens {
       CatchPlatformTokens.typography.secondary.height!;
   static const double contentBodyTopGap = CatchSpacing.micro3;
   static double get supportLineHeight =>
-      CatchPlatformTokens.typography.fieldLabel.height!;
+      GeneratedCatchTypeRoleTokens.bodyMeta.height!;
   static const double supportingCounterGap = CatchSpacing.s3;
   static const double errorGlyphGap = CatchSpacing.micro6;
   static double get errorGlyphExtent => captionFontSize;

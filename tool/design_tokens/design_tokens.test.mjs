@@ -68,6 +68,7 @@ test("tokens that cannot be represented fail generation", async () => {
     [/Invalid accessibility floor/u, (doc) => { doc.accessibility.wrong = {$type: "number", $value: 0}; }],
     [/Unknown token reference/u, (doc) => { doc.$extensions["org.catch"].website.legacyAliases.bad = "{no.such}"; }],
     [/fontFace.family/u, (doc) => { delete doc.$extensions["org.catch"].website.fontFaces[0].family; }],
+    [/Missing typography.quiet tokens/u, (doc) => { delete doc.typography.quiet; }],
     [/Missing typeVariants/u, (doc) => { delete doc.$extensions["org.catch"].typeVariants; }],
     [/Unknown type variant role/u, (doc) => { doc.$extensions["org.catch"].typeVariants.hero.compact = "nope"; }],
     [/Missing artifact manifest/u, (doc) => { delete doc.$extensions["org.catch"].artifact; }],
@@ -183,3 +184,27 @@ test("the responsive text variants resolve by size class on both platforms", asy
   assert.match(dart, /pageTitleCompact =\s+GeneratedCatchTypeRoleTokens\.displayTitle;/u);
 });
 
+test("the field label and value paint their system role on every platform", async () => {
+  const {files} = await generateTokenOutputs();
+  const css = files.find(({destination}) => destination.endsWith(".css")).output;
+  const value = (name) => css.match(new RegExp(`--catch-typography-${name}: ([^;]+);`, "u"))?.[1];
+  for (const platform of ["ios", "android", "web"]) {
+    for (const [field, role] of [["field-label", "label-action"], ["field-value", "body-input"]]) {
+      for (const leaf of ["size", "weight", "tracking"]) {
+        assert.equal(value(`${platform}-${field}-${leaf}`), value(`role-${role}-${leaf}`), `${platform} ${field} ${leaf}`);
+      }
+      const line = Number.parseFloat(value(`role-${role}-size`)) * Number(value(`role-${role}-line-height`));
+      const painted = Number.parseFloat(value(`${platform}-${field}-line-height`));
+      assert.ok(Math.abs(painted - line) < 1e-9, `${platform} ${field} line height`);
+    }
+  }
+});
+
+test("the quiet register's display sizes reach Flutter", async () => {
+  const {files} = await generateTokenOutputs();
+  const dart = files.find(({destination}) => destination.endsWith(".dart")).output;
+  const quiet = dart.slice(dart.indexOf("class GeneratedCatchTypeQuietTokens"));
+  for (const [role, size] of [["title", "28.0"], ["line", "38.0"]]) {
+    assert.match(quiet, new RegExp(`${role} = TextStyle\\(\\s*fontSize: ${size},\\s*height: 1\\.1,\\s*fontWeight: FontWeight\\.w600`, "u"));
+  }
+});

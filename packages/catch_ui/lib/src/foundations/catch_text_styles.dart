@@ -24,7 +24,7 @@ TextStyle catchWelcomeTextStyle(Color color) => CatchFonts.voice(
 /// `GeneratedCatchTypeRoleTokens` carries: Archivo for the display roles and the
 /// platform system font for every other role.
 ///
-/// **Fidelity rules** (`docs/design_language.md` and the generated design
+/// **Fidelity rules** (`docs/ui_rules.md` and the generated design
 /// context pack):
 /// - Archivo is the roman-only display voice. It is not used for long-form or
 ///   user-authored reading text.
@@ -178,7 +178,7 @@ abstract final class CatchTextStyles {
     height: CatchFieldTokens.valueLineHeight,
   );
 
-  /// Lead-in supporting copy (slightly heavier than [supporting]).
+  /// Lead-in supporting copy, at the field value size (`body-input`).
   static TextStyle bodyLead(BuildContext context, {Color? color}) =>
       _functionProfile(
         CatchPlatformTokens.typography.fieldValue,
@@ -210,6 +210,15 @@ abstract final class CatchTextStyles {
         color: color ?? CatchTokens.of(context).ink2,
       );
 
+  /// Support text under a field (`body-meta`): hints, errors and captions.
+  static TextStyle fieldSupport(BuildContext context, {Color? color}) =>
+      supporting(context, color: color).copyWith(
+        fontSize: CatchFieldTokens.captionFontSize,
+        fontWeight: GeneratedCatchTypeRoleTokens.bodyMeta.fontWeight,
+        height: CatchFieldTokens.supportLineHeight,
+      );
+
+  /// The label above a field (`label-action`).
   static TextStyle fieldLabel(BuildContext context, {Color? color}) =>
       _functionProfile(
         CatchPlatformTokens.typography.fieldLabel,

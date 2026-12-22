@@ -105,3 +105,17 @@ test("a stand-in answers only the real domain and its subdomains", () => {
   const state = {sends: [], bookings: [], slots: {days: []}};
   assert.equal(standInAnswer(state, {hostname: "evilcloudfunctions.net", pathname: "/getWalkthroughSlots", body: ""}), null);
 });
+
+test("the preview build runs main's copy against the container in both engines, before anything is kept or deployed", () => {
+  const preview = read("../../../.github/workflows/website-next-preview.yml");
+  const smoke = preview.indexOf("containerSmoke.mjs");
+  const check = preview.indexOf('node website/scripts/next/walkthroughSignInCheck.mjs http://127.0.0.1:3132 "$RELEASE_SOURCE"');
+  assert.ok(smoke > 0 && check > smoke, "the booking check follows the container smoke");
+  assert.ok(check < preview.indexOf("Preserve the tested image"), "the booking check runs before the image is kept");
+  assert.match(preview, /playwright" install --with-deps chromium webkit/u, "both engines the check drives are installed");
+  const step = preview.slice(preview.lastIndexOf("- name:", check), check);
+  assert.match(step, /timeout-minutes: \d+/u, "a hung browser stops the step, not the whole job");
+  assert.match(step, /TAG_CHECK_MODULES: \$\{\{ runner\.temp \}\}\/tag-check/u);
+  assert.match(step, /CATCH_PUBLIC_FIRESTORE_PROJECT=catch-dating-app-64e51/u, "the production image answers 503 for any other project");
+  assert.ok(!/WALKTHROUGH_CHECK_EVIDENCE/u.test(step), "no screenshots are kept from a release run");
+});

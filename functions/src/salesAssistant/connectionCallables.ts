@@ -7,6 +7,10 @@ import type {AdminDecideAssistantConnectionCallablePayload} from
   "../shared/generated/adminDecideAssistantConnectionCallablePayload";
 import type {AdminGetAssistantConnectionCallablePayload} from
   "../shared/generated/adminGetAssistantConnectionCallablePayload";
+import type {AdminListAssistantConnectionsCallablePayload} from
+  "../shared/generated/adminListAssistantConnectionsCallablePayload";
+import type {AdminUpdateAssistantConnectionCallablePayload} from
+  "../shared/generated/adminUpdateAssistantConnectionCallablePayload";
 import {
   validateAdminDecideAssistantConnectionCallablePayload,
 } from "../shared/generated/validators/adminDecideAssistantConnectionInput";
@@ -14,13 +18,24 @@ import {
   validateAdminGetAssistantConnectionCallablePayload,
 } from "../shared/generated/validators/adminGetAssistantConnectionInput";
 import {
+  validateAdminListAssistantConnectionsCallablePayload,
+} from "../shared/generated/validators/adminListAssistantConnectionsInput";
+import {
+  validateAdminUpdateAssistantConnectionCallablePayload,
+} from "../shared/generated/validators/adminUpdateAssistantConnectionInput";
+import {
+  listAssistantConnections, renewAssistantConnection,
+  revokeAssistantConnection, type AssistantConnectionRow,
+} from "./connections";
+import {
   decideConnectionRequest, OAuthError, readConnectionRequest,
   type ConnectionRequestView,
 } from "./oauth";
 
 // The Admin Owner's side of connecting an MCP client (oauth.ts): read the
 // pending request, then approve it for an assistant account, new or existing,
-// with the access they tick, or deny it.
+// with the access they tick, or deny it. Then list the assistants that have
+// access, and renew or revoke it (connections.ts).
 
 function rethrow(error: unknown): never {
   if (error instanceof OAuthError) {
@@ -46,6 +61,9 @@ async function ensureAccount(uid: string, displayName: string):
   }
 }
 
+const accountDeps = () => ({...deps(), ensureAccount,
+  getUser: (uid: string) => admin.auth().getUser(uid)});
+
 /** A pending MCP connection request and the assistants it could act as. */
 export const adminGetAssistantConnection = callable<
   AdminGetAssistantConnectionCallablePayload, AdminContext,
@@ -64,7 +82,38 @@ export const adminDecideAssistantConnection = callable<
     name: "adminDecideAssistantConnection",
     policy: adminRoles(["adminOwner"]),
     input: validateAdminDecideAssistantConnectionCallablePayload,
-    handle: ({data, actor}) => decideConnectionRequest({...deps(),
-      ensureAccount, getUser: (uid) => admin.auth().getUser(uid)},
-    actor.uid, data).catch(rethrow),
+    handle: ({data, actor}) => decideConnectionRequest(accountDeps(),
+      actor.uid, data).catch(rethrow),
+  });
+
+/** The assistants with access to Sales, and what each may do. */
+export const adminListAssistantConnections = callable<
+  AdminListAssistantConnectionsCallablePayload, AdminContext,
+  {assistants: AssistantConnectionRow[]}>({
+    name: "adminListAssistantConnections",
+    policy: adminRoles(["adminOwner"]),
+    input: validateAdminListAssistantConnectionsCallablePayload,
+    handle: () => listAssistantConnections(deps()).catch(rethrow),
+  });
+
+/** Renews an assistant's access for 90 days, or ends it at once. */
+export const adminUpdateAssistantConnection = callable<
+  AdminUpdateAssistantConnectionCallablePayload, AdminContext,
+  {expiresAt: string | null}>({
+    name: "adminUpdateAssistantConnection",
+    policy: adminRoles(["adminOwner"]),
+    input: validateAdminUpdateAssistantConnectionCallablePayload,
+    handle: ({data, actor}) => {
+      const {clientId, decision, delegationId} = data;
+      if (decision === "revoke") {
+        return revokeAssistantConnection(accountDeps(), actor.uid, {clientId})
+          .catch(rethrow);
+      }
+      if (!delegationId) {
+        throw new HttpsError("invalid-argument",
+          "Name the access to renew.");
+      }
+      return renewAssistantConnection(accountDeps(), actor.uid,
+        {clientId, delegationId}).catch(rethrow);
+    },
   });

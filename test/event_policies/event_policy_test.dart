@@ -365,7 +365,7 @@ void main() {
           beforeStart: Duration(hours: 30),
         ),
       );
-      final lateCredit = policy.quoteFor(
+      final afterCutoff = policy.quoteFor(
         const EventCancellationRequest(
           actor: EventCancellationActor.attendee,
           paidAmount: paidAmount,
@@ -382,9 +382,25 @@ void main() {
 
       expect(early.remedy, EventCancellationRemedy.fullRefund);
       expect(early.refundAmount.inPaise, 40000);
-      expect(lateCredit.remedy, EventCancellationRemedy.platformCredit);
-      expect(lateCredit.creditAmount.inPaise, 20000);
+      expect(afterCutoff.remedy, EventCancellationRemedy.noRefund);
+      expect(afterCutoff.refundAmount.inPaise, 0);
       expect(tooLate.remedy, EventCancellationRemedy.noRefund);
+    });
+
+    test('says full refund or no refund, as the published terms do', () {
+      const windows = {
+        EventCancellationPolicy.flexible(): 6,
+        EventCancellationPolicy.standard(): 24,
+        EventCancellationPolicy.strict(): 72,
+      };
+      for (final MapEntry(key: policy, value: hours) in windows.entries) {
+        expect(policy.fullRefundUntilBeforeStart, Duration(hours: hours));
+        expect(
+          policy.attendeeSummary,
+          'Full refund up to $hours hours before the start. '
+          'No refund after that.',
+        );
+      }
     });
 
     test('host cancellations make attendees complete before host payout', () {
@@ -403,7 +419,6 @@ void main() {
         EventCancellationRemedy.platformMakesAttendeeComplete,
       );
       expect(quote.refundAmount.inPaise, 100000);
-      expect(quote.creditAmount.inPaise, 0);
       expect(quote.userLabel, 'Made complete');
     });
 

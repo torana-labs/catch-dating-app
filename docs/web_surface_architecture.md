@@ -483,7 +483,8 @@ The public website reads Firestore only on the server, through these layers:
 
 Every public route reads Functions-maintained read models
 (`functions/src/publicPages`, CAT-250), and publication is decided only where
-they are built. Each document holds exactly what one page shows, built by the
+they are built. A cancelled event keeps its page, marked `cancelled`, for
+people who have its link; it leaves every list, the sitemap and search. Each document holds exactly what one page shows, built by the
 public projectors there (`publicReadPolicy`, `projectPublicOrganizer`,
 `projectLivePublicCatchEvent`, `publicExternalEvent`, `projectPublicReview`).
 `functions/src/publicPages/projections.test.ts` holds their rules, and the

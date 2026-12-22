@@ -63,6 +63,17 @@ describe("organizerPageView", () => {
     expect(odd.claim?.removeHref).toBe("/listings/request/?organizer=a%20b%26c");
   });
 
+  it("takes its place, color and format from the record when the record names them", () => {
+    const {identity} = claimedOrganizerPage;
+    const named = view({...claimedOrganizerPage, identity: {...identity, area: "Khar", city: "Mumbai", activityKind: "pubQuiz"}}).header;
+    const own = view(claimedOrganizerPage).header;
+    expect(named.meta).toBe("Khar, Mumbai");
+    expect([named.format, named.accent]).not.toEqual([own.format, own.accent]);
+    // An activity without a color of its own leaves the events to decide.
+    const unknown = view({...claimedOrganizerPage, identity: {...identity, activityKind: "somethingNew"}}).header;
+    expect([unknown.format, unknown.accent]).toEqual([own.format, own.accent]);
+  });
+
   it("shows the women-led label only when the record is women-led", () => {
     expect(view({...claimedOrganizerPage, womenLed: true}).header.labels).toEqual(["Women-led"]);
     expect(view(claimedOrganizerPage).header.labels).toEqual([]);

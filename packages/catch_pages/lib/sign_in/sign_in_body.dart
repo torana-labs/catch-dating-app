@@ -315,6 +315,21 @@ class SignInBody extends StatelessWidget {
       size: CatchButtonSize.sm,
     );
 
+    // A new host reads what the app does and that it starts free. It stays
+    // through the code step, so nothing under the wordmark moves.
+    final pitch = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        gapH8,
+        CatchText(
+          l10n.hostOnboardingSignInPitch,
+          key: AuthFormKeys.hostPitch,
+          tone: CatchTextTone.secondary,
+        ),
+      ],
+    );
+
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
@@ -349,6 +364,8 @@ class SignInBody extends StatelessWidget {
                         ],
                       ),
               ),
+              if (role.isHost)
+                CatchRevealViewport(animation: blocks[0], child: pitch),
               gapH24,
               CatchRevealViewport(
                 animation: blocks[0],

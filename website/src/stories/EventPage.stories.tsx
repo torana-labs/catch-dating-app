@@ -10,6 +10,7 @@ import {EventBookingFrame} from "../shared/site/EventBookingFrame";
 import {EventBookingCard} from "../features/events/sections/EventPageSections";
 import {
   bareEventPage,
+  cancelledEventPage,
   eventPageFixtureNow,
   eventPageWithout,
   fullEventPage,
@@ -52,6 +53,11 @@ function EventPageStory({page}: {page: EventPageData}) {
       onShare={noop} view={view} />
   );
 }
+
+/** An event its organiser called off: the page stays for people with the link and takes no bookings. */
+export const Cancelled: Story = {
+  render: () => <EventPageStory page={cancelledEventPage} />,
+};
 
 /** Switch each of the ten optional fields on and off, as the board's prototype does. */
 export const OptionalFields: Story = {

@@ -149,19 +149,17 @@ enum CatchTextVariant {
     displaySm ||
     displaySection ||
     displayXs => titleTopBar.style(CatchWindowSize.compact),
-    displayTitle || pageTitle => _quietFigures(_quietTitleSize),
-    _ => _quietFigures(_quietLineSize),
+    displayTitle ||
+    pageTitle => _quietFigures(GeneratedCatchTypeQuietTokens.title),
+    _ => _quietFigures(GeneratedCatchTypeQuietTokens.line),
   };
 
-  static TextStyle _quietFigures(double size) => CatchFonts.sans(
-    fontSize: size,
-    height: _quietTitleHeight,
-    fontWeight: FontWeight.w600,
+  static TextStyle _quietFigures(TextStyle role) => CatchFonts.sans(
+    fontSize: role.fontSize!,
+    height: role.height!,
+    fontWeight: role.fontWeight!,
+    letterSpacing: role.letterSpacing!,
   ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
-
-  static const double _quietTitleSize = 28;
-  static const double _quietLineSize = 38;
-  static const double _quietTitleHeight = 1.1;
 }
 
 /// A text colour by meaning. [inherit] takes the ink of the ground behind the

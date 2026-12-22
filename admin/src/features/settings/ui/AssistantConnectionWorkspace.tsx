@@ -74,7 +74,7 @@ function ConnectionRequest({controller, data}: {controller: AssistantConnectionC
       ...(needsOrganizers ? {organizerIds: chosen.map((organizer) => organizer.organizerId)} : {})}}),
   });
   return (
-    <CatchSection title={`Connect ${data.clientName}`} container="tile">
+    <CatchSection title={`Connect ${data.clientName}`}>
       <CatchStack gap={16}>
         <CatchText as="p" variant="body-small" tone="secondary">
           The app calls itself “{data.clientName}” and your answer goes to {data.redirectHost}. It gets its own
@@ -122,7 +122,7 @@ export function AssistantConnectionWorkspace({controller, mcpUrl, requestId}: {
   const {request} = controller;
   if (requestId === null) {
     return (
-      <CatchSection title="Assistants" container="tile">
+      <CatchSection title="Connect an assistant">
         <CatchStack gap={12}>
           <CatchText as="p" variant="body-small" tone="secondary">
             To connect an assistant app, add this address to it as a custom connector. Its approval opens here.

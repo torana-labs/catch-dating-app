@@ -5,7 +5,7 @@
       "version": 1,
       "dtcg": "Design Tokens Format Module 2025.10",
       "sources": [
-        "docs/design_language.md",
+        "docs/ui_rules.md",
         "packages/catch_tokens/lib/catch_tokens.dart",
         "packages/platform/lib/theme/activity_palette.dart",
         "packages/catch_ui/lib/src/foundations/catch_fonts.dart",
@@ -7964,10 +7964,7 @@
       "fieldValue": {
         "size": {
           "$type": "dimension",
-          "$value": {
-            "value": 16,
-            "unit": "px"
-          }
+          "$value": "{typography.role.bodyInput.size}"
         },
         "lineHeight": {
           "$type": "dimension",
@@ -7978,46 +7975,43 @@
         },
         "weight": {
           "$type": "number",
-          "$value": 500
+          "$value": "{typography.role.bodyInput.weight}"
         },
         "tracking": {
           "$type": "dimension",
-          "$value": {
-            "value": 0,
-            "unit": "px"
-          }
+          "$value": "{typography.role.bodyInput.tracking}"
         },
         "$extensions": {
           "org.catch": {
-            "reference": "platformReference.ios.typography.body",
-            "decision": "Catch semantic choice: retain the reviewed size, leading and emphasis; zero tracking is deliberate. The reference is context, not an assertion of native equivalence."
+            "reference": "typography.role.bodyInput",
+            "decision": "Follows the D22 system role on every platform. The line height is the role's unitless value in px, because a platform line height is a dimension and cannot reference a ratio."
           }
         }
       },
       "fieldLabel": {
         "size": {
           "$type": "dimension",
-          "$value": "{platformReference.ios.typography.footnote.size}"
+          "$value": "{typography.role.labelAction.size}"
         },
         "lineHeight": {
           "$type": "dimension",
-          "$value": "{platformReference.ios.typography.footnote.lineHeight}"
-        },
-        "weight": {
-          "$type": "number",
-          "$value": 500
-        },
-        "tracking": {
-          "$type": "dimension",
           "$value": {
-            "value": 0,
+            "value": 18.2,
             "unit": "px"
           }
         },
+        "weight": {
+          "$type": "number",
+          "$value": "{typography.role.labelAction.weight}"
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": "{typography.role.labelAction.tracking}"
+        },
         "$extensions": {
           "org.catch": {
-            "reference": "platformReference.ios.typography.footnote",
-            "decision": "Catch semantic choice: retain the reviewed size, leading and emphasis; zero tracking is deliberate. The reference is context, not an assertion of native equivalence."
+            "reference": "typography.role.labelAction",
+            "decision": "Follows the D22 system role on every platform. The line height is the role's unitless value in px, because a platform line height is a dimension and cannot reference a ratio."
           }
         }
       },
@@ -8379,54 +8373,54 @@
       "fieldValue": {
         "size": {
           "$type": "dimension",
-          "$value": "{platformReference.android.typography.bodyLarge.size}"
+          "$value": "{typography.role.bodyInput.size}"
         },
         "lineHeight": {
           "$type": "dimension",
-          "$value": "{platformReference.android.typography.bodyLarge.lineHeight}"
-        },
-        "weight": {
-          "$type": "number",
-          "$value": 500
-        },
-        "tracking": {
-          "$type": "dimension",
           "$value": {
-            "value": 0,
+            "value": 24,
             "unit": "px"
           }
         },
+        "weight": {
+          "$type": "number",
+          "$value": "{typography.role.bodyInput.weight}"
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": "{typography.role.bodyInput.tracking}"
+        },
         "$extensions": {
           "org.catch": {
-            "reference": "platformReference.android.typography.bodyLarge",
-            "decision": "Catch semantic choice: retain the reviewed size, leading and emphasis; zero tracking is deliberate. The reference is context, not an assertion of native equivalence."
+            "reference": "typography.role.bodyInput",
+            "decision": "Follows the D22 system role on every platform. The line height is the role's unitless value in px, because a platform line height is a dimension and cannot reference a ratio."
           }
         }
       },
       "fieldLabel": {
         "size": {
           "$type": "dimension",
-          "$value": "{platformReference.android.typography.bodySmall.size}"
+          "$value": "{typography.role.labelAction.size}"
         },
         "lineHeight": {
           "$type": "dimension",
-          "$value": "{platformReference.android.typography.bodySmall.lineHeight}"
-        },
-        "weight": {
-          "$type": "number",
-          "$value": 500
-        },
-        "tracking": {
-          "$type": "dimension",
           "$value": {
-            "value": 0,
+            "value": 18.2,
             "unit": "px"
           }
         },
+        "weight": {
+          "$type": "number",
+          "$value": "{typography.role.labelAction.weight}"
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": "{typography.role.labelAction.tracking}"
+        },
         "$extensions": {
           "org.catch": {
-            "reference": "platformReference.android.typography.bodySmall",
-            "decision": "Catch semantic choice: retain the reviewed size, leading and emphasis; zero tracking is deliberate. The reference is context, not an assertion of native equivalence."
+            "reference": "typography.role.labelAction",
+            "decision": "Follows the D22 system role on every platform. The line height is the role's unitless value in px, because a platform line height is a dimension and cannot reference a ratio."
           }
         }
       },
@@ -8817,6 +8811,67 @@
         "tracking": {
           "$type": "dimension",
           "$value": "{typography.ios.navigationLabel.tracking}"
+        }
+      }
+    },
+    "quiet": {
+      "$description": "The quiet register's display sizes, for Host and other tool surfaces. Quiet headings reuse the top bar title style (typography.role.titleTopBar) and so have no token of their own. The web Admin's quiet values are in its CSS and are deliberately different (17 section title).",
+      "title": {
+        "$description": "Page titles and numbers. Tabular figures are applied in code.",
+        "family": {
+          "$type": "fontFamily",
+          "$value": "{font.family.function}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 28,
+            "unit": "px"
+          }
+        },
+        "lineHeight": {
+          "$type": "number",
+          "$value": 1.1
+        },
+        "weight": {
+          "$type": "number",
+          "$value": 600
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "line": {
+        "$description": "The largest lines. Tabular figures are applied in code.",
+        "family": {
+          "$type": "fontFamily",
+          "$value": "{font.family.function}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 38,
+            "unit": "px"
+          }
+        },
+        "lineHeight": {
+          "$type": "number",
+          "$value": 1.1
+        },
+        "weight": {
+          "$type": "number",
+          "$value": 600
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0,
+            "unit": "px"
+          }
         }
       }
     },

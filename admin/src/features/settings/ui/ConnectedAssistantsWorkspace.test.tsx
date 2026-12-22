@@ -1,0 +1,84 @@
+import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
+import {cleanup, fireEvent, render, screen, waitFor, within} from "@testing-library/react";
+import {afterEach, beforeEach, expect, it, vi} from "vitest";
+import {AdminPendingOperationProvider} from "../../../shared/pendingOperation";
+import type {ConnectedAssistant} from "../api/assistantConnectionRepository";
+import {useConnectedAssistantsController} from "../controllers/useConnectedAssistantsController";
+import {ConnectedAssistantsWorkspace} from "./ConnectedAssistantsWorkspace";
+
+const repository = vi.hoisted(() => ({listConnectedAssistants: vi.fn(), updateConnectedAssistant: vi.fn()}));
+vi.mock("../api/assistantConnectionRepository", () => repository);
+
+const sender: ConnectedAssistant = {clientId: "sender", appName: "Example Assistant", connected: true,
+  lastActiveAt: "2026-12-22T09:30:00.000Z", permissions: ["send"], otherActions: [], organizers: "queue",
+  delegationId: "send-live", expiresAt: "2027-02-01T10:00:00.000Z", ended: false};
+const drafter: ConnectedAssistant = {clientId: "drafter", appName: null, connected: false, lastActiveAt: null,
+  permissions: ["send", "draft"], otherActions: ["hosts.get"],
+  organizers: [{organizerId: "org-one", name: "Example Run Club"}, {organizerId: "org-two", name: null}],
+  delegationId: "draft-ended", expiresAt: "2026-12-20T10:00:00.000Z", ended: true};
+
+const onError = vi.fn();
+afterEach(cleanup);
+beforeEach(() => {
+  vi.clearAllMocks();
+  repository.listConnectedAssistants.mockResolvedValue([drafter, sender]);
+  repository.updateConnectedAssistant.mockResolvedValue({expiresAt: null});
+});
+
+function Harness() {
+  return <ConnectedAssistantsWorkspace controller={useConnectedAssistantsController({enabled: true, onError})} />;
+}
+const draw = () => render(
+  <QueryClientProvider client={new QueryClient({defaultOptions: {queries: {retry: false}}})}>
+    <AdminPendingOperationProvider><Harness /></AdminPendingOperationProvider>
+  </QueryClientProvider>,
+);
+
+it("says what each assistant may do, where, and until when", async () => {
+  draw();
+  expect(await screen.findByText("Example Assistant")).toBeTruthy();
+  expect(screen.getByText("Can send approved messages for the whole outreach queue")).toBeTruthy();
+  expect(screen.getByText("Until 1 Feb")).toBeTruthy();
+  expect(screen.getByText("Last active 22 Dec")).toBeTruthy();
+  expect(screen.getByText("drafter")).toBeTruthy();
+  expect(screen.getByText("Can send approved messages, draft messages, and 1 other action for Example Run Club and org-two")).toBeTruthy();
+  expect(screen.getByText("Ended 20 Dec")).toBeTruthy();
+  expect(screen.getByText(/No app is signed in/u)).toBeTruthy();
+});
+
+it("renews the access the Owner is looking at, then reloads", async () => {
+  draw();
+  fireEvent.click(await screen.findByRole("button", {name: "Renew drafter for 90 days"}));
+  await waitFor(() => expect(repository.listConnectedAssistants).toHaveBeenCalledTimes(2));
+  expect(repository.updateConnectedAssistant.mock.calls[0]?.[0]).toEqual(
+    {clientId: "drafter", decision: "renew", delegationId: "draft-ended"});
+});
+
+it("asks before revoking", async () => {
+  draw();
+  fireEvent.click(await screen.findByRole("button", {name: "Revoke Example Assistant"}));
+  expect(repository.updateConnectedAssistant).not.toHaveBeenCalled();
+  const dialog = await screen.findByRole("dialog");
+  expect(within(dialog).getByText(/can't be undone/u)).toBeTruthy();
+  fireEvent.click(within(dialog).getByRole("button", {name: "Revoke"}));
+  await waitFor(() => expect(repository.updateConnectedAssistant.mock.calls[0]?.[0]).toEqual(
+    {clientId: "sender", decision: "revoke"}));
+});
+
+it("reports a refused change and reloads the list", async () => {
+  repository.updateConnectedAssistant.mockRejectedValue(new Error("This assistant's access has changed."));
+  draw();
+  fireEvent.click(await screen.findByRole("button", {name: "Renew Example Assistant for 90 days"}));
+  await waitFor(() => expect(onError).toHaveBeenCalledWith("This assistant's access has changed."));
+  await waitFor(() => expect(repository.listConnectedAssistants).toHaveBeenCalledTimes(2));
+});
+
+it("says when nothing has access, or the list can't load", async () => {
+  repository.listConnectedAssistants.mockResolvedValue([]);
+  draw();
+  expect(await screen.findByText("No assistant has access to Sales.")).toBeTruthy();
+  cleanup();
+  repository.listConnectedAssistants.mockRejectedValue(new Error("offline"));
+  draw();
+  expect(await screen.findByRole("button", {name: "Try again"})).toBeTruthy();
+});

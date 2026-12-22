@@ -797,6 +797,8 @@
   },
   "hostOnboardingSignInGetCatch": "Get Outmore",
   "@hostOnboardingSignInGetCatch": {"description": "Quiet button on the wordmark line of the Host sign-in screen that opens the Outmore app download page.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
+  "hostOnboardingSignInPitch": "Tickets, the door, the live night and your regulars in one app. Free for 30 days from your first event.",
+  "@hostOnboardingSignInPitch": {"description": "Two sentences under the wordmark on the Host sign-in screen: what the app does and the free trial.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
   "hostOnboardingSetupStep": "Step {index} of {total}",
   "@hostOnboardingSetupStep": {"description": "Organiser setup top bar step label.", "placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
   "hostOnboardingSetupBack": "Back",

@@ -50,6 +50,18 @@ export function accessScope(access: AccessRequest):
     .flatMap((permission) => PERMISSION_ACTIONS[permission]))], organizerIds};
 }
 
+/** The permissions a delegation's actions add up to, and what is left. */
+export function accessPermissions(allowedActions: readonly string[]):
+  {permissions: AccessPermission[]; otherActions: string[]} {
+  const permissions = (Object.keys(PERMISSION_ACTIONS) as AccessPermission[])
+    .filter((permission) => PERMISSION_ACTIONS[permission]
+      .every((action) => allowedActions.includes(action)));
+  const covered = new Set(permissions
+    .flatMap((permission) => PERMISSION_ACTIONS[permission]));
+  return {permissions,
+    otherActions: allowedActions.filter((action) => !covered.has(action))};
+}
+
 const sha = (value: string) =>
   createHash("sha256").update(value).digest("hex");
 
@@ -64,7 +76,9 @@ export function assistantClientId(clientName: string, requestId: string):
 /** The Firebase account behind an assistant created by an approval. */
 export const assistantAuthUid = (clientId: string) => `assistant-${clientId}`;
 
-function unrevoked(db: FirebaseFirestore.Firestore, clientId: string) {
+/** The account's delegations nobody has revoked, expired ones included. */
+export function unrevokedDelegations(db: FirebaseFirestore.Firestore,
+  clientId: string) {
   return db.collection("assistantDelegations")
     .where("clientId", "==", clientId).where("revoked", "==", false)
     .limit(LIVE_SCAN_LIMIT);
@@ -74,7 +88,7 @@ function unrevoked(db: FirebaseFirestore.Firestore, clientId: string) {
 export async function liveDelegation(db: FirebaseFirestore.Firestore,
   clientId: string, now: Date):
   Promise<{id: string; data: FirebaseFirestore.DocumentData} | null> {
-  const live = (await unrevoked(db, clientId).get()).docs
+  const live = (await unrevokedDelegations(db, clientId).get()).docs
     .map((doc) => ({id: doc.id, data: doc.data()}))
     .filter(({data}) => Date.parse(String(data.expiresAt)) > now.getTime())
     .sort((a, b) => Date.parse(String(b.data.expiresAt)) -
@@ -101,7 +115,8 @@ export interface NewDelegation {
 export async function prepareDelegation(tx: FirebaseFirestore.Transaction,
   db: FirebaseFirestore.Firestore, issuerUid: string, issuedAt: string,
   input: NewDelegation): Promise<() => Record<string, unknown>> {
-  const earlier = (await tx.get(unrevoked(db, input.clientId))).docs;
+  const earlier =
+    (await tx.get(unrevokedDelegations(db, input.clientId))).docs;
   return () => {
     for (const doc of earlier) {
       tx.update(doc.ref, {revoked: true, revokedAt: issuedAt,
@@ -116,6 +131,10 @@ export async function prepareDelegation(tx: FirebaseFirestore.Transaction,
     return result;
   };
 }
+
+/** One renewal per delegation, so a repeated renewal finds the first. */
+export const renewalDelegationId = (delegationId: string) =>
+  `access-${sha(`renew:${delegationId}`).slice(0, 24)}`;
 
 /** The delegation an approval issues: the ticked scope for ACCESS_DAYS. */
 export function approvalDelegation(input: {requestId: string;

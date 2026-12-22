@@ -12,7 +12,9 @@
   "exportedFunctions": [
     "salesAssistant",
     "adminGetAssistantConnection",
-    "adminDecideAssistantConnection"
+    "adminDecideAssistantConnection",
+    "adminListAssistantConnections",
+    "adminUpdateAssistantConnection"
   ],
   "newCollectionRationale": {
     "whyNotAnExistingCollection": "Codes and tokens are looked up by the hash of a secret on every MCP call and revoked as a family. assistantClients and assistantDelegations are keyed by stable ids and edited by the Owner; storing per-connection secrets there would rewrite authority documents on every token refresh.",
@@ -20,6 +22,8 @@
       "salesAssistant",
       "adminGetAssistantConnection",
       "adminDecideAssistantConnection",
+      "adminListAssistantConnections",
+      "adminUpdateAssistantConnection",
       "functions/src/salesAssistant/oauth.ts",
       "functions/src/salesAssistant/mcp.ts",
       "functions/src/platform/agentAccess/oauth.ts"

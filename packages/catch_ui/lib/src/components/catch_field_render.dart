@@ -332,11 +332,7 @@ extension _CatchFieldRendering on _CatchFieldState {
               excludeSemantics: true,
               child: Text.rich(
                 _inlineAddTextSpan(t),
-                style: CatchTextStyles.fieldRowValue(
-                  context,
-                  color: t.ink3,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: CatchTextStyles.fieldRowValue(context, color: t.ink3),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -619,13 +615,10 @@ extension _CatchFieldRendering on _CatchFieldState {
                             builder: (context, value, _) => Text(
                               '${value.text.characters.length} / ${widget.maxLength}',
                               key: const ValueKey('catch-field-action-counter'),
-                              style:
-                                  CatchTextStyles.monoLabel(
-                                    context,
-                                    color: t.ink3,
-                                  ).copyWith(
-                                    fontSize: CatchFieldTokens.counterFontSize,
-                                  ),
+                              style: CatchTextStyles.meta(
+                                context,
+                                color: t.ink3,
+                              ),
                             ),
                           )
                         : null,

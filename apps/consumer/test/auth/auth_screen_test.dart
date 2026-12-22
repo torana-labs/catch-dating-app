@@ -126,6 +126,8 @@ void main() {
       expect(find.byType(CatchTopBar), findsNothing);
       expect(find.byType(CatchWordmark), findsOneWidget);
       expect(find.text('Look around first'), findsOneWidget);
+      // The Host app's two sentences about itself stay out of the guest app.
+      expect(find.byKey(AuthFormKeys.hostPitch), findsNothing);
       expect(find.byKey(AuthFormKeys.sendCode), findsOneWidget);
       expect(find.byType(AuthPhoneNumberField), findsOneWidget);
       expect(find.text('Your mobile number'), findsOneWidget);

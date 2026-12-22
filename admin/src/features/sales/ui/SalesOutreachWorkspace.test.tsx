@@ -92,6 +92,25 @@ it("a message not sent needs a reason", async () => {
     outcome: "not_sent", reason: "already_in_conversation"})));
 });
 
+const unreported = {draftId: "draft-5", organizerId: "org-5", organizerName: "Quiet Club", instagramHandle: "quiet.club",
+  channel: "instagram_dm" as const, leasedAt: "2026-12-21T05:00:00.000Z"};
+
+it.each([
+  ["It was sent", {outcome: "sent", occurredAt: "2026-12-21T05:00:00.000Z"}, "Marked sent to Quiet Club."],
+  ["It wasn't, send it again", {outcome: "send_again"}, "The message to Quiet Club is back in the queue."],
+  ["It wasn't, don't send it", {outcome: "not_sent", reason: "other"}, "Marked not sent to Quiet Club."],
+])("a message its sender never reported is settled by hand: %s", async (button, sent, notice) => {
+  repository.getSalesOutreachStatus.mockResolvedValue({...status, unconfirmed: {count: 1, items: [unreported]}});
+  const onNotice = vi.fn();
+  draw(false, onNotice);
+  expect(await screen.findByText("Was this message sent?")).toBeTruthy();
+  expect(screen.getByText("1 of 5 new conversations today · 7 waiting · 1 out with senders · 1 to check")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", {name: button}));
+  await waitFor(() => expect(repository.confirmSalesOutreach.mock.calls[0]?.[0]).toMatchObject(({
+    organizerId: "org-5", draftId: "draft-5", ...sent})));
+  await waitFor(() => expect(onNotice).toHaveBeenCalledWith(notice));
+});
+
 it("the Owner saves the limits against the revision read", async () => {
   draw(true);
   fireEvent.click(await screen.findByText("Daily outreach limits"));
