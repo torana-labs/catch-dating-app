@@ -12,8 +12,10 @@ function header(value: string | string[] | undefined): string | null {
  * The tracked outreach link, `<site>/go/<token>`
  * (admin/sales/outreachLinks.ts).
  * Every request gets the same uncached redirect to the host page, whether or
- * not the token is known and whether or not recording works. Sets no cookie;
- * the IP address only feeds the in-memory rate limit and is never stored.
+ * not the token is known and whether or not recording works. Sets no cookie
+ * and logs nothing itself. The IP address feeds only the in-memory rate
+ * limit and is not written to Sales records; the platform's request log
+ * still records the request (docs/data_contracts.md).
  */
 export const openOutreachLink = onRequest(
   {region: "asia-south1", maxInstances: 10, timeoutSeconds: 10,

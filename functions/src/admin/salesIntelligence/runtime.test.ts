@@ -789,6 +789,15 @@ test("with links off, a recorded draft is exactly as before", async () => {
   const [, stored] = [...f.db.docs.entries()].find(([key]) => key.startsWith("salesOutreachDrafts/"))!;
   assert.deepEqual([stored.trackedLink, stored.linkNotice], [undefined, undefined]);
   assert.equal([...f.db.docs.keys()].some((key) => key.startsWith("salesOutreachLinks/")), false);
+  const draftId = stored.draftId as string;
+  const {contentHash, text: approvedText} = stored.draft as {contentHash: string; text: string};
+  await reviewOutreachDraft(f.deps, actor, {requestId: "review-off", draftId,
+    expectedContentHash: contentHash, factualValidity: "verified", tone: "approved",
+    channelReadiness: "manual_copy_only"});
+  assert.equal(f.db.docs.get(`salesOutreachQueue/${draftId}`)?.trackedLink, undefined);
+  const copied = await copyOutreachDraft(f.deps, actor, {requestId: "copy-off", draftId,
+    expectedContentHash: contentHash});
+  assert.deepEqual([copied.text, copied.approvedText, copied.link], [approvedText, approvedText, null]);
 });
 
 test("a recorded draft carries one tracked link, and copying gives the message with it", async () => {
@@ -828,6 +837,11 @@ test("a recorded draft carries one tracked link, and copying gives the message w
     expectedContentHash: contentHash});
   assert.deepEqual([copied.text, copied.approvedText, copied.link],
     [`${approvedText}\n\n${tracked.url}`, approvedText, tracked.url]);
+  // A link swapped after approval is refused, as the queue refuses it.
+  f.db.docs.set(`salesOutreachDrafts/${draftId}`, {...f.db.docs.get(`salesOutreachDrafts/${draftId}`),
+    trackedLink: {...tracked, linkId: "b".repeat(64)}});
+  await assert.rejects(copyOutreachDraft(f.deps, actor, {requestId: "copy-swapped", draftId,
+    expectedContentHash: contentHash}), /link changed since approval/u);
   const validateCopy = contractValidator("AdminCopySalesOutreachDraftResponse");
   assert.equal(validateCopy(copied), true, JSON.stringify(validateCopy.errors));
 });

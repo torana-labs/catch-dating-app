@@ -2,8 +2,8 @@
 import {OUTREACH_QUEUE, OUTREACH_TEMPLATES, queueEntryForApprovedDraft,
   readTemplates} from "../sales/outreach";
 import {foundingPlacesOpen} from "../sales/foundingOffer";
-import {TRACKED_LINKS_ENABLED, draftTrackedLink, mintOutreachLink, outreachLinkNotice,
-  trackedOutreachMessage} from "../sales/outreachLinks";
+import {TRACKED_LINKS_ENABLED, draftTrackedLink, linkMatches, mintOutreachLink,
+  outreachLinkNotice, trackedOutreachMessage} from "../sales/outreachLinks";
 import {assertSalesMaterialPrivacyOpen} from "../sales/privacyBoundary";
 import {assertSalesPrivacyOpen, assertSalesPrivacyOpenRead} from "../salesPrivacy/model";
 import {invalidateFitQueueInTransaction} from "../salesFitQueue/service";
@@ -1096,13 +1096,18 @@ export async function copyOutreachDraft(deps: IntelligenceDeps,
   return mutate(deps, principal, "draft.copy", request,
     {draftId, expectedContentHash}, false, async (tx, now) => {
       const {stored} = await requireCurrentDraft(deps, principal, tx, draftId);
+      const queued = (await tx.get(deps.db.collection(OUTREACH_QUEUE).doc(draftId))).data();
       if (stored.status !== "approved" ||
           stored.draft.contentHash !== expectedContentHash) {
         return fail("failed-precondition", "Current reviewed draft is required for copying.");
       }
       // `text` is what to send, link included; exactContentHash covers
-      // `approvedText`, and the link was fixed when the draft was made.
+      // `approvedText`, and approval pinned the link on the queue entry.
       const link = draftTrackedLink(stored);
+      if (!linkMatches(link, queued?.trackedLink) ||
+          (link && link.url !== queued?.trackedLink?.url)) {
+        return fail("failed-precondition", "The draft's link changed since approval.");
+      }
       return {draftId, subject: stored.draft.subject as string | null,
         text: trackedOutreachMessage(stored.draft.text as string, link),
         approvedText: stored.draft.text as string,

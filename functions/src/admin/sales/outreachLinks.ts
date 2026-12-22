@@ -19,7 +19,8 @@ import {BRAND} from "../../shared/generated/brand";
  * token, so a leaked collection does not reveal working links; and
  * `salesOutreachLinks/{linkId}/outreachLinkOpens/{openId}` for at most
  * MAX_RECORDED_OPENS opens per link, each deleted by Firestore TTL on
- * `expiresAt`. No IP address, user agent string or cookie is kept.
+ * `expiresAt`. These records hold no IP address, user agent string or
+ * cookie; what the platform's request logs keep is a separate matter.
  */
 
 const OUTREACH_LINKS = "salesOutreachLinks";
