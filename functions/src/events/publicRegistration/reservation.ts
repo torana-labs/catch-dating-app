@@ -1,8 +1,11 @@
 import {assertPublicEventAge} from "../../profiles/eventProfileRequirements";
 import {createHash} from "node:crypto";
 import {HttpsError} from "firebase-functions/v2/https";
-import type {PublicEventPaymentDocument as Payment} from
-  "../../shared/generated/firestoreAdminTypes";
+import type {
+  EventDocument,
+  OrganizerDocument,
+  PublicEventPaymentDocument as Payment,
+} from "../../shared/generated/firestoreAdminTypes";
 import type {LoadRecipientAuth} from
   "../../organizerEventOfferRecipients/recipientGrant";
 import type {PaymentRoutingSnapshot} from "../../payments/paymentRouting";
@@ -34,6 +37,7 @@ import {
   publicBookingPlaces,
   publicGuestNames,
   assertReviewedPublicQuote,
+  readPublicWaitlistOfferAccess,
   type PublicCheckoutQuote,
 } from "./policy";
 import {registrationUnavailable} from
@@ -47,6 +51,31 @@ import {
 import {assertAccountMayBook} from "../../safety/accountStanding";
 import {publicHostMembershipQuoteTerms} from
   "../../hostMemberships/publicCheckout";
+
+/**
+ * The quote one signed-in guest reviews and pays. An accepted waitlist offer
+ * skips the paid-membership gate and its member price, as the app's Stripe
+ * checkout does, so the offer is paid at the list price.
+ */
+export async function publicGuestCheckoutQuote(input: {
+  db: FirebaseFirestore.Firestore;
+  tx: FirebaseFirestore.Transaction;
+  eventId: string;
+  event: EventDocument;
+  organizer: OrganizerDocument;
+  uid: string;
+  nowMillis: number;
+  placeCount: number;
+  hasWaitlistOfferAccess: boolean;
+}): Promise<PublicCheckoutQuote> {
+  const {db, tx, eventId, event, uid, nowMillis} = input;
+  return publicCheckoutQuote(eventId, event, input.organizer, nowMillis,
+    await publicGuestMembership({db, tx, event, uid, nowMillis}),
+    input.hasWaitlistOfferAccess ? null :
+      await publicHostMembershipQuoteTerms({db, tx, eventId, event, uid,
+        nowMillis}),
+    input.placeCount, input.hasWaitlistOfferAccess);
+}
 
 export async function reservePublicPayment(input: {
   db: FirebaseFirestore.Firestore;
@@ -128,10 +157,10 @@ export async function reservePublicPayment(input: {
     });
     await assertAccountMayBook(tx, db, uid, event.organizerId, nowMillis);
     await assertPublicEventAge({db, tx, uid, event, nowMillis});
-    const quote = publicCheckoutQuote(eventId, event, organizer, nowMillis,
-      await publicGuestMembership({db, tx, event, uid, nowMillis}),
-      await publicHostMembershipQuoteTerms({db, tx, eventId, event, uid,
-        nowMillis}), places);
+    const hasWaitlistOfferAccess = await readPublicWaitlistOfferAccess({db,
+      tx, eventId, uid, nowMillis});
+    const quote = await publicGuestCheckoutQuote({db, tx, eventId, event,
+      organizer, uid, nowMillis, placeCount: places, hasWaitlistOfferAccess});
     assertReviewedPublicQuote(reviewedQuote, quote);
     const organizerId = event.organizerId!;
     // The seat is held as long as the provider's checkout page lasts.
@@ -205,7 +234,9 @@ export async function reservePublicPayment(input: {
         waitlistedCountsByCohort: {},
         totalBooked: ledger.occupied + heldSeatCount(ledger),
       },
-      {nowMillis},
+      // The guest's own accepted offer is the seat they are taking, so it
+      // does not count against them; every other offer still does.
+      {nowMillis, ...(hasWaitlistOfferAccess ? {excludeUid: uid} : {})},
     );
     const placesLeft = ledger.capacity === null ? Number.POSITIVE_INFINITY :
       ledger.capacity - roster.totalBooked;
