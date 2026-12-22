@@ -19,12 +19,12 @@ void main() {
   test('offers only the ways that work for this page now', () async {
     functions.response = {
       'organizerId': 'org-1',
-      'catchInstagramHandle': 'outmore.test',
+      'catchInstagramHandle': 'catch.demo',
       'methods': [
         {
           'method': 'instagramMessage',
           'available': true,
-          'proofTarget': 'lanternlane.social',
+          'proofTarget': 'lanternlanesocial',
           'unavailableReason': null,
         },
         {
@@ -49,11 +49,11 @@ void main() {
       'organizerId': 'org-1',
       'purpose': 'importVerification',
     });
-    expect(ways.catchInstagramHandle, 'outmore.test');
+    expect(ways.catchInstagramHandle, 'catch.demo');
     expect(ways.options, [
       const OrganizerProofOption(
         method: OrganizerProofMethod.instagramMessage,
-        target: 'lanternlane.social',
+        target: 'lanternlanesocial',
       ),
     ]);
   });

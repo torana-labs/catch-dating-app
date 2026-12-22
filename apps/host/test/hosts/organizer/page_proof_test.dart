@@ -26,7 +26,7 @@ import '../../support/hosts/organizer/organizer_fixtures.dart';
 
 const _instagram = OrganizerProofOption(
   method: OrganizerProofMethod.instagramMessage,
-  target: 'lanternlane.social',
+  target: 'lanternlanesocial',
 );
 const _luma = OrganizerProofOption(
   method: OrganizerProofMethod.lumaDescription,
@@ -116,13 +116,13 @@ void main() {
       await _pumpSheet(tester, proof, copied: copied, opened: opened);
 
       expect(
-        find.text('Send a code from @lanternlane.social to @outmore.test'),
+        find.text('Send a code from @lanternlanesocial to @catch.demo'),
         findsOneWidget,
       );
       await tester.tap(find.text('Message us on Instagram'));
       await tester.pumpAndSettle();
       expect(
-        find.text('Open Instagram as @lanternlane.social.'),
+        find.text('Open Instagram as @lanternlanesocial.'),
         findsOneWidget,
       );
       expect(find.text('Use another way'), findsNothing);
@@ -131,7 +131,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('page-proof-open-instagram')));
       await tester.pumpAndSettle();
       expect(copied, ['482173']);
-      expect(opened, [Uri.parse('https://ig.me/m/outmore.test')]);
+      expect(opened, [Uri.parse('https://ig.me/m/catch.demo')]);
     });
 
     testWidgets('a message from another account says which one to use', (
@@ -150,7 +150,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.textContaining('Send the code from @lanternlane.social'),
+        find.textContaining('Send the code from @lanternlanesocial'),
         findsOneWidget,
       );
       expect(find.text('482173'), findsOneWidget);
@@ -284,6 +284,7 @@ Future<ProviderContainer> _pumpEditor(
   required _Edits edits,
 }) async {
   _size(tester, const Size(390, 2400));
+  addTearDown(proof.dispose);
   final organizer = lanternLane();
   final router = GoRouter(
     routes: [
@@ -342,6 +343,7 @@ Future<void> _pumpSheet(
   double textScale = 1,
 }) async {
   _size(tester, size);
+  addTearDown(proof.dispose);
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   await tester.pumpWidget(
@@ -417,7 +419,7 @@ class _Proof extends Fake implements OrganizerPageProofRepository {
     if (alreadyDone) throw _refusal('import_verification_not_needed');
     return OrganizerProofOptions(
       options: options,
-      catchInstagramHandle: 'outmore.test',
+      catchInstagramHandle: 'catch.demo',
     );
   }
 
@@ -434,7 +436,7 @@ class _Proof extends Fake implements OrganizerPageProofRepository {
           ? '482173'
           : 'catch-482173',
       target: options.firstWhere((way) => way.method == method).target,
-      catchInstagramHandle: 'outmore.test',
+      catchInstagramHandle: 'catch.demo',
       expiresAt: DateTime.now().add(const Duration(minutes: 30)),
     );
   }
@@ -444,6 +446,8 @@ class _Proof extends Fake implements OrganizerPageProofRepository {
 
   @override
   Stream<OrganizerProofProgress> watch(String attemptId) => answers.stream;
+
+  Future<void> dispose() => answers.close();
 }
 
 class _Edits extends Fake implements HostOrganizerEditActions {

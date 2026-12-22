@@ -514,7 +514,8 @@ test("the imported account's code verifies the import, and ownership stays",
     assert.equal(docs.has(requestPath), false, "no claim request is made");
     assert.equal(provider.replies.length, 2);
     // The owner is in Host, not on the claim page.
-    assert.match(provider.replies[1].text, /Go back to Outmore Host/);
+    assert.match(provider.replies[1].text, new RegExp(
+      `Go back to ${BRAND.stores.hostAppName}`));
     assert.doesNotMatch(provider.replies[1].text, /claim/);
   });
 
