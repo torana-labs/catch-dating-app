@@ -1038,7 +1038,11 @@ Attest exchange, or an iOS app whose ALLOW verifications drop to none after a
 week with some opens the issue "Prod iOS apps are not getting App Check tokens
 from App Attest", comments on it while it lasts and closes it on a clean day.
 Builds made before #3004 keep calling DeviceCheck until testers update, so
-check which build is in use first. It never reads or prints a token.
+check which build is in use first. It never reads or prints a token. The
+repository is public, so the issue and the job's log name the kind of problem
+without its totals; `node tool/ci/app_check_watch.mjs --details`, on your own
+machine with a gcloud login that can read prod's Cloud Monitoring, prints them
+and refuses to run in CI.
 
 ### Walkthrough booking check
 
