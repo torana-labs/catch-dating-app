@@ -36,11 +36,7 @@ class CatchFieldSupportRow extends StatelessWidget {
 
   /// Support text (`body-meta`): hints, errors and captions under a field.
   static TextStyle textStyle(BuildContext context, {required Color color}) =>
-      CatchTextStyles.supporting(context, color: color).copyWith(
-        fontSize: CatchFieldTokens.captionFontSize,
-        fontWeight: GeneratedCatchTypeRoleTokens.bodyMeta.fontWeight,
-        height: CatchFieldTokens.supportLineHeight,
-      );
+      CatchTextStyles.fieldSupport(context, color: color);
 
   @override
   Widget build(BuildContext context) {

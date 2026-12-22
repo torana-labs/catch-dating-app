@@ -210,6 +210,14 @@ abstract final class CatchTextStyles {
         color: color ?? CatchTokens.of(context).ink2,
       );
 
+  /// Support text under a field (`body-meta`): hints, errors and captions.
+  static TextStyle fieldSupport(BuildContext context, {Color? color}) =>
+      supporting(context, color: color).copyWith(
+        fontSize: CatchFieldTokens.captionFontSize,
+        fontWeight: GeneratedCatchTypeRoleTokens.bodyMeta.fontWeight,
+        height: CatchFieldTokens.supportLineHeight,
+      );
+
   /// The label above a field (`label-action`).
   static TextStyle fieldLabel(BuildContext context, {Color? color}) =>
       _functionProfile(

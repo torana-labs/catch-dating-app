@@ -206,7 +206,7 @@ extension _CatchSectionRendering on CatchSection {
                   CatchFieldTokens.rowVerticalPadding,
                 ),
                 child: DefaultTextStyle.merge(
-                  style: CatchFieldSupportRow.textStyle(
+                  style: CatchTextStyles.fieldSupport(
                     context,
                     color: t.ink3,
                   ).copyWith(height: 1.5),
@@ -342,7 +342,7 @@ extension _CatchSectionRendering on CatchSection {
               top: CatchFieldTokens.dividedSectionFooterTopPadding,
             ),
             child: DefaultTextStyle.merge(
-              style: CatchFieldSupportRow.textStyle(
+              style: CatchTextStyles.fieldSupport(
                 context,
                 color: t.ink3,
               ).copyWith(height: 1.5),
