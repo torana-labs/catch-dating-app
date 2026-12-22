@@ -29,7 +29,7 @@
     {"names": ["operations"], "kind": "source", "expectation": "tracked", "owner": "operations_platform", "consumer": "docs/operations_platform.md", "recovery": "Restore from Git and run npm --prefix operations test."},
     {"names": ["apps", "lib", "assets", "integration_test", "test"], "kind": "source", "expectation": "tracked", "owner": "app_platform", "recovery": "Restore from Git and run flutter pub get."},
     {"names": ["copy"], "kind": "source", "expectation": "tracked", "owner": "content_system", "consumer": "docs/app_architecture.md", "recovery": "Restore from Git and run the owning copy generator."},
-    {"names": ["design", "widgetbook"], "kind": "source", "expectation": "tracked", "owner": "design_system", "consumer": "docs/design_parity/README.md", "recovery": "Restore from Git and run the owning design or Widgetbook generator."},
+    {"names": ["design", "widgetbook"], "kind": "source", "expectation": "tracked", "owner": "design_system", "consumer": "docs/ui_rules.md", "recovery": "Restore from Git and run the owning design or Widgetbook generator."},
     {"names": ["docs"], "kind": "documentation", "expectation": "tracked", "owner": "documentation", "consumer": "docs/README.md", "recovery": "Restore from Git and run the source-owned documentation checks."},
     {"names": ["tool"], "kind": "source", "expectation": "tracked", "owner": "repository_tooling", "consumer": "tool/manifest/manifest.json", "recovery": "Restore from Git and run the tool-manifest and focused tooling checks."},
     {"names": ["artifacts"], "kind": "curated-artifact", "expectation": "tracked", "owner": "design_system", "consumer": "artifacts/README.md", "recovery": "Regenerate from the source capture workflow documented in artifacts/README.md."},

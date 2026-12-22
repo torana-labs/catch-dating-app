@@ -234,3 +234,14 @@ test("every checked-in skill glob matches a tracked file", () => {
     .map((pattern) => `${skill.skill_id}: ${pattern}`));
   assert.deepEqual(dead, []);
 });
+
+test("app screens, kit pieces and design contracts are handed the visual rules", () => {
+  for (const file of ["apps/host/lib/today/host_today_body.dart",
+    "packages/catch_ui/lib/src/components/catch_button.dart", "design/screens/README.md"]) {
+    const result = spawnSync(process.execPath, [fromRepo("tool/agent/context_pack.mjs"),
+      "--task", "ui-implementation", "--paths", file, "--json"], {cwd: repoRoot, encoding: "utf8", maxBuffer: 1 << 26});
+    assert.equal(result.status, 0, result.stderr);
+    const rules = JSON.parse(result.stdout).ownerDocs.find((doc) => doc.path === "docs/ui_rules.md");
+    assert.match(rules?.reason ?? "", /The visual rules, with the check for each\./u, file);
+  }
+});

@@ -4,7 +4,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The expressive "activity color" layer — the *only* chroma in Catch's
-/// otherwise black-and-white system (see `docs/design_language.md` §3). One
+/// otherwise black-and-white system (see `docs/ui_rules.md` R9). One
 /// confident mid-tone **pigment** per [ActivityKind]; light/dark swatches are
 /// derived so the system is dark-aware and editable in exactly one place.
 ///
@@ -139,7 +139,7 @@ class ActivityPalette extends ThemeExtension<ActivityPalette> {
   };
 
   /// Activity pigments generated from the canonical design-token JSON
-  /// (design_language §3).
+  /// (`docs/ui_rules.md` R9).
   /// Confident mid-tones — bold, not candy, never beige.
   static const Map<ActivityKind, Color> pigments = <ActivityKind, Color>{
     ActivityKind.socialRun: GeneratedCatchActivityPigmentTokens.socialRun,

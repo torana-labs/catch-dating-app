@@ -40,8 +40,8 @@ source error and rerun the same command before changing Widgetbook setup.
   change. `lib/main.directories.g.dart` is build_runner output and isn't
   committed; Node checks read the `@widgetbook.UseCase` annotations instead
   (`tool/design/lib/widgetbook_use_cases.mjs`), and CI proves the two match.
-- Keep broad catalog previews aligned with `docs/widget_catalog.md`. Prefer the
-  live Dart class name when the catalog contains an older handoff alias.
+- Name broad catalog previews after the live Dart class, not an older handoff
+  alias.
 
 ## Coverage
 
