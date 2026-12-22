@@ -62,6 +62,15 @@ export function parseGovernedDocument(
     throw new DocumentMetadataError(`${documentPath}: ${error.message}`);
   }
   if (frontmatter == null) return null;
+  if (
+    validateCurrentContracts &&
+    normalizePath(documentPath) === "docs/widget_catalog.md"
+  ) {
+    const violation = widgetCatalogViolation(source);
+    if (violation != null) {
+      throw new DocumentMetadataError(`${documentPath}: ${violation}`);
+    }
+  }
   const values = frontmatter.values;
   const participates = ["doc_id", "version", "updated", "owner"].some((key) =>
     values.has(key));
@@ -94,6 +103,22 @@ export function parseGovernedDocument(
     owner: values.get("owner"),
     status,
   };
+}
+
+export function widgetCatalogViolation(source) {
+  if (/^## Rule Changelog$/mu.test(source) || /^### \d+\.\d+\.\d+$/mu.test(source)) {
+    return "current inventory must not contain an inline changelog";
+  }
+  if (!/^## Canonical Usage Decisions$/mu.test(source)) {
+    return "canonical usage decisions are missing";
+  }
+  // The inventory is derived from live source into an ignored file
+  // (node tool/design/generate_widget_catalog.mjs --write). A committed copy
+  // put every widget-adding pull request on one shared region.
+  if (/GENERATED WIDGET INVENTORY|^#+ Production Widget Inventory$/mu.test(source)) {
+    return "the generated widget inventory is not committed; run node tool/design/generate_widget_catalog.mjs --write to read it";
+  }
+  return null;
 }
 
 export function collectGovernedDocuments({

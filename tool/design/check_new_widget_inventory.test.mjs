@@ -135,7 +135,7 @@ test("new-widget gate uses exact registry and Widgetbook identities without read
   registry.components[0].dart.file = "packages/catch_ui/lib/src/components/old_button.dart";
   writeComponentRegistry(root, registry);
   // Even a matching prose row cannot make a stale registry path valid.
-  write("docs/ui_rules.md", "| Widget | File | Purpose |\n|---|---|---|\n| `CatchButton` | packages/catch_ui/lib/src/components/catch_button.dart | A button |\n");
+  write("docs/widget_catalog.md", "| Widget | File | Purpose |\n|---|---|---|\n| `CatchButton` | packages/catch_ui/lib/src/components/catch_button.dart | A button |\n");
   const stale = run();
   assert.equal(stale.status, 1);
   assert.deepEqual(JSON.parse(stale.stdout).addedWidgets[0].issues, ["missing-component-contract"]);

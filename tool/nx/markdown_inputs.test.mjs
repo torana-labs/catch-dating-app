@@ -62,7 +62,7 @@ export const markdownMentions = {
   "tool/contracts/generate_schema_contracts.mjs": "names the generated INDEX.md it writes",
   "tool/design/check_new_widget_inventory.mjs": "names docs/app_architecture.md in its advice",
   "tool/design/component_matrix.mjs": "names the ignored build/generated/component_matrix.md it writes; it reads no document",
-  "tool/design/generate_widget_catalog.mjs": "names docs/ui_rules.md in the ignored inventory it writes; it reads no document",
+  "tool/design/generate_widget_catalog.mjs": "names docs/widget_catalog.md in the ignored inventory it writes; it reads no document",
   "tool/design/lib/design_system_manifest.mjs": "README paths inside the hosted design-system artifact, not the repository",
   "tool/design/widgetbook_compare_server.mjs": "a local review server; CI does not run it",
   "tool/git/worktree_guard.mjs": "the local task launcher; CI runs only its fixture tests",

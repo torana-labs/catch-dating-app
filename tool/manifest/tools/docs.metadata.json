@@ -3,7 +3,8 @@
   "category": "audit",
   "path": "tool/docs/check_doc_metadata.mjs",
   "impactPaths": [
-    "tool/docs/check_doc_metadata.test.mjs"
+    "tool/docs/check_doc_metadata.test.mjs",
+    "docs/widget_catalog.md"
   ],
   "command": "node tool/docs/check_doc_metadata.mjs --base origin/main",
   "surface": "local-read",
@@ -32,5 +33,8 @@
       ],
       "instruction": "Update an existing source-of-truth document before creating a new one. Mark stale snapshots historical or delete them after their durable content moves. Markdown frontmatter is the document's metadata authority; do not update a parallel version catalog."
     }
+  ],
+  "alsoEnforces": [
+    "WIDGET-CATALOG-001"
   ]
 }

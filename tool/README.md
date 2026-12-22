@@ -968,8 +968,9 @@ copy to `build/generated/route_inventory.json`.
 `tool/design/generate_widget_catalog.mjs --check` enforces what the widget
 inventory encodes (registry identity, ladder level and role for shared
 Widgets, and the naming ratchet) against live source; `--write` also writes the
-inventory to `build/generated/widget_catalog.md`. `docs/ui_rules.md`
-holds the visual rules. `tool/ci/generated_inventories.mjs`,
+inventory to `build/generated/widget_catalog.md`. `docs/widget_catalog.md`
+holds only authored usage decisions, and the doc-metadata check fails if a
+generated inventory is committed there again. `tool/ci/generated_inventories.mjs`,
 which materialized both into tracked files in CI, is retired.
 
 ## Host UI Audit

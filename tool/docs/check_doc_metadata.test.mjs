@@ -12,6 +12,7 @@ import {
   parseDocumentLifecycleStatus,
   parseGovernedDocument,
   runSelfTest,
+  widgetCatalogViolation,
   documentReferences,
   buildDocumentInventory,
   buildDocumentRetirementReport,
@@ -130,6 +131,48 @@ test("governed source requires complete metadata and unique identity", () => {
       readSource: () => source,
     }),
     /Duplicate doc_id duplicate/u,
+  );
+});
+
+test("widget catalog holds authored decisions, not inline history or a generated inventory", () => {
+  const current = ["## Canonical Usage Decisions", "", "Keep this.", ""].join("\n");
+  assert.equal(widgetCatalogViolation(current), null);
+  assert.match(widgetCatalogViolation(current.replace("## Canonical Usage Decisions", "## Old Decisions")), /usage decisions/u);
+  for (const generated of [
+    "<!-- BEGIN GENERATED WIDGET INVENTORY -->\n<!-- END GENERATED WIDGET INVENTORY -->\n",
+    "## Production Widget Inventory\n",
+    "# Production Widget Inventory\n",
+  ]) {
+    assert.match(widgetCatalogViolation(current + generated), /not committed/u);
+  }
+
+  assert.match(
+    widgetCatalogViolation("## Maintenance Contract\n\n## Rule Changelog\n\n## App Entry Point\n"),
+    /inline changelog/u,
+  );
+
+  const historical = `---
+doc_id: widget_catalog
+version: 1.0.0
+updated: 2026-08-06
+owner: design_system
+status: active
+---
+
+## Maintenance Contract
+
+## Rule Changelog
+
+## App Entry Point
+`;
+  assert.doesNotThrow(() => parseGovernedDocument(
+    "docs/widget_catalog.md",
+    historical,
+    {validateCurrentContracts: false},
+  ));
+  assert.throws(
+    () => parseGovernedDocument("docs/widget_catalog.md", historical),
+    /inline changelog/u,
   );
 });
 
