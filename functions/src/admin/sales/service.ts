@@ -1134,7 +1134,8 @@ async function searchHosts(
   input: Record<string, unknown>,
 ): Promise<Record<string, unknown>> {
   const limit = Number(input.limit ?? 25);
-  const queryText = typeof input.query === "string" ? input.query : null;
+  const words = typeof input.query === "string" ?
+    searchWords(input.query) : null;
   const scope = scopeIds(principal);
   const cursorState = decodeCursor(
     input.cursor,
@@ -1146,12 +1147,8 @@ async function searchHosts(
   if (scope) {
     query = query.where(admin.firestore.FieldPath.documentId(), "in", scope);
   }
-  if (queryText) {
-    query = query.where(
-      "searchTokens",
-      "array-contains",
-      normalizedSearchToken(queryText),
-    );
+  if (words) {
+    query = query.where("searchTokens", "array-contains", words.indexed);
   }
   if (typeof input.ownerUid === "string") {
     query = query.where("assignedOwnerUid", "==", input.ownerUid);
@@ -1162,7 +1159,10 @@ async function searchHosts(
   query = query.orderBy(admin.firestore.FieldPath.documentId());
   if (cursorState) query = query.startAfter(cursorState);
   const snapshot = await query.limit(limit + 1).get();
-  const page = snapshot.docs.slice(0, limit);
+  // Firestore matches one word; the rest are checked here, so a page can hold
+  // fewer rows than its limit and still have a next page.
+  const page = snapshot.docs.slice(0, limit).filter((doc) => !words ||
+    words.matches((doc.data() as SalesAccount).searchTokens));
   const facts = page.length === 0 ? [] : await db.getAll(...page.map((doc) =>
     db.collection("organizerGrowthFacts").doc(doc.id)));
   const rows = page.map((doc, index) => {
@@ -1694,15 +1694,27 @@ function searchTokens(...values: Array<string | null>): string[] {
   return [...new Set(words)].slice(0, 40);
 }
 
-function normalizedSearchToken(value: string): string {
-  const token = searchTokens(value)[0];
-  if (!token) {
+/**
+ * What a typed name searches for. The longest finished word goes to the index;
+ * every word must then match, the last one by its start while it's typed.
+ */
+function searchWords(value: string): {
+  indexed: string; matches: (tokens: string[]) => boolean;
+} {
+  const words = searchTokens(value);
+  if (!words.length) {
     throw new HttpsError(
       "invalid-argument",
       "Search query has no usable token.",
     );
   }
-  return token;
+  const finished = words.length > 1 ? words.slice(0, -1) : words;
+  const indexed = finished.reduce((longest, word) =>
+    word.length > longest.length ? word : longest);
+  const last = words[words.length - 1];
+  return {indexed, matches: (tokens) =>
+    finished.every((word) => tokens.includes(word)) &&
+    tokens.some((token) => token.startsWith(last))};
 }
 
 function sha(value: string): string {

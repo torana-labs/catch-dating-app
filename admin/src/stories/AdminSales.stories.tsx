@@ -70,7 +70,7 @@ const hostsModel = {query: "", setQuery: noop, validSearch: true, researchStatus
   evidence: [{evidenceId: "e1", organizerId: "harbor", contactId: null, claimKey: "identity" as const, signalId: null, sourceType: "public_web" as const,
     sourceRef: "instagram.com/quaysidesupper", observedAt: "2026-10-30T09:00:00.000Z", validThrough: null, confidence: "high" as const,
     normalizedValue: "Runs board games and quiz nights in Bandra", excerpt: null}],
-  evidenceFailed: false, retryEvidence: noop, hasMoreEvidence: false, moreEvidence: noop, addEvidence: async () => true,
+  evidenceSignals: [], evidenceFailed: false, retryEvidence: noop, hasMoreEvidence: false, moreEvidence: noop, addEvidence: async () => true,
   suggestions: [{proposalId: "p1", organizerId: "harbor", revision: 1, status: "pending" as const, createdAt: "2026-10-30T09:00:00.000Z", clientId: "assistant", reviewReason: null,
     evidence: {organizerId: "harbor", claimKey: "recurrence" as const, sourceType: "public_web" as const, sourceRef: "quaysidesupper.example/events",
       observedAt: "2026-10-29T09:00:00.000Z", confidence: "medium" as const, normalizedValue: "About four events a month"}}],

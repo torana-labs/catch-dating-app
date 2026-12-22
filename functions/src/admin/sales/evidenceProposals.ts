@@ -12,6 +12,8 @@ export interface ReviewProposalInput {
   expectedRevision: number;
   decision: "accept" | "reject";
   reason: string;
+  /** The label the reviewer gives accepted evidence; absent keeps its own. */
+  signalId?: string | null;
 }
 
 /** Suggestions stay outside the employee-reviewed evidence collection. */
@@ -95,7 +97,10 @@ export async function reviewSalesEvidenceProposal(
   }
   let promoted: Record<string, unknown> | null = null;
   if (input.decision === "accept") {
-    const evidence = current.evidence as Omit<EvidenceInput, "requestId">;
+    const evidence = {
+      ...current.evidence as Omit<EvidenceInput, "requestId">};
+    if (input.signalId === null) delete evidence.signalId;
+    else if (input.signalId) evidence.signalId = input.signalId;
     if (evidence.validThrough && Date.parse(evidence.validThrough) <=
         Date.parse(now)) {
       throw new HttpsError("failed-precondition",

@@ -258,6 +258,39 @@ function currentEvidence(organizerId: string,
     (!row.validThrough || Date.parse(row.validThrough) >= nowMs));
 }
 
+/** A label the active policy looks for on evidence of one kind. */
+export interface PolicySignal {
+  claimKey: string;
+  signalId: string;
+  /** Evidence with this label puts the account on hold. */
+  holds: boolean;
+}
+
+/**
+ * The labels the active policy looks for, so people pick one instead of
+ * typing it: a mistyped label would skip a hold without a word. Empty without
+ * a valid policy; recording evidence still refuses an invalid one.
+ */
+export function policySignals(rawPolicy: unknown): PolicySignal[] {
+  if (!validate(rawPolicy)) return [];
+  const policy = rawPolicy as unknown as QualificationPolicy;
+  const signals = new Map<string, PolicySignal>();
+  const add = (key: string, ids: string[], holds: boolean) => {
+    for (const signalId of ids) {
+      const entry = `${key}\u0000${signalId}`;
+      signals.set(entry, {claimKey: key, signalId,
+        holds: holds || signals.get(entry)?.holds === true});
+    }
+  };
+  for (const rule of policy.rules) {
+    add(rule.claimKey, rule.signalIds ?? [], false);
+  }
+  for (const hold of policy.holds ?? []) {
+    add(hold.claimKey, hold.signalIds, true);
+  }
+  return [...signals.values()];
+}
+
 /** The first hold that current evidence meets, or null. */
 export function matchingHold(rawPolicy: unknown, organizerId: string,
   rows: FirebaseFirestore.DocumentData[], now: string):
