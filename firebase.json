@@ -304,6 +304,13 @@
           }
         },
         {
+          "source": "/go/**",
+          "function": {
+            "functionId": "openOutreachLink",
+            "region": "asia-south1"
+          }
+        },
+        {
           "source": "/host",
           "destination": "/host/index.html"
         },
