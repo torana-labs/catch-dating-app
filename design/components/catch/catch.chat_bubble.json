@@ -110,6 +110,21 @@
         "required": false,
         "dartType": "Widget?",
         "notes": "Under the bubble: an attachment, a card, buttons."
+      },
+      {
+        "name": "outlined",
+        "type": "bool",
+        "required": false,
+        "dartType": "bool",
+        "default": false,
+        "notes": "A mine bubble that went out on its own or to a whole group: no fill, the stronger hairline (line2), ink text."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "notes": "Caller-localized line over the bubble: the rule that sent it, or who it went to."
       }
     ],
     "states": [
@@ -120,7 +135,8 @@
       "status",
       "continued",
       "author",
-      "footer"
+      "footer",
+      "outlined"
     ],
     "slots": [
       {
@@ -137,7 +153,8 @@
       "theme.light.color.tile",
       "format.games.accent",
       "radius.lg",
-      "radius.xs"
+      "radius.xs",
+      "theme.light.color.line2"
     ],
     "dartRoles": [
       "CatchChatBubbleVariant",

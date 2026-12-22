@@ -310,8 +310,22 @@ Widget catchSearchFieldContractStates(BuildContext context) {
       'clearable',
       'expanding-collapsed',
       'expanding-expanded',
+      'filter',
+      'filter-applied',
     ],
     children: [
+      for (final (label, count) in const [('filter', 0), ('filter-applied', 2)])
+        WidgetbookContractStateCard(
+          label: label,
+          child: WidgetbookContractFieldWidth(
+            child: CatchSearchField(
+              copy: catchSearchFieldCopy(context.l10n),
+              filterLabel: 'Filter',
+              filterCount: count,
+              onFilter: widgetbookNoop,
+            ),
+          ),
+        ),
       WidgetbookContractStateCard(
         label: 'field-empty',
         child: WidgetbookContractFieldWidth(

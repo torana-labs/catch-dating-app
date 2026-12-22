@@ -38,7 +38,15 @@ Widget catchChatBubbleContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchChatBubble',
     contractId: 'catch.chat_bubble',
-    states: const ['mine', 'theirs', 'host', 'system', 'status', 'continued'],
+    states: const [
+      'mine',
+      'theirs',
+      'host',
+      'system',
+      'status',
+      'continued',
+      'outlined',
+    ],
     children: [
       _state(
         context,
@@ -116,6 +124,20 @@ Widget catchChatBubbleContractStates(BuildContext context) {
               time: '7:31 PM',
             ),
           ],
+        ),
+      ),
+      _state(
+        context,
+        label: 'outlined',
+        description:
+            'A message that went out on its own or to a whole group, with '
+            'what sent it above.',
+        child: const CatchChatBubble(
+          text: 'See you tomorrow at the Harbour Room.',
+          variant: CatchChatBubbleVariant.mine,
+          outlined: true,
+          label: 'Automatic · Day-before reminder',
+          time: '6:00 PM',
         ),
       ),
     ],

@@ -48,6 +48,11 @@ class CatchChatAuthor {
 /// An [author] names a theirs or host sender over the first bubble of a run
 /// and draws their avatar when there is no [leading]. [footer] goes under
 /// the bubble: an attachment, a card, buttons.
+///
+/// An [outlined] mine bubble went out on its own or to a whole group rather
+/// than being written here: no fill, the stronger hairline, plain ink. Its
+/// [label] ("Automatic · Day-before reminder", "Sent to all 28 guests") sits
+/// over the bubble and says which.
 class CatchChatBubble extends StatelessWidget {
   const CatchChatBubble({
     super.key,
@@ -60,7 +65,12 @@ class CatchChatBubble extends StatelessWidget {
     this.format = CatchFormat.games,
     this.author,
     this.footer,
-  });
+    this.outlined = false,
+    this.label,
+  }) : assert(
+         !outlined || variant == CatchChatBubbleVariant.mine,
+         'Only the sender side draws outlined bubbles.',
+       );
 
   final String text;
   final CatchChatBubbleVariant variant;
@@ -73,6 +83,13 @@ class CatchChatBubble extends StatelessWidget {
   final CatchFormat format;
   final CatchChatAuthor? author;
   final Widget? footer;
+
+  /// Draws a [CatchChatBubbleVariant.mine] bubble as an outline, for a
+  /// message nobody typed into this conversation.
+  final bool outlined;
+
+  /// A caller-localized line over the bubble: what sent it, or to whom.
+  final String? label;
 
   /// The width of the avatar column beside a theirs message.
   static const double leadingWidth = GeneratedCatchSizeTokens.avatarSm;
@@ -95,6 +112,7 @@ class CatchChatBubble extends StatelessWidget {
     final mine = variant == CatchChatBubbleVariant.mine;
     final host = variant == CatchChatBubbleVariant.host;
     final (fill, ink) = switch (variant) {
+      CatchChatBubbleVariant.mine when outlined => (null, t.ink),
       CatchChatBubbleVariant.mine => (t.primary, t.primaryInk),
       CatchChatBubbleVariant.host => (format.accent, format.ink),
       _ => (t.tile, t.ink),
@@ -126,7 +144,13 @@ class CatchChatBubble extends StatelessWidget {
                 ),
           );
     final bubble = DecoratedBox(
-      decoration: BoxDecoration(color: fill, borderRadius: radius),
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: radius,
+        border: outlined
+            ? Border.all(color: t.line2, width: CatchStroke.control)
+            : null,
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: CatchSpacing.micro14,
@@ -153,6 +177,13 @@ class CatchChatBubble extends StatelessWidget {
             variant: CatchTextVariant.labelKicker,
             tone: CatchTextTone.secondary,
             maxLines: 1,
+          ),
+        if (label case final label?)
+          CatchText(
+            label,
+            variant: CatchTextVariant.labelKicker,
+            tone: CatchTextTone.secondary,
+            align: mine ? TextAlign.end : TextAlign.start,
           ),
         bubble,
         ?footer,
