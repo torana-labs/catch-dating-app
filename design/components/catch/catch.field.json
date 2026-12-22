@@ -1021,6 +1021,16 @@
     ],
     "reason": "Canonical labelled field contract: named constructors cover reading, navigation, native editing, selection and controlled disclosure while retaining one focus, validation, accessibility and save lifecycle. TextInput owns native editing alone, and SearchField owns label-less query entry and transient search chrome. Field members render its anatomy and do not create competing primary field implementations."
   },
+  "surfaceComparisons": [
+    {
+      "entry": "admin:shared_decision_footer",
+      "reason": "Review decision footer that composes a CatchField note with decision actions; the field contract owns the note, not the footer."
+    },
+    {
+      "entry": "website:shared_signature_input",
+      "reason": "A signature pad that turns a drawing or a typed name into an image; it composes the field, buttons, stack and text around the pad and implements none of them."
+    }
+  ],
   "system": {
     "name": "Field",
     "states": [

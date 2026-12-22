@@ -1,6 +1,6 @@
 {
-  "version": 148,
-  "updated": "2026-11-02",
+  "version": 149,
+  "updated": "2026-12-22",
   "owner": "agent_operating_model",
   "skills": [
     {
@@ -190,75 +190,44 @@
       ]
     },
     {
-      "skill_id": "catch-ui-implementation",
-      "path": "docs/agent_skills/catch-ui-implementation.md",
-      "version": "1.1.0",
-      "updated": "2026-08-07",
+      "skill_id": "catch-ui-rules",
+      "path": "docs/agent_skills/catch-ui-rules.md",
+      "version": "1.0.0",
+      "updated": "2026-12-22",
       "applies_to": [
+        "apps/*/lib/**",
+        "packages/catch_ui/**",
         "packages/catch_*/lib/parts/**",
         "packages/catch_pages/lib/**",
         "widgetbook/**",
-        "docs/design_parity/**"
+        "design/components/**",
+        "design/screens/**"
       ],
       "source_docs": [
         "AGENTS.md",
         "docs/agent_operating_model.md",
-        "docs/design_language.md",
-        "docs/design_parity/README.md",
-        "docs/widget_catalog.md",
-        "docs/app_architecture.md"
+        "docs/ui_rules.md",
+        "docs/app_architecture.md",
+        "design/components/README.md"
       ],
       "required_tools": [
         "design:widget-classification-check",
         "design:widgetbook-coverage"
       ],
       "required_commands": [
-        "node tool/run.mjs check --category design",
-        "flutter analyze --no-fatal-infos"
-      ],
-      "optional_guidance": [
-        "node tool/agent/context_pack.mjs --task ui-implementation --paths lib"
-      ],
-      "success_evidence": "UI change is tied to component contracts or Widgetbook states where relevant and passes focused UI/design checks.",
-      "known_failure_modes": [
-        "Design handoff is implemented by eyeballing instead of contract and Widgetbook state coverage.",
-        "New local primitives duplicate existing global concepts.",
-        "Text, sizing, or scroll behavior regresses outside the inspected viewport."
-      ]
-    },
-    {
-      "skill_id": "catch-design-parity",
-      "path": "docs/agent_skills/catch-design-parity.md",
-      "version": "1.1.0",
-      "updated": "2026-08-07",
-      "applies_to": [
-        "docs/design_parity/**",
-        "design/components/**",
-        "design/screens/**",
-        "design/tokens/**",
-        "widgetbook/**",
-        "packages/catch_*/lib/parts/**"
-      ],
-      "source_docs": [
-        "AGENTS.md",
-        "docs/agent_operating_model.md",
-        "docs/design_parity/README.md",
-        "docs/widget_catalog.md"
-      ],
-      "required_tools": [
-        "design:parity-gate"
-      ],
-      "required_commands": [
+        "node tool/ci/check_flutter_workspace_analysis.mjs",
         "node tool/run.mjs check --category design"
       ],
       "optional_guidance": [
-        "node tool/agent/context_pack.mjs --task design-parity --paths docs/design_parity,widgetbook,packages/catch_events/lib/parts"
+        "node tool/agent/context_pack.mjs --task ui-implementation --paths apps/host/lib/today/host_today_body.dart"
       ],
-      "success_evidence": "Review uses canonical/repair/unify/register/discard decisions and updates owning contracts, Widgetbook coverage, or docs in the same pass.",
+      "success_evidence": "The screen is built from catch_ui pieces, the Catch UI lints pass, the Host audit shows no unexplained regression against its baseline, and before and after images accompany a change in look.",
       "known_failure_modes": [
-        "Aliases or feature-only buckets survive as final state.",
-        "Widgetbook route or generated directory state is stale.",
-        "Design sync mappings and component contracts drift independently."
+        "A screen draws its own box, line or text style.",
+        "A screen picks a font or a title size.",
+        "A variant is added where an existing piece fits.",
+        "A value changes without the rule and tool/ui_capture/audit/audit_rules.json changing together.",
+        "Only one width is checked."
       ]
     },
     {

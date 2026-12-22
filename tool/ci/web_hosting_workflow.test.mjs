@@ -195,8 +195,10 @@ test("standalone Host web uses the same immutable build and promotion authority"
   assert.match(source, /uses: \.\/\.github\/workflows\/_web-hosting-build\.yml/u);
   assert.match(source, /uses: \.\/\.github\/workflows\/_web-hosting-promote\.yml/u);
   assert.match(source, /surface: host/u);
-  // Path rules that keep their meaning as host screens move into apps/host.
-  assert.match(source, /flutter analyze --no-fatal-infos apps\/host lib\n/u);
+  // The root lib/ is gone (#3202): the Host step analyzes apps/host only, and
+  // the workspace gate analyzes the packages it builds from.
+  assert.match(source, /flutter analyze --no-fatal-infos apps\/host\n/u);
+  assert.doesNotMatch(source, /^      - "lib\/\*\*"$/mu);
   assert.match(source, /working-directory: apps\/host\n\s+run: flutter test --concurrency=1 --exclude-tags=golden\n/u);
   assert.doesNotMatch(source, /lib\/hosts|lib\/events|test\/hosts/u);
   assert.match(source,

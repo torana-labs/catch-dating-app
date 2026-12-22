@@ -1,4 +1,5 @@
 import type {CommercialTerms} from "../../generated/contracts/commercialTerms";
+import {homeCurrency} from "../config/money";
 
 /**
  * The owner's 30 Oct 2026 decision on Catch's commercial terms
@@ -10,11 +11,16 @@ import type {CommercialTerms} from "../../generated/contracts/commercialTerms";
  * Catch is not merchant of record, so nothing is deducted at source for any
  * purpose; the commission is billed to the host afterwards. Catch holds no
  * GSTIN, so amounts are before GST and no GST is added for now.
+ *
+ * The decision is in the home currency Catch bills hosts in (the market
+ * catalog's default country's): the cap and the tools-only fee are amounts
+ * in it.
  */
 export const ownerDecisionCommercialTerms: Readonly<CommercialTerms> = {
-  currency: "INR",
+  currency: homeCurrency,
   commission: {
     rateBasisPoints: 500,
+    // 10,000 in the home currency: the owner's cap per host per cycle.
     capMinor: 1_000_000,
     cycleDays: 30,
     cycleAnchor: "trialEnd",

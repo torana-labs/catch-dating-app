@@ -157,7 +157,7 @@ AsyncValue<OrganizerDetailViewModel?> buildOrganizerDetailViewModel({
   final eventValues = events.value ?? const <Event>[];
   final effectiveNow = now ?? DateTime.now();
   final upcomingEvents =
-      eventValues.where((event) => event.isUpcomingAt(effectiveNow)).toList()
+      eventValues.where((event) => event.isComingUpAt(effectiveNow)).toList()
         ..sort((a, b) => a.startTime.compareTo(b.startTime));
   final reviewValues = isAuthenticated
       ? (reviews.value ?? const <Review>[])

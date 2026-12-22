@@ -29,7 +29,10 @@ Future<void> showOrganizerShareCardSheet(
 }
 
 String organizerShareText(Organizer organizer, AppLocalizations l10n) {
-  final uri = AppDeepLinks.organizer(organizer.id);
+  final uri = AppDeepLinks.organizer(
+    organizer.id,
+    publicPath: organizer.publicPage?.canonicalPath,
+  );
   return [
     l10n.organizersOrganizerShareTextIntro(organizerName: organizer.name),
     '${organizer.area}, ${cityLabel(organizer.location)}',

@@ -2347,11 +2347,11 @@
       "confirmation": "action-and-target",
       "targetField": "requestId",
       "requestSchema": "contracts/callables/admin_decide_assistant_connection_payload.schema.json",
-      "summary": "Approve a pending assistant connection for one assistant account, or deny it; returns where to send the browser.",
+      "summary": "Approve a pending assistant connection, creating its account with the access you choose or using an existing one, or deny it; returns where to send the browser.",
       "example": {
         "requestId": "exampleConnectionRequest01",
         "decision": "approve",
-        "clientId": "example-agent"
+        "access": {"permissions": ["send"]}
       },
       "controlPlane": true
     }

@@ -7,7 +7,8 @@ name: App Check watch
 # watches the builds people have. It reads Cloud Monitoring counts only (App
 # Check exchanges by method and response code, verifications by app and
 # result) and keeps one issue in step: opened on the first problem, commented
-# on while it lasts, closed on a clean day. It never reads or prints a token.
+# on while it lasts, closed on a clean day. It never reads or prints a token,
+# and the issue and log name the kind of problem only, never its totals.
 # Read-only on prod with prod's existing workload identity (its Firebase
 # Viewer role includes monitoring.timeSeries.list). Logic and tests:
 # tool/ci/app_check_watch.mjs. Operator guide: docs/release_operations.md,

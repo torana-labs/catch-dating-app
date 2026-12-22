@@ -2,8 +2,11 @@
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {test} from "node:test";
+import Ajv from "ajv";
 import type {DoorRequest, DoorResponse} from "../platform/agentAccess/oauth";
 import {BRAND} from "../shared/generated/brand";
+import {accessScope} from "./access";
+import {ASSISTANT_ACTIONS} from "./actions";
 import type {AssistantGatewayDeps} from "./gateway";
 import {handleMcp, toolName, toolsFor} from "./mcp";
 import {readFileSync} from "node:fs";
@@ -12,7 +15,7 @@ import {DEMO_MAPPINGS_SCHEMA, DEMO_PREVIEW_SCHEMA, DEMO_READ_FORM_SCHEMA,
   DEMO_REVIEW_SCHEMA, DEMO_SCHEMAS} from "./demoSchemas";
 import {
   allowedRedirectUri, decideConnectionRequest, handleOAuth, issuerFor,
-  readConnectionRequest,
+  readConnectionRequest, type ConnectionDecision,
 } from "./oauth";
 
 const NOW = new Date("2026-12-21T10:00:00.000Z");
@@ -71,9 +74,9 @@ class MemoryDb {
     const pending: Array<() => void> = [];
     let wrote = false;
     const result = await callback({
-      get: async (ref: {path: string}) => {
+      get: async (ref: {path?: string; get: () => Promise<unknown>}) => {
         if (wrote) throw new Error("read after write");
-        return this.snap(ref.path);
+        return ref.path ? this.snap(ref.path) : ref.get();
       },
       set: (ref: {path: string}, value: Data) => {
         wrote = true;
@@ -166,8 +169,15 @@ function fixture() {
     now: () => NOW,
     allowedHosts: HOSTS,
   };
-  const oauthDeps = {db: deps.db, now: () => NOW, allowedHosts: HOSTS};
-  return {db, deps, oauthDeps, dispatched};
+  const accounts: Array<{uid: string; displayName: string}> = [];
+  const oauthDeps = {db: deps.db, now: () => NOW, allowedHosts: HOSTS,
+    getUser: (uid: string) => deps.getUser(uid),
+    ensureAccount: async (uid: string, displayName: string) => {
+      if (!accounts.some((account) => account.uid === uid)) {
+        accounts.push({uid, displayName});
+      }
+    }};
+  return {db, deps, oauthDeps, dispatched, accounts};
 }
 
 const VERIFIER = "v".repeat(48);
@@ -299,6 +309,124 @@ test("the Owner approves a connection and the client works the queue over MCP", 
     method: "tools/call", params: {name: "hosts_get",
       arguments: {organizerId: "host-one"}}});
   assert.equal((outside.body as {result: Data}).result.isError, true);
+});
+
+const ajv = new Ajv({strict: false, validateFormats: false,
+  validateSchema: false});
+function assertMatchesContract(file: string, doc: unknown) {
+  const schema = JSON.parse(readFileSync(resolve(__dirname,
+    "../../../contracts/firestore", file), "utf8"));
+  const valid = ajv.validate(schema, doc);
+  assert.equal(valid, true, `${file}: ${ajv.errorsText()}`);
+}
+
+async function redeem(f: ReturnType<typeof fixture>, redirectUrl: string,
+  clientId: string) {
+  const code = new URL(redirectUrl).searchParams.get("code") as string;
+  const reply = await exchange(f, {grant_type: "authorization_code", code,
+    code_verifier: VERIFIER, redirect_uri: REDIRECT, client_id: clientId});
+  assert.equal(reply.status, 200);
+  return (reply.body as {access_token: string}).access_token;
+}
+
+test("with no assistant account, one approval creates it with 90 days of access", async () => {
+  const f = fixture();
+  for (const path of [...f.db.docs.keys()]) f.db.docs.delete(path);
+  const {clientId, requestId} = await connect(f);
+  assert.deepEqual((await readConnectionRequest(f.oauthDeps, requestId))
+    .assistants, []);
+  const {redirectUrl} = await decideConnectionRequest(f.oauthDeps,
+    "owner-uid", {requestId, decision: "approve",
+      access: {permissions: ["send"]}});
+  const [account] = f.accounts;
+  assert.equal(account.displayName, "Example Assistant");
+  assert.match(account.uid, /^assistant-example-assistant-[a-f0-9]{8}$/u);
+  const named = (prefix: string) => [...f.db.docs.entries()]
+    .filter(([path]) => path.startsWith(prefix)).map(([, doc]) => doc);
+  const [client] = named("assistantClients/");
+  const [delegation] = named("assistantDelegations/");
+  assert.equal(client.authUid, account.uid);
+  assert.equal(delegation.clientId, client.clientId);
+  assert.equal(delegation.actorUid, "owner-uid");
+  assert.equal(delegation.expiresAt, "2027-03-21T10:00:00.000Z");
+  assert.deepEqual(delegation.organizerIds, []);
+  assertMatchesContract("assistant_clients.schema.json", client);
+  assertMatchesContract("assistant_delegations.schema.json", delegation);
+  assert.deepEqual(named("adminAuditLogs/").map((doc) => doc.action),
+    ["assistant.connections.approve"]);
+  // The new connection works straight away, on the queue actions only.
+  const token = await redeem(f, redirectUrl, clientId);
+  const listed = await mcp(f, token, {jsonrpc: "2.0", id: 1,
+    method: "tools/list"});
+  assert.deepEqual(((listed.body as {result: {tools: Array<{name: string}>}})
+    .result.tools).map((tool) => tool.name),
+  ["outreach_status", "outreach_next", "outreach_confirm"]);
+  const status = await mcp(f, token, {jsonrpc: "2.0", id: 2,
+    method: "tools/call", params: {name: "outreach_status", arguments: {}}});
+  assert.deepEqual((status.body as {result: Data}).result.structuredContent,
+    {waiting: 2});
+});
+
+test("an approval that can't be granted creates nothing", async () => {
+  const f = fixture();
+  const {requestId} = await connect(f);
+  const before = f.db.docs.size;
+  const approve = (rest: Partial<ConnectionDecision>, ownerUid = "owner-uid") =>
+    decideConnectionRequest(f.oauthDeps, ownerUid,
+      {requestId, decision: "approve", ...rest});
+  await assert.rejects(approve({}), /Choose what this assistant may do/u);
+  await assert.rejects(approve({access: {permissions: ["draft"]}}),
+    /Name the organizers/u);
+  await assert.rejects(approve({clientId: "nobody"}),
+    /active assistant account/u);
+  assert.equal(f.accounts.length, 0);
+  // Someone whose Owner role ended since they signed in.
+  await assert.rejects(approve({access: {permissions: ["send"]}}, "former"),
+    /Current admin owner required/u);
+  // An account that gained an Admin role is no assistant.
+  f.deps.getUser = async () => ({disabled: false,
+    customClaims: {adminOwner: true}});
+  await assert.rejects(approve({access: {permissions: ["send"]}}),
+    /no Admin role/u);
+  assert.equal(f.db.docs.size, before);
+  // The retries asked for one and the same account.
+  assert.equal(f.accounts.length, 1);
+  await assert.rejects(decideConnectionRequest(f.oauthDeps, "owner-uid",
+    {requestId: "expired-request-0000000001", decision: "approve",
+      access: {permissions: ["send"]}}), /expired or was already answered/u);
+  assert.equal(f.accounts.length, 1);
+});
+
+test("new access for an existing account replaces what it had", async () => {
+  const f = fixture();
+  const {clientId, requestId} = await connect(f);
+  const {redirectUrl} = await decideConnectionRequest(f.oauthDeps,
+    "owner-uid", {requestId, decision: "approve", clientId: "agent-one",
+      access: {permissions: ["send", "draft"], organizerIds: ["host-one"]}});
+  assert.equal(f.accounts.length, 0);
+  const live = [...f.db.docs.entries()].filter(([path, doc]) =>
+    path.startsWith("assistantDelegations/") && doc.revoked === false);
+  assert.equal(live.length, 1);
+  assert.deepEqual(live[0][1].organizerIds, ["host-one"]);
+  assert.equal(f.db.docs.get("assistantDelegations/delegation-live")?.revoked,
+    true);
+  const token = await redeem(f, redirectUrl, clientId);
+  const listed = await mcp(f, token, {jsonrpc: "2.0", id: 1,
+    method: "tools/list"});
+  assert.deepEqual(((listed.body as {result: {tools: Array<{name: string}>}})
+    .result.tools).map((tool) => tool.name),
+  ["outreach_status", "drafting_catalog", "drafting_job", "outreach_next",
+    "outreach_confirm", "drafting_saveClause", "drafting_generate"]);
+});
+
+test("every permission is a set of actions a delegation may hold", () => {
+  const scope = accessScope({permissions: ["send", "draft", "demo", "records"],
+    organizerIds: ["host-one", "host-one"]});
+  assert.ok("allowedActions" in scope);
+  assert.deepEqual(scope.organizerIds, ["host-one"]);
+  assert.ok(scope.allowedActions.length <= 20);
+  assert.deepEqual(scope.allowedActions.filter((action) =>
+    !ASSISTANT_ACTIONS.includes(action)), []);
 });
 
 test("MCP without a valid token points the client at the OAuth metadata", async () => {

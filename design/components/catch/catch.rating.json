@@ -215,6 +215,12 @@
     ],
     "reason": "Stars out of five that show or take a score. CatchMeter shows a share along a track; CatchIcon is a single mark with no score."
   },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_review_item",
+      "reason": "One review as an article named by the reviewer: stars, a verification badge slot, the text, the organiser's reply and a footer slot. Its stars are a catch.rating it renders, not a rating it draws. It sets its lines in CatchLegacyText and implements no text contract itself. Its name shares the item role noun with catch.index_row, catch.analytics_metric, catch.event_card, catch.icon_tile, catch.meta_row and catch.option_card, but it is one reviewer's article: no list row's leading and trailing slots, no metric, event, icon tile, meta line or selectable option."
+    }
+  ],
   "system": {
     "name": "Rating",
     "states": [

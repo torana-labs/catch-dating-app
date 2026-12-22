@@ -63,7 +63,7 @@ The next direction is to move away from the deck/card paradigm entirely. Now tha
 
 ### 2026-05-31: Editorial Flagship (UI-elevation Phase 2)
 
-- Rebuilt the shared renderer to the locked design language (`design_language.md`) while keeping the cardless, contextual-reaction model. The old `ScrollableProfile` + per-section widget set is superseded by:
+- Rebuilt the shared renderer to the design language locked at the time while keeping the cardless, contextual-reaction model. The old `ScrollableProfile` + per-section widget set is superseded by:
   - `apps/consumer/lib/catches/profile_redesign/profile_view.dart` — a pure, fixture-friendly **section-based `ProfileView`** (`ProfileCompatibilitySection`, `ProfilePromptSectionData`, `ProfileRunningSection`, `ProfilePhotoSection`, `ProfileFactsSection`), each carrying an optional `ProfileReactionTarget`.
   - `profile_view_mapper.dart` — `profileViewFromCardContent(...)` maps the existing `ProfileCardContent` (so the data/insights layer is reused) onto the sections; section order + all seven reaction targets (`heroPhoto`, `photo`, `profilePrompt`, `compatibility`, `running`, `details`, `lifestyle`) mirror the legacy surface 1:1 — **no like/comment affordance lost**.
   - `catch_profile_view.dart` — editorial `ProfileBody`: dark "wow" graded hero (Archivo name, mono kicker in the activity pigment, mono meta), hairline-separated sections, `proseL` prompt answers, mono section labels, `CatchChip` tags. Per-section `ProfileReactionAction` render only when `onReact != null` (Catches); preview/public are calm.

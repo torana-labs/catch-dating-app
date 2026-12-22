@@ -86,6 +86,16 @@
     },
     "notes": "Native details and summary, so answers are in the page without script. items take the system's {title, body} or the Website v2 {id, question, answer}; with size it draws the system Accordion (chevron, 17/20px questions), without it the Website v2 FAQ list. multiple is the system's name for exclusive={false}. React lands first under the record's name."
   },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_faq_section",
+      "reason": "A website questions band (the kit's FAQ): a heading and a footer line beside a catch.accordion of questions, in a catch.surface band. It frames the accordion as a page band and does not reimplement it. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
+    },
+    {
+      "entry": "website:shared_marketing_consent_banner_shell",
+      "reason": "The analytics consent banner that floats over every page and pads the page while open; it composes the accordion for details, buttons for the choices and stack and text for the layout, implementing none of them."
+    }
+  ],
   "system": {
     "name": "Accordion",
     "states": [

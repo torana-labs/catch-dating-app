@@ -317,7 +317,7 @@ function componentPlan(options) {
       ? [`A T1 ships in both frameworks now: node tool/scaffold.mjs web-component --name ${symbol}, and add the react record it prints.`]
       : []),
     ...(tier === "T1" || tier === "T2"
-      ? ["node tool/run.mjs check web:shared-ui-adoption, and record the comparisons it asks of website and admin exports with the same role noun."]
+      ? [`node tool/run.mjs check web:shared-ui-adoption, and record the comparisons it asks of website and admin exports with the same role noun as surfaceComparisons in ${registryRecordFile(id)}.`]
       : []),
   ];
   return {

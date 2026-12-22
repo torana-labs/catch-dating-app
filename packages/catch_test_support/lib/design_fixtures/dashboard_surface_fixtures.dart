@@ -48,6 +48,7 @@ final class DashboardSurfaceFixtures {
     memberCount: 214,
     rating: 4.8,
     reviewCount: 36,
+    verifiedReviewCount: 36,
   );
 
   static final memberships = <OrganizerFollow>[

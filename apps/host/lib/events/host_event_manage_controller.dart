@@ -264,7 +264,6 @@ String hostInviteLinkUrl({
   required String inviteLinkId,
 }) {
   return AppDeepLinks.event(
-    organizerId: event.organizerId,
     eventId: event.id,
     inviteCode: inviteCode,
     inviteLinkId: inviteLinkId,
