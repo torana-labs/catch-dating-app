@@ -5,6 +5,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_payments/domain/organizer_key_connection.dart';
+import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:catch_payments/parts/host_organizer_bill_row.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -12,20 +13,26 @@ import 'package:intl/intl.dart';
 
 /// Payments and billing in board order: the key-based provider sections the
 /// organizer's market offers (Khalti in Nepal), the Razorpay tile where
-/// Razorpay serves the market, the latest Catch bill's status, the plan, the
-/// bills and what to set up. Status only: the app shows no Catch prices and no
-/// way to pay Catch or buy a plan (App Store guideline 3.1.3(f)); bills and
-/// plans are handled on the web.
+/// Razorpay serves the market, the refunds the organizer owes and makes by
+/// hand, the latest Catch bill's status, the plan, the bills and what to set
+/// up. Status only: the app shows no Catch prices and no way to pay Catch or
+/// buy a plan (App Store guideline 3.1.3(f)); bills and plans are handled on
+/// the web.
 class OrganizerPaymentsBody extends StatelessWidget {
   const OrganizerPaymentsBody({
     super.key,
     required this.state,
     required this.onAction,
     this.keyConnection,
+    this.onConfirmRefund,
   });
 
   final OrganizerPaymentsState state;
   final ValueChanged<OrganizerPaymentsAction> onAction;
+
+  /// Records a refund the organizer already made in their own payment
+  /// dashboard, after they confirm it in a dialog.
+  final ValueChanged<OrganizerRefund>? onConfirmRefund;
 
   /// Builds the connection section of each key provider in [state]; none
   /// shows without it.
@@ -108,6 +115,32 @@ class OrganizerPaymentsBody extends StatelessWidget {
           for (final provider in state.keyProviders) section(provider),
         if (state.offersRazorpay)
           _RazorpayTile(state: state, onAction: onAction),
+        // Refunds that cannot be read are guests waiting on money, so the
+        // owner sees why and can retry; while loading or empty nothing shows.
+        if (state.refunds == null && state.refundsError != null)
+          CatchNotice.inline(
+            key: const ValueKey<String>('payments-refunds-unreadable'),
+            body: l10n.hostOrganizerRefundsFailed,
+            tone: CatchNoticeTone.warning,
+            action: CatchNoticeAction(
+              label: l10n.hostOrganizerRetry,
+              onPressed: () => onAction(OrganizerPaymentsAction.retryRefunds),
+            ),
+          )
+        else if (state.refunds case final refunds? when refunds.isNotEmpty) ...[
+          _RefundsToMake(
+            refunds: refunds,
+            now: state.now,
+            confirming: state.confirmingRefundId != null,
+            onConfirm: onConfirmRefund,
+          ),
+          if (state.refundsError != null)
+            CatchNotice.inline(
+              key: const ValueKey<String>('payments-refunds-failed'),
+              body: l10n.hostOrganizerRefundFailed,
+              tone: CatchNoticeTone.warning,
+            ),
+        ],
         salesTile,
         if (state.billsError != null && bills == null)
           CatchNotice.inline(
@@ -191,6 +224,91 @@ class OrganizerPaymentsBody extends StatelessWidget {
               onTap: () => onAction(OrganizerPaymentsAction.refunds),
             ),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+/// The refunds the organizer owes guests and makes by hand, because the
+/// payment's provider has no refund API (#2718): each in its own currency,
+/// what it was for and how long it has waited. Mark refunded records one only
+/// after the organizer confirms they already refunded the guest; the guest
+/// sees the refund from then on.
+class _RefundsToMake extends StatelessWidget {
+  const _RefundsToMake({
+    required this.refunds,
+    required this.now,
+    required this.confirming,
+    required this.onConfirm,
+  });
+
+  final List<OrganizerRefund> refunds;
+  final DateTime now;
+  final bool confirming;
+  final ValueChanged<OrganizerRefund>? onConfirm;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    String money(OrganizerRefund refund) =>
+        hostSalesMoney(locale, refund.currency, refund.amountMinor);
+    Future<void> confirm(OrganizerRefund refund) async {
+      final record = onConfirm;
+      if (record == null) return;
+      final confirmed = await showCatchAdaptiveDialog<bool>(
+        context: context,
+        title: l10n.hostOrganizerRefundConfirmTitle(amount: money(refund)),
+        message: l10n.hostOrganizerRefundConfirmBody,
+        actions: [
+          CatchDialogAction(label: l10n.hostOrganizerCancel, value: false),
+          CatchDialogAction(
+            label: l10n.hostOrganizerRefundMarkRefunded,
+            value: true,
+            isDefault: true,
+          ),
+        ],
+      );
+      if (confirmed == true) record(refund);
+    }
+
+    // The how-to sits under the rows: a section's note is a one-line label
+    // at the title's end, too short for it.
+    return CatchStack(
+      key: const ValueKey<String>('payments-refunds'),
+      children: [
+        CatchSection(
+          title: l10n.hostOrganizerRefundsTitle,
+          children: [
+            for (final refund in refunds)
+              CatchIndexRow(
+                key: ValueKey<String>('payments-refund-${refund.paymentId}'),
+                title: money(refund),
+                subtitle: switch (refund.source) {
+                  OrganizerRefundSource.publicEvent =>
+                    l10n.hostOrganizerRefundSourcePublicEvent,
+                  OrganizerRefundSource.offer =>
+                    l10n.hostOrganizerRefundSourceOffer,
+                  OrganizerRefundSource.form =>
+                    l10n.hostOrganizerRefundSourceForm,
+                },
+                meta: l10n.hostOrganizerRefundDue(days: refund.daysDueAt(now)),
+                density: CatchIndexRowSize.regular,
+                onTap: null,
+                action: CatchIndexRowAction(
+                  label: l10n.hostOrganizerRefundMarkRefunded,
+                  onPressed: confirming || onConfirm == null
+                      ? null
+                      : () => confirm(refund),
+                ),
+              ),
+          ],
+        ),
+        CatchText(
+          l10n.hostOrganizerRefundsNote,
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
         ),
       ],
     );

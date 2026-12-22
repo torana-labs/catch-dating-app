@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_account/data/force_update_provider.dart';
 import 'package:catch_host_app/forms/host_form_payment_controller.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
+import 'package:catch_host_app/organizer/organizer_refunds_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/organizer/organizer_state.dart';
 import 'package:catch_host_app/organizer/page_edit_screen.dart';
@@ -98,6 +99,14 @@ final OrganizerState _tab = OrganizerState(
   helpAvailable: true,
 );
 
+/// No refunds to make by hand, as for an organizer whose provider refunds
+/// by itself.
+class _CaptureNoRefunds extends OrganizerRefundsController {
+  @override
+  Future<OrganizerRefundsState> build(String organizerId) =>
+      Future.value(const OrganizerRefundsState(refunds: []));
+}
+
 class _CapturePaymentSetup extends HostFormPaymentController {
   _CapturePaymentSetup(this._value);
 
@@ -135,6 +144,7 @@ List<Override> organizerCaptureOverrides({
   hostFormPaymentControllerProvider.overrideWith2(
     (_) => _CapturePaymentSetup(payment ?? organizerCapturePaymentReady),
   ),
+  organizerRefundsControllerProvider.overrideWith2((_) => _CaptureNoRefunds()),
   hostOrganizerBillsProvider.overrideWith(
     (ref, organizerId) => Stream.value(_bills),
   ),
