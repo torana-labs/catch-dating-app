@@ -10,7 +10,7 @@ import {schemaErrorMessages} from "../shared/generated/schemaValidationRuntime";
 import {projectInboxSource} from "../admin/inbox/model";
 import {pageAllowanceFor} from "../operations/supplyIntake/worker";
 import {ensureTryItWorkspaceHandler} from "./ensureTryItWorkspace";
-import {importOrganizerFromLinkHandler} from "./importOrganizerFromLink";
+import {importedIdentityProof, importOrganizerFromLinkHandler} from "./importOrganizerFromLink";
 import {classifyOrganizerLink, instagramHandle} from "./organizerLinks";
 import {tryItWorkspaceOrganizerId} from "./workspace";
 
@@ -68,8 +68,7 @@ const requestPath = (db: FakeFirestore) =>
   db.entries().find(([key]) => key.startsWith("supplyIntakeRequests/"))?.[0] ?? "";
 
 /** What the worker leaves behind when the read finishes. */
-function finishRead(db: FakeFirestore, candidates: unknown[] = []) {
-  const key = requestPath(db);
+function finishRead(db: FakeFirestore, candidates: unknown[] = [], key = requestPath(db)) {
   const stored = db.read(key)!;
   db.write(key, {...stored, status: "completed", result: {runId: "run-1", listingId: "listing-1",
     listingWorkItemId: "item-listing", eventWorkItemIds: ["item-event-1"], listingContentHash: "c".repeat(64),
@@ -166,6 +165,55 @@ test("preview reads the link, then shows what apply would write; apply writes it
   const replay = await importOrganizerFromLinkHandler(call(envelope("apply", {confirm: {commandId: "organizer.import-from-link",
     previewHash: preview.previewHash}})), deps);
   assert.equal(replay.status, "replayed");
+});
+
+test("a plain page never clears a proof an earlier import still owes", async () => {
+  const {db, deps} = await withWorkspace();
+  const importPage = async (idempotencyKey: string, link: string, links?: unknown[]) => {
+    const step = (mode: string, extra = {}) => importOrganizerFromLinkHandler(
+      call(envelope(mode as "preview", {idempotencyKey, input: {link}, ...extra})), deps);
+    const known = new Set(db.entries().map(([key]) => key));
+    await step("preview");
+    const key = db.entries().map(([entry]) => entry)
+      .find((entry) => entry.startsWith("supplyIntakeRequests/") && !known.has(entry))!;
+    finishRead(db, [], key);
+    if (links) {
+      const item = db.read("operationWorkItems/item-listing") as
+        {normalizedPayload: {intake: {listing: {organizer: {links: unknown[]}}}}};
+      item.normalizedPayload.intake.listing.organizer.links = links;
+      db.write("operationWorkItems/item-listing", item as never);
+    }
+    const preview = await step("preview");
+    await step("apply", {confirm: {commandId: "organizer.import-from-link", previewHash: preview.previewHash}});
+    const organizer = db.read(`organizers/${ORGANIZER_ID}`)!;
+    valid(validate.organizer, organizer, `organizer after ${link}`);
+    return organizer.importProvenance as {verification: string; identities: Array<{url: string}>};
+  };
+  const first = await importPage("import-request-0101", LINK);
+  assert.equal(first.verification, "unverified");
+
+  const website = "https://driftwood-social.example/";
+  const plain = [{platform: "website", url: website}];
+  const second = await importPage("import-request-0102", website, plain);
+  assert.equal(second.verification, "unverified");
+  assert.deepEqual(second.identities, first.identities);
+
+  // Proven once, a plain page leaves it proven.
+  const organizer = db.read(`organizers/${ORGANIZER_ID}`)!;
+  db.write(`organizers/${ORGANIZER_ID}`, {...organizer, importProvenance: {...second, verification: "verified"}});
+  const third = await importPage("import-request-0103", "https://driftwood-social.example/about", plain);
+  assert.equal(third.verification, "verified");
+});
+
+test("what an import leaves to prove", () => {
+  const instagram = {platform: "instagram" as const, url: LINK};
+  const luma = {platform: "luma" as const, url: "https://lu.ma/driftwood-social"};
+  assert.deepEqual(importedIdentityProof(null, []), {identities: [], verification: "not_needed"});
+  assert.deepEqual(importedIdentityProof({identities: [], verification: "not_needed"}, []),
+    {identities: [], verification: "not_needed"});
+  // A page that names an identity asks for that one, whatever came before.
+  assert.deepEqual(importedIdentityProof({identities: [instagram], verification: "verified"}, [luma]),
+    {identities: [luma], verification: "unverified"});
 });
 
 test("apply refuses a confirm whose preview changed, and a link that is not read yet", async () => {

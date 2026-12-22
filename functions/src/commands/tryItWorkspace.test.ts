@@ -187,13 +187,39 @@ test("a workspace with an event of its own is kept, not removed", async () => {
   assert.equal(db.read(`tryItWorkspaces/${UID}`)?.expiresAt, null);
 });
 
+test("a workspace its owner has opened in Catch Host is kept, not removed", async () => {
+  const {db, deps, setNow} = harness();
+  const first = await ensureTryItWorkspaceHandler(call(envelope("apply")), deps);
+  assert.ok(first.summary.lines.some((line) => /^Sign in to .+ to keep it\. .*30 days/u.test(line)));
+  // The guest app's device row says nothing about the organizer.
+  db.write(`users/${UID}/pushInstallations/consumer_ios_1`, {appRole: "consumer", token: "token-1"});
+  db.write(`users/${UID}/pushInstallations/host_ios_1`, {appRole: "host", token: "token-2"});
+  setNow(LATER);
+  assert.deepEqual(await expireDueTryItWorkspaces(deps), {owner_kept: 1});
+  assert.ok(db.read(`organizers/${first.result.organizerId}`));
+  const pointer = db.read(`tryItWorkspaces/${UID}`)!;
+  valid(validate.pointer, pointer, "kept pointer");
+  assert.equal(pointer.state, "kept");
+  assert.equal(pointer.expiresAt, null);
+});
+
+test("the guest app alone does not keep a workspace", async () => {
+  const {db, deps, setNow} = harness();
+  await ensureTryItWorkspaceHandler(call(envelope("apply")), deps);
+  db.write(`users/${UID}/pushInstallations/consumer_ios_1`, {appRole: "consumer", token: "token-1"});
+  setNow(LATER);
+  assert.deepEqual(await expireDueTryItWorkspaces(deps), {expired: 1});
+});
+
 test("reasons to keep a due workspace", () => {
   const base = {ownerUserId: UID, publicPage: {publishStatus: "draft"}, hostUserIds: [UID]};
-  assert.equal(reasonToKeep(base, UID, false), null);
-  assert.equal(reasonToKeep({...base, ownerUserId: "other"}, UID, false), "not_owner");
-  assert.equal(reasonToKeep({...base, publicPage: {publishStatus: "published"}}, UID, false), "published");
-  assert.equal(reasonToKeep({...base, hostUserIds: [UID, "cohost"]}, UID, false), "team_member");
-  assert.equal(reasonToKeep(base, UID, true), "has_events");
+  assert.equal(reasonToKeep(base, UID, false, false), null);
+  assert.equal(reasonToKeep({...base, ownerUserId: "other"}, UID, false, false), "not_owner");
+  assert.equal(reasonToKeep({...base, publicPage: {publishStatus: "published"}}, UID, false, false), "published");
+  assert.equal(reasonToKeep({...base, hostUserIds: [UID, "cohost"]}, UID, false, false), "team_member");
+  assert.equal(reasonToKeep(base, UID, true, false), "has_events");
+  assert.equal(reasonToKeep(base, UID, false, true), "owner_kept");
+  assert.equal(reasonToKeep({...base, ownerUserId: "other"}, UID, false, true), "not_owner");
 });
 
 test("workspace organizer ids are auto-id shaped and differ by account and generation", () => {
