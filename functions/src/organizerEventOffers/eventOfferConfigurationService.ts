@@ -166,8 +166,12 @@ export async function configureEventOfferPreferences(params:
     };
     let preferences;
     try {
+      // Terms are in the event's own currency, not the one in the defaults.
       preferences = resolveEventPreferences({defaults, intents: command.intents,
-        reviewedDefaultsHash: command.reviewedDefaultsHash});
+        reviewedDefaultsHash: command.reviewedDefaultsHash,
+        event: {eventId: command.eventId, currency: event.currency,
+          eventMarketId: event.eventMarketId,
+          discoveryMarketId: event.discoveryMarketId}});
     } catch (error) {
       if (error instanceof EventPreferenceError) {
         throw new HttpsError(error.code === "stale" ? "aborted" :

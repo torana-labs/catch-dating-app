@@ -107,7 +107,11 @@ export async function updatePrivateEventPreferences(params: {
         intents: withSavedOptionalIntents(command.intents as
           EventPreferenceIntents, saved?.preferences as
           Record<string, unknown> | undefined),
-        reviewedDefaultsHash: command.reviewedDefaultsHash});
+        reviewedDefaultsHash: command.reviewedDefaultsHash,
+        // Terms are in the event's own currency, not the defaults' one.
+        event: {eventId: command.eventId, currency: event.currency,
+          eventMarketId: event.eventMarketId,
+          discoveryMarketId: event.discoveryMarketId}});
     } catch (error) {
       if (error instanceof EventPreferenceError) {
         throw new HttpsError(error.code === "stale" ? "aborted" :

@@ -15,8 +15,17 @@ export function snapshotOfferPaymentTerms(input: {
   eventStartsAtMillis: number;
   /** Server integration opt-in, never a caller-supplied preference. */
   allowCatchCheckout?: boolean;
+  /**
+   * The currency the offer asks for, from eventPaymentCurrency: the event's
+   * own when the terms name another. Defaults to the terms' currency. The
+   * snapshot still pins the terms' revision and hash, so stored terms and
+   * offers issued against them are unchanged.
+   */
+  currency?: string | null;
 }): PaymentTermsSnapshot {
   const {terms, nowMillis, eventStartsAtMillis} = input;
+  const currency = input.currency === undefined ? terms.currency :
+    input.currency;
   if (!Number.isSafeInteger(nowMillis) ||
       !Number.isSafeInteger(eventStartsAtMillis) ||
       nowMillis >= eventStartsAtMillis) {
@@ -61,7 +70,7 @@ export function snapshotOfferPaymentTerms(input: {
     throw new EventPreferenceError("incomplete",
       "Create a recipient-bound request for this person first.");
   case "catchCheckout":
-    if (!input.allowCatchCheckout || !isCatchCheckoutCurrency(terms.currency) ||
+    if (!input.allowCatchCheckout || !isCatchCheckoutCurrency(currency) ||
         !Number.isSafeInteger(terms.expectedAmountMinor) ||
         terms.expectedAmountMinor === null || terms.expectedAmountMinor < 100) {
       throw new EventPreferenceError("incomplete",
@@ -76,7 +85,7 @@ export function snapshotOfferPaymentTerms(input: {
     paymentLinkUrl,
     paymentInstructions: terms.paymentInstructions,
     expectedAmountMinor: terms.expectedAmountMinor,
-    currency: terms.currency,
+    currency,
     messageTemplate: terms.offerMessageTemplate,
     expiresAtMillis,
   };

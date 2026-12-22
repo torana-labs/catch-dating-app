@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {createHash} from "node:crypto";
 import {
-  canonicalJson, eventPaymentTermsFromPreferences, eventPaymentTermsHash,
-  organizerEventDefaultsHash,
+  canonicalJson, eventOwnCurrency, eventPaymentTermsFromPreferences,
+  eventPaymentTermsHash, organizerEventDefaultsHash,
   resolveEventPreferences, storedEventPaymentTerms,
 } from "./resolve";
 import {
@@ -355,4 +355,71 @@ test("terms saved before the payment link read, and keep their hash", () => {
   assert.equal(storedEventPaymentTerms(current), current);
   const odd = {...current, reusablePaymentPage: {url: link.url}};
   assert.equal(storedEventPaymentTerms(odd), odd);
+});
+
+/** Resolves for an event, capturing the currency warnings. */
+function resolvedForEvent(event: Parameters<
+  typeof resolveEventPreferences>[0]["event"], amount: number | null = 1500,
+input: EventPreferenceIntents = intents()) {
+  const seen: Array<[string, Record<string, string | null>]> = [];
+  if (amount !== null) input.expectedAmountMinor = {mode: "set", value: amount};
+  const preferences = resolveEventPreferences({defaults, intents: input,
+    reviewedDefaultsHash: organizerEventDefaultsHash(defaults), event,
+    warn: (message, fields) => {
+      seen.push([message, fields]);
+    }});
+  return {preferences, seen};
+}
+
+const kathmandu = {eventId: "event1", eventMarketId: "np-p3-kathmandu"};
+
+test("an event's own currency is stored, else its market's", () => {
+  assert.equal(eventOwnCurrency({eventMarketId: "np-p3-kathmandu"}), "NPR");
+  assert.equal(eventOwnCurrency({discoveryMarketId: "np-p4-pokhara"}), "NPR");
+  assert.equal(eventOwnCurrency({currency: "NPR",
+    eventMarketId: "in-mh-mumbai"}), "NPR");
+  assert.equal(eventOwnCurrency({eventMarketId: "in-mh-mumbai"}), "INR");
+});
+
+test("a Nepal event whose defaults say INR gets NPR terms, warned", () => {
+  const {preferences, seen} = resolvedForEvent(kathmandu);
+  assert.deepEqual(preferences.currency, {value: "NPR", source: "organizer"});
+  const terms = eventPaymentTermsFromPreferences(preferences, 1);
+  assert.equal(terms.currency, "NPR");
+  assert.equal(terms.expectedAmountMinor, 1500);
+  assert.deepEqual(seen, [[
+    "Event payment terms use the event's currency, not the defaults'",
+    {eventId: "event1", termsCurrency: "INR", eventCurrency: "NPR"}]]);
+  // Stored terms rebuild unchanged from the stored preferences.
+  assert.equal(canonicalJson(eventPaymentTermsFromPreferences(preferences,
+    1)), canonicalJson(terms));
+});
+
+test("an India event, or no event, keeps the defaults' currency", () => {
+  const india = resolvedForEvent({eventId: "event1",
+    eventMarketId: "in-mh-mumbai"});
+  assert.equal(india.preferences.currency.value, "INR");
+  assert.deepEqual(india.seen, []);
+  const none = resolvedForEvent(undefined);
+  assert.equal(none.preferences.currency.value, "INR");
+  assert.deepEqual(none.seen, []);
+});
+
+test("a paid amount in a currency with other decimal places is refused",
+  () => {
+    assert.throws(() => resolvedForEvent({eventId: "event1",
+      currency: "JPY"}), (error) => isError(error, "incomplete") &&
+      (error as Error).message ===
+        "Set this event's price in the currency of its city.");
+  });
+
+test("a zero amount is not refused, and no currency stays none", () => {
+  const free = resolvedForEvent({eventId: "event1", currency: "JPY"}, 0);
+  assert.equal(free.preferences.currency.value, "JPY");
+  const input = intents();
+  input.currency = {mode: "clear"};
+  const cleared = resolvedForEvent(kathmandu, null, input);
+  assert.equal(cleared.preferences.currency.value, null);
+  assert.equal(cleared.preferences.expectedAmountMinor.value, null);
+  assert.deepEqual(cleared.seen, []);
 });
