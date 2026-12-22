@@ -5,7 +5,7 @@ import {
   eventAgeEligibility,
   assertPublicEventAge,
 } from "./eventProfileRequirements";
-import {newAccountProfile} from "./websiteAccount";
+import {newAccountProfile} from "./newAccount";
 import {
   isBookingReadyUserProfile,
   isSocialReadyUserProfile,

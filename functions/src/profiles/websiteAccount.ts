@@ -13,6 +13,7 @@ import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {isAccountReadyUserProfile} from "../shared/profileReadiness";
 import {organizerRelationshipId} from "../shared/relationshipDocuments";
+import {newAccountProfile} from "./newAccount";
 import {readAccountSections} from "./websiteAccountSections";
 import {validateManageWebsiteAccountCallablePayload} from
   "../shared/generated/validators/manageWebsiteAccountInput";
@@ -184,44 +185,6 @@ export function accountBirthDate(value: string, today: Date): Date {
     throw new HttpsError("invalid-argument", "Enter a valid date of birth.");
   }
   return birthday;
-}
-
-/** Storage defaults do not create questions or grant social visibility. */
-export function newAccountProfile(name: string, phone: string): Profile {
-  return {
-    name,
-    displayName: name,
-    firstName: "",
-    lastName: "",
-    phoneNumber: phone,
-    email: "",
-    profileComplete: false,
-    profilePhotos: [],
-    profilePrompts: [],
-    interestedInGenders: [],
-    minAgePreference: 18,
-    maxAgePreference: 99,
-    languages: [],
-    activityPreferences: {
-      running: {
-        paceMinSecsPerKm: 300,
-        paceMaxSecsPerKm: 420,
-        preferredDistances: [],
-        runningReasons: [],
-        preferredRunTimes: [],
-        version: 0,
-      },
-    },
-    prefsNewCatches: false,
-    prefsMessages: true,
-    prefsEventReminders: true,
-    prefsRunStatusUpdates: false,
-    prefsOrganizerUpdates: false,
-    prefsWeeklyDigest: false,
-    prefsShowOnMap: false,
-    prefsShowInCrossPaths: false,
-    prefsCrossPathsInvitations: false,
-  };
 }
 
 export const manageWebsiteAccount = onCall(

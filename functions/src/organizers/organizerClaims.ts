@@ -25,7 +25,7 @@ import {
 import {
   validateRequestOrganizerClaimCallablePayload,
 } from "../shared/generated/validators/requestOrganizerClaimInput";
-import {newAccountProfile} from "../profiles/websiteAccount";
+import {prepareMissingAccount} from "../profiles/newAccount";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {
@@ -87,26 +87,21 @@ export async function requestOrganizerClaimHandler(
   const organizerRef = db.collection("organizers").doc(data.organizerId);
   const requestRef = db.collection("organizerClaimRequests").doc(requestId);
   const deletedUserRef = db.collection("deletedUsers").doc(requesterUid);
-  const userRef = db.collection("users").doc(requesterUid);
-  const verifiedPhone = request.auth?.token?.phone_number;
   const transitionId = crypto.randomUUID();
   const recordedAt = new Date().toISOString();
 
   await db.runTransaction(async (tx) => {
-    const [organizerSnap, requestSnap, deletedUserSnap, userSnap] =
+    // Approval needs the claimant's account, which someone who only uses
+    // Catch Host does not have yet.
+    const [organizerSnap, requestSnap, deletedUserSnap, stageAccount] =
       await Promise.all([
         tx.get(organizerRef),
         tx.get(requestRef),
         tx.get(deletedUserRef),
-        tx.get(userRef),
+        prepareMissingAccount(tx, db, {uid: requesterUid,
+          name: data.requesterName,
+          verifiedPhone: request.auth?.token?.phone_number}),
       ]);
-    // Approval needs the claimant's account (name and verified phone). The
-    // website makes it before a claim; someone who only uses Catch Host has
-    // none yet, so the claim makes the same one from its own details.
-    const stageAccount = () => {
-      if (userSnap.exists || !verifiedPhone) return;
-      tx.set(userRef, newAccountProfile(data.requesterName, verifiedPhone));
-    };
     if (deletedUserSnap.exists) {
       throw new HttpsError(
         "failed-precondition",
