@@ -22,6 +22,7 @@ class HostTrialStatus {
     required this.startsAt,
     required this.endsAt,
     required this.daysLeft,
+    this.days,
   });
 
   factory HostTrialStatus.fromJson(Map<String, Object?> json) =>
@@ -30,6 +31,7 @@ class HostTrialStatus {
         startsAt: _dateOf(json['startsAtMillis']),
         endsAt: _dateOf(json['endsAtMillis']),
         daysLeft: json['daysLeft'] as int?,
+        days: json['days'] as int?,
       );
 
   /// The trial from a `hostOrganizerBillingViews` trial (#2306) at [now],
@@ -46,6 +48,7 @@ class HostTrialStatus {
           startsAt: startsAt,
           endsAt: endsAt,
           daysLeft: daysLeft,
+          days: days,
         );
     if (days == null) {
       return const HostTrialStatus(
@@ -75,6 +78,10 @@ class HostTrialStatus {
   final DateTime? startsAt;
   final DateTime? endsAt;
   final int? daysLeft;
+
+  /// How long this organizer's free trial is in all: 30 as standard, longer
+  /// for a founding host or a custom offer. Null when the terms are unset.
+  final int? days;
 
   /// When this status next changes by time alone: the trial starting, its
   /// days left ticking down, or it ending. Null when nothing will.

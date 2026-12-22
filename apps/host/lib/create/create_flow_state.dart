@@ -4,6 +4,7 @@ import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_host_app/create/create_event_prefill.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:flutter/foundation.dart';
 
@@ -164,6 +165,7 @@ class CreateFlowState {
     this.seriesEventIds = const <String>[],
     this.edit,
     this.error,
+    this.trial,
   });
 
   final Organizer organizer;
@@ -209,6 +211,11 @@ class CreateFlowState {
   final CreateEditFacts? edit;
   final Object? error;
 
+  /// The organizer's free trial, for the tickets step's fee note. Null while
+  /// it is read, when it cannot be read and for a host who is not the owner:
+  /// the note then says nothing about free days.
+  final HostTrialStatus? trial;
+
   /// Fields can change: false while saving and on a cancelled event.
   bool get canChange => !working && !(edit?.cancelled ?? false);
 
@@ -248,6 +255,7 @@ class CreateFlowState {
     CreateEditFacts? edit,
     Object? error,
     bool clearError = false,
+    HostTrialStatus? trial,
   }) => CreateFlowState(
     organizer: organizer,
     draft: draft ?? this.draft,
@@ -269,6 +277,7 @@ class CreateFlowState {
     seriesEventIds: seriesEventIds ?? this.seriesEventIds,
     edit: edit ?? this.edit,
     error: clearError ? null : error ?? this.error,
+    trial: trial ?? this.trial,
   );
 }
 

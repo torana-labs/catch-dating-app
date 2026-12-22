@@ -25,13 +25,26 @@ class CatchStepperRepeatButton extends StatefulWidget {
     required this.enabled,
     required this.onStep,
     this.visualAlignment = Alignment.center,
-  });
+  }) : _chip = false;
+
+  /// The step button inside a field's box: a soft grey chip with no outline,
+  /// the look of the dial-code chip in a phone field. `CatchStepperField`
+  /// places one at each end of its box.
+  const CatchStepperRepeatButton.chip({
+    super.key,
+    required this.icon,
+    required this.semanticLabel,
+    required this.enabled,
+    required this.onStep,
+    this.visualAlignment = Alignment.center,
+  }) : _chip = true;
 
   final IconData icon;
   final String semanticLabel;
   final bool enabled;
   final VoidCallback onStep;
   final AlignmentGeometry visualAlignment;
+  final bool _chip;
 
   @override
   State<CatchStepperRepeatButton> createState() =>
@@ -80,8 +93,7 @@ class _CatchStepperRepeatButtonState extends State<CatchStepperRepeatButton> {
 
   void _handlePointerMove(PointerMoveEvent event) {
     if (_pressedPointer != event.pointer) return;
-    final bounds =
-        Offset.zero & Size.square(CatchStepperRepeatButton.hitExtent);
+    final bounds = Offset.zero & _hitSize;
     if (!bounds.contains(event.localPosition)) {
       _pressedPointer = null;
       _stop();
@@ -93,6 +105,15 @@ class _CatchStepperRepeatButtonState extends State<CatchStepperRepeatButton> {
     _pressedPointer = null;
     _stop();
   }
+
+  /// A chip is as wide as it draws, so the number between two chips keeps
+  /// its room in a narrow box, and as tall as any step target.
+  Size get _hitSize => widget._chip
+      ? Size(
+          CatchFieldTokens.stepperChipExtent,
+          CatchStepperRepeatButton.hitExtent,
+        )
+      : Size.square(CatchStepperRepeatButton.hitExtent);
 
   void _repeatOnce() {
     if (!mounted || !_pressed || !widget.enabled) return;
@@ -135,13 +156,20 @@ class _CatchStepperRepeatButtonState extends State<CatchStepperRepeatButton> {
       scale: _pressed ? CatchFieldTokens.stepperPressedScale : 1,
       child: DecoratedBox(
         key: ValueKey('catch-field-stepper-${widget.semanticLabel}-visual'),
-        decoration: BoxDecoration(
-          color: t.surface,
-          borderRadius: BorderRadius.circular(CatchRadius.button),
-          border: border.all,
-        ),
+        decoration: widget._chip
+            ? BoxDecoration(
+                color: t.tile,
+                borderRadius: BorderRadius.circular(CatchRadius.xs),
+              )
+            : BoxDecoration(
+                color: t.surface,
+                borderRadius: BorderRadius.circular(CatchRadius.button),
+                border: border.all,
+              ),
         child: SizedBox.square(
-          dimension: CatchFieldTokens.stepperVisualExtent,
+          dimension: widget._chip
+              ? CatchFieldTokens.stepperChipExtent
+              : CatchFieldTokens.stepperVisualExtent,
           child: Icon(
             widget.icon,
             size: CatchFieldTokens.stepperGlyphExtent,
@@ -196,8 +224,8 @@ class _CatchStepperRepeatButtonState extends State<CatchStepperRepeatButton> {
                       ? const {WidgetState.focused}
                       : const {},
                   borderRadius: BorderRadius.circular(CatchRadius.button),
-                  child: SizedBox.square(
-                    dimension: CatchStepperRepeatButton.hitExtent,
+                  child: SizedBox.fromSize(
+                    size: _hitSize,
                     child: Align(
                       alignment: widget.visualAlignment,
                       child: visual,

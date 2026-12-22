@@ -25,10 +25,12 @@ import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_payments/data/host_organizer_bills_repository.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
@@ -112,7 +114,17 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     ref.listen(provider.select((s) => s.eventId), (previous, eventId) {
       if (previous == null && eventId != null) widget.onSaved?.call(eventId);
     });
-    final state = ref.watch(provider);
+    // The fee note on the tickets step names this organizer's own free
+    // days. Only the owner can read them.
+    final organizer = widget.organizer;
+    // While the record is being read, or if it cannot be read, the note
+    // falls back to its plain fee sentence: no trial is claimed.
+    final trial = organizer.isOwnedBy(widget.userId)
+        ? catchAsyncStateFromAsyncValue(
+            ref.watch(hostOrganizerBillingStatusProvider(organizer.id)),
+          ).value?.trial
+        : null;
+    final state = ref.watch(provider).copyWith(trial: trial);
     final today = _today;
     final handlers = _handlers(state);
     final Widget? overlay = switch (state.step) {
