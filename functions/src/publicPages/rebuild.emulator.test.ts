@@ -141,7 +141,7 @@ test("publishing builds valid organizer and event pages once",
       const plan = await planOrganizerScope(h.db, h.organizerId, at(0)());
       assert.deepEqual(plan.organizerPage, "create");
       assert.deepEqual(plan.eventPages,
-        {create: 5, update: 0, unchanged: 0, delete: 0});
+        {create: 6, update: 0, unchanged: 0, delete: 0});
       assert.equal((await h.pages()).page.exists, false);
       const first = await rebuildOrganizerScope(h.db, h.organizerId,
         {now: at(0), fanOut: false});
@@ -150,10 +150,11 @@ test("publishing builds valid organizer and event pages once",
       const {page, events, marker} = await h.pages();
       assert.equal(validateOrganizerPublicPageDocument(json(page.data())),
         true, JSON.stringify(validateOrganizerPublicPageDocument.errors));
+      // The cancelled event keeps a page for its shared links.
       assert.deepEqual(events.map((doc) => doc.id).sort(), [
-        h.rename("ext-public"), h.rename("legacy-club-only"),
-        h.rename("mixer-restricted"), h.rename("open-upcoming"),
-        h.rename("paid-past"),
+        h.rename("cancelled-event"), h.rename("ext-public"),
+        h.rename("legacy-club-only"), h.rename("mixer-restricted"),
+        h.rename("open-upcoming"), h.rename("paid-past"),
       ].sort());
       for (const doc of events) {
         assert.equal(validateEventPublicPageDocument(json(doc.data())), true,
@@ -225,7 +226,7 @@ test("suppression removes every page and a stale rebuild cannot revive it",
       const suppressed = await rebuildOrganizerScope(h.db, h.organizerId,
         {now: at(2000), fanOut: false});
       assert.equal(suppressed.organizerPage, "deleted");
-      assert.equal(suppressed.eventPagesDeleted, 5);
+      assert.equal(suppressed.eventPagesDeleted, 6);
       const late = await commitOrganizerScope(h.db, h.organizerId, stale,
         staleRead);
       assert.equal(late.status, "superseded");
@@ -240,7 +241,7 @@ test("suppression removes every page and a stale rebuild cannot revive it",
       const restored = await rebuildOrganizerScope(h.db, h.organizerId,
         {now: at(3000), fanOut: false});
       assert.equal(restored.organizerPage, "written");
-      assert.equal((await h.pages()).events.length, 5);
+      assert.equal((await h.pages()).events.length, 6);
     } finally {
       await h.close();
     }

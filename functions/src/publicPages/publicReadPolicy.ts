@@ -63,6 +63,15 @@ export function publicEventAuthorized(id: unknown, raw: unknown): boolean {
     !(data.organizerId && data.organizerId !== data.organizerId);
 }
 
+/** Was public until its organizer called it off. People still open its link,
+ * so it keeps a page that says so; no list, index or booking takes it.
+ */
+export function publicEventCancelled(id: unknown, raw: unknown): boolean {
+  const data = object(raw);
+  return data?.status === "cancelled" &&
+    publicEventAuthorized(id, {...data, status: "active"});
+}
+
 /** A link-only event keeps its own page for people with the link, but no
  * list, index or recommendation names it. Missing listing reads as listed.
  */

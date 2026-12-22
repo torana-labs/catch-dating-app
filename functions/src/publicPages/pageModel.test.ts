@@ -290,6 +290,91 @@ test("withdrawn events leave both pages; ambiguous ids lose the event page",
     assert(!pages.includes("draft-event"));
   });
 
+test("a cancelled event keeps a page that says so and leaves every list",
+  () => {
+    const parity = parityCase(everyVariant);
+    const cancel = (data: Record<string, unknown>) =>
+      buildOrganizerScope(sources(parity, {catchEvents: parity.catchEvents
+        .map((doc) => doc.id === "open-upcoming" ?
+          {...doc, data: {...doc.data, status: "cancelled", ...data}} : doc)}));
+    const {organizerPage, eventPages} = cancel({});
+    assert(organizerPage);
+    const listed = [...organizerPage.upcomingEvents,
+      ...organizerPage.pastMoments].map((item) => item.eventId);
+    assert(!listed.includes("open-upcoming"));
+    const page = eventPages.find((item) => item.eventId === "open-upcoming");
+    assert(page);
+    assert.equal(page.cancelled, true);
+    assert.equal(page.item.event.title, "Sunrise Social 5K");
+    assert.equal(page.organizer.upcomingEventCount,
+      organizerPage.upcomingEvents.length);
+    assert.equal(validateEventPublicPageDocument(stored(page)), true,
+      JSON.stringify(validateEventPublicPageDocument.errors));
+    for (const other of eventPages) {
+      assert(other.moreEvents.every((card) =>
+        card.eventId !== "open-upcoming"));
+      if (other !== page && other.eventId !== "cancelled-event") {
+        assert(!("cancelled" in other));
+      }
+    }
+    // Calling off an event nobody could see gives it no page.
+    for (const data of [{publicationState: "private"}, {synthetic: true}]) {
+      assert(cancel(data).eventPages.every((item) =>
+        item.eventId !== "open-upcoming"));
+    }
+  });
+
+test("an organizer's area, handle and main activity reach their page", () => {
+  const owned = parityCase("owner-created organizer in another live market");
+  const identity = (base: ParityCase, data: Record<string, unknown> = {},
+    overrides: Partial<OrganizerScopeSources> = {}) => {
+    const {organizerPage} = buildOrganizerScope(sources(base, {
+      organizer: {...base.organizer, data: {...base.organizer.data, ...data}},
+      ...overrides}));
+    assert(organizerPage);
+    assert.equal(validateOrganizerPublicPageDocument(stored(organizerPage)),
+      true, JSON.stringify(validateOrganizerPublicPageDocument.errors));
+    return organizerPage.identity;
+  };
+  assert.equal(identity(owned).area, "Race Course Road");
+  assert.equal(identity(owned).instagramHandle, "racecourseevents");
+  // Intake found the unclaimed page's handle; its owner has not given it.
+  const unclaimed = parityCase(everyVariant);
+  assert.equal(identity(unclaimed).area, "Race Course Road");
+  assert(!("instagramHandle" in identity(unclaimed)));
+  const bare = identity(owned, {area: " mumbai ",
+    instagramHandle: "https://example.test/not-a-handle"},
+  {catchEvents: [], externalEvents: []});
+  assert(!("area" in bare));
+  assert(!("instagramHandle" in bare));
+  assert(!("activityKind" in bare));
+
+  const kinds = built().organizerPage;
+  assert(kinds);
+  const shown = [...kinds.upcomingEvents, ...kinds.pastMoments]
+    .map((item) => item.event.activityKind);
+  const most = Math.max(...shown.map((kind) =>
+    shown.filter((other) => other === kind).length));
+  assert.equal(shown.filter((kind) =>
+    kind === kinds.identity.activityKind).length, most);
+});
+
+test("a price that moves with demand says where it starts", () => {
+  const parity = parityCase(everyVariant);
+  const label = (rules: unknown[], price: number) => {
+    const pages = built({catchEvents: parity.catchEvents.map((doc) =>
+      doc.id === "open-upcoming" ? {...doc, data: {...doc.data,
+        priceInPaise: price, publicRegistrationEnabled: false, eventPolicy: {
+          ...(doc.data.eventPolicy as object), pricing: {
+            basePriceInPaise: price, demandPricingRules: rules}}}} : doc)});
+    return pages.eventPages.find((page) => page.eventId === "open-upcoming")
+      ?.item.event.priceLabel;
+  };
+  assert.equal(label([], 49900), "₹499");
+  assert.equal(label([{stepInPaise: 5000}], 49900), "From ₹499");
+  assert.equal(label([{stepInPaise: 5000}], 0), "Free");
+});
+
 test("link-only events keep their page but leave every list", () => {
   const parity = parityCase(everyVariant);
   const linked = parity.catchEvents.map((doc) =>

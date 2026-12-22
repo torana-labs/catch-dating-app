@@ -311,8 +311,12 @@ jobs:
         run: |
           set -euo pipefail
           node website/scripts/next/channelState.mjs record next-candidate catch-website-next-preview build/next-preview/channel.json
+          # The service as the channel deploy left it: the Firebase CLI may
+          # have replaced this run's tag with its own (channelState.mjs).
+          gcloud run services describe catch-website-next-preview --project catch-dating-app-64e51 --region asia-south1 \
+            --format=json > build/next-preview/service-after-channel.json
           node website/scripts/next/channelState.mjs pinned build/next-preview/channel.json build/next-preview/service.json \
-            > build/next-preview/pinned-revision.json
+            build/next-preview/service-after-channel.json > build/next-preview/pinned-revision.json
           url="$(jq -er .url build/next-preview/channel.json)"
           node "$RELEASE_SOURCE/website/scripts/next/deployedSmoke.mjs" "$url" > build/next-preview/deployed-checks.json
       - name: Retain runtime and preview identities for acceptance
@@ -322,6 +326,7 @@ jobs:
           name: next-preview-serving-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             build/next-preview/service.json
+            build/next-preview/service-after-channel.json
             build/next-preview/image-digest.txt
             build/next-preview/hosting-preview.json
             build/next-preview/channel.json
