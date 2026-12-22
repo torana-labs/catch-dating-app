@@ -1,3 +1,4 @@
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -71,14 +72,14 @@ class HostAnalyticsMetricTile extends StatelessWidget {
                 locale,
               ).format(value.round()),
               HostAnalyticsFigure.money => NumberFormat.compactSimpleCurrency(
-                locale: _moneyLocale(locale, currencyCode),
+                locale: moneyFormatLocale(locale, currencyCode),
                 name: currencyCode,
-              ).format(value / 100),
+              ).format(_majorUnits(value, currencyCode)),
               HostAnalyticsFigure.moneyExact => NumberFormat.simpleCurrency(
-                locale: _moneyLocale(locale, currencyCode),
+                locale: moneyFormatLocale(locale, currencyCode),
                 name: currencyCode,
                 decimalDigits: 0,
-              ).format(value / 100),
+              ).format(_majorUnits(value, currencyCode)),
               HostAnalyticsFigure.rating => NumberFormat(
                 '0.0',
                 locale,
@@ -111,8 +112,8 @@ int? hostAnalyticsChangePercent(num value, num? previous) {
   return ((value - previous) / previous * 100).round();
 }
 
-/// Rupees in English group the Indian way: ₹1.48L, not ₹148K.
-String _moneyLocale(String locale, String? currencyCode) =>
-    currencyCode == 'INR' && locale.split(RegExp('[-_]')).first == 'en'
-    ? 'en_IN'
-    : locale;
+/// [minor] in whole units of [currencyCode], by the currency's own minor
+/// unit. Rupees in English still group the Indian way (₹1.48L, not ₹148K):
+/// see moneyFormatLocale.
+num _majorUnits(num minor, String? currencyCode) =>
+    minor / currencyDefinitionForCode(currencyCode).minorUnitFactor;

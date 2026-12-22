@@ -1,5 +1,6 @@
 import 'package:catch_host_app/organizer/organizer_state.dart';
 import 'package:catch_insights/parts/host_analytics_metric_tile.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/parts/organizer_page_tile.dart';
 import 'package:catch_payments/parts/host_organizer_bill_row.dart';
@@ -71,7 +72,7 @@ class OrganizerBody extends StatelessWidget {
                   : hostOrganizerMoney(
                       locale,
                       currency,
-                    ).format(billMinor / 100),
+                    ).format(currencyMajorUnits(billMinor, currency)),
               density: CatchIndexRowSize.regular,
               chevron: true,
               onTap: () => onAction(OrganizerAction.payments),
