@@ -5,6 +5,7 @@ import {
   type CollectionRoutingDeps,
 } from "../../payments/collectionRouting";
 import {PublicPaymentProcessor} from "./paymentProcessor";
+import {publicPaymentReturnUrl} from "./returnSurface";
 import {brandWebUrl} from "../../shared/generated/brand";
 import {
   PUBLIC_PAYMENT_COLLECTION,
@@ -35,10 +36,10 @@ export async function publicPaymentExecutionFor(
         amountPaise: payment.amountPaise,
         receipt: payment.receipt,
         // A hosted checkout returns the guest to the booking page, which
-        // asks the server for the payment's status.
+        // asks the server for the payment's status: the app's own address
+        // when the app prepared the checkout.
         page: {
-          returnUrl: brandWebUrl(`/booking/${encodeURIComponent(
-            payment.eventId)}?payment=${encodeURIComponent(paymentId)}`),
+          returnUrl: publicPaymentReturnUrl(payment, paymentId),
           websiteUrl: brandWebUrl("/"),
           title: payment.eventName,
           expiresAtMillis: payment.checkoutExpiresAt.toMillis(),

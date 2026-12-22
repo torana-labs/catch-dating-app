@@ -14,6 +14,18 @@ export 'package:catch_payments/domain/organizer_payment_method.dart';
 bool isOrganizerPaymentId(String? paymentId) =>
     paymentId != null && paymentId.startsWith('pp_');
 
+/// A ledger id exactly as the server writes it, and so as a payment return
+/// link (`/app/booking/<eventId>?payment=<paymentId>`) carries it.
+bool isOrganizerPaymentLinkId(String? value) =>
+    value != null && _paymentLinkId.hasMatch(value);
+
+final _paymentLinkId = RegExp(r'^pp_[a-f0-9]{32}$');
+
+/// The `payment` a return link (`/app/booking/<eventId>?payment=<paymentId>`)
+/// carries, or empty when it carries none. A missing or malformed id is
+/// kept, so the app says the link is not valid.
+String paymentIdFromReturnLink(Uri uri) => uri.queryParameters['payment'] ?? '';
+
 final class OrganizerCheckout {
   const OrganizerCheckout({
     required this.publicToken,

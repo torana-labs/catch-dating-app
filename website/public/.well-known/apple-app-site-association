@@ -6,12 +6,36 @@
         "appID": "2HQBK4UMUT.com.catchdates.app",
         "paths": [
           "/clubs/run-clubs/*"
+        ],
+        "components": [
+          {
+            "/": "/clubs/run-clubs/*"
+          },
+          {
+            "/": "/app/booking/*",
+            "?": {
+              "payment": "pp_*"
+            },
+            "comment": "A hosted payment page returns a guest who paid in the app here with our paymentId. The website's /booking/* stays in the browser."
+          }
         ]
       },
       {
         "appID": "2HQBK4UMUT.com.catchdates.app.dev",
         "paths": [
           "/clubs/run-clubs/*"
+        ],
+        "components": [
+          {
+            "/": "/clubs/run-clubs/*"
+          },
+          {
+            "/": "/app/booking/*",
+            "?": {
+              "payment": "pp_*"
+            },
+            "comment": "A hosted payment page returns a guest who paid in the app here with our paymentId. The website's /booking/* stays in the browser."
+          }
         ]
       }
     ]

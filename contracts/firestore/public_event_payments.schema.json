@@ -243,6 +243,10 @@
           "type": "null"
         }
       ]
+    },
+    "returnSurface": {
+      "const": "app",
+      "description": "Present only for a checkout the guest app prepared: a provider's hosted page returns the guest to /app/booking/<eventId>?payment=<paymentId>, the one address that opens the app. Absent means the website's /booking/<eventId> address. Kept so an order recovered later returns to the same place."
     }
   },
   "x-firestore-collection": "guestPayments",

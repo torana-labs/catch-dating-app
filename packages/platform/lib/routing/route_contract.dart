@@ -72,6 +72,10 @@ enum Routes {
   paymentHistoryScreen('/payment-history', AppRouteAudience.consumer),
   myMembershipsScreen('/memberships', AppRouteAudience.consumer),
   paymentConfirmationScreen('/payment-confirmation', AppRouteAudience.consumer),
+  // Where a provider's hosted page returns a guest who paid in the app, with
+  // `?payment=<paymentId>`. The app's own checkouts alone use it; the
+  // website redirects it to `/booking/:eventId` for a guest without the app.
+  paymentReturnScreen('/app/booking/:eventId', AppRouteAudience.consumer),
   hostHomeScreen('/host', AppRouteAudience.host),
   hostTodayScreen('/host/today', AppRouteAudience.host),
   hostStartScreen('/host/start', AppRouteAudience.host),

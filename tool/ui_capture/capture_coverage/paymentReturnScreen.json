@@ -1,0 +1,6 @@
+{
+  "routeId": "paymentReturnScreen",
+  "status": "excluded",
+  "priority": "P3",
+  "reason": "Route needs a live checkout status for its payment id; capture only with deterministic checkout status."
+}
