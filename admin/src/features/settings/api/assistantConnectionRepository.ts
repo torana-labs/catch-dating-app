@@ -26,6 +26,22 @@ export type AssistantAccess = {permissions: AssistantPermission[]; organizerIds?
 
 export type AssistantOrganizer = {organizerId: string; name: string; city: string | null};
 
+/** An assistant with access to Sales, or whose access has run out. */
+export type ConnectedAssistant = {
+  clientId: string;
+  /** What the connected app calls itself; null when no app is signed in. */
+  appName: string | null;
+  connected: boolean;
+  lastActiveAt: string | null;
+  permissions: AssistantPermission[];
+  /** Actions outside those permissions, given through the HTTP API. */
+  otherActions: string[];
+  organizers: "queue" | Array<{organizerId: string; name: string | null}>;
+  delegationId: string | null;
+  expiresAt: string | null;
+  ended: boolean;
+};
+
 async function call<Request extends object, Response>(name: string, payload: Request): Promise<Response> {
   const {validateAdminCallableRequest, validateAdminCallableResponse} = await loadAdminCallableValidators(name);
   validateAdminCallableRequest(name, payload);
@@ -50,6 +66,28 @@ export async function decideAssistantConnection(input: {
 }): Promise<{redirectUrl: string}> {
   if (dataMode() === "sample") throw new Error("Connections aren't available with sample data.");
   return call("adminDecideAssistantConnection", input);
+}
+
+export async function listConnectedAssistants(): Promise<ConnectedAssistant[]> {
+  if (dataMode() === "sample") {
+    const days = (count: number) => new Date(Date.now() + count * 86_400_000).toISOString();
+    return [
+      {clientId: "example-drafter", appName: null, connected: false, lastActiveAt: null, permissions: ["draft", "records"],
+        otherActions: [], organizers: [{organizerId: "example-run-club", name: "Example Run Club"},
+          {organizerId: "example-supper-club", name: "Example Supper Club"}],
+        delegationId: "access-example-drafter", expiresAt: days(-2), ended: true},
+      {clientId: "example-agent", appName: "Example assistant", connected: true, lastActiveAt: days(0), permissions: ["send"],
+        otherActions: [], organizers: "queue", delegationId: "access-example-agent", expiresAt: days(62), ended: false},
+    ];
+  }
+  return (await call<object, {assistants: ConnectedAssistant[]}>("adminListAssistantConnections", {})).assistants;
+}
+
+export async function updateConnectedAssistant(input:
+  {clientId: string; decision: "renew"; delegationId: string} | {clientId: string; decision: "revoke"}):
+  Promise<{expiresAt: string | null}> {
+  if (dataMode() === "sample") throw new Error("Assistants can't be changed with sample data.");
+  return call("adminUpdateAssistantConnection", input);
 }
 
 /** Organizers with a Sales account whose name matches, to limit an assistant to. */

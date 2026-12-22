@@ -6,4 +6,5 @@ export {
 } from "./http";
 export {
   adminDecideAssistantConnection, adminGetAssistantConnection,
+  adminListAssistantConnections, adminUpdateAssistantConnection,
 } from "./connectionCallables";
