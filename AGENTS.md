@@ -60,8 +60,8 @@ accountable owner and next action.
 |---|---|---|
 | Flutter architecture, controllers, async, errors, widget ownership | `docs/app_architecture.md` | Focused tests/analyzer and registered architecture checks |
 | Documentation cleanup | `docs/README.md` | Source metadata, link/reference, and relevant owner checks |
-| Design system or app UI | `docs/design_language.md`, `docs/design_parity/README.md`, `docs/widget_catalog.md` | Widgetbook/contracts, design checks, focused Flutter tests |
-| Catch UI lint/composition | `docs/app_architecture.md`, `design/components/README.md`, `design/screens/catch.screens.json` | `bash tool/check_catch_ui_lints.sh` and relevant composition checks |
+| Design system or app UI | `docs/ui_rules.md`, `design/components/README.md` | Catch UI lint gate, the Host audit for Host screens, focused Flutter tests, before and after images when the look changes |
+| Catch UI lint/composition | `docs/app_architecture.md`, `design/components/README.md`, `design/screens/README.md` | `bash tool/check_catch_ui_lints.sh` and relevant composition checks |
 | Data contracts, Firestore, Functions | `docs/data_contracts.md`, `docs/backend_operation_catalog.md` | `./tool/check_data_contract.sh` when behavior changes |
 | Durable operations workflows | `docs/operations_platform.md`, `contracts/operations/README.md` | Operations tests/checks plus focused Functions/admin checks |
 | Release, deploy, CI, environments | `docs/release_operations.md`, `docs/web_surface_architecture.md` | Local CI-equivalent checks and exact workflow/deploy-state verification |

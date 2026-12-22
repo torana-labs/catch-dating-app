@@ -103,13 +103,15 @@ certify the prose, execute linked behavioral examples, or prove deployment.
   feature folder shape, dependency direction, screen/controller/repository
   ownership, async state boundaries, error surfaces, UI layout/scroll/sizing
   rules, widget ownership, controller patterns, and enforcement policy.
-- `docs/design_language.md`: **visual identity source of truth** — palette, typography,
-  activity-color system, photo grading, metaphors, and the UI elevation roadmap.
+- `docs/ui_rules.md`: **the visual rules** — registers, page, top bar, text
+  roles, blocks, rows, controls, badges, color, fit and states, each with its
+  check.
 - `docs/data_contracts.md`: Firestore documents, schema generation,
   relationship documents, migration policy, and rules-test workflow.
 - `docs/backend_operation_catalog.md`: which writes are client-owned,
   callable-owned, trigger-owned, or server-only.
-- `docs/widget_catalog.md`: widget inventory and reusable component ownership.
+- `design/components/README.md`: the component registry and reusable component
+  ownership.
 - `docs/event_success.md`: live event-success architecture, contracts, QA, and
   product guardrails.
 
