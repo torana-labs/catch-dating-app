@@ -47,6 +47,7 @@ abstract class Organizer with _$Organizer {
     @JsonKey(name: 'followerCount') @Default(0) int memberCount,
     @Default(0.0) double rating,
     @Default(0) int reviewCount,
+    @Default(0) int verifiedReviewCount,
     @NullableTimestampConverter() DateTime? nextEventAt,
     String? nextEventLabel,
     String? instagramHandle,
@@ -113,6 +114,14 @@ abstract class Organizer with _$Organizer {
   }
 
   int get followerCount => memberCount;
+
+  /// The rating with the reviews behind it, or null before there are any.
+  /// Only reviews from people who attended move the rating, so a screen shows
+  /// it with their count, never with [reviewCount], which counts every review.
+  ({double average, int count})? get verifiedRating =>
+      verifiedReviewCount > 0 && rating > 0
+      ? (average: rating, count: verifiedReviewCount)
+      : null;
 
   String? get logoPhotoUrl => logoPhoto?.thumbnailOrUrl ?? profileImageUrl;
 
