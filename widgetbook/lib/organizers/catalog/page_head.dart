@@ -1,7 +1,7 @@
-import 'package:catch_events/domain/event_extensions.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_pages/organizer/widgets/organizer_identity_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_rail_section.dart';
+import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -24,7 +24,6 @@ OrganizerDetailFollowState _followState({
   bool pushNotificationsEnabled = false,
 }) {
   return OrganizerDetailFollowState(
-    organizer: widgetbookOrganizerOrganizer,
     isMember: isMember,
     isAuthenticated: isAuthenticated,
     isMutating: isMutating,
@@ -45,15 +44,15 @@ Widget organizerPageCoverStates(BuildContext context) {
     children: [
       WidgetbookPageStateCard(
         label: 'photo cover',
-        child: OrganizerPageCover(
-          organizer: widgetbookOrganizerOrganizer,
+        child: OrganizerPageCover.of(
+          buildOrganizerPage(widgetbookOrganizerOrganizer),
           bleed: false,
         ),
       ),
       WidgetbookPageStateCard(
         label: 'format colour, no photo',
-        child: OrganizerPageCover(
-          organizer: widgetbookOrganizerMinimalOrganizer,
+        child: OrganizerPageCover.of(
+          buildOrganizerPage(widgetbookOrganizerMinimalOrganizer),
           bleed: false,
         ),
       ),
@@ -74,13 +73,16 @@ Widget organizerIdentitySectionStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'verified, followers and rating',
         child: OrganizerIdentitySection(
-          organizer: widgetbookOrganizerOrganizer,
+          page: buildOrganizerPage(
+            widgetbookOrganizerOrganizer,
+            verified: true,
+          ),
         ),
       ),
       WidgetbookPageStateCard(
         label: 'new listing, no stats',
         child: OrganizerIdentitySection(
-          organizer: widgetbookOrganizerMinimalOrganizer,
+          page: buildOrganizerPage(widgetbookOrganizerMinimalOrganizer),
         ),
       ),
     ],
@@ -166,9 +168,9 @@ Widget organizerNextUpSectionStates(BuildContext context) {
     children: [
       for (final event in widgetbookOrganizerEvents.take(2))
         WidgetbookPageStateCard(
-          label: event.title,
+          label: pageEventOf(event).title,
           child: OrganizerNextUpSection(
-            event: event,
+            event: pageEventOf(event),
             now: widgetbookOrganizerNow,
             onOpen: widgetbookNoop,
           ),
@@ -183,7 +185,8 @@ Widget organizerNextUpSectionStates(BuildContext context) {
   path: '[Club Detail]/Sections',
 )
 Widget organizerSocialsSectionStates(BuildContext context) {
-  final state = OrganizerDetailBodyState.fromDomain(
+  final state = OrganizerDetailBodyState.fromPage(
+    page: buildOrganizerPage(widgetbookOrganizerOrganizer),
     organizer: widgetbookOrganizerOrganizer,
   );
   return WidgetbookScrollCatalogFrame(

@@ -31,6 +31,7 @@ import 'package:catch_platform/theme/material_sdk_bridge.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
+import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show AsyncData, AsyncValue;
 import 'package:go_router/go_router.dart';
@@ -230,20 +231,15 @@ List<Object> hostOperationsProviderOverrides({
     for (final organizer in organizersById.values)
       organizerDetailViewModelProvider(organizer.id).overrideWithValue(
         AsyncData<OrganizerDetailViewModel?>(
-          OrganizerDetailViewModel(
-            organizer: organizer,
-            isHost: true,
-            isMember: false,
-            upcomingEvents: switch (organizerEvents[organizer.id]) {
+          _pagePreview(
+            organizer,
+            uid: uid,
+            events: switch (organizerEvents[organizer.id]) {
               AsyncData<List<Event>>(:final value) => value,
               _ =>
                 HostOperationsFixtures.eventsByOrganizer[organizer.id] ??
                     const <Event>[],
             },
-            reviews: const [],
-            userProfile: HostOperationsFixtures.owner,
-            uid: uid,
-            isAuthenticated: true,
           ),
         ),
       ),
@@ -260,6 +256,24 @@ List<Object> hostOperationsProviderOverrides({
           ),
         ),
   ];
+}
+
+OrganizerDetailViewModel _pagePreview(
+  Organizer organizer, {
+  required String uid,
+  required List<Event> events,
+}) {
+  final page = buildOrganizerPage(organizer, events: events);
+  return OrganizerDetailViewModel(
+    page: page,
+    organizer: organizer,
+    isHost: true,
+    isMember: false,
+    upcomingEvents: page.upcomingEvents,
+    userProfile: HostOperationsFixtures.owner,
+    uid: uid,
+    isAuthenticated: true,
+  );
 }
 
 List<HostAttentionItem> captureTodayAttentionItems(

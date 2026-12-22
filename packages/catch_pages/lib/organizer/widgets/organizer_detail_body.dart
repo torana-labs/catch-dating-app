@@ -53,14 +53,14 @@ class OrganizerDetailBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final organizer = state.organizer;
+    final page = state.page;
     final selectEvent = onEventSelected;
     final nextEvent = state.nextEvent;
     final followState = state.followState;
     final compact =
         CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
 
-    final identity = OrganizerIdentitySection(organizer: organizer);
+    final identity = OrganizerIdentitySection(page: page);
     final follow = followState == null
         ? null
         : OrganizerFollowSection(state: followState, handlers: followHandlers);
@@ -78,39 +78,30 @@ class OrganizerDetailBody extends StatelessWidget {
             onSelected: onContactSelected,
           );
     final events = OrganizerEventsSection(
-      organizerName: organizer.name,
+      organizerName: page.name,
       events: state.upcomingEvents,
       onEventSelected: selectEvent,
     );
     // Guests join plans from the page; hosts manage them in the Host app.
     final memberships = !state.isHost && state.isAuthenticated
         ? HostMembershipPlansSection(
-            organizerId: organizer.id,
+            organizerId: page.organizerId,
             // The organizer's market currency, as the Host app prices plans.
-            currency: currencyCodeForCityName(organizer.location),
+            currency: currencyCodeForCityName(page.city),
           )
         : null;
-    final moments = organizer.organizerPhotos.isEmpty
+    final moments = page.photos.isEmpty
         ? null
-        : OrganizerMomentsSection(organizer: organizer);
-    final reviews = state.showReviews
-        ? OrganizerRatingSection(
-            organizer: organizer,
-            reviews: state.reviews,
-            currentUid: state.uid,
-          )
-        : null;
-    final about = OrganizerAboutSection.hasContent(organizer)
-        ? OrganizerAboutSection(
-            organizer: organizer,
-            messageableHostUids: state.messageableHostUids,
-            isMessageHostPending: state.isMessageHostPending,
-            onViewHostProfile: !state.isAuthenticated
-                ? null
-                : onViewHostProfile,
-            onMessageHost: onMessageHost,
-          )
-        : null;
+        : OrganizerMomentsSection(page: page);
+    final reviews = OrganizerRatingSection(page: page);
+    final about = OrganizerAboutSection(
+      page: page,
+      hosts: state.hosts,
+      messageableHostUids: state.messageableHostUids,
+      isMessageHostPending: state.isMessageHostPending,
+      onViewHostProfile: !state.isAuthenticated ? null : onViewHostProfile,
+      onMessageHost: onMessageHost,
+    );
 
     // Wider windows put Follow and Share beside who they are, at the
     // website's actions width; below expanded they stack under it.
@@ -127,13 +118,13 @@ class OrganizerDetailBody extends StatelessWidget {
             children: [identity, follow],
           );
     final side = [?nextUp, ?socials];
-    final main = [events, ?memberships, ?moments, ?reviews, ?about];
+    final main = [events, ?memberships, ?moments, reviews, about];
 
     if (compact) {
       return CatchStack(
         gap: CatchStackGap.none,
         children: [
-          OrganizerPageCover(organizer: organizer, bleed: true),
+          OrganizerPageCover.of(page, bleed: true),
           CatchPageBody(
             child: CatchStack(
               gap: CatchStackGap.section,
@@ -155,7 +146,7 @@ class OrganizerDetailBody extends StatelessWidget {
           child: CatchStack(
             gap: CatchStackGap.section,
             children: [
-              OrganizerPageCover(organizer: organizer, bleed: false),
+              OrganizerPageCover.of(page, bleed: false),
               head,
               if (side.isEmpty)
                 mainColumn

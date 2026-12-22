@@ -10,28 +10,26 @@ part of 'organizer_detail_view_model.dart';
 // ignore_for_file: type=lint, type=warning
 /// **Pattern D: View-model provider**
 ///
-/// Watches the club, events, reviews, user profile, and auth streams and
-/// combines them into a single [OrganizerDetailViewModel].
+/// Combines the organizer's page record with what depends on the reader: who
+/// they are, whether they follow, and whether they run it.
 ///
-/// Club, events, and auth identity are blocking because they control the main
-/// route and schedule. Reviews, profile, and membership state are secondary;
-/// they hydrate the detail screen when available without hiding newly-created
-/// events behind the route's placeholder body.
-// provider-graph: high-fan-out:organizerDetailViewModelProvider accepted -- One organizer page read: the organizer, its events, reviews, the viewer's identity, profile and follow, and the screen clock that decides which events are upcoming, so a capture or test can fix the time.
+/// A guest reads the published page. The Host app opens the same screen as a
+/// preview and reads the page as publishing now would build it, so a draft
+/// shows there before anyone else can see it.
+// provider-graph: high-fan-out:organizerDetailViewModelProvider accepted -- One organizer page read: the page record, the organizer behind it, the viewer's identity, profile and follow, and the screen clock that decides which events are still to come, so a capture or test can fix the time.
 
 @ProviderFor(organizerDetailViewModel)
 final organizerDetailViewModelProvider = OrganizerDetailViewModelFamily._();
 
 /// **Pattern D: View-model provider**
 ///
-/// Watches the club, events, reviews, user profile, and auth streams and
-/// combines them into a single [OrganizerDetailViewModel].
+/// Combines the organizer's page record with what depends on the reader: who
+/// they are, whether they follow, and whether they run it.
 ///
-/// Club, events, and auth identity are blocking because they control the main
-/// route and schedule. Reviews, profile, and membership state are secondary;
-/// they hydrate the detail screen when available without hiding newly-created
-/// events behind the route's placeholder body.
-// provider-graph: high-fan-out:organizerDetailViewModelProvider accepted -- One organizer page read: the organizer, its events, reviews, the viewer's identity, profile and follow, and the screen clock that decides which events are upcoming, so a capture or test can fix the time.
+/// A guest reads the published page. The Host app opens the same screen as a
+/// preview and reads the page as publishing now would build it, so a draft
+/// shows there before anyone else can see it.
+// provider-graph: high-fan-out:organizerDetailViewModelProvider accepted -- One organizer page read: the page record, the organizer behind it, the viewer's identity, profile and follow, and the screen clock that decides which events are still to come, so a capture or test can fix the time.
 
 final class OrganizerDetailViewModelProvider
     extends
@@ -43,14 +41,13 @@ final class OrganizerDetailViewModelProvider
     with $Provider<AsyncValue<OrganizerDetailViewModel?>> {
   /// **Pattern D: View-model provider**
   ///
-  /// Watches the club, events, reviews, user profile, and auth streams and
-  /// combines them into a single [OrganizerDetailViewModel].
+  /// Combines the organizer's page record with what depends on the reader: who
+  /// they are, whether they follow, and whether they run it.
   ///
-  /// Club, events, and auth identity are blocking because they control the main
-  /// route and schedule. Reviews, profile, and membership state are secondary;
-  /// they hydrate the detail screen when available without hiding newly-created
-  /// events behind the route's placeholder body.
-  // provider-graph: high-fan-out:organizerDetailViewModelProvider accepted -- One organizer page read: the organizer, its events, reviews, the viewer's identity, profile and follow, and the screen clock that decides which events are upcoming, so a capture or test can fix the time.
+  /// A guest reads the published page. The Host app opens the same screen as a
+  /// preview and reads the page as publishing now would build it, so a draft
+  /// shows there before anyone else can see it.
+  // provider-graph: high-fan-out:organizerDetailViewModelProvider accepted -- One organizer page read: the page record, the organizer behind it, the viewer's identity, profile and follow, and the screen clock that decides which events are still to come, so a capture or test can fix the time.
   OrganizerDetailViewModelProvider._({
     required OrganizerDetailViewModelFamily super.from,
     required String super.argument,
@@ -106,18 +103,17 @@ final class OrganizerDetailViewModelProvider
 }
 
 String _$organizerDetailViewModelHash() =>
-    r'9c33c925684ae043757a7fd3c3848bf1dacf15fc';
+    r'cf94c5c8669287eefcfe7dca194c21649ed8e3ca';
 
 /// **Pattern D: View-model provider**
 ///
-/// Watches the club, events, reviews, user profile, and auth streams and
-/// combines them into a single [OrganizerDetailViewModel].
+/// Combines the organizer's page record with what depends on the reader: who
+/// they are, whether they follow, and whether they run it.
 ///
-/// Club, events, and auth identity are blocking because they control the main
-/// route and schedule. Reviews, profile, and membership state are secondary;
-/// they hydrate the detail screen when available without hiding newly-created
-/// events behind the route's placeholder body.
-// provider-graph: high-fan-out:organizerDetailViewModelProvider accepted -- One organizer page read: the organizer, its events, reviews, the viewer's identity, profile and follow, and the screen clock that decides which events are upcoming, so a capture or test can fix the time.
+/// A guest reads the published page. The Host app opens the same screen as a
+/// preview and reads the page as publishing now would build it, so a draft
+/// shows there before anyone else can see it.
+// provider-graph: high-fan-out:organizerDetailViewModelProvider accepted -- One organizer page read: the page record, the organizer behind it, the viewer's identity, profile and follow, and the screen clock that decides which events are still to come, so a capture or test can fix the time.
 
 final class OrganizerDetailViewModelFamily extends $Family
     with
@@ -136,14 +132,13 @@ final class OrganizerDetailViewModelFamily extends $Family
 
   /// **Pattern D: View-model provider**
   ///
-  /// Watches the club, events, reviews, user profile, and auth streams and
-  /// combines them into a single [OrganizerDetailViewModel].
+  /// Combines the organizer's page record with what depends on the reader: who
+  /// they are, whether they follow, and whether they run it.
   ///
-  /// Club, events, and auth identity are blocking because they control the main
-  /// route and schedule. Reviews, profile, and membership state are secondary;
-  /// they hydrate the detail screen when available without hiding newly-created
-  /// events behind the route's placeholder body.
-  // provider-graph: high-fan-out:organizerDetailViewModelProvider accepted -- One organizer page read: the organizer, its events, reviews, the viewer's identity, profile and follow, and the screen clock that decides which events are upcoming, so a capture or test can fix the time.
+  /// A guest reads the published page. The Host app opens the same screen as a
+  /// preview and reads the page as publishing now would build it, so a draft
+  /// shows there before anyone else can see it.
+  // provider-graph: high-fan-out:organizerDetailViewModelProvider accepted -- One organizer page read: the page record, the organizer behind it, the viewer's identity, profile and follow, and the screen clock that decides which events are still to come, so a capture or test can fix the time.
 
   OrganizerDetailViewModelProvider call(String organizerId) =>
       OrganizerDetailViewModelProvider._(argument: organizerId, from: this);
