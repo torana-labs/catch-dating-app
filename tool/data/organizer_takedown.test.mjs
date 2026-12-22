@@ -286,10 +286,13 @@ test("verify fails until everything is gone and suppressed, then passes with the
   await assert.rejects(cli(w, "verify", ["--site-origin", "https://www.example.com"]), /Verification found/u);
   w.deps.fetchImpl = createFakeFetch({sitemap: "<loc>https://www.example.com/organizers/lantern-trail-runners/</loc>"}).fetchImpl;
   await assert.rejects(cli(w, "verify", ["--site-origin", "https://www.example.com"]), /Verification found/u);
-  // A city plan still naming the organiser fails it too.
+  // A city's plans or directory still naming the organiser fails it too.
   w.deps.fetchImpl = createFakeFetch().fetchImpl;
-  w.db.docs.set("cityPlans/pune", {organizers: [{organizerId: CASE_ORGANIZER}]});
-  await assert.rejects(cli(w, "verify"), /Verification found/u);
+  for (const document of ["cityPlans/pune", "organizerDirectory/pune"]) {
+    w.db.docs.set(document, {organizers: [{organizerId: CASE_ORGANIZER}]});
+    await assert.rejects(cli(w, "verify"), /Verification found/u, document);
+    w.db.docs.delete(document);
+  }
 });
 
 // bq's global flags; everything else (--max_rows, --parameter, --dry_run...) belongs after the command.

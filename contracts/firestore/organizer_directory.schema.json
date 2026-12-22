@@ -1,0 +1,126 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/organizer_directory.schema.json",
+  "title": "OrganizerDirectoryDocument",
+  "description": "Read model listing every organizer with a public page in one city, stored at organizerDirectory/{citySlug}: just what the claim search and the sitemap need, so neither reads whole pages. Functions build it from the published organizer page read models, with the city's plans, and it adds no publication rule of its own. It never holds contact details, owner identities or guest data. Only the Admin SDK reads it.",
+  "type": "object",
+  "additionalProperties": false,
+  "x-firestore-collection": "organizerDirectory",
+  "x-firestore-path": "organizerDirectory/{citySlug}",
+  "x-document-id-field": "citySlug",
+  "x-catch-ownership": "trigger-owned",
+  "x-owner": "functions/src/cityPlans: the organizer page trigger and the hourly rebuild. No client reads or writes.",
+  "required": [
+    "schemaVersion",
+    "citySlug",
+    "builtAt",
+    "organizers"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "citySlug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "maxLength": 60
+    },
+    "builtAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    },
+    "organizers": {
+      "type": "array",
+      "description": "In organizer id order. A city with more public pages than one rebuild reads keeps its last directory rather than a partial one.",
+      "maxItems": 500,
+      "items": {
+        "$ref": "#/definitions/directoryOrganizer"
+      }
+    }
+  },
+  "definitions": {
+    "directoryOrganizer": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One organizer as the claim search lists it, with the page addresses the sitemap needs.",
+      "required": [
+        "organizerId",
+        "slug",
+        "path",
+        "legacyPaths",
+        "name",
+        "category",
+        "city",
+        "region",
+        "formats",
+        "claimStatus",
+        "indexed",
+        "eventPaths"
+      ],
+      "properties": {
+        "organizerId": {
+          "$ref": "../shared/public_page_common.schema.json#/definitions/publicDocumentId"
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "$ref": "../shared/public_page_common.schema.json#/definitions/organizerPath"
+        },
+        "legacyPaths": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "../shared/public_page_common.schema.json#/definitions/organizerPath"
+          }
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1
+        },
+        "region": {
+          "type": "string"
+        },
+        "formats": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "claimStatus": {
+          "type": "string",
+          "description": "open: anyone may ask to claim the page. inReview: a claim is being checked. owned: someone already answers for the page. closed: nobody owns it, and it is not taking claims.",
+          "enum": [
+            "open",
+            "inReview",
+            "owned",
+            "closed"
+          ]
+        },
+        "indexed": {
+          "type": "boolean",
+          "description": "Whether search engines may list the page, and so whether the sitemap names it and its events."
+        },
+        "eventPaths": {
+          "type": "array",
+          "description": "The pages of the events the organizer's page lists, upcoming then past. Empty when indexed is false.",
+          "maxItems": 74,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "../shared/public_page_common.schema.json#/definitions/eventPath"
+          }
+        }
+      }
+    }
+  }
+}

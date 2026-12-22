@@ -1,0 +1,30 @@
+{
+  "id": "organizerDirectory",
+  "path": "organizerDirectory/{citySlug}",
+  "rulesMatch": "/organizerDirectory/{citySlug}",
+  "typescriptInterface": "OrganizerDirectoryDocument",
+  "dartModel": null,
+  "rulesTestFile": "functions/test/rules/organizers.rules.test.cjs",
+  "rulesTestNames": [
+    "keeps the organizer directory server-only"
+  ],
+  "owner": "Website organizer directory read model",
+  "writerContext": "website",
+  "read": "server only; the website server reads one document per city with the Admin SDK",
+  "write": "server only; rebuilt with the city's plans from organizer page read models by functions/src/cityPlans",
+  "exportedFunctions": [
+    "onCityPlansOrganizerPageWritten",
+    "onDiscoverySettingsWritten",
+    "rebuildCityPlansHourly"
+  ],
+  "migrationNotes": [
+    "The hourly rebuild creates every launched and planned city's document; no backfill script is needed.",
+    "A city that has not launched has an empty directory, because its organizers' pages stay withheld until it launches."
+  ],
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "cityPlans is read on every home, Explore and city page view and holds only what those pages draw. The claim search and the sitemap need every organizer's claim state and every event address in the city; adding those there would grow the busiest read, and a directory that fails its contract would take the city's plans down with it.",
+    "readers": [
+      "website/src/server/repositories/publicPageRepository.ts"
+    ]
+  }
+}
