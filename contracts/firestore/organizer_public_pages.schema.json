@@ -94,6 +94,31 @@
         "logo": {
           "$ref": "../public/website_host_listing_projection.schema.json#/definitions/logo"
         },
+        "photos": {
+          "type": "array",
+          "description": "The host's own uploaded photos in their order, approved for showing; the first is the page's cover. Absent when there are none and on pages nobody has claimed.",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["url", "thumbnailUrl"],
+            "properties": {
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https://",
+                "maxLength": 2048
+              },
+              "thumbnailUrl": {
+                "type": ["string", "null"],
+                "format": "uri",
+                "pattern": "^https://",
+                "maxLength": 2048
+              }
+            }
+          }
+        },
         "formats": {
           "type": "array",
           "maxItems": 40,

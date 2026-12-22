@@ -22,6 +22,14 @@ describe("CatchPhotoTile", () => {
     expect(screen.queryByRole("img")).toBeNull();
   });
 
+  it("shows a photo without words on its own, with no caption or scrim over it", () => {
+    render(<CatchPhotoTile imageAlt="Photo 2 from Lantern Lane Runners" imageUrl="/a.jpg" />);
+    const figure = screen.getByRole("figure");
+    expect(figure.querySelector("figcaption")).toBeNull();
+    expect(figure.querySelector("[data-scrim]")).toBeNull();
+    expect(screen.getByRole("img", {name: "Photo 2 from Lantern Lane Runners"})).toBeTruthy();
+  });
+
   it("marks an empty slot on white and ignores a photo", () => {
     render(<CatchPhotoTile caption="once the club claims the page" imageUrl="/a.jpg" placeholder title="Photos go here" />);
     const figure = screen.getByRole("figure");

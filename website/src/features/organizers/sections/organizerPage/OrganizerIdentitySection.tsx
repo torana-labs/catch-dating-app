@@ -18,7 +18,7 @@ import {activePhoneCountry} from "@content/markets";
 
 /**
  * The hero across the content width (owner-approved layout, 17 Nov 2026):
- * the cover, a past event's photo or the organiser's colour, with the logo
+ * the cover, the host's photo, a past event's or the organiser's colour, with the logo
  * over its foot; then the name with its verified seal, the generated page's
  * tag with Claim and Report or remove right under it (listings plan B4,
  * 19 Nov 2026), the women-led label, the headline, the place, and one line of numbers
@@ -67,6 +67,7 @@ export function OrganizerIdentitySection({controller}: {controller: OrganizerPag
       coverUrl={header.coverUrl}
       headline={header.headline || undefined}
       layout="hero"
+      logoUrl={header.logoUrl}
       meta={header.meta || undefined}
       monogram={header.monogram}
       monogramGround={header.monogramGround}
