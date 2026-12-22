@@ -489,8 +489,9 @@ describe("firestore.rules", () => {
       }
     });
 
-    it("keeps public page read models and build markers server-only", async () => {
-      // Published, withdrawn and suppressed pages are all Admin SDK reads.
+    it("lets anyone open one public page record and lists none", async () => {
+      // A record exists only while its page is public, so opening one by id
+      // is opening the page; a list would name link-only events.
       for (const [id, organizerId] of [["published", "organizer-1"],
         ["suppressed", "organizer-2"]]) {
         await seed(["organizerPublicPage", id], {
@@ -514,13 +515,18 @@ describe("firestore.rules", () => {
 
       for (const db of [authedDb("owner-1"),
         testEnv.unauthenticatedContext().firestore()]) {
-        for (const [name, id] of [["organizerPublicPage", "published"],
-          ["organizerPublicPage", "suppressed"],
-          ["organizerPublicPage", "withdrawn"],
-          ["eventPublicPage", "event-published"],
-          ["publicPageBuilds", "organizer-1"]]) {
-          await assertFails(getDoc(doc(db, name, id)));
-          await assertFails(setDoc(doc(db, name, `client-${id}`), {
+        await assertSucceeds(getDoc(doc(db, "organizerPublicPage",
+          "published")));
+        await assertSucceeds(getDoc(doc(db, "eventPublicPage",
+          "event-published")));
+        // A withdrawn page has no record, and reads as missing.
+        assert.equal((await assertSucceeds(getDoc(doc(db,
+          "organizerPublicPage", "withdrawn")))).exists(), false);
+        await assertFails(getDoc(doc(db, "publicPageBuilds", "organizer-1")));
+        await assertFails(getDocs(collection(db, "eventPublicPage")));
+        for (const name of ["organizerPublicPage", "eventPublicPage",
+          "publicPageBuilds"]) {
+          await assertFails(setDoc(doc(db, name, "client-made"), {
             schemaVersion: 1,
           }));
         }

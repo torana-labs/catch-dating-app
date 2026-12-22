@@ -3345,15 +3345,19 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Public page read models. Functions rebuild them from published sources
-    // and the website server reads them with the Admin SDK. Clients never
-    // read or write them, whatever their publication state.
+    // Public page records. Functions rebuild them from published sources, so
+    // a record exists only while its page is public. The website server reads
+    // them with the Admin SDK; the apps get one by id, as anyone opens the
+    // page by its address. Nobody lists them: that would name link-only
+    // events, and Explore and search have their own lists.
     match /organizerPublicPage/{organizerId} {
-      allow read, write: if false;
+      allow get: if true;
+      allow list, write: if false;
     }
 
     match /eventPublicPage/{eventId} {
-      allow read, write: if false;
+      allow get: if true;
+      allow list, write: if false;
     }
 
     match /publicPageBuilds/{organizerId} {
