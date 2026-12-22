@@ -89,12 +89,14 @@ export function buildReactComponentInventory({graph, registry, surfaceRegistries
     }
   }
   const entries = new Map();
+  const entriesByRef = new Map();
   const t4Entries = new Map();
   const problems = [];
   for (const [surface, document] of Object.entries(surfaceRegistries)) {
     for (const entry of document.components ?? []) {
       const key = `${entry.source}::${entry.exportName}`;
       entries.set(key, {...entry, surface});
+      entriesByRef.set(surfaceEntryRef(surface, entry.id), {...entry, surface, key});
       if (entry.componentId) push(implementationsOf, entry.componentId, declarationId(key));
       problems.push(...aliasProblems({entry, surface}));
       if (!isReactT4Entry(entry)) continue;
@@ -105,7 +107,14 @@ export function buildReactComponentInventory({graph, registry, surfaceRegistries
   }
   problems.push(...crossT4AliasProblems(t4Entries));
   const candidateIndex = conceptCandidateIndex(registry, t4Entries);
-  const comparable = (id) => contracts.has(id) || t4Entries.has(id);
+  // A catch-to-surface comparison lives only on the contract's own record
+  // (surfaceComparisons), so a lane adding a component writes no shared file.
+  const recordDecisions = new Map();
+  for (const contract of registry.components) {
+    for (const comparison of contract.surfaceComparisons ?? []) {
+      push(recordDecisions, comparison.entry, contract.id);
+    }
+  }
   const rows = [];
 
   for (const component of graph.components) {
@@ -165,7 +174,8 @@ export function buildReactComponentInventory({graph, registry, surfaceRegistries
         const contractId = reactImplementations.get(target);
         if (contractId && !open.has(contractId)) open.set(contractId, `renders ${target.split("::")[1]}`);
       }
-      const compared = new Set(entry?.comparedWith ?? []);
+      const ref = entry ? surfaceEntryRef(entry.surface, entry.id) : null;
+      const compared = new Set([...(entry?.comparedWith ?? []), ...(ref ? recordDecisions.get(ref) ?? [] : [])]);
       row.candidates = [...open].map(([contractId, reason]) => ({contractId, reason, decided: compared.has(contractId)}));
       // A library export records its decisions in the registry that owns it.
       const registryFile = entry ? `design/${entry.surface}/components.json`
@@ -177,13 +187,17 @@ export function buildReactComponentInventory({graph, registry, surfaceRegistries
           ? `${component.id}: ${candidate.reason} matches ${candidate.contractId} (${t4.exportName}); render or extend ` +
             `that T4, or record comparedWith with comparisonReason (it does not) in ${registryFile}`
           : `${component.id}: ${candidate.reason} matches ${candidate.contractId}; record componentId ` +
-            `(it implements the contract) or comparedWith with comparisonReason (it does not) in ${registryFile}`,
+            `(it implements the contract) in ${registryFile}, or ` +
+            (ref ? `surfaceComparisons {"entry": "${ref}", "reason": ...} (it does not) in ` +
+              `design/components/catch/${candidate.contractId}.json`
+              : `register it there, then record surfaceComparisons (it does not) in design/components/catch/${candidate.contractId}.json`),
         );
       }
     }
-    if (entry) problems.push(...entryProblems({entry, row, comparable}));
+    if (entry) problems.push(...entryProblems({entry, row, t4Entries, contracts}));
     rows.push(row);
   }
+  problems.push(...recordComparisonProblems({registry, entriesByRef, rows}));
 
   for (const [key, entry] of entries) {
     if (!components.has(key)) continue;
@@ -195,7 +209,7 @@ export function buildReactComponentInventory({graph, registry, surfaceRegistries
   return {rows: rows.sort((left, right) => compare(left.id, right.id)), problems: [...new Set(problems)].sort(), summary: summarize(rows)};
 }
 
-function entryProblems({entry, row, comparable}) {
+function entryProblems({entry, row, t4Entries, contracts}) {
   const problems = [];
   const label = `design/${entry.surface}/components.json:${entry.id}`;
   if (entry.componentId && entry.comparedWith) {
@@ -206,8 +220,12 @@ function entryProblems({entry, row, comparable}) {
       problems.push(`${label}: comparedWith needs a comparisonReason that names the differing responsibility`);
     }
     for (const contractId of entry.comparedWith) {
-      if (!comparable(contractId)) {
-        problems.push(`${label}: comparedWith names unknown contract or surface T4 entry ${contractId}`);
+      if (contracts.has(contractId)) {
+        problems.push(`${label}: comparedWith names contract ${contractId}; a comparison with a catch contract lives only on ` +
+          `its record, as surfaceComparisons {"entry": "${surfaceEntryRef(entry.surface, entry.id)}", "reason": ...} in ` +
+          `design/components/catch/${contractId}.json`);
+      } else if (!t4Entries.has(contractId)) {
+        problems.push(`${label}: comparedWith names unknown surface T4 entry ${contractId}`);
       }
       else if (!row.candidates.some((candidate) => candidate.contractId === contractId)) {
         problems.push(`${label}: comparedWith ${contractId} is not a measured candidate; remove the stale comparison`);
@@ -236,6 +254,36 @@ function entryProblems({entry, row, comparable}) {
 
 // Exact-name exports in both surfaces' shared layers are one responsibility
 // until the registry says otherwise.
+/** The decisions a contract records about surface exports: known, reasoned, live, single. */
+function recordComparisonProblems({registry, entriesByRef, rows}) {
+  const problems = [];
+  const rowsById = new Map(rows.map((row) => [row.id, row]));
+  for (const contract of registry.components) {
+    const label = `design/components/catch/${contract.id}.json`;
+    const seen = new Set();
+    for (const {entry: ref, reason} of contract.surfaceComparisons ?? []) {
+      if (seen.has(ref)) problems.push(`${label}: surfaceComparisons names ${ref} twice`);
+      seen.add(ref);
+      if (typeof reason !== "string" || reason.trim().length < 20) {
+        problems.push(`${label}: surfaceComparisons ${ref} needs a reason that names the differing responsibility`);
+      }
+      const entry = entriesByRef.get(ref);
+      if (!entry) {
+        problems.push(`${label}: surfaceComparisons names unknown surface entry ${ref}`);
+        continue;
+      }
+      if (entry.componentId) {
+        problems.push(`${label}: surfaceComparisons ${ref} has componentId ${entry.componentId}; an export either implements a contract or is compared with it`);
+      }
+      const row = rowsById.get(entry.key);
+      if (!row?.candidates.some((candidate) => candidate.contractId === contract.id)) {
+        problems.push(`${label}: surfaceComparisons ${ref} is not a measured candidate; remove the stale comparison`);
+      }
+    }
+  }
+  return problems;
+}
+
 function crossSurfaceOverlapProblems(rows) {
   const byName = new Map();
   for (const row of rows) {

@@ -7,8 +7,8 @@ import {FormPaymentTestStore} from
 import {
   manageWebsiteAccountHandler as manage,
   accountBirthDate,
-  newAccountProfile,
 } from "./websiteAccount";
+import {newAccountProfile} from "./newAccount";
 import {isSocialReadyUserProfile} from "../shared/profileReadiness";
 import type {ManageWebsiteAccountCallableResponse} from
   "../shared/generated/manageWebsiteAccountCallableResponse";

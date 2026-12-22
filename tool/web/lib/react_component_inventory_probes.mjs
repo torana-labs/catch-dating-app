@@ -134,10 +134,21 @@ const T4 = "packages/web-ui/src/components";
 export const probeRegistry = {
   roleNounRedirects: {},
   components: [
-    {id: "catch.banner", tier: "T1", level: "L3", roleNoun: "Banner", dart: {symbol: "CatchBanner"}, aliases: ["StatusBanner"]},
+    // A catch-to-surface comparison lives on the contract's record (surfaceComparisons).
+    {id: "catch.banner", tier: "T1", level: "L3", roleNoun: "Banner", dart: {symbol: "CatchBanner"}, aliases: ["StatusBanner"],
+      surfaceComparisons: [
+        {entry: "website:decided_banner", reason: "Page band with a call to action, not inline feedback."},
+        {entry: "website:decided_banner", reason: "The same pair decided a second time."},
+      ]},
     {id: "catch.button", tier: "T1", level: "L3", roleNoun: "Button", dart: {symbol: "CatchButton"},
-      react: {symbol: "ButtonControl", file: "packages/web-ui/src/primitives.tsx", api: "headless-control"}},
-    {id: "catch.sheet", tier: "T3", level: "L3", roleNoun: "Sheet", dart: {symbol: "CatchSheet"}},
+      react: {symbol: "ButtonControl", file: "packages/web-ui/src/primitives.tsx", api: "headless-control"},
+      surfaceComparisons: [{entry: "admin:admin_action_button", reason: "Too short."}]},
+    {id: "catch.sheet", tier: "T3", level: "L3", roleNoun: "Sheet", dart: {symbol: "CatchSheet"},
+      surfaceComparisons: [
+        {entry: "website:shared_app_screenshot", reason: "Compared with an export the inventory never matched to a sheet."},
+        {entry: "website:retired_entry", reason: "Names a surface entry the registry no longer has."},
+        {entry: "website:adapter_compare", reason: "Compared with an export that implements a contract."},
+      ]},
   ],
 };
 
@@ -200,10 +211,11 @@ export function probeGraph() {
 
 export const probeSurfaceRegistries = {
   website: {components: [
-    {id: "decided_banner", source: `${W}/feedback.tsx`, exportName: "DecidedBanner",
-      comparedWith: ["catch.banner"], comparisonReason: "Page band with a call to action, not inline feedback."},
-    {id: "stale_compare", source: `${W}/feedback.tsx`, exportName: "StaleCompare",
-      comparedWith: ["catch.sheet"], comparisonReason: "Compared with a contract the inventory never matched."},
+    // Decided on catch.banner's record, not here.
+    {id: "decided_banner", source: `${W}/feedback.tsx`, exportName: "DecidedBanner"},
+    {id: "legacy_catch_compare", source: `${W}/feedback.tsx`, exportName: "StaleCompare",
+      comparedWith: ["catch.sheet"], comparisonReason: "A catch comparison left on the surface entry."},
+    {id: "adapter_compare", source: `${W}/adapter.tsx`, exportName: "AdapterCompare", componentId: "catch.button"},
     {id: "app_capture", source: `${T4}/CatchAppCaptureImage.tsx`, exportName: "CatchAppCaptureImage",
       aliases: ["AppScreenshot", "PhoneFrame", "DeviceFrame"]},
     {id: "device_frame", source: `${T4}/CatchDeviceFrame.tsx`, exportName: "CatchDeviceFrame", aliases: ["PhoneFrame"]},
@@ -215,7 +227,7 @@ export const probeSurfaceRegistries = {
   ]},
   admin: {components: [
     {id: "admin_action_button", kind: "shared-primitive", owner: "shared/ui", source: `${A}/actions.tsx`,
-      exportName: "AdminActionButton", comparedWith: ["catch.button"], comparisonReason: "Too short."},
+      exportName: "AdminActionButton"},
     {id: "solo_card", kind: "shared-primitive", owner: "shared/ui", source: `${A}/cards.tsx`, exportName: "SoloCard"},
     {id: "owned_card", kind: "feature-component", owner: "features/y", source: `${A}/cards.tsx`, exportName: "OwnedCard"},
     // D18: one-feature components drawn in the library are that surface's T4 entries.
@@ -229,16 +241,20 @@ export const probeSurfaceRegistries = {
 export const expectedProbeProblems = [
   ["motion.tsx::OrphanControl", "implements no registered contract"],
   ["feedback.tsx::NoticeBanner", "matches catch.banner"],
-  ["admin_action_button", "needs a comparisonReason"],
+  ["catch.button.json: surfaceComparisons admin:admin_action_button", "needs a reason"],
   ["solo_card", "record it as a feature-component"],
   ["owned_card", "feature-component owned by features/y is rendered by admin:features/x"],
   ["both export DupField", "point both at one contract"],
-  ["stale_compare", "is not a measured candidate"],
+  ["legacy_catch_compare", "comparedWith names contract catch.sheet; a comparison with a catch contract lives only on its record"],
+  ["catch.sheet.json: surfaceComparisons website:shared_app_screenshot", "is not a measured candidate"],
+  ["catch.sheet.json", "unknown surface entry website:retired_entry"],
+  ["catch.sheet.json: surfaceComparisons website:adapter_compare", "has componentId catch.button"],
+  ["catch.banner.json", "surfaceComparisons names website:decided_banner twice"],
   ["leaky_panel", "T4 component registered for admin is also rendered by website:features/a"],
   // A new export named for a T4's alias is steered to that T4 (and every T4 sharing the alias).
   ["media.tsx::PhoneFrame", "matches website:app_capture (CatchAppCaptureImage)"],
   ["media.tsx::PhoneFrame", "matches website:device_frame (CatchDeviceFrame)"],
-  ["missing_t4_compare", "unknown contract or surface T4 entry website:retired_t4"],
+  ["missing_t4_compare", "unknown surface T4 entry website:retired_t4"],
   ["single_thing", "aliases belong only to React T4 entries"],
   ["app_capture", "alias DeviceFrame is the name of T4 website:device_frame"],
 ];

@@ -7,32 +7,50 @@ void main() {
   tearDown(AppConfig.resetEntrypointRoleOverrideForTesting);
 
   group('AppDeepLinks', () {
-    test('builds an organizer detail URL from the router path contract', () {
+    test("shares an organizer's own address on the website", () {
       expect(
-        AppDeepLinks.organizer('club-1').toString(),
-        '${Brand.webOrigin}/organizers/club-1',
+        AppDeepLinks.organizer(
+          'AbC123',
+          publicPath: '/organizers/next-proof/',
+        ).toString(),
+        '${Brand.webOrigin}/organizers/next-proof/',
       );
     });
 
-    test('builds a nested event detail URL from the router path contract', () {
+    test('shares the record id until the organizer has an address', () {
+      for (final publicPath in [null, '', '/host/next-proof/', 'next-proof']) {
+        expect(
+          AppDeepLinks.organizer('AbC123', publicPath: publicPath).toString(),
+          '${Brand.webOrigin}/organizers/AbC123/',
+        );
+      }
+    });
+
+    test("shares the event page's own address, with its invite", () {
+      expect(
+        AppDeepLinks.event(eventId: 'event-1').toString(),
+        '${Brand.webOrigin}/events/event-1/',
+      );
       expect(
         AppDeepLinks.event(
-          organizerId: 'club-1',
           eventId: 'event-1',
+          inviteCode: ' CODE ',
+          inviteLinkId: 'link-1',
         ).toString(),
-        '${Brand.webOrigin}/organizers/club-1/events/event-1',
+        '${Brand.webOrigin}/events/event-1/?invite=CODE&il=link-1',
       );
     });
 
     test('encodes route parameter values as path segments', () {
       expect(
         AppDeepLinks.organizer('club with spaces').toString(),
-        '${Brand.webOrigin}/organizers/club%20with%20spaces',
+        '${Brand.webOrigin}/organizers/club%20with%20spaces/',
       );
     });
 
     test('rejects missing route parameter values', () {
       expect(() => AppDeepLinks.organizer(''), throwsArgumentError);
+      expect(() => AppDeepLinks.event(eventId: ''), throwsArgumentError);
     });
 
     test('builds consumer in-app event paths by default', () {

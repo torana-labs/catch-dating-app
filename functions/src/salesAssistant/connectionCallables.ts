@@ -19,17 +19,32 @@ import {
 } from "./oauth";
 
 // The Admin Owner's side of connecting an MCP client (oauth.ts): read the
-// pending request, then approve it for one assistant client or deny it.
+// pending request, then approve it for an assistant account, new or existing,
+// with the access they tick, or deny it.
 
 function rethrow(error: unknown): never {
   if (error instanceof OAuthError) {
     throw new HttpsError(error.status === 404 ? "not-found" :
-      "failed-precondition", error.message);
+      error.status === 400 ? "invalid-argument" :
+        error.status === 403 ? "permission-denied" :
+          "failed-precondition", error.message);
   }
   throw error;
 }
 
 const deps = () => ({db: admin.firestore(), now: () => new Date()});
+
+/** The assistant's Firebase account: nobody can sign in to it. */
+async function ensureAccount(uid: string, displayName: string):
+  Promise<void> {
+  try {
+    await admin.auth().createUser({uid, displayName});
+  } catch (error) {
+    if ((error as {code?: string}).code !== "auth/uid-already-exists") {
+      throw error;
+    }
+  }
+}
 
 /** A pending MCP connection request and the assistants it could act as. */
 export const adminGetAssistantConnection = callable<
@@ -42,21 +57,14 @@ export const adminGetAssistantConnection = callable<
       .catch(rethrow),
   });
 
-/** Approves a pending MCP connection for one assistant client, or denies it. */
+/** Approves a pending MCP connection, creating its account, or denies it. */
 export const adminDecideAssistantConnection = callable<
   AdminDecideAssistantConnectionCallablePayload, AdminContext,
   {redirectUrl: string}>({
     name: "adminDecideAssistantConnection",
     policy: adminRoles(["adminOwner"]),
     input: validateAdminDecideAssistantConnectionCallablePayload,
-    handle: ({data, actor}) => {
-      if (data.decision === "approve" && !data.clientId) {
-        throw new HttpsError("invalid-argument",
-          "Choose the assistant this connection acts as.");
-      }
-      return decideConnectionRequest(deps(), actor.uid, {
-        requestId: data.requestId, decision: data.decision,
-        ...(data.clientId ? {clientId: data.clientId} : {}),
-      }).catch(rethrow);
-    },
+    handle: ({data, actor}) => decideConnectionRequest({...deps(),
+      ensureAccount, getUser: (uid) => admin.auth().getUser(uid)},
+    actor.uid, data).catch(rethrow),
   });

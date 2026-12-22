@@ -2119,6 +2119,28 @@ attendee generations, check-in, episode and checkpoint hashes, the case
 binding hash, the staff source hash); a replay whose fence no longer matches
 live state is still rejected. Old documents stay.
 
+### Organizer Agent Door Records
+
+The organizer agent door (`functions/src/commands/agentDoor/README.md`) keeps
+its OAuth records in four server-only collections. Rules deny every client
+read and write, and each collection's `expiresAt` has a Firestore TTL policy.
+
+- `agentOAuthClients/{oauthClientId}`: an agent's dynamic registration. It
+  holds no authority and expires when unused.
+- `agentOAuthRequests/{requestId}`: one pending connection request. `scope`
+  holds the scopes the agent asked for until a team member answers, then the
+  scopes granted. An approval also writes `memberUid` and `organizerId`. The
+  request closes on the answer or after ten minutes.
+- `agentOAuthGrants/{grantId}`: one code, access token or refresh token,
+  keyed by the SHA-256 of the token's random part. Every grant of one
+  approval shares a `familyId` and names the member, the organizer and the
+  granted `scope`.
+- `agentDoorBudgets/{budgetId}`: per-minute counters for agent registrations
+  and for tool calls per connection.
+
+The Sales door's `assistantOAuth*` collections are separate and stay
+`sales_private`, so neither door ever reads the other's tokens.
+
 ### Data Tool Run Records
 
 `dataToolRuns/{runId}` records each applied run of a backfill or migration

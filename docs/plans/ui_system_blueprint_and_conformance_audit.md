@@ -6,6 +6,10 @@ status: active
 
 # UI System Blueprint And Conformance Audit
 
+> Decision record, frozen. The live rules are `docs/ui_rules.md`. Where this
+> document and the rules differ, the rules win. D22's type, radius and button
+> values still stand.
+
 ## Purpose
 
 This spec answers one owner question: *how should a Flutter product of this
@@ -50,7 +54,7 @@ structural choices that industry systems make and Catch has not yet made:
    files. Industry systems derive visual regression from the catalog corpus so
    the catalog *is* the contract.
 3. **Identity is registered in too many places.** A public widget's existence
-   is recorded in `docs/widget_catalog.md` prose tables, Widgetbook,
+   is recorded in docs/widget_catalog.md prose tables, Widgetbook,
    `design/components/catch.components.json`, and sometimes screen/feature
    contracts. Multi-registry maintenance is the main way "docs fight code."
 4. **Migration completion is asserted, not measured.** Exhibits and
@@ -329,7 +333,7 @@ Re-verify these before executing any phase; date-stamped audits are snapshots.
 ### Why source, lints, and tests fight
 
 1. **Multi-registry identity.** Adding one public widget legitimately requires
-   touching Widgetbook, `docs/widget_catalog.md` prose tables, sometimes
+   touching Widgetbook, docs/widget_catalog.md prose tables, sometimes
    `catch.components.json`, and tests. Each is separately gated, so every gate
    feels like friction and drift between them is structural.
 2. **Rules arrive after code.** A rule written against an existing violation
@@ -461,7 +465,7 @@ that.
 ### D4. One identity registry; the widget catalog inventory becomes generated
 
 `design/components/catch.components.json` (plus the source tree itself) is the
-identity registry. The inventory tables of `docs/widget_catalog.md` are
+identity registry. The inventory tables of docs/widget_catalog.md are
 generated from a source scan (class, file, level, one-line purpose from the
 class doc comment) merged with registry metadata. Hand-written content in the
 catalog shrinks to the Canonical Usage Decisions section. The new-widget gate
@@ -968,7 +972,7 @@ Rejected alternatives:
 - **The owner reviews each packet.** Consolidation waited hours at a time on
   calls that set no brand direction.
 
-`docs/design_language.md` takes D19 and D20 in the change that updates the
+docs/design_language.md takes D19 and D20 in the change that updates the
 library defaults.
 
 ### Redesign implementation (D22–D25, decided 2026-11-02)
@@ -1100,7 +1104,7 @@ wherever they say D19 or D20.
 **Checked by.** PR 1.1 writes these values into
 `design/tokens/catch.tokens.json`, where `design:tokens` keeps the generated
 outputs in step, and regenerates corpus goldens and Storybook baselines once
-with a review sheet. `docs/design_language.md` takes D22 in that PR.
+with a review sheet. docs/design_language.md takes D22 in that PR.
 
 ### D23. The repo is the single source of the design system
 
@@ -1335,7 +1339,7 @@ explicitly closed by the owner.
 ### Phase 0 — Ratify and fold in (docs only)
 
 Executed in two slices because `docs/app_architecture.md` and
-`docs/widget_catalog.md` were under an active worktree-guard claim
+docs/widget_catalog.md were under an active worktree-guard claim
 (`events-platform-integration-20260904`) when the program started.
 
 **Phase 0a (landed with this spec):** decisions D1–D8 ratified by the owner
@@ -1347,7 +1351,7 @@ docs/design_parity/composition_migration_spec.md (since retired).
 Decision Layer and Naming Grammar sections now live in
 `docs/app_architecture.md` (v1.25.0), the Protocol v2 completion bullet in its
 Definition Of Done, and the generated-tables note in
-`docs/widget_catalog.md` (v3.11.0). The staged Appendix B was applied and
+docs/widget_catalog.md (v3.11.0). The staged Appendix B was applied and
 removed (moved, not copied).
 
 Phase 0 is complete. Phase 1 is unblocked in full.
@@ -1965,7 +1969,7 @@ registry+Widgetbook; one-time grammar conformance sweep over `catch_ui`
 public API (renames are compiler-verified; staged `dart fix` data allowed
 within the slice).
 
-DoD: `docs/widget_catalog.md` inventory sections carry a generated-file
+DoD: docs/widget_catalog.md inventory sections carry a generated-file
 header and the drift check fails on hand edits; grammar check green with a
 seeded known-bad probe; new-widget gate no longer requires markdown table
 edits. Naming probes cover a renamed competing primary with a different

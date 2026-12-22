@@ -19,6 +19,13 @@ export type AssistantConnectionRequest = {
   }>;
 };
 
+/** What the Owner may let an assistant do; the server maps each to actions. */
+export type AssistantPermission = "send" | "draft" | "demo" | "records";
+
+export type AssistantAccess = {permissions: AssistantPermission[]; organizerIds?: string[]};
+
+export type AssistantOrganizer = {organizerId: string; name: string; city: string | null};
+
 async function call<Request extends object, Response>(name: string, payload: Request): Promise<Response> {
   const {validateAdminCallableRequest, validateAdminCallableResponse} = await loadAdminCallableValidators(name);
   validateAdminCallableRequest(name, payload);
@@ -39,8 +46,20 @@ export async function getAssistantConnection(requestId: string): Promise<Assista
 }
 
 export async function decideAssistantConnection(input: {
-  requestId: string; decision: "approve" | "deny"; clientId?: string;
+  requestId: string; decision: "approve" | "deny"; clientId?: string; access?: AssistantAccess;
 }): Promise<{redirectUrl: string}> {
   if (dataMode() === "sample") throw new Error("Connections aren't available with sample data.");
   return call("adminDecideAssistantConnection", input);
+}
+
+/** Organizers with a Sales account whose name matches, to limit an assistant to. */
+export async function searchAssistantOrganizers(query: string): Promise<AssistantOrganizer[]> {
+  if (dataMode() === "sample") {
+    return [{organizerId: "example-run-club", name: "Example Run Club", city: "Mumbai"},
+      {organizerId: "example-supper-club", name: "Example Supper Club", city: "Mumbai"}]
+      .filter((organizer) => organizer.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+  }
+  const page = await call<{query: string; limit: 25}, {rows: AssistantOrganizer[]}>(
+    "adminListSalesAccounts", {query, limit: 25});
+  return page.rows;
 }

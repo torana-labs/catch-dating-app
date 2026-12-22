@@ -4,6 +4,15 @@ This is the local Widgetbook workspace for reviewing Catch design-system
 components outside the production app shell. It depends on the main Flutter app
 by path, so previews render the real widgets, tokens, fonts, and theme.
 
+Widgetbook exercises real screens and shells with fixture state, never
+parallel Widgetbook-only assemblies or fixture-aware branches inside
+production widgets (owner-approved 2026-07-05).
+
+Use previews for hard-to-reach component and screen states. Use route captures
+for full-screen composition, navigation chrome, fixture realism, and review
+artifacts. Screen previews should use the same fixture fakes as UI
+captures where possible.
+
 ## Run
 
 ```bash
@@ -40,8 +49,8 @@ source error and rerun the same command before changing Widgetbook setup.
   change. `lib/main.directories.g.dart` is build_runner output and isn't
   committed; Node checks read the `@widgetbook.UseCase` annotations instead
   (`tool/design/lib/widgetbook_use_cases.mjs`), and CI proves the two match.
-- Keep broad catalog previews aligned with `docs/widget_catalog.md`. Prefer the
-  live Dart class name when the catalog contains an older handoff alias.
+- Name broad catalog previews after the live Dart class, not an older handoff
+  alias.
 
 ## Coverage
 

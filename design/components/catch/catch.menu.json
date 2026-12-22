@@ -230,6 +230,16 @@
   "naming": {
     "useCase": ""
   },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_nav_menu",
+      "reason": "A desktop site-navigation disclosure: a trigger with a catch.icon chevron that shows a panel of plain links set with catch.text, each keeping its link semantics, and that renders nothing below 600px where the header's phone menu carries the links. catch.menu is a menu of commands with menuitem roles chosen by value; this is navigation, not a menu."
+    },
+    {
+      "entry": "website:shared_section_top_bar",
+      "reason": "A long page's own sections in a bar that takes the site top bar's place once it scrolls away, underlining the section in view; it composes CatchButton for the page's action and CatchMenu for the phone list, implementing neither, and unlike the site top bar it never opens another page."
+    }
+  ],
   "system": {
     "name": "Menu",
     "states": [

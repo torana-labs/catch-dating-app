@@ -2,6 +2,8 @@ import {productionIndexing, validatePublicRuntimeEnvironment} from "./src/server
 import {canonicalProductionRedirect, isCatchWebsiteHost, isCatchIndexingHost, websiteRequestHostname} from "./src/app/surfaceHostPolicy";
 import {resolvePublicRoute} from "./src/server/publicRoute";
 import {availabilityCopy} from "./src/content/availability";
+import {readOrganizerPathById} from "./src/server/publicCatalog";
+import {appSharedRecord} from "./src/server/publicReadPolicy";
 import {NextRequest, NextResponse} from "next/server";
 import {retiredMarketingDestination} from "./src/app/retiredMarketingRoutes";
 import {isPrivateShellPath, privateShellFamily} from "./src/server/privateShellMetadata";
@@ -38,6 +40,9 @@ async function handleRequest(request: NextRequest) {
     !["localhost", "127.0.0.1", "[::1]"].includes(hostname) ? `https://${hostname}` : url.origin;
   const destination = retiredMarketingDestination({pathname: url.pathname, search: url.search, hash: ""});
   if (destination) return NextResponse.redirect(new URL(destination, publicOrigin), 301);
+  // Event links the apps shared before they used the event page's own address.
+  const shared = appSharedRecord(url.pathname);
+  if (shared?.eventId) return NextResponse.redirect(new URL(`/events/${shared.eventId}/${url.search}`, publicOrigin), 301);
   let publicPage = false;
   // /pay/continue is a fixed hand-off page with no public record behind it.
   if (!asset && !api && !card && !["/robots.txt", "/sitemap.xml", "/private-shell", "/pay/continue"].includes(url.pathname)) {
@@ -53,6 +58,12 @@ async function handleRequest(request: NextRequest) {
       // RSC can stream notFound() with HTTP 200. Decide the status before that
       // stream starts, using the same authorized catalog and route resolvers.
       if (route.page === "not_found") {
+        // An organizer link that carries the record id. Temporary: the page's address can change.
+        const organizer = shared ? await readOrganizerPathById(shared.organizerId) : null;
+        if (organizer) {
+          return NextResponse.redirect(new URL(organizer + url.search, publicOrigin),
+            {status: 302, headers: {"Cache-Control": "private, no-store"}});
+        }
         const response = NextResponse.next({status: 404});
         response.headers.set("Cache-Control", "private, no-store");
         response.headers.set("X-Robots-Tag", "noindex, nofollow");

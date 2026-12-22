@@ -345,6 +345,12 @@
     "useCase": "",
     "reason": "One sheet renderer owns header, body, footer and terminal clearance. The standard recipe fixes Host geometry and scroll ownership; the legacy constructor retains existing Consumer behavior. Wheel selection and captured-card sharing remain complementary sheet members."
   },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_sticky_aside",
+      "reason": "A website T4 layout that places one booking card beside the page, or behind a docked bar that opens it in a sheet. It composes CatchDock, CatchSheet and CatchButton and implements none of their contracts."
+    }
+  ],
   "system": {
     "name": "Sheet",
     "states": [

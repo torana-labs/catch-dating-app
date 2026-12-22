@@ -413,7 +413,7 @@ slice is identified separately in section 15. Existing runtime owners remain
 [app architecture](../app_architecture.md), [data contracts](../data_contracts.md),
 [Host product](../host_product.md), [Forms](../host_forms.md),
 [backend operation catalog](../backend_operation_catalog.md), and
-[design language](../design_language.md). Update those owners with each shipped
+[UI rules](../ui_rules.md). Update those owners with each shipped
 boundary; this document owns the cross-domain wedding/transport proposal, not a
 second general architecture standard.
 

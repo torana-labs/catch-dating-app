@@ -143,5 +143,15 @@
       "catch.form_step_list"
     ],
     "reason": "Presents a passive ordered instruction sequence with numbered rows and a connecting trace. FormList edits typed values with accordion and save orchestration; neither its editing state nor StepHeader current-step progress belongs in this instructional list. FormStepList resumes completed or incomplete form sections using navigation fields and status badges."
-  }
+  },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_split_section",
+      "reason": "A two-column website band (the kit's split, timeline and checklist): a heading with ticks, groups, numbered or timed steps, ticked checks, a metric and actions, beside an optional media column. It lays out catch.journey_steps, catch.marker, catch.metric_strip, catch.button, catch.icon (a linked group title's arrow) and catch.text on catch.stack inside a catch.surface band; it is a band layout, not a step list, metric strip or surface. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators); it places a catch.metric_strip metric rather than being one."
+    },
+    {
+      "entry": "website:shared_tab_section",
+      "reason": "A website switcher band (the kit's switcher): a catch.tab_rail or numbered steps choosing one panel of time, title, body, timed moments, tips and media. It composes catch.tab_rail, catch.index_row, catch.journey_steps, catch.marker and catch.text on catch.stack in a catch.surface band; it is a band that switches panels, not a tab rail."
+    }
+  ]
 }

@@ -3,7 +3,7 @@
 Catalogue candidates introduced in `explorations/host-redesign/CatchForOrganizers.html`.
 These are the higher-quality representations built where an existing primitive
 didn't exist or didn't fit the re-cut IA (event-lifecycle spine, "organizer" as
-the durable entity). Format mirrors `docs/widget_catalog.md` so these can be
+the durable entity). Format mirrors the widget catalog of the time so these can be
 folded in once approved.
 
 > **Reuse note.** The prototype composes existing primitives where they already

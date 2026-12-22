@@ -20,7 +20,7 @@
     "firebase/prod/ios/GoogleService-Info.plist",
     "firebase/prod/host/ios/GoogleService-Info.plist"
   ],
-  "description": "Daily, report-only: reads prod Cloud Monitoring counts for App Check exchanges and verifications and keeps one 'Prod iOS apps are not getting App Check tokens from App Attest' issue in step when an iOS build calls DeviceCheck, fails App Attest, or an iOS app's ALLOW verifications drop to none. Never reads or prints a token.",
+  "description": "Daily, report-only: reads prod Cloud Monitoring counts for App Check exchanges and verifications and keeps one 'Prod iOS apps are not getting App Check tokens from App Attest' issue in step when an iOS build calls DeviceCheck, fails App Attest, or an iOS app's ALLOW verifications drop to none. Never reads or prints a token; the issue and log carry no totals (--details prints them locally).",
   "checks": [
     "node --check tool/ci/app_check_watch.mjs",
     "node --test tool/ci/app_check_watch.test.mjs"

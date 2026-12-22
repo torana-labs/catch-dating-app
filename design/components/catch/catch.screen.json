@@ -13,6 +13,12 @@
   "naming": {
     "useCase": ""
   },
+  "surfaceComparisons": [
+    {
+      "entry": "admin:shared_admin_sign_in_screen",
+      "reason": "Admin's phone sign-in page, not the system screen frame: it owns the phone-entry and phone-otp authentication steps and centres one AdminSignInPanel on the admin background. CatchScreen frames an app screen inside the shell with a top bar, a scrolling body and a dock, and this page has none of those slots. It belongs to AdminPrimitives and is redrawn with them in P4/P5."
+    }
+  ],
   "aliases": [
     "ScreenFrame",
     "PageFrame",

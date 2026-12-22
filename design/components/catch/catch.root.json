@@ -197,6 +197,28 @@
   "naming": {
     "useCase": ""
   },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_catch_route_card",
+      "reason": "A website way-forward card that sets its ground for its children and renders a button and text; it implements none of those contracts."
+    },
+    {
+      "entry": "website:shared_feature_tile",
+      "reason": "One feature in a grid of features: an optional figure and note, an h3 title, a body, ticked lines and a foot with a fix line, an afterwards line and a link's words and arrow, filled with a Website v2 ground. It sets its copy with catch.text, ticks with catch.marker and, when it has a link, becomes that link across its whole face with a catch.icon arrow at its foot, and re-provides its ground to its children as catch.root's ground does; it is not an icon, a marker or a root. Its name shares the tile role noun with catch.analytics_metric, catch.icon_tile and catch.option_card, but it is an authored feature in a marketing grid: no measured value, no icon-only tile and no selectable option."
+    },
+    {
+      "entry": "website:shared_hero_section",
+      "reason": "The opening band of a website page (the playbook kit's hero and photo hero): kicker, h1, lead, tag chips, footnoted proof lines, band actions, a side link, and a screen beside it with the plan chip or up to three cut-outs of that screen (fragment captures, never a drawn card) floating over it, or a full-bleed photo. It composes catch.chip, catch.icon (the side link's arrow), catch.detail_media, catch.stack, catch.surface and catch.text inside its own ground (catch.root's ground provider); it is a page band, not any of those parts, and implements none of their contracts. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
+    },
+    {
+      "entry": "website:shared_page_shell",
+      "reason": "The website page wrapper: it places every page on the day CatchRoot and adds nothing else, so routes need not choose a theme."
+    },
+    {
+      "entry": "website:shared_screen_preview",
+      "reason": "An illustrative app screen drawn as one image (the kit's screen cards, phone, tablet, photo and tiles): sample stats, rows, bars, fields, a QR code or a capture in a device frame, captioned as illustrative. It sets its sample copy with catch.text on its own ground (catch.root's ground provider); it is a picture of a screen, not a working control."
+    }
+  ],
   "system": {
     "name": "Root",
     "states": [

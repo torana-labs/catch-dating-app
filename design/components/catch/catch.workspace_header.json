@@ -180,6 +180,20 @@
     ],
     "reason": "Heads one pane of the screen body beside sibling panes, with views, filters and position as data; the step header heads one step of a flow with its progress."
   },
+  "surfaceComparisons": [
+    {
+      "entry": "admin:shared_page_header",
+      "reason": "Page title header with eyebrow, copy and actions; no step navigation or progress. Composes CatchText title and supporting copy with an eyebrow and optional page actions; it does not implement the text-role atom. Retires with the PR 4 shell, which replaces it with CatchWorkspaceHeader."
+    },
+    {
+      "entry": "website:shared_band_header",
+      "reason": "The opening of a website band: an optional kicker, a page-title headline as an h1 or h2 and an optional lead, stacked or with the lead across from the headline, in the inks of the band's ground. It lays its parts out with catch.stack and sets them with catch.text; it is neither a general stack nor a text style, and it draws no box. Its name shares the header role noun with catch.step_header and catch.workspace_header, but it heads a marketing band: no step position, back action, filters or workspace views."
+    },
+    {
+      "entry": "website:shared_public_site_header",
+      "reason": "Site navigation chrome (brand, nav, menu, actions); Flutter's equivalent is the native top bar, which is T3. Not a workspace pane header: it heads the public site, not one pane of a queue or directory. The redesign folds it into TopBar variant site when its first redesigned consumer lands; it does not implement that contract today. It lines up the account control and actions with CatchStack (catch.stack) rather than being a stack: the header owns the brand, navigation and menu around that row. It sets the breadcrumb row on a plain catch.surface band so the row takes the page gutter; it is not a surface. It is not CatchSiteHeader (website:shared_catch_site_header) either: that Website v2 header lost its last route in the one-header change and awaits retirement, and this header replaced it."
+    }
+  ],
   "verification": {
     "vehicle": "widgetbook-contract",
     "reason": "The Flutter Widgetbook contract covers measured header growth, shrink, a single pane, a header without a layout ancestor and large text; the React Contract story covers queue, views, filters, position and page headers."

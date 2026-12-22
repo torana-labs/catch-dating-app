@@ -71,7 +71,9 @@ test("every catalog command produces a valid tool for each surface it is on", as
   const catalog = await loadCommandCatalog();
   const surfaces = new Set(catalog.commands.flatMap((command) => command.surfaces));
   for (const surface of surfaces) {
-    const session = new CommandToolSession({catalog, client: fakeClient(), surface});
+    // An agent session holds its grant's scopes; this one holds them all.
+    const scopes = surface === "agent" ? Object.keys(catalog.scopes) : undefined;
+    const session = new CommandToolSession({catalog, client: fakeClient(), surface, scopes});
     for (const tool of session.agentTools()) {
       assert.match(tool.name, /^[a-z][a-z0-9_]{0,63}$/u);
       assert.equal(tool.inputSchema.additionalProperties, false);

@@ -116,11 +116,16 @@ layers, so a shared export that one feature renders belongs to that feature
 and counts as debt (`t4-move`) until it is a registered T4 component in
 `@catch/web-ui`. A `@catch/web-ui` export registered in a surface registry is
 that surface's T4, and the gate fails when another surface renders it. An
-export with no production consumer is a deletion. Judgments are
-recorded in the surface registries. A shared-layer export that matches a T1 or
-T2 L2–L4 contract by name, alias or role noun and is used by more than one
-area, or that renders a `@catch/web-ui` implementation, needs `componentId` or
-`comparedWith` with a `comparisonReason`. React T4 entries (a surface entry
+export with no production consumer is a deletion. A shared-layer export that
+matches a T1 or T2 L2–L4 contract by name, alias or role noun and is used by
+more than one area, or that renders a `@catch/web-ui` implementation, needs a
+recorded decision. `componentId` on its surface entry says it implements the
+contract. An entry in the contract record's `surfaceComparisons`
+(`{"entry": "<surface>:<entry id>", "reason": ...}`) says it does not, and
+names the responsibility that differs. A catch-to-surface comparison lives
+only on the catch record, so a lane that adds a component writes no shared
+file, and the gate rejects a `catch.*` id in a surface entry's `comparedWith`.
+React T4 entries (a surface entry
 whose `source` is under `packages/web-ui/src/components/`) carry their other
 names in `aliases`, and the same name match against a T4's `exportName` or
 alias needs `comparedWith` naming `<surface>:<entry id>`, so a new export is

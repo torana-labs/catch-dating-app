@@ -241,6 +241,180 @@
     ],
     "reason": "The base text role renders the function-family CatchTextStyles roles in sentence case. KickerText forces uppercase editorial eyebrows and MetadataText is single-line mono data; both stay specialised members of catch.typography."
   },
+  "surfaceComparisons": [
+    {
+      "entry": "admin:shared_admin_marketing_library_card",
+      "reason": "Composes CatchText title and description with library-card content and actions; it does not implement the text-role atom."
+    },
+    {
+      "entry": "admin:shared_admin_marketing_media_card",
+      "reason": "Composes CatchText title and description with media or fallback content and actions; it does not implement the text-role atom."
+    },
+    {
+      "entry": "admin:shared_admin_marketing_new_post_card",
+      "reason": "Composes CatchText title inside an actionable post-creation card with an accent and supporting content; it does not implement the text-role atom."
+    },
+    {
+      "entry": "admin:shared_admin_panel",
+      "reason": "Composes CatchText headings inside a framed panel with content and optional actions; it does not implement the text-role atom."
+    },
+    {
+      "entry": "admin:shared_page_header",
+      "reason": "Page title header with eyebrow, copy and actions; no step navigation or progress. Composes CatchText title and supporting copy with an eyebrow and optional page actions; it does not implement the text-role atom. Retires with the PR 4 shell, which replaces it with CatchWorkspaceHeader."
+    },
+    {
+      "entry": "website:shared_app_capture_image",
+      "reason": "Shows one framed marketing capture from the capture pipeline at its exact framed pixel size, with a device-sized width, tilt and bleed. It is not a general remote image: no fallback, loading hook or decode sizing (catch.network_image), no hero assembly or readability overlay (catch.detail_media), and never graded, because captures must keep their rendered pixels (catch.graded_image). It composes catch.text for its caption rather than implementing text."
+    },
+    {
+      "entry": "website:shared_article_body",
+      "reason": "A website guide or article body (the kit's article): headline, meta, a contents list of its sections with the one being read marked, paragraphs, lists and tips, with an aside. It sets text with catch.text and list marks with catch.marker in a catch.surface, and draws its contents links itself; it is a long-form reading layout, not any of those parts."
+    },
+    {
+      "entry": "website:shared_band_header",
+      "reason": "The opening of a website band: an optional kicker, a page-title headline as an h1 or h2 and an optional lead, stacked or with the lead across from the headline, in the inks of the band's ground. It lays its parts out with catch.stack and sets them with catch.text; it is neither a general stack nor a text style, and it draws no box. Its name shares the header role noun with catch.step_header and catch.workspace_header, but it heads a marketing band: no step position, back action, filters or workspace views."
+    },
+    {
+      "entry": "website:shared_breadcrumb_row",
+      "reason": "Where the current page sits in the site: a navigation landmark with an ordered list of the pages above it as neutral text links (catch.button's text recipe with an href), quiet slashes and the current page set with catch.text and marked aria-current. It is not a list row: it has no leading, trailing or meta slots and draws no box, unlike catch.index_row and catch.meta_row."
+    },
+    {
+      "entry": "website:shared_card_grid",
+      "reason": "A band of cards: a band header and filters, then plan, organiser, city, review, story or person cards in a three- or four-column grid, a link to everything under them, chip rows (a titled row's kicker set in CatchText), an empty state and the band's actions. It lays out CatchEmptyState, CatchSurface and CatchText and implements none of those contracts."
+    },
+    {
+      "entry": "website:shared_catch_fee_calculator",
+      "reason": "A presentational price calculator that renders the system slider and text; it is not a slider or text contract itself."
+    },
+    {
+      "entry": "website:shared_catch_fee_cap_chart",
+      "reason": "A static chart of a capped fee that labels its stretches with text; not a text contract."
+    },
+    {
+      "entry": "website:shared_catch_fee_examples",
+      "reason": "Worked-example cards that set their figures in text; not a text contract."
+    },
+    {
+      "entry": "website:shared_catch_fee_section",
+      "reason": "A website fee band that composes the button, surface and text contracts; it implements none of them."
+    },
+    {
+      "entry": "website:shared_catch_route_card",
+      "reason": "A website way-forward card that sets its ground for its children and renders a button and text; it implements none of those contracts."
+    },
+    {
+      "entry": "website:shared_catch_site_footer",
+      "reason": "Renders CatchText for its own copy; it is a Website v2 page part with its own layout, not a text style, so it uses catch.text rather than implementing it."
+    },
+    {
+      "entry": "website:shared_catch_timeline_section",
+      "reason": "A website band with a selectable timeline beside a screen; it composes the surface and text contracts without implementing them."
+    },
+    {
+      "entry": "website:shared_comparison_table",
+      "reason": "A website comparison band (the kit's table): compared columns, rows of text or yes/no marks and a highlighted column with its source and checked date, set with catch.text in a catch.surface band. As a ledger it sets the highlighted column beside one other the reader picks with catch.chip choices, marking answers with catch.icon. It is a read-only comparison, not a data table, a chip or an icon."
+    },
+    {
+      "entry": "website:shared_consent_note",
+      "reason": "A sentence and an inline link set in the body-meta text role; it composes CatchText and draws its link as part of the sentence, so it is not a text role of its own."
+    },
+    {
+      "entry": "website:shared_date_tile",
+      "reason": "A calendar date on a palette ground, read as one time element. It sets its weekday and day with catch.text roles (or, small, in the canvas's own date-square type) and is not a text role; it shares the tile role noun with catch.analytics_metric, catch.icon_tile and catch.option_card but shows no figure or trend, no icon and no choice, so it implements none of them."
+    },
+    {
+      "entry": "website:shared_fact_tile",
+      "reason": "A label, its value and an optional note on a ground. It sets them in text roles; it is a fact tile, not a text primitive."
+    },
+    {
+      "entry": "website:shared_feature_tile",
+      "reason": "One feature in a grid of features: an optional figure and note, an h3 title, a body, ticked lines and a foot with a fix line, an afterwards line and a link's words and arrow, filled with a Website v2 ground. It sets its copy with catch.text, ticks with catch.marker and, when it has a link, becomes that link across its whole face with a catch.icon arrow at its foot, and re-provides its ground to its children as catch.root's ground does; it is not an icon, a marker or a root. Its name shares the tile role noun with catch.analytics_metric, catch.icon_tile and catch.option_card, but it is an authored feature in a marketing grid: no measured value, no icon-only tile and no selectable option."
+    },
+    {
+      "entry": "website:shared_floor_plan",
+      "reason": "A read-only room plan drawn to scale that marks the guest seat; it uses stack and text only for its heading and legend and is not a layout or type role."
+    },
+    {
+      "entry": "website:shared_hero_section",
+      "reason": "The opening band of a website page (the playbook kit's hero and photo hero): kicker, h1, lead, tag chips, footnoted proof lines, band actions, a side link, and a screen beside it with the plan chip or up to three cut-outs of that screen (fragment captures, never a drawn card) floating over it, or a full-bleed photo. It composes catch.chip, catch.icon (the side link's arrow), catch.detail_media, catch.stack, catch.surface and catch.text inside its own ground (catch.root's ground provider); it is a page band, not any of those parts, and implements none of their contracts. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
+    },
+    {
+      "entry": "website:shared_hero_showcase",
+      "reason": "A website hero picture: a tilted framed capture on a coloured ground with floating stickers. It composes catch.text for the sticker labels; it does not implement text."
+    },
+    {
+      "entry": "website:shared_host_app_handoff",
+      "reason": "A website block that ends a web flow continuing in the Host app: a heading, one line and the store buttons in a white outlined CatchGroundCard. It composes CatchStack, CatchText and CatchButton and implements none of their contracts."
+    },
+    {
+      "entry": "website:shared_link_tile",
+      "reason": "One link in a link-in-bio list: an icon tile, title, subtitle, owner stats and an outward arrow. It sets its words in text roles; it is a link tile, not a text primitive."
+    },
+    {
+      "entry": "website:shared_linked_text",
+      "reason": "A sentence set in a text role with links drawn inside it and an optional catch.icon arrow; it composes CatchText, so it is not a text role, a typography token or an icon. catch.linked_text is the app's contract for the same idea, with tap callbacks instead of hrefs and the legal line's quieter ink; the two share the parts naming and are not yet one cross-framework contract."
+    },
+    {
+      "entry": "website:shared_marketing_consent_banner_shell",
+      "reason": "The analytics consent banner that floats over every page and pads the page while open; it composes the accordion for details, buttons for the choices and stack and text for the layout, implementing none of them."
+    },
+    {
+      "entry": "website:shared_nav_menu",
+      "reason": "A desktop site-navigation disclosure: a trigger with a catch.icon chevron that shows a panel of plain links set with catch.text, each keeping its link semantics, and that renders nothing below 600px where the header's phone menu carries the links. catch.menu is a menu of commands with menuitem roles chosen by value; this is navigation, not a menu."
+    },
+    {
+      "entry": "website:shared_photo_tile",
+      "reason": "A past-moment or hamper photo tile: it draws its photo through CatchHeroImage (catch.detail_media) and its figure, title and caption through CatchLegacyText (catch.text), and both of those still render on their own elsewhere. It adds the fixed tile height, the ground fallback and the figure layout, so it is neither the detail hero nor a text style. Its figure is marketing copy, not a caller-formatted metric with missing-data states (catch.analytics_metric); it shows no icon (catch.icon_tile) and is not a choice target (catch.option_card); its ground is a fixed v2 palette fill for a photo-less tile, not one of the catch.surface roles that tell children what they sit on."
+    },
+    {
+      "entry": "website:shared_plan_card",
+      "reason": "Renders CatchText for its own copy; it is a Website v2 page part with its own layout, not a text style, so it uses catch.text rather than implementing it. Nor is it catch.event_card: it is one plan as a website link card (photo or poster, a format label, title, host, place, price and places left) that becomes a row on phones, without the event card's spotlight, when badge, counts or faces coming."
+    },
+    {
+      "entry": "website:shared_pricing_section",
+      "reason": "A website pricing band (the kit's pricing): the rate as one giant figure, the headline that completes it, cap and trial lines and actions, beside worked examples as metric tiles, with a calculator slot and footnotes. It uses catch.metric_strip tiles, catch.text and catch.stack in a catch.surface band; it is a pricing band, not a metric strip."
+    },
+    {
+      "entry": "website:shared_profile_header",
+      "reason": "The organiser page's identity block: a cover photo or ground, a monogram over its foot, the name with an optional seal, a tag, badges, the headline, meta and stats lines and the caller's actions, in the board's rail or the page's hero. It draws the monogram through catch.person_avatar, the cover through catch.detail_media's hero image and its words in catch.text; it is a profile header, not an avatar, image assembly or text role, and implements none of their contracts."
+    },
+    {
+      "entry": "website:shared_rating_summary",
+      "reason": "An average rating over its star distribution with a count and a policy note. It sets the figures and labels in text roles; it is a rating summary, not a text primitive."
+    },
+    {
+      "entry": "website:shared_review_item",
+      "reason": "One review as an article named by the reviewer: stars, a verification badge slot, the text, the organiser's reply and a footer slot. Its stars are a catch.rating it renders, not a rating it draws. It sets its lines in CatchLegacyText and implements no text contract itself. Its name shares the item role noun with catch.index_row, catch.analytics_metric, catch.event_card, catch.icon_tile, catch.meta_row and catch.option_card, but it is one reviewer's article: no list row's leading and trailing slots, no metric, event, icon tile, meta line or selectable option."
+    },
+    {
+      "entry": "website:shared_route_trace",
+      "reason": "A drawn route with the latest position, fitted to a square with no map tiles; it uses text only for its help line."
+    },
+    {
+      "entry": "website:shared_screen_preview",
+      "reason": "An illustrative app screen drawn as one image (the kit's screen cards, phone, tablet, photo and tiles): sample stats, rows, bars, fields, a QR code or a capture in a device frame, captioned as illustrative. It sets its sample copy with catch.text on its own ground (catch.root's ground provider); it is a picture of a screen, not a working control."
+    },
+    {
+      "entry": "website:shared_signature_input",
+      "reason": "A signature pad that turns a drawing or a typed name into an image; it composes the field, buttons, stack and text around the pad and implements none of them."
+    },
+    {
+      "entry": "website:shared_split_section",
+      "reason": "A two-column website band (the kit's split, timeline and checklist): a heading with ticks, groups, numbered or timed steps, ticked checks, a metric and actions, beside an optional media column. It lays out catch.journey_steps, catch.marker, catch.metric_strip, catch.button, catch.icon (a linked group title's arrow) and catch.text on catch.stack inside a catch.surface band; it is a band layout, not a step list, metric strip or surface. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators); it places a catch.metric_strip metric rather than being one."
+    },
+    {
+      "entry": "website:shared_story_card",
+      "reason": "One story in a grid of stories: a 4:3 photo, a meta line, the title, a body and a figure at the foot. It places a CatchHeroImage and CatchText in a card and implements neither the detail media nor the text contract. Nor is it a catch.event_card: it tells a story, with no date, place or booking state."
+    },
+    {
+      "entry": "website:shared_story_section",
+      "reason": "One customer story as a website band (the kit's story): the teller's avatar, name and line, their quote, measured results as metric tiles with sources and footnote marks, a photo and a link. It composes catch.person_avatar, catch.metric_strip, catch.button and catch.text on catch.stack in a catch.surface band; it is a story band, not any of those parts."
+    },
+    {
+      "entry": "website:shared_tab_section",
+      "reason": "A website switcher band (the kit's switcher): a catch.tab_rail or numbered steps choosing one panel of time, title, body, timed moments, tips and media. It composes catch.tab_rail, catch.index_row, catch.journey_steps, catch.marker and catch.text on catch.stack in a catch.surface band; it is a band that switches panels, not a tab rail."
+    }
+  ],
   "system": {
     "name": "Text",
     "states": [

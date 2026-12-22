@@ -79,15 +79,8 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
     final link = event == null
         ? null
         : inviteOnly
-        ? hostEventInviteUrl(
-            organizerId: request.organizerId,
-            eventId: request.eventId,
-            inviteCode: inviteCode,
-          )
-        : AppDeepLinks.event(
-            organizerId: request.organizerId,
-            eventId: request.eventId,
-          ).toString();
+        ? hostEventInviteUrl(eventId: request.eventId, inviteCode: inviteCode)
+        : AppDeepLinks.event(eventId: request.eventId).toString();
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('host-event-share-screen'),

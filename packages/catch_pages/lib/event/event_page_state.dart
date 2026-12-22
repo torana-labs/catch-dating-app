@@ -308,12 +308,13 @@ EventPageState eventPageStateFrom({
       organizerId: event.organizerId,
       name: organizerName,
       verified: organizer?.organizerAuthority.isOwnerVerified ?? false,
-      rating: organizer == null || organizer.reviewCount <= 0
-          ? null
-          : l10n.eventPageHostRating(
-              rating: organizer.rating.toStringAsFixed(1),
-              count: organizer.reviewCount,
-            ),
+      rating: switch (organizer?.verifiedRating) {
+        null => null,
+        final rated => l10n.eventPageHostRating(
+          rating: rated.average.toStringAsFixed(1),
+          count: rated.count,
+        ),
+      },
     ),
     when: EventPageFact(
       label: l10n.eventPageFactWhen,

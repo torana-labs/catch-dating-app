@@ -151,8 +151,10 @@ function describe(lookup: WorkspaceLookup,
     {kind: lookup.kind, organizerId: lookup.kind === "existing" ?
       lookup.pointer.organizerId : lookup.organizerId});
   const created = status === "applied" && lookup.kind === "new";
-  const keepLine = `If you don't use it, we remove it ${WORKSPACE_TTL_DAYS} ` +
-    "days after you last use a tool, unless you publish it or add an event.";
+  const keepLine = "Sign in to " +
+    `${BRAND.stores.hostAppName} to keep it. If you don't, we remove it ` +
+    `${WORKSPACE_TTL_DAYS} days after you last use a tool, unless you ` +
+    "publish it or add an event.";
   let headline: string;
   let lines: string[];
   if (lookup.kind === "new") {

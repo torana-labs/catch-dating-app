@@ -204,6 +204,12 @@
     ],
     "reason": "Edits two ordered numeric endpoints as one interval, with contract-derived bounds, step divisions and an end-of-drag commit seam. ChoiceInput selects arbitrary typed members of a supplied set; TextInput edits characters. Neither has the interval constraints or paired adjustment semantics of this input."
   },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_catch_fee_calculator",
+      "reason": "A presentational price calculator that renders the system slider and text; it is not a slider or text contract itself."
+    }
+  ],
   "react": {
     "symbol": "CatchRangeInput",
     "file": "packages/web-ui/src/components/CatchRangeInput.tsx",
