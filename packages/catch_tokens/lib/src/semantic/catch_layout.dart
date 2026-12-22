@@ -222,25 +222,6 @@ abstract final class CatchLayout {
   static const double searchFieldIconGap = 10.0;
   static const double searchFieldClearSize = 32.0;
   static const double searchFieldClearIconSize = 16.0;
-
-  /// The end padding of a search field that ends in its filter button. The
-  /// field's surface already reserves its emphasis stroke, so the button sits
-  /// exactly [CatchSpacing.s2] in from the field's edge.
-  static const double searchFieldFilterInset =
-      CatchSpacing.s2 - CatchStroke.emphasis;
-
-  /// A search field's filter button around a [label] and a [count] that wide;
-  /// a zero count draws none.
-  static double searchFilterButtonWidth({
-    required double label,
-    required double count,
-  }) =>
-      CatchSpacing.s2 * 2 +
-      CatchIconSize.sm +
-      CatchSpacing.micro6 +
-      label +
-      (count > 0 ? CatchSpacing.micro6 + count : 0);
-
   static const double toggleTrackWidth = 46.0;
   static const double toggleTrackHeight = 28.0;
   static const double toggleKnobExtent = 22.0;

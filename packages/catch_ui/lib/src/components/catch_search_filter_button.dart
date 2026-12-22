@@ -38,7 +38,7 @@ class CatchSearchFilterButton extends StatelessWidget {
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
     )..layout();
-    final width = CatchLayout.searchFilterButtonWidth(
+    final width = CatchComponentLayout.searchFilterButtonWidth(
       label: painter.width,
       count: CatchCountBadge.labelWidth(context, count),
     );

@@ -23,8 +23,7 @@ enum CatchIndexRowTone { neutral, success, warning, danger, info }
 /// weight.
 enum CatchIndexRowEmphasis { regular, unread, done }
 
-/// A small badge right after a row's title, or under it where the two do not
-/// fit on one line: "New", "Regular".
+/// A small badge after a row's title, or under it on a short line: "New".
 @immutable
 class CatchIndexRowBadge {
   const CatchIndexRowBadge({
@@ -320,9 +319,8 @@ class CatchIndexRow extends StatelessWidget {
         emphasis: badge.emphasis,
         dot: badge.dot,
       );
-      // The badge moves under the title before the title is cut: always at
-      // large text, as a status does, and at any size where the two do not
-      // fit on one line. A row with a status keeps all three on the line.
+      // The badge moves under the title before it cuts it, and always at large
+      // text. A row with a status keeps all three on the line.
       titleLine = largeText
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,

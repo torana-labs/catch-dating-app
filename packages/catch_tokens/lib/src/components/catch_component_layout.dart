@@ -62,4 +62,22 @@ abstract final class CatchComponentLayout {
   /// How far a navigation viewport's divider reaches either side of its seam.
   static const double navigationViewportDividerHalfWidth =
       navigationViewportDividerWidth / 2;
+
+  /// The end padding of a search field that ends in its filter button. The
+  /// field's surface already reserves its emphasis stroke, so the button sits
+  /// exactly [CatchSpacing.s2] in from the field's edge.
+  static const double searchFieldFilterInset =
+      CatchSpacing.s2 - CatchStroke.emphasis;
+
+  /// A search field's filter button around a [label] and a [count] that wide;
+  /// a zero count draws none.
+  static double searchFilterButtonWidth({
+    required double label,
+    required double count,
+  }) =>
+      CatchSpacing.s2 * 2 +
+      CatchIconSize.sm +
+      CatchSpacing.micro6 +
+      label +
+      (count > 0 ? CatchSpacing.micro6 + count : 0);
 }

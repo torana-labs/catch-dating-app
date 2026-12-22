@@ -562,7 +562,7 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
           left: CatchSpacing.s4,
           right: onFilter == null
               ? CatchSpacing.s2
-              : CatchLayout.searchFieldFilterInset,
+              : CatchComponentLayout.searchFieldFilterInset,
         ),
         child: onFilter == null
             ? Row(children: searchParts)
