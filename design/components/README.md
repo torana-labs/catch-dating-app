@@ -322,7 +322,7 @@ fixed finding that is still listed also fails until
 
 | File | Purpose |
 |---|---|
-| `catch.components.json` | Authoritative component contract registry. |
+| `catch.components.json` | The registry header; each record is its own file under `catch/` and `members/` (see the first Files section). |
 | `catch.components.schema.json` | JSON Schema for the registry shape. |
 | `../../build/generated/component_matrix.md` | Not committed: every system component, what each framework exports today, and what is left to align, port or absorb. `node tool/design/component_matrix.mjs` writes it on demand; `--check` builds it, which fails when a system-table name has no record. |
 | `guidelines/<registry-id>.md` | Per-component usage guidance, with a generated Flutter section. |
@@ -363,3 +363,57 @@ claim another core concept.
 The registry's `design.figma` and `design.codeConnect` fields are descriptive
 metadata and nothing syncs them. The design system lives in
 `catch-design-source`.
+
+### Adding a component alongside other lanes
+
+Two pull requests that each add a component touch no common file, so they can
+be worked, claimed and queued in parallel. A new component writes only these
+files:
+
+| File | Written by |
+|---|---|
+| `packages/catch_ui/lib/src/components/<name>.dart` (or `primitives/`, `patterns/`) | `tool/scaffold.mjs` |
+| `widgetbook/lib/primitives/contracts/<case>.dart` | `tool/scaffold.mjs` |
+| `test/core/<name>_test.dart` | `tool/scaffold.mjs` |
+| `design/components/catch/<id>.json`, and `members/<id>/<member-id>.json` for each member | `tool/scaffold.mjs`, then by hand |
+| `test/goldens/baseline/widgetbook/corpus/<stem>[@2.0].<light\|dark>.png` | the golden update run for the case |
+
+Nothing else is edited by hand:
+- The registry header `catch.components.json` is not edited.
+- The `catch_ui.dart` barrel is a stub. Its export list is generated and untracked; see the Component ladder in `docs/app_architecture.md`.
+- The component matrix and the widget catalog are written on demand under `build/generated/`.
+- A comparison with a website or Admin export lives on the new record as `surfaceComparisons`, not in those surfaces' registries.
+
+Claim the exact files, never a folder. The worktree guard matches claims by
+path prefix, so a claim on `design/components/catch/` would hold every other
+lane's record.
+
+**Golden baselines.** `widgetbook/test/primitive_goldens_test.dart` checks the
+committed corpus instead of a pinned count:
+- Every file under `test/goldens/baseline/widgetbook/corpus/` must belong to a designated case, at a scale that case renders.
+- Light and dark must hold the same frames.
+- Pages must run 1 to n, never alongside a single frame.
+- A `@2.0` set needs its 1.0 set.
+- Every `@widgetbook.UseCase` must join a generated registration.
+
+A case that stops being designated leaves baselines the test rejects. Removing
+a case on purpose means deleting its files, which the diff shows.
+
+**What stays shared, on purpose:**
+- **A new role noun** adds one line to the `$defs.roleNoun` enum in `catch.components.schema.json`. Growing the closed vocabulary is a registry review.
+- **A change to a record's `enforcement` block** regenerates `packages/catch_ui_lints/lib/src/catch_ui_rules_tables.g.dart` and `tool/design/generated/enforcement_expectations.json`. Resolve a conflict there by regenerating.
+- **A new website or Admin export that matches an existing contract** writes its decision onto that contract's record. `catch.text` carries the most comparisons, so two web lanes adding text-composing exports both edit it.
+- **A package move** edits `nx.json`, which the integration owner sequences (`docs/agent_operating_model.md`).
+
+**Proof.** On 22 Dec 2026, from `origin/main` at `3d661d07a3`, two local
+branches each scaffolded a T2 card component. Each then followed the scaffold's
+hand steps: an alias, the five website comparisons the adoption gate asked
+for, the Widgetbook build and the case's goldens. Each branch changed 8 files,
+and the two shared none. `git merge-tree --write-tree` reported no conflict.
+On the merged tree, these pass:
+- the adoption gate;
+- `affected-tools --check` for all 16 paths (45 tools);
+- both components' tests;
+- the full Widgetbook golden test (719 passed).
+
+Neither branch was pushed.

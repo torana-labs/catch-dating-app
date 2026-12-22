@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Writes the export list of package:catch_ui from the libraries themselves, so
 // a lane that adds a component adds its file and nothing else
-// (docs/plans/parallel_lane_shared_files.md, "Barrel").
+// (docs/app_architecture.md, "Component ladder").
 //
 // The public barrel, packages/catch_ui/lib/catch_ui.dart, is a tracked stub
 // that exports packages/catch_ui/lib/src/generated/catch_ui_exports.dart. That
