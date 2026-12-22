@@ -26,7 +26,7 @@ vi.mock("@sentry/browser", async (importOriginal) => {
 
 const failed = (code: string) => Object.assign(new Error(`Firebase: Error (${code}) for +919800000001 code 123456`), {code});
 
-beforeEach(() => {vi.resetModules(); reporter.caught.mockClear();});
+beforeEach(() => {vi.resetModules(); reporter.caught.mockClear(); sentry.options = null;});
 afterEach(() => window.history.replaceState(null, "", "/"));
 
 async function load() {return import("./signInFailure");}
@@ -87,8 +87,10 @@ describe("the event Sentry would send", () => {
     const {reportSignInFailure} = await load();
     reportSignInFailure("verify", failed("auth/internal-error"));
     const [sent] = reporter.caught.mock.calls[0] as [Error];
-    const {startSentry} = await import("../../../../packages/web-config/sentryReporter");
-    startSentry({dsn: "https://key@example.test/1", hosts: [window.location.hostname], isPrivatePath: isPrivateEventUpdatePath});
+    // The site's real entry, which loads the Sentry chunk as the page does.
+    const actual = await vi.importActual<typeof import("@catch/web-config/errorReporting")>("@catch/web-config/errorReporting");
+    actual.startErrorReporting({dsn: "https://key@example.test/1", hosts: [window.location.hostname], isPrivatePath: isPrivateEventUpdatePath});
+    await vi.waitFor(() => expect(sentry.options).not.toBeNull());
     const real = sentry.real!;
     const builder = new real.BrowserClient({dsn: "https://key@example.test/1", integrations: [],
       stackParser: real.defaultStackParser, transport: real.makeFetchTransport});
