@@ -9,8 +9,6 @@ export function isPrivateEventUpdatePath(path: string): boolean {
     path === "/host/billing" || path === "/host/billing/" ||
     // A walkthrough booking's manage link names the booking and carries its token.
     path === "/start/walkthrough/manage" || path === "/start/walkthrough/manage/" ||
-    // A membership renewal reminder's link names the membership (?m=).
-    path === "/app/memberships" || path === "/app/memberships/" ||
     // Listing requests carry names and contact details: no analytics or replay.
     path.startsWith("/listings/request");
 }

@@ -154,13 +154,6 @@
       "twitterDescription": "Billing for organisers on Outmore.",
       "robots": "noindex, follow"
     },
-    "app_memberships": {
-      "title": "Renew your membership | Outmore",
-      "description": "Open the Outmore app on your phone to renew your membership.",
-      "canonicalPath": "/app/memberships/",
-      "twitterDescription": "Renew your membership in the Outmore app.",
-      "robots": "noindex, follow"
-    },
     "walkthrough_manage": {
       "title": "Your walkthrough | Outmore",
       "description": "See, move or cancel your walkthrough booking with Outmore.",

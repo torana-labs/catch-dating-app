@@ -87,7 +87,6 @@ const recoveryModules = import.meta.glob<Record<string, unknown>>([
   "../features/legal/LegalPage.tsx",
   "../features/listingRequests/ListingRequestPage.tsx",
   "../features/listingRequests/ListingPolicyPage.tsx",
-  "../features/appMemberships/AppMembershipsPage.tsx",
   "../features/playbook/PlaybookPage.tsx",
   "../features/discovery/CityFormatPage.tsx",
   "../features/discovery/NewToCityPage.tsx",
@@ -114,9 +113,6 @@ const ListingRequestPage = route(async () => ({
 const ListingPolicyPage = route(async () => ({
   default: (await import("../features/listingRequests/ListingPolicyPage")).ListingPolicyPage,
 }), "../features/listingRequests/ListingPolicyPage", "ListingPolicyPage");
-const AppMembershipsPage = route(async () => ({
-  default: (await import("../features/appMemberships/AppMembershipsPage")).AppMembershipsPage,
-}), "../features/appMemberships/AppMembershipsPage", "AppMembershipsPage");
 const ClaimPage = route(async () => ({
   default: (await import("../features/claims/ClaimPage")).ClaimPage,
 }), "../features/claims/ClaimPage", "ClaimPage");
@@ -448,7 +444,6 @@ function CanonicalMarketingRouteShell() {
           <Route path={marketingRoutePaths.listing_request} element={<ListingRequestPage />} />
           <Route path={marketingRoutePaths.listing_policy} element={<ListingPolicyPage policy="listingPolicy" />} />
           <Route path={marketingRoutePaths.takedown_policy} element={<ListingPolicyPage policy="takedownPolicy" />} />
-          <Route path={marketingRoutePaths.app_memberships} element={<AppMembershipsPage />} />
           <Route
             path={marketingRoutePaths.privacy}
             element={(
