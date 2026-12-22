@@ -55,6 +55,31 @@ class OrganizerPostsRepository {
     );
   }
 
+  /// The words of the organizer's newest follower updates by post id. A
+  /// removed update is left out.
+  Stream<Map<String, String>> watchPostTexts(String organizerId) =>
+      withBackendErrorStream(
+        () => _postsRef(organizerId)
+            .orderBy('createdAt', descending: true)
+            .limit(ReadLimitPolicy.boundedWorkingSet)
+            .snapshots()
+            .map(
+              (snap) => {
+                for (final doc in snap.docs)
+                  if (doc.data() case {
+                    'status': 'active',
+                    'text': final String text,
+                  })
+                    doc.id: text,
+              },
+            ),
+        context: const BackendErrorContext(
+          service: BackendService.firestore,
+          action: 'watch organizer post texts',
+          resource: _organizersCollectionPath,
+        ),
+      );
+
   Future<CreateOrganizerPostCallableResponse> createPost({
     required String organizerId,
     required String requestId,
@@ -107,3 +132,10 @@ Stream<int> watchOrganizerPostRemainingWeeklyQuota(
         now: ref.watch(appClockProvider).now(),
       );
 }
+
+/// The words of [organizerId]'s follower updates by post id.
+@riverpod
+Stream<Map<String, String>> watchOrganizerPostTexts(
+  Ref ref,
+  String organizerId,
+) => ref.watch(organizerPostsRepositoryProvider).watchPostTexts(organizerId);

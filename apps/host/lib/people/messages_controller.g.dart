@@ -9,20 +9,20 @@ part of 'messages_controller.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// Messages, composed from the Catch conversations listener and its older
-/// pages, the WhatsApp threads listener and its pages, the organizer's
-/// events (for Tonight and the scope menu), their programs, the chosen
-/// event's bookings (for Booked and Prospective) and Automatic messages
-/// (for its row). A program scope reads only that program's verified
+/// pages, the WhatsApp threads listener and its pages, the group threads
+/// of the send history, the organizer's
+/// events (for Tonight and the filter's Event group), their programs and the
+/// chosen event's bookings (for Booked and Prospective). A program scope reads only that program's verified
 /// identity: no source carries per-message program provenance.
 
 @ProviderFor(hostMessagesController)
 final hostMessagesControllerProvider = HostMessagesControllerFamily._();
 
 /// Messages, composed from the Catch conversations listener and its older
-/// pages, the WhatsApp threads listener and its pages, the organizer's
-/// events (for Tonight and the scope menu), their programs, the chosen
-/// event's bookings (for Booked and Prospective) and Automatic messages
-/// (for its row). A program scope reads only that program's verified
+/// pages, the WhatsApp threads listener and its pages, the group threads
+/// of the send history, the organizer's
+/// events (for Tonight and the filter's Event group), their programs and the
+/// chosen event's bookings (for Booked and Prospective). A program scope reads only that program's verified
 /// identity: no source carries per-message program provenance.
 
 final class HostMessagesControllerProvider
@@ -34,10 +34,10 @@ final class HostMessagesControllerProvider
         >
     with $Provider<HostMessagesState> {
   /// Messages, composed from the Catch conversations listener and its older
-  /// pages, the WhatsApp threads listener and its pages, the organizer's
-  /// events (for Tonight and the scope menu), their programs, the chosen
-  /// event's bookings (for Booked and Prospective) and Automatic messages
-  /// (for its row). A program scope reads only that program's verified
+  /// pages, the WhatsApp threads listener and its pages, the group threads
+  /// of the send history, the organizer's
+  /// events (for Tonight and the filter's Event group), their programs and the
+  /// chosen event's bookings (for Booked and Prospective). A program scope reads only that program's verified
   /// identity: no source carries per-message program provenance.
   HostMessagesControllerProvider._({
     required HostMessagesControllerFamily super.from,
@@ -93,13 +93,13 @@ final class HostMessagesControllerProvider
 }
 
 String _$hostMessagesControllerHash() =>
-    r'8de9727d8ddb5baf51505d0e13e6c5d4bc3bc8d7';
+    r'4d91c22d656cb6dd8900c004d6dbe0ed994dc1b8';
 
 /// Messages, composed from the Catch conversations listener and its older
-/// pages, the WhatsApp threads listener and its pages, the organizer's
-/// events (for Tonight and the scope menu), their programs, the chosen
-/// event's bookings (for Booked and Prospective) and Automatic messages
-/// (for its row). A program scope reads only that program's verified
+/// pages, the WhatsApp threads listener and its pages, the group threads
+/// of the send history, the organizer's
+/// events (for Tonight and the filter's Event group), their programs and the
+/// chosen event's bookings (for Booked and Prospective). A program scope reads only that program's verified
 /// identity: no source carries per-message program provenance.
 
 final class HostMessagesControllerFamily extends $Family
@@ -114,10 +114,10 @@ final class HostMessagesControllerFamily extends $Family
       );
 
   /// Messages, composed from the Catch conversations listener and its older
-  /// pages, the WhatsApp threads listener and its pages, the organizer's
-  /// events (for Tonight and the scope menu), their programs, the chosen
-  /// event's bookings (for Booked and Prospective) and Automatic messages
-  /// (for its row). A program scope reads only that program's verified
+  /// pages, the WhatsApp threads listener and its pages, the group threads
+  /// of the send history, the organizer's
+  /// events (for Tonight and the filter's Event group), their programs and the
+  /// chosen event's bookings (for Booked and Prospective). A program scope reads only that program's verified
   /// identity: no source carries per-message program provenance.
 
   HostMessagesControllerProvider call(HostMessagesRequest request) =>

@@ -1,5 +1,6 @@
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
+import 'package:catch_host_app/people/messages_groups.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:flutter/foundation.dart';
 
@@ -84,6 +85,7 @@ class HostMessagesState {
     required this.status,
     this.filter = HostMessagesFilter.all,
     this.threads = const <HostMessageThread>[],
+    this.groups = const <HostGroupThread>[],
     this.unreadCount = 0,
     this.error,
     this.scope,
@@ -97,6 +99,7 @@ class HostMessagesState {
     this.partialFailed = false,
     this.moreCatch = HostMessagesMore.none,
     this.moreWhatsapp = HostMessagesMore.none,
+    this.moreSends = HostMessagesMore.none,
     this.program,
   });
 
@@ -110,6 +113,10 @@ class HostMessagesState {
 
   /// The conversations the filters leave, newest first.
   final List<HostMessageThread> threads;
+
+  /// The group threads the filters leave, newest first; the list places
+  /// them among [threads] by time.
+  final List<HostGroupThread> groups;
 
   /// Conversations waiting on the host, whatever the filter shows.
   final int unreadCount;
@@ -143,6 +150,9 @@ class HostMessagesState {
   final bool partialFailed;
   final HostMessagesMore moreCatch;
   final HostMessagesMore moreWhatsapp;
+
+  /// Older sends, which may hold further group threads.
+  final HostMessagesMore moreSends;
 
   /// Set in a program scope.
   final HostMessagesProgram? program;

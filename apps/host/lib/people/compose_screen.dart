@@ -25,6 +25,7 @@ class HostComposeScreen extends ConsumerStatefulWidget {
     super.key,
     this.organizerId,
     this.eventId,
+    this.audience,
     this.now,
   });
 
@@ -33,6 +34,9 @@ class HostComposeScreen extends ConsumerStatefulWidget {
 
   /// The event to message; null starts on the next event.
   final String? eventId;
+
+  /// Who to message; null starts on the booked guests.
+  final HostComposeAudience? audience;
 
   /// A fixed clock for previews and tests; null follows the app clock.
   final DateTime? now;
@@ -43,11 +47,12 @@ class HostComposeScreen extends ConsumerStatefulWidget {
 
 class _HostComposeScreenState extends ConsumerState<HostComposeScreen> {
   final _message = TextEditingController();
-  HostComposeAudience _audience = HostComposeAudience.booked;
+  late HostComposeAudience _audience =
+      widget.audience ?? HostComposeAudience.booked;
 
   /// The host picked an audience; until then an event with no one booked
   /// but a waitlist starts on the waitlist.
-  bool _audienceChosen = false;
+  late bool _audienceChosen = widget.audience != null;
   String? _eventId;
   String? _requestId;
   late final DateTime _openedAt =

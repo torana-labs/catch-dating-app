@@ -7,6 +7,9 @@ import 'package:catch_host_app/people/compose_controller.dart';
 import 'package:catch_host_app/people/compose_screen.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/messages_controller.dart';
+import 'package:catch_host_app/people/messages_filter_sheet.dart';
+import 'package:catch_host_app/people/messages_groups.dart';
+import 'package:catch_host_app/people/messages_groups_controller.dart';
 import 'package:catch_host_app/people/messages_screen.dart';
 import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_host_app/people/people_controller.dart';
@@ -71,6 +74,9 @@ List<Override> hostPeopleCaptureOverrides({
         filter: HostMessagesFilter.unread,
       ),
     ).overrideWithValue(messagesState(filter: HostMessagesFilter.unread)),
+    hostGroupThreadsProvider(
+      organizerId,
+    ).overrideWithValue(HostGroupThreads(threads: groupThreads)),
     hostSendsControllerProvider(
       HostSendsRequest(organizerId: organizerId, now: peopleNow),
     ).overrideWithValue(sendsState),
@@ -105,6 +111,27 @@ Widget hostMessagesCapture({
   initialScope: scope,
   initialSegment: segment,
 );
+
+/// Everything sent to one audience, opened on [groupThreads]' [index].
+Widget hostGroupThreadCapture(int index) =>
+    HostMessagesScreen(now: peopleNow, threadId: groupThreads[index].id);
+
+/// The filter sheet over nothing, with Unread on.
+Widget hostMessagesFilterCapture() => HostMessagesFilterSheet(
+  state: HostMessagesState(
+    status: HostMessagesStatus.ready,
+    filter: HostMessagesFilter.unread,
+    unreadCount: 3,
+    scopes: HostMessagesScopes(events: [composeEvent]),
+  ),
+  onFilter: (_) {},
+  onScope: (_) {},
+  onDone: () {},
+);
+
+/// What to send, as New message opens it.
+Widget hostSendChooserCapture() =>
+    HostSendsScreen(startOnChooser: true, now: peopleNow);
 
 /// Sends: the history and the handoffs still to send by hand.
 Widget hostSendsCapture() => HostSendsScreen(now: peopleNow);

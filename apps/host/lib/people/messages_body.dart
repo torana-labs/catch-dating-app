@@ -1,6 +1,9 @@
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
+import 'package:catch_host_app/people/group_thread_body.dart';
+import 'package:catch_host_app/people/messages_groups.dart';
 import 'package:catch_host_app/people/messages_state.dart';
+import 'package:catch_host_app/people/parts/group_thread_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/parts/messaging_thread_row.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -10,7 +13,7 @@ import 'package:flutter/widgets.dart';
 
 /// Messages in board order: the name search with its Filter button, the line
 /// naming the filters that are on, Booked and Prospective for one event, and
-/// the conversations, with what the list may be missing and the buttons that
+/// the conversations, people and groups together by time, with what the list may be missing and the buttons that
 /// load more.
 class HostMessagesBody extends StatelessWidget {
   const HostMessagesBody({
@@ -25,6 +28,8 @@ class HostMessagesBody extends StatelessWidget {
     this.onSearch,
     this.onMoreCatch,
     this.onMoreWhatsapp,
+    this.onOpenGroup,
+    this.onMoreSends,
     this.selectedThreadId,
   });
 
@@ -44,6 +49,10 @@ class HostMessagesBody extends StatelessWidget {
   final ValueChanged<String>? onSearch;
   final VoidCallback? onMoreCatch;
   final VoidCallback? onMoreWhatsapp;
+
+  /// Opens everything sent to one audience.
+  final ValueChanged<HostGroupThread>? onOpenGroup;
+  final VoidCallback? onMoreSends;
 
   /// The conversation open beside the list.
   final String? selectedThreadId;
@@ -82,22 +91,50 @@ class HostMessagesBody extends StatelessWidget {
       HostMessagesStatus.ready => CatchSection(
         empty: hostMessagesEmpty(l10n, state),
         children: [
-          for (final thread in state.threads)
-            MessagingThreadRow(
-              key: ValueKey<String>('host-message-${thread.personId}'),
-              name: thread.name,
-              photoUrl: thread.photoUrl,
-              preview: thread.preview,
-              time: AppTimeFormatters.chatTimestamp(thread.at, now: now),
-              badge: scope?.eventId != null && thread.booked == null
-                  ? l10n.hostInboxUnknownBooking
-                  : thread.tonight
-                  ? l10n.hostPeopleMessagesTonight
-                  : null,
-              unread: thread.unread,
-              selected: thread.personId == selectedThreadId,
-              onTap: () => onOpenThread(thread),
-            ),
+          for (final (_, row) in [
+            for (final thread in state.threads)
+              (
+                thread.at,
+                MessagingThreadRow(
+                  key: ValueKey<String>('host-message-${thread.personId}'),
+                  name: thread.name,
+                  photoUrl: thread.photoUrl,
+                  preview: thread.preview,
+                  time: AppTimeFormatters.chatTimestamp(thread.at, now: now),
+                  badge: scope?.eventId != null && thread.booked == null
+                      ? l10n.hostInboxUnknownBooking
+                      : thread.tonight
+                      ? l10n.hostPeopleMessagesTonight
+                      : null,
+                  unread: thread.unread,
+                  selected: thread.personId == selectedThreadId,
+                  onTap: () => onOpenThread(thread),
+                ),
+              ),
+            for (final group in state.groups)
+              (
+                group.latest.at,
+                HostGroupThreadRow(
+                  key: ValueKey<String>('host-message-${group.id}'),
+                  name: hostGroupThreadTitle(l10n, group),
+                  markName: group.name.isEmpty
+                      ? hostGroupThreadTitle(l10n, group)
+                      : group.name,
+                  preview: hostGroupMessageSummary(l10n, group.latest),
+                  time: AppTimeFormatters.chatTimestamp(
+                    group.latest.at,
+                    now: now,
+                  ),
+                  size: switch (group.latest.people) {
+                    final people? => l10n.hostSendsRecipients(count: people),
+                    null => null,
+                  },
+                  selected: group.id == selectedThreadId,
+                  onTap: () => onOpenGroup?.call(group),
+                ),
+              ),
+          ]..sort((a, b) => b.$1.compareTo(a.$1)))
+            row,
         ],
       ),
     };
@@ -188,6 +225,7 @@ class HostMessagesBody extends StatelessWidget {
           for (final (source, more, onMore) in [
             ('catch', state.moreCatch, onMoreCatch),
             ('whatsapp', state.moreWhatsapp, onMoreWhatsapp),
+            ('sends', state.moreSends, onMoreSends),
           ])
             if (more != HostMessagesMore.none)
               CatchButton(

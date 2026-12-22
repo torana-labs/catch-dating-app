@@ -1,4 +1,5 @@
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_audience/data/crm/host_campaign_repository.dart';
 import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
 import 'package:catch_audience/domain/crm/host_whatsapp_thread.dart';
 import 'package:catch_bookings/data/event_participation_repository.dart';
@@ -10,6 +11,7 @@ import 'package:catch_forms/data/read_models/host_form_automation_reads.dart';
 import 'package:catch_host_app/people/conversation/conversation_pages_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/conversation/conversation_program_controller.dart';
+import 'package:catch_host_app/people/messages_groups_controller.dart';
 import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_pages/inbox/chats_list_view_model.dart';
@@ -63,9 +65,10 @@ class HostMessagesRequest {
       Object.hash(organizerId, day, filter, scope, segment, query);
 }
 
-// provider-graph: high-fan-out:hostMessagesControllerProvider accepted -- One route read model for the Messages list: the account, the live Catch conversations and their older pages, the WhatsApp thread pages, the organizer's events and programs for the filter's Event group, the chosen event's bookings for Booked and Prospective and a program's verified identity. Each source answers one visible part of the same list, and splitting them would let the scope, counts and partial notice disagree.
+// provider-graph: high-fan-out:hostMessagesControllerProvider accepted -- One route read model for the Messages list: the account, the live Catch conversations and their older pages, the WhatsApp thread pages, the group threads made from the send history, the organizer's events and programs for the filter's Event group, the chosen event's bookings for Booked and Prospective and a program's verified identity. Each source answers one visible part of the same list, and splitting them would let the scope, counts and partial notice disagree.
 /// Messages, composed from the Catch conversations listener and its older
-/// pages, the WhatsApp threads listener and its pages, the organizer's
+/// pages, the WhatsApp threads listener and its pages, the group threads
+/// of the send history, the organizer's
 /// events (for Tonight and the filter's Event group), their programs and the
 /// chosen event's bookings (for Booked and Prospective). A program scope reads only that program's verified
 /// identity: no source carries per-message program provenance.
@@ -143,6 +146,7 @@ HostMessagesState hostMessagesController(Ref ref, HostMessagesRequest request) {
       error: failed ? error : null,
     );
   }
+  final groups = ref.watch(hostGroupThreadsProvider(organizerId));
   final eventId = scope?.eventId;
   final participations = eventId == null
       ? null
@@ -202,6 +206,18 @@ HostMessagesState hostMessagesController(Ref ref, HostMessagesRequest request) {
           (query.isEmpty || thread.name.toLowerCase().contains(query)))
         thread,
   ];
+  final visibleGroups = [
+    for (final group in groups.threads)
+      if (group.matches(
+            filter: request.filter,
+            scope: scope,
+            segment: request.segment,
+          ) &&
+          (query.isEmpty || group.name.toLowerCase().contains(query)))
+        group,
+  ];
+  // The Booked and Prospective counts are people, so sends never hold them
+  // back.
   final complete = !partial && (eventId == null || participations != null);
   return HostMessagesState(
     status: HostMessagesStatus.ready,
@@ -211,6 +227,7 @@ HostMessagesState hostMessagesController(Ref ref, HostMessagesRequest request) {
     query: request.query,
     scopes: scopes,
     threads: List.unmodifiable(visible),
+    groups: List.unmodifiable(visibleGroups),
     unreadCount: inScope.where((thread) => thread.unread).length,
     bookedCount: complete && eventId != null
         ? inScope.where((thread) => thread.booked == true).length
@@ -221,8 +238,9 @@ HostMessagesState hostMessagesController(Ref ref, HostMessagesRequest request) {
     unclassifiedCount: eventId == null
         ? 0
         : inScope.where((thread) => thread.booked == null).length,
-    partial: partial,
-    partialFailed: partialFailed,
+    partial: partial || groups.loading || groups.failed,
+    partialFailed: partialFailed || groups.failed,
+    moreSends: groups.more,
     moreCatch: !catchHasMore
         ? HostMessagesMore.none
         : catchPages!.loadingMore
@@ -369,6 +387,7 @@ class HostMessagesReadActions {
     ..invalidate(watchOrganizersForMessagingByIdsProvider)
     ..invalidate(organizerProgramSummariesStreamProvider(organizerId))
     ..invalidate(hostWhatsappThreadPagesProvider(organizerId))
+    ..invalidate(hostSendPagesProvider(organizerId))
     ..invalidate(watchEventsForOrganizerProvider(organizerId))
     ..invalidate(hostFormAutomationRulesProvider(organizerId, null))
     ..invalidate(hostFormAutomationRunPagesProvider(organizerId, null));

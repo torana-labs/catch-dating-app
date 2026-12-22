@@ -2709,6 +2709,43 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => hostMessagesCapture(),
   ),
   ScreenCaptureEntry(
+    id: 'host_messages_filtered',
+    routeIds: const <String>['hostInboxScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: hostPeopleCaptureOverrides(
+      messages: messagesState(filter: HostMessagesFilter.unread),
+    ),
+    builder: (context) => hostMessagesCapture(),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_messages_filter_sheet',
+    routeIds: const <String>['hostInboxScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: hostPeopleCaptureOverrides(),
+    builder: (context) => hostMessagesFilterCapture(),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_group_thread_event',
+    routeIds: const <String>['hostInboxScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: hostPeopleCaptureOverrides(),
+    builder: (context) => hostGroupThreadCapture(0),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_group_thread_followers',
+    routeIds: const <String>['hostInboxScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: hostPeopleCaptureOverrides(),
+    builder: (context) => hostGroupThreadCapture(1),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_send_chooser',
+    routeIds: const <String>['hostInboxScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: hostPeopleCaptureOverrides(),
+    builder: (context) => hostSendChooserCapture(),
+  ),
+  ScreenCaptureEntry(
     id: 'host_compose_phone',
     routeIds: const <String>['hostNewMessageScreen'],
     device: CaptureDevice.claudePhone390,

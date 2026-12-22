@@ -132,3 +132,91 @@ final class WatchOrganizerPostRemainingWeeklyQuotaFamily extends $Family
   @override
   String toString() => r'watchOrganizerPostRemainingWeeklyQuotaProvider';
 }
+
+/// The words of [organizerId]'s follower updates by post id.
+
+@ProviderFor(watchOrganizerPostTexts)
+final watchOrganizerPostTextsProvider = WatchOrganizerPostTextsFamily._();
+
+/// The words of [organizerId]'s follower updates by post id.
+
+final class WatchOrganizerPostTextsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Map<String, String>>,
+          Map<String, String>,
+          Stream<Map<String, String>>
+        >
+    with
+        $FutureModifier<Map<String, String>>,
+        $StreamProvider<Map<String, String>> {
+  /// The words of [organizerId]'s follower updates by post id.
+  WatchOrganizerPostTextsProvider._({
+    required WatchOrganizerPostTextsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'watchOrganizerPostTextsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$watchOrganizerPostTextsHash();
+
+  @override
+  String toString() {
+    return r'watchOrganizerPostTextsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<Map<String, String>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<Map<String, String>> create(Ref ref) {
+    final argument = this.argument as String;
+    return watchOrganizerPostTexts(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is WatchOrganizerPostTextsProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$watchOrganizerPostTextsHash() =>
+    r'c79b52710b142067bd533b33ca9a55dd1b8f9a8e';
+
+/// The words of [organizerId]'s follower updates by post id.
+
+final class WatchOrganizerPostTextsFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<Map<String, String>>, String> {
+  WatchOrganizerPostTextsFamily._()
+    : super(
+        retry: null,
+        name: r'watchOrganizerPostTextsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The words of [organizerId]'s follower updates by post id.
+
+  WatchOrganizerPostTextsProvider call(String organizerId) =>
+      WatchOrganizerPostTextsProvider._(argument: organizerId, from: this);
+
+  @override
+  String toString() => r'watchOrganizerPostTextsProvider';
+}

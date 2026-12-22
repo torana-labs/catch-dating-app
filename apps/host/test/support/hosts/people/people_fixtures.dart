@@ -1,6 +1,7 @@
 import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
 import 'package:catch_audience/domain/crm/host_audience_query.dart';
+import 'package:catch_audience/domain/crm/host_campaign.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_audience/domain/crm/host_customer_revenue.dart';
 import 'package:catch_audience/domain/crm/host_customer_timeline.dart';
@@ -12,6 +13,7 @@ import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_host_app/people/automations_state.dart';
 import 'package:catch_host_app/people/compose_state.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
+import 'package:catch_host_app/people/messages_groups.dart';
 import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_host_app/people/person_state.dart';
@@ -20,7 +22,6 @@ import 'package:catch_host_app/people/sends/sends_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
-
 import 'package:catch_test_support/events_test_helpers.dart';
 
 /// The People boards' night: Tuesday 27 October 2026, early evening.
@@ -274,6 +275,78 @@ final messagesThreads = [
   ),
 ];
 
+/// What went out to groups, composed as the app does from its send history:
+/// an announcement to tonight's guests, two follower updates (one tracked,
+/// with its words) and a campaign to a saved audience.
+final groupThreads = composeHostGroupThreads(
+  now: peopleNow,
+  events: [
+    buildEvent(
+      id: 'trivia',
+      organizerId: peopleOrganizer.id,
+      name: 'Tuesday Trivia Night',
+      startTime: DateTime(2026, 10, 27, 19, 30),
+      endTime: DateTime(2026, 10, 27, 22, 30),
+    ),
+  ],
+  postTexts: const {
+    'post-1': 'New dates for November are up. Tables go quickly.',
+    'post-2': 'Doors open at 7:30, quiz starts at 8. Teams of four.',
+  },
+  sends: [
+    HostAnnouncementSendSummary(
+      broadcastId: 'broadcast-1',
+      eventId: 'trivia',
+      eventName: 'Tuesday Trivia Night',
+      audience: 'booked',
+      recipientCount: 28,
+      sentAt: DateTime(2026, 10, 27, 18, 20),
+      partialFailure: false,
+      activityAt: DateTime(2026, 10, 27, 18, 20),
+    ),
+    for (final (id, at) in [
+      ('post-1', DateTime(2026, 10, 25, 18)),
+      ('post-2', DateTime(2026, 10, 26, 17, 30)),
+    ])
+      HostFollowerUpdateSendSummary(
+        postId: id,
+        eventId: null,
+        audience: 'followers',
+        status: 'active',
+        deliveryStatus: 'completed',
+        recipientCount: 143,
+        excludedCount: 0,
+        activityAvailableCount: 141,
+        pushAttemptedCount: 0,
+        pushAcceptedCount: 0,
+        pushFailedCount: 0,
+        pushUnknownCount: 0,
+        createdAt: at,
+        activityAt: at,
+      ),
+    HostCampaignSendSummary(
+      campaignId: 'campaign-1',
+      name: 'November regulars invite',
+      status: 'completed',
+      savedAudienceId: 'trivia',
+      savedAudienceName: 'Trivia regulars',
+      segments: const {},
+      templateId: 'template-1',
+      templateName: 'Weekly invite',
+      audienceCounts: const HostCampaignCounts({'total': 40}),
+      deliveryCounts: const HostCampaignCounts({
+        'sent': 2,
+        'delivered': 12,
+        'read': 24,
+        'replied': 2,
+      }),
+      scheduledAt: null,
+      dispatchedAt: DateTime(2026, 10, 24, 11),
+      activityAt: DateTime(2026, 10, 24, 10),
+    ),
+  ],
+);
+
 HostMessagesState messagesState({
   HostMessagesFilter filter = HostMessagesFilter.all,
 }) => HostMessagesState(
@@ -286,6 +359,11 @@ HostMessagesState messagesState({
     HostMessagesFilter.tonight =>
       messagesThreads.where((t) => t.tonight).toList(),
   },
+  groups: [
+    if (filter != HostMessagesFilter.unread)
+      for (final group in groupThreads)
+        if (filter == HostMessagesFilter.all || group.tonight) group,
+  ],
   unreadCount: 3,
 );
 

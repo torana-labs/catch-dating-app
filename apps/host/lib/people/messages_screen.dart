@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_audience/data/crm/host_campaign_repository.dart';
 import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
 import 'package:catch_host_app/people/conversation/conversation_body.dart';
 import 'package:catch_host_app/people/conversation/conversation_controller.dart';
@@ -9,10 +10,12 @@ import 'package:catch_host_app/people/conversation/conversation_pages_controller
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/conversation/conversation_program_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_screen.dart';
+import 'package:catch_host_app/people/group_thread_screen.dart';
 import 'package:catch_host_app/people/host_audience_view.dart';
 import 'package:catch_host_app/people/messages_body.dart';
 import 'package:catch_host_app/people/messages_controller.dart';
 import 'package:catch_host_app/people/messages_filter_sheet.dart';
+import 'package:catch_host_app/people/messages_groups.dart';
 import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_host_app/people/people_controller.dart';
 import 'package:catch_host_app/people/people_screen.dart';
@@ -89,6 +92,16 @@ class _HostMessagesScreenState extends ConsumerState<HostMessagesScreen> {
             organizer != null &&
             threadId != null &&
             threadId.isNotEmpty) {
+          if (isHostGroupThread(threadId)) {
+            return CatchScreen.fixed(
+              key: const ValueKey<String>('host-messages-screen'),
+              body: HostGroupThreadScreen(
+                organizerId: organizer.id,
+                threadId: threadId,
+                onBack: () => _closeThread(organizer.id),
+              ),
+            );
+          }
           final conversation = HostConversationRequest(
             organizerId: organizer.id,
             selection: threadId,
@@ -221,7 +234,8 @@ class _HostMessagesInboxBodyState extends ConsumerState<HostMessagesInboxBody> {
     final organizerId = widget.organizerId;
     final now = widget.now ?? ref.read(appClockProvider).now();
     final threadId = widget.threadId?.trim();
-    final conversation = !split || threadId == null || threadId.isEmpty
+    final group = split && isHostGroupThread(threadId);
+    final conversation = !split || group || threadId == null || threadId.isEmpty
         ? null
         : HostConversationRequest(
             organizerId: organizerId,
@@ -232,7 +246,7 @@ class _HostMessagesInboxBodyState extends ConsumerState<HostMessagesInboxBody> {
     final list = HostMessagesBody(
       state: ref.watch(hostMessagesControllerProvider(request)),
       now: now,
-      selectedThreadId: conversation == null ? null : threadId,
+      selectedThreadId: conversation == null && !group ? null : threadId,
       onFilters: () => unawaited(_openFilters(now)),
       onClearFilters: () => setState(() {
         _filter = HostMessagesFilter.all;
@@ -245,6 +259,9 @@ class _HostMessagesInboxBodyState extends ConsumerState<HostMessagesInboxBody> {
       onMoreWhatsapp: () => ref
           .read(hostWhatsappThreadPagesProvider(organizerId).notifier)
           .loadMore(),
+      onMoreSends: () =>
+          ref.read(hostSendPagesProvider(organizerId).notifier).loadMore(),
+      onOpenGroup: (group) => _openThread(split: split, threadId: group.id),
       onOpenThread: (thread) => _openThread(
         split: split,
         threadId: thread.personId,
@@ -270,10 +287,17 @@ class _HostMessagesInboxBodyState extends ConsumerState<HostMessagesInboxBody> {
     if (!split) return list;
     return CatchPaneLayout(
       pattern: CatchPaneLayoutMode.listDetail,
-      detailOpen: conversation != null,
+      detailOpen: conversation != null || group,
       children: [
         CatchPane(child: list),
-        if (conversation != null)
+        if (group)
+          HostGroupThreadScreen(
+            key: ValueKey<String>(threadId!),
+            organizerId: organizerId,
+            threadId: threadId,
+            onBack: _closeThread,
+          )
+        else if (conversation != null)
           HostConversationScreen(
             key: ValueKey<HostConversationRequest>(conversation),
             request: conversation,
@@ -339,14 +363,14 @@ class _HostMessagesInboxBodyState extends ConsumerState<HostMessagesInboxBody> {
   void _openThread({
     required bool split,
     required String threadId,
-    required HostInboxScope scope,
+    HostInboxScope? scope,
   }) => context.goNamed(
     split ? Routes.hostAudienceScreen.name : Routes.hostInboxScreen.name,
     queryParameters: {
       'organizerId': widget.organizerId,
       if (split) 'view': 'messages',
       'threadId': threadId,
-      ...hostConversationScopeQuery(scope),
+      if (scope != null) ...hostConversationScopeQuery(scope),
     },
   );
 
