@@ -37,6 +37,13 @@ describe("which failures report, by fixed name only", () => {
     expect(signInFailureName("send-code", failed("auth/captcha-check-failed"))).toBe("sign-in send-code failed: auth/captcha-check-failed");
     expect(signInFailureName("verify", failed("auth/network-request-failed"))).toBe("sign-in verify failed: auth/network-request-failed");
   });
+  it("reads a code the SDK made from the server's sentence, trailing dot and all, as the listed name", async () => {
+    const {signInFailureName} = await load();
+    expect(signInFailureName("send-code", failed("auth/firebase-app-check-token-is-invalid."))).toBe("sign-in send-code failed: auth/firebase-app-check-token-is-invalid");
+    expect(signInFailureName("send-code", failed("auth/error-code:-39"))).toBe("sign-in send-code failed: auth/error-code:-39");
+    expect(signInFailureName("verify", failed("auth/invalid-verification-code."))).toBeNull();
+    expect(signInFailureName("send-code", failed("auth/not-on-the-list."))).toBe("sign-in send-code failed: auth-other");
+  });
   it("folds any other Firebase code into one name, never echoing it", async () => {
     const {signInFailureName} = await load();
     expect(signInFailureName("send-code", failed("auth/some-new-code-+919800000001"))).toBe("sign-in send-code failed: auth-other");

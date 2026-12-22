@@ -7,6 +7,11 @@ export type SignInStep = "send-code" | "verify";
  * Firebase Auth refusals that are ours to fix, not the visitor's: reCAPTCHA,
  * App Check, quotas, project settings, the network and Firebase itself. These
  * are the only codes a report names; any other `auth/` code is `auth-other`.
+ * For a server message it doesn't know, the Auth SDK makes the code from the
+ * text, lowercased with only spaces and underscores turned into dashes, so
+ * punctuation stays: "Firebase App Check token is invalid." arrives as
+ * `auth/firebase-app-check-token-is-invalid.`. Trailing dots are dropped
+ * before the lookup, and only the listed name is ever reported.
  */
 export const reportedAuthCodes = Object.freeze([
   "auth/too-many-requests",
@@ -21,6 +26,8 @@ export const reportedAuthCodes = Object.freeze([
   "auth/billing-not-enabled",
   "auth/network-request-failed",
   "auth/internal-error",
+  // Firebase's own refusal to send a text (anti-abuse or per-number limits), from a 503.
+  "auth/error-code:-39",
 ] as const);
 
 /** The visitor's own mistakes, which the sheet explains and nobody needs to fix. Never reported. */
@@ -52,7 +59,8 @@ export function signInFailureName(step: SignInStep, error: unknown): string | nu
   const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
   let reason: string | null;
   if (typeof code === "string" && code.startsWith("auth/")) {
-    reason = visitor.has(code) ? null : reported.has(code) ? code : "auth-other";
+    const known = code.replace(/\.+$/u, "");
+    reason = visitor.has(known) ? null : reported.has(known) ? known : "auth-other";
   } else if (error instanceof Error && error.constructor === Error && code === undefined) {
     reason = /not configured for this build/u.test(error.message) ? "not-configured" : null;
   } else {

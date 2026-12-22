@@ -1081,7 +1081,9 @@ A failed sign-in step on the website also reaches Sentry, as a `SignInFailure`
 named `sign-in <send-code|verify> failed: <reason>`
 (`website/src/features/account/signInFailure.ts`). The reason is a Firebase
 Auth code from a fixed list of ones that are ours to fix (reCAPTCHA, App Check,
-quotas, project settings, the network, Firebase itself), `auth-other`,
+quotas, project settings, the network, Firebase itself, and its own refusal to
+send a text, `auth/error-code:-39`; a trailing dot the SDK keeps from the
+server's sentence is dropped), `auth-other`,
 `not-configured` or `unexpected`. The visitor's own mistakes (a wrong or expired
 code, a bad number) and the account boundary's plain-language refusals send
 nothing. The report is a new error made only of that name, never the original
