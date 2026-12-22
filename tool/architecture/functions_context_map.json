@@ -415,6 +415,7 @@
     {"path": "functions/src/hostWork/", "surface": "host"},
 
     {"path": "functions/src/publicPages/", "surface": "website"},
+    {"path": "functions/src/organizerInsights/ownerPage.ts", "surface": "website"},
     {"path": "functions/src/cityPlans/", "surface": "website"},
     {"path": "functions/src/commands/", "surface": "website"},
 

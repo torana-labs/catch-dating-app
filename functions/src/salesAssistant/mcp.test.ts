@@ -354,13 +354,13 @@ test("with no assistant account, one approval creates it with 90 days of access"
   assertMatchesContract("assistant_delegations.schema.json", delegation);
   assert.deepEqual(named("adminAuditLogs/").map((doc) => doc.action),
     ["assistant.connections.approve"]);
-  // The new connection works straight away, on the queue actions only.
+  // The new connection works straight away, on the queue and its replies.
   const token = await redeem(f, redirectUrl, clientId);
   const listed = await mcp(f, token, {jsonrpc: "2.0", id: 1,
     method: "tools/list"});
   assert.deepEqual(((listed.body as {result: {tools: Array<{name: string}>}})
     .result.tools).map((tool) => tool.name),
-  ["outreach_status", "outreach_next", "outreach_confirm"]);
+  ["outreach_status", "activities_log", "outreach_next", "outreach_confirm"]);
   const status = await mcp(f, token, {jsonrpc: "2.0", id: 2,
     method: "tools/call", params: {name: "outreach_status", arguments: {}}});
   assert.deepEqual((status.body as {result: Data}).result.structuredContent,

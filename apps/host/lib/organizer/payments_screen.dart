@@ -7,6 +7,7 @@ import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/organizer/payments_body.dart';
 import 'package:catch_host_app/organizer/payments_state.dart';
 import 'package:catch_host_app/presentation/payments/host_key_connection_section.dart';
+import 'package:catch_host_app/presentation/payments/host_onboarded_connection_controller.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
@@ -27,7 +28,8 @@ import 'package:material_ui/material_ui.dart';
 /// of each provider the market offers, the Catch bills, the plan and the
 /// refunds to make by hand, owners only, and runs the connection commands
 /// through one connect entry point keyed by provider (the OAuth flow stays
-/// as it is) and the refund confirm. Catch's prices, paying bills and choosing plans are on
+/// as it is, and a hosted-onboarding provider opens its onboarding link)
+/// and the refund confirm. Catch's prices, paying bills and choosing plans are on
 /// the web, never in the app.
 class OrganizerPaymentsScreen extends ConsumerWidget {
   const OrganizerPaymentsScreen({
@@ -85,6 +87,37 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
       }
     }
 
+    // The hosted-onboarding provider's commands, through its connection
+    // controller: Connect and Reconnect open or resume onboarding.
+    Future<void> onboard(
+      Organizer organizer,
+      CatalogPaymentProvider provider,
+      HostPaymentConnectionAction action,
+    ) async {
+      final account = hostOnboardedPaymentProvider(provider);
+      if (account == null) return;
+      final connection = hostOnboardedConnectionControllerProvider(
+        organizer.id,
+        account,
+      );
+      switch (action) {
+        case HostPaymentConnectionAction.connect ||
+            HostPaymentConnectionAction.reconnect:
+          await ref
+              .read(connection.notifier)
+              .connect(
+                country: countryIsoCodeForCityName(organizer.location),
+                currency: currencyCodeForCityName(organizer.location),
+              );
+        case HostPaymentConnectionAction.refresh:
+          await ref.read(connection.notifier).refresh();
+        case HostPaymentConnectionAction.retry:
+          ref.invalidate(connection);
+        case HostPaymentConnectionAction.disconnect:
+          return;
+      }
+    }
+
     // The connect entry point (#2955): every card's command arrives here
     // with its provider and goes to that provider's own flow. A key-based
     // provider's card runs its own commands, and a provider the app cannot
@@ -99,6 +132,8 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
       switch (hostPaymentConnectPath(provider)) {
         case HostPaymentConnectPath.signIn:
           await signIn(context, organizer, state, action);
+        case HostPaymentConnectPath.onboarding:
+          await onboard(organizer, provider, action);
         case HostPaymentConnectPath.secretKey || HostPaymentConnectPath.none:
           return;
       }
@@ -153,6 +188,21 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
               ref.watch(hostFormPaymentControllerProvider(organizer.id)),
             )
           : null;
+      // Only a market with a hosted-onboarding provider reads that account.
+      final onboardedProvider = organizerProvidersForCurrency(
+        currencyCode,
+      ).map(hostOnboardedPaymentProvider).nonNulls.firstOrNull;
+      final onboarded = isOwner && onboardedProvider != null
+          ? catchAsyncStateFromAsyncValue(
+              ref.watch(
+                hostOnboardedConnectionControllerProvider(
+                  organizer.id,
+                  onboardedProvider,
+                ),
+              ),
+            )
+          : null;
+      final onboardedState = onboarded?.value;
       final bills = isOwner
           ? catchAsyncStateFromAsyncValue(
               ref.watch(hostOrganizerBillsProvider(organizer.id)),
@@ -185,6 +235,9 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
         setup: setupState?.setup,
         connectionPending: setupState?.pending ?? false,
         connectionError: setupState?.error ?? connection?.error,
+        onboarded: onboardedState?.connectionState,
+        onboardedPending: onboardedState?.pending ?? false,
+        onboardedError: onboardedState?.error ?? onboarded?.error,
         bills: bills?.value,
         billsError: bills?.error,
         trial: trial?.trial,

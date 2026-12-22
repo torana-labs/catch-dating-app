@@ -15,6 +15,7 @@ import {
   commitOrganizerScope,
   planChanges,
   planOrganizerScope,
+  previewOrganizerPages,
   readOrganizerScope,
   rebuildOrganizerScope,
 } from "./rebuild";
@@ -99,6 +100,38 @@ async function fixture() {
 
 const json = (data: unknown) => JSON.parse(JSON.stringify(data));
 const at = (offset: number) => () => inputs.now + offset;
+
+test("a draft previews from the real reads and stores nothing",
+  {skip: !process.env.FIRESTORE_EMULATOR_HOST}, async () => {
+    const h = await fixture();
+    try {
+      const organizer = h.db.collection("organizers").doc(h.organizerId);
+      const event = h.db.collection("events").doc(h.rename("open-upcoming"));
+      await organizer.update({"publicPage.publishStatus": "draft",
+        "publicPage.indexStatus": "noindex", "appVisibility": "hidden"});
+      await event.update({publicationState: "private"});
+      const plan = await planOrganizerScope(h.db, h.organizerId, at(0)());
+      assert.equal(plan.organizerPage, "absent");
+
+      const {organizerPage, eventPage} = json(await previewOrganizerPages(
+        h.db, h.organizerId, event.id, at(0)()));
+      assert.equal(validateOrganizerPublicPageDocument(organizerPage), true,
+        JSON.stringify(validateOrganizerPublicPageDocument.errors));
+      assert.equal(validateEventPublicPageDocument(eventPage), true,
+        JSON.stringify(validateEventPublicPageDocument.errors));
+      assert(organizerPage.upcomingEvents.some((item: Row) =>
+        item.eventId === event.id));
+      const missing = await previewOrganizerPages(h.db, h.organizerId,
+        "no-such-event", at(0)());
+      assert.equal(missing.eventPage, null);
+      const stored = await h.pages();
+      assert.equal(stored.page.exists, false);
+      assert.deepEqual(stored.events, []);
+      assert.equal(stored.marker.exists, false);
+    } finally {
+      await h.close();
+    }
+  });
 
 test("publishing builds valid organizer and event pages once",
   {skip: !process.env.FIRESTORE_EMULATOR_HOST}, async () => {

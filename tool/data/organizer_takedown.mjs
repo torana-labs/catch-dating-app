@@ -205,7 +205,7 @@ async function run({args, projectId, deps}) {
     print([`Applied: ${counts.deleted} deleted, ${counts.redacted} audit log(s) redacted, ` +
       `${counts.peerRailsPatched} peer rail(s) patched, ${counts.storageObjectsDeleted} Storage object(s) deleted, ` +
       `${counts.retained} retained, ${counts.batches} batch(es).`,
-    "Derived stores rebuild from these deletes: public pages and city plans (page triggers), publicOrganizers and " +
+    "Derived stores rebuild from these deletes: public pages, city plans and directories (page triggers), publicOrganizers and " +
       "Algolia (organizer triggers), the admin inbox (nightly reconcile; matching items were deleted now)."]);
     const after = outstanding(await plan());
     print([`Re-checked after apply: ${JSON.stringify(after)}`]);
@@ -243,7 +243,7 @@ async function run({args, projectId, deps}) {
     print([
       `Outstanding: ${JSON.stringify(result.outstanding)}`,
       `Scan errors: ${result.scanErrors}`,
-      `City plans naming a case organiser: ${result.cityPlansNaming}`,
+      `City plans and directories naming a case organiser: ${result.cityDocumentsNaming}`,
       `Suppression: present ${result.suppression.present}, active ${result.suppression.active}, ` +
         `missing keys ${result.suppression.missingKeys ?? "not checked (key unavailable)"}`,
       `Public paths: ${result.web.checked} checked, ${result.web.gone410} gone (410), ${result.web.gone404} not found (404), ` +

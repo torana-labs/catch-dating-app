@@ -72,16 +72,23 @@ class HostPaymentAccountRepository {
     ),
   );
 
-  Future<void> refreshStatus({
+  /// Has the server read the organizer's onboarded account at [provider]
+  /// again, and returns it as the server rewrote it.
+  Future<HostPaymentAccountRefreshCallableResponse> refreshStatus({
     required String organizerId,
     required HostPaymentProvider provider,
   }) => withBackendErrorContext(
-    () => _functions
-        .httpsCallable(switch (provider) {
-          HostPaymentProvider.razorpay => 'refreshRazorpayHostPaymentAccount',
-          HostPaymentProvider.stripe => 'refreshStripeHostPaymentAccount',
-        })
-        .call(<String, Object?>{'organizerId': organizerId}),
+    () async {
+      final result = await _functions
+          .httpsCallable(switch (provider) {
+            HostPaymentProvider.razorpay => 'refreshRazorpayHostPaymentAccount',
+            HostPaymentProvider.stripe => 'refreshStripeHostPaymentAccount',
+          })
+          .call<Object?>(<String, Object?>{'organizerId': organizerId});
+      return HostPaymentAccountRefreshCallableResponse.fromCallableData(
+        result.data,
+      );
+    },
     context: const BackendErrorContext(
       service: BackendService.functions,
       action: 'refresh host payment account status',

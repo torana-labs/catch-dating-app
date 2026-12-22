@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "citySlug": "indore",
+  "organizers": [
+    {
+      "organizerId": "next-proof",
+      "slug": "next-proof",
+      "path": "/organizers/next-proof/",
+      "legacyPaths": [
+        "/organizers/indore/next-proof/"
+      ],
+      "name": "Next proof organizer",
+      "category": "Event producer",
+      "city": "Indore",
+      "region": "Madhya Pradesh",
+      "formats": [
+        "social",
+        "beginner-friendly"
+      ],
+      "claimStatus": "open",
+      "indexed": false,
+      "eventPaths": []
+    },
+    {
+      "organizerId": "owned-proof",
+      "slug": "owned-proof",
+      "path": "/organizers/owned-proof/",
+      "legacyPaths": [],
+      "name": "Owned proof organizer",
+      "category": "Run club",
+      "city": "Indore",
+      "region": "Madhya Pradesh",
+      "formats": [
+        "running"
+      ],
+      "claimStatus": "owned",
+      "indexed": true,
+      "eventPaths": [
+        "/events/open-upcoming/",
+        "/events/paid-past/"
+      ]
+    }
+  ],
+  "builtAt": {
+    "_seconds": 1778716800,
+    "_nanoseconds": 0
+  }
+}

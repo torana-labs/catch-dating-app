@@ -78,7 +78,8 @@ export type OwnerPageCommand =
     channels?: Array<"app" | "whatsapp">};
 
 export interface OwnerPageResult {
-  action: OwnerPageCommand["action"];
+  /** The command that ran. The apps also send "preview"; this page never does. */
+  action: OwnerPageCommand["action"] | "preview";
   idempotentReplay: boolean;
   links: OwnerLink[] | null;
   photoIds: string[] | null;

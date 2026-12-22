@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import {spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
+import {ghRead} from "../lib/gh_read_retry.mjs";
 import {sourceCiPasses} from "./required_ci_floor.mjs";
 import {NIGHTLY_TITLE} from "./ci_nightly.mjs";
 import {CAPTURE_PRODUCER_JOBS, selectCaptureProducerJob, verifyArtifactMetadata} from "../marketing/import_hosted_captures.mjs";
@@ -226,10 +226,12 @@ export async function waitMainMarketingValidation({repository, sourceSha, reques
   }
 }
 
-function githubRequest(endpoint, {paginate = false} = {}) {
-  const result = spawnSync("gh", ["api", "-H", "Cache-Control: no-cache",
+// A GitHub 502/503/504 or dropped connection is retried a few times, so one
+// failed read no longer throws away the wait (HTTP 503, 22 Dec 2026).
+export function githubRequest(endpoint, {paginate = false, read = ghRead} = {}) {
+  const result = read(["api", "-H", "Cache-Control: no-cache",
     ...(paginate ? ["--paginate", "--slurp"] : []), endpoint],
-  {encoding: "utf8", timeout: 30_000, maxBuffer: 32 * 1024 * 1024});
+  {timeout: 30_000, maxBuffer: 32 * 1024 * 1024});
   assert.equal(result.status, 0, result.stderr || "Cannot read same-source CI validation.");
   return JSON.parse(result.stdout);
 }

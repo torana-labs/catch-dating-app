@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/callable_responses/manage_organizer_owner_page_response.schema.json",
   "title": "ManageOrganizerOwnerPageCallableResponse",
-  "description": "Callable response returned by manageOrganizerOwnerPage. links echoes the saved owner links after setLinks; photoIds the saved photo order after setPhotoOrder; followerMessages the month's usage after sendFollowerMessage.",
+  "description": "Callable response returned by manageOrganizerOwnerPage. links echoes the saved owner links after setLinks; photoIds the saved photo order after setPhotoOrder; followerMessages the month's usage after sendFollowerMessage; preview the page records after preview.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -18,8 +18,29 @@
       "enum": [
         "setLinks",
         "setPhotoOrder",
-        "sendFollowerMessage"
+        "sendFollowerMessage",
+        "preview"
       ]
+    },
+    "preview": {
+      "type": "object",
+      "description": "Present after preview only. The records organizerPublicPage and eventPublicPage would hold if the organizer, and the event, were published now. A record is null while something the page cannot do without is missing, such as an event's venue or price.",
+      "additionalProperties": false,
+      "required": ["organizerPage", "eventPage"],
+      "properties": {
+        "organizerPage": {
+          "anyOf": [
+            {"$ref": "../firestore/organizer_public_pages.schema.json"},
+            {"type": "null"}
+          ]
+        },
+        "eventPage": {
+          "anyOf": [
+            {"$ref": "../firestore/event_public_pages.schema.json"},
+            {"type": "null"}
+          ]
+        }
+      }
     },
     "idempotentReplay": {
       "type": "boolean"

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/callables/manage_organizer_owner_page_payload.schema.json",
   "title": "ManageOrganizerOwnerPageCallablePayload",
-  "description": "Callable payload accepted by manageOrganizerOwnerPage, the website owner view's writes that no existing command covers. setLinks replaces the page's owner links (add, reorder, pin, schedule) through the same owner-link policy as adminUpdateOrganizerDetails. setPhotoOrder reorders the page's existing photos (the first becomes the cover); it never adds or removes one. sendFollowerMessage sends one follower update through createOrganizerPost, at most twice a calendar month per organiser. About goes through updateOrganizer, review replies through setReviewResponse and tracking through setOrganizerTrackingSettings.",
+  "description": "Callable payload accepted by manageOrganizerOwnerPage, the website owner view's writes that no existing command covers, and the one read the organizer's team needs before publishing: preview returns the page records as publishing now would build them, with eventId the page of that event too, private events included. It stores nothing. setLinks replaces the page's owner links (add, reorder, pin, schedule) through the same owner-link policy as adminUpdateOrganizerDetails. setPhotoOrder reorders the page's existing photos (the first becomes the cover); it never adds or removes one. sendFollowerMessage sends one follower update through createOrganizerPost, at most twice a calendar month per organiser. About goes through updateOrganizer, review replies through setReviewResponse and tracking through setOrganizerTrackingSettings.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -40,6 +40,13 @@
       "required": [
         "text"
       ]
+    },
+    {
+      "properties": {
+        "action": {
+          "const": "preview"
+        }
+      }
     }
   ],
   "properties": {
@@ -54,8 +61,13 @@
       "enum": [
         "setLinks",
         "setPhotoOrder",
-        "sendFollowerMessage"
+        "sendFollowerMessage",
+        "preview"
       ]
+    },
+    "eventId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId",
+      "description": "preview only: also return this event's page."
     },
     "links": {
       "type": "array",

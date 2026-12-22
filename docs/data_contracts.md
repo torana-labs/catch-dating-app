@@ -7168,7 +7168,7 @@ Read-only dry-runs on 2026-05-26 found:
 
 `organizerPublicPage/{organizerId}` and `eventPublicPage/{eventId}` hold
 exactly what one public organizer or event page shows, so the website server
-renders each page from one Admin SDK read (CAT-250). Their contracts are
+and the apps each render a page from one read (CAT-250). Their contracts are
 `contracts/firestore/organizer_public_pages.schema.json`,
 `contracts/firestore/event_public_pages.schema.json` and the shared
 definitions in `contracts/shared/public_page_common.schema.json`.
@@ -7210,7 +7210,17 @@ definitions in `contracts/shared/public_page_common.schema.json`.
   `publicPageBuilds/{organizerId}` marker: a rebuild that read its sources
   before the last committed one is discarded, so it cannot overwrite a newer
   page or revive a withdrawn one. Unchanged pages are not rewritten.
-- All three collections are server-only in `firestore.rules`.
+- `firestore.rules` lets anyone get one page record by id, signed in or not,
+  and lets nobody list or write them: a record exists only while its page is
+  public, and a list would name link-only events. The website server reads
+  them with the Admin SDK; the apps get the same document. The build markers
+  are server-only.
+- A draft has no record. `manageOrganizerOwnerPage` with `action: "preview"`
+  returns the page, and one event's page with `eventId`, as publishing now
+  would build them (`functions/src/publicPages/pagePreview.ts`), to the
+  organizer's owner and managers only. It runs the same builder and contracts
+  over the documents publishing would leave behind and stores nothing, so what
+  publishing could not build comes back null.
 - Backfill with `node functions/scripts/backfill-public-pages.cjs --project
   <id>` (dry run by default, `--check` fails while any page is out of date,
   `--apply` writes, `--allow-prod` for prod). Until an environment is
@@ -7310,6 +7320,26 @@ organisers in the city and whether the city is `live` or `launchingSoon`
   resolved `womenLed` label, and `womenLedPlanCount` counts the women-led plans
   in the 14-day window.
 - The collection is server-only in `firestore.rules`.
+
+### Organizer directory
+
+`organizerDirectory/{citySlug}` lists every public organizer in one city in
+brief, so the claim search and the sitemap don't read every organizer's whole
+page. Its contract is `contracts/firestore/organizer_directory.schema.json`.
+
+- `functions/src/cityPlans` writes it with the city's `cityPlans` document, from
+  the same `organizerPublicPage` documents and in the same transaction, so a
+  page write reaches both within seconds. The hourly rebuild creates every
+  city's document; there is no backfill script.
+- Each organizer has its name, category, city, page address and earlier
+  addresses, and `claimStatus`: `open`, `inReview`, `owned` or `closed`.
+  `indexed` follows the page's own search setting, and only an indexed organizer
+  lists `eventPaths`. An address two events share is left out.
+- A directory over 900,000 bytes, or one that fails its contract, is logged and
+  not stored. The last one stays, and the city's plans are written regardless.
+- A city that has not launched has an empty directory, because its organizers'
+  pages stay withheld until it launches.
+- It is server-only: `firestore.rules` denies every client read and write.
 
 ## Write Path Discipline
 

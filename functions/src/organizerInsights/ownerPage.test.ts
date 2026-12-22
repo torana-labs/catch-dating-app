@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
+import {contractFile} from "../shared/contractFixtures";
 import {manageOrganizerOwnerPageHandler, type OwnerPageDeps} from
   "./ownerPage";
 import {
@@ -22,6 +23,7 @@ function fixture(send?: (request: CallableRequest<unknown>) =>
       sent.push(request.data);
       return {};
     }),
+    previewPages: async () => ({organizerPage: null, eventPage: null}),
   };
   return {docs, deps, sent};
 }
@@ -51,6 +53,41 @@ test("owners and editors replace the links through the link policy",
       organizerId: "org-1", requestId: "r", action: "setLinks",
       links: [link]}, "visitor"), deps), {code: "permission-denied"});
   });
+
+test("the team previews the page; nobody else learns it exists", async () => {
+  const {deps, docs} = fixture();
+  const before = JSON.stringify(docs);
+  const asked: unknown[][] = [];
+  const page = contractFile<Record<string, unknown>>(
+    "fixtures/valid/organizer_public_page_doc.json");
+  const event = contractFile<Record<string, unknown>>(
+    "fixtures/valid/event_public_page_doc.json");
+  const limits: string[] = [];
+  const previewing: OwnerPageDeps = {...deps,
+    checkRateLimit: async (_db, _uid, name) => {
+      limits.push(name);
+    },
+    previewPages: async (_db, ...args) => {
+      asked.push(args);
+      return {organizerPage: page, eventPage: args[1] ? event : null} as
+        unknown as Awaited<ReturnType<OwnerPageDeps["previewPages"]>>;
+    }};
+  const preview = (uid: string, data: Record<string, unknown> = {}) =>
+    manageOrganizerOwnerPageHandler(ownerViewRequest({organizerId: "org-1",
+      requestId: "look", action: "preview", ...data}, uid), previewing);
+  assert.deepEqual((await preview("owner")).preview,
+    {organizerPage: page, eventPage: null});
+  assert.deepEqual((await preview("manager", {eventId: "event-1"})).preview,
+    {organizerPage: page, eventPage: event});
+  const now = deps.now().getTime();
+  assert.deepEqual(asked, [["org-1", null, now], ["org-1", "event-1", now]]);
+  assert.deepEqual(limits, ["previewOrganizerPage", "previewOrganizerPage"]);
+  await assert.rejects(preview("visitor"), {code: "permission-denied"});
+  await assert.rejects(preview("owner", {organizerId: "org-missing"}),
+    {code: "permission-denied"});
+  assert.equal(asked.length, 2);
+  assert.equal(JSON.stringify(docs), before);
+});
 
 test("message followers sends twice a month, replays reuse a slot",
   async () => {
