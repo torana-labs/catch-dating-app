@@ -4918,13 +4918,6 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.inbox.host_broadcast_composer_sheet"
   },
-  "hostsHostInboxScreenLabelInboxScope": "Inbox scope",
-  "@hostsHostInboxScreenLabelInboxScope": {
-    "description": "Product copy used by apps/host/lib/presentation/inbox/host_inbox_screen.dart (label).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.inbox.host_inbox_screen"
-  },
   "hostsHostInboxScreenTitleBookedAttendees": "booked attendees",
   "@hostsHostInboxScreenTitleBookedAttendees": {
     "description": "Product copy used by apps/host/lib/presentation/inbox/host_inbox_screen.dart (title).",
@@ -15895,8 +15888,6 @@
   "@eventSuccessRoomMapDragHint": {"description": "Additive drag affordance explanation.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation.event_success_room_map"},
   "hostMessagingWorkspaceSends": "Sends",
   "@hostMessagingWorkspaceSends": {"description": "Messaging workspace label for outbound history and composing.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
-  "hostSendsSubtitle": "Outbound delivery and history.",
-  "@hostSendsSubtitle": {"description": "Explains the outbound intent and delivery-history responsibility of the Messaging Sends workspace.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox", "x-max-chars": 48},
   "hostSendsChooseIntent": "Choose what to send",
   "@hostSendsChooseIntent": {"description": "Opens the Host outbound-intent chooser without exposing transport policy.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostSendsIntentTitle": "What do you want to do?",
@@ -24346,14 +24337,10 @@
   "@hostPeopleNightCancelled": {"description": "Night outcome: cancelled.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleNightMissed": "Missed",
   "@hostPeopleNightMissed": {"description": "Night outcome: did not come.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
-  "hostPeopleMessagesAll": "All",
-  "@hostPeopleMessagesAll": {"description": "Messages chip: every conversation.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleMessagesUnread": "Unread",
   "@hostPeopleMessagesUnread": {"description": "Messages chip: conversations waiting on the host.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleMessagesTonight": "Tonight",
   "@hostPeopleMessagesTonight": {"description": "Messages chip and badge: conversations about tonight.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
-  "hostPeopleMessagesAutomationsNote": "{on} on · {sent} sent this month",
-  "@hostPeopleMessagesAutomationsNote": {"description": "Automatic messages row note.", "placeholders": {"on": {"type": "String"}, "sent": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleMessagesEmpty": "No messages yet.",
   "@hostPeopleMessagesEmpty": {"description": "Messages empty state.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleMessagesEmptyUnread": "Nothing waiting on you.",
