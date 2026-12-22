@@ -2,9 +2,9 @@ import {isOrganizerPaymentLink} from "../../../platform/paymentLink";
 import {createHash} from "crypto";
 import {EVENT_MAX_DURATION_MINUTES} from "../../../shared/businessRules";
 import {
-  EventPaymentTerms, EventPreferenceError, EventPreferenceIntents,
-  OrganizerEventDefaults, PreferenceIntent, ResolvedEventPreferences,
-  ResolvedPreference, ReusablePaymentPage,
+  EventPaymentLink, EventPaymentTerms, EventPreferenceError,
+  EventPreferenceIntents, LegacyReusablePaymentPage, OrganizerEventDefaults,
+  PaymentLink, PreferenceIntent, ResolvedEventPreferences, ResolvedPreference,
 } from "./types";
 
 const venueId = /^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/;
@@ -39,8 +39,11 @@ export function organizerEventDefaultsHash(
         defaults.eventSetup?.offerMessageTemplate ?? null,
       paymentInstructions:
         defaults.eventSetup?.paymentInstructions ?? null,
-      reusablePaymentPage:
-        copyReusablePage(defaults.eventSetup?.reusablePaymentPage ?? null),
+      // The organizer's payment link replaced the reusable page. It is
+      // hashed in the page's old slot and shape, so an organizer whose
+      // stored page folded into the link, or who has no link on, keeps
+      // the hash the reusable page gave it.
+      reusablePaymentPage: legacyPageOf(organizerPaymentLink(defaults)),
       // Added later: an unset key is left out, so existing hashes hold.
       bookingMode: defaults.eventSetup?.bookingMode,
       startingPriceMinor: defaults.eventSetup?.startingPriceMinor,
@@ -87,8 +90,9 @@ export function resolveEventPreferences(input: {
       setup.offerMessageTemplate),
     paymentInstructions: resolve(intents.paymentInstructions,
       setup.paymentInstructions),
-    reusablePaymentPage: resolve(intents.reusablePaymentPage,
-      setup.reusablePaymentPage),
+    reusablePaymentPage: legacyPagePreference(resolve(
+      paymentLinkIntent(intents), organizerPaymentLink(defaults) ??
+        undefined)),
     expectedAmountMinor: resolve(intents.expectedAmountMinor, undefined),
   };
   // Optional intents appear once chosen here or set as an organizer default,
@@ -103,8 +107,6 @@ export function resolveEventPreferences(input: {
       {mode: "inherit"}, setup.waitlistEnabled);
   }
   validateResolved(resolved);
-  resolved.reusablePaymentPage = {...resolved.reusablePaymentPage,
-    value: copyReusablePage(resolved.reusablePaymentPage.value)};
   return resolved;
 }
 
@@ -118,8 +120,7 @@ export function eventPaymentTermsFromPreferences(
   return {
     revision,
     preferredCollection: preferences.collectionPreference.value,
-    reusablePaymentPage: copyReusablePage(
-      preferences.reusablePaymentPage.value),
+    paymentLink: paymentLinkOf(preferences.reusablePaymentPage.value),
     paymentInstructions: preferences.paymentInstructions.value,
     expectedAmountMinor: preferences.expectedAmountMinor.value,
     currency: preferences.currency.value,
@@ -129,7 +130,7 @@ export function eventPaymentTermsFromPreferences(
     sourceDefaultsHash: preferences.defaultsHash,
     fieldSources: {
       preferredCollection: preferences.collectionPreference.source,
-      reusablePaymentPage: preferences.reusablePaymentPage.source,
+      paymentLink: preferences.reusablePaymentPage.source,
       paymentInstructions: preferences.paymentInstructions.source,
       expectedAmountMinor: preferences.expectedAmountMinor.source,
       currency: preferences.currency.source,
@@ -139,9 +140,55 @@ export function eventPaymentTermsFromPreferences(
   };
 }
 
+/**
+ * Hashes terms in the shape they had before the payment link replaced the
+ * reusable page: paymentLink goes back into the reusablePaymentPage slot
+ * (on as the attested page, off as null). Offers keep the hash of the
+ * terms they were issued against, so an unchanged event keeps matching
+ * them across the switch.
+ */
 export function eventPaymentTermsHash(terms: EventPaymentTerms): string {
   validateEventPaymentTerms(terms);
-  return digest(terms);
+  const {paymentLink, fieldSources, ...rest} = terms;
+  const {paymentLink: linkSource, ...sources} = fieldSources;
+  return digest({...rest,
+    reusablePaymentPage: legacyPageOf(paymentLink.enabled ?
+      {enabled: true, url: paymentLink.url as string} : null),
+    fieldSources: {...sources, reusablePaymentPage: linkSource}});
+}
+
+/**
+ * Stored terms in the current shape. Terms saved before the payment link
+ * replaced the reusable page carry reusablePaymentPage (the attested page
+ * or null) and fieldSources.reusablePaymentPage; they read as paymentLink
+ * on with the page's url, or off, under the same source. Anything else is
+ * returned unchanged for the validators to judge.
+ */
+export function storedEventPaymentTerms(raw: unknown): unknown {
+  if (!isRecord(raw) || Object.hasOwn(raw, "paymentLink") ||
+      !Object.hasOwn(raw, "reusablePaymentPage") ||
+      !isRecord(raw.fieldSources) ||
+      Object.hasOwn(raw.fieldSources, "paymentLink") ||
+      !Object.hasOwn(raw.fieldSources, "reusablePaymentPage")) {
+    return raw;
+  }
+  const {reusablePaymentPage: page, fieldSources, ...rest} = raw;
+  const {reusablePaymentPage: source, ...sources} = fieldSources;
+  let paymentLink: PaymentLink;
+  if (page === null) {
+    paymentLink = {enabled: false, url: null};
+  } else if (isRecord(page) && Object.keys(page).length === 2 &&
+      page.reusableForEvents === true && typeof page.url === "string") {
+    paymentLink = {enabled: true, url: page.url};
+  } else {
+    return raw;
+  }
+  return {...rest, paymentLink,
+    fieldSources: {...sources, paymentLink: source}};
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
 }
 
 export function validateEventPaymentTerms(terms: EventPaymentTerms): void {
@@ -158,9 +205,74 @@ export function validateEventPaymentTerms(terms: EventPaymentTerms): void {
     currency: terms.currency,
     offerMessageTemplate: terms.offerMessageTemplate,
     paymentInstructions: terms.paymentInstructions,
-    reusablePaymentPage: terms.reusablePaymentPage,
+    paymentLink: null,
     expectedAmountMinor: terms.expectedAmountMinor,
   });
+  const link = terms.paymentLink;
+  if (!link || typeof link !== "object" || Array.isArray(link) ||
+      Object.keys(link).length !== 2 || typeof link.enabled !== "boolean" ||
+      link.enabled !== (link.url !== null)) {
+    invalid("An event payment link is on with a url, or off without one.");
+  }
+  if (link.url !== null) validatePaymentLink(link);
+}
+
+/**
+ * The event's payment link intent. A command carries paymentLink or the
+ * deprecated reusablePaymentPage that older Host builds send, exactly one.
+ */
+function paymentLinkIntent(intents: EventPreferenceIntents):
+  PreferenceIntent<EventPaymentLink> {
+  const {paymentLink, reusablePaymentPage: legacy} = intents;
+  if (paymentLink !== undefined && legacy !== undefined) {
+    invalid("Send the payment link once.");
+  }
+  if (paymentLink !== undefined) {
+    if (paymentLink?.mode === "set" && (!paymentLink.value ||
+        typeof paymentLink.value !== "object" ||
+        Object.keys(paymentLink.value).length !== 2 ||
+        paymentLink.value.enabled !== true ||
+        typeof paymentLink.value.url !== "string")) {
+      invalid("An event payment link is set on, with a url.");
+    }
+    return paymentLink;
+  }
+  if (legacy === undefined) invalid("Choose the event's payment link.");
+  // Deprecated: older Host builds send the attested page; it maps onto an
+  // event payment link. Remove after the Host build that writes
+  // collectionMethods ships.
+  if (legacy?.mode !== "set") return legacy;
+  if (!legacy.value || legacy.value.reusableForEvents !== true ||
+      typeof legacy.value.url !== "string") {
+    invalid("Payment page must be explicitly reusable for events.");
+  }
+  return {mode: "set", value: {enabled: true, url: legacy.value.url}};
+}
+
+/** The organizer's payment link when it is on, else null. */
+function organizerPaymentLink(defaults: OrganizerEventDefaults):
+  EventPaymentLink | null {
+  const link = defaults.eventSetup?.collectionMethods?.paymentLink;
+  return link?.enabled === true && typeof link.url === "string" ?
+    {enabled: true, url: link.url} : null;
+}
+
+/** The attested page shape the payment link had before it. */
+function legacyPageOf(link: EventPaymentLink | null):
+  LegacyReusablePaymentPage | null {
+  return link === null ? null : {url: link.url, reusableForEvents: true};
+}
+
+/** Deprecated mirror older Host builds read; see ResolvedEventPreferences. */
+function legacyPagePreference(link: ResolvedPreference<EventPaymentLink>):
+  ResolvedPreference<LegacyReusablePaymentPage> {
+  return {source: link.source, value: legacyPageOf(link.value)};
+}
+
+/** The event's payment link from the resolved mirror: on, or off. */
+function paymentLinkOf(page: LegacyReusablePaymentPage | null): PaymentLink {
+  return page === null ? {enabled: false, url: null} :
+    {enabled: true, url: page.url};
 }
 
 function resolve<T>(intent: PreferenceIntent<T>, inherited: T | undefined):
@@ -203,7 +315,7 @@ function validateOrganizerDefaults(defaults: OrganizerEventDefaults): void {
     currency: setup?.currency ?? null,
     offerMessageTemplate: setup?.offerMessageTemplate ?? null,
     paymentInstructions: setup?.paymentInstructions ?? null,
-    reusablePaymentPage: setup?.reusablePaymentPage ?? null,
+    paymentLink: organizerPaymentLink(defaults),
     expectedAmountMinor: null,
   });
 }
@@ -223,9 +335,18 @@ function validateResolved(value: ResolvedEventPreferences): void {
     currency: value.currency.value,
     offerMessageTemplate: value.offerMessageTemplate.value,
     paymentInstructions: value.paymentInstructions.value,
-    reusablePaymentPage: value.reusablePaymentPage.value,
+    paymentLink: value.reusablePaymentPage.value === null ? null :
+      validatedLegacyPage(value.reusablePaymentPage.value),
     expectedAmountMinor: value.expectedAmountMinor.value,
   });
+}
+
+function validatedLegacyPage(page: LegacyReusablePaymentPage): PaymentLink {
+  if (!page || typeof page !== "object" || Object.keys(page).length !== 2 ||
+      page.reusableForEvents !== true) {
+    invalid("Invalid event payment link.");
+  }
+  return paymentLinkOf(page);
 }
 
 function validateValues(value: {
@@ -237,7 +358,7 @@ function validateValues(value: {
   currency: string | null;
   offerMessageTemplate: string | null;
   paymentInstructions: string | null;
-  reusablePaymentPage: ReusablePaymentPage | null;
+  paymentLink: PaymentLink | null;
   expectedAmountMinor: number | null;
 }): void {
   if (value.usualDurationMinutes !== null) {
@@ -273,9 +394,7 @@ function validateValues(value: {
     boundedText(value.paymentInstructions, 1, 1000,
       "Payment instructions");
   }
-  if (value.reusablePaymentPage !== null) {
-    validateReusablePage(value.reusablePaymentPage);
-  }
+  if (value.paymentLink !== null) validatePaymentLink(value.paymentLink);
 }
 
 const refundPolicies = new Set(["flexible", "standard", "strict"]);
@@ -315,17 +434,9 @@ function validateBookingMode(value: string | null): void {
   }
 }
 
-function copyReusablePage(page: ReusablePaymentPage | null):
-  ReusablePaymentPage | null {
-  return page === null ? null : {url: page.url, reusableForEvents: true};
-}
-
-function validateReusablePage(page: ReusablePaymentPage): void {
-  if (page.reusableForEvents !== true) {
-    invalid("Payment page must be explicitly reusable for events.");
-  }
-  if (!isOrganizerPaymentLink(page.url)) {
-    invalid("Use a canonical public HTTPS payment page.");
+function validatePaymentLink(link: PaymentLink): void {
+  if (typeof link.url !== "string" || !isOrganizerPaymentLink(link.url)) {
+    invalid("Use a canonical public HTTPS payment link.");
   }
 }
 

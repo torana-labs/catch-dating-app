@@ -37,3 +37,16 @@ test("defaults reject unknown fields and invalid intents", async () => {
     (e) => e instanceof HttpsError && e.code === "invalid-argument");
   }
 });
+
+test("defaults still accept the payment page older Host builds send",
+  async () => {
+    const command = {organizerId: "org1", requestId: "request-1",
+      expectedRevision: 0, reviewedDefaultsHash: "a".repeat(64)};
+    for (const reusablePaymentPage of [{mode: "clear"}, {mode: "set",
+      value: {url: "https://example.com/pay", reusableForEvents: true}}]) {
+      // Past payload validation, the handler reaches the database.
+      await assert.rejects(updateOrganizerEventSetupDefaultsHandler(
+        request({...command, changes: {reusablePaymentPage}}, "host1"),
+        deps), /Unexpected database access/);
+    }
+  });

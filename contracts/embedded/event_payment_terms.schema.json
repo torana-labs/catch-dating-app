@@ -7,7 +7,7 @@
   "required": [
     "revision",
     "preferredCollection",
-    "reusablePaymentPage",
+    "paymentLink",
     "paymentInstructions",
     "expectedAmountMinor",
     "currency",
@@ -39,31 +39,27 @@
         }
       ]
     },
-    "reusablePaymentPage": {
-      "anyOf": [
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "url",
-            "reusableForEvents"
-          ],
-          "properties": {
-            "url": {
-              "type": "string",
-              "format": "uri",
-              "maxLength": 2048
-            },
-            "reusableForEvents": {
-              "type": "boolean",
-              "const": true
-            }
-          }
+    "paymentLink": {
+      "description": "The event's payment link: on with its url, or off with none. It comes from the organizer's collectionMethods.paymentLink or the event's own link.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "url"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
         },
-        {
-          "type": "null"
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 2048
         }
-      ]
+      }
     },
     "paymentInstructions": {
       "anyOf": [
@@ -138,7 +134,7 @@
       "additionalProperties": false,
       "required": [
         "preferredCollection",
-        "reusablePaymentPage",
+        "paymentLink",
         "paymentInstructions",
         "expectedAmountMinor",
         "currency",
@@ -154,7 +150,7 @@
             "cleared"
           ]
         },
-        "reusablePaymentPage": {
+        "paymentLink": {
           "type": "string",
           "enum": [
             "organizer",

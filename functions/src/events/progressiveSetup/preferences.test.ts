@@ -93,6 +93,13 @@ async function setup() {
       command: {...command, ...overrides}, deps})};
 }
 
+/** A copy of the object without one key. */
+function without<T extends object>(value: T, key: keyof T): T {
+  const copy = {...value};
+  delete copy[key];
+  return copy;
+}
+
 const isCode = (expected: string) => (error: unknown) =>
   error instanceof HttpsError && error.code === expected;
 
@@ -256,4 +263,70 @@ test("a command without the booking intent keeps the saved choice",
     const third = h.rows.get("eventSetupPreferences/event1")
       ?.preferences as Row;
     assert.deepEqual(third.bookingMode, {value: null, source: "cleared"});
+  });
+
+test("an event takes the organizer's payment link", async () => {
+  const h = await setup();
+  const url = "https://payments.example.com/riverside";
+  const defaultsPath = "organizerEventSetupDefaults/org1";
+  const row = h.rows.get(defaultsPath)!;
+  h.rows.set(defaultsPath, {...row, eventSetup: {
+    ...row.eventSetup as Row, collectionMethods: {
+      paymentLink: {enabled: true, url},
+      localTransfer: {enabled: false, rail: null, payee: null},
+      cash: {enabled: false}}}});
+  const defaults = await getManagerEventSetupDefaults({actorUid: "host1",
+    organizerId: "org1", deps: eventSetupDefaultsDependencies(h.db)});
+  const intents = without(h.command.intents, "reusablePaymentPage");
+  await h.save({reviewedDefaultsHash: defaults.preferencesHash,
+    intents: {...intents, paymentLink: {mode: "inherit"}}});
+  const stored = h.rows.get("eventSetupPreferences/event1")!;
+  const terms = stored.paymentTerms as Row;
+  assert.deepEqual(terms.paymentLink, {enabled: true, url});
+  assert.equal("reusablePaymentPage" in terms, false);
+  assert.equal((terms.fieldSources as Row).paymentLink, "organizer");
+  // Older Host builds read the resolved page back, and no new key.
+  const preferences = stored.preferences as Row;
+  assert.deepEqual(preferences.reusablePaymentPage,
+    {value: {url, reusableForEvents: true}, source: "organizer"});
+  assert.equal("paymentLink" in preferences, false);
+});
+
+test("an event command sends its payment link exactly once", async () => {
+  const h = await setup();
+  await assert.rejects(h.save({intents: {...h.command.intents,
+    paymentLink: {mode: "clear"}}}), isCode("invalid-argument"));
+  const intents = without(h.command.intents, "reusablePaymentPage");
+  await assert.rejects(h.save({intents}), isCode("invalid-argument"));
+  assert.equal(h.rows.get("eventSetupPreferences/event1"), undefined);
+});
+
+test("terms saved before the payment link read, edit and save anew",
+  async () => {
+    const h = await setup();
+    const url = "https://payments.example.com/riverside";
+    const page = {url, reusableForEvents: true};
+    await h.save({intents: {...h.command.intents, reusablePaymentPage:
+      {mode: "set", value: page}}});
+    const path = "eventSetupPreferences/event1";
+    const saved = h.rows.get(path)!;
+    const terms = saved.paymentTerms as Row;
+    // The document as the code before the payment link wrote it.
+    h.rows.set(path, {...saved, paymentTerms: {
+      ...without(terms, "paymentLink"), reusablePaymentPage: page,
+      fieldSources: {...without(terms.fieldSources as Row, "paymentLink"),
+        reusablePaymentPage: "event"}}});
+    const read = projectEventPreferences(h.rows.get(path), "org1", "event1");
+    assert.deepEqual(read?.paymentTerms, terms);
+    assert.deepEqual(read?.preferences.reusablePaymentPage,
+      {value: page, source: "event"});
+    await h.save({requestId: "preferences-2", expectedSetupRevision: 2,
+      expectedPreferencesRevision: 1, intents: {...h.command.intents,
+        reusablePaymentPage: {mode: "set", value: page},
+        paymentInstructions: {mode: "set", value: "Pay at the door"}}});
+    const next = h.rows.get(path)!.paymentTerms as Row;
+    assert.equal(next.revision, 2);
+    assert.deepEqual(next.paymentLink, {enabled: true, url});
+    assert.equal("reusablePaymentPage" in next, false);
+    assert.equal((next.fieldSources as Row).paymentLink, "event");
   });

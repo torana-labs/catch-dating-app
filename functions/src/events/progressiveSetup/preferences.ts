@@ -9,6 +9,7 @@ import {validateEventPaymentTerms} from
   "../../shared/generated/validators/eventPaymentTerms";
 import {
   canonicalJson, eventPaymentTermsFromPreferences, resolveEventPreferences,
+  storedEventPaymentTerms,
 } from "../../domain/formats/eventSetupPreferences/resolve";
 import {EventPreferenceError, EventPreferenceIntents,
   OrganizerEventDefaults, PreferenceIntent} from
@@ -168,20 +169,24 @@ export function projectEventPreferences(
   organizerId: string, eventId: string
 ) {
   if (!raw) return null;
+  // Terms saved before the payment link replaced the reusable page read in
+  // the current shape; their preferences are unchanged.
+  const paymentTerms = storedEventPaymentTerms(raw.paymentTerms) as
+    FirebaseFirestore.DocumentData;
   if (raw.organizerId !== organizerId || raw.eventId !== eventId ||
       !Number.isSafeInteger(raw.revision) || raw.revision < 1 ||
       raw.revision > 1_000_000_000 ||
       !validateResolvedEventPreferences(raw.preferences) ||
-      !validateEventPaymentTerms(raw.paymentTerms) ||
-      raw.paymentTerms.revision !== raw.revision) {
+      !validateEventPaymentTerms(paymentTerms) ||
+      paymentTerms.revision !== raw.revision) {
     throw new HttpsError("failed-precondition",
       "Event preferences are invalid. Contact support.");
   }
   if (canonicalJson(eventPaymentTermsFromPreferences(raw.preferences,
-    raw.revision)) !== canonicalJson(raw.paymentTerms)) {
+    raw.revision)) !== canonicalJson(paymentTerms)) {
     throw new HttpsError("failed-precondition",
       "Event payment terms do not match the reviewed settings.");
   }
   return {revision: raw.revision as number, preferences: raw.preferences,
-    paymentTerms: raw.paymentTerms};
+    paymentTerms};
 }

@@ -46,6 +46,7 @@
       "maxLength": 1000
     },
     "reusablePaymentPage": {
+      "description": "Deprecated: documents written before collectionMethods.paymentLink may still hold this. The server folds it into collectionMethods.paymentLink on read (on, with this url, unless a link is already on), never writes it and never returns it. Remove once no stored document holds it.",
       "type": "object",
       "additionalProperties": false,
       "required": [
