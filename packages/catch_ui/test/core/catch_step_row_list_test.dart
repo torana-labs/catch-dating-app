@@ -28,6 +28,16 @@ void main() {
     ]);
     expect(connectors, findsNWidgets(2));
     expect(find.text('03'), findsOneWidget);
+    // A step's title is the first line of a row (`title-row`).
+    final title = tester.renderObject<RenderParagraph>(find.text('Arrive'));
+    expect(
+      title.text.style?.fontWeight,
+      GeneratedCatchTypeRoleTokens.titleRow.fontWeight,
+    );
+    expect(
+      title.text.style?.fontSize,
+      GeneratedCatchTypeRoleTokens.titleRow.fontSize,
+    );
     expect(
       tester.getTopLeft(find.text('Arrive')).dy,
       lessThan(tester.getTopLeft(find.text('Meet')).dy),
