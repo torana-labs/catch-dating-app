@@ -51,6 +51,19 @@ enum HostMembershipPrepaidAtPeriodEnd {
 /// Self-serve actions the server accepts for one membership status.
 enum HostMembershipAction { pause, resume, cancelAtPeriodEnd }
 
+/// Prepaid billing only: whether the member can pay the next period.
+enum HostMembershipRenewal {
+  /// No renewal to offer: a subscription, an ended membership, a pending
+  /// cancel or pause the member undoes first, or a host billing pause.
+  none,
+
+  /// Paid up: renewal opens at [HostMembership.prepaidRenewalOpensAt].
+  upcoming,
+
+  /// The renewal window is open, the period ended or the member is paused.
+  open,
+}
+
 /// A member's own `hostMemberships/{id}` document.
 class HostMembership {
   const HostMembership({
@@ -173,6 +186,41 @@ class HostMembership {
     final stretch = tenureStretchStartedAt;
     if (stretch == null || now.isBefore(stretch)) return accumulatedTenure;
     return accumulatedTenure + now.difference(stretch);
+  }
+
+  /// How long before a prepaid period ends its renewal can be paid. Mirrors
+  /// `prepaidRenewalLeadMillis` in
+  /// `functions/src/hostMemberships/stateMachine.ts`.
+  static Duration prepaidRenewalLead(HostMembershipInterval interval) =>
+      switch (interval) {
+        HostMembershipInterval.monthly => const Duration(days: 3),
+        HostMembershipInterval.annual => const Duration(days: 7),
+      };
+
+  /// When the next prepaid period can first be paid; null when the period
+  /// has no end, so it can be paid now.
+  DateTime? get prepaidRenewalOpensAt =>
+      currentPeriodEnd?.subtract(prepaidRenewalLead(interval));
+
+  /// Whether a prepaid member can pay the next period at [now]. A display
+  /// hint mirroring `prepaidAttempt` in
+  /// `functions/src/hostMemberships/checkout.ts`; the server stays the judge.
+  /// A pending member cancel or pause offers none: resume undoes it first.
+  HostMembershipRenewal renewalAt(DateTime now) {
+    final pendingPause =
+        status != HostMembershipStatus.paused &&
+        prepaidAtPeriodEnd == HostMembershipPrepaidAtPeriodEnd.pause;
+    if (billing != HostMembershipBilling.prepaid ||
+        !isCurrent ||
+        cancelAtPeriodEnd ||
+        pausedByHost ||
+        pendingPause) {
+      return HostMembershipRenewal.none;
+    }
+    final opensAt = prepaidRenewalOpensAt;
+    return opensAt != null && now.isBefore(opensAt)
+        ? HostMembershipRenewal.upcoming
+        : HostMembershipRenewal.open;
   }
 
   /// Mirrors the server's self-serve gates so the UI only offers valid moves.
