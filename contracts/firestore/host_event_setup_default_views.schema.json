@@ -30,7 +30,12 @@
         {"$ref": "../shared/host_event_setup_common.schema.json#/definitions/managerEventSetupDefaults"},
         {"type": "null"}
       ],
-      "description": "The defaults projection; null only when the first evaluation was already invalid.",
+      "description": "The defaults projection; null only when the first evaluation was already invalid. Its preferences leave out collectionMethods, which published Host apps refuse.",
+      "x-catch-ownership": "server-only"
+    },
+    "collectionMethods": {
+      "$ref": "../shared/collection_methods.schema.json#/definitions/organizerCollectionMethods",
+      "description": "The host-attested ways the organizer collects money, from the same projection as view. Present whenever view is present; a document written before this field gains it at its next evaluation.",
       "x-catch-ownership": "server-only"
     }
   }

@@ -8,6 +8,7 @@ import {validateUpdateOrganizerEventSetupDefaultsCallablePayload} from
   "../../shared/generated/validators/updateOrganizerEventSetupDefaultsInput";
 import {validateUpdateOrganizerEventSetupDefaultsCallableResponse} from
   "../../shared/generated/validators/updateOrganizerEventSetupDefaultsOutput";
+import {appManagerEventSetupDefaults} from "./appDefaultsView";
 import {eventSetupDefaultsDependencies} from "./dependencies";
 import {updateManagerEventSetupDefaults} from "./service";
 
@@ -31,8 +32,11 @@ export async function updateOrganizerEventSetupDefaultsHandler(
   await deps.checkRateLimit(db, actorUid, "updateOrganizerEventSetupDefaults", {
     maxRequests: 10, windowMs: 60 * 1000,
   });
-  const result = await updateManagerEventSetupDefaults({actorUid, command,
+  const updated = await updateManagerEventSetupDefaults({actorUid, command,
     deps: eventSetupDefaultsDependencies(db)});
+  // Published Host apps refuse preference keys they do not know.
+  const result = {...updated,
+    current: appManagerEventSetupDefaults(updated.current)};
   if (!validateUpdateOrganizerEventSetupDefaultsCallableResponse(result)) {
     throw new HttpsError("internal", "Organizer defaults need review.");
   }
