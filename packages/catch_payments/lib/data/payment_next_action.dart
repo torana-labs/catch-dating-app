@@ -6,18 +6,32 @@ import 'dart:convert';
 sealed class PaymentNextAction {
   const PaymentNextAction();
 
+  /// The provider that runs this step: a catalog provider id.
+  String get provider;
+
   /// The action a payment's `nextAction` names, or null when it is malformed,
-  /// sends the guest off the provider hosts, or disagrees with the payment's
-  /// checkout block: Razorpay needs one, the hosted pages none.
+  /// names a provider this app has no checkout for, sends the guest off the
+  /// provider hosts, or disagrees with the payment's checkout block: an SDK
+  /// checkout needs one, the hosted pages none. A null action takes the same
+  /// path as any other step this app cannot follow.
   static PaymentNextAction? tryParse(
     Object? value, {
     required bool hasCheckout,
   }) {
     if (value is! Map) return null;
     switch (value['type']) {
+      // The legacy spelling of sdkCheckout for Razorpay, which servers emit
+      // until every installed app reads sdkCheckout.
       case 'razorpayCheckout':
         return _exactly(value, const {'type'}) && hasCheckout
-            ? const RazorpayCheckoutAction()
+            ? const SdkCheckoutAction(SdkCheckoutAction.razorpay)
+            : null;
+      case 'sdkCheckout':
+        final provider = value['provider'];
+        return _exactly(value, const {'type', 'provider'}) &&
+                SdkCheckoutAction.providers.contains(provider) &&
+                hasCheckout
+            ? SdkCheckoutAction(provider as String)
             : null;
       case 'redirect':
         final url = providerPageUri(value['url']);
@@ -43,7 +57,7 @@ sealed class PaymentNextAction {
   /// What an older server means when it sends no `nextAction`: Razorpay's
   /// checkout when the payment has a checkout block, else nothing to open.
   static PaymentNextAction? legacy({required bool hasCheckout}) =>
-      hasCheckout ? const RazorpayCheckoutAction() : null;
+      hasCheckout ? const SdkCheckoutAction(SdkCheckoutAction.razorpay) : null;
 
   /// [value] as a provider page, or null for any other address. Only the
   /// providers' own https hosts are allowed, so a response can never send
@@ -81,10 +95,34 @@ sealed class PaymentNextAction {
   }
 }
 
-/// Razorpay's own checkout, opened with the payment's checkout block.
-final class RazorpayCheckoutAction extends PaymentNextAction {
-  const RazorpayCheckoutAction();
+/// A provider's own checkout SDK, opened over the app with the payment's
+/// checkout block. `ProviderCheckoutFactory` opens the [provider]'s SDK.
+final class SdkCheckoutAction extends PaymentNextAction {
+  const SdkCheckoutAction(this.provider);
+
+  static const razorpay = 'razorpay';
+
+  /// The catalog providers whose `guestAction` is `sdk` and that this app
+  /// can open, as `sdkCheckoutProvider` in the contract.
+  static const providers = {razorpay};
+
+  @override
+  final String provider;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SdkCheckoutAction && other.provider == provider;
+
+  @override
+  int get hashCode => Object.hash(SdkCheckoutAction, provider);
 }
+
+/// [SdkCheckoutAction] by its pre-#3186 name, kept for callers that still
+/// test for it. Only Razorpay parses to an SDK checkout today, so the two are
+/// the same; retire this alias, and have callers check
+/// [SdkCheckoutAction.provider], before a second provider joins
+/// [SdkCheckoutAction.providers].
+typedef RazorpayCheckoutAction = SdkCheckoutAction;
 
 /// A provider's hosted payment page (Khalti, eSewa, Stripe Checkout). The
 /// guest pays there; coming back to the app is never evidence of payment, so
@@ -96,6 +134,7 @@ sealed class HostedPaymentPageAction extends PaymentNextAction {
   final Uri url;
 
   /// The provider the page belongs to, for receipts and the pending screen.
+  @override
   String get provider => switch (url.host) {
     'pay.khalti.com' || 'test-pay.khalti.com' => 'khalti',
     'epay.esewa.com.np' || 'rc-epay.esewa.com.np' => 'esewa',

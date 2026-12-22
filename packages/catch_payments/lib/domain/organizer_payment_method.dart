@@ -1,6 +1,7 @@
-/// The method a guest picks on Catch's payment page before Razorpay's
-/// checkout. Razorpay's secure checkout then opens on that method alone; card
-/// details never touch Catch. Hosted provider pages offer their own methods.
+/// The method a guest picks on Catch's payment page before Razorpay's SDK
+/// checkout (an `SdkCheckoutAction` for razorpay). Razorpay's secure checkout
+/// then opens on that method alone; card details never touch Catch. Hosted
+/// provider pages offer their own methods.
 enum OrganizerPaymentMethod {
   googlePay('upi', 'google_pay'),
   phonePe('upi', 'phonepe'),

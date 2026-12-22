@@ -1,5 +1,9 @@
 import {describe, expect, it, vi} from "vitest";
-import {canPay, hostedPaymentPage, openHostedPaymentPage, validNextAction} from "./nextAction";
+import {canPay, hostedPaymentPage, openHostedPaymentPage, openSdkCheckout, readNextAction,
+  sdkCheckoutAction, validNextAction, type PaymentNextAction} from "./nextAction";
+
+const razorpay = vi.hoisted(() => vi.fn());
+vi.mock("./razorpayCheckout", () => ({openRazorpayCheckout: razorpay}));
 
 describe("payment next action", () => {
   it("pairs Razorpay with a checkout block and provider pages with none", () => {
@@ -9,6 +13,48 @@ describe("payment next action", () => {
     expect(validNextAction(khalti, false)).toBe(true);
     expect(validNextAction(khalti, true)).toBe(false);
     expect(validNextAction({...khalti, url: "https://pay.khalti.com.evil.test/"}, false)).toBe(false);
+  });
+
+  it("reads both SDK spellings as one provider-keyed action", () => {
+    const keyed = {type: "sdkCheckout", provider: "razorpay"} as const;
+    expect(readNextAction({type: "razorpayCheckout"})).toEqual(keyed);
+    expect(readNextAction(keyed)).toEqual(keyed);
+    const checkout = {orderId: "order_1"};
+    expect(sdkCheckoutAction({checkout, nextAction: {type: "razorpayCheckout"}})).toEqual(keyed);
+    expect(sdkCheckoutAction({checkout, nextAction: keyed})).toEqual(keyed);
+    // Older servers send no nextAction: a checkout block means Razorpay's.
+    expect(sdkCheckoutAction({checkout})).toEqual(keyed);
+    expect(sdkCheckoutAction({checkout: null, nextAction: keyed})).toBeNull();
+    expect(sdkCheckoutAction({checkout: null, nextAction: {type: "redirect",
+      url: "https://pay.khalti.com/?pidx=abc"}})).toBeNull();
+    expect(validNextAction(keyed, true)).toBe(true);
+    expect(validNextAction(keyed, false)).toBe(false);
+    expect(validNextAction({...keyed, extra: 1}, true)).toBe(false);
+    expect(validNextAction({type: "sdkCheckout"}, true)).toBe(false);
+    expect(hostedPaymentPage({nextAction: keyed})).toBeNull();
+  });
+
+  it("opens Razorpay's checkout for its SDK step", async () => {
+    const checkout = {publicToken: "rzp_test", orderId: "order_1", amountPaise: 100,
+      currency: "INR", description: "", expiresAtMillis: Date.now() + 60_000};
+    const signal = new AbortController().signal;
+    razorpay.mockResolvedValueOnce({paymentId: "pay_1", signature: "a".repeat(64)});
+    await expect(openSdkCheckout({type: "sdkCheckout", provider: "razorpay"}, checkout,
+      "Moonlit Runners", signal)).resolves.toEqual({paymentId: "pay_1", signature: "a".repeat(64)});
+    expect(razorpay).toHaveBeenCalledWith(checkout, "Moonlit Runners", signal);
+  });
+
+  it("refuses an SDK provider the website cannot open", async () => {
+    razorpay.mockClear();
+    for (const provider of ["futurepay", "khalti", "constructor", "__proto__"]) {
+      const unknown = {type: "sdkCheckout", provider} as unknown as PaymentNextAction;
+      expect(validNextAction(unknown, true)).toBe(false);
+      await expect(openSdkCheckout({type: "sdkCheckout", provider}, {publicToken: "rzp_test",
+        orderId: "order_1", amountPaise: 100, currency: "INR", description: "",
+        expiresAtMillis: Date.now() + 60_000}, "Moonlit Runners",
+      new AbortController().signal)).rejects.toThrow("Unsupported payment checkout.");
+    }
+    expect(razorpay).not.toHaveBeenCalled();
   });
 
   it("knows when a payment can be paid", () => {

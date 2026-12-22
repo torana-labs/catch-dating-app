@@ -1,11 +1,10 @@
-import {canPay, hostedPaymentPage, openHostedPaymentPage} from "../../shared/payments/nextAction";
+import {canPay, hostedPaymentPage, openHostedPaymentPage, openSdkCheckout, sdkCheckoutAction} from "../../shared/payments/nextAction";
 import {eventOfferCopy} from "../../content/eventOffer";
 import {useCallback, useEffect, useId, useRef, useState, type FormEvent} from "react";
 import {useMutation} from "@tanstack/react-query";
 import {beginPublicEventPhoneVerification, manageEventOfferCheckout,
   signOutGuestUser,
   watchPublicFormAuthState, type EventOfferCheckoutResponse, type User} from "../../firebase";
-import {openRazorpayCheckout} from "../../shared/payments/razorpayCheckout";
 import type {FormStatus} from "../../shared/forms/types";
 import {rememberOfferPayment, rememberOfferGrant, type OfferCredential} from "./offerCredential";
 import {assertOfferResponse, type OfferGrant, type OfferPayment} from "./offerCheckoutModel";
@@ -190,10 +189,11 @@ export function useOfferCheckoutController(credential: OfferCredential | null) {
         openHostedPaymentPage(hosted);
         return;
       }
-      if (!ready.checkout) return;
+      const sdk = sdkCheckoutAction(ready);
+      if (!sdk || !ready.checkout) return;
       const controller = new AbortController();
       abortCheckout.current = controller;
-      const callback = await openRazorpayCheckout(ready.checkout, brand.name, controller.signal);
+      const callback = await openSdkCheckout(sdk, ready.checkout, brand.name, controller.signal);
       if (!current(epoch)) return;
       apply(await command({action: "status", paymentId: ready.paymentId, callback}), epoch, ready.paymentId);
     } catch {

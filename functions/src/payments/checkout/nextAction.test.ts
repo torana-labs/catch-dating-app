@@ -1,14 +1,49 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {checkoutNextAction, hostedCheckoutNextAction, paysOnHostedPage} from
-  "./nextAction";
+import {readFileSync} from "node:fs";
+import path from "node:path";
+import Ajv from "ajv";
+import {checkoutNextAction, hostedCheckoutNextAction, paysOnHostedPage,
+  sdkCheckoutNextAction} from "./nextAction";
 import type {PaymentRoutingSnapshot} from "../paymentRouting";
+import {PROVIDER_CAPABILITIES} from "../providerPort";
 
 test("an open Razorpay checkout names its next step", () => {
   assert.deepEqual(checkoutNextAction({orderId: "order_1"}),
     {nextAction: {type: "razorpayCheckout"}});
   // A payment that cannot be paid now has no next step at all.
   assert.deepEqual(checkoutNextAction(null), {});
+});
+
+test("the provider-keyed SDK step is built but not yet emitted", () => {
+  assert.deepEqual(sdkCheckoutNextAction("razorpay"),
+    {type: "sdkCheckout", provider: "razorpay"});
+  // Installed apps older than the sdkCheckout reader still need this.
+  assert.deepEqual(checkoutNextAction({orderId: "order_1"}).nextAction,
+    {type: "razorpayCheckout"});
+});
+
+const nextActionSchema = JSON.parse(readFileSync(path.resolve(__dirname,
+  "../../../../contracts/shared/payment_next_action.schema.json"),
+"utf8")) as {definitions: {sdkCheckoutProvider: {enum: string[]}}};
+
+test("the contract accepts the legacy and provider-keyed SDK steps", () => {
+  const validate = new Ajv({strict: false}).compile({
+    ...nextActionSchema, $ref: "#/definitions/paymentNextAction"});
+  assert.equal(validate({type: "razorpayCheckout"}), true);
+  assert.equal(validate(sdkCheckoutNextAction("razorpay")), true);
+  assert.equal(validate({type: "sdkCheckout", provider: "khalti"}), false);
+  assert.equal(validate({type: "sdkCheckout"}), false);
+  assert.equal(validate({type: "sdkCheckout", provider: "razorpay",
+    extra: 1}), false);
+});
+
+test("sdkCheckout names exactly the catalog's SDK providers", () => {
+  const sdkProviders = Object.entries(PROVIDER_CAPABILITIES)
+    .filter(([, abilities]) => abilities.guestAction === "sdk")
+    .map(([id]) => id).sort();
+  const schemaProviders = nextActionSchema.definitions.sdkCheckoutProvider.enum;
+  assert.deepEqual([...schemaProviders].sort(), sdkProviders);
 });
 
 const routing = (route: string, provider?: "khalti") => ({

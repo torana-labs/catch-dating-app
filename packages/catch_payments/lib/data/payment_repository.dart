@@ -36,8 +36,7 @@ class PaymentRepository {
     bool? isWebOverride,
     TargetPlatform? targetPlatformOverride,
   }) : // Keep the public adapter-factory name stable for app-package injection.
-       // ignore: prefer_initializing_formals
-       _razorpayFactory = razorpayFactory,
+       _checkouts = ProviderCheckoutFactory(razorpay: razorpayFactory),
        _isSessionCurrent = isSessionCurrent ?? (() => true),
        _externalUrlLauncher =
            externalUrlLauncher ??
@@ -52,7 +51,9 @@ class PaymentRepository {
        _targetPlatformOverride = targetPlatformOverride;
 
   final FirebaseFunctions _functions;
-  final RazorpayCheckoutFactory? _razorpayFactory;
+
+  /// Each SDK provider's checkout, opened by the provider a payment names.
+  final ProviderCheckoutFactory _checkouts;
   final ExternalUrlLauncher _externalUrlLauncher;
 
   /// Completes when the guest comes back to the app from a provider's page.
@@ -76,7 +77,8 @@ class PaymentRepository {
     final platform = _targetPlatformOverride ?? defaultTargetPlatform;
 
     return switch (platform) {
-      TargetPlatform.android || TargetPlatform.iOS => _razorpayFactory != null,
+      TargetPlatform.android ||
+      TargetPlatform.iOS => _checkouts.supports(SdkCheckoutAction.razorpay),
       _ => false,
     };
   }

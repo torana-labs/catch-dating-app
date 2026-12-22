@@ -60,6 +60,30 @@ describe("offer recipient flow", () => {
       callback: {paymentId: "pay_one", signature: "a".repeat(64)}});
     expect(result.current.payment?.status).toBe("admitted");
   });
+  it.each([
+    ["legacy Razorpay step", {type: "razorpayCheckout"}],
+    ["provider-keyed SDK step", {type: "sdkCheckout", provider: "razorpay"}],
+  ])("opens Razorpay's checkout for the %s", async (_name, nextAction) => {
+    api.call.mockImplementation(async (input) => input.action === "claim" ?
+      {grant, payment: null, serverTimeMillis: 1000} : input.action === "prepare" ?
+        response({...ready, nextAction}) : response({...ready, status: "admitted", checkout: null}));
+    const {result} = renderHook(() => useOfferCheckoutController(credential), {wrapper});
+    await waitFor(() => expect(result.current.grant).not.toBeNull());
+    await act(async () => {await result.current.pay();});
+    expect(api.open).toHaveBeenCalledOnce();
+    expect(api.open.mock.calls[0][0]).toEqual(ready.checkout);
+    expect(result.current.payment?.status).toBe("admitted");
+  });
+  it("never opens a checkout for an SDK provider the site cannot open", async () => {
+    api.call.mockImplementation(async (input) => input.action === "claim" ?
+      {grant, payment: null, serverTimeMillis: 1000} :
+      response({...ready, nextAction: {type: "sdkCheckout", provider: "futurepay"}}));
+    const {result} = renderHook(() => useOfferCheckoutController(credential), {wrapper});
+    await waitFor(() => expect(result.current.grant).not.toBeNull());
+    await act(async () => {await result.current.pay();});
+    expect(api.open).not.toHaveBeenCalled();
+    expect(result.current.status.tone).toBe("is-error");
+  });
   it("uses the same request identity after an uncertain preparation", async () => {
     let attempts = 0;
     api.call.mockImplementation(async (input) => {

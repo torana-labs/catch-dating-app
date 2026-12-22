@@ -19,6 +19,7 @@ import 'package:razorpay_flutter/razorpay_flutter.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   _nativeOwnershipTests();
+  _providerCheckoutTests();
   test(
     'maps native success payload into the shared payment contract',
     () async {
@@ -416,14 +417,174 @@ void _nativeOwnershipTests() {
   });
 }
 
+void _providerCheckoutTests() {
+  PaymentNextAction? parse(Object? value, {bool hasCheckout = true}) =>
+      PaymentNextAction.tryParse(value, hasCheckout: hasCheckout);
+  Map<String, Object?> response(Object? nextAction) => {
+    'quote': null,
+    'payment': {
+      'paymentId': _organizerPaymentId,
+      'eventId': 'event',
+      'status': 'checkoutReady',
+      'amountPaise': 4200,
+      'currency': 'INR',
+      'checkout': {
+        'publicToken': 'rzp_test_oauth_organizer',
+        'orderId': 'order_1',
+        'amountPaise': 4200,
+        'currency': 'INR',
+        'description': 'Event',
+        'expiresAtMillis': DateTime(2100).millisecondsSinceEpoch,
+      },
+      'nextAction': nextAction,
+    },
+    'serverTimeMillis': 1,
+  };
+  OrganizerCheckoutPayment? read(Object? nextAction) =>
+      OrganizerCheckoutResponse.fromCallableData(
+        response(nextAction),
+        eventId: 'event',
+      ).payment;
+
+  group('provider-keyed SDK checkout', () {
+    test(
+      'both spellings of the SDK step read as one provider-keyed action',
+      () {
+        const razorpay = SdkCheckoutAction(SdkCheckoutAction.razorpay);
+        final legacy = parse({'type': 'razorpayCheckout'});
+        final keyed = parse({'type': 'sdkCheckout', 'provider': 'razorpay'});
+        expect(legacy, razorpay);
+        expect(keyed, razorpay);
+        expect(PaymentNextAction.legacy(hasCheckout: true), razorpay);
+        expect(keyed!.provider, 'razorpay');
+        expect(read({'type': 'razorpayCheckout'})!.nextAction, razorpay);
+        expect(
+          read({'type': 'sdkCheckout', 'provider': 'razorpay'})!.nextAction,
+          razorpay,
+        );
+        // Like the legacy spelling, an SDK step needs the checkout block.
+        expect(
+          parse({
+            'type': 'sdkCheckout',
+            'provider': 'razorpay',
+          }, hasCheckout: false),
+          isNull,
+        );
+        expect(
+          parse({'type': 'sdkCheckout', 'provider': 'razorpay', 'extra': 1}),
+          isNull,
+        );
+        expect(parse({'type': 'sdkCheckout'}), isNull);
+      },
+    );
+
+    test('an SDK provider this app cannot open takes the unsupported path', () {
+      for (final provider in ['khalti', 'futurepay', 7, null]) {
+        expect(
+          parse({'type': 'sdkCheckout', 'provider': provider}),
+          isNull,
+          reason: '$provider',
+        );
+      }
+      // The same path any other step this app cannot follow takes: the
+      // repository reports a payment it could not verify.
+      expect(
+        () => read({'type': 'sdkCheckout', 'provider': 'futurepay'}),
+        throwsA(isA<OrganizerCheckoutFormatException>()),
+      );
+      final factory = catch_payment.ProviderCheckoutFactory(
+        razorpay: () => PluginRazorpayCheckout(gateway: _FakeRazorpayGateway()),
+      );
+      expect(factory.supports('futurepay'), isFalse);
+      expect(
+        () => factory.open(
+          const SdkCheckoutAction('futurepay'),
+          razorpay: (_) => fail('Opened Razorpay for another provider'),
+        ),
+        throwsA(isA<PaidBookingUnsupportedException>()),
+      );
+      // Without the native adapter (Host, web) no SDK opens at all.
+      expect(
+        const catch_payment.ProviderCheckoutFactory().supports('razorpay'),
+        isFalse,
+      );
+    });
+
+    test('the factory opens Razorpay with the app\'s native adapter', () {
+      final container = ProviderContainer(
+        overrides: consumerPlatformOverrides(),
+      );
+      addTearDown(container.dispose);
+      final factory = catch_payment.ProviderCheckoutFactory(
+        razorpay: container.read(catch_payment.razorpayCheckoutFactoryProvider),
+      );
+      expect(factory.supports('razorpay'), isTrue);
+      final checkout = factory.open(
+        const SdkCheckoutAction(SdkCheckoutAction.razorpay),
+        razorpay: (checkout) => checkout,
+      );
+      expect(checkout, isA<PluginRazorpayCheckout>());
+      // Releases the unopened native lease.
+      checkout.clear();
+    });
+
+    test('a payment dispatches by the provider its step names', () async {
+      final opened = <Map<String, dynamic>>[];
+      final repository = PaymentRepository(
+        _PaymentFunctions(),
+        razorpayFactory: () => _RecordingCheckout(opened),
+        isWebOverride: false,
+        targetPlatformOverride: TargetPlatform.android,
+      );
+      await expectLater(
+        _pay(
+          repository,
+          'order_1',
+          nextAction: const SdkCheckoutAction('futurepay'),
+        ),
+        throwsA(isA<PaidBookingUnsupportedException>()),
+      );
+      expect(opened, isEmpty);
+      final paying = _pay(
+        repository,
+        'order_2',
+        nextAction: parse({'type': 'sdkCheckout', 'provider': 'razorpay'}),
+      );
+      await pumpEventQueue();
+      expect(opened.single, containsPair('order_id', 'order_2'));
+      repository.dispose();
+      await expectLater(paying, throwsA(isA<SignInRequiredException>()));
+    });
+  });
+}
+
+/// A Razorpay checkout that only records what it was asked to open.
+final class _RecordingCheckout implements catch_payment.RazorpayCheckout {
+  _RecordingCheckout(this.opened);
+  final List<Map<String, dynamic>> opened;
+
+  @override
+  void configure({
+    required catch_payment.RazorpaySuccessHandler onSuccess,
+    required catch_payment.RazorpayFailureHandler onFailure,
+  }) {}
+
+  @override
+  void open(Map<String, dynamic> options) => opened.add(options);
+
+  @override
+  void clear() {}
+}
+
 const _organizerPaymentId = 'pp_0123456789abcdef0123456789abcdef';
 
 /// INR is sold only through the organizer's own Razorpay checkout; this is
 /// the native open the shared attempt lease guards.
 Future<PaymentConfirmationData> _pay(
   PaymentRepository repository,
-  String orderId,
-) => repository.payOrganizerCheckout(
+  String orderId, {
+  PaymentNextAction? nextAction,
+}) => repository.payOrganizerCheckout(
   session: OrganizerCheckoutSession(
     eventId: 'event',
     admitted: false,
@@ -432,6 +593,7 @@ Future<PaymentConfirmationData> _pay(
       status: 'checkoutReady',
       amountPaise: 4200,
       currency: 'INR',
+      nextAction: nextAction,
       checkout: OrganizerCheckout(
         publicToken: 'rzp_test_oauth_organizer',
         orderId: orderId,

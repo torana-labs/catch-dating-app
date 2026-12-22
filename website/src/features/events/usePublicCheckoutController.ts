@@ -1,4 +1,4 @@
-import {canPay, hostedPaymentPage, openHostedPaymentPage} from "../../shared/payments/nextAction";
+import {canPay, hostedPaymentPage, openHostedPaymentPage, openSdkCheckout, sdkCheckoutAction} from "../../shared/payments/nextAction";
 import {
   useCallback,
   useEffect,
@@ -15,7 +15,6 @@ import {
   watchPublicFormAuthState,
   type User,
 } from "../../firebase";
-import { openRazorpayCheckout } from "../../shared/payments/razorpayCheckout";
 import { eventOfferCopy } from "../../content/eventOffer";
 import { publicCheckoutCopy } from "../../content/events";
 import { publicCheckoutFlowCopy } from "../../content/publicCheckout";
@@ -434,9 +433,12 @@ export function usePublicCheckoutController(
         openHostedPaymentPage(hosted);
         return;
       }
+      const sdk = sdkCheckoutAction(ready);
+      if (!sdk || !ready.checkout) return;
       checkout.current = new AbortController();
-      const callback = await openRazorpayCheckout(
-        ready.checkout!,
+      const callback = await openSdkCheckout(
+        sdk,
+        ready.checkout,
         brand.name,
         checkout.current.signal,
       );

@@ -177,7 +177,7 @@
               "maximum": 9007199254740991
             },
             "nextAction": {
-              "description": "What the client does next to pay. Absent (older servers) means razorpayCheckout when checkout is present.",
+              "description": "What the client does next to pay. Absent (older servers) means Razorpay's SDK checkout when checkout is present.",
               "$ref": "../shared/payment_next_action.schema.json#/definitions/paymentNextAction"
             },
             "checkout": {
