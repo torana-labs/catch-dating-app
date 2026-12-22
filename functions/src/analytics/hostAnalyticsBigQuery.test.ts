@@ -8,6 +8,7 @@ import {
 import {buildHostAnalyticsFromRecords, resolveAnalyticsRange} from
   "./hostAnalytics";
 import type {BigQueryClient} from "../shared/bigQuery";
+import {HOME_CURRENCY} from "../locations/marketConfig";
 
 const range = {startDate: "2026-06-01", endDate: "2026-06-30"};
 const scope = {organizerIds: ["org"], eventId: null};
@@ -92,4 +93,30 @@ test("owner link rows come from the link mart for the organizers in scope",
     assert.equal(queries.length, 1);
     assert.match(hostAnalyticsLinkRowsSql("t"),
       /GROUP BY organizer_id, link_id, traffic_source/u);
+  });
+
+test("a mart row without a currency reads in the catalog's home currency",
+  async () => {
+    const sql = hostAnalyticsRowsSql("project.dataset.mart");
+    assert.ok(sql.includes(
+      "COALESCE(ANY_VALUE(currency), @fallbackCurrency) AS currency"));
+    assert.doesNotMatch(sql, /'[A-Z]{3}'/u);
+    const queries: Array<{params: unknown}> = [];
+    const source = new BigQueryHostAnalyticsSource({
+      async query<T>(_sql: string, params: unknown) {
+        queries.push({params});
+        return [{date: "2026-06-18", organizerId: "org", eventId: null,
+          currency: "NPR"}] as T[];
+      },
+      async insertRows() {},
+    }, "project.dataset.mart");
+    const rows = await source.loadRows(range, scope);
+    // The fallback is the market catalog's home currency, which is INR.
+    assert.equal(HOME_CURRENCY, "INR");
+    assert.ok((queries[0].params as Array<{name: string;
+      parameterValue: {value?: string}}>).some((param) =>
+      param.name === "fallbackCurrency" &&
+      param.parameterValue.value === "INR"));
+    // A row that carries its own currency keeps it.
+    assert.equal(rows[0].currency, "NPR");
   });

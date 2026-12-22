@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {csvField, istDate, ledgerCsv} from "./moneyLedgerExport";
+import {HOME_CURRENCY} from "../locations/marketConfig";
 
 test("ledger rows render as CSV in rupees, oldest first", () => {
   const csv = ledgerCsv([
@@ -25,4 +26,13 @@ test("CSV fields defuse spreadsheet formulas and quote separators", () => {
   assert.equal(csvField("-12.50"), "-12.50");
   assert.equal(csvField("say \"hi\""), "\"say \"\"hi\"\"\"");
   assert.equal(istDate(Date.UTC(2026, 9, 31, 19)), "2026-11-01");
+});
+
+test("ledger amounts are named in the catalog's home currency", () => {
+  // Catch's books are in the market catalog's home currency, which is INR;
+  // the column names the accountant's import maps stay as they were.
+  assert.equal(HOME_CURRENCY, "INR");
+  assert.equal(ledgerCsv([]).split("\n")[0],
+    `Date,Type,Reference,Party,Description,Amount (${HOME_CURRENCY}),` +
+    `GST (${HOME_CURRENCY}),Status`);
 });
