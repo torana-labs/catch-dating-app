@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
+import {endAccountHostMemberships} from "./accountDeletion";
 import {advanceHostBillingPause} from "./billingPause";
 import {manageHostMembershipCheckoutHandler} from "./checkout";
 import {manageEventMembershipRulesHandler} from "./eventRules";
@@ -137,6 +138,55 @@ test("a host billing pause pauses members and resumes only its own",
     await advanceHostBillingPause(organizerId, deps);
     assert.equal(db.getDoc(`hostMemberships/${membershipId}`)!.status,
       "active");
+  });
+
+test("subscription members keep their provider path beside prepaid ones",
+  async () => {
+    const db = seedStore();
+    const {deps, provider} = await join(db);
+    // A prepaid member of the same program, which must never reach it.
+    const prepaidId = hostMembershipId(organizerId, "member-2");
+    const connection = `kpc_${"c".repeat(32)}`;
+    db.setDoc(`hostMemberships/${prepaidId}`, {
+      ...db.getDoc(`hostMemberships/${membershipId}`)!, uid: "member-2",
+      billing: "prepaid", provider: "khalti", currency: "NPR",
+      providerSubscriptionId: null, providerPlanId: null,
+      payment: {provider: "khalti", moneyFlow: "hostCollected",
+        providerAccountId: connection, bindingId: connection, mode: "test"},
+      prepaid: {lastPaymentId: "mp_TestPayment2", atPeriodEnd: "remind",
+        remindedPeriodEndMillis: null}});
+    const before = provider.calls.length;
+    await manageHostMembershipProgramHandler(callable("host-1",
+      {action: "pauseBilling", organizerId}), deps);
+    await advanceHostBillingPause(organizerId, deps);
+    assert.equal(db.getDoc(`hostMemberships/${membershipId}`)!.status,
+      "paused");
+    const prepaidDoc = db.getDoc(`hostMemberships/${prepaidId}`)!;
+    assert.equal(prepaidDoc.status, "active");
+    assert.equal((prepaidDoc.prepaid as {atPeriodEnd: string}).atPeriodEnd,
+      "hostPause");
+    await manageHostMembershipProgramHandler(callable("host-1",
+      {action: "resumeBilling", organizerId}), deps);
+    await advanceHostBillingPause(organizerId, deps);
+    assert.equal(db.getDoc(`hostMemberships/${membershipId}`)!.status,
+      "active");
+    // Subscription self-serve is unchanged: resume does not undo a cancel.
+    await manageMyHostMembershipHandler(callable("member-1",
+      {action: "cancelAtPeriodEnd", membershipId}), deps);
+    await assert.rejects(manageMyHostMembershipHandler(callable("member-1",
+      {action: "resume", membershipId}), deps), /cannot be changed/);
+    // Account deletion still ends the subscription with the provider.
+    assert.equal(await endAccountHostMemberships("member-1", deps), 1);
+    assert.equal(db.getDoc(`hostMemberships/${membershipId}`)!.status,
+      "expired");
+    assert.deepEqual(provider.calls.slice(before).map((call) => call.method)
+      .filter((method) => method !== "probeSubscriptions" &&
+        method !== "ensureMerchantWebhook"),
+    ["pause", "resume", "cancelAtPeriodEnd", "cancelImmediately"]);
+    // Only the subscription member's subscription reached the provider.
+    assert.ok(provider.calls.slice(before)
+      .filter((call) => typeof call.input === "string")
+      .every((call) => call.input === "sub_TestSub1"));
   });
 
 test("program readiness fails closed with a host-facing reason",

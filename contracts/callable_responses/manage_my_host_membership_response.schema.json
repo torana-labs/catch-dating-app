@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/callable_responses/manage_my_host_membership_response.schema.json",
   "title": "ManageMyHostMembershipCallableResponse",
-  "description": "Membership status after the member action is applied with the provider.",
+  "description": "Membership status after the member action is applied: with the provider on subscription billing, and on the membership record alone on prepaid billing.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -23,6 +23,10 @@
     },
     "currentPeriodEndMillis": {
       "$ref": "../shared/host_membership_common.schema.json#/definitions/nullableMillis"
+    },
+    "atPeriodEnd": {
+      "description": "Prepaid billing only: what happens when the paid period ends, so a pause recorded for the period end is visible while the status is still active. Absent on subscription billing.",
+      "$ref": "../shared/host_membership_common.schema.json#/definitions/prepaidAtPeriodEnd"
     }
   }
 }

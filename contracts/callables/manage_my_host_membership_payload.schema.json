@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/callables/manage_my_host_membership_payload.schema.json",
   "title": "ManageMyHostMembershipCallablePayload",
-  "description": "Member self-serve: pause billing (suspends entitlements), resume, or cancel at the end of the current period.",
+  "description": "Member self-serve: pause billing (suspends entitlements), resume, or cancel at the end of the current period. On prepaid billing nothing reaches the provider: pause and cancel take effect at the period end, resume undoes a pending pause or cancel, and a paused member resumes by paying a renewal.",
   "type": "object",
   "additionalProperties": false,
   "x-owner": "Consumer My memberships",
