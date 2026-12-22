@@ -1,6 +1,7 @@
 import {isCatchCheckoutCurrency} from "../../../platform/paymentRoutes";
 import {
   EventPaymentTerms, EventPreferenceError, OfferPaymentSnapshot,
+  PaymentTermsSnapshot,
 } from "./types";
 import {
   canonicalJson, eventPaymentTermsHash, validateEventPaymentTerms,
@@ -14,7 +15,7 @@ export function snapshotOfferPaymentTerms(input: {
   eventStartsAtMillis: number;
   /** Server integration opt-in, never a caller-supplied preference. */
   allowCatchCheckout?: boolean;
-}): OfferPaymentSnapshot {
+}): PaymentTermsSnapshot {
   const {terms, nowMillis, eventStartsAtMillis} = input;
   if (!Number.isSafeInteger(nowMillis) ||
       !Number.isSafeInteger(eventStartsAtMillis) ||
@@ -41,14 +42,14 @@ export function snapshotOfferPaymentTerms(input: {
     throw new EventPreferenceError("incomplete",
       "Choose how the expected amount will be collected.");
   }
-  let reusablePaymentPageUrl: string | null = null;
+  let paymentLinkUrl: string | null = null;
   switch (terms.preferredCollection) {
   case "reusablePage":
-    if (!terms.reusablePaymentPage?.reusableForEvents) {
+    if (!terms.paymentLink.enabled || terms.paymentLink.url === null) {
       throw new EventPreferenceError("incomplete",
-        "Choose an explicitly reusable event payment page.");
+        "Turn on a payment link for this event.");
     }
-    reusablePaymentPageUrl = terms.reusablePaymentPage.url;
+    paymentLinkUrl = terms.paymentLink.url;
     break;
   case "manualInstructions":
     if (!terms.paymentInstructions) {
@@ -72,7 +73,7 @@ export function snapshotOfferPaymentTerms(input: {
   return {
     eventPaymentRevision: terms.revision,
     eventPaymentHash: eventPaymentTermsHash(terms),
-    reusablePaymentPageUrl,
+    paymentLinkUrl,
     paymentInstructions: terms.paymentInstructions,
     expectedAmountMinor: terms.expectedAmountMinor,
     currency: terms.currency,
@@ -94,7 +95,7 @@ export function previewEventPaymentChange(input: {
   current: EventPaymentTerms;
   candidate: EventPaymentTerms;
   expectedRevision: number;
-  existingOffers: readonly OfferPaymentSnapshot[];
+  existingOffers: readonly (OfferPaymentSnapshot | PaymentTermsSnapshot)[];
 }): PaymentChangePreview {
   const {current, candidate, expectedRevision, existingOffers} = input;
   validateEventPaymentTerms(current);
@@ -105,7 +106,7 @@ export function previewEventPaymentChange(input: {
       "Event payment settings changed. Reload before saving.");
   }
   const fields = [
-    "preferredCollection", "reusablePaymentPage", "paymentInstructions",
+    "preferredCollection", "paymentLink", "paymentInstructions",
     "expectedAmountMinor", "currency", "offerValidityMinutes",
     "offerMessageTemplate",
   ] as const;

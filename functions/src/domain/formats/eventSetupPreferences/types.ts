@@ -37,10 +37,6 @@ export interface OrganizerEventDefaults {
     currency?: string;
     offerMessageTemplate?: string;
     paymentInstructions?: string;
-    reusablePaymentPage?: {
-      url: string;
-      reusableForEvents: true;
-    };
     bookingMode?: BookingMode;
     startingPriceMinor?: number;
     places?: number;
@@ -48,10 +44,34 @@ export interface OrganizerEventDefaults {
     refundPolicy?: RefundPolicy;
     askedAtBooking?: string[];
     autoMessages?: {thankYou: boolean; arrival: boolean};
+    /** The organizer's host-attested methods; events read the payment
+     * link. Other methods ride along unread. */
+    collectionMethods?: {paymentLink: PaymentLink};
   };
 }
 
-export interface ReusablePaymentPage {
+/**
+ * A payment link as the organizer's collectionMethods.paymentLink holds it:
+ * on with its url, or off. An event's terms carry the same shape.
+ */
+export interface PaymentLink {
+  enabled: boolean;
+  url: string | null;
+}
+
+/** An event's own payment link: always on, with a url. Clear turns it off. */
+export interface EventPaymentLink {
+  enabled: true;
+  url: string;
+}
+
+/**
+ * Deprecated: the payment page older Host builds send as the
+ * reusablePaymentPage intent and read from resolved preferences. The server
+ * maps it onto the payment link. Remove after the Host build that writes
+ * collectionMethods ships.
+ */
+export interface LegacyReusablePaymentPage {
   url: string;
   reusableForEvents: true;
 }
@@ -65,7 +85,13 @@ export interface EventPreferenceIntents {
   currency: PreferenceIntent<string>;
   offerMessageTemplate: PreferenceIntent<string>;
   paymentInstructions: PreferenceIntent<string>;
-  reusablePaymentPage: PreferenceIntent<ReusablePaymentPage>;
+  /** How the event takes a payment link. A command carries this or the
+   * deprecated reusablePaymentPage, exactly one of them. */
+  paymentLink?: PreferenceIntent<EventPaymentLink>;
+  /** Deprecated: older Host builds send this; the server maps it onto
+   * paymentLink. Remove after the Host build that writes collectionMethods
+   * ships. */
+  reusablePaymentPage?: PreferenceIntent<LegacyReusablePaymentPage>;
   /** Event amount never inherits from organizer defaults. */
   expectedAmountMinor: Exclude<PreferenceIntent<number>, {mode: "inherit"}>;
   /** Optional: commands from older clients omit it, and it reads inherit. */
@@ -90,7 +116,14 @@ export interface ResolvedEventPreferences {
   currency: ResolvedPreference<string>;
   offerMessageTemplate: ResolvedPreference<string>;
   paymentInstructions: ResolvedPreference<string>;
-  reusablePaymentPage: ResolvedPreference<ReusablePaymentPage>;
+  /**
+   * Deprecated: the event's resolved payment link in the shape older Host
+   * builds read, which also reject any extra key here. The server derives
+   * it from the payment link; paymentTerms.paymentLink is the real value.
+   * Remove after the Host build that writes collectionMethods ships, when
+   * a paymentLink entry replaces it.
+   */
+  reusablePaymentPage: ResolvedPreference<LegacyReusablePaymentPage>;
   expectedAmountMinor: ResolvedPreference<number>;
   /** Present only when the saving command carried the intent. */
   bookingMode?: ResolvedPreference<BookingMode>;
@@ -102,7 +135,8 @@ export interface EventPaymentTerms {
   revision: number;
   /** Preference is advisory; it is not provider/account activation. */
   preferredCollection: CollectionPreference | null;
-  reusablePaymentPage: ReusablePaymentPage | null;
+  /** The event's payment link; off when the event takes none. */
+  paymentLink: PaymentLink;
   paymentInstructions: string | null;
   expectedAmountMinor: number | null;
   currency: string | null;
@@ -113,6 +147,20 @@ export interface EventPaymentTerms {
   fieldSources: Record<string, ResolvedPreference<unknown>["source"]>;
 }
 
+/** Event terms frozen for one offer, in the event's own vocabulary. */
+export interface PaymentTermsSnapshot {
+  eventPaymentRevision: number;
+  eventPaymentHash: string;
+  /** The event's payment link when the offer collects through it. */
+  paymentLinkUrl: string | null;
+  paymentInstructions: string | null;
+  expectedAmountMinor: number | null;
+  currency: string | null;
+  messageTemplate: string | null;
+  expiresAtMillis: number;
+}
+
+/** The offer's stored payment snapshot; its vocabulary is the offers'. */
 export interface OfferPaymentSnapshot {
   eventPaymentRevision: number;
   eventPaymentHash: string;

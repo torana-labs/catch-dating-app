@@ -9,6 +9,7 @@ import {
   writeCommandReceipt,
 } from "../../shared/commandReceipts";
 import {isOrganizerManager} from "../../shared/organizerHosts";
+import {isOrganizerPaymentLink} from "../../platform/paymentLink";
 import {
   defaultCollectionMethods, OrganizerCollectionMethods, organizerCountry,
   parseCollectionMethods, validateCollectionMethods,
@@ -24,7 +25,6 @@ export interface EventSetupPreferences {
   currency?: string;
   offerMessageTemplate?: string;
   paymentInstructions?: string;
-  reusablePaymentPage?: {url: string; reusableForEvents: true};
   /** The defaults the event boards added. Each is optional and leaves the
    * preferences hash unchanged while unset. */
   bookingMode?: "anyone" | "followersFirst" | "askFirst";
@@ -39,6 +39,13 @@ export interface EventSetupPreferences {
 }
 
 type PreferenceField = keyof EventSetupPreferences;
+/**
+ * Deprecated: older Host builds send this change; the server maps it onto
+ * collectionMethods.paymentLink. Remove after the Host build that writes
+ * collectionMethods ships.
+ */
+type LegacyPageField = "reusablePaymentPage";
+type ChangeField = PreferenceField | LegacyPageField;
 type Change = {mode: "set"; value: unknown} | {mode: "clear"};
 
 export interface ManagerEventSetupDefaults {
@@ -60,7 +67,7 @@ export interface UpdateManagerEventSetupDefaultsCommand {
   requestId: string;
   expectedRevision: number;
   reviewedDefaultsHash: string;
-  changes: Partial<Record<PreferenceField, Change>>;
+  changes: Partial<Record<ChangeField, Change>>;
 }
 
 export interface ManagerEventSetupDefaultsResult {
@@ -89,10 +96,12 @@ const receiptCommand = "updateOrganizerEventSetupDefaults";
 const fields = new Set<PreferenceField>([
   "usualDurationMinutes", "preferredVenueId", "offerValidityMinutes",
   "collectionPreference", "currency", "offerMessageTemplate",
-  "paymentInstructions", "reusablePaymentPage", "timezone",
+  "paymentInstructions", "timezone",
   "bookingMode", "startingPriceMinor", "places", "waitlistEnabled",
   "refundPolicy", "askedAtBooking", "autoMessages", "collectionMethods",
 ]);
+const legacyPageField: LegacyPageField = "reusablePaymentPage";
+const changeFields = new Set<ChangeField>([...fields, legacyPageField]);
 
 /** Current-manager read of one public organizer and its private suggestions. */
 export async function getManagerEventSetupDefaults(params: {
@@ -169,7 +178,12 @@ export async function updateManagerEventSetupDefaults(params: {
     }
     const nextPreferences = {...current.preferences};
     for (const [field, change] of Object.entries(changes)) {
-      if (change.mode === "clear") {
+      if (field === legacyPageField) {
+        nextPreferences.collectionMethods = validateCollectionMethods({
+          ...nextPreferences.collectionMethods ?? defaultCollectionMethods(),
+          paymentLink: legacyPaymentLink(change),
+        }, organizerCountry(organizer));
+      } else if (change.mode === "clear") {
         delete nextPreferences[field as PreferenceField];
       } else if (field === "collectionMethods") {
         // Checked against the catalog rails of the organizer's country.
@@ -239,6 +253,11 @@ export function projectManagerEventSetupDefaults(
     Record<string, unknown> | undefined;
   const preferences = raw ?
     {...raw.eventSetup} as EventSetupPreferences : {};
+  // The payment link replaced the stored reusablePaymentPage. A document
+  // written before the switch folds its page into the link below, and its
+  // next save stores only the link.
+  const legacyPage = (preferences as Record<string, unknown>)[legacyPageField];
+  delete (preferences as Record<string, unknown>)[legacyPageField];
   if (Object.keys(preferences).some((field) =>
     !fields.has(field as PreferenceField))) {
     throw new HttpsError("failed-precondition",
@@ -253,7 +272,8 @@ export function projectManagerEventSetupDefaults(
     throw new HttpsError("failed-precondition",
       "Organizer event defaults need review.");
   }
-  preferences.collectionMethods = collectionMethods;
+  preferences.collectionMethods = foldLegacyPage(collectionMethods,
+    legacyPage);
   const revision = raw ? raw.revision as number : 0;
   const timezone = preferences.timezone ?? null;
   if (Object.hasOwn(preferences, "timezone") &&
@@ -292,18 +312,52 @@ export function projectManagerEventSetupDefaults(
     reviewedDefaultsHash: digest([basicsReviewedHash, preferencesHash])};
 }
 
+/**
+ * A stored reusable page from before the payment link turns the link on
+ * with its url, unless a link is already on: the stored link wins. A page
+ * that is not attested as reusable, or has no canonical public HTTPS url,
+ * was never valid and is dropped, so it cannot block the next edit.
+ */
+function foldLegacyPage(methods: OrganizerCollectionMethods, page: unknown):
+  OrganizerCollectionMethods {
+  if (methods.paymentLink.enabled || !page || typeof page !== "object" ||
+      Array.isArray(page)) return methods;
+  const {url, reusableForEvents} = page as Record<string, unknown>;
+  if (reusableForEvents !== true || typeof url !== "string" ||
+      !isOrganizerPaymentLink(url)) return methods;
+  return {...methods, paymentLink: {enabled: true, url}};
+}
+
+/**
+ * Deprecated: maps the reusablePaymentPage change older Host builds send onto
+ * the payment link. A set page turns the link on with its url; a clear turns
+ * it off. Remove after the Host build that writes collectionMethods ships.
+ */
+function legacyPaymentLink(change: Change):
+  OrganizerCollectionMethods["paymentLink"] {
+  if (change.mode === "clear") return {enabled: false, url: null};
+  const page = change.value as Record<string, unknown> | null;
+  if (!page || typeof page !== "object" || Array.isArray(page) ||
+      Object.keys(page).length !== 2 || page.reusableForEvents !== true ||
+      typeof page.url !== "string") {
+    throw new HttpsError("invalid-argument",
+      "Payment page must be explicitly reusable for events.");
+  }
+  return {enabled: true, url: page.url};
+}
+
 function validatedChanges(input: UpdateManagerEventSetupDefaultsCommand[
   "changes"]): Record<string, Change> {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     throw new HttpsError("invalid-argument", "Choose defaults to update.");
   }
   const entries = Object.entries(input);
-  if (entries.length === 0 || entries.length > fields.size) {
+  if (entries.length === 0 || entries.length > changeFields.size) {
     throw new HttpsError("invalid-argument", "Choose defaults to update.");
   }
   const changes: Record<string, Change> = {};
   for (const [field, change] of entries) {
-    if (!fields.has(field as PreferenceField) || !change ||
+    if (!changeFields.has(field as ChangeField) || !change ||
         typeof change !== "object" || Array.isArray(change) ||
         !["set", "clear"].includes(change.mode)) {
       throw new HttpsError("invalid-argument", "Invalid defaults change.");
@@ -325,6 +379,10 @@ function validatedChanges(input: UpdateManagerEventSetupDefaultsCommand[
         "Turn collection methods off instead of clearing them.");
     }
     changes[field] = change;
+  }
+  if (changes[legacyPageField] && changes.collectionMethods) {
+    throw new HttpsError("invalid-argument",
+      "Change the payment link once.");
   }
   return changes;
 }
