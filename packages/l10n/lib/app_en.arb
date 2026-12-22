@@ -12800,18 +12800,6 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.inbox.host_inbox_screen"
   },
-  "hostsHostInboxScreenVisiblecopyTitleShortdatelabelCompacttimerangelabel": "{title} · {shortDateLabel} · {compactTimeRangeLabel}",
-  "@hostsHostInboxScreenVisiblecopyTitleShortdatelabelCompacttimerangelabel": {
-    "description": "Product copy used by apps/host/lib/presentation/inbox/host_inbox_screen.dart (visibleCopy).",
-    "placeholders": {
-      "title": {},
-      "shortDateLabel": {},
-      "compactTimeRangeLabel": {}
-    },
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.inbox.host_inbox_screen"
-  },
   "hostsHostPaymentAccountCardVisiblecopyNotSetUp": "Not set up",
   "@hostsHostPaymentAccountCardVisiblecopyNotSetUp": {
     "description": "Product copy used by apps/host/lib/presentation/payments/host_payment_account_card.dart (visibleCopy).",
@@ -24371,12 +24359,18 @@
   "@hostMessagesAutomationsOn": {"description": "How many automatic messages are switched on, in the Messages menu.", "placeholders": {"count": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostMessagesWhatsappSettings": "WhatsApp settings",
   "@hostMessagesWhatsappSettings": {"description": "Messages menu entry that opens the organizer’s WhatsApp setup.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
-  "hostMessagesGroupGuests": "{event} · guests",
-  "@hostMessagesGroupGuests": {"description": "Group thread title: everything sent to the booked guests of an event.", "placeholders": {"event": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
-  "hostMessagesGroupWaitlist": "{event} · waitlist",
-  "@hostMessagesGroupWaitlist": {"description": "Group thread title: everything sent to the waitlist of an event.", "placeholders": {"event": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
-  "hostMessagesGroupEveryone": "{event} · guests and waitlist",
-  "@hostMessagesGroupEveryone": {"description": "Group thread title: everything sent to the guests and the waitlist of an event together.", "placeholders": {"event": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
+  "hostMessagesGroupKindGuests": "Guests",
+  "@hostMessagesGroupKindGuests": {"description": "Badge on a group thread and its header when the size is unknown: sent to the booked guests of an event.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
+  "hostMessagesGroupKindEveryone": "Guests and waitlist",
+  "@hostMessagesGroupKindEveryone": {"description": "Badge on a group thread and its header when the size is unknown: sent to the guests and the waitlist of an event together.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
+  "hostMessagesGroupGuestCount": "{count, plural, =1{1 guest} other{{count} guests}}",
+  "@hostMessagesGroupGuestCount": {"description": "Line above a group thread’s title: how many booked guests it goes to.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
+  "hostMessagesGroupWaitlistCount": "{count} on the waitlist",
+  "@hostMessagesGroupWaitlistCount": {"description": "Line above a group thread’s title: how many people on the waitlist it goes to.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
+  "hostMessagesGroupEveryoneCount": "{count, plural, =1{1 person} other{{count} people}}, guests and waitlist",
+  "@hostMessagesGroupEveryoneCount": {"description": "Line above a group thread’s title: how many guests and people on the waitlist it goes to together.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
+  "hostMessagesGroupFollowerCount": "{count, plural, =1{1 follower} other{{count} followers}}",
+  "@hostMessagesGroupFollowerCount": {"description": "Line above the Followers thread’s title: how many followers it goes to.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostMessagesGroupYou": "You: {text}",
   "@hostMessagesGroupYou": {"description": "Group thread preview: the latest message the organizer sent.", "placeholders": {"text": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostMessagesGroupAnnouncement": "You sent an announcement",

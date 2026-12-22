@@ -10,6 +10,7 @@ import 'package:catch_host_app/people/saved_group_body.dart';
 import 'package:catch_host_app/people/saved_group_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -68,6 +69,7 @@ void main() {
           filter: HostMessagesFilter.unread,
           scope: HostInboxScope.event(composeEvent.id),
           scopes: HostMessagesScopes(events: [composeEvent]),
+          threads: messagesState().threads,
         ),
         now: peopleNow,
         onFilters: () {},
@@ -88,6 +90,30 @@ void main() {
     expect(find.bySemanticsLabel('Filter, 2 on'), findsOneWidget);
     expect(find.text('Showing'), findsOneWidget);
     expect(find.text('Unread · Tuesday Trivia Night'), findsOneWidget);
+    // The word ends on the page's content edge, in a full touch target, and
+    // the line sits one tight gap from the field and from the list.
+    final clear = find.byKey(const ValueKey('host-messages-filters-clear'));
+    expect(
+      tester.getRect(find.text('Clear')).right,
+      moreOrLessEquals(
+        320 - GeneratedCatchLayoutTokens.gutterCompact,
+        epsilon: 0.5,
+      ),
+    );
+    expect(tester.getSize(clear).width, greaterThanOrEqualTo(44));
+    expect(tester.getSize(clear).height, greaterThanOrEqualTo(44));
+    final names = tester.getRect(find.text('Unread · Tuesday Trivia Night'));
+    final next = tester.getRect(
+      find.byKey(const ValueKey('host-message-uid:zm')),
+    );
+    expect(
+      names.top - tester.getRect(find.byType(CatchSearchField)).bottom,
+      moreOrLessEquals(CatchSpacing.s4, epsilon: 1.5),
+    );
+    expect(
+      next.top - names.bottom,
+      moreOrLessEquals(CatchSpacing.s4, epsilon: 1.5),
+    );
     await tester.tap(find.text('Clear'));
     expect(cleared, 1);
     semantics.dispose();
@@ -123,6 +149,12 @@ void main() {
     ]) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
+    // An event is its name over its day and time.
+    final name = tester.getRect(find.text('Tuesday Trivia Night'));
+    final time = tester.getRect(find.textContaining('10 Nov · 7:30 PM'));
+    expect(time.top, greaterThanOrEqualTo(name.bottom));
+    expect(find.textContaining('Night ·'), findsNothing);
+
     bool selected(String key) => tester
         .widget<CatchMenuRow<Object?>>(find.byKey(ValueKey<String>(key)))
         .item

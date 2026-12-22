@@ -4,24 +4,26 @@ import 'package:flutter/widgets.dart';
 
 /// Everything sent to one audience, as one row among the host's
 /// conversations: a grey rounded square with its initials (circles are
-/// people), the audience, the latest message, and at the end its time over
-/// how many people it went to.
+/// people), the name with a grey badge for the kind of audience, the latest
+/// message, and at the end its time over how many people it went to.
 class HostGroupThreadRow extends StatelessWidget {
   const HostGroupThreadRow({
     super.key,
     required this.name,
-    required this.markName,
     required this.preview,
     required this.time,
     required this.size,
     required this.onTap,
+    this.badge,
     this.selected = false,
   });
 
+  /// The event's or audience's name alone; the mark takes its initials.
   final String name;
 
-  /// What the mark's initials come from: the event or audience alone.
-  final String markName;
+  /// Who of the event it goes to ("Guests"), or what kind of audience it is
+  /// ("Saved group"); null when the name says it.
+  final String? badge;
   final String preview;
   final String time;
 
@@ -35,22 +37,26 @@ class HostGroupThreadRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = this.size;
+    final badge = this.badge;
     // At large text the end column would leave the name no room, so its
     // facts go under the message.
     final stacked = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
     return CatchIndexRow(
       title: name,
-      // The end of the name says who it went to, so it wraps, never cuts.
       titleMaxLines: 2,
+      badge: switch (badge) {
+        final badge? => CatchIndexRowBadge(label: badge),
+        null => null,
+      },
       subtitle: preview,
       leading: CatchAvatar.monogram(
         size: CatchAvatarSize.md.extent,
-        name: markName,
+        name: name,
         ground: CatchBandGround.paper,
         variant: CatchAvatarVariant.square,
       ),
       meta: stacked ? [time, ?size].join(' · ') : null,
-      semanticLabel: [name, preview, time, ?size].join(', '),
+      semanticLabel: [name, ?badge, preview, time, ?size].join(', '),
       trailing: stacked
           ? null
           : CatchStack(

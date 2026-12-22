@@ -72,15 +72,25 @@ class HostMessagesFilterSheet extends StatelessWidget {
           CatchSection(
             kicker: l10n.hostPeopleComposeEvent,
             children: [
-              for (final (choice, label) in [
-                (null, l10n.hostTodayAllEvents),
+              for (final (choice, label, time) in [
+                (null, l10n.hostTodayAllEvents, null),
+                // The day and time tell two nights of one event apart.
                 for (final event in state.scopes.events)
-                  (HostInboxScope.event(event.id), _eventLabel(l10n, event)),
+                  (
+                    HostInboxScope.event(event.id),
+                    event.title,
+                    '${event.shortDateLabel} · ${event.compactTimeRangeLabel}',
+                  ),
                 for (final program in state.scopes.programs)
-                  (HostInboxScope.program(program.programId), program.title),
+                  (
+                    HostInboxScope.program(program.programId),
+                    program.title,
+                    null,
+                  ),
                 (
                   const HostInboxScope.general(),
                   l10n.hostsHostInboxScreenVisiblecopyGeneralInquiries,
+                  null,
                 ),
               ])
                 CatchMenuRow<String>.sheet(
@@ -90,6 +100,7 @@ class HostMessagesFilterSheet extends StatelessWidget {
                   item: CatchMenuItem<String>(
                     value: hostMessagesScopeKey(choice),
                     label: label,
+                    sublabel: time,
                     selected: scope == choice,
                     variant: CatchMenuItemVariant.choice,
                   ),
@@ -102,12 +113,3 @@ class HostMessagesFilterSheet extends StatelessWidget {
     );
   }
 }
-
-/// The event's name with its day and time, which tell two nights of the same
-/// event apart.
-String _eventLabel(AppLocalizations l10n, Event event) => l10n
-    .hostsHostInboxScreenVisiblecopyTitleShortdatelabelCompacttimerangelabel(
-      title: event.title,
-      shortDateLabel: event.shortDateLabel,
-      compactTimeRangeLabel: event.compactTimeRangeLabel,
-    );

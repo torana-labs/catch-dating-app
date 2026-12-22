@@ -1,3 +1,4 @@
+import 'package:catch_host_app/people/conversation/conversation_body.dart';
 import 'package:catch_host_app/people/messages_groups.dart';
 import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -5,8 +6,9 @@ import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Everything sent to one audience: its header, the messages with how each
-/// landed, newest at the bottom, and Write a message.
+/// Everything sent to one audience: the messages with how each landed,
+/// newest at the bottom, and Write a message. A pane beside Messages draws
+/// its own header; on a phone the screen's top bar names the audience.
 ///
 /// Words the app cannot read are never made up: an announcement is a plain
 /// line saying it went out, and a campaign a row that opens its report.
@@ -20,10 +22,12 @@ class HostGroupThreadBody extends StatelessWidget {
     required this.onCampaign,
     required this.onMore,
     required this.onRetry,
+    this.presentation = HostConversationPresentation.screen,
   });
 
   final HostGroupThreads threads;
   final String threadId;
+  final HostConversationPresentation presentation;
   final VoidCallback onBack;
   final ValueChanged<HostGroupThread> onWrite;
 
@@ -40,37 +44,66 @@ class HostGroupThreadBody extends StatelessWidget {
     final thread = threads.threads
         .where((thread) => thread.id == threadId)
         .firstOrNull;
+    final older = threads.more == HostMessagesMore.none
+        ? null
+        : CatchButton(
+            key: const ValueKey<String>('host-group-older'),
+            label: threads.more == HostMessagesMore.failed
+                ? l10n.sharedActionTryAgain
+                : l10n.hostSendsLoadMore,
+            variant: CatchButtonVariant.secondary,
+            status: threads.more == HostMessagesMore.loading
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
+            onPressed: threads.more == HostMessagesMore.loading ? null : onMore,
+          );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CatchPageBody(
-          child: CatchPaneHeader(
-            title: thread == null
-                ? l10n.hostPeopleViewMessages
-                : hostGroupThreadTitle(l10n, thread),
-            back: CatchTopBarBack(
-              label: l10n.hostPeopleBack,
-              onPressed: onBack,
+        if (presentation == HostConversationPresentation.pane)
+          CatchPageBody(
+            child: CatchPaneHeader(
+              title: thread == null
+                  ? l10n.hostPeopleViewMessages
+                  : hostGroupThreadTitle(l10n, thread),
+              note: thread == null ? null : hostGroupThreadSize(l10n, thread),
+              back: CatchTopBarBack(
+                label: l10n.hostPeopleBack,
+                onPressed: onBack,
+              ),
             ),
           ),
-        ),
         Expanded(
           child: thread == null
+              // Not in the sends loaded so far: still reading, unable to
+              // read, or further back.
               ? CatchPane(
                   child: CatchPageBody(
-                    child: _MissingThread(
-                      threads: threads,
-                      onMore: onMore,
-                      onRetry: onRetry,
-                    ),
+                    child: threads.loading
+                        ? const CatchLoadingIndicator()
+                        : threads.failed
+                        ? CatchErrorState(
+                            title: l10n.hostPeopleMessagesErrorTitle,
+                            message: l10n.hostPeopleMessagesErrorBody,
+                            retryLabel: l10n.hostPeopleRetry,
+                            onRetry: onRetry,
+                            mode: CatchErrorStateMode.inline,
+                          )
+                        : CatchStack(
+                            children: [
+                              CatchEmptyState(
+                                icon: CatchIcons.send,
+                                title: l10n.hostMessagesGroupMissingTitle,
+                              ),
+                              ?older,
+                            ],
+                          ),
                   ),
                 )
               : CatchMessageList<HostGroupMessage>(
                   storageKey: PageStorageKey<String>('host-group-$threadId'),
                   messages: thread.messages,
-                  header: threads.more == HostMessagesMore.none
-                      ? null
-                      : _OlderSendsButton(more: threads.more, onMore: onMore),
+                  header: older,
                   itemBuilder: (context, message, older, newer) => Column(
                     key: ValueKey<String>('host-group-message-${message.id}'),
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -80,7 +113,7 @@ class HostGroupThreadBody extends StatelessWidget {
                           text: AppTimeFormatters.weekdayDayMonth(message.at),
                           variant: CatchChatBubbleVariant.system,
                         ),
-                      _HostGroupMessageView(
+                      HostGroupMessageBubble(
                         message: message,
                         onCampaign: onCampaign,
                       ),
@@ -102,68 +135,12 @@ class HostGroupThreadBody extends StatelessWidget {
   }
 }
 
-/// The thread is not in the sends loaded so far: still reading, unable to
-/// read, or further back.
-class _MissingThread extends StatelessWidget {
-  const _MissingThread({
-    required this.threads,
-    required this.onMore,
-    required this.onRetry,
-  });
-
-  final HostGroupThreads threads;
-  final VoidCallback onMore;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    if (threads.loading) return const CatchLoadingIndicator();
-    if (threads.failed) {
-      return CatchErrorState(
-        title: l10n.hostPeopleMessagesErrorTitle,
-        message: l10n.hostPeopleMessagesErrorBody,
-        retryLabel: l10n.hostPeopleRetry,
-        onRetry: onRetry,
-        mode: CatchErrorStateMode.inline,
-      );
-    }
-    return CatchStack(
-      children: [
-        CatchEmptyState(
-          icon: CatchIcons.send,
-          title: l10n.hostMessagesGroupMissingTitle,
-        ),
-        if (threads.more != HostMessagesMore.none)
-          _OlderSendsButton(more: threads.more, onMore: onMore),
-      ],
-    );
-  }
-}
-
-/// Loads older sends: this thread may go further back.
-class _OlderSendsButton extends StatelessWidget {
-  const _OlderSendsButton({required this.more, required this.onMore});
-
-  final HostMessagesMore more;
-  final VoidCallback onMore;
-
-  @override
-  Widget build(BuildContext context) => CatchButton(
-    key: const ValueKey<String>('host-group-older'),
-    label: more == HostMessagesMore.failed
-        ? context.l10n.sharedActionTryAgain
-        : context.l10n.hostSendsLoadMore,
-    variant: CatchButtonVariant.secondary,
-    status: more == HostMessagesMore.loading
-        ? CatchButtonStatus.loading
-        : CatchButtonStatus.idle,
-    onPressed: more == HostMessagesMore.loading ? null : onMore,
-  );
-}
-
-class _HostGroupMessageView extends StatelessWidget {
-  const _HostGroupMessageView({
+/// One message in a group thread, with how it landed: the words as a bubble,
+/// a plain line when the app cannot read them, or a campaign's row, which
+/// opens its report.
+class HostGroupMessageBubble extends StatelessWidget {
+  const HostGroupMessageBubble({
+    super.key,
     required this.message,
     required this.onCampaign,
   });
@@ -248,22 +225,45 @@ class HostReceivedMessageBubble extends StatelessWidget {
   );
 }
 
-/// The thread's name: "Tuesday Trivia Night · guests", the saved audience,
-/// or Followers.
-String hostGroupThreadTitle(
-  AppLocalizations l10n,
-  HostGroupThread thread,
-) => switch (thread.audience) {
-  HostGroupAudience.guests => l10n.hostMessagesGroupGuests(event: thread.name),
-  HostGroupAudience.waitlist => l10n.hostMessagesGroupWaitlist(
-    event: thread.name,
-  ),
-  HostGroupAudience.everyone => l10n.hostMessagesGroupEveryone(
-    event: thread.name,
-  ),
-  HostGroupAudience.savedAudience || HostGroupAudience.campaign => thread.name,
-  HostGroupAudience.followers => l10n.hostsHostOrganizerLabelMembers,
-};
+/// The thread's name alone: the event, the saved audience, or Followers.
+String hostGroupThreadTitle(AppLocalizations l10n, HostGroupThread thread) =>
+    thread.audience == HostGroupAudience.followers
+    ? l10n.hostsHostOrganizerLabelMembers
+    : thread.name;
+
+/// The kind of audience beside the name in a row: "Guests", "Waitlist",
+/// "Saved group". Null for Followers, whose name says it, and for an older
+/// campaign that names no audience.
+String? hostGroupThreadKind(AppLocalizations l10n, HostGroupThread thread) =>
+    switch (thread.audience) {
+      HostGroupAudience.guests => l10n.hostMessagesGroupKindGuests,
+      HostGroupAudience.waitlist => l10n.hostPeopleComposeWaitlist,
+      HostGroupAudience.everyone => l10n.hostMessagesGroupKindEveryone,
+      HostGroupAudience.savedAudience => l10n.hostPeopleGroupKicker,
+      HostGroupAudience.followers || HostGroupAudience.campaign => null,
+    };
+
+/// The audience and its size for the thread's header, from the latest
+/// message: "28 guests", "143 followers". The kind alone when the size is
+/// not known.
+String? hostGroupThreadSize(AppLocalizations l10n, HostGroupThread thread) {
+  final people = thread.latest.people;
+  if (people == null) return hostGroupThreadKind(l10n, thread);
+  return switch (thread.audience) {
+    HostGroupAudience.guests => l10n.hostMessagesGroupGuestCount(count: people),
+    HostGroupAudience.waitlist => l10n.hostMessagesGroupWaitlistCount(
+      count: people,
+    ),
+    HostGroupAudience.everyone => l10n.hostMessagesGroupEveryoneCount(
+      count: people,
+    ),
+    HostGroupAudience.followers => l10n.hostMessagesGroupFollowerCount(
+      count: people,
+    ),
+    HostGroupAudience.savedAudience ||
+    HostGroupAudience.campaign => l10n.hostSendsRecipients(count: people),
+  };
+}
 
 /// "You: " and the words, or what was sent when the words cannot be read.
 String hostGroupMessageSummary(

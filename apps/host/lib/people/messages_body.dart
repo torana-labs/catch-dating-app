@@ -9,12 +9,12 @@ import 'package:catch_messaging/parts/messaging_thread_row.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Messages in board order: the name search with its Filter button, the line
 /// naming the filters that are on, Booked and Prospective for one event, and
-/// the conversations, people and groups together by time, with what the list may be missing and the buttons that
-/// load more.
+/// the conversations, people and groups together by time, with what the list
+/// may be missing and the buttons that load more.
 class HostMessagesBody extends StatelessWidget {
   const HostMessagesBody({
     super.key,
@@ -117,9 +117,7 @@ class HostMessagesBody extends StatelessWidget {
                 HostGroupThreadRow(
                   key: ValueKey<String>('host-message-${group.id}'),
                   name: hostGroupThreadTitle(l10n, group),
-                  markName: group.name.isEmpty
-                      ? hostGroupThreadTitle(l10n, group)
-                      : group.name,
+                  badge: hostGroupThreadKind(l10n, group),
                   preview: hostGroupMessageSummary(l10n, group.latest),
                   time: AppTimeFormatters.chatTimestamp(
                     group.latest.at,
@@ -139,153 +137,161 @@ class HostMessagesBody extends StatelessWidget {
       ),
     };
     final ready = state.status == HostMessagesStatus.ready && program == null;
+    final sections = <Widget>[
+      if (ready && scope?.eventId != null && onSegment != null)
+        CatchPageTabBar<HostInboxAudienceSegment>.segmented(
+          key: const ValueKey<String>('host-messages-segment'),
+          selected: state.segment,
+          size: CatchPageTabBarSize.sm,
+          onChanged: onSegment,
+          options: [
+            CatchOption<HostInboxAudienceSegment>(
+              value: HostInboxAudienceSegment.booked,
+              label: switch (state.bookedCount) {
+                final count? =>
+                  l10n.hostsHostInboxScreenLabelBookedBookedthreadcount(
+                    bookedThreadCount: count,
+                  ),
+                null => l10n.hostInboxBookedStatus,
+              },
+            ),
+            CatchOption<HostInboxAudienceSegment>(
+              value: HostInboxAudienceSegment.prospective,
+              label: switch (state.prospectiveCount) {
+                final count? =>
+                  l10n.hostsHostInboxScreenLabelProspectiveProspectivethreadcount(
+                    prospectiveThreadCount: count,
+                  ),
+                null => l10n.hostInboxProspectiveStatus,
+              },
+            ),
+          ],
+        ),
+      if (ready && state.partial)
+        CatchNotice.inline(
+          key: const ValueKey<String>('host-messages-partial'),
+          tone: CatchNoticeTone.neutral,
+          icon: CatchIcons.info,
+          body: l10n.hostInboxPartialSources,
+          action: state.partialFailed
+              ? CatchNoticeAction(
+                  label: l10n.sharedActionTryAgain,
+                  onPressed: onRetry,
+                )
+              : null,
+        ),
+      if (ready && state.unclassifiedCount > 0)
+        CatchText(
+          l10n.hostInboxUnclassified,
+          key: const ValueKey<String>('host-messages-unclassified'),
+          variant: CatchTextVariant.bodyMeta,
+          tone: CatchTextTone.secondary,
+        ),
+      threads,
+      if (ready)
+        for (final (source, more, onMore) in [
+          ('catch', state.moreCatch, onMoreCatch),
+          ('whatsapp', state.moreWhatsapp, onMoreWhatsapp),
+          ('sends', state.moreSends, onMoreSends),
+        ])
+          if (more != HostMessagesMore.none)
+            CatchButton(
+              key: ValueKey<String>('host-messages-more-$source'),
+              label: more == HostMessagesMore.failed
+                  ? l10n.sharedActionTryAgain
+                  : l10n.hostInboxMoreConversations,
+              variant: CatchButtonVariant.secondary,
+              status: more == HostMessagesMore.loading
+                  ? CatchButtonStatus.loading
+                  : CatchButtonStatus.idle,
+              onPressed: more == HostMessagesMore.loading ? null : onMore,
+            ),
+    ];
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
-        if (onSearch case final search?)
-          CatchSearchField(
-            key: const ValueKey<String>('host-messages-search'),
-            copy: catchSearchFieldCopy(l10n),
-            value: state.query,
-            placeholder: l10n.sharedSearchByNameHint,
-            semanticLabel: l10n.sharedSearchByNameHint,
-            contractExemption:
-                'Client-side name filter over the loaded conversations; never persisted.',
-            onChanged: search,
-            filterLabel: l10n.hostMessagesFilter,
-            filterCount: state.filtersOn,
-            filterSemanticLabel: state.filtersOn == 0
-                ? null
-                : l10n.hostMessagesFilterOn(count: state.filtersOn),
-            onFilter: onFilters,
-          ),
-        if (state.filtersOn > 0)
-          _FiltersOnLine(
-            names: [
-              ?switch (state.filter) {
-                HostMessagesFilter.all => null,
-                HostMessagesFilter.unread => l10n.hostPeopleMessagesUnread,
-                HostMessagesFilter.tonight => l10n.hostMessagesFilterTonight,
-              },
-              if (scope != null) hostMessagesScopeLabel(l10n, state),
-            ],
-            onClear: onClearFilters,
-          ),
-        if (ready && scope?.eventId != null && onSegment != null)
-          CatchPageTabBar<HostInboxAudienceSegment>.segmented(
-            key: const ValueKey<String>('host-messages-segment'),
-            selected: state.segment,
-            size: CatchPageTabBarSize.sm,
-            onChanged: onSegment,
-            options: [
-              CatchOption<HostInboxAudienceSegment>(
-                value: HostInboxAudienceSegment.booked,
-                label: switch (state.bookedCount) {
-                  final count? =>
-                    l10n.hostsHostInboxScreenLabelBookedBookedthreadcount(
-                      bookedThreadCount: count,
+        // The line of filters that are on carries the page's tight gap inside
+        // it, above and below its text, so Clear's taller target fits in the
+        // gaps instead of adding to them.
+        CatchStack(
+          gap: CatchStackGap.none,
+          align: CatchStackAlign.stretch,
+          children: [
+            if (onSearch case final search?)
+              CatchSearchField(
+                key: const ValueKey<String>('host-messages-search'),
+                copy: catchSearchFieldCopy(l10n),
+                value: state.query,
+                placeholder: l10n.sharedSearchByNameHint,
+                semanticLabel: l10n.sharedSearchByNameHint,
+                contractExemption:
+                    'Client-side name filter over the loaded conversations; never persisted.',
+                onChanged: search,
+                filterLabel: l10n.hostMessagesFilter,
+                filterCount: state.filtersOn,
+                filterSemanticLabel: state.filtersOn == 0
+                    ? null
+                    : l10n.hostMessagesFilterOn(count: state.filtersOn),
+                onFilter: onFilters,
+              ),
+            if (state.filtersOn > 0)
+              Row(
+                key: const ValueKey<String>('host-messages-filters-on'),
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: CatchInsets.tileVertical,
+                      child: MergeSemantics(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          spacing: CatchSpacing.s1,
+                          children: [
+                            CatchText(
+                              l10n.hostMessagesFilterShowing,
+                              variant: CatchTextVariant.bodySmall,
+                              tone: CatchTextTone.secondary,
+                            ),
+                            Expanded(
+                              child: CatchText(
+                                [
+                                  ?switch (state.filter) {
+                                    HostMessagesFilter.all => null,
+                                    HostMessagesFilter.unread =>
+                                      l10n.hostPeopleMessagesUnread,
+                                    HostMessagesFilter.tonight =>
+                                      l10n.hostMessagesFilterTonight,
+                                  },
+                                  if (scope != null)
+                                    hostMessagesScopeLabel(l10n, state),
+                                ].join(' · '),
+                                variant: CatchTextVariant.labelAction,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                  null => l10n.hostInboxBookedStatus,
-                },
-              ),
-              CatchOption<HostInboxAudienceSegment>(
-                value: HostInboxAudienceSegment.prospective,
-                label: switch (state.prospectiveCount) {
-                  final count? =>
-                    l10n.hostsHostInboxScreenLabelProspectiveProspectivethreadcount(
-                      prospectiveThreadCount: count,
-                    ),
-                  null => l10n.hostInboxProspectiveStatus,
-                },
-              ),
-            ],
-          ),
-        if (ready && state.partial)
-          CatchNotice.inline(
-            key: const ValueKey<String>('host-messages-partial'),
-            tone: CatchNoticeTone.neutral,
-            icon: CatchIcons.info,
-            body: l10n.hostInboxPartialSources,
-            action: state.partialFailed
-                ? CatchNoticeAction(
-                    label: l10n.sharedActionTryAgain,
-                    onPressed: onRetry,
-                  )
-                : null,
-          ),
-        if (ready && state.unclassifiedCount > 0)
-          CatchText(
-            l10n.hostInboxUnclassified,
-            key: const ValueKey<String>('host-messages-unclassified'),
-            variant: CatchTextVariant.bodyMeta,
-            tone: CatchTextTone.secondary,
-          ),
-        threads,
-        if (ready)
-          for (final (source, more, onMore) in [
-            ('catch', state.moreCatch, onMoreCatch),
-            ('whatsapp', state.moreWhatsapp, onMoreWhatsapp),
-            ('sends', state.moreSends, onMoreSends),
-          ])
-            if (more != HostMessagesMore.none)
-              CatchButton(
-                key: ValueKey<String>('host-messages-more-$source'),
-                label: more == HostMessagesMore.failed
-                    ? l10n.sharedActionTryAgain
-                    : l10n.hostInboxMoreConversations,
-                variant: CatchButtonVariant.secondary,
-                status: more == HostMessagesMore.loading
-                    ? CatchButtonStatus.loading
-                    : CatchButtonStatus.idle,
-                onPressed: more == HostMessagesMore.loading ? null : onMore,
-              ),
-      ],
-    );
-  }
-}
-
-/// "Showing Unread · Tuesday Trivia Night", the names in full ink, with
-/// Clear at the end.
-class _FiltersOnLine extends StatelessWidget {
-  const _FiltersOnLine({required this.names, required this.onClear});
-
-  final List<String> names;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Row(
-      key: const ValueKey<String>('host-messages-filters-on'),
-      children: [
-        Expanded(
-          child: MergeSemantics(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              spacing: CatchSpacing.s1,
-              children: [
-                CatchText(
-                  l10n.hostMessagesFilterShowing,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
-                Expanded(
-                  child: CatchText(
-                    names.join(' · '),
-                    variant: CatchTextVariant.labelAction,
                   ),
-                ),
-              ],
-            ),
-          ),
+                  // Its padding is all at the start, so the word ends on the
+                  // page's content edge.
+                  CatchButton.text(
+                    key: const ValueKey<String>('host-messages-filters-clear'),
+                    label: l10n.hostMessagesFilterClear,
+                    tone: CatchButtonTone.neutral,
+                    padding: CatchInsets.endTextAction,
+                    alignment: AlignmentDirectional.centerEnd,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    onPressed: onClearFilters,
+                  ),
+                ],
+              )
+            else if (onSearch != null)
+              gapH16,
+            sections.first,
+          ],
         ),
-        CatchButton.text(
-          key: const ValueKey<String>('host-messages-filters-clear'),
-          label: l10n.hostMessagesFilterClear,
-          tone: CatchButtonTone.neutral,
-          onPressed: onClear,
-        ),
+        ...sections.skip(1),
       ],
     );
   }

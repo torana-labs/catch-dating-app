@@ -93,13 +93,10 @@ class _HostMessagesScreenState extends ConsumerState<HostMessagesScreen> {
             threadId != null &&
             threadId.isNotEmpty) {
           if (isHostGroupThread(threadId)) {
-            return CatchScreen.fixed(
-              key: const ValueKey<String>('host-messages-screen'),
-              body: HostGroupThreadScreen(
-                organizerId: organizer.id,
-                threadId: threadId,
-                onBack: () => _closeThread(organizer.id),
-              ),
+            return HostGroupThreadScreen(
+              organizerId: organizer.id,
+              threadId: threadId,
+              onBack: () => _closeThread(organizer.id),
             );
           }
           final conversation = HostConversationRequest(
@@ -151,9 +148,10 @@ class _HostMessagesScreenState extends ConsumerState<HostMessagesScreen> {
 /// Prospective people), program or General inquiries.
 ///
 /// It keeps the filters, segment and search, watches
-/// [hostMessagesControllerProvider] and opens a conversation. On a wider window the open conversation sits beside
-/// the list, kept in the People route as `threadId` with its scope; on a
-/// phone a conversation opens on the inbox route ([HostMessagesScreen]).
+/// [hostMessagesControllerProvider] and opens a conversation. On a wider
+/// window the open conversation sits beside the list, kept in the People
+/// route as `threadId` with its scope; on a phone a conversation opens on
+/// the inbox route ([HostMessagesScreen]).
 class HostMessagesInboxBody extends ConsumerStatefulWidget {
   const HostMessagesInboxBody({
     super.key,
@@ -295,6 +293,7 @@ class _HostMessagesInboxBodyState extends ConsumerState<HostMessagesInboxBody> {
             key: ValueKey<String>(threadId!),
             organizerId: organizerId,
             threadId: threadId,
+            presentation: HostConversationPresentation.pane,
             onBack: _closeThread,
           )
         else if (conversation != null)

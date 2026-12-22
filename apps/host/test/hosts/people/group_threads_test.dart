@@ -1,15 +1,21 @@
 import 'package:catch_audience/domain/crm/host_campaign.dart';
 import 'package:catch_audience/domain/crm/host_send_summary.dart';
 import 'package:catch_host_app/people/compose_state.dart';
+import 'package:catch_host_app/people/conversation/conversation_body.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/group_thread_body.dart';
 import 'package:catch_host_app/people/messages_body.dart';
 import 'package:catch_host_app/people/messages_groups.dart';
 import 'package:catch_host_app/people/messages_state.dart';
+import 'package:catch_host_app/people/parts/group_thread_row.dart';
+import 'package:catch_l10n/l10n.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/hosts/people/people_captures.dart';
 import '../../support/hosts/people/people_fixtures.dart';
 import 'people_test_pump.dart';
 
@@ -133,7 +139,7 @@ void main() {
     final order = [
       'Zoya Merchant',
       'Ishaan Bose',
-      'Tuesday Trivia Night · guests',
+      'Tuesday Trivia Night',
       'Rhea Kapoor',
       'Followers',
       'Aanya Sharma',
@@ -143,6 +149,18 @@ void main() {
     expect(order, [...order]..sort());
 
     expect(find.text('28 people'), findsOneWidget);
+    // The kind of audience is a badge; Followers' own name says it.
+    expect(
+      tester
+          .widgetList<CatchBadge>(
+            find.descendant(
+              of: find.byType(HostGroupThreadRow),
+              matching: find.byType(CatchBadge),
+            ),
+          )
+          .map((badge) => badge.label),
+      ['Guests', 'Saved group'],
+    );
     // No words the app cannot read; the words it can.
     expect(find.text('You sent an announcement'), findsOneWidget);
     expect(find.textContaining('You: Doors open at 7:30'), findsOneWidget);
@@ -158,12 +176,12 @@ void main() {
 
     expect(
       find.bySemanticsLabel(
-        'Tuesday Trivia Night · guests, You sent an announcement, 6:20 PM, '
+        'Tuesday Trivia Night, Guests, You sent an announcement, 6:20 PM, '
         '28 people',
       ),
       findsOneWidget,
     );
-    await tester.tap(find.text('Tuesday Trivia Night · guests'));
+    await tester.tap(find.text('Tuesday Trivia Night'));
     expect(opened.single.eventId, 'trivia');
   });
 
@@ -298,5 +316,105 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     expect(find.text('6:20 PM · 28 people'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Guests')).dy,
+      greaterThan(tester.getTopLeft(find.text('Tuesday Trivia Night')).dy),
+    );
+  });
+
+  test('a thread is titled by its name alone, with its audience and size '
+      'above it', () {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    HostGroupThread thread(HostGroupAudience audience, {int? people}) =>
+        HostGroupThread(
+          id: 'group:x',
+          audience: audience,
+          name: audience == HostGroupAudience.followers ? '' : 'Quiz Night',
+          messages: [
+            HostGroupMessage(
+              id: 'm',
+              kind: HostGroupMessageKind.announcement,
+              at: peopleNow,
+              people: people,
+            ),
+          ],
+        );
+    for (final (audience, title, kind, size) in [
+      (HostGroupAudience.guests, 'Quiz Night', 'Guests', '28 guests'),
+      (
+        HostGroupAudience.waitlist,
+        'Quiz Night',
+        'Waitlist',
+        '28 on the waitlist',
+      ),
+      (
+        HostGroupAudience.everyone,
+        'Quiz Night',
+        'Guests and waitlist',
+        '28 people, guests and waitlist',
+      ),
+      (
+        HostGroupAudience.savedAudience,
+        'Quiz Night',
+        'Saved group',
+        '28 people',
+      ),
+      (HostGroupAudience.followers, 'Followers', null, '28 followers'),
+      (HostGroupAudience.campaign, 'Quiz Night', null, '28 people'),
+    ]) {
+      final known = thread(audience, people: 28);
+      expect(hostGroupThreadTitle(l10n, known), title);
+      expect(hostGroupThreadKind(l10n, known), kind);
+      expect(hostGroupThreadSize(l10n, known), size);
+      // The kind alone when the size is not known.
+      expect(hostGroupThreadSize(l10n, thread(audience)), kind);
+    }
+  });
+
+  testWidgets('beside the list the pane names the audience and its size', (
+    tester,
+  ) async {
+    await pumpPeopleBody(
+      tester,
+      SizedBox(
+        height: 700,
+        child: HostGroupThreadBody(
+          threads: HostGroupThreads(threads: groupThreads),
+          threadId: groupThreads.first.id,
+          presentation: HostConversationPresentation.pane,
+          onBack: () {},
+          onWrite: (_) {},
+          onCampaign: (_) {},
+          onMore: () {},
+          onRetry: () {},
+        ),
+      ),
+    );
+    final header = tester.widget<CatchPaneHeader>(find.byType(CatchPaneHeader));
+    expect(header.title, 'Tuesday Trivia Night');
+    expect(header.note, '28 guests');
+  });
+
+  testWidgets('on a phone the top bar has the name, with the audience and its '
+      'size above it', (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: hostPeopleCaptureOverrides(),
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: hostGroupThreadCapture(0),
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    expect(
+      tester.getRect(find.text('28 guests')).bottom,
+      lessThanOrEqualTo(tester.getRect(find.text('Tuesday Trivia Night')).top),
+    );
+    expect(find.byType(CatchPaneHeader), findsNothing);
   });
 }
