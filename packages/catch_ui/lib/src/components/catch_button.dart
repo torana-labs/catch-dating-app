@@ -67,6 +67,7 @@ class CatchButton extends StatefulWidget {
        tapTargetSize = null,
        minimumSize = const Size.square(CatchSpacing.s10),
        padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s2),
+       alignment = Alignment.center,
        _command = false,
        _floatingIcon = null,
        value = null,
@@ -117,6 +118,7 @@ class CatchButton extends StatefulWidget {
        tapTargetSize = null,
        minimumSize = const Size.square(CatchSpacing.s10),
        padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s2),
+       alignment = Alignment.center,
        _command = false,
        trailing = null,
        _floatingIcon = null,
@@ -152,6 +154,7 @@ class CatchButton extends StatefulWidget {
        tapTargetSize = null,
        minimumSize = const Size.square(CatchSpacing.s10),
        padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s2),
+       alignment = Alignment.center,
        _command = true,
        _floatingIcon = null,
        value = null,
@@ -198,6 +201,7 @@ class CatchButton extends StatefulWidget {
        tapTargetSize = null,
        minimumSize = const Size.square(CatchSpacing.s10),
        padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s2),
+       alignment = Alignment.center,
        _command = false,
        leading = null,
        trailing = null,
@@ -231,6 +235,8 @@ class CatchButton extends StatefulWidget {
     this.tapTargetSize,
     this.minimumSize = const Size.square(CatchSpacing.s10),
     this.padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s2),
+    this.alignment = Alignment.center,
+    this.status = CatchButtonStatus.idle,
   }) : _text = true,
        _selectionTooltip = null,
        _selection = false,
@@ -242,7 +248,6 @@ class CatchButton extends StatefulWidget {
        variant = CatchButtonVariant.quiet,
        size = CatchButtonSize.lg,
        mode = CatchButtonMode.rounded,
-       status = CatchButtonStatus.idle,
        fullWidth = false,
        isInteractive = true,
        semanticsLabel = null,
@@ -303,6 +308,10 @@ class CatchButton extends StatefulWidget {
   final Size minimumSize;
   final EdgeInsetsGeometry padding;
 
+  /// Where a text action's label sits in a target wider than it: a label that
+  /// must meet an edge of its parent sits at that edge.
+  final AlignmentGeometry alignment;
+
   /// Whether this recipe is a text action suitable for a compact action row.
   bool get isTextAction => _text;
 
@@ -338,7 +347,7 @@ class _CatchButtonState extends State<CatchButton> {
             CatchButtonTone.danger => t.danger,
           };
       final effectiveDisabledColor = widget.disabledForegroundColor ?? t.ink3;
-      final effectiveColor = widget.onPressed == null
+      final effectiveColor = widget.onPressed == null && !widget.isLoading
           ? effectiveDisabledColor
           : color;
       final effectiveTextStyle =
@@ -350,7 +359,7 @@ class _CatchButtonState extends State<CatchButton> {
       );
 
       return TextButton(
-        onPressed: widget.onPressed,
+        onPressed: widget.isLoading ? null : widget.onPressed,
         focusNode: widget.focusNode,
         style: TextButton.styleFrom(
           foregroundColor: color,
@@ -370,6 +379,7 @@ class _CatchButtonState extends State<CatchButton> {
           // Compact density must not subtract pixels from the platform floor.
           visualDensity: VisualDensity.standard,
           padding: widget.padding,
+          alignment: widget.alignment,
           tapTargetSize: widget.tapTargetSize,
           side: widget.side,
           shape:
@@ -379,7 +389,20 @@ class _CatchButtonState extends State<CatchButton> {
               ),
           textStyle: effectiveTextStyle,
         ),
-        child: widget.leading == null
+        child: widget.isLoading
+            // The spinner stands in the label's place and color, no fill.
+            ? Semantics(
+                label: widget.label,
+                child: CatchButtonContentRow(
+                  label: widget.label,
+                  color: effectiveColor,
+                  leading: widget.leading,
+                  gap: widget.leadingGap,
+                  textStyle: effectiveTextStyle,
+                  mode: CatchButtonContentRowMode.loading,
+                ),
+              )
+            : widget.leading == null
             ? labelText
             : Row(
                 mainAxisSize: MainAxisSize.min,

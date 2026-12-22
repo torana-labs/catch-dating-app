@@ -12,7 +12,6 @@ import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
 import 'package:catch_ui/src/patterns/catch_workspace_back_scope.dart';
 import 'package:catch_ui/src/patterns/catch_workspace_pane_scaffold.dart';
-import 'package:catch_ui/src/primitives/catch_icon.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:catch_ui/src/primitives/catch_wordmark.dart';
@@ -52,10 +51,10 @@ class CatchTopBarAction {
   final VoidCallback? onPressed;
 }
 
-/// The one labelled button of a top bar, such as "New event" or "Save
-/// changes". The bar sizes it for the window, as it does its text action:
-/// medium on compact windows and small on the wide 56 px row. The screen picks
-/// only its label, icon, variant, status and how it shows on a compact row.
+/// The one main action of a top bar, such as "New event" or "Save changes".
+/// The bar draws it as plain ink text, never a filled or outlined button, so
+/// the title stays the heaviest thing in the bar. The screen picks only its
+/// label, status and how it shows on a compact row.
 @immutable
 class CatchTopBarButton {
   const CatchTopBarButton({
@@ -63,12 +62,11 @@ class CatchTopBarButton {
     required this.label,
     this.onPressed,
     this.icon,
-    this.variant = CatchButtonVariant.primary,
     this.status = CatchButtonStatus.idle,
     this.compact = CatchTopBarButtonMode.button,
   }) : assert(
-         compact == CatchTopBarButtonMode.button || icon != null,
-         'An icon on a compact row needs the icon.',
+         (compact == CatchTopBarButtonMode.icon) == (icon != null),
+         'The icon draws only on a compact row that asks for it.',
        );
 
   final Key? key;
@@ -77,9 +75,8 @@ class CatchTopBarButton {
   /// Null disables the button.
   final VoidCallback? onPressed;
 
-  /// An icon before the label.
+  /// The glyph [CatchTopBarButtonMode.icon] draws; never beside the label.
   final IconData? icon;
-  final CatchButtonVariant variant;
   final CatchButtonStatus status;
 
   /// How the bar shows the button on a compact row. A bar whose title would
@@ -90,7 +87,7 @@ class CatchTopBarButton {
 
 /// How a [CatchTopBarButton] shows on a compact top bar row.
 enum CatchTopBarButtonMode {
-  /// The labelled button, sized medium.
+  /// The label, as text.
   button,
 
   /// The bar's toolbar glyph, with the label as its tooltip and semantics.
@@ -182,11 +179,11 @@ class CatchTopBar extends StatelessWidget {
   final CatchTopBarBack? back;
   final CatchTopBarAction? action;
 
-  /// The one labelled button, after the text action; the bar sizes it.
+  /// The screen's main action, last in the bar, drawn as text like [action].
   final CatchTopBarButton? button;
 
-  /// Toolbar actions and menus, after the [button]. A labelled button goes in
-  /// [button] and a quiet text button in [action].
+  /// Toolbar glyphs and menus, before the text actions. A labelled action goes
+  /// in [button] or [action].
   final List<Widget> actions;
 
   /// `step` only: the position, the meter and the breadcrumb.
@@ -267,14 +264,18 @@ class CatchTopBar extends StatelessWidget {
         ? 0.0
         : CatchTopBarTokens.leadingOpticalInset;
 
-    // Trailing: search, the live badge, the text action, the button and the
-    // actions, in that order.
+    // Trailing: search, the live badge, the glyphs, then the text actions
+    // last, in that order.
     final search =
         variant == CatchTopBarVariant.tabHome &&
             sizeClass == CatchWindowSize.expanded
         ? this.search
         : null;
     final action = this.action;
+    final button = this.button;
+    final buttonGlyph = wide || button?.compact != CatchTopBarButtonMode.icon
+        ? null
+        : button;
     final trailing = <Widget>[
       if (search != null)
         SizedBox(
@@ -302,34 +303,37 @@ class CatchTopBar extends StatelessWidget {
           ),
         ),
       if (live case final live?) CatchBadge.live(label: live),
-      if (action != null)
-        CatchButton(
-          label: action.label,
-          onPressed: action.onPressed,
-          variant: CatchButtonVariant.quiet,
-          size: wide ? CatchButtonSize.sm : CatchButtonSize.md,
-        ),
-      if (button case final button?
-          when !wide && button.compact == CatchTopBarButtonMode.icon)
+      if (buttonGlyph != null)
         CatchIconAction.toolbar(
-          key: button.key,
-          icon: button.icon!,
-          tooltip: button.label,
-          onPressed: button.status == CatchButtonStatus.idle
-              ? button.onPressed
+          key: buttonGlyph.key,
+          icon: buttonGlyph.icon!,
+          tooltip: buttonGlyph.label,
+          onPressed: buttonGlyph.status == CatchButtonStatus.idle
+              ? buttonGlyph.onPressed
               : null,
-        )
-      else if (button case final button?)
-        CatchButton(
-          key: button.key,
-          label: button.label,
-          onPressed: button.onPressed,
-          variant: button.variant,
-          status: button.status,
-          leading: button.icon == null ? null : CatchIcon(button.icon!),
-          size: wide ? CatchButtonSize.sm : CatchButtonSize.md,
         ),
       ...actions,
+      for (final (key, label, onPressed, status) in [
+        if (action != null)
+          (null, action.label, action.onPressed, CatchButtonStatus.idle),
+        if (button != null && buttonGlyph == null)
+          (button.key, button.label, button.onPressed, button.status),
+      ])
+        // All of the side padding is on the title's side, so the last label
+        // ends on the page's content edge and the target keeps its width.
+        CatchButton.text(
+          key: key,
+          label: label,
+          onPressed: onPressed,
+          status: status,
+          foregroundColor: tokens.ink,
+          textStyle: CatchTextVariant.labelAction.style(sizeClass),
+          padding: const EdgeInsetsDirectional.only(
+            start: CatchTopBarTokens.textActionPaddingStart,
+          ),
+          alignment: AlignmentDirectional.centerEnd,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
     ];
     final trailingRow = trailing.isEmpty
         ? null

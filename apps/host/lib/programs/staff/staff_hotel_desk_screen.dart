@@ -118,7 +118,6 @@ class _StaffHotelDeskScreenState extends ConsumerState<StaffHotelDeskScreen> {
             key: const ValueKey<String>('staff-hotel-departures'),
             label: l10n.hostStaffDeparturesOpen,
             icon: CatchIcons.directions,
-            variant: CatchButtonVariant.secondary,
             // A phone keeps the whole title and the desk's time.
             compact: CatchTopBarButtonMode.icon,
             onPressed: () => context.pushNamed(

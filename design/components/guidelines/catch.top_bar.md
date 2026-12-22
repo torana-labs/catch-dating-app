@@ -12,13 +12,13 @@ Every bar has one title size, `titleTopBar` (20, semibold, the platform font), o
 - **live**: a night console. The live badge leads the trailing items; the status line carries the count.
 - **moment**: a full-screen moment. Close alone, at the start.
 
-Back and close are always on the left. At the end: at most one labelled button and toolbar glyphs (`CatchIconAction.toolbar`, a bare glyph in the bar); more than two items go behind an overflow menu.
+Back and close are always on the left. At the end: toolbar glyphs (`CatchIconAction.toolbar`, a bare glyph in the bar), then the labelled action last, as plain ink text with no fill, outline or icon; its label ends on the page's content edge. The title is always the heaviest thing in the bar. More than two items go behind an overflow menu.
 
 ## What you provide
 `variant`, `title`, `kicker` (the context line), `status`, `back` (label, href or onPressed, `close`), `action`, `button`, `actions` (or children), `step`, `live`; for site, `links` and `homeHref`. The bar's sizes and gaps are `CatchTopBarTokens`; its type is `titleTopBar`, `labelTopBarContext` and `bodyTopBarStatus`, each its own role so the bar can change alone. PaneHeader, the same row for one pane, takes `count`, `note` (the summary line), `position` ("1 of 23" with previous and next), `views` (a select: waiting, mine, done) and `filters` (chips with counts and search, as a second row), all as data, so no screen builds a queue header. Placed straight in ScreenBody it heads the whole page and every pane under it: an insights page is a PaneHeader, a row of Stats, then a feed PaneLayout.
 
 ## How it adapts
-Inside AppShell it learns when the body has scrolled: it gains a hairline, and subject bars turn solid and show their title. It sits under the status bar on phone frames. On tablets and desktops every variant becomes the same 56 px bar: back, a one-line title of the same size with its context line as a breadcrumb and its status after it, and small (32 px) buttons. It lines up with the navigation’s header and every pane header.
+Inside AppShell it learns when the body has scrolled: it gains a hairline, and subject bars turn solid and show their title. It sits under the status bar on phone frames. On tablets and desktops every variant becomes the same 56 px bar: back, a one-line title of the same size with its context line as a breadcrumb and its status after it, and the same text actions. It lines up with the navigation’s header and every pane header.
 
 ## States and motion
 Title fade 160 ms on scroll.

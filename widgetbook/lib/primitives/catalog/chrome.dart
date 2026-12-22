@@ -137,15 +137,10 @@ Widget catchTopBarButtonCatalogStates(BuildContext context) {
       ),
     ],
   );
-  final next = CatchTopBarButton(
-    label: 'Next',
-    icon: CatchIcons.forward,
-    onPressed: widgetbookNoop,
-  );
+  final next = CatchTopBarButton(label: 'Next', onPressed: widgetbookNoop);
   final departures = CatchTopBarButton(
     label: 'Departures',
     icon: CatchIcons.directions,
-    variant: CatchButtonVariant.secondary,
     compact: CatchTopBarButtonMode.icon,
     onPressed: widgetbookNoop,
   );
@@ -154,7 +149,7 @@ Widget catchTopBarButtonCatalogStates(BuildContext context) {
     catalogId: 'core.widgets.catch_top_bar_button',
     children: [
       WidgetbookCatalogStateCard(
-        label: 'compact phone / medium button',
+        label: 'compact phone / text action',
         child: CatchRoot(size: CatchWindowSize.compact, child: bar(next)),
       ),
       WidgetbookCatalogStateCard(
@@ -162,7 +157,7 @@ Widget catchTopBarButtonCatalogStates(BuildContext context) {
         child: CatchRoot(size: CatchWindowSize.compact, child: bar(departures)),
       ),
       WidgetbookCatalogStateCard(
-        label: 'medium window / small button',
+        label: 'medium window / text action',
         child: CatchRoot(size: CatchWindowSize.medium, child: bar(departures)),
       ),
     ],

@@ -85,7 +85,6 @@ void main() {
       title: 'Title',
       button: CatchTopBarButton(
         key: _controlKey,
-        icon: Icons.add,
         label: 'Go',
         onPressed: activate,
       ),

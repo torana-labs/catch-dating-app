@@ -144,7 +144,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       button: CatchTopBarButton(
         key: const ValueKey<String>('explore-map'),
         label: l10n.exploreMap,
-        variant: CatchButtonVariant.secondary,
         icon: CatchIcons.map,
         compact: CatchTopBarButtonMode.icon,
         onPressed: canOpenMap ? openMap : null,

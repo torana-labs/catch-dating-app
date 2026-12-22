@@ -123,7 +123,6 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
               : CatchTopBarButton(
                   key: const ValueKey<String>('host-people-add'),
                   label: l10n.hostPeopleAdd,
-                  icon: CatchIcons.add,
                   onPressed: () => unawaited(_add(organizerId)),
                 );
           final peopleActions = [
@@ -232,7 +231,6 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                     : CatchTopBarButton(
                         key: const ValueKey<String>('host-forms-create'),
                         label: l10n.hostFormsNewFormShort,
-                        icon: CatchIcons.add,
                         onPressed: () => openHostNewForm(context, organizerId),
                       ),
                 body:

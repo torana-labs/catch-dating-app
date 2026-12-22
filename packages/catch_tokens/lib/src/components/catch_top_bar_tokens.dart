@@ -66,6 +66,10 @@ abstract final class CatchTopBarTokens {
   /// Between two trailing items.
   static const double trailingItemGap = CatchSpacing.s1;
 
+  /// Before a text action's label; nothing follows it, so it ends on the
+  /// page's content edge.
+  static const double textActionPaddingStart = CatchSpacing.s3;
+
   /// Between the context line, the title and the status line.
   static const double titleStackGap = CatchSpacing.micro2;
 
