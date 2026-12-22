@@ -1,3 +1,4 @@
+import {StrictMode} from "react";
 import {cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {CatchConsentBanner, type CatchConsentBannerProps} from "./CatchConsentBanner";
@@ -83,6 +84,42 @@ describe("CatchConsentBanner", () => {
     fireEvent.click(marketing);
     expect(analytics().checked).toBe(true);
     expect(analytics().disabled).toBe(false);
+  });
+
+  it("puts analytics back under StrictMode, which runs state updaters twice", () => {
+    render(<StrictMode><CatchConsentBanner {...props()} /></StrictMode>);
+    fireEvent.click(screen.getByRole("button", {name: "Customize"}));
+    const analytics = () => screen.getByRole("checkbox", {name: /Analytics/u}) as HTMLInputElement;
+    const marketing = screen.getByRole("checkbox", {name: /Marketing/u});
+    fireEvent.click(marketing);
+    expect(analytics().checked).toBe(true);
+    fireEvent.click(marketing);
+    expect(analytics().checked).toBe(false);
+    fireEvent.click(analytics());
+    fireEvent.click(marketing);
+    fireEvent.click(marketing);
+    expect(analytics().checked).toBe(true);
+  });
+
+  it("marks a locked category so its words stay readable, while the box reads as ticked and unavailable", () => {
+    render(<CatchConsentBanner {...props()} />);
+    fireEvent.click(screen.getByRole("button", {name: "Customize"}));
+    fireEvent.click(screen.getByRole("checkbox", {name: /Marketing/u}));
+    const analytics = screen.getByRole("checkbox", {name: /Analytics/u}) as HTMLInputElement;
+    expect(analytics.checked).toBe(true);
+    expect(analytics.disabled).toBe(true);
+    expect(analytics.closest("[data-locked]")).not.toBeNull();
+    expect(screen.getByRole("checkbox", {name: /Marketing/u}).closest("[data-locked]")).toBeNull();
+  });
+
+  it("keeps Allow and Reject together in the footer, outside the text that scrolls", () => {
+    const {container} = render(<CatchConsentBanner {...props()} />);
+    const allow = screen.getByRole("button", {name: "Allow all"});
+    const reject = screen.getByRole("button", {name: "Reject"});
+    const footer = allow.closest("aside > div:last-child");
+    expect(footer).not.toBeNull();
+    expect(footer?.contains(reject)).toBe(true);
+    expect(footer?.contains(container.querySelector("details"))).toBe(false);
   });
 
   it("keeps the choice in force when marketing is cleared after opening on it", () => {

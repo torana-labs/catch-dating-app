@@ -2,15 +2,27 @@
  * The consent banner: a card fixed at the corner, as wide as a readable line
  * which always fits from 600px up. Under 600px it docks to the bottom edge as
  * a sheet; catch-web.css pads the page by its measured height.
+ *
+ * Its text scrolls and its buttons stay put. The cap (70% of the screen on a
+ * card, 45% on a sheet) gives way to the floor the component measures (the
+ * buttons, the padding and the first layer's text down to its Details row, or
+ * two lines of Customize's), so Allow and Reject are always on screen
+ * together. Only a screen too short for the buttons themselves
+ * scrolls the whole banner, and then the buttons scroll as one group.
  */
 .banner {
+  --catch-consent-gap: var(--catch-space-s3);
+  --catch-consent-cap: 70dvh;
+  /* Room for a focus ring inside the scrolling text, so it is never clipped. */
+  --catch-consent-ring: calc(var(--catch-stroke-focus-ring) + var(--catch-space-micro3));
   position: fixed;
   inset: auto var(--catch-space-s5) calc(var(--catch-space-s5) + env(safe-area-inset-bottom, 0px)) auto;
   z-index: var(--catch-layer-toast);
-  display: grid;
-  gap: var(--catch-space-s3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--catch-consent-gap);
   inline-size: 44ch;
-  max-block-size: 70dvh;
+  max-block-size: min(100dvh, max(var(--catch-consent-cap), var(--catch-consent-banner-floor, 0px)));
   overflow-y: auto;
   padding: var(--catch-space-s4);
   border: var(--catch-stroke-hairline) solid var(--catch-theme-line);
@@ -20,24 +32,91 @@
   color: var(--catch-theme-ink);
 }
 
+/* The text above the buttons: it shrinks and scrolls first. */
+.text {
+  position: relative;
+  display: grid;
+  flex: 0 1 auto;
+  align-content: start;
+  gap: var(--catch-consent-gap);
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: calc(-1 * var(--catch-consent-ring));
+  padding: var(--catch-consent-ring);
+}
+
+/* While more text is below, its lower edge fades and a hairline sits over the buttons. */
+.text[data-more] {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--catch-space-s6)), transparent);
+}
+
 /*
- * The choices, one per row at the card's full width: Allow and Reject are the
+ * The buttons, one per row at the card's full width: Allow and Reject are the
  * same size whatever their labels' lengths, and a long label wraps inside its
  * button rather than shrinking the other one.
  */
-.actions {
-  display: grid;
-  gap: var(--catch-space-s2);
+.footer {
+  position: relative;
+  flex: none;
+}
+
+.text[data-more] + .footer::before {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(-0.5 * var(--catch-consent-gap));
+  block-size: var(--catch-stroke-hairline);
+  background: var(--catch-theme-line);
+  content: "";
+}
+
+/*
+ * A category another one includes is locked on, not unavailable: its words
+ * keep their colors and only the native box shows the lock, still ticked.
+ */
+.category[data-locked] > label {
+  opacity: 1;
+}
+
+/*
+ * The browser draws a disabled box pale grey, its tick hard to see. A locked
+ * box is drawn instead: filled in the tertiary ink with a tick in the surface
+ * colour, clearly ticked yet unlike the ink box one can change. The input
+ * stays a native disabled checkbox, so it is announced as ticked and
+ * unavailable. Forced colours keep the system's own drawing.
+ */
+@media (forced-colors: none) {
+  .category[data-locked] input:disabled {
+    display: inline-grid;
+    place-content: center;
+    appearance: none;
+    border-radius: calc(var(--catch-checkbox-box) / 6);
+    background: var(--catch-theme-ink3);
+  }
+
+  .category[data-locked] input:disabled::after {
+    inline-size: calc(var(--catch-checkbox-box) * 0.3);
+    block-size: calc(var(--catch-checkbox-box) * 0.55);
+    border: solid var(--catch-theme-surface);
+    border-width: 0 var(--catch-stroke-focus-ring) var(--catch-stroke-focus-ring) 0;
+    content: "";
+    transform: translateY(-12%) rotate(45deg);
+  }
 }
 
 @media (width < 600px) {
   .banner {
+    --catch-consent-gap: var(--catch-space-s2);
+    --catch-consent-cap: 45dvh;
     inset: auto 0 0;
     inline-size: auto;
-    max-block-size: 45dvh;
-    gap: var(--catch-space-s2);
     padding: var(--catch-space-s3) var(--catch-space-s4) calc(var(--catch-space-s3) + env(safe-area-inset-bottom, 0px));
     border-width: var(--catch-stroke-hairline) 0 0;
     border-radius: 0;
+  }
+
+  /* Customize's options keep the gap between them before the buttons too. */
+  .banner[data-view="customize"] {
+    --catch-consent-gap: var(--catch-space-s3);
   }
 }
