@@ -8,6 +8,8 @@
     "draftId",
     "draft",
     "trackedLink",
+    "linkNotice",
+    "sendText",
     "status",
     "reviewedAt",
     "reviewedBy",
@@ -53,6 +55,26 @@
           }
         }
       ]
+    },
+    "linkNotice": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "enum": [
+            "untracked_link_in_text",
+            "too_long"
+          ]
+        }
+      ],
+      "description": "Why the draft has no tracked link: its wording already links to the site, or the link would pass the text limit."
+    },
+    "sendText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2500,
+      "description": "The message as it will be sent: the draft text, then the tracked link when there is one."
     },
     "status": {
       "enum": [

@@ -166,6 +166,13 @@
         }
       }
     },
+    "linkNotice": {
+      "enum": [
+        "untracked_link_in_text",
+        "too_long"
+      ],
+      "description": "Set instead of trackedLink when the approved text can't take one."
+    },
     "participantScope": {
       "type": "object",
       "additionalProperties": false,

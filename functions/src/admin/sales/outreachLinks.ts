@@ -6,10 +6,14 @@ import {BRAND} from "../../shared/generated/brand";
  * draft, in the same write that creates the draft, so the reviewer approves
  * the message together with its link. The link is
  * `<site>/go/<token>`: twelve random characters, no name, id or date.
- * Opening it redirects to the host page and, for an approved draft whose
- * account is not suppressed, records the open here. An open is evidence that
- * someone opened the link we sent, never that the organizer did, and it
- * never sends a message, changes a deal or creates a task.
+ * Approval pins the link on the queue entry, and outreach.next holds a
+ * message whose draft link differs. Opening it redirects to the host page
+ * and, for an approved draft whose account is not suppressed, records the
+ * open with the send state at that moment; Sales counts only opens of
+ * confirmed sends. An open is evidence that someone opened the link we
+ * sent, never that the organizer did, and it never sends a message,
+ * changes a deal or creates a task. Links from drafts never approved
+ * redirect and record nothing.
  *
  * Stored: `salesOutreachLinks/{linkId}`, where linkId is a hash of the
  * token, so a leaked collection does not reveal working links; and
@@ -38,10 +42,19 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Where every link lands, known or not, so a response never reveals whether
- * a token exists. Only labels the website's campaign vocabulary accepts.
+ * a token exists. No campaign labels: those belong to paid campaigns, and
+ * the open record already holds the channel.
  */
-export const OUTREACH_LINK_DESTINATION = "/host/?utm_source=catch" +
-  "&utm_medium=referral&utm_campaign=host_acquisition_2026";
+export const OUTREACH_LINK_DESTINATION = "/host/";
+
+/**
+ * Whether new drafts get a tracked link. Off until the redirect is live and
+ * the privacy notice covering link opens is published; turning it on is a
+ * reviewed change to this line.
+ */
+export const TRACKED_LINKS_ENABLED = false;
+/** Draft text, link included, stays within the stored text limit. */
+const MAX_SEND_TEXT = 2500;
 
 type OutreachLinkChannel = "message" | "email";
 
@@ -98,8 +111,7 @@ export function mintOutreachLink(tx: FirebaseFirestore.Transaction,
     draftId: input.draftId, organizerId: input.organizerId,
     opportunityId: input.opportunityId, channel: input.channel,
     createdAt: now, expiresAt,
-    personOpens: 0, automatedOpens: 0, recordedOpens: 0,
-    firstPersonOpenAt: null, lastPersonOpenAt: null, lastOpenedAt: null,
+    totalOpens: 0, recordedOpens: 0, lastOpenedAt: null,
   });
   return {linkId, url: `${BRAND.web.origin}${LINK_PATH_PREFIX}${token}`,
     expiresAt};
@@ -109,6 +121,30 @@ export function mintOutreachLink(tx: FirebaseFirestore.Transaction,
 export function trackedOutreachMessage(text: string,
   link: TrackedOutreachLink | null | undefined): string {
   return link ? `${text}\n\n${link.url}` : text;
+}
+
+/** Why a new draft gets no tracked link, or null when it gets one. */
+export type OutreachLinkNotice = "untracked_link_in_text" | "too_long";
+
+/**
+ * The reason a draft's approved text can't take a tracked link: it already
+ * links to the site (the wording should change, not gain a second link), or
+ * the link would pass the text limit.
+ */
+export function outreachLinkNotice(text: string): OutreachLinkNotice | null {
+  const domain = BRAND.web.domain.replace(/\./gu, "\\.");
+  if (new RegExp(`(^|[^a-z0-9.-])(www\\.)?${domain}(?![a-z0-9-])`, "iu")
+    .test(text)) {
+    return "untracked_link_in_text";
+  }
+  const longest = `${BRAND.web.origin}${LINK_PATH_PREFIX}${"x".repeat(12)}`;
+  return text.length + 2 + longest.length > MAX_SEND_TEXT ? "too_long" : null;
+}
+
+/** Whether two records name the same tracked link, or both have none. */
+export function linkMatches(a: {linkId?: unknown} | null | undefined,
+  b: {linkId?: unknown} | null | undefined): boolean {
+  return (a?.linkId ?? null) === (b?.linkId ?? null);
 }
 
 /** The stored link of a draft record, or null for drafts made before links. */
@@ -121,9 +157,16 @@ export function draftTrackedLink(
     {linkId: link.linkId, url: link.url, expiresAt: link.expiresAt} : null;
 }
 
-type OpenKind = "person_likely" | "automated";
+type OpenKind = "person_likely" | "automated" | "unknown";
 type OpenReason = "browser" | "head_request" | "prefetch" |
-  "no_user_agent" | "preview_fetcher" | "link_scanner" | "too_soon_after_send";
+  "no_user_agent" | "preview_fetcher" | "link_scanner" |
+  "too_soon_after_send" | "send_time_unknown";
+/**
+ * The send as the queue held it when the link was opened. Sales counts an
+ * open once the send is confirmed, shows unconfirmed ones apart and never
+ * counts not_sent; "manual" is a draft copied by hand, outside the queue.
+ */
+type OpenSendState = "confirmed" | "unconfirmed" | "not_sent" | "manual";
 type OpenClient = "instagram_in_app" | "facebook_in_app" |
   "browser" | "preview_fetcher" | "link_scanner" | "unknown";
 
@@ -187,6 +230,10 @@ export function classifyOpen(request: OpenRequest,
   const client: OpenClient =
     /\binstagram\b/iu.test(agent) ? "instagram_in_app" :
       /\bFBAN\/|\bFBAV\//u.test(agent) ? "facebook_in_app" : "browser";
+  // Without a send time an early mail scanner can't be ruled out.
+  if (channel === "email" && secondsSinceSend === null) {
+    return {kind: "unknown", reason: "send_time_unknown", client};
+  }
   return {kind: "person_likely", reason: "browser", client};
 }
 
@@ -226,31 +273,25 @@ export async function recordOutreachLinkOpen(db: FirebaseFirestore.Firestore,
       return "ignored";
     }
     const entry = queued.data();
-    const sentAt = typeof entry?.sentAt === "string" ? entry.sentAt :
-      typeof entry?.lease?.leasedAt === "string" ? entry.lease.leasedAt : null;
+    const sendState: OpenSendState = !entry ? "manual" :
+      entry.state === "sent" ? "confirmed" :
+        entry.state === "not_sent" ? "not_sent" : "unconfirmed";
+    const sentAt = sendState === "confirmed" &&
+      typeof entry?.sentAt === "string" ? entry.sentAt : null;
     const secondsSinceSend = sentAt === null ? null :
       Math.floor((now.getTime() - Date.parse(sentAt)) / 1000);
     const open = classifyOpen(request, link.channel, secondsSinceSend);
     const at = now.toISOString();
-    const person = open.kind === "person_likely";
-    const recordedOpens = typeof link.recordedOpens === "number" ?
-      link.recordedOpens : 0;
-    const record = recordedOpens < MAX_RECORDED_OPENS;
-    tx.update(ref, {
-      personOpens: (typeof link.personOpens === "number" ?
-        link.personOpens : 0) + (person ? 1 : 0),
-      automatedOpens: (typeof link.automatedOpens === "number" ?
-        link.automatedOpens : 0) + (person ? 0 : 1),
-      recordedOpens: recordedOpens + (record ? 1 : 0),
-      lastOpenedAt: at,
-      ...(person ? {lastPersonOpenAt: at,
-        firstPersonOpenAt: link.firstPersonOpenAt ?? at} : {}),
-    });
+    const count = (value: unknown) => typeof value === "number" ? value : 0;
+    const record = count(link.recordedOpens) < MAX_RECORDED_OPENS;
+    tx.update(ref, {totalOpens: count(link.totalOpens) + 1,
+      recordedOpens: count(link.recordedOpens) + (record ? 1 : 0),
+      lastOpenedAt: at});
     if (!record) return "counted";
     tx.create(ref.collection(OUTREACH_LINK_OPENS).doc(newOpenId()), {
       schemaVersion: 1, classification: "sales_private", linkId: ref.id,
       draftId: link.draftId, organizerId: link.organizerId,
-      channel: link.channel, occurredAt: at, ...open,
+      channel: link.channel, occurredAt: at, ...open, sendState,
       secondsSinceSend: secondsSinceSend !== null && secondsSinceSend >= 0 ?
         secondsSinceSend : null,
       expiresAt: new Date(now.getTime() + OPEN_RETENTION_DAYS * DAY_MS),

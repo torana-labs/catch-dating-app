@@ -264,6 +264,26 @@
       "type": "string",
       "format": "date-time",
       "maxLength": 48
+    },
+    "trackedLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "linkId",
+        "url"
+      ],
+      "description": "The tracked link approved beside the draft text; outreach.next holds the message if the draft's link differs.",
+      "properties": {
+        "linkId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://[a-z0-9.-]+/go/[A-Za-z0-9]{12}$",
+          "maxLength": 120
+        }
+      }
     }
   }
 }

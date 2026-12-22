@@ -2,10 +2,14 @@
 import {strict as assert} from "node:assert";
 import {test} from "node:test";
 import {contractValidator} from "../../shared/contractTestValidators";
+import {BRAND} from "../../shared/generated/brand";
+
+const domain = BRAND.web.domain;
 import {
-  MAX_RECORDED_OPENS, OUTREACH_LINK_DESTINATION, classifyOpen, mintOutreachLink,
-  newOutreachLinkToken, outreachLinkId, outreachLinkToken,
-  recordOutreachLinkOpen, trackedOutreachMessage,
+  MAX_RECORDED_OPENS, OUTREACH_LINK_DESTINATION, TRACKED_LINKS_ENABLED,
+  classifyOpen, mintOutreachLink, newOutreachLinkToken, outreachLinkId,
+  outreachLinkNotice, outreachLinkToken, recordOutreachLinkOpen,
+  trackedOutreachMessage,
 } from "./outreachLinks";
 
 type Doc = Record<string, unknown>;
@@ -139,6 +143,8 @@ test("previews, scanners and prefetches count as automated, not people", () => {
   }
   assert.deepEqual(classifyOpen(browser, "email", 12).reason,
     "too_soon_after_send");
+  assert.deepEqual(classifyOpen(browser, "email", null),
+    {kind: "unknown", reason: "send_time_unknown", client: "browser"});
   assert.deepEqual(classifyOpen(browser, "message", 12),
     {kind: "person_likely", reason: "browser", client: "browser"});
   assert.deepEqual(classifyOpen(instagram, "message", 600).client,
@@ -151,13 +157,13 @@ test("an approved draft's link records opens with no address or agent",
     assert.equal(await open(instagram), "recorded");
     assert.equal(await open({...browser, userAgent: "facebookexternalhit/1.1"},
       "2026-12-22T12:05:00.000Z"), "recorded");
-    assert.deepEqual([linkDoc().personOpens, linkDoc().automatedOpens,
-      linkDoc().recordedOpens, linkDoc().firstPersonOpenAt,
-      linkDoc().lastOpenedAt], [1, 1, 2, "2026-12-22T12:00:00.000Z",
-      "2026-12-22T12:05:00.000Z"]);
-    const [first] = openDocs();
-    assert.deepEqual([first.kind, first.client, first.secondsSinceSend],
-      ["person_likely", "instagram_in_app", 3600]);
+    assert.deepEqual([linkDoc().totalOpens, linkDoc().recordedOpens,
+      linkDoc().lastOpenedAt], [2, 2, "2026-12-22T12:05:00.000Z"]);
+    const [first, second] = openDocs();
+    assert.deepEqual([first.kind, first.client, first.sendState,
+      first.secondsSinceSend], ["person_likely", "instagram_in_app",
+      "confirmed", 3600]);
+    assert.equal(second.kind, "automated");
     assert.equal(JSON.stringify(openDocs()).includes("Mozilla"), false);
     assert.equal((first.expiresAt as Date).toISOString(),
       "2027-06-20T12:00:00.000Z");
@@ -166,6 +172,46 @@ test("an approved draft's link records opens with no address or agent",
     assert.equal(validate({...first, expiresAt: {_seconds: seconds, _nanoseconds: 0}}),
       true, JSON.stringify(validate.errors));
   });
+
+test("an open before the send is confirmed is kept apart, never lost", async () => {
+  // Sent in the app, not yet confirmed in Sales.
+  const early = world("email");
+  early.db.docs.set("salesOutreachQueue/draft-1", {state: "leased", sentAt: null,
+    lease: {leasedAt: "2026-12-22T11:00:00.000Z", expiresAt: "2026-12-22T11:30:00.000Z"}});
+  assert.equal(await early.open(), "recorded");
+  // The lease ran out unconfirmed: the message may still have gone.
+  assert.equal(await early.open(browser, "2026-12-22T13:00:00.000Z"), "recorded");
+  // A late confirmation: later opens count as confirmed.
+  early.db.docs.set("salesOutreachQueue/draft-1", {state: "sent",
+    sentAt: "2026-12-22T11:00:00.000Z", lease: null});
+  assert.equal(await early.open(browser, "2026-12-22T14:00:00.000Z"), "recorded");
+  assert.deepEqual(early.openDocs().map((row) => [row.sendState, row.kind]), [
+    ["unconfirmed", "unknown"], ["unconfirmed", "unknown"],
+    ["confirmed", "person_likely"]]);
+
+  const notSent = world();
+  notSent.db.docs.set("salesOutreachQueue/draft-1", {state: "not_sent",
+    sentAt: null, lease: null});
+  await notSent.open();
+  assert.equal(notSent.openDocs()[0].sendState, "not_sent");
+
+  const manual = world();
+  manual.db.docs.delete("salesOutreachQueue/draft-1");
+  await manual.open();
+  assert.deepEqual([manual.openDocs()[0].sendState, manual.openDocs()[0].kind],
+    ["manual", "person_likely"]);
+});
+
+test("wording that already links to the site, or is too long, gets no link", () => {
+  assert.equal(outreachLinkNotice(`Have a look at ${domain}/host.`),
+    "untracked_link_in_text");
+  assert.equal(outreachLinkNotice(`See https://www.${domain} today.`),
+    "untracked_link_in_text");
+  assert.equal(outreachLinkNotice(`Our friends at not${domain}pany say hi.`), null);
+  assert.equal(outreachLinkNotice("Hello there."), null);
+  assert.equal(outreachLinkNotice("x".repeat(2460)), "too_long");
+  assert.equal(TRACKED_LINKS_ENABLED, false, "links stay off until the redirect and notice are live");
+});
 
 test("unknown, expired, unapproved and suppressed links record nothing",
   async () => {
@@ -190,17 +236,17 @@ test("unknown, expired, unapproved and suppressed links record nothing",
     assert.equal(await suppressed.open(), "ignored");
 
     for (const run of [unknown, expired, pending, suppressed]) {
-      assert.deepEqual([run.linkDoc().personOpens, run.linkDoc().automatedOpens,
-        run.openDocs().length], [0, 0, 0]);
+      assert.deepEqual([run.linkDoc().totalOpens, run.openDocs().length],
+        [0, 0]);
     }
   });
 
 test("past the cap an open only raises the counts", async () => {
   const {db, link, open, linkDoc, openDocs} = world();
   db.docs.set(`salesOutreachLinks/${link.linkId}`, {...linkDoc(),
-    recordedOpens: MAX_RECORDED_OPENS, personOpens: MAX_RECORDED_OPENS});
+    recordedOpens: MAX_RECORDED_OPENS, totalOpens: MAX_RECORDED_OPENS});
   assert.equal(await open(), "counted");
-  assert.deepEqual([linkDoc().personOpens, linkDoc().recordedOpens,
+  assert.deepEqual([linkDoc().totalOpens, linkDoc().recordedOpens,
     openDocs().length], [MAX_RECORDED_OPENS + 1, MAX_RECORDED_OPENS, 0]);
 });
 
@@ -215,10 +261,6 @@ test("an open writes nothing outside the link and its opens", async () => {
     changed.join(", "));
 });
 
-test("every link lands on the same host page with reviewed campaign labels",
-  () => {
-    const url = new URL(OUTREACH_LINK_DESTINATION, "https://example.test");
-    assert.equal(url.pathname, "/host/");
-    assert.deepEqual([...url.searchParams.keys()],
-      ["utm_source", "utm_medium", "utm_campaign"]);
-  });
+test("every link lands on the plain host page", () => {
+  assert.equal(OUTREACH_LINK_DESTINATION, "/host/");
+});

@@ -19,6 +19,7 @@
     "kind",
     "reason",
     "client",
+    "sendState",
     "secondsSinceSend",
     "expiresAt"
   ],
@@ -56,7 +57,8 @@
     "kind": {
       "enum": [
         "person_likely",
-        "automated"
+        "automated",
+        "unknown"
       ]
     },
     "reason": {
@@ -67,7 +69,8 @@
         "no_user_agent",
         "preview_fetcher",
         "link_scanner",
-        "too_soon_after_send"
+        "too_soon_after_send",
+        "send_time_unknown"
       ]
     },
     "client": {
@@ -79,6 +82,15 @@
         "link_scanner",
         "unknown"
       ]
+    },
+    "sendState": {
+      "enum": [
+        "confirmed",
+        "unconfirmed",
+        "not_sent",
+        "manual"
+      ],
+      "description": "The queue's send state when the link was opened. Sales counts an open once its send is confirmed, shows unconfirmed ones apart and never counts not_sent; manual is a draft copied outside the queue."
     },
     "secondsSinceSend": {
       "type": [
