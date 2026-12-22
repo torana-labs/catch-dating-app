@@ -344,6 +344,14 @@ void main() {
       expect(find.text('Job title'), findsOneWidget);
       expect(find.text('Review'), findsOneWidget);
       expect(find.text(' · Optional'), findsNWidgets(2));
+      // The suffix is an aside: regular weight beside the 600 label.
+      for (final suffix in tester.widgetList<Text>(find.text(' · Optional'))) {
+        expect(suffix.style?.fontWeight, FontWeight.w400);
+      }
+      expect(
+        tester.widget<Text>(find.text('Job title')).style?.fontWeight,
+        FontWeight.w600,
+      );
       expect(find.text('Add workout · Optional'), findsOneWidget);
       expect(find.text('Workout'), findsNothing);
 

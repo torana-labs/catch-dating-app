@@ -418,6 +418,29 @@ void main() {
     expect(find.text('Hindu'), findsOneWidget);
   });
 
+  testWidgets('CatchField title rows paint the row title weight', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        CatchField.nav(
+          copy: catchFieldCopy(AppLocalizationsEn()),
+          title: 'Starts',
+          valueText: '6:30 PM',
+          emphasis: CatchFieldEmphasis.title,
+          onTap: () {},
+        ),
+      ),
+    );
+
+    // The first line of a row is `title-row` weight on the value lane's line
+    // height, so the row keeps its geometry and the title leads its value.
+    final title = tester.widget<Text>(find.text('Starts'));
+    expect(title.style?.fontSize, CatchFieldTokens.valueFontSize);
+    expect(title.style?.fontWeight, FontWeight.w600);
+    expect(title.style?.height, CatchFieldTokens.valueLineHeight);
+  });
+
   testWidgets('CatchField renders canonical row content and action slot', (
     tester,
   ) async {
