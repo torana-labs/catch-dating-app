@@ -308,7 +308,7 @@ test("an unknown code and ordinary messages are handled apart", async () => {
     message("m2", handle, "Hi! Do you host events in Bandra?"),
   ], deps);
   assert.equal(provider.replies.length, 1);
-  assert.match(provider.replies[0].text, /don't recognise/);
+  assert.match(provider.replies[0].text, /don't recognize/);
   assert.equal(docs.has(
     `organizerClaimInstagramMessages/${message("m2", "", "").messageKey}`),
   false);
@@ -513,6 +513,9 @@ test("the imported account's code verifies the import, and ownership stays",
     assert.equal(attempt.claimRequestId, null);
     assert.equal(docs.has(requestPath), false, "no claim request is made");
     assert.equal(provider.replies.length, 2);
+    // The owner is in Host, not on the claim page.
+    assert.match(provider.replies[1].text, /Go back to Outmore Host/);
+    assert.doesNotMatch(provider.replies[1].text, /claim/);
   });
 
 test("the Luma marker on the imported calendar verifies the import",
