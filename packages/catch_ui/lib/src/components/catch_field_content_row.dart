@@ -83,13 +83,10 @@ class CatchFieldContentRow extends StatelessWidget {
   final _FieldDescriptionContent? _content;
   final _FieldValueContent? _value;
 
-  /// Caption geometry shared with the field's text-entry and select shells.
+  /// The label above a value (`label-action`), shared with the field's
+  /// text-entry and select shells.
   static TextStyle captionStyle(BuildContext context, {required Color color}) =>
-      CatchTextStyles.fieldLabel(context, color: color).copyWith(
-        fontSize: CatchFieldTokens.captionFontSize,
-        fontWeight: FontWeight.w500,
-        height: CatchFieldTokens.supportLineHeight,
-      );
+      CatchTextStyles.fieldLabel(context, color: color);
 
   @override
   Widget build(BuildContext context) {
@@ -203,7 +200,7 @@ class CatchFieldContentRow extends StatelessWidget {
     final effectiveValueStyle =
         valueStyle ??
         (labelEmphasized
-            ? captionStyle(context, color: t.ink2)
+            ? CatchFieldSupportRow.textStyle(context, color: t.ink2)
             : CatchTextStyles.fieldRowValue(
                 context,
                 color: valueIsPlaceholder ? t.ink2 : toneColor,

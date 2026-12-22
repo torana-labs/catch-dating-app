@@ -315,7 +315,8 @@ deprecated aliases until P7 deletes them; `CatchTextStyles` reads the role that
 replaces each one. IBM Plex Mono stays bundled for image exports.
 
 The platform profiles in `typography.ios`, `.android` and `.web` keep their
-values for now, and P2.1 moves `CatchText` onto the roles above:
+values for now, and P2.1 moves `CatchText` onto the roles above. The field label
+and value already follow their roles, on every platform:
 
 | Semantic use | iOS | Android | Role that replaces it |
 | --- | --- | --- | --- |
@@ -328,8 +329,10 @@ values for now, and P2.1 moves `CatchText` onto the roles above:
 | Command | 15 / 20 / 400 | 14 / 20 / 400 | `label-button` |
 | Sentence-case status | 12 / 16 / 600 | 12 / 16 / 600 | `label-badge` |
 | Prominent quantity | 24 / 30 / 600 | 24 / 32 / 600 | None yet |
-| Editable field value | 16 / 24 / 500 | 16 / 24 / 500 | `body-input` |
-| Field caption/support | 13 / 18 / 500 | 12 / 16 / 500 | `label-kicker` |
+| Editable field value | 16 / 24 / 400 | 16 / 24 / 400 | `body-input` |
+| Field label | 14 / 18.2 / 600 | 14 / 18.2 / 600 | `label-action` |
+
+Field support text (hint, error, counter, caption) reads `body-meta` directly.
 
 The minimum interactive hit area stays 44 on iOS and 48 on Android.
 

@@ -178,7 +178,7 @@ abstract final class CatchTextStyles {
     height: CatchFieldTokens.valueLineHeight,
   );
 
-  /// Lead-in supporting copy (slightly heavier than [supporting]).
+  /// Lead-in supporting copy, at the field value size (`body-input`).
   static TextStyle bodyLead(BuildContext context, {Color? color}) =>
       _functionProfile(
         CatchPlatformTokens.typography.fieldValue,
@@ -210,6 +210,7 @@ abstract final class CatchTextStyles {
         color: color ?? CatchTokens.of(context).ink2,
       );
 
+  /// The label above a field (`label-action`).
   static TextStyle fieldLabel(BuildContext context, {Color? color}) =>
       _functionProfile(
         CatchPlatformTokens.typography.fieldLabel,

@@ -65,7 +65,7 @@ class CatchFieldLabelText extends StatelessWidget {
         isOptional && MediaQuery.textScalerOf(context).scale(1) < 1.5;
     final labelStyle = size == CatchFieldLabelTextSize.lg
         ? CatchTextStyles.titleS(context, color: hasError ? t.danger : t.ink2)
-        // `.t-field-label` — 11.5 / w500 / ink3 (sentence case, not mono).
+        // `label-action`: 14 / 600, sentence case.
         : CatchTextStyles.fieldLabel(
             context,
             color: hasError ? t.danger : null,
@@ -95,7 +95,6 @@ class CatchFieldLabelText extends StatelessWidget {
               copy.optionalSuffix,
               style: effectiveStyle.copyWith(
                 color: hasError ? t.danger : t.ink3,
-                fontWeight: FontWeight.w500,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

@@ -34,6 +34,14 @@ class CatchFieldSupportRow extends StatelessWidget {
     };
   }
 
+  /// Support text (`body-meta`): hints, errors and captions under a field.
+  static TextStyle textStyle(BuildContext context, {required Color color}) =>
+      CatchTextStyles.supporting(context, color: color).copyWith(
+        fontSize: CatchFieldTokens.captionFontSize,
+        fontWeight: GeneratedCatchTypeRoleTokens.bodyMeta.fontWeight,
+        height: CatchFieldTokens.supportLineHeight,
+      );
+
   @override
   Widget build(BuildContext context) {
     final normalizedText = text?.trim();
@@ -46,11 +54,7 @@ class CatchFieldSupportRow extends StatelessWidget {
       normalizedText ?? '',
       // Helpers and errors explain the consequence of a setting or how to
       // recover. They must remain readable at narrow widths and large text.
-      style: CatchTextStyles.supporting(context, color: color).copyWith(
-        fontSize: CatchFieldTokens.captionFontSize,
-        fontWeight: FontWeight.w400,
-        height: CatchFieldTokens.supportLineHeight,
-      ),
+      style: textStyle(context, color: color),
     );
     final support = showErrorIcon
         ? Row(
@@ -69,10 +73,10 @@ class CatchFieldSupportRow extends StatelessWidget {
           )
         : label;
 
-    final counterStyle = CatchTextStyles.monoLabel(
+    final counterStyle = CatchTextStyles.meta(
       context,
       color: CatchTokens.of(context).ink3,
-    ).copyWith(fontSize: CatchFieldTokens.counterFontSize);
+    );
     final counterLabel = Text(
       normalizedCounter ?? '',
       style: counterStyle,
