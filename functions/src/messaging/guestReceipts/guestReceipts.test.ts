@@ -36,7 +36,8 @@ const phone = "+15550101234";
 const address = "river.guest@example.com";
 
 const configOn: BridgeConfig = {
-  lanes: {guestPaymentReceipt: {email: true, whatsapp: true}},
+  lanes: {guestPaymentReceipt: {email: true, whatsapp: true},
+    hostMembershipRenewalReminder: {email: false, whatsapp: false}},
   catchWhatsapp: {wabaId: "100", phoneNumberId: "200"},
 };
 
@@ -215,7 +216,8 @@ test("nothing is recorded while every lane is off or the write is too old",
   async () => {
     const {db} = harness();
     const off: BridgeConfig = {
-      lanes: {guestPaymentReceipt: {email: false, whatsapp: true}},
+      lanes: {guestPaymentReceipt: {email: false, whatsapp: true},
+        hostMembershipRenewalReminder: {email: false, whatsapp: false}},
       catchWhatsapp: null,
     };
     assert.deepEqual(await record(db, undefined, publicEventPayment(), off),
@@ -290,7 +292,8 @@ test("a deferred email is retried and then sent", async () => {
 
 test("a WhatsApp send with a lost answer is never repeated", async () => {
   const whatsappOnly: BridgeConfig = {
-    lanes: {guestPaymentReceipt: {email: false, whatsapp: true}},
+    lanes: {guestPaymentReceipt: {email: false, whatsapp: true},
+      hostMembershipRenewalReminder: {email: false, whatsapp: false}},
     catchWhatsapp: configOn.catchWhatsapp,
   };
   const {db, worker, sentWhatsapp, advance} = harness({

@@ -32,6 +32,12 @@ const receiptEmail = defineBoolean("GUEST_RECEIPT_EMAIL_ENABLED",
   {default: false});
 const receiptWhatsapp = defineBoolean("GUEST_RECEIPT_WHATSAPP_ENABLED",
   {default: false});
+// Prepaid membership renewal reminders (hostMemberships/renewals.ts). Keep
+// both off until the website's renewal page (/membership/renew) ships.
+const renewalEmail = defineBoolean(
+  "HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED", {default: false});
+const renewalWhatsapp = defineBoolean(
+  "HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED", {default: false});
 const repliesEnabled = defineBoolean("CATCH_WHATSAPP_REPLIES_ENABLED",
   {default: false});
 const wabaId = defineString("CATCH_WHATSAPP_WABA_ID", {default: ""});
@@ -48,6 +54,10 @@ export function bridgeConfig(): BridgeConfig {
       guestPaymentReceipt: {
         email: receiptEmail.value(),
         whatsapp: receiptWhatsapp.value(),
+      },
+      hostMembershipRenewalReminder: {
+        email: renewalEmail.value(),
+        whatsapp: renewalWhatsapp.value(),
       },
     },
     catchWhatsapp: whatsappReady ?
