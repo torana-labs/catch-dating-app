@@ -1,4 +1,4 @@
-import {generatedCurrencies, generatedWebsiteCountries} from "./generated/catalog";
+import {generatedCurrencies, generatedWebsiteCountries} from "./generated/catalog.ts";
 
 /**
  * An amount in a currency's minor units as guests read it, from the market
