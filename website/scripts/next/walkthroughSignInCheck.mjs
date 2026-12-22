@@ -142,6 +142,9 @@ export const recaptchaStandIn = `window.grecaptcha = {ready: (done) => done(), r
   enterprise: {ready: (done) => done(), execute: async () => "stand-in", render: () => 0}};
 (function () {var script = document.currentScript; var onload = script && /onload=([^&]+)/.exec(script.src); if (onload && window[onload[1]]) window[onload[1]]();})();`;
 
+/** The host is the domain itself or one of its subdomains, never a lookalike such as evilcloudfunctions.net. */
+export const onDomain = (hostname, domain) => hostname === domain || hostname.endsWith(`.${domain}`);
+
 /**
  * Answers one outside request, or null to refuse it. `state` counts the sends
  * and holds the bookings: the first send fails, later ones work; the right
@@ -150,7 +153,7 @@ export const recaptchaStandIn = `window.grecaptcha = {ready: (done) => done(), r
 export function standInAnswer(state, {hostname, pathname, body}) {
   const ok = result => ({status: 200, json: result});
   const refused = (status, message) => ({status, json: {error: {code: status, message, errors: [{message}]}}});
-  if (hostname.endsWith("cloudfunctions.net") || hostname.endsWith(".run.app")) {
+  if (onDomain(hostname, "cloudfunctions.net") || onDomain(hostname, "run.app")) {
     const name = pathname.split("/").pop();
     if (name === "getWalkthroughSlots") return ok({result: state.slots});
     if (name === "bookWalkthrough") {
@@ -165,7 +168,7 @@ export function standInAnswer(state, {hostname, pathname, body}) {
     return null;
   }
   if (hostname === "www.google.com" && pathname.startsWith("/recaptcha/")) return {status: 200, script: recaptchaStandIn};
-  if (hostname.endsWith("firebaseappcheck.googleapis.com")) return ok({token: standInToken(), ttl: "3600s"});
+  if (onDomain(hostname, "firebaseappcheck.googleapis.com")) return ok({token: standInToken(), ttl: "3600s"});
   if (hostname === "identitytoolkit.googleapis.com") {
     const operation = pathname.split("/").pop();
     if (operation === "recaptchaParams") return ok({recaptchaSiteKey: "stand-in"});
@@ -210,12 +213,20 @@ export function verdict({label, loads, sameDocument, sends, bookings, chosen, st
   return failures;
 }
 
-async function run({browser, baseUrl, copy, width, phase}) {
+async function run({browser, baseUrl, copy, width, phase, evidence}) {
   const origin = `https://${copy.host}`;
   const state = {slots: standInSlots(), sends: [], bookings: [], refused: []};
   const context = await browser.newContext({viewport: {width, height: 900}});
   const steps = {};
   let loads = 0;
+  let page = null, shots = 0;
+  // With an evidence folder, each key moment is saved as a screenshot: the
+  // proof a person can look at, and the failure point when a run fails.
+  const shoot = async (name) => {
+    if (!evidence || !page) return;
+    const file = `${slug(evidence.label)}-${String(++shots).padStart(2, "0")}-${slug(name)}.png`;
+    await page.screenshot({path: path.join(evidence.dir, file)}).catch(() => {});
+  };
   try {
     await context.route(url => url.origin !== origin, async route => {
       const request = route.request();
@@ -237,7 +248,7 @@ async function run({browser, baseUrl, copy, width, phase}) {
       if (!answer) return route.abort("blockedbyclient");
       return route.fulfill(answer);
     });
-    const page = await context.newPage();
+    page = await context.newPage();
     page.on("load", () => {loads += 1;});
     phase.at = "open the page";
     await page.goto(`${origin}/host/walkthrough/`, {waitUntil: "load", timeout: 30_000});
@@ -257,6 +268,7 @@ async function run({browser, baseUrl, copy, width, phase}) {
     // does not focus a clicked button, as in Safari).
     await book.focus();
     await page.keyboard.press("Enter");
+    await shoot("details filled");
     phase.at = "open the sign-in sheet";
     const sheet = page.getByRole("dialog", {name: copy.signIn.title});
     await sheet.waitFor();
@@ -290,6 +302,7 @@ async function run({browser, baseUrl, copy, width, phase}) {
     };
     await sheet.getByRole("button", {name: copy.signIn.sendCode}).click();
     await page.waitForTimeout(1_000);
+    await shoot("after Text me a code");
     const stayed = await page.evaluate(() => window.__walkthroughCheckDocument === true).catch(() => false);
     if (!stayed) {
       // The bug this check exists for: the browser submitted the form itself.
@@ -303,6 +316,7 @@ async function run({browser, baseUrl, copy, width, phase}) {
     phase.at = "wait for the code field";
     const code = sheet.getByRole("textbox", {name: copy.signIn.code});
     await code.waitFor();
+    await shoot("code field");
     steps["reCAPTCHA renders in the sheet, outside the page's form"] = await sheet.evaluate((panel) => {
       const host = window.__standInCaptchaHost;
       const element = typeof host === "string" ? document.getElementById(host) : host;
@@ -321,12 +335,18 @@ async function run({browser, baseUrl, copy, width, phase}) {
     phase.at = "enter the right code";
     steps["the right code books"] = await page.getByText(copy.doneNext).waitFor({timeout: 15_000})
       .then(() => null, () => `"${copy.doneNext}" never showed`);
+    await shoot("booked");
     const sameDocument = await page.evaluate(() => window.__walkthroughCheckDocument === true);
     return {loads, sameDocument, sends: state.sends, bookings: state.bookings, chosen, steps, refused: state.refused};
+  } catch (error) {
+    await shoot(`failed at ${phase.at}`);
+    throw error;
   } finally {await context.close();}
 }
 
-export async function checkWalkthroughSignIn({baseUrl, sourceRoot, engines, widths = [390, 1280]}) {
+const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/gu, "-").replace(/^-|-$/gu, "");
+
+export async function checkWalkthroughSignIn({baseUrl, sourceRoot, engines, widths = [390, 1280], evidenceDir = null}) {
   const copy = releaseCopy(sourceRoot);
   const results = [], failures = [];
   for (const [name, engine] of Object.entries(engines)) {
@@ -336,7 +356,8 @@ export async function checkWalkthroughSignIn({baseUrl, sourceRoot, engines, widt
         const label = `${name} ${width}px`;
         try {
           const phase = {at: "start"};
-          const result = await run({browser, baseUrl, copy, width, phase}).catch((error) => {
+          const evidence = evidenceDir ? {dir: evidenceDir, label} : null;
+          const result = await run({browser, baseUrl, copy, width, phase, evidence}).catch((error) => {
             throw new Error(`${phase.at}: ${String(error.message).split("\n")[0]}`);
           });
           failures.push(...verdict({label, ...result}));
@@ -356,5 +377,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const playwright = createRequire(path.join(modules, "package.json"))("playwright");
   const names = (process.env.WALKTHROUGH_CHECK_ENGINES ?? "chromium,webkit").split(",").map(name => name.trim()).filter(Boolean);
   const engines = Object.fromEntries(names.map(name => [name, playwright[name]]));
-  console.log(JSON.stringify(await checkWalkthroughSignIn({baseUrl, sourceRoot, engines}), null, 2));
+  // WALKTHROUGH_CHECK_EVIDENCE names a folder for the screenshots; it is created if missing.
+  const evidenceDir = process.env.WALKTHROUGH_CHECK_EVIDENCE ? path.resolve(process.env.WALKTHROUGH_CHECK_EVIDENCE) : null;
+  if (evidenceDir) fs.mkdirSync(evidenceDir, {recursive: true});
+  console.log(JSON.stringify(await checkWalkthroughSignIn({baseUrl, sourceRoot, engines, evidenceDir}), null, 2));
 }

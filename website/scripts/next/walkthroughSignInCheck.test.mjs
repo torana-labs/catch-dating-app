@@ -3,8 +3,7 @@ import fs from "node:fs";
 import test from "node:test";
 import {fileURLToPath} from "node:url";
 import {brandHosts} from "./metaTrafficCheck.mjs";
-import {expiredCode, forwardSiteRequest, releaseCopy, rightCode, siteRequestRefusal, standInAnswer, standInSlots, testNumber, verdict,
-  wrongCode} from "./walkthroughSignInCheck.mjs";
+import {expiredCode, forwardSiteRequest, onDomain, releaseCopy, rightCode, siteRequestRefusal, standInAnswer, standInSlots, testNumber, verdict, wrongCode} from "./walkthroughSignInCheck.mjs";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const read = (file) => fs.readFileSync(new URL(file, import.meta.url), "utf8");
@@ -97,3 +96,12 @@ test("only GET and HEAD of pages and assets are forwarded; every /api route and 
   assert.deepEqual(sent, [["http://127.0.0.1:3131/host/walkthrough/?a=1", "GET"]]);
 });
 
+
+test("a stand-in answers only the real domain and its subdomains", () => {
+  assert.equal(onDomain("asia-south1-demo.cloudfunctions.net", "cloudfunctions.net"), true);
+  assert.equal(onDomain("cloudfunctions.net", "cloudfunctions.net"), true);
+  assert.equal(onDomain("evilcloudfunctions.net", "cloudfunctions.net"), false);
+  assert.equal(onDomain("cloudfunctions.net.example", "cloudfunctions.net"), false);
+  const state = {sends: [], bookings: [], slots: {days: []}};
+  assert.equal(standInAnswer(state, {hostname: "evilcloudfunctions.net", pathname: "/getWalkthroughSlots", body: ""}), null);
+});
