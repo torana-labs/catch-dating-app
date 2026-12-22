@@ -5,6 +5,7 @@ import {validateOrganizerDocument} from
   "../shared/generated/validators/organizerDocument";
 import {validateWebsiteHostListingProjection} from
   "../shared/generated/validators/websiteHostListingProjection";
+import {normalizeInstagramUsername} from "../organizers/organizerClaimSources";
 import {publicLogoUrl, publicPhotos, type PublicPhoto} from "./publicPhotos";
 import {
   object,
@@ -113,6 +114,25 @@ export function publicOrganizerPhotos(
 ): PublicPhoto[] {
   return ownerEstablished.has(listing.authority.ownershipState) ?
     publicPhotos((data as Raw).organizerPhotos, organizerPhotoLimit) : [];
+}
+
+/**
+ * Where in the city the organizer is and, once an owner answers for the page,
+ * their Instagram handle. The city stands alone when the area is unknown or
+ * only repeats it.
+ */
+export function publicOrganizerPlace(
+  listing: HostListing, data: unknown
+): {area?: string; instagramHandle?: string} {
+  const raw = data as Raw;
+  const area = typeof raw.area === "string" ? raw.area.trim() : "";
+  const handle = ownerEstablished.has(listing.authority.ownershipState) ?
+    normalizeInstagramUsername(raw.instagramHandle) : null;
+  return {
+    ...(area && area.toLowerCase() !== listing.city.trim().toLowerCase() ?
+      {area} : {}),
+    ...(handle ? {instagramHandle: handle} : {}),
+  };
 }
 
 function listingFromFirestoreOrganizer(

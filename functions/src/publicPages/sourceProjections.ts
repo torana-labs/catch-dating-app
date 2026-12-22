@@ -1,9 +1,10 @@
-import {without, withoutDatingFraming} from "./pageModel";
+import {pageCatchEvent, without} from "./pageModel";
 import {projectLivePublicCatchEvent} from "./publicCatchEvent";
 import {publicExternalEvent} from "./publicExternalEvent";
 import {
   projectPublicOrganizer,
   publicOrganizerPhotos,
+  publicOrganizerPlace,
 } from "./publicOrganizer";
 import {publicEventAuthorized} from "./publicReadPolicy";
 import {projectPublicReview} from "./publicReview";
@@ -46,6 +47,7 @@ export function organizerContribution(
     metrics: without(listing.metrics ?? {}, ["followerCount"]),
     // Only the page's identity carries the photos; the listing has the logo.
     photos: publicOrganizerPhotos(listing, data),
+    ...publicOrganizerPlace(listing, data),
     womenLed: organizerWomenLed(data),
     womenLedLocked: womenLedLocked(data.womenLed),
     // Whether the pages carry an advertising-tag projection at all.
@@ -55,11 +57,12 @@ export function organizerContribution(
 export function catchEventContribution(
   id: string, data: Raw, now: number
 ): string | null {
-  if (!data || !publicEventAuthorized(id, data)) return null;
-  const row = projectLivePublicCatchEvent(id, data, now);
+  if (!data) return null;
+  const row = pageCatchEvent(id, data, now);
   const womenLed = data.womenLed as {value?: unknown} | undefined;
   return row ? JSON.stringify({organizerId: row.organizerId,
-    event: withoutDatingFraming(row.event),
+    event: row.event,
+    cancelled: row.cancelled,
     womenLed: womenLed?.value ?? null,
     womenLedLocked: womenLedLocked(womenLed),
     // The canonical format the tag classification reads (#2063).
