@@ -833,8 +833,7 @@
       "navigable",
       "multiline",
       "facts",
-      "edit-counter-always",
-      "slider"
+      "edit-counter-always"
     ],
     "slots": [
       {
@@ -975,7 +974,6 @@
       "CatchField.choices",
       "CatchField.optionCards",
       "CatchField.stepper",
-      "CatchField.slider",
       "CatchField.add",
       "CatchField.select"
     ]
