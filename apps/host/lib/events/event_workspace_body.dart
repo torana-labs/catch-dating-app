@@ -5,7 +5,6 @@ import 'package:catch_host_app/events/event_workspace_state.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -275,16 +274,7 @@ class HostEventWorkspaceBody extends StatelessWidget {
           subtitle: door.isEmpty
               ? l10n.hostEventsTeamNobody
               : l10n.hostEventsTeamDoor(names: door.map(_firstName).join(', ')),
-          trailing: door.isEmpty
-              ? null
-              : CatchAvatarRow(
-                  items: [
-                    for (final name in door) CatchPersonAvatarItem(name: name),
-                  ],
-                  size: GeneratedCatchSizeTokens.avatarSm,
-                  countLabelBuilder: (count) =>
-                      l10n.hostEventsTeamMore(count: count),
-                ),
+          end: const CatchRowEnd.opens(),
           onTap: () => onAction(HostEventWorkspaceAction.team),
         ),
       ],

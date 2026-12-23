@@ -35,16 +35,6 @@ class CatchRowEndRule extends AnalysisRule {
   /// line.
   static const _createFlow = '/apps/host/lib/create/';
 
-  /// Rows that end in something the closed list has no place for, and how many
-  /// each file holds (23 Dec 2026). Each waits for a design answer: two buttons
-  /// (a named invite's Copy and Turn off, a sweep's Back and Call) and a strip
-  /// of faces (the event's door team). Nothing is added here.
-  static const _undecided = <String, int>{
-    '/apps/host/lib/events/access/event_share_body.dart': 1,
-    '/apps/host/lib/events/event_workspace_body.dart': 1,
-    '/apps/host/lib/live/formats/formats_sweep_body.dart': 1,
-  };
-
   static const _retiring = <String>{
     'trailing',
     'status',
@@ -67,20 +57,14 @@ class CatchRowEndRule extends AnalysisRule {
   ) {
     final path = context.definingUnit.file.path.replaceAll(r'\', '/');
     if (!_moved.any(path.contains) || path.contains(_createFlow)) return;
-    final allowed = _undecided.entries
-        .where((entry) => path.endsWith(entry.key))
-        .fold(0, (total, entry) => total + entry.value);
-    registry.addInstanceCreationExpression(this, _Visitor(this, allowed));
+    registry.addInstanceCreationExpression(this, _Visitor(this));
   }
 }
 
 class _Visitor extends SimpleAstVisitor<void> {
-  _Visitor(this.rule, this.allowed);
+  _Visitor(this.rule);
 
   final CatchRowEndRule rule;
-
-  /// Rows this file may still leave on the retiring settings.
-  int allowed;
 
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
@@ -96,10 +80,6 @@ class _Visitor extends SimpleAstVisitor<void> {
     };
     if (names.contains('end') &&
         names.intersection(CatchRowEndRule._retiring).isEmpty) {
-      return;
-    }
-    if (allowed > 0) {
-      allowed -= 1;
       return;
     }
     rule.reportAtNode(node.constructorName);

@@ -23901,8 +23901,6 @@
   "@hostEventsTeamNobody": {"description": "Team row subtitle with no door access.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
   "hostEventsTeamDoor": "{names} on the door",
   "@hostEventsTeamDoor": {"description": "Team row subtitle: who has door access.", "placeholders": {"names": {}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
-  "hostEventsTeamMore": "{count} more",
-  "@hostEventsTeamMore": {"description": "Avatar row overflow label.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
   "hostEventsMenuLabel": "Event actions",
   "@hostEventsMenuLabel": {"description": "Event actions menu label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
   "hostEventsMenuEdit": "Edit event",

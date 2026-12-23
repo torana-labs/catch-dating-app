@@ -258,6 +258,16 @@ void main() {
         find.byKey(const ValueKey('formats-out-call-attendee-3')),
         findsNothing,
       );
+      final call = find.byKey(const ValueKey('formats-out-call-attendee-2'));
+      expect(
+        tester.getRect(call).top,
+        greaterThanOrEqualTo(tester.getRect(find.text('Sid Rao')).bottom),
+      );
+      expect(
+        tester.getRect(find.text('Call')).left,
+        tester.getRect(find.text('Sid Rao')).left,
+      );
+      expect(tester.getSize(call).height, greaterThanOrEqualTo(44));
       await tester.tap(find.byKey(const ValueKey('formats-run-close')));
       expect(marked, ['Sid Rao']);
       expect(called, ['+919800000002']);

@@ -191,6 +191,23 @@ void main() {
       ]);
     });
 
+    testWidgets('the team row names who is on the door and opens the team', (
+      tester,
+    ) async {
+      final calls = await pumpWorkspace(tester, workspaceReady());
+      final row = find.byKey(const ValueKey<String>('host-event-team'));
+      expect(
+        find.descendant(of: row, matching: find.byIcon(CatchIcons.disclosure)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: row, matching: find.byType(CatchAvatarRow)),
+        findsNothing,
+      );
+      await tester.tap(row);
+      expect(calls, [HostEventWorkspaceAction.team]);
+    });
+
     testWidgets('nobody on the door is a step still to do', (tester) async {
       await pumpWorkspace(tester, workspaceReady(door: false));
       expect(find.text('Nobody is on the door yet'), findsOneWidget);

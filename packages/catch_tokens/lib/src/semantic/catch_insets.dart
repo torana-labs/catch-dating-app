@@ -431,6 +431,11 @@ abstract final class CatchInsets {
     start: CatchSpacing.s3,
   );
 
+  /// A text action on its own line under a row's text: its padding is all at
+  /// the end, so the word starts where the text starts.
+  static const EdgeInsetsDirectional startTextAction =
+      EdgeInsetsDirectional.only(end: CatchSpacing.s3);
+
   /// Compact but prominent vertical padding for filter rows and dense tiles.
   static const EdgeInsets tileVerticalCompact = EdgeInsets.symmetric(
     vertical: CatchSpacing.micro18,
