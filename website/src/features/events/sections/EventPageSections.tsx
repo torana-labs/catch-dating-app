@@ -3,10 +3,10 @@ import {
   CatchBanner,
   CatchButton,
   CatchHeroImage,
+  CatchIcon,
   CatchIndexRow,
   CatchSection,
   CatchStack,
-  CatchRating,
   CatchSurface,
   CatchText,
   MapPreview,
@@ -97,12 +97,16 @@ function EventIntro({view, onShare}: {view: EventPageView; onShare?: () => void}
   );
 }
 
-/** Coming on your own: what the organiser does so nobody stands alone. */
+/** Coming on your own: the page's one ink spotlight, with what the organizer does so nobody stands alone. */
 function EventMoments({moments}: {moments: NonNullable<EventPageView["moments"]>}) {
   return (
-    <CatchSection title={copy.moments.label}>
-      {moments.map((moment) => <CatchIndexRow body={moment.body} density="regular" key={moment.title} title={moment.title} wrap />)}
-    </CatchSection>
+    <CatchSurface aria-labelledby="event-moments" as="section" block="spotlight" color="ink">
+      <CatchText tone="info" variant="label-kicker">{copy.moments.label}</CatchText>
+      <CatchText as="h2" id="event-moments" variant="display-sm">{copy.moments.title}</CatchText>
+      <CatchSection>
+        {moments.map((moment) => <CatchIndexRow density="regular" key={moment.title} subtitle={moment.body} title={moment.title} wrap />)}
+      </CatchSection>
+    </CatchSurface>
   );
 }
 
@@ -175,12 +179,11 @@ function EventReviews({reviews}: {reviews: NonNullable<EventPageView["reviews"]>
             body={review.body}
             density="roomy"
             key={review.id}
-            footer={<CatchRating label={review.ratingLabel} value={review.rating} />}
+            badge={{label: review.verified ? copy.reviews.verified : copy.reviews.unverified, tone: review.verified ? "success" : "neutral"}}
             meta={review.reply ? `${review.reply.author} ${review.reply.verb} ${review.reply.text}` : undefined}
-            status={review.verified ? copy.reviews.verified : copy.reviews.unverified}
-            statusTone={review.verified ? "success" : "secondary"}
             subtitle={review.meta}
             title={review.name}
+            trailing={<><CatchIcon name="rating" size={16} /><CatchText numeric variant="label-action">{review.rating}</CatchText></>}
             wrap
           />
         ))}
@@ -194,10 +197,10 @@ function EventMore({more}: {more: NonNullable<EventPageView["more"]>}) {
   return (
     <CatchSection title="More from this organizer">
       {more.cards.slice(0, 3).map((card) => {
-        const [day, date, ...rest] = card.label.split(" ");
+        const [weekday, date, month, ...rest] = card.label.split(" ");
         return (
-          <CatchIndexRow chevron date={{day, date, format: card.format}} density="regular" href={card.href} key={card.href}
-            subtitle={rest.join(" ").replace(/^\w+ · /, "")} title={card.title} value={card.meta.split(" · ")[0]} wrap />
+          <CatchIndexRow chevron date={{day: month, date, format: card.format}} density="regular" href={card.href} key={card.href}
+            subtitle={`${weekday}, ${rest.join(" ").replace(/^· /u, "")}`} title={card.title} value={card.meta.split(" · ")[0]} wrap />
         );
       })}
     </CatchSection>

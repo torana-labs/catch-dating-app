@@ -98,18 +98,23 @@ export function CatchProfileHeader({
   // Without a photo the hero's heading sits in the color; without a logo no initials stand in for one.
   const headingInCover = hero && !photo;
   const showsLogo = !hero || Boolean(logoUrl?.trim());
+  const seal = verifiedLabel ? (
+    <svg aria-label={verifiedLabel} className={styles.seal} focusable="false" role="img" viewBox="0 0 24 24">
+        <title>{verifiedLabel}</title>
+        <path d="M12 2l2.4 2.1 3.2-.3.7 3.1 2.8 1.6-1.3 2.9 1.3 2.9-2.8 1.6-.7 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.7-3.1-2.8-1.6 1.3-2.9-1.3-2.9 2.8-1.6.7-3.1 3.2.3z" />
+        <path className={styles.check} d="M8.5 12l2.5 2.5 4.5-5" />
+      </svg>
+  ) : null;
+  const lastWord = name.trim().split(" ").at(-1) ?? name;
+  const nameStart = name.trim().slice(0, name.trim().length - lastWord.length);
   const heading = (
     <>
       {kicker ? <CatchText as="p" variant="label-kicker">{kicker}</CatchText> : null}
       <span className={styles.nameRow}>
-        <CatchLegacyText as={nameElement} variant="displayM">{name}</CatchLegacyText>
-        {verifiedLabel ? (
-          <svg aria-label={verifiedLabel} className={styles.seal} focusable="false" role="img" viewBox="0 0 24 24">
-            <title>{verifiedLabel}</title>
-            <path d="M12 2l2.4 2.1 3.2-.3.7 3.1 2.8 1.6-1.3 2.9 1.3 2.9-2.8 1.6-.7 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.7-3.1-2.8-1.6 1.3-2.9-1.3-2.9 2.8-1.6.7-3.1 3.2.3z" />
-            <path className={styles.check} d="M8.5 12l2.5 2.5 4.5-5" />
-          </svg>
-        ) : null}
+        <CatchLegacyText as={nameElement} variant="displayM">
+          {hero && seal ? <>{nameStart}<span className={styles.lastWord}>{lastWord}{seal}</span></> : name}
+        </CatchLegacyText>
+        {hero ? null : seal}
       </span>
     </>
   );

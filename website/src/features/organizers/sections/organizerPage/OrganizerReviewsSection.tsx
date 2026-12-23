@@ -35,12 +35,7 @@ export function OrganizerReviewsSection({controller}: {controller: OrganizerPage
             meta={item.reply ? `${item.reply.author} ${item.reply.verb} ${item.reply.text}` : undefined}
             subtitle={item.meta}
             title={item.name}
-            trailing={(
-              <CatchStack align="center" aria-label={item.ratingLabel} as="span" direction="row" gap={4}>
-                <CatchIcon name="rating" size={16} />
-                <CatchText numeric variant="label-action">{item.rating}</CatchText>
-              </CatchStack>
-            )}
+            trailing={<><CatchIcon name="rating" size={16} /><CatchText numeric variant="label-action">{item.rating}</CatchText></>}
             wrap
           />
         ))}

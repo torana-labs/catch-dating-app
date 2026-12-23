@@ -196,6 +196,6 @@
   .cover[data-heading] .nameRow > :first-child { --catch-text-size: var(--catch-website-type-section-compact-size); }
 }
 
-/* The seal stays beside the name: a long name wraps and the seal does not drop to a line of its own. */
-.header[data-layout="hero"] .nameRow { flex-wrap: nowrap; }
-.header[data-layout="hero"] .nameRow > :first-child { min-width: 0; }
+/* The seal follows the last word of the name onto its line. */
+.lastWord { white-space: nowrap; }
+.lastWord .seal { display: inline-block; margin-inline-start: var(--catch-space-s2); vertical-align: -0.08em; }
