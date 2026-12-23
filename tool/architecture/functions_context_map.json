@@ -39,15 +39,7 @@
     {"id": "ops", "owns": "Demo, seed and maintenance callables."}
   ],
   "knownContextOrderImports": [],
-  "knownCrossContextWrites": [
-    "functions/src/safety/accountDeletion.ts writes hostProfiles",
-    "functions/src/safety/accountDeletion.ts writes onboarding_drafts",
-    "functions/src/safety/accountDeletion.ts writes participantIntakeProfiles",
-    "functions/src/safety/accountDeletion.ts writes publicProfiles",
-    "functions/src/safety/accountDeletion.ts writes users",
-    "functions/src/safety/accountDeletionSupportRecords.ts writes accessApplications",
-    "functions/src/safety/accountDeletionSupportRecords.ts writes tryItWorkspaces"
-  ],
+  "knownCrossContextWrites": [],
   "legacy": [
     {"path": "functions/src/shared/", "layer": "platform"},
     {"path": "functions/src/email/", "layer": "platform"},

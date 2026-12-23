@@ -11,8 +11,6 @@ import {deleteAccountEventParticipations} from "./accountDeletionSeats";
 import {communityMembershipRows} from
   "../memberships/communityMembershipFixture";
 import {
-  DELETED_USER_PROFILE_KEYS,
-  deletedUserProfileTombstone,
   requestAccountDeletionHandler,
   storagePathFromDownloadUrl,
 } from "./accountDeletion";
@@ -21,6 +19,10 @@ import {createAccountDeletionHarness as createHarness, deleteRunnerOneWith,
 import {withEventSeatLedgers} from
   "../events/seatAuthority/eventSeatLedgerTestSupport";
 import {accountDeletionContextSteps} from "./wiring/accountDeletion";
+import {
+  DELETED_USER_PROFILE_KEYS,
+  deletedUserProfileTombstone,
+} from "../domain/profiles/accountErasure";
 
 const deleteRunnerOne = (seed: Record<string, FakeDocumentData>) =>
   deleteRunnerOneWith(seed, accountDeletionContextSteps);

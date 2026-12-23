@@ -796,7 +796,7 @@
       "reason": "Account deletion and safety retention must find every outgoing row tied to the account."
     },
     {
-      "path": "functions/src/safety/accountDeletion.ts",
+      "path": "functions/src/domain/organizers/hostIdentityErasure.ts",
       "function": "removeOrganizerHostIdentity",
       "collection": "organizers",
       "count": 3,
