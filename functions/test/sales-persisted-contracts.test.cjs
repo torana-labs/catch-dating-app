@@ -167,6 +167,29 @@ test("claim activity source is mandatory and unavailable on staff activity", () 
     channel: "email", outcome: "actor_attested_sent"}), true);
 });
 
+test("a logged message keeps its follow-up, day and sender; a note can't", () => {
+  const validate = validator("sales_activities");
+  const sent = {...activity, type: "outreach_sent_manual",
+    channel: "instagram_dm", outcome: "actor_attested_sent",
+    followUpTaskId: "task-1", newConversationDate: "2026-12-21",
+    backfilled: true, loggedByClientId: "client-1"};
+  assert.equal(validate(sent), true, ajv.errorsText(validate.errors));
+  assert.equal(validate({...sent, backfilled: false}), false);
+  assert.equal(validate({...activity, newConversationDate: "2026-12-21"}), false);
+  assert.equal(validate({...activity, followUpTaskId: "task-1"}), false);
+});
+
+test("a person can have an Instagram handle and a website", () => {
+  const validate = validator("sales_contact_relationships");
+  const endpoint = (kind, value) =>
+    ({kind, value, verificationStatus: "unverified"});
+  assert.equal(validate({...relationship, endpoints: [
+    endpoint("instagram", "sample.person"), endpoint("website", "example.test"),
+  ]}), true, ajv.errorsText(validate.errors));
+  assert.equal(validate({...relationship,
+    endpoints: [endpoint("fax", "123")]}), false);
+});
+
 test("draft review cannot imply send authority or omit evidence", () => {
   const validate = validator("sales_contact_relationships");
   assert.equal(validate({...relationship, contactabilityStatus: "draft_reviewed",
@@ -211,4 +234,7 @@ test("new proposal actions remain inside persisted receipt and delegation contra
   assert.ok(schema.properties.allowedActions.items.enum.includes("evidence.propose"));
   assert.ok(!schema.properties.allowedActions.items.enum.includes("evidence.add"));
   assert.ok(!schema.properties.allowedActions.items.enum.includes("evidence.reviewProposal"));
+  assert.equal(schema.properties.hostScope.const, "all");
+  assert.deepEqual(schema.properties.allowedActions.items.enum.filter((action) =>
+    /review|approve|suppress|contactability|export|import|merge|policy/iu.test(action)), []);
 });

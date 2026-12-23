@@ -15,6 +15,8 @@ import type {SalesServiceDeps} from "./service";
 import type {SalesPrincipal} from "./types";
 import {dailyNewThreadCap, localDate, QUEUE_WIDE_ACTIONS,
   queueEntryForApprovedDraft} from "./outreach";
+import {salesErrorDetails} from "./errors";
+import {outreachWordingHash} from "./outreachApprovals";
 import {salesRelationshipId} from "./records";
 
 type Doc = Record<string, unknown>;
@@ -1490,7 +1492,7 @@ function outreachFixture(organizers = 3) {
       stageEnteredAt: "2026-12-01T00:00:00.000Z",
       createdAt: "2026-12-01T00:00:00.000Z",
       updatedAt: "2026-12-01T00:00:00.000Z", updatedBy: "admin-1"});
-    const contentHash = String(index).repeat(64).slice(0, 64);
+    const contentHash = outreachWordingHash(null, `Hello, club ${index}.`);
     db.docs.set(`salesOutreachDrafts/draft-${index}`, {
       classification: "sales_private", draftId: `draft-${index}`, organizerId,
       status: "approved", draft: {channel: "message", subject: null,
@@ -1499,7 +1501,8 @@ function outreachFixture(organizers = 3) {
       queueEntryForApprovedDraft({draftId: `draft-${index}`, organizerId,
         contactId: "contact-1", opportunityId: `opp-${index}`,
         channel: "message", contentHash},
-      `2026-12-20T0${index}:00:00.000Z`) as unknown as Doc);
+      `2026-12-20T0${index}:00:00.000Z`, false, null,
+      `lantern.club${index}`) as unknown as Doc);
   }
   return {db, deps};
 }
@@ -1515,6 +1518,64 @@ test("the ramp grows weekly up to its maximum, and is zero before it starts",
     assert.equal(dailyNewThreadCap(policy, "2027-06-01"), 5);
     assert.equal(localDate(new Date("2026-12-20T20:00:00.000Z"),
       "Asia/Kolkata"), "2026-12-21");
+  });
+
+test("the status counts what holds each message back, and says what to do next",
+  async () => {
+    const {db, deps} = outreachFixture(4);
+    const status = async () => await executeSalesRead(employee,
+      "outreach.status", {}, deps) as unknown as {sendable: number;
+      blockers: Array<{reason: string; count: number; remedy: string}>;
+      next: {reason: string; remedy: string}};
+    assert.equal((await status()).next.reason, "policy_not_set");
+    await executeSalesAction(owner, "outreach.policy.save", {policy,
+      requestId: "req-policy-st", expectedRevision: 0}, deps);
+    db.docs.get("organizerSalesAccounts/org-1")!.suppressionStatus =
+      "suppressed";
+    db.docs.get("organizerSalesAccounts/org-2")!.suppressionStatus = "held";
+    db.docs.get("organizers/org-3")!.instagramHandle = "someone.else";
+    db.docs.get("salesEvidence/activity-4")!.observedAt =
+      "2026-01-01T00:00:00.000Z";
+    const held = await status();
+    assert.equal(held.sendable, 0);
+    assert.deepEqual(held.blockers.map(({reason, count}) => [reason, count])
+      .sort(), [["account_suppressed", 2], ["qualification_expired", 1],
+      ["recipient_changed", 1]]);
+    assert.ok(held.blockers.every((blocker) => blocker.remedy));
+    assert.equal(held.next.reason, "waiting_held");
+    const {items} = await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-held", limit: 5}, deps);
+    assert.deepEqual(items, [], "a held message is never handed out");
+  });
+
+test("a new address needs another review, but never lifts a do-not-contact",
+  async () => {
+    const {db, deps} = outreachFixture(1);
+    const path = `salesContactRelationships/${
+      salesRelationshipId("org-1", "contact-1")}`;
+    const edit = (requestId: string, value: string) =>
+      executeSalesAction(employee, "contacts.upsert", {organizerId: "org-1",
+        contactId: "contact-1", requestId, contact: {displayName: "Person"},
+        expectedRevision: Number(db.docs.get(path)!.revision),
+        relationship: {role: "Founder", decisionInfluence: "unknown",
+          primary: true, endpoints: [{kind: "instagram", value,
+            verificationStatus: "unverified"}]}}, deps);
+    Object.assign(db.docs.get(path)!, {revision: 1, role: "Founder"});
+    db.docs.set("salesContacts/contact-1", {classification: "sales_private",
+      contactId: "contact-1", displayName: "Person", revision: 1});
+    await edit("req-address-1", "https://instagram.com/New.Sample/");
+    const changed = db.docs.get(path)!;
+    assert.deepEqual([changed.contactabilityStatus,
+      changed.draftReviewEvidenceId], ["unknown", null]);
+    assert.equal((changed.endpoints as Doc[])[0].value, "new.sample");
+    for (const status of ["held", "suppressed"]) {
+      Object.assign(db.docs.get(path)!, {contactabilityStatus: status,
+        contactabilityReason: "Asked us to stop."});
+      await edit(`req-address-${status}`, `person.${status}`);
+      const kept = db.docs.get(path)!;
+      assert.deepEqual([kept.contactabilityStatus, kept.contactabilityReason],
+        [status, "Asked us to stop."]);
+    }
   });
 
 test("no policy, no messages; only the Admin Owner saves one", async () => {
@@ -1640,12 +1701,14 @@ test("a send logs the activity, opens the follow-up and moves the stage",
     db.docs.set("salesOutreachDrafts/draft-9", {
       classification: "sales_private", draftId: "draft-9",
       organizerId: "org-1", status: "approved", draft: {channel: "message",
-        subject: null, text: "A second note.", contentHash: "9".repeat(64)}});
+        subject: null, text: "A second note.",
+        contentHash: outreachWordingHash(null, "A second note.")}});
     db.docs.set("salesOutreachQueue/draft-9", queueEntryForApprovedDraft({
       draftId: "draft-9", organizerId: "org-1", contactId: "contact-1",
       opportunityId: "opp-1", channel: "message",
-      contentHash: "9".repeat(64)}, "2026-12-21T05:00:00.000Z") as unknown as
-      Doc);
+      contentHash: outreachWordingHash(null, "A second note."),
+    }, "2026-12-21T05:00:00.000Z", false, null, "lantern.club1") as
+      unknown as Doc);
     const next = await executeSalesAction(employee, "outreach.next",
       {requestId: "req-next-0002", limit: 1}, deps);
     assert.deepEqual((next.items as Doc[]).map((item) =>
@@ -2020,12 +2083,15 @@ test("a logged reply closes the follow-up and moves the deal on",
       {requestId: "req-confirm-2", organizerId: "org-1", draftId: "draft-1",
         outcome: "sent", occurredAt: "2026-12-21T04:00:00.000Z"}, deps))
       .message as Doc;
-    // A reply dated before the send answers nothing from the queue.
-    const early = await executeSalesAction(employee, "activities.log",
+    // Nobody can have answered a message before it was sent.
+    const size = db.docs.size;
+    await assert.rejects(executeSalesAction(employee, "activities.log",
       {requestId: "req-reply-early", organizerId: "org-1", type: "reply",
         occurredAt: "2026-12-21T03:00:00.000Z", note: "An older message."},
-      deps);
-    assert.deepEqual([early.closedTaskIds, early.opportunityStage], [[], null]);
+      deps), (error: unknown) => salesErrorDetails(
+        error as HttpsError)?.code ===
+        "no_earlier_message");
+    assert.equal(db.docs.size, size, "nothing is written");
     assert.equal(db.docs.get(`salesTasks/${sent.followUpTaskId}`)?.status,
       "open");
 

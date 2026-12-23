@@ -331,6 +331,10 @@ export async function recordSalesActivity(input: SalesRecordActivityInput): Prom
   activity: SalesActivity; receipt: MutationReceipt;
   /** For a reply: the follow-ups it closed and where the deal now stands. */
   closedTaskIds?: string[]; opportunityStage?: string | null;
+  /** For a message sent elsewhere: its follow-up, and whether it used one of today's new conversations. */
+  followUpDueAt?: string | null; countsTowardDailyLimit?: boolean;
+  /** The same message or reply was on record, so nothing changed. */
+  alreadyRecorded?: boolean;
 }> {
   if (dataMode() !== "sample") return call("adminRecordSalesActivity", input);
   return replayOrStore(input.requestId, () => {
@@ -689,6 +693,13 @@ export type SalesOutreachStatus = {
   quota: {date: string; timeZone: string; cap: number; used: number; left: number} | null;
   waiting: number;
   leased: number;
+  /** What this person has in hand, so a refreshed page still shows it. Absent until the backend that sends it deploys. */
+  inHand?: SalesInHandOutreach[];
+  /** Drafts waiting for approval and drafts sent back. */
+  drafts?: {pending: number; rejected: number};
+  /** How many approved messages can go out now, and why the rest can't. */
+  sendable?: number;
+  blockers?: Array<{reason: string; count: number; remedy: string}>;
   /** Handed out and never reported; absent until the backend that sends it deploys. */
   unconfirmed?: {count: number; items: SalesUnconfirmedOutreach[]};
   /** Which qualification policy is active, never its rules. */
@@ -710,9 +721,16 @@ export type SalesOutreachPolicy = {
   weeklyIncrease: number; maximumDailyCap: number; followUpDays: number;
 };
 
+const sampleText = "You host a monthly gig night.\n\nWould a guest list that updates itself help?";
+let sampleInHand: SalesInHandOutreach[] = [{draftId: "sample-draft-9", organizerId: "sample-host-9", organizerName: "Seaside Sessions",
+  opportunityId: null, channel: "instagram_dm", recipientType: "organizer_account", instagramHandle: "seaside.sessions", subject: null,
+  text: sampleText, contentHash: "9".repeat(64), newThread: true, leasedAt: new Date().toISOString(),
+  leaseExpiresAt: new Date(Date.now() + 1_800_000).toISOString(), leaseExpired: false}];
+
 export async function getSalesOutreachStatus(): Promise<SalesOutreachStatus> {
   if (dataMode() !== "sample") return call("adminGetSalesOutreachStatus", {});
-  return {policy: null, quota: null, waiting: 0, leased: 0, qualification: null, templates: null};
+  return {policy: null, quota: null, waiting: 0, leased: sampleInHand.length, qualification: null, templates: null,
+    inHand: structuredClone(sampleInHand)};
 }
 
 /** One approved message leased to the caller: send it exactly as written, then confirm it. */
@@ -722,6 +740,10 @@ export type SalesOutreachItem = {
   instagramHandle?: string; email?: string; subject: string | null; text: string;
   contentHash: string; newThread: boolean; leaseExpiresAt: string;
 };
+
+/** A message this person holds. Its words are absent once it can't be sent any more; it still needs a report. */
+export type SalesInHandOutreach = Pick<SalesOutreachItem, "draftId" | "organizerId" | "organizerName" | "channel" | "leaseExpiresAt"> &
+  Partial<SalesOutreachItem> & {leasedAt: string; leaseExpired: boolean};
 
 type SalesOutreachLease = {
   items: SalesOutreachItem[];
@@ -739,7 +761,8 @@ export async function confirmSalesOutreach(input: {requestId: string; organizerI
   draftId: string; outcome: "sent" | "not_sent" | "send_again"; occurredAt: string; reason?: string;
   note?: string}): Promise<Record<string, unknown>> {
   if (dataMode() !== "sample") return call("adminConfirmSalesOutreach", input);
-  throw new Error("The outreach queue isn't available with sample data.");
+  sampleInHand = sampleInHand.filter((item) => item.draftId !== input.draftId);
+  return {};
 }
 
 export async function saveSalesQualificationPolicy(input: {requestId: string;

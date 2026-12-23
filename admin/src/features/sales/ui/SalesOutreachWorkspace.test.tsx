@@ -3,7 +3,7 @@ import {cleanup, fireEvent, render, screen, waitFor} from "@testing-library/reac
 import {afterEach, beforeAll, beforeEach, expect, it, vi} from "vitest";
 import {AdminPendingOperationProvider} from "../../../shared/pendingOperation";
 import {heldSummary, useSalesOutreachController} from "../controllers/useSalesOutreachController";
-import {outreachStatusLine, SalesOutreachWorkspace} from "./SalesOutreachWorkspace";
+import {outreachStatusLine, SalesOutreachPolicyWorkspace, SalesOutreachWorkspace} from "./SalesOutreachWorkspace";
 
 const repository = vi.hoisted(() => ({
   confirmSalesOutreach: vi.fn(), getSalesOutreachStatus: vi.fn(), nextSalesOutreach: vi.fn(),
@@ -40,14 +40,15 @@ beforeEach(() => {
   repository.saveSalesOutreachTemplates.mockResolvedValue({});
 });
 
-function Harness({canSetPolicy, onNotice = vi.fn()}: {canSetPolicy: boolean; onNotice?: (message: string | null) => void}) {
+/** `policies` draws Settings → Sales; otherwise Sales → Messages → To send. */
+function Harness({policies, onNotice = vi.fn()}: {policies: boolean; onNotice?: (message: string | null) => void}) {
   const controller = useSalesOutreachController({onError: vi.fn(), onNotice});
-  return <SalesOutreachWorkspace canSetPolicy={canSetPolicy} controller={controller} />;
+  return policies ? <SalesOutreachPolicyWorkspace controller={controller} /> : <SalesOutreachWorkspace controller={controller} />;
 }
 
-const draw = (canSetPolicy = true, onNotice = vi.fn()) => render(
+const draw = (policies = true, onNotice = vi.fn()) => render(
   <QueryClientProvider client={new QueryClient({defaultOptions: {queries: {retry: false}}})}>
-    <AdminPendingOperationProvider><Harness canSetPolicy={canSetPolicy} onNotice={onNotice} /></AdminPendingOperationProvider>
+    <AdminPendingOperationProvider><Harness policies={policies} onNotice={onNotice} /></AdminPendingOperationProvider>
   </QueryClientProvider>,
 );
 
@@ -69,7 +70,7 @@ it("leases the next messages, copies one and marks it sent", async () => {
   expect(screen.queryByText("Daily outreach limits")).toBeNull();
   fireEvent.click(screen.getByRole("button", {name: "Send the next messages"}));
   expect(await screen.findByText("Hello, club.")).toBeTruthy();
-  expect(screen.getByText("Instagram @example.club · new conversation")).toBeTruthy();
+  expect(screen.getByText("@example.club on Instagram · new conversation")).toBeTruthy();
   expect(screen.getByText("1 held: today's limit is reached (1)")).toBeTruthy();
   expect(repository.nextSalesOutreach.mock.calls[0]?.[0]).toMatchObject({limit: 5});
   fireEvent.click(screen.getByRole("button", {name: "Copy message"}));
@@ -79,6 +80,36 @@ it("leases the next messages, copies one and marks it sent", async () => {
     organizerId: "org-1", draftId: "draft-1", outcome: "sent"})));
   await waitFor(() => expect(screen.queryByText("Hello, club.")).toBeNull());
   expect(onNotice).toHaveBeenCalledWith("Marked sent to Example Club.");
+});
+
+it("a message in hand is still there after the page is refreshed", async () => {
+  repository.getSalesOutreachStatus.mockResolvedValue({...status, inHand: [{...item, text: "Hello, club.\n\nShall we talk?",
+    leasedAt: "2026-12-21T10:00:00.000Z", leaseExpired: false}]});
+  draw(false);
+  expect(await screen.findByText("Shall we talk?")).toBeTruthy();
+  expect(repository.nextSalesOutreach).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", {name: "Copy message"}));
+  await waitFor(() => expect(navigator.clipboard.writeText).toHaveBeenCalledWith("Hello, club.\n\nShall we talk?"));
+  repository.getSalesOutreachStatus.mockResolvedValue({...status, inHand: []});
+  fireEvent.click(screen.getByRole("button", {name: "I sent it"}));
+  await waitFor(() => expect(screen.queryByText("Shall we talk?")).toBeNull());
+});
+
+it("a message whose words were withdrawn can be reported but not copied", async () => {
+  repository.getSalesOutreachStatus.mockResolvedValue({...status, inHand: [{draftId: "draft-1", organizerId: "org-1", organizerName: "Example Club",
+    channel: "instagram_dm", leasedAt: "2026-12-21T10:00:00.000Z", leaseExpiresAt: "2026-12-21T10:30:00.000Z", leaseExpired: false}]});
+  draw(false);
+  expect((await screen.findByRole("alert")).textContent).toMatch(/^Don't send this one/u);
+  expect(screen.queryByRole("button", {name: "Copy message"})).toBeNull();
+  expect(screen.getByRole("button", {name: "I sent it"})).toBeTruthy();
+});
+
+it("says why nothing can go out", async () => {
+  repository.getSalesOutreachStatus.mockResolvedValue({...status, inHand: [], sendable: 0, drafts: {pending: 2, rejected: 0},
+    blockers: [{reason: "daily_cap_reached", count: 5, remedy: "Wait."}, {reason: "no_recipient", count: 2, remedy: "Add one."}]});
+  draw(false);
+  expect(await screen.findByText("7 held: today's limit is reached (5), no Instagram account or email (2)")).toBeTruthy();
+  expect(screen.getByText("Approved messages are waiting, but none can go out now.")).toBeTruthy();
 });
 
 it("a message not sent needs a reason", async () => {

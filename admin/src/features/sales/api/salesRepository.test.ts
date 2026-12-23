@@ -3,6 +3,7 @@ import {
   listSalesAccounts, listSalesOpportunities,
   listSalesTasks, updateSalesAccount,
 } from "./salesRepository";
+import {listSalesApprovals, reviewSalesApproval} from "./salesApprovalsRepository";
 
 vi.mock("../../../shared/api/dataMode", () => ({dataMode: () => "live"}));
 vi.mock("../../../shared/api/adminApi", () => ({listOrganizerDetails: vi.fn()}));
@@ -54,6 +55,18 @@ describe("Sales callable wire payloads", () => {
       query: "Mumbai", ownerUid: "owner-1", researchStatus: "new"});
   });
 
+  it("reads the waiting messages, and approves the exact words that were read", async () => {
+    responseData = {rows: [], approvals: [], waiting: 0, moreWaiting: false};
+    await expect(listSalesApprovals()).resolves.toEqual({approvals: [], waiting: 0, moreWaiting: false});
+    expect(sentData()).toEqual({});
+    fetchMock.mockClear();
+    const decision = {requestId: "approve-one-0001", draftId: "draft-one", expectedContentHash: "a".repeat(64),
+      factualValidity: "verified", tone: "approved", channelReadiness: "manual_copy_only", recipient: "example.host"} as const;
+    // A response the contract doesn't know is refused, after the request went out as written.
+    responseData = {};
+    await expect(reviewSalesApproval(decision)).rejects.toThrow(/Invalid response/u);
+    expect(sentData()).toEqual(decision);
+  });
   it("preserves explicit null values used to clear account fields", async () => {
     const payload = {organizerId: "host-1", requestId: "request-123",
       expectedRevision: 1, patch: {assignedOwnerUid: null, nextAction: null}};

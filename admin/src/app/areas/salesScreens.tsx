@@ -4,18 +4,21 @@ import type {AdminAreaContext} from "../adminAreaKit";
 
 const SalesRouteScreen = lazy(() => import("../../features/sales/ui/SalesRouteScreen").then((m) => ({default: m.SalesRouteScreen})));
 
-const salesAreaPaths = {today: "sales", hosts: "sales-hosts", deals: "sales-deals", nominations: "nominations"} as const;
+const salesAreaPaths = {today: "sales", hosts: "sales-hosts", deals: "sales-deals", messages: "sales-messages", nominations: "nominations"} as const;
 
 /** One Sales area. A sales associate sees their own work; anyone else sees the team's. */
 export function renderSales(context: AdminAreaContext, area: keyof typeof salesAreaPaths) {
   const {adminRoles, mode, navigate, route, setError, setNotice, userUid} = context;
   const base = adminPathForNav(salesAreaPaths[area]);
   const selectedId = (area === "today" ? route.params.salesTaskId : area === "hosts" ? route.params.salesOrganizerId :
-    area === "nominations" ? route.params.nominationItemId : undefined) ?? null;
+    area === "nominations" ? route.params.nominationItemId : area === "messages" ? route.params.salesDraftId : undefined) ?? null;
   return (
     <SalesRouteScreen
       area={area}
       hostPage={route.salesHostPage}
+      messagesView={route.salesMessagesView}
+      onOpenMessages={(target) => navigate(`${adminPathForNav("sales-messages")}${target === "approve" ? "" : target === "send" ? "/send" :
+        `/${encodeURIComponent(target.draftId)}`}`)}
       isAdminOwner={mode === "sample" || adminRoles.includes("adminOwner")}
       onOpenHostPage={(organizerId, page) => navigate(`${adminPathForNav("sales-hosts")}/${encodeURIComponent(organizerId)}/${page}`)}
       onError={setError}

@@ -7,8 +7,9 @@ import {
   type OAuthDeps, type OAuthDoor,
 } from "../platform/agentAccess/oauth";
 import {
-  accessScope, approvalDelegation, assistantAuthUid, assistantClientId,
-  liveDelegation, prepareDelegation, type AccessRequest,
+  accessPermissions, accessScope, approvalDelegation, assistantAuthUid,
+  assistantClientId, liveDelegation, namedOrganizers, prepareDelegation,
+  type AccessPermission, type AccessRequest,
 } from "./access";
 
 // The Sales door's OAuth settings (see mcp.ts and README.md). The OAuth 2.1
@@ -68,7 +69,9 @@ export interface ConnectionRequestView {
   redirectHost: string;
   expiresAt: string;
   assistants: Array<{clientId: string; displayName: string;
-    delegation: {allowedActions: string[]; organizers: number | "queue";
+    delegation: {allowedActions: string[]; permissions: AccessPermission[];
+      organizers: number | "queue" | "all";
+      namedOrganizers: Array<{organizerId: string; name: string | null}>;
       expiresAt: string} | null}>;
 }
 
@@ -81,13 +84,15 @@ export async function readConnectionRequest(deps: OAuthDeps,
     .where("active", "==", true).limit(20).get()).docs;
   const assistants = await Promise.all(clients.map(async (doc) => {
     const live = (await liveDelegation(deps.db, doc.id, deps.now()))?.data;
-    const organizerIds = Array.isArray(live?.organizerIds) ?
-      live.organizerIds as string[] : [];
+    const named = await namedOrganizers(deps.db, live);
     return {clientId: doc.id, displayName: doc.id,
       delegation: live ? {
         allowedActions: (live.allowedActions as string[]) ?? [],
-        organizers: organizerIds.length ? organizerIds.length :
-          "queue" as const,
+        permissions: accessPermissions((live.allowedActions as string[]) ??
+          []).permissions,
+        organizers: live.hostScope === "all" ? "all" as const :
+          named.length ? named.length : "queue" as const,
+        namedOrganizers: named,
         expiresAt: String(live.expiresAt)} : null};
   }));
   return {requestId, clientName: pending.clientName,
@@ -194,6 +199,7 @@ export async function decideConnectionRequest(deps: ConnectionDecisionDeps,
           before: {accountExisted: client !== undefined},
           after: {delegationId: delegation.delegationId,
             allowedActions: delegation.allowedActions,
+            hostScope: scope.hostScope,
             organizers: delegation.organizerIds.length,
             expiresAt: delegation.expiresAt, source: "salesAssistant"},
         }, {docId: `assistant_${delegation.delegationId}`});

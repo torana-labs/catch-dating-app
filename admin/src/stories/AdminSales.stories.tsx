@@ -1,12 +1,17 @@
 import {brand} from "@catch/brand";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {sampleNominations} from "../features/sales/api/myNominationsRepository";
+import type {SalesApproval} from "../features/sales/api/salesApprovalsRepository";
+import type {SalesInHandOutreach} from "../features/sales/api/salesRepository";
 import type {SalesAccountDetail, SalesEvidence, SalesOpportunity, SalesTask} from "../features/sales/api/salesTypes";
 import {dealColumn, dealColumns} from "../features/sales/controllers/salesLabels";
+import type {SalesApprovalsController} from "../features/sales/controllers/useSalesApprovalsController";
+import type {SalesOutreachController} from "../features/sales/controllers/useSalesOutreachController";
 import {MyNominationsScreen} from "../features/sales/ui/MyNominationsScreen";
 import {SalesDealsScreen} from "../features/sales/ui/SalesDealsScreen";
 import {SalesHostCommercialWorkspace, type SalesHostCommercialModel} from "../features/sales/ui/SalesHostCommercialWorkspace";
 import {SalesHostsScreen} from "../features/sales/ui/SalesHostsScreen";
+import {SalesMessagesScreen} from "../features/sales/ui/SalesMessagesScreen";
 import {SalesTodayScreen} from "../features/sales/ui/SalesTodayScreen";
 
 const meta = {
@@ -49,6 +54,46 @@ const harbor: SalesAccountDetail = {
   tasks: [tasks[0]!],
 };
 
+const approvals: SalesApproval[] = [["harbor", "quaysidesupper", "You host a quiz night twice a month in Bandra."],
+  ["seaside", "seaside.sessions", "Your last beach concert had a waitlist."], ["northside", "northside.walks", "You run guided walks most Sundays."]]
+  .map(([organizerId, recipient, claim], index) => {
+    const text = `${claim}\n\nWould a page that takes bookings and keeps a waitlist help with the next one?`;
+    return {draftId: `draft-${index}`, organizerId: organizerId!, organizerName: names.get(organizerId!)!, contactName: index ? null : "Kavya Rao",
+      channel: "instagram_dm", recipient: recipient!, subject: null, text, sendText: `${text}\n\nhttps://example.com/hosts/${organizerId}`,
+      contentHash: String(index).repeat(64), edited: index === 1, purpose: "first_message", createdAt: iso(-2 + index),
+      evidence: [{claim: claim!, sources: [{sourceRef: `https://example.com/${organizerId}/events`, observedAt: iso(-3), excerpt: claim!}]}],
+      problem: index === 2 ? "The evidence for this message is out of date. Draft it again." : null};
+  });
+const inHand: SalesInHandOutreach[] = [{draftId: "draft-9", organizerId: "sunday", organizerName: "The Saffron Table", opportunityId: "o9",
+  channel: "instagram_dm", instagramHandle: "saffron.table", recipientType: "organizer_account", subject: null, newThread: true,
+  text: "Your supper on the 12th sold out in a day.\n\nWould a waitlist help with the next one?", contentHash: "9".repeat(64),
+  leasedAt: iso(0), leaseExpiresAt: iso(0.02), leaseExpired: false}];
+const messages = {approvals: {approvals, waiting: 3, moreWaiting: false}, approvalsFailed: false, retryApprovals: noop, inHand, onOpen: noop};
+const approvalsController = {approvals: {data: messages.approvals, isError: false, refetch: noop}, rows: approvals, next: approvals[1]!, waiting: 3,
+  moreWaiting: false, selected: approvals[0]!, position: {index: 1, of: 3, previous: null, next: "draft-1"}, approve: done, reject: done, edit: done,
+  isSaving: false} as unknown as SalesApprovalsController;
+const outreachController = {status: {isError: false, isPending: false, refetch: noop, data: {waiting: 4, leased: 1, sendable: 3, drafts: {pending: 3, rejected: 1},
+  policy: {startingDailyCap: 5, weeklyIncrease: 5, maximumDailyCap: 20, followUpDays: 7, timeZone: "Asia/Kolkata", effectiveFrom: iso(-7), revision: 1},
+  quota: {day: "2026-11-01", cap: 5, newThreadsUsed: 1, newThreadsRemaining: 4}, unconfirmed: {count: 1, items: [{draftId: "draft-8", organizerId: "moonmoth",
+    organizerName: "Moonmoth", channel: "instagram_dm", clientId: "example-agent", leasedAt: iso(-2), leaseExpiresAt: iso(-2)}]}}},
+items: inHand, held: "1 held: already messaged recently (1)", takeNext: done, report: done, isSaving: false} as unknown as SalesOutreachController;
+
+export const SalesMessagesStory: Story = {
+  name: "Messages · to approve",
+  beforeEach: pinClock,
+  parameters: {catchComponent: {id: "route_sales_messages", states: ["to-approve", "exact-text", "evidence", "review-dock"]}},
+  render: () => <SalesMessagesScreen approvals={approvalsController} outreach={outreachController} view="approve" onView={noop}
+    selectedDraftId="draft-0" onSelect={noop} />,
+};
+
+export const SalesMessagesSendStory: Story = {
+  name: "Messages · to send",
+  beforeEach: pinClock,
+  parameters: {catchComponent: {id: "workspace_sales_outreach", states: ["in-hand", "unconfirmed", "held"]}},
+  render: () => <SalesMessagesScreen approvals={approvalsController} outreach={outreachController} view="send" onView={noop}
+    selectedDraftId={null} onSelect={noop} />,
+};
+
 export const SalesTodayStory: Story = {
   name: "Today · a sales associate",
   beforeEach: pinClock,
@@ -56,16 +101,20 @@ export const SalesTodayStory: Story = {
   render: () => (
     <SalesTodayScreen selectedTaskId="t1" onSelect={noop} model={{scope: "week", setScope: noop, kind: null, setKind: noop, rows: tasks,
       counts: {due: 3, week: 5, later: 0, kinds: {reply: 1, follow_up: 2, review: 1, pilot: 1}}, selected: tasks[0]!, nextTask: tasks[1]!,
-      position: {index: 1, of: 5}, logAndComplete: done, snooze: done, complete: done, isSaving: false, account: harbor, names}} />
+      position: {index: 1, of: 5}, logAndComplete: done, snooze: done, complete: done, isSaving: false, account: harbor, names, messages}} />
   ),
 };
 
 const hostsModel = {query: "", setQuery: noop, validSearch: true, researchStatus: null, setResearchStatus: noop, mineOnly: false, setMineOnly: noop, hasNextPage: false, hasPreviousPage: false, nextPage: noop, previousPage: noop,
+  isLoading: false, isFailed: false, isSearching: false, retry: noop, offset: 0, hostFailed: false, retryHost: noop, savePerson: async () => true,
   tab: "overview" as const, setTab: noop,
   privateFields: [{fieldId: "sales.who_decides", label: "Who decides", type: "string" as const, recordType: "account" as const, helpText: "the person who says yes", revision: 1}],
   privateFieldsLoading: false, privateFieldsFailed: false, retryPrivateFields: noop, saveCustomValue: async () => true,
   contacts: [{contactId: "c1", displayName: "Kavya Rao", relationship: {revision: 1, role: "Founder", decisionInfluence: "decision_maker" as const,
-    primary: true, contactabilityStatus: "unknown" as const, sendAuthority: false as const}}],
+    primary: true, contactabilityStatus: "unknown" as const, sendAuthority: false as const,
+    endpoints: [{kind: "email" as const, value: "kavya@quaysidesupper.example", verificationStatus: "unverified" as const},
+      {kind: "instagram" as const, value: "kavya.hosts", verificationStatus: "unverified" as const},
+      {kind: "website" as const, value: "https://quaysidesupper.example", verificationStatus: "unverified" as const}]}}],
   logActivity: async () => true, addNextStep: async () => true, completeNextStep: async () => true, saveDeal: async () => true, saveHost: async () => true, addPerson: async () => true,
   evidence: [{evidenceId: "e1", organizerId: "harbor", contactId: null, claimKey: "identity" as const, signalId: null, sourceType: "public_web" as const,
     sourceRef: "instagram.com/quaysidesupper", observedAt: "2026-10-30T09:00:00.000Z", validThrough: null, confidence: "high" as const,

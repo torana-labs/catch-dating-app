@@ -349,7 +349,8 @@ test("with no assistant account, one approval creates it with 90 days of access"
   assert.equal(delegation.clientId, client.clientId);
   assert.equal(delegation.actorUid, "owner-uid");
   assert.equal(delegation.expiresAt, "2027-03-21T10:00:00.000Z");
-  assert.deepEqual(delegation.organizerIds, []);
+  assert.deepEqual([delegation.organizerIds, delegation.hostScope],
+    [[], "all"]);
   assertMatchesContract("assistant_clients.schema.json", client);
   assertMatchesContract("assistant_delegations.schema.json", delegation);
   assert.deepEqual(named("adminAuditLogs/").map((doc) => doc.action),
@@ -375,8 +376,8 @@ test("an approval that can't be granted creates nothing", async () => {
     decideConnectionRequest(f.oauthDeps, ownerUid,
       {requestId, decision: "approve", ...rest});
   await assert.rejects(approve({}), /Choose what this assistant may do/u);
-  await assert.rejects(approve({access: {permissions: ["draft"]}}),
-    /Name the organizers/u);
+  await assert.rejects(approve({access: {permissions: []}}),
+    /Tick at least one/u);
   await assert.rejects(approve({clientId: "nobody"}),
     /active assistant account/u);
   assert.equal(f.accounts.length, 0);
@@ -415,18 +416,24 @@ test("new access for an existing account replaces what it had", async () => {
     method: "tools/list"});
   assert.deepEqual(((listed.body as {result: {tools: Array<{name: string}>}})
     .result.tools).map((tool) => tool.name),
-  ["outreach_status", "drafting_catalog", "drafting_job", "outreach_next",
+  ["outreach_status", "drafting_catalog", "drafting_job",
+    "drafting_drafts", "activities_log", "outreach_next",
     "outreach_confirm", "drafting_saveClause", "drafting_generate"]);
 });
 
 test("every permission is a set of actions a delegation may hold", () => {
-  const scope = accessScope({permissions: ["send", "draft", "demo", "records"],
-    organizerIds: ["host-one", "host-one"]});
-  assert.ok("allowedActions" in scope);
-  assert.deepEqual(scope.organizerIds, ["host-one"]);
-  assert.ok(scope.allowedActions.length <= 20);
-  assert.deepEqual(scope.allowedActions.filter((action) =>
-    !ASSISTANT_ACTIONS.includes(action)), []);
+  const permissions = ["send", "draft", "demo", "records"] as const;
+  for (const organizerIds of [undefined, ["host-one"]]) {
+    const scope = accessScope({permissions: [...permissions], organizerIds});
+    assert.ok("allowedActions" in scope);
+    assert.ok(scope.allowedActions.length <= 40);
+    assert.deepEqual(scope.allowedActions.filter((action) =>
+      !ASSISTANT_ACTIONS.includes(action)), []);
+    // Approving, exporting, merging and lifting holds stay with people.
+    assert.deepEqual(scope.allowedActions.filter((action) =>
+      /review|policy|template|suppression|contactability|export|merge|import/iu
+        .test(action)), []);
+  }
 });
 
 test("MCP without a valid token points the client at the OAuth metadata", async () => {

@@ -114,7 +114,8 @@
     "status": {
       "enum": [
         "pending_review",
-        "approved"
+        "approved",
+        "rejected"
       ]
     },
     "createdAt": {
@@ -190,6 +191,50 @@
           "minimum": 1
         },
         "renderedDraftId": {
+          "$ref": "#/definitions/id"
+        }
+      }
+    },
+    "reviewReason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 500,
+      "description": "Why a reviewer rejected it, for whoever drafted it."
+    },
+    "edit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject",
+        "text",
+        "contentHash",
+        "editedAt",
+        "editedBy"
+      ],
+      "description": "A reviewer's own wording, used in place of the draft's. The draft itself never changes; an edit always needs approval.",
+      "properties": {
+        "subject": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 160
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "contentHash": {
+          "$ref": "#/definitions/hash"
+        },
+        "editedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "editedBy": {
           "$ref": "#/definitions/id"
         }
       }

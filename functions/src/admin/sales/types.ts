@@ -43,6 +43,8 @@ export interface SalesPrincipal {
   readEndpoints?: boolean;
   /** A delegated client limited to the outreach queue, across organizers. */
   queueWide?: boolean;
+  /** A delegated client the Owner gave every Sales host. */
+  allHosts?: boolean;
 }
 
 export interface SalesAccount {
@@ -90,6 +92,8 @@ export interface SalesTask {
   dueAt: string | null;
   ownerUid: string;
   status: SalesTaskStatus;
+  /** The message this follow-up is for; it needs no reviewed person. */
+  sentActivityId?: string;
   createdAt: string;
   updatedAt: string;
   updatedBy: string;
@@ -159,6 +163,14 @@ export interface SalesActivity {
   /** Set on a send confirmed from the outreach queue. */
   draftId?: string;
   recipientType?: "organizer_account" | "person";
+  /** The follow-up a recorded message opened. */
+  followUpTaskId?: string;
+  /** Local date a message logged outside the queue counts against the cap. */
+  newConversationDate?: string;
+  /** Recorded on a later local date than it happened. */
+  backfilled?: true;
+  /** The assistant client that logged it; absent for an employee. */
+  loggedByClientId?: string;
 }
 
 export interface SalesCustomField {

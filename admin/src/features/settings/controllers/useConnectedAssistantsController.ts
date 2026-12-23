@@ -5,7 +5,7 @@ import {listConnectedAssistants, updateConnectedAssistant} from "../api/assistan
 
 const queryKey = ["settings", "connected-assistants"];
 
-/** Settings → Assistants: the assistants with access to Sales, and the Owner's renew and revoke. */
+/** Settings → Assistants: the assistants with access to Sales, and the Owner's renew, change and revoke. */
 export function useConnectedAssistantsController({enabled, onError}: {
   enabled: boolean;
   onError: (message: string | null) => void;
@@ -16,12 +16,14 @@ export function useConnectedAssistantsController({enabled, onError}: {
   const change = useMutation({mutationFn: updateConnectedAssistant});
   const update = useCallback(async (input: Parameters<typeof updateConnectedAssistant>[0]) => {
     const token = beginOperation();
-    if (!token) return;
+    if (!token) return false;
     onError(null);
     try {
       await change.mutateAsync(input);
+      return true;
     } catch (error) {
       onError(error instanceof Error ? error.message : "The change could not be saved.");
+      return false;
     } finally {
       // A refused change means the list was out of date, so reload either way.
       await client.invalidateQueries({queryKey});

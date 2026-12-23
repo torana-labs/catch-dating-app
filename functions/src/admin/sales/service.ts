@@ -15,6 +15,8 @@ import {createAdminAuditLogInTransaction} from "../../platform/adminAudit";
 import {validateSalesAction, validateSalesRead} from "./schemas";
 import {newSalesAccount} from "./account";
 import {salesLifecycle} from "./lifecycle";
+import {salesError} from "./errors";
+import {hostChannels, hostHolds, searchHosts} from "./hostDirectory";
 import {invalidateFitQueueInTransaction} from "../salesFitQueue/service";
 import {proposeSalesEvidence, reviewSalesEvidenceProposal,
   listSalesEvidenceProposals, type ReviewProposalInput} from
@@ -27,6 +29,7 @@ import {
   listSalesImports,
   previewSalesImport,
   type ImportApply,
+  type ImportDeps,
   type ImportPacket,
 } from "./imports";
 import {forecastSalesImport, type ForecastInput} from "./importForecast";
@@ -53,9 +56,13 @@ import {
   type EvidenceInput,
 } from "./records";
 import {prepareReply} from "./replies";
+import {opensNewConversation, prepareSentMessage, readMessageHistory} from
+  "./sentMessages";
 import {QUEUE_WIDE_ACTIONS,
   confirmOutreach,
+  localDate,
   nextOutreach,
+  outreachPolicy,
   outreachStatus,
   saveOutreachPolicy,
   saveOutreachTemplates,
@@ -94,12 +101,16 @@ const receiptCollection = "salesActionReceipts";
 const outboundTaskKinds = new Set(["follow_up", "demo"]);
 const terminalOpportunityStages = new Set(["closed_won", "closed_lost"]);
 const maxScopedOrganizers = 30;
+/** How far a sender's clock may run ahead. */
+const CLOCK_GRACE_MS = 5 * 60_000;
 
 export interface SalesServiceDeps {
   firestore: () => FirebaseFirestore.Firestore;
   now: () => Date;
   /** The do-not-list check for outreach; tests stand in for the registry. */
   outreachSuppression?: OutreachSuppressionCheck;
+  /** The import's identity lookup and do-not-list check, for tests. */
+  importDeps?: Partial<ImportDeps>;
   authorizeInTransaction?: (
     tx: FirebaseFirestore.Transaction,
     db: FirebaseFirestore.Firestore,
@@ -163,7 +174,7 @@ interface LogActivityPayload {
   requestId: string;
   opportunityId?: string;
   type: SalesActivity["type"];
-  channel?: "email" | "whatsapp" | "other";
+  channel?: "email" | "whatsapp" | "instagram_dm" | "other";
   attestation?: "sent_elsewhere_by_actor";
   occurredAt: string;
   note: string;
@@ -233,12 +244,15 @@ export async function executeSalesAction(
   const input = payload as MutationPayload;
   const organizerId = "organizerId" in input ? input.organizerId : null;
   authorize(principal, action, organizerId);
-  if (isAssignedSalesStaff(principal) && action === "hosts.update") {
+  if ((isAssignedSalesStaff(principal) || principal.clientId) &&
+      action === "hosts.update") {
     const patch = (input as UpdateHostPayload).patch;
     if (Object.keys(patch).some((key) =>
       !["summary", "nextAction"].includes(key))) {
-      throw new HttpsError("permission-denied",
-        "Owner review is required for assignment or qualification changes.");
+      throw salesError("permission-denied", "owner_review_required",
+        "Owner review is required for assignment or qualification changes.",
+        "Change only summary and nextAction. An employee sets the rest in " +
+        "Sales.");
     }
   }
   assertSalesFinanceAuthority(principal, action, payload);
@@ -400,11 +414,12 @@ export async function executeSalesAction(
       break;
     case "imports.apply":
       result = "held" in input ?
-        await applyHeldLead(tx, db, principal, input, timestamp) :
+        await applyHeldLead(tx, db, principal, input, timestamp,
+          deps.importDeps) :
         "dismiss" in input ?
           await dismissHeldLead(tx, db, principal, input, timestamp) :
           await applySalesImport(tx, db, principal, input as ImportApply,
-            timestamp);
+            timestamp, deps.importDeps);
       break;
     case "imports.history.apply":
       result = await applySalesImportHistory(tx, db, principal,
@@ -556,7 +571,7 @@ export async function executeSalesRead(
     response = await executeCommercialRead(db, principal, action, input);
     break;
   case "hosts.search":
-    response = await searchHosts(db, principal, input);
+    response = await listHosts(db, principal, input);
     break;
   case "hosts.get":
     response = await getHost(db, principal, input.organizerId as string,
@@ -627,7 +642,8 @@ export async function executeSalesRead(
     response = await listSalesEvidence(db, input);
     break;
   case "outreach.status":
-    response = await outreachStatus(db, principal, deps.now().toISOString());
+    response = await outreachStatus(db, principal, deps.now().toISOString(),
+      deps.outreachSuppression);
     break;
   case "fields.list": {
     const snapshot = await db
@@ -835,7 +851,10 @@ async function upsertTask(
   }
   const contactId = input.task.contactId === undefined ?
     current?.contactId ?? null : input.task.contactId;
-  if (input.task.status === "open" && outboundTaskKinds.has(input.task.kind)) {
+  // The follow-up of a recorded message can be moved without a person: the
+  // message may have gone to the organizer's own account.
+  if (input.task.status === "open" &&
+      outboundTaskKinds.has(input.task.kind) && !current?.sentActivityId) {
     if (!contactId) {
       throw new HttpsError(
         "failed-precondition",
@@ -858,6 +877,8 @@ async function upsertTask(
     revision: (current?.revision ?? 0) + 1,
     ...input.task,
     contactId,
+    ...(current?.sentActivityId ?
+      {sentActivityId: current.sentActivityId} : {}),
     createdAt: current?.createdAt ?? now,
     updatedAt: now,
     updatedBy: principal.uid,
@@ -942,6 +963,12 @@ async function upsertOpportunity(
   return {opportunity};
 }
 
+/**
+ * Logs what happened with a host. A message sent outside the queue counts
+ * like one from it: the deal moves, a follow-up opens and a conversation
+ * opened today takes a place under the daily limit. A reply closes the
+ * follow-ups of the messages before it.
+ */
 async function logActivity(
   tx: FirebaseFirestore.Transaction,
   db: FirebaseFirestore.Firestore,
@@ -949,80 +976,141 @@ async function logActivity(
   input: LogActivityPayload,
   now: string,
 ): Promise<Record<string, unknown>> {
-  // A queue-wide client names no organizers, so it logs only replies, and the
-  // deal comes from the message answered, never from the client.
-  if (principal.queueWide &&
-      (input.type !== "reply" || input.opportunityId)) {
-    throw new HttpsError("permission-denied",
-      "A queue delegation logs only replies, without a deal.");
-  }
-  const accountRef = db.collection(accountCollection).doc(input.organizerId);
-  const activityKey = `${principal.uid}\u0000${input.requestId}`;
-  const activityId = `activity-${sha(activityKey).slice(0, 24)}`;
-  const activityRef = db.collection(activityCollection).doc(activityId);
-  const accountSnap = await tx.get(accountRef);
-  requiredAccount(accountSnap);
-  const manualOutbound = input.type === "outreach_sent_manual";
-  if (
-    manualOutbound !==
-    (!!input.channel && input.attestation === "sent_elsewhere_by_actor")
-  ) {
-    throw new HttpsError(
-      "invalid-argument",
+  const {organizerId, type} = input;
+  const sent = type === "outreach_sent_manual";
+  assertLogScope(principal, input);
+  const account = requiredAccount(await tx.get(
+    db.collection(accountCollection).doc(organizerId)));
+  if (sent !==
+    (!!input.channel && input.attestation === "sent_elsewhere_by_actor")) {
+    throw salesError("invalid-argument", "message_details_required",
       "Manual outbound logs need channel and actor attestation only.",
-    );
+      "Send channel, and attestation \"sent_elsewhere_by_actor\".");
   }
-  if (!manualOutbound && (input.channel || input.attestation)) {
-    throw new HttpsError(
-      "invalid-argument",
+  if (!sent && (input.channel || input.attestation)) {
+    throw salesError("invalid-argument", "message_details_not_allowed",
       "Channel and attestation belong only to manual outbound logs.",
-    );
+      "Leave out channel and attestation, or log a sent message.");
   }
   if (input.opportunityId) {
     const opportunitySnap = await tx.get(
-      db.collection(opportunityCollection).doc(input.opportunityId),
-    );
-    if (
-      !opportunitySnap.exists ||
-      opportunitySnap.data()?.organizerId !== input.organizerId
-    ) {
-      throw new HttpsError(
-        "failed-precondition",
-        "Activity opportunity does not belong to this organizer.",
-      );
+      db.collection(opportunityCollection).doc(input.opportunityId));
+    if (!opportunitySnap.exists ||
+      opportunitySnap.data()?.organizerId !== organizerId) {
+      throw new HttpsError("failed-precondition",
+        "Activity opportunity does not belong to this organizer.");
     }
   }
-  // A reply answers the messages before it: their follow-ups close and the
-  // deal moves into conversation, in this same transaction.
-  const reply = input.type === "reply" ?
-    await prepareReply(tx, db, principal, {organizerId: input.organizerId,
-      opportunityId: input.opportunityId ?? null, requestId: input.requestId,
-      occurredAt: input.occurredAt, now}) : null;
-  if (principal.queueWide &&
-      !reply?.answeredClientIds.includes(String(principal.clientId))) {
-    throw new HttpsError("permission-denied",
-      "Log a reply only from an organizer you messaged before it.");
-  }
+  const activityId = `activity-${
+    sha(`${principal.uid}\u0000${input.requestId}`).slice(0, 24)}`;
+  const activityRef = db.collection(activityCollection).doc(activityId);
   const activity: SalesActivity = {
     schemaVersion: 1,
     classification: "sales_private",
     activityId,
-    organizerId: input.organizerId,
-    opportunityId: input.opportunityId ?? reply?.opportunityId ?? null,
-    type: input.type,
-    channel: manualOutbound ? (input.channel ?? null) : null,
-    outcome: manualOutbound ? "actor_attested_sent" : null,
+    organizerId,
+    opportunityId: input.opportunityId ?? null,
+    type,
+    channel: sent ? (input.channel ?? null) : null,
+    outcome: sent ? "actor_attested_sent" : null,
     providerConfirmed: false,
     occurredAt: input.occurredAt,
     recordedAt: now,
     note: input.note,
     actorUid: principal.uid,
   };
-  tx.create(activityRef, activity);
-  if (!reply) return {activity};
-  reply.apply();
-  return {activity, closedTaskIds: reply.closedTaskIds,
-    opportunityStage: reply.opportunityStage};
+  if (!sent && type !== "reply") {
+    tx.create(activityRef, activity);
+    return {activity};
+  }
+  if (Date.parse(input.occurredAt) > Date.parse(now) + CLOCK_GRACE_MS) {
+    throw salesError("invalid-argument", "date_in_future",
+      "A message can't be dated in the future.",
+      "Send the time it was sent or received.");
+  }
+  const [history, policy] = await Promise.all([
+    readMessageHistory(tx, db, organizerId), outreachPolicy(tx, db)]);
+  const sameKind: SalesActivity[] = sent ? history.sends.flatMap((send) =>
+    send.activity && send.activity.channel === input.channel ?
+      [send.activity] : []) : history.replies;
+  const recorded = sameKind.find((row) =>
+    Date.parse(row.occurredAt) === Date.parse(input.occurredAt));
+  if (recorded) return {activity: recorded, alreadyRecorded: true};
+  const zone = policy?.timeZone ?? "UTC";
+  const today = localDate(new Date(now), zone);
+  const day = localDate(new Date(input.occurredAt), zone);
+  const marks = {
+    ...(day < today ? {backfilled: true as const} : {}),
+    ...(principal.clientId ? {loggedByClientId: principal.clientId} : {})};
+  if (!sent) {
+    const reply = await prepareReply(tx, db, principal, {organizerId,
+      opportunityId: activity.opportunityId, requestId: input.requestId,
+      history, occurredAt: input.occurredAt, now});
+    if (principal.queueWide &&
+        !reply.answeredClientIds.includes(String(principal.clientId))) {
+      throw salesError("permission-denied", "not_your_message",
+        "Log a reply only from an organizer you messaged before it.",
+        "Ask an employee to log this reply.");
+    }
+    if (!reply.answersMessage) {
+      throw salesError("failed-precondition", "no_earlier_message",
+        "No message to this host is on record before this reply.",
+        "Log the message they answered first, then the reply. For contact " +
+        "they started, log a note.");
+    }
+    const logged = {...activity, ...marks,
+      opportunityId: activity.opportunityId ?? reply.opportunityId};
+    tx.create(activityRef, logged);
+    reply.apply();
+    return {activity: logged, closedTaskIds: reply.closedTaskIds,
+      opportunityStage: reply.opportunityStage};
+  }
+  const inHand = history.queue.find((entry) => entry.state === "leased");
+  if (inHand && (principal.clientId ||
+      inHand.lease?.channel === input.channel)) {
+    throw salesError("failed-precondition", "message_in_hand",
+      "A message to this host from the outreach queue is waiting for its " +
+      "report.", "Report it with outreach.confirm instead of logging it.");
+  }
+  const newConversation = day === today &&
+    opensNewConversation(history, today);
+  const effects = await prepareSentMessage(tx, db, principal, {account,
+    activityId, requestId: input.requestId, history,
+    occurredAt: input.occurredAt, now,
+    opportunityId: activity.opportunityId, contactId: null,
+    followUpDays: policy?.followUpDays ?? null,
+    followUpTaskId: `task-${sha(`sent\u0000${activityId}`).slice(0, 24)}`});
+  const logged: SalesActivity = {...activity, ...marks,
+    opportunityId: effects.opportunityId,
+    ...(effects.followUpTaskId ?
+      {followUpTaskId: effects.followUpTaskId} : {}),
+    ...(newConversation ? {newConversationDate: today} : {})};
+  tx.create(activityRef, logged);
+  effects.apply();
+  return {activity: logged, followUpTaskId: effects.followUpTaskId,
+    followUpDueAt: effects.followUpDueAt,
+    closedTaskIds: effects.closedTaskIds,
+    opportunityStage: effects.opportunityStage,
+    countsTowardDailyLimit: newConversation};
+}
+
+/** Which activities an assistant may log with the permissions it has. */
+function assertLogScope(principal: SalesPrincipal, input: LogActivityPayload):
+  void {
+  // An older queue delegation names no organizers, so it logs only replies,
+  // and the deal comes from the message answered, never from the client.
+  if (principal.queueWide && (input.type !== "reply" || input.opportunityId)) {
+    throw salesError("permission-denied", "wider_access_required",
+      "A queue delegation logs only replies, without a deal.",
+      "The Owner can widen this assistant's access in Admin, at Settings → " +
+      "Assistants.");
+  }
+  if (principal.clientId && !principal.allowedActions?.includes("hosts.get") &&
+      !["reply", "outreach_sent_manual"].includes(input.type)) {
+    throw salesError("permission-denied", "records_access_required",
+      "This assistant logs only messages it sent and replies to them.",
+      "The Owner can allow Sales records in Admin, at Settings → Assistants.");
+  }
 }
 
 async function createField(
@@ -1148,74 +1236,16 @@ async function setFieldValue(
   };
 }
 
-async function searchHosts(
+async function listHosts(
   db: FirebaseFirestore.Firestore,
   principal: SalesPrincipal,
   input: Record<string, unknown>,
 ): Promise<Record<string, unknown>> {
-  const limit = Number(input.limit ?? 25);
-  const words = typeof input.query === "string" ?
-    searchWords(input.query) : null;
-  const scope = scopeIds(principal);
-  const cursorState = decodeCursor(
-    input.cursor,
-    principal,
-    "hosts.search",
-    input,
-  );
-  let query: FirebaseFirestore.Query = db.collection(accountCollection);
-  if (scope) {
-    query = query.where(admin.firestore.FieldPath.documentId(), "in", scope);
-  }
-  if (words) {
-    query = query.where("searchTokens", "array-contains", words.indexed);
-  }
-  if (typeof input.ownerUid === "string") {
-    query = query.where("assignedOwnerUid", "==", input.ownerUid);
-  }
-  if (typeof input.researchStatus === "string") {
-    query = query.where("researchStatus", "==", input.researchStatus);
-  }
-  query = query.orderBy(admin.firestore.FieldPath.documentId());
-  if (cursorState) query = query.startAfter(cursorState);
-  const snapshot = await query.limit(limit + 1).get();
-  // Firestore matches one word; the rest are checked here, so a page can hold
-  // fewer rows than its limit and still have a next page.
-  const page = snapshot.docs.slice(0, limit).filter((doc) => !words ||
-    words.matches((doc.data() as SalesAccount).searchTokens));
-  const facts = page.length === 0 ? [] : await db.getAll(...page.map((doc) =>
-    db.collection("organizerGrowthFacts").doc(doc.id)));
-  const rows = page.map((doc, index) => {
-    const account = doc.data() as SalesAccount;
-    return {
-      organizerId: account.organizerId,
-      name: account.name,
-      city: account.city,
-      market: account.market,
-      marketLabel: account.marketLabel ?? null,
-      eventTypes: account.eventTypes,
-      researchStatus: account.researchStatus,
-      suppressionStatus: account.suppressionStatus,
-      duplicateReviewRequired: account.duplicateReviewRequired,
-      fitLabel: null,
-      stage: null,
-      lifecycle: salesLifecycle(facts[index]?.data()),
-      assignedOwnerUid: account.assignedOwnerUid,
-      nextAction: account.nextAction,
-    };
-  });
-  return {
-    rows,
-    nextCursor:
-      snapshot.size > limit ?
-        encodeCursor(
-          snapshot.docs[limit - 1].id,
-          principal,
-          "hosts.search",
-          input,
-        ) :
-        null,
-  };
+  const {rows, lastId} = await searchHosts(db, scopeIds(principal),
+    {...input, limit: Number(input.limit ?? 25)},
+    decodeCursor(input.cursor, principal, "hosts.search", input));
+  return {rows, nextCursor: lastId ?
+    encodeCursor(lastId, principal, "hosts.search", input) : null};
 }
 
 async function getHost(
@@ -1271,8 +1301,11 @@ async function getHost(
     tasksSnap.docs.map((doc) => doc.data() as SalesTask),
     now,
   );
+  const channels = await hostChannels(db, organizerId, organizer, now);
   return {
     account: publicAccountShape(account),
+    channels,
+    holds: hostHolds(account, channels),
     organizerSummary: {
       name: safeString(organizer.name, 160) ?? account.name,
       city: safeString(organizer.cityName, 160),
@@ -1318,6 +1351,10 @@ async function listRecords<T extends { organizerId: string }>(
     if (typeof input[field] === "string") {
       query = query.where(field, "==", input[field]);
     }
+  }
+  if (typeof input.dueBefore === "string") {
+    query = query.where(sortField, "<=",
+      new Date(input.dueBefore).toISOString());
   }
   query = query
     .orderBy(sortField)
@@ -1395,6 +1432,7 @@ async function filterVisibleTasks(
           (task) =>
             task.status === "open" &&
             outboundTaskKinds.has(task.kind) &&
+            !task.sentActivityId &&
             task.contactId,
         )
         .map((task) => `${task.organizerId}\u0000${task.contactId}`),
@@ -1416,6 +1454,8 @@ async function filterVisibleTasks(
     if (task.status !== "open" || !outboundTaskKinds.has(task.kind)) {
       return true;
     }
+    // A message already went out, so its follow-up stands on its own.
+    if (task.sentActivityId) return true;
     return (
       !!task.contactId &&
       reviewed.get(`${task.organizerId}\u0000${task.contactId}`) === true
@@ -1473,10 +1513,10 @@ function requiredAccount(
 
 function expectRevision(actual: number, expected: number): void {
   if (actual !== expected) {
-    throw new HttpsError(
-      "aborted",
+    throw salesError("aborted", "record_changed",
       `Record changed since review; current revision is ${actual}.`,
-    );
+      "Read the record again, then retry with its current revision and a " +
+      "new requestId.");
   }
 }
 
@@ -1515,10 +1555,9 @@ function assertOpportunityTransition(
     ].includes(next) &&
     (!nextStep || !nextStepAt)
   ) {
-    throw new HttpsError(
-      "failed-precondition",
+    throw salesError("failed-precondition", "next_step_required",
       "Active opportunity stage requires a dated next step.",
-    );
+      "Send nextStep and nextStepAt with the stage.");
   }
   if (next === "closed_won" && !hasFinanceProof) {
     throw new HttpsError(
@@ -1614,10 +1653,17 @@ function authorize(
     throw new HttpsError("permission-denied",
       "A queue delegation covers only the outreach queue.");
   }
+  if (principal.allHosts &&
+      (!principal.clientId || principal.queueWide ||
+        principal.organizerIds?.length)) {
+    throw new HttpsError("permission-denied",
+      "Sales delegation scope is incomplete.");
+  }
   if (
     principal.organizerIds &&
     organizerId &&
     !principal.queueWide &&
+    !principal.allHosts &&
     !principal.organizerIds.includes(organizerId)
   ) {
     throw new HttpsError(
@@ -1650,6 +1696,7 @@ function requireDelegationHooks(
 
 function scopeIds(principal: SalesPrincipal): string[] | null {
   if (!principal.organizerIds && !principal.clientId) return null;
+  if (principal.allHosts) return null;
   const scope = [...new Set(principal.organizerIds ?? [])];
   if (scope.length === 0 || scope.length > maxScopedOrganizers) {
     throw new HttpsError(
@@ -1702,42 +1749,6 @@ function safeString(value: unknown, maxLength: number): string | null {
     null;
 }
 
-function searchTokens(...values: Array<string | null>): string[] {
-  const words = values
-    .filter((value): value is string => !!value)
-    .flatMap((value) =>
-      value
-        .normalize("NFKD")
-        .toLowerCase()
-        .split(/[^a-z0-9]+/)
-        .filter((word) => word.length >= 2),
-    );
-  return [...new Set(words)].slice(0, 40);
-}
-
-/**
- * What a typed name searches for. The longest finished word goes to the index;
- * every word must then match, the last one by its start while it's typed.
- */
-function searchWords(value: string): {
-  indexed: string; matches: (tokens: string[]) => boolean;
-} {
-  const words = searchTokens(value);
-  if (!words.length) {
-    throw new HttpsError(
-      "invalid-argument",
-      "Search query has no usable token.",
-    );
-  }
-  const finished = words.length > 1 ? words.slice(0, -1) : words;
-  const indexed = finished.reduce((longest, word) =>
-    word.length > longest.length ? word : longest);
-  const last = words[words.length - 1];
-  return {indexed, matches: (tokens) =>
-    finished.every((word) => tokens.includes(word)) &&
-    tokens.some((token) => token.startsWith(last))};
-}
-
 function sha(value: string): string {
   return createHash("sha256").update(value).digest("hex");
 }
@@ -1779,6 +1790,7 @@ function cursorHash(
       clientId: principal.clientId ?? null,
       delegationId: principal.delegationId ?? null,
       organizerIds: principal.organizerIds ?? null,
+      allHosts: principal.allHosts ?? false,
       action,
       filters,
     }),

@@ -29,6 +29,10 @@
         "completed",
         "cancelled"
       ]
+    },
+    "dueBefore": {
+      "type": "string",
+      "format": "date-time"
     }
   }
 }

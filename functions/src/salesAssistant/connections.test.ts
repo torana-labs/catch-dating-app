@@ -8,7 +8,7 @@ import {Timestamp} from "firebase-admin/firestore";
 import {FakeFirestore, type FakeData} from "../shared/testing/fakeFirestore";
 import {accessPermissions, accessScope, liveDelegation} from "./access";
 import {
-  listAssistantConnections, renewAssistantConnection,
+  changeAssistantAccess, listAssistantConnections, renewAssistantConnection,
   revokeAssistantConnection,
 } from "./connections";
 
@@ -79,34 +79,98 @@ test("the list says what each assistant may do, where, and until when", async ()
     // Ended access stays listed so the Owner can renew it.
     {clientId: "drafter", appName: null, connected: false, lastActiveAt: null,
       permissions: ["draft"], otherActions: ["hosts.get"],
+      missingActions: [],
       organizers: [{organizerId: "org-one", name: "Example Run Club"},
         {organizerId: "org-two", name: null}],
       delegationId: "draft-ended", expiresAt: "2026-12-20T10:00:00.000Z",
       ended: true},
     {clientId: "sender", appName: "Example Assistant", connected: true,
       lastActiveAt: "2026-12-22T09:30:00.000Z", permissions: ["send"],
-      otherActions: [], organizers: "queue", delegationId: "send-live",
+      otherActions: [], missingActions: [], organizers: "queue", delegationId: "send-live",
       expiresAt: "2027-02-01T10:00:00.000Z", ended: false},
   ]);
 });
 
-test("sending covers logging replies only across the whole queue", () => {
-  const actions = (access: Parameters<typeof accessScope>[0]) => {
+test("access covers every host unless the Owner names some", () => {
+  const scoped = (access: Parameters<typeof accessScope>[0]) => {
     const scope = accessScope(access);
     assert.ok("allowedActions" in scope);
-    return scope.allowedActions;
+    return scope;
   };
-  const wide = actions({permissions: ["send"]});
-  assert.ok(wide.includes("activities.log"));
-  assert.deepEqual(accessPermissions(wide),
-    {permissions: ["send"], otherActions: []});
-  // The log takes any kind of activity on a named organizer.
-  assert.equal(actions({permissions: ["send"], organizerIds: ["org-one"]})
-    .includes("activities.log"), false);
+  const everything: Parameters<typeof accessScope>[0]["permissions"] =
+    ["send", "draft", "demo", "records"];
+  const wide = scoped({permissions: everything});
+  assert.deepEqual([wide.hostScope, wide.organizerIds], ["all", []]);
+  assert.ok(wide.allowedActions.includes("hosts.add"));
+  assert.deepEqual(accessPermissions(wide.allowedActions, "all"),
+    {permissions: everything, otherActions: [], missingActions: []});
+  // Finding new hosts can't be limited to named ones.
+  const named = scoped({permissions: everything,
+    organizerIds: ["org-one", "org-one"]});
+  assert.deepEqual([named.hostScope, named.organizerIds],
+    ["named", ["org-one"]]);
+  for (const action of ["hosts.add", "leads.list", "leads.complete"]) {
+    assert.equal(named.allowedActions.includes(action), false, action);
+  }
+  assert.deepEqual(accessPermissions(named.allowedActions, "named"),
+    {permissions: everything, otherActions: [], missingActions: []});
   assert.deepEqual(accessPermissions(["outreach.status", "outreach.next",
-    "outreach.confirm"]), {permissions: ["send"], otherActions: []},
-  "access approved before replies were included still reads as sending");
+    "outreach.confirm"]), {permissions: ["send"], otherActions: [],
+    missingActions: ["activities.log"]},
+  "older access still reads as sending, and says what it lacks");
+  assert.ok("problem" in accessScope({permissions: []}));
 });
+
+test("the Owner widens live access without revoking the assistant",
+  async () => {
+    const {db, deps} = fixture();
+    const input = {clientId: "sender", delegationId: "send-live",
+      access: {permissions: ["send" as const, "records" as const]}};
+    const before = {...db.get("assistantDelegations/send-live") as FakeData};
+    assert.equal(before.hostScope, undefined);
+    const result = await changeAssistantAccess(deps, "owner-uid", input);
+    assert.deepEqual(result, {expiresAt: "2027-03-22T10:00:00.000Z"});
+    const live = await liveDelegation(deps.db, "sender", NOW);
+    assert.equal(live?.data.hostScope, "all");
+    assert.deepEqual(live?.data.organizerIds, []);
+    assert.equal(live?.data.allowedActions.includes("hosts.add"), true);
+    assertMatchesContract("assistant_delegations.schema.json", live?.data);
+    assert.equal((db.get("assistantDelegations/send-live") as FakeData)
+      .revoked, true, "one live delegation at a time");
+    // The connection keeps its tokens: it does not have to sign in again.
+    assert.equal((db.get("assistantOAuthGrants/access") as FakeData).revoked,
+      false);
+    assert.equal((db.get(`adminAuditLogs/assistant_${live?.id}`) as FakeData)
+      .action, "assistant.connections.changeAccess");
+    // A repeat after a lost answer finds the first change.
+    assert.deepEqual(await changeAssistantAccess(deps, "owner-uid", input),
+      result);
+    // A page opened before the change can't overwrite it.
+    await assert.rejects(changeAssistantAccess(deps, "owner-uid",
+      {...input, access: {permissions: ["draft"]}}), /has changed/u);
+  });
+
+test("access changes only for a current Owner and an active assistant",
+  async () => {
+    const access = {permissions: ["send" as const]};
+    const former = fixture({admin: true});
+    await assert.rejects(changeAssistantAccess(former.deps, "owner-uid",
+      {clientId: "sender", delegationId: "send-live", access}),
+    /Current admin owner/u);
+    const {db, deps} = fixture();
+    await assert.rejects(changeAssistantAccess(deps, "owner-uid",
+      {clientId: "sender", delegationId: "draft-ended", access}),
+    /has changed/u);
+    await assert.rejects(changeAssistantAccess(deps, "owner-uid",
+      {clientId: "sender", delegationId: "send-live",
+        access: {permissions: []}}), /Tick at least one/u);
+    await revokeAssistantConnection(deps, "owner-uid", {clientId: "sender"});
+    await assert.rejects(changeAssistantAccess(deps, "owner-uid",
+      {clientId: "sender", delegationId: "send-live", access}),
+    /has changed/u);
+    assert.equal((db.get("assistantDelegations/send-live") as FakeData)
+      .hostScope, undefined);
+  });
 
 test("renewing keeps the same access for 90 days from now, once", async () => {
   const {db, deps} = fixture();

@@ -95,11 +95,12 @@
         "status": "planned",
         "states": [
           "live-and-ended",
+          "change-access",
           "empty",
           "load-error"
         ]
       },
-      "notes": "The assistants with access to Sales: what each may do, on which organizers, when it was last active and when its access ends. Renew gives the same access for 90 more days; Revoke asks first in a CatchDialog."
+      "notes": "The assistants with access to Sales: what each may do, on every host or only some, when it was last active and when its access ends. Renew gives the same access for 90 more days; Change access edits what it may do without revoking it, and a row says when older access could be widened; Revoke asks first in a CatchDialog."
     },
     {
       "id": "workspace_assistant_connection",
@@ -117,7 +118,23 @@
           "no-assistants"
         ]
       },
-      "notes": "The Owner's answer to an assistant app connecting to the Sales MCP address: tick what it may do for 90 days, name the organizers when it does more than send, then approve (which creates its account) or deny. An existing assistant account can be chosen instead and keeps its access."
+      "notes": "The Owner's answer to an assistant app connecting to the Sales MCP address: tick what it may do for 90 days, on every Sales host unless limited to some, then approve (which creates its account) or deny. An existing assistant account can be chosen instead; it keeps its access unless the Owner changes it there."
+    },
+    {
+      "id": "workspace_assistant_access",
+      "kind": "workspace",
+      "owner": "features/settings",
+      "source": "admin/src/features/settings/ui/AssistantAccessWorkspace.tsx",
+      "exportName": "AssistantAccessWorkspace",
+      "css": [],
+      "preview": {
+        "status": "planned",
+        "states": [
+          "every-host",
+          "limited-to-some"
+        ]
+      },
+      "notes": "What an assistant may do: four permissions, on every Sales host. Limiting it to certain hosts is a second step that opens a search. Shared by approving a connection and by Change access."
     }
   ]
 }

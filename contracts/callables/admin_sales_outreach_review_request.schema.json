@@ -1,1 +1,146 @@
-{"$schema":"http://json-schema.org/draft-07/schema#","$id":"https://catch.app/contracts/callables/admin_sales_outreach_review_request.schema.json","title":"AdminReviewSalesOutreachDraftRequest","type":"object","additionalProperties":false,"required":["requestId","draftId","expectedContentHash","factualValidity","tone","channelReadiness"],"properties":{"requestId":{"$ref":"#/definitions/requestId"},"draftId":{"$ref":"#/definitions/id"},"expectedContentHash":{"$ref":"#/definitions/hash"},"factualValidity":{"const":"verified"},"tone":{"const":"approved"},"channelReadiness":{"const":"manual_copy_only"}},"definitions":{"id":{"type":"string","minLength":1,"maxLength":160,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:-]*$"},"requestId":{"type":"string","minLength":8,"maxLength":96,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:-]*$"},"hash":{"type":"string","pattern":"^[a-f0-9]{64}$"}}}
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/admin_sales_outreach_review_request.schema.json",
+  "title": "AdminReviewSalesOutreachDraftRequest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "requestId",
+    "draftId",
+    "expectedContentHash"
+  ],
+  "properties": {
+    "requestId": {
+      "$ref": "#/definitions/requestId"
+    },
+    "draftId": {
+      "$ref": "#/definitions/id"
+    },
+    "expectedContentHash": {
+      "$ref": "#/definitions/hash"
+    },
+    "decision": {
+      "enum": [
+        "approve",
+        "edit",
+        "reject"
+      ]
+    },
+    "factualValidity": {
+      "const": "verified"
+    },
+    "tone": {
+      "const": "approved"
+    },
+    "channelReadiness": {
+      "const": "manual_copy_only"
+    },
+    "recipient": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 160,
+      "description": "The recipient the approver saw. Approval is refused if a direct message would now go to another handle."
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "subject": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 160
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    }
+  },
+  "definitions": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 96,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "description": "A person's decision on one exact message. Approve is the default and needs the three review fields; an edit replaces the words and sends the message back for approval; a rejection keeps its reason for whoever drafted it.",
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "decision"
+        ],
+        "properties": {
+          "decision": {
+            "const": "edit"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "decision"
+        ],
+        "properties": {
+          "decision": {
+            "const": "reject"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reason"
+        ]
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "not": {
+              "required": [
+                "decision"
+              ]
+            }
+          },
+          {
+            "properties": {
+              "decision": {
+                "const": "approve"
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "factualValidity",
+          "tone",
+          "channelReadiness"
+        ]
+      }
+    }
+  ]
+}

@@ -39,6 +39,26 @@
         "no_fit",
         "archived"
       ]
+    },
+    "city": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "stage": {
+      "enum": [
+        "new_enquiry",
+        "ready_to_contact",
+        "contacted",
+        "in_conversation",
+        "demo_arranged",
+        "demo_completed",
+        "pilot_agreed",
+        "pilot_running",
+        "commercial_discussion",
+        "closed_won",
+        "closed_lost"
+      ]
     }
   }
 }

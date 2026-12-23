@@ -21,6 +21,7 @@ import {useState, type ReactNode} from "react";
 import type {
   SalesAccountDetail,
   SalesContact,
+  SalesEndpoint,
   SalesEvidence,
   SalesEvidenceProposal,
   SalesHoldStatus,
@@ -36,12 +37,15 @@ import {
   contactReviewLabels,
   decisionInfluences,
   dueLabel,
+  endpointLabels,
+  endpointText,
   evidenceClaimLabels,
   evidenceConfidenceLabels,
   evidenceSourceLabels,
   holdLabels,
   dealMotions,
   hostActivityTypes,
+  messageLogEffect,
   replyLogEffect,
   isoFrom,
   localInput,
@@ -59,10 +63,11 @@ import {SalesHostHistoryWorkspace} from "./SalesHostHistoryWorkspace";
 
 export type SalesHostsModel = Pick<SalesHostsController,
   "query" | "setQuery" | "rows" | "hasNextPage" | "hasPreviousPage" | "nextPage" | "previousPage" | "tab" | "setTab" |
-  "contacts" | "logActivity" | "addNextStep" | "completeNextStep" | "saveDeal" | "saveHost" | "addPerson" | "canEditResearch" | "isSaving" |
+  "contacts" | "logActivity" | "addNextStep" | "completeNextStep" | "saveDeal" | "saveHost" | "addPerson" | "savePerson" | "canEditResearch" | "isSaving" |
   "evidence" | "evidenceSignals" | "evidenceFailed" | "retryEvidence" | "hasMoreEvidence" | "moreEvidence" | "addEvidence" | "suggestions" | "suggestionsFailed" |
   "retrySuggestions" | "hasMoreSuggestions" | "moreSuggestions" | "reviewSuggestion" | "setHold" |
   "contactsFailed" | "retryContacts" | "hasMoreContacts" | "moreContacts" | "reviewContact" | "importedRoutes" |
+  "isLoading" | "isFailed" | "isSearching" | "retry" | "offset" | "hostFailed" | "retryHost" |
   "validSearch" | "researchStatus" | "setResearchStatus" | "mineOnly" | "setMineOnly" |
   "privateFields" | "privateFieldsLoading" | "privateFieldsFailed" | "retryPrivateFields" | "saveCustomValue"> & {
   /** Who "Assign to me" means. */
@@ -133,7 +138,7 @@ function LogActivitySheet({model, onClose}: {model: SalesHostsModel; onClose: ()
       <CatchGap size="related">
         <CatchField recipe="select" title="What happened" value={type} values={hostActivityTypes.map((entry) => entry.value)}
           itemLabelBuilder={(value) => hostActivityTypes.find((entry) => entry.value === value)?.label ?? value}
-          helperText={type === "reply" ? replyLogEffect : undefined}
+          helperText={type === "reply" ? replyLogEffect : manual ? messageLogEffect : undefined}
           onChanged={(value) => setType((value ?? "note") as typeof type)} />
         {manual ? <CatchField recipe="select" title="Where" value={channel} values={["whatsapp", "instagram_dm", "email", "other"]}
           itemLabelBuilder={(value) => ({whatsapp: "WhatsApp", instagram_dm: "Instagram DM", email: "Email", other: "Somewhere else"})[value] ?? value}
@@ -245,39 +250,56 @@ function EditHostSheet({model, host, onClose}: {model: SalesHostsModel; host: Sa
   );
 }
 
+const keysOf = <T extends string>(labels: Record<T, unknown>) => Object.keys(labels) as T[];
+const endpointKinds = keysOf(endpointLabels);
+
 /**
- * Contact details start unverified, and adding someone never grants permission to message them.
+ * Adds a person or changes one. Ways to reach them start unverified, and saving never grants permission to message them.
  * From an import, the email or phone is the one the import listed, and the import becomes the evidence a reviewer cites.
  */
-function AddPersonSheet({model, imported, hostName, onClose}: {model: SalesHostsModel; imported: SalesImportedRoute | null;
-  hostName: string; onClose: () => void}) {
-  const [name, setName] = useState(imported ? hostName : "");
-  const [role, setRole] = useState(imported ? "Listed business contact" : "");
-  const [influence, setInfluence] = useState<SalesContact["relationship"]["decisionInfluence"]>("unknown");
-  const [primary, setPrimary] = useState(false);
-  const [kind, setKind] = useState<"email" | "phone">(imported?.kind ?? "email");
-  const [contact, setContact] = useState(imported?.value ?? "");
+function PersonSheet({model, person, imported, hostName, onClose}: {model: SalesHostsModel; person: SalesContact | null;
+  imported: SalesImportedRoute | null; hostName: string; onClose: () => void}) {
+  // What the person opened, so a change someone else makes meanwhile comes back as an error, not an overwrite.
+  const [opened] = useState(person);
+  const known = opened?.relationship.endpoints ?? [];
+  const [name, setName] = useState(opened?.displayName ?? (imported ? hostName : ""));
+  const [role, setRole] = useState(opened?.relationship.role ?? (imported ? "Listed business contact" : ""));
+  const [influence, setInfluence] = useState<SalesContact["relationship"]["decisionInfluence"]>(opened?.relationship.decisionInfluence ?? "unknown");
+  const [primary, setPrimary] = useState(opened?.relationship.primary ?? false);
+  const first = (kind: SalesEndpoint["kind"]) => known.find((endpoint) => endpoint.kind === kind);
+  const [values, setValues] = useState<Record<SalesEndpoint["kind"], string>>(() => Object.fromEntries(endpointKinds.map((kind) =>
+    [kind, imported?.kind === kind ? imported.value : first(kind)?.value ?? ""])) as Record<SalesEndpoint["kind"], string>);
+  const changed = endpointKinds.some((kind) => values[kind].trim() !== (first(kind)?.value ?? ""));
+  const endpoints = endpointKinds.flatMap((kind): SalesEndpoint[] => {
+    const value = values[kind].trim();
+    const [before, ...others] = known.filter((endpoint) => endpoint.kind === kind);
+    if (!value) return others;
+    return [before?.value === value ? before : {kind, value, verificationStatus: "unverified"}, ...others];
+  });
   const submit = async () => {
-    if (await model.addPerson({contact: {displayName: name.trim()}, relationship: {role: role.trim(), decisionInfluence: influence, primary,
-      ...(contact.trim() ? {endpoints: [{kind, value: contact.trim(), verificationStatus: "unverified" as const}]} : {})},
-    ...(imported ? {importRowId: imported.importRowId} : {})})) onClose();
+    const input = {contact: {displayName: name.trim()}, relationship: {role: role.trim(), decisionInfluence: influence, primary,
+      ...(changed ? {endpoints} : {})}, ...(imported ? {importRowId: imported.importRowId} : {})};
+    if (await (opened ? model.savePerson(opened, input) : model.addPerson(input))) onClose();
   };
   return (
-    <CatchSheet recipe="standard" open onClose={onClose} title="Add a person" subtitle="Hosts"
-      footer={<CatchButton label={model.isSaving ? "Saving" : "Add"} onPressed={name.trim() && role.trim() && !model.isSaving ? () => void submit() : null} />}>
+    <CatchSheet recipe="standard" open onClose={onClose} title={opened ? `Edit ${opened.displayName}` : "Add a person"} subtitle="Hosts"
+      footer={<CatchButton label={model.isSaving ? "Saving" : opened ? "Save" : "Add"}
+        onPressed={name.trim() && role.trim() && !model.isSaving ? () => void submit() : null} />}>
       <CatchGap size="related">
-        <CatchField recipe="input" title="Name" value={name} onChanged={setName} />
+        {opened ? null : <CatchField recipe="input" title="Name" value={name} onChanged={setName} />}
         <CatchField recipe="input" title="Role with the host" value={role} onChanged={setRole} inputHint="Founder" />
         <CatchField recipe="select" title="Their say" value={influence} values={decisionInfluences.map((entry) => entry.value)}
           itemLabelBuilder={(value) => decisionInfluences.find((entry) => entry.value === value)?.label ?? value}
           onChanged={(value) => setInfluence((value ?? "unknown") as typeof influence)} />
         <CatchCheckboxInput label="Our main contact here" value={primary} onChanged={setPrimary} />
-        {imported ? null : <CatchField recipe="select" title="How to reach them" value={kind} values={["email", "phone"]}
-          itemLabelBuilder={(value) => value === "email" ? "Email" : "Phone"}
-          onChanged={(value) => setKind((value ?? "email") as typeof kind)} />}
-        <CatchField recipe="input" title={kind === "email" ? "Email address" : "Phone number"} value={contact} onChanged={setContact}
-          {...(imported ? {inputMode: "readOnly" as const} : {})}
-          helperText={imported ? importedRouteHelp(imported) : "Optional. It stays unverified, and adding it doesn't mean we can message them."} />
+        {endpointKinds.filter((kind) => !imported || imported.kind === kind).map((kind) => (
+          <CatchField recipe="input" key={kind} title={endpointLabels[kind].title} value={values[kind]} inputHint={endpointLabels[kind].hint}
+            onChanged={(value) => setValues((current) => ({...current, [kind]: value}))}
+            {...(imported ? {inputMode: "readOnly" as const, helperText: importedRouteHelp(imported)} : {})} />
+        ))}
+        {imported ? null : <CatchLegacyText as="p" variant="supporting">
+          {opened ? "New ways to reach them stay unverified, and need another contact review before a draft." :
+            "Each is optional and stays unverified. Adding one doesn't mean we can message them."}</CatchLegacyText>}
       </CatchGap>
     </CatchSheet>
   );
@@ -343,7 +365,6 @@ type ClaimKey = SalesEvidence["claimKey"];
 type SourceType = SalesEvidence["sourceType"];
 type Confidence = SalesEvidence["confidence"];
 
-const keysOf = <T extends string>(labels: Record<T, unknown>) => Object.keys(labels) as T[];
 const date = (value: string) => new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short", year: "numeric"}).format(new Date(value));
 
 /** "competitor-tie" reads "Competitor tie". */
@@ -530,7 +551,7 @@ function HoldSheet({model, host, onClose}: {
   );
 }
 
-type HostSheet = {kind: "log"} | {kind: "step"} | {kind: "edit"} | {kind: "person"; imported?: SalesImportedRoute} | {kind: "hold"} | {kind: "deal"; deal: SalesOpportunity | null} |
+type HostSheet = {kind: "log"} | {kind: "step"} | {kind: "edit"} | {kind: "person"; imported?: SalesImportedRoute; person?: SalesContact} | {kind: "hold"} | {kind: "deal"; deal: SalesOpportunity | null} |
   {kind: "contact"; contactId: string};
 
 /** One host: its facts and history beside what's next and who's involved. */
@@ -604,7 +625,7 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
         {sheet?.kind === "step" ? <NextStepSheet model={model} onClose={close} /> : null}
         {sheet?.kind === "deal" ? <DealSheet model={model} deal={sheet.deal} onClose={close} /> : null}
         {sheet?.kind === "edit" ? <EditHostSheet model={model} host={host} onClose={close} /> : null}
-        {sheet?.kind === "person" ? <AddPersonSheet model={model} imported={sheet.imported ?? null}
+        {sheet?.kind === "person" ? <PersonSheet model={model} person={sheet.person ?? null} imported={sheet.imported ?? null}
           hostName={host.organizerSummary.name} onClose={close} /> : null}
         {sheet?.kind === "hold" ? <HoldSheet model={model} host={host} onClose={close} /> : null}
         {reviewingContact ? <ContactReviewSheet key={reviewingContact.contactId} model={model} contact={reviewingContact} onClose={close} /> : null}
@@ -626,12 +647,16 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
             const review = contactReviewLabels[relationship.contactabilityStatus];
             const influence = decisionInfluences.find((entry) => entry.value === relationship.decisionInfluence && entry.value !== "unknown")?.label;
             return <CatchIndexRow key={contact.contactId} title={contact.displayName} titleVariant="bodyM"
-              subtitle={[relationship.role, influence, relationship.primary ? "Main contact" : null,
-                ...(relationship.endpoints ?? []).map((endpoint) => `${endpoint.value}${endpoint.verificationStatus === "unverified" ? " (unverified)" : ""}`),
-              ].filter(Boolean).join(" · ") || undefined}
+              subtitle={[relationship.role, influence, relationship.primary ? "Main contact" : null].filter(Boolean).join(" · ") || undefined}
+              {...(relationship.endpoints?.length ? {body: relationship.endpoints.map((endpoint) =>
+                `${endpointText(endpoint)}${endpoint.verificationStatus === "unverified" ? " (unverified)" : ""}`).join(" · ")} : {})}
               footer={<CatchBadge recipe="status" tone={review.tone ?? "neutral"} label={review.text} />}
-              {...(model.canEditResearch ? {trailing: <CatchButton label="Review" variant="secondary" size="sm"
-                onPressed={() => setSheet({kind: "contact", contactId: contact.contactId})} />} : {})} />;
+              trailing={<CatchGap size="inline">
+                <CatchButton label="Edit" semanticsLabel={`Edit ${contact.displayName}`} variant="secondary" size="sm"
+                  onPressed={() => setSheet({kind: "person", person: contact})} />
+                {model.canEditResearch ? <CatchButton label="Review" variant="secondary" size="sm"
+                  onPressed={() => setSheet({kind: "contact", contactId: contact.contactId})} /> : null}
+              </CatchGap>} />;
           })}
         </CatchSection>
         {model.hasMoreContacts ? <CatchButton label="Show more people" variant="secondary" size="sm" onPressed={model.moreContacts} /> : null}
@@ -671,6 +696,20 @@ export function SalesHostsScreen({model, selectedOrganizerId, onSelect, onOpenOr
     return <HostPage key={selectedOrganizerId} model={model} host={model.host} onBack={() => onSelect(null)}
       onOpenOrganizer={() => onOpenOrganizer(selectedOrganizerId)} onOpenFit={() => onOpenFit(selectedOrganizerId)} onOpenPrivacy={() => onOpenPrivacy(selectedOrganizerId)} onOpenDemo={() => onOpenDemo(selectedOrganizerId)} />;
   }
+  if (selectedOrganizerId) {
+    return <CatchPaneLayout pattern="reading" main={<>
+      <CatchWorkspaceHeader title="Host" kicker="Sales · Hosts" back={{label: "Back to hosts", onPressed: () => onSelect(null)}} />
+      {model.hostFailed ? <CatchEmptyState title="This host could not be loaded" message="It may not be in Sales, or the connection failed."
+        actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryHost} />} /> :
+        <CatchEmptyState title="Loading this host…" announce="polite" />}
+    </>} />;
+  }
+  const filtered = Boolean(model.query.trim() || model.researchStatus || model.mineOnly);
+  // The server gives pages, not a total, so a longer list says which part is on screen.
+  const whole = model.offset === 0 && !model.hasNextPage && !model.isSearching;
+  const range = `${model.offset + 1}–${model.offset + model.rows.length}${model.hasNextPage ? ", more on the next page" : ""}`;
+  const note = !model.validSearch ? "search for a word of at least 2 letters or numbers" :
+    model.isSearching ? "searching…" : !whole && model.rows.length ? range : null;
   const rows: Row[] = model.rows.map((row) => {
     const research = researchLabels[row.researchStatus];
     return {key: row.organizerId,
@@ -680,8 +719,8 @@ export function SalesHostsScreen({model, selectedOrganizerId, onSelect, onOpenOr
   });
   return (
     <CatchPaneLayout pattern="wide-table" main={<>
-      <CatchWorkspaceHeader title="Hosts" count={model.rows.length}
-        {...(model.validSearch ? {} : {note: "search for a word of at least 2 letters or numbers"})}
+      <CatchWorkspaceHeader title="Hosts" {...(whole && !model.isLoading && !model.isFailed ? {count: model.rows.length} : {})}
+        {...(note ? {note} : {})}
         filters={{
           chips: [
             ...(model.canEditResearch ? [{label: "Mine", selected: model.mineOnly, onPressed: () => model.setMineOnly(!model.mineOnly)}] : []),
@@ -696,7 +735,12 @@ export function SalesHostsScreen({model, selectedOrganizerId, onSelect, onOpenOr
           {model.hasPreviousPage ? <CatchButton label="Previous" variant="secondary" size="sm" onPressed={model.previousPage} /> : null}
           {model.hasNextPage ? <CatchButton label="More" variant="secondary" size="sm" onPressed={model.nextPage} /> : null}
         </>} />
-      <CatchTable columns={columns} rows={rows} label="Hosts" rowKey="key" onRowPressed={(row) => onSelect(row.key)} density="compact" />
+      {rows.length ? <CatchTable columns={columns} rows={rows} label="Hosts" rowKey="key" onRowPressed={(row) => onSelect(row.key)} density="compact" /> :
+        model.isFailed ? <CatchEmptyState title="Hosts could not be loaded"
+          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retry} />} /> :
+          model.isLoading ? <CatchEmptyState title="Loading hosts…" announce="polite" /> :
+            <CatchEmptyState title={filtered ? "No hosts match" : "No hosts yet"} announce="polite"
+              message={filtered ? "Try another name, or clear the filters." : "Add one, or import a list."} />}
     </>} />
   );
 }

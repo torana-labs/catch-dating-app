@@ -1,4 +1,4 @@
-import {useInfiniteQuery, useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
+import {keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useState} from "react";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {activityLoggedNotice} from "./salesLabels";
@@ -46,6 +46,8 @@ export type PersonInput = Pick<SalesContactInput, "contact" | "relationship" | "
 export type EvidenceInput = Omit<SalesEvidenceInput, "organizerId" | "requestId">;
 export type DealMoveInput = Pick<SalesOpportunity, "motion" | "ownerUid" | "stage" | "nextStep" | "nextStepAt"> & {transitionReason?: string};
 
+const pageSize = 25;
+
 /**
  * Hosts: the accounts a sales associate works (or the team's), searchable,
  * and one host's page with five tabs: overview, conversations, deals, notes, history.
@@ -74,10 +76,14 @@ export function useSalesHostsController({ownerUid, selectedOrganizerId, uid, onE
   const listOwner = ownerUid ?? (mineOnly ? uid : null);
   const hosts = useQuery({
     queryKey: ["sales", "hosts", listOwner, searchWord, researchStatus, cursor ?? null],
-    queryFn: () => listSalesAccounts({limit: 25, ...(cursor ? {cursor} : {}), ...(listOwner ? {ownerUid: listOwner} : {}),
+    queryFn: () => listSalesAccounts({limit: pageSize, ...(cursor ? {cursor} : {}), ...(listOwner ? {ownerUid: listOwner} : {}),
       ...(searchWord ? {query: searchWord} : {}), ...(researchStatus ? {researchStatus} : {})}),
     enabled: validSearch,
+    // The last rows stay on screen while a search or the next page loads.
+    placeholderData: keepPreviousData,
   });
+  const settled = !hosts.isPlaceholderData;
+  const nextCursor = settled ? hosts.data?.nextCursor ?? null : null;
   const host = useQuery({
     queryKey: ["sales", "account", selectedOrganizerId],
     queryFn: () => getSalesAccount(selectedOrganizerId as string),
@@ -148,14 +154,20 @@ export function useSalesHostsController({ownerUid, selectedOrganizerId, uid, onE
     setMineOnly: (value: boolean) => { setMineOnly(value); setCursors([undefined]); },
     rows: hosts.data?.rows ?? [],
     isLoading: hosts.isLoading,
-    error: hosts.error,
-    hasNextPage: Boolean(hosts.data?.nextCursor),
+    isFailed: hosts.isError && !hosts.data,
+    /** The rows shown are from before this search or page. */
+    isSearching: hosts.isFetching && !settled,
+    retry: () => void hosts.refetch(),
+    /** How many hosts come before this page. */
+    offset: (cursors.length - 1) * pageSize,
+    hasNextPage: Boolean(nextCursor),
     hasPreviousPage: cursors.length > 1,
-    nextPage: () => { const next = hosts.data?.nextCursor; if (next) setCursors((stack) => [...stack, next]); },
+    nextPage: () => { if (nextCursor) setCursors((stack) => [...stack, nextCursor]); },
     previousPage: () => setCursors((stack) => stack.length > 1 ? stack.slice(0, -1) : stack),
     tab, setTab,
     host: host.data ?? null,
-    hostError: host.error,
+    hostFailed: host.isError && !host.data,
+    retryHost: () => void host.refetch(),
     contacts: contacts.data?.pages.flatMap((page) => page.rows) ?? [],
     contactsFailed: contacts.isError,
     /** Emails and phones this host's imports listed that are not on a contact yet. */
@@ -190,6 +202,9 @@ export function useSalesHostsController({ownerUid, selectedOrganizerId, uid, onE
       }}), "Saved."),
     addPerson: (input: PersonInput) => run(() => savingPerson.mutateAsync({...input, organizerId, requestId: crypto.randomUUID(),
       expectedRevision: 0}), "Added."),
+    /** Saves the version the person opened. New ways to reach someone clear their contact review. */
+    savePerson: (contact: SalesContact, input: PersonInput) => run(() => savingPerson.mutateAsync({...input, organizerId,
+      contactId: contact.contactId, requestId: crypto.randomUUID(), expectedRevision: contact.relationship.revision}), "Saved."),
     evidence: evidence.data?.pages.flatMap((page) => page.rows) ?? [],
     evidenceFailed: evidence.isError,
     /** The labels the active qualification policy looks for on evidence. */

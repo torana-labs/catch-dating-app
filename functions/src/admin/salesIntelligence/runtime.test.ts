@@ -34,6 +34,7 @@ import {buildOutreachInput, buildPartnerOutreachInput, recordPartnerOperationsDr
   getPartnerOutreachDraft, reviewPartnerOutreachDraft, copyPartnerOutreachDraft,
   recordPartnerManualSend, getPartnerPreparation, getIntelligenceCatalog, reviewIntelligenceClause,
   reviewOutreachDraft, saveIntelligenceClause, copyOutreachDraft, getOutreachDraft,
+  listDraftOutcomes, listOutreachDrafts,
   type DraftRequest, type IntelligenceDeps} from "./service";
 import {PARTNER_TERMS_VERSION, type PartnerDeps} from "../../partners/model";
 import {contractValidator} from "../../shared/contractTestValidators";
@@ -119,6 +120,9 @@ class MemoryTx {
   update(ref: MemoryRef, patch: Record<string, unknown>) {
     this.changes.push(() => this.db.docs.set(ref.path,
       {...this.db.docs.get(ref.path), ...patch}));
+  }
+  delete(ref: MemoryRef) {
+    this.changes.push(() => this.db.docs.delete(ref.path));
   }
   commit() {
     this.changes.forEach((change) => change());
@@ -940,4 +944,113 @@ test("a delegated agent saves clauses and asks for drafts, but approves nothing"
   revoked = true;
   await assert.rejects(run("drafting.generate", {requestId: "agent-draft-2",
     sourceRequest: sampleRequest.sourceRequest}), /Delegation changed/u);
+});
+
+/** One waiting direct message, and the decisions a person can make on it. */
+async function waitingMessage() {
+  const f = fixture();
+  f.db.docs.set("organizers/org-one", {name: "Example Collective", instagramHandle: "example.collective"});
+  await generateSalesOutreachDraft(f.deps, actor, {...sampleRequest,
+    sourceRequest: {...sampleRequest.sourceRequest, channel: "message"}});
+  const queue = async () => await listOutreachDrafts(f.deps, actor, {}) as
+    {approvals: Array<Record<string, unknown> & {draftId: string; contentHash: string}>; waiting: number};
+  const [card] = (await queue()).approvals;
+  const decide = (requestId: string, more: Record<string, unknown>, who = actor) =>
+    reviewOutreachDraft(f.deps, who, {requestId, draftId: card.draftId,
+      expectedContentHash: card.contentHash, ...more}) as Promise<{exactContentHash: string}>;
+  const approve = (requestId: string, more: Record<string, unknown> = {}) => decide(requestId, {
+    factualValidity: "verified", tone: "approved", channelReadiness: "manual_copy_only",
+    recipient: "example.collective", ...more});
+  const entry = () => f.db.docs.get(`salesOutreachQueue/${card.draftId}`);
+  return {...f, card, queue, decide, approve, entry};
+}
+
+test("the approval queue shows the exact message, who gets it and what it rests on", async () => {
+  const f = await waitingMessage();
+  const {waiting} = await f.queue();
+  assert.equal(waiting, 1);
+  assert.equal(f.card.problem, null);
+  assert.match(String(f.card.text), /applications/u);
+  assert.equal(f.card.recipient, "example.collective");
+  assert.equal(f.card.channel, "instagram_dm");
+  assert.ok((f.card.evidence as unknown[]).length > 0);
+  // Approving would refuse this now, so the card says so instead of failing late.
+  f.db.docs.set("organizerSalesAccounts/org-one", {
+    ...f.db.docs.get("organizerSalesAccounts/org-one"), suppressionStatus: "held"});
+  assert.equal(typeof (await f.queue()).approvals[0].problem, "string");
+  await assert.rejects(f.approve("queue-held-01"), /blocks drafting|changed/u);
+  assert.equal(f.entry(), undefined);
+});
+
+test("approval binds the text, the recipient and the channel that were read", async () => {
+  const f = await waitingMessage();
+  await assert.rejects(f.approve("bind-text-001", {expectedContentHash: "0".repeat(64)}),
+    /changed since review/u);
+  f.db.docs.set("organizers/org-one", {name: "Example Collective", instagramHandle: "someone.else"});
+  await assert.rejects(f.approve("bind-handle-01"), /recipient changed/iu);
+  assert.equal(f.entry(), undefined, "nothing is queued by a refused approval");
+  f.db.docs.set("organizers/org-one", {name: "Example Collective", instagramHandle: "example.collective"});
+  await f.approve("bind-ok-00001");
+  const entry = f.entry();
+  assert.deepEqual([entry?.contentHash, entry?.recipientHandle, entry?.draftChannel, entry?.state],
+    [f.card.contentHash, "example.collective", "message", "ready"]);
+  assert.equal((await f.queue()).waiting, 0);
+});
+
+test("an edit keeps the new words, and always needs approval again", async () => {
+  const f = await waitingMessage();
+  await f.approve("edit-approve-1");
+  assert.equal(f.entry()?.state, "ready");
+  const words = "Your event uses applications.\n\nWould a walkthrough help?";
+  const edited = await f.decide("edit-change-01", {decision: "edit", text: `${words}\r\n`});
+  assert.equal(f.entry(), undefined, "the approved message is withdrawn");
+  const [card] = (await f.queue()).approvals;
+  assert.deepEqual([card.text, card.contentHash], [words, edited.exactContentHash]);
+  assert.match(String(f.db.docs.get(`salesOutreachDrafts/${card.draftId}`)?.draft &&
+    (f.db.docs.get(`salesOutreachDrafts/${card.draftId}`)?.draft as {text: string}).text), /applications/u);
+  await assert.rejects(f.approve("edit-approve-2"), /changed since review/u,
+    "the old words can't be approved any more");
+  await assert.rejects(f.decide("edit-same-0001", {decision: "edit", text: words,
+    expectedContentHash: edited.exactContentHash}), /same/u);
+  await assert.rejects(f.decide("edit-control-1", {decision: "edit", text: "Bad\u0007text",
+    expectedContentHash: edited.exactContentHash}), /Invalid reviewed text/u);
+  await f.approve("edit-approve-3", {expectedContentHash: edited.exactContentHash});
+  assert.equal(f.entry()?.contentHash, edited.exactContentHash);
+});
+
+test("a rejection keeps its reason for whoever drafted it", async () => {
+  const f = await waitingMessage();
+  await assert.rejects(f.decide("reject-blank-1", {decision: "reject"}), /reviewed text/u,
+    "a rejection says why");
+  const rejection = {decision: "reject", reason: "Mention their next event."};
+  const first = await f.decide("reject-ok-0001", rejection);
+  assert.deepEqual(await f.decide("reject-ok-0001", rejection), first);
+  assert.equal((await f.queue()).waiting, 0);
+  await assert.rejects(f.approve("reject-approve"), /changed since review/u);
+  const outcomes = async (inScope: boolean) => (await listDraftOutcomes(f.deps,
+    () => inScope, {status: "rejected", limit: 10})).rows as Array<{reason: string}>;
+  assert.deepEqual((await outcomes(true)).map((row) => row.reason), [rejection.reason]);
+  assert.deepEqual(await outcomes(false), [], "never a host outside the caller's scope");
+});
+
+test("a message already handed out can't be edited or pulled back", async () => {
+  const f = await waitingMessage();
+  await f.approve("handed-ok-0001");
+  f.db.docs.set(`salesOutreachQueue/${f.card.draftId}`, {...f.entry(), state: "leased"});
+  await assert.rejects(f.decide("handed-reject1", {decision: "reject", reason: "Too late."}),
+    /already handed out/u);
+  await assert.rejects(f.decide("handed-edit-01", {decision: "edit", text: "Other words."}),
+    /already handed out/u);
+});
+
+test("no assistant decides on a message, whatever its delegation says", async () => {
+  const f = await waitingMessage();
+  const agent = {...actor, clientId: "agent-one", allHosts: true,
+    allowedActions: [...DRAFTING_ACTIONS]} as SalesPrincipal;
+  for (const [index, more] of [{decision: "reject", reason: "No."}, {decision: "edit", text: "Mine."},
+    {factualValidity: "verified", tone: "approved", channelReadiness: "manual_copy_only"}].entries()) {
+    await assert.rejects(f.decide(`agent-decides-${index}`, more, agent), {code: "permission-denied"});
+  }
+  await assert.rejects(listOutreachDrafts(f.deps, agent, {}), {code: "permission-denied"});
+  assert.equal((await f.queue()).waiting, 1);
 });

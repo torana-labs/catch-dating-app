@@ -48,7 +48,7 @@ export interface ScoreSnapshot {
 
 export interface DraftSummary {
   draftId: string; contactId: string; opportunityId: string;
-  subject: string | null; status: "pending_review" | "approved";
+  subject: string | null; status: "pending_review" | "approved" | "rejected";
   contentHash: string; createdAt: string; reviewedAt: string | null;
 }
 
@@ -56,6 +56,8 @@ export interface DraftDetail {
   draftId: string; draft: DraftArtifact;
   status: DraftSummary["status"];
   reviewedAt: string | null; reviewedBy: string | null;
+  /** Why a reviewer sent it back. */
+  reviewReason?: string | null;
   sendAuthority: false;
 }
 
@@ -92,10 +94,6 @@ export interface IntelligenceApi {
     Promise<{status: "running" | "completed" | "failed";
       result?: {draftId: string; contentHash: string} | null;
       retryAfterSeconds?: number; idempotentReplay?: boolean; failure?: string}>;
-  review(input: {requestId: string; draftId: string;
-    expectedContentHash: string; factualValidity: "verified";
-    tone: "approved"; channelReadiness: "manual_copy_only"}):
-    Promise<MutationResult>;
   copy(input: {requestId: string; draftId: string;
     expectedContentHash: string}):
     Promise<MutationResult & {subject: string | null; text: string;

@@ -138,7 +138,7 @@
     "endpoints": {
       "type": "array",
       "minItems": 0,
-      "maxItems": 3,
+      "maxItems": 8,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -151,7 +151,9 @@
           "kind": {
             "enum": [
               "email",
-              "phone"
+              "phone",
+              "instagram",
+              "website"
             ]
           },
           "value": {
@@ -179,7 +181,8 @@
             ]
           }
         }
-      }
+      },
+      "description": "Ways to reach this person, each normalized the way the identity keys are. Assistants see the kinds, never the values."
     },
     "createdAt": {
       "type": "string",
