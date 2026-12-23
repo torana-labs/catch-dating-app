@@ -18,6 +18,8 @@ export interface AgentCommandTool {
   callable: string;
   effect: string;
   scope: string;
+  /** event: the input names one. organizer: the door fills it in. */
+  target: "event" | "organizer";
   summary: string;
   inputSchema: Record<string, unknown>;
 }
@@ -43,6 +45,12 @@ export const AGENT_SCOPES: readonly AgentScope[] = [
     "title": "See your events",
     "description": "See your upcoming, past, canceled and draft events, with their details and how many people booked, joined the waitlist and checked in.",
     "sensitive": false
+  },
+  {
+    "id": "billing:read",
+    "title": "See your plan and bills",
+    "description": "See your plan, free trial and bills, with a link to the page where you pay them. It can't pay for you. Only the organizer's owner can use this.",
+    "sensitive": true
   }
 ];
 
@@ -53,6 +61,7 @@ export const AGENT_COMMAND_TOOLS: readonly AgentCommandTool[] = [
     "callable": "importGuestList",
     "effect": "draft",
     "scope": "drafts:write",
+    "target": "event",
     "summary": "Read one guest-list file (CSV, XLSX or vCard) for an event with the converter for its format, show what would be added or updated, and save exactly the reviewed preview to the event's private guest list. The caller manages the event's organizer and has a phone verified by code. With no event named, the guests go on the caller's try-it workspace's private draft event, made if needed.",
     "inputSchema": {
       "type": "object",
@@ -223,11 +232,130 @@ export const AGENT_COMMAND_TOOLS: readonly AgentCommandTool[] = [
     }
   },
   {
+    "name": "event_draft",
+    "commandId": "event.draft",
+    "callable": "draftEvent",
+    "effect": "draft",
+    "scope": "drafts:write",
+    "target": "organizer",
+    "summary": "Create a private draft event for the organizer, or change a draft by naming its eventId and only the fields that change. Name the venue; a person picks its exact place and publishes the event on the review page this returns.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "The draft to change. Leave it out to create one; a new draft needs name, localDate and localStartTime."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "What guests see as the event's name."
+        },
+        "localDate": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "The day it starts, as YYYY-MM-DD, where the event is."
+        },
+        "localStartTime": {
+          "type": "string",
+          "pattern": "^[0-9]{2}:[0-9]{2}$",
+          "description": "When it starts, as HH:MM on a 24-hour clock, where the event is."
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "An IANA timezone such as Asia/Kolkata. Leave it out to use the organizer's."
+        },
+        "durationMinutes": {
+          "type": "integer",
+          "minimum": 15,
+          "maximum": 240
+        },
+        "activity": {
+          "type": "string",
+          "enum": [
+            "socialRun",
+            "running",
+            "walking",
+            "pickleball",
+            "padel",
+            "tennis",
+            "badminton",
+            "cycling",
+            "spinClass",
+            "yoga",
+            "strengthTraining",
+            "pubQuiz",
+            "barCrawl",
+            "dinner",
+            "singlesMixer",
+            "openActivity"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "What guests read about the event."
+        },
+        "venueName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "The place's name as the organizer says it. A person picks its exact address on the review page."
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "description": "How many guests can come. Send it with priceMinor the first time."
+        },
+        "priceMinor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000,
+          "description": "The price of one place in the smallest unit of the city's currency, such as paise or cents. 0 is free."
+        },
+        "cancellationPolicy": {
+          "type": "string",
+          "enum": [
+            "flexible",
+            "standard",
+            "strict"
+          ],
+          "description": "Refund rules for a paid event. Leave it out for a free one."
+        },
+        "distanceKm": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "For runs, walks and rides."
+        },
+        "pace": {
+          "type": "string",
+          "enum": [
+            "easy",
+            "moderate",
+            "fast",
+            "competitive"
+          ],
+          "description": "For runs, walks and rides."
+        }
+      }
+    }
+  },
+  {
     "name": "promotion_create_kit",
     "commandId": "promotion.create-kit",
     "callable": "createPromotionKit",
     "effect": "draft",
     "scope": "drafts:write",
+    "target": "event",
     "summary": "Create one tracked link per channel or promoter for an event the caller manages, to share or print as a QR code. Nothing is sent to anyone.",
     "inputSchema": {
       "type": "object",
@@ -328,7 +456,7 @@ export const AGENT_READ_TOOLS: readonly AgentReadTool[] = [
     "name": "events_get",
     "readId": "events.get",
     "scope": "events:read",
-    "summary": "Read one of the organizer's events: its time, place, description, price, capacity and guest counts.",
+    "summary": "Read one of the organizer's events: its time, place, description, price, capacity and guest counts. A draft also says what publishing still needs and links to the page where a person reviews and publishes it.",
     "inputSchema": {
       "type": "object",
       "additionalProperties": false,
@@ -342,6 +470,17 @@ export const AGENT_READ_TOOLS: readonly AgentReadTool[] = [
           "maxLength": 180
         }
       }
+    }
+  },
+  {
+    "name": "billing_get",
+    "readId": "billing.get",
+    "scope": "billing:read",
+    "summary": "Read the organizer's plan, free trial and newest bills, with a link to the page where its owner pays them or changes the plan. It works only for the organizer's owner.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
     }
   }
 ];

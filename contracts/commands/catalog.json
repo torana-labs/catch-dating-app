@@ -17,6 +17,11 @@
       "title": "See your events",
       "description": "See your upcoming, past, canceled and draft events, with their details and how many people booked, joined the waitlist and checked in.",
       "sensitive": false
+    },
+    "billing:read": {
+      "title": "See your plan and bills",
+      "description": "See your plan, free trial and bills, with a link to the page where you pay them. It can't pay for you. Only the organizer's owner can use this.",
+      "sensitive": true
     }
   },
   "reads": [
@@ -36,7 +41,16 @@
       "surfaces": ["agent"],
       "inputSchema": "contracts/agent_reads/get_event_input.schema.json",
       "outputSchema": "contracts/agent_reads/get_event_output.schema.json",
-      "summary": "Read one of the organizer's events: its time, place, description, price, capacity and guest counts."
+      "summary": "Read one of the organizer's events: its time, place, description, price, capacity and guest counts. A draft also says what publishing still needs and links to the page where a person reviews and publishes it."
+    },
+    {
+      "readId": "billing.get",
+      "scope": "billing:read",
+      "caller": "organizer_manager",
+      "surfaces": ["agent"],
+      "inputSchema": "contracts/agent_reads/get_billing_input.schema.json",
+      "outputSchema": "contracts/agent_reads/get_billing_output.schema.json",
+      "summary": "Read the organizer's plan, free trial and newest bills, with a link to the page where its owner pays them or changes the plan. It works only for the organizer's owner."
     }
   ],
   "commands": [
@@ -91,6 +105,19 @@
       "surfaces": ["website", "cli"],
       "linkAllowance": "web_instant_draft",
       "summary": "Read one public event page or calendar and create a private draft event in the caller's try-it workspace from the event they choose."
+    },
+    {
+      "commandId": "event.draft",
+      "version": 1,
+      "callable": "draftEvent",
+      "payloadSchema": "contracts/callables/draft_event_payload.schema.json",
+      "responseSchema": "contracts/callable_responses/draft_event_response.schema.json",
+      "effect": "draft",
+      "scope": "drafts:write",
+      "caller": "organizer_manager",
+      "surfaces": ["agent"],
+      "linkAllowance": null,
+      "summary": "Create a private draft event for the organizer, or change a draft by naming its eventId and only the fields that change. Name the venue; a person picks its exact place and publishes the event on the review page this returns."
     },
     {
       "commandId": "promotion.create-kit",

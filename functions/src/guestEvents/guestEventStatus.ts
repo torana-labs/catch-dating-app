@@ -19,6 +19,8 @@ import {readVerifiedOfferRecipient, type LoadRecipientAuth} from
 import {projectPublicPayment} from "../events/publicRegistration/projection";
 import {sameExceptClock} from "./eventGuestEntry";
 import {guestEventCard} from "./guestEventCard";
+import {offerCollectionMethod} from
+  "../domain/formats/eventSetupPreferences/offerCollectionMethod";
 
 /**
  * guestEventStatuses/{eventId}_{uid}: what one guest's own records say about
@@ -188,8 +190,8 @@ export async function guestEventStatus(params: {
         grantId: grant.id, nowMillis,
         loadCurrentAuthUser: params.loadCurrentAuthUser});
       if (current.source.offer.paymentSnapshot.expectedAmountMinor !== 0 &&
-          current.source.offer.paymentSnapshot.collectionMode !==
-            "catchCheckout") continue;
+          offerCollectionMethod(current.source.offer.paymentSnapshot) !==
+            "providerCheckout") continue;
       const key = [current.grant.offerId, current.grant.offerGeneration,
         current.grant.offerRevision].join(":");
       if (offerScope && offerScope !== key) {

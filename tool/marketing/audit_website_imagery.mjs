@@ -28,7 +28,7 @@ export const DEFAULT_OPTIONS = {
 };
 
 // Routes that are signed-in, transactional or error pages, not public pages.
-const EXCLUDED_STATIC_ROUTES = new Set(["account", "agent_connect", "host_agents", "host_billing", "event_offer", "not_found"]);
+const EXCLUDED_STATIC_ROUTES = new Set(["account", "agent_connect", "host_agents", "host_billing", "event_offer", "event_review", "not_found"]);
 
 const HELP = `Usage: node tool/marketing/audit_website_imagery.mjs --base-url <url> [options]
 

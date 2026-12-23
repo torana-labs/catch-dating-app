@@ -223,3 +223,26 @@ export async function readPublicOrganizers(ids: readonly string[]): Promise<Map<
   return new Map(snapshots.flatMap((snapshot) =>
     snapshot?.exists() ? [[snapshot.id, snapshot.data() as Record<string, unknown>]] : []));
 }
+
+/** One document while it is open, or null while there is none. */
+async function watchDocument(collection: string, id: string, onValue: (data: Record<string, unknown> | null) => void,
+  onError: (error: Error) => void): Promise<StopWatching> {
+  const firestore = await signedInFirestore();
+  const {doc, onSnapshot} = await import("firebase/firestore");
+  return onSnapshot(doc(firestore, collection, id), (snapshot) => onValue(snapshot.data() ?? null), onError);
+}
+
+/**
+ * What the event review page reads, each as the organizer's managers may:
+ * the event's setup summary (hostEventSetupViews), the event itself for its
+ * website booking, the organizer, and its setup defaults for the hash a
+ * details save is fenced by (hostEventSetupDefaultViews).
+ */
+export const watchEventSetup = (eventId: string, onValue: (data: Record<string, unknown> | null) => void,
+  onError: (error: Error) => void) => watchDocument("hostEventSetupViews", eventId, onValue, onError);
+export const watchManagedEvent = (eventId: string, onValue: (data: Record<string, unknown> | null) => void,
+  onError: (error: Error) => void) => watchDocument("events", eventId, onValue, onError);
+export const watchManagedOrganizer = (organizerId: string, onValue: (data: Record<string, unknown> | null) => void,
+  onError: (error: Error) => void) => watchDocument("organizers", organizerId, onValue, onError);
+export const watchOrganizerSetupDefaults = (organizerId: string, onValue: (data: Record<string, unknown> | null) => void,
+  onError: (error: Error) => void) => watchDocument("hostEventSetupDefaultViews", organizerId, onValue, onError);

@@ -1,0 +1,116 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/draft_event_payload.schema.json",
+  "title": "DraftEventCallablePayload",
+  "description": "Command event.draft (contracts/commands/catalog.json). A phone-verified manager of the organizer creates a private draft event, or changes one that was never published, through the event setup services the Host app uses. Nothing becomes visible to guests: a person reviews and publishes it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "mode",
+    "idempotencyKey",
+    "surface",
+    "input"
+  ],
+  "properties": {
+    "mode": {
+      "$ref": "../shared/command_envelope.schema.json#/definitions/mode"
+    },
+    "idempotencyKey": {
+      "$ref": "../shared/command_envelope.schema.json#/definitions/idempotencyKey"
+    },
+    "surface": {
+      "$ref": "../shared/command_envelope.schema.json#/definitions/surface"
+    },
+    "confirm": {
+      "$ref": "../shared/command_envelope.schema.json#/definitions/confirm"
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "organizerId"
+      ],
+      "properties": {
+        "organizerId": {
+          "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+        },
+        "eventId": {
+          "$ref": "../shared/event_common.schema.json#/definitions/documentId",
+          "description": "The draft to change. Leave it out to create one; a new draft needs name, localDate and localStartTime."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "What guests see as the event's name."
+        },
+        "localDate": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "The day it starts, as YYYY-MM-DD, where the event is."
+        },
+        "localStartTime": {
+          "type": "string",
+          "pattern": "^[0-9]{2}:[0-9]{2}$",
+          "description": "When it starts, as HH:MM on a 24-hour clock, where the event is."
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "An IANA timezone such as Asia/Kolkata. Leave it out to use the organizer's."
+        },
+        "durationMinutes": {
+          "type": "integer",
+          "minimum": 15,
+          "maximum": 240
+        },
+        "activity": {
+          "$ref": "../shared/event_common.schema.json#/definitions/activityKind"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "What guests read about the event."
+        },
+        "venueName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "The place's name as the organizer says it. A person picks its exact address on the review page."
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "description": "How many guests can come. Send it with priceMinor the first time."
+        },
+        "priceMinor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000,
+          "description": "The price of one place in the smallest unit of the city's currency, such as paise or cents. 0 is free."
+        },
+        "cancellationPolicy": {
+          "type": "string",
+          "enum": [
+            "flexible",
+            "standard",
+            "strict"
+          ],
+          "description": "Refund rules for a paid event. Leave it out for a free one."
+        },
+        "distanceKm": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "For runs, walks and rides."
+        },
+        "pace": {
+          "$ref": "../shared/event_common.schema.json#/definitions/paceLevel",
+          "description": "For runs, walks and rides."
+        }
+      }
+    }
+  }
+}

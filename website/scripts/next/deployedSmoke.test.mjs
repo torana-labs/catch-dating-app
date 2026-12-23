@@ -9,7 +9,7 @@ import {homePageCopy} from "../../src/content/homePage.ts";
 import {hostLandingCopy} from "../../src/content/hostLanding.ts";
 import {explorePageCopy} from "../../src/content/explorePage.ts";
 const sourceSha = "a".repeat(40), preview = "https://catch-dating-app-64e51--next-release-proof.web.app";
-const clubPage = {listings: [{path: "/organizers/mumbai/club/", catchEvents: [{id: "event"}]}]};
+const organizerPage = {listings: [{path: "/organizers/mumbai/club/", catchEvents: [{id: "event"}]}]};
 function responder(base, change = () => {}) {
   return async url => {
     assert.ok(url.startsWith(base + "/"));
@@ -21,7 +21,7 @@ function responder(base, change = () => {}) {
     if (path === "/organizers/?q=run") {status = 301; headers.location = `${base}/explore/?q=run&show=organisers`;}
     if (path === "/host/apply/") {status = 301; headers.location = `${base}/host/#start`;}
     if (path === "/api/public-catalog") body = JSON.stringify({listings: [], directory: [{path: "/organizers/mumbai/club/"}]});
-    if (path === "/api/public-catalog?path=%2Forganizers%2Fmumbai%2Fclub%2F") body = JSON.stringify(clubPage);
+    if (path === "/api/public-catalog?path=%2Forganizers%2Fmumbai%2Fclub%2F") body = JSON.stringify(organizerPage);
     if (path === "/robots.txt") body = live ? "User-agent: *\nAllow: /" : "User-agent: *\nDisallow: /";
     if (path === "/sitemap.xml") body = `<url><loc>${brand.web.origin}/</loc></url>`;
     if (path === "/.well-known/apple-app-site-association") body = JSON.stringify({applinks: {}});
@@ -39,7 +39,7 @@ test("deployed acceptance covers public, dynamic, private, missing and native-li
   }
 });
 test("deployed acceptance still reads a release from before the organizer directory", async () => {
-  const older = (path, result) => {if (path === "/api/public-catalog") result.body = JSON.stringify(clubPage);};
+  const older = (path, result) => {if (path === "/api/public-catalog") result.body = JSON.stringify(organizerPage);};
   const result = await verifyDeployedWebsite(preview, sourceSha, {fetchImpl: responder(preview, older)});
   assert.ok(result.checks.some(check => check.path === "/events/event/"));
 });

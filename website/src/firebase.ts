@@ -229,3 +229,12 @@ export type {
   GetAgentConnectionCallableResponse,
   ListAgentConnectionsCallableResponse,
 } from "./services/firebase/agents";
+export {
+  openEventBooking,
+  publishEvent,
+  readPlace,
+  saveEventDetails,
+  saveOrganizerPage,
+  searchPlaces,
+} from "./services/firebase/eventReview";
+export type {PlaceDetails, PlacePrediction} from "./services/firebase/eventReview";
