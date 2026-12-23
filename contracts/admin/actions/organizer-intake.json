@@ -52,6 +52,18 @@
         ],
         "cohortId": "pilot-indore-1",
         "note": "Fixture approval; do not apply to production."
+      },
+      "context": "supply",
+      "agent": {
+        "permission": "listings.decide",
+        "rule": "ask",
+        "summary": "Prepare publishing one reviewed listing.",
+        "before": {
+          "action": "inbox.get-listing-review",
+          "input": {
+            "requestId": "$requestId"
+          }
+        }
       }
     },
     {
@@ -77,6 +89,37 @@
         "paused": true,
         "reason": "Fixture pause; do not apply to production.",
         "expectedRevision": 0
+      },
+      "context": "supply",
+      "agent": {
+        "operations": {
+          "read": {
+            "permission": "listings.review",
+            "rule": "look",
+            "summary": "Read whether new listings are paused.",
+            "needs": [],
+            "may": []
+          },
+          "set_pause": {
+            "permission": "listings.decide",
+            "rule": "ask",
+            "summary": "Prepare pausing or resuming new listings.",
+            "before": "revision",
+            "needs": [
+              "paused",
+              "reason",
+              "expectedRevision"
+            ],
+            "may": []
+          },
+          "format_report": {
+            "permission": "listings.review",
+            "rule": "look",
+            "summary": "Read which event formats listings are missing.",
+            "needs": [],
+            "may": []
+          }
+        }
       }
     },
     {
@@ -110,6 +153,17 @@
           "behaviorStillDisabledAcknowledged": true
         },
         "note": "Fixture policy hold."
+      },
+      "context": "supply",
+      "agent": {
+        "permission": "listings.decide",
+        "rule": "ask",
+        "summary": "Prepare a decision on one listing rule that is still off.",
+        "before": {
+          "action": "organizer-intake.list-supply-intake-policies",
+          "input": {},
+          "find": "$gapId"
+        }
       }
     },
     {
@@ -130,6 +184,11 @@
       "summary": "Make one live test call through the try-it AI fallback's federated sign-in (a fixed, fictional request; counts against the monthly cap). dryRun only exchanges a token.",
       "example": {
         "dryRun": true
+      },
+      "context": "supply",
+      "agent": {
+        "rule": "people",
+        "why": "A paid test of our own setup, run from the settings screen."
       }
     },
     {
@@ -148,7 +207,12 @@
       ],
       "requestSchema": "contracts/callables/admin_list_supply_intake_policies_payload.schema.json",
       "summary": "List the Supply Intake capabilities that stay off until the owner decides, each with its decision and whether its policy file switches it on.",
-      "example": {}
+      "example": {},
+      "context": "supply",
+      "agent": {
+        "permission": "listings.review",
+        "rule": "look"
+      }
     },
     {
       "actionId": "organizer-intake.publish-listing-events",
@@ -183,6 +247,19 @@
           "ownerSafeCopyReviewed": true
         },
         "blockerResolutions": []
+      },
+      "context": "supply",
+      "agent": {
+        "permission": "listings.decide",
+        "rule": "ask",
+        "summary": "Prepare publishing chosen events of one approved listing.",
+        "before": {
+          "action": "inbox.get-listing-event-review",
+          "input": {
+            "intakeRequestId": "$intakeRequestId",
+            "eventWorkItemId": "$eventWorkItemIds[]"
+          }
+        }
       }
     },
     {
@@ -208,6 +285,11 @@
         "requestId": "example-refresh-001",
         "organizerId": "example-organizer",
         "urls": []
+      },
+      "context": "supply",
+      "agent": {
+        "permission": "sales.nominate",
+        "rule": "do"
       }
     }
   ]

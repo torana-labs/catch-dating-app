@@ -25,6 +25,11 @@
       "example": {
         "rangePreset": "30d",
         "granularity": "day"
+      },
+      "context": "insights",
+      "agent": {
+        "permission": "growth.reports",
+        "rule": "look"
       }
     },
     {
@@ -47,7 +52,12 @@
         "purpose": "serviceSupport",
         "inboundEventId": "cwhe_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "messaging",
+      "agent": {
+        "rule": "people",
+        "why": "A test panel that is off in production."
+      }
     },
     {
       "actionId": "catch.whatsapp.inbound.send",
@@ -76,7 +86,33 @@
       },
       "controlPlane": true,
       "confirmation": "action-and-target",
-      "targetField": "inboundEventId"
+      "targetField": "inboundEventId",
+      "context": "messaging",
+      "agent": {
+        "by": "purpose",
+        "operations": {
+          "supportConversation": {
+            "permission": "support.conversations",
+            "rule": "ask",
+            "summary": "Prepare a WhatsApp reply in a support conversation. Refused if the person wrote again before it is approved.",
+            "before": {
+              "action": "support.conversations.get",
+              "input": {
+                "conversationId": "$conversationId"
+              }
+            },
+            "tool": "support_conversations_reply"
+          },
+          "hostLeadFollowUp": {
+            "rule": "people",
+            "why": "Sent from the lead in the Admin inbox, by the person following up."
+          },
+          "serviceSupport": {
+            "rule": "people",
+            "why": "A test panel that is off in production."
+          }
+        }
+      }
     },
     {
       "actionId": "overview.get",
@@ -100,7 +136,12 @@
       ],
       "requestSchema": "contracts/callables/admin_get_overview_payload.schema.json",
       "summary": "Load the bounded admin overview, queue, and data-quality snapshot.",
-      "example": {}
+      "example": {},
+      "context": "insights",
+      "agent": {
+        "permission": "growth.reports",
+        "rule": "look"
+      }
     }
   ]
 }

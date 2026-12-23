@@ -30,6 +30,11 @@
         "email": "guest@example.com",
         "source": "support",
         "note": "Support request"
+      },
+      "context": "messaging",
+      "agent": {
+        "rule": "people",
+        "why": "It works by phone number or email, which agents never handle."
       }
     },
     {
@@ -52,6 +57,11 @@
       "summary": "Open one support conversation with its messages and links.",
       "example": {
         "conversationId": "whatsapp-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "context": "messaging",
+      "agent": {
+        "permission": "support.conversations",
+        "rule": "look"
       }
     },
     {
@@ -76,6 +86,11 @@
         "view": "open",
         "audience": null,
         "limit": 50
+      },
+      "context": "messaging",
+      "agent": {
+        "permission": "support.conversations",
+        "rule": "look"
       }
     },
     {
@@ -103,6 +118,11 @@
         "ownerUid": "example-ops",
         "status": "open",
         "links": []
+      },
+      "context": "messaging",
+      "agent": {
+        "permission": "support.conversations",
+        "rule": "do"
       }
     },
     {
@@ -133,6 +153,11 @@
         "direction": "note",
         "text": "Checked the payment; confirming the booking.",
         "savedReplyId": null
+      },
+      "context": "messaging",
+      "agent": {
+        "permission": "support.conversations",
+        "rule": "do"
       }
     },
     {
@@ -153,7 +178,12 @@
       "requestSchema": "contracts/callables/admin_list_support_saved_replies_payload.schema.json",
       "responseSchema": "contracts/callable_responses/admin_list_support_saved_replies_response.schema.json",
       "summary": "List saved replies.",
-      "example": {}
+      "example": {},
+      "context": "messaging",
+      "agent": {
+        "permission": "support.conversations",
+        "rule": "look"
+      }
     },
     {
       "actionId": "support.replies.upsert",
@@ -180,6 +210,11 @@
         "title": "Refund timing",
         "body": "Refunds reach your account in 5 to 7 working days.",
         "active": true
+      },
+      "context": "messaging",
+      "agent": {
+        "permission": "support.conversations",
+        "rule": "do"
       }
     }
   ]

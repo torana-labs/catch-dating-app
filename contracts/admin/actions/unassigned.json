@@ -22,6 +22,11 @@
         "callable": "adminGetOverview",
         "status": "started",
         "requestHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "context": "access",
+      "agent": {
+        "rule": "people",
+        "why": "Internal receipt of the command-line tool."
       }
     }
   ]

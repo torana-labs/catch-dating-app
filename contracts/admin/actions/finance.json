@@ -43,6 +43,11 @@
           "kind": "hold"
         },
         "note": "Fixture hold; this decision grants no spending authority."
+      },
+      "context": "payments",
+      "agent": {
+        "rule": "people",
+        "why": "It approves or limits an agent's own kind of work, so a person decides."
       }
     },
     {
@@ -64,7 +69,12 @@
       "example": {
         "month": "2026-10"
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "payments",
+      "agent": {
+        "permission": "money.reports",
+        "rule": "look"
+      }
     },
     {
       "actionId": "finance.get-month",
@@ -85,7 +95,12 @@
       "example": {
         "month": "2026-10"
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "payments",
+      "agent": {
+        "permission": "money.reports",
+        "rule": "look"
+      }
     },
     {
       "actionId": "finance.grant-organizer-entitlement",
@@ -112,6 +127,15 @@
         "source": "manualInvoice",
         "receiptRef": "invoice-2026-0042",
         "note": "Manual invoice INV-2026-0042 reconciled."
+      },
+      "context": "payments",
+      "agent": {
+        "permission": "money.settings",
+        "rule": "ask",
+        "summary": "Prepare granting one entitlement after a manual payment.",
+        "before": {
+          "none": "A grant adds to what the organizer has, and its operationId makes a repeat harmless."
+        }
       }
     },
     {
@@ -132,6 +156,11 @@
       "example": {
         "organizerId": null,
         "organizerQuery": null
+      },
+      "context": "payments",
+      "agent": {
+        "permission": "money.reports",
+        "rule": "look"
       }
     },
     {
@@ -188,6 +217,34 @@
           }
         },
         "reason": "Owner decision 2026-10-30: membership money flow and commercial terms"
+      },
+      "context": "payments",
+      "agent": {
+        "operations": {
+          "read": {
+            "permission": "money.reports",
+            "rule": "look",
+            "summary": "Read the commercial terms, or one organizer's own terms.",
+            "needs": [],
+            "may": [
+              "organizerId"
+            ]
+          },
+          "replace": {
+            "permission": "money.settings",
+            "rule": "ask",
+            "summary": "Prepare new commercial terms. Read them first and send the revision you read.",
+            "before": "revision",
+            "needs": [
+              "expectedRevision",
+              "terms",
+              "reason"
+            ],
+            "may": [
+              "organizerId"
+            ]
+          }
+        }
       }
     },
     {
@@ -215,7 +272,36 @@
         "endsAtMillis": null,
         "reason": "Owner decision 2026-11-16: founding-host offer with a live counter"
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "payments",
+      "agent": {
+        "operations": {
+          "read": {
+            "permission": "money.reports",
+            "rule": "look",
+            "summary": "Read founding places in every city.",
+            "needs": [],
+            "may": [
+              "marketId"
+            ]
+          },
+          "replace": {
+            "permission": "money.settings",
+            "rule": "ask",
+            "summary": "Prepare a city's founding places. Read them first and send the revision you read.",
+            "before": "revision",
+            "needs": [
+              "marketId",
+              "expectedRevision",
+              "cap",
+              "reason"
+            ],
+            "may": [
+              "endsAtMillis"
+            ]
+          }
+        }
+      }
     },
     {
       "actionId": "finance.manage-money-settings",
@@ -239,7 +325,30 @@
         "expectedRevision": null,
         "settings": null
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "payments",
+      "agent": {
+        "operations": {
+          "read": {
+            "permission": "money.reports",
+            "rule": "look",
+            "summary": "Read the money settings.",
+            "needs": [],
+            "may": []
+          },
+          "replace": {
+            "permission": "money.settings",
+            "rule": "ask",
+            "summary": "Prepare new money settings. Read them first and send the revision you read.",
+            "before": "revision",
+            "needs": [
+              "expectedRevision",
+              "settings"
+            ],
+            "may": []
+          }
+        }
+      }
     },
     {
       "actionId": "finance.manage-nominator-credits",
@@ -263,7 +372,57 @@
         "nominatorUid": null,
         "note": null
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "payments",
+      "agent": {
+        "operations": {
+          "list": {
+            "permission": "money.reports",
+            "rule": "look",
+            "summary": "Read the credit each nominator is owed.",
+            "needs": [],
+            "may": []
+          },
+          "approve": {
+            "permission": "money.settings",
+            "rule": "ask",
+            "summary": "Prepare approving a nominator's owed credit.",
+            "before": {
+              "action": "finance.manage-nominator-credits:list",
+              "input": {
+                "nominatorUid": null,
+                "note": null
+              },
+              "find": "$nominatorUid"
+            },
+            "needs": [
+              "nominatorUid"
+            ],
+            "may": [
+              "note"
+            ]
+          },
+          "markPaid": {
+            "permission": "money.settings",
+            "rule": "ask",
+            "summary": "Prepare recording that a nominator's credit was paid.",
+            "before": {
+              "action": "finance.manage-nominator-credits:list",
+              "input": {
+                "nominatorUid": null,
+                "note": null
+              },
+              "find": "$nominatorUid"
+            },
+            "needs": [
+              "nominatorUid"
+            ],
+            "may": [
+              "note"
+            ]
+          }
+        }
+      }
     },
     {
       "actionId": "finance.manage-organizer-bills",
@@ -290,7 +449,163 @@
         "expectedRevision": null,
         "note": null
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "payments",
+      "agent": {
+        "operations": {
+          "list": {
+            "permission": "money.bills",
+            "rule": "look",
+            "summary": "Read a month's organizer bills.",
+            "needs": [],
+            "may": [
+              "month",
+              "organizerId"
+            ]
+          },
+          "generate": {
+            "permission": "money.bills",
+            "rule": "ask",
+            "summary": "Prepare making a month's bills from its bookings.",
+            "before": {
+              "action": "finance.manage-organizer-bills:list",
+              "input": {
+                "month": "$month",
+                "organizerId": "$organizerId",
+                "billId": null,
+                "expectedRevision": null,
+                "note": null
+              }
+            },
+            "needs": [
+              "month"
+            ],
+            "may": [
+              "organizerId"
+            ]
+          },
+          "send": {
+            "permission": "money.bills",
+            "rule": "ask",
+            "summary": "Prepare sending one bill to its organizer.",
+            "before": "revision",
+            "needs": [
+              "billId",
+              "expectedRevision"
+            ],
+            "may": [
+              "note"
+            ]
+          },
+          "remind": {
+            "permission": "money.bills",
+            "rule": "ask",
+            "summary": "Prepare a reminder about one bill.",
+            "before": "revision",
+            "needs": [
+              "billId",
+              "expectedRevision"
+            ],
+            "may": [
+              "note"
+            ]
+          },
+          "markPaid": {
+            "permission": "money.bills",
+            "rule": "ask",
+            "summary": "Prepare recording one bill as paid.",
+            "before": "revision",
+            "needs": [
+              "billId",
+              "expectedRevision"
+            ],
+            "may": [
+              "note"
+            ]
+          },
+          "writeOff": {
+            "permission": "money.bills",
+            "rule": "ask",
+            "summary": "Prepare writing off one bill.",
+            "before": "revision",
+            "needs": [
+              "billId",
+              "expectedRevision"
+            ],
+            "may": [
+              "note"
+            ]
+          },
+          "hold": {
+            "permission": "money.bills",
+            "rule": "ask",
+            "summary": "Prepare holding one bill.",
+            "before": "revision",
+            "needs": [
+              "billId",
+              "expectedRevision"
+            ],
+            "may": [
+              "note"
+            ]
+          },
+          "releaseHold": {
+            "permission": "money.bills",
+            "rule": "ask",
+            "summary": "Prepare releasing one held bill.",
+            "before": "revision",
+            "needs": [
+              "billId",
+              "expectedRevision"
+            ],
+            "may": [
+              "note"
+            ]
+          },
+          "holdOrganizer": {
+            "permission": "money.bills",
+            "rule": "ask",
+            "summary": "Prepare holding every bill of one organizer.",
+            "before": {
+              "action": "finance.manage-organizer-bills:list",
+              "input": {
+                "month": null,
+                "organizerId": "$organizerId",
+                "billId": null,
+                "expectedRevision": null,
+                "note": null
+              }
+            },
+            "needs": [
+              "organizerId"
+            ],
+            "may": [
+              "note"
+            ]
+          },
+          "releaseOrganizerHold": {
+            "permission": "money.bills",
+            "rule": "ask",
+            "summary": "Prepare releasing an organizer's hold.",
+            "before": {
+              "action": "finance.manage-organizer-bills:list",
+              "input": {
+                "month": null,
+                "organizerId": "$organizerId",
+                "billId": null,
+                "expectedRevision": null,
+                "note": null
+              }
+            },
+            "needs": [
+              "organizerId"
+            ],
+            "may": [
+              "note"
+            ]
+          }
+        }
+      }
     },
     {
       "actionId": "finance.manage-payment-issues",
@@ -315,7 +630,112 @@
         "issueId": null,
         "note": null
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "payments",
+      "agent": {
+        "operations": {
+          "list": {
+            "permission": "money.refunds",
+            "rule": "look",
+            "summary": "Read payment problems, open or resolved.",
+            "needs": [
+              "view"
+            ],
+            "may": []
+          },
+          "confirmBooking": {
+            "permission": "money.refunds",
+            "rule": "ask",
+            "summary": "Prepare confirming the booking of a payment that has none.",
+            "before": {
+              "action": "finance.manage-payment-issues:list",
+              "input": {
+                "view": "open",
+                "issueId": null,
+                "note": null
+              },
+              "find": "$issueId"
+            },
+            "needs": [
+              "issueId"
+            ],
+            "may": [
+              "note"
+            ],
+            "fill": {
+              "view": "open"
+            }
+          },
+          "sendRefund": {
+            "permission": "money.refunds",
+            "rule": "ask",
+            "summary": "Prepare sending a refund that is due.",
+            "before": {
+              "action": "finance.manage-payment-issues:list",
+              "input": {
+                "view": "open",
+                "issueId": null,
+                "note": null
+              },
+              "find": "$issueId"
+            },
+            "needs": [
+              "issueId"
+            ],
+            "may": [
+              "note"
+            ],
+            "fill": {
+              "view": "open"
+            }
+          },
+          "recordRefund": {
+            "permission": "money.refunds",
+            "rule": "ask",
+            "summary": "Prepare recording a refund the organizer made.",
+            "before": {
+              "action": "finance.manage-payment-issues:list",
+              "input": {
+                "view": "open",
+                "issueId": null,
+                "note": null
+              },
+              "find": "$issueId"
+            },
+            "needs": [
+              "issueId",
+              "note"
+            ],
+            "may": [],
+            "fill": {
+              "view": "open"
+            }
+          },
+          "close": {
+            "permission": "money.refunds",
+            "rule": "ask",
+            "summary": "Prepare closing a payment problem.",
+            "before": {
+              "action": "finance.manage-payment-issues:list",
+              "input": {
+                "view": "open",
+                "issueId": null,
+                "note": null
+              },
+              "find": "$issueId"
+            },
+            "needs": [
+              "issueId"
+            ],
+            "may": [
+              "note"
+            ],
+            "fill": {
+              "view": "open"
+            }
+          }
+        }
+      }
     },
     {
       "actionId": "finance.manage-payment-routing",
@@ -340,6 +760,37 @@
         "formFee": null,
         "eventAdmission": null,
         "hostMembership": null
+      },
+      "context": "payments",
+      "agent": {
+        "operations": {
+          "read": {
+            "permission": "money.reports",
+            "rule": "look",
+            "summary": "Read which payment provider each kind of payment uses.",
+            "needs": [],
+            "may": [
+              "organizerId",
+              "countryIsoCode"
+            ]
+          },
+          "replace": {
+            "permission": "money.settings",
+            "rule": "ask",
+            "summary": "Prepare a payment routing change. Read it first and send the revision you read.",
+            "before": "revision",
+            "needs": [
+              "expectedRevision"
+            ],
+            "may": [
+              "organizerId",
+              "countryIsoCode",
+              "formFee",
+              "eventAdmission",
+              "hostMembership"
+            ]
+          }
+        }
       }
     },
     {
@@ -366,7 +817,64 @@
         "amountMinor": null,
         "note": null
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "payments",
+      "agent": {
+        "operations": {
+          "list": {
+            "permission": "money.reports",
+            "rule": "look",
+            "summary": "Read a month's costs.",
+            "needs": [
+              "month"
+            ],
+            "may": []
+          },
+          "set": {
+            "permission": "money.settings",
+            "rule": "ask",
+            "summary": "Prepare entering one cost for a month.",
+            "before": {
+              "action": "finance.manage-platform-costs:list",
+              "input": {
+                "month": "$month",
+                "category": null,
+                "amountMinor": null,
+                "note": null
+              }
+            },
+            "needs": [
+              "month",
+              "category",
+              "amountMinor"
+            ],
+            "may": [
+              "note"
+            ]
+          },
+          "clear": {
+            "permission": "money.settings",
+            "rule": "ask",
+            "summary": "Prepare clearing one cost for a month.",
+            "before": {
+              "action": "finance.manage-platform-costs:list",
+              "input": {
+                "month": "$month",
+                "category": null,
+                "amountMinor": null,
+                "note": null
+              }
+            },
+            "needs": [
+              "month",
+              "category"
+            ],
+            "may": [
+              "note"
+            ]
+          }
+        }
+      }
     },
     {
       "actionId": "finance.review-event-messaging-budget",
@@ -388,6 +896,11 @@
         "routeId": "catchEventRcs",
         "senderId": "example-sender",
         "purpose": "joiningUpdate"
+      },
+      "context": "payments",
+      "agent": {
+        "permission": "money.reports",
+        "rule": "look"
       }
     },
     {
@@ -411,6 +924,15 @@
         "operationId": "example-revoke-operation-0001",
         "grantId": "grant_example-grant-operation-0001",
         "reason": "Invoice INV-2026-0042 was reversed before activation."
+      },
+      "context": "payments",
+      "agent": {
+        "permission": "money.settings",
+        "rule": "ask",
+        "summary": "Prepare revoking one entitlement grant.",
+        "before": {
+          "none": "The callable refuses a grant that is unknown or already revoked."
+        }
       }
     },
     {
@@ -434,6 +956,11 @@
         "decisionId": "message-budget-decision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "expectedDecisionRevision": 1,
         "note": "Stage both reviewed ceilings in paused state."
+      },
+      "context": "payments",
+      "agent": {
+        "rule": "people",
+        "why": "It approves or limits an agent's own kind of work, so a person decides."
       }
     }
   ]

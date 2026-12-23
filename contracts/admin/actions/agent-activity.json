@@ -23,6 +23,11 @@
       "summary": "List bounded agent/CLI action executions for GUI monitoring.",
       "example": {
         "limit": 50
+      },
+      "context": "access",
+      "agent": {
+        "permission": "settings.read",
+        "rule": "look"
       }
     }
   ]

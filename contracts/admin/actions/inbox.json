@@ -24,6 +24,11 @@
       "summary": "Read one inbox item and every step it took; a sales associate may read only what they nominated.",
       "example": {
         "itemId": "supply-example-request"
+      },
+      "context": "messaging",
+      "agent": {
+        "permission": "support.inbox",
+        "rule": "look"
       }
     },
     {
@@ -45,6 +50,11 @@
       "example": {
         "intakeRequestId": "example-intake-request",
         "eventWorkItemId": "example-event-work-item"
+      },
+      "context": "supply",
+      "agent": {
+        "permission": "listings.review",
+        "rule": "look"
       }
     },
     {
@@ -65,6 +75,11 @@
       "summary": "Read one Supply Intake listing awaiting approval, by its request, with what a reviewer needs to approve it.",
       "example": {
         "requestId": "example-request"
+      },
+      "context": "supply",
+      "agent": {
+        "permission": "listings.review",
+        "rule": "look"
       }
     },
     {
@@ -89,6 +104,11 @@
         "city": null,
         "limit": 25,
         "cursor": null
+      },
+      "context": "messaging",
+      "agent": {
+        "permission": "support.inbox",
+        "rule": "look"
       }
     },
     {
@@ -115,6 +135,90 @@
         "assigneeUid": "example-ops-uid",
         "snoozedUntil": null,
         "note": null
+      },
+      "context": "messaging",
+      "agent": {
+        "operations": {
+          "assign": {
+            "permission": "support.inbox",
+            "rule": "do",
+            "summary": "Assign one inbox item to a staff member.",
+            "needs": [
+              "itemId",
+              "assigneeUid"
+            ],
+            "may": [
+              "note"
+            ]
+          },
+          "unassign": {
+            "permission": "support.inbox",
+            "rule": "do",
+            "summary": "Clear who has an inbox item.",
+            "needs": [
+              "itemId"
+            ],
+            "may": [
+              "note"
+            ]
+          },
+          "snooze": {
+            "permission": "support.inbox",
+            "rule": "do",
+            "summary": "Snooze one inbox item until a time.",
+            "needs": [
+              "itemId",
+              "snoozedUntil"
+            ],
+            "may": [
+              "note"
+            ]
+          },
+          "wake": {
+            "permission": "support.inbox",
+            "rule": "do",
+            "summary": "Bring back a snoozed inbox item.",
+            "needs": [
+              "itemId"
+            ],
+            "may": [
+              "note"
+            ]
+          },
+          "dismiss": {
+            "permission": "support.inbox",
+            "rule": "ask",
+            "summary": "Prepare dismissing one inbox item.",
+            "before": {
+              "action": "inbox.get",
+              "input": {
+                "itemId": "$itemId"
+              }
+            },
+            "needs": [
+              "itemId",
+              "note"
+            ],
+            "may": []
+          },
+          "reopen": {
+            "permission": "support.inbox",
+            "rule": "ask",
+            "summary": "Prepare reopening one inbox item.",
+            "before": {
+              "action": "inbox.get",
+              "input": {
+                "itemId": "$itemId"
+              }
+            },
+            "needs": [
+              "itemId"
+            ],
+            "may": [
+              "note"
+            ]
+          }
+        }
       }
     }
   ]
