@@ -28,7 +28,6 @@ Static; rows animate in.
 - `CatchSection.horizontal`
 - `CatchSection.rows`
 - `CatchSection.loadingRows`
-- `CatchSection.controls`
 - `CatchSection.containedRows`
 - `CatchSection.containedLoadingRows`
 - `CatchSection.sliverRows`
