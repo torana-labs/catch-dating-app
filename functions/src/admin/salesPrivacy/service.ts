@@ -326,7 +326,7 @@ function allowedPlanPath(path: string): boolean {
     "salesImportRows", "salesImportCompensations",
     "salesImportHistoryRows", "salesImportHistoryRecords",
     "salesIntelligenceAssessments", "salesIntelligenceClauses",
-    "salesIntelligenceScoreSnapshots", "salesOutreachDrafts", "salesProviderAttempts", "salesPilotPlans",
+    "salesIntelligenceScoreSnapshots", "salesOutreachDrafts", "salesOutreachQueue", "salesOutreachProposals", "salesProviderAttempts", "salesPilotPlans",
     "salesQuotes", "salesQuoteVersions", "salesCommercialDecisions",
     "salesOpportunityStageHistory", "salesDemoBlueprints", "salesDemoSetups",
     "salesFitQueueEntries", "salesHostSettlementAttestations",

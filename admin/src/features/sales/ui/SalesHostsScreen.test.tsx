@@ -384,3 +384,17 @@ it("editing a person keeps every other way to reach them, and leaves them alone 
   await waitFor(() => expect(saved).toHaveLength(2));
   expect(saved[1]![1].relationship.endpoints).toEqual([verified, second, {kind: "instagram", value: "kavya.example", verificationStatus: "unverified"}]);
 });
+
+it("offers the import's summary until the host has its own", async () => {
+  const saveHost = vi.fn().mockResolvedValue(true);
+  const imported = {summary: "Runs quiz nights.", instagramHandle: null, website: null, importedAt: "2026-12-20T00:00:00.000Z"};
+  const {rerender} = render(screenFor(model({saveHost, host: {...host(1), imported}})));
+  expect(screen.getByText("Summary from the import")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", {name: /^Edit/u}));
+  expect((screen.getByRole("textbox", {name: /^Summary/u}) as HTMLTextAreaElement).value).toBe("Runs quiz nights.");
+  fireEvent.click(screen.getByRole("button", {name: "Save"}));
+  expect(saveHost.mock.calls[0]?.[1]).toMatchObject({summary: "Runs quiz nights."});
+  const own = host(2);
+  rerender(screenFor(model({host: {...own, account: {...own.account, summary: "Hosts walks."}, imported}})));
+  expect(screen.queryByText("Summary from the import")).toBeNull();
+});

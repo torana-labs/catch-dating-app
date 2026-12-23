@@ -98,10 +98,11 @@ export async function upsertSalesContact(
     (relationshipSnap.data() ?? {}) :
     null;
   if (Number(current?.revision ?? 0) !== input.expectedRevision) {
-    throw new HttpsError(
-      "aborted",
+    const revision = Number(current?.revision ?? 0);
+    throw salesError("aborted", "record_changed",
       "Contact relationship changed since review.",
-    );
+      `Its revision is ${revision}. Read the person again with ` +
+      `contacts.list, then send expectedRevision ${revision}.`);
   }
   if (
     contactSnap.exists &&

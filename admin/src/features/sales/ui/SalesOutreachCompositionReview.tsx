@@ -153,8 +153,8 @@ function SalesOutreachCompositionReviewBody({organizerId, evaluatedAt,
     <CatchLegacyText as="p" variant="supporting">This editable composition plan chooses current approved wording. It is
       not the final draft, cannot send a message, and does not grant contact
       authority. The deterministic server draft still needs separate exact-content review.</CatchLegacyText>
-    {!eligible ? <CatchLegacyText as="p" variant="supporting" role="alert">This host needs an active fit policy, a
-      qualified Sales record and clear contact restrictions before drafting.</CatchLegacyText> : null}
+    {!eligible ? <CatchLegacyText as="p" variant="supporting" role="alert">This host needs a qualified
+      Sales record and clear contact restrictions before drafting. A saved fit policy must also be active.</CatchLegacyText> : null}
     <CatchGap size="related">
       <CatchLegacyText as="h3" variant="sectionTitle">Review a first-message composition plan</CatchLegacyText>
       <CatchField recipe="select" title="Reviewed contact" value={contactId} onChanged={(value) => setContactId(value ?? "")} inputMode={mode}

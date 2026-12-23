@@ -22,6 +22,7 @@ const privatePaths = [
 
   "salesOutreachJobs/synthetic-private",
   "salesOutreachQueue/synthetic-private",
+  "salesOutreachProposals/synthetic-private",
   "salesProviderAttempts/synthetic-private",
   "salesProviderBudgets/synthetic-private",
   "salesEvidenceProposals/synthetic-private",

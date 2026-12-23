@@ -4291,6 +4291,9 @@ service cloud.firestore {
     match /salesPilotPlans/{privateDocument=**} {
       allow read, write: if false;
     }
+    match /salesOutreachProposals/{privateDocument=**} {
+      allow read, write: if false;
+    }
     match /salesOutreachQueue/{privateDocument=**} {
       allow read, write: if false;
     }

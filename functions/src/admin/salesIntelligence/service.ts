@@ -31,7 +31,7 @@ export interface IntelligenceDeps {
   /** Overrides TRACKED_LINKS_ENABLED; tests only. */
   trackedLinks?: boolean;
 }
-const POLICY_REF = "salesIntelligencePolicies/current";
+export const POLICY_REF = "salesIntelligencePolicies/current";
 const MAX_EVIDENCE = 50;
 
 function employee(principal: SalesPrincipal): void {
@@ -169,6 +169,8 @@ async function requireAccount(tx: FirebaseFirestore.Transaction,
   }
   return snap.data()!;
 }
+/** The versions a draft records when no private fit policy is saved. */
+const WITHOUT_POLICY = "none";
 function requireCurrentPolicy(raw: FirebaseFirestore.DocumentData | undefined): IntelligencePolicy {
   if (!raw || raw.classification !== "sales_private" ||
       raw.policyRecordId !== "current" || !Number.isInteger(raw.revision)) {
@@ -770,7 +772,9 @@ async function buildOutreachInputCore(deps: Pick<IntelligenceDeps, "db" | "now">
   const contact = contactSnap.data();
   const relationship = relationshipSnap.data();
   const opportunity = opportunitySnap.data();
-  const policy = requireCurrentPolicy(policySnap.data());
+  // The private fit policy scores hosts. Drafting doesn't need one, but one the
+  // Owner saved and hasn't made active still stops it.
+  const policy = policySnap.exists ? requireCurrentPolicy(policySnap.data()) : null;
   const draftContact = await hasCurrentDraftContact(db, organizerId, contactId, now, tx);
   await access.authorize(tx);
   if (!accountOk(account, organizerId) || account?.suppressionStatus !== "clear" ||
@@ -780,7 +784,7 @@ async function buildOutreachInputCore(deps: Pick<IntelligenceDeps, "db" | "now">
       relationship?.classification !== "sales_private" ||
       opportunity?.classification !== "sales_private" ||
       opportunity.organizerId !== organizerId || !draftContact ||
-      policy.status !== "active") {
+      (policy && policy.status !== "active")) {
     return fail("failed-precondition", "Current Sales identity or contact review blocks drafting.");
   }
   const qualification = await assertQualifiedByRuntimePolicy(
@@ -870,8 +874,8 @@ async function buildOutreachInputCore(deps: Pick<IntelligenceDeps, "db" | "now">
       stage: opportunity.stage, motion: opportunity.motion},
     language: "en", channel: input.channel, purpose: input.purpose,
     evaluatedAt: now, evidenceConflictStatus: "clear",
-    policy: {promptVersion: policy.promptVersion,
-      playbookVersion: policy.playbookVersion, modelId: "disabled"},
+    policy: {promptVersion: policy?.promptVersion ?? WITHOUT_POLICY,
+      playbookVersion: policy?.playbookVersion ?? WITHOUT_POLICY, modelId: "disabled"},
     observations: make(observationIds), capabilities: make(capabilityIds),
     references: make(referenceIds),
     ctas: ctaIds.map((clauseId) => {

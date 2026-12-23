@@ -25,9 +25,10 @@ const TOOL_DESCRIPTIONS: Record<string, string> = {
   "hosts.search": "Find Sales hosts by name, exact Instagram handle " +
     "(query @handle or a profile link), city or deal stage, a page at a " +
     "time. Search before you add a host.",
-  "hosts.get": "Read one host: its Sales account, deals, tasks, history, " +
-    "which channels each person has, and its holds, each with what clears " +
-    "it. People's addresses are never included.",
+  "hosts.get": "Read one host with organizerId, or up to 10 at once with " +
+    "organizerIds: its Sales account, what its import said, deals, tasks, " +
+    "history, which channels each person has, and its holds, each with what " +
+    "clears it. People's addresses are never included.",
   "hosts.add": "Add an organizer you found as a private host, by its " +
     "public name, city, and Instagram handle or website. It is matched " +
     "against every known host and the do-not-contact list first, so the " +
@@ -38,7 +39,7 @@ const TOOL_DESCRIPTIONS: Record<string, string> = {
   "contacts.upsert": "Add a person to a host, or correct their role, " +
     "without any address. An employee adds and reviews how to reach them.",
   "leads.list": "List imported leads that wait for missing details, with " +
-    "what each needs.",
+    "their public details and what each still needs.",
   "leads.complete": "Add the missing city, Instagram handle or website to " +
     "a waiting lead. It then becomes a host, or joins the one it matches.",
   "tasks.list": "List Sales tasks across hosts, soonest due first. Use " +
@@ -62,6 +63,12 @@ const TOOL_DESCRIPTIONS: Record<string, string> = {
   "fields.setValue": "Set a private Sales field on a host.",
   "evidence.propose": "Propose research evidence for a Sales employee " +
     "to review.",
+  "outreach.propose": "Prepare a host's first message in one call: the " +
+    "evidence, the person, the organizer's public handle if none is on " +
+    "record, your opening line, and the Owner's templates for the rest. It " +
+    "answers waiting, or not_ready with everything still missing, and then " +
+    "nothing is saved. The Owner approves it once, and it joins the " +
+    "outreach queue. One call per host; a new one replaces the one waiting.",
   "outreach.next": "Lease the next approved messages to send. Each comes " +
     "with its recipient and exact text; send it exactly as written, then " +
     "report it with outreach_confirm before the lease ends.",
@@ -69,17 +76,19 @@ const TOOL_DESCRIPTIONS: Record<string, string> = {
     "late rather than never: an unreported message is held, and its " +
     "organizer with it, until you or an employee settle it. Only employees " +
     "may use send_again.",
-  "drafting.catalog": "Read a host's clauses and the evidence behind them, " +
-    "to choose clauses for a draft. The Owner's templates come with " +
-    "outreach_status.",
-  "drafting.saveClause": "Save a clause for a host. Your own wording is " +
+  "drafting.catalog": "Read a host's accepted evidence with its IDs, the " +
+    "evidence still waiting for review, and its approved clauses. The " +
+    "Owner's templates come with outreach_status.",
+  "drafting.saveClause": "For follow-ups; a first message goes through " +
+    "outreach_propose. Save a clause for a host. Your own wording is " +
     "saved for an employee to approve; a clause that repeats an Owner " +
     "template word for word, with its templateId, is approved by it.",
   "drafting.generate": "Ask for a draft built only from a host's approved " +
     "clauses. An employee reviews the exact text before it can be sent.",
   "drafting.job": "Read the draft a drafting_generate request made.",
-  "drafting.drafts": "List drafts and what became of them: waiting for " +
-    "approval, approved, sent, or rejected with the reason.",
+  "drafting.drafts": "List proposed messages and drafts, and what became " +
+    "of them: waiting for approval, approved, sent, or rejected with the " +
+    "reason.",
   "demos.capability": "Read the demo gate: the evidenceRevision a " +
     "blueprint must carry and the reviewed form templates.",
   "demos.blueprint": "Read one of a host's demo blueprints.",
@@ -143,9 +152,10 @@ export function salesMcpDoor(deps: McpDeps): McpDoor {
       "a delegation the Owner issued: only its actions and hosts are " +
       "available, and every write is recorded under your account. " +
       "Before sending: find a host with hosts_search, or add one with " +
-      "hosts_add; read its holds with hosts_get; propose evidence, add " +
-      "people, then draft from approved clauses. A person reviews and " +
-      "approves every message in Admin. Sending: call outreach_status, " +
+      "hosts_add; read it with hosts_get, and the Owner's templates with " +
+      "outreach_status; then send its evidence and first message together " +
+      "with outreach_propose. The Owner approves every message in Admin. " +
+      "Sending: call outreach_status, " +
       "then outreach_next, send each message exactly as written to its " +
       "recipient, then call outreach_confirm, and log replies with " +
       "activities_log. A refusal is JSON with a code, a message and a " +

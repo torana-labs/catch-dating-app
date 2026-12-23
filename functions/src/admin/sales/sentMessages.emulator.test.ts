@@ -236,3 +236,38 @@ test("older queue access logs only replies to its own messages",
         type: "note", occurredAt: "2026-12-21T04:00:00.000Z", note: "Hm."}),
     code("records_access_required"));
   });
+
+test("logging an old message again fills in its missing deal and follow-up",
+  {skip: !enabled}, async () => {
+    await host("sent-old");
+    // As messages were stored before a log moved the deal.
+    const old = sent("sent-old", "sent-old-log001",
+      {occurredAt: "2026-12-19T04:00:00.000Z"});
+    await run(owner, "activities.log", old);
+    const [activity] = await rows("salesActivities", "sent-old");
+    const bare = {...activity, opportunityId: null};
+    delete (bare as Data).followUpTaskId;
+    await db.doc(`salesActivities/${activity.activityId}`).set(bare);
+    for (const name of ["salesOpportunities", "salesTasks"]) {
+      for (const doc of (await db.collection(name)
+        .where("organizerId", "==", "sent-old").get()).docs) {
+        await doc.ref.delete();
+      }
+    }
+    const before = await used();
+    const filled = await run(bot(), "activities.log",
+      {...old, requestId: "sent-old-log002"});
+    assert.deepEqual([filled.alreadyRecorded, filled.opportunityStage,
+      filled.countsTowardDailyLimit], [true, "contacted", false]);
+    const again = await run(owner, "activities.log",
+      {...old, requestId: "sent-old-log003"});
+    assert.equal(again.alreadyRecorded, true);
+    const counts = await Promise.all(["salesActivities", "salesOpportunities",
+      "salesTasks"].map(async (name) =>
+      (await rows(name, "sent-old")).length));
+    assert.deepEqual(counts, [1, 1, 1]);
+    const [stored] = await rows("salesActivities", "sent-old");
+    assert.equal(stored.followUpTaskId,
+      (await rows("salesTasks", "sent-old"))[0].taskId);
+    assert.equal(await used(), before, "an old message isn't sent today");
+  });
