@@ -46,7 +46,7 @@ export async function agentToolsSource({repoRoot = defaultRepoRoot} = {}) {
   const catalog = await loadCommandCatalog({repoRoot});
   const scopes = Object.entries(catalog.scopes).map(([id, scope]) => ({
     id, title: scope.title, description: scope.description,
-    sensitive: scope.sensitive,
+    sensitive: scope.sensitive, ownerOnly: scope.ownerOnly === true,
   }));
   const tools = catalog.commands
     .filter((command) => command.surfaces.includes("agent"))
@@ -82,6 +82,8 @@ export async function agentToolsSource({repoRoot = defaultRepoRoot} = {}) {
     "  title: string;",
     "  description: string;",
     "  sensitive: boolean;",
+    "  /** Only the organizer's owner can use it, so only they may grant it. */",
+    "  ownerOnly: boolean;",
     "}",
     "",
     "/** A catalog command the agent door offers as a tool. */",

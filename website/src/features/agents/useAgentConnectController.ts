@@ -10,10 +10,12 @@ import {
   agentRefusal,
   chosenOrganizer,
   connectionRequestId,
+  offeredScopes,
   safeRedirect,
   tickedScopes,
   type AgentConnection,
   type AgentOrganizer,
+  type AgentScope,
 } from "./agentsModel";
 import {useNewOrganizerController, type NewOrganizerController} from "./useNewOrganizerController";
 
@@ -25,6 +27,8 @@ export interface AgentConnectController {
   connection: AgentConnection | null;
   organizer: AgentOrganizer | null;
   chooseOrganizer: (organizerId: string) => void;
+  /** What this member may allow for the chosen organizer. */
+  scopes: readonly AgentScope[];
   ticked: readonly string[];
   tick: (scopeId: string, ticked: boolean) => void;
   canAllow: boolean;
@@ -66,7 +70,8 @@ export function useAgentConnectController(): AgentConnectController {
   const newOrganizer = useNewOrganizerController(uid, () => void request.refetch());
   const connection = request.data ?? null;
   const organizer = chosenOrganizer(connection?.organizers ?? [], chosen);
-  const ticked = tickedScopes(connection?.scopes ?? [], choices);
+  const scopes = offeredScopes(connection?.scopes ?? [], organizer?.role);
+  const ticked = tickedScopes(scopes, choices);
 
   const decision = useMutation({retry: false, gcTime: 0,
     mutationFn: (answer: DecideAgentConnectionCallablePayload) => decideAgentConnection(answer),
@@ -98,7 +103,7 @@ export function useAgentConnectController(): AgentConnectController {
                   connection.organizers.length === 0 ? "noOrganizers" : "ready";
   const canAllow = phase === "ready" && organizer !== null && ticked.length > 0 && !decision.isPending;
   return {
-    phase, connection, organizer, ticked, canAllow, newOrganizer,
+    phase, connection, organizer, scopes, ticked, canAllow, newOrganizer,
     chooseOrganizer: setChosen,
     tick: (scopeId, value) => setChoices((current) => ({...current, [scopeId]: value})),
     deciding: decision.isPending ? decision.variables.decision : null,

@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/admin_set_agent_app_block_response.schema.json",
+  "title": "AdminSetAgentAppBlockCallableResponse",
+  "description": "The app's block now; null when it isn't blocked.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "block"
+  ],
+  "properties": {
+    "block": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "reason",
+        "blockedAt"
+      ],
+      "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "blockedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 40
+        }
+      }
+    }
+  }
+}

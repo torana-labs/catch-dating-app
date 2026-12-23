@@ -1,5 +1,6 @@
 import {
   CatchButton,
+  CatchCheckboxInput,
   CatchDialog,
   CatchEmptyState,
   CatchFlowLayout,
@@ -18,6 +19,7 @@ import {publicSiteCopy} from "../../content/site";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../shared/site";
 import {SignInButton} from "../account/SignInSheet";
 import {activityLabel, agentName, connectedByLabel, dayLabel, momentLabel, organizerName, usedTodayLabel, type ConnectedOrganizer} from "./agentsModel";
+import type {AgentAccessController} from "./useAgentAccessController";
 import type {AgentActivityController} from "./useAgentActivityController";
 import type {AgentApprovalsController} from "./useAgentApprovalsController";
 import {useConnectedAgentsController, type ConnectedAgentsController} from "./useConnectedAgentsController";
@@ -33,7 +35,7 @@ export function ConnectedAgentsPage() {
  * other member their own. The page is private and out of search.
  */
 export function ConnectedAgentsView(props: ConnectedAgentsController) {
-  const {phase, organizer, organizers, confirming, result} = props;
+  const {phase, organizer, organizers, confirming, result, access} = props;
   const signedOut = phase === "signedOut";
   return (
     <CatchRoot theme="day">
@@ -66,6 +68,8 @@ export function ConnectedAgentsView(props: ConnectedAgentsController) {
             <CatchStack role="status">
               {result ? <CatchText as="p" tone={result.ok ? "secondary" : "danger"} variant="body-small">
                 {fill(result.ok ? copy.disconnected : copy.disconnectFailed, {agent: result.agent})}
+              </CatchText> : access.saved ? <CatchText as="p" tone="secondary" variant="body-small">
+                {fill(copy.change.saved, {agent: access.saved})}
               </CatchText> : null}
             </CatchStack>
             {organizer.agents.length ? <AgentList {...props} organizer={organizer} /> : <NoAgents {...props} />}
@@ -73,6 +77,7 @@ export function ConnectedAgentsView(props: ConnectedAgentsController) {
         </CatchFlowLayout>
       </WebsitePageMain>
       <PublicSiteFooter variant="host" />
+      <ChangeAccess {...access} />
       <CatchDialog
         cancel={{label: copy.confirm.cancel, onPressed: props.disconnecting ? null : props.keep}}
         confirm={{label: copy.confirm.confirm, onPressed: props.disconnecting ? null : props.disconnect, tone: "danger"}}
@@ -85,14 +90,39 @@ export function ConnectedAgentsView(props: ConnectedAgentsController) {
   );
 }
 
-function AgentList({organizer, askDisconnect, activity}: ConnectedAgentsController & {organizer: ConnectedOrganizer}) {
+/** The same checkboxes as on the consent page, ticked as they are now. */
+function ChangeAccess({agent, scopes, ticked, tick, save, saving, failed, close}: AgentAccessController) {
+  const words = copy.change;
+  return (
+    <CatchDialog
+      actions={<>
+        <CatchButton label={words.cancel} onPressed={saving ? null : close} size="md" variant="secondary" />
+        <CatchButton label={words.save} onPressed={save} size="md" status={saving ? "loading" : "idle"} variant="primary" />
+      </>}
+      closeLabel={words.cancel}
+      onClose={close}
+      open={agent !== null}
+      recipe="content"
+      subtitle={words.lead}
+      title={fill(words.title, {agent: agentName(agent?.agentName ?? "")})}
+    >
+      <CatchStack gap={16}>
+        {agent ? scopes.map((scope) => <CatchCheckboxInput description={scope.description} key={scope.id} label={scope.title}
+          semanticLabel={scope.title} onChanged={saving ? null : (value) => tick(scope.id, value)} value={ticked.includes(scope.id)} />) : null}
+        {failed ? <CatchText as="p" role="alert" tone="danger" variant="body-small">{words.failed}</CatchText> : null}
+      </CatchStack>
+    </CatchDialog>
+  );
+}
+
+function AgentList({organizer, access, askDisconnect, activity}: ConnectedAgentsController & {organizer: ConnectedOrganizer}) {
   return (
     <CatchSection dividers="between">
       {organizer.agents.map((agent) => {
         const name = agentName(agent.agentName);
         const open = activity.openId === agent.connectionId;
         return <CatchStack gap={8} key={agent.connectionId}><CatchIndexRow
-          body={agent.scopes.map((scope) => scope.title).join(", ")}
+          body={agent.blocked ? copy.blocked : agent.scopes.map((scope) => scope.title).join(" · ")}
           density="roomy"
           meta={fill(copy.lastActive, {time: dayLabel(agent.lastActiveAt)})}
           subtitle={connectedByLabel(agent)}
@@ -100,6 +130,9 @@ function AgentList({organizer, askDisconnect, activity}: ConnectedAgentsControll
           footer={<>
             <CatchButton label={open ? copy.activity.hide : copy.activity.show} onPressed={() => activity.toggle(agent.connectionId)}
               semanticsLabel={fill(open ? copy.activity.hideFor : copy.activity.showFor, {agent: name})} size="sm" variant="secondary" />
+            {/* It acts as whoever connected it, so only they may change it. */}
+            {agent.mine && !agent.blocked && access.scopes.length ? <CatchButton label={copy.change.action} onPressed={() => access.open(agent)}
+              semanticsLabel={fill(copy.change.actionFor, {agent: name})} size="sm" variant="secondary" /> : null}
             <CatchButton label={copy.disconnect} onPressed={() => askDisconnect(agent)}
               semanticsLabel={fill(copy.disconnectAgent, {agent: name})} size="sm" variant="secondary" />
           </>}

@@ -17,6 +17,8 @@ import type {ListAgentApprovalsCallablePayload} from
   "../../shared/generated/listAgentApprovalsCallablePayload";
 import type {ListAgentConnectionsCallablePayload} from
   "../../shared/generated/listAgentConnectionsCallablePayload";
+import type {UpdateAgentConnectionCallablePayload} from
+  "../../shared/generated/updateAgentConnectionCallablePayload";
 import {validateDecideAgentApprovalCallablePayload} from
   "../../shared/generated/validators/decideAgentApprovalInput";
 import {validateDecideAgentConnectionCallablePayload} from
@@ -31,6 +33,8 @@ import {validateListAgentApprovalsCallablePayload} from
   "../../shared/generated/validators/listAgentApprovalsInput";
 import {validateListAgentConnectionsCallablePayload} from
   "../../shared/generated/validators/listAgentConnectionsInput";
+import {validateUpdateAgentConnectionCallablePayload} from
+  "../../shared/generated/validators/updateAgentConnectionInput";
 import {requirePhoneVerifiedCaller} from "../envelope";
 import {accountOf} from "./access";
 import {
@@ -42,7 +46,7 @@ import {
 } from "./approvals";
 import {
   disconnectAgent as disconnect, listAgentConnections as list,
-  managedOrganizers, type ManagedOrganizer,
+  managedOrganizers, updateAgentConnection as update, type ManagedOrganizer,
 } from "./connections";
 import {
   decideAgentConnection as decide, readAgentConnection,
@@ -55,9 +59,10 @@ import {AGENT_COMMAND_HANDLERS} from "./handlers";
 // organizer they manage with the scopes they tick, or deny it. The member
 // signs in with a phone code, as in Catch Host, because the agent's commands
 // run as them. Later they see what their agents did (activity.ts), answer
-// what they ask for (approvals.ts) and disconnect them (connections.ts).
+// what they ask for (approvals.ts), and change what they may do or disconnect
+// them (connections.ts).
 
-function rethrow(error: unknown): never {
+export function rethrow(error: unknown): never {
   if (error instanceof OAuthError) {
     if (error.status === 409) {
       throw new HttpsError("failed-precondition", error.message,
@@ -117,6 +122,19 @@ export const listAgentConnections = callable<
     input: validateListAgentConnectionsCallablePayload,
     handle: ({data, actor}) =>
       list(deps(), actor.uid, data.organizerId).catch(rethrow),
+  });
+
+/** Replaces what an agent may do, by the member who connected it. */
+export const updateAgentConnection = callable<
+  UpdateAgentConnectionCallablePayload, SignedInActor,
+  Awaited<ReturnType<typeof update>>>({
+    name: "updateAgentConnection",
+    policy: signedIn,
+    input: validateUpdateAgentConnectionCallablePayload,
+    handle: ({request, data, actor}) => {
+      requirePhoneVerifiedCaller(request);
+      return update(deps(), actor.uid, data).catch(rethrow);
+    },
   });
 
 /** Ends one agent's connection, by its member or the organizer's owner. */

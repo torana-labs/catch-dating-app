@@ -45,6 +45,11 @@ export function tickedScopes(scopes: readonly AgentScope[], choices: Readonly<Re
   return scopes.filter((scope) => choices[scope.id] ?? !scope.sensitive).map((scope) => scope.id);
 }
 
+/** The scopes this member may allow: an owner-only one is for the organizer's owner. */
+export function offeredScopes(scopes: readonly AgentScope[], role: AgentOrganizer["role"] | undefined): AgentScope[] {
+  return scopes.filter((scope) => role !== "host" || !scope.ownerOnly);
+}
+
 /** The organizer the agent will work for: the only one, or the one chosen; null until then. */
 export function chosenOrganizer(organizers: readonly AgentOrganizer[], chosen: string | null): AgentOrganizer | null {
   if (organizers.length === 1) return organizers[0];
@@ -98,8 +103,15 @@ export function connectedByLabel(agent: ConnectedAgent, timeZone?: string): stri
 /** The list without one agent, once it is disconnected. */
 export function withoutAgent(list: ListAgentConnectionsCallableResponse, organizerId: string, connectionId: string):
   ListAgentConnectionsCallableResponse {
-  return {organizers: list.organizers.map((organizer) => organizer.organizerId !== organizerId ? organizer :
+  return {...list, organizers: list.organizers.map((organizer) => organizer.organizerId !== organizerId ? organizer :
     {...organizer, agents: organizer.agents.filter((agent) => agent.connectionId !== connectionId)})};
+}
+
+/** The list with what one agent may now do. */
+export function withScopes(list: ListAgentConnectionsCallableResponse, connectionId: string, scopes: AgentScope[]):
+  ListAgentConnectionsCallableResponse {
+  return {...list, organizers: list.organizers.map((organizer) => ({...organizer,
+    agents: organizer.agents.map((agent) => agent.connectionId === connectionId ? {...agent, scopes} : agent)}))};
 }
 
 /** In the reader's own time zone, as Dec 12, 2026, 3:04 PM. */

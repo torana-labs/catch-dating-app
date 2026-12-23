@@ -124,7 +124,7 @@ it("shows what each batch did and leaves a summary of the whole import on screen
   expect([fact(summary, "Rows in the file"), fact(summary, "Hosts added"), fact(summary, "Hosts updated"), fact(summary, "Rows skipped")])
     .toEqual(["88", "66", "0", "22"]);
   expect(screen.getByText("22 rows: a new host needs an Instagram, site, email or phone")).toBeTruthy();
-  expect(screen.getByText(/^22 rows are kept in Needs contact details/u)).toBeTruthy();
+  expect(screen.getByText(/^22 rows are kept in Leads to check/u)).toBeTruthy();
   expect(screen.getByRole("button", {name: "Done"})).toBeTruthy();
   expect(applyImport).toHaveBeenCalledTimes(4);
 });

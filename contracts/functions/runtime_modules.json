@@ -811,7 +811,10 @@
     "ListAgentActivityCallablePayload",
     "ListAgentApprovalsCallablePayload",
     "DecideAgentApprovalCallablePayload",
-    "DisconnectAgentCallablePayload"
+    "DisconnectAgentCallablePayload",
+    "UpdateAgentConnectionCallablePayload",
+    "AdminListAgentAppsCallablePayload",
+    "AdminSetAgentAppBlockCallablePayload"
   ],
   "types": [
     "ActOnEventChatMessageCallableResponse",
@@ -1047,6 +1050,9 @@
     "ListAgentActivityCallableResponse",
     "ListAgentApprovalsCallableResponse",
     "DecideAgentApprovalCallableResponse",
-    "DisconnectAgentCallableResponse"
+    "DisconnectAgentCallableResponse",
+    "UpdateAgentConnectionCallableResponse",
+    "AdminListAgentAppsCallableResponse",
+    "AdminSetAgentAppBlockCallableResponse"
   ]
 }

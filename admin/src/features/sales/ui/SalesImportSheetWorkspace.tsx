@@ -81,7 +81,7 @@ function ImportSummary({c}: {c: SalesImportSheetController}) {
         <CatchMetaRow columns={2} entries={[{label: "Rows in the file", value: c.rowCount}, ...appliedFacts(c.finished.counts)]} />
       </CatchSection>
       <SkippedRows groups={salesImportSkipGroups(c.finished.rows, c.nameOf)} />
-      {waiting ? <CatchNotice recipe="inline" body={`${rowCount(waiting)} ${waiting === 1 ? "is" : "are"} kept in Needs contact details, below Imports. Complete them there, or import the file again with the missing details.`} /> : null}
+      {waiting ? <CatchNotice recipe="inline" body={`${rowCount(waiting)} ${waiting === 1 ? "is" : "are"} kept in Leads to check, below Imports. Complete them there, or import the file again with the missing details.`} /> : null}
     </CatchGap>
   );
 }
@@ -157,7 +157,7 @@ export function SalesImportSheetWorkspace({controller: c, isSaving, onClose}: {
             </CatchSection>
             <CatchLegacyText as="p" variant="supporting">
               A row without a {brand.name} host ID is matched by its phone, email, Instagram or site. A row that matches no host, or
-              could be more than one, waits in Needs contact details. A name alone never matches. New hosts start as Needs research; past
+              could be more than one, waits in Leads to check. A name alone never matches. New hosts start as Needs research; past
               research is kept as history and doesn't qualify anyone.
             </CatchLegacyText>
           </> : null}

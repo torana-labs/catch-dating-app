@@ -1,5 +1,5 @@
 import {
-  OAuthError, revokeFamily, type OAuthDeps,
+  clientBlocked, OAuthError, revokeFamily, updateFamily, type OAuthDeps,
 } from "../../platform/agentAccess/oauth";
 import {AGENT_SCOPES, type AgentScope} from
   "../../shared/generated/agentCommandTools";
@@ -8,11 +8,12 @@ import type {OrganizerDocument} from
 import {
   isOrganizerManager, isOrganizerOwner, organizerHostProfiles,
 } from "../../shared/organizerHosts";
-import {AGENT_OAUTH_DOOR, agentSubject} from "./door";
+import {AGENT_OAUTH_DOOR, agentSubject, grantableScope} from "./door";
 
 // A team member's side of the agents already connected (Connected agents in
 // the Host app and on the website). Everyone sees the ones they connected;
-// the organizer's owner sees and may disconnect the whole team's.
+// the organizer's owner sees and may disconnect the whole team's. Only the
+// member who connected one may change what it can do: it acts as them.
 
 const ORGANIZER_LIMIT = 50;
 const AGENT_LIMIT = 200;
@@ -29,6 +30,8 @@ export interface ConnectedAgent {
   memberName: string | null;
   mine: boolean;
   scopes: AgentScope[];
+  /** Staff blocked its app for every organizer (appBlocks.ts). */
+  blocked: boolean;
   connectedAt: string;
   lastActiveAt: string;
 }
@@ -71,6 +74,12 @@ export async function managedOrganizers(db: FirebaseFirestore.Firestore,
     ({organizerId, name, role: roleOf(organizer, uid)}));
 }
 
+function scopesIn(scope: string): AgentScope[] {
+  const held = new Set(scope.split(" "));
+  return AGENT_SCOPES.filter((item) => held.has(item.id))
+    .map((item) => ({...item}));
+}
+
 async function agentsOf(deps: OAuthDeps, uid: string, organizerId: string,
   organizer: OrganizerDocument): Promise<ConnectedAgent[]> {
   const {collections} = AGENT_OAUTH_DOOR;
@@ -88,22 +97,24 @@ async function agentsOf(deps: OAuthDeps, uid: string, organizerId: string,
     .filter((grant) => millis(grant.expiresAt) > deps.now().getTime());
   const clientIds = [...new Set(live.map((grant) =>
     String(grant.oauthClientId)))];
-  const names = new Map(await Promise.all(clientIds.map(async (id) => {
-    const client = (await deps.db.collection(collections.clients).doc(id)
-      .get()).data();
-    return [id, String(client?.clientName ?? "") || "Unnamed agent"] as const;
+  const clients = new Map(await Promise.all(clientIds.map(async (id) => {
+    const [client, blocked] = await Promise.all([
+      deps.db.collection(collections.clients).doc(id).get(),
+      clientBlocked(deps, AGENT_OAUTH_DOOR, id)]);
+    return [id, {name: String(client.data()?.clientName ?? "") ||
+      "Unnamed agent", blocked}] as const;
   })));
   const members = new Map(organizerHostProfiles(organizer)
     .map((profile) => [profile.uid, profile.displayName]));
   return live.map((grant) => {
-    const held = new Set((agentSubject(grant)?.scope ?? "").split(" "));
+    const client = clients.get(String(grant.oauthClientId));
     return {
       connectionId: String(grant.familyId),
-      agentName: names.get(String(grant.oauthClientId)) as string,
+      agentName: client?.name ?? "Unnamed agent",
       memberName: members.get(grant.memberUid) || null,
       mine: grant.memberUid === uid,
-      scopes: AGENT_SCOPES.filter((scope) => held.has(scope.id))
-        .map((scope) => ({...scope})),
+      scopes: scopesIn(agentSubject(grant)?.scope ?? ""),
+      blocked: client?.blocked ?? true,
       connectedAt: isoAt(grant.connectedAt),
       lastActiveAt: isoAt(grant.createdAt),
     };
@@ -113,7 +124,7 @@ async function agentsOf(deps: OAuthDeps, uid: string, organizerId: string,
 
 /** The connected agents of every organizer a member manages, or of one. */
 export async function listAgentConnections(deps: OAuthDeps, uid: string,
-  organizerId?: string): Promise<{organizers:
+  organizerId?: string): Promise<{scopes: AgentScope[]; organizers:
     Array<ManagedOrganizer & {agents: ConnectedAgent[]}>}> {
   const mine = (await managed(deps.db, uid)).filter((item) =>
     organizerId === undefined || item.organizerId === organizerId);
@@ -121,12 +132,16 @@ export async function listAgentConnections(deps: OAuthDeps, uid: string,
     throw new OAuthError(403, "access_denied",
       "Only organizer owners and managers can see its agents.");
   }
-  return {organizers: await Promise.all(mine.map(async (item) => ({
-    organizerId: item.organizerId, name: item.name,
-    role: roleOf(item.organizer, uid),
-    agents: await agentsOf(deps, uid, item.organizerId, item.organizer),
-  })))};
+  return {scopes: AGENT_SCOPES.map((scope) => ({...scope})),
+    organizers: await Promise.all(mine.map(async (item) => ({
+      organizerId: item.organizerId, name: item.name,
+      role: roleOf(item.organizer, uid),
+      agents: await agentsOf(deps, uid, item.organizerId, item.organizer),
+    })))};
 }
+
+const unreachable = () => new OAuthError(404, "not_found",
+  "This agent isn't connected, or you can't manage it.");
 
 /**
  * A connection this person may look into or end: the member who connected it
@@ -145,9 +160,39 @@ export async function reachableConnection(deps: OAuthDeps, uid: string,
   if (!organizer || !isOrganizerManager(organizer, uid) || !grant ||
       grant.organizerId !== input.organizerId ||
       (grant.memberUid !== uid && !isOrganizerOwner(organizer, uid))) {
-    throw new OAuthError(404, "not_found",
-      "This agent isn't connected, or you can't manage it.");
+    throw unreachable();
   }
+}
+
+/**
+ * Replaces what one agent may do, from its next call. Only the member who
+ * connected it may, since it acts as them. It keeps its connection, so the
+ * agent doesn't sign in again; its app may list its tools again only when it
+ * next starts.
+ */
+export async function updateAgentConnection(deps: OAuthDeps, uid: string,
+  input: {organizerId: string; connectionId: string; scopes: string[]}):
+  Promise<{scopes: AgentScope[]}> {
+  const ticked = new Set(input.scopes);
+  if (!ticked.size || [...ticked].some((scope) =>
+    !AGENT_OAUTH_DOOR.scopes.includes(scope))) {
+    throw new OAuthError(400, "invalid_scope",
+      "Tick at least one thing this agent may do.");
+  }
+  let scope = "";
+  const changed = await updateFamily(deps, AGENT_OAUTH_DOOR,
+    input.connectionId, async (tx, fields) => {
+      const subject = agentSubject(fields);
+      const organizer = (await tx.get(deps.db.collection("organizers")
+        .doc(input.organizerId))).data() as OrganizerDocument | undefined;
+      if (!organizer || !isOrganizerManager(organizer, uid) ||
+          subject?.organizerId !== input.organizerId ||
+          subject.memberUid !== uid) throw unreachable();
+      scope = grantableScope(ticked, organizer, uid);
+      return {scope};
+    });
+  if (!changed) throw unreachable();
+  return {scopes: scopesIn(scope)};
 }
 
 /**

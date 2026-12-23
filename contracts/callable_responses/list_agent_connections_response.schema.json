@@ -6,7 +6,8 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "organizers"
+    "organizers",
+    "scopes"
   ],
   "definitions": {
     "scope": {
@@ -16,7 +17,8 @@
         "id",
         "title",
         "description",
-        "sensitive"
+        "sensitive",
+        "ownerOnly"
       ],
       "properties": {
         "id": {
@@ -36,6 +38,10 @@
         "sensitive": {
           "type": "boolean",
           "description": "Covers contact details or money. The consent screen leaves it unticked."
+        },
+        "ownerOnly": {
+          "type": "boolean",
+          "description": "Only the organizer's owner can use it, so only they may grant it."
         }
       }
     },
@@ -49,7 +55,8 @@
         "mine",
         "scopes",
         "connectedAt",
-        "lastActiveAt"
+        "lastActiveAt",
+        "blocked"
       ],
       "properties": {
         "connectionId": {
@@ -90,6 +97,10 @@
           "format": "date-time",
           "maxLength": 40,
           "description": "When the agent last fetched a token, which is within an hour before its last call."
+        },
+        "blocked": {
+          "type": "boolean",
+          "description": "Staff blocked this agent's app for every organizer, so it can do nothing until they unblock it."
         }
       }
     }
@@ -131,6 +142,14 @@
             }
           }
         }
+      }
+    },
+    "scopes": {
+      "type": "array",
+      "maxItems": 20,
+      "description": "Everything an agent can be allowed to do, for changing what a connected one may.",
+      "items": {
+        "$ref": "#/definitions/scope"
       }
     }
   }

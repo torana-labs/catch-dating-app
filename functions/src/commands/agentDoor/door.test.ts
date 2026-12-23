@@ -6,7 +6,7 @@ import Ajv from "ajv";
 import {test} from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
 import {
-  AGENT_COMMAND_TOOLS, AGENT_READ_TOOLS,
+  AGENT_COMMAND_TOOLS, AGENT_READ_TOOLS, AGENT_SCOPES,
 } from "../../shared/generated/agentCommandTools";
 import {validateCreatePromotionKitCallablePayload} from
   "../../shared/generated/validators/createPromotionKitInput";
@@ -352,14 +352,30 @@ test("the owner's agent reads the plan and bills, with no payment link; nobody e
     `${ISSUER}/host/billing/?organizerId=org-one`);
   assert.doesNotMatch(JSON.stringify(billing), /pay\.example/u);
 
-  const member = await connect(f, ["billing:read"]);
-  const refused = await mcp(f, member.access_token, "tools/call",
+  // The owner's own agent stops too, once someone else owns the organizer.
+  f.db.put("organizers/org-one", {...f.db.get("organizers/org-one") as Data,
+    hostUserId: "member-uid", ownerUserId: "member-uid"});
+  const refused = await mcp(f, owner.access_token, "tools/call",
     {name: "billing_get", arguments: {}});
   assert.equal(refused.result?.isError, true);
   assert.match(toolText(refused), /owner/u);
   const drafter = await connect(f, ["drafts:write"], "owner-uid");
   assert.equal((await mcp(f, drafter.access_token, "tools/call",
     {name: "billing_get", arguments: {}})).error?.code, -32602);
+});
+
+test("only the owner may allow what only the owner can use", async () => {
+  const f = fixture();
+  const ownerOnly = AGENT_SCOPES.filter((scope) => scope.ownerOnly)
+    .map((scope) => scope.id);
+  assert.deepEqual(ownerOnly, ["money:read", "billing:read"]);
+  for (const scope of ownerOnly) {
+    await assert.rejects(connect(f, ["events:read", scope]),
+      /Only the organizer's owner/u);
+    await connect(f, ["events:read", scope], "owner-uid");
+  }
+  // The same person may, for the organizer they own.
+  await connect(f, ownerOnly, "member-uid", "org-two");
 });
 
 test("event reads refuse other organizers' events, odd input and a missing scope", async () => {

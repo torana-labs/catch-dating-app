@@ -62,6 +62,12 @@ export interface OAuthDoor {
   tokenPrefix: string;
   /** The door's own fields on a new request, before anyone answers it. */
   requestFields?: Record<string, unknown>;
+  /**
+   * Whether staff stopped this registered client's app. It then can't
+   * connect or refresh, and its live tokens don't work until it is allowed
+   * again. A door without this hook blocks nobody.
+   */
+  blocked?(db: FirebaseFirestore.Firestore, client: Data): Promise<boolean>;
 }
 
 export class OAuthError extends Error {
@@ -278,6 +284,19 @@ export async function registerClient(deps: OAuthDeps, door: OAuthDoor,
     response_types: ["code"], scope: door.scopes.join(" ")};
 }
 
+const blockedClient = (door: OAuthDoor) => new OAuthError(403, "access_denied",
+  `This app isn't allowed to connect to ${door.resourceName}.`);
+
+/** Whether the app behind a stored registration is blocked at this door. */
+export async function clientBlocked(deps: OAuthDeps, door: OAuthDoor,
+  oauthClientId: unknown): Promise<boolean> {
+  if (!door.blocked) return false;
+  const client = (await deps.db.collection(door.collections.clients)
+    .doc(String(oauthClientId)).get()).data();
+  // A registration outlives its tokens, so a missing one is never trusted.
+  return !client || door.blocked(deps.db, client);
+}
+
 async function liveClient(deps: OAuthDeps, door: OAuthDoor,
   oauthClientId: unknown) {
   if (typeof oauthClientId !== "string" || !OPAQUE_ID.test(oauthClientId)) {
@@ -303,6 +322,7 @@ export async function authorize(deps: OAuthDeps, door: OAuthDoor,
   issuer: string, query: Record<string, unknown>): Promise<AuthorizeResult> {
   const client = await liveClient(deps, door, query.client_id);
   if (!client) throw new OAuthError(400, "invalid_client", "Unknown client.");
+  if (await door.blocked?.(deps.db, client)) throw blockedClient(door);
   const redirectUri = query.redirect_uri;
   if (typeof redirectUri !== "string" ||
       !(client.redirectUris as string[]).includes(redirectUri)) {
@@ -379,6 +399,9 @@ export async function readPendingConnection(deps: OAuthDeps, door: OAuthDoor,
     throw new OAuthError(404, "not_found",
       "This connection request has expired or was already answered.");
   }
+  if (await clientBlocked(deps, door, request.oauthClientId)) {
+    throw blockedClient(door);
+  }
   return {requestId, clientName: String(request.clientName),
     redirectHost: redirectHost(String(request.redirectUri)),
     expiresAt: new Date(millis(request.expiresAt)).toISOString(),
@@ -425,6 +448,9 @@ export async function decideConnection(deps: OAuthDeps, door: OAuthDoor,
     if (!input.subject) {
       throw new OAuthError(409, "invalid_request",
         "An approval must say what the connection acts as.");
+    }
+    if (await clientBlocked(deps, door, request.oauthClientId)) {
+      throw blockedClient(door);
     }
     const subject = await input.subject(tx, request);
     const code = secret();
@@ -477,6 +503,32 @@ export async function revokeFamily(deps: OAuthDeps, door: OAuthDoor,
     for (const doc of (await tx.get(live)).docs) {
       tx.update(doc.ref, {revoked: true});
     }
+  });
+}
+
+/**
+ * Changes the door's own fields on a live connection, such as its scope: on
+ * every token of it that still works, so the change holds from the client's
+ * next call and in the tokens it refreshes to. `change` sees the newest
+ * token's fields and returns the ones to replace. One transaction, as in
+ * revokeFamily. Returns false when nothing is connected any more.
+ */
+export async function updateFamily(deps: OAuthDeps, door: OAuthDoor,
+  familyId: string, change: (tx: FirebaseFirestore.Transaction,
+    subject: Record<string, unknown>) => Promise<Record<string, unknown>>):
+  Promise<boolean> {
+  const live = deps.db.collection(door.collections.grants)
+    .where("familyId", "==", familyId).where("revoked", "==", false)
+    .where("used", "==", false).limit(400);
+  return deps.db.runTransaction(async (tx) => {
+    const {docs} = await tx.get(live);
+    const refresh = docs.map((doc) => doc.data()).find((grant) =>
+      grant.kind === "refresh" &&
+      millis(grant.expiresAt) > deps.now().getTime());
+    if (!refresh) return false;
+    const patch = await change(tx, subjectOf(refresh));
+    for (const doc of docs) tx.update(doc.ref, patch);
+    return true;
   });
 }
 
@@ -567,6 +619,8 @@ export async function exchangeToken(deps: OAuthDeps, door: OAuthDoor,
       const client = (await tx.get(deps.db.collection(door.collections.clients)
         .doc(String(grant.oauthClientId)))).data();
       if (!client) throw new OAuthError(400, "invalid_client", "Unknown client.");
+      // Before the token is used up, so an unblocked app can go on.
+      if (await door.blocked?.(deps.db, client)) throw blockedClient(door);
       tx.update(ref, {used: true});
       return issuePair(tx, deps, door, grant, now);
     });
@@ -605,7 +659,8 @@ export async function accessGrant(deps: OAuthDeps, door: OAuthDoor,
   const grant = (await grantRef(deps, door, raw).get()).data();
   if (!grant || grant.kind !== "access" || grant.revoked === true ||
       millis(grant.expiresAt) <= deps.now().getTime() ||
-      grant.resource !== resource) {
+      grant.resource !== resource ||
+      await clientBlocked(deps, door, grant.oauthClientId)) {
     return null;
   }
   return {familyId: String(grant.familyId),

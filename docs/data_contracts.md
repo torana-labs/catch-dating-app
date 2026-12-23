@@ -2140,8 +2140,9 @@ live state is still rejected. Old documents stay.
 ### Organizer Agent Door Records
 
 The organizer agent door (`functions/src/commands/agentDoor/README.md`) keeps
-its records in six server-only collections. Rules deny every client
-read and write, and each collection's `expiresAt` has a Firestore TTL policy.
+its records in seven server-only collections. Rules deny every client
+read and write, and every collection but `agentAppBlocks` has a Firestore TTL
+policy on `expiresAt`.
 
 - `agentOAuthClients/{oauthClientId}`: an agent's dynamic registration. It
   holds no authority and expires when unused.
@@ -2155,7 +2156,8 @@ read and write, and each collection's `expiresAt` has a Firestore TTL policy.
   granted `scope`. `connectedAt` is when the member approved; the tokens that
   replace the first ones copy it. Connected agents lists live connections by
   `familyId`, and disconnecting one revokes every grant that shares it, so the
-  agent's next call is refused.
+  agent's next call is refused. `updateAgentConnection` changes `scope` on
+  every grant of the family that still works.
   Leaving the team, or the organizer being suspended or deleted, revokes them
   through the `organizers` dispatcher.
 - `agentDoorBudgets/{budgetId}`: counters for agent registrations and tool
@@ -2171,6 +2173,11 @@ read and write, and each collection's `expiresAt` has a Firestore TTL policy.
   an approved one; `attemptId` lets one answer run at a time. The record goes
   after 30 days.
   `decideAgentApproval` is the only way it runs.
+- `agentAppBlocks/{blockId}`: an agent app an Admin Owner stopped for every
+  organizer, keyed by the SHA-256 of `appKey` (the app's website host, its
+  address scheme, or for one on the person's computer its own name), with the
+  reason, who blocked it and when. It stays until someone unblocks the app,
+  which deletes it; the admin audit log keeps both.
 
 The Sales door's `assistantOAuth*` collections are separate and stay
 `sales_private`, so neither door ever reads the other's tokens.

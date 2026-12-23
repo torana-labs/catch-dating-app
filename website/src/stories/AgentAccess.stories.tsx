@@ -5,6 +5,7 @@ import {agentConnectCopy, connectedAgentsCopy} from "../content/agents";
 import {AgentConnectView} from "../features/agents/AgentConnectPage";
 import type {AgentApproval, AgentConnection, AgentScope, ConnectedOrganizer} from "../features/agents/agentsModel";
 import {ConnectedAgentsView} from "../features/agents/ConnectedAgentsPage";
+import type {AgentAccessController} from "../features/agents/useAgentAccessController";
 import type {AgentActivityController} from "../features/agents/useAgentActivityController";
 import type {AgentApprovalsController} from "../features/agents/useAgentApprovalsController";
 import type {AgentConnectController} from "../features/agents/useAgentConnectController";
@@ -18,7 +19,8 @@ const noop = () => undefined;
 const harbor = {organizerId: "harbor", name: "Harbor Lane Runners", role: "owner"} as const;
 const lantern = {organizerId: "lantern", name: "Lantern Lane", role: "host"} as const;
 /** Every scope there is, in the catalog's order: the longest list a member can be asked. */
-const scopes: AgentScope[] = Object.entries(catalog.scopes).map(([id, scope]) => ({id, ...scope}));
+const scopes: AgentScope[] = Object.entries(catalog.scopes).map(([id, scope]) =>
+  ({ownerOnly: false, id, ...scope}));
 const connection: AgentConnection = {requestId: "synthetic-request-000001", clientName: "Example Agent",
   redirectHost: "agent.example", expiresAt: "2026-12-22T10:10:00Z", scopes, organizers: [harbor]};
 
@@ -26,15 +28,15 @@ const newOrganizer: NewOrganizerController = {name: "", setName: noop, cityId: n
   summary: null, busy: false, problem: null, review: noop, back: noop, create: noop};
 const connect: AgentConnectController = {
   newOrganizer,
-  phase: "ready", connection, organizer: harbor, chooseOrganizer: noop, ticked: scopes.filter((scope) => !scope.sensitive).map((scope) => scope.id), tick: noop,
+  phase: "ready", connection, organizer: harbor, scopes, chooseOrganizer: noop, ticked: scopes.filter((scope) => !scope.sensitive).map((scope) => scope.id), tick: noop,
   canAllow: true, deciding: null, decideFailed: false, allow: noop, cancel: noop, returnToAgent: noop, refresh: noop,
 };
 const team: ConnectedOrganizer = {...harbor, agents: [
-  {connectionId: "synthetic-connection-0001", agentName: "Example Agent", memberName: "Asha Rao", mine: true, scopes,
+  {connectionId: "synthetic-connection-0001", agentName: "Example Agent", memberName: "Asha Rao", mine: true, blocked: false, scopes,
     connectedAt: "2026-12-12T09:00:00Z", lastActiveAt: "2026-12-22T10:10:00Z"},
-  {connectionId: "synthetic-connection-0002", agentName: "Sample Helper for Weekend Schedules", memberName: "Kabir Sen", mine: false,
+  {connectionId: "synthetic-connection-0002", agentName: "Sample Helper for Weekend Schedules", memberName: "Kabir Sen", mine: false, blocked: false,
     scopes: scopes.slice(1, 3), connectedAt: "2026-11-30T09:00:00Z", lastActiveAt: "2026-12-19T06:25:00Z"},
-  {connectionId: "synthetic-connection-0003", agentName: "Sample Notes", memberName: null, mine: false,
+  {connectionId: "synthetic-connection-0003", agentName: "Sample Notes", memberName: null, mine: false, blocked: false,
     scopes: scopes.slice(1, 3), connectedAt: "2026-11-02T09:00:00Z", lastActiveAt: "2026-11-20T06:25:00Z"},
 ]};
 const approval: AgentApproval = {approvalId: "ap_synthetic000000000000001", organizerId: harbor.organizerId, agentName: "Example Agent",
@@ -44,12 +46,14 @@ const approval: AgentApproval = {approvalId: "ap_synthetic000000000000001", orga
     "Text: We start at 7:00 AM tomorrow, 30 minutes earlier.\nMeet at the north gate and bring water.",
     "Each guest gets a notice in the app. About 18 also get a push.",
     "2 entries on your guest list can't get it in the app.",
-    "Nothing is sent until someone on the team approves it."]}};
+    "Nothing is sent until you approve it."]}};
 const approvals: AgentApprovalsController = {approvals: [], listFailed: false, decide: noop, deciding: null, outcome: null};
 const activity: AgentActivityController = {openId: null, toggle: noop, phase: "ready", today: {people: 0, exports: 0}, entries: [],
   showMore: null, loadingMore: false, retry: noop};
+const access: AgentAccessController = {agent: null, scopes, ticked: scopes.filter((scope) => !scope.sensitive).map((scope) => scope.id),
+  tick: noop, open: noop, close: noop, save: noop, saving: false, failed: false, saved: null};
 const agents: ConnectedAgentsController = {
-  approvals, activity,
+  approvals, activity, access,
   phase: "ready", organizers: [team], organizer: team, selectOrganizer: noop, confirming: null, askDisconnect: noop, keep: noop,
   disconnect: noop, disconnecting: false, result: null, copied: null, copyAddress: noop, refresh: noop,
 };
@@ -90,6 +94,11 @@ export const ConnectDesktop: Story = {...desktop};
 export const ConnectSeveralOrganizers: Story = {args: {connection: {...connection, organizers: [harbor, lantern]}, organizer: null,
   canAllow: false}};
 export const ConnectSeveralOrganizersDesktop: Story = {...desktop, args: ConnectSeveralOrganizers.args};
+const memberScopes = scopes.filter((scope) => !scope.ownerOnly);
+/** On the team but not the owner: sales and bills aren't theirs to allow, and the page says so. */
+export const ConnectNotTheOwner: Story = {args: {connection: {...connection, organizers: [lantern]}, organizer: lantern, scopes: memberScopes}};
+export const ConnectNothingToAllow: Story = {args: {...ConnectNotTheOwner.args, scopes: [], ticked: [], canAllow: false,
+  connection: {...connection, organizers: [lantern], scopes: scopes.filter((scope) => scope.ownerOnly)}}};
 export const ConnectSending: Story = {args: {deciding: "approve", canAllow: false}};
 export const ConnectAnswerFailed: Story = {args: {decideFailed: true}};
 export const ConnectSignedOut: Story = {args: {phase: "signedOut", connection: null, organizer: null}};
@@ -144,6 +153,21 @@ export const AgentsActivity: Story = {render: () => <ConnectedAgentsView {...age
     {activityId: "three", action: "attendance.get", outcome: "done", people: 48, files: 0, at: "2026-12-22T09:48:00Z"},
     {activityId: "four", action: "money.summary", outcome: "refused", people: 0, files: 0, at: "2026-12-21T18:02:00Z"}]}} />};
 export const AgentsActivityDesktop: Story = {...desktop, render: AgentsActivity.render};
+/** What an agent may do changes while it stays connected. */
+export const AgentsChangeAccess: Story = {
+  render: () => <ConnectedAgentsView {...agents} access={{...access, agent: team.agents[0]}} />,
+  play: async ({canvasElement}) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("checkbox", {name: "See phone numbers and emails"})).not.toBeChecked();
+    await expect(canvas.getByRole("button", {name: connectedAgentsCopy.change.save})).toBeEnabled();
+  },
+};
+export const AgentsChangeAccessDesktop: Story = {...desktop, render: AgentsChangeAccess.render};
+export const AgentsChangeAccessFailed: Story = {render: () => <ConnectedAgentsView {...agents}
+  access={{...access, agent: team.agents[0], failed: true}} />};
+export const AgentsAccessSaved: Story = {render: () => <ConnectedAgentsView {...agents} access={{...access, saved: "Example Agent"}} />};
+export const AgentsBlocked: Story = {render: () => <ConnectedAgentsView {...agents}
+  organizer={{...team, agents: [{...team.agents[0], blocked: true}, ...team.agents.slice(1)]}} />};
 export const AgentsConfirm: Story = {render: () => <ConnectedAgentsView {...agents} confirming={team.agents[0]} />};
 export const AgentsDisconnected: Story = {render: () => <ConnectedAgentsView {...agents}
   organizer={{...team, agents: team.agents.slice(1)}} result={{agent: "Example Agent", ok: true}} />};

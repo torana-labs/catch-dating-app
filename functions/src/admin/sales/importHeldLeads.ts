@@ -11,7 +11,7 @@ import {
 import {filterSalesPrivacyRows} from "./privacyBoundary";
 import type {SalesPrincipal} from "./types";
 
-// The "Needs contact details" list: held import rows (importHeldRows.ts) a
+// The "Leads to check" list: held import rows (importHeldRows.ts) a
 // person completes. Completing one builds a one-row import from the stored
 // row plus what the person added, and runs it through the ordinary import
 // preview and apply, so matching, the do-not-list, private-host creation,

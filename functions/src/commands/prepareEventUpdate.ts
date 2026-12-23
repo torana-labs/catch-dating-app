@@ -129,7 +129,8 @@ function normalizedPayload(raw: unknown): unknown {
 function requireApproval(data: Payload): void {
   if (data.surface !== "website" && data.surface !== "catch_host") {
     throw new HttpsError("permission-denied",
-      `Someone on the team approves this in ${BRAND.name}. Nothing was sent.`,
+      `Only the person you work for can approve this, in ${BRAND.name}. ` +
+      "Nothing was sent.",
       {reason: "approval_required"});
   }
   if (!data.confirm) {
@@ -383,7 +384,7 @@ function previewSummary(result: Result): Response["summary"] {
       ...textLines(`Text: ${result.body}`),
       `${count === 1 ? "This guest gets" : "Each guest gets"} a notice in the ${BRAND.name} app. ${result.pushCount ? `About ${result.pushCount} also get a push.` : "No pushes go out."}`,
       ...leftOutLines(result),
-      "Nothing is sent until someone on the team approves it.",
+      "Nothing is sent until you approve it.",
     ],
   };
 }
