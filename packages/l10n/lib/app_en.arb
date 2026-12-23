@@ -26268,8 +26268,6 @@
   "@hostCreateAddStep": {"description": "Create plan action and sheet title that adds a step.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateEditStep": "Edit the step",
   "@hostCreateEditStep": {"description": "Create plan step sheet title when editing.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
-  "hostCreateEditStepLabel": "Edit {title}",
-  "@hostCreateEditStepLabel": {"description": "Create plan step row edit semantic label.", "placeholders": {"title": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateStepWhat": "What happens",
   "@hostCreateStepWhat": {"description": "Create plan step sheet title field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateStepNote": "Note",

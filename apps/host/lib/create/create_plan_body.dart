@@ -100,9 +100,6 @@ class CreatePlanBody extends StatelessWidget {
                       minutes: step.durationMinutes ?? 0,
                     ),
                   },
-                  editLabel: context.l10n.hostCreateEditStepLabel(
-                    title: step.title,
-                  ),
                   onEdit: frozen ? null : () => onEdit(step),
                 ),
             ],
