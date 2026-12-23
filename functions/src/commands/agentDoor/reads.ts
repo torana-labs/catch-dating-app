@@ -4,6 +4,7 @@ import {eventPublicationReadiness} from
 import {getOrganizerBillingStatusHandler} from
   "../../money/organizerBillingStatus";
 import {listOrganizerBillsHandler} from "../../money/organizerOwnBills";
+import {HOME_CURRENCY} from "../../locations/marketConfig";
 import {BRAND} from "../../shared/generated/brand";
 import type {EventDocument, OrganizerDocument} from
   "../../shared/generated/firestoreAdminTypes";
@@ -31,8 +32,6 @@ type When = typeof WHEN[number];
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 50;
 const MAX_BILLS = 12;
-/** Bills are in rupees everywhere (money/organizerBills.ts). */
-const BILL_CURRENCY = "INR";
 
 interface Cursor {
   when: When;
@@ -207,7 +206,7 @@ async function getBilling(context: AgentReadContext, input: Data):
   const at = (millis: number | null) =>
     millis === null ? null : new Date(millis).toISOString();
   const money = (amountMinor: number) =>
-    ({amountMinor, currency: BILL_CURRENCY});
+    ({amountMinor, currency: HOME_CURRENCY});
   return {
     plan: {kind: plan.plan, status: plan.status,
       startsAt: at(plan.startsAtMillis), endsAt: at(plan.endsAtMillis)},

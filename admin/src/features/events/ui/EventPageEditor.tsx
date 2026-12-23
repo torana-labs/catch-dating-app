@@ -94,7 +94,7 @@ function EventPageEditorForm({editor}: {editor: EventPageEditorController}) {
     {label: "Starts", value: eventWhenLabel(event.startTime)},
     {label: "Ends", value: eventWhenLabel(event.endTime)},
     {label: "Places", value: `${event.capacityLimit}${event.waitlistedCount ? `, with a waitlist of ${event.waitlistedCount}` : ""}`},
-    {label: "Price", value: eventPriceLabel(event.priceInPaise)},
+    {label: "Price", value: eventPriceLabel(event)},
   ];
   return (
     <CatchGap size="majorSection">
