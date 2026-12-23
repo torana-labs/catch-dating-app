@@ -1,19 +1,18 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://catch.app/contracts/firestore/sales_outreach_link_opens.schema.json",
-  "title": "SalesOutreachLinkOpenDocument",
-  "description": "One recorded open of a tracked outreach link. Holds no IP address, user agent string or cookie; deleted by Firestore TTL on expiresAt.",
-  "x-firestore-collection": "outreachLinkOpens",
-  "x-firestore-path": "salesOutreachLinks/{linkId}/outreachLinkOpens/{openId}",
-  "x-owner": "private Sales outreach links",
+  "$id": "https://catch.app/contracts/firestore/tracked_link_events.schema.json",
+  "title": "TrackedLinkEventDocument",
+  "description": "One entry in a personal link's history. An open is someone opening the link, never proof of who. Holds no IP address, user agent string or cookie; deleted by Firestore TTL on expiresAt.",
+  "x-firestore-collection": "trackedLinkEvents",
+  "x-firestore-path": "trackedLinks/{linkId}/trackedLinkEvents/{eventId}",
+  "x-owner": "site links",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schemaVersion",
-    "classification",
+    "type",
     "linkId",
-    "draftId",
-    "organizerId",
+    "purpose",
     "channel",
     "occurredAt",
     "kind",
@@ -27,22 +26,20 @@
     "schemaVersion": {
       "const": 1
     },
-    "classification": {
-      "const": "sales_private"
+    "type": {
+      "enum": [
+        "opened"
+      ]
     },
     "linkId": {
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"
     },
-    "draftId": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 160
-    },
-    "organizerId": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 160
+    "purpose": {
+      "enum": [
+        "salesOutreach"
+      ],
+      "description": "Which message the link was made for."
     },
     "channel": {
       "enum": [
@@ -89,7 +86,7 @@
         "unconfirmed",
         "not_sent"
       ],
-      "description": "The queue's send state when the link was opened. Sales counts an open once its send is confirmed, shows unconfirmed ones apart (including a hand-copied message no one has marked as sent) and never counts not_sent."
+      "description": "What the sender's record said when the link was opened. Unconfirmed includes a message copied by hand that no one has marked as sent."
     },
     "secondsSinceSend": {
       "type": [

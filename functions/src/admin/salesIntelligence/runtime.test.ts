@@ -800,7 +800,7 @@ test("with links off, a recorded draft is exactly as before", async () => {
   await generateSalesOutreachDraft(f.deps, actor, sampleRequest);
   const [, stored] = [...f.db.docs.entries()].find(([key]) => key.startsWith("salesOutreachDrafts/"))!;
   assert.deepEqual([stored.trackedLink, stored.linkNotice], [undefined, undefined]);
-  assert.equal([...f.db.docs.keys()].some((key) => key.startsWith("salesOutreachLinks/")), false);
+  assert.equal([...f.db.docs.keys()].some((key) => key.startsWith("trackedLinks/")), false);
   const draftId = stored.draftId as string;
   const {contentHash, text: approvedText} = stored.draft as {contentHash: string; text: string};
   await reviewOutreachDraft(f.deps, actor, {requestId: "review-off", draftId,
@@ -821,16 +821,14 @@ test("a recorded draft carries one tracked link, and copying gives the message w
   const tracked = stored.trackedLink as {linkId: string; url: string; expiresAt: string};
   assert.match(tracked.url, /^https:\/\/[a-z0-9.-]+\/go\/[A-Za-z0-9]{12}$/u);
   assert.equal(tracked.expiresAt, "2027-01-26T10:00:00.000Z");
-  const links = [...f.db.docs.entries()].filter(([key]) => key.startsWith("salesOutreachLinks/"));
+  const links = [...f.db.docs.entries()].filter(([key]) => key.startsWith("trackedLinks/"));
   assert.equal(links.length, 1);
   const [linkKey, link] = links[0];
-  assert.equal(linkKey, `salesOutreachLinks/${tracked.linkId}`);
-  assert.deepEqual([link.draftId, link.organizerId, link.channel, link.recordedOpens],
-    [draftId, "org-one", "email", 0]);
-  // The stored link record never holds the token itself.
-  assert.equal(JSON.stringify(link).includes(tracked.url.slice(-12)), false);
-  const linkRecord = {...link, deleteAt: {_seconds: (link.deleteAt as Date).getTime() / 1000, _nanoseconds: 0}};
-  for (const [name, value] of [["SalesOutreachDraftsDocument", stored], ["SalesOutreachLinkDocument", linkRecord]] as const) {
+  assert.equal(linkKey, `trackedLinks/${tracked.linkId}`);
+  assert.deepEqual([link.messageKey, link.subject, link.channel, link.recordedOpens],
+    [draftId, {kind: "salesAccount", id: "org-one"}, "email", 0]);
+  const linkRecord = JSON.parse(JSON.stringify(link));
+  for (const [name, value] of [["SalesOutreachDraftsDocument", stored], ["TrackedLinkDocument", linkRecord]] as const) {
     const validate = contractValidator(name);
     assert.equal(validate(value), true, JSON.stringify(validate.errors));
   }
@@ -1015,9 +1013,9 @@ test("reviewers see whether a message has a tracked link, and its opens", async 
   const [key, stored] = [...f.db.docs.entries()].find(([path]) => path.startsWith("salesOutreachDrafts/"))!;
   const {linkId, url} = stored.trackedLink as {linkId: string; url: string};
   assert.equal((await waiting(f)).link, url);
-  f.db.docs.set(`salesOutreachLinks/${linkId}/outreachLinkOpens/open-1`, {classification: "sales_private",
+  f.db.docs.set(`trackedLinks/${linkId}/trackedLinkEvents/open-1`, {type: "opened",
     kind: "person_likely", sendState: "confirmed", occurredAt: started});
-  f.db.docs.set(`salesOutreachLinks/${linkId}/outreachLinkOpens/open-2`, {classification: "sales_private",
+  f.db.docs.set(`trackedLinks/${linkId}/trackedLinkEvents/open-2`, {type: "opened",
     kind: "automated", sendState: "unconfirmed", occurredAt: started});
   assert.deepEqual((await rows(f))[0].linkOpens, {person: 1, automatic: 1, unclear: 0, beforeSent: 0,
     lastPersonAt: started, capped: false});

@@ -1,0 +1,202 @@
+/* eslint-disable max-len */
+import {strict as assert} from "node:assert";
+import {test} from "node:test";
+import {contractValidator} from "../../shared/contractTestValidators";
+import {classifyOpen} from "./classifyOpen";
+import {destinationPath, formDestination, hostHomeDestination, type LinkDestination} from "./destinations";
+import {LinkTestDb} from "./linkTestDb";
+import {LINK_URL_LENGTH, MAX_RECORDED_OPENS, findLink, issueLink, linkToken, newLinkToken,
+  readLinkOpens, recordLinkOpen, storedSiteLink, summarizeLinkOpens, type LinkMessage} from "./siteLinks";
+
+const token = "Ab3dEf6hIj9k";
+const minted = new Date("2026-12-22T10:00:00.000Z");
+const browser = {method: "GET", purpose: null as string | null, userAgent:
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15" as string | null};
+const instagram = {...browser, userAgent: `${browser.userAgent} Instagram 360.0.0.0`};
+const preview = {...browser, userAgent: "facebookexternalhit/1.1"};
+const anonymousForm = () => formDestination("form-1", {definition: {identityPolicy: "anonymous"}});
+const stamped = (value: Record<string, unknown>) => JSON.parse(JSON.stringify(value));
+
+function world() {
+  const db = new LinkTestDb();
+  const sent: LinkMessage = {record: true, sendState: "confirmed", sentAt: "2026-12-22T11:00:00.000Z"};
+  const state = {message: sent};
+  let events = 0;
+  const issue = (change: {messageKey?: string; to?: string; destination?: LinkDestination; at?: Date; token?: string} = {}) =>
+    db.firestore.runTransaction((tx) => issueLink(tx, db.firestore, {
+      destination: change.destination ?? hostHomeDestination(), purpose: "salesOutreach",
+      messageKey: change.messageKey ?? "draft-1", recipient: {kind: "salesAccount", id: change.to ?? "org-1"},
+      channel: "message"}, change.at ?? minted, change.token ? () => change.token! : undefined));
+  const open = (linkId: string, request = browser, at = "2026-12-22T12:00:00.000Z") =>
+    recordLinkOpen(db.firestore, linkId, request, {salesOutreach: async () => state.message},
+      new Date(at), () => `event-${++events}`);
+  return {db, state, issue, open, link: (id: string) => db.docs.get(`trackedLinks/${id}`)!,
+    history: () => db.under("trackedLinkEvents")};
+}
+
+test("tokens are twelve unbiased base62 characters, and only an exact /go/ path yields one", () => {
+  for (let index = 0; index < 50; index++) assert.match(newLinkToken(), /^[A-Za-z0-9]{12}$/u);
+  // Bytes of 248 and above are dropped rather than wrapped.
+  const bytes = [255, 249, 248, ...Array.from({length: 21}, (_, i) => i)];
+  assert.equal(newLinkToken(() => Buffer.from(bytes)), "ABCDEFGHIJKL");
+  assert.equal(linkToken(`/go/${token}`), token);
+  assert.equal(linkToken(`/go/${token}/`), token);
+  for (const path of [`/go/${token}x`, "/go/short", `/go/${token}/more`, `/host/${token}`,
+    `/go/${token.slice(0, 11)}-`, null, 42]) {
+    assert.equal(linkToken(path), null, String(path));
+  }
+});
+
+test("a personal link is short, matches its contract and has an end date", async () => {
+  const {issue, link} = world();
+  const issued = await issue({token});
+  assert.match(issued.url, /^https:\/\/[a-z0-9.-]+\/go\/Ab3dEf6hIj9k$/u);
+  assert.equal(issued.url.length, LINK_URL_LENGTH);
+  assert.equal(issued.expiresAt, "2027-04-21T10:00:00.000Z");
+  assert.equal((link(issued.linkId).deleteAt as FirebaseFirestore.Timestamp).toDate().toISOString(), "2027-10-18T10:00:00.000Z");
+  const validate = contractValidator("TrackedLinkDocument");
+  assert.equal(validate(stamped(link(issued.linkId))), true, JSON.stringify(validate.errors));
+  assert.deepEqual(storedSiteLink(stamped({...issued})), issued);
+  assert.equal(storedSiteLink({url: issued.url}), null);
+});
+
+test("a retry of the same message gets the same link, and each message its own", async () => {
+  const {db, issue} = world();
+  const first = await issue();
+  assert.deepEqual(await issue({at: new Date("2026-12-23T10:00:00.000Z")}), first);
+  const second = await issue({messageKey: "draft-2"});
+  assert.notEqual(second.url, first.url);
+  assert.equal(db.under("trackedLinks").length, 2);
+  await assert.rejects(issue({destination: identifiedForm()}), /somewhere else/u);
+});
+
+/** A form that identifies people, so its link is personal. */
+function identifiedForm() {
+  return formDestination("form-1", {definition: {identityPolicy: "phoneVerified"}});
+}
+
+test("the form decides whether its link is anonymous, and an unknown policy counts as anonymous", () => {
+  for (const policy of ["emailVerified", "phoneVerified", "emailOrPhoneVerified", "catchAccount"]) {
+    assert.equal(formDestination("form-1", {definition: {identityPolicy: policy}}).anonymous, false, policy);
+  }
+  for (const version of [{definition: {identityPolicy: "anonymous"}}, {definition: {identityPolicy: "later"}}, {definition: {}}, {}]) {
+    assert.equal(formDestination("form-1", version).anonymous, true, JSON.stringify(version));
+  }
+});
+
+test("an anonymous form has one link, whoever sends it to whomever, and stores nothing about them", async () => {
+  const {db, issue, open, link, history} = world();
+  const destination = anonymousForm();
+  const one = await issue({destination, messageKey: "message-to-asha", to: "asha"});
+  const two = await issue({destination, messageKey: "message-to-kabir", to: "kabir", at: new Date("2027-01-04T10:00:00.000Z")});
+  assert.equal(one.url, two.url);
+  assert.equal(await open(one.linkId), "counted");
+  assert.equal(await open(one.linkId, instagram), "counted");
+  assert.equal(await open(one.linkId, preview), "counted");
+  assert.equal(db.under("trackedLinks").length, 1);
+  assert.equal(history().length, 0);
+  const stored = link(one.linkId);
+  assert.deepEqual([stored.openCount, stored.automaticCount], [2, 1]);
+  assert.deepEqual(Object.keys(stored).sort(), ["audience", "automaticCount", "deleteAt", "destination",
+    "linkId", "openCount", "schemaVersion", "token"]);
+  assert.doesNotMatch(JSON.stringify(stored), /asha|kabir|message-to|2026-12-2/u);
+  // The deletion date is a whole month, so it can't say when the link was used.
+  assert.match((stored.deleteAt as FirebaseFirestore.Timestamp).toDate().toISOString(), /-01T00:00:00\.000Z$/u);
+  const validate = contractValidator("TrackedLinkDocument");
+  assert.equal(validate(stamped(stored)), true, JSON.stringify(validate.errors));
+  assert.equal(validate({...stamped(stored), subject: {kind: "salesAccount", id: "asha"}}), false);
+  assert.equal(validate({...stamped(stored), createdAt: minted.toISOString()}), false);
+});
+
+test("a link leads only to our own pages", async () => {
+  const {db, issue} = world();
+  const form = await issue({destination: anonymousForm(), token});
+  assert.deepEqual(await findLink(db.firestore, `/go/${token}`), {linkId: form.linkId, path: "/f/form-1/"});
+  assert.equal(await findLink(db.firestore, "/go/Zz3dEf6hIj9k"), null);
+  assert.equal(await findLink(db.firestore, "/go/nope"), null);
+  assert.equal(destinationPath({kind: "hostHome", id: null}), "/host/");
+  for (const stored of [{kind: "form", id: "//evil.example"}, {kind: "form", id: "../x"}, {kind: "form", id: null},
+    {kind: "url", id: "https://evil.example"}, null]) {
+    assert.equal(destinationPath(stored), null, JSON.stringify(stored));
+  }
+  assert.throws(() => formDestination("https://evil.example", {}), /public form id/u);
+});
+
+test("previews, scanners and prefetches count as automated, not people", () => {
+  const cases: Array<[Partial<typeof browser>, string]> = [
+    [{method: "HEAD"}, "head_request"],
+    [{purpose: "prefetch;prerender"}, "prefetch"],
+    [{userAgent: ""}, "no_user_agent"],
+    [{userAgent: "facebookexternalhit/1.1"}, "preview_fetcher"],
+    [{userAgent: "meta-externalagent/1.1"}, "preview_fetcher"],
+    [{userAgent: "WhatsApp/2.24.1.6 i"}, "preview_fetcher"],
+    [{userAgent: "Mozilla/5.0 (compatible; Mimecast)"}, "link_scanner"],
+    [{userAgent: "curl/8.4.0"}, "link_scanner"],
+  ];
+  for (const [change, reason] of cases) {
+    const result = classifyOpen({...browser, ...change}, "message", 600);
+    assert.deepEqual([result.kind, result.reason], ["automated", reason], JSON.stringify(change));
+  }
+  assert.equal(classifyOpen(browser, "email", 12).reason, "too_soon_after_send");
+  assert.deepEqual(classifyOpen(browser, "email", null), {kind: "unknown", reason: "send_time_unknown", client: "browser"});
+  assert.deepEqual(classifyOpen(browser, "message", 12), {kind: "person_likely", reason: "browser", client: "browser"});
+  assert.equal(classifyOpen(instagram, "message", 600).client, "instagram_in_app");
+});
+
+test("an open joins the link's history with no address or agent", async () => {
+  const {db, issue, open, link, history} = world();
+  const {linkId} = await issue();
+  assert.equal(await open(linkId, instagram), "recorded");
+  assert.equal(await open(linkId, preview), "recorded");
+  // Open times live only in the history, which TTL deletes.
+  assert.deepEqual([link(linkId).recordedOpens, Object.keys(link(linkId)).some((key) => /opened/iu.test(key))], [2, false]);
+  const [first, second] = history();
+  assert.deepEqual([first.type, first.kind, first.client, first.sendState, first.secondsSinceSend],
+    ["opened", "person_likely", "instagram_in_app", "confirmed", 3600]);
+  assert.equal(second.kind, "automated");
+  assert.equal(JSON.stringify(history()).includes("Mozilla"), false);
+  assert.equal((first.expiresAt as FirebaseFirestore.Timestamp).toDate().toISOString(), "2027-06-20T12:00:00.000Z");
+  const validate = contractValidator("TrackedLinkEventDocument");
+  assert.equal(validate(stamped(first)), true, JSON.stringify(validate.errors));
+  assert.ok([...db.docs.keys()].every((key) => key.startsWith("trackedLinks/")));
+});
+
+test("nothing is recorded past the end date, past the limit, without a link, or when the sender says no", async () => {
+  const {db, state, issue, open, link, history} = world();
+  const {linkId} = await issue();
+  assert.equal(await open("missing"), "ignored");
+  assert.equal(await open(linkId, browser, "2027-04-21T10:00:00.000Z"), "ignored");
+  state.message = {...state.message, record: false};
+  assert.equal(await open(linkId), "ignored");
+  state.message = {...state.message, record: true};
+  db.docs.set(`trackedLinks/${linkId}`, {...link(linkId), purpose: "constructor"});
+  assert.equal(await open(linkId), "ignored", "a purpose without a reader");
+  db.docs.set(`trackedLinks/${linkId}`, {...link(linkId), purpose: "salesOutreach", recordedOpens: MAX_RECORDED_OPENS});
+  assert.equal(await open(linkId), "capped");
+  assert.equal(history().length, 0);
+});
+
+test("the summary counts a person only after the send, and never an automatic check", async () => {
+  const {db, state, issue, open} = world();
+  const {linkId} = await issue();
+  const read = () => readLinkOpens(db.firestore, linkId);
+  const none = {person: 0, automatic: 0, unclear: 0, beforeSent: 0, lastPersonAt: null, capped: false};
+  assert.deepEqual(await read(), none);
+  const confirmed = state.message;
+  state.message = {record: true, sendState: "unconfirmed", sentAt: null};
+  await open(linkId, preview);
+  await open(linkId);
+  assert.deepEqual(await read(), {...none, automatic: 1, beforeSent: 1});
+  state.message = confirmed;
+  await open(linkId, instagram, "2026-12-22T15:00:00.000Z");
+  await open(linkId, browser, "2026-12-22T14:00:00.000Z");
+  assert.deepEqual(await read(), {...none, automatic: 1, beforeSent: 1, person: 2, lastPersonAt: "2026-12-22T15:00:00.000Z"});
+});
+
+test("the summary keeps unclear opens apart, leaves out messages not sent, and says when it is full", () => {
+  const row = {type: "opened", kind: "person_likely", sendState: "confirmed", occurredAt: minted.toISOString()};
+  assert.deepEqual(summarizeLinkOpens([{...row, kind: "unknown"}, {...row, sendState: "not_sent"},
+    {...row, kind: "automated", sendState: "not_sent"}, {...row, type: "other"}]),
+  {person: 0, automatic: 0, unclear: 1, beforeSent: 0, lastPersonAt: null, capped: false});
+  assert.equal(summarizeLinkOpens(Array.from({length: MAX_RECORDED_OPENS}, () => row)).capped, true);
+});

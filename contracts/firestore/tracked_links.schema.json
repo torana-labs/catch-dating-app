@@ -1,0 +1,216 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/tracked_links.schema.json",
+  "title": "TrackedLinkDocument",
+  "description": "One link to our site, `<site>/go/<token>`. A personal link belongs to one message to one recipient. An anonymous link is the single standing link of an anonymous destination: everyone shares it, and it keeps totals only, never a recipient, sender, message or time.",
+  "x-firestore-collection": "trackedLinks",
+  "x-firestore-path": "trackedLinks/{linkId}",
+  "x-document-id-field": "linkId",
+  "x-owner": "site links",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "audience",
+    "linkId",
+    "token",
+    "destination",
+    "deleteAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "audience": {
+      "enum": [
+        "personal",
+        "anonymous"
+      ],
+      "description": "Set from the destination's own record, never by the sender."
+    },
+    "linkId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "A hash of the message key, or of the destination for an anonymous link, so a retry finds the same link."
+    },
+    "token": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]{12}$",
+      "description": "The random part of the address. Server only; it opens a public page and signs no one in."
+    },
+    "destination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "description": "A page of ours by kind and id, never an address.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "hostHome",
+            "form"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9_-]{1,160}$"
+        }
+      }
+    },
+    "purpose": {
+      "enum": [
+        "salesOutreach"
+      ],
+      "description": "Which message the link was made for."
+    },
+    "messageKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "The sender's own id for this message to this recipient."
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "description": "Who the link was sent to. Someone else may open it.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "salesAccount"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        }
+      }
+    },
+    "channel": {
+      "enum": [
+        "message",
+        "email"
+      ]
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "After this time an open is not recorded; the link still leads to its page."
+    },
+    "recordedOpens": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Opens kept in the link's history, for the per-link cap."
+    },
+    "openCount": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Anonymous links: opens not marked as automatic."
+    },
+    "automaticCount": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Anonymous links: previews, scanners and prefetches."
+    },
+    "deleteAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp",
+      "x-firestore-ttl": true,
+      "description": "Firestore TTL deletes the link then: 180 days after expiresAt for a personal link; for an anonymous one, the first of the month at least 400 days after its last use."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "audience": {
+            "const": "anonymous"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "openCount",
+          "automaticCount"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "purpose"
+              ]
+            },
+            {
+              "required": [
+                "messageKey"
+              ]
+            },
+            {
+              "required": [
+                "subject"
+              ]
+            },
+            {
+              "required": [
+                "channel"
+              ]
+            },
+            {
+              "required": [
+                "createdAt"
+              ]
+            },
+            {
+              "required": [
+                "expiresAt"
+              ]
+            },
+            {
+              "required": [
+                "recordedOpens"
+              ]
+            }
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "purpose",
+          "messageKey",
+          "subject",
+          "channel",
+          "createdAt",
+          "expiresAt",
+          "recordedOpens"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "openCount"
+              ]
+            },
+            {
+              "required": [
+                "automaticCount"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

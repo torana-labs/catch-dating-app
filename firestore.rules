@@ -4328,7 +4328,7 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    match /salesOutreachLinks/{privateDocument=**} {
+    match /trackedLinks/{privateDocument=**} {
       allow read, write: if false;
     }
 

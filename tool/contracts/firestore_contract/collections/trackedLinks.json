@@ -1,0 +1,20 @@
+{
+  "id": "trackedLinks",
+  "path": "trackedLinks/{linkId}",
+  "rulesMatch": "/trackedLinks/{privateDocument=**}",
+  "typescriptInterface": "TrackedLinkDocument",
+  "rulesTestFile": "functions/test/salesPrivate.rules.test.cjs",
+  "owner": "site links",
+  "writerContext": "platform",
+  "read": "server only",
+  "write": "server only",
+  "exportedFunctions": [
+    "openLink"
+  ],
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "Replaces salesOutreachLinks, which only Sales could use. A public redirect finds a link by its token and any message sender may issue one, so the record belongs to no single sender; writing opens onto senders' own records would let a public request change them.",
+    "readers": [
+      "functions/src/platform/links/siteLinks.ts"
+    ]
+  }
+}
