@@ -1,6 +1,6 @@
 /* eslint-disable max-len */
 import {OUTREACH_QUEUE, OUTREACH_TEMPLATES, queueEntryForApprovedDraft,
-  readTemplates} from "../sales/outreach";
+  readTemplates, templateWords} from "../sales/outreach";
 import {foundingPlacesOpen} from "../sales/foundingOffer";
 import {TRACKED_LINKS_ENABLED, draftTrackedLink, linkMatches, mintOutreachLink,
   outreachLinkNotice, readOutreachLinkOpens, trackedOutreachMessage} from "../sales/outreachLinks";
@@ -594,8 +594,9 @@ export async function saveIntelligenceClause(deps: IntelligenceDeps,
         const library = readTemplates((await tx.get(deps.db
           .collection(OUTREACH_TEMPLATES.collection).doc(OUTREACH_TEMPLATES.id))).data());
         const template = library?.templates.find((row) => row.templateId === templateId);
+        const organizer = (await tx.get(deps.db.collection("organizers").doc(organizerId))).data();
         if (!library || !library.updatedBy || !template ||
-            template.kind !== kind || template.text !== sentence) {
+            template.kind !== kind || templateWords(template.text, organizer) !== sentence) {
           return fail("failed-precondition", "The clause doesn't match a current template.");
         }
         fromTemplate = {template: {templateId, revision: library.revision},
@@ -829,6 +830,7 @@ async function buildOutreachInputCore(deps: Pick<IntelligenceDeps, "db" | "now">
     }
   }
   if (clauses.some((clause) => clause?.template)) {
+    const organizer = (await read(db.collection("organizers").doc(organizerId))).data();
     const library = readTemplates((await read(db
       .collection(OUTREACH_TEMPLATES.collection).doc(OUTREACH_TEMPLATES.id))).data());
     for (const clause of clauses) {
@@ -836,7 +838,7 @@ async function buildOutreachInputCore(deps: Pick<IntelligenceDeps, "db" | "now">
       const template = library?.templates.find((row) =>
         row.templateId === clause.template?.templateId);
       if (!template || template.kind !== clause.kind ||
-          template.text !== clause.text) {
+          templateWords(template.text, organizer) !== clause.text) {
         return fail("failed-precondition", "Approved clause is no longer eligible.");
       }
     }

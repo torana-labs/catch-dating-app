@@ -73,6 +73,15 @@ export function normalizeEmail(value: unknown): string | null {
 }
 
 /**
+ * Mail providers, as organizer-matching/normalize.mjs lists them (a test
+ * keeps the two equal). "@gmail.com" in a handle column is the tail of an
+ * address, never an account.
+ */
+export const MAIL_PROVIDERS: ReadonlySet<string> = new Set(["gmail.com", "googlemail.com", "hotmail.com",
+  "icloud.com", "live.com", "msn.com", "outlook.com", "proton.me", "protonmail.com", "rediffmail.com",
+  "yahoo.co.in", "yahoo.com", "yahoo.in", "ymail.com", "zohomail.in"]);
+
+/**
  * The Instagram profile URL for a bare handle ("@example.club"), or null when
  * the value is not a handle. A URL is left for the link normalizer.
  * @return {string | null} The profile URL.
@@ -80,6 +89,7 @@ export function normalizeEmail(value: unknown): string | null {
 export function instagramProfileUrl(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const handle = value.trim().replace(/^@/u, "").toLowerCase();
+  if (MAIL_PROVIDERS.has(handle)) return null;
   if (!HANDLE.test(handle) || handle.startsWith(".") || handle.endsWith(".") || handle.includes("..")) return null;
   return `https://www.instagram.com/${handle}/`;
 }

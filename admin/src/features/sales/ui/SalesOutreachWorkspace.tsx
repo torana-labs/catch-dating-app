@@ -187,7 +187,7 @@ function TemplatesSheet({controller, onClose}: {controller: SalesOutreachControl
         <CatchText as="p" variant="body-small" tone="secondary">
           A clause that repeats a template word for word is approved by it. Editing or removing a template stops its clauses
           from counting as approved. Mark the line that names the founding offer with "offer": "founding_place"; it is used
-          only while the host's city has places left.
+          only while the host's city has places left. Write {"{city}"} where the host's own city belongs.
         </CatchText>
         <CatchField recipe="input" title="Templates JSON" maxLines={14} value={text} onChanged={setText}
           inputHint='[{"templateId": "…", "kind": "capability", "text": "…", "offer": null}]' />

@@ -467,6 +467,18 @@ const baseActionSchemas = {
       reason: note,
     },
   ),
+  "hosts.settleDuplicate": strict(
+    ["organizerId", "requestId", "expectedRevision", "otherOrganizerId",
+      "decision", "reason"],
+    {
+      organizerId: id,
+      requestId,
+      expectedRevision: revision,
+      otherOrganizerId: id,
+      decision: {enum: ["flag", "different", "merge", "undo"]},
+      reason: note,
+    },
+  ),
   "contacts.setContactability": strict(
     [
       "organizerId",

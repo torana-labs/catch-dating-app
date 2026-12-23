@@ -139,6 +139,7 @@ export {
   adminUpsertSalesContact,
   adminAddSalesEvidence,
   adminSetSalesAccountSuppression,
+  adminSettleSalesDuplicate,
   adminSetSalesContactability,
   adminProposeSalesEvidence,
   adminReviewSalesEvidenceProposal,

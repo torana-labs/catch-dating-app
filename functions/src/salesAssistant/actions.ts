@@ -26,8 +26,8 @@ export const READ_ACTIONS = [
   ...DEMO_READ_ACTIONS,
 ] as const;
 export const WRITE_ACTIONS = [
-  ...PROSPECTING_WRITE_ACTIONS, "hosts.update", "contacts.upsert",
-  "activities.log", "tasks.upsert", "opportunities.upsert",
+  ...PROSPECTING_WRITE_ACTIONS, "hosts.update", "hosts.settleDuplicate",
+  "contacts.upsert", "activities.log", "tasks.upsert", "opportunities.upsert",
   "fields.create", "fields.setValue", "evidence.propose",
   "outreach.next", "outreach.confirm", ...DRAFTING_WRITE_ACTIONS,
   ...DEMO_WRITE_ACTIONS,

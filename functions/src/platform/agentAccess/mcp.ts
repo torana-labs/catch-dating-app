@@ -1,3 +1,4 @@
+import * as logger from "firebase-functions/logger";
 import {
   accessGrant, doorIssuer, protectedResourceMetadataUrl, resourceFor,
   type AccessGrant, type DoorRequest, type DoorResponse, type OAuthDeps,
@@ -11,6 +12,9 @@ import {
 
 export const MCP_PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18",
   "2025-03-26"] as const;
+
+/** The running deploy, which Cloud Run names; a report can quote it. */
+export const serverVersion = (): string => process.env.K_REVISION ?? "local";
 
 export interface McpTool {
   name: string;
@@ -34,7 +38,7 @@ export interface McpSession {
 
 export interface McpDoor {
   oauth: OAuthDoor;
-  serverInfo: {name: string; title: string; version: string};
+  serverInfo: {name: string; title: string};
   instructions: string;
   /**
    * The session for one request. `current` re-reads the access token, so a
@@ -44,6 +48,8 @@ export interface McpDoor {
     McpSession;
   /** The message an agent sees for an error; never internal detail. */
   describeError(error: unknown): string;
+  /** The code of a refusal the door meant, or null for a fault of ours. */
+  refusalCode(error: unknown): string | null;
 }
 
 interface RpcRequest {
@@ -124,6 +130,17 @@ export async function handleMcp(req: DoorRequest, res: DoorResponse,
   return true;
 }
 
+/** Which tool was refused and why, or our fault. Never what was sent. */
+function logFailure(door: McpDoor, tool: string, error: unknown): void {
+  const code = door.refusalCode(error);
+  const call = {door: door.serverInfo.name, tool};
+  if (code) {
+    logger.info("Agent tool refused", {...call, code});
+  } else {
+    logger.error("Agent tool failed", call, error);
+  }
+}
+
 async function answer(rpc: RpcRequest, door: McpDoor,
   session: McpSession): Promise<unknown> {
   switch (rpc.method) {
@@ -134,7 +151,8 @@ async function answer(rpc: RpcRequest, door: McpDoor,
       asked : MCP_PROTOCOL_VERSIONS[0];
     return rpcResult(rpc.id, {protocolVersion,
       capabilities: {tools: {listChanged: false}},
-      serverInfo: door.serverInfo, instructions: door.instructions});
+      serverInfo: {...door.serverInfo, version: serverVersion()},
+      instructions: door.instructions});
   }
   case "ping":
     return rpcResult(rpc.id, {});
@@ -142,6 +160,7 @@ async function answer(rpc: RpcRequest, door: McpDoor,
     try {
       return rpcResult(rpc.id, {tools: await session.listTools()});
     } catch (error) {
+      logFailure(door, "tools/list", error);
       return rpcError(rpc.id, -32001, door.describeError(error));
     }
   }
@@ -164,6 +183,7 @@ async function answer(rpc: RpcRequest, door: McpDoor,
         content: [{type: "text", text: JSON.stringify(structured)}],
         structuredContent: structured});
     } catch (error) {
+      logFailure(door, name, error);
       return rpcResult(rpc.id, {isError: true,
         content: [{type: "text", text: door.describeError(error)}]});
     }

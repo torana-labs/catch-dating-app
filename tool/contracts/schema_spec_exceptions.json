@@ -64,6 +64,7 @@
     "callables/admin_sales_hosts_create_payload.schema.json": "AdminCreateSalesAccountCallablePayload",
     "callables/admin_sales_hosts_get_payload.schema.json": "AdminGetSalesAccountCallablePayload",
     "callables/admin_sales_hosts_search_payload.schema.json": "AdminListSalesAccountsCallablePayload",
+    "callables/admin_sales_hosts_settle_duplicate_payload.schema.json": "AdminSettleSalesDuplicateCallablePayload",
     "callables/admin_sales_hosts_update_payload.schema.json": "AdminUpdateSalesAccountCallablePayload",
     "callables/admin_sales_import_history_apply_payload.schema.json": "AdminApplySalesImportHistoryPayload",
     "callables/admin_sales_import_history_list_payload.schema.json": "AdminListSalesImportHistoryPayload",

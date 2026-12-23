@@ -63,7 +63,8 @@ const URL_IN_TEXT = /\b(?:https?:\/\/|www\.)[^\s,;()<>"']+/giu;
 const HANDLE_IN_TEXT = /(?<![\w.@/])@([A-Za-z0-9._]{1,30})(?![\w@])/gu;
 const PHONE_IN_TEXT = /(?<![\w])(?:\+|00)?\d[\d\s().-]{6,18}\d(?![\w])/gu;
 
-const cells = (value: string | null | undefined) => typeof value === "string" ?
+/** The values one cell holds, in the order it gives them. */
+export const cells = (value: string | null | undefined) => typeof value === "string" ?
   value.split(SPLIT).map((part) => part.trim()).filter(Boolean).slice(0, 10) : [];
 
 /** The phones, emails, handles and links a row's hint cells carry. */

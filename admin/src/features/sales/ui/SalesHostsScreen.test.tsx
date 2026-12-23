@@ -29,7 +29,7 @@ const host = (revision: number, suppressionStatus: "clear" | "held" = "clear") =
 const model = (overrides: Partial<SalesHostsModel> = {}): SalesHostsModel => ({query: "", setQuery: noop, validSearch: true, researchStatus: null, setResearchStatus: vi.fn(), mineOnly: false, setMineOnly: vi.fn(), rows: [], hasNextPage: false,
   hasPreviousPage: false, nextPage: noop, previousPage: noop, isLoading: false, isFailed: false, isSearching: false, retry: vi.fn(), offset: 0,
   hostFailed: false, retryHost: vi.fn(), savePerson: vi.fn(), tab: "overview", setTab: noop, logActivity: vi.fn(), addNextStep: vi.fn(),
-  completeNextStep: vi.fn(), saveDeal: vi.fn(), saveHost: vi.fn(), addPerson: vi.fn(), setHold: vi.fn().mockResolvedValue(true), uid: "dev", host: host(1),
+  completeNextStep: vi.fn(), saveDeal: vi.fn(), saveHost: vi.fn(), addPerson: vi.fn(), setHold: vi.fn().mockResolvedValue(true), settleDuplicate: vi.fn().mockResolvedValue(true), uid: "dev", host: host(1),
   contacts: [], contactsFailed: false, retryContacts: vi.fn(), hasMoreContacts: false, moreContacts: vi.fn(), importedRoutes: [],
   reviewContact: vi.fn().mockResolvedValue(true), evidence: [], evidenceSignals: [], evidenceFailed: false,
   retryEvidence: vi.fn(), hasMoreEvidence: false, moreEvidence: vi.fn(), addEvidence: vi.fn().mockResolvedValue(true), suggestions: [proposal()], suggestionsFailed: false, retrySuggestions: vi.fn(),
@@ -397,4 +397,16 @@ it("offers the import's summary until the host has its own", async () => {
   const own = host(2);
   rerender(screenFor(model({host: {...own, account: {...own.account, summary: "Hosts walks."}, imported}})));
   expect(screen.queryByText("Summary from the import")).toBeNull();
+});
+
+it("shows a suspected duplicate and the import's score to the team, not to a sales associate", () => {
+  const suspected = {...host(1), imported: {summary: null, instagramHandle: null, website: null, importedAt: "2026-12-20T09:00:00.000Z", score: {score: 82}},
+    duplicate: {mayRepeat: {organizerId: "harbor-2", name: "Harbor Walks", revision: 1}, mergedInto: null, merged: []}} as SalesAccountDetail;
+  const {rerender} = render(screenFor(model({host: suspected})));
+  expect(screen.getByText("Same organizer?")).toBeTruthy();
+  expect(screen.getByText("Score from the import")).toBeTruthy();
+  expect(screen.getByText("82")).toBeTruthy();
+  rerender(screenFor(model({host: suspected, canEditResearch: false})));
+  expect(screen.queryByText("Same organizer?")).toBeNull();
+  expect(screen.queryByText("Merge into another host")).toBeNull();
 });

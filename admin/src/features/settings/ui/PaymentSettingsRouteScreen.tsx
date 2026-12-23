@@ -3,10 +3,12 @@ import {useMutation} from "@tanstack/react-query";
 import {useEffect, useState} from "react";
 import {exportMoneyLedger} from "../api/paymentSettingsRepository";
 import {useCommercialTermsController} from "../controllers/useCommercialTermsController";
+import {useFoundingPlacesController} from "../controllers/useFoundingPlacesController";
 import {usePaymentRoutingController} from "../controllers/usePaymentRoutingController";
 import {useMessagingBudgetController} from "../controllers/useMessagingBudgetController";
 import {useOrganizerEntitlementController} from "../controllers/useOrganizerEntitlementController";
 import {usePaymentSettingsController} from "../controllers/usePaymentSettingsController";
+import {renderFoundingPlaces} from "./FoundingPlacesWorkspace";
 import {renderMessagingBudgetEditor, renderPlansEditor} from "./grantedPlansPanels";
 import {
   renderCreditEditor,
@@ -55,6 +57,7 @@ export function PaymentSettingsRouteScreen({
   const organizerTerms = useCommercialTermsController({canManage: canManage && termsOrganizerId !== null, onError, onNotice, organizerId: termsOrganizerId});
   const routing = usePaymentRoutingController({canManage, onError, onNotice});
   const money = usePaymentSettingsController();
+  const founding = useFoundingPlacesController({canManage, onNotice});
   const plans = useOrganizerEntitlementController({actorUid, onError, onNotice});
   const budgets = useMessagingBudgetController({onError, onNotice});
   const [month] = useState(() => lastMonth(Date.now()));
@@ -92,6 +95,7 @@ export function PaymentSettingsRouteScreen({
             <CatchWorkspaceHeader back={{label: "Back to Settings", close: true, onPressed: onBackToSettings}} kicker="Settings" title="Payments" />
             {renderPaymentsOverview({
               terms, routing, money,
+              foundingPlaces: renderFoundingPlaces(founding),
               isExporting: ledger.isPending,
               lastMonthLabel: month.label,
               onEdit: (next, organizerId) => onOpen(next, organizerId ?? null),

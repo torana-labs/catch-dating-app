@@ -59,13 +59,14 @@ import {
 import type {HostTab, SalesHostsController} from "../controllers/useSalesHostsController";
 import {SalesHostCommercialWorkspace, type SalesHostCommercialModel} from "./SalesHostCommercialWorkspace";
 import {SalesHostDetailsWorkspace} from "./SalesHostDetailsWorkspace";
+import {SalesHostDuplicateWorkspace} from "./SalesHostDuplicateWorkspace";
 import {SalesHostHistoryWorkspace} from "./SalesHostHistoryWorkspace";
 
 export type SalesHostsModel = Pick<SalesHostsController,
   "query" | "setQuery" | "rows" | "hasNextPage" | "hasPreviousPage" | "nextPage" | "previousPage" | "tab" | "setTab" |
   "contacts" | "logActivity" | "addNextStep" | "completeNextStep" | "saveDeal" | "saveHost" | "addPerson" | "savePerson" | "canEditResearch" | "isSaving" |
   "evidence" | "evidenceSignals" | "evidenceFailed" | "retryEvidence" | "hasMoreEvidence" | "moreEvidence" | "addEvidence" | "suggestions" | "suggestionsFailed" |
-  "retrySuggestions" | "hasMoreSuggestions" | "moreSuggestions" | "reviewSuggestion" | "setHold" |
+  "retrySuggestions" | "hasMoreSuggestions" | "moreSuggestions" | "reviewSuggestion" | "setHold" | "settleDuplicate" |
   "contactsFailed" | "retryContacts" | "hasMoreContacts" | "moreContacts" | "reviewContact" | "importedRoutes" |
   "isLoading" | "isFailed" | "isSearching" | "retry" | "offset" | "hostFailed" | "retryHost" |
   "validSearch" | "researchStatus" | "setResearchStatus" | "mineOnly" | "setMineOnly" |
@@ -552,8 +553,15 @@ function HoldSheet({model, host, onClose}: {
   );
 }
 
-type HostSheet = {kind: "log"} | {kind: "step"} | {kind: "edit"} | {kind: "person"; imported?: SalesImportedRoute; person?: SalesContact} | {kind: "hold"} | {kind: "deal"; deal: SalesOpportunity | null} |
+type HostSheet = {kind: "log"} | {kind: "step"} | {kind: "edit"} | {kind: "person"; imported?: SalesImportedRoute; person?: SalesContact} | {kind: "hold"} | {kind: "merge"} | {kind: "deal"; deal: SalesOpportunity | null} |
   {kind: "contact"; contactId: string};
+
+/** The scores the host's sheet gave it, one fact each. */
+function scoreEntries(score: Record<string, string | number | boolean | null> | null | undefined) {
+  return Object.entries(score ?? {}).filter(([, value]) => value !== null && value !== "").slice(0, 4).map(([key, value]) => ({
+    label: key === "score" ? "Score from the import" : `${key.replace(/_/gu, " ").replace(/^./u, (first) => first.toUpperCase())} from the import`,
+    value: String(value)}));
+}
 
 /** One host: its facts and history beside what's next and who's involved. */
 function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivacy, onOpenDemo}: {
@@ -587,6 +595,7 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
             (host.organizerSummary.lifecycle?.since ? `, ${date(host.organizerSummary.lifecycle.since)}` : "")},
           ...(host.account.summary ? [{label: "Summary", value: host.account.summary, wide: true}] :
             host.imported?.summary ? [{label: "Summary from the import", value: host.imported.summary, wide: true}] : []),
+          ...scoreEntries(host.imported?.score),
         ]} />
         <HostResearch model={model} />
         {model.canEditResearch ? <SalesHostDetailsWorkspace host={host} model={model} /> : null}
@@ -622,6 +631,8 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
           actions={<CatchButton label="Log activity" size="sm" onPressed={() => setSheet({kind: "log"})} />} />
         <CatchPageTabBar label="Host" selected={model.tab} size="sm" onChanged={(value) => model.setTab(value as HostTab)}
           options={tabs.map((tab) => ({...tab, ...(counts[tab.value] !== undefined ? {count: counts[tab.value]} : {})}))} />
+        {model.canEditResearch ? <SalesHostDuplicateWorkspace host={host} model={model} isMerging={sheet?.kind === "merge"}
+          onMerge={() => setSheet({kind: "merge"})} onClose={close} /> : null}
         {body}
         {sheet?.kind === "log" ? <LogActivitySheet model={model} onClose={close} /> : null}
         {sheet?.kind === "step" ? <NextStepSheet model={model} onClose={close} /> : null}
@@ -673,6 +684,9 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
           {model.renderPartnerAccess?.(host.account.organizerId, host.organizerSummary.name)}
           <CatchIndexRow title="Account hold" titleVariant="bodyM" subtitle={holdLabels[host.account.suppressionStatus ?? "clear"]}
             trailing={model.canEditResearch ? <CatchButton label="Change" variant="secondary" size="sm" onPressed={() => setSheet({kind: "hold"})} /> : undefined} />
+          {model.canEditResearch && !host.duplicate?.mergedInto ? <CatchIndexRow title="Merge into another host" titleVariant="bodyM"
+            subtitle={host.duplicate?.merged.length ? `Holds ${host.duplicate.merged.map((row) => row.name).join(", ")}` : "When two records are one organizer"}
+            onTap={() => setSheet({kind: "merge"})} /> : null}
           {model.canEditResearch ? <CatchIndexRow title="Fit and outreach" titleVariant="bodyM" subtitle="Fit, reviewed wording and drafts to copy" onTap={onOpenFit} /> : null}
           {model.isAdminOwner ? <CatchIndexRow title="Private demo" titleVariant="bodyM" subtitle="A synthetic example to show this host" onTap={onOpenDemo} /> : null}
           {model.isAdminOwner ? <CatchIndexRow title="Privacy" titleVariant="bodyM" subtitle="Restrict this host's private Sales records" onTap={onOpenPrivacy} /> : null}
