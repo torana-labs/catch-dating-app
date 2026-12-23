@@ -10,6 +10,13 @@ typedef CatchRowBand = ({EdgeInsets outsets, BorderRadius radius});
 typedef CatchRowBandResolver =
     CatchRowBand Function(BuildContext context, double width);
 
+/// What a [CatchRowPressSurface] adds to the semantics tree: a button, only
+/// its focusable node, or nothing.
+///
+/// A caller that names the row itself keeps [focus]. A row whose text and end
+/// are separate nodes takes [none].
+enum CatchRowPressSurfaceMode { button, focus, none }
+
 /// Full-row interaction layer for list and field rows.
 ///
 /// The child owns its content padding, lanes, and dividers. This surface owns
@@ -24,8 +31,7 @@ class CatchRowPressSurface extends StatefulWidget {
     super.key,
     required this.child,
     this.onTap,
-    this.semanticButton = true,
-    this.focusSemantics = true,
+    this.semantics = CatchRowPressSurfaceMode.button,
     this.expandToMaxWidth = true,
     this.bandBuilder,
     this.selectedColor,
@@ -49,11 +55,7 @@ class CatchRowPressSurface extends StatefulWidget {
 
   final Widget child;
   final VoidCallback? onTap;
-  final bool semanticButton;
-
-  /// Whether the surface adds a focusable node of its own. A row whose text
-  /// and end are separate nodes turns it off.
-  final bool focusSemantics;
+  final CatchRowPressSurfaceMode semantics;
   final bool expandToMaxWidth;
 
   @override
@@ -151,7 +153,8 @@ class _CatchRowPressSurfaceState extends State<CatchRowPressSurface> {
             focusNode: _focusNode,
             mouseCursor: SystemMouseCursors.click,
             onShowFocusHighlight: _setFocused,
-            includeFocusSemantics: widget.focusSemantics,
+            includeFocusSemantics:
+                widget.semantics != CatchRowPressSurfaceMode.none,
             actions: <Type, Action<Intent>>{
               ActivateIntent: CallbackAction<ActivateIntent>(
                 onInvoke: (_) {
@@ -180,7 +183,9 @@ class _CatchRowPressSurfaceState extends State<CatchRowPressSurface> {
       },
     );
 
-    if (!widget.semanticButton || !_enabled) return surface;
+    if (widget.semantics != CatchRowPressSurfaceMode.button || !_enabled) {
+      return surface;
+    }
     return Semantics(button: true, child: surface);
   }
 

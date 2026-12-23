@@ -584,10 +584,10 @@ class CatchIndexRow extends StatelessWidget {
                 ? null
                 : catchIndexRowTitleWidth(context, title, titleStyle),
             endSlack: hasChip ? CatchButtonTokens.rowTargetSlack : 0,
-            lead: lead == null || !separateEnd
+            leading: lead == null || !separateEnd
                 ? lead
                 : ExcludeSemantics(child: lead),
-            text: separateEnd
+            body: separateEnd
                 ? Semantics(
                     button: onTap != null,
                     enabled: onTap != null,
@@ -597,7 +597,7 @@ class CatchIndexRow extends StatelessWidget {
                     child: ExcludeSemantics(child: leadCopy),
                   )
                 : leadCopy,
-            end: onTitle
+            trailing: onTitle
                 ? Row(
                     mainAxisSize: MainAxisSize.min,
                     spacing: CatchSpacing.s2,
@@ -625,8 +625,9 @@ class CatchIndexRow extends StatelessWidget {
     );
     final surface = CatchRowPressSurface(
       onTap: onTap,
-      semanticButton: false,
-      focusSemantics: !separateEnd,
+      semantics: separateEnd
+          ? CatchRowPressSurfaceMode.none
+          : CatchRowPressSurfaceMode.focus,
       // A system row's band follows its geometry; the legacy row keeps
       // its own rectangle above its own hairline.
       bandBuilder: system ? bandFor : null,

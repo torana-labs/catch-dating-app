@@ -14,23 +14,23 @@ import 'package:flutter/widgets.dart';
 class CatchRowEndLayout extends MultiChildRenderObjectWidget {
   CatchRowEndLayout({
     super.key,
-    required Widget text,
+    required Widget body,
     required this.padding,
     required this.leadGap,
     required this.endGap,
     required this.stackGap,
     required this.footerGap,
-    Widget? lead,
-    Widget? end,
+    Widget? leading,
+    Widget? trailing,
     Widget? footer,
     this.centerLead = false,
     this.alignEndToTop = false,
     this.singleLineWidth,
     this.endSlack = 0,
-  }) : hasLead = lead != null,
-       hasEnd = end != null,
+  }) : hasLead = leading != null,
+       hasEnd = trailing != null,
        hasFooter = footer != null,
-       super(children: [?lead, text, ?end, ?footer]);
+       super(children: [?leading, body, ?trailing, ?footer]);
 
   final bool hasLead;
   final bool hasEnd;

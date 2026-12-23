@@ -438,7 +438,7 @@ class _CatchChoiceTileState extends State<CatchChoiceTile> {
             borderRadius: radius,
             child: CatchRowPressSurface(
               onTap: onTap,
-              semanticButton: false,
+              semantics: CatchRowPressSurfaceMode.focus,
               child: card,
             ),
           ),
