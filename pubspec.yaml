@@ -121,7 +121,7 @@ dependencies:
   cloud_functions: ^6.5.1
   archive: ^4.7.1
   crypto: ^3.0.8
-  envied: ^1.3.10
+  envied: ^1.3.11
   file_picker: ^12.1.3
   freezed_annotation: ^3.0.0
   json_annotation: ^4.12.0
@@ -148,8 +148,8 @@ dependencies:
   collection: ^1.19.0
   connectivity_plus: ^7.1.1
   google_maps_flutter: ^2.18.1
-  http: ^1.6.0
-  mobile_scanner: ^7.5.0
+  http: ^1.7.0
+  mobile_scanner: ^7.5.1
   qr_flutter: ^4.1.0
   audioplayers: ^6.6.0
   lottie: ^3.8.2
