@@ -1,0 +1,41 @@
+{
+  "components": [
+    {
+      "id": "workspace_sales_proposal",
+      "kind": "workspace",
+      "owner": "features/sales",
+      "source": "admin/src/features/sales/ui/SalesProposalsWorkspace.tsx",
+      "exportName": "SalesProposalWorkspace",
+      "css": [],
+      "preview": {
+        "status": "ready",
+        "story": "admin/src/stories/AdminSalesProposals.stories.tsx",
+        "exportName": "SalesProposalStory",
+        "states": [
+          "exact-text",
+          "evidence",
+          "review-dock"
+        ]
+      },
+      "notes": "One new host with its first message: who gets it, the exact words and the evidence, then one decision on all of it. Only the opening line can be edited."
+    },
+    {
+      "id": "workspace_sales_proposals",
+      "kind": "workspace",
+      "owner": "features/sales",
+      "source": "admin/src/features/sales/ui/SalesProposalsWorkspace.tsx",
+      "exportName": "SalesProposalsWorkspace",
+      "css": [],
+      "preview": {
+        "status": "ready",
+        "story": "admin/src/stories/AdminSalesProposals.stories.tsx",
+        "exportName": "SalesProposalBlockedStory",
+        "states": [
+          "waiting",
+          "blocked"
+        ]
+      },
+      "notes": "New hosts waiting for a decision, oldest first, above the other messages in Sales · Messages. Draws nothing when none wait."
+    }
+  ]
+}

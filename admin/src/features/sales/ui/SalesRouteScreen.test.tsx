@@ -12,6 +12,7 @@ vi.mock("./SalesAddHostWorkspace", () => ({SalesAddHostWorkspace: mocks.addHost}
 vi.mock("../controllers/useSalesHostsController", () => ({useSalesHostsController: () => hostsController}));
 vi.mock("../controllers/useSalesHostCommercialController", () => ({useSalesHostCommercialController: () => null}));
 vi.mock("../controllers/useSalesApprovalsController", () => ({useSalesApprovals: mocks.approvals, useSalesApprovalsController: () => ({})}));
+vi.mock("../controllers/useSalesProposalsController", () => ({useSalesProposals: () => ({data: {waiting: 3, proposals: []}}), useSalesProposalsController: () => ({})}));
 vi.mock("../controllers/useSalesOutreachController", () => ({useSalesOutreachController: () => ({}), useSalesOutreachStatus: () => ({})}));
 vi.mock("./SalesMessagesScreen", () => ({SalesMessagesScreen: mocks.messages}));
 vi.mock("./SalesHostsScreen", () => ({SalesHostsScreen: () => null}));
@@ -91,12 +92,12 @@ it("shows company totals on Deals to the team, not to a sales associate", () => 
   expect(mocks.funnel).toHaveBeenCalled();
 });
 
-it("counts the messages waiting for approval on their tab, for the team only", () => {
+it("counts new hosts and other messages waiting for approval on their tab, for the team only", () => {
   const messages = (ownWorkOnly: boolean) => render(<SalesRouteScreen area="messages" hostPage="main" isAdminOwner={false} ownWorkOnly={ownWorkOnly} uid="staff"
     selectedId="draft-1" onSelect={noop} onOpenHost={noop} onOpenHostPage={noop} messagesView="approve" onOpenMessages={noop} onOpenFitQueue={noop}
     onOpenOrganizer={noop} onAddHost={noop} onError={noop} onNotice={noop} />);
   messages(false);
-  expect(screen.getByRole("tab", {name: /^Messages\s*2$/u}).getAttribute("aria-selected")).toBe("true");
+  expect(screen.getByRole("tab", {name: /^Messages\s*5$/u}).getAttribute("aria-selected")).toBe("true");
   expect(mocks.messages).toHaveBeenCalledWith(expect.objectContaining({selectedDraftId: "draft-1", view: "approve"}), undefined);
   cleanup();
   vi.clearAllMocks();

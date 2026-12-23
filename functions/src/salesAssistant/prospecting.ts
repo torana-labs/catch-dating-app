@@ -5,6 +5,7 @@ import {normalizeInstagram, normalizeWebsite} from
   "../admin/sales/contactEndpoints";
 import {salesError} from "../admin/sales/errors";
 import {listHeldLeads, previewHeldLead} from "../admin/sales/importHeldLeads";
+import {publicFactsFromCells, publicText} from "../admin/sales/importedFacts";
 import {heldRowRef, isOpenHeldRow} from "../admin/sales/importHeldRows";
 import type {ImportIdentityHints} from "../admin/sales/importIdentity";
 import {previewSalesImport, type ImportDeps, type ImportPacket,
@@ -267,20 +268,30 @@ const LEAD_REMEDIES: Record<string, string> = {
   identity_ambiguous: "It could be more than one host. An employee decides.",
 };
 
-/** Held leads without their cells, which may hold a person's address. */
+/**
+ * Held leads with the public details found in their cells. The other cells may
+ * hold a person's address, so only their column names are given.
+ */
 async function listLeads(session: Session, input: Record<string, unknown>):
   Promise<Record<string, unknown>> {
   const page = await listHeldLeads(session.db, session.employee, input);
   const rows = page.rows as Array<{importId: string; rowId: string;
     reason: string; name: string | null; city: string | null;
-    importedAt: string; cells: Array<{column: string}>}>;
-  return {nextCursor: page.nextCursor, rows: rows.map((lead) => ({
-    importId: lead.importId, rowId: lead.rowId, name: lead.name,
-    city: lead.city, reason: lead.reason, importedAt: lead.importedAt,
-    filledColumns: lead.cells.map((cell) => cell.column),
-    canComplete: lead.reason !== "identity_ambiguous",
-    remedy: LEAD_REMEDIES[lead.reason] ?? LEAD_REMEDIES.identity_unresolved,
-  }))};
+    importedAt: string; summary: string | null;
+    cells: Array<{column: string; value: string}>}>;
+  return {nextCursor: page.nextCursor, rows: rows.map((lead) => {
+    const found = publicFactsFromCells(lead.cells);
+    return {
+      importId: lead.importId, rowId: lead.rowId,
+      name: lead.name ?? found.name, city: lead.city ?? found.city,
+      instagramHandle: found.instagramHandle, website: found.website,
+      summary: publicText(lead.summary),
+      reason: lead.reason, importedAt: lead.importedAt,
+      filledColumns: lead.cells.map((cell) => cell.column),
+      canComplete: lead.reason !== "identity_ambiguous",
+      remedy: LEAD_REMEDIES[lead.reason] ??
+        LEAD_REMEDIES.identity_unresolved};
+  })};
 }
 
 async function completeLead(session: Session, input: CompleteLeadInput):
@@ -294,7 +305,8 @@ async function completeLead(session: Session, input: CompleteLeadInput):
   if (isOpenHeldRow(row) && row.reason === "identity_ambiguous") {
     throw refusal({reason: row.reason} as RowDecision);
   }
-  const name = input.name?.trim() ?? row.name;
+  const name = input.name?.trim() ?? row.name ??
+    publicFactsFromCells(row.originalCells).name;
   if (!name) {
     throw salesError("invalid-argument", "needs_name",
       "This lead was imported without a name.", "Send its name too.");

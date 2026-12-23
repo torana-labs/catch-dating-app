@@ -1,14 +1,18 @@
-import {CatchEmptyState, CatchPaneLayout, CatchWorkspaceHeader} from "@catch/web-ui";
+import {CatchEmptyState, CatchPaneLayout, CatchStack, CatchWorkspaceHeader} from "@catch/web-ui";
 import type {SalesApprovalsController} from "../controllers/useSalesApprovalsController";
 import type {SalesOutreachController} from "../controllers/useSalesOutreachController";
 import {SalesApprovalsWorkspace, SalesApprovalWorkspace} from "./SalesApprovalsWorkspace";
+import type {SalesProposalsController} from "../controllers/useSalesProposalsController";
+import {SalesProposalsWorkspace, SalesProposalWorkspace} from "./SalesProposalsWorkspace";
 import {SalesOutreachWorkspace} from "./SalesOutreachWorkspace";
 
 export type SalesMessagesView = "approve" | "send";
 
 /** Sales → Messages: approve the exact words of each message, then send what is approved. */
-export function SalesMessagesScreen({approvals, outreach, view, onView, selectedDraftId, onSelect}: {
+export function SalesMessagesScreen({approvals, proposals, outreach, view, onView, selectedDraftId, onSelect}: {
   approvals: SalesApprovalsController;
+  /** New hosts, each with its first message, listed above the other messages. */
+  proposals?: SalesProposalsController;
   outreach: SalesOutreachController;
   view: SalesMessagesView;
   onView: (view: SalesMessagesView) => void;
@@ -19,20 +23,27 @@ export function SalesMessagesScreen({approvals, outreach, view, onView, selected
   const toSend = status ? status.waiting + outreach.items.length + (status.unconfirmed?.count ?? 0) : undefined;
   const header = <CatchWorkspaceHeader title="Messages" filters={{chips: [
     {label: "To approve", selected: view === "approve", onPressed: () => onView("approve"),
-      ...(approvals.approvals.data ? {count: approvals.waiting} : {})},
+      ...(approvals.approvals.data ? {count: approvals.waiting + (proposals?.waiting ?? 0)} : {})},
     {label: "To send", selected: view === "send", onPressed: () => onView("send"), ...(toSend === undefined ? {} : {count: toSend})},
   ]}} />;
   if (view === "send") {
     return <CatchPaneLayout pattern="reading" main={<>{header}<SalesOutreachWorkspace controller={outreach} /></>} />;
   }
   const {selected} = approvals;
+  const proposal = proposals?.selected;
+  // With new hosts waiting, an empty list of other messages says nothing useful.
+  const showApprovals = !proposals?.rows.length || approvals.rows.length > 0 || approvals.approvals.isError;
   return (
     <CatchPaneLayout pattern="queue" detailOpen={selectedDraftId !== null}
       main={<>
         {header}
-        <SalesApprovalsWorkspace controller={approvals} selectedDraftId={selectedDraftId} onSelect={onSelect} />
+        <CatchStack gap={28}>
+          {proposals ? <SalesProposalsWorkspace controller={proposals} selectedId={selectedDraftId} onSelect={onSelect} /> : null}
+          {showApprovals ? <SalesApprovalsWorkspace controller={approvals} selectedDraftId={selectedDraftId} onSelect={onSelect} /> : null}
+        </CatchStack>
       </>}
-      detail={selected ? <SalesApprovalWorkspace key={selected.draftId} card={selected} controller={approvals}
+      detail={proposal && proposals ? <SalesProposalWorkspace key={proposal.proposalId} card={proposal} controller={proposals}
+        onClose={() => onSelect(null)} onSelect={onSelect} /> : selected ? <SalesApprovalWorkspace key={selected.draftId} card={selected} controller={approvals}
         onClose={() => onSelect(null)} onSelect={onSelect} /> :
         selectedDraftId && approvals.approvals.data ? <>
           <CatchWorkspaceHeader title="Message" kicker="Messages" back={{label: "Back to messages", onPressed: () => onSelect(null), close: true}} />

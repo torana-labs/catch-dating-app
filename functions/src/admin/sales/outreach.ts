@@ -748,6 +748,15 @@ async function messagesInHand(db: FirebaseFirestore.Firestore,
 }
 
 /** How many drafts wait for approval, and how many came back rejected. */
+/** First messages waiting whole (salesIntelligence/outreachProposals.ts). */
+async function waitingProposals(db: FirebaseFirestore.Firestore,
+  principal: SalesPrincipal): Promise<number> {
+  const found = await db.collection("salesOutreachProposals")
+    .where("status", "in", ["pending", "approving"]).limit(SCAN_LIMIT).get();
+  return found.docs.filter((doc) =>
+    inScope(principal, String(doc.data().organizerId))).length;
+}
+
 async function draftCounts(db: FirebaseFirestore.Firestore,
   principal: SalesPrincipal): Promise<{pending: number; rejected: number}> {
   const count = async (status: string) => (await db
@@ -755,9 +764,10 @@ async function draftCounts(db: FirebaseFirestore.Firestore,
     .limit(SCAN_LIMIT).get()).docs.map((doc) => doc.data())
     .filter((draft) => !draft.participantScope &&
       inScope(principal, String(draft.organizerId))).length;
-  const [pending, rejected] = await Promise.all([
-    count("pending_review"), count("rejected")]);
-  return {pending, rejected};
+  const [pending, rejected, proposed] = await Promise.all([
+    count("pending_review"), count("rejected"),
+    waitingProposals(db, principal)]);
+  return {pending: pending + proposed, rejected};
 }
 
 /**

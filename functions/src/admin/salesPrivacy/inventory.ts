@@ -34,6 +34,7 @@ export const DIRECT_SALES_COLLECTIONS = [
   "salesImportHistoryRows", "salesImportHistoryRecords",
   "salesIntelligenceAssessments", "salesIntelligenceClauses",
   "salesIntelligenceScoreSnapshots", "salesOutreachDrafts", "salesOutreachQueue",
+  "salesOutreachProposals",
   "salesProviderAttempts",
   "salesPilotPlans", "salesQuotes", "salesQuoteVersions",
   "salesCommercialDecisions", "salesOpportunityStageHistory",

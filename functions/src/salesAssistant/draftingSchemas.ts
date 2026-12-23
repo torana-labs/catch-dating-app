@@ -1,6 +1,8 @@
 // Request schemas of the drafting actions (drafting.ts), for the OpenAPI
 // document and MCP tool inputs. Kept apart from drafting.ts, which imports
 // the gateway, so openapi.ts can read them without an import cycle.
+import {OUTREACH_PROPOSAL_SCHEMA} from
+  "../admin/salesIntelligence/outreachProposalSchema";
 
 const id = {type: "string", minLength: 1, maxLength: 96,
   pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]*$"};
@@ -13,6 +15,10 @@ const strict = (required: string[], properties: Record<string, unknown>) =>
   ({type: "object", additionalProperties: false, required, properties});
 
 export const DRAFTING_SCHEMAS: Record<string, Record<string, unknown>> = {
+  // A shorter requestId, like the others here.
+  "outreach.propose": {...OUTREACH_PROPOSAL_SCHEMA, properties: {
+    ...OUTREACH_PROPOSAL_SCHEMA.properties as Record<string, unknown>,
+    requestId}},
   "drafting.catalog": strict(["organizerId"], {organizerId: id}),
   "drafting.job": strict(["organizerId", "requestId"],
     {organizerId: id, requestId}),

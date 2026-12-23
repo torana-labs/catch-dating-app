@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/admin_sales_outreach_proposal_review_response.schema.json",
+  "title": "AdminReviewSalesOutreachProposalResponse",
+  "description": "The proposal after the decision. An approval names the draft that joined the outreach queue.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "proposalId",
+    "status",
+    "contentHash",
+    "draftId"
+  ],
+  "properties": {
+    "proposalId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ]
+    },
+    "contentHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "draftId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 160
+    }
+  },
+  "x-callable-aliases": [
+    "adminReviewSalesOutreachProposal"
+  ]
+}
