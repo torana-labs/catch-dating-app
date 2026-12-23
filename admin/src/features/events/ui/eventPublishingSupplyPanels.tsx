@@ -17,6 +17,7 @@ import {
   StateRow,
   AdminEyebrow,
 } from "../../../shared/ui/AdminPrimitives";
+import {formatMinorAmount} from "../../../shared/config/money";
 import {type ExternalEventTakedownRequest} from "../controllers/useEventPublishingController";
 import {
   eventIsFull,
@@ -217,27 +218,12 @@ function formatDateTime(value: string | null | undefined): string {
   }).format(date);
 }
 
-function formatMoney(row: {
-  currency: string;
-  priceInPaise: number;
-}): string {
-  const amount = row.priceInPaise / 100;
-  return new Intl.NumberFormat("en-IN", {
-    currency: row.currency,
-    maximumFractionDigits: 0,
-    style: "currency",
-  }).format(amount);
-}
-
 function formatExternalMoney(row: {
   currency: string;
   parsedPriceInPaise: number | null;
 }): string {
   if (row.parsedPriceInPaise === null) return "none";
-  return formatMoney({
-    currency: row.currency,
-    priceInPaise: row.parsedPriceInPaise,
-  });
+  return formatMinorAmount(row.parsedPriceInPaise, row.currency);
 }
 
 export const eventPublishingSupplyPanels = {

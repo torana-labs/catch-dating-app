@@ -1,4 +1,6 @@
 import {brand} from "@catch/brand";
+import {formatMinorAmount} from "../../../shared/config/money";
+import type {AdminEventDetails} from "../../../shared/types/adminTypes";
 import type {EventDirectoryRow} from "../api/eventDirectoryRepository";
 
 export type RecordTone = "success" | "warning" | "danger" | "info" |
@@ -59,11 +61,10 @@ export function eventBookedLabel(
     String(row.bookedCount);
 }
 
-const inr = new Intl.NumberFormat("en-IN", {
-  style: "currency", currency: "INR", maximumFractionDigits: 0,
-});
-
-/** "₹499" for a paid ticket, "Free" otherwise. */
-export function eventPriceLabel(priceInPaise: number): string {
-  return priceInPaise > 0 ? inr.format(Math.round(priceInPaise / 100)) : "Free";
+/** "₹499" for a paid ticket in the event's own currency, "Free" otherwise. */
+export function eventPriceLabel(
+  event: Pick<AdminEventDetails, "priceInPaise" | "currency">
+): string {
+  return event.priceInPaise > 0 ?
+    formatMinorAmount(event.priceInPaise, event.currency) : "Free";
 }

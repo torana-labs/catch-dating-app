@@ -53,7 +53,7 @@ function catchOverview(record: Extract<EventPageRecord, {source: "catch"}>, onOp
     fact("When", eventWhenLabel(event.startTime)),
     fact("Where", event.meetingPoint),
     fact("Format", event.eventFormat.label),
-    fact("Tickets", eventPriceLabel(event.priceInPaise)),
+    fact("Tickets", eventPriceLabel(event)),
     fact("Source", `Made in ${brand.name}`),
     fact("Status", status.text, status.tone),
     fact("In search", event.searchIndexStatus === "indexed" ? "Indexed" : "Not indexed yet",

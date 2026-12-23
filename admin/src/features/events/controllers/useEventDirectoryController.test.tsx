@@ -60,7 +60,12 @@ describe("event record labels", () => {
       .toBe("26 of 32");
     expect(eventBookedLabel({bookedCount: null, capacityLimit: null}))
       .toBe("—");
-    expect(eventPriceLabel(49900)).toBe("₹499");
-    expect(eventPriceLabel(0)).toBe("Free");
+  });
+
+  it("prices a ticket in the event's own currency", () => {
+    expect(eventPriceLabel({priceInPaise: 49900, currency: "INR"})).toBe("₹499");
+    expect(eventPriceLabel({priceInPaise: 49900, currency: "NPR"})).toBe("Rs 499");
+    expect(eventPriceLabel({priceInPaise: 1250, currency: "USD"})).toBe("$12.50");
+    expect(eventPriceLabel({priceInPaise: 0, currency: "NPR"})).toBe("Free");
   });
 });
