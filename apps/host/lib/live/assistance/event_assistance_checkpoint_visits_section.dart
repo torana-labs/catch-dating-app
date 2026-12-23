@@ -61,7 +61,7 @@ class _EventAssistanceCheckpointVisitsSectionState
           ],
         ),
         if (unconfirmed.length > 12)
-          CatchSearchField.expanded(
+          CatchSearchField(
             copy: catchSearchFieldCopy(l10n),
             value: _search,
             placeholder: l10n.eventAssistanceDepartureSearch,

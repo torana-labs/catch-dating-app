@@ -299,7 +299,7 @@ class CatchTopBar extends StatelessWidget {
                     GeneratedCatchLayoutTokens.sidebar,
                     GeneratedCatchLayoutTokens.paneList,
                   ),
-          child: CatchSearchField.expanded(
+          child: CatchSearchField(
             key: search.fieldKey,
             copy: search.copy,
             value: search.value,

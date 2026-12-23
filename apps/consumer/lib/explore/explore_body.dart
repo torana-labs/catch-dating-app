@@ -192,7 +192,7 @@ class _ExploreBodyState extends State<ExploreBody> {
     return CatchPageBody.screen(
       children: [
         if (!expanded)
-          CatchSearchField.expanded(
+          CatchSearchField(
             key: const ValueKey<String>('explore-search'),
             copy: catchSearchFieldCopy(l10n),
             contract:

@@ -13,13 +13,12 @@
     "SearchInput",
     "SearchBox"
   ],
-  "summary": "Canonical search input, including pill field mode and expanding/collapsed search affordance mode.",
+  "summary": "The search of one list: a rounded box like every other field, ending in the Filter button when the list can be filtered, plus an expanding/collapsed search affordance mode.",
   "dart": {
     "symbol": "CatchSearchField",
     "file": "packages/catch_ui/lib/src/components/catch_search_field.dart",
     "constructors": [
       "CatchSearchField",
-      "CatchSearchField.expanded",
       "CatchSearchField.expanding"
     ]
   },
@@ -108,7 +107,7 @@
         "default": "expanded",
         "dartType": "CatchSearchFieldStatus",
         "tsType": "CatchSearchFieldStatus",
-        "notes": "Only .expanding accepts the requested visibility state; explicit progress retains precedence during transitions. Fixed field and .expanded modes remain visible and cannot expose an empty close action.",
+        "notes": "Only .expanding accepts the requested visibility state; explicit progress retains precedence during transitions. The fixed field is always visible and cannot expose an empty close action.",
         "values": [
           "collapsed",
           "expanded"
@@ -143,16 +142,7 @@
         "required": false,
         "dartType": "VoidCallback?",
         "tsType": "() => void",
-        "notes": "Field mode only. Draws the grey filter button at the end of the field and opens the caller's choices; null draws none. No web surface uses it yet."
-      },
-      {
-        "name": "filterLabel",
-        "type": "string",
-        "required": false,
-        "default": null,
-        "dartType": "String?",
-        "tsType": "string",
-        "notes": "The filter button's caller-localized word; required with onFilter."
+        "notes": "Fixed field only. Draws the grey filter button at the end of the field and opens the caller's choices; null draws none. Its word and its screen-reader count come from copy. No web surface uses it yet."
       },
       {
         "name": "filterCount",
@@ -162,15 +152,6 @@
         "dartType": "int",
         "tsType": "number",
         "notes": "How many filters are on; zero draws no count."
-      },
-      {
-        "name": "filterSemanticLabel",
-        "type": "string",
-        "required": false,
-        "default": null,
-        "dartType": "String?",
-        "tsType": "string",
-        "notes": "What a screen reader says for the filter button, count included."
       }
     ],
     "states": [
@@ -190,7 +171,7 @@
       "space.s2",
       "space.s3",
       "space.s4",
-      "radius.pill",
+      "radius.interactive-tile",
       "theme.light.color.primary",
       "theme.light.color.primaryInk",
       "theme.light.color.line2",
@@ -230,10 +211,10 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "Do not register a separate ExpandingSearch contract; expanding and expanded modes live here.",
+      "Do not register a separate ExpandingSearch contract; the expanding mode lives here.",
       "Flutter callers supply CatchSearchFieldCopy; clear tooltips use the resolved placeholder and close labels belong only to transient search actions.",
-      "Named constructors determine mode. Fixed browse fields clear only non-empty input; .expanding owns opening and empty-query closing. Clear/close targets use CatchIconAction, header height shares the scaled line box, and reduced motion skips the morph animation.",
-      "A list's filters open from the button inside its search field, not from a row of chips under it. The button matches the dial code in a phone field."
+      "Named constructors determine mode. The fixed field clears only non-empty input; .expanding owns opening and empty-query closing. Clear/close targets use CatchIconAction, header height shares the scaled line box, and reduced motion skips the morph animation.",
+      "A list's filters open from the button inside its search field: no separate filter icon and no row of chips under it. The button matches the dial code in a phone field."
     ]
   },
   "governance": {

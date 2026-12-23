@@ -72,7 +72,7 @@ class HostPeopleDesktopBody extends StatelessWidget {
         child: CatchStack(
           gap: CatchStackGap.g16,
           children: [
-            CatchSearchField.expanded(
+            CatchSearchField(
               copy: catchSearchFieldCopy(l10n),
               value: state.search,
               contractExemption: 'Local People directory search query.',

@@ -50,7 +50,7 @@ class _EventAssistanceDepartureRosterSectionState
           variant: CatchTextVariant.titleRow,
           numeric: true,
         ),
-        CatchSearchField.expanded(
+        CatchSearchField(
           copy: catchSearchFieldCopy(l10n),
           value: _search,
           placeholder: l10n.eventAssistanceDepartureSearch,
