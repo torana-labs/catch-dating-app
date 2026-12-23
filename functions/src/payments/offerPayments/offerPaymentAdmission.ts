@@ -122,7 +122,8 @@ export async function finalizeCapturedOfferPayment(params: {
         organizerId, originId: payment.originId, responseId,
         verifiedOfferRecipient: {grantId: payment.grantId, uid,
           now: Timestamp.fromMillis(nowMillis),
-          loadCurrentAuthUser: params.loadCurrentAuthUser}});
+          loadCurrentAuthUser: params.loadCurrentAuthUser,
+          readRecipient: readVerifiedOfferRecipient}});
       if (identity.identity.key !== payment.canonicalSeatKey ||
           identity.identity.revision !== payment.identityRevision ||
           identity.seatAlreadyOccupied) unavailable();

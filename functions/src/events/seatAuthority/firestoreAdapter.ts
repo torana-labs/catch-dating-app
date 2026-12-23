@@ -22,9 +22,6 @@ import {
 import {putEventSeatLedgerInTransaction} from
   "../../domain/events/eventSeatLedgers";
 
-// organizerFormAdmission/admissionService.ts still reads this from here.
-export {deriveEventSeatPolicy} from "../../domain/events/eventSeatPolicy";
-
 const ledgerCollection = "eventSeatLedgers";
 const reservationCollection = "eventSeatReservations";
 const receiptCollection = "eventSeatRequestReceipts";

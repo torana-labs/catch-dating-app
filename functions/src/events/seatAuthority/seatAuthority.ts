@@ -8,10 +8,6 @@ import {
   validSeatCapacity,
 } from "../../domain/events/eventSeatPolicy";
 
-// organizerFormAdmission/admissionService.ts still reads these from here.
-export {fitsSeatCapacity, heldSeatCount, SeatAuthorityError} from
-  "../../domain/events/eventSeatPolicy";
-
 /** Private server-owned records. No endpoint or path is registered here. */
 export interface SeatReservation {
   eventId: string;

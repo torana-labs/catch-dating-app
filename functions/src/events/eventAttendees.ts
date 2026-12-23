@@ -101,10 +101,6 @@ import {eventAttendeeId, normalizeRosterPhone} from
 import {prepareOnboardingDraft} from
   "../domain/profiles/onboardingDrafts";
 
-// organizerFormAdmission/admissionService.ts still reads these from here.
-export {eventAttendeeId, normalizeRosterPhone} from
-  "../platform/rosterIdentity";
-
 type ImportRow = ImportEventAttendeesCallablePayload["rows"][number];
 type ImportError = EventAttendeeImportDocument["errors"][number];
 

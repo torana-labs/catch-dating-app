@@ -153,7 +153,8 @@ export async function reserveOfferPayment(params: {
       organizerId, originId, responseId,
       verifiedOfferRecipient: {grantId, uid,
         now: Timestamp.fromMillis(nowMillis),
-        loadCurrentAuthUser: params.loadCurrentAuthUser}});
+        loadCurrentAuthUser: params.loadCurrentAuthUser,
+        readRecipient: readVerifiedOfferRecipient}});
     if (identity.seatAlreadyOccupied) unavailable();
     const seatTx = new FirestoreSeatTransaction(db, tx);
     const [ledger, reservation] = await Promise.all([
