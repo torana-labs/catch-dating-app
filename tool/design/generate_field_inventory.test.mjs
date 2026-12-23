@@ -70,7 +70,6 @@ test("extracts every current facade and semantic slot", () => {
       "choices",
       "optionCards",
       "stepper",
-      "slider",
       "inputActions",
       "add",
       "select",
