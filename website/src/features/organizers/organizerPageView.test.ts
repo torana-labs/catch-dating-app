@@ -188,9 +188,8 @@ describe("organizerPageView", () => {
   });
 
   it("fills a claimed page's photos from past events, and shows none on a generated page", () => {
-    expect(view(claimedOrganizerPage).photos.map((photo) => [photo.title, photo.caption])).toEqual([
-      ["Lantern Night, October", "212 went"], ["Night 5K, September", "64 went"],
-    ]);
+    // Lantern Night's photo is the cover until they add one, so it does not show again.
+    expect(view(claimedOrganizerPage).photos.map((photo) => [photo.title, photo.caption])).toEqual([["Night 5K, September", "64 went"]]);
     expect(view(generatedOrganizerPage).photos).toEqual([]);
   });
 
@@ -207,8 +206,8 @@ describe("organizerPageView", () => {
       const {header, photos} = view(pageWith(1));
       expect(header).toMatchObject({logoUrl: "https://media.example.test/logo.jpg", monogram: "LL",
         coverUrl: "https://media.example.test/photo-1.jpg", coverAlt: undefined});
-      // One photo is the cover alone, so the section keeps its event photos.
-      expect(photos).toEqual(view(claimedOrganizerPage).photos);
+      // One photo is the cover alone, so the section shows every event photo.
+      expect(photos.map((photo) => photo.title)).toEqual(["Lantern Night, October", "Night 5K, September"]);
     });
 
     it("shows the other photos without captions", () => {

@@ -227,8 +227,7 @@ class OrganizerDetailBodyState {
     OrganizerPageSection.links => links.isNotEmpty || contactActions.isNotEmpty,
     OrganizerPageSection.moreDates => upcomingEvents.length > 1,
     OrganizerPageSection.memberships => hasMemberships,
-    // The first is the cover.
-    OrganizerPageSection.photos => page.photos.length > 1,
+    OrganizerPageSection.photos => page.moments.isNotEmpty,
     OrganizerPageSection.reviews => page.latestReviews.isNotEmpty,
   };
 

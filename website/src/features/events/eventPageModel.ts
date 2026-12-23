@@ -110,7 +110,7 @@ export function buildEventPageView(page: EventPageData, now: number = Date.now()
         copy.rating(organizer.rating.toFixed(1), organizer.reviewCount) : null,
     },
     when: start ? {value: dayLabel(start), note: timeRange(start, end)} : {value: event.date},
-    where: placeFact(event.location, catchEvent?.meetingLocation?.name),
+    where: placeFact(event.location, catchEvent?.meetingLocation),
     description: event.summary.trim() || null,
     welcome: (catchEvent?.catchExperienceActivities ?? []).map((activity) => copy.welcome[activity]),
     plan: catchEvent ? planFor(catchEvent, start) : null,
@@ -152,8 +152,8 @@ function statusFor(page: EventPageData, now: number): EventPageView["status"] {
 }
 
 /** "13 places left", "Full", or null where nobody counts them. */
-function placesFor({capacity}: EventPageData): string | null {
-  if (capacity.state === "external") return null;
+function placesFor({capacity, item}: EventPageData): string | null {
+  if (capacity.state === "external" || (item.source === "catch" && item.event.externalBooking)) return null;
   if (capacity.state === "full") return copy.full;
   return capacity.spotsLeft === null ? null : copy.placesLeft(capacity.spotsLeft);
 }
@@ -216,8 +216,11 @@ function goingFor(page: EventPageData): number | null {
 }
 
 /** A place name and its area, from the meeting point or the first part of the location. */
-function placeFact(location: string, meetingName?: string): {value: string; note?: string} {
-  if (meetingName?.trim() && meetingName.trim() !== location.trim()) return {value: meetingName.trim(), note: location};
+function placeFact(location: string, meeting?: {name: string; address?: string | null}): {value: string; note?: string} {
+  const meetingName = meeting?.name.trim();
+  const address = meeting?.address?.trim();
+  if (meetingName && address && address !== meetingName) return {value: meetingName, note: address};
+  if (meetingName && meetingName !== location.trim()) return {value: meetingName, note: location};
   const [name, ...rest] = location.split(",").map((part) => part.trim()).filter(Boolean);
   return rest.length ? {value: name, note: rest.join(", ")} : {value: location};
 }

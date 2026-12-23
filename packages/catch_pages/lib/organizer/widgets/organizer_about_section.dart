@@ -84,7 +84,7 @@ class OrganizerAboutSection extends StatelessWidget {
         CatchStack(
           gap: CatchStackGap.g16,
           children: [
-            CatchText(page.description),
+            if (page.description.isNotEmpty) CatchText(page.description),
             if (facts.isNotEmpty || hosts.isNotEmpty)
               CatchSection(
                 children: [

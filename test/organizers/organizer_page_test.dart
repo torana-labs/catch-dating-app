@@ -186,6 +186,54 @@ void main() {
     ]);
   });
 
+  test('photos are theirs after the cover, then past events, none twice', () {
+    PageEvent past(String name) => PageEvent(
+      eventId: name,
+      path: '/events/$name/',
+      title: name,
+      activityKind: ActivityKind.socialRun,
+      startTime: DateTime.utc(2026, 5),
+      endTime: DateTime.utc(2026, 5, 1, 1),
+      timezone: 'Asia/Kolkata',
+      place: 'Lakeside',
+      priceLabel: 'Free',
+      photoUrl: 'https://media.example.test/$name.jpg',
+    );
+    List<String> moments(
+      int photos,
+      List<String> events, {
+      OrganizerPageClaim claim = OrganizerPageClaim.claimed,
+    }) => [
+      for (final moment in OrganizerPage(
+        organizerId: 'o',
+        path: '/organizers/o/',
+        name: 'Lantern Lane',
+        description: '',
+        city: 'Indore',
+        verified: false,
+        claim: claim,
+        photos: [
+          for (var index = 1; index <= photos; index++)
+            OrganizerPagePhoto(url: 'https://media.example.test/$index.jpg'),
+        ],
+        pastEvents: [for (final event in events) past(event)],
+      ).moments)
+        moment.eventTitle ?? '${moment.index}',
+    ];
+
+    expect(moments(3, const []), ['2', '3']);
+    // The cover alone leaves the section to past events, in even rows.
+    expect(moments(1, ['a', 'b', 'c']), ['a', 'b']);
+    // The latest event's photo is the cover until they add one.
+    expect(moments(0, ['a', 'b']), ['b']);
+    // Every photo of theirs shows, however many there are.
+    expect(moments(12, ['a']), hasLength(11));
+    expect(
+      moments(0, ['a', 'b'], claim: OrganizerPageClaim.unclaimed),
+      isEmpty,
+    );
+  });
+
   test('habits come from the events, once enough of them agree', () {
     PageEvent event(DateTime start, String price, {int? came}) => PageEvent(
       eventId: start.toIso8601String(),

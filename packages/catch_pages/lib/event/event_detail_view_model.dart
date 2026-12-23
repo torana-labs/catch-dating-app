@@ -26,8 +26,9 @@ part 'event_detail_view_model.g.dart';
 @freezed
 abstract class EventDetailViewModel with _$EventDetailViewModel {
   const factory EventDetailViewModel({
-    /// What every reader sees: the record the website draws from.
-    required EventPage page,
+    /// What every reader sees: the record the website draws from. Null while a
+    /// published [event] has none, which `eventPageWithoutRecord` covers.
+    required EventPage? page,
 
     /// The event a guest books, shares and maps. Null while it is a draft,
     /// which only the organizer's team can open, as a preview.
@@ -215,7 +216,6 @@ AsyncValue<EventDetailViewModel?> buildEventDetailViewModel({
   }
 
   final page = pageState.value;
-  if (page == null) return const AsyncData(null);
   final event = eventState.value;
   if (event == null && !appRole.isHost) return const AsyncData(null);
   final organizer = organizerState.value;
@@ -224,6 +224,19 @@ AsyncValue<EventDetailViewModel?> buildEventDetailViewModel({
       isAuthenticated && currentUid != null && organizer.isHostedBy(currentUid);
   if (appRole.isHost && !isOwnedHostRoute) {
     return const AsyncData(null);
+  }
+  // The Host app previews the record itself. A guest can open an event whose
+  // record is missing: anyone while its organizer is listed, and whoever holds
+  // a place or a request whatever happened to the listing.
+  if (page == null) {
+    final standing = isAuthenticated ? participationState.value?.status : null;
+    final holdsPlace =
+        standing == EventParticipationStatus.signedUp ||
+        standing == EventParticipationStatus.waitlisted ||
+        standing == EventParticipationStatus.attended;
+    if (appRole.isHost || !(organizer.isPubliclyBrowseable || holdsPlace)) {
+      return const AsyncData(null);
+    }
   }
   if (isAuthenticated && !isOwnedHostRoute && membershipState.isLoading) {
     return const AsyncLoading();

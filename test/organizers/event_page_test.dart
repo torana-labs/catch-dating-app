@@ -78,6 +78,17 @@ void main() {
     ]);
   });
 
+  test('places are not counted for tickets sold elsewhere', () {
+    final record = _record();
+    expect(EventPage.fromPage(record).spotsLeft, isNotNull);
+
+    _event(record)['externalBooking'] = {
+      'provider': 'generic',
+      'url': 'https://tickets.example.test/quiz',
+    };
+    expect(EventPage.fromPage(record).spotsLeft, isNull);
+  });
+
   test('an event with only a place name has no point on the map', () {
     final record = _record();
     _event(record)

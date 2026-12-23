@@ -62,20 +62,17 @@ class OrganizerEventsSection extends StatelessWidget {
   }
 }
 
-/// What it's like: their photos after the cover, two across on a phone and
-/// four on a wide page.
+/// What it's like: their photos after the cover and past events', two across
+/// on a phone and four on a wide page.
 class OrganizerPhotosSection extends StatelessWidget {
   const OrganizerPhotosSection({super.key, required this.page});
 
   final OrganizerPage page;
 
-  /// The most photos the section shows.
-  static const int photoLimit = 8;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final photos = page.photos.skip(1).take(photoLimit).toList();
+    final photos = page.moments;
     final perRow =
         CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact ? 2 : 4;
     return CatchSection(
@@ -94,15 +91,16 @@ class OrganizerPhotosSection extends StatelessWidget {
                   for (var index = start; index < start + perRow; index++)
                     index < photos.length
                         ? CatchNetworkImage(
-                            photos[index].thumbnailOrUrl,
+                            photos[index].url,
                             aspect: 1,
                             corner: CatchNetworkImageSize.lg,
                             placeholder: organizerPageCoverColor(page),
-                            semanticLabel: l10n.organizerPageMomentAlt(
-                              name: page.name,
-                              // The cover is photo one.
-                              index: index + 2,
-                            ),
+                            semanticLabel:
+                                photos[index].eventTitle ??
+                                l10n.organizerPageMomentAlt(
+                                  name: page.name,
+                                  index: photos[index].index!,
+                                ),
                           )
                         : const SizedBox.shrink(),
                 ],

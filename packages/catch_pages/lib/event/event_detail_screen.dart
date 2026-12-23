@@ -21,6 +21,7 @@ import 'package:catch_pages/event/event_detail_route_transition.dart';
 import 'package:catch_pages/event/event_detail_screen_state.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
 import 'package:catch_pages/event/event_manage_booking_sheet.dart';
+import 'package:catch_pages/event/event_page_fallback.dart';
 import 'package:catch_pages/event/event_page_state.dart';
 import 'package:catch_pages/event/event_share_card.dart';
 import 'package:catch_pages/event/widgets/event_booking_dock.dart';
@@ -177,8 +178,15 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     EventDockContent? dock;
     final Widget body;
 
-    final page = vm?.page;
     final event = vm?.event;
+    final page =
+        vm?.page ??
+        switch ((event, organizerState.value)) {
+          (final event?, final organizer?)
+              when event.organizerId == organizer.id =>
+            eventPageWithoutRecord(event, organizer, l10n),
+          _ => null,
+        };
     if (page != null && page.organizer.organizerId != widget.organizerId) {
       body = notFound;
     } else if (page != null && event == null) {
@@ -267,15 +275,15 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
               now: now,
               price: price,
             );
-      final bar =
-          _showsEventDetailBottomNavigation(
-            event: event,
-            userProfile: vm.userProfile,
-            isAuthenticated: vm.isAuthenticated,
-            organizerCapabilities: capabilities,
-            now: now,
-            sectionVisibility: sectionVisibility,
-          )
+      final hasBar = _showsEventDetailBottomNavigation(
+        event: event,
+        userProfile: vm.userProfile,
+        isAuthenticated: vm.isAuthenticated,
+        organizerCapabilities: capabilities,
+        now: now,
+        sectionVisibility: sectionVisibility,
+      );
+      final bar = hasBar
           ? _dockFor(
               event: event,
               userProfile: vm.userProfile,
@@ -285,17 +293,31 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
               now: now,
             )
           : null;
+      // What their own place or request allows, whatever their profile still
+      // needs before they book.
+      final standingBar = !hasBar || booking == null || participation == null
+          ? null
+          : resolveBookingDock(booking);
       final status = eventPageStatusFrom(
         event: event,
         participation: participation,
         now: now,
         l10n: l10n,
         isOrganizerMember: vm.isOrganizerMember,
-        approvedToBook: bar?.action == EventDetailBookingDockAction.book,
+        // Approved, yet full by now: they wait again, and may withdraw.
+        approvedToBook:
+            standingBar != null && standingBar.approved && !standingBar.leaves,
         canReview: socialState.reviews.canWrite,
         hasReviewed: guest != null && _ownReview(vm.reviews, guest.uid) != null,
       );
-      if (status == null || status.kind.canBook) dock = bar;
+      // Once a guest has a place or a request, the page says so and the sheet
+      // changes it: the bar stays only to take an offered or approved place,
+      // or to try again when their booking could not be read.
+      if (status == null || status.kind.canBook) {
+        dock = bar;
+      } else if (standingBar?.failed ?? false) {
+        dock = standingBar;
+      }
       final checkInOpen = isSelfCheckInOpenForParticipationStatus(
         event: event,
         status: participation?.status,
@@ -315,9 +337,12 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
                 status: status,
                 invite: sectionVisibility.showInviteLoop,
                 companion: canOpenCompanion,
-                canLeave: bar?.leaves ?? false,
+                canLeave: standingBar?.leaves ?? false,
               ),
         status: status,
+        quote: status?.kind == EventPageStatusKind.offer
+            ? standingBar?.price
+            : null,
       );
 
       if (vm.isAuthenticated) _listenToBookingOutcomes(event);
@@ -369,7 +394,14 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           : null;
       body = EventDetailBody(
         state: state,
-        showsPrice: dock == null && status == null,
+        // Whoever may still pay sees the price once: in the bar, or here.
+        showsPrice: switch (status?.kind) {
+          null => dock == null,
+          EventPageStatusKind.offer ||
+          EventPageStatusKind.waitlisted ||
+          EventPageStatusKind.requested => true,
+          _ => false,
+        },
         checkInOpen: checkInOpen,
         onAddToCalendar: onAddToCalendar,
         onManage: booking == null
@@ -549,9 +581,13 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       },
       // A waiting guest gives their request back from the status block.
       canLeave: hasPlace && canLeave,
-      // A choice to be shown to others stays here to take back after the
-      // booking is gone.
-      preferences: hasPlace || resolveCrossPathsConsent(booking).visible,
+      // Messages and the choice to be shown to others stay here to change
+      // after the booking is gone. A waiting guest has them in the same sheet.
+      preferences: switch (status?.kind) {
+        EventPageStatusKind.waitlisted ||
+        EventPageStatusKind.requested => false,
+        _ => standing != null || resolveCrossPathsConsent(booking).visible,
+      },
     );
   }
 

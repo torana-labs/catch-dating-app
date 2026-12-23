@@ -63,8 +63,7 @@ void main() {
     expect(state.organizer.name, 'Stride Social');
   });
 
-  test('shows the plan whoever is looking', () {
-    // The page used to hide a running order the website shows.
+  test('shows the plan unless the host keeps it from guests', () {
     final event = buildEvent(
       startTime: start,
       itinerary: const [
@@ -82,8 +81,9 @@ void main() {
           routeDistanceMeters: 5000,
         ),
       ],
-    ).copyWith(planVisibleToGuests: false);
+    );
 
+    expect(stateOf(event.copyWith(planVisibleToGuests: false)).plan, isNull);
     final plan = stateOf(event).plan!;
     expect(plan.title, 'The plan for the morning');
     expect(plan.steps.map((step) => step.time), ['7:00', '7:15']);
@@ -390,6 +390,30 @@ void main() {
 
     expect(reviews.first.rating, '4 stars');
     expect(reviews.map((item) => item.review?.id), [mine.id, null]);
+  });
+
+  test('an edit or a reply just written shows before the record has it', () {
+    final listed = buildReview(rating: 4);
+    final reviews = stateFor(
+      published: [listed],
+      actionable: [
+        listed.copyWith(
+          rating: 5,
+          comment: 'Even better the second time.',
+          ownerResponse: ReviewOwnerResponse(
+            hostUserId: 'host-1',
+            hostName: 'Asha',
+            message: 'See you next week.',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        ),
+      ],
+    ).reviews;
+
+    expect(reviews.single.rating, '5 stars');
+    expect(reviews.single.body, 'Even better the second time.');
+    expect(reviews.single.meta, contains('See you next week.'));
   });
 
   test('a review just written shows before the record has it', () {

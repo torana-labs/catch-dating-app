@@ -15,8 +15,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$EventDetailViewModel {
 
-/// What every reader sees: the record the website draws from.
- EventPage get page;/// The event a guest books, shares and maps. Null while it is a draft,
+/// What every reader sees: the record the website draws from. Null while a
+/// published [event] has none, which `eventPageWithoutRecord` covers.
+ EventPage? get page;/// The event a guest books, shares and maps. Null while it is a draft,
 /// which only the organizer's team can open, as a preview.
  Event? get event; UserProfile? get userProfile;/// The reviews of this event the viewer may act on: their own to edit,
 /// and in the Host app the ones to answer.
@@ -56,7 +57,7 @@ abstract mixin class $EventDetailViewModelCopyWith<$Res>  {
   factory $EventDetailViewModelCopyWith(EventDetailViewModel value, $Res Function(EventDetailViewModel) _then) = _$EventDetailViewModelCopyWithImpl;
 @useResult
 $Res call({
- EventPage page, Event? event, UserProfile? userProfile, List<Review> reviews, bool isAuthenticated, bool isHost, bool isSaved, bool isOrganizerMember, EventParticipation? participation
+ EventPage? page, Event? event, UserProfile? userProfile, List<Review> reviews, bool isAuthenticated, bool isHost, bool isSaved, bool isOrganizerMember, EventParticipation? participation
 });
 
 
@@ -73,10 +74,10 @@ class _$EventDetailViewModelCopyWithImpl<$Res>
 
 /// Create a copy of EventDetailViewModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? page = null,Object? event = freezed,Object? userProfile = freezed,Object? reviews = null,Object? isAuthenticated = null,Object? isHost = null,Object? isSaved = null,Object? isOrganizerMember = null,Object? participation = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? page = freezed,Object? event = freezed,Object? userProfile = freezed,Object? reviews = null,Object? isAuthenticated = null,Object? isHost = null,Object? isSaved = null,Object? isOrganizerMember = null,Object? participation = freezed,}) {
   return _then(EventDetailViewModel(
-page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
-as EventPage,event: freezed == event ? _self.event : event // ignore: cast_nullable_to_non_nullable
+page: freezed == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as EventPage?,event: freezed == event ? _self.event : event // ignore: cast_nullable_to_non_nullable
 as Event?,userProfile: freezed == userProfile ? _self.userProfile : userProfile // ignore: cast_nullable_to_non_nullable
 as UserProfile?,reviews: null == reviews ? _self.reviews : reviews // ignore: cast_nullable_to_non_nullable
 as List<Review>,isAuthenticated: null == isAuthenticated ? _self.isAuthenticated : isAuthenticated // ignore: cast_nullable_to_non_nullable
@@ -205,7 +206,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( EventPage page,  Event? event,  UserProfile? userProfile,  List<Review> reviews,  bool isAuthenticated,  bool isHost,  bool isSaved,  bool isOrganizerMember,  EventParticipation? participation)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( EventPage? page,  Event? event,  UserProfile? userProfile,  List<Review> reviews,  bool isAuthenticated,  bool isHost,  bool isSaved,  bool isOrganizerMember,  EventParticipation? participation)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _EventDetailViewModel() when $default != null:
 return $default(_that.page,_that.event,_that.userProfile,_that.reviews,_that.isAuthenticated,_that.isHost,_that.isSaved,_that.isOrganizerMember,_that.participation);case _:
@@ -226,7 +227,7 @@ return $default(_that.page,_that.event,_that.userProfile,_that.reviews,_that.isA
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( EventPage page,  Event? event,  UserProfile? userProfile,  List<Review> reviews,  bool isAuthenticated,  bool isHost,  bool isSaved,  bool isOrganizerMember,  EventParticipation? participation)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( EventPage? page,  Event? event,  UserProfile? userProfile,  List<Review> reviews,  bool isAuthenticated,  bool isHost,  bool isSaved,  bool isOrganizerMember,  EventParticipation? participation)  $default,) {final _that = this;
 switch (_that) {
 case _EventDetailViewModel():
 return $default(_that.page,_that.event,_that.userProfile,_that.reviews,_that.isAuthenticated,_that.isHost,_that.isSaved,_that.isOrganizerMember,_that.participation);case _:
@@ -246,7 +247,7 @@ return $default(_that.page,_that.event,_that.userProfile,_that.reviews,_that.isA
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( EventPage page,  Event? event,  UserProfile? userProfile,  List<Review> reviews,  bool isAuthenticated,  bool isHost,  bool isSaved,  bool isOrganizerMember,  EventParticipation? participation)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( EventPage? page,  Event? event,  UserProfile? userProfile,  List<Review> reviews,  bool isAuthenticated,  bool isHost,  bool isSaved,  bool isOrganizerMember,  EventParticipation? participation)?  $default,) {final _that = this;
 switch (_that) {
 case _EventDetailViewModel() when $default != null:
 return $default(_that.page,_that.event,_that.userProfile,_that.reviews,_that.isAuthenticated,_that.isHost,_that.isSaved,_that.isOrganizerMember,_that.participation);case _:
@@ -264,8 +265,9 @@ class _EventDetailViewModel implements EventDetailViewModel {
   const _EventDetailViewModel({required this.page, required this.event, required this.userProfile, required  List<Review> reviews, required this.isAuthenticated, required this.isHost, required this.isSaved, this.isOrganizerMember = false, required this.participation}): _reviews = reviews;
   
 
-/// What every reader sees: the record the website draws from.
-@override final  EventPage page;
+/// What every reader sees: the record the website draws from. Null while a
+/// published [event] has none, which `eventPageWithoutRecord` covers.
+@override final  EventPage? page;
 /// The event a guest books, shares and maps. Null while it is a draft,
 /// which only the organizer's team can open, as a preview.
 @override final  Event? event;
@@ -319,7 +321,7 @@ abstract mixin class _$EventDetailViewModelCopyWith<$Res> implements $EventDetai
   factory _$EventDetailViewModelCopyWith(_EventDetailViewModel value, $Res Function(_EventDetailViewModel) _then) = __$EventDetailViewModelCopyWithImpl;
 @override @useResult
 $Res call({
- EventPage page, Event? event, UserProfile? userProfile, List<Review> reviews, bool isAuthenticated, bool isHost, bool isSaved, bool isOrganizerMember, EventParticipation? participation
+ EventPage? page, Event? event, UserProfile? userProfile, List<Review> reviews, bool isAuthenticated, bool isHost, bool isSaved, bool isOrganizerMember, EventParticipation? participation
 });
 
 
@@ -336,10 +338,10 @@ class __$EventDetailViewModelCopyWithImpl<$Res>
 
 /// Create a copy of EventDetailViewModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? page = null,Object? event = freezed,Object? userProfile = freezed,Object? reviews = null,Object? isAuthenticated = null,Object? isHost = null,Object? isSaved = null,Object? isOrganizerMember = null,Object? participation = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? page = freezed,Object? event = freezed,Object? userProfile = freezed,Object? reviews = null,Object? isAuthenticated = null,Object? isHost = null,Object? isSaved = null,Object? isOrganizerMember = null,Object? participation = freezed,}) {
   return _then(_EventDetailViewModel(
-page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
-as EventPage,event: freezed == event ? _self.event : event // ignore: cast_nullable_to_non_nullable
+page: freezed == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as EventPage?,event: freezed == event ? _self.event : event // ignore: cast_nullable_to_non_nullable
 as Event?,userProfile: freezed == userProfile ? _self.userProfile : userProfile // ignore: cast_nullable_to_non_nullable
 as UserProfile?,reviews: null == reviews ? _self._reviews : reviews // ignore: cast_nullable_to_non_nullable
 as List<Review>,isAuthenticated: null == isAuthenticated ? _self.isAuthenticated : isAuthenticated // ignore: cast_nullable_to_non_nullable

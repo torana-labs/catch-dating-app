@@ -192,7 +192,7 @@ export function organizerPageView(record: OrganizerPageRecord, readAt: number): 
     moreDates: upcoming.slice(1),
     upcoming,
     links: linksOf(record, readAt),
-    photos: generated ? [] : photosOf(record),
+    photos: generated ? [] : photosOf(record, coverEvent?.eventId),
     reviews: {
       readable,
       writable: readable && record.capabilities.supply.reviewPolicy === "after_event_end" && record.pastMoments.length > 0,
@@ -336,8 +336,12 @@ function sourceLinksOf(record: OrganizerPageRecord): OrganizerLinkView[] {
   });
 }
 
-/** Their photos after the cover, then past events' photos to fill a row. */
-function photosOf(record: OrganizerPageRecord): OrganizerPhotoView[] {
+/**
+ * Their photos after the cover, then past events' photos to fill a row; the
+ * event photo standing in for the cover does not show again. The app has the
+ * same rule (OrganizerPage.moments).
+ */
+function photosOf(record: OrganizerPageRecord, coverEventId?: string): OrganizerPhotoView[] {
   const own = (record.identity.photos ?? []).slice(1).map((photo, index): OrganizerPhotoView => ({
     key: `host-photo-${index}`,
     imageUrl: photo.thumbnailUrl ?? photo.url,
@@ -345,7 +349,7 @@ function photosOf(record: OrganizerPageRecord): OrganizerPhotoView[] {
   }));
   const events = record.pastMoments.flatMap((item): OrganizerPhotoView[] => {
     const imageUrl = item.source === "catch" ? item.event.photoUrl?.trim() : null;
-    if (item.source !== "catch" || !imageUrl) return [];
+    if (item.source !== "catch" || !imageUrl || item.eventId === coverEventId) return [];
     const month = formatDate(new Date(item.event.startTime), item.event.timezone ?? defaultZone, {month: "long"});
     return [{
       key: `photo-${item.eventId}`,

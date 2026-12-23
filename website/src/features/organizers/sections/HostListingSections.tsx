@@ -33,7 +33,7 @@ export function HostListingSections({controller, owner, ownerFooter}: {
     moreDates: view.moreDates.length ? <OrganizerEventsSection controller={controller} /> : null,
     photos: view.photos.length ? <OrganizerPhotosSection photos={view.photos} /> : null,
     reviews: view.reviews.items.length || controller.review ? <OrganizerReviewsSection controller={controller} /> : null,
-    about: <OrganizerAboutSection about={view.about} />,
+    about: view.about.text || view.about.facts.length || view.about.host ? <OrganizerAboutSection about={view.about} /> : null,
     claim: view.claim ? <OrganizerClaimSection claim={view.claim} onClaim={controller.openClaim} /> : null,
     credits: <OrganizerCreditsSection credits={view.credits} owner={ownerFooter} />,
   };

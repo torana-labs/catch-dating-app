@@ -131,8 +131,7 @@ class EventPageStatus {
 
 /// How the event stands for this guest, or null when it only sells.
 ///
-/// [approvedToBook] is whether the booking bar lets a guest whose request was
-/// approved take the place; [ownReview] is theirs, when they can write one.
+/// [approvedToBook] is whether the host approved this guest's request; [ownReview] is theirs, when they can write one.
 EventPageStatus? eventPageStatusFrom({
   required Event event,
   required EventParticipation? participation,
@@ -425,7 +424,8 @@ class EventPageYourBooking {
 ///
 /// [event] is the event a guest books here, which adds what the record leaves
 /// to the apps: the drawn route and how booking works. A draft has none.
-/// [reviews] are those the viewer may act on.
+/// [reviews] are those the viewer may act on, and [quote] is the price booking
+/// here gave this guest, in place of the page's.
 EventPageState eventPageStateFrom({
   required EventPage page,
   required Event? event,
@@ -435,6 +435,7 @@ EventPageState eventPageStateFrom({
   String? currentUid,
   EventPageYourBooking yourBooking = const EventPageYourBooking(),
   EventPageStatus? status,
+  EventPagePrice? quote,
 }) {
   final start = page.localStartTime;
   final venue = page.place;
@@ -485,18 +486,20 @@ EventPageState eventPageStateFrom({
       value: venue.name,
       note: address == venue.name ? null : address,
     ),
-    price: EventPagePrice(
-      label: page.priceLabel,
-      unit: page.isPaid ? l10n.eventPagePerPlace : null,
-      places: left == null
-          ? null
-          : page.isFull
-          ? l10n.organizerPageFull
-          : l10n.organizerPagePlacesLeft(count: left),
-      scarce: left != null && left <= 3,
-    ),
+    price:
+        quote ??
+        EventPagePrice(
+          label: page.priceLabel,
+          unit: page.isPaid ? l10n.eventPagePerPlace : null,
+          places: left == null
+              ? null
+              : page.isFull
+              ? l10n.organizerPageFull
+              : l10n.organizerPagePlacesLeft(count: left),
+          scarce: left != null && left <= 3,
+        ),
     description: page.summary.isEmpty ? null : page.summary,
-    plan: _planFor(page, l10n),
+    plan: event?.planVisibleToGuests == false ? null : _planFor(page, l10n),
     welcome: page.welcome,
     place: EventPagePlace(
       note: venue.notes,
@@ -677,13 +680,15 @@ EventPageReview eventPageReviewFrom(
 }) => _reviewItem(
   review: actionable,
   name: review.reviewerName,
-  rating: review.rating,
-  comment: review.comment,
+  // An edit or a reply just written reads here before the record has it.
+  rating: actionable?.rating ?? review.rating,
+  comment: actionable?.comment ?? review.comment,
   createdAt: review.createdAt,
   verified: review.verified,
-  reply: switch (review.reply) {
-    PageReviewReply(:final hostName, :final message) => (hostName, message),
-    null => null,
+  reply: switch ((actionable?.ownerResponse, review.reply)) {
+    (final reply?, _) => (reply.hostName, reply.message),
+    (null, final reply?) => (reply.hostName, reply.message),
+    _ => null,
   },
   l10n: l10n,
 );

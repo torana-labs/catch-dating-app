@@ -362,6 +362,15 @@ EventDetailBookingDockState _baseBookingDockState({
   final quotedPriceInPaise =
       availability.quotedPriceInPaise ?? event.priceInPaiseFor(userProfile);
   final isFreeForViewer = quotedPriceInPaise == 0;
+  // The guests' copy of an event leaves a hidden price out, which reads as
+  // zero: only the server's own quote may say what such a place costs.
+  final priceLabel = eventPriceLabel(
+    l10n,
+    event,
+    quotedPriceInPaise: event.priceHiddenForGuests
+        ? currentViewer?.quotedPriceInPaise
+        : quotedPriceInPaise,
+  );
   final needsRunPreferences =
       availability.status ==
       ViewerEventAvailabilityStatus.runPreferencesRequired;
@@ -388,6 +397,7 @@ EventDetailBookingDockState _baseBookingDockState({
           ? EventDetailBookingDockAction.none
           : EventDetailBookingDockAction.acceptWaitlistOffer,
       leadingKind: EventDetailBookingDockLeadingKind.status,
+      price: priceLabel,
       secondaryAction: EventDetailBookingDockAction.declineWaitlistOffer,
       isLoading: mutationState.acceptWaitlistOfferPending,
       isSecondaryLoading: mutationState.declineWaitlistOfferPending,
@@ -426,7 +436,7 @@ EventDetailBookingDockState _baseBookingDockState({
     EventSignUpStatus.eligible => _eligibleBookingDockState(
       l10n: l10n,
       event: event,
-      quotedPriceInPaise: quotedPriceInPaise,
+      priceLabel: priceLabel,
       isFreeForViewer: isFreeForViewer,
       supportsPaidBookings: supportsPaidBookings && paidSeatsSoldInApp,
       paidUnavailableNote: supportsPaidBookings && !paidSeatsSoldInApp
@@ -497,7 +507,7 @@ EventDetailBookingDockState _baseBookingDockState({
 EventDetailBookingDockState _eligibleBookingDockState({
   required AppLocalizations l10n,
   required Event event,
-  required int quotedPriceInPaise,
+  required String priceLabel,
   required bool isFreeForViewer,
   required bool supportsPaidBookings,
   required bool needsRunPreferences,
@@ -522,7 +532,7 @@ EventDetailBookingDockState _eligibleBookingDockState({
         : EventDetailBookingDockAction.book,
     buttonKey: EventDetailBookingDockButtonKey.book,
     asksRunQuestions: needsRunPreferences,
-    price: eventPriceLabel(l10n, event, quotedPriceInPaise: quotedPriceInPaise),
+    price: priceLabel,
     isLoading: mutationState.bookPending,
     note: paidUnsupported ? paidUnavailableNote : null,
     error: mutationState.error,

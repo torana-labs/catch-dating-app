@@ -98,7 +98,11 @@ class EventPage {
           for (final item in items) ?EventPageWelcome.values.asNameMap()[item],
       ],
       bookedCount: capacity['bookedCount'] as int? ?? 0,
-      spotsLeft: capacity['spotsLeft'] as int?,
+      // Tickets sold elsewhere are not counted here, so the record's number
+      // would be the whole capacity.
+      spotsLeft: event['externalBooking'] == null
+          ? capacity['spotsLeft'] as int?
+          : null,
       showsWhoIsGoing: event['showGuestList'] != false,
       cancelled: data['cancelled'] == true,
       organizer: EventPageOrganizerCard.fromPage(_map(data['organizer'])),

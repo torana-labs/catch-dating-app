@@ -7,6 +7,7 @@ import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_organizers/data/organizer_follow_repository.dart';
 import 'package:catch_organizers/data/organizer_page_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_organizers/domain/event_page.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/event/event_detail_controller.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
@@ -168,27 +169,52 @@ void main() {
       expect(result.error, isA<StateError>());
     });
 
-    test('a guest sees an event exactly when it has a published page', () {
-      // Whether a hidden or suppressed organizer has a page is the server's
-      // decision, the same one the website follows.
-      final hidden = buildOrganizer().copyWith(
+    test('without a page, an event opens for whoever may still see it', () {
+      final event = buildEvent();
+      final listed = buildOrganizer();
+      final hidden = listed.copyWith(
         appVisibility: OrganizerAppVisibility.hidden,
       );
-      for (final page in [null, _page]) {
-        final result = buildEventDetailViewModel(
-          pageAsync: AsyncData(page),
-          eventAsync: AsyncData(buildEvent()),
-          userProfileAsync: const AsyncData(null),
-          reviewsAsync: const AsyncData(<Review>[]),
-          organizerAsync: AsyncData(hidden),
-          savedEventAsync: const AsyncData(null),
-          participationAsync: const AsyncData(null),
-          currentUid: null,
-          isAuthenticated: false,
-        );
+      EventDetailViewModel? open(
+        EventPage? page,
+        Organizer organizer, {
+        EventParticipationStatus? status,
+      }) => buildEventDetailViewModel(
+        pageAsync: AsyncData(page),
+        eventAsync: AsyncData(event),
+        userProfileAsync: AsyncData(buildUser()),
+        reviewsAsync: const AsyncData(<Review>[]),
+        organizerAsync: AsyncData(organizer),
+        savedEventAsync: const AsyncData(null),
+        participationAsync: AsyncData(
+          status == null
+              ? null
+              : buildEventParticipation(
+                  event: event,
+                  uid: 'runner-1',
+                  status: status,
+                ),
+        ),
+        currentUid: 'runner-1',
+        isAuthenticated: true,
+      ).value;
 
-        expect(result.value?.page, page);
+      // Whether a hidden organizer has a page is the server's decision.
+      expect(open(_page, hidden)?.page, _page);
+      // Published a moment ago: the event is there before its page.
+      expect(open(null, listed)?.event, event);
+      expect(open(null, hidden), isNull);
+      // A place outlives the listing: they still check in or cancel.
+      for (final status in [
+        EventParticipationStatus.signedUp,
+        EventParticipationStatus.waitlisted,
+      ]) {
+        expect(open(null, hidden, status: status)?.event, event);
       }
+      expect(
+        open(null, hidden, status: EventParticipationStatus.cancelled),
+        isNull,
+      );
     });
 
     test("the Host app shows its own team a draft's page", () {

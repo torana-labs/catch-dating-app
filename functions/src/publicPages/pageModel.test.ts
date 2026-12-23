@@ -444,6 +444,23 @@ test("a hidden price says so and never withholds the organizer's pages", () => {
   assert(pages.eventPages.length > 0);
 });
 
+test("a plan the host keeps from guests stays off every page", () => {
+  const parity = parityCase("owner-created organizer in another live market");
+  const planned = (settings: Record<string, unknown>) => {
+    const scope = sources(parity);
+    const pages = buildOrganizerScope({...scope,
+      catchEvents: scope.catchEvents.map((doc) => ({...doc, data: {
+        ...doc.data as Record<string, unknown>, ...settings,
+        itinerary: [{id: "gather", kind: "gather", offsetMinutes: 0,
+          title: "Gather at the gate"}]}}))});
+    return pages.eventPages.filter((page) => page.item.source === "catch" &&
+      page.item.event.itinerary).length;
+  };
+  assert(planned({}) > 0);
+  assert(planned({planVisibleToGuests: true}) > 0);
+  assert.equal(planned({planVisibleToGuests: false}), 0);
+});
+
 test("pages that break their contract are withheld before writing", () => {
   const {organizerPage, eventPages} = built();
   const builtAt = Timestamp.fromMillis(inputs.now);

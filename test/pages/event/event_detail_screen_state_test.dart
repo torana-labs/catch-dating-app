@@ -1,4 +1,5 @@
 import 'package:catch_bookings/domain/event_participation.dart';
+import 'package:catch_bookings/domain/event_viewer_state.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_kernel/organizer_supply_capabilities.dart';
@@ -11,6 +12,7 @@ import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_profiles/domain/profile_photo_policy.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
+import 'package:catch_test_support/event_viewer_state_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart' as events;
 import 'package:catch_test_support/organizers_test_helpers.dart' as organizers;
 import 'package:flutter_test/flutter_test.dart';
@@ -50,6 +52,27 @@ void main() {
         eventPriceLabel(_l10n, hidden, quotedPriceInPaise: 15000),
         isNot('Price when booking opens'),
       );
+    });
+
+    test('a price the host still hides never reads as free in the bar', () {
+      // What a guest's copy of such an event decodes to: no price, so zero.
+      final hidden = events.buildEvent().copyWith(
+        priceHiddenUntilBookingOpens: true,
+      );
+      EventDetailBookingDockState dock(EventViewerState? viewer) =>
+          eventDetailBookingDockStateFrom(
+            l10n: _l10n,
+            event: hidden,
+            userProfile: events.buildUser(),
+            participation: null,
+            currentViewer: viewer,
+            now: hidden.startTime.subtract(const Duration(days: 2)),
+            hasInviteCode: false,
+            supportsPaidBookings: true,
+          );
+
+      expect(dock(null).price, 'Price when booking opens');
+      expect(dock(viewerFixture(price: 49900)).price, contains('499'));
     });
 
     test('links out when tickets are sold elsewhere', () {
@@ -298,6 +321,8 @@ void main() {
         EventDetailBookingDockAction.declineWaitlistOffer,
       );
       expect(state.isSecondaryActionEnabled, false);
+      // The page says the price: two actions leave the bar no room for it.
+      expect(state.price, eventPriceLabel(_l10n, event));
     });
 
     test('does not treat expired accepted waitlist offers as approved', () {

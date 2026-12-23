@@ -182,6 +182,33 @@ class OrganizerPage {
           if (event.soldBy == null) ?event.photoUrl,
       ].firstOrNull;
 
+  /// What their events look like: every photo of theirs after the cover, then
+  /// past events' to fill a row. A page built from public pages shows none,
+  /// and no photo shows twice. The website has the same rule (`photosOf` in
+  /// `organizerPageView.ts`).
+  List<OrganizerPageMoment> get moments {
+    if (!isClaimed) return const [];
+    final cover = coverUrl;
+    final own = [
+      for (final (index, photo) in photos.indexed.skip(1))
+        // The cover is photo one.
+        OrganizerPageMoment(url: photo.thumbnailOrUrl, index: index + 1),
+    ];
+    final all = [
+      ...own,
+      for (final event in pastEvents)
+        if (event.photoUrl case final url?
+            when event.soldBy == null && url != cover)
+          OrganizerPageMoment(url: url, eventTitle: event.title),
+    ].take(math.max(momentLimit, own.length)).toList();
+    final fillsUnevenly =
+        all.length > own.length && all.length > 2 && all.length.isOdd;
+    return fillsUnevenly ? all.sublist(0, all.length - 1) : all;
+  }
+
+  /// The most photos [moments] fills up to.
+  static const int momentLimit = 8;
+
   /// The page is the organizer's own, not one built from public pages.
   bool get isClaimed =>
       verified ||
@@ -237,6 +264,18 @@ class OrganizerPagePhoto {
   final String? thumbnailUrl;
 
   String get thumbnailOrUrl => thumbnailUrl ?? url;
+}
+
+/// One photo of what their events are like: theirs, or a past event's.
+@immutable
+class OrganizerPageMoment {
+  const OrganizerPageMoment({required this.url, this.index, this.eventTitle});
+
+  final String url;
+
+  /// Which of their photos it is, from one; null for an event's.
+  final int? index;
+  final String? eventTitle;
 }
 
 /// A labelled fact about the organizer.

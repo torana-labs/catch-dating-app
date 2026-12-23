@@ -4,6 +4,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/actions/event_booking_controller.dart';
 import 'package:catch_bookings/data/event_viewer_state_provider.dart';
 import 'package:catch_bookings/domain/event_participation.dart';
+import 'package:catch_bookings/domain/event_viewer_state.dart';
 import 'package:catch_bookings/domain/waitlist_offer_acceptance.dart';
 import 'package:catch_connections/data/cross_paths_repository.dart';
 import 'package:catch_events/domain/event.dart';
@@ -174,6 +175,9 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
             ? context.l10n.eventsEventViewerCheckingBooking
             : context.l10n.eventsEventViewerRetryBooking,
         price: price,
+        // A guest with a place or a request is not being sold one.
+        showsPrice: participation == null,
+        failed: !pending,
         isLoading: pending,
         onPressed: pending || uid == null ? null : () => retryViewerState(uid),
         errorMessage: error == null
@@ -514,9 +518,10 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
                         runBookingDockAction(context, dockState.secondaryAction)
                   : null,
             ),
-      price: dockState.leadingKind == EventDetailBookingDockLeadingKind.status
-          ? null
-          : quoted == null
+      showsPrice:
+          dockState.leadingKind == EventDetailBookingDockLeadingKind.price,
+      approved: viewer.review == EventViewerReview.approved,
+      price: quoted == null
           ? price
           : EventPagePrice(
               label: quoted,

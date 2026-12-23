@@ -14,6 +14,9 @@ class EventDockContent {
     this.summary,
     this.header,
     this.footer,
+    this.price,
+    this.approved = false,
+    this.failed = false,
   });
 
   final CatchDockAction primary;
@@ -24,6 +27,15 @@ class EventDockContent {
   final Widget? summary;
   final Widget? header;
   final Widget? footer;
+
+  /// What this guest pays, where booking here gave them a price.
+  final EventPagePrice? price;
+
+  /// The host approved this guest's request.
+  final bool approved;
+
+  /// The guest's booking could not be read, and [primary] tries again.
+  final bool failed;
 
   /// Whether [primary] gives a place or a request back.
   bool get leaves =>
@@ -47,6 +59,9 @@ class EventBookingDock extends StatelessWidget {
     this.footnote,
     this.errorMessage,
     this.upsell,
+    this.showsPrice = true,
+    this.approved = false,
+    this.failed = false,
   });
 
   final String label;
@@ -64,6 +79,16 @@ class EventBookingDock extends StatelessWidget {
 
   /// Paid membership offer shown above the dock when it would help.
   final Widget? upsell;
+
+  /// False beside a second action, which leaves no room for [price]: the page
+  /// says it instead.
+  final bool showsPrice;
+
+  /// See [EventDockContent.approved].
+  final bool approved;
+
+  /// See [EventDockContent.failed].
+  final bool failed;
 
   /// What this dock shows, for a screen's dock slot.
   EventDockContent get content {
@@ -90,9 +115,12 @@ class EventBookingDock extends StatelessWidget {
       action: action,
       secondary: secondary,
       summary: switch (price) {
-        final price? => EventPriceText(price: price),
-        null => null,
+        final price? when showsPrice => EventPriceText(price: price),
+        _ => null,
       },
+      price: price,
+      approved: approved,
+      failed: failed,
       header: header.isEmpty
           ? null
           : CatchStack(gap: CatchStackGap.g8, children: header),

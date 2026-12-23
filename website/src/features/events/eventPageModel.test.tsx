@@ -27,7 +27,8 @@ describe("buildEventPageView", () => {
     expect(full.organizer).toEqual({name: "Salt Air Run Club", path: "/organizers/mumbai/salt-air-run-club/", logoUrl: undefined,
       verified: true, rating: "4.8 from 186 reviews"});
     expect(full.when).toEqual({value: "Sun 22 Nov", note: "5:45 to 8:30 AM"});
-    expect(full.where).toEqual({value: "Seaface Steps", note: "Bandra West, Mumbai"});
+    // The meeting point's own address, whatever the record's one-line location says.
+    expect(full.where).toEqual({value: "Seaface Steps", note: "Bandra West"});
     expect(full.price).toEqual({label: "₹299", unit: "a place", places: "13 places left"});
     expect(full.welcome.map((moment) => moment.title)).toEqual(["A first hello", "Something to do together"]);
     expect(full.plan).toEqual({title: "The plan for the morning", steps: [
@@ -157,5 +158,7 @@ describe("buildEventPageView", () => {
     const elsewhere = withSettings({externalBooking: {provider: "luma", url: "https://lu.ma/salt-air"}});
     expect(elsewhere.booking).toEqual({kind: "external", url: "https://lu.ma/salt-air", label: "Luma"});
     expect(elsewhere.price.unit).toBeUndefined();
+    // Nobody here counts tickets sold elsewhere.
+    expect(elsewhere.price.places).toBeNull();
   });
 });
