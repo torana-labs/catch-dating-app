@@ -129,6 +129,33 @@ void main() {
     expect(location(router).queryParameters, isEmpty);
   });
 
+  testWidgets('a swipe toward Guests shows its guests under the finger', (
+    tester,
+  ) async {
+    final router = await mount(
+      tester,
+      location: '/host/programs/$plannerProgramId',
+    );
+    expect(find.byType(HostProgramGuestsBody), findsNothing);
+
+    final finger = await tester.startGesture(const Offset(200, 500));
+    await finger.moveBy(const Offset(-20, 0));
+    await finger.moveBy(const Offset(-120, 0));
+    await pumpUntilFound(tester, find.byType(HostProgramGuestsBody));
+    // The finger is still down: nothing is selected yet.
+    expect(location(router).queryParameters, isEmpty);
+    await finger.up();
+    await pumpFeatureUi(tester);
+
+    // A short drag settles back on Schedule, and Guests stays built.
+    expect(location(router).queryParameters, isEmpty);
+    expect(find.byType(HostProgramGuestsBody), findsNothing);
+    expect(
+      find.byType(HostProgramGuestsBody, skipOffstage: false),
+      findsOneWidget,
+    );
+  });
+
   for (final (width, desktop) in [
     (393.0, false),
     (720.0, false),
