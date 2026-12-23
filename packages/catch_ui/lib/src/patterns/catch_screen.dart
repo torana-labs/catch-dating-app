@@ -120,6 +120,12 @@ class CatchScreenScope extends InheritedWidget {
 /// pass through the fade. A `card` or `pane` dock sits below the body. The
 /// dock chooses `bar` or `card` from the size class.
 ///
+/// An inner page's `bar` dock takes the place of the shell's bottom bar
+/// ([CatchAppShell.navigationYieldsToDock]): the frame reports it, and shows
+/// the dock once the bar has stepped aside, so the two never show together
+/// and the dock never moves. A page is inner when its top bar has back or
+/// close, or is a step of a flow.
+///
 /// The frame is the only owner of a page's vertical scroll. By default it
 /// scrolls [body] and ends it clear of whatever covers the bottom of the page
 /// (`CatchTabViewportScope.scrollTerminalClearanceOf`: the dock and its fade,
@@ -188,6 +194,73 @@ class CatchScreen extends StatefulWidget {
 class _CatchScreenState extends State<CatchScreen> {
   CatchScreenScopeData _data = const CatchScreenScopeData(scrolled: false);
 
+  /// The shell whose bottom bar steps aside for this screen's dock, if any.
+  CatchShellDocks? _shellDocks;
+
+  /// Turns as this page is popped, which rebuilds nothing in it.
+  Animation<double>? _routeAnimation;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reportDock();
+  }
+
+  @override
+  void didUpdateWidget(CatchScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _reportDock();
+  }
+
+  @override
+  void dispose() {
+    _routeAnimation?.removeStatusListener(_handleRouteStatus);
+    _shellDocks?.report(this, onTop: false);
+    super.dispose();
+  }
+
+  /// Whether this is an inner page whose bar dock replaces the shell's
+  /// bottom bar.
+  bool _replacesShellBar(BuildContext context) {
+    final topBar = widget.topBar;
+    return CatchShellScope.docksOf(context) != null &&
+        widget.dock?.placementOf(context) == CatchDockPlacement.bar &&
+        topBar != null &&
+        (topBar.back != null || topBar.variant == CatchTopBarVariant.step) &&
+        // A sheet's footer is not the page's dock.
+        ModalRoute.of(context) is! PopupRoute;
+  }
+
+  void _handleRouteStatus(AnimationStatus status) => _reportDock();
+
+  void _reportDock() {
+    final docks = CatchShellScope.docksOf(context);
+    if (!identical(docks, _shellDocks)) {
+      _shellDocks?.report(this, onTop: false);
+      _shellDocks = docks;
+    }
+    final route = docks == null ? null : ModalRoute.of(context);
+    if (!identical(route?.animation, _routeAnimation)) {
+      _routeAnimation?.removeStatusListener(_handleRouteStatus);
+      _routeAnimation = route?.animation
+        ?..addStatusListener(_handleRouteStatus);
+    }
+    if (docks == null) return;
+    final live = TickerMode.valuesOf(context).enabled;
+    if (!live && !docks.onStage) return;
+    docks.report(
+      this,
+      onTop: live && _replacesShellBar(context) && _onTop(route),
+    );
+  }
+
+  /// Whether [route] is the page on top. A sheet or a dialog over it leaves
+  /// it there; another page, from the first frame of its push, does not.
+  static bool _onTop(ModalRoute<Object?>? route) =>
+      route == null ||
+      route.isCurrent ||
+      route.isActive && (route.secondaryAnimation?.isDismissed ?? true);
+
   /// Scrolling and metrics changes alike, so a restored or programmatic
   /// offset marks the screen scrolled as a drag does.
   bool _handleScroll(Notification notification) {
@@ -210,6 +283,11 @@ class _CatchScreenState extends State<CatchScreen> {
         : CatchScreenBodyViewport(fill: widget.fill, child: widget.body);
     final overBody =
         dock != null && dock.placementOf(context) == CatchDockPlacement.bar;
+    // The shell's bar steps aside one frame after this page reports its dock,
+    // and comes back as the page leaves. The dock shows only without it.
+    final dockShown =
+        !_replacesShellBar(context) ||
+        !(CatchShellScope.maybeOf(context)?.bottomBarShown ?? false);
     final ground = _data.ground ?? tokens.ground;
     // The banner keeps its own slot, so a status coming or going never
     // changes the ancestry of the body and its focused fields.
@@ -282,62 +360,67 @@ class _CatchScreenState extends State<CatchScreen> {
               if (dock != null)
                 LayoutId(
                   id: _DockSlot.dock,
-                  child: Stack(
-                    children: [
-                      if (overBody) ...[
-                        // Solid ground from the bar down through the shell's
-                        // bar and the device inset. It takes the taps meant
-                        // for content it hides.
-                        Positioned.fill(
-                          key: const ValueKey<String>('catch_screen.ground'),
-                          top: CatchDockTokens.fadeExtent,
-                          child: ColoredBox(color: ground),
-                        ),
-                        // The fade laps the solid ground, so no seam shows
-                        // between them.
-                        Positioned(
-                          key: const ValueKey<String>('catch_screen.fade'),
-                          top: 0,
-                          left: 0,
-                          right: 0,
-                          height:
-                              CatchDockTokens.fadeExtent +
-                              CatchDockTokens.solidLead,
-                          child: IgnorePointer(
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    ground.withValues(alpha: CatchOpacity.none),
-                                    ground,
-                                  ],
-                                  stops: const [
-                                    0,
-                                    CatchDockTokens.fadeExtent /
-                                        (CatchDockTokens.fadeExtent +
-                                            CatchDockTokens.solidLead),
-                                  ],
+                  child: Visibility.maintain(
+                    visible: dockShown,
+                    child: Stack(
+                      children: [
+                        if (overBody) ...[
+                          // Solid ground from the bar down through the shell's
+                          // bar and the device inset. It takes the taps meant
+                          // for content it hides.
+                          Positioned.fill(
+                            key: const ValueKey<String>('catch_screen.ground'),
+                            top: CatchDockTokens.fadeExtent,
+                            child: ColoredBox(color: ground),
+                          ),
+                          // The fade laps the solid ground, so no seam shows
+                          // between them.
+                          Positioned(
+                            key: const ValueKey<String>('catch_screen.fade'),
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            height:
+                                CatchDockTokens.fadeExtent +
+                                CatchDockTokens.solidLead,
+                            child: IgnorePointer(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      ground.withValues(
+                                        alpha: CatchOpacity.none,
+                                      ),
+                                      ground,
+                                    ],
+                                    stops: const [
+                                      0,
+                                      CatchDockTokens.fadeExtent /
+                                          (CatchDockTokens.fadeExtent +
+                                              CatchDockTokens.solidLead),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
                           ),
+                        ],
+                        Padding(
+                          key: const ValueKey<String>('catch_screen.dock'),
+                          padding: EdgeInsets.only(
+                            top: overBody ? CatchDockTokens.fadeExtent : 0,
+                            bottom: shellInset,
+                          ),
+                          child: MediaQuery.removePadding(
+                            context: context,
+                            removeBottom: shellInset > 0,
+                            child: dock,
+                          ),
                         ),
                       ],
-                      Padding(
-                        key: const ValueKey<String>('catch_screen.dock'),
-                        padding: EdgeInsets.only(
-                          top: overBody ? CatchDockTokens.fadeExtent : 0,
-                          bottom: shellInset,
-                        ),
-                        child: MediaQuery.removePadding(
-                          context: context,
-                          removeBottom: shellInset > 0,
-                          child: dock,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
             ],
