@@ -18,7 +18,8 @@ import type {
   SalesContact, SalesContactInput, SalesEvidence, SalesEvidenceInput,
   SalesImportPacket, SalesImportPreview, SalesSetAccountSuppressionInput,
   SalesImportBatch, SalesImportCompensationInput, SalesImportCompensationPreview,
-  SalesImportHost,
+  SalesHeldLead, SalesHeldLeadInput, SalesHeldLeadPreview, SalesImportForecast, SalesImportForecastInput,
+  SalesImportHost, SalesImportResult,
   SalesImportCompensationResult,
   SalesSetContactabilityInput, SalesEvidenceProposal, SalesReviewEvidenceProposalInput, SalesImportedRoute,
   SalesPolicySignal} from "./salesTypes";
@@ -511,9 +512,18 @@ export async function listSalesImportHosts(importId: string): Promise<{rows: Sal
   return {rows};
 }
 
-function sampleImportRows(packet: SalesImportPacket): SalesImportPreview["rows"] {
-  return packet.rows.map(({sourceRowId, organizerId}) => {
+function sampleImportRows(packet: Pick<SalesImportPacket, "createMissing"> & {
+  rows: SalesImportForecastInput["rows"]}): SalesImportPreview["rows"] {
+  return packet.rows.map(({sourceRowId, organizerId, identity}) => {
     if (!organizerId) {
+      if (packet.createMissing) {
+        const {city, ...contact} = identity ?? {};
+        const reason = !Object.values(contact).some(Boolean) ? "new_organizer_needs_identity" :
+          city ? "new_organizer" : "new_organizer_needs_city";
+        return reason === "new_organizer" ?
+          {sourceRowId, organizerId: `sample-${sourceRowId}`, disposition: "created", reason, accountRevision: 0} :
+          {sourceRowId, organizerId, disposition: "unresolved", reason, accountRevision: null};
+      }
       return {sourceRowId, organizerId, disposition: "unresolved", reason: "identity_unresolved", accountRevision: null};
     }
     return sampleDetails.has(organizerId) ?
@@ -536,10 +546,76 @@ Promise<SalesImportPreview> {
     counts: sampleImportCounts(rows), effectsApplied: false};
 }
 
+/** The whole file's outcome, with rows that match hosts earlier batches add. */
+export async function forecastSalesImport(input: SalesImportForecastInput): Promise<SalesImportForecast> {
+  if (dataMode() !== "sample") return call("adminPreviewSalesImport", {scope: "file", ...input});
+  const rows = sampleImportRows(input);
+  return {scope: "whole_file", packetRowCount: rows.length, counts: sampleImportCounts(rows), effectsApplied: false,
+    rows: rows.map(({sourceRowId, disposition, reason}) => ({sourceRowId, disposition, reason}))};
+}
+
+const sampleHeldLeads: SalesHeldLead[] = [
+  {importId: "import-sample-october-2", rowId: "004", sourceId: "october-outreach-list", sourceRowId: "row-31",
+    reason: "new_organizer_needs_identity", name: "Lantern Book Circle", city: "Mumbai", summary: "Monthly readings",
+    cells: [{column: "name", value: "Lantern Book Circle"}, {column: "city", value: "Mumbai"},
+      {column: "summary", value: "Monthly readings"}, {column: "met_at", value: "October fair"}],
+    importedAt: "2026-10-28T11:20:00.000Z"},
+  {importId: "import-sample-october-1", rowId: "011", sourceId: "october-outreach-list", sourceRowId: "row-13",
+    reason: "new_organizer_needs_city", name: null, city: null, summary: null,
+    cells: [{column: "name", value: "Orchard Supper Table"}, {column: "instagram", value: "@orchard.supper.example"}],
+    importedAt: "2026-10-28T11:10:00.000Z"},
+];
+
+/** Rows of applied imports that need contact details before they can be hosts. */
+export async function listSalesHeldLeads(input: {limit?: number; cursor?: string}): Promise<SalesPage<SalesHeldLead>> {
+  if (dataMode() !== "sample") return call("adminListSalesImports", {view: "held", ...input});
+  return {rows: structuredClone(sampleHeldLeads), nextCursor: null};
+}
+
+function sampleHeldRows(held: SalesHeldLeadInput) {
+  return sampleImportRows({createMissing: true, rows: [{sourceRowId: held.rowId, organizerId: held.organizerId ?? null,
+    name: held.name, identity: held.identity ?? null}]});
+}
+
+export async function previewSalesHeldLead(held: SalesHeldLeadInput): Promise<SalesHeldLeadPreview> {
+  if (dataMode() !== "sample") return call("adminPreviewSalesImport", {held});
+  const rows = sampleHeldRows(held);
+  return {previewHash: `sample-${held.importId}-${held.rowId}`, rows, counts: sampleImportCounts(rows), candidates: [],
+    effectsApplied: false};
+}
+
+function closeSampleLead(importId: string, rowId: string) {
+  const index = sampleHeldLeads.findIndex((lead) => lead.importId === importId && lead.rowId === rowId);
+  if (index >= 0) sampleHeldLeads.splice(index, 1);
+}
+
+export async function applySalesHeldLead(input: {requestId: string; previewHash: string; sourceId: string;
+  held: SalesHeldLeadInput}): Promise<SalesImportResult & {receipt: MutationReceipt}> {
+  if (dataMode() !== "sample") return call("adminApplySalesImport", input);
+  return replayOrStore(input.requestId, () => {
+    const rows = sampleHeldRows(input.held);
+    const counts = sampleImportCounts(rows);
+    const importId = `import-sample-${input.requestId}`;
+    sampleImports.unshift({importId, sourceId: input.sourceId, rowCount: 1, counts, fromHeldLead: true,
+      appliedAt: new Date().toISOString(), appliedBy: "sample-owner"});
+    closeSampleLead(input.held.importId, input.held.rowId);
+    return {importId, rows, counts, effectsApplied: true as const,
+      receipt: {requestId: input.requestId, revision: 1}};
+  });
+}
+
+export async function dismissSalesHeldLead(input: {requestId: string; sourceId: string;
+  dismiss: {importId: string; rowId: string; reason: string}}): Promise<{status: "dismissed"}> {
+  if (dataMode() !== "sample") return call("adminApplySalesImport", input);
+  return replayOrStore(input.requestId, () => {
+    closeSampleLead(input.dismiss.importId, input.dismiss.rowId);
+    return {status: "dismissed" as const};
+  });
+}
+
 export async function applySalesImport(input: SalesImportPacket & {
   requestId: string; previewHash: string;
-}): Promise<{importId: string; rows: SalesImportPreview["rows"];
-  counts: Record<string, number>; effectsApplied: true; receipt: MutationReceipt}> {
+}): Promise<SalesImportResult & {receipt: MutationReceipt}> {
   if (dataMode() !== "sample") return call("adminApplySalesImport", input);
   return replayOrStore(input.requestId, () => {
     const rows = sampleImportRows(input);

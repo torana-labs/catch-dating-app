@@ -2,11 +2,14 @@ import {
   CatchButton, CatchEmptyState, CatchField, CatchGap, CatchIndexRow, CatchSection, CatchSheet, CatchLegacyText, CatchWorkspaceHeader,
 } from "@catch/web-ui";
 import {useState} from "react";
-import type {SalesCustomFieldDefinition, SalesCustomFieldType} from "../api/salesTypes";
+import type {SalesCustomFieldDefinition, SalesCustomFieldType, SalesHeldLead} from "../api/salesTypes";
 import {selectChoices} from "../controllers/salesLabels";
-import {salesImportSummary, type SalesImportGroup} from "../controllers/salesImports";
+import {salesImportSummary, salesListState, type SalesImportGroup} from "../controllers/salesImports";
+import {useSalesHeldLeadsController} from "../controllers/useSalesHeldLeadsController";
+import {useSalesImportSheetController} from "../controllers/useSalesImportSheetController";
 import {useSalesOutreachController} from "../controllers/useSalesOutreachController";
 import {useSalesSettingsController, type SalesSettingsController} from "../controllers/useSalesSettingsController";
+import {SalesHeldLeadsWorkspace, SalesHeldLeadWorkspace} from "./SalesHeldLeadsWorkspace";
 import {SalesImportCorrectionWorkspace} from "./SalesImportCorrectionWorkspace";
 import {SalesImportSheetWorkspace} from "./SalesImportSheetWorkspace";
 import {SalesOutreachWorkspace} from "./SalesOutreachWorkspace";
@@ -92,19 +95,34 @@ function ImportsSection({canCorrect, controller, currentUserUid, onCorrect, onIm
   onCorrect: (group: SalesImportGroup) => void; onImport: () => void;
 }) {
   const {groups, imports} = controller;
+  const state = salesListState(imports, groups.length);
   return (
-    <CatchSection title="Imports" count={groups.length} container="tile" action={{label: "Import a CSV", onPressed: onImport}}>
-      {imports.isError ? <CatchEmptyState title="Imports could not be loaded"
+    <CatchSection title="Imports" {...(state === "rows" ? {count: groups.length} : {})} container="tile" action={{label: "Import a CSV", onPressed: onImport}}>
+      {state === "error" || imports.isRefetchError ? <CatchEmptyState title={state === "error" ? "Imports could not be loaded" :
+        "This list could not be refreshed"}
         actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void imports.refetch()} />} /> : null}
-      {imports.isPending ? <CatchLegacyText as="p" variant="supporting">Loading imports…</CatchLegacyText> : null}
-      {imports.isSuccess && !groups.length ? <CatchEmptyState title="No imports yet" /> : null}
+      {state === "loading" ? <CatchLegacyText as="p" variant="supporting" role="status">Loading imports…</CatchLegacyText> : null}
+      {state === "empty" ? <CatchEmptyState title="No imports yet" /> : null}
       {groups.map((group) => <CatchIndexRow key={group.sourceId} title={group.name} titleVariant="bodyM"
         subtitle={salesImportSummary(group, currentUserUid)}
-        {...(canCorrect ? {trailing: <CatchButton label="Correct" variant="secondary" size="sm" onPressed={() => onCorrect(group)} />} : {})} />)}
+        {...(canCorrect && group.added + group.updated ? {trailing: <CatchButton label="Correct" variant="secondary" size="sm" onPressed={() => onCorrect(group)} />} : {})} />)}
       {imports.hasNextPage ? <CatchButton recipe="text" label="Show older imports"
         onPressed={imports.isFetchingNextPage ? null : () => void imports.fetchNextPage()} /> : null}
     </CatchSection>
   );
+}
+
+// Mounted only while open, so each file and each lead starts from nothing.
+function ImportSheet({controller, onClose}: {controller: SalesSettingsController; onClose: () => void}) {
+  const sheet = useSalesImportSheetController({applyImport: controller.applyImport});
+  return <SalesImportSheetWorkspace controller={sheet} isSaving={controller.isSaving} onClose={onClose} />;
+}
+
+function HeldLeadSheet({controller, lead, onClose}: {
+  controller: SalesSettingsController; lead: SalesHeldLead; onClose: () => void;
+}) {
+  const form = useSalesHeldLeadsController({lead, addLead: controller.addHeldLead, dismissLead: controller.dismissHeldLead});
+  return <SalesHeldLeadWorkspace controller={form} isSaving={controller.isSaving} lead={lead} onClose={onClose} />;
 }
 
 function PrivacySection({controller, onOpen}: {controller: SalesSettingsController; onOpen: (organizerId: string) => void}) {
@@ -137,6 +155,7 @@ export function SalesSettingsRouteScreen({canCorrect, currentUserUid, onError, o
   const outreach = useSalesOutreachController({onError, onNotice});
   const [addingField, setAddingField] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [completing, setCompleting] = useState<SalesHeldLead | null>(null);
   const [correcting, setCorrecting] = useState<SalesImportGroup | null>(null);
   return (
     <>
@@ -146,12 +165,15 @@ export function SalesSettingsRouteScreen({canCorrect, currentUserUid, onError, o
         <FieldsSection controller={controller} onAdd={() => setAddingField(true)} />
         <ImportsSection canCorrect={canCorrect} controller={controller} currentUserUid={currentUserUid}
           onCorrect={setCorrecting} onImport={() => setImporting(true)} />
+        <SalesHeldLeadsWorkspace controller={controller} onOpen={setCompleting} />
         {canCorrect ? <PrivacySection controller={controller} onOpen={onOpenPrivacy} /> : null}
       </CatchGap>
       {addingField ? <AddFieldSheet controller={controller} fields={controller.customFields.data?.rows ?? []}
         onClose={() => setAddingField(false)} /> : null}
-      {importing ? <SalesImportSheetWorkspace applyImport={controller.applyImport} isSaving={controller.isSaving}
+      {importing ? <ImportSheet controller={controller}
         onClose={() => setImporting(false)} /> : null}
+      {completing ? <HeldLeadSheet key={`${completing.importId}:${completing.rowId}`} controller={controller}
+        lead={completing} onClose={() => setCompleting(null)} /> : null}
       {correcting ? <SalesImportCorrectionWorkspace applyCorrection={controller.applyCorrection} group={correcting}
         isSaving={controller.isSaving} onClose={() => setCorrecting(null)} /> : null}
     </>

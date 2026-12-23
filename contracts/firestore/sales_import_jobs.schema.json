@@ -237,6 +237,31 @@
           }
         }
       }
+    },
+    "settledHeldRows": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "importId",
+          "rowId"
+        ],
+        "properties": {
+          "importId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "rowId": {
+            "type": "string",
+            "pattern": "^[0-9]{3}$"
+          }
+        }
+      },
+      "description": "Rows of earlier imports, held for contact details, that this import settled. Privacy cleanup follows them. Absent when it settled none."
     }
   },
   "x-document-id-field": "importId"

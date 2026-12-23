@@ -82,10 +82,13 @@
         "states": [
           "fields",
           "imports",
+          "imports-loading",
+          "imports-error",
+          "held-leads",
           "owner-privacy-search"
         ]
       },
-      "notes": "Settings → Sales: private host fields, applied imports and the owner's privacy case search."
+      "notes": "Settings → Sales: private host fields, applied imports, imported rows that need contact details and the owner's privacy case search."
     },
     {
       "id": "route_sales_today",
@@ -204,6 +207,44 @@
       "notes": "One deal's pilot, quote, payment and close under Deals on a host's page, on CatchSection and CatchMetaRow with CatchSheet editors bound to the revision that was opened."
     },
     {
+      "id": "workspace_sales_held_lead",
+      "kind": "workspace",
+      "owner": "features/sales",
+      "source": "admin/src/features/sales/ui/SalesHeldLeadsWorkspace.tsx",
+      "exportName": "SalesHeldLeadWorkspace",
+      "css": [],
+      "preview": {
+        "status": "ready",
+        "story": "admin/src/stories/AdminSalesImports.stories.tsx",
+        "exportName": "SalesHeldLeadStory",
+        "states": [
+          "complete",
+          "choose-host"
+        ]
+      },
+      "notes": "One imported row that needs contact details: completed through the server's import check, tied to a host a person picks, or dismissed with a reason."
+    },
+    {
+      "id": "workspace_sales_held_leads",
+      "kind": "workspace",
+      "owner": "features/sales",
+      "source": "admin/src/features/sales/ui/SalesHeldLeadsWorkspace.tsx",
+      "exportName": "SalesHeldLeadsWorkspace",
+      "css": [],
+      "preview": {
+        "status": "ready",
+        "story": "admin/src/stories/AdminSalesImports.stories.tsx",
+        "exportName": "SalesHeldLeadsStory",
+        "states": [
+          "list",
+          "loading",
+          "empty",
+          "error"
+        ]
+      },
+      "notes": "Needs contact details under Settings → Sales: imported rows no host came from."
+    },
+    {
       "id": "workspace_sales_import_sheet",
       "kind": "workspace",
       "owner": "features/sales",
@@ -211,15 +252,19 @@
       "exportName": "SalesImportSheetWorkspace",
       "css": [],
       "preview": {
-        "status": "planned",
+        "status": "ready",
+        "story": "admin/src/stories/AdminSalesImports.stories.tsx",
+        "exportName": "SalesImportSheetStory",
         "states": [
           "no-file",
           "batch-preview",
           "skipped-rows",
-          "batch-applied"
+          "new-hosts-off",
+          "batch-applied",
+          "import-summary"
         ]
       },
-      "notes": "The CSV review sheet from Settings → Sales: column choices and a server preview of each batch of up to 25 before it is applied."
+      "notes": "The CSV review sheet from Settings → Sales: accepted columns and a template before a file is chosen, then column matches, a whole-file forecast, a server preview of each batch of up to 25, what each applied batch did and a summary of the import."
     },
     {
       "id": "workspace_sales_outreach",

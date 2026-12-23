@@ -1,5 +1,5 @@
 import {brand} from "@catch/brand";
-import type {SalesImportBatch} from "../api/salesTypes";
+import type {SalesImportBatch, SalesImportPreview} from "../api/salesTypes";
 
 /** All the batches of one file, which share an import name. */
 export interface SalesImportGroup {
@@ -8,6 +8,7 @@ export interface SalesImportGroup {
   batches: SalesImportBatch[];
   added: number;
   updated: number;
+  /** Rows no host came from, less the leads completed since. */
   skipped: number;
   appliedAt: string;
   appliedBy: string;
@@ -37,10 +38,25 @@ export function salesImportGroups(batches: readonly SalesImportBatch[]): SalesIm
     group.batches.push(batch);
     group.added += batch.counts.created ?? 0;
     group.updated += batch.counts.matched ?? 0;
-    group.skipped += salesImportSkipped(batch.counts);
+    // A lead completed later was one of the file's skipped rows.
+    group.skipped += batch.fromHeldLead ? -batch.rowCount : salesImportSkipped(batch.counts);
     groups.set(batch.sourceId, group);
   }
-  return [...groups.values()];
+  // The file's own batches may be on a later page than the lead.
+  return [...groups.values()].map((group) => ({...group, skipped: Math.max(0, group.skipped)}));
+}
+
+/**
+ * What a list shows. Empty is a fact the server just confirmed: a list that is
+ * empty in the cache while a read is running is still loading. A list with rows
+ * keeps showing them through a refresh, or a failed one.
+ */
+export function salesListState(query: {isError: boolean; isFetching: boolean; isSuccess: boolean}, rowCount: number):
+"loading" | "error" | "empty" | "rows" {
+  if (rowCount) return "rows";
+  if (query.isFetching) return "loading";
+  if (query.isError) return "error";
+  return query.isSuccess ? "empty" : "loading";
 }
 
 const count = (value: number, one: string, many: string) => `${value} ${value === 1 ? one : many}`;
@@ -48,26 +64,27 @@ const count = (value: number, one: string, many: string) => `${value} ${value ==
 /** "42 hosts added, 3 skipped · 2 batches · applied by you on 28 Oct". */
 export function salesImportSummary(group: SalesImportGroup, currentUserUid: string | null): string {
   const changes = [
-    `${count(group.added, "host", "hosts")} added`,
+    group.added ? `${count(group.added, "host", "hosts")} added` : "No hosts added",
     ...(group.updated ? [`${group.updated} updated`] : []),
     ...(group.skipped ? [`${group.skipped} skipped`] : []),
   ].join(", ");
   const who = group.appliedBy === currentUserUid ? "you" : "a teammate";
   const when = new Date(group.appliedAt).toLocaleDateString(undefined, {day: "numeric", month: "short"});
-  return `${changes} · ${count(group.batches.length, "batch", "batches")} · applied by ${who} on ${when}`;
+  const files = group.batches.filter((batch) => !batch.fromHeldLead).length;
+  return [changes, ...(files ? [count(files, "batch", "batches")] : []), `applied by ${who} on ${when}`].join(" · ");
 }
 
 const skipReasons: Record<string, string> = {
-  identity_unresolved: `no ${brand.name} host matches it yet, so it waits for identity review`,
-  identity_ambiguous: `more than one ${brand.name} host could be this one, so it waits for identity review`,
+  identity_unresolved: `no ${brand.name} host matches it yet`,
+  identity_ambiguous: `it could be a host already in ${brand.name}, so a person must choose`,
   repeated_source_row: "the same row appears twice",
   source_row_imported: "already imported",
-  source_content_conflict: "already imported with different content",
+  source_content_conflict: "already imported under this name from a different file, so give this import a new name",
   canonical_organizer_missing: `no ${brand.name} host has this ID`,
   account_contract_invalid: "this host's Sales record can't take an import",
   private_account_archived: "this host is archived in Sales",
-  new_organizer_needs_city: "a new host needs a city we know, so it waits for identity review",
-  new_organizer_needs_identity: "a new host needs an Instagram, site, email or phone, not only a name",
+  new_organizer_needs_city: "a new host needs a city we know",
+  new_organizer_needs_identity: "a new host needs an Instagram, site, email or phone",
   listing_suppressed: "this host is on the do-not-list, so it can't be added",
   suppression_check_unavailable: "the do-not-list check is unavailable, so no new host was added",
   organizer_id_in_use: "this row's new host ID is already taken",
@@ -75,6 +92,34 @@ const skipReasons: Record<string, string> = {
 
 export function salesImportRowProblem(reason: string): string {
   return skipReasons[reason] ?? reason.replaceAll("_", " ");
+}
+
+// Skipped rows the "Needs contact details" list keeps.
+const heldReasons = new Set(["new_organizer_needs_identity", "new_organizer_needs_city", "identity_unresolved", "identity_ambiguous"]);
+
+type ImportOutcome = Pick<SalesImportPreview["rows"][number], "sourceRowId" | "disposition" | "reason">;
+const isSkipped = (row: ImportOutcome) => row.disposition !== "created" && row.disposition !== "matched";
+
+export function salesHeldRowCount(rows: readonly ImportOutcome[]): number {
+  return rows.filter((row) => isSkipped(row) && heldReasons.has(row.reason)).length;
+}
+
+export interface SalesImportSkipGroup {
+  reason: string;
+  count: number;
+  /** A few of the names, "Harbor, Lantern and 3 more". */
+  names: string;
+}
+
+/** Skipped rows gathered by reason, most common first. */
+export function salesImportSkipGroups(rows: readonly ImportOutcome[], nameOf: (sourceRowId: string) => string | undefined):
+SalesImportSkipGroup[] {
+  const groups = new Map<string, string[]>();
+  for (const row of rows.filter(isSkipped)) {
+    groups.set(row.reason, [...groups.get(row.reason) ?? [], nameOf(row.sourceRowId) ?? row.sourceRowId.replace(/^row-/u, "Row ")]);
+  }
+  return [...groups].sort((left, right) => right[1].length - left[1].length).map(([reason, names]) => ({reason,
+    count: names.length, names: names.length > 4 ? `${names.slice(0, 3).join(", ")} and ${names.length - 3} more` : names.join(", ")}));
 }
 
 const correctionBlockers: Record<string, string> = {

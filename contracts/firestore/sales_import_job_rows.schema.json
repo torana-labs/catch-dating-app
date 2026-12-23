@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/sales_import_job_rows.schema.json",
   "title": "SalesImportJobRowDocument",
-  "description": "Immutable per-row review result for every row in a bounded import job.",
+  "description": "Per-row review result for every row in a bounded import job. The result never changes; a row held for contact details gains heldResolution when it is settled.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "rows",
@@ -49,6 +49,25 @@
       "minLength": 1,
       "maxLength": 180,
       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "The host name the row gave. Absent on rows imported before it was kept beside the original cells."
+    },
+    "city": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The city the row gave, as written; null when it gave none."
     },
     "sourceContentHash": {
       "type": "string",
@@ -230,6 +249,79 @@
         }
       },
       "description": "Normalized emails and phones the row named, offered on the People tab as Sales contacts."
+    },
+    "heldResolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "importId",
+        "organizerId",
+        "reason",
+        "at",
+        "by"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "resolved",
+            "superseded",
+            "dismissed"
+          ]
+        },
+        "importId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The import that settled the row; null when a person dismissed it."
+        },
+        "organizerId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The host the row became, once resolved."
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Why a person dismissed the row."
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 48
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        }
+      },
+      "description": "How a row held for contact details ended: resolved (a host was added or matched), superseded (a later import held the same lead again) or dismissed. Absent while the row is open, and on rows that were never held."
     }
   }
 }

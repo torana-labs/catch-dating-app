@@ -32,6 +32,9 @@ class Query {
     assert.equal(operator, "==");
     return new Query(this.db, this.path, field, value, this.cap);
   }
+  orderBy() {
+    return this;
+  }
   limit(cap: number) {
     return new Query(this.db, this.path, this.field,
       this.value, cap);

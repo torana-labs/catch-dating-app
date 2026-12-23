@@ -28,6 +28,16 @@ class Collection {
   doc(id: string) {
     return new Ref(this.db, `${this.path}/${id}`);
   }
+  // Held leads of earlier imports; importHeldLeads.test.ts covers them.
+  orderBy() {
+    return this;
+  }
+  limit() {
+    return this;
+  }
+  async get() {
+    return {docs: []};
+  }
 }
 class Db {
   docs = new Map<string, Doc>();
@@ -265,8 +275,10 @@ function listDb(
 }
 
 const reader = {uid: "staff-1", roles: ["adminOwner"]} as SalesPrincipal;
+const counts = {created: 2, matched: 0, duplicate: 0, unresolved: 0,
+  rejected: 0};
 const job = (id: string, createdAt: string, effects: string[] = []) => ({id,
-  sourceId: "october-list", rowCount: 2, counts: {created: 2}, createdAt,
+  status: "applied", sourceId: "october-list", rowCount: 2, counts, createdAt,
   createdBy: "owner-1", contentHash: "private", previewHash: "private",
   accountEffects: effects.map((organizerId) => ({organizerId}))});
 
@@ -281,7 +293,7 @@ test("import list pages newest first, without hosts or hashes", async () => {
     ["newest", "middle"]);
   assert.equal(first.nextCursor, "middle");
   assert.deepEqual((first.rows as Doc[])[0], {importId: "newest",
-    sourceId: "october-list", rowCount: 2, counts: {created: 2},
+    sourceId: "october-list", rowCount: 2, counts,
     appliedAt: "2026-10-03T00:00:00.000Z", appliedBy: "owner-1"});
   const second = await listSalesImports(db, reader,
     {limit: 2, cursor: "middle"});
@@ -290,6 +302,23 @@ test("import list pages newest first, without hosts or hashes", async () => {
   assert.equal(second.nextCursor, null);
   await assert.rejects(
     listSalesImports(db, reader, {cursor: "missing"}), /out of date/);
+});
+
+test("only a finished import is listed", async () => {
+  const at = "2026-10-01T00:00:00.000Z";
+  const db = listDb([
+    {...job("applied", at)},
+    {...job("started", at), status: "running"},
+    {...job("no-status", at), status: undefined},
+    {...job("no-counts", at), counts: undefined},
+    {...job("no-rows", at), rowCount: 0},
+    {...job("no-time", at), createdAt: undefined},
+    {...job("held-lead", at), mappingVersion: "held-v1"},
+  ], {});
+  const {rows} = await listSalesImports(db, reader, {});
+  assert.deepEqual((rows as Doc[]).map((row) =>
+    [row.importId, row.fromHeldLead ?? false]),
+  [["applied", false], ["held-lead", true]]);
 });
 
 test("import hosts come from the batch's effects, with names", async () => {

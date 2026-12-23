@@ -146,6 +146,7 @@ test("the Firestore lookup runs the real matcher over the organizer inventory an
   const db = {
     collection: (name: string) => ({
       doc: (id: string) => ({path: `${name}/${id}`}),
+      where: () => ({limit: () => ({get: async () => ({docs: []})})}),
       select: () => ({limit: () => ({get: async () => {
         inventoryReads += 1;
         return {docs: organizers.map((doc) => ({id: doc.id, data: () => doc.data}))};

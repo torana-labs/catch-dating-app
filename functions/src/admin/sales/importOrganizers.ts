@@ -74,14 +74,22 @@ export async function planNewOrganizers(sourceId: string, rows: Array<{sourceRow
       refusals.set(row.sourceRowId, "new_organizer_needs_city");
       continue;
     }
-    const existing = keys.map((key) => byKey.get(key)).find((plan) => plan && plan.market.marketId === market.marketId);
+    const handles = keys.filter((key) => key.startsWith("instagram:"));
+    // One person may run several hosts from one phone or email, so a shared one
+    // doesn't join two Instagram accounts.
+    const existing = keys.map((key) => {
+      const plan = byKey.get(key);
+      const contact = key.startsWith("phone:") || key.startsWith("email:");
+      return contact && plan?.instagramHandle && handles.length &&
+        !handles.includes(`instagram:${plan.instagramHandle}`) ? undefined : plan;
+    }).find((plan) => plan && plan.market.marketId === market.marketId);
     if (existing) {
       existing.sourceRowIds.push(row.sourceRowId);
       for (const key of keys) if (!byKey.has(key)) byKey.set(key, existing);
       plans.set(row.sourceRowId, existing);
       continue;
     }
-    const handle = keys.find((key) => key.startsWith("instagram:"))?.slice("instagram:".length) ?? null;
+    const handle = handles[0]?.slice("instagram:".length) ?? null;
     const links = [...new Set(values.links.map(webLink).filter((link): link is string => link !== null &&
       !/(^|\.)instagram\.com$/iu.test(new URL(link).hostname)))].slice(0, MAX_LINKS);
     const plan: NewOrganizerPlan = {organizerId: importedOrganizerId(sourceId, row.sourceRowId),
