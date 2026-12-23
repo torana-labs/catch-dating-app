@@ -108,3 +108,45 @@ enum CatalogPaymentProvider {
 
   final PaymentProviderAbilities abilities;
 }
+
+/// The bank and wallet transfer methods in catalog order. A method's catalog
+/// id is its `name`.
+enum CatalogTransferRail {
+  upi(
+    label: 'UPI',
+    countries: ['IN'],
+    referenceLabel: 'UPI reference (UTR)',
+    referenceHint: 'The 12-digit reference in the guest\'s UPI app.',
+  ),
+  nepalQr(
+    label: 'Bank or wallet QR',
+    countries: ['NP'],
+    referenceLabel: 'Transaction ID',
+    referenceHint: 'The transaction ID in the guest\'s banking or wallet app.',
+  ),
+  payId(
+    label: 'PayID',
+    countries: ['AU'],
+    referenceLabel: 'Payment reference',
+    referenceHint: 'The reference shown in the guest\'s banking app.',
+  );
+
+  const CatalogTransferRail({
+    required this.label,
+    required this.countries,
+    required this.referenceLabel,
+    required this.referenceHint,
+  });
+
+  /// The method's name, as guests know it.
+  final String label;
+
+  /// The ISO countries whose guests pay this way.
+  final List<String> countries;
+
+  /// What the guest's app calls the transfer's reference.
+  final String referenceLabel;
+
+  /// Where the guest finds that reference.
+  final String referenceHint;
+}
