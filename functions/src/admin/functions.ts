@@ -170,6 +170,8 @@ export {
   adminGetSalesIntelligenceScore,
   adminGetSalesIntelligenceCatalog,
   adminListSalesOutreachDrafts,
+  adminListSalesOutreachProposals,
+  adminReviewSalesOutreachProposal,
   adminBuildSalesOutreachInput,
   adminGenerateSalesOutreachDraft,
   adminGetSalesOutreachDraftJob,

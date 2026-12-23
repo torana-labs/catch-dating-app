@@ -8,6 +8,7 @@ import {DEMO_ACTIONS, executeDemos} from "./demos";
 import {DRAFTING_ACTIONS, executeDrafting} from "./drafting";
 import type {AssistantAuthorization, AssistantGatewayDeps,
   AssistantPrincipal} from "./gateway";
+import {readHosts} from "./hostReads";
 import {executeProspecting} from "./prospecting";
 
 /** What a door needs from its environment; a test supplies its own. */
@@ -35,16 +36,22 @@ export function assistantDeps(environment: DoorEnvironment):
     }
     if (DRAFTING_ACTIONS.includes(action)) {
       return executeDrafting(db, principal, action, payload, now,
-        authorization);
+        authorization, outreachSuppression);
     }
     return null;
   };
   return {
     ...door,
-    executeRead: (db, principal, action, payload, authorization) =>
-      ownAction(db, principal, action, payload, door.now, authorization) ??
-      executeSalesRead(principal, action as SalesReadAction, payload,
-        {firestore: () => db, now: door.now, ...service, ...authorization}),
+    executeRead: (db, principal, action, payload, authorization) => {
+      const own = ownAction(db, principal, action, payload, door.now,
+        authorization);
+      if (own) return own;
+      const deps: SalesServiceDeps = {firestore: () => db, now: door.now,
+        ...service, ...authorization};
+      return action === "hosts.get" && "organizerIds" in payload ?
+        readHosts(principal, payload, deps) :
+        executeSalesRead(principal, action as SalesReadAction, payload, deps);
+    },
     executeAction: (db, principal, action, payload, now, authorization) =>
       ownAction(db, principal, action, payload, () => now, authorization) ??
       executeSalesAction(principal, action as SalesMutationAction, payload,

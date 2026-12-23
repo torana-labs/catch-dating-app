@@ -1,0 +1,204 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/admin_sales_outreach_proposal_list_response.schema.json",
+  "title": "AdminListSalesOutreachProposalsResponse",
+  "description": "The oldest waiting messages, each as it would go out.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "proposals",
+    "waiting",
+    "moreWaiting"
+  ],
+  "properties": {
+    "proposals": {
+      "type": "array",
+      "maxItems": 25,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "proposalId",
+          "organizerId",
+          "organizerName",
+          "city",
+          "recipient",
+          "addsHandle",
+          "person",
+          "observation",
+          "text",
+          "contentHash",
+          "evidence",
+          "problems",
+          "started",
+          "createdAt"
+        ],
+        "properties": {
+          "proposalId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "organizerId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          },
+          "organizerName": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 160
+          },
+          "recipient": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 160
+          },
+          "addsHandle": {
+            "type": "boolean",
+            "description": "Approving saves this handle on the host."
+          },
+          "person": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "role",
+              "isNew"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "role": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "isNew": {
+                "type": "boolean"
+              }
+            }
+          },
+          "observation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2500
+          },
+          "contentHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "evidence": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "claimKey",
+                "signalId",
+                "sourceRef",
+                "observedAt",
+                "confidence",
+                "excerpt",
+                "inferred",
+                "supports",
+                "accepted"
+              ],
+              "properties": {
+                "claimKey": {
+                  "enum": [
+                    "identity",
+                    "recurrence",
+                    "operation",
+                    "stack",
+                    "other"
+                  ]
+                },
+                "signalId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 96
+                },
+                "sourceRef": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "observedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "confidence": {
+                  "enum": [
+                    "high",
+                    "medium",
+                    "low"
+                  ]
+                },
+                "excerpt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 4000
+                },
+                "inferred": {
+                  "type": "boolean"
+                },
+                "supports": {
+                  "type": "boolean",
+                  "description": "The opening line rests on it."
+                },
+                "accepted": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "problems": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "description": "Why approving would be refused now."
+          },
+          "started": {
+            "type": "boolean",
+            "description": "An approval began and can be repeated."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "waiting": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "moreWaiting": {
+      "type": "boolean"
+    }
+  }
+}

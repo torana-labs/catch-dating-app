@@ -12,7 +12,6 @@ import {
   type CatchTableColumn,
 } from "@catch/web-ui";
 import {useState} from "react";
-import type {SalesApprovals} from "../api/salesApprovalsRepository";
 import type {SalesInHandOutreach} from "../api/salesRepository";
 import type {SalesAccountDetail, SalesTask} from "../api/salesTypes";
 import {dueLabel, researchLabels, stageLabel, taskKindLabels, todayKinds, todayScopeLabels, type TodayKind, type TodayScope} from "../controllers/salesLabels";
@@ -22,7 +21,7 @@ export type SalesTodayModel = Pick<SalesTodayController,
   "scope" | "setScope" | "kind" | "setKind" | "rows" | "counts" | "selected" | "nextTask" | "position" |
   "logAndComplete" | "snooze" | "complete" | "isSaving"> & {account: SalesAccountDetail | null; names: ReadonlyMap<string, string>;
     /** The messages waiting on this person; null for a sales associate, who doesn't approve them. */
-    messages: {approvals: SalesApprovals | null; approvalsFailed: boolean; retryApprovals: () => void;
+    messages: {approvals: {approvals: ReadonlyArray<{draftId: string; organizerName: string}>; waiting: number} | null; approvalsFailed: boolean; retryApprovals: () => void;
       inHand: readonly SalesInHandOutreach[]; onOpen: (target: "approve" | "send" | {draftId: string}) => void} | null};
 
 interface Row {

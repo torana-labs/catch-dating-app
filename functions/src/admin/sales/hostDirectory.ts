@@ -232,20 +232,21 @@ export function hostHolds(account: SalesAccount, channels: HostChannels):
   if (account.researchStatus !== "qualified" &&
       account.researchStatus !== "archived") {
     add("not_qualified", "This host isn't qualified yet.",
-      "Propose evidence with evidence.propose. An employee reviews it and " +
-      "qualifies the host.");
+      "Send evidence with the first message, in outreach.propose. Approving " +
+      "it qualifies the host.");
   }
   if (!channels.people.some((person) => person.reviewed)) {
     add("no_reviewed_contact", channels.people.length ?
       "No person at this host has a current review." :
       "No person is on record for this host.",
     channels.people.length ?
-      "An employee reviews the person in Sales → Hosts." :
-      "Add a person with contacts.upsert. An employee then reviews them.");
+      "Name the person in outreach.propose. Approving it reviews them." :
+      "Name one in outreach.propose, or leave the person out to write to " +
+      "the organizer's team.");
   }
   if (!channels.instagramHandle) {
     add("no_public_handle", "No Instagram handle is on record.",
-      "Propose the organizer's public handle as identity evidence.");
+      "Send the organizer's public handle in outreach.propose.");
   }
   return holds;
 }

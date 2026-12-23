@@ -8,6 +8,12 @@ import {
   saveIntelligenceClause,
   type IntelligenceDeps,
 } from "../admin/salesIntelligence/service";
+import {proposalOutcomes, proposeOutreach} from
+  "../admin/salesIntelligence/outreachProposals";
+import {currentReviewedEvidence} from "../admin/salesIntelligence/model";
+import {holdsPrivateAddress} from "../admin/sales/importedFacts";
+import {checkOrganizerSuppression, type OutreachSuppressionCheck} from
+  "../admin/sales/outreach";
 import {assertValid} from "../admin/sales/schemas";
 import type {SalesPrincipal} from "../admin/sales/types";
 import {DRAFTING_SCHEMAS} from "./draftingSchemas";
@@ -80,16 +86,59 @@ async function draftOutcomes(db: FirebaseFirestore.Firestore,
   }
   await authorization.authorizeRead(db, principal, "drafting.drafts",
     organizerId);
-  return listDraftOutcomes({db, now, authorize: async () => undefined},
-    (id) => coversOrganizer(principal, id),
-    {...payload, limit: Number(payload.limit ?? 25)});
+  const covers = (id: string) => coversOrganizer(principal, id);
+  const limit = Number(payload.limit ?? 25);
+  const [drafts, proposals] = await Promise.all([
+    listDraftOutcomes({db, now, authorize: async () => undefined}, covers,
+      {...payload, limit}),
+    proposalOutcomes(db, covers, organizerId, limit)]);
+  const wanted: Record<string, string[]> = {approved: ["approved"],
+    rejected: ["rejected"], pending_review: ["pending", "approving"]};
+  return {...drafts, proposals: payload.status === undefined ? proposals :
+    proposals.filter((row) =>
+      wanted[String(payload.status)].includes(String(row.status)))};
+}
+
+/**
+ * The host's evidence: what is accepted, with the IDs wording rests on, and
+ * what became of the rest. Never evidence about a person, nor text that holds
+ * an address.
+ */
+async function hostEvidence(db: FirebaseFirestore.Firestore,
+  organizerId: string, now: Date): Promise<Record<string, unknown>> {
+  const [accepted, proposed] = await Promise.all(
+    ["salesEvidence", "salesEvidenceProposals"].map(async (name) =>
+      (await db.collection(name).where("organizerId", "==", organizerId)
+        .limit(51).get()).docs.map((doc): FirebaseFirestore.DocumentData =>
+        ({...doc.data(), id: doc.id}))));
+  const shown = (row: FirebaseFirestore.DocumentData) => {
+    const open = (value: unknown) => ["public_web", "first_party"]
+      .includes(row.sourceType) && typeof value === "string" &&
+      !holdsPrivateAddress(value) ? value : null;
+    return {claimKey: row.claimKey, signalId: row.signalId ?? null,
+      sourceType: row.sourceType, sourceRef: open(row.sourceRef),
+      excerpt: open(row.excerpt), confidence: row.confidence,
+      observedAt: row.observedAt, validThrough: row.validThrough ?? null,
+      inferred: row.basis === "inferred"};
+  };
+  return {
+    evidence: accepted.filter((row) => !row.contactId).map((row) => ({
+      evidenceId: row.id, ...shown(row),
+      current: currentReviewedEvidence(row, organizerId, now.toISOString())})),
+    evidenceProposals: proposed.filter((row) => !row.evidence?.contactId)
+      .map((row) => ({proposalId: row.id, status: row.status,
+        reason: row.reviewReason ?? null,
+        evidenceId: row.promotedEvidenceId ?? null, ...shown(row.evidence)})),
+  };
 }
 
 /** Runs one drafting action for a delegated client. */
 export async function executeDrafting(db: FirebaseFirestore.Firestore,
   principal: AssistantPrincipal, action: string,
   payload: Record<string, unknown>, now: () => Date,
-  authorization: AssistantAuthorization): Promise<unknown> {
+  authorization: AssistantAuthorization,
+  suppression: OutreachSuppressionCheck = checkOrganizerSuppression):
+  Promise<unknown> {
   if (action === "drafting.drafts") {
     return draftOutcomes(db, principal, payload, now, authorization);
   }
@@ -107,8 +156,21 @@ export async function executeDrafting(db: FirebaseFirestore.Firestore,
     await authorization.authorizeRead(db, principal, action, organizerId);
   }};
   switch (action) {
-  case "drafting.catalog":
-    return getIntelligenceCatalog(deps, employee, {organizerId});
+  case "outreach.propose":
+    return proposeOutreach({db, now, suppression,
+      authorize: (tx) => authorization.authorizeInTransaction(tx, db,
+        principal, action, organizerId)},
+    {...employee, clientId: principal.clientId,
+      delegationId: principal.delegationId},
+    {...payload, requestId: scopedRequestId(principal, payload.requestId)});
+  case "drafting.catalog": {
+    const [{policy, assessments, ...catalog}, evidence] = await Promise.all([
+      getIntelligenceCatalog(deps, employee, {organizerId}),
+      hostEvidence(db, organizerId, now())]);
+    // The private fit policy is optional and changes nothing for a draft.
+    return {...catalog, ...(policy ? {policy, assessments} : {}),
+      ...evidence};
+  }
   case "drafting.saveClause":
     return saveIntelligenceClause(deps, employee,
       {...payload, requestId: scopedRequestId(principal, payload.requestId)});

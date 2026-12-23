@@ -1,0 +1,10 @@
+{
+  "id": "salesOutreachProposals",
+  "path": "salesOutreachProposals/{proposalId}",
+  "rulesMatch": "/salesOutreachProposals/{privateDocument=**}",
+  "rulesTestFile": "functions/test/salesPrivate.rules.test.cjs",
+  "owner": "private Sales outreach proposal service",
+  "writerContext": "sales",
+  "read": "server only",
+  "write": "server only"
+}

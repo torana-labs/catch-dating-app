@@ -17,6 +17,7 @@ import {newSalesAccount} from "./account";
 import {salesLifecycle} from "./lifecycle";
 import {salesError} from "./errors";
 import {hostChannels, hostHolds, searchHosts} from "./hostDirectory";
+import {importedFacts} from "./importedFacts";
 import {invalidateFitQueueInTransaction} from "../salesFitQueue/service";
 import {proposeSalesEvidence, reviewSalesEvidenceProposal,
   listSalesEvidenceProposals, type ReviewProposalInput} from
@@ -1035,7 +1036,13 @@ async function logActivity(
       [send.activity] : []) : history.replies;
   const recorded = sameKind.find((row) =>
     Date.parse(row.occurredAt) === Date.parse(input.occurredAt));
-  if (recorded) return {activity: recorded, alreadyRecorded: true};
+  // Messages recorded before a log moved the deal and opened a follow-up have
+  // neither. Logging the same message again fills them in, once.
+  const unfinished = sent && recorded && !recorded.opportunityId &&
+    !recorded.followUpTaskId ? recorded : null;
+  if (recorded && !unfinished) {
+    return {activity: recorded, alreadyRecorded: true};
+  }
   const zone = policy?.timeZone ?? "UTC";
   const today = localDate(new Date(now), zone);
   const day = localDate(new Date(input.occurredAt), zone);
@@ -1071,6 +1078,28 @@ async function logActivity(
     throw salesError("failed-precondition", "message_in_hand",
       "A message to this host from the outreach queue is waiting for its " +
       "report.", "Report it with outreach.confirm instead of logging it.");
+  }
+  if (unfinished) {
+    const finished = await prepareSentMessage(tx, db, principal, {account,
+      activityId: unfinished.activityId, requestId: input.requestId,
+      history: {...history, sends: history.sends.filter((send) =>
+        send.activity?.activityId !== unfinished.activityId)},
+      occurredAt: unfinished.occurredAt, now, contactId: null,
+      opportunityId: activity.opportunityId,
+      followUpDays: policy?.followUpDays ?? null, followUpTaskId: `task-${
+        sha(`sent\u0000${unfinished.activityId}`).slice(0, 24)}`});
+    const next: SalesActivity = {...unfinished, ...marks,
+      opportunityId: finished.opportunityId,
+      ...(finished.followUpTaskId ?
+        {followUpTaskId: finished.followUpTaskId} : {})};
+    tx.set(db.collection(activityCollection).doc(unfinished.activityId), next);
+    finished.apply();
+    return {activity: next, alreadyRecorded: true,
+      followUpTaskId: finished.followUpTaskId,
+      followUpDueAt: finished.followUpDueAt,
+      closedTaskIds: finished.closedTaskIds,
+      opportunityStage: finished.opportunityStage,
+      countsTowardDailyLimit: false};
   }
   const newConversation = day === today &&
     opensNewConversation(history, today);
@@ -1301,9 +1330,12 @@ async function getHost(
     tasksSnap.docs.map((doc) => doc.data() as SalesTask),
     now,
   );
-  const channels = await hostChannels(db, organizerId, organizer, now);
+  const [channels, imported] = await Promise.all([
+    hostChannels(db, organizerId, organizer, now),
+    importedFacts(db, organizerId, !!principal.clientId)]);
   return {
     account: publicAccountShape(account),
+    imported,
     channels,
     holds: hostHolds(account, channels),
     organizerSummary: {

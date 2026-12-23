@@ -1,0 +1,305 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/sales_outreach_proposals.schema.json",
+  "title": "SalesOutreachProposalDocument",
+  "description": "A first message to a host, prepared whole: its public account, the person, the evidence and the exact words. The Admin Owner decides once; approving runs the ordinary evidence, contact, qualification, wording and draft steps, and only then does the message enter the outreach queue.",
+  "x-firestore-collection": "salesOutreachProposals",
+  "x-firestore-path": "salesOutreachProposals/{proposalId}",
+  "x-document-id-field": "proposalId",
+  "x-owner": "private Sales outreach proposal service",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "classification",
+    "proposalId",
+    "organizerId",
+    "revision",
+    "status",
+    "content",
+    "text",
+    "contentHash",
+    "materialHash",
+    "createdAt",
+    "createdBy",
+    "clientId",
+    "delegationId",
+    "reviewedAt",
+    "reviewerUid",
+    "reviewReason",
+    "draftId"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "classification": {
+      "const": "sales_private"
+    },
+    "proposalId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "organizerId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "approving",
+        "approved",
+        "rejected",
+        "replaced"
+      ],
+      "description": "approving: an approval started and may be repeated. replaced: a newer proposal for the same host took its place."
+    },
+    "content": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "handle",
+        "person",
+        "evidence",
+        "observation",
+        "evidenceIndexes",
+        "evidenceIds",
+        "capabilityTemplateId",
+        "ctaTemplateId"
+      ],
+      "properties": {
+        "handle": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 30
+        },
+        "person": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contactId",
+            "name",
+            "role",
+            "sourceUrl"
+          ],
+          "properties": {
+            "contactId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 96
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 160
+            },
+            "role": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 160
+            },
+            "sourceUrl": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 320
+            }
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "claimKey",
+              "sourceType",
+              "sourceRef",
+              "observedAt",
+              "confidence"
+            ],
+            "properties": {
+              "claimKey": {
+                "enum": [
+                  "identity",
+                  "recurrence",
+                  "operation",
+                  "stack",
+                  "other"
+                ]
+              },
+              "signalId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 96,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+              },
+              "sourceType": {
+                "enum": [
+                  "first_party",
+                  "public_web"
+                ]
+              },
+              "sourceRef": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320
+              },
+              "observedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "validThrough": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "confidence": {
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ]
+              },
+              "normalizedValue": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "excerpt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "basis": {
+                "enum": [
+                  "observed",
+                  "inferred"
+                ]
+              }
+            }
+          }
+        },
+        "observation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "evidenceIndexes": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          }
+        },
+        "evidenceIds": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+          }
+        },
+        "capabilityTemplateId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+        },
+        "ctaTemplateId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+        }
+      }
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2500
+    },
+    "contentHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "materialHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "createdBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "clientId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "delegationId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "reviewedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "reviewerUid": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "reviewReason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 500
+    },
+    "draftId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 160
+    }
+  }
+}
