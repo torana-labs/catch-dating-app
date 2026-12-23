@@ -134,9 +134,9 @@
       "system",
       "status",
       "continued",
+      "outlined",
       "author",
-      "footer",
-      "outlined"
+      "footer"
     ],
     "slots": [
       {
